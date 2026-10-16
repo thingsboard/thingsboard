@@ -24,7 +24,7 @@ COPY package/linux/conf ./config
 COPY ${pkg.name}.conf ./conf
 COPY src/api ./api
 COPY src/config ./config
-COPY src/inspectorShim.js src/server.js ./
+COPY src/browserExecutable.js src/inspectorShim.js src/server.js ./
 
 RUN apt-get update \
     && apt-get install -yq --no-install-recommends chromium fontconfig fonts-noto-cjk-extra fonts-roboto fonts-noto-color-emoji fonts-unifont \

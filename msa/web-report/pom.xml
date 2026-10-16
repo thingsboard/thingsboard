@@ -31,6 +31,9 @@
         <sbom.package.phase>${pkg.package.phase}</sbom.package.phase>
         <pkg.linux.dist>${project.build.directory}/package/linux</pkg.linux.dist>
         <pkg.win.dist>${project.build.directory}/package/windows</pkg.win.dist>
+        <pkg.win.serviceEnvExtra><![CDATA[<!-- Reports are rendered with Google Chrome (C:\Program Files\Google\Chrome\Application\chrome.exe).
+         Uncomment to use another Chrome or Chromium executable, then restart the service: -->
+    <!-- <env name="CHROME_EXECUTABLE" value="C:\path\to\chrome.exe" /> -->]]></pkg.win.serviceEnvExtra>
         <docker.push-arm-amd-image.phase>pre-integration-test</docker.push-arm-amd-image.phase>
         <sbom.image.scanExclude></sbom.image.scanExclude>
     </properties>
@@ -315,45 +318,6 @@
                                             <url>https://nodejs.org</url>
                                         </urls>
                                     </supplier>
-                                    <packages>
-                                        <package>zip</package>
-                                    </packages>
-                                </component>
-                                <component>
-                                    <type>application</type>
-                                    <name>chromium</name>
-                                    <version>${chromium.version}</version>
-                                    <description>Chromium snapshot build of the Chromium project, used to render reports.</description>
-                                    <purl>pkg:generic/chromium/chromium@${chromium.version}?os=linux</purl>
-                                    <cpe>cpe:2.3:a:google:chrome:${chromium.version}:*:*:*:*:*:*:*</cpe>
-                                    <license>BSD-3-Clause</license>
-                                    <supplier>
-                                        <name>The Chromium Authors</name>
-                                        <urls>
-                                            <url>https://www.chromium.org</url>
-                                        </urls>
-                                    </supplier>
-                                    <file>${pkg.linux.dist}/chromium/chrome</file>
-                                    <packages>
-                                        <package>deb</package>
-                                        <package>rpm</package>
-                                    </packages>
-                                </component>
-                                <component>
-                                    <type>application</type>
-                                    <name>chromium</name>
-                                    <version>${chromium.version}</version>
-                                    <description>Chromium snapshot build of the Chromium project, used to render reports.</description>
-                                    <purl>pkg:generic/chromium/chromium@${chromium.version}?os=windows</purl>
-                                    <cpe>cpe:2.3:a:google:chrome:${chromium.version}:*:*:*:*:*:*:*</cpe>
-                                    <license>BSD-3-Clause</license>
-                                    <supplier>
-                                        <name>The Chromium Authors</name>
-                                        <urls>
-                                            <url>https://www.chromium.org</url>
-                                        </urls>
-                                    </supplier>
-                                    <file>${pkg.win.dist}/chromium/chrome.exe</file>
                                     <packages>
                                         <package>zip</package>
                                     </packages>
