@@ -18,12 +18,12 @@
       }
     </mat-chip-listbox>
     @if (!hasWidgetActions) {
-      <button mat-stroked-button color="primary">
+      <button type="button" mat-stroked-button color="primary">
         {{ 'widget-config.add-action' | translate }}
       </button>
     }
     @if (hasWidgetActions) {
-      <button mat-icon-button color="primary">
+      <button type="button" mat-icon-button color="primary">
         <mat-icon>add</mat-icon>
       </button>
     }

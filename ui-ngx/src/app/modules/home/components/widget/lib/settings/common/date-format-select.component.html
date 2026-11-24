@@ -11,13 +11,13 @@
     }
   </mat-select>
   @if (dateFormatFormControl.value?.custom) {
-    <button #customFormatButton
+    <button type="button" #customFormatButton
             matSuffix mat-icon-button (click)="openDateFormatSettingsPopup($event, customFormatButton)">
       <tb-icon>edit</tb-icon>
     </button>
   }
   @if (dateFormatFormControl.value?.auto && !dateFormatFormControl.value?.custom) {
-    <button #autoFormatButton
+    <button type="button" #autoFormatButton
             matSuffix mat-icon-button (click)="openAutoFormatSettingsPopup($event, autoFormatButton)">
       <tb-icon>edit</tb-icon>
     </button>

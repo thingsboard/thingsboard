@@ -17,7 +17,7 @@
       [disabled]="state === widgetButtonState.disabled">
     </tb-widget-button>
     @if (modelValue) {
-      <button
+      <button type="button"
         mat-icon-button
         [matTooltip]="'widgets.button.clear-style' | translate"
         matTooltipPosition="above"
@@ -27,7 +27,7 @@
       </button>
     }
   </div>
-  <button mat-icon-button
+  <button type="button" mat-icon-button
           class="tb-mat-32"
           #matIconButton
           (click)="openButtonCustomStylePopup($event, matIconButton)">
