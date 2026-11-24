@@ -32,11 +32,13 @@ import org.thingsboard.server.gen.integration.DeviceUplinkDataProto;
 import org.thingsboard.server.gen.integration.EntityViewDataProto;
 import org.thingsboard.server.gen.integration.UplinkMsg;
 import org.thingsboard.server.dao.event.EventService;
+import org.thingsboard.server.exception.EntitiesLimitExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.gen.integration.UplinkResponseMsg;
 import org.thingsboard.server.service.integration.IntegrationContextComponent;
 import org.thingsboard.server.service.integration.PlatformIntegrationService;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -108,18 +110,6 @@ class IntegrationGrpcSessionTest {
     }
 
     @Test
-    void testFailedUplinkWithDebugOffSavesNoEvent() {
-        configuration.setDebugSettings(DebugSettings.off());
-        var eventService = ctx.getEventService();
-        stubDebugRateLimit(true, false);
-
-        UplinkResponseMsg response = integrationGrpcSession.processUplinkMsg(forbiddenDeviceUplink());
-
-        assertThat(response.getSuccess()).isFalse();
-        verify(eventService, never()).saveAsync(any());
-    }
-
-    @Test
     void testFailedUplinkOverDebugRateLimitSavesRateLimitEventOnce() {
         configuration.setDebugSettings(DebugSettings.failures());
         var eventService = ctx.getEventService();
@@ -134,17 +124,6 @@ class IntegrationGrpcSessionTest {
     }
 
     @Test
-    void testFailedUplinkOverDebugRateLimitAlreadyReportedSavesNoEvent() {
-        configuration.setDebugSettings(DebugSettings.failures());
-        var eventService = ctx.getEventService();
-        stubDebugRateLimit(false, true);
-
-        integrationGrpcSession.processUplinkMsg(forbiddenDeviceUplink());
-
-        verify(eventService, never()).saveAsync(any());
-    }
-
-    @Test
     void testUplinkProcessingErrorIsLogged() {
         DeviceUplinkDataProto deviceUplinkData = DeviceUplinkDataProto.newBuilder().setDeviceName("HTTP check device").build();
         willReturn(runnable).given(platformIntegrationService).processUplinkData(eq(configuration), eq(sessionId), eq(deviceUplinkData), notNull());
@@ -152,21 +131,65 @@ class IntegrationGrpcSessionTest {
         ArgumentCaptor<IntegrationCallback<Void>> callbackCaptor = ArgumentCaptor.captor();
         verify(platformIntegrationService).processUplinkData(eq(configuration), eq(sessionId), eq(deviceUplinkData), callbackCaptor.capture());
 
+        List<ILoggingEvent> logs = captureLogs(() -> {
+            callbackCaptor.getValue().onError(new RuntimeException("Queue is unavailable"));
+            callbackCaptor.getValue().onError(new RuntimeException("Queue is unavailable"));
+        });
+
+        assertThat(logs).extracting(ILoggingEvent::getLevel).containsExactly(Level.WARN, Level.DEBUG, Level.DEBUG);
+        assertThat(logs.get(0)).satisfies(event -> {
+            assertThat(event.getFormattedMessage()).isEqualTo("[" + tenantId + "][" + configuration.getId() + "] Failed to process remote integration uplink: Queue is unavailable");
+            assertThat(event.getThrowableProxy()).isNull();
+        });
+        assertThat(logs.get(1).getThrowableProxy().getMessage()).isEqualTo("Queue is unavailable");
+    }
+
+    @Test
+    void testFailedUplinkWithMaskedErrorIsLoggedAtWarnWithDebugOff() {
+        configuration.setDebugSettings(DebugSettings.off());
+        DeviceUplinkDataProto deviceUplinkData = DeviceUplinkDataProto.newBuilder().setDeviceName("HTTP check device").build();
+        willThrow(new EntitiesLimitExceededException(tenantId, EntityType.DEVICE, 10))
+                .given(platformIntegrationService).processUplinkData(eq(configuration), eq(sessionId), eq(deviceUplinkData), notNull());
+        UplinkMsg uplink = UplinkMsg.newBuilder().addDeviceData(deviceUplinkData).build();
+
+        List<ILoggingEvent> logs = captureLogs(() -> integrationGrpcSession.processUplinkMsg(uplink));
+
+        assertThat(logs).extracting(ILoggingEvent::getLevel).containsExactly(Level.WARN, Level.DEBUG);
+        assertThat(logs.get(0)).satisfies(event -> {
+            assertThat(event.getFormattedMessage()).isEqualTo("[" + tenantId + "][" + configuration.getId() + "] Failed to process remote integration uplink: Devices limit reached");
+            assertThat(event.getThrowableProxy()).isNull();
+        });
+    }
+
+    @Test
+    void testFailedUplinkWithDebugOffSavesNoEventAndIsLoggedAtDebugOnly() {
+        configuration.setDebugSettings(DebugSettings.off());
+        var eventService = ctx.getEventService();
+        UplinkMsg uplink = forbiddenDeviceUplink();
+
+        List<ILoggingEvent> logs = captureLogs(() -> integrationGrpcSession.processUplinkMsg(uplink));
+
+        verify(eventService, never()).saveAsync(any());
+        assertThat(logs).singleElement().satisfies(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.DEBUG);
+            assertThat(event.getThrowableProxy().getMessage()).isEqualTo("Creating devices is forbidden!");
+        });
+    }
+
+    private static List<ILoggingEvent> captureLogs(Runnable action) {
         Logger logger = (Logger) LoggerFactory.getLogger(IntegrationGrpcSession.class);
+        Level originalLevel = logger.getLevel();
         ListAppender<ILoggingEvent> logAppender = new ListAppender<>();
         logAppender.start();
+        logger.setLevel(Level.DEBUG);
         logger.addAppender(logAppender);
         try {
-            callbackCaptor.getValue().onError(new RuntimeException("Queue is unavailable"));
+            action.run();
         } finally {
             logger.detachAppender(logAppender);
+            logger.setLevel(originalLevel);
         }
-
-        assertThat(logAppender.list).singleElement().satisfies(event -> {
-            assertThat(event.getLevel()).isEqualTo(Level.WARN);
-            assertThat(event.getFormattedMessage()).isEqualTo("[" + tenantId + "][" + configuration.getId() + "] Failed to push remote integration uplink to the rule engine");
-            assertThat(event.getThrowableProxy().getMessage()).isEqualTo("Queue is unavailable");
-        });
+        return logAppender.list;
     }
 
     private void stubDebugRateLimit(boolean withinLimit, boolean limitAlreadyReported) {

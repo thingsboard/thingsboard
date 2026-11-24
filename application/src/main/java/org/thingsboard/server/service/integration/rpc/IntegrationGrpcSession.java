@@ -12,7 +12,9 @@ import io.grpc.stub.StreamObserver;
 import jakarta.annotation.Nullable;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.thingsboard.common.util.DebugModeUtil;
+import org.thingsboard.common.util.DeduplicationUtil;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.integration.api.IntegrationCallback;
 import org.thingsboard.integration.api.data.IntegrationDownlinkMsg;
@@ -74,12 +76,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Data
 @Slf4j
 public final class IntegrationGrpcSession implements Closeable {
+
+    private static final long UPLINK_ERROR_LOG_INTERVAL_MS = TimeUnit.SECONDS.toMillis(15);
 
     private final UUID sessionId;
     private final BiConsumer<IntegrationId, IntegrationGrpcSession> sessionOpenListener;
@@ -268,6 +273,7 @@ public final class IntegrationGrpcSession implements Closeable {
             if (e instanceof TbRateLimitsException) {
                 sendIntegrationRateLimitEvent((TbRateLimitsException) e, msg);
             } else {
+                logUplinkError(configuration.getTenantId(), configuration.getId(), e, ExceptionUtil.isShownInDebugEvent(e));
                 sendUplinkErrorEvent(e, msg);
             }
 
@@ -328,9 +334,16 @@ public final class IntegrationGrpcSession implements Closeable {
 
             @Override
             public void onError(Throwable e) {
-                log.warn("[{}][{}] Failed to push remote integration uplink to the rule engine", tenantId, integrationId, e);
+                logUplinkError(tenantId, integrationId, e, false);
             }
         };
+    }
+
+    private static void logUplinkError(TenantId tenantId, IntegrationId integrationId, Throwable e, boolean shownInDebugEvent) {
+        if (!shownInDebugEvent && !DeduplicationUtil.alreadyProcessed(new UplinkErrorLogKey(integrationId), UPLINK_ERROR_LOG_INTERVAL_MS)) {
+            log.warn("[{}][{}] Failed to process remote integration uplink: {}", tenantId, integrationId, StringUtils.replaceChars(e.getMessage(), "\r\n", "  "));
+        }
+        log.debug("[{}][{}] Failed to process remote integration uplink: {}", tenantId, integrationId, e.getMessage(), e);
     }
 
     private void sendConverterRateLimitEvent(TbEventProto proto) {
@@ -570,5 +583,7 @@ public final class IntegrationGrpcSession implements Closeable {
                 })
                 .build());
     }
+
+    private record UplinkErrorLogKey(IntegrationId integrationId) {}
 
 }
