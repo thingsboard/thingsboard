@@ -137,18 +137,19 @@
             <input matInput formControlName="apiKey" placeholder="{{ 'widget-config.set' | translate }}"
                    [aria-describedby]="apiKeyMissingWarning() ? 'tb-map-layer-api-key-warning' : null">
             @if (apiKeyMissingWarning(); as warning) {
-              <mat-icon matSuffix
-                        id="tb-map-layer-api-key-warning"
-                        class="tb-warning"
-                        tabindex="0"
-                        role="img"
-                        aria-hidden="false"
-                        [attr.aria-label]="warning | translate"
-                        matTooltipPosition="above"
-                        matTooltipClass="tb-warning-tooltip"
-                        [matTooltip]="warning | translate">
-                warning
-              </mat-icon>
+              <ng-container matSuffix>
+                <mat-icon id="tb-map-layer-api-key-warning"
+                          class="tb-warning"
+                          tabindex="0"
+                          role="img"
+                          aria-hidden="false"
+                          [attr.aria-label]="warning | translate"
+                          matTooltipPosition="above"
+                          matTooltipClass="tb-warning-tooltip"
+                          [matTooltip]="warning | translate">
+                  warning
+                </mat-icon>
+              </ng-container>
             }
           </mat-form-field>
         </div>
