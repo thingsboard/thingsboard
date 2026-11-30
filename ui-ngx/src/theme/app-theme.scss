@@ -2,30 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 @use '@angular/material' as mat;
 @use './app-theme-overwrites' as overwrites;
-@use '@angular/material/core/tokens/m2-utils';
 @import './datepicker-theme';
-@import './theme-constants';
+@import './app-theme-palette';
+@import './ai-theme';
 
 @include mat.elevation-classes();
 @include mat.app-background();
-
-$tb-primary: mat.m2-define-palette($mat-tb-primary);
-$tb-accent: mat.m2-define-palette($mat-tb-accent);
-
-$tb-mat-theme: mat.m2-define-light-theme((
-  color: (
-    primary: $tb-primary,
-    accent: $tb-accent
-  ),
-  typography: mat.m2-define-typography-config(
-    $button: mat.m2-define-typography-level(14px, 36px, 500, $letter-spacing: 0.03125em)
-  ),
-  density: 0
-));
-
-$tb-theme-system: m2-utils.get-system($tb-mat-theme);
-$tb-theme-system: map_merge($tb-theme-system, ( background: map_get(mat.$m2-grey-palette, 200) ));
-$tb-theme: map_merge($tb-mat-theme, (_mat-system: $tb-theme-system));
 
 .tb-default {
   @include mat.all-component-themes($tb-theme);
