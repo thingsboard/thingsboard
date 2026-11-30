@@ -71,10 +71,10 @@ class DefaultAiSolutionServiceTest {
     }
 
     @Test
-    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStartNewCalled() {
+    void shouldProcessWithCreditCheckAndDelegateToClient_whenStartNewCalled() {
         // GIVEN
         JsonNode expectedResponse = solutionResponse(UUID.randomUUID(), "Energy Monitoring", false, false);
-        given(tbAiService.process(any(), same(user), eq(false))).willReturn(expectedResponse);
+        given(tbAiService.process(any(), same(user))).willReturn(expectedResponse);
 
         // WHEN
         JsonNode result = service.startNew(user);
@@ -82,7 +82,7 @@ class DefaultAiSolutionServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCallWithCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_START.equals(operation.type())
                 && Objects.equals(null, operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -211,6 +211,22 @@ class DefaultAiSolutionServiceTest {
         assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_STEP_CLEAR.equals(operation.type())
                 && Objects.equals(new SolutionStepRequest(solutionId, step), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStopSolutionCalled() {
+        // GIVEN
+        UUID solutionId = UUID.randomUUID();
+        given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
+
+        // WHEN
+        service.stopSolution(solutionId, user);
+
+        // THEN
+        assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
+        then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_STOP.equals(operation.type())
+                && Objects.equals(new SolutionOperationRequest(solutionId), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
     }
 
