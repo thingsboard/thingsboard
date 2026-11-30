@@ -527,29 +527,29 @@ public class NotificationController extends BaseController {
         if (Objects.equals(aiCreditsRequests.put(requestKey, month), month)) {
             return;
         }
-        NotificationTarget sysAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(TenantId.SYS_TENANT_ID, UsersFilterType.SYSTEM_ADMINISTRATORS)
-                .stream().findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Notification target for 'System administrators' not found"));
-        String baseUrl = systemSecurityService.getBaseUrl(TenantId.SYS_TENANT_ID, new CustomerId(EntityId.NULL_UUID), request);
-        Tenant tenant = tenantService.findTenantById(user.getTenantId());
-        String limitDescription;
-        if (pool) {
-            limitDescription = "all AI credits of this installation's license";
-        } else {
-            long limit = tenantProfileCache.get(user.getTenantId()).getDefaultProfileConfiguration().getMaxAiCredits();
-            limitDescription = String.format("its monthly limit of %,d AI credits", limit);
-        }
-        NotificationInfo info = AiCreditsLimitIncreaseRequestNotificationInfo.builder()
-                .userEmail(user.getEmail())
-                .tenantName(tenant != null ? tenant.getName() : user.getTenantId().toString())
-                .limitDescription(limitDescription)
-                .increaseLimitActionLabel(pool ? "Add credits" : "Set new limit")
-                .increaseLimitLink(pool ? "/license" : "/tenants/" + user.getTenantId())
-                .baseUrl(baseUrl)
-                .build();
         try {
+            NotificationTarget sysAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(TenantId.SYS_TENANT_ID, UsersFilterType.SYSTEM_ADMINISTRATORS)
+                    .stream().findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Notification target for 'System administrators' not found"));
+            String baseUrl = systemSecurityService.getBaseUrl(TenantId.SYS_TENANT_ID, new CustomerId(EntityId.NULL_UUID), request);
+            Tenant tenant = tenantService.findTenantById(user.getTenantId());
+            String limitDescription;
+            if (pool) {
+                limitDescription = "all AI credits of this installation's license";
+            } else {
+                long limit = tenantProfileCache.get(user.getTenantId()).getDefaultProfileConfiguration().getMaxAiCredits();
+                limitDescription = String.format("its monthly limit of %,d AI credits", limit);
+            }
+            NotificationInfo info = AiCreditsLimitIncreaseRequestNotificationInfo.builder()
+                    .userEmail(user.getEmail())
+                    .tenantName(tenant != null ? tenant.getName() : user.getTenantId().toString())
+                    .limitDescription(limitDescription)
+                    .increaseLimitActionLabel(pool ? "Add credits" : "Set new limit")
+                    .increaseLimitLink(pool ? "/license" : "/tenants/" + user.getTenantId())
+                    .baseUrl(baseUrl)
+                    .build();
             notificationCenter.sendSystemNotification(TenantId.SYS_TENANT_ID, sysAdmins.getId(), NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST, info);
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             aiCreditsRequests.remove(requestKey, month);
             throw e;
         }
