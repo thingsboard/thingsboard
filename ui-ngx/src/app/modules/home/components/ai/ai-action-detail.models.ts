@@ -1079,7 +1079,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const item = isObject(result) && (str(result.name) ?? str(result.installed)) ? result : null;
       const name = str(item?.name) ?? str(item?.installed);
       return {
-        hood: text('iot-hub-read', {name: name ?? '…'}),
+        hood: text(tool === 'install_iot_hub_device' ? 'iot-hub-install' : 'iot-hub-read', {name: name ?? '…'}),
         blocks: item && str(values.versionId) ? [{type: 'hub', rows: [{id: values.versionId, name, vendor: str(item.vendor),
           description: str(item.description)}]}] : generic(result, 'result')
       };

@@ -787,6 +787,7 @@
             "iot-hub-browse": "Browsed IoT Hub",
             "iot-hub-installed": "Listed the items installed from IoT Hub",
             "iot-hub-read": "Read '{{name}}' in IoT Hub",
+            "iot-hub-install": "Installed '{{name}}' from IoT Hub",
             "search": "Searched {{what}}",
             "search-one": "Looked up {{entity}}",
             "search-related-from": "Searched {{what}} that {{entity}} points to",
