@@ -243,10 +243,7 @@
       },
     "ai-assistant": {
         "configure-with-ai": "Nakonfigurovat pomocí AI",
-        "follow-up-prompt-placeholder": "Odpovědět...",
-        "sub-title": "Mohu vám pomoci nastavit a spravovat vaše zařízení, dashboardy, vypočítaná pole, pravidla alarmů a oznámení — stačí popsat, co potřebujete, a o zbytek se postarám.",
         "new-chat": "Nový chat",
-        "no-chats": "Zatím žádné chaty",
         "today": "Dnes",
         "yesterday": "Včera",
         "last-7-days": "Posledních 7 dní",
@@ -254,16 +251,11 @@
         "delete-chat-title": "Opravdu chcete smazat '{{name}}'?",
         "delete-chat-text": "Všechny zprávy chatu budou ztraceny",
         "delete-chat-confirm": "Ano, smazat",
-        "action-approval-required": "Vyžadováno schválení akce",
         "approve": "Schválit",
         "deny": "Zamítnout",
-        "processing": "Zpracovává se...",
         "approved": "Hotovo",
-        "denied": "Zamítnuto",
         "error": "Selhalo",
-        "thinking": "Přemýšlím...",
-        "rename-chat-title": "Přejmenovat tento chat",
-        "main-title": "Ahoj! Jsem váš AI asistent"
+        "thinking": "Přemýšlím..."
     },
     "alarm-rule": {
         "ai-assistant-example-suggest-rules-label": "Navrhnout pravidla alarmů",

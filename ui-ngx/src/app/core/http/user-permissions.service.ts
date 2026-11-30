@@ -20,6 +20,7 @@ import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-uti
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
+import { Authority } from '@shared/models/authority.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -126,10 +127,15 @@ export class UserPermissionsService {
     return getCurrentAuthState(this.store).aiEnabled;
   }
 
+  public isAiAvailable(operation: Operation = Operation.ALL): boolean {
+    const authState = getCurrentAuthState(this.store);
+    return !!authState?.aiEnabled && authState.authUser?.authority === Authority.TENANT_ADMIN
+      && this.hasGenericPermission(Resource.AI, operation);
+  }
+
   private isResourceAllowed(resource: Resource): boolean {
     return !this.allowedResources || this.allowedResources.indexOf(resource) > -1;
   }
-
 
   public hasGenericPermissionByEntityGroupType(operation: Operation, groupType: EntityType): boolean {
     if (!groupType) {
