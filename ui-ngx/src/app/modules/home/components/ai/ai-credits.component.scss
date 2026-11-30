@@ -13,7 +13,7 @@
 }
 
 .cred.near .cred-line {
-  color: var(--tb-caution);
+  color: var(--tb-caution-text);
 }
 
 .cred-ring {
@@ -54,6 +54,10 @@
     stroke: var(--ai-teal-500);
     stroke-linecap: round;
   }
+}
+
+.cred.near .arc {
+  stroke: var(--tb-caution);
 }
 
 .cred.over .arc {
