@@ -7,7 +7,6 @@ import {
   DestroyRef,
   ElementRef,
   inject,
-  NgZone,
   signal
 } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -18,13 +17,12 @@ import { AppState } from '@core/core.state';
 import { ActionPreferencesUpdateHomeCards } from '@core/auth/auth.actions';
 import { UserSettingsService } from '@core/http/user-settings.service';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
-import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
-import { EntityCountCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
-import { AliasFilterType } from '@shared/models/alias.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { FeaturesInfo } from '@shared/models/settings.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeCountService } from '@home/pages/home-page/home-count.service';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
 
 type SysAdminStepKey = 'tenant' | 'email' | 'sms' | 'wl' | '2fa' | 'oauth' | 'slack';
@@ -53,11 +51,7 @@ const LOADING_HEIGHT = 398;
 const HEIGHT_KEY = 'tb-home-get-started-sys-admin-height';
 
 const storedHeight = (): number => {
-  try {
-    return Number(localStorage.getItem(HEIGHT_KEY)) || LOADING_HEIGHT;
-  } catch {
-    return LOADING_HEIGHT;
-  }
+  return Number(readStored(HEIGHT_KEY)) || LOADING_HEIGHT;
 };
 
 export type StepState = 'done' | 'skipped' | 'todo';
@@ -131,17 +125,12 @@ export class GetStartedSysAdminHomeComponent {
     inject(SysAdminHomeService).featuresInfo$.subscribe(features => this.features.set(features ?? {} as FeaturesInfo));
     this.userSettingsService.getGettingStarted(config).pipe(catchError(() => of(null)))
       .subscribe(settings => this.skipped.set(settings?.skipped ?? []));
-    const cmd = new EntityCountCmd();
-    cmd.query = {entityFilter: {type: AliasFilterType.entityType, entityType: EntityType.TENANT}};
-    const subscriber = new TelemetrySubscriber(inject(TelemetryWebsocketService), inject(NgZone));
-    subscriber.subscriptionCommands.push(cmd);
-    subscriber.entityCount$.subscribe(update => this.tenants.set(update.count ?? 0));
-    subscriber.subscribe();
+    const destroyRef = inject(DestroyRef);
+    inject(HomeCountService).watchEntityCount(EntityType.TENANT, count => this.tenants.set(count), destroyRef);
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     const observer = new ResizeObserver(() => this.rememberHeight(host.nativeElement));
     observer.observe(host.nativeElement);
-    inject(DestroyRef).onDestroy(() => {
-      subscriber.unsubscribe();
+    destroyRef.onDestroy(() => {
       observer.disconnect();
     });
   }
@@ -175,11 +164,7 @@ export class GetStartedSysAdminHomeComponent {
     if (!this.loaded() || !height) {
       return;
     }
-    try {
-      localStorage.setItem(HEIGHT_KEY, String(height));
-    } catch {
-      return;
-    }
+    writeStored(HEIGHT_KEY, String(height));
   }
 
   close(): void {

@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { ChangeDetectorRef, Component, DestroyRef, inject, OnDestroy, OnInit } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { AuthUser } from '@shared/models/user.model';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { WidgetsBundle } from '@shared/models/widgets-bundle.model';
@@ -20,13 +21,9 @@ import { SelectWidgetTypeDialogComponent } from '@home/pages/widget/select-widge
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { TranslateService } from '@ngx-translate/core';
-import { buffer, debounceTime, map } from 'rxjs/operators';
-
-const AI_RELOAD_DEBOUNCE_MS = 1000;
 
 type WidgetTypeBundle = WithOptional<WidgetTypeInfo, 'widgetType'>;
 
@@ -95,8 +92,7 @@ export class WidgetsBundleWidgetsComponent extends PageComponent implements OnIn
   }
 
   get aiAssistantAvailable(): boolean {
-    return getCurrentAuthState(this.store).aiEnabled && this.authUser.authority === Authority.TENANT_ADMIN
-      && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissionsService.isAiAvailable();
   }
 
   private setupAiAssistant() {
@@ -113,9 +109,7 @@ export class WidgetsBundleWidgetsComponent extends PageComponent implements OnIn
       entityId: {entityType: EntityType.WIDGETS_BUNDLE, id: this.widgetsBundle.id.id}
     });
     this.panelService.setViewName(this.widgetsBundle.title);
-    this.panelService.updatedData$.pipe(
-      buffer(this.panelService.updatedData$.pipe(debounceTime(AI_RELOAD_DEBOUNCE_MS))),
-      map(batches => batches.flat()),
+    this.panelService.updatedDataBatches$.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(affected => {
       const id = this.widgetsBundle.id.id;

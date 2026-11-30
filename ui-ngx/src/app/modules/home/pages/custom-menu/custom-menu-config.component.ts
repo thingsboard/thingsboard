@@ -106,8 +106,8 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
          this.computeMaxIconNameBlockWidth();
     });
     this.computeMaxIconNameBlockWidth();
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'MENU' && event.menuId === this.customMenu.id.id),
+    this.aiAssistantPanelService.customizationReload$('MENU').pipe(
+      filter(event => event.menuId === this.customMenu.id.id),
       tap(event => {
         if (event.deleted) {
           this.forcePristine = true;

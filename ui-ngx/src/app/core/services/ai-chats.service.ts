@@ -6,10 +6,8 @@ import { distinctUntilChanged, filter, map, skip, switchMap, tap } from 'rxjs/op
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState, selectAuthUser } from '@core/auth/auth.selectors';
+import { selectAuthUser } from '@core/auth/auth.selectors';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Authority } from '@shared/models/authority.enum';
-import { Operation, Resource } from '@shared/models/security.models';
 import { TranslateService } from '@ngx-translate/core';
 import { AiChatService } from '@core/http/ai-chat.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
@@ -86,9 +84,7 @@ export class AiChatsService {
   }
 
   private aiAvailable(): boolean {
-    const authState = getCurrentAuthState(this.store);
-    return !!authState?.aiEnabled && authState.authUser?.authority === Authority.TENANT_ADMIN
-      && this.userPermissions.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissions.isAiAvailable();
   }
 
   watchStatus(): void {
@@ -244,7 +240,6 @@ export class AiChatsService {
         next: chats => {
           this._chats.set(chats);
           this._loaded.set(true);
-          this.panelService.setChats(chats);
           this.moveStoredAutoApprove(chats);
         },
         error: () => this._loaded.set(true)
@@ -262,9 +257,6 @@ export class AiChatsService {
       map(id => ({id, title, createdTime: Date.now(), autoApprove} as ChatInfo)),
       tap(chat => {
         this._chats.update(list => [chat, ...list]);
-        if (this.panelService.chats() !== null) {
-          this.panelService.addChat(chat);
-        }
       })
     );
   }
@@ -293,7 +285,6 @@ export class AiChatsService {
 
   private applyAutoApprove(chatId: string, autoApprove: boolean): void {
     this._chats.update(list => list.map(chat => chat.id === chatId ? {...chat, autoApprove} : chat));
-    this.panelService.updateChatAutoApprove(chatId, autoApprove);
   }
 
   private moveStoredAutoApprove(chats: ChatInfo[]): void {
@@ -310,14 +301,13 @@ export class AiChatsService {
 
   setTitle(chatId: string, title: string): void {
     this._chats.update(list => list.map(chat => chat.id === chatId ? {...chat, title} : chat));
-    this.panelService.updateChatTitle(chatId, title);
   }
 
   discard(chatId: string): Observable<void> {
     return this.aiChat.deleteChat(chatId, {ignoreLoading: true, ignoreErrors: true}).pipe(
       tap(() => {
         this._chats.update(list => list.filter(c => c.id !== chatId));
-        this.panelService.removeChat(chatId);
+        this.panelService.forgetChat(chatId);
       })
     );
   }
@@ -334,7 +324,7 @@ export class AiChatsService {
         ? this.aiChat.deleteChat(chat.id, {ignoreLoading: true, ignoreErrors: true}).pipe(
           tap(() => {
             this._chats.update(list => list.filter(c => c.id !== chat.id));
-            this.panelService.removeChat(chat.id);
+            this.panelService.forgetChat(chat.id);
           }),
           map(() => true)
         )

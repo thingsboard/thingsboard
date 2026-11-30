@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
 
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
@@ -36,7 +37,7 @@ import { mergeMap } from 'rxjs/operators';
 import { UtilsService } from '@core/services/utils.service';
 import { AuthUser } from '@shared/models/user.model';
 import { Authority } from '@shared/models/authority.enum';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ReportTemplateTableHeaderComponent } from '@home/pages/reporting/template/report-template-table-header.component';
@@ -62,6 +63,8 @@ import {
 
 @Injectable()
 export class ReportTemplatesTableConfigResolver  {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private store: Store<AppState>,
               private reportTemplateService: ReportTemplateService,
@@ -241,19 +244,12 @@ export class ReportTemplatesTableConfigResolver  {
         onAction: ($event) => this.importReportTemplate($event, config)
       }
     );
-    if (this.aiAvailable()) {
-      actions.push({
-        name: this.translate.instant('ai-assistant.configure-with-ai'),
-        icon: 'mdi:creation',
-        isEnabled: () => true,
-        onAction: ($event) => this.configureWithAi($event, config)
-      });
-    }
+    actions.push(...this.aiAssistantConfigService.configureAction($event => this.configureWithAi($event, config)));
     return actions;
   }
 
   private aiAvailable(): boolean {
-    return getCurrentAuthState(this.store).aiEnabled && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissionsService.isAiAvailable();
   }
 
   configureWithAi($event: Event, config: EntityTableConfig<ReportTemplateInfo>) {
@@ -372,6 +368,5 @@ export class ReportTemplatesTableConfigResolver  {
     }
     return false;
   }
-
 
 }

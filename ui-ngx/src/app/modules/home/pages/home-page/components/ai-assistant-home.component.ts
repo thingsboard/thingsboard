@@ -7,7 +7,6 @@ import {
   computed,
   DestroyRef,
   ElementRef,
-  HostListener,
   inject,
   Renderer2,
   signal,
@@ -113,7 +112,7 @@ export class AiAssistantHomeComponent implements AfterViewInit {
       hint: true,
       title: this.translate.instant('home.ai.offer-title'),
       text: escapeTourText(this.translate.instant('home.ai.offer-text')),
-      foot: keyboard ? `<kbd>/</kbd> ${escapeTourText(this.translate.instant('home.ai.offer-key'))}` : null,
+      foot: keyboard ? escapeTourText(this.translate.instant('home.ai.offer-key', {key: '\u0000'})).replace('\u0000', '<kbd>/</kbd>') : null,
       nextLabel: this.translate.instant('home.ai.offer-action'),
       onNext: () => this.closeOffer(true),
       onClose: () => this.closeOffer(false),
@@ -141,15 +140,5 @@ export class AiAssistantHomeComponent implements AfterViewInit {
   send(prompt: AiPromptMessage): void {
     this.panelService.handOff(prompt);
     this.router.navigateByUrl('/ai-assistant');
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  onSlash(event: KeyboardEvent): void {
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || this.dialog.openDialogs.length
-      || (event.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable]')) {
-      return;
-    }
-    event.preventDefault();
-    this.composer?.focus();
   }
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { TranslateService } from '@ngx-translate/core';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 
 export interface CodeLanguage {
@@ -59,6 +60,12 @@ const FILE_LANGUAGES: Record<string, CodeLanguage> = {
   conf: {lang: 'text', label: 'Config', icon: 'description'},
   env: {lang: 'shell', label: 'Env', icon: 'description'}
 };
+
+const LABEL_KEYS: Record<string, string> = {Terminal: 'terminal', Log: 'log', Diff: 'diff', Text: 'text', Config: 'config'};
+
+function shownLabel(label: string, translate: TranslateService): string {
+  return LABEL_KEYS[label] ? translate.instant('ai-assistant.code.label.' + LABEL_KEYS[label]) : label;
+}
 
 export function fileLanguage(name: string): CodeLanguage {
   const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
@@ -227,7 +234,7 @@ function decorate(pre: HTMLElement, translate: TranslateService, copy: (text: st
   if (language || folds) {
     const head = element('div', 'tb-codeblock-head');
     const label = element('span', 'tb-codeblock-label');
-    label.textContent = language?.label ?? translate.instant('ai-assistant.code.script');
+    label.textContent = language ? shownLabel(language.label, translate) : translate.instant('ai-assistant.code.script');
     if (folds) {
       const toggle = element('button', 'tb-codefold') as HTMLButtonElement;
       toggle.type = 'button';
@@ -299,19 +306,11 @@ function listenToGroups(): void {
 }
 
 export function codeTabGroup(group: string): string | null {
-  try {
-    return localStorage.getItem('tb-code-' + group);
-  } catch {
-    return null;
-  }
+  return readStored('tb-code-' + group);
 }
 
 function storeCodeTab(group: string, id: string): void {
-  try {
-    localStorage.setItem('tb-code-' + group, id);
-  } catch {
-    return;
-  }
+  writeStored('tb-code-' + group, id);
 }
 
 export function pickCodeTab(group: string, id: string, from: HTMLElement = document.body): void {

@@ -1,6 +1,5 @@
-// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
-// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -39,7 +38,7 @@ import { GetStartedSysAdminHomeComponent } from '@home/pages/home-page/component
 import { SystemStatusHomeComponent } from '@home/pages/home-page/components/system-status-home.component';
 import { LicenseHomeComponent } from '@home/pages/home-page/components/license-home.component';
 import { InstallItemsHomeComponent } from '@home/pages/home-page/components/install-items-home.component';
-import { AiModule } from '@home/components/ai/ai.module';
+import { AiComposerModule } from '@home/components/ai/ai-composer.module';
 
 @NgModule({
   declarations:
@@ -80,7 +79,7 @@ import { AiModule } from '@home/components/ai/ai.module';
     CommonModule,
     SharedModule,
     HomeComponentsModule,
-    AiModule,
+    AiComposerModule,
     HomePageRoutingModule
   ]
 })

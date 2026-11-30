@@ -4,11 +4,11 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, Eleme
 import { DomSanitizer } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
-import { aiEntityKind } from '@home/components/ai/ai-action.models';
+import { aiEntityKind, aiThingWord } from '@home/components/ai/ai-action.models';
 import { aiFactParts, AiRecordFact, AiRecordView } from '@home/components/ai/ai-record.models';
 import { AiCardAction } from '@home/components/ai/ai-card-actions.component';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
-import { EntityType, entityTypeTranslations } from '@shared/models/entity-type.models';
+import { EntityType } from '@shared/models/entity-type.models';
 
 const TIGHT_WIDTH = 400;
 
@@ -81,11 +81,11 @@ export function aiWidgetThumb(): string {
         </div>
         <span class="tb-rec-side">
           @if (rec.hub) {
-            <span class="tb-state hub" [matTooltip]="'ai-assistant.detail.on-iot-hub' | translate" matTooltipPosition="above">
+            <span class="tb-ai-state hub" [matTooltip]="'ai-assistant.detail.on-iot-hub' | translate" matTooltipPosition="above">
               <mat-icon class="tb-mat-16" aria-hidden="true">hub</mat-icon>IoT Hub
             </span>
           } @else if (rec.alarm; as current) {
-            <span [class]="'tb-state sev ' + (current.cleared ? 'cleared' : current.severity.toLowerCase())"
+            <span [class]="'tb-ai-state sev ' + (current.cleared ? 'cleared' : current.severity.toLowerCase())"
                   [matTooltip]="current.tip" matTooltipPosition="above" [attr.aria-label]="current.tip">
               <tb-ai-sev-mark [severity]="current.severity"></tb-ai-sev-mark>{{ (current.cleared ? 'ai-assistant.record.cleared' : 'alarm.severity-' + current.severity.toLowerCase()) | translate }}
               @if (current.acknowledged) {
@@ -93,7 +93,7 @@ export function aiWidgetThumb(): string {
               }
             </span>
           } @else if (rec.state; as current) {
-            <span [class]="'tb-state ' + current.tone"><i></i>{{ current.label }}</span>
+            <span [class]="'tb-ai-state ' + current.tone"><i></i>{{ current.label }}</span>
           }
           @switch (primaryAction()) {
             @case ('install') {
@@ -124,7 +124,7 @@ export function aiWidgetThumb(): string {
             <p class="tb-rec-note">{{ note() }}</p>
           }
           @if (facts().length) {
-            <dl class="tb-facts tb-rec-facts">
+            <dl class="tb-ai-facts tb-rec-facts">
               @for (fact of facts(); track $index) {
                 <dt>{{ fact.label }}</dt>
                 <dd>@for (part of parts(fact); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}</dd>
@@ -226,12 +226,11 @@ export class AiRecordCardComponent {
   private typeWord(): string {
     const view = this.view();
     if (view.alarmRule) {
-      return this.translate.instant('ai-assistant.review.type.ALARM_RULE').toLowerCase();
+      return this.translate.instant('ai-assistant.detail.thing.alarm-rule');
     }
     if (view.entityType === 'SCADA_SYMBOL') {
       return this.translate.instant('ai-assistant.review.type.SCADA_SYMBOL');
     }
-    const key = entityTypeTranslations.get(view.entityType as EntityType)?.type;
-    return key ? this.translate.instant(key).toLowerCase() : this.translate.instant('ai-assistant.record.entity');
+    return aiThingWord(this.translate, view.entityType, 'ai-assistant.record.entity');
   }
 }

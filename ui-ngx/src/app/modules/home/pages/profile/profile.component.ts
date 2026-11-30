@@ -22,7 +22,7 @@ import { UnitService } from '@core/services/unit.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { filter, switchMap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -51,8 +51,7 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
               private aiAssistantPanelService: AiAssistantPanelService,
             ) {
     super(store);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'PROFILE' && !this.profile?.dirty),
+    this.aiAssistantPanelService.customizationReload$('PROFILE', () => !this.profile?.dirty).pipe(
       switchMap(() => this.userService.getUser(this.user.id.id, {ignoreLoading: true})),
       takeUntilDestroyed()
     ).subscribe(user => this.userLoaded(user));

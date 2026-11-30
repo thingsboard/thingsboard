@@ -6,15 +6,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { EntityType, entityTypeTranslations, baseDetailsPageByEntityType } from '@shared/models/entity-type.models';
+import { EntityType, baseDetailsPageByEntityType } from '@shared/models/entity-type.models';
 import { EntityService } from '@core/http/entity.service';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { AiRecordLoaderService } from '@home/components/ai/ai-record-loader.service';
 import { AiRecordView } from '@home/components/ai/ai-record.models';
 import { getEntityDetailsPageURL } from '@core/utils';
-import { aiEntityKind } from '@home/components/ai/ai-action.models';
+import { aiEntityKind, aiJoinWords, aiThingWord, isAiWordList } from '@home/components/ai/ai-action.models';
 import { codeTabsBlock, decorateCodeBlocks } from '@home/components/ai/ai-code-block';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import {
   AiDetailBlock,
   AiDetailEntity,
@@ -30,22 +31,9 @@ const FETCHED = new Set<string>([
   EntityType.ASSET_PROFILE, EntityType.ENTITY_VIEW, EntityType.EDGE, EntityType.RULE_CHAIN
 ]);
 
-const THINGS: Record<string, string> = {
-  DASHBOARD_WIDGET: 'widget',
-  DASHBOARD_STATE: 'state',
-  DASHBOARD_ENTITY_ALIAS: 'alias',
-  DASHBOARD_FILTER: 'filter',
-  ALARM_RULE: 'alarm-rule',
-  CALCULATED_FIELD: 'calculated-field',
-  NOTIFICATION_RULE: 'notification-rule',
-  NOTIFICATION_TARGET: 'notification-target',
-  NOTIFICATION_TEMPLATE: 'notification-template'
-};
-
 const MAX_HUB = 50;
 
 const PROTOCOL_KEY = 'tb-ai-code-protocol';
-
 
 @Component({
   selector: 'tb-ai-action-detail',
@@ -148,16 +136,28 @@ export class AiActionDetailComponent {
   say(text: AiDetailText): string {
     const params: Record<string, string | number> = {};
     for (const [key, value] of Object.entries(text.params ?? {})) {
-      params[key] = typeof value === 'object' ? this.entityText(value) : typeof value === 'string' && value.startsWith('ai-assistant.') ? this.translate.instant(value) : value;
+      params[key] = isAiWordList(value) ? aiJoinWords(this.translate, value)
+        : typeof value === 'object' ? this.entityText(value) : typeof value === 'string' && value.startsWith('ai-assistant.') ? this.translate.instant(value) : value;
     }
     return this.translate.instant(text.key, params);
+  }
+
+  codeLabel(label: string): string {
+    return label.startsWith('ai-assistant.') ? this.translate.instant(label) : label;
   }
 
   label(fact: AiDetailFact): string {
     return fact.raw ? fact.label : this.translate.instant(fact.label);
   }
 
+  rowText(row: string | AiDetailText): string {
+    return typeof row === 'string' ? row : this.say(row);
+  }
+
   factValue(fact: AiDetailFact): string {
+    if (fact.say) {
+      return this.say(fact.say);
+    }
     if (fact.entity) {
       return this.nameOf(fact.entity) ?? fact.entity.id ?? '—';
     }
@@ -201,18 +201,11 @@ export class AiActionDetailComponent {
   }
 
   private rememberedTab(): string | null {
-    try {
-      return localStorage.getItem(PROTOCOL_KEY);
-    } catch {
-      return null;
-    }
+    return readStored(PROTOCOL_KEY);
   }
 
   private rememberTab(label: string): void {
-    try {
-      localStorage.setItem(PROTOCOL_KEY, label);
-    } catch {
-    }
+    writeStored(PROTOCOL_KEY, label);
   }
 
   private entityText(entity: AiDetailEntity): string {
@@ -224,11 +217,7 @@ export class AiActionDetailComponent {
   }
 
   private typeWord(entityType?: string): string {
-    if (entityType && THINGS[entityType]) {
-      return this.translate.instant('ai-assistant.detail.thing.' + THINGS[entityType]);
-    }
-    const key = entityType ? entityTypeTranslations.get(entityType as EntityType)?.type : undefined;
-    return key ? this.translate.instant(key).toLocaleLowerCase() : this.translate.instant('ai-assistant.detail.thing.entity');
+    return aiThingWord(this.translate, entityType, 'ai-assistant.detail.thing.entity');
   }
 
   private nameOf(entity: AiDetailEntity): string | undefined {
@@ -246,7 +235,7 @@ export class AiActionDetailComponent {
         wanted.set(entity.id, entity.entityType);
       }
     };
-    Object.values(view.hood?.params ?? {}).forEach(value => typeof value === 'object' && want(value));
+    Object.values(view.hood?.params ?? {}).forEach(value => typeof value === 'object' && !isAiWordList(value) && want(value));
     view.blocks.forEach(block => block.type === 'facts' && block.rows.forEach(fact => want(fact.entity)));
     if (!wanted.size) {
       return;

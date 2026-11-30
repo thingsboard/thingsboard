@@ -4,6 +4,7 @@ import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-cre
 import { aiClientOs, aiPageView, isAiTitledView } from '@shared/models/ai-chat.models';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -65,7 +66,7 @@ import {
   ToolFinished,
   ToolStarted
 } from '@shared/models/ai-chat.models';
-import { aiActionWords, aiQuestionsOf, AiPlanStep, AiSpinKind, AiWorkMoment, AiWorkState, aiTurnPrompts, isHiddenAiAction, isKitCardTool, ASK_USER_TOOL } from '@home/components/ai/ai-action.models';
+import { aiActionText, aiActionWords, aiQuestionsOf, AiPlanStep, AiSpinKind, AiWorkMoment, AiWorkState, aiTurnPrompts, isHiddenAiAction, isKitCardTool, ASK_USER_TOOL } from '@home/components/ai/ai-action.models';
 import { AiPlanRun } from '@home/components/ai/ai-plan.component';
 import { AiFile, aiFileMark, aiFileName, aiFileOf, downloadAiFile, downloadAiFileAsPng, WRITE_FILE_TOOL } from '@home/components/ai/ai-file.models';
 import { AiFileBodyComponent, AiFileMarks, AiFileSaver } from '@home/components/ai/ai-file-body.component';
@@ -75,6 +76,8 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { EntityType } from '@shared/models/entity-type.models';
 import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { AiChatTitleComponent } from '@home/components/ai/ai-chat-title.component';
+import { readStored, writeStored } from '@core/local-storage/stored';
+import { AiAnswerFeedback, aiRateAnswer, aiReportAnswer, aiTrackLogScroll } from '@home/components/ai/ai-chat-session';
 import { AiPromptInputComponent } from '@home/components/ai/ai-prompt-input.component';
 
 const PROGRESS_TOOLS = new Set(['wait_agent_operation']);
@@ -88,6 +91,7 @@ interface AiGetStartedExample {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-chat',
   templateUrl: './ai-chat.component.html',
   styleUrls: ['./ai-chat.component.scss'],
@@ -104,7 +108,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private static readonly RESUME_ATTEMPTS = 4;
   private static readonly RESUME_DELAY_MS = 2000;
-  private static readonly END_IN_VIEW = 160;
   private static readonly NOTICE_MS = 6000;
   private static readonly RECENT_CHATS = 5;
 
@@ -178,8 +181,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
   historyLoading = signal(false);
 
   completedExecutions = signal<Record<string, ToolExecutionResult>>({});
-
-
 
   chat = computed(() => {
     const id = this.chatId();
@@ -269,19 +270,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
   readonly fileSaver: AiFileSaver = content => this.saveFile(content);
 
   private static stored(key: string): string | null {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
+    return readStored(key);
   }
 
   private static store(key: string, value: string): void {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      return;
-    }
+    writeStored(key, value);
   }
 
   fileDark(file: AiFile): boolean {
@@ -328,11 +321,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private fileCopiedTimer: ReturnType<typeof setTimeout>;
 
   private static storedFileWrap(): boolean {
-    try {
-      return localStorage.getItem(AiChatComponent.FILE_WRAP_KEY) === 'true';
-    } catch {
-      return false;
-    }
+    return readStored(AiChatComponent.FILE_WRAP_KEY) === 'true';
   }
 
   autoApprove = computed(() => this.chatId() ? !!this.chat()?.autoApprove : this.newChatAutoApprove());
@@ -372,7 +361,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         message.from === 'ACTION' && message.data.status === 'RUNNING');
       if (running.length) {
         const words = aiActionWords(running[0].data.tool, running[0].data.arguments);
-        return {mode: 'work', kind: words.kind, label: this.translate.instant(words.key + '.run', words.params), count: 0};
+        return {mode: 'work', kind: words.kind, label: aiActionText(this.translate, words, 'run'), count: 0};
       }
       const work = this.work();
       return {mode: 'work', kind: 'think', label: work ? this.translate.instant('ai-assistant.work.' + work.moment) : '', count: 0};
@@ -647,11 +636,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   toggleFileWrap(): void {
     this.fileWrap.update(wrap => !wrap);
-    try {
-      localStorage.setItem(AiChatComponent.FILE_WRAP_KEY, String(this.fileWrap()));
-    } catch {
-      return;
-    }
+    writeStored(AiChatComponent.FILE_WRAP_KEY, String(this.fileWrap()));
   }
 
   copyFile(file: AiFile): void {
@@ -772,33 +757,24 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   onRate(event: AnswerRatingEvent): void {
     const answer = this.answerAt(event.index);
-    if (!answer) {
-      return;
+    if (answer) {
+      aiRateAnswer(event, answer.rating, this.answerFeedback(answer));
     }
-    const before = answer.rating;
-    const rating = event.rating === 'NONE' ? undefined : event.rating;
-    this.patchAnswer(answer, {rating});
-    this.chats.sendFeedback(this.chatId(), {answer: answer.content, rating: event.rating}).subscribe({
-      error: () => {
-        this.patchAnswer(answer, {rating: before});
-        this.showErrorToast(this.translate.instant('ai-assistant.feedback.failed'));
-      }
-    });
   }
 
   onReport(event: AnswerReportEvent): void {
     const answer = this.answerAt(event.index);
-    if (!answer) {
-      return;
+    if (answer) {
+      aiReportAnswer(event, this.answerFeedback(answer), () => this.showToast(this.translate.instant('ai-assistant.feedback.thanks'), 'success'));
     }
-    this.patchAnswer(answer, {reported: true});
-    this.chats.sendFeedback(this.chatId(), {answer: answer.content, problem: event.problem, comment: event.comment}).subscribe({
-      next: () => this.showToast(this.translate.instant('ai-assistant.feedback.thanks'), 'success'),
-      error: () => {
-        this.patchAnswer(answer, {reported: false});
-        this.showErrorToast(this.translate.instant('ai-assistant.feedback.failed'));
-      }
-    });
+  }
+
+  private answerFeedback(answer: GeneralChatMessage): AiAnswerFeedback {
+    return {
+      patch: patch => this.patchAnswer(answer, patch),
+      send: feedback => this.chats.sendFeedback(this.chatId(), {answer: answer.content, ...feedback}),
+      failed: () => this.showErrorToast(this.translate.instant('ai-assistant.feedback.failed'))
+    };
   }
 
   private answerAt(index: number): GeneralChatMessage | null {
@@ -1048,7 +1024,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private handleChatEvent(event: ChatEvent): Observable<ChatEvent> {
-    if (event.event !== 'error' && event.event !== 'chatTitleGenerated') {
+    if (event.event && event.event !== 'error' && event.event !== 'chatTitleGenerated') {
       this.freshChatId = null;
     }
     switch (event.event) {
@@ -1132,18 +1108,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   onLogScroll(area: HTMLElement): void {
-    const scrolled = area.scrollTop > 0;
-    if (scrolled !== this.scrolled()) {
-      this.scrolled.set(scrolled);
-    }
-    const atEnd = area.scrollHeight - area.scrollTop - area.clientHeight < AiChatComponent.END_IN_VIEW;
-    if (atEnd !== this.atEnd()) {
-      this.atEnd.set(atEnd);
-    }
-    if (atEnd) {
-      this.newTurns.set(0);
-      this.seenMessages = this.messages().length;
-    }
+    aiTrackLogScroll(area, {scrolled: this.scrolled, atEnd: this.atEnd, newTurns: this.newTurns}, () => this.seenMessages = this.messages().length);
   }
 
   goToEnd(area: HTMLElement): void {
@@ -1231,8 +1196,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private thinkingHeadline(data: {headline?: string; tool?: string; arguments?: unknown} | undefined): string | undefined {
     if (data?.tool) {
-      const words = aiActionWords(data.tool, data.arguments);
-      return this.translate.instant(words.key + '.run', words.params);
+      return aiActionText(this.translate, aiActionWords(data.tool, data.arguments), 'run');
     }
     return data?.headline;
   }

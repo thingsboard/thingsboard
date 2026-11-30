@@ -10,6 +10,7 @@ import { NotificationService } from '@core/http/notification.service';
 import { Authority } from '@shared/models/authority.enum';
 import { EntityType, entityTypeTranslations } from '@shared/models/entity-type.models';
 import { AddonType, SubscriptionEntry, subscriptionEntryToEntityType } from '@shared/models/subscription.models';
+import { writeStored } from '@core/local-storage/stored';
 import { AiPlatformLimit } from '@shared/models/ai-chat.models';
 
 type RequestState = 'idle' | 'sending' | 'sent' | 'failed';
@@ -170,10 +171,6 @@ export class AiLimitOutComponent {
     if (!key) {
       return;
     }
-    try {
-      localStorage.setItem(key, key === WL_REQUESTED_STORAGE_KEY || key === PE_PACK_REQUESTED_STORAGE_KEY ? JSON.stringify(true) : 'sent');
-    } catch {
-      return;
-    }
+    writeStored(key, key === WL_REQUESTED_STORAGE_KEY || key === PE_PACK_REQUESTED_STORAGE_KEY ? JSON.stringify(true) : 'sent');
   }
 }

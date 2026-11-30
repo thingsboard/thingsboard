@@ -38,6 +38,7 @@ import {
   QuickLinkView,
   quickWebLinkId
 } from '@home/pages/home-page/quick-links.models';
+import { homeToast } from '@home/pages/home-page/home-list.models';
 import {
   QuickLinkDialogComponent,
   QuickLinkDialogData
@@ -217,13 +218,6 @@ export class QuickLinksHomeComponent {
   }
 
   private toastConfig(message: string) {
-    return {
-      message,
-      type: 'info' as const,
-      duration: 4000,
-      horizontalPosition: 'right' as const,
-      verticalPosition: 'bottom' as const,
-      panelClass: 'tb-home-toast'
-    };
+    return homeToast(message);
   }
 }

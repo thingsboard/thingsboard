@@ -31,7 +31,7 @@
                 <span class="tb-gs-head-t">{{ 'home.get-started.' + step.key + '.title' | translate }}</span>
               </div>
               <p>{{ 'home.get-started.' + step.key + '.text' | translate }}
-                <a class="tb-gs-guide" [href]="docUrl(step)" target="_blank" rel="noopener">{{ 'home.get-started.guide' | translate }}<mat-icon aria-hidden="true">north_east</mat-icon><span class="tb-home-sr-only">{{ 'home.dashboards.opens-new-tab' | translate }}</span></a>
+                <a class="tb-gs-guide" [href]="docUrl(step)" target="_blank" rel="noopener">{{ 'home.get-started.guide' | translate }}<mat-icon aria-hidden="true">north_east</mat-icon><span class="tb-ai-sr-only">{{ 'home.dashboards.opens-new-tab' | translate }}</span></a>
               </p>
               @if (step.code) {
                 <div class="tb-gs-code"><pre><code class="language-bash">{{ step.code }}</code></pre></div>

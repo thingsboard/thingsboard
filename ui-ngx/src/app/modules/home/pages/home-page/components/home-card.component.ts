@@ -6,9 +6,8 @@ import { ToastNotificationService } from '@core/services/toast-notification.serv
 import { TranslateService } from '@ngx-translate/core';
 import { AppState } from '@core/core.state';
 import { ActionPreferencesUpdateHomeCards } from '@core/auth/auth.actions';
+import { homeToast } from '@home/pages/home-page/home-list.models';
 import { HomeCardDefinition } from '@home/pages/home-page/home-cards.models';
-
-const UNDO_MS = 6000;
 
 @Component({
   selector: 'tb-home-card',
@@ -74,15 +73,9 @@ export class HomeCardComponent {
     const id = this.card().id;
     const name = this.translate.instant(this.card().name);
     this.store.dispatch(new ActionPreferencesUpdateHomeCards({[id]: false}));
-    this.toast.dispatchNotification({
-      message: this.translate.instant('home.customize.hidden', {name}),
-      type: 'info',
-      duration: UNDO_MS,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast',
-      actionLabel: this.translate.instant('home.customize.undo'),
-      onAction: () => this.store.dispatch(new ActionPreferencesUpdateHomeCards({[id]: true}))
-    });
+    this.toast.dispatchNotification(homeToast(this.translate.instant('home.customize.hidden', {name}), {
+      label: this.translate.instant('home.customize.undo'),
+      action: () => this.store.dispatch(new ActionPreferencesUpdateHomeCards({[id]: true}))
+    }));
   }
 }

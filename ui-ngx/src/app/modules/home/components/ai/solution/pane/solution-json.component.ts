@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, computed, effect, EventEmitter, input, Output, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, EventEmitter, input, Output, viewChild } from '@angular/core';
 import { AiFile, aiFileOf } from '@home/components/ai/ai-file.models';
 import { AiFileBodyComponent, AiFileSaver } from '@home/components/ai/ai-file-body.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-json',
   templateUrl: './solution-json.component.html',
   styleUrls: ['./solution-json.component.scss'],
@@ -16,13 +17,9 @@ export class SolutionJsonComponent {
 
   fileName = input('solution.json');
 
-  draftId = input('');
-
   wrap = input(false);
 
   whitespace = input(false);
-
-  @Output() editingChange = new EventEmitter<boolean>();
 
   @Output() applied = new EventEmitter<unknown>();
 
@@ -30,7 +27,7 @@ export class SolutionJsonComponent {
 
   body = viewChild.required(AiFileBodyComponent);
 
-  file = computed<AiFile>(() => aiFileOf('solution-json:' + this.draftId() + ':' + this.fileName(),
+  file = computed<AiFile>(() => aiFileOf('solution-json::' + this.fileName(),
     {name: this.fileName(), content: JSON.stringify(this.value() ?? null, null, 2) + '\n'}));
 
   error = computed(() => {
@@ -54,11 +51,6 @@ export class SolutionJsonComponent {
       return Promise.resolve(false);
     }
   };
-
-  private editingEffect = effect(() => {
-    const editing = this.body().editing();
-    untracked(() => this.editingChange.emit(editing));
-  });
 
   text(): string {
     const body = this.body();

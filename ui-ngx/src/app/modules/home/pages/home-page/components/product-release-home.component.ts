@@ -4,9 +4,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslateService } from '@ngx-translate/core';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
 import { UpdateMessage } from '@shared/models/settings.models';
+import { homeToast } from '@home/pages/home-page/home-list.models';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
-
-const UNDO_MS = 6000;
 
 @Component({
   selector: 'tb-product-release-home',
@@ -35,15 +34,9 @@ export class ProductReleaseHomeComponent {
   hide(): void {
     const version = this.update().latestVersion;
     this.sysAdminHome.setHiddenRelease(version);
-    this.toast.dispatchNotification({
-      message: this.translate.instant('home.release.hidden', {version}),
-      type: 'info',
-      duration: UNDO_MS,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast',
-      actionLabel: this.translate.instant('home.customize.undo'),
-      onAction: () => this.sysAdminHome.setHiddenRelease(null)
-    });
+    this.toast.dispatchNotification(homeToast(this.translate.instant('home.release.hidden', {version}), {
+      label: this.translate.instant('home.customize.undo'),
+      action: () => this.sysAdminHome.setHiddenRelease(null)
+    }));
   }
 }

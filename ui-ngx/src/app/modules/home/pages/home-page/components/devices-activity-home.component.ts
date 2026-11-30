@@ -25,7 +25,7 @@ import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service'
 import { EntityDataCmd, IntervalType, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
 import { AliasFilterType } from '@shared/models/alias.models';
 import { EntityKeyType } from '@shared/models/query/query.models';
-import { AggregationType } from '@shared/models/time/time.models';
+import { AggregationType, DAY } from '@shared/models/time/time.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { ECharts, echartsModule, EChartsOption } from '@home/components/widget/lib/chart/echarts-widget.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
@@ -34,7 +34,6 @@ import { homeChartHoverSymbol, homeChartTooltipHtml, homeChartTooltipOptions } f
 
 type ActivitySeries = 'devices' | 'messages';
 
-const DAY = 86400000;
 const DAYS = 30;
 const LABEL_STEP = 7;
 const SCALE_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000,

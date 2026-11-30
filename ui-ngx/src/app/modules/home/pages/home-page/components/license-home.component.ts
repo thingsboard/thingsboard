@@ -19,6 +19,7 @@ import {
   usageItemTypeTranslationMap
 } from '@shared/models/subscription.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import {
   LicenseActionsService,
   licenseLimitCritical,
@@ -30,11 +31,7 @@ const LOADING_HEIGHT = 398;
 const HEIGHT_KEY = 'tb-home-license-height';
 
 const storedHeight = (): number => {
-  try {
-    return Number(localStorage.getItem(HEIGHT_KEY)) || LOADING_HEIGHT;
-  } catch {
-    return LOADING_HEIGHT;
-  }
+  return Number(readStored(HEIGHT_KEY)) || LOADING_HEIGHT;
 };
 
 const AGO_REFRESH_MS = 30_000;
@@ -274,11 +271,7 @@ export class LicenseHomeComponent {
     if (!this.info() || !height) {
       return;
     }
-    try {
-      localStorage.setItem(HEIGHT_KEY, String(height));
-    } catch {
-      return;
-    }
+    writeStored(HEIGHT_KEY, String(height));
   }
 
   private limit(info: SubscriptionInfo, itemType: UsageItemType, used: number, max: number, addEnabled: boolean,

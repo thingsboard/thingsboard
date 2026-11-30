@@ -26,7 +26,7 @@ import { Authority } from '@shared/models/authority.enum';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { Subject } from 'rxjs';
-import { filter, switchMap, takeUntil } from 'rxjs/operators';
+import { switchMap, takeUntil } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { DomainSchema, domainSchemaTranslations, } from '@shared/models/oauth2.models';
 import { WINDOW } from '@core/services/window.service';
@@ -149,8 +149,7 @@ export class MailServerComponent extends PageComponent implements OnInit, OnDest
     this.loginProcessingUrl = data.loginProcessingUrl;
     this.initTemplates(data.mailConfigTemplate);
     this.applySettings(data.adminSettings);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'MAIL_SERVER' && !this.mailSettings.dirty),
+    this.aiAssistantPanelService.customizationReload$('MAIL_SERVER', () => !this.mailSettings.dirty).pipe(
       switchMap(() => this.adminService.getAdminSettings<MailServerSettings>('mail', false, {ignoreLoading: true})),
       takeUntil(this.destroy$)
     ).subscribe(settings => {

@@ -75,13 +75,9 @@ export class TranslationTableComponent extends PageComponent implements OnInit, 
     this.sort.active = this.pageLink.sortOrder.property;
     this.sort.direction = (this.pageLink.sortOrder.direction).toLowerCase() as SortDirection;
     this.dataSource.loadTranslateInfo(this.pageLink);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
+    this.aiAssistantPanelService.customizationReload$('TRANSLATION').pipe(
       takeUntil(this.destroy$)
-    ).subscribe(event => {
-      if (event.kind === 'TRANSLATION') {
-        this.updateData(true);
-      }
-    });
+    ).subscribe(() => this.updateData(true));
     this.textSearch.valueChanges.pipe(
       debounceTime(150),
       distinctUntilChanged((prev, current) => (this.pageLink.textSearch ?? '') === current.trim()),

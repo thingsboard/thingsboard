@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -38,6 +39,7 @@ interface Section {
 const OPERATIONS: Record<string, string> = {C: 'create', R: 'read', U: 'update', D: 'delete'};
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-overview',
   templateUrl: './solution-overview.component.html',
   styleUrls: ['./solution-pane.scss', './solution-overview.component.scss'],

@@ -4,10 +4,8 @@ import { createNgModule, inject, Injectable, Injector, signal, untracked } from 
 import { Store } from '@ngrx/store';
 import { MatDialog } from '@angular/material/dialog';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState, getCurrentUserSettings } from '@core/auth/auth.selectors';
-import { Authority } from '@shared/models/authority.enum';
+import { getCurrentUserSettings } from '@core/auth/auth.selectors';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { AiChatsService } from '@core/services/ai-chats.service';
 
@@ -34,9 +32,7 @@ export class TourService {
   private offered = false;
 
   aiAvailable(): boolean {
-    const authState = getCurrentAuthState(this.store);
-    return !!authState?.aiEnabled && authState.authUser?.authority === Authority.TENANT_ADMIN
-      && this.userPermissions.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissions.isAiAvailable();
   }
 
   offerWelcome(): void {

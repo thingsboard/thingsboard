@@ -122,7 +122,7 @@
                   </li>
                   <li>
                     <b>{{ 'ai-assistant.cli.setup.accept-folder' | translate }}</b>
-                    <p>{{ 'ai-assistant.cli.setup.accept-before' | translate }}<span class="ai-cli-nb"><code>thingsboard-project</code>.</span>{{ 'ai-assistant.cli.setup.accept-after' | translate }}</p>
+                    <p>@for (part of 'ai-assistant.cli.setup.accept' | tbAiSlots; track $index) {@if (part.slot === 'folder') {<span class="ai-cli-nb"><code>thingsboard-project</code>.</span>} @else {<ng-container>{{ part.text }}</ng-container>}}</p>
                   </li>
                   <li>
                     <b>{{ 'ai-assistant.cli.setup.paste-url' | translate }}</b>
@@ -138,7 +138,7 @@
                   <li>
                     <b>{{ 'ai-assistant.cli.setup.start-agent' | translate }}</b>
                     <p>{{ 'ai-assistant.cli.setup.start-agent-text' | translate }}</p>
-                    <p>{{ 'ai-assistant.cli.setup.both-agents' | translate }}<code>claude</code>{{ 'ai-assistant.cli.setup.both-agents-or' | translate }}<span class="ai-cli-nb"><code>antigravity</code>.</span></p>
+                    <p>@for (part of 'ai-assistant.cli.setup.both-agents' | tbAiSlots; track $index) {@switch (part.slot) {@case ('claude') {<code>claude</code>} @case ('antigravity') {<span class="ai-cli-nb"><code>antigravity</code>.</span>} @default {<ng-container>{{ part.text }}</ng-container>}}}</p>
                     <p>{{ 'ai-assistant.cli.setup.come-back-folder' | translate }}</p>
                     <div class="ai-cli-slot" data-kind="agent-return"></div>
                   </li>
@@ -166,7 +166,7 @@
                   </li>
                   <li>
                     <b>{{ 'ai-assistant.cli.setup.agent-restart' | translate }}</b>
-                    <p>{{ 'ai-assistant.cli.setup.restart-before' | translate }}<code>/exit</code>{{ 'ai-assistant.cli.setup.restart-after' | translate }}</p>
+                    <p>@for (part of 'ai-assistant.cli.setup.restart' | tbAiSlots; track $index) {@if (part.slot === 'exit') {<code>/exit</code>} @else {<ng-container>{{ part.text }}</ng-container>}}</p>
                     <div class="ai-cli-slot" data-kind="agent-restart"></div>
                     <p>{{ 'ai-assistant.cli.setup.come-back' | translate }}</p>
                   </li>

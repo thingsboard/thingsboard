@@ -4,10 +4,11 @@ import { TourService } from '@core/services/tour.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { AiChatService } from '@core/http/ai-chat.service';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   DestroyRef,
+  effect,
   ElementRef,
   HostListener,
   inject,
@@ -52,6 +53,7 @@ export interface AiChatsGroup {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-assistant',
   templateUrl: './ai-assistant.component.html',
   styleUrls: ['./ai-assistant.component.scss'],

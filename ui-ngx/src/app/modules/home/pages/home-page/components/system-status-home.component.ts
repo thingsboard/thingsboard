@@ -20,7 +20,7 @@ import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service'
 import { EntityDataCmd, IntervalType, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
 import { AliasFilterType } from '@shared/models/alias.models';
 import { EntityKeyType } from '@shared/models/query/query.models';
-import { AggregationType } from '@shared/models/time/time.models';
+import { AggregationType, HOUR, MINUTE } from '@shared/models/time/time.models';
 import { UpdateMessage } from '@shared/models/settings.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { ECharts, echartsModule, EChartsOption } from '@home/components/widget/lib/chart/echarts-widget.models';
@@ -65,8 +65,6 @@ const METRICS: MetricConfig[] = [
 
 const SERVICE_KEYS: Record<SystemMetric, 'cpuUsage' | 'memoryUsage' | 'discUsage'> = {cpu: 'cpuUsage', ram: 'memoryUsage', disk: 'discUsage'};
 const LATEST_KEYS = ['clusterMode', 'clusterSystemData', 'cpuUsage', 'cpuCount', 'memoryUsage', 'totalMemory', 'discUsage', 'totalDiscSpace'];
-const HOUR = 3600000;
-const MINUTE = 60000;
 const LABEL_STEP = 15 * MINUTE;
 const LOADING_HEIGHT = 304;
 const SERVICES_PREVIEW = 8;
@@ -205,7 +203,7 @@ export class SystemStatusHomeComponent {
     const name = this.metricName(worst.metric);
     const value = Math.round(worst.value);
     const title = worst.services.length
-      ? this.translate.instant('home.system.at-on', {name, value, services: worst.services.join(this.translate.instant('home.system.and'))})
+      ? this.translate.instant('home.system.at-on', {name, value, services: worst.services.reduce((first, second) => this.translate.instant('home.system.and', {first, second}))})
       : this.translate.instant('home.system.at', {name, value});
     return {level: worst.level, title, text: this.levelText(worst.metric, worst.level).replace(/^[^.]+\.\s*/, '')};
   });

@@ -18,7 +18,7 @@ import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { ActivatedRoute } from '@angular/router';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { filter, switchMap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-mobile-qr-code-widget',
@@ -60,8 +60,7 @@ export class MobileQrCodeWidgetSettingsComponent extends PageComponent implement
               private route: ActivatedRoute,
               private aiAssistantPanelService: AiAssistantPanelService) {
     super(store);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'MOBILE_QR_CODE' && !this.mobileAppSettingsForm.dirty),
+    this.aiAssistantPanelService.customizationReload$('MOBILE_QR_CODE', () => !this.mobileAppSettingsForm.dirty).pipe(
       switchMap(() => this.mobileAppService.getMobileAppSettings({ignoreLoading: true})),
       takeUntilDestroyed()
     ).subscribe(settings => {

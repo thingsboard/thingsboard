@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { AiQuestion } from '@shared/models/solution-creator.models';
+import { TranslateService } from '@ngx-translate/core';
 
 export type { AiAction, AiActionStatus } from '@shared/models/ai-chat.models';
 
@@ -8,7 +9,7 @@ export type AiSpinKind = 'think' | 'gen' | 'install' | 'listen' | 'stop';
 
 export interface AiActionWords {
   key: string;
-  params?: Record<string, string>;
+  params?: Record<string, string | AiWordList>;
   kind: AiSpinKind;
 }
 
@@ -560,22 +561,67 @@ export function aiPromptsOf(args: unknown): AiPrompt[] {
     .slice(0, MAX_PROMPTS);
 }
 
-export const WIDGET_PART_WORDS: Record<string, string> = {
-  html: 'HTML', css: 'CSS', js: 'JavaScript', resources: 'resources', settingsForm: 'settings form',
-  dataKeySettingsForm: 'data key settings form', latestDataKeySettingsForm: 'latest data key settings form', defaultConfig: 'default configuration'
+const ALARM_UPDATE_ACTIONS = ['acknowledge', 'assign', 'clear', 'comment', 'unassign'];
+
+export const alarmUpdateAction = (action: unknown): string => {
+  const name = String(action ?? '').toLowerCase();
+  return ALARM_UPDATE_ACTIONS.includes(name) ? name : 'other';
 };
 
-export const SCADA_SYMBOL_PART_WORDS: Record<string, string> = {
-  svg: 'SVG', metadata: 'metadata', functions: 'functions', behavior: 'behaviors', properties: 'properties'
+const PART_WORDS = new Set(['html', 'css', 'js', 'resources', 'settingsForm', 'dataKeySettingsForm', 'latestDataKeySettingsForm',
+  'defaultConfig', 'svg', 'metadata', 'functions', 'behavior', 'properties']);
+
+export interface AiWordList {
+  words: string[];
+  commas?: boolean;
+}
+
+export const aiPartWord = (part: string): string => PART_WORDS.has(part) ? 'ai-assistant.part.' + part : part;
+
+export const aiPartTitle = (part: string): string => PART_WORDS.has(part) ? 'ai-assistant.part-title.' + part : part.charAt(0).toUpperCase() + part.slice(1);
+
+export const aiWordList = (words: string[], commas = false): AiWordList => commas ? {words, commas} : {words};
+
+export const isAiWordList = (value: unknown): value is AiWordList => !!value && typeof value === 'object' && Array.isArray((value as AiWordList).words);
+
+export function aiJoinWords(translate: TranslateService, list: AiWordList): string {
+  const said = list.words.map(word => word.startsWith('ai-assistant.') ? translate.instant(word) as string : word);
+  if (said.length < 2) {
+    return said.join('');
+  }
+  const more = (first: string, rest: string) => translate.instant('ai-assistant.list.more', {first, rest}) as string;
+  const last = list.commas ? more(said[said.length - 2], said[said.length - 1])
+    : translate.instant('ai-assistant.list.pair', {first: said[said.length - 2], second: said[said.length - 1]}) as string;
+  return said.slice(0, -2).reduceRight((rest, first) => more(first, rest), last);
+}
+
+const THING_KEYS: Record<string, string> = {
+  DASHBOARD_WIDGET: 'widget',
+  DASHBOARD_STATE: 'state',
+  DASHBOARD_ENTITY_ALIAS: 'alias',
+  DASHBOARD_FILTER: 'filter'
 };
+
+export function aiThingWord(translate: TranslateService, entityType: string | undefined, fallback: string): string {
+  if (!entityType) {
+    return translate.instant(fallback);
+  }
+  const key = 'ai-assistant.detail.thing.' + (THING_KEYS[entityType] ?? entityType.toLowerCase().replace(/_/g, '-'));
+  const word: string = translate.instant(key);
+  return word !== key ? word : translate.instant(fallback);
+}
+
+export function aiActionText(translate: TranslateService, words: AiActionWords, phase: 'run' | 'done'): string {
+  const params: Record<string, string> = {};
+  for (const [key, value] of Object.entries(words.params ?? {})) {
+    params[key] = isAiWordList(value) ? aiJoinWords(translate, value) : value;
+  }
+  return translate.instant(words.key + '.' + phase, params);
+}
 
 export function widgetParts(values: Record<string, any>): string[] {
   const parts = Array.isArray(values.sections) ? values.sections.map(String) : [];
   return parts.length ? parts : typeof values.section === 'string' ? [values.section] : ['overview'];
-}
-
-function joinWords(words: string[]): string {
-  return words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
 }
 
 export function aiActionWords(tool: string, args: unknown): AiActionWords {
@@ -595,13 +641,13 @@ export function aiActionWords(tool: string, args: unknown): AiActionWords {
     case 'read_widget': {
       const parts = widgetParts(values).filter(part => part !== 'overview');
       return parts.length && !parts.includes('all')
-        ? {key: ACTION_PREFIX + 'read-widget-parts', params: {parts: joinWords(parts.map(part => WIDGET_PART_WORDS[part] ?? part))}, kind: 'think'}
+        ? {key: ACTION_PREFIX + 'read-widget-parts', params: {parts: aiWordList(parts.map(aiPartWord))}, kind: 'think'}
         : {key: ACTION_PREFIX + 'read-widget-type', kind: 'think'};
     }
     case 'read_scada_symbol': {
       const parts = widgetParts(values).filter(part => part !== 'overview');
       return parts.length && !parts.includes('all')
-        ? {key: ACTION_PREFIX + 'read-scada-symbol-parts', params: {parts: joinWords(parts.map(part => SCADA_SYMBOL_PART_WORDS[part] ?? part))}, kind: 'think'}
+        ? {key: ACTION_PREFIX + 'read-scada-symbol-parts', params: {parts: aiWordList(parts.map(aiPartWord))}, kind: 'think'}
         : {key: ACTION_PREFIX + 'read-scada-symbol', kind: 'think'};
     }
     case 'read_report_template':
@@ -609,7 +655,7 @@ export function aiActionWords(tool: string, args: unknown): AiActionWords {
     case 'search_entities':
       return {key: ACTION_PREFIX + searchedWords(values), kind: 'think'};
     case 'update_alarms':
-      return {key: ACTION_PREFIX + 'update-alarms.' + String(values.action ?? 'other').toLowerCase(), kind: 'think'};
+      return {key: ACTION_PREFIX + 'update-alarms.' + alarmUpdateAction(values.action), kind: 'think'};
     case 'read_timeseries':
       return {key: ACTION_PREFIX + telemetryWords(values), kind: 'think'};
     case 'delete':
@@ -624,36 +670,22 @@ export function aiActionWords(tool: string, args: unknown): AiActionWords {
   return {key: ACTION_PREFIX + (TOOL_WORDS[tool] ?? 'other'), kind: 'think'};
 }
 
-export function aiActionDuration(ms: number): string {
+export function aiActionDuration(translate: TranslateService, ms: number): string {
   if (ms < 1000) {
-    return `${Math.max(Math.round(ms / 100), 1) / 10} s`;
+    return translate.instant('ai-assistant.duration.seconds', {seconds: Math.max(Math.round(ms / 100), 1) / 10});
   }
   const seconds = Math.round(ms / 1000);
   if (seconds < 60) {
-    return `${seconds} s`;
+    return translate.instant('ai-assistant.duration.seconds', {seconds});
   }
   const rest = seconds % 60;
-  return rest ? `${Math.floor(seconds / 60)} min ${rest} s` : `${seconds / 60} min`;
+  return rest ? translate.instant('ai-assistant.duration.minutes-seconds', {minutes: Math.floor(seconds / 60), seconds: rest})
+    : translate.instant('ai-assistant.duration.minutes', {minutes: seconds / 60});
 }
 
 export function aiWorkClock(ms: number): string {
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-export function aiActionDetail(value: unknown): string {
-  if (value === undefined || value === null || value === '') {
-    return '';
-  }
-  if (typeof value === 'string') {
-    try {
-      const parsed = JSON.parse(value);
-      return typeof parsed === 'object' && parsed !== null ? JSON.stringify(parsed, null, 2) : value;
-    } catch {
-      return value;
-    }
-  }
-  return JSON.stringify(value, null, 2);
 }
 
 function hasId(value: unknown): boolean {
@@ -781,8 +813,4 @@ const ENTITY_KINDS: Record<string, AiEntityKind> = {
 
 export function aiEntityKind(entityType: string, alarmRule = false): AiEntityKind {
   return ENTITY_KINDS[alarmRule ? 'ALARM_RULE' : entityType] ?? {icon: 'category', palette: 'solution'};
-}
-
-export function aiEntityIcon(entityType: string, alarmRule = false): string {
-  return aiEntityKind(entityType, alarmRule).icon;
 }

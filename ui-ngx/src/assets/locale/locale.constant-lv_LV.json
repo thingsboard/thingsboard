@@ -109,10 +109,7 @@
   },
   "ai-assistant": {
     "configure-with-ai": "Konfigurēt ar MI",
-    "follow-up-prompt-placeholder": "Atbildēt...",
-    "sub-title": "Es varu palīdzēt jums iestatīt un pārvaldīt jūsu iekārtas, informācijas paneļus, aprēķinātos laukus, trauksmes noteikumus un paziņojumus — vienkārši aprakstiet, kas jums nepieciešams, un par pārējo parūpēšos es.",
     "new-chat": "Jauna saruna",
-    "no-chats": "Vēl nav sarunu",
     "today": "Šodien",
     "yesterday": "Vakardien",
     "last-7-days": "Pēdējās 7 dienas",
@@ -120,16 +117,11 @@
     "delete-chat-title": "Vai tiešām vēlaties dzēst '{{name}}'?",
     "delete-chat-text": "Visi sarunas ziņojumi tiks zaudēti",
     "delete-chat-confirm": "Jā, dzēst",
-    "action-approval-required": "Nepieciešams darbības apstiprinājums",
     "approve": "Apstiprināt",
     "deny": "Noraidīt",
-    "processing": "Apstrādā...",
     "approved": "Pabeigts",
-    "denied": "Noraidīts",
     "error": "Neizdevās",
-    "thinking": "Domāju...",
-    "rename-chat-title": "Pārdēvēt šo sarunu",
-    "main-title": "Sveiki! Es esmu jūsu MI asistents"
+    "thinking": "Domāju..."
   },
   "alarm-rule": {
     "ai-assistant-example-suggest-rules-label": "Ieteikt trauksmes noteikumus",

@@ -4,6 +4,7 @@ import { Params } from '@angular/router';
 import { Authority } from '@shared/models/authority.enum';
 import { DocumentationLink, QUICK_WEB_LINK_PREFIX, QuickLinks } from '@shared/models/user-settings.models';
 import { MenuSection } from '@core/services/menu.models';
+import { guid } from '@core/utils';
 
 export const QUICK_LINKS_MAX = 12;
 
@@ -31,7 +32,7 @@ export type QuickLinkDialogResult = {page: QuickLinkPage} | {web: DocumentationL
 
 export const isQuickWebLinkId = (id: string): boolean => id.startsWith(QUICK_WEB_LINK_PREFIX);
 
-export const quickWebLinkId = (): string => QUICK_WEB_LINK_PREFIX + crypto.randomUUID();
+export const quickWebLinkId = (): string => QUICK_WEB_LINK_PREFIX + guid();
 
 export const defaultQuickLinks = (authority: Authority, docsUrl: string, translate: (key: string) => string): QuickLinks => {
   const web = (id: string, name: string, icon: string, link: string) => ({[QUICK_WEB_LINK_PREFIX + id]: {name, icon, link}});

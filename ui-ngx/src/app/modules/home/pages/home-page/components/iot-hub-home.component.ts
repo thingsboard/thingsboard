@@ -11,6 +11,7 @@ import { ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
 import { MpItemVersionQuery, MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { Direction, SortOrder } from '@shared/models/page/sort-order';
+import { writeStored } from '@core/local-storage/stored';
 import { PageLink } from '@shared/models/page/page-link';
 
 const SHOWN = 8;
@@ -44,11 +45,7 @@ const readSnapshot = (): HubSnapshot | null => {
 
 const writeSnapshot = (snapshot: HubSnapshot): void => {
   lastSnapshot = snapshot;
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot));
-  } catch {
-    return;
-  }
+  writeStored(CACHE_KEY, JSON.stringify(snapshot));
 };
 
 const TEMPLATE_TINTS = ['#e0f2f1,#80cbc4', '#e3f2fd,#90caf9', '#fff3e0,#ffcc80', '#f3e5f5,#ce93d8', '#e8f5e9,#a5d6a7',

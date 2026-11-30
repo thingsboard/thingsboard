@@ -38,8 +38,9 @@ import {
   cliOs,
   CliOs,
   CliWay
-} from '@home/components/ai/ai-cli.models';
-import { cliTerm, CliTerm } from '@home/components/ai/ai-cli-term';
+} from '@home/pages/ai-assistant/cli/ai-cli.models';
+import { writeStored } from '@core/local-storage/stored';
+import { cliTerm, CliTerm } from '@home/pages/ai-assistant/cli/ai-cli-term';
 
 interface CliPicks {
   way?: CliWay;
@@ -239,11 +240,7 @@ export class AiCliGuideComponent {
 
   private savePicks(): void {
     const picks: CliPicks = {way: this.way(), build: this.build()};
-    try {
-      localStorage.setItem(AiCliGuideComponent.PICKS_KEY, JSON.stringify(picks));
-    } catch {
-      return;
-    }
+    writeStored(AiCliGuideComponent.PICKS_KEY, JSON.stringify(picks));
   }
 
   private static readPicks(): CliPicks {

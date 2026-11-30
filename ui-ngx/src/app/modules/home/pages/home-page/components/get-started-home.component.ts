@@ -20,6 +20,7 @@ import { ToastNotificationService } from '@core/services/toast-notification.serv
 import { baseUrl } from '@core/utils';
 import { GettingStarted, HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { homeToast } from '@home/pages/home-page/home-list.models';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 
 export interface GetStartedStep {
@@ -29,8 +30,6 @@ export interface GetStartedStep {
   page?: string;
   code?: string;
 }
-
-const UNDO_MS = 6000;
 
 const sendCommand = (temperature: number): string =>
   `curl -X POST ${baseUrl()}/api/v1/$ACCESS_TOKEN/telemetry \\\n  -H "Content-Type: application/json" \\\n  -d '{"temperature": ${temperature}}'`;
@@ -128,16 +127,10 @@ export class GetStartedHomeComponent {
   startOver(): void {
     const before = this.settings();
     this.save({lastSelectedIndex: 0, maxSelectedIndex: 0});
-    this.toast.dispatchNotification({
-      message: this.translate.instant('home.get-started.started-over'),
-      type: 'info',
-      duration: UNDO_MS,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast',
-      actionLabel: this.translate.instant('home.customize.undo'),
-      onAction: () => this.save(before)
-    });
+    this.toast.dispatchNotification(homeToast(this.translate.instant('home.get-started.started-over'), {
+      label: this.translate.instant('home.customize.undo'),
+      action: () => this.save(before)
+    }));
   }
 
   private save(settings: GettingStarted): void {

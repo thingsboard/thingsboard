@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use '../ai-icon-button' as *;
 :host {
   position: relative;
   width: 100%;
@@ -57,35 +58,7 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
 }
 
 .sol-ib {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tb-ink-54);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
-
-  &:hover {
-    background: rgba(0, 0, 0, 0.06);
-    color: var(--tb-ink);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ai-focus);
-    outline-offset: 1px;
-  }
-
-  .mat-icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
+  @include ai-icon-button($icon: 20px, $tap: false, $relative: false);
 }
 
 .sol-toast {
@@ -519,16 +492,13 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
 .art-pane-foot {
   .warn {
     --mat-button-text-label-text-color: var(--tb-crit);
-    --mdc-text-button-label-text-color: var(--tb-crit);
   }
 
   .sol-foot-stroked.mat-mdc-outlined-button {
     padding: 0 15px;
     background: var(--tb-surface);
     --mat-button-outlined-label-text-color: var(--tb-ink-76);
-    --mdc-outlined-button-label-text-color: var(--tb-ink-76);
     --mat-button-outlined-outline-color: rgba(0, 0, 0, 0.1);
-    --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.1);
   }
 }
 
@@ -545,33 +515,6 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
 
 .sol-spacer {
   flex: 1;
-}
-
-.sol-result {
-  margin: auto;
-  padding: 32px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  color: var(--tb-ink);
-}
-
-.sol-result-pic {
-  color: var(--tb-primary-500);
-  margin-bottom: 8px;
-}
-
-.sol-result-title {
-  font: 500 var(--chat-title)/var(--chat-title-lh) var(--tb-font);
-}
-
-.sol-result-sub {
-  max-width: 420px;
-  font-size: var(--chat-text);
-  line-height: var(--chat-text-lh);
-  color: var(--tb-ink-76);
 }
 
 .sol-failure {

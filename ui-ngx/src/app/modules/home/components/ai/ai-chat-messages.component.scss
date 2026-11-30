@@ -323,10 +323,6 @@
       opacity: 0;
       transform: scale(0.95);
 
-      &.ng-leave {
-        animation: fadeOutScale 0.3s ease-in-out forwards;
-      }
-
       &:before {
         content: "";
         display: block;

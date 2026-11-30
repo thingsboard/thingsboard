@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { computed, DestroyRef, effect, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { defer, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, finalize, map } from 'rxjs/operators';
+import { buffer, debounceTime, distinctUntilChanged, filter, finalize, map } from 'rxjs/operators';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AiAssistantPanelConfig, AiAssistantViewType, AiChatClientContext, aiClientOs, AiChatView, ChatInfo, AiPromptMessage } from '@shared/models/ai-chat.models';
+import { AiAssistantPanelConfig, AiAssistantViewType, AiChatClientContext, aiClientOs, AiChatView, AiPromptMessage } from '@shared/models/ai-chat.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
 import { LocalStorageService } from '@core/local-storage/local-storage.service';
@@ -28,6 +28,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private static readonly WITHOUT_PANEL = ['/home', '/ai-assistant'];
 
   private static readonly OPEN_KEY = 'tb-ai-panel-open';
+  private static readonly RELOAD_DEBOUNCE_MS = 1000;
   private static readonly CHATS_KEY = 'tb-ai-panel-chats';
 
   private _open = signal(AiAssistantPanelService.readSession(AiAssistantPanelService.OPEN_KEY) === 'true');
@@ -55,8 +56,6 @@ export class AiAssistantPanelService implements OnDestroy {
 
   private _sentClientContextByChat = new Map<string, AiChatClientContext>();
 
-  private _chats = signal<ChatInfo[] | null>(null);
-  readonly chats = this._chats.asReadonly();
 
   private _lastChatIdByContext = AiAssistantPanelService.readChats();
 
@@ -148,7 +147,7 @@ export class AiAssistantPanelService implements OnDestroy {
   });
 
   private resetUserState(): void {
-    this._chats.set(null);
+    this._open.set(false);
     this._sentClientContextByChat.clear();
     this._lastChatIdByContext.clear();
     this._carried = null;
@@ -158,6 +157,10 @@ export class AiAssistantPanelService implements OnDestroy {
 
   private _updatedData$ = new Subject<Array<EntityId>>();
   readonly updatedData$ = this._updatedData$.asObservable();
+  readonly updatedDataBatches$: Observable<Array<EntityId>> = this.updatedData$.pipe(
+    buffer(this.updatedData$.pipe(debounceTime(AiAssistantPanelService.RELOAD_DEBOUNCE_MS))),
+    map(batches => batches.flat())
+  );
 
   private _teardownTimer: NodeJS.Timeout;
 
@@ -216,20 +219,7 @@ export class AiAssistantPanelService implements OnDestroy {
     this._open.update(open => !open);
   }
 
-  setChats(chats: ChatInfo[]): void {
-    this._chats.set(chats);
-  }
-
-  addChat(chat: ChatInfo): void {
-    this._chats.update(list => [chat, ...(list ?? [])]);
-  }
-
-  updateChatTitle(chatId: string, title: string): void {
-    this._chats.update(list => list?.map(c => c.id === chatId ? {...c, title} : c) ?? null);
-  }
-
-  removeChat(chatId: string): void {
-    this._chats.update(list => list?.filter(c => c.id !== chatId) ?? null);
+  forgetChat(chatId: string): void {
     this._sentClientContextByChat.delete(chatId);
     for (const [key, id] of this._lastChatIdByContext) {
       if (id === chatId) {
@@ -237,10 +227,6 @@ export class AiAssistantPanelService implements OnDestroy {
       }
     }
     this.storeChats();
-  }
-
-  updateChatAutoApprove(chatId: string, autoApprove: boolean): void {
-    this._chats.update(list => list?.map(c => c.id === chatId ? {...c, autoApprove} : c) ?? null);
   }
 
   takeStoredAutoApproveChats(): string[] {
@@ -442,6 +428,10 @@ export class AiAssistantPanelService implements OnDestroy {
   private _customizationSaved$ = new Subject<AiCustomizationSaved>();
   readonly customizationSaved$ = this._customizationSaved$.asObservable();
 
+  customizationReload$(kind: AiCustomizationSaved['kind'], clean: () => boolean = () => true): Observable<AiCustomizationSaved> {
+    return this.customizationSaved$.pipe(filter(event => event.kind === kind && clean()));
+  }
+
   emitCustomizationSaved(event: AiCustomizationSaved): void {
     this._customizationSaved$.next(event);
   }
@@ -470,7 +460,6 @@ export class AiAssistantPanelService implements OnDestroy {
     this._clientContext.set(null);
     this._viewName.set(null);
     this._sentClientContextByChat.clear();
-    this._chats.set(null);
     this._teardownTimer = setTimeout(() => {
       this._config.set(null);
     });

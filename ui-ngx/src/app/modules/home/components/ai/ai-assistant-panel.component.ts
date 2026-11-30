@@ -5,6 +5,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiChatComponent } from '@home/components/ai/ai-chat.component';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AiAssistantContextService } from '@home/components/ai/ai-assistant-context.service';
 
 @Component({
@@ -130,11 +131,7 @@ export class AiAssistantPanelComponent {
 
   constructor() {
     let stored = 0;
-    try {
-      stored = Number(localStorage.getItem(AiAssistantPanelComponent.WIDTH_KEY)) || 0;
-    } catch {
-      stored = 0;
-    }
+    stored = Number(readStored(AiAssistantPanelComponent.WIDTH_KEY)) || 0;
     this.wanted = stored || this.defaultWidth;
     this.panelWidth = Math.min(this.wanted, this.maxWidth);
     let applied = 0;
@@ -188,15 +185,7 @@ export class AiAssistantPanelComponent {
       if (value <= this.maxWidth) {
         this.panelWidth = value;
       }
-      try {
-        if (value === this.defaultWidth) {
-          localStorage.removeItem(AiAssistantPanelComponent.WIDTH_KEY);
-        } else {
-          localStorage.setItem(AiAssistantPanelComponent.WIDTH_KEY, String(value));
-        }
-      } catch {
-        return;
-      }
+      writeStored(AiAssistantPanelComponent.WIDTH_KEY, value === this.defaultWidth ? null : String(value));
     }
   }
 

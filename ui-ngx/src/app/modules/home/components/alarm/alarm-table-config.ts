@@ -45,7 +45,6 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { getEntityDetailsPageURL, isDefinedAndNotNull, isNotEmptyStr, isUndefinedOrNull } from '@core/utils';
-import { Authority } from '@shared/models/authority.enum';
 import { ChangeDetectorRef, Injector, StaticProvider, ViewContainerRef } from '@angular/core';
 import { ConnectedPosition, Overlay, OverlayConfig, OverlayRef } from '@angular/cdk/overlay';
 import {
@@ -107,8 +106,7 @@ export class AlarmTableConfig extends EntityTableConfig<AlarmInfo, TimePageLink>
 
     this.defaultSortOrder = {property: 'createdTime', direction: Direction.DESC};
 
-    if (this.pageMode && this.authUser.authority === Authority.TENANT_ADMIN &&
-      this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL)) {
+    if (this.pageMode && this.userPermissionsService.isAiAvailable()) {
       this.aiAssistantConfig = {
         view: {
           listView: AiAssistantViewType.ALARM_LIST

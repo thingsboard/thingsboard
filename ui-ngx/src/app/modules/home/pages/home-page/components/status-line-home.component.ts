@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser, selectPersistDeviceStateToTelemetry } from '@core/auth/auth.selectors';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
-import { AlarmCountCmd, EntityCountCmd, EntityDataCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
+import { AlarmCountCmd, EntityDataCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
 import { AliasFilterType } from '@shared/models/alias.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityKeyType, EntityKeyValueType, FilterPredicateType, BooleanOperation, KeyFilter } from '@shared/models/query/query.models';
@@ -20,6 +20,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { FeaturesInfo } from '@shared/models/settings.models';
 import { SubscriptionInfo } from '@shared/models/subscription.models';
 import { of } from 'rxjs';
+import { HomeCountService } from '@home/pages/home-page/home-count.service';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { catchError, take } from 'rxjs/operators';
 
 type StatusKind = 'crit' | 'warn' | 'ok';
@@ -98,6 +100,8 @@ export class StatusLineHomeComponent {
   private readonly customer = this.authority === Authority.CUSTOMER_USER;
   readonly sysAdmin = this.authority === Authority.SYS_ADMIN;
   private readonly homePermissions = inject(HomePermissionsService);
+  private homeCounts = inject(HomeCountService);
+  private destroyRef = inject(DestroyRef);
   private readonly canReadAlarms = !this.sysAdmin && this.homePermissions.canReadAlarms();
   private readonly canReadDevices = !this.sysAdmin && this.homePermissions.canReadEntities(EntityType.DEVICE);
   private readonly devicesLink = this.canReadDevices ? this.homePermissions.entitiesLink(EntityType.DEVICE) : null;
@@ -217,7 +221,7 @@ export class StatusLineHomeComponent {
   }
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.subscribers.forEach(subscriber => subscriber.unsubscribe()));
+    this.destroyRef.onDestroy(() => this.subscribers.forEach(subscriber => subscriber.unsubscribe()));
     effect(() => {
       if (this.resolved()) {
         this.rememberShown(this.parts().length > 0);
@@ -254,19 +258,11 @@ export class StatusLineHomeComponent {
   }
 
   private wasShown(): boolean {
-    try {
-      return localStorage.getItem(this.shownKey) === '1';
-    } catch {
-      return false;
-    }
+    return readStored(this.shownKey) === '1';
   }
 
   private rememberShown(shown: boolean): void {
-    try {
-      localStorage.setItem(this.shownKey, shown ? '1' : '0');
-    } catch {
-      return;
-    }
+    writeStored(this.shownKey, shown ? '1' : '0');
   }
 
   open(part: StatusPart): void {
@@ -355,17 +351,10 @@ export class StatusLineHomeComponent {
   }
 
   private countEntities(target: WritableSignal<number | null>, entityType: EntityType, keyFilters?: KeyFilter[]): void {
-    const cmd = new EntityCountCmd();
-    cmd.query = {
-      entityFilter: {type: AliasFilterType.entityType, entityType},
-      keyFilters
-    };
-    const subscriber = this.subscribe(cmd);
-    subscriber.entityCount$.subscribe(update => target.set(update.count ?? 0));
-    subscriber.subscribe();
+    this.homeCounts.watchEntityCount(entityType, count => target.set(count), this.destroyRef, keyFilters);
   }
 
-  private subscribe(cmd: AlarmCountCmd | EntityCountCmd): TelemetrySubscriber {
+  private subscribe(cmd: AlarmCountCmd): TelemetrySubscriber {
     const subscriber = new TelemetrySubscriber(this.telemetryWsService, this.zone);
     subscriber.subscriptionCommands.push(cmd);
     this.subscribers.push(subscriber);

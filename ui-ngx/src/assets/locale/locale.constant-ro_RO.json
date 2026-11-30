@@ -111,10 +111,7 @@
     },
     "ai-assistant": {
         "configure-with-ai": "Configurează cu IA",
-        "follow-up-prompt-placeholder": "Răspunde...",
-        "sub-title": "Vă pot ajuta să configurați și să gestionați dispozitivele, tablourile de bord, câmpurile calculate, regulile de alarmă și notificările — descrieți doar ce aveți nevoie, iar eu mă ocup de rest.",
         "new-chat": "Conversație nouă",
-        "no-chats": "Încă nu există conversații",
         "today": "Astăzi",
         "yesterday": "Ieri",
         "last-7-days": "Ultimele 7 zile",
@@ -122,16 +119,11 @@
         "delete-chat-title": "Sigur vrei să ștergi '{{name}}'?",
         "delete-chat-text": "Toate mesajele din conversație vor fi pierdute",
         "delete-chat-confirm": "Da, șterge",
-        "action-approval-required": "Este necesară aprobarea acțiunii",
         "approve": "Aprobă",
         "deny": "Refuză",
-        "processing": "Procesare...",
         "approved": "Terminat",
-        "denied": "Refuzat",
         "error": "Eșuat",
-        "thinking": "Mă gândesc...",
-        "rename-chat-title": "Redenumește această conversație",
-        "main-title": "Bună! Sunt asistentul tău IA"
+        "thinking": "Mă gândesc..."
     },
     "alarm-rule": {
         "ai-assistant-example-suggest-rules-label": "Sugerează reguli de alarmă",

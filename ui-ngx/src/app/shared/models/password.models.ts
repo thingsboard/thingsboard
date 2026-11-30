@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { UserPasswordPolicy } from '@shared/models/settings.models';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { isEqual } from '@core/utils';

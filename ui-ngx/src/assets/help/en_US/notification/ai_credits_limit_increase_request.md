@@ -14,7 +14,11 @@ Available template parameters:
 * `limitDescription` - which AI credits are used up, ex. 'its monthly limit of 5,000,000 AI credits' or 'all AI credits of this installation's license';
 * `increaseLimitActionLabel` - label of the button, 'Set new limit' or 'Add credits';
 * `increaseLimitLink` - link to the tenant page, or to the License Management page when the installation's AI credits are used up;
-* `baseUrl` - used to construct the full URL of the link in email notifications; 
+* `baseUrl` - used to construct the full URL of the link in email notifications;
+* `recipientTitle` - title of the recipient (first and last name if specified, email otherwise);
+* `recipientEmail` - email of the recipient;
+* `recipientFirstName` - first name of the recipient;
+* `recipientLastName` - last name of the recipient;
 
 Parameter names must be wrapped using `${...}`. For example: `${userEmail}`.
 You may also modify the value of the parameter with one of the suffixes:

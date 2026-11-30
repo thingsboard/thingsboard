@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AfterViewInit, Component, ElementRef, EventEmitter, inject, input, Output, signal, ViewChild } from '@angular/core';
 
 const PANE_MIN = 360;
@@ -123,24 +124,11 @@ export class AiArtifactPaneComponent implements AfterViewInit {
   }
 
   private static storedWidth(): number | null {
-    try {
-      return Number(localStorage.getItem(WIDTH_KEY)) || null;
-    } catch {
-      return null;
-    }
+    return Number(readStored(WIDTH_KEY)) || null;
   }
 
   private storeWidth(): void {
-    try {
-      const width = this.width();
-      if (width) {
-        localStorage.setItem(WIDTH_KEY, String(width));
-      } else {
-        localStorage.removeItem(WIDTH_KEY);
-      }
-    } catch {
-      return;
-    }
+    const width = this.width();
+    writeStored(WIDTH_KEY, width ? String(width) : null);
   }
-
 }

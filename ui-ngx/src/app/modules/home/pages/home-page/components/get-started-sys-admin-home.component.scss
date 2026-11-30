@@ -208,18 +208,10 @@ li.done:not(.open) .tb-sgs-title {
 }
 
 .tb-sgs-action.mat-mdc-outlined-button {
-  --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.1);
-  --mat-outlined-button-outline-color: rgba(0, 0, 0, 0.1);
-  --mdc-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mat-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
   background: #fff;
 }
 
 .tb-sgs-skip.mat-mdc-button, .tb-sgs-close.mat-mdc-outlined-button {
-  --mdc-text-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mat-text-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mdc-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mat-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
   height: 32px;
 }
 

@@ -25,7 +25,7 @@
         @if (quotes[$index] ? quotes[$index].message : msg.content; as words) {
           <div class="msg" [class.folded]="isFolded($index, words)"><span class="words">{{ words }}</span></div>
           @if (isFolded($index, words)) {
-            <button type="button" class="tb-more show-all" (click)="unfold($index)">
+            <button type="button" class="tb-ai-more show-all" (click)="unfold($index)">
               <mat-icon aria-hidden="true">expand_more</mat-icon>{{ 'ai-assistant.show-all' | translate }}
             </button>
           }
@@ -154,7 +154,7 @@
               <p class="lead">{{ msg.lead }}</p>
             }
             @for (key of [decorationKey(msg)]; track key) {
-              <tb-markdown usePlainMarkdown [additionalStyles]="additionalStyles" [data]="parseResult(msg.done !== undefined ? withoutDoneMark(msg.content) : msg.content)" (ready)="decorateCode(answer, msg)"></tb-markdown>
+              <tb-markdown usePlainMarkdown [highlight]="false" [additionalStyles]="additionalStyles" [data]="parseResult(msg.done !== undefined ? withoutDoneMark(msg.content) : msg.content)" (ready)="decorateCode(answer, msg)"></tb-markdown>
             }
             @let madeHere = made[$index] ?? [];
             @for (shown of records[$index] ?? []; track $index) {
@@ -279,9 +279,7 @@
 }
 @if (loading && !waitApproval && !actionRunning && !streaming) {
   <div class="generating flex items-center">
-    @if (loadingLongTime) {
-      <ng-content select="[loadingLongTime]"></ng-content>
-    } @else if (work) {
+    @if (work) {
       <tb-ai-work-line class="work" [words]="work.headline || ('ai-assistant.work.' + work.moment | translate)" [since]="work.since"></tb-ai-work-line>
     } @else {
       <tb-ai-mark></tb-ai-mark>

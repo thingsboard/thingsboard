@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, computed, DestroyRef, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
 import { EntityResult, SolutionCreatorInfo, SolutionInstallProgress, SolutionProgressItem } from '@shared/models/solution-creator.models';
@@ -80,6 +80,7 @@ const GENERATED: EntityType[] = [EntityType.DEVICE, EntityType.ASSET, EntityType
 const STEP_MS = 160;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-installed',
   templateUrl: './solution-installed.component.html',
   styleUrls: ['./solution-pane.scss', './solution-installed.component.scss'],

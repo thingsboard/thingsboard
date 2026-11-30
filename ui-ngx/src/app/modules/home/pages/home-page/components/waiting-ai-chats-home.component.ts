@@ -9,6 +9,7 @@ import { homeAgo, homeElapsed } from '@home/pages/home-page/home-list.models';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AiChatsService } from '@core/services/ai-chats.service';
 
 const SHOWN = 2;
@@ -91,18 +92,10 @@ export class WaitingAIChatsHomeComponent {
   }
 
   private readShown(): number {
-    try {
-      return Math.min(SHOWN, Math.max(0, Number(localStorage.getItem(this.shownKey)) || 0));
-    } catch {
-      return 0;
-    }
+    return Math.min(SHOWN, Math.max(0, Number(readStored(this.shownKey)) || 0));
   }
 
   private writeShown(count: number): void {
-    try {
-      localStorage.setItem(this.shownKey, String(count));
-    } catch {
-      return;
-    }
+    writeStored(this.shownKey, String(count));
   }
 }

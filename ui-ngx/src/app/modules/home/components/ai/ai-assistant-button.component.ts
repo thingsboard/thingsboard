@@ -7,7 +7,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   Renderer2,
   signal,
@@ -27,13 +26,12 @@ import { AppState } from '@core/core.state';
 import { getCurrentAuthState, selectAiTourStepSeen } from '@core/auth/auth.selectors';
 import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
-import { Authority } from '@shared/models/authority.enum';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
 import { TourService } from '@core/services/tour.service';
 import { AiAssistantContextService } from '@home/components/ai/ai-assistant-context.service';
+import { AiSlashService } from '@core/services/ai-slash.service';
 import { AiMarkCue } from '@home/components/ai/ai-mark.component';
 
 const INTRO_DELAY_MS = 900;
@@ -46,7 +44,7 @@ const intro: { owner: AiAssistantButtonComponent | null } = {owner: null};
     @if (available && !panelService.open() && !panelService.suppressed()) {
       @let status = cue();
       <button #aiButton tb-ai-mark class="tb-ai-assistant-button" [cue]="markCue()"
-              [working]="status?.level === 'running'" [glow]="introOpen()" [pressed]="panelService.open()"
+              [working]="status?.level === 'running'" [glow]="introOpen()"
               tb-popover [tbAiTip]="buttonTip" [tbPopoverTrigger]="introOpen() ? null : 'hover'"
               [attr.aria-label]="status ? ('ai-assistant.ai-assistant-cue' | translate: {cue: status.tip}) : ('ai-assistant.ai-assistant' | translate)"
               aria-keyshortcuts="/"
@@ -78,9 +76,7 @@ export class AiAssistantButtonComponent {
 
   private readonly authState = getCurrentAuthState(this.store);
 
-  readonly available = this.authState.aiEnabled
-    && this.authState.authUser?.authority === Authority.TENANT_ADMIN
-    && inject(UserPermissionsService).hasGenericPermission(Resource.AI, Operation.ALL);
+  readonly available = inject(UserPermissionsService).isAiAvailable();
 
   private dialog = inject(MatDialog);
 
@@ -170,22 +166,15 @@ export class AiAssistantButtonComponent {
         this.introTimer = setTimeout(() => this.showIntro(), INTRO_DELAY_MS);
       }
     });
+    const removeOpener = inject(AiSlashService).setOpener({
+      canOpen: () => this.available && !this.panelService.open() && !this.panelService.suppressed(),
+      open: () => this.openChat()
+    });
     inject(DestroyRef).onDestroy(() => {
+      removeOpener();
       this.clearIntroTimer();
       this.hideIntro();
     });
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  onSlash(event: KeyboardEvent): void {
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || !this.available
-      || this.panelService.open() || this.panelService.suppressed() || this.dialog.openDialogs.length
-      || (event.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable]')
-      || Array.from(document.querySelectorAll<HTMLElement>('.tb-ai-composer textarea')).some(field => field.offsetParent && !field.closest('tb-ai-assistant-panel:not(.open)'))) {
-      return;
-    }
-    event.preventDefault();
-    this.openChat();
   }
 
   toggle($event: Event): void {

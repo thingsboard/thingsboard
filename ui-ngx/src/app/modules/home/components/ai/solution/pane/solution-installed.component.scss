@@ -43,9 +43,7 @@
 .sol-done-go {
   flex: none;
   --mat-button-filled-container-color: var(--ai-action);
-  --mdc-filled-button-container-color: var(--ai-action);
   --mat-button-filled-label-text-color: var(--ai-on-action);
-  --mdc-filled-button-label-text-color: var(--ai-on-action);
 }
 
 .sol-done-x {
@@ -112,7 +110,6 @@
   border: 1px solid transparent;
   line-height: 36px;
   --mat-button-text-label-text-color: var(--tb-ink-76);
-  --mdc-text-button-label-text-color: var(--tb-ink-76);
 
   .mat-icon {
     font-size: 18px;

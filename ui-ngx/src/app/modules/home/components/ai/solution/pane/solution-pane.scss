@@ -414,24 +414,6 @@ table.sol-table td code.k-ent, table.sol-table td .k-sev, table.sol-table td .so
   white-space: nowrap;
 }
 
-.sol-sev {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-right: 8px;
-  font-size: var(--chat-meta);
-  line-height: var(--chat-meta-lh);
-  font-weight: 500;
-  white-space: nowrap;
-
-  i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-}
-
 .sol-facts {
   padding: 10px 0 0;
 }

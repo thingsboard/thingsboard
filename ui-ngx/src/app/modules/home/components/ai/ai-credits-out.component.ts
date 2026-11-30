@@ -7,6 +7,7 @@ import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
 import { NotificationService } from '@core/http/notification.service';
 import { ShortNumberPipe } from '@shared/pipe/short-number.pipe';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AiCreditsLimitType, aiCreditsResetDate, watchAiCredits } from '@home/components/ai/ai-credits.models';
 
 type RequestState = 'idle' | 'sending' | 'sent' | 'failed';
@@ -79,19 +80,11 @@ export class AiCreditsOutComponent implements OnInit {
   }
 
   private wasRequested(): boolean {
-    try {
-      return localStorage.getItem(this.requestKey()) === String(this.periodStart());
-    } catch {
-      return false;
-    }
+    return readStored(this.requestKey()) === String(this.periodStart());
   }
 
   private rememberRequested(): void {
-    try {
-      localStorage.setItem(this.requestKey(), String(this.periodStart()));
-    } catch {
-      return;
-    }
+    writeStored(this.requestKey(), String(this.periodStart()));
   }
 
   private periodStart(): number {

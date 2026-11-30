@@ -1582,10 +1582,7 @@ const menuFilters = new Map<MenuId, MenuFilter>([
           userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL)
   ],
   [
-    MenuId.ai_assistant, (authState, userPermissionsService) =>
-        authState.aiEnabled &&
-        authState.authUser.authority === Authority.TENANT_ADMIN &&
-        userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL)
+    MenuId.ai_assistant, (_authState, userPermissionsService) => userPermissionsService.isAiAvailable()
   ],
   [
     MenuId.device_all, (_authState, userPermissionsService) =>

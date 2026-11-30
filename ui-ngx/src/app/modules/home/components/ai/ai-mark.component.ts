@@ -40,7 +40,6 @@ const LARGE_MARK = 44;
     '[attr.aria-hidden]': 'button ? null : "true"',
     '[class.tb-ai-mark-button]': 'button',
     '[attr.type]': 'button ? "button" : null',
-    '[attr.aria-pressed]': 'button ? pressed() : null',
     '[class.working]': 'button && working()',
     '[class.glow]': 'button && glow()'
   }
@@ -54,8 +53,6 @@ export class AiMarkComponent {
   size = input<number | undefined, unknown>(undefined, {transform: (value: unknown) => value == null || value === '' ? undefined : numberAttribute(value)});
 
   icon = input<string>();
-
-  pressed = input(false, {transform: booleanAttribute});
 
   working = input(false, {transform: booleanAttribute});
 

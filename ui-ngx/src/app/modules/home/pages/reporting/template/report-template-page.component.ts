@@ -75,21 +75,18 @@ import { DialogService } from '@core/services/dialog.service';
 import { ReportService } from '@core/http/report.service';
 import { ReportComponentsComponent } from '@home/pages/reporting/template/components/report-components.component';
 import { EntityType } from '@shared/models/entity-type.models';
-import { Observable, skip, startWith, Subject } from 'rxjs';
+import { Observable, of, skip, startWith, Subject } from 'rxjs';
 import {
   EntityAliasDialogComponent,
   EntityAliasDialogData
 } from '@home/components/alias/entity-alias-dialog.component';
-import { buffer, debounceTime, distinctUntilChanged, map, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { AiAssistantViewType } from '@shared/models/ai-chat.models';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 
-const AI_RELOAD_DEBOUNCE_MS = 1000;
 import { FilterDialogComponent, FilterDialogData } from '@home/components/filter/filter-dialog.component';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
 import { DatePipe } from '@angular/common';
@@ -250,7 +247,7 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   get aiAssistantAvailable(): boolean {
-    return getCurrentAuthState(this.appStore).aiEnabled && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissionsService.isAiAvailable();
   }
 
   ngOnInit() {
@@ -302,14 +299,20 @@ export class ReportTemplatePageComponent extends PageComponent
     }
     this.panelService.setEnabled(true);
     this.updateAiConfig();
-    this.panelService.updatedData$.pipe(
-      buffer(this.panelService.updatedData$.pipe(debounceTime(AI_RELOAD_DEBOUNCE_MS))),
-      map(batches => batches.flat()),
+    this.panelService.updatedDataBatches$.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(affected => {
       if (this.reportTemplate && affected.some(entityId => entityId.entityType === EntityType.REPORT_TEMPLATE
         && entityId.id === this.reportTemplate.id.id)) {
-        this.reportTemplateService.getReportTemplate(this.reportTemplate.id.id).subscribe(reportTemplate => this.init(reportTemplate));
+        const reload = this.isDirty ? this.dialogService.confirm(
+          this.translate.instant('report-template.ai-reload-title'),
+          this.translate.instant('report-template.ai-reload-text'),
+          this.translate.instant('report-template.ai-reload-keep'),
+          this.translate.instant('report-template.ai-reload-confirm')) : of(true);
+        reload.pipe(
+          filter(Boolean),
+          switchMap(() => this.reportTemplateService.getReportTemplate(this.reportTemplate.id.id))
+        ).subscribe(reportTemplate => this.init(reportTemplate));
       }
     });
   }

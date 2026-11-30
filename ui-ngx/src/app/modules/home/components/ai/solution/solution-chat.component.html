@@ -263,11 +263,10 @@
               <p class="art-load-note">{{ estimateOf(making()) }}</p>
             </div>
           } @else if (json()) {
-            <tb-solution-json #jsonView class="sol-json" [value]="jsonValue()" [draftId]="jsonDraftId()"
+            <tb-solution-json #jsonView class="sol-json" [value]="jsonValue()"
                               [fileName]="currentView() === 'dashboards' ? 'dashboards.json' : 'solution.json'"
                               [wrap]="jsonWrap()" [whitespace]="jsonWhitespace()"
-                              (applied)="applyJson($event)" (discarded)="onJsonDiscarded()"
-                              (editingChange)="jsonEditing.set($event)"></tb-solution-json>
+                              (applied)="applyJson($event)" (discarded)="onJsonDiscarded()"></tb-solution-json>
           } @else {
             @switch (currentView()) {
               @case ('overview') {

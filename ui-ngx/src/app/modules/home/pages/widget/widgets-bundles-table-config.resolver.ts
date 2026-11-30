@@ -118,8 +118,7 @@ export class WidgetsBundlesTableConfigResolver  {
     this.config.tableTitle = this.translate.instant('widgets-bundle.widgets-bundles');
     const authUser = getCurrentAuthUser(this.store);
     const authState = getCurrentAuthState(this.store);
-    this.config.aiAssistantConfig = authState.aiEnabled && authUser.authority === Authority.TENANT_ADMIN
-      && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL) ? {
+    this.config.aiAssistantConfig = this.userPermissionsService.isAiAvailable() ? {
       view: {listView: AiAssistantViewType.WIDGETS_BUNDLE_LIST, entityView: AiAssistantViewType.WIDGETS_BUNDLE},
       initialPromptPlaceholder: this.translate.instant('widget.ai-assistant-initial-prompt-placeholder')
     } : null;

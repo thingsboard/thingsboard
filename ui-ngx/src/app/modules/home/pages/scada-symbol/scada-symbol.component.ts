@@ -15,7 +15,7 @@ import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
-import { buffer, debounceTime, map, switchMap, takeUntil } from 'rxjs/operators';
+import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { ScadaSymbolData, ScadaSymbolEditObjectCallbacks } from '@home/pages/scada-symbol/scada-symbol-editor.models';
 import {
@@ -42,14 +42,14 @@ import { UtilsService } from '@core/services/utils.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Widget, WidgetConfig, widgetType, WidgetTypeDetails } from '@shared/models/widget.models';
 import {
-  scadaSymbolWidgetDefaultSettings,
-  ScadaSymbolWidgetSettings
+  ScadaSymbolWidgetSettings,
+  scadaSymbolWidgetDefaultSettings
 } from '@home/components/widget/lib/scada/scada-symbol-widget.models';
 import { WidgetActionCallbacks } from '@home/components/widget/action/manage-widget-actions.component.models';
 import {
   ScadaSymbolMetadataComponent
 } from '@home/pages/scada-symbol/metadata-components/scada-symbol-metadata.component';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { Authority } from '@shared/models/authority.enum';
@@ -71,8 +71,6 @@ import { WidgetService } from '@core/http/widget.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-
-const AI_RELOAD_DEBOUNCE_MS = 1000;
 
 @Component({
     selector: 'tb-scada-symbol',
@@ -210,8 +208,7 @@ export class ScadaSymbolComponent extends PageComponent
   }
 
   private get aiAssistantAvailable(): boolean {
-    return getCurrentAuthState(this.store).aiEnabled && this.authUser.authority === Authority.TENANT_ADMIN
-      && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissionsService.isAiAvailable();
   }
 
   private aiEditorDraftProvider = () => this.aiEditorDraft();
@@ -221,9 +218,7 @@ export class ScadaSymbolComponent extends PageComponent
       return;
     }
     this.panelService.setEditorDraftProvider(this.aiEditorDraftProvider);
-    this.panelService.updatedData$.pipe(
-      buffer(this.panelService.updatedData$.pipe(debounceTime(AI_RELOAD_DEBOUNCE_MS))),
-      map(batches => batches.flat()),
+    this.panelService.updatedDataBatches$.pipe(
       takeUntil(this.destroy$)
     ).subscribe(affected => {
       const id = this.symbolData?.imageResource?.id?.id;

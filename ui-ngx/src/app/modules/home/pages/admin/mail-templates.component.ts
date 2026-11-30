@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, switchMap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { PageComponent } from '@shared/components/page.component';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
@@ -88,8 +88,7 @@ export class MailTemplatesComponent extends PageComponent implements OnInit, Has
         '| numlist bullist outdent indent | blocks | removeformat code | fullscreen';
     }
     this.applySettings(this.route.snapshot.data.mailTemplatesSettings);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'MAIL_TEMPLATES' && !this.isDirty),
+    this.aiAssistantPanelService.customizationReload$('MAIL_TEMPLATES', () => !this.isDirty).pipe(
       switchMap(() => this.wl.getMailTemplates(true)),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(settings => this.applySettings(settings));

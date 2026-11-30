@@ -7,6 +7,7 @@ import {
   AiAttachmentPreviewDialogComponent,
   AiAttachmentPreviewDialogData
 } from '@home/components/ai/ai-attachment-preview-dialog.component';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { highlightCode } from '@home/components/ai/ai-code-block';
 
 export interface AiFileMarks {
@@ -328,23 +329,11 @@ export class AiFileBodyComponent implements AfterViewInit {
   }
 
   private static storedDraft(executionId: string): string | null {
-    try {
-      return localStorage.getItem(aiFileDraftKey(executionId));
-    } catch {
-      return null;
-    }
+    return readStored(aiFileDraftKey(executionId));
   }
 
   private static storeDraft(executionId: string, value: string | null): void {
-    try {
-      if (value === null) {
-        localStorage.removeItem(aiFileDraftKey(executionId));
-      } else {
-        localStorage.setItem(aiFileDraftKey(executionId), value);
-      }
-    } catch {
-      return;
-    }
+    writeStored(aiFileDraftKey(executionId), value);
   }
 
   expandImage(): void {

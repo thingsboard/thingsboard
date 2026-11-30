@@ -41,7 +41,7 @@ const WAIT_RECHECKS = 90;
                             [hub]="rec.hub"></tb-ai-record>
             }
             @if (views().length > LIST_SHOWN) {
-              <button type="button" class="tb-more" [attr.aria-expanded]="allShown()" (click)="allShown.set(!allShown())">
+              <button type="button" class="tb-ai-more" [attr.aria-expanded]="allShown()" (click)="allShown.set(!allShown())">
                 <mat-icon class="tb-mat-16" aria-hidden="true">{{ allShown() ? 'expand_less' : 'expand_more' }}</mat-icon>
                 {{ allShown() ? ('ai-assistant.summary.fewer' | translate) : ('ai-assistant.summary.more' | translate: {count: views().length - LIST_SHOWN}) }}
               </button>

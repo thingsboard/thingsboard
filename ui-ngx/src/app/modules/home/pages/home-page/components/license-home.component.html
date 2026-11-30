@@ -62,7 +62,7 @@
                   <span class="tb-license-limit-counts" [matTooltip]="'home.license.of-limit' | translate: {percent: row.percent}">
                     {{ row.used | shortNumber: {roundDown: true} }} / {{ row.max | shortNumber: {roundDown: true} }}
                     @if (row.tone) {
-                      <span class="tb-home-sr-only">{{ (row.tone === 'critical' ? 'home.license.at-limit' : 'home.license.of-limit') | translate: {percent: row.percent} }}</span>
+                      <span class="tb-ai-sr-only">{{ (row.tone === 'critical' ? 'home.license.at-limit' : 'home.license.of-limit') | translate: {percent: row.percent} }}</span>
                     }
                   </span>
                 } @else {

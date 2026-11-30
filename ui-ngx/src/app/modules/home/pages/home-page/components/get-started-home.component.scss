@@ -200,12 +200,6 @@ li.done:not(.open) .tb-gs-title {
 }
 
 .tb-gs-open.mat-mdc-outlined-button {
-  --mdc-outlined-button-container-height: 32px;
-  --mat-outlined-button-container-height: 32px;
-  --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.1);
-  --mat-outlined-button-outline-color: rgba(0, 0, 0, 0.1);
-  --mdc-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mat-outlined-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
   height: 32px;
   padding: 0 16px;
   border-radius: 4px;
@@ -217,8 +211,6 @@ li.done:not(.open) .tb-gs-title {
 }
 
 .tb-gs-done.mat-mdc-button, .tb-gs-again .mat-mdc-button {
-  --mdc-text-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
-  --mat-text-button-label-text-color: var(--tb-ink-76, rgba(0, 0, 0, 0.76));
   height: 32px;
   padding: 0 8px;
 
@@ -269,8 +261,6 @@ li.done:not(.open) .tb-gs-title {
   }
 
   .tb-gs-open.mat-mdc-outlined-button, .tb-gs-done.mat-mdc-button {
-    --mdc-outlined-button-container-height: 36px;
-    --mat-outlined-button-container-height: 36px;
     height: 36px;
   }
 }

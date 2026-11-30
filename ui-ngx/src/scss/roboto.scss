@@ -1,5 +1,9 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+// The @font-face rules of @fontsource-variable/roboto (index.css, wght-italic.css) and
+// @fontsource-variable/roboto-mono (index.css, wght-italic.css), copied with the families renamed from 'Roboto Variable'
+// and 'Roboto Mono Variable' to 'Roboto' and 'Roboto Mono' and the file URLs pointed at node_modules.
+// After upgrading either package, copy those rules again the same way.
 @font-face {
   font-family: 'Roboto';
   font-style: normal;

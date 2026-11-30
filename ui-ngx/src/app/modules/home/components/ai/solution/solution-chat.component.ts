@@ -5,12 +5,12 @@ import { AiCardAction } from '@home/components/ai/ai-card-actions.component';
 import { AiNotice } from '@shared/models/ai-chat.models';
 import { AiArtifactPaneComponent } from '@home/components/ai/ai-artifact-pane.component';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
   ElementRef,
-  viewChild,
   EventEmitter,
   HostListener,
   inject,
@@ -19,6 +19,7 @@ import {
   Output,
   signal,
   untracked,
+  viewChild,
   ViewChild
 } from '@angular/core';
 import {
@@ -79,6 +80,8 @@ import { SolutionJsonComponent } from '@home/components/ai/solution/pane/solutio
 import { AiChatTitleComponent } from '@home/components/ai/ai-chat-title.component';
 import { AiSpinKind } from '@home/components/ai/ai-action.models';
 import { aiAnswersOf, aiAnswersText } from '@home/components/ai/ai-question.component';
+import { readStored, writeStored } from '@core/local-storage/stored';
+import { AiAnswerFeedback, aiRateAnswer, aiReportAnswer, aiTrackLogScroll } from '@home/components/ai/ai-chat-session';
 import { EntityId } from '@shared/models/id/entity-id';
 
 export type SolutionView = 'overview' | 'dashboards' | 'solution';
@@ -92,6 +95,7 @@ function formatCredits(credits: number): string {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-chat',
   templateUrl: './solution-chat.component.html',
   styleUrls: ['./solution-chat.component.scss'],
@@ -100,7 +104,6 @@ function formatCredits(credits: number): string {
 export class SolutionChatComponent extends PageComponent implements OnInit, OnDestroy {
 
   private static readonly NARROW_WIDTH = 1100;
-  private static readonly END_IN_VIEW = 160;
 
   private static readonly CREDITS_PIN_MS = 1500;
   private static readonly CONNECTIVITY_GUIDE = 'https://thingsboard.io/docs/getting-started-guides/connectivity/';
@@ -209,18 +212,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   });
 
   onLogScroll(area: HTMLElement): void {
-    const scrolled = area.scrollTop > 0;
-    if (scrolled !== this.logScrolled()) {
-      this.logScrolled.set(scrolled);
-    }
-    const atEnd = area.scrollHeight - area.scrollTop - area.clientHeight < SolutionChatComponent.END_IN_VIEW;
-    if (atEnd !== this.atEnd()) {
-      this.atEnd.set(atEnd);
-    }
-    if (atEnd) {
-      this.newTurns.set(0);
-      this.seenTurns = this.viewMessages().length;
-    }
+    aiTrackLogScroll(area, {scrolled: this.logScrolled, atEnd: this.atEnd, newTurns: this.newTurns}, () => this.seenTurns = this.viewMessages().length);
   }
 
   goToEnd(area: HTMLElement): void {
@@ -249,8 +241,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   json = signal(false);
 
-  jsonEditing = signal(false);
-
   opening = signal(false);
 
   jsonWrap = signal(SolutionChatComponent.stored('tbAiFileWrap') === 'true');
@@ -264,8 +254,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   private jsonCopiedTimer: ReturnType<typeof setTimeout>;
 
   private clipboardService = inject(ClipboardService);
-
-  jsonDraftId = signal('');
 
   toggleJsonWrap(): void {
     this.jsonWrap.update(wrap => !wrap);
@@ -307,19 +295,11 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   }
 
   private static stored(key: string): string | null {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
+    return readStored(key);
   }
 
   private static store(key: string, value: string): void {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      return;
-    }
+    writeStored(key, value);
   }
 
   uninstalledAt = signal<number | null>(null);
@@ -332,6 +312,11 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   private messageSteps: SolutionStep[] = [];
 
   stopping = signal(false);
+  private readonly stopEnded = effect(() => {
+    if (!this.loading() && !this.isGenerating()) {
+      untracked(() => this.stopping.set(false));
+    }
+  });
 
   notice = signal<AiNotice | null>(null);
 
@@ -637,69 +622,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     : this.pendingQuestions().length ? 'solution-creator.type-the-answer'
       : this.creatorStep() === 'result' ? 'solution-creator.ask-about-solution' : 'solution-creator.say-what-to-change');
 
-  activeStepIndex = computed(() => {
-    if (!this.creatorStep()) {
-      return -1;
-    }
-    if (this.creatorStep() === 'result') {
-      return 2;
-    }
-    if (this.solutionStep() === SolutionStep.DASHBOARDS_CONFIGURATION) {
-      return 1;
-    }
-    return 0;
-  });
-
-  stepperLabels: string[] = [
-    'solution-creator.step-architecture-design',
-    'solution-creator.step-dashboard-design',
-    'solution-creator.step-solution-installation',
-  ];
-
-  stepStatuses = signal<Array<'ready' | 'active' | 'pending'>>(['pending', 'pending', 'pending']);
-
-  goToStep(index: number): void {
-    if (this.stepStatuses()[index] !== 'ready') {
-      return;
-    }
-    this.forceScroll = true;
-    if (index === 0) {
-      this.creatorStep.set('chat');
-      this.solutionStep.set(SolutionStep.INITIAL_CONFIGURATION);
-      this.updatedCurrentMsg();
-    } else if (index === 1) {
-      this.creatorStep.set('chat');
-      this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
-      this.updatedCurrentMsg();
-    } else if (index === 2) {
-      this.creatorStep.set('result');
-    }
-  }
-
-  private updateStepStatuses(): void {
-    const active = this.activeStepIndex();
-    const statuses: Array<'ready' | 'active' | 'pending'> = [0, 1, 2].map(i => {
-      if (i === active) {
-        return 'active';
-      }
-      if (!this.solutionInfo) {
-        return 'pending';
-      }
-      if (i === 0 && this.solutionInfo.states?.[SolutionStep.INITIAL_CONFIGURATION]?.status === SolutionStepStatus.READY) {
-        return 'ready';
-      }
-      if (i === 1 && this.solutionInfo.states?.[SolutionStep.DASHBOARDS_CONFIGURATION]?.status === SolutionStepStatus.READY) {
-        return 'ready';
-      }
-      if (i === 2 && this.solutionInfo.metadata?.built) {
-        return 'ready';
-      }
-      return 'pending';
-    });
-    this.stepStatuses.set(statuses);
-  }
-
-
   solutionExamples: Array<{ key: string; labelKey: string; icon: string; message: string }> = [
     {
       key: 'coffeeMonitor',
@@ -759,10 +681,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   ];
 
   SolutionStep = SolutionStep;
-  solutionDescriptor: SolutionDescriptor;
-  dashboardsOverview: DashboardsOverview[];
-  solutionName: string;
-
 
   private solutionId: string;
   private _solutionInfo: SolutionCreatorInfo;
@@ -779,7 +697,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.installed.set(!!value?.metadata?.installed);
     const main = value?.metadata?.installResult?.mainDashboardId;
     this.mainDashboard.set(value?.metadata?.installed && main ? [main] : []);
-    this.updateStepStatuses();
   }
   private messages$ = toObservable(this.messages);
   private forceScroll = false;
@@ -798,10 +715,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
               private aiSolutions: AiSolutionsService,
               private authService: AuthService) {
     super();
-
-    toObservable(this.activeStepIndex).pipe(
-      takeUntilDestroyed(),
-    ).subscribe(() => this.updateStepStatuses());
 
     this.messages$.pipe(
       takeUntilDestroyed(),
@@ -1194,7 +1107,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       : seconds < 90
         ? this.translate.instant('solution-creator.pane.estimate-solution')
         : this.translate.instant('solution-creator.pane.about-minutes', {count: Math.round(seconds / 60)});
-    return credits > 0 ? time + ' · ' + this.translate.instant('solution-creator.pane.credits', {credits: formatCredits(credits)}) : time;
+    return credits > 0 ? time + ' · ' + this.translate.instant('solution-creator.pane.credits', {credits: formatCredits(credits), count: credits}) : time;
   }
 
   answerQuestions(answers: AiQuestionAnswer[]): void {
@@ -1211,35 +1124,27 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   onRate(event: AnswerRatingEvent): void {
     const target = this.answerAt(event.index);
-    if (!target) {
-      return;
+    if (target) {
+      aiRateAnswer(event, target.answer.rating, this.answerFeedback(event.index, target));
     }
-    const before = target.answer.rating;
-    this.patchAnswer(event.index, {rating: event.rating === 'NONE' ? undefined : event.rating});
-    this.aiSolutions.sendFeedback(this.solutionId, target.step, {answer: target.answer.content, rating: event.rating}).subscribe({
-      error: () => {
-        this.patchAnswer(event.index, {rating: before});
-        this.showErrorMessage(this.translate.instant('ai-assistant.feedback.failed'));
-      }
-    });
   }
 
   onReport(event: AnswerReportEvent): void {
     const target = this.answerAt(event.index);
-    if (!target) {
-      return;
-    }
-    this.patchAnswer(event.index, {reported: true});
-    this.aiSolutions.sendFeedback(this.solutionId, target.step, {answer: target.answer.content, problem: event.problem, comment: event.comment}).subscribe({
-      next: () => this.store.dispatch(new ActionNotificationShow({
+    if (target) {
+      aiReportAnswer(event, this.answerFeedback(event.index, target), () => this.store.dispatch(new ActionNotificationShow({
         message: this.translate.instant('ai-assistant.feedback.thanks'), type: 'success', modern: true,
         target: 'solution-creator-chat', verticalPosition: 'bottom', horizontalPosition: 'center'
-      })),
-      error: () => {
-        this.patchAnswer(event.index, {reported: false});
-        this.showErrorMessage(this.translate.instant('ai-assistant.feedback.failed'));
-      }
-    });
+      })));
+    }
+  }
+
+  private answerFeedback(index: number, target: {answer: GeneralChatMessage; step: SolutionStep}): AiAnswerFeedback {
+    return {
+      patch: patch => this.patchAnswer(index, patch),
+      send: feedback => this.aiSolutions.sendFeedback(this.solutionId, target.step, {answer: target.answer.content, ...feedback}),
+      failed: () => this.showErrorMessage(this.translate.instant('ai-assistant.feedback.failed'))
+    };
   }
 
   private answerAt(index: number): {answer: GeneralChatMessage; step: SolutionStep} | null {
@@ -1327,7 +1232,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       takeUntil(this.cancelPending$)
     ).subscribe(value => {
         this.solutionInfo = value;
-        this.solutionDescriptor = this.solutionInfo.data.solutionDescriptor;
       });
   }
 
@@ -1336,7 +1240,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       takeUntil(this.cancelPending$)
     ).subscribe(value => {
       this.solutionInfo = value;
-      this.dashboardsOverview = this.solutionInfo.data.dashboardsOverview;
     });
   }
 
@@ -1360,7 +1263,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   updatedSolution($event: SolutionCreatorInfo) {
     if ($event.id === this.solutionId) {
-      this.solutionName = $event.data?.solutionTitle;
       this.solutionInfo = $event;
     }
   }
@@ -1503,12 +1405,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.messages.set(tagged.map(item => item.message));
     const stepState = this.solutionInfo.states[this.solutionStep()];
     if (stepState?.status === SolutionStepStatus.READY) {
-      this.solutionName = this.solutionInfo.data?.solutionTitle;
       if (this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION) {
-        this.solutionDescriptor = this.solutionInfo.data.solutionDescriptor;
       }
       if (this.solutionStep() === SolutionStep.DASHBOARDS_CONFIGURATION) {
-        this.dashboardsOverview = this.solutionInfo.data.dashboardsOverview;
       }
       this.isReadyStep.set(true);
       this.skipInterviewAllowed.set(false);
@@ -1544,7 +1443,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.clearWork();
     this.pickedView.set(null);
     this.json.set(false);
-    this.jsonEditing.set(false);
     this.installProgress.set(null);
     this.failedAt.set('step');
     this.uninstalledAt.set(null);
@@ -1555,14 +1453,13 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.messages.set([]);
     this.messageSteps = [];
     this.closingPatch.set({});
+    this.stopping.set(false);
     this.stopLoadingState();
     this.creatorStep.set(null);
     this.promptInput?.reset();
     this.showMoreExamples.set(false);
-    this.solutionDescriptor = undefined;
     this.solutionId = undefined;
     this.solutionInfo = undefined;
-    this.solutionName = undefined;
   }
 
   private initPredefinedSolution(): void {
@@ -1771,7 +1668,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
         this.messageSteps = this.messageSteps.slice(0, -1);
       }
       this.isGenerating.set(true);
-      this.startWork([{text: 'solution-creator.work-thinking', delay: 0}], 'think', undefined, since);
+      this.startWork([{text: 'solution-creator.work-thinking', delay: 0}], 'think', since);
     }
     timer(SolutionChatComponent.DESIGN_POLL_MS, SolutionChatComponent.DESIGN_POLL_MS).pipe(
       take(SolutionChatComponent.DESIGN_POLL_LIMIT),
@@ -1802,9 +1699,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.failure.set(null);
     this.isGenerating.set(true);
     let messages: Array<{text: string; delay: number}>;
-    let estimateWaitTime: number;
     if (this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION) {
-      estimateWaitTime = 30000;
       messages = [
         { text: 'solution-creator.step-loading-updating-entities', delay: 0 },
         { text: 'solution-creator.step-loading-restructuring-roles', delay: 10000 },
@@ -1814,7 +1709,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       ];
     } else if (this.solutionStep() === SolutionStep.DASHBOARDS_CONFIGURATION) {
       if (kind === 'design') {
-        estimateWaitTime = 30000;
         messages = [
           { text: 'solution-creator.step-loading-designing-dashboards-structure', delay: 0 },
           { text: 'solution-creator.step-loading-designing-dashboards-states', delay: 10000 },
@@ -1822,14 +1716,12 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           { text: 'solution-creator.step-loading-adding-finishing-touches', delay: 10000 },
         ];
       } else if (kind === 'sync') {
-        estimateWaitTime = 20000;
         messages = [
           { text: 'solution-creator.step-loading-evaluating-solution-changes', delay: 0 },
           { text: 'solution-creator.step-loading-reevaluating-use-cases', delay: 5000 },
           { text: 'solution-creator.step-loading-finalizing', delay: 15000 },
         ];
       } else {
-        estimateWaitTime = 90000;
         messages = [
           { text: 'solution-creator.step-loading-creating-entities', delay: 0 },
           { text: 'solution-creator.step-loading-configuring-devices', delay: 10000 },
@@ -1850,7 +1742,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     if (window.innerWidth >= SolutionChatComponent.NARROW_WIDTH) {
       this.paneOpen.set(true);
     }
-    return this.startWork(messages, creating ? 'install' : 'gen', estimateWaitTime, since);
+    return this.startWork(messages, creating ? 'install' : 'gen', since);
   }
 
   private static storeWork(solutionId: string, value: string): void {
@@ -1880,7 +1772,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     return start > 0 && start <= Date.now() ? start : Date.now();
   }
 
-  private startWork(messages: Array<{text: string; delay: number}>, kind: 'think' | 'gen' | 'install', _estimate?: number,
+  private startWork(messages: Array<{text: string; delay: number}>, kind: 'think' | 'gen' | 'install',
                     since = Date.now()): {close: () => void} {
     const making = this.making();
     this.clearWork();
@@ -1910,7 +1802,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   }
 
   toggleJson(): void {
-    this.jsonEditing.set(false);
     this.json.set(!this.json());
   }
 
@@ -1929,7 +1820,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   closePane(): void {
     this.paneOpen.set(false);
     this.json.set(false);
-    this.jsonEditing.set(false);
   }
 
   toggleMoreExamples(): void {

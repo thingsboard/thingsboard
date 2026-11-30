@@ -23,7 +23,7 @@ import { DialogService } from '@core/services/dialog.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { filter, switchMap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
 
@@ -61,8 +61,7 @@ export class NotificationSettingsComponent extends PageComponent implements OnIn
               private aiAssistantPanelService: AiAssistantPanelService,
               ) {
     super(store);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'ACCOUNT_NOTIFICATIONS' && !this.notificationSettings?.dirty && !!this.notificationDeliveryMethods),
+    this.aiAssistantPanelService.customizationReload$('ACCOUNT_NOTIFICATIONS', () => !this.notificationSettings?.dirty && !!this.notificationDeliveryMethods).pipe(
       switchMap(() => this.notificationService.getNotificationUserSettings({ignoreLoading: true})),
       takeUntilDestroyed()
     ).subscribe(settings => this.patchNotificationSettings(settings));

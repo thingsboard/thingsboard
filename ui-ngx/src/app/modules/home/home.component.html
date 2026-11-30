@@ -58,7 +58,7 @@
     </mat-toolbar>
   </mat-sidenav>
   <mat-sidenav-content class="tb-site-content" [class.tb-force-fullscreen]="forceFullscreen">
-    <div class="tb-site-main flex flex-col" role="main" style="height: 100%;" [class.openAiAssistant]="panelService.open()">
+    <div class="tb-site-main flex flex-col" role="main" style="height: 100%;" [class.openAiAssistant]="aiPanelLoaded() && panelService.open()">
       @if ((homeService.hideMainToolbar$ | async) === false) {
         <mat-toolbar color="tb-primary" class="tb-primary-toolbar tb-bottom-border flex flex-row">
           <button mat-icon-button id="main"
@@ -119,7 +119,7 @@
       </div>
     </div>
     @if (aiAvailable) {
-      <tb-ai-assistant-panel></tb-ai-assistant-panel>
+      <ng-container #aiPanelHost></ng-container>
     }
   </mat-sidenav-content>
 </mat-sidenav-container>

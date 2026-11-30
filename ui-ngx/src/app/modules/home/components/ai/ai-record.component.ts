@@ -27,7 +27,7 @@ export { AiRecordState } from '@home/components/ai/ai-record.models';
       <span class="tb-rec-meta">{{ meta() }}</span>
     }
     @if (alarm(); as current) {
-      <span [class]="'tb-state sev ' + (current.cleared ? 'cleared' : current.severity.toLowerCase())"
+      <span [class]="'tb-ai-state sev ' + (current.cleared ? 'cleared' : current.severity.toLowerCase())"
             [matTooltip]="current.tip" matTooltipPosition="above" [attr.aria-label]="current.tip">
         <tb-ai-sev-mark [severity]="current.severity"></tb-ai-sev-mark>{{ (current.cleared ? 'ai-assistant.record.cleared' : 'alarm.severity-' + current.severity.toLowerCase()) | translate }}
         @if (current.acknowledged) {
@@ -35,7 +35,7 @@ export { AiRecordState } from '@home/components/ai/ai-record.models';
         }
       </span>
     } @else if (state(); as current) {
-      <span [class]="'tb-state ' + current.tone"><i></i>{{ current.label }}</span>
+      <span [class]="'tb-ai-state ' + current.tone"><i></i>{{ current.label }}</span>
     }
   `,
   standalone: false,

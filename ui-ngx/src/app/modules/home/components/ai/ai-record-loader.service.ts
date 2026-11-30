@@ -104,7 +104,7 @@ export class AiRecordLoaderService {
         type: typeKey ? this.translate.instant(typeKey) : item.type,
         creator: item.creatorDisplayName || undefined,
         verified: !!item.creatorVerified,
-        installs: installs ? this.translate.instant('ai-assistant.record.installs', {count: installs.toLocaleString(this.locale())}) : undefined
+        installs: installs ? this.translate.instant('ai-assistant.record.installs', {count: installs, shown: installs.toLocaleString(this.locale())}) : undefined
       },
       hubItem: item,
       description: item.description || undefined,

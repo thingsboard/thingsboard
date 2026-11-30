@@ -18,17 +18,17 @@ import { TranslateService } from '@ngx-translate/core';
 import { filter } from 'rxjs/operators';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
-import { homeAgo, homeListShown } from '@home/pages/home-page/home-list.models';
+import { homeAgo, homeListShown, homeToast } from '@home/pages/home-page/home-list.models';
 import { NotificationWebsocketService } from '@core/ws/notification-websocket.service';
 import { NotificationSubscriber } from '@shared/models/telemetry/telemetry.models';
 import { ActionButtonLinkType, Notification, NotificationType, NotificationTypeIcons } from '@shared/models/notification.models';
 import { UtilsService } from '@core/services/utils.service';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
 import { StateObject } from '@core/api/widget-api.models';
+import { MINUTE } from '@shared/models/time/time.models';
 import { objToBase64URI } from '@core/utils';
 
 const LIMIT = 10;
-const MINUTE = 60000;
 
 interface NotificationHomeRow {
   id: string;
@@ -218,13 +218,6 @@ export class NotificationsHomeComponent {
   }
 
   private notify(message: string): void {
-    this.toast.dispatchNotification({
-      message,
-      type: 'info',
-      duration: 4000,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast'
-    });
+    this.toast.dispatchNotification(homeToast(message));
   }
 }

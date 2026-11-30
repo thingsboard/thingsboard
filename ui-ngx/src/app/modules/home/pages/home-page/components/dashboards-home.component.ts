@@ -20,12 +20,12 @@ import { PageLink } from '@shared/models/page/page-link';
 import { Direction } from '@shared/models/page/sort-order';
 import { HomeCardId, UserDashboardAction, UserDashboardsInfo } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
-import { homeAgo, homeListShown } from '@home/pages/home-page/home-list.models';
+import { homeAgo, homeListShown, homeToast } from '@home/pages/home-page/home-list.models';
+import { MINUTE } from '@shared/models/time/time.models';
 import { HomeToggleOption } from '@home/pages/home-page/components/home-toggle.component';
 
 type DashboardsTab = 'last' | 'starred';
 
-const MINUTE = 60000;
 const SEARCH_SIZE = 10;
 const FILL_SIZE = 20;
 
@@ -249,14 +249,7 @@ export class DashboardsHomeComponent {
   pick(candidate: StarCandidate): void {
     this.closePicker();
     this.star(candidate.id, candidate.title);
-    this.toast.dispatchNotification({
-      message: this.translate.instant('home.dashboards.starred-toast', {title: candidate.title}),
-      type: 'info',
-      duration: 4000,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast'
-    });
+    this.toast.dispatchNotification(homeToast(this.translate.instant('home.dashboards.starred-toast', {title: candidate.title})));
   }
 
   private star(id: string, title: string): void {

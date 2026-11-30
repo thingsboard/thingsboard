@@ -271,7 +271,7 @@ import {
 import {
   ConverterLibraryModelAutocompleteComponent
 } from '@home/components/converter/converter-library-model-autocomplete.component';
-import { AiModule } from '@home/components/ai/ai.module';
+import { AiCoreModule } from '@home/components/ai/ai-core.module';
 import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack.component';
 import { LicenseHandOffDialogComponent } from '@home/components/license/license-hand-off-dialog.component';
 
@@ -487,7 +487,7 @@ import { LicenseHandOffDialogComponent } from '@home/components/license/license-
     EntityDebugSettingsButtonComponent,
     NotificationBellModule,
     GithubBadgeModule,
-    AiModule,
+    AiCoreModule,
   ],
   exports: [
     LicenseHandOffDialogComponent,

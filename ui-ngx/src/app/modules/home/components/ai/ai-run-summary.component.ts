@@ -32,7 +32,7 @@ const LEAD_TYPES = new Set<string>([EntityType.DASHBOARD, EntityType.WIDGET_TYPE
                             [meta]="row.meta" [badge]="row.badge" [url]="row.url" [state]="row.state" [alarm]="row.alarm"></tb-ai-record>
             }
             @if (rest().length > LIST_SHOWN) {
-              <button type="button" class="tb-more" [attr.aria-expanded]="allShown()" (click)="allShown.set(!allShown())">
+              <button type="button" class="tb-ai-more" [attr.aria-expanded]="allShown()" (click)="allShown.set(!allShown())">
                 <mat-icon class="tb-mat-16" aria-hidden="true">{{ allShown() ? 'expand_less' : 'expand_more' }}</mat-icon>
                 {{ allShown() ? ('ai-assistant.summary.fewer' | translate) : ('ai-assistant.summary.more' | translate: {count: rest().length - LIST_SHOWN}) }}
               </button>

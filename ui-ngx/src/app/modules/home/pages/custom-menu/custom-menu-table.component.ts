@@ -72,12 +72,10 @@ export class CustomMenuTableComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   ngOnInit() {
-    this.aiAssistantPanelService.customizationSaved$.pipe(
+    this.aiAssistantPanelService.customizationReload$('MENU').pipe(
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(event => {
-      if (event.kind === 'MENU') {
-        this.customMenuTableConfig.updateData();
-      }
+    ).subscribe(() => {
+      this.customMenuTableConfig.updateData();
     });
     this.customMenuTableConfig.tableTitle = '';
     this.customMenuTableConfig.headerComponent = CustomMenuTableHeaderComponent;

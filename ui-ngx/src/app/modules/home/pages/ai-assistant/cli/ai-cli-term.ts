@@ -8,7 +8,7 @@ import {
   CLI_VERSION,
   CliTermRow,
   CliTermSession
-} from '@home/components/ai/ai-cli.models';
+} from '@home/pages/ai-assistant/cli/ai-cli.models';
 
 export interface CliTerm {
   element: HTMLElement;

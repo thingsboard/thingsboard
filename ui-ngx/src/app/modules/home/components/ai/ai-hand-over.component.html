@@ -26,7 +26,7 @@
     }
     <div class="k-body">
       @if (handOver().text) {
-        <tb-markdown usePlainMarkdown [data]="md(handOver().text)" (ready)="decorate()"></tb-markdown>
+        <tb-markdown usePlainMarkdown [highlight]="false" [data]="md(handOver().text)" (ready)="decorate()"></tb-markdown>
       }
       @if (handOver().choice; as choice) {
         <div class="k-choice-panel">
@@ -45,7 +45,7 @@
             </span>
           </div>
           @if (choiceText()) {
-            <div class="k-choice-body"><tb-markdown usePlainMarkdown [data]="md(choiceText())" (ready)="decorate()"></tb-markdown></div>
+            <div class="k-choice-body"><tb-markdown usePlainMarkdown [highlight]="false" [data]="md(choiceText())" (ready)="decorate()"></tb-markdown></div>
           }
         </div>
       }
@@ -91,7 +91,7 @@
                     </div>
                   }
                   @if (step.markdown) {
-                    <tb-markdown usePlainMarkdown [data]="md(step.markdown)" (ready)="decorate()"></tb-markdown>
+                    <tb-markdown usePlainMarkdown [highlight]="false" [data]="md(step.markdown)" (ready)="decorate()"></tb-markdown>
                   }
                 </div>
               }

@@ -22,9 +22,8 @@ import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service'
 import { AlarmService } from '@core/http/alarm.service';
 import { DialogService } from '@core/services/dialog.service';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
-import { AlarmCountCmd, AlarmDataCmd, EntityCountCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
+import { AlarmCountCmd, AlarmDataCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
 import { AlarmRulesService } from '@core/http/alarm-rules.service';
-import { AliasFilterType } from '@shared/models/alias.models';
 import { PageLink } from '@shared/models/page/page-link';
 import { HelpLinks } from '@shared/models/constants';
 import { catchError, of } from 'rxjs';
@@ -37,10 +36,12 @@ import { HomeCardId } from '@shared/models/user-settings.models';
 import { HomePermissionsService } from '@home/pages/home-page/home-permissions.service';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { AlarmDetailsDialogComponent, AlarmDetailsDialogData } from '@home/components/alarm/alarm-details-dialog.component';
-import { homeAgo, homeListPageSize, homeListShown } from '@home/pages/home-page/home-list.models';
+import { homeAgo, homeListPageSize, homeListShown, homeToast } from '@home/pages/home-page/home-list.models';
+import { HomeCountService } from '@home/pages/home-page/home-count.service';
+import { MINUTE } from '@shared/models/time/time.models';
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { HomeToggleOption } from '@home/pages/home-page/components/home-toggle.component';
 
-const MINUTE = 60000;
 const MINE_KEY = 'tb-home-alarms-mine';
 const SEVERITIES = [AlarmSeverity.CRITICAL, AlarmSeverity.MAJOR, AlarmSeverity.MINOR, AlarmSeverity.WARNING];
 
@@ -63,23 +64,11 @@ export interface AlarmHomeRow {
 }
 
 const readMine = (): boolean => {
-  try {
-    return localStorage.getItem(MINE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readStored(MINE_KEY) === '1';
 };
 
 const writeMine = (mine: boolean): void => {
-  try {
-    if (mine) {
-      localStorage.setItem(MINE_KEY, '1');
-    } else {
-      localStorage.removeItem(MINE_KEY);
-    }
-  } catch {
-    return;
-  }
+  writeStored(MINE_KEY, mine ? '1' : null);
 };
 
 @Component({
@@ -109,6 +98,8 @@ export class AlarmsHomeComponent {
   private translate = inject(TranslateService);
   private alarmRulesService = inject(AlarmRulesService);
   private permissions = inject(HomePermissionsService);
+  private homeCounts = inject(HomeCountService);
+  private destroyRef = inject(DestroyRef);
 
   private readonly authUser = getCurrentAuthUser(this.store);
   private readonly userId = this.authUser?.userId;
@@ -139,7 +130,6 @@ export class AlarmsHomeComponent {
     return this.devices() ? 'clear' : 'devices';
   });
 
-  private devicesSubscriber: TelemetrySubscriber | null = null;
   private readonly severityCounts = new Map<AlarmSeverity, WritableSignal<number | null>>(
     SEVERITIES.map(severity => [severity, signal<number | null>(null)])
   );
@@ -206,7 +196,7 @@ export class AlarmsHomeComponent {
   constructor() {
     this.totalSubscriber = this.subscribeCount(this.total);
     if (this.canReadDevices) {
-      this.devicesSubscriber = this.subscribeDevices();
+      this.homeCounts.watchEntityCount(EntityType.DEVICE, count => this.devices.set(count), this.destroyRef);
     } else {
       this.devices.set(1);
     }
@@ -226,10 +216,9 @@ export class AlarmsHomeComponent {
       untracked(() => this.subscribeAlarms(pageLink));
     });
     const tick = setInterval(() => this.now.set(Date.now()), MINUTE);
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       clearInterval(tick);
       this.totalSubscriber?.unsubscribe();
-      this.devicesSubscriber?.unsubscribe();
       this.severitySubscribers.forEach(subscriber => subscriber.unsubscribe());
       this.dataSubscriber?.unsubscribe();
     });
@@ -384,16 +373,6 @@ export class AlarmsHomeComponent {
     return subscriber;
   }
 
-  private subscribeDevices(): TelemetrySubscriber {
-    const cmd = new EntityCountCmd();
-    cmd.query = {entityFilter: {type: AliasFilterType.entityType, entityType: EntityType.DEVICE}};
-    const subscriber = new TelemetrySubscriber(this.telemetryWsService, this.zone);
-    subscriber.subscriptionCommands.push(cmd);
-    subscriber.entityCount$.subscribe(update => this.devices.set(update.count ?? 0));
-    subscriber.subscribe();
-    return subscriber;
-  }
-
   private refresh(): void {
     this.subscribeAlarms(this.pageLink());
     this.totalSubscriber?.unsubscribe();
@@ -409,14 +388,7 @@ export class AlarmsHomeComponent {
   }
 
   private notify(key: string, row: AlarmHomeRow): void {
-    this.toast.dispatchNotification({
-      message: this.translate.instant(key, {name: this.alarmName(row)}),
-      type: 'info',
-      duration: 4000,
-      horizontalPosition: 'right',
-      verticalPosition: 'bottom',
-      panelClass: 'tb-home-toast'
-    });
+    this.toast.dispatchNotification(homeToast(this.translate.instant(key, {name: this.alarmName(row)})));
   }
 
   private alarmName(row: AlarmHomeRow): string {

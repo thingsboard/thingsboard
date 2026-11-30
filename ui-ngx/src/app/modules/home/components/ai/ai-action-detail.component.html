@@ -123,7 +123,7 @@
       }
       <ul class="k-made">
         @for (row of block.rows; track $index) {
-          <li>{{ row }}</li>
+          <li>{{ rowText(row) }}</li>
         }
       </ul>
     }
@@ -134,7 +134,7 @@
       @if (block.title) {
         <div class="k-detail-label">{{ ('ai-assistant.action.' + block.title) | translate }}</div>
       }
-      <pre><code [class]="'language-' + (block.lang || block.label.toLowerCase())" [attr.data-label]="block.lang ? block.label : null">{{ block.text }}</code></pre>
+      <pre><code [class]="'language-' + (block.lang || block.label.toLowerCase())" [attr.data-label]="block.lang ? codeLabel(block.label) : null">{{ block.text }}</code></pre>
     }
     @case ('links') {
       <div class="k-detail-links">
@@ -151,7 +151,7 @@
     }
     @case ('markdown') {
       <div class="k-detail-md">
-        <tb-markdown usePlainMarkdown [data]="block.text"></tb-markdown>
+        <tb-markdown usePlainMarkdown [highlight]="false" [data]="block.text"></tb-markdown>
       </div>
     }
     @case ('images') {
@@ -180,7 +180,7 @@
 }
 
 <ng-template #moreToggle let-key="key" let-count="count">
-  <button type="button" class="tb-more" [attr.aria-expanded]="isOpen(key)" (click)="toggleMore(key)">
+  <button type="button" class="tb-ai-more" [attr.aria-expanded]="isOpen(key)" (click)="toggleMore(key)">
     <mat-icon class="tb-mat-16" aria-hidden="true">{{ isOpen(key) ? 'expand_less' : 'expand_more' }}</mat-icon>
     {{ isOpen(key) ? ('ai-assistant.summary.fewer' | translate) : ('ai-assistant.summary.more' | translate: {count}) }}
   </button>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { AfterViewInit, Component, computed, ElementRef, Inject, OnDestroy, OnInit, Renderer2, signal, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, computed, createNgModule, ElementRef, Inject, Injector, OnDestroy, OnInit, Renderer2, signal, ViewChild, ViewContainerRef, inject } from '@angular/core';
 import { combineLatest, Observable, skip, startWith, Subject } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { debounceTime, distinctUntilChanged, map, share, take, takeUntil } from 'rxjs/operators';
@@ -75,6 +75,22 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
   private tourService = inject(TourService);
 
   readonly aiAvailable = this.tourService.aiAvailable();
+
+  readonly aiPanelLoaded = signal(false);
+
+  private injector = inject(Injector);
+
+  @ViewChild('aiPanelHost', {read: ViewContainerRef}) set aiPanelHost(host: ViewContainerRef) {
+    if (host && !this.aiPanelLoaded()) {
+      Promise.all([import('@home/components/ai/ai.module'), import('@home/components/ai/ai-assistant-panel.component')])
+        .then(([{AiModule}, {AiAssistantPanelComponent}]) => {
+          if (!this.aiPanelLoaded()) {
+            host.createComponent(AiAssistantPanelComponent, {ngModuleRef: createNgModule(AiModule, this.injector)});
+            this.aiPanelLoaded.set(true);
+          }
+        });
+    }
+  }
 
   constructor(protected store: Store<AppState>,
               @Inject(WINDOW) private window: Window,

@@ -31,7 +31,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { deepClone } from '@core/utils';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
 import { AuthUser } from '@shared/models/user.model';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { Hotkey } from 'angular2-hotkeys';
@@ -52,7 +52,7 @@ import {
 import { forkJoin, mergeMap, of, Subscription, throwError } from 'rxjs';
 import { widgetEditorCompleter } from '@home/pages/widget/widget-editor.models';
 import { Observable } from 'rxjs/internal/Observable';
-import { buffer, catchError, debounceTime, map, tap } from 'rxjs/operators';
+import { catchError, map, tap } from 'rxjs/operators';
 import { beautifyCss, beautifyHtml, beautifyJs } from '@shared/models/beautify.models';
 import { HttpClient, HttpStatusCode } from '@angular/common/http';
 import { loadModulesCompleter } from '@shared/models/js-function.models';
@@ -67,11 +67,8 @@ import Timeout = NodeJS.Timeout;
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { AiAssistantViewType } from '@shared/models/ai-chat.models';
-
-const AI_RELOAD_DEBOUNCE_MS = 1000;
 
 // @dynamic
 @Component({
@@ -243,8 +240,7 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
   }
 
   get aiAssistantAvailable(): boolean {
-    return getCurrentAuthState(this.store).aiEnabled && this.authUser.authority === Authority.TENANT_ADMIN
-      && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+    return this.userPermissionsService.isAiAvailable();
   }
 
   private setupAiAssistant() {
@@ -259,10 +255,7 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
         this.isDirty = false;
       }
     }));
-    this.rxSubscriptions.push(this.panelService.updatedData$.pipe(
-      buffer(this.panelService.updatedData$.pipe(debounceTime(AI_RELOAD_DEBOUNCE_MS))),
-      map(batches => batches.flat())
-    ).subscribe(affected => {
+    this.rxSubscriptions.push(this.panelService.updatedDataBatches$.subscribe(affected => {
       const id = this.widgetTypeDetails?.id?.id;
       if (id && affected.some(entityId => entityId.entityType === EntityType.WIDGET_TYPE && entityId.id === id)) {
         this.reloadFromServer(id);
@@ -429,7 +422,6 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
     });
 
     const editorsObservables: Observable<any>[] = [];
-
 
     editorsObservables.push(this.createAceEditor(this.htmlInputElmRef, 'html').pipe(
       tap((editor) => {

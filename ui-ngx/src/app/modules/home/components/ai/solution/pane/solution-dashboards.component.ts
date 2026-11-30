@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { AfterViewInit, Component, ElementRef, inject, Input, OnDestroy, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnDestroy, signal } from '@angular/core';
 import { DashboardsOverview } from '@shared/models/solution-creator.models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-dashboards',
   templateUrl: './solution-dashboards.component.html',
   styleUrls: ['./solution-pane.scss', './solution-dashboards.component.scss'],

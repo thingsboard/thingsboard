@@ -62,14 +62,14 @@ export class AiChatService {
     return this.streamEvents(`/api/ai/chats/${chatId}/messages`, request, config);
   }
 
-  /**
-   * Follows the reply still running in the chat: a 'turnResumed' event, every event of the reply so far, then the
-   * live ones. Completes with no events when nothing is running.
-   */
   public stopChat(chatId: string, config?: RequestConfig): Observable<void> {
     return this.http.post<void>(`/api/ai/chats/${chatId}/stop`, null, defaultHttpOptionsFromConfig(config));
   }
 
+  /**
+   * Follows the reply still running in the chat: a 'turnResumed' event, every event of the reply so far, then the
+   * live ones. Completes with no events when nothing is running.
+   */
   public resumeChat(chatId: string, config?: RequestConfig): Observable<ChatEvent> {
     return this.streamEvents(`/api/ai/chats/${chatId}/resume`, null, config);
   }
@@ -119,6 +119,9 @@ export class AiChatService {
     const result: Partial<ChatEvent> = {};
 
     const lines = input.trim().split('\n');
+    if (lines.every(line => !line.trim() || line.trim().startsWith(':'))) {
+      return null;
+    }
 
     for (const line of lines) {
       const trimmedLine = line.trim();

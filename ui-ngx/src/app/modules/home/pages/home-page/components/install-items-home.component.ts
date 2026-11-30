@@ -1,13 +1,11 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, NgZone, signal, WritableSignal } from '@angular/core';
-import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
-import { EntityCountCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
-import { AliasFilterType } from '@shared/models/alias.models';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal, WritableSignal } from '@angular/core';
 import { EntityType } from '@shared/models/entity-type.models';
 import { FeaturesInfo } from '@shared/models/settings.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeCountService } from '@home/pages/home-page/home-count.service';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
 
 interface InstallCount {
@@ -67,17 +65,8 @@ export class InstallItemsHomeComponent {
 
   constructor() {
     inject(SysAdminHomeService).featuresInfo$.subscribe(info => this.featuresInfo.set(info));
-    const telemetryWsService = inject(TelemetryWebsocketService);
-    const zone = inject(NgZone);
-    const subscribers = this.counts.map(item => {
-      const cmd = new EntityCountCmd();
-      cmd.query = {entityFilter: {type: AliasFilterType.entityType, entityType: item.entityType}};
-      const subscriber = new TelemetrySubscriber(telemetryWsService, zone);
-      subscriber.subscriptionCommands.push(cmd);
-      subscriber.entityCount$.subscribe(update => item.count.set(update.count ?? 0));
-      subscriber.subscribe();
-      return subscriber;
-    });
-    inject(DestroyRef).onDestroy(() => subscribers.forEach(subscriber => subscriber.unsubscribe()));
+    const homeCounts = inject(HomeCountService);
+    const destroyRef = inject(DestroyRef);
+    this.counts.forEach(item => homeCounts.watchEntityCount(item.entityType, count => item.count.set(count), destroyRef));
   }
 }

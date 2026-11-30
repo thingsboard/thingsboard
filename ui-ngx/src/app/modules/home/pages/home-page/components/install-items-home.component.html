@@ -39,7 +39,7 @@
            [matTooltip]="(feature.on === null ? 'home.install.checking' : feature.on ? 'widgets.configured-features.feature-configured' : 'widgets.configured-features.feature-not-configured') | translate">
           <mat-icon class="tb-install-feature-icon">{{ feature.on ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
           <span class="tb-install-feature-text">{{ feature.label | translate }}</span>
-          <span class="tb-home-sr-only">{{ (feature.on === null ? 'home.install.checking' : feature.on ? 'home.install.configured' : 'home.install.not-configured') | translate }}</span>
+          <span class="tb-ai-sr-only">{{ (feature.on === null ? 'home.install.checking' : feature.on ? 'home.install.configured' : 'home.install.not-configured') | translate }}</span>
         </a>
       }
     </div>

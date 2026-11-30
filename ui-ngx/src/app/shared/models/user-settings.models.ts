@@ -11,7 +11,6 @@ export interface UserSettings {
   includeBundleWidgetsInExport?: boolean;
   includeResourcesInExportWidgetTypes?: boolean;
   includeResourcesInExportDashboard?: boolean;
-  isSolutionSidebarExpanded?: boolean;
   aiTour?: AiTourSettings;
   homeCards?: HomeCardsSettings;
 }

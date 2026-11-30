@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { AiAction } from '@shared/models/ai-chat.models';
-import { SCADA_SYMBOL_PART_WORDS, WIDGET_PART_WORDS, widgetParts } from '@home/components/ai/ai-action.models';
+import { aiPartTitle, aiPartWord, AiWordList, aiWordList, alarmUpdateAction, widgetParts } from '@home/components/ai/ai-action.models';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
 import { ConverterType, converterTypeTranslationMap } from '@shared/models/converter.models';
 
@@ -15,7 +15,7 @@ export interface AiDetailEntity {
   name?: string;
 }
 
-export type AiDetailParam = string | number | AiDetailEntity;
+export type AiDetailParam = string | number | AiDetailEntity | AiWordList;
 
 export interface AiDetailText {
   key: string;
@@ -59,6 +59,7 @@ export interface AiDetailFact {
   label: string;
   raw?: boolean;
   value?: string;
+  say?: AiDetailText;
   entity?: AiDetailEntity;
   mono?: boolean;
   secret?: boolean;
@@ -85,7 +86,7 @@ export type AiDetailBlock =
   | {type: 'series'; rows: AiDetailSeries[]}
   | {type: 'keys'; label?: AiDetailText; keys: string[]}
   | {type: 'facts'; rows: AiDetailFact[]}
-  | {type: 'list'; label?: AiDetailText; rows: string[]}
+  | {type: 'list'; label?: AiDetailText; rows: Array<string | AiDetailText>}
   | {type: 'commands'; rows: AiDetailCommand[]}
   | {type: 'links'; rows: AiDetailLink[]}
   | {type: 'markdown'; text: string}
@@ -724,7 +725,9 @@ function widgetFacts(widget: Values, names: AiDetailNames): AiDetailFact[] {
     rows.push({label: K + 'fact.keys', value: [...new Set(keys)].join(', '), mono: true});
   }
   if (widget.sizeX && widget.sizeY) {
-    rows.push({label: K + 'fact.size', value: `${widget.sizeX} × ${widget.sizeY}` + (widget.col !== undefined ? ` at ${widget.col}, ${widget.row ?? 0}` : '')});
+    rows.push({label: K + 'fact.size', say: widget.col !== undefined
+      ? text('widget-size-at', {width: widget.sizeX, height: widget.sizeY, col: widget.col, row: widget.row ?? 0})
+      : text('widget-size', {width: widget.sizeX, height: widget.sizeY})});
   }
   return rows;
 }
@@ -1121,7 +1124,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const saved = aiParse(values.attributes);
       const rows = isObject(saved) ? Object.entries(saved).map(([key, value]) => ({key, value: aiValueText(value)})) : [];
       return {
-        hood: text('save-attributes', {entity: target, scope: K + 'scope.' + (SCOPES[values.scope] ?? 'other'), count: rows.length}),
+        hood: text('save-attributes.' + (SCOPES[values.scope] ?? 'other'), {entity: target, count: rows.length}),
         blocks: rows.length ? [{type: 'values', rows}, ...generic(result, 'result')] : generic(result, 'result')
       };
     }
@@ -1234,7 +1237,8 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
     }
     case 'place_dashboard_widgets': {
       const rows = (Array.isArray(values.placements) ? values.placements : []).filter(isObject)
-        .map(place => `${names.get(place.widgetId)?.name ?? place.widgetId} · ${place.sizeX} × ${place.sizeY} at ${place.col}, ${place.row}`);
+        .map(place => text('widget-placed', {name: names.get(place.widgetId)?.name ?? place.widgetId, width: place.sizeX, height: place.sizeY,
+          col: place.col, row: place.row}));
       return {hood: text('place-widgets', {count: rows.length, entity: dashboard}), blocks: rows.length ? [{type: 'list', rows}] : generic(result, 'result')};
     }
     case 'set_dashboard_html_page': {
@@ -1669,12 +1673,11 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
           if (isObject(overview)) {
             blocks.push(...scadaSymbolOverviewBlocks(overview));
           } else if (sections[i + 1].trim()) {
-            const word = SCADA_SYMBOL_PART_WORDS[sections[i]] ?? sections[i];
-            blocks.push({type: 'code', label: word.charAt(0).toUpperCase() + word.slice(1), text: sections[i + 1],
+            blocks.push({type: 'code', label: aiPartTitle(sections[i]), text: sections[i + 1],
               lang: SCADA_SYMBOL_PART_LANGS[sections[i]] ?? 'json'});
           }
         }
-        return {hood: text('read-scada-symbol-parts', {name, parts: parts.map(part => SCADA_SYMBOL_PART_WORDS[part] ?? part).join(', ')}), blocks};
+        return {hood: text('read-scada-symbol-parts', {name, parts: aiWordList(parts.map(aiPartWord), true)}), blocks};
       }
       return {hood: text('read-scada-symbol', {name: str(result.title) ?? '—'}), blocks: scadaSymbolOverviewBlocks(result)};
     }
@@ -1703,12 +1706,11 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
         const blocks: AiDetailBlock[] = [];
         for (let i = 1; i + 1 < sections.length; i += 2) {
           if (sections[i + 1].trim()) {
-            const word = WIDGET_PART_WORDS[sections[i]] ?? sections[i];
-            blocks.push({type: 'code', label: word.charAt(0).toUpperCase() + word.slice(1), text: sections[i + 1],
+            blocks.push({type: 'code', label: aiPartTitle(sections[i]), text: sections[i + 1],
               lang: WIDGET_PART_LANGS[sections[i]] ?? 'json'});
           }
         }
-        return {hood: text('read-widget-parts', {name, parts: parts.map(part => WIDGET_PART_WORDS[part] ?? part).join(', ')}), blocks};
+        return {hood: text('read-widget-parts', {name, parts: aiWordList(parts.map(aiPartWord), true)}), blocks};
       }
       const rows = facts(result, ['id', 'name', 'typeParameters', 'functions', 'problems', 'lines', 'settingsForm', 'dataKeySettingsForm',
         'latestDataKeySettingsForm', 'defaultConfig', 'resources', 'note', 'builtIn', 'description', 'image', 'tags']);
@@ -2047,7 +2049,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
     case 'save_platform_settings':
       return {hood: text('save-platform-settings'), blocks: json('settings', result)};
     case 'update_alarms': {
-      const action = String(values.action ?? '').toLowerCase();
+      const action = alarmUpdateAction(values.action);
       const count = Array.isArray(values.alarmIds) ? values.alarmIds.length : 0;
       if (!isObject(result)) {
         return {hood: text('update-alarms.' + action, {count}), blocks: generic(result, 'result')};

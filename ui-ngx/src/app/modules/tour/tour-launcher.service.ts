@@ -173,7 +173,11 @@ export class TourLauncher implements TourLauncherApi {
       const stop = stops[index];
       await stop.enter?.();
       const target = stop.target();
-      if (over || !target) {
+      if (over) {
+        return;
+      }
+      if (!target) {
+        await go(index + 1);
         return;
       }
       const live = stops.filter(s => !!s.target());

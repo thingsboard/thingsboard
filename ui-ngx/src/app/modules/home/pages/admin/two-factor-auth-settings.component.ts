@@ -24,7 +24,6 @@ import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { NotificationTargetConfigType, NotificationTargetConfigTypeInfoMap } from '@shared/models/notification.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 
 @Component({
@@ -69,8 +68,7 @@ export class TwoFactorAuthSettingsComponent extends PageComponent implements OnI
   ngOnInit() {
     this.build2faSettingsForm();
     this.loadSettings();
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'TWO_FACTOR' && !this.twoFaFormGroup.dirty),
+    this.aiAssistantPanelService.customizationReload$('TWO_FACTOR', () => !this.twoFaFormGroup.dirty).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(() => this.loadSettings());
   }

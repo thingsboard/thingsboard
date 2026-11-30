@@ -34,7 +34,7 @@ import {
   TwoFactorAuthProviderType
 } from '@shared/models/two-factor-auth.models';
 import { authenticationDialogMap } from '@home/pages/security/authentication-dialog/authentication-dialog.map';
-import { filter, takeUntil, tap } from 'rxjs/operators';
+import { takeUntil, tap } from 'rxjs/operators';
 import { Observable, of, Subject } from 'rxjs';
 import { isDefinedAndNotNull } from '@core/utils';
 import { Operation, Resource } from '@shared/models/security.models';
@@ -98,8 +98,7 @@ export class SecurityComponent extends PageComponent implements OnInit, OnDestro
     this.buildTwoFactorForm();
     this.user = this.route.snapshot.data.user;
     this.twoFactorLoad(this.route.snapshot.data.providers);
-    this.aiAssistantPanelService.customizationSaved$.pipe(
-      filter(event => event.kind === 'ACCOUNT_SECURITY'),
+    this.aiAssistantPanelService.customizationReload$('ACCOUNT_SECURITY').pipe(
       takeUntil(this.destroy$)
     ).subscribe(() => {
       if (this.allowTwoFactorProviders.length) {
@@ -192,7 +191,6 @@ export class SecurityComponent extends PageComponent implements OnInit, OnDestro
     return (group: AbstractControl): ValidationErrors | null => {
       const currentPassControl = group.get('currentPassword');
       const newPassControl = group.get('newPassword');
-
 
       const current = currentPassControl?.value ?? '';
       const newPass = newPassControl?.value ?? '';

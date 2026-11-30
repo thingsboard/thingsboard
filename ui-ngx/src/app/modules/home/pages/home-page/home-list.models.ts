@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { TranslateService } from '@ngx-translate/core';
+import { MINUTE } from '@shared/models/time/time.models';
+import { NotificationMessage } from '@core/notification/notification.models';
 
 export const HOME_LIST_PREVIEW = 5;
 export const HOME_LIST_SLACK = 2;
 export const HOME_LIST_LIMIT = 10;
-
-const MINUTE = 60000;
 
 export const homeListPageSize = (expanded: boolean): number => expanded ? HOME_LIST_LIMIT : HOME_LIST_PREVIEW + HOME_LIST_SLACK;
 
@@ -39,3 +39,16 @@ const agoText = (translate: TranslateService, ms: number, prefix: string): strin
 export const homeAgo = (translate: TranslateService, ms: number): string => agoText(translate, ms, 'home.ago');
 
 export const homeElapsed = (translate: TranslateService, ms: number): string => agoText(translate, ms, 'home.elapsed');
+
+const HOME_TOAST_MS = 4000;
+const HOME_UNDO_MS = 6000;
+
+export const homeToast = (message: string, undo?: {label: string; action: () => void}): NotificationMessage => ({
+  message,
+  type: 'info',
+  duration: undo ? HOME_UNDO_MS : HOME_TOAST_MS,
+  horizontalPosition: 'right',
+  verticalPosition: 'bottom',
+  panelClass: 'tb-home-toast',
+  ...(undo ? {actionLabel: undo.label, onAction: undo.action} : {})
+});

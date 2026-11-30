@@ -20,7 +20,6 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { TranslateService } from '@ngx-translate/core';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import { Operation, Resource } from '@shared/models/security.models';
 import { AiAssistantPanelConfig, AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { Authority } from '@shared/models/authority.enum';
@@ -866,8 +865,7 @@ export function notificationAiAssistantConfig(store: Store<AppState>,
                                               userPermissionsService: UserPermissionsService,
                                               translate: TranslateService,
                                               listView: AiAssistantViewType): AiAssistantPanelConfig | null {
-  const hasPermission = getCurrentAuthState(store).aiEnabled &&
-    userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL) &&
+  const hasPermission = userPermissionsService.isAiAvailable() &&
     userPermissionsService.hasGenericPermission(Resource.NOTIFICATION, Operation.WRITE);
   if (!hasPermission) {
     return null;

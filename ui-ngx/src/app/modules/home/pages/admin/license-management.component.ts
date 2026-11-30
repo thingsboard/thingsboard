@@ -29,8 +29,6 @@ import {
   licenseLimitWarn,
   licenseMeterWidth
 } from '@home/components/license/license-actions.service';
-import { select } from '@ngrx/store';
-import { take } from 'rxjs/operators';
 import { resolveSendErrorMessage } from '@core/utils';
 
 enum ManageLicenseState {

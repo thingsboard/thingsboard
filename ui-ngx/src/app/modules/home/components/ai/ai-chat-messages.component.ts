@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { ActionChatMessage, AiQuestion, AiQuestionAnswer, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
 import { ClipboardService } from 'ngx-clipboard';
 import { TranslateService } from '@ngx-translate/core';
@@ -15,27 +15,27 @@ import {
   ToolExecutionResult
 } from '@shared/models/ai-chat.models';
 import {
+  aiConnectionCheckOf,
+  AiHandOver,
+  aiHandOverOf,
+  AiHandOverStep,
   aiPlanOf,
-  AiSource,
-  aiSourcesOf,
-  CITE_SOURCES_TOOL,
   AiPlanProgress,
   aiPlanProgressOf,
   AiPlanStep,
   AiPrompt,
   aiPromptsOf,
   aiQuestionsOf,
-  ASK_USER_TOOL,
+  AiSource,
+  aiSourcesOf,
   AiWorkState,
+  ASK_USER_TOOL,
+  CHECK_CONNECTION_TOOL,
+  CITE_SOURCES_TOOL,
+  HAND_OVER_TOOL,
   isHiddenAiAction,
   isKitCardTool,
   PROPOSE_PLAN_TOOL,
-  HAND_OVER_TOOL,
-  CHECK_CONNECTION_TOOL,
-  AiHandOver,
-  AiHandOverStep,
-  aiHandOverOf,
-  aiConnectionCheckOf,
   SUGGEST_PROMPTS_TOOL,
   UPDATE_PLAN_TOOL
 } from '@home/components/ai/ai-action.models';
@@ -73,6 +73,7 @@ import { Router } from '@angular/router';
 const SOLUTION_STEP_TOOLS = ['create_solution', 'install_solution'];
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-chat-messages',
   templateUrl: './ai-chat-messages.component.html',
   styleUrls: ['./ai-chat-messages.component.scss'],
@@ -82,7 +83,6 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   @Input() messages: ChatMessage[] = [];
   @Input() loading = false;
-  @Input() loadingLongTime = false;
   @Input() additionalStyles: string[];
   @Input() completedExecutions: Record<string, ToolExecutionResult> = {};
   @Input() autoApprove = false;
@@ -181,6 +181,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   copiedIndex = -1;
 
+  private cd = inject(ChangeDetectorRef);
+
   private copiedTimeout: ReturnType<typeof setTimeout>;
 
   constructor(private elementRef: ElementRef<HTMLElement>,
@@ -225,7 +227,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.copiedIndex = index;
       announceCopied(this.translate.instant('ai-assistant.copied'));
       clearTimeout(this.copiedTimeout);
-      this.copiedTimeout = setTimeout(() => this.copiedIndex = -1, AiChatMessagesComponent.COPIED_MS);
+      this.copiedTimeout = setTimeout(() => {
+        this.copiedIndex = -1;
+        this.cd.markForCheck();
+      }, AiChatMessagesComponent.COPIED_MS);
     }
   }
 
@@ -290,7 +295,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.copiedIndex = index;
       announceCopied(this.translate.instant('ai-assistant.copied'));
       clearTimeout(this.copiedTimeout);
-      this.copiedTimeout = setTimeout(() => this.copiedIndex = -1, AiChatMessagesComponent.COPIED_MS);
+      this.copiedTimeout = setTimeout(() => {
+        this.copiedIndex = -1;
+        this.cd.markForCheck();
+      }, AiChatMessagesComponent.COPIED_MS);
     }
   }
 
@@ -390,11 +398,6 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     if (changes.loading && !changes.loading.firstChange && changes.loading.previousValue && !changes.loading.currentValue
       && !changes.messages?.firstChange && this.isNearBottom()) {
       setTimeout(() => this.followTurnEnd(), 0);
-    }
-    if (changes.loadingLongTime?.currentValue) {
-      if (this.isNearBottom()) {
-        setTimeout(() => this.scrollToBottom('smooth'), 0);
-      }
     }
     if (changes.messages) {
       this.refreshDayLines();

@@ -40,15 +40,6 @@
   --tb-widget-shadow: 0 1px 1px rgba(20, 52, 58, 0.06), 0 2px 6px -1px rgba(20, 52, 58, 0.08);
   --tb-widget-radius: 12px;
 
-  .tb-sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
   .iv-x.mat-mdc-icon-button.mat-mdc-button-base {
     --mdc-icon-button-state-layer-size: 36px;
     --mat-icon-button-state-layer-size: 36px;
@@ -60,9 +51,7 @@
 
   .iv-go {
     --mat-button-filled-container-color: var(--ai-action);
-    --mdc-filled-button-container-color: var(--ai-action);
     --mat-button-filled-label-text-color: var(--ai-on-action);
-    --mdc-filled-button-label-text-color: var(--ai-on-action);
   }
 
   .ai-field {
@@ -195,10 +184,6 @@
 .rq-term-foot { display: flex; align-items: center; gap: 2px; padding: 2px 8px 6px; border-top: 1px solid var(--tb-line-soft); font: 400 12px/16px var(--tb-font); color: var(--tb-text-secondary); }
 .rq-tool { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
 .rq-tool .mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--tb-ink-54); }
-.rq-cring svg { display: block; width: 20px; height: 20px; }
-.rq-cring circle { fill: none; stroke-width: 2.5; }
-.rq-cring .track { stroke: rgba(0, 0, 0, 0.1); }
-.rq-cring .arc { stroke: var(--ai-teal-500); stroke-linecap: round; }
 .rq-term.compact .rq-term-in { min-height: 0; padding: 10px 8px 10px 12px; }
 .rq-term.compact .rq-send { align-self: center; width: 32px; height: 32px; }
 .rq-term.compact .rq-pre { height: 22px; line-height: 22px; }

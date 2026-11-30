@@ -15,6 +15,7 @@ import {
   aiConnectionCheckOf,
   aiEntityKind,
   aiActionDuration,
+  aiActionText,
   aiActionWords
 } from '@home/components/ai/ai-action.models';
 
@@ -104,7 +105,7 @@ export class AiActionLineComponent {
     return action.tool === 'install_iot_hub_item' && result?.type === 'ALARM_RULE';
   }
 
-  private runWords = computed(() => this.translate.instant(this.words().key + '.run', this.words().params));
+  private runWords = computed(() => aiActionText(this.translate, this.words(), 'run'));
 
   running = computed(() => this.more() > 0
     ? this.translate.instant('ai-assistant.work.more', {words: this.runWords(), count: this.more()})
@@ -148,10 +149,10 @@ export class AiActionLineComponent {
       return this.reason(action.result) ?? this.translate.instant('ai-assistant.action.failed', {words: this.lowerFirst(this.runWords())});
     }
     const words = this.words();
-    return this.translate.instant(words.key + '.done', words.params);
+    return aiActionText(this.translate, words, 'done');
   }
 
-  duration = computed(() => this.action().durationMs != null ? aiActionDuration(this.action().durationMs) : '');
+  duration = computed(() => this.action().durationMs != null ? aiActionDuration(this.translate, this.action().durationMs) : '');
 
   names = input<AiDetailNames>(new Map());
 

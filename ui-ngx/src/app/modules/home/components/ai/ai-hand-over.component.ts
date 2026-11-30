@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, input, NgZone, Output, signal, untracked } from '@angular/core';
 import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.models';
 import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -106,12 +106,25 @@ export class AiHandOverComponent implements AfterViewChecked {
   });
 
   constructor() {
-    const timer = setInterval(() => {
-      if (this.waiting()) {
-        this.now.set(Date.now());
+    const zone = inject(NgZone);
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
       }
-    }, 1000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    };
+    effect(() => {
+      if (this.waiting()) {
+        untracked(() => this.now.set(Date.now()));
+        if (!timer) {
+          timer = zone.runOutsideAngular(() => setInterval(() => this.now.set(Date.now()), 1000));
+        }
+      } else {
+        stopTimer();
+      }
+    });
+    inject(DestroyRef).onDestroy(stopTimer);
     effect(() => {
       this.choiceText();
       this.steps();

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import {
   AfterViewChecked,
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ElementRef,
@@ -148,11 +149,12 @@ const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLI
 const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
 
 const STACK_AT = 24;
-const OWN_TYPE_LABELS = new Set(['DASHBOARD_WIDGET', 'DASHBOARD_STATE', 'DASHBOARD_ENTITY_ALIAS', 'DASHBOARD_FILTER', 'NOTIFICATION', 'NOTIFICATION_SETTINGS', 'NOTIFICATION_PREFERENCES', 'IMAGE', 'PLATFORM_SETTINGS', 'RELATION', 'VERSION', 'WHITE_LABELING', 'MAIL_TEMPLATE', 'CUSTOM_TRANSLATION', 'CUSTOM_MENU', 'MOBILE_APP', 'MOBILE_BUNDLE', 'MOBILE_QR_CODE', 'TWO_FACTOR_SETTINGS', 'MY_PROFILE', 'MY_TWO_FACTOR', 'MAIL_SERVER', 'REPORT_COMPONENT', 'REPORT_ENTITY_ALIAS', 'REPORT_FILTER', 'SCHEDULED_REPORT', 'SCADA_SYMBOL']);
+const OWN_TYPE_LABELS = new Set(['ALARM_RULE', 'DASHBOARD_WIDGET', 'DASHBOARD_STATE', 'DASHBOARD_ENTITY_ALIAS', 'DASHBOARD_FILTER', 'NOTIFICATION', 'NOTIFICATION_SETTINGS', 'NOTIFICATION_PREFERENCES', 'IMAGE', 'PLATFORM_SETTINGS', 'RELATION', 'VERSION', 'WHITE_LABELING', 'MAIL_TEMPLATE', 'CUSTOM_TRANSLATION', 'CUSTOM_MENU', 'MOBILE_APP', 'MOBILE_BUNDLE', 'MOBILE_QR_CODE', 'TWO_FACTOR_SETTINGS', 'MY_PROFILE', 'MY_TWO_FACTOR', 'MAIL_SERVER', 'REPORT_COMPONENT', 'REPORT_ENTITY_ALIAS', 'REPORT_FILTER', 'SCHEDULED_REPORT', 'SCADA_SYMBOL']);
 
 const PROFILE_TYPES = new Set<string>([EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE]);
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-approval-card',
   templateUrl: './ai-approval-card.component.html',
   styleUrls: ['./ai-approval-card.component.scss'],
@@ -415,7 +417,10 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
         this.listing = listing;
         this.cd.markForCheck();
       },
-      error: () => this.listing = null
+      error: () => {
+        this.listing = null;
+        this.cd.markForCheck();
+      }
     });
   }
 
@@ -460,7 +465,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       return this.translate.instant(converterTypeTranslationMap.get(value as ConverterType));
     }
     if (field.id && VALUE_TOKENS[field.id]?.includes(value)) {
-      return this.translate.instant(`ai-assistant.review.value.${field.id}-${value}`);
+      return this.translate.instant(`ai-assistant.review.value.${field.id}-${value.replace(/ /g, '-')}`);
     }
     return value;
   }

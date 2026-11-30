@@ -20,7 +20,7 @@ import { AppState } from '@core/core.state';
 import { selectPersistDeviceStateToTelemetry } from '@core/auth/auth.selectors';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
 import { HomePermissionsService } from '@home/pages/home-page/home-permissions.service';
-import { EntityCountCmd, EntityDataCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
+import { EntityDataCmd, TelemetrySubscriber } from '@shared/models/telemetry/telemetry.models';
 import { AliasFilterType } from '@shared/models/alias.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import {
@@ -38,12 +38,12 @@ import { Direction } from '@shared/models/page/sort-order';
 import { HelpLinks } from '@shared/models/constants';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeCountService } from '@home/pages/home-page/home-count.service';
+import { MINUTE } from '@shared/models/time/time.models';
 import { homeAgo, homeListPageSize, homeListShown } from '@home/pages/home-page/home-list.models';
 
 type DeviceState = 'inactive' | 'active';
 type DeviceSortKey = 'last' | 'name';
-
-const MINUTE = 60000;
 
 interface DeviceQuery {
   state: DeviceState | null;
@@ -89,6 +89,8 @@ export class DevicesHomeComponent {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private permissions = inject(HomePermissionsService);
+  private homeCounts = inject(HomeCountService);
+  private destroyRef = inject(DestroyRef);
 
   readonly canAdd = this.permissions.canReadAllEntities(EntityType.DEVICE) && this.permissions.canCreateEntities(EntityType.DEVICE);
   readonly devicesLink = this.permissions.entitiesLink(EntityType.DEVICE);
@@ -107,7 +109,6 @@ export class DevicesHomeComponent {
   private readonly listTotals = signal<number[]>([]);
   private readonly now = signal(Date.now());
 
-  private countSubscribers: TelemetrySubscriber[] = [];
   private dataSubscribers: TelemetrySubscriber[] = [];
 
   readonly tiles = computed<DeviceTile[]>(() => {
@@ -172,11 +173,9 @@ export class DevicesHomeComponent {
   constructor() {
     this.store.select(selectPersistDeviceStateToTelemetry).pipe(take(1)).subscribe(persisted => {
       const keyType = persisted ? EntityKeyType.TIME_SERIES : EntityKeyType.SERVER_ATTRIBUTE;
-      this.countSubscribers = [
-        this.subscribeCount(this.total),
-        this.subscribeCount(this.inactive, this.activeFilter(keyType, false)),
-        this.subscribeCount(this.active, this.activeFilter(keyType, true))
-      ];
+      this.subscribeCount(this.total);
+      this.subscribeCount(this.inactive, this.activeFilter(keyType, false));
+      this.subscribeCount(this.active, this.activeFilter(keyType, true));
       this.stateKeyType.set(keyType);
     });
     effect(() => {
@@ -187,7 +186,6 @@ export class DevicesHomeComponent {
     const tick = setInterval(() => this.now.set(Date.now()), MINUTE);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(tick);
-      this.countSubscribers.forEach(subscriber => subscriber.unsubscribe());
       this.dataSubscribers.forEach(subscriber => subscriber.unsubscribe());
     });
   }
@@ -300,17 +298,8 @@ export class DevicesHomeComponent {
     return {...current, latest};
   }
 
-  private subscribeCount(target: WritableSignal<number | null>, keyFilters?: KeyFilter[]): TelemetrySubscriber {
-    const cmd = new EntityCountCmd();
-    cmd.query = {
-      entityFilter: {type: AliasFilterType.entityType, entityType: EntityType.DEVICE},
-      keyFilters
-    };
-    const subscriber = new TelemetrySubscriber(this.telemetryWsService, this.zone);
-    subscriber.subscriptionCommands.push(cmd);
-    subscriber.entityCount$.subscribe(update => target.set(update.count ?? 0));
-    subscriber.subscribe();
-    return subscriber;
+  private subscribeCount(target: WritableSignal<number | null>, keyFilters?: KeyFilter[]): void {
+    this.homeCounts.watchEntityCount(EntityType.DEVICE, count => target.set(count), this.destroyRef, keyFilters);
   }
 
   private activeFilter(keyType: EntityKeyType, active: boolean): KeyFilter[] {

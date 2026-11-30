@@ -3,22 +3,22 @@
 import { aiFileName } from '@home/components/ai/ai-file.models';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   EventEmitter,
-  HostListener,
   inject,
   Input,
   OnChanges,
   OnDestroy,
   Output,
   Renderer2,
+  SecurityContext,
   signal,
   SimpleChanges,
   untracked,
-  ViewChild,
-  SecurityContext
+  ViewChild
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -28,6 +28,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dialog.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { guid } from '@core/utils';
+import { AiSlashService } from '@core/services/ai-slash.service';
 import { AiResourceService } from '@core/http/ai-resource.service';
 import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
 import {
@@ -58,6 +59,7 @@ interface PendingAttachment {
 const FLY_DURATION = 520;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-prompt-input',
   templateUrl: './ai-prompt-input.component.html',
   styleUrls: ['./ai-prompt-input.component.scss'],
@@ -128,6 +130,9 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   @ViewChild('textarea') textarea!: ElementRef<HTMLTextAreaElement>;
 
+  private slash = inject(AiSlashService);
+  private removeSlash: () => void;
+
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   message = new FormControl<string>('');
@@ -174,6 +179,14 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   ngAfterViewInit(): void {
+    this.removeSlash = this.slash.addComposer({
+      field: () => this.textarea?.nativeElement,
+      focusEnd: () => {
+        const field = this.textarea?.nativeElement;
+        field.focus();
+        field.selectionStart = field.selectionEnd = field.value.length;
+      }
+    });
     if (!this.dropTarget) {
       this.listenForDrops(this.host.nativeElement);
     }
@@ -181,6 +194,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   ngOnDestroy(): void {
+    this.removeSlash?.();
     this.destroyed = true;
     clearTimeout(this.flyTimer);
     this.stopListening();
@@ -194,25 +208,6 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     }
     this.dialog.open(AiShortcutsDialogComponent, {panelClass: ['tb-dialog', 'tb-ai-keys-dialog'], autoFocus: 'dialog', restoreFocus: true})
       .afterClosed().subscribe(() => from?.focus({preventScroll: true}));
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || this.dialog.openDialogs.length) {
-      return;
-    }
-    const target = event.target as HTMLElement;
-    if (target?.closest?.('input, textarea, select, [contenteditable]')) {
-      return;
-    }
-    const visible = Array.from(document.querySelectorAll<HTMLTextAreaElement>('.tb-ai-composer textarea'))
-      .filter(textarea => textarea.offsetParent && !textarea.closest('tb-ai-assistant-panel:not(.open)'));
-    const field = this.textarea?.nativeElement;
-    if (field && visible[visible.length - 1] === field) {
-      event.preventDefault();
-      field.focus();
-      field.selectionStart = field.selectionEnd = field.value.length;
-    }
   }
 
   onKeydown(event: KeyboardEvent): void {

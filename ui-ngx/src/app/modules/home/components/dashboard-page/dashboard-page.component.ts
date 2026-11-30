@@ -129,7 +129,7 @@ import { IAliasController } from '@core/api/widget-api.models';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { VersionControlComponent } from '@home/components/vc/version-control.component';
 import { TbPopoverService } from '@shared/components/popover.service';
-import { buffer, catchError, debounceTime, distinctUntilChanged, map, skip, tap, share } from 'rxjs/operators';
+import { buffer, catchError, distinctUntilChanged, map, skip, tap, share } from 'rxjs/operators';
 import { LayoutFixedSize, LayoutWidthType } from '@home/components/dashboard-page/layout/layout.models';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { EntityType } from '@shared/models/entity-type.models';
@@ -143,7 +143,6 @@ import { HttpStatusCode } from '@angular/common/http';
 import { HomeService } from '@core/services/home.service';
 
 // @dynamic
-const AI_RELOAD_DEBOUNCE_MS = 1000;
 
 @Component({
     selector: 'tb-dashboard-page',
@@ -173,8 +172,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   authUser: AuthUser = this.authState.authUser;
 
-  readonly aiAssistantAvailable = this.authState.aiEnabled
-    && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL);
+  readonly aiAssistantAvailable = this.userPermissionsService.isAiAvailable();
 
   entityGroup: EntityGroupInfo;
   entityGroupId: string;
@@ -434,10 +432,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     ));
     if (this.aiAssistantPanelEnabled) {
       this.rxSubscriptions.push(
-        this.panelService.updatedData$.pipe(
-          buffer(this.panelService.updatedData$.pipe(debounceTime(AI_RELOAD_DEBOUNCE_MS))),
-          map(batches => batches.flat())
-        ).subscribe(affected => {
+        this.panelService.updatedDataBatches$.subscribe(affected => {
           const dashboards = affected.filter(entityId => entityId.entityType === EntityType.DASHBOARD);
           if (dashboards.length) {
             if (dashboards.some(dashboard => dashboard.id === this.currentDashboardId)) {
