@@ -16,7 +16,8 @@ import {
   aiEntityKind,
   aiActionDuration,
   aiActionText,
-  aiActionWords
+  aiActionWords,
+  HUB_INSTALL_TOOLS
 } from '@home/components/ai/ai-action.models';
 
 @Component({
@@ -41,7 +42,7 @@ export class AiActionLineComponent {
 
   hubVersionId = computed(() => {
     const action = this.action();
-    const id = action.tool === 'install_iot_hub_item' && action.status !== 'RUNNING' ? (action.arguments as {versionId?: unknown})?.versionId : null;
+    const id = HUB_INSTALL_TOOLS.has(action.tool) && action.status !== 'RUNNING' ? (action.arguments as {versionId?: unknown})?.versionId : null;
     return typeof id === 'string' && id ? id : null;
   });
 

@@ -28,7 +28,7 @@ import {
   ToolExecutionRequested,
   ToolExecutionResult
 } from '@shared/models/ai-chat.models';
-import { AiAction } from '@home/components/ai/ai-action.models';
+import { AiAction, HUB_INSTALL_TOOLS } from '@home/components/ai/ai-action.models';
 import { EntityType, entityTypeTranslations } from '@shared/models/entity-type.models';
 import { MailTemplate, mailTemplateTranslations } from '@shared/models/settings.models';
 
@@ -277,7 +277,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   get hubVersionId(): string | null {
-    const id = this.data?.tool === 'install_iot_hub_item' ? (this.data.arguments as {versionId?: unknown})?.versionId : null;
+    const id = HUB_INSTALL_TOOLS.has(this.data?.tool) ? (this.data.arguments as {versionId?: unknown})?.versionId : null;
     return typeof id === 'string' && id ? id : null;
   }
 
