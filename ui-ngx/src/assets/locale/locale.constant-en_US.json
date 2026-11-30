@@ -1456,6 +1456,10 @@
                 "run": "Reading the IoT Hub item",
                 "done": "Read the IoT Hub item"
             },
+            "read-iot-hub-device": {
+                "run": "Reading the device's IoT Hub package",
+                "done": "Read the device's IoT Hub package"
+            },
             "list-installed-iot-hub-items": {
                 "run": "Checking what is installed from IoT Hub",
                 "done": "Checked what is installed from IoT Hub"
@@ -1463,6 +1467,10 @@
             "install-iot-hub-item": {
                 "run": "Installing from IoT Hub",
                 "done": "Installed from IoT Hub"
+            },
+            "install-iot-hub-device": {
+                "run": "Installing the device from IoT Hub",
+                "done": "Installed the device from IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Looking up the connection settings",
@@ -2710,6 +2718,17 @@
                 "size": "Size",
                 "defaultDashboard": "Default dashboard",
                 "homeDashboard": "Home dashboard",
+                "hub-model": "Model",
+                "hub-connection": "Connects",
+                "hub-profile": "Device profile",
+                "hub-device": "Device",
+                "hub-gateway": "Gateway",
+                "hub-connector": "Connector",
+                "hub-dashboard": "Dashboard",
+                "hub-ruleChain": "Rule chain",
+                "hub-integration": "Integration",
+                "hub-converter": "Converter",
+                "hub-reused": "Kept as they are",
                 "email": "Email",
                 "firstName": "First name",
                 "lastName": "Last name",

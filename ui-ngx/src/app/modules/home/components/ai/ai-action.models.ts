@@ -54,8 +54,10 @@ const TOOL_WORDS: Record<string, string> = {
   search_iot_hub_devices: 'search-iot-hub',
   search_iot_hub: 'search-iot-hub',
   read_iot_hub_item: 'read-iot-hub-item',
+  read_iot_hub_device: 'read-iot-hub-device',
   list_installed_iot_hub_items: 'list-installed-iot-hub-items',
   install_iot_hub_item: 'install-iot-hub-item',
+  install_iot_hub_device: 'install-iot-hub-device',
   update_group_members: 'update-group-members',
   change_owner: 'change-owner',
   share_entity_group: 'share-group',
@@ -247,6 +249,8 @@ export const ASK_USER_TOOL = 'ask_user';
 export const PROPOSE_PLAN_TOOL = 'propose_plan';
 
 export const CITE_SOURCES_TOOL = 'cite_sources';
+
+export const HUB_INSTALL_TOOLS: ReadonlySet<string> = new Set(['install_iot_hub_item', 'install_iot_hub_device']);
 
 export interface AiSource {
   url: string;
