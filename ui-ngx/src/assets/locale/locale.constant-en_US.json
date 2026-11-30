@@ -2833,7 +2833,10 @@
                 "sms": "SMS",
                 "body": "Message",
                 "keys": "Keys",
-                "scope": "Scope"
+                "scope": "Scope",
+                "tlsVersion": "TLS version",
+                "passwordSecret": "Password from secret storage",
+                "proxyPasswordSecret": "Proxy password from secret storage"
             },
             "value": {
                 "removeVolumes-yes": "Yes, for good",
@@ -2852,7 +2855,13 @@
                 "defaultDashboard-none": "None: the current one is cleared",
                 "homeDashboard-none": "None: the current one is cleared",
                 "clears-yes": "when its clear condition holds",
-                "clears-no": "only by hand"
+                "clears-no": "only by hand",
+                "on": "on",
+                "off": "off",
+                "automatic": "automatic",
+                "set": "set",
+                "not-set": "not set",
+                "default": "Default"
             },
             "detail": {
                 "server-attributes": "server attributes",

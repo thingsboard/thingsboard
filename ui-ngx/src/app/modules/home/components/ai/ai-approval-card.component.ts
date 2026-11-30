@@ -149,6 +149,7 @@ const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLI
 const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
 
 const STACK_AT = 24;
+const COMMON_VALUES = new Set(['on', 'off', 'automatic', 'set', 'not set', 'default']);
 const OWN_TYPE_LABELS = new Set(['ALARM_RULE', 'DASHBOARD_WIDGET', 'DASHBOARD_STATE', 'DASHBOARD_ENTITY_ALIAS', 'DASHBOARD_FILTER', 'NOTIFICATION', 'NOTIFICATION_SETTINGS', 'NOTIFICATION_PREFERENCES', 'IMAGE', 'PLATFORM_SETTINGS', 'RELATION', 'VERSION', 'WHITE_LABELING', 'MAIL_TEMPLATE', 'CUSTOM_TRANSLATION', 'CUSTOM_MENU', 'MOBILE_APP', 'MOBILE_BUNDLE', 'MOBILE_QR_CODE', 'TWO_FACTOR_SETTINGS', 'MY_PROFILE', 'MY_TWO_FACTOR', 'MAIL_SERVER', 'REPORT_COMPONENT', 'REPORT_ENTITY_ALIAS', 'REPORT_FILTER', 'SCHEDULED_REPORT', 'SCADA_SYMBOL']);
 
 const PROFILE_TYPES = new Set<string>([EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE]);
@@ -466,6 +467,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     }
     if (field.id && VALUE_TOKENS[field.id]?.includes(value)) {
       return this.translate.instant(`ai-assistant.review.value.${field.id}-${value.replace(/ /g, '-')}`);
+    }
+    if (COMMON_VALUES.has(value)) {
+      return this.translate.instant(`ai-assistant.review.value.${value.replace(/ /g, '-')}`);
     }
     return value;
   }
