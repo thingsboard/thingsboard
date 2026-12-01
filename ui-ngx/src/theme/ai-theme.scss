@@ -7594,7 +7594,7 @@ tb-ai-action-line .k-det tb-ai-action-detail.k-detail {
     padding: 0 6px 0 14px;
     cursor: pointer;
 
-    > tb-ai-spin {
+    .tb-ai-step-mark > tb-ai-spin {
       --spin: 20px;
       flex: none;
     }

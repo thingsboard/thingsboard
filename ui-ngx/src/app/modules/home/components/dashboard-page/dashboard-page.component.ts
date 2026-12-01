@@ -707,6 +707,9 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.openAiAssistant = false;
 
     this.isFullscreen = false;
+    if (this.isEdit) {
+      this.panelService.clearKeptEdits('dashboard');
+    }
     this.isEdit = false;
     this.isEditingWidget = false;
     this.isEditingWidgetClosed = true;

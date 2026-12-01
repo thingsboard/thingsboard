@@ -16,8 +16,6 @@ import {
 import { aiColorAnswer, aiColorReady } from '@home/components/ai/ai-color-field.component';
 import { AiDatePanelComponent, AiPickedDay } from '@home/components/ai/ai-date-panel.component';
 
-export { aiColorOf } from '@home/components/ai/ai-question.models';
-
 const MULTI_SEPARATOR = ', ';
 
 export function aiAnswersText(answers: AiQuestionAnswer[]): string {
@@ -44,13 +42,21 @@ export function aiAnswersOf(content: string | undefined, questions: AiQuestion[]
   const lines = content.split('\n').map(line => line.trim()).filter(Boolean);
   const answers: AiQuestionAnswer[] = [];
   for (const line of lines) {
-    const question = questions.find(item => line.startsWith(item.question.trim() + ' '));
-    if (!question) {
+    const found = questions.map(question => ({question, asked: askedPrefix(question).exec(line)})).find(item => !!item.asked);
+    if (!found) {
       return null;
     }
-    answers.push({question, answer: line.slice(question.question.trim().length).trim()});
+    answers.push({question: found.question, answer: line.slice(found.asked[0].length).trim()});
   }
   return answers.length ? answers : null;
+}
+
+function askedPrefix(question: AiQuestion): RegExp {
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const asked = question.parts?.length
+    ? question.parts.map(part => part.severity ? '.+?' : escape(part.text ?? '')).join('')
+    : escape(question.question.trim());
+  return new RegExp('^' + asked.trim() + ' ');
 }
 
 function recommendedOf(question: AiQuestion): string[] {
@@ -130,7 +136,7 @@ export class AiQuestionComponent {
       return typed;
     }
     const suggested = aiIsNumber(question) ? question.number?.suggested : undefined;
-    return suggested !== undefined && suggested !== null ? aiSayNumber(suggested) : '';
+    return suggested !== undefined && suggested !== null ? aiSayNumber(suggested, this.locale()) : '';
   }
 
   otherLabel(question: AiQuestion): string {
@@ -182,7 +188,12 @@ export class AiQuestionComponent {
       isModal: true
     });
     this.dayOpen.set(question.id);
-    popover.tbHideStart.subscribe(() => this.dayOpen.set(null));
+    popover.tbHideStart.subscribe(() => {
+      this.dayOpen.set(null);
+      if (popover.tbComponentRef?.instance.hasFocus() || document.activeElement === document.body) {
+        chip.focus();
+      }
+    });
     popover.tbComponentRef.instance.popover = popover;
     popover.tbComponentRef.instance.applied.subscribe((day: AiPickedDay) => {
       this.days[question.id] = day;
@@ -190,7 +201,6 @@ export class AiQuestionComponent {
       this.typed.update(values => ({...values, [question.id]:
         `${day.date.toLocaleDateString(this.locale(), {weekday: 'long', day: 'numeric', month: 'short'})}, ${day.time}`}));
       popover.hide();
-      chip.focus();
     });
   }
 

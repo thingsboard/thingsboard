@@ -51,18 +51,23 @@ export function aiKindOf(question: AiQuestion): AiQuestionKind {
   return question.kind ?? aiQuestionKind(question);
 }
 
-export function aiSayNumber(value: number): string {
-  return String(value).replace('-', MINUS);
+function commaDecimal(locale?: string): boolean {
+  return (1.5).toLocaleString(locale).charAt(1) === ',';
+}
+
+export function aiSayNumber(value: number, locale?: string): string {
+  const text = String(value).replace('-', MINUS);
+  return commaDecimal(locale) ? text.replace('.', ',') : text;
 }
 
 export function aiReadNumber(text: string, locale?: string): number {
-  let normalized = String(text ?? '').trim().replace(/[\s  ]/g, '').replace(MINUS, '-');
-  const commaDecimal = (1.5).toLocaleString(locale).charAt(1) === ',';
-  const thousands = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized);
-  if (normalized.includes(',') && !normalized.includes('.') && (commaDecimal || !thousands)) {
-    normalized = normalized.replace(',', '.');
+  let normalized = String(text ?? '').trim().replace(/[\s\u00a0\u202f']/g, '').replace(MINUS, '-');
+  if (commaDecimal(locale)) {
+    const grouped = normalized.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(normalized);
+    normalized = (grouped ? normalized.replace(/\./g, '') : normalized).replace(',', '.');
   } else {
-    normalized = normalized.replace(/,/g, '');
+    const thousands = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized);
+    normalized = normalized.includes(',') && !normalized.includes('.') && !thousands ? normalized.replace(',', '.') : normalized.replace(/,/g, '');
   }
   return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(normalized) ? parseFloat(normalized) : NaN;
 }
