@@ -7,9 +7,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootContextLoader;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.annotation.DirtiesContext;
@@ -63,7 +63,8 @@ public abstract class AbstractControllerTest extends AbstractNotifyEntityTest {
 
     public static final String WS_URL = "ws://localhost:";
 
-    @LocalServerPort
+    // This class is also the context's configuration bean, which is created before the server port is known
+    @Value("${local.server.port:0}")
     protected int serverPort;
 
     protected volatile TbTestWebSocketClient wsClient; // lazy
@@ -119,7 +120,7 @@ public abstract class AbstractControllerTest extends AbstractNotifyEntityTest {
     }
 
     protected TbTestWebSocketClient buildAndConnectWebSocketClient(String path) throws URISyntaxException, InterruptedException {
-        TbTestWebSocketClient wsClient = new TbTestWebSocketClient(new URI(WS_URL + serverPort + path));
+        TbTestWebSocketClient wsClient = buildWebSocketClient(path);
         assertThat(wsClient.connectBlocking(TIMEOUT, TimeUnit.SECONDS)).isTrue();
         if (!path.contains("token=")) {
             wsClient.authenticate(token);
@@ -294,6 +295,10 @@ public abstract class AbstractControllerTest extends AbstractNotifyEntityTest {
             permissions.put(resource, List.of(Operation.READ, Operation.CREATE, Operation.WRITE, Operation.DELETE));
         }
         return loginAsRestrictedTenantAdmin(tenantId, permissions);
+    }
+
+    protected TbTestWebSocketClient buildWebSocketClient(String path) throws URISyntaxException {
+        return new TbTestWebSocketClient(new URI(WS_URL + serverPort + path));
     }
 
 }
