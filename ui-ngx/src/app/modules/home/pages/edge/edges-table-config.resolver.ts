@@ -49,10 +49,7 @@ import { CustomerId } from '@shared/models/id/customer-id';
 import { UtilsService } from '@core/services/utils.service';
 import { AddGroupEntityDialogComponent } from '@home/components/group/add-group-entity-dialog.component';
 import { AddGroupEntityDialogData } from '@home/models/group/group-entity-component.models';
-import {
-  AgentAutoProvisionDialogData,
-  AgentAutoProvisionDialogComponent
-} from '@home/components/agent/dialog/agent-auto-provision-dialog.component';
+import { AgentAutoProvisionDialogService } from '@home/components/agent/dialog/agent-auto-provision-dialog.service';
 import { AgentApplicationType } from '@shared/models/agent.models';
 
 @Injectable()
@@ -70,7 +67,8 @@ export class EdgesTableConfigResolver  {
               private utils: UtilsService,
               private datePipe: DatePipe,
               private router: Router,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private autoProvisionDialogService: AgentAutoProvisionDialogService) {
   }
 
   resolve(route: ActivatedRouteSnapshot): Observable<EntityTableConfig<EdgeInfo>> {
@@ -292,13 +290,7 @@ export class EdgesTableConfigResolver  {
     if ($event) {
       $event.stopPropagation();
     }
-    this.dialog.open<AgentAutoProvisionDialogComponent, AgentAutoProvisionDialogData, boolean>(
-      AgentAutoProvisionDialogComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
-        data: { appType: AgentApplicationType.EDGE }
-      }
-    ).afterClosed().subscribe(result => {
+    this.autoProvisionDialogService.open(AgentApplicationType.EDGE).subscribe(result => {
       if (result) {
         config.updateData();
       }

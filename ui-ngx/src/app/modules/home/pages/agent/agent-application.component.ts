@@ -387,7 +387,7 @@ export class AgentApplicationComponent extends EntityComponent<AgentApplicationI
       mergeMap(futureYaml => this.dialog.open<AgentAppAssignCompareDialogComponent, AgentAppAssignCompareDialogData, boolean>(
         AgentAppAssignCompareDialogComponent, {
           disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: {
             appName: this.entity?.name,
             profileName: profile.name,
