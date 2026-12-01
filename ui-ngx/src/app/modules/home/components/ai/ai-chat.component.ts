@@ -1019,6 +1019,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
       );
     const request = this.chatRequest(prompt);
     this.limitOut.set(null);
+    if (!again || again.again === 'retry' || again.again === 'resume') {
+      this.closeWaitingCards();
+    }
     if (again) {
       request.again = again.again;
       if (again.executionId) {
@@ -1475,6 +1478,13 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (restart || this.work()?.moment !== moment) {
       this.work.set({moment, since: Date.now()});
     }
+  }
+
+  private closeWaitingCards(): void {
+    this.completedExecutions.update(map => {
+      const waiting = Object.keys(map).filter(id => map[id]?.approvalStatus === ToolApprovalResult.TIMEOUT);
+      return waiting.length ? {...map, ...Object.fromEntries(waiting.map(id => [id, {...map[id], approvalStatus: ToolApprovalResult.DENIED}]))} : map;
+    });
   }
 
   private handleToolApproval(event: ToolExecutionRequestedEvent): void {
