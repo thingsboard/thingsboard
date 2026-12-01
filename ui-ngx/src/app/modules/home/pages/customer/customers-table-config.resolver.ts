@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 
 import {
@@ -41,6 +43,8 @@ import { AuthState } from '@core/auth/auth.models';
 
 @Injectable()
 export class CustomersTableConfigResolver  {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private allEntitiesTableConfigService: AllEntitiesTableConfigService<CustomerInfo>,
               private userPermissionsService: UserPermissionsService,
@@ -81,6 +85,7 @@ export class CustomersTableConfigResolver  {
         config.cellActionDescriptors = this.configureCellActions(config, authState);
         config.groupActionDescriptors = this.configureGroupActions(config);
         config.addActionDescriptors = this.configureAddActions(config);
+        config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.CUSTOMER_LIST, AiAssistantViewType.CUSTOMER);
         return this.allEntitiesTableConfigService.prepareConfiguration(config);
       })
     );
@@ -205,16 +210,6 @@ export class CustomersTableConfigResolver  {
           icon: 'router',
           isEnabled: (customer) => true,
           onAction: ($event, entity) => this.manageCustomerEdges($event, entity, config)
-        }
-      );
-    }
-    if (this.userPermissionsService.hasGenericPermission(Resource.AGENT, Operation.READ)) {
-      actions.push(
-        {
-          name: this.translate.instant('customer.manage-customer-agents'),
-          icon: 'memory',
-          isEnabled: (customer) => true,
-          onAction: ($event, entity) => this.manageCustomerAgents($event, entity, config)
         }
       );
     }

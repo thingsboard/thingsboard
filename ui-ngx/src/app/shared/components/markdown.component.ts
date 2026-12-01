@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import {
   ChangeDetectorRef,
   Component,
@@ -67,6 +68,10 @@ export class TbMarkdownComponent implements OnChanges {
   @coerceBoolean()
   usePlainMarkdown = false;
 
+  @Input()
+  @coerceBoolean()
+  highlight = true;
+
   @Output() ready = new EventEmitter<void>();
 
   isMarkdownReady = false;
@@ -113,7 +118,9 @@ export class TbMarkdownComponent implements OnChanges {
     const element: HTMLDivElement = this.renderer.createElement('div');
     element.innerHTML = template;
     this.handlePlugins(element);
-    this.markdownService.highlight(element);
+    if (this.highlight) {
+      this.markdownService.highlight(element);
+    }
     const preElements = element.querySelectorAll('pre');
     const matches = Array.from(template.matchAll(/<pre[\S\s]+?(?=<\/pre>)<\/pre>/g));
     for (let i = 0; i < preElements.length; i++) {

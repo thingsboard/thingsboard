@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <div class="tb-iot-hub-detail-dialog">
@@ -13,7 +14,7 @@
       </div>
     }
     <div class="flex min-w-0 flex-1 flex-col gap-2">
-      <span class="dlg-title">{{ item.name }}</span>
+      <span class="dlg-title">{{ itemTitle }}</span>
       <div class="dlg-subtitle">
         <span class="dlg-subtitle-group">
           <tb-icon class="dlg-subtitle-icon">{{ getTypeIcon() }}</tb-icon>
@@ -75,7 +76,7 @@
     <!-- Main content -->
     <div class="dlg-main">
       @if (isCompactLayout()) {
-        <!-- CF/RC/Device: description + author (no image) -->
+        <!-- Calculated field/alarm rule/rule chain: description + author (no image) -->
         <div class="dlg-info dlg-info-compact">
           <div class="dlg-info-text">
             @if (item.description) {
@@ -86,21 +87,23 @@
           </div>
         </div>
       } @else {
-        <!-- Widget/Dashboard/Solution: image + description side by side -->
+        <!-- Widget/Solution: image + description side by side -->
         <div class="flex gap-6 lt-md:flex-col">
           <div class="dlg-preview"
-               [class.dlg-preview-carousel]="item.type === ItemType.SOLUTION_TEMPLATE && carouselImages.length > 1">
-            @if (item.type === ItemType.SOLUTION_TEMPLATE && carouselImages.length > 1) {
+               [class.dlg-preview-carousel]="carouselImages.length > 1"
+               tbPhotoSwipeGallery galleryChildrenSelector=".dlg-carousel-item, .dlg-preview-img"
+               (lightboxOpened)="lightboxOpen = true"
+               (slideChanged)="carouselIndex = $event"
+               (lightboxClosed)="lightboxOpen = false">
+            @if (carouselImages.length > 1) {
               <div class="dlg-hero-carousel">
                 <ngx-hm-carousel
                   [(ngModel)]="carouselIndex"
-                  [data]="carouselImages"
                   [infinite]="true"
                   [autoplay-speed]="3000"
                   [between-delay]="0"
-                  [autoplay]="true"
+                  [autoplay]="!lightboxOpen"
                   [mouse-enable]="true"
-                  [show-num]="1"
                   class="dlg-carousel">
                   <section ngx-hm-carousel-container class="dlg-carousel-container">
                     @for (imageUrl of carouselImages; track imageUrl) {
@@ -109,9 +112,6 @@
                       </article>
                     }
                   </section>
-                  <ng-template #carouselPrev><span class="dlg-carousel-hidden-nav"></span></ng-template>
-                  <ng-template #carouselNext><span class="dlg-carousel-hidden-nav"></span></ng-template>
-                  <ng-template #carouselDot><span></span></ng-template>
                 </ngx-hm-carousel>
                 <div class="dlg-carousel-controls">
                   <button mat-icon-button class="dlg-carousel-nav" (click)="goToPrevSlide()">
@@ -131,7 +131,7 @@
                 </div>
               </div>
             } @else {
-              @if (getPreviewUrl(); as url) {
+              @if (carouselImages[0]; as url) {
                 <img [src]="url" alt="" class="dlg-preview-img">
               } @else {
                 <div class="dlg-preview-placeholder">
@@ -156,7 +156,7 @@
     <!-- Categories & Use Cases / Device metadata -->
     <div class="dlg-meta-bar">
       <div class="dlg-divider"></div>
-      <div class="dlg-meta" [class.dlg-meta-4-col]="item.type === ItemType.SOLUTION_TEMPLATE || item.type === ItemType.DASHBOARD">
+      <div class="dlg-meta" [class.dlg-meta-4-col]="item.type === ItemType.SOLUTION_TEMPLATE">
         @if (showCreator) {
           <div class="dlg-meta-group dlg-meta-creator-section">
             <span class="dlg-meta-label">{{ 'iot-hub.creator' | translate }}</span>

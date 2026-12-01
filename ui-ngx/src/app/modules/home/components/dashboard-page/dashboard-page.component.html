@@ -66,6 +66,7 @@
             </tb-states-component>
           } @else {
             @if (!isPublicUser()) {
+              <tb-ai-assistant-button class="gt-sm:!hidden"></tb-ai-assistant-button>
               <tb-notification-bell class="gt-sm:!hidden"></tb-notification-bell>
             }
             <tb-breadcrumb class="lt-md:flex-1"
@@ -117,6 +118,7 @@
           </button>
           <div class="flex flex-row-reverse items-center lt-md:!hidden">
             @if (!isEdit && !isPublicUser()) {
+              <tb-ai-assistant-button></tb-ai-assistant-button>
               <tb-notification-bell></tb-notification-bell>
             }
             <button [class.!hidden]="hideFullscreenButton()" mat-icon-button
@@ -162,17 +164,6 @@
               <mat-icon>edit</mat-icon></button>
             <button class="lt-lg:!hidden" mat-stroked-button (click)="toggleDashboardEditMode()">
               <mat-icon>edit</mat-icon>{{'dashboard.edit-mode' | translate}}</button>
-          }
-          @if (showConfigureWithAi) {
-            <button class="gt-md:!hidden" mat-icon-button (click)="toggleAiAssistant($event)"
-                    matTooltip="{{ 'ai-assistant.configure-with-ai' | translate }}"
-                    matTooltipPosition="below">
-              <tb-icon>mdi:creation</tb-icon>
-            </button>
-            <button class="lt-lg:!hidden" mat-stroked-button (click)="toggleAiAssistant($event)">
-              <tb-icon matButtonIcon>mdi:creation</tb-icon>
-              {{ 'ai-assistant.configure-with-ai' | translate }}
-            </button>
           }
           @if (isEdit) {
             <button class="gt-md:!hidden" mat-icon-button (click)="saveDashboard()" [disabled]="isLoading$ | async"
@@ -298,19 +289,35 @@
             }
           }
           @if (isEdit) {
-            <button class="gt-md:!hidden" mat-icon-button
-                    matTooltip="{{ 'dashboard.add-widget-button-text' | translate }}"
-                    matTooltipPosition="below"
-                    (click)="addWidget($event)">
-              <mat-icon>add</mat-icon>
-            </button>
-            <button class="lt-lg:!hidden" mat-stroked-button
-                    matTooltip="{{ 'dashboard.add-widget-button-text' | translate }}"
-                    matTooltipPosition="below"
-                    (click)="addWidget($event)">
-              <mat-icon>add</mat-icon>
-              {{ 'dashboard.add-widget-button-text' | translate }}
-            </button>
+            @if (isHtml) {
+              <button class="gt-md:!hidden" mat-icon-button
+                      matTooltip="{{ 'dashboard.edit-html-page' | translate }}"
+                      matTooltipPosition="below"
+                      (click)="editHtmlPage($event)">
+                <mat-icon>edit_document</mat-icon>
+              </button>
+              <button class="lt-lg:!hidden" mat-stroked-button
+                      matTooltip="{{ 'dashboard.edit-html-page' | translate }}"
+                      matTooltipPosition="below"
+                      (click)="editHtmlPage($event)">
+                <mat-icon>edit</mat-icon>
+                {{ 'dashboard.edit-html-page' | translate }}
+              </button>
+            } @else {
+              <button class="gt-md:!hidden" mat-icon-button
+                      matTooltip="{{ 'dashboard.add-widget-button-text' | translate }}"
+                      matTooltipPosition="below"
+                      (click)="addWidget($event)">
+                <mat-icon>add</mat-icon>
+              </button>
+              <button class="lt-lg:!hidden" mat-stroked-button
+                      matTooltip="{{ 'dashboard.add-widget-button-text' | translate }}"
+                      matTooltipPosition="below"
+                      (click)="addWidget($event)">
+                <mat-icon>add</mat-icon>
+                {{ 'dashboard.add-widget-button-text' | translate }}
+              </button>
+            }
           }
           <tb-filters-edit [class.!hidden]="isEdit || !displayFilters()"
                            tooltipPosition="below"
@@ -355,7 +362,7 @@
           <section class="tb-dashboard-title"
                    [style.color]="dashboard.configuration.settings.titleColor">
             <h3 [class.!hidden]="isEdit || !displayTitle()">{{ translatedDashboardTitle }}</h3>
-            <mat-form-field [class.!hidden]="!isEdit" class="mat-block tb-appearance-transparent" subscriptSizing="dynamic">
+            <mat-form-field [class.!hidden]="!isEdit || !displayTitle()" class="mat-block tb-appearance-transparent" subscriptSizing="dynamic">
               <mat-label translate [style.color]="dashboard.configuration.settings.titleColor">dashboard.title</mat-label>
               <input matInput class="tb-dashboard-title"
                      [style.color]="dashboard.configuration.settings.titleColor"
@@ -415,7 +422,7 @@
             }
           </mat-drawer-content>
         </mat-drawer-container>
-        @if (hideToolbar && hideMainToolbar && !widgetEditMode) {
+        @if (hideToolbar && hideMainToolbar && !widgetEditMode && !isMobileApp) {
           <section data-html2canvas-ignore class="tb-header-buttons tb-side-menu-toggle">
             <button color="tb-primary"
                     mat-mini-fab
@@ -478,7 +485,7 @@
                             [isReadOnly]="true"
                             (closeDetails)="onEditWidgetClosed()">
             <div class="details-buttons flex flex-row items-center justify-start gap-4">
-              @if (tbEditWidget.widgetConfig?.hasBasicMode) {
+              @if (tbEditWidget.widgetConfig?.hasBasicMode && !isHtml) {
                 <tb-toggle-select appearance="fill-invert" selectMediaBreakpoint="xs" [(ngModel)]="tbEditWidget.widgetConfigMode">
                   <tb-toggle-option value="basic">{{ 'widget.basic-mode' | translate }}</tb-toggle-option>
                   <tb-toggle-option value="advanced">{{ 'widget.advanced-mode' | translate }}</tb-toggle-option>
@@ -495,6 +502,7 @@
                             [widgetLayout]="editingWidgetLayout"
                             [showLayoutConfig]="showLayoutConfigInEdit(editingLayoutCtx)"
                             [isDefaultBreakpoint]="editingLayoutCtx?.breakpoint === 'default'"
+                            [isHtmlPage]="isHtml"
                             (revertWidgetConfig)="onRevertWidgetEdit()"
                             (applyWidgetConfig)="saveWidget()">
             </tb-edit-widget>

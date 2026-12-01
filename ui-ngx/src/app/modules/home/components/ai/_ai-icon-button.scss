@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+@mixin ai-icon-button($color: var(--tb-ink-54), $icon: 19px, $tap: true, $relative: true) {
+  @if $relative {
+    position: relative;
+  }
+  flex: none;
+  width: 32px;
+  height: 32px;
+  @if $tap {
+    min-width: var(--chat-tap);
+    min-height: var(--chat-tap);
+  }
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: $color;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--tb-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ai-focus);
+    outline-offset: 1px;
+  }
+
+  .mat-icon {
+    font-size: $icon;
+    width: $icon;
+    height: $icon;
+  }
+}

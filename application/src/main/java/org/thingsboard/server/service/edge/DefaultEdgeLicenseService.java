@@ -6,6 +6,7 @@ package org.thingsboard.server.service.edge;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -66,7 +67,7 @@ public class DefaultEdgeLicenseService implements EdgeLicenseService {
                 new HttpEntity<>(request, headers), JsonNode.class);
         log.trace("checkInstance response: {}", response);
         // removing headers from response of the license server, because it might be a conflict with the proxy from we are accepting incoming connections
-        return new ResponseEntity<JsonNode>(response.getBody(), response.getStatusCode());
+        return new ResponseEntity<>(response.getBody(), response.getStatusCode());
     }
 
     @Override
@@ -80,7 +81,38 @@ public class DefaultEdgeLicenseService implements EdgeLicenseService {
                 null, JsonNode.class, params);
         log.trace("activateInstance response: {}", response);
         // removing headers from response of the license server, because it might be a conflict with the proxy from we are accepting incoming connections
-        return new ResponseEntity<JsonNode>(response.getBody(), response.getStatusCode());
+        return new ResponseEntity<>(response.getBody(), response.getStatusCode());
+    }
+
+    @Override
+    public ResponseEntity<JsonNode> checkInstanceV2(JsonNode request) {
+        log.trace("checkInstance V2 [{}]", request);
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<JsonNode> response = this.restTemplate.postForEntity(
+                EDGE_LICENSE_SERVER_ENDPOINT + "/api/v2/license/checkInstance",
+                new HttpEntity<>(request, headers), JsonNode.class);
+        log.trace("checkInstance V2 response: {}", response);
+        // removing headers from response of the license server, because it might be a conflict with the proxy from we are accepting incoming connections
+        return new ResponseEntity<>(response.getBody(), response.getStatusCode());
+    }
+
+    @Override
+    public ResponseEntity<JsonNode> activateInstanceV2(String edgeLicenseSecret, String releaseDate, String clusterId, String protocolVersion) {
+        log.trace("activateInstance V2 [{}][{}][{}]", releaseDate, clusterId, protocolVersion);
+        Map<String, String> params = new HashMap<>();
+        params.put("licenseSecret", edgeLicenseSecret);
+        params.put("releaseDate", releaseDate);
+        params.put("clusterId", clusterId);
+        String url = EDGE_LICENSE_SERVER_ENDPOINT + "/api/v2/license/activateInstance?licenseSecret={licenseSecret}&releaseDate={releaseDate}&clusterId={clusterId}";
+        if (protocolVersion != null) {
+            params.put("protocolVersion", protocolVersion);
+            url += "&protocolVersion={protocolVersion}";
+        }
+        ResponseEntity<JsonNode> response = this.restTemplate.postForEntity(url, null, JsonNode.class, params);
+        log.trace("activateInstance V2 response: {}", response);
+        // removing headers from response of the license server, because it might be a conflict with the proxy from we are accepting incoming connections
+        return new ResponseEntity<>(response.getBody(), response.getStatusCode());
     }
 
     private RestTemplate initRestTemplate() {
@@ -103,7 +135,6 @@ public class DefaultEdgeLicenseService implements EdgeLicenseService {
             httpClient = HttpClientBuilder.create().useSystemProperties().setConnectionManager(createConnectionManager(true)).build();
             HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
             factory.setHttpClient(httpClient);
-            factory.setConnectTimeout(CONNECT_TIMEOUT);
             return new RestTemplate(factory);
         } else if (proxyEnabled) {
             log.warn("Going to use Proxy Server: [{}:{}]", System.getProperty("tb.proxy.host"), System.getProperty("tb.proxy.port"));
@@ -112,13 +143,11 @@ public class DefaultEdgeLicenseService implements EdgeLicenseService {
                     .setProxy(new HttpHost("https", System.getProperty("tb.proxy.host"), Integer.parseInt(System.getProperty("tb.proxy.port")))).build();
             HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
             factory.setHttpClient(httpClient);
-            factory.setConnectTimeout(CONNECT_TIMEOUT);
             return new RestTemplate(factory);
         } else {
             httpClient = HttpClients.custom().setConnectionManager(createConnectionManager(false)).build();
             HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory();
             factory.setHttpClient(httpClient);
-            factory.setConnectTimeout(CONNECT_TIMEOUT);
             return new RestTemplate(factory);
         }
     }
@@ -126,8 +155,10 @@ public class DefaultEdgeLicenseService implements EdgeLicenseService {
     private HttpClientConnectionManager createConnectionManager(boolean systemProperties) {
         var socketFactory = systemProperties ? SSLConnectionSocketFactory.getSystemSocketFactory() : SSLConnectionSocketFactory.getSocketFactory();
         var socketConfig = SocketConfig.custom().setSoTimeout(Timeout.of(READ_TIMEOUT, TimeUnit.MILLISECONDS)).build();
+        var connectionConfig = ConnectionConfig.custom().setConnectTimeout(Timeout.of(CONNECT_TIMEOUT, TimeUnit.MILLISECONDS)).build();
         return PoolingHttpClientConnectionManagerBuilder.create()
                 .setDefaultSocketConfig(socketConfig)
+                .setDefaultConnectionConfig(connectionConfig)
                 .setSSLSocketFactory(socketFactory).build();
     }
 
