@@ -184,6 +184,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   historyLoading = signal(false);
 
   completedExecutions = signal<Record<string, ToolExecutionResult>>({});
+  toolDurations = signal<Record<string, number>>({});
 
   chat = computed(() => {
     const id = this.chatId();
@@ -914,6 +915,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.messages.set([]);
     this.limitOut.set(null);
     this.completedExecutions.set({});
+    this.toolDurations.set({});
     this.denyReasons.set({});
     this.answeredApprovals.set(new Set());
     this.historyLoading.set(!!chatId);
@@ -1475,6 +1477,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private finishAction(finished: ToolFinished): void {
+    this.toolDurations.update(map => ({...map, [finished.executionId]: finished.durationMs}));
     const known = this.messages().find(message => message.from === 'ACTION' && message.data.executionId === finished.executionId);
     if (known?.from === 'ACTION' && known.data.status !== 'RUNNING') {
       return;

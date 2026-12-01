@@ -100,6 +100,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Input() loading = false;
   @Input() additionalStyles: string[];
   @Input() completedExecutions: Record<string, ToolExecutionResult> = {};
+
+  @Input() toolDurations: Record<string, number> = {};
   @Input() autoApprove = false;
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';

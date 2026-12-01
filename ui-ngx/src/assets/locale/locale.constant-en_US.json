@@ -791,6 +791,25 @@
             "all-visible": "The customer can see every entity this dashboard shows.",
             "alarm-meta": "{{severity}}, {{status}} · since {{since}}",
             "asked-for": "Asked for",
+            "several": "several entities",
+            "history-key": "Key",
+            "history-curve": "Over time",
+            "history-last": "Last",
+            "history-range": "Range",
+            "history-changes": "{{count}} changes",
+            "history-span": "{{min}} to {{max}}",
+            "no-alarms": "No alarms",
+            "alarm-filter": {
+                "ACTIVE": "active",
+                "CLEARED": "cleared",
+                "ACK": "acknowledged",
+                "UNACK": "not acknowledged",
+                "CRITICAL": "critical",
+                "MAJOR": "major",
+                "MINOR": "minor",
+                "WARNING": "warning",
+                "INDETERMINATE": "indeterminate"
+            },
             "heads-up": "Heads-up",
             "stages": "Stages",
             "asked": {
@@ -800,11 +819,19 @@
                 "related-from": "what {{entity}} points to",
                 "related-to": "what points to {{entity}}",
                 "alarms-of": "{{entity}}",
+                "alarms": "{{filter}}",
+                "alarms-on": "on {{entity}}",
+                "alarms-filter-on": "{{filter}}, on {{entity}}",
+                "alarms-window": "{{window}}",
+                "alarms-filter-window": "{{filter}}, {{window}}",
+                "alarms-on-window": "on {{entity}}, {{window}}",
+                "alarms-filter-on-window": "{{filter}}, on {{entity}}, {{window}}",
                 "attributes-scope": "the {{scope}} of {{entity}}",
                 "history": "{{entity}}, {{from}} – {{to}}",
                 "history-keys": "{{keys}} on {{entity}}, {{from}} – {{to}}",
                 "latest-keys": "{{keys}} of {{entity}}",
-                "query": "'{{query}}'"
+                "query": "'{{query}}'",
+                "widget": "{{name}}"
             },
             "alarm-status": {
                 "ACTIVE_UNACK": "active, not acknowledged",
@@ -1224,7 +1251,6 @@
             "now": "now",
             "cut-short": "Cut short: only the start of it was reported.",
             "more": "and {{count}} more",
-            "series": "{{points}} points · {{min}} – {{max}} · last {{last}}",
             "installs": "{{count}} installs",
             "hub-device": "Device",
             "on-iot-hub": "On IoT Hub",
@@ -1348,8 +1374,8 @@
                 "done": "Looked up gateways"
             },
             "search-alarms": {
-                "run": "Looking up alarms",
-                "done": "Looked up alarms"
+                "run": "Searching alarms",
+                "done": "Searched alarms"
             },
             "search-alarm-rules": {
                 "run": "Looking up alarm rules",
@@ -2368,6 +2394,7 @@
             "stopped-at": "Stopped listening at {{time}}",
             "listen-again": "Listen again",
             "test-first": "Test from this computer first",
+            "test-here": "Test from this computer",
             "send-test": "Send a test value",
             "send-test-tip": "Sends one value as the device, marked as a test; the wait keeps listening for the device itself",
             "test-sent": "Sent a test value at {{time}}; it is on the latest telemetry. The wait goes on for the device itself.",

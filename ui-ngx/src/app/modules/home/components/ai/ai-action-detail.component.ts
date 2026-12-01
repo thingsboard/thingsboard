@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiTrueMinus } from '@home/components/ai/ai-text';
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
 import { ClipboardService } from 'ngx-clipboard';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -196,8 +197,11 @@ export class AiActionDetailComponent {
     return new Date(ts).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'});
   }
 
-  number(value: number): string {
-    return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
+  number(value?: number): string {
+    if (value === undefined) {
+      return '';
+    }
+    return aiTrueMinus(Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100));
   }
 
   private rememberedTab(): string | null {
@@ -208,10 +212,22 @@ export class AiActionDetailComponent {
     writeStored(PROTOCOL_KEY, label);
   }
 
+  changeRows(rows: AiDetailFact[]): AiDetailFact[] {
+    return rows.filter(row => row.change);
+  }
+
+  plainRows(rows: AiDetailFact[]): AiDetailFact[] {
+    return rows.filter(row => !row.change);
+  }
+
+  entityName(entity: AiDetailEntity): string {
+    return this.nameOf(entity) ?? this.translate.instant('ai-assistant.detail.this', {what: this.typeWord(entity.entityType)});
+  }
+
   private entityText(entity: AiDetailEntity): string {
     const name = this.nameOf(entity);
     if (name) {
-      return `'${name}'`;
+      return name;
     }
     return this.translate.instant('ai-assistant.detail.this', {what: this.typeWord(entity.entityType)});
   }
@@ -236,7 +252,13 @@ export class AiActionDetailComponent {
       }
     };
     Object.values(view.hood?.params ?? {}).forEach(value => typeof value === 'object' && !isAiWordList(value) && want(value));
-    view.blocks.forEach(block => block.type === 'facts' && block.rows.forEach(fact => want(fact.entity)));
+    view.blocks.forEach(block => {
+      if (block.type === 'facts') {
+        block.rows.forEach(fact => want(fact.entity));
+      } else if (block.type === 'values' || block.type === 'series') {
+        want(block.entity);
+      }
+    });
     if (!wanted.size) {
       return;
     }

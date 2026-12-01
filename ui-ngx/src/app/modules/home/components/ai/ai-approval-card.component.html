@@ -43,7 +43,7 @@
           @for (change of changes; track $index) {
             <div class="k-diff-f" [class.long]="isLongChange(change)">
               <div class="k-diff-l">@if (change.labelCode) { <code>{{ change.label }}</code> } @else { {{ change.label }} }</div>
-              <div class="k-diff-v">
+              <div class="k-diff-v" [class.pics]="change.image || change.currentImage">
                 <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }</span>
                 <span class="k-diff-to" aria-hidden="true">→</span>
                 <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>

@@ -146,6 +146,7 @@ export interface ToolExecutionResult extends BaseChatToolEventData {
   affectedEntities?: Array<EntityId>;
   reason?: string;
   result?: string;
+  durationMs?: number;
 }
 
 export interface ToolExecutionResultEvent extends BaseChatEvent {
