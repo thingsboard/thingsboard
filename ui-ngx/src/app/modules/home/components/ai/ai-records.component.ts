@@ -29,14 +29,14 @@ const WAIT_RECHECKS = 90;
     } @else if (views().length > 1) {
       <div class="tb-list" [class.open]="listOpen()" [attr.data-pal]="listKind()?.palette ?? null">
         <button type="button" class="tb-list-head" [attr.aria-expanded]="listOpen()" (click)="toggleList()">
-          <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ listKind()?.icon ?? 'interests' }}</mat-icon></span>
+          <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ listKind()?.icon ?? 'interests' }}</tb-icon></span>
           <span class="tb-list-label">{{ listLabel() }}</span>
           <mat-icon class="tb-list-chev" aria-hidden="true">expand_more</mat-icon>
         </button>
         @if (listOpen()) {
           <div class="tb-list-body" role="list" [attr.aria-label]="listLabel()">
             @for (rec of shownViews(); track rec.key) {
-              <tb-ai-record role="listitem" [entityType]="rec.entityType" [alarmRule]="rec.alarmRule" [name]="rec.name"
+              <tb-ai-record role="listitem" [entityType]="rec.entityType" [alarmRule]="rec.alarmRule" [groupType]="rec.groupType" [name]="rec.name"
                             [meta]="sameKind() ? lineMeta(rec) : rec.meta" [badge]="rec.badge" [url]="rec.url" [state]="rec.state" [alarm]="rec.alarm"
                             [hub]="rec.hub"></tb-ai-record>
             }
@@ -101,7 +101,7 @@ export class AiRecordsComponent {
 
   sameKind = computed(() => new Set(this.views().map(view => this.kindKey(view))).size === 1);
 
-  listKind = computed(() => this.sameKind() && this.views().length ? aiEntityKind(this.views()[0].entityType, this.views()[0].alarmRule) : null);
+  listKind = computed(() => this.sameKind() && this.views().length ? aiEntityKind(this.views()[0].entityType, this.views()[0].alarmRule, this.views()[0].groupType) : null);
 
   listLabel = computed(() => {
     const views = this.views();

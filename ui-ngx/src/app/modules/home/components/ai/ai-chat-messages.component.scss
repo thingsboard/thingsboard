@@ -274,23 +274,11 @@
     color: var(--k-grey);
   }
 
-  .incomplete {
-    align-items: center;
-    gap: 10px;
-    padding: 8px 8px 8px 12px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    line-height: 19px;
-    color: var(--tb-ink-76);
-    background: var(--tb-caution-tint);
-
-    .incomplete-icon {
-      flex: none;
-      color: var(--tb-caution);
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
+  .stop-note {
+    margin: 0;
+    font-size: var(--chat-line);
+    line-height: var(--chat-line-lh);
+    color: var(--tb-ink);
   }
 
   .ai.action + .ai.action {
@@ -648,8 +636,4 @@
       }
     }
   }
-}
-
-.action-ways {
-  margin: 8px 0 4px 28px;
 }

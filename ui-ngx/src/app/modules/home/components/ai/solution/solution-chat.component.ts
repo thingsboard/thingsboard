@@ -437,6 +437,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   onChip(id: string): void {
     switch (id) {
+      case 'resume':
+        this.resume();
+        break;
       case 'view-as':
         this.viewAsMainUser();
         break;
@@ -896,14 +899,19 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.notice.set({kind, icon, text: this.translate.instant('ai-assistant.notice.' + key)});
   }
 
-  private wasStopped(err: any, again: () => void): boolean {
+  private wasStopped(err: any, again: () => void, phase: 'chat' | 'build' | 'install' = 'chat'): boolean {
     if (!this.stopping() || err?.status !== 409) {
       return false;
     }
     this.stopping.set(false);
     this.stoppedAction = again;
     this.messageSteps = [...this.messageSteps, this.solutionStep()];
-    this.messages.update(list => [...list, {from: 'AI', content: this.translate.instant('solution-creator.stopped'), status: 'STOPPED', time: Date.now()}]);
+    const chips = phase === 'chat' ? undefined : [
+      {id: 'resume', icon: 'play_arrow', label: this.translate.instant(phase === 'install' ? 'solution-creator.create-solution' : 'ai-assistant.resume')},
+      {id: 'edit', icon: 'edit', label: this.translate.instant('solution-creator.change-design')}
+    ];
+    this.messages.update(list => [...list, {from: 'AI', content: this.translate.instant('solution-creator.stopped' + (phase === 'chat' ? '' : '-' + phase)),
+      status: 'STOPPED', time: Date.now(), ...(chips ? {chips} : {})}]);
     setTimeout(() => this.scrollLogToEnd(true));
     return true;
   }
@@ -1016,7 +1024,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
                 if (err?.status !== 0 && !SolutionChatComponent.unloading) {
                   SolutionChatComponent.markMaking(this.solutionId, false);
                 }
-                if (!this.wasStopped(err, () => this.nextStep()) && !this.noticeFor(err)) {
+                if (!this.wasStopped(err, () => this.nextStep(), 'build') && !this.noticeFor(err)) {
                   this.reportFailure(err);
                 }
               }
@@ -1058,7 +1066,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           if (err?.status !== 0 && !SolutionChatComponent.unloading) {
             SolutionChatComponent.markMaking(this.solutionId, false);
           }
-          if (!this.wasStopped(err, () => this.installSolution()) && !this.noticeFor(err)) {
+          if (!this.wasStopped(err, () => this.installSolution(), 'install') && !this.noticeFor(err)) {
             this.reportFailure(err, 'install');
           }
         }

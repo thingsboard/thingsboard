@@ -36,7 +36,7 @@
             <tr class="clickable" [class.on]="open() === key" (click)="toggle(key)" [attr.aria-expanded]="open() === key">
               <td class="wrap">
                 <span class="sol-name" [attr.data-pal]="kind(profile).palette">
-                  <mat-icon aria-hidden="true">{{ kind(profile).icon }}</mat-icon><b>{{ profile.name }}</b>
+                  <tb-icon aria-hidden="true">{{ kind(profile).icon }}</tb-icon>@if (profile.name?.trim()) {<b>{{ profile.name }}</b>} @else {<b class="sol-unnamed">{{ typeLabel(profile) }} {{ $index + 1 }}</b>}
                 </span>
               </td>
               <td class="secondary nowrap">{{ typeLabel(profile) }}</td>
@@ -105,7 +105,7 @@
       @if (schemaEntity(); as entity) {
         <div class="sol-schema-detail">
           <div class="sol-name" [attr.data-pal]="kind(entity).palette">
-            <mat-icon aria-hidden="true">{{ kind(entity).icon }}</mat-icon><b>{{ entity.name }}</b>
+            <tb-icon aria-hidden="true">{{ kind(entity).icon }}</tb-icon><b>{{ entity.name }}</b>
           </div>
           <ng-container *ngTemplateOutlet="profileDetail; context: {$implicit: entity}"></ng-container>
         </div>

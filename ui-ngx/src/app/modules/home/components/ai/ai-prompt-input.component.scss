@@ -511,7 +511,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
     .composer-chevron {
       --chevron: 17px;
-      height: var(--chat-text-lh, 22px);
+      height: var(--chat-line-lh, 20px);
     }
 
     .composer-foot .composer-auto {
@@ -682,9 +682,6 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
   }
 
   .composer-slash {
-    position: absolute;
-    top: 50%;
-    right: 19px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -695,11 +692,14 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     border: 1px solid var(--tb-line);
     border-bottom-width: 2px;
     border-radius: 5px;
-    background: none;
-    color: var(--k-faint);
-    font: 400 11px/1 var(--tb-font);
+    background: var(--chat-key);
+    color: var(--tb-ink-76);
+    font: 500 11px/1 var(--tb-font);
     letter-spacing: .2px;
     white-space: nowrap;
+    position: absolute;
+    top: 50%;
+    right: 19px;
     pointer-events: none;
     transform: translateY(-50%);
   }

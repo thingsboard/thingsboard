@@ -4,7 +4,19 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<div class="k-plan min" [class.gate]="gate()">
+@if (folded()) {
+  <button type="button" class="k-plan-fold" [attr.aria-expanded]="open()" (click)="toggleFold()">
+    @if (replacedAfter() !== null) {
+      <span class="k-stage-ring" aria-hidden="true"></span>
+    } @else {
+      <mat-icon class="k-mark" aria-hidden="true">check</mat-icon>
+    }
+    <span class="k-plan-fold-t">{{ foldText() }}</span>
+    <mat-icon class="tb-mat-18 k-plan-fold-chev" [class.open]="open()" aria-hidden="true">chevron_right</mat-icon>
+  </button>
+}
+@if (!folded() || open()) {
+<div class="k-plan min" [class.gate]="gate()" [class.in-fold]="folded()">
   <div class="k-plan-head">
     <span>{{ 'ai-assistant.plan.title' | translate }}</span>
     <span class="k-plan-count">{{ gate() || !progress() ? ('ai-assistant.plan.steps' | translate: {count: counted()}) : ('ai-assistant.plan.done-of' | translate: {done: done(), count: counted()}) }}</span>
@@ -23,15 +35,9 @@
           <input type="checkbox" class="k-check" [checked]="checked($index)" (change)="toggle($index)"
                  [attr.aria-label]="step.text">
         } @else {
-          <span class="k-pmark" [class]="'k-pmark ' + marks()[$index]">
-            @if (marks()[$index] === 'done') {
-              <mat-icon aria-hidden="true">check</mat-icon>
-            } @else if (marks()[$index] === 'off') {
-              <mat-icon aria-hidden="true">remove</mat-icon>
-            }
-          </span>
+          <tb-ai-step-mark [mark]="marks()[$index]"></tb-ai-step-mark>
         }
-        <span class="k-what">@if (step.by === 'user') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>@if (step.needs) {<span class="k-need">{{ 'ai-assistant.plan.needs.' + step.needs | translate }}</span>}}@for (part of parts(step.text); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}</span>
+        <span class="k-what">@if (step.by === 'user') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>}@for (part of parts(step.text); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}@if (step.by === 'user' && step.needs) {<span class="k-need"> {{ 'ai-assistant.plan.needs.' + step.needs | translate }}</span>}</span>
       </li>
     }
   </ol>
@@ -55,3 +61,4 @@
     </div>
   }
 </div>
+}

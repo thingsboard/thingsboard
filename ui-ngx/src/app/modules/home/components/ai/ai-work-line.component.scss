@@ -19,7 +19,7 @@
   min-width: 0;
   font-family: var(--tb-font);
   font-size: var(--chat-line);
-  background: linear-gradient(90deg, var(--tb-ink-54) 0%, var(--tb-ink) 42%, var(--tb-ink-54) 58%, var(--tb-ink-54) 100%);
+  background: linear-gradient(90deg, var(--tb-ink-76) 0%, var(--tb-ink) 42%, var(--tb-ink-76) 58%, var(--tb-ink-76) 100%);
   background-size: 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -34,8 +34,7 @@
 }
 
 .clock {
-  margin-left: auto;
-  padding-left: 12px;
+  flex: none;
   white-space: nowrap;
   font-family: var(--tb-mono);
   font-variant-numeric: tabular-nums;
@@ -68,6 +67,6 @@
   .say {
     animation: none;
     background: none;
-    color: var(--tb-ink-76);
+    color: var(--tb-ink);
   }
 }

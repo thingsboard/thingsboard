@@ -21,14 +21,14 @@ const LEAD_TYPES = new Set<string>([EntityType.DASHBOARD, EntityType.WIDGET_TYPE
     @if (rest().length > 1) {
       <div class="tb-list" [class.open]="listOpen()" [attr.data-pal]="listKind()?.palette ?? null">
         <button type="button" class="tb-list-head" [attr.aria-expanded]="listOpen()" (click)="toggleList()">
-          <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ listKind()?.icon ?? 'interests' }}</mat-icon></span>
+          <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ listKind()?.icon ?? 'interests' }}</tb-icon></span>
           <span class="tb-list-label">{{ listLabel() }}</span>
           <mat-icon class="tb-list-chev" aria-hidden="true">expand_more</mat-icon>
         </button>
         @if (listOpen()) {
           <div class="tb-list-body" role="list" [attr.aria-label]="'ai-assistant.summary.made' | translate">
             @for (row of shownRows(); track row.key) {
-              <tb-ai-record role="listitem" [entityType]="row.entityType" [alarmRule]="row.alarmRule" [name]="row.name"
+              <tb-ai-record role="listitem" [entityType]="row.entityType" [alarmRule]="row.alarmRule" [groupType]="row.groupType" [name]="row.name"
                             [meta]="row.meta" [badge]="row.badge" [url]="row.url" [state]="row.state" [alarm]="row.alarm"></tb-ai-record>
             }
             @if (rest().length > LIST_SHOWN) {
@@ -43,7 +43,7 @@ const LEAD_TYPES = new Set<string>([EntityType.DASHBOARD, EntityType.WIDGET_TYPE
     } @else if (rest().length) {
       <div class="k-recs" role="list" [attr.aria-label]="'ai-assistant.summary.made' | translate">
         @for (row of rest(); track row.key) {
-          <tb-ai-record role="listitem" [entityType]="row.entityType" [alarmRule]="row.alarmRule" [name]="row.name"
+          <tb-ai-record role="listitem" [entityType]="row.entityType" [alarmRule]="row.alarmRule" [groupType]="row.groupType" [name]="row.name"
                         [meta]="row.meta" [badge]="row.badge" [url]="row.url" [state]="row.state" [alarm]="row.alarm"></tb-ai-record>
         }
       </div>

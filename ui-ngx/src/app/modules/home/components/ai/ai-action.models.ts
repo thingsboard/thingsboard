@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { SEVERITY_MARK } from '@home/components/ai/ai-text';
+import { aiQuestionKind } from '@home/components/ai/ai-question.models';
 import { AiQuestion } from '@shared/models/solution-creator.models';
 import { TranslateService } from '@ngx-translate/core';
+import type { AiAction } from '@shared/models/ai-chat.models';
 
 export type { AiAction, AiActionStatus } from '@shared/models/ai-chat.models';
 
@@ -28,7 +31,7 @@ const TOOL_WORDS: Record<string, string> = {
   read_entity: 'read-entity',
   read_timeseries_keys: 'read-telemetry-keys',
   read_attributes: 'read-attributes',
-  discover_attribute_keys: 'read-attributes',
+  discover_attribute_keys: 'discover-attribute-keys',
   save_attributes: 'save-attributes',
   delete_attributes: 'delete-attributes',
   read_entity_relations: 'read-relations',
@@ -143,7 +146,8 @@ const TOOL_WORDS: Record<string, string> = {
   save_ota_package: 'save-ota-package',
   assign_ota_package: 'assign-ota-package',
   save_platform_settings: 'save-platform-settings',
-  read_device_connect_commands: 'read-connection-settings',
+  read_device_connect_commands: 'read-connect-commands',
+  read_billing: 'read-billing',
   search_web: 'search-web',
   send_notification: 'send-notification',
   read_notifications: 'read-notifications',
@@ -187,7 +191,24 @@ const SEARCHED_TYPES: Record<string, string> = {
   ASSET: 'search-assets',
   DASHBOARD: 'search-dashboards',
   CUSTOMER: 'search-customers',
-  USER: 'search-users'
+  USER: 'search-users',
+  ENTITY_VIEW: 'search-entity-views',
+  EDGE: 'search-edges',
+  TENANT: 'search-tenants',
+  DEVICE_PROFILE: 'search-device-profiles',
+  ASSET_PROFILE: 'search-asset-profiles',
+  ENTITY_GROUP: 'search-groups'
+};
+
+const SEARCHED_FILTERS: Record<string, string> = {
+  gateway: 'search-gateways',
+  alarm: 'search-alarms',
+  alarmRule: 'search-alarm-rules',
+  calculatedField: 'search-calculated-fields',
+  notificationTarget: 'search-notification-targets',
+  notificationTemplate: 'search-notification-templates',
+  notificationRule: 'search-notification-rules',
+  image: 'search-images'
 };
 
 const DELETED_TARGETS: Record<string, string> = {
@@ -241,6 +262,18 @@ const DELETED_TARGETS: Record<string, string> = {
 const ACTION_PREFIX = 'ai-assistant.action.';
 
 export const isHiddenAiAction = (tool: string): boolean => HIDDEN_TOOLS.has(tool);
+
+const READ_VERBS = /^(read|search|discover|fetch|list|check_dashboard_access|research)_/;
+
+const NEVER_GROUPED: ReadonlySet<string> = new Set(['read_device_credentials', 'read_device_connect_commands', 'check_connection',
+  'research_device_connectivity', 'read_iot_hub_device']);
+
+export function aiGroupableRead(action: AiAction): boolean {
+  if (action.status !== 'SUCCESS' || NEVER_GROUPED.has(action.tool)) {
+    return false;
+  }
+  return action.readOnly ?? READ_VERBS.test(action.tool + '_');
+}
 
 export const SUGGEST_PROMPTS_TOOL = 'suggest_next_prompts';
 
@@ -338,7 +371,6 @@ export interface AiHandOver {
   steps: AiHandOverStep[];
   waitFor?: 'message' | 'uplink' | 'gateway';
   intervalSeconds?: number;
-  quiet?: string;
   test?: AiHandOverTest;
   paste?: {label: string; icon: string; intro: string};
 }
@@ -346,7 +378,6 @@ export interface AiHandOver {
 export interface AiHandOverTest {
   hint?: string;
   commands: {os: 'macos' | 'windows' | 'linux'; command: string}[];
-  outcomes: {output: string; meaning: string; ok: boolean}[];
   sample?: Record<string, unknown>;
   accessToken?: string;
 }
@@ -359,10 +390,6 @@ function handOverTestOf(value: any): AiHandOverTest | undefined {
   if (!commands.length) {
     return undefined;
   }
-  const outcomes = (Array.isArray(value.outcomes) ? value.outcomes : [])
-    .filter(item => text(item?.output) && text(item?.meaning))
-    .slice(0, 4)
-    .map(item => ({output: text(item.output), meaning: text(item.meaning), ok: item.ok === true}));
   let sample: Record<string, unknown> | undefined;
   try {
     const parsed = typeof value.sample === 'string' ? JSON.parse(value.sample) : value.sample;
@@ -371,7 +398,7 @@ function handOverTestOf(value: any): AiHandOverTest | undefined {
     sample = undefined;
   }
   const accessToken = text(value.accessToken);
-  return {hint: text(value.hint), commands, outcomes, ...(sample && accessToken ? {sample, accessToken} : {})};
+  return {hint: text(value.hint), commands, ...(sample && accessToken ? {sample, accessToken} : {})};
 }
 
 const text = (value: unknown): string | undefined => typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -401,7 +428,7 @@ export function aiHandOverOf(args: unknown): AiHandOver | null {
   const waitFor = ['message', 'uplink', 'gateway'].includes(values.waitFor) ? values.waitFor : undefined;
   const interval = Number(values.intervalSeconds);
   return {title, text: text(values.text), choice, steps, waitFor,
-    intervalSeconds: Number.isFinite(interval) && interval > 0 ? interval : undefined, quiet: text(values.quiet),
+    intervalSeconds: Number.isFinite(interval) && interval > 0 ? interval : undefined,
     test: handOverTestOf(values.test), paste: handOverPasteOf(values.paste)};
 }
 
@@ -483,6 +510,36 @@ export interface AiPlanProgress {
   skipped: number[];
 }
 
+export type AiPlanMark = 'todo' | 'now' | 'done' | 'off';
+
+export interface AiPlanStatus {
+  marks: AiPlanMark[];
+  done: number;
+  counted: number;
+  now: number;
+  finished: boolean;
+}
+
+export function aiPlanStatus(steps: AiPlanStep[], progress: AiPlanProgress | null): AiPlanStatus {
+  const marks = steps.map((_, index): AiPlanMark => {
+    const number = index + 1;
+    if (progress?.done.includes(number)) {
+      return 'done';
+    }
+    if (progress?.skipped.includes(number)) {
+      return 'off';
+    }
+    return progress?.now === number ? 'now' : 'todo';
+  });
+  return {
+    marks,
+    done: marks.filter(mark => mark === 'done').length,
+    counted: marks.filter(mark => mark !== 'off').length,
+    now: progress?.now ?? marks.findIndex(mark => mark !== 'done' && mark !== 'off') + 1,
+    finished: !!progress && marks.every(mark => mark === 'done' || mark === 'off')
+  };
+}
+
 export function aiPlanOf(args: unknown): AiPlanStep[] {
   const steps = (args as {steps?: unknown})?.steps;
   if (!Array.isArray(steps)) {
@@ -512,7 +569,11 @@ export function aiPlanProgressOf(args: unknown): AiPlanProgress {
   };
 }
 
-export function aiQuestionsOf(args: unknown): AiQuestion[] {
+export type AiSeverityWord = (severity: string) => string;
+
+const PLAIN_SEVERITY_WORD: AiSeverityWord = severity => severity.charAt(0) + severity.slice(1).toLowerCase();
+
+export function aiQuestionsOf(args: unknown, word: AiSeverityWord = PLAIN_SEVERITY_WORD): AiQuestion[] {
   const questions = (args as {questions?: unknown})?.questions;
   if (!Array.isArray(questions)) {
     return [];
@@ -522,20 +583,56 @@ export function aiQuestionsOf(args: unknown): AiQuestion[] {
     .slice(0, 3)
     .map((question, index) => ({
       id: typeof question.id === 'string' && question.id ? question.id : 'q' + index,
-      question: question.question.trim(),
-      why: typeof question.why === 'string' ? question.why : undefined,
+      question: aiSeverityWords(question.question.trim(), word),
+      parts: aiSeverityParts(question.question.trim()),
+      why: typeof question.why === 'string' ? aiSeverityWords(question.why, word) : undefined,
       options: (Array.isArray(question.options) ? question.options : [])
         .filter(option => typeof option?.label === 'string' && option.label.trim())
         .slice(0, 6)
-        .map(option => ({label: option.label.trim(), hint: typeof option.hint === 'string' ? option.hint : undefined})),
+        .map(option => ({label: aiSeverityWords(option.label.trim(), word), hint: typeof option.hint === 'string' ? aiSeverityWords(option.hint, word) : undefined})),
       recommended: Array.isArray(question.recommended) ? question.recommended.filter(label => typeof label === 'string') : undefined,
       multiple: question.multiple === true,
       secret: question.secret === true && !(Array.isArray(question.options) && question.options.length),
-      color: question.color === true && question.multiple !== true
-    }));
+      color: question.color === true && question.multiple !== true,
+      other: aiQuestionOther(question.other),
+      number: aiQuestionNumber(question.number),
+      date: question.date === true && question.multiple !== true && Array.isArray(question.options) && question.options.length > 0
+    } as AiQuestion))
+    .map(question => ({...question, kind: aiQuestionKind(question)}));
+}
+
+const SEVERITY_MARKS = new RegExp(SEVERITY_MARK.source, 'g');
+
+export function aiSeverityWords(text: string, word: AiSeverityWord = PLAIN_SEVERITY_WORD): string {
+  return text.replace(SEVERITY_MARKS, (_, severity: string) => word(severity));
+}
+
+function aiSeverityParts(text: string): Array<{text?: string; severity?: string}> | undefined {
+  if (!new RegExp(SEVERITY_MARKS.source).test(text)) {
+    return undefined;
+  }
+  return text.split(new RegExp(SEVERITY_MARKS.source)).map((part, index) => index % 2 ? {severity: part} : {text: part}).filter(part => part.severity || part.text);
+}
+
+function aiQuestionOther(other: any): AiQuestion['other'] {
+  const label = typeof other?.label === 'string' && other.label.trim() ? other.label.trim() : undefined;
+  const placeholder = typeof other?.placeholder === 'string' && other.placeholder.trim() ? other.placeholder.trim() : undefined;
+  return label || placeholder ? {label, placeholder} : undefined;
+}
+
+function aiQuestionNumber(number: any): AiQuestion['number'] {
+  if (!number || typeof number !== 'object') {
+    return undefined;
+  }
+  const finite = (value: unknown) => typeof value === 'number' && isFinite(value) ? value : undefined;
+  const size = number.size === 'short' || number.size === 'medium' ? number.size : 'long';
+  return {suggested: finite(number.suggested), unit: typeof number.unit === 'string' && number.unit.trim() ? number.unit.trim() : undefined,
+    step: finite(number.step), size};
 }
 
 const MAX_PROMPTS = 4;
+
+const PROMPT_ICONS: Record<string, string> = {domain: 'mdi:cube-outline', rule: 'mdi:bell-cog', functions: 'mdi:function-variant'};
 
 export interface AiPrompt {
   text: string;
@@ -562,7 +659,7 @@ export function aiPromptsOf(args: unknown): AiPrompt[] {
   }
   return prompts
     .filter(prompt => typeof prompt?.text === 'string' && prompt.text.trim())
-    .map(prompt => ({text: prompt.text.trim(), icon: typeof prompt.icon === 'string' && /^[a-z0-9_]+$/.test(prompt.icon) ? prompt.icon : undefined}))
+    .map(prompt => ({text: prompt.text.trim(), icon: typeof prompt.icon === 'string' && /^[a-z0-9_]+$/.test(prompt.icon) ? PROMPT_ICONS[prompt.icon] ?? prompt.icon : undefined}))
     .slice(0, MAX_PROMPTS);
 }
 
@@ -708,6 +805,12 @@ function hasId(value: unknown): boolean {
 
 function searchedWords(values: Record<string, any>): string {
   const filter = values.entityFilter ?? values;
+  if (typeof filter?.filterType === 'string' && SEARCHED_FILTERS[filter.filterType]) {
+    return SEARCHED_FILTERS[filter.filterType];
+  }
+  if (filter?.statusList || filter?.severityList || filter?.typeList || filter?.searchPropagatedAlarms !== undefined) {
+    return 'search-alarms';
+  }
   const types = new Set<string>();
   const add = (type: unknown) => typeof type === 'string' && types.add(type);
   add(filter?.entityType);
@@ -747,7 +850,7 @@ function siteOf(url: unknown): string | undefined {
   }
 }
 
-export type AiEntityPalette = 'device' | 'path' | 'chain' | 'rule' | 'view' | 'people' | 'solution';
+export type AiEntityPalette = 'device' | 'path' | 'chain' | 'rule' | 'view' | 'people' | 'solution' | 'none';
 
 export interface AiEntityKind {
   icon: string;
@@ -759,63 +862,68 @@ const ENTITY_KINDS: Record<string, AiEntityKind> = {
   GATEWAY: {icon: 'lan', palette: 'device'},
   ENTITY_VIEW: {icon: 'view_quilt', palette: 'device'},
   EDGE: {icon: 'router', palette: 'device'},
-  SOLUTION_TEMPLATE: {icon: 'dashboard_customize', palette: 'solution'},
-  DEVICE_PROFILE: {icon: 'category', palette: 'device'},
-  ASSET: {icon: 'domain', palette: 'device'},
-  ASSET_PROFILE: {icon: 'category', palette: 'device'},
+  DEVICE_PROFILE: {icon: 'mdi:alpha-d-box', palette: 'device'},
+  ASSET: {icon: 'mdi:cube-outline', palette: 'device'},
+  ASSET_PROFILE: {icon: 'mdi:alpha-a-box', palette: 'device'},
+  AGENT: {icon: 'settings_applications', palette: 'device'},
+  AGENT_APPLICATION: {icon: 'apps', palette: 'device'},
+  AGENT_PROFILE: {icon: 'group_work', palette: 'device'},
+  AGENT_APP_PROFILE: {icon: 'description', palette: 'device'},
+  OTA_PACKAGE: {icon: 'system_update_alt', palette: 'device'},
   INTEGRATION: {icon: 'input', palette: 'path'},
   CONVERTER: {icon: 'transform', palette: 'path'},
-  CALCULATED_FIELD: {icon: 'functions', palette: 'path'},
-  RULE_CHAIN: {icon: 'account_tree', palette: 'chain'},
-  EDGE_RULE_CHAIN: {icon: 'account_tree', palette: 'chain'},
-  AGENT: {icon: 'memory', palette: 'device'},
-  AGENT_APPLICATION: {icon: 'apps', palette: 'device'},
-  AGENT_PROFILE: {icon: 'badge', palette: 'device'},
-  AGENT_APP_PROFILE: {icon: 'inventory_2', palette: 'device'},
-  IOT_HUB: {icon: 'hub', palette: 'solution'},
-  ALARM_RULE: {icon: 'rule', palette: 'rule'},
+  CALCULATED_FIELD: {icon: 'mdi:function-variant', palette: 'path'},
+  RULE_CHAIN: {icon: 'settings_ethernet', palette: 'chain'},
+  EDGE_RULE_CHAIN: {icon: 'settings_ethernet', palette: 'chain'},
+  SCHEDULER_EVENT: {icon: 'schedule', palette: 'chain'},
+  ALARM_RULE: {icon: 'mdi:bell-cog', palette: 'rule'},
   ALARM: {icon: 'notification_important', palette: 'rule'},
-  NOTIFICATION_RULE: {icon: 'notifications_active', palette: 'rule'},
-  NOTIFICATION_TEMPLATE: {icon: 'description', palette: 'path'},
-  NOTIFICATION_TARGET: {icon: 'group', palette: 'people'},
+  NOTIFICATION_RULE: {icon: 'mdi:message-cog', palette: 'rule'},
   DASHBOARD: {icon: 'dashboard', palette: 'view'},
   DASHBOARD_WIDGET: {icon: 'widgets', palette: 'view'},
-  DASHBOARD_STATE: {icon: 'tab', palette: 'view'},
-  DASHBOARD_ENTITY_ALIAS: {icon: 'label', palette: 'view'},
-  DASHBOARD_FILTER: {icon: 'filter_list', palette: 'view'},
   WIDGET_TYPE: {icon: 'widgets', palette: 'view'},
   WIDGETS_BUNDLE: {icon: 'now_widgets', palette: 'view'},
-  OTA_PACKAGE: {icon: 'system_update', palette: 'device'},
-  MAIL_TEMPLATE: {icon: 'mail', palette: 'view'},
-  CUSTOM_TRANSLATION: {icon: 'translate', palette: 'view'},
-  CUSTOM_MENU: {icon: 'menu', palette: 'view'},
-  MOBILE_APP: {icon: 'smartphone', palette: 'device'},
-  MOBILE_BUNDLE: {icon: 'phonelink_setup', palette: 'device'},
-  MOBILE_QR_CODE: {icon: 'qr_code_2', palette: 'device'},
-  SCHEDULER_EVENT: {icon: 'schedule', palette: 'rule'},
-  REPORT_TEMPLATE: {icon: 'description', palette: 'view'},
+  DASHBOARD_STATE: {icon: 'layers', palette: 'view'},
+  DASHBOARD_ENTITY_ALIAS: {icon: 'label', palette: 'view'},
+  DASHBOARD_FILTER: {icon: 'filter_list', palette: 'view'},
+  REPORT_TEMPLATE: {icon: 'edit_document', palette: 'view'},
   REPORT_COMPONENT: {icon: 'view_agenda', palette: 'view'},
   REPORT_ENTITY_ALIAS: {icon: 'label', palette: 'view'},
   REPORT_FILTER: {icon: 'filter_list', palette: 'view'},
-  SCHEDULED_REPORT: {icon: 'event_repeat', palette: 'rule'},
+  SCHEDULED_REPORT: {icon: 'mdi:file-clock', palette: 'view'},
   REPORT: {icon: 'summarize', palette: 'view'},
-  TWO_FACTOR_SETTINGS: {icon: 'phonelink_lock', palette: 'people'},
-  DOMAIN: {icon: 'language', palette: 'people'},
-  MY_PROFILE: {icon: 'account_circle', palette: 'people'},
-  MY_TWO_FACTOR: {icon: 'phonelink_lock', palette: 'people'},
-  API_KEY: {icon: 'vpn_key', palette: 'people'},
-  MAIL_SERVER: {icon: 'outgoing_mail', palette: 'view'},
+  MAIL_TEMPLATE: {icon: 'drafts', palette: 'view'},
+  NOTIFICATION_TEMPLATE: {icon: 'mdi:message-draw', palette: 'view'},
+  CUSTOM_TRANSLATION: {icon: 'translate', palette: 'view'},
+  CUSTOM_MENU: {icon: 'menu', palette: 'view'},
+  MOBILE_APP: {icon: 'smartphone', palette: 'view'},
+  MOBILE_BUNDLE: {icon: 'phonelink_setup', palette: 'view'},
+  MOBILE_QR_CODE: {icon: 'qr_code', palette: 'view'},
   IMAGE: {icon: 'image', palette: 'view'},
-  TB_RESOURCE: {icon: 'image', palette: 'view'},
   SCADA_SYMBOL: {icon: 'view_in_ar', palette: 'view'},
   CUSTOMER: {icon: 'supervisor_account', palette: 'people'},
   USER: {icon: 'account_circle', palette: 'people'},
   TENANT: {icon: 'business', palette: 'people'},
-  ENTITY_GROUP: {icon: 'folder_shared', palette: 'people'},
-  ROLE: {icon: 'admin_panel_settings', palette: 'people'},
-  GROUP_PERMISSION: {icon: 'key', palette: 'people'}
+  MY_PROFILE: {icon: 'account_circle', palette: 'people'},
+  NOTIFICATION_TARGET: {icon: 'contacts', palette: 'people'},
+  ROLE: {icon: 'badge', palette: 'people'},
+  GROUP_PERMISSION: {icon: 'verified_user', palette: 'people'},
+  SOLUTION_TEMPLATE: {icon: 'dashboard_customize', palette: 'solution'},
+  IOT_HUB: {icon: 'hub', palette: 'solution'},
+  MAIL_SERVER: {icon: 'mail', palette: 'none'},
+  TWO_FACTOR_SETTINGS: {icon: 'mdi:two-factor-authentication', palette: 'none'},
+  MY_TWO_FACTOR: {icon: 'mdi:two-factor-authentication', palette: 'none'},
+  DOMAIN: {icon: 'language', palette: 'none'},
+  API_KEY: {icon: 'vpn_key', palette: 'none'},
+  TB_RESOURCE: {icon: 'mdi:rhombus-split', palette: 'none'},
+  SECRET: {icon: 'lock', palette: 'none'},
+  ENTITY_GROUP: {icon: 'folder', palette: 'none'}
 };
 
-export function aiEntityKind(entityType: string, alarmRule = false): AiEntityKind {
-  return ENTITY_KINDS[alarmRule ? 'ALARM_RULE' : entityType] ?? {icon: 'category', palette: 'solution'};
+export function aiEntityKind(entityType: string, alarmRule = false, groupType?: string | null): AiEntityKind {
+  if (entityType === 'ENTITY_GROUP') {
+    return {icon: 'folder', palette: (groupType && ENTITY_KINDS[groupType]?.palette) || 'none'};
+  }
+  return ENTITY_KINDS[alarmRule ? 'ALARM_RULE' : entityType] ?? {icon: 'category', palette: 'none'};
 }
+

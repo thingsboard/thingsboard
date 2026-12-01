@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiTrueMinus } from '@home/components/ai/ai-text';
 import { AiAction } from '@shared/models/ai-chat.models';
 import { aiPartTitle, aiPartWord, AiWordList, aiWordList, alarmUpdateAction, widgetParts } from '@home/components/ai/ai-action.models';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
@@ -29,6 +30,8 @@ export interface AiDetailRecord {
   name: string;
   meta?: string;
   severity?: string;
+  status?: string;
+  since?: string;
 }
 
 export interface AiDetailHubItem {
@@ -94,7 +97,8 @@ export type AiDetailBlock =
   | {type: 'note'; text: AiDetailText}
   | {type: 'text'; text: string}
   | {type: 'json'; label: string; text: string}
-  | {type: 'images'; rows: AiDetailImage[]};
+  | {type: 'images'; rows: AiDetailImage[]}
+  | {type: 'warning'; label?: AiDetailText; rows: Array<string | AiDetailText>};
 
 export interface AiDetailImage {
   label?: AiDetailText;
@@ -107,6 +111,36 @@ export interface AiDetailView {
 }
 
 export type AiDetailNames = ReadonlyMap<string, AiDetailEntity>;
+
+export interface AiStepView {
+  askedFor?: AiDetailText;
+  blocks: AiDetailBlock[];
+  under: AiDetailBlock[];
+}
+
+const ASKED_FOR: Record<string, string> = {
+  'search-named': 'named', 'search-typed': 'typed', 'search-text': 'text', 'search-related-from': 'related-from',
+  'search-related-to': 'related-to', 'search-alarms-of': 'alarms-of', 'read-attributes-scope': 'attributes-scope',
+  'read-history': 'history', 'read-history-keys': 'history-keys', 'read-latest-keys': 'latest-keys', 'iot-hub-query': 'query',
+  'search-web': 'query'
+};
+
+export function aiStepView(action: AiAction, names: AiDetailNames): AiStepView {
+  const view = aiActionDetailView(action, names);
+  const hood = view.hood?.key.slice(K.length);
+  const asked = hood ? ASKED_FOR[hood] : undefined;
+  const askedFor = asked ? {key: K + 'asked.' + asked, params: view.hood.params} : undefined;
+  const under: AiDetailBlock[] = [];
+  const blocks: AiDetailBlock[] = [];
+  for (const block of view.blocks) {
+    if (block.type === 'list' && block.label?.key === K + 'widget-warnings') {
+      under.push({type: 'warning', label: block.label, rows: block.rows});
+    } else {
+      blocks.push(block);
+    }
+  }
+  return {askedFor, blocks, under};
+}
 
 const K = 'ai-assistant.detail.';
 
@@ -195,16 +229,17 @@ const idOf = (value: unknown): string | undefined => typeof value === 'string' ?
 
 const okId = (result: unknown): string | undefined => typeof result === 'string' ? OK_ID.exec(result.trim())?.[1] : undefined;
 
+
 export function aiValueText(value: unknown): string {
   if (value === null || value === undefined) {
     return '—';
   }
   if (typeof value === 'number') {
-    return Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000);
+    return aiTrueMinus(Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
   }
   if (typeof value === 'string') {
     const parsed = aiParse(value);
-    return parsed !== value ? aiValueText(parsed) : value.length > 120 ? value.slice(0, 120) + '…' : value;
+    return parsed !== value ? aiValueText(parsed) : aiTrueMinus(value.length > 120 ? value.slice(0, 120) + '…' : value);
   }
   if (typeof value === 'boolean') {
     return String(value);
@@ -213,9 +248,16 @@ export function aiValueText(value: unknown): string {
   return json.length > 120 ? json.slice(0, 120) + '…' : json;
 }
 
+const ACRONYMS: ReadonlySet<string> = new Set(['fqn', 'id', 'url', 'uri', 'ip', 'api', 'mqtt', 'mqtts', 'http', 'https', 'coap', 'coaps',
+  'lwm2m', 'snmp', 'ota', 'json', 'tls', 'ssl', 'rpc', 'tbel', 'js', 'ttn', 'tti', 'sms', 'eui', 'oid', 'qos', 'cf']);
+
 export const aiHumanize = (key: string): string => {
   const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : key;
+  if (!words) {
+    return key;
+  }
+  const cased = words.split(' ').map(word => ACRONYMS.has(word) ? word.toUpperCase() : word).join(' ');
+  return cased.charAt(0).toUpperCase() + cased.slice(1);
 };
 
 function entity(id: unknown, entityType: unknown, names: AiDetailNames): AiDetailEntity {
@@ -455,15 +497,12 @@ function searchType(values: Values): string | undefined {
   return FILTER_TYPES[values.filterType] ?? str(filter.entityType) ?? str(filter.singleEntity?.entityType) ?? str(filter.groupType && 'ENTITY_GROUP');
 }
 
-function alarmMeta(row: Values): string {
-  return [row.severity, row.status, timeOf(row.startTs) ? new Date(timeOf(row.startTs)).toLocaleString() : undefined]
-    .filter(Boolean).map(String).join(' · ');
-}
 
 function recordOf(row: Values, entityType: string): AiDetailRecord | null {
   if (entityType === 'ALARM') {
     const alarmName = str(row.type) ?? str(row.name);
-    return alarmName ? {entityType, id: idOf(row.id), name: alarmName, meta: alarmMeta(row), severity: str(row.severity)} : null;
+    return alarmName ? {entityType, id: idOf(row.id), name: alarmName, severity: str(row.severity)?.toUpperCase(), status: str(row.status)?.toUpperCase(),
+      since: timeOf(row.startTs) ? dateText(timeOf(row.startTs)) : undefined} : null;
   }
   const name = str(row.name) ?? str(row.title) ?? str(row.email) ?? str(row.label);
   if (!name) {
@@ -867,9 +906,22 @@ function changes(values: Values, skip: string[], names: AiDetailNames): AiDetail
   return rows.length ? [{type: 'facts', rows}] : [];
 }
 
+const MODEL_TEXT_FIELDS: ReadonlySet<string> = new Set(['note']);
+
+function withoutModelText(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(withoutModelText);
+  }
+  if (!isObject(value)) {
+    return value;
+  }
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !MODEL_TEXT_FIELDS.has(key))
+    .map(([key, item]) => [key, withoutModelText(item)]));
+}
+
 export function aiActionDetailView(action: AiAction, names: AiDetailNames): AiDetailView {
   const values: Values = isObject(aiParse(action.arguments)) ? aiParse(action.arguments) as Values : {};
-  const result = aiParse(action.result);
+  const result = withoutModelText(aiParse(action.result));
   const failed = action.status === 'FAILURE';
   const view = describe(action.tool, values, result, names);
   if (failed) {
@@ -912,7 +964,7 @@ function grantMeta(grant: Values): string | undefined {
 
 function groupRows(groups: unknown): AiDetailRecord[] {
   return (Array.isArray(groups) ? groups.filter(isObject) : []).map(group => ({
-    entityType: 'ENTITY_GROUP', id: str(group.id), name: str(group.name) ?? '—',
+    entityType: 'ENTITY_GROUP', groupType: 'USER', id: str(group.id), name: str(group.name) ?? '—',
     meta: (Array.isArray(group.grants) ? group.grants.filter(isObject) : []).map(grantMeta).filter(Boolean).join('; ') || undefined
   }));
 }
@@ -975,7 +1027,7 @@ function sentNotification(result: unknown): AiDetailBlock[] {
     rows.push({label: K + 'fact.status', value: K + 'notification-status.' + String(result.status).toLowerCase()});
   }
   if (str(result.sendsAt)) {
-    rows.push({label: K + 'fact.sends-at', value: new Date(result.sendsAt).toLocaleString()});
+    rows.push({label: K + 'fact.sends-at', value: dateText(result.sendsAt)});
   }
   if (str(result.usersTargetName)) {
     rows.push({label: K + 'fact.recipients', value: result.usersTargetName});
@@ -1100,7 +1152,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
           'debugSettings', 'configuration', 'version', 'configurationVersion', ...(configured ? ['entityId', 'description'] : [])], names)
       ];
       if (read.createdTime) {
-        rows.push({label: K + 'fact.created', value: new Date(read.createdTime).toLocaleString()});
+        rows.push({label: K + 'fact.created', value: dateText(read.createdTime)});
       }
       return {hood: text('read-entity', {entity: {...target, name: record.name}}), blocks: [{type: 'records', rows: [record]}, ...(rows.length ? [{type: 'facts', rows} as AiDetailBlock] : [])]};
     }
@@ -1167,11 +1219,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       if (Array.isArray(result.disabled) && result.disabled.length) {
         rows.push({label: K + 'fact.disabled', value: result.disabled.map((name: string) => name.toUpperCase()).join(', ')});
       }
-      const blocks: AiDetailBlock[] = [{type: 'facts', rows}];
-      if (str(result.note)) {
-        blocks.push({type: 'text', text: result.note});
-      }
-      return {hood: text('read-endpoints'), blocks};
+      return {hood: text('read-endpoints'), blocks: [{type: 'facts', rows}]};
     }
     case 'read_device_connect_commands': {
       const rows = commands(result);
@@ -1348,7 +1396,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
         rows.push({label: K + 'fact.version', value: result.version});
       }
       if (str(result.lastConnect)) {
-        rows.push({label: K + 'fact.last-connect', value: new Date(result.lastConnect).toLocaleString()});
+        rows.push({label: K + 'fact.last-connect', value: dateText(result.lastConnect)});
       }
       const blocks: AiDetailBlock[] = [{type: 'facts', rows}];
       const connectors = Array.isArray(result.connectors) ? result.connectors.filter(isObject) : [];
@@ -1801,7 +1849,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       }
       if (Array.isArray(result.menus)) {
         const rows = result.menus.filter(isObject).slice(0, MAX_ROWS).map(menu => `${menu.name} · ${aiHumanize(String(menu.scope))} · ${aiHumanize(String(menu.assigneeType))}`);
-        return {hood: text('read-custom-menus'), blocks: rows.length ? [{type: 'list', rows}] : generic(result.note, 'result')};
+        return {hood: text('read-custom-menus'), blocks: rows.length ? [{type: 'list', rows}] : [{type: 'note', text: text('nothing-found')}]};
       }
       const rows: string[] = [];
       const walk = (items: unknown, depth: number) => {
@@ -1869,7 +1917,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const counts: AiDetailFact[] = Object.entries(isObject(result.counts) ? result.counts : {})
         .map(([state, count]) => ({label: aiHumanize(state), raw: true, value: String(count)}));
       const rows = (Array.isArray(result.downlinks) ? result.downlinks.filter(isObject) : []).slice(0, MAX_ROWS)
-        .map(event => [event.status, event.type, event.action, str(event.time) ? new Date(event.time).toLocaleString() : undefined]
+        .map(event => [event.status, event.type, event.action, str(event.time) ? dateText(event.time) : undefined]
           .filter(Boolean).join(' · '));
       const blocks: AiDetailBlock[] = counts.length ? [{type: 'facts', rows: counts}] : [];
       if (rows.length) {
@@ -2030,7 +2078,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
         return {hood: text('read-versions'), blocks: generic(result, 'result')};
       }
       const rows = versions.slice(0, MAX_ROWS).map(version => [str(version.name), str(version.author),
-        str(version.time) ? new Date(version.time).toLocaleString() : undefined].filter(Boolean).join(' · '));
+        str(version.time) ? dateText(version.time) : undefined].filter(Boolean).join(' · '));
       return {hood: text('read-versions'), blocks: rows.length ? [{type: 'list', rows}] : []};
     }
     case 'commit_version': {
@@ -2140,7 +2188,7 @@ function auditLogBlocks(result: unknown): AiDetailBlock[] {
   }
   const rows: AiDetailRecord[] = logs.slice(0, MAX_ROWS).map(log => {
     const target = isObject(log.entity) ? log.entity : {};
-    const when = str(log.time) ? new Date(log.time).toLocaleString() : undefined;
+    const when = str(log.time) ? dateText(log.time) : undefined;
     const meta = [str(log.action) ? aiHumanize(log.action) : undefined, str(log.user), when, log.status === 'FAILURE' ? '✕' : undefined]
       .filter(Boolean).join(' · ');
     return {entityType: str(target.type) ?? 'USER', id: str(target.id), name: str(target.name) ?? str(target.type) ?? '—', meta};
@@ -2172,10 +2220,19 @@ function endText(value: unknown): string {
   return shown === '—' ? K + 'now' : shown;
 }
 
+export function aiDateText(date: Date, locale?: string): string {
+  const now = new Date();
+  const today = now.toDateString() === date.toDateString();
+  const options: Intl.DateTimeFormatOptions = today ? {hour: 'numeric', minute: '2-digit'}
+    : date.getFullYear() === now.getFullYear() ? {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}
+      : {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'};
+  return new Intl.DateTimeFormat(locale || undefined, options).format(date);
+}
+
 function dateText(value: unknown): string {
   const parsed = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
   const date = typeof parsed === 'number' ? new Date(parsed) : typeof parsed === 'string' ? new Date(parsed) : null;
-  return date && !isNaN(date.getTime()) ? date.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '—';
+  return date && !isNaN(date.getTime()) ? aiDateText(date) : '—';
 }
 
 const NAMES_CACHE = new Map<string, Map<string, AiDetailEntity>>();

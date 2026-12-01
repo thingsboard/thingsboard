@@ -11,7 +11,6 @@
      [class.done]="state === 'approved'"
      [class.auto]="state === 'auto'"
      [class.denied]="state === 'denied'"
-     [class.expired]="state === 'expired'"
      [class.danger]="isDestructive">
   <div class="k-head"><mat-icon aria-hidden="true">{{ headIcon }}</mat-icon>{{ headText }}</div>
   @if (listing; as hub) {
@@ -21,8 +20,7 @@
     <tb-ai-record [entityType]="review.entityType" [alarmRule]="alarmRule" [name]="recordName" [meta]="meta"
                   [class.closed]="recordClosed" [class.planned]="planned"></tb-ai-record>
   }
-  @switch (state) {
-    @case ('pending') {
+  @if (state === 'pending' || state === 'waiting') {
       @if (!review) {
         <p class="k-review-p">{{ data.message }}</p>
       }
@@ -30,7 +28,7 @@
         <dl class="k-fields">
           @for (fact of facts; track $index) {
             <dt>@if (fact.labelCode) { <code>{{ fact.label }}</code> } @else { {{ fact.label }} }</dt>
-            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <mat-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</mat-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { {{ fact.value }} }</dd>
+            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { {{ fact.value }} }</dd>
           }
         </dl>
       }
@@ -41,43 +39,29 @@
         <div class="k-review-code"><pre><code [class]="'language-' + block.lang" [attr.data-nocopy]="block.lang === 'diff' ? '' : null" [attr.data-label]="block.current !== undefined ? block.label + ' · ' + ('ai-assistant.review.new' | translate) : block.label">{{ block.value }}</code></pre></div>
       }
       @if (changes.length) {
-        <table class="k-diff" [class.k-diff-stacked]="stackedDiff">
-          <thead>
-            <tr>
-              <td></td>
-              <th scope="col">{{ 'ai-assistant.review.current' | translate }}</th>
-              <th scope="col">{{ 'ai-assistant.review.new' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (change of changes; track $index) {
-              <tr>
-                <th scope="row">@if (change.labelCode) { <code>{{ change.label }}</code> } @else { {{ change.label }} }</th>
-                @if (change.image || change.currentImage) {
-                  <td class="k-diff-was">
-                    @if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }
-                  </td>
-                  <td class="k-diff-now">
-                    @if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { <span>{{ change.value }}</span> }
-                  </td>
-                } @else {
-                  <td class="k-diff-was">{{ change.current }}</td>
-                  <td class="k-diff-now"><span>{{ change.value }}</span></td>
-                }
-              </tr>
-            }
-          </tbody>
-          @if (unchanged.length && showUnchanged) {
-            <tbody class="k-diff-same">
-              @for (same of unchanged; track $index) {
-                <tr>
-                  <th scope="row">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</th>
-                  <td colspan="2">{{ same.value }}</td>
-                </tr>
-              }
-            </tbody>
+        <div class="k-diff">
+          @for (change of changes; track $index) {
+            <div class="k-diff-f" [class.long]="isLongChange(change)">
+              <div class="k-diff-l">@if (change.labelCode) { <code>{{ change.label }}</code> } @else { {{ change.label }} }</div>
+              <div class="k-diff-v">
+                <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }</span>
+                <span class="k-diff-to" aria-hidden="true">→</span>
+                <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
+                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.value }} }</span>
+              </div>
+            </div>
           }
-        </table>
+          @if (unchanged.length && showUnchanged) {
+            <div class="k-diff-same">
+              @for (same of unchanged; track $index) {
+                <div class="k-diff-f">
+                  <div class="k-diff-l">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</div>
+                  <div class="k-diff-v"><span class="k-diff-was">{{ same.value }}</span></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
         @if (unchanged.length) {
           <button type="button" class="tb-ai-more" [attr.aria-expanded]="showUnchanged" (click)="toggleUnchanged()">
             <mat-icon aria-hidden="true">{{ showUnchanged ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -86,11 +70,11 @@
         }
       }
       <div class="k-actions">
-        <button mat-flat-button type="button" [class.warn]="isDestructive" (click)="approve()">
+        <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
           <mat-icon>{{ isDestructive ? 'delete' : 'check' }}</mat-icon>
           {{ approveLabel | translate }}
         </button>
-        <button mat-button type="button" (click)="deny()">
+        <button mat-button type="button" [disabled]="state === 'waiting' && busy" (click)="deny()">
           <mat-icon>close</mat-icon>
           {{ 'ai-assistant.deny' | translate }}
         </button>
@@ -104,19 +88,8 @@
                  (keydown.escape)="$event.stopPropagation(); closeDeny()">
         </div>
       }
-    }
-    @case ('denied') {
-      <p class="k-review-p">{{ 'ai-assistant.review.denied-text' | translate }}</p>
-    }
-    @case ('expired') {
-      <p class="k-review-p">{{ 'ai-assistant.review.expired-text' | translate }}</p>
-      <div class="k-actions">
-        <button mat-stroked-button type="button" (click)="askAgain.emit()">
-          <mat-icon>refresh</mat-icon>
-          {{ 'ai-assistant.review.ask-again' | translate }}
-        </button>
-      </div>
-    }
+  } @else if (state === 'denied') {
+    <p class="k-review-p">{{ 'ai-assistant.review.denied-text' | translate }}</p>
   }
   @if (data.time) {
     <time class="k-time" [attr.datetime]="data.time | date:'yyyy-MM-ddTHH:mm:ss'">{{ data.time | date:'HH:mm' }}</time>

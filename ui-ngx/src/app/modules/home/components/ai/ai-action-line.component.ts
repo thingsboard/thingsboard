@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -9,7 +9,8 @@ import { AiRecordView } from '@home/components/ai/ai-record.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { TranslateService } from '@ngx-translate/core';
 import { baseDetailsPageByEntityType, EntityType } from '@shared/models/entity-type.models';
-import { aiActionDetailView, AiDetailFact, AiDetailNames, aiParse } from '@home/components/ai/ai-action-detail.models';
+import { AiDetailFact, AiDetailNames, aiParse, aiStepView } from '@home/components/ai/ai-action-detail.models';
+import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import {
   AiAction,
   aiConnectionCheckOf,
@@ -66,6 +67,16 @@ export class AiActionLineComponent {
 
   more = input(0);
 
+  group = input<AiAction[]>([]);
+
+  grouped = computed(() => this.group().length > 1);
+
+  groupViews = computed(() => this.grouped() ? this.group().map(action => ({
+    id: action.executionId,
+    words: aiActionText(this.translate, aiActionWords(action.tool, action.arguments), 'done'),
+    view: aiStepView(action, this.names())
+  })) : []);
+
   outcomeText = input<string>();
 
   autoApproved = input(false);
@@ -73,6 +84,9 @@ export class AiActionLineComponent {
   linkEntity = input(true);
 
   outcomeChip = computed(() => {
+    if (this.grouped()) {
+      return null;
+    }
     const affected = this.action().affectedEntities ?? [];
     const entity = this.action().tool === 'update_group_members'
       ? affected.find(item => item.entityType === EntityType.ENTITY_GROUP) ?? affected[0]
@@ -106,15 +120,22 @@ export class AiActionLineComponent {
     return action.tool === 'install_iot_hub_item' && result?.type === 'ALARM_RULE';
   }
 
-  private runWords = computed(() => aiActionText(this.translate, this.words(), 'run'));
+  readonly runWords = computed(() => aiActionText(this.translate, this.words(), 'run'));
 
   running = computed(() => this.more() > 0
     ? this.translate.instant('ai-assistant.work.more', {words: this.runWords(), count: this.more()})
     : this.action().progress ? `${this.runWords()} · ${this.action().progress}` : this.runWords());
 
   outcome = computed(() => {
+    const group = this.group();
+    if (group.length < 2) {
+      return this.outcomeWords();
+    }
     const words = this.outcomeWords();
-    return this.autoApproved() ? this.translate.instant('ai-assistant.action.auto-approved', {words}) : words;
+    const said = (action: AiAction) => JSON.stringify(aiActionWords(action.tool, action.arguments));
+    return group.every(action => said(action) === said(group[0]))
+      ? this.translate.instant('ai-assistant.action.times', {words, count: group.length})
+      : this.translate.instant('ai-assistant.work.more', {words, count: group.length - 1});
   });
 
   arrival = computed(() => {
@@ -147,29 +168,105 @@ export class AiActionLineComponent {
       return this.arrival().text;
     }
     if (action.status === 'FAILURE') {
-      return this.reason(action.result) ?? this.translate.instant('ai-assistant.action.failed', {words: this.lowerFirst(this.runWords())});
+      return this.translate.instant('ai-assistant.action.failed', {words: this.lowerFirst(this.runWords())});
     }
     const words = this.words();
     return aiActionText(this.translate, words, 'done');
   }
-
-  duration = computed(() => this.action().durationMs != null ? aiActionDuration(this.translate, this.action().durationMs) : '');
 
   names = input<AiDetailNames>(new Map());
 
   facts = input<AiDetailFact[]>([]);
 
   detail = computed(() => {
-    const view = aiActionDetailView(this.action(), this.names());
+    const view = aiStepView(this.action(), this.names());
     const facts = this.facts();
-    const reason = this.action().status === 'FAILURE' && this.outcomeText() && !view.blocks.length ? this.reason(this.action().result) : undefined;
-    const blocks = [...view.blocks, ...(reason ? [{type: 'text' as const, text: reason}] : []), ...(facts.length ? [{type: 'facts' as const, rows: facts}] : [])];
+    const stages = this.action().stages ?? [];
+    const done = this.action().status === 'SUCCESS' && this.action().progress ? [...stages, this.action().progress] : stages;
+    const blocks = [...(done.length ? [{type: 'list' as const, label: {key: 'ai-assistant.detail.stages'}, rows: done}] : []),
+      ...view.blocks, ...(facts.length ? [{type: 'facts' as const, rows: facts}] : [])];
     return {...view, blocks};
   });
 
-  records = computed(() => this.action().status === 'SUCCESS' ? this.action().affectedEntities ?? [] : []);
+  failure = computed(() => {
+    const action = this.action();
+    if (action.status !== 'FAILURE') {
+      return null;
+    }
+    const reason = this.reason(action.result);
+    const unchanged = this.translate.instant('ai-assistant.failed.nothing-changed');
+    return reason ? `${/[.!?…]$/.test(reason) ? reason : reason + '.'} ${unchanged}` : unchanged;
+  });
 
-  hasDetails = computed(() => !!this.detail().hood || !!this.detail().blocks.length || !!this.records().length);
+  took = computed(() => {
+    const group = this.group();
+    const ms = group.length > 1
+      ? Math.max(...group.map(action => action.startedAt + (action.durationMs ?? 0))) - Math.min(...group.map(action => action.startedAt))
+      : this.action().durationMs;
+    if (this.action().status === 'FAILURE') {
+      return '';
+    }
+    if (ms == null) {
+      return this.autoApproved() ? this.translate.instant('ai-assistant.action.done-auto') : '';
+    }
+    const time = aiActionDuration(this.translate, ms);
+    return this.translate.instant(this.autoApproved() ? 'ai-assistant.action.took-auto' : 'ai-assistant.action.took', {time});
+  });
+
+  hasDetails = computed(() => this.grouped() || !!this.detail().askedFor || !!this.detail().blocks.length || !!this.took());
+
+  private host = inject(ElementRef<HTMLElement>);
+
+  panelId = 'k-det-' + Math.random().toString(36).slice(2, 10);
+
+  private key = computed(() => 'action:' + this.action().executionId);
+
+  private fold = aiFold(() => this.key());
+
+  open = this.fold.open;
+
+  mark = computed<'check' | 'fail' | 'web' | 'auto'>(() => {
+    if (this.action().status === 'FAILURE') {
+      return 'fail';
+    }
+    if (this.action().tool === 'search_web') {
+      return 'web';
+    }
+    return this.autoApproved() ? 'auto' : 'check';
+  });
+
+  lineParts = computed(() => {
+    const chip = this.outcomeChip();
+    const split = (text: string) => {
+      const trimmed = text.trimEnd();
+      const cut = trimmed.lastIndexOf(' ') + 1;
+      return {start: trimmed.slice(0, cut), last: trimmed.slice(cut)};
+    };
+    if (!chip) {
+      const {start, last} = split(this.outcome());
+      return {head: start, chip: null, middle: '', tail: last, chipLast: null};
+    }
+    if (!chip.after.trim()) {
+      return {head: chip.before, chip: null, middle: '', tail: '', chipLast: chip};
+    }
+    const {start, last} = split(chip.after);
+    return {head: chip.before, chip, middle: start, tail: last, chipLast: null};
+  });
+
+  toggle(event?: Event): void {
+    event?.stopPropagation();
+    if (this.fold.toggle()) {
+      setTimeout(() => aiRevealOpened(this.host.nativeElement));
+    }
+  }
+
+  lineClicked(event: MouseEvent): void {
+    if (!this.hasDetails() || (event.target as HTMLElement).closest('a, button, input')) {
+      return;
+    }
+    this.toggle();
+  }
+
 
   private reason(result?: string): string | undefined {
     const text = result?.trim();

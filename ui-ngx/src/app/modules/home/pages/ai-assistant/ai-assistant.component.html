@@ -50,7 +50,7 @@
           <kbd class="ai-find-key" aria-hidden="true">{{ shortcutModifier }}K</kbd>
         }
       </label>
-      <nav class="ai-list" [attr.aria-label]="'ai-assistant.chats' | translate">
+      <nav #chatList class="ai-list" [attr.aria-label]="'ai-assistant.chats' | translate" (scroll)="listEdges()">
         @for (group of groups(); track group.label) {
           <section class="ai-sect">
             <h3>{{ group.label }}</h3>
