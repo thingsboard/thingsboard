@@ -34,6 +34,7 @@ import { edgeCreationAllowed } from '@shared/models/edge.models';
 export class EntityGroupsTableConfig extends EntityTableConfig<EntityGroupInfo> {
 
   edgeId: string;
+  edgeOwnerId: EntityId;
   groupType: EntityType;
   shared: boolean;
 
@@ -288,7 +289,11 @@ export class EntityGroupsTableConfig extends EntityTableConfig<EntityGroupInfo> 
       $event.stopPropagation();
     }
     let ownerId = this.userPermissionsService.getUserOwnerId();
-    if (this.params.customerId) {
+    if (this.edgeOwnerId) {
+      // List groups of the edge owner and its parent owners, so the groups of the customer that owns the edge are
+      // available no matter which page the edge was opened from (Edge management or Customers)
+      ownerId = this.edgeOwnerId;
+    } else if (this.params.customerId) {
       ownerId = {
         id: this.params.customerId,
         entityType: EntityType.CUSTOMER
