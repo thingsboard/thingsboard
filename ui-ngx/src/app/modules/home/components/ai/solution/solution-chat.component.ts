@@ -540,6 +540,13 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     untracked(() => this.aiSolutions.setRunning(id, running));
   });
 
+  private needsEffect = effect(onCleanup => {
+    const id = this.info()?.id;
+    const needs = this.level() === 'needs';
+    untracked(() => this.aiSolutions.setNeeds(id, needs));
+    onCleanup(() => untracked(() => this.aiSolutions.setNeeds(id, false)));
+  });
+
   mainUser = computed<{id: string; name: string} | null>(() => {
     const result = this.info()?.metadata?.installResult;
     const main = result?.mainDashboardId?.id;
@@ -1361,6 +1368,11 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           }
         }
         this.freshSolutionId = null;
+        if (err?.status === 0 && this.solutionId && this.solutionId !== NEW_SOLUTION_ID) {
+          this.setNotice('warn', 'wifi_off', 'connection-lost');
+          this.recoverDroppedMessage(msg);
+          return EMPTY;
+        }
         if (!this.wasStopped(err, () => this.sendMessage(msg, resources).subscribe(() => {})) && !this.noticeFor(err)) {
           this.showErrorMessage(err);
         }
@@ -1637,6 +1649,36 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
         SolutionChatComponent.markMaking(solutionId, false);
         this.showInstalled();
       }
+    });
+  }
+
+  private recoverDroppedMessage(msg: string): void {
+    const solutionId = this.solutionId;
+    const step = this.solutionStep();
+    const sent = this.messages().filter((message, at) => message.from === 'USER' && this.messageSteps[at] === step).length;
+    timer(0, SolutionChatComponent.DESIGN_POLL_MS).pipe(
+      take(SolutionChatComponent.DESIGN_POLL_LIMIT),
+      switchMap(() => forkJoin([
+        this.solutionCreator.getSolutionById(solutionId, {ignoreLoading: true, ignoreErrors: true}),
+        this.aiSolutions.load()
+      ]).pipe(catchError(() => EMPTY))),
+      take(1),
+      takeUntil(this.cancelPending$),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(([solution]) => {
+      if (this.solutionId !== solutionId) {
+        return;
+      }
+      this.notice.set(null);
+      const received = (solution.states?.[step]?.messages ?? []).filter(message => message.from === 'USER').length >= sent;
+      if (!received) {
+        this.restorePrompt(msg);
+        this.setNotice('warn', 'wifi_off', 'connection-failed');
+        return;
+      }
+      this.solutionInfo = solution;
+      this.aiSolutions.upsert(solution);
+      this.initPredefinedSolution();
     });
   }
 

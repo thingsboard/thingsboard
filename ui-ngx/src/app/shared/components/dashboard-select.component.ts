@@ -105,9 +105,11 @@ export class DashboardSelectComponent implements ControlValueAccessor, OnInit {
   }
 
   ngOnInit() {
+    this.reload();
+  }
 
+  reload(): void {
     const pageLink = new PageLink(100, 0, null, {property: 'title', direction: Direction.ASC});
-
     this.dashboards$ = this.getDashboards(pageLink).pipe(
       map((pageData) => pageData.data),
       share()

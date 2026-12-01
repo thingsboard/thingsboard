@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, ViewChild } from '@angular/core';
+import { MatCalendar } from '@angular/material/datepicker';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { aiReadTime } from '@home/components/ai/ai-question.models';
 
@@ -15,7 +16,9 @@ export interface AiPickedDay {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
-export class AiDatePanelComponent {
+export class AiDatePanelComponent implements AfterViewInit {
+
+  @ViewChild(MatCalendar) calendar: MatCalendar<Date>;
 
   selected: Date;
   time = '9:00';
@@ -26,6 +29,15 @@ export class AiDatePanelComponent {
   timeWrong = false;
 
   private cd = inject(ChangeDetectorRef);
+  private host: ElementRef<HTMLElement> = inject(ElementRef);
+
+  ngAfterViewInit(): void {
+    setTimeout(() => this.calendar?.focusActiveCell());
+  }
+
+  hasFocus(): boolean {
+    return this.host.nativeElement.contains(document.activeElement);
+  }
 
   select(date: Date): void {
     this.selected = date;

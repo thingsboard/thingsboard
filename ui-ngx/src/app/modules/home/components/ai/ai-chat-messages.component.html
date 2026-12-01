@@ -137,6 +137,7 @@
         <tb-ai-approval-card
           [data]="getApprovalData(msg)"
           [completedExecution]="getCompletedExecution(msg)"
+          [durationMs]="toolDurations[msg.data.executionId]"
           [autoApprove]="autoApprove"
           [answered]="!!denyReasons[getApprovalData(msg).executionId]"
           [busy]="loading"

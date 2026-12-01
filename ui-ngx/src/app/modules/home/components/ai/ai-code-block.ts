@@ -200,6 +200,7 @@ function decorate(pre: HTMLElement, translate: TranslateService, copy: (text: st
   const text = (pre.textContent ?? '').replace(/\n$/, '');
   const file = pre.querySelector('code')?.getAttribute('data-file');
   const noCopy = pre.querySelector('code')?.hasAttribute('data-nocopy');
+  const alwaysFolds = !!pre.querySelector('code')?.hasAttribute('data-fold');
   const language = languageOf(pre);
   const lang = language?.lang ?? 'text';
   const shell = lang === 'shell' || lang === 'powershell';
@@ -217,7 +218,7 @@ function decorate(pre: HTMLElement, translate: TranslateService, copy: (text: st
   pre.className = 'tb-code';
   pre.replaceChildren(code);
   const lineCount = text.split('\n').length;
-  const folds = lineCount > FOLD_LINES && lang !== 'diff';
+  const folds = (lineCount > FOLD_LINES || alwaysFolds) && lang !== 'diff';
   const block = element('div', 'tb-codeblock');
   const wrapper = pre.closest('.code-wrapper');
   if (wrapper) {

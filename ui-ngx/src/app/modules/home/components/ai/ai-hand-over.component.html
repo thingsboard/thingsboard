@@ -98,7 +98,7 @@
           }
         </ol>
       }
-      @if (handOver().test; as test) {
+      @if (!handOver().waitFor && handOver().test; as test) {
         <tb-ai-disclosure class="k-test" variant="section" [summary]="'ai-assistant.hand-over.test-first' | translate">
           @if (test.hint) {
             <p class="ob-hint">{{ test.hint }}</p>
@@ -153,6 +153,14 @@
               </button>
             }
           </div>
+          @if (handOver().test; as test) {
+            <tb-ai-disclosure class="k-test" variant="section" [summary]="'ai-assistant.hand-over.test-here' | translate">
+              @if (test.hint) {
+                <p class="ob-hint">{{ test.hint }}</p>
+              }
+              <div class="k-test-slot"></div>
+            </tb-ai-disclosure>
+          }
         </div>
       } @else if (waiting()) {
         <div class="k-waitrow">

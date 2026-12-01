@@ -37,7 +37,7 @@ export class AiNumberFieldComponent {
     const current = aiReadNumber(field.value, this.locale());
     const base = isNaN(current) ? (this.question().number?.suggested ?? 0) : current;
     const decimals = Math.max(aiStepDecimals(this.step()), isNaN(current) ? 0 : aiStepDecimals(current));
-    field.value = aiSayNumber(+(base + direction * this.step()).toFixed(decimals));
+    field.value = aiSayNumber(+(base + direction * this.step()).toFixed(decimals), this.locale());
     this.touched.set(false);
     this.value.set(field.value);
     field.focus();

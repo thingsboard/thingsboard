@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import {
   AfterViewInit,
@@ -97,6 +98,8 @@ export class EntityDetailsPanelComponent extends PageComponent implements AfterV
       this.currentEntityId = entityId;
       if (this.currentEntityId) {
         this.reloadEntity();
+      } else {
+        this.isEdit = false;
       }
     }
   }

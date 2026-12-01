@@ -219,6 +219,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   @Input() completedExecution: ToolExecutionResult | null = null;
 
+  @Input() durationMs?: number;
+
   @Input() autoApprove = false;
 
   @Input() answered = false;
@@ -269,6 +271,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       this.denying = false;
       this.state = 'denied';
     }
+    if (changes.durationMs && this.handedOver && !changes.completedExecution) {
+      this.handedOver = {...this.handedOver, durationMs: this.durationMs};
+    }
     if (changes.completedExecution && this.completedExecution?.executionId === this.data.executionId) {
       const result = this.completedExecution;
       if (result.approvalStatus === ToolApprovalResult.TIMEOUT) {
@@ -285,6 +290,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
           result: result.result,
           status: result.executionStatus,
           startedAt: this.data.time ?? Date.now(),
+          durationMs: this.durationMs ?? result.durationMs,
           affectedEntities: result.affectedEntities ?? []
         };
         this.handedFacts = DETAILED_TOOLS.has(this.data.tool ?? '') ? [] : this.reviewFacts();
@@ -398,8 +404,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       ...this.rows('FACT', field => !isBlock(field)).map(row => row.image ? {label: row.label, raw: true, images: {value: row.value}}
         : {label: row.label, raw: true, value: row.value, mono: row.valueCode, chip: row.chip}),
       ...this.rows('CHANGE', field => !isBlock(field)).map(row => row.image || row.currentImage
-        ? {label: row.label, raw: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined}}
-        : {label: row.label, raw: true, value: `${row.current ?? '—'} → ${row.value}`, mono: row.valueCode})
+        ? {label: row.label, raw: true, change: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined}}
+        : {label: row.label, raw: true, change: true, was: row.current ?? '—', value: row.value, mono: row.valueCode, long: this.isLongChange(row)})
     ];
   }
 

@@ -144,7 +144,7 @@ export class AiChatsService {
     });
   }
 
-  levelOf(chat: ChatInfo): ChatLevel | null {
+  levelOf(chat: ChatInfo, ignoreOpen = false): ChatLevel | null {
     if (this._waiting().has(chat.id)) {
       return 'needs';
     }
@@ -154,7 +154,7 @@ export class AiChatsService {
     if (this._failed().has(chat.id)) {
       return 'error';
     }
-    if (this._open().has(chat.id)) {
+    if (!ignoreOpen && this._open().has(chat.id)) {
       return chat.status === 'FAILED' ? 'error' : null;
     }
     return chat.status === 'NEEDS_YOU' ? 'needs' : chat.status === 'NO_DATA' ? 'nodata' : chat.status === 'RUNNING' ? 'running' : chat.status === 'FAILED' ? 'error' : null;
