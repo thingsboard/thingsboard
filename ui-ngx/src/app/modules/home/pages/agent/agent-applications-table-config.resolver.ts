@@ -47,12 +47,8 @@ import {
   AgentAppDeleteDialogComponent,
   AgentAppDeleteDialogData
 } from '@home/pages/agent/dialog/agent-app-delete-dialog.component';
-import {
-  AgentAppInstallWizardComponent,
-  AgentAppInstallWizardData,
-  AgentAppInstallWizardResult,
-  isAgentAppUpgradeResult
-} from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { isAgentAppUpgradeResult } from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { openAgentAppInstallWizard } from '@home/components/agent/wizard/agent-app-install-wizard-dialog';
 
 @Injectable()
 export class AgentApplicationsTableConfigResolver {
@@ -293,18 +289,12 @@ export class AgentApplicationsTableConfigResolver {
       ))
     ).subscribe(({ full, confirmed }) => {
       if (!confirmed) { return; }
-      this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-        AgentAppInstallWizardComponent, {
-          disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-          data: {
-            agentId: this.agentId,
-            agent: this.agent,
-            mode: 'update',
-            application: full
-          }
-        }
-      ).afterClosed().subscribe(event => {
+      openAgentAppInstallWizard(this.dialog, {
+        agentId: this.agentId,
+        agent: this.agent,
+        mode: 'update',
+        application: full
+      }).subscribe(event => {
         if (event) {
           this.config.updateData();
         }
@@ -382,18 +372,12 @@ export class AgentApplicationsTableConfigResolver {
   }
 
   private showUpgradeWizard(application: AgentApplicationInfo) {
-    this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-      AgentAppInstallWizardComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-        data: {
-          agentId: this.agentId,
-          agent: this.agent,
-          mode: 'upgrade',
-          application
-        }
-      }
-    ).afterClosed().subscribe(event => {
+    openAgentAppInstallWizard(this.dialog, {
+      agentId: this.agentId,
+      agent: this.agent,
+      mode: 'upgrade',
+      application
+    }).subscribe(event => {
       if (event) {
         this.config.updateData();
       }
@@ -401,13 +385,7 @@ export class AgentApplicationsTableConfigResolver {
   }
 
   private openInstallWizard(): Observable<AgentApplicationInfo | null> {
-    return this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-      AgentAppInstallWizardComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-        data: { agentId: this.agentId, agent: this.agent }
-      }
-    ).afterClosed().pipe(
+    return openAgentAppInstallWizard(this.dialog, { agentId: this.agentId, agent: this.agent }).pipe(
       switchMap(result => !isAgentAppUpgradeResult(result) && result?.applicationId?.id
         ? this.agentService.getAgentApplicationInfoById(result.applicationId.id)
         : of(null))

@@ -10,8 +10,14 @@
     width: $width;
     max-width: 100%;
     display: grid;
-    grid-template-rows: min-content auto min-content;
+    grid-template-rows: min-content minmax(0, 1fr) min-content;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  :host-context(.mat-mdc-dialog-container) {
+    @media #{$mat-gt-xs} {
+      max-height: calc(100vh - 32px);
+    }
   }
 
   :host-context(.mat-mdc-dialog-container) {

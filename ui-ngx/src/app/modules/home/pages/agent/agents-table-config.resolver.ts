@@ -389,7 +389,7 @@ export class AgentsTableConfigResolver {
       this.dialog.open<AgentInstallInstructionsDialogComponent, AgentInstallInstructionsDialogData>(
         AgentInstallInstructionsDialogComponent, {
           disableClose: false,
-          panelClass: ['tb-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: {
             agent,
             afterAdd,

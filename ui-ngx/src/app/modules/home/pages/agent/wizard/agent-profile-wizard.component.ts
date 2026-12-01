@@ -9,7 +9,6 @@ import { MediaBreakpoints } from '@shared/models/constants';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  AgentAppProfile,
   AgentApplicationType,
   AgentProfile,
   AgentProvisionType,
@@ -19,10 +18,7 @@ import {
 import { AgentService } from '@core/http/agent.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 
 export interface AgentProfileWizardData {
   defaults?: Partial<AgentProfile>;
@@ -167,13 +163,7 @@ export class AgentProfileWizardComponent implements OnInit {
   }
 
   private openAppProfileWizard() {
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-        data: { lockedAppType: this.lockedAppType }
-      }
-    ).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { lockedAppType: this.lockedAppType }).subscribe(saved => {
       if (saved) {
         const currentIds: string[] = this.step2Form.value?.appProfileIds ?? [];
         if (!currentIds.includes(saved.id.id)) {

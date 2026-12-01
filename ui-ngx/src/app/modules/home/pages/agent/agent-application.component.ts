@@ -41,11 +41,7 @@ import {
   AgentAppDeleteDialogComponent,
   AgentAppDeleteDialogData
 } from '@home/pages/agent/dialog/agent-app-delete-dialog.component';
-import {
-  AgentAppInstallWizardComponent,
-  AgentAppInstallWizardData,
-  AgentAppInstallWizardResult
-} from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { openAgentAppInstallWizard } from '@home/components/agent/wizard/agent-app-install-wizard-dialog';
 import { catchError, map, mergeMap, share, startWith } from 'rxjs/operators';
 import { findComposeDownStep } from '@home/pages/agent/util/agent-app-steps';
 import { confineWheelToAceEditor } from '@home/pages/agent/util/ace-wheel-confine';
@@ -608,18 +604,12 @@ export class AgentApplicationComponent extends EntityComponent<AgentApplicationI
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(({ full, confirmed }) => {
       if (!confirmed) { return; }
-      this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-        AgentAppInstallWizardComponent, {
-          disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-          data: {
-            agentId: full.agentId.id,
-            agent: null,
-            mode: 'update',
-            application: full
-          }
-        }
-      ).afterClosed().subscribe(event => {
+      openAgentAppInstallWizard(this.dialog, {
+        agentId: full.agentId.id,
+        agent: null,
+        mode: 'update',
+        application: full
+      }).subscribe(event => {
         if (event) {
           this.reloadEntity();
         }
@@ -659,18 +649,12 @@ export class AgentApplicationComponent extends EntityComponent<AgentApplicationI
     this.agentService.getAgentApplicationInfoById(this.entity.id.id).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(full => {
-      this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-        AgentAppInstallWizardComponent, {
-          disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-          data: {
-            agentId: full.agentId.id,
-            agent: null,
-            mode: 'upgrade',
-            application: full
-          }
-        }
-      ).afterClosed().subscribe(event => {
+      openAgentAppInstallWizard(this.dialog, {
+        agentId: full.agentId.id,
+        agent: null,
+        mode: 'upgrade',
+        application: full
+      }).subscribe(event => {
         if (event) {
           this.reloadEntity();
         }

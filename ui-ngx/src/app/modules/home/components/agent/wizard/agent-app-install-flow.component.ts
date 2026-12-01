@@ -38,10 +38,7 @@ import {
   buildVirtualAppProfiles,
   VIRTUAL_APP_TYPES
 } from '@home/pages/agent/util/virtual-app-profiles';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { AgentAppWizardLoaderService } from '@home/pages/agent/wizard/agent-app-wizard-loader.service';
@@ -415,12 +412,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
     const appType = this.selectedType || this.lockedType;
     if (!appType) { return; }
     const presetName = this.relatedEntityName ? `${this.relatedEntityName} profile` : undefined;
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-        data: { lockedAppType: appType, presetName }
-      }).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { lockedAppType: appType, presetName }).subscribe(saved => {
         if (saved) {
           this.availableProfiles = [
             ...this.availableProfiles.filter(p => !(isVirtualAppProfile(p) && p.templateVersion === saved.templateVersion)),
@@ -434,12 +426,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
 
   openEditProfile() {
     if (!this.selectedProfile || isVirtualAppProfile(this.selectedProfile)) { return; }
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
-        data: { profile: this.selectedProfile }
-      }).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { profile: this.selectedProfile }).subscribe(saved => {
         if (saved) {
           this.availableProfiles = this.availableProfiles.map(p => p.id?.id === saved.id?.id ? saved : p);
           this.cacheRealProfiles(saved.appType);
