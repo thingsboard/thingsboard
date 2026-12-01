@@ -30,10 +30,14 @@
              [value]="digits()" [disabled]="disabled()" [attr.aria-invalid]="wrong() || null"
              [attr.aria-label]="'ai-assistant.question.hex-label' | translate: {question: question().question, label: ('ai-assistant.question.other-color-short' | translate)}"
              (input)="typeHex(hexInput)" (blur)="checkHex(hexInput)" (keydown.enter)="hexEnter($event, hexInput)">
-      <button mat-icon-button type="button" [disabled]="disabled()"
-              [matTooltip]="'ai-assistant.question.pick-color' | translate" matTooltipPosition="above"
-              [attr.aria-label]="'ai-assistant.question.pick-color' | translate"
-              (click)="openPicker($any($event.currentTarget), hexInput)"><mat-icon>colorize</mat-icon></button>
+      <span class="k-hexf-pick">
+        <button mat-icon-button type="button" [disabled]="disabled()"
+                [matTooltip]="'ai-assistant.question.pick-color' | translate" matTooltipPosition="above"
+                [attr.aria-label]="'ai-assistant.question.pick-color' | translate"
+                (click)="openPicker(picker, hexInput)"><mat-icon>colorize</mat-icon></button>
+        <input #picker type="color" tabindex="-1" aria-hidden="true" [value]="hex() ?? '#000000'"
+               (input)="pickColor(picker, hexInput)">
+      </span>
     </span>
   </div>
   @if (wrong()) {

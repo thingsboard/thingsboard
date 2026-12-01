@@ -236,6 +236,13 @@ function replaceMatches(node: Text, pattern: RegExp, chip: (match: RegExpExecArr
 
 export function decorateSeverities(root: HTMLElement, severities: string[] | undefined, label: (severity: string) => string): void {
   if (aiHasSeverityMarks(root.textContent ?? '')) {
+    const lone = new RegExp('^\\s*' + SEVERITY_MARK.source + '\\s*$');
+    root.querySelectorAll('code').forEach(code => {
+      const match = !code.closest('pre') ? lone.exec(code.textContent ?? '') : null;
+      if (match) {
+        code.replaceWith(severityChip(match[1], label));
+      }
+    });
     textNodes(root, MARK_SKIP).forEach(node => replaceMatches(node, SEVERITY_MARK, match => severityChip(match[1], label)));
     decorateAlarmTables(root);
     return;

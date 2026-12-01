@@ -4727,6 +4727,23 @@ cursor: pointer;
   }
 }
 
+.k-ask .k-hexf-pick {
+  position: relative;
+  display: inline-flex;
+
+  > input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .k-ask .k-hexf-hash {
   font-family: var(--tb-mono);
   font-size: var(--chat-code);
