@@ -4,11 +4,11 @@ package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.awaitility.Awaitility;
 import org.junit.After;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.shaded.org.awaitility.Awaitility;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.server.common.data.StringUtils;
@@ -36,7 +36,11 @@ public class WhiteLabelingControllerTest extends AbstractControllerTest {
     WhiteLabelingDao whiteLabelingDao;
 
     @After
-    public void afterTest() {
+    public void afterTest() throws Exception {
+        // System-level login/white-labeling params are shared by every test class in the same DB;
+        // restore defaults so the base URL set here (e.g. "https://domain.com") does not leak.
+        resetSysAdminWhiteLabelingSettings();
+
         if (tenantId != null) {
             WhiteLabelingCompositeKey key = new WhiteLabelingCompositeKey(tenantId, WhiteLabelingType.MAIL_TEMPLATES);
             if (whiteLabelingDao.findById(SYS_TENANT_ID, key) != null) {

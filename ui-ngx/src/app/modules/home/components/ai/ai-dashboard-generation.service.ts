@@ -6,15 +6,11 @@ import { AiLoadingModalComponent, AiLoadingModalData } from '@home/components/ai
 import { dashboardGenerateImage, generateDashboardSteps } from '@home/components/ai/ai.models';
 import { finalize } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
-import { ActionNotificationShow } from '@core/notification/notification.actions';
 import {
   AiNoTelemetryModalComponent,
   AiNoTelemetryModalData
 } from '@home/components/ai/ai-no-telemetry-modal.component';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
-import { Authority } from '@shared/models/authority.enum';
-import { Operation, Resource } from '@shared/models/security.models';
+import { Operation } from '@shared/models/security.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityService } from '@core/http/entity.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -68,7 +64,6 @@ export class AiDashboardGenerationService {
     });
   }
 
-
   generate(deviceId: string, destroyRef?: DestroyRef, timeseriesKeys: string[] = []): void {
     const dialogRef = this.dialog.open(AiLoadingModalComponent, {
       disableClose: true,
@@ -98,9 +93,7 @@ export class AiDashboardGenerationService {
   }
 
   isAllowedDashboardGenerate(opts: AllowDashboardGenerateOptions = {}): boolean {
-    const allowed = getCurrentAuthState(this.store).aiEnabled
-      && getCurrentAuthUser(this.store).authority === Authority.TENANT_ADMIN
-      && this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.WRITE)
+    const allowed = this.userPermissionsService.isAiAvailable(Operation.WRITE)
       && this.userPermissionsService.hasEntityTypeOperationPermission(EntityType.DASHBOARD, Operation.WRITE)
       && this.userPermissionsService.hasEntityTypeOperationPermission(EntityType.DEVICE, Operation.READ_ATTRIBUTES, opts.entityGroup);
     if (!opts.requireTelemetry) {

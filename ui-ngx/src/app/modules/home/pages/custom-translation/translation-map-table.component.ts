@@ -6,6 +6,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  inject,
   Input, NgZone,
   OnDestroy,
   OnInit,
@@ -13,6 +14,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { PageLink, PageQueryParam } from '@shared/models/page/page-link';
 import { BehaviorSubject, forkJoin, merge, Observable, of, Subject } from 'rxjs';
@@ -22,7 +24,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CustomTranslationService } from '@core/http/custom-translation.service';
 import { ActivatedRoute, QueryParamsHandling, Router } from '@angular/router';
 import { Direction, SortOrder } from '@shared/models/page/sort-order';
-import { catchError, debounceTime, distinctUntilChanged, map, skip, takeUntil } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, filter, map, skip, takeUntil } from 'rxjs/operators';
 import { isDefinedAndNotNull, isEqual, isNotEmptyStr, setByPath, unset } from '@core/utils';
 import { DataSource } from '@angular/cdk/collections';
 import { emptyPageData, PageData } from '@shared/models/page/page-data';
@@ -99,6 +101,7 @@ export class TranslationMapTableComponent extends PageComponent implements OnIni
 
   private tableResize$: ResizeObserver;
   private destroy$ = new Subject<void>();
+  private aiAssistantPanelService = inject(AiAssistantPanelService);
   private defaultSortOrder: SortOrder = { property: 'k', direction: Direction.ASC };
 
   constructor(protected store: Store<AppState>,
@@ -140,6 +143,10 @@ export class TranslationMapTableComponent extends PageComponent implements OnIni
     this.paginator.pageIndex = this.pageLink.page;
     this.paginator.pageSize = this.pageLink.pageSize;
     this.dataSource.loadTranslateInfo(this.pageLink, this.filterParams.value);
+    this.aiAssistantPanelService.customizationReload$('TRANSLATION').pipe(
+      filter(event => event.locale === this.localeCode),
+      takeUntil(this.destroy$)
+    ).subscribe(() => this.updateData(true));
     this.initSubscriptions();
 
     this.newKey = this.fb.group({
