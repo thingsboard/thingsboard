@@ -23,6 +23,11 @@ import { AiRecordsComponent } from '@home/components/ai/ai-records.component';
 import { AiCardActionsComponent } from '@home/components/ai/ai-card-actions.component';
 import { AiDisclosureComponent } from '@home/components/ai/ai-disclosure.component';
 import { AiQuestionComponent } from '@home/components/ai/ai-question.component';
+import { AiNumberFieldComponent } from '@home/components/ai/ai-number-field.component';
+import { AiSecretFieldComponent } from '@home/components/ai/ai-secret-field.component';
+import { AiColorFieldComponent } from '@home/components/ai/ai-color-field.component';
+import { AiDatePanelComponent } from '@home/components/ai/ai-date-panel.component';
+import { AiStepMarkComponent } from '@home/components/ai/ai-step-mark.component';
 import { AiPlanComponent } from '@home/components/ai/ai-plan.component';
 import { AiHandOverComponent } from '@home/components/ai/ai-hand-over.component';
 import { AiArtifactPaneComponent } from '@home/components/ai/ai-artifact-pane.component';
@@ -47,6 +52,11 @@ import { AiFileBodyComponent } from '@home/components/ai/ai-file-body.component'
     AiCardActionsComponent,
     AiDisclosureComponent,
     AiQuestionComponent,
+    AiNumberFieldComponent,
+    AiSecretFieldComponent,
+    AiColorFieldComponent,
+    AiDatePanelComponent,
+    AiStepMarkComponent,
     AiPlanComponent,
     AiHandOverComponent,
     AiArtifactPaneComponent,

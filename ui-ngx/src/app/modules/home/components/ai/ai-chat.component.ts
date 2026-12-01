@@ -397,6 +397,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   });
 
   private answeredApprovals = signal<ReadonlySet<string>>(new Set());
+  private rerun: (() => void) | null = null;
 
   dockShown = signal(false);
 
@@ -464,6 +465,10 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   reloadKeptEdits(): void {
     this.panelService.reloadKeptEdits();
+  }
+
+  dismissKeptEdits(): void {
+    this.panelService.clearKeptEdits();
   }
   private whiteLabelingService = inject(WhiteLabelingService);
   private customMenuService = inject(CustomMenuService);
@@ -832,7 +837,19 @@ export class AiChatComponent implements OnInit, OnDestroy {
       this.denyReasons.update(reasons => ({...reasons, [event.executionId]: event.reason}));
     }
     this.answeredApprovals.update(set => new Set(set).add(event.executionId));
-    this.runAgain(event.approved ? 'approve' : 'deny', event.executionId, event.reason);
+    if (!this.runAgain(event.approved ? 'approve' : 'deny', event.executionId, event.reason)) {
+      this.reopenCard(event.executionId);
+    }
+  }
+
+  private reopenCard(executionId: string): void {
+    this.answeredApprovals.update(set => {
+      const next = new Set(set);
+      next.delete(executionId);
+      return next;
+    });
+    this.denyReasons.update(({[executionId]: _, ...rest}) => rest);
+    this.completedExecutions.update(map => map[executionId] ? {...map, [executionId]: {...map[executionId]}} : map);
   }
 
   sendMsgFromUser(prompt: AiPromptMessage): void {
@@ -911,26 +928,41 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.runAgain('resume');
   }
 
-  runAgain(again: AiRunAgain, executionId?: string, reason?: string): void {
+  runAgain(again: AiRunAgain, executionId?: string, reason?: string): boolean {
     if (this.loading() || !this.chatId() || this.waitingApproval()) {
-      return;
+      return false;
     }
     const failed = again === 'retry' ? this.messages().filter(message => (message as GeneralChatMessage).status === 'INCOMPLETE') : [];
     const marker: GeneralChatMessage | null = again === 'retry' || again === 'resume'
       ? {from: 'AI', content: '', status: again === 'retry' ? 'RETRIED' : 'RESUMED', time: Date.now()} : null;
+    const undo = () => {
+      this.messages.update(list => [...list.filter(message => message !== marker), ...failed]);
+      if (executionId) {
+        this.reopenCard(executionId);
+      }
+    };
     this.clearPassingNotice();
     this.messages.update(list => [...list.filter(message => !failed.includes(message)), ...(marker ? [marker] : [])]);
-    this.sendMessage({message: '', resources: []}, {again, executionId, reason}).subscribe({
+    this.rerun = undo;
+    this.sendMessage({message: '', resources: []}, {again, executionId, reason}).pipe(
+      finalize(() => this.rerun = null)
+    ).subscribe({
       error: err => {
         if (this.isConnectionLost(err) && this.chatId()) {
           this.setNotice('warn', 'wifi_off', 'connection-lost');
           this.resumeTurn(this.chatId(), true);
           return;
         }
-        this.messages.update(list => [...list.filter(message => message !== marker), ...failed]);
-        setTimeout(() => this.showErrorMessage(err), 0);
+        undo();
+        const limitType = aiCreditsLimitOf(err);
+        if (limitType) {
+          this.creditsOut.set(limitType);
+        } else {
+          setTimeout(() => this.showErrorMessage(err), 0);
+        }
       }
     });
+    return true;
   }
 
   private sendWhileWorking(prompt: AiPromptMessage, userMessage: ChatMessage): void {
@@ -1180,9 +1212,15 @@ export class AiChatComponent implements OnInit, OnDestroy {
           this.messages.update(list => [...this.endStreaming(list), {from: 'AI', content: '', status: 'INCOMPLETE',
             failure: {reason: 'CREDITS_USED_UP'}, time: Date.now()}]);
         } else if (event.event === 'error' && event.data?.code) {
-          this.restoreLastPrompt();
+          if (this.rerun) {
+            this.rerun();
+          } else {
+            this.restoreLastPrompt();
+          }
           if (event.data.code === 'CREDITS_USED_UP') {
-            this.discardFreshChat();
+            if (!this.rerun) {
+              this.discardFreshChat();
+            }
             this.creditsOut.set('POOL');
           } else {
             this.setNotice('warn', 'hourglass_top', 'rate-limited');
@@ -1190,7 +1228,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         } else if (event.event === 'error') {
           const message = event.data?.message || this.translate.instant('ai-assistant.run-failed');
           this.chats.setFailed(this.chatId(), message);
-          const failure = {reason: event.data?.reason, wrote: event.data?.wrote};
+          const failure = {reason: event.data?.reason};
           this.messages.update(list => [...this.endStreaming(list), {from: 'AI', content: message, status: 'INCOMPLETE', failure, time: Date.now()}]);
         }
     }
@@ -1258,8 +1296,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       arguments: started.arguments,
       status: isKitCardTool(started.tool) ? 'SUCCESS' : 'RUNNING',
       startedAt: started.startedAt ?? Date.now(),
-      ...(started.readOnly ? {readOnly: true} : {}),
-      ...(started.groupId ? {groupId: started.groupId} : {})
+      ...(started.readOnly ? {readOnly: true} : {})
     };
     this.messages.update(list => [...list, {from: 'ACTION', data: action}]);
   }

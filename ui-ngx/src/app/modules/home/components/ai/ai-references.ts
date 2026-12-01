@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { SEVERITY_MARK } from '@home/components/ai/ai-text';
 import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.models';
 import { baseDetailsPageByEntityType, EntityType } from '@shared/models/entity-type.models';
 import { aiEntityKind } from '@home/components/ai/ai-action.models';
@@ -80,7 +81,7 @@ function svgIcon(name: string): Promise<SVGElement | null> {
   return icon;
 }
 
-export function aiIconElement(name: string, className: string): HTMLElement {
+function aiIconElement(name: string, className: string): HTMLElement {
   const icon = document.createElement('span');
   icon.setAttribute('aria-hidden', 'true');
   if (!name.includes(':')) {
@@ -189,14 +190,9 @@ function lastText(root: Node): Text | null {
 
 const SEVERITY_SKIP = 'code, pre, a, table, .k-sev, .tb-chiplink, .tb-rec, tb-ai-record, tb-ai-records';
 const MARK_SKIP = 'code, pre, a, .k-sev, .tb-chiplink';
-const SEVERITY_MARK = /\{(CRITICAL|MAJOR|MINOR|WARNING|INDETERMINATE)\}/;
 
-export function aiHasSeverityMarks(text: string | undefined): boolean {
+function aiHasSeverityMarks(text: string | undefined): boolean {
   return !!text && SEVERITY_MARK.test(text);
-}
-
-export function aiPlainSeverities(text: string, label: (severity: string) => string): string {
-  return text.replace(new RegExp(SEVERITY_MARK.source, 'g'), (_, severity: string) => label(severity));
 }
 
 function severityChip(severity: string, label: (severity: string) => string): HTMLElement {

@@ -66,8 +66,11 @@ export interface AiQuestionOption {
   hint?: string;
 }
 
+export type AiQuestionKind = 'color' | 'secret' | 'number' | 'text' | 'multi' | 'date' | 'chips' | 'cards';
+
 export interface AiQuestion {
   id: string;
+  kind?: AiQuestionKind;
   label?: string;
   question: string;
   parts?: Array<{text?: string; severity?: string}>;

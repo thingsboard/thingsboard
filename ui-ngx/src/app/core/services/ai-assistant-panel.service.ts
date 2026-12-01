@@ -455,6 +455,12 @@ export class AiAssistantPanelService implements OnDestroy {
     this._keptEdits.set({kind, reload});
   }
 
+  clearKeptEdits(kind?: 'dashboard' | 'entity'): void {
+    if (!kind || this._keptEdits()?.kind === kind) {
+      this._keptEdits.set(null);
+    }
+  }
+
   reloadKeptEdits(): void {
     const kept = this._keptEdits();
     this._keptEdits.set(null);

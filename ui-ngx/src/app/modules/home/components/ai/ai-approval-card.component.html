@@ -47,7 +47,7 @@
                 <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }</span>
                 <span class="k-diff-to" aria-hidden="true">→</span>
                 <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
-                <span class="k-diff-now">@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.value }} }</span>
+                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.value }} }</span>
               </div>
             </div>
           }
@@ -70,11 +70,11 @@
         }
       }
       <div class="k-actions">
-        <button mat-flat-button type="button" [class.warn]="isDestructive" (click)="approve()">
+        <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
           <mat-icon>{{ isDestructive ? 'delete' : 'check' }}</mat-icon>
           {{ approveLabel | translate }}
         </button>
-        <button mat-button type="button" (click)="deny()">
+        <button mat-button type="button" [disabled]="state === 'waiting' && busy" (click)="deny()">
           <mat-icon>close</mat-icon>
           {{ 'ai-assistant.deny' | translate }}
         </button>

@@ -99,7 +99,7 @@
     <div class="ai hand" [attr.data-dock]="$index">
       <tb-ai-hand-over [handOver]="card.handOver" [wait]="card.wait" [time]="msg.data.startedAt" (prompt)="prompt.emit($event)" (stop)="stopRun.emit()" (compose)="compose.emit($event)"
                        [files]="latestFiles" (openFile)="openFile.emit($event)" [cardId]="msg.data.executionId"
-                       [canListenAgain]="!loading" (listenAgain)="listenAgain()"></tb-ai-hand-over>
+                       [canListenAgain]="!loading" (listenAgain)="listenAgain()" [testRequest]="testRequests[msg.data.executionId] ?? 0"></tb-ai-hand-over>
     </div>
     @if (waitAfterCard[$index] !== undefined && messages[waitAfterCard[$index]]; as moved) {
       @if (moved.from === 'ACTION' && !waitsInCards.has(waitAfterCard[$index])) {
@@ -117,11 +117,7 @@
       <div class="ai action">
         <tb-ai-action-line [action]="msg.data" [names]="detailNames" [more]="$index === runningLead ? runningCount - 1 : 0" [group]="readGroups[$index] ?? []">
           @if ($index === retryIndex) {
-            <div class="k-fix">
-              <button mat-stroked-button type="button" (click)="retry.emit()">
-                <mat-icon>refresh</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
-              </button>
-            </div>
+            <div class="k-fix"><ng-container *ngTemplateOutlet="tryAgain"></ng-container></div>
           }
         </tb-ai-action-line>
       </div>
@@ -143,6 +139,7 @@
           [completedExecution]="getCompletedExecution(msg)"
           [autoApprove]="autoApprove"
           [answered]="!!denyReasons[getApprovalData(msg).executionId]"
+          [busy]="loading"
           (approvalAction)="approval($event)"
           (answerLater)="answerLater.emit($event)">
         </tb-ai-approval-card>
@@ -153,11 +150,7 @@
           <div class="k-failgrp">
             <div class="k-fail" role="status"><p><b>{{ 'ai-assistant.failed.headline' | translate }}</b> {{ failText($index, msg) }}</p></div>
             @if ($last && !loading && retry.observed) {
-              <div class="k-fix">
-                <button mat-stroked-button type="button" (click)="retry.emit()">
-                  <mat-icon>refresh</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
-                </button>
-              </div>
+              <div class="k-fix"><ng-container *ngTemplateOutlet="tryAgain"></ng-container></div>
             }
           </div>
         } @else {
@@ -310,20 +303,7 @@
   <div class="k-dock-row" [class.you]="dock.kind === 'hand'" role="region"
        [attr.aria-label]="(dock.kind === 'hand' ? 'ai-assistant.dock.hand-label' : 'ai-assistant.dock.plan-label') | translate">
     <div class="k-plan-strip-row" (click)="dockClicked($event)">
-      @switch (dock.state) {
-        @case ('stopped') {
-          <mat-icon class="tb-mat-18 off" aria-hidden="true">stop_circle</mat-icon>
-        }
-        @case ('listen') {
-          <tb-ai-spin kind="listen" aria-hidden="true"></tb-ai-spin>
-        }
-        @case ('run') {
-          <tb-ai-spin kind="think" aria-hidden="true"></tb-ai-spin>
-        }
-        @default {
-          <span class="k-pmark todo" aria-hidden="true"></span>
-        }
-      }
+      <tb-ai-step-mark [mark]="dock.state === 'idle' ? 'todo' : dock.state"></tb-ai-step-mark>
       <span class="k-plan-strip-t">@if (dock.kind === 'hand' && dock.state !== 'stopped') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>}{{ dock.text }}</span>
       @if (dock.count) {
         <span class="k-plan-strip-n">{{ dock.count }}</span>
@@ -354,3 +334,9 @@
     }
   </div>
 }
+
+<ng-template #tryAgain>
+  <button mat-stroked-button type="button" (click)="retry.emit()">
+    <mat-icon>refresh</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
+  </button>
+</ng-template>

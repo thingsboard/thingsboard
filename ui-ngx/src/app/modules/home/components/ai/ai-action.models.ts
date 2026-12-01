@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { SEVERITY_MARK } from '@home/components/ai/ai-text';
+import { aiQuestionKind } from '@home/components/ai/ai-question.models';
 import { AiQuestion } from '@shared/models/solution-creator.models';
 import { TranslateService } from '@ngx-translate/core';
 import type { AiAction } from '@shared/models/ai-chat.models';
@@ -369,7 +371,6 @@ export interface AiHandOver {
   steps: AiHandOverStep[];
   waitFor?: 'message' | 'uplink' | 'gateway';
   intervalSeconds?: number;
-  quiet?: string;
   test?: AiHandOverTest;
   paste?: {label: string; icon: string; intro: string};
 }
@@ -377,7 +378,6 @@ export interface AiHandOver {
 export interface AiHandOverTest {
   hint?: string;
   commands: {os: 'macos' | 'windows' | 'linux'; command: string}[];
-  outcomes: {output: string; meaning: string; ok: boolean}[];
   sample?: Record<string, unknown>;
   accessToken?: string;
 }
@@ -390,10 +390,6 @@ function handOverTestOf(value: any): AiHandOverTest | undefined {
   if (!commands.length) {
     return undefined;
   }
-  const outcomes = (Array.isArray(value.outcomes) ? value.outcomes : [])
-    .filter(item => text(item?.output) && text(item?.meaning))
-    .slice(0, 4)
-    .map(item => ({output: text(item.output), meaning: text(item.meaning), ok: item.ok === true}));
   let sample: Record<string, unknown> | undefined;
   try {
     const parsed = typeof value.sample === 'string' ? JSON.parse(value.sample) : value.sample;
@@ -402,7 +398,7 @@ function handOverTestOf(value: any): AiHandOverTest | undefined {
     sample = undefined;
   }
   const accessToken = text(value.accessToken);
-  return {hint: text(value.hint), commands, outcomes, ...(sample && accessToken ? {sample, accessToken} : {})};
+  return {hint: text(value.hint), commands, ...(sample && accessToken ? {sample, accessToken} : {})};
 }
 
 const text = (value: unknown): string | undefined => typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -432,7 +428,7 @@ export function aiHandOverOf(args: unknown): AiHandOver | null {
   const waitFor = ['message', 'uplink', 'gateway'].includes(values.waitFor) ? values.waitFor : undefined;
   const interval = Number(values.intervalSeconds);
   return {title, text: text(values.text), choice, steps, waitFor,
-    intervalSeconds: Number.isFinite(interval) && interval > 0 ? interval : undefined, quiet: text(values.quiet),
+    intervalSeconds: Number.isFinite(interval) && interval > 0 ? interval : undefined,
     test: handOverTestOf(values.test), paste: handOverPasteOf(values.paste)};
 }
 
@@ -514,6 +510,36 @@ export interface AiPlanProgress {
   skipped: number[];
 }
 
+export type AiPlanMark = 'todo' | 'now' | 'done' | 'off';
+
+export interface AiPlanStatus {
+  marks: AiPlanMark[];
+  done: number;
+  counted: number;
+  now: number;
+  finished: boolean;
+}
+
+export function aiPlanStatus(steps: AiPlanStep[], progress: AiPlanProgress | null): AiPlanStatus {
+  const marks = steps.map((_, index): AiPlanMark => {
+    const number = index + 1;
+    if (progress?.done.includes(number)) {
+      return 'done';
+    }
+    if (progress?.skipped.includes(number)) {
+      return 'off';
+    }
+    return progress?.now === number ? 'now' : 'todo';
+  });
+  return {
+    marks,
+    done: marks.filter(mark => mark === 'done').length,
+    counted: marks.filter(mark => mark !== 'off').length,
+    now: progress?.now ?? marks.findIndex(mark => mark !== 'done' && mark !== 'off') + 1,
+    finished: !!progress && marks.every(mark => mark === 'done' || mark === 'off')
+  };
+}
+
 export function aiPlanOf(args: unknown): AiPlanStep[] {
   const steps = (args as {steps?: unknown})?.steps;
   if (!Array.isArray(steps)) {
@@ -543,7 +569,11 @@ export function aiPlanProgressOf(args: unknown): AiPlanProgress {
   };
 }
 
-export function aiQuestionsOf(args: unknown): AiQuestion[] {
+export type AiSeverityWord = (severity: string) => string;
+
+const PLAIN_SEVERITY_WORD: AiSeverityWord = severity => severity.charAt(0) + severity.slice(1).toLowerCase();
+
+export function aiQuestionsOf(args: unknown, word: AiSeverityWord = PLAIN_SEVERITY_WORD): AiQuestion[] {
   const questions = (args as {questions?: unknown})?.questions;
   if (!Array.isArray(questions)) {
     return [];
@@ -553,13 +583,13 @@ export function aiQuestionsOf(args: unknown): AiQuestion[] {
     .slice(0, 3)
     .map((question, index) => ({
       id: typeof question.id === 'string' && question.id ? question.id : 'q' + index,
-      question: aiSeverityWords(question.question.trim()),
+      question: aiSeverityWords(question.question.trim(), word),
       parts: aiSeverityParts(question.question.trim()),
-      why: typeof question.why === 'string' ? aiSeverityWords(question.why) : undefined,
+      why: typeof question.why === 'string' ? aiSeverityWords(question.why, word) : undefined,
       options: (Array.isArray(question.options) ? question.options : [])
         .filter(option => typeof option?.label === 'string' && option.label.trim())
         .slice(0, 6)
-        .map(option => ({label: aiSeverityWords(option.label.trim()), hint: typeof option.hint === 'string' ? aiSeverityWords(option.hint) : undefined})),
+        .map(option => ({label: aiSeverityWords(option.label.trim(), word), hint: typeof option.hint === 'string' ? aiSeverityWords(option.hint, word) : undefined})),
       recommended: Array.isArray(question.recommended) ? question.recommended.filter(label => typeof label === 'string') : undefined,
       multiple: question.multiple === true,
       secret: question.secret === true && !(Array.isArray(question.options) && question.options.length),
@@ -567,13 +597,14 @@ export function aiQuestionsOf(args: unknown): AiQuestion[] {
       other: aiQuestionOther(question.other),
       number: aiQuestionNumber(question.number),
       date: question.date === true && question.multiple !== true && Array.isArray(question.options) && question.options.length > 0
-    }));
+    } as AiQuestion))
+    .map(question => ({...question, kind: aiQuestionKind(question)}));
 }
 
-const SEVERITY_MARKS = /\{(CRITICAL|MAJOR|MINOR|WARNING|INDETERMINATE)\}/g;
+const SEVERITY_MARKS = new RegExp(SEVERITY_MARK.source, 'g');
 
-export function aiSeverityWords(text: string): string {
-  return text.replace(SEVERITY_MARKS, (_, severity: string) => severity.charAt(0) + severity.slice(1).toLowerCase());
+export function aiSeverityWords(text: string, word: AiSeverityWord = PLAIN_SEVERITY_WORD): string {
+  return text.replace(SEVERITY_MARKS, (_, severity: string) => word(severity));
 }
 
 function aiSeverityParts(text: string): Array<{text?: string; severity?: string}> | undefined {
@@ -896,6 +927,3 @@ export function aiEntityKind(entityType: string, alarmRule = false, groupType?: 
   return ENTITY_KINDS[alarmRule ? 'ALARM_RULE' : entityType] ?? {icon: 'category', palette: 'none'};
 }
 
-export function aiIconSvg(icon: string): string | null {
-  return icon.includes(':') ? icon : null;
-}

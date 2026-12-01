@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiTrueMinus } from '@home/components/ai/ai-text';
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 
 export const SHOW_RECORDS_TOOL = 'show_records';
@@ -101,5 +102,5 @@ export function aiShownRecordsOf(args: unknown): AiShownRecords | null {
 export function aiFactParts(value: string): Array<{text: string; code: boolean}> {
   return value.split(/(`[^`]+`)/).filter(part => part.length)
     .map(part => part.length > 2 && part.startsWith('`') && part.endsWith('`') ? {text: part.slice(1, -1), code: true}
-      : {text: part.replace(/(^|[\s(=:])-(?=\d)/g, '$1\u2212'), code: false});
+      : {text: aiTrueMinus(part), code: false});
 }

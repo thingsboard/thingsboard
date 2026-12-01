@@ -225,8 +225,6 @@ export interface AiAction {
   edited?: boolean;
   progress?: string;
   readOnly?: boolean;
-  groupId?: string;
-  parentId?: string;
   stages?: string[];
 }
 

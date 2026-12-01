@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiLocale } from '@home/components/ai/ai-text';
 import { TB_IMAGE_PREFIX } from '@shared/models/resource.models';
 import { ReportTemplateService } from '@core/http/report-template.service';
 import { widgetType, widgetTypesData } from '@shared/models/widget.models';
@@ -320,7 +321,7 @@ export class AiRecordLoaderService {
   }
 
   private locale(): string | undefined {
-    return this.translate.currentLang?.replace('_', '-') || undefined;
+    return aiLocale(this.translate.currentLang);
   }
 
   private time(ts: number): string {

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { TranslateService } from '@ngx-translate/core';
 import { baseDetailsPageByEntityType, EntityType } from '@shared/models/entity-type.models';
 import { AiDetailFact, AiDetailNames, aiParse, aiStepView } from '@home/components/ai/ai-action-detail.models';
-import { aiDisclosureRemember, aiDisclosureRemembered, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import {
   AiAction,
   aiConnectionCheckOf,
@@ -221,7 +221,9 @@ export class AiActionLineComponent {
 
   private key = computed(() => 'action:' + this.action().executionId);
 
-  open = linkedSignal(() => aiDisclosureRemembered(this.key()));
+  private fold = aiFold(() => this.key());
+
+  open = this.fold.open;
 
   mark = computed<'check' | 'fail' | 'web' | 'auto'>(() => {
     if (this.action().status === 'FAILURE') {
@@ -253,10 +255,7 @@ export class AiActionLineComponent {
 
   toggle(event?: Event): void {
     event?.stopPropagation();
-    const open = !this.open();
-    this.open.set(open);
-    aiDisclosureRemember(this.key(), open);
-    if (open) {
+    if (this.fold.toggle()) {
       setTimeout(() => aiRevealOpened(this.host.nativeElement));
     }
   }

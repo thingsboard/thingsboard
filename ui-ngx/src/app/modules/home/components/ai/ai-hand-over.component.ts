@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, input, NgZone, Output, signal, untracked } from '@angular/core';
 import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.models';
-import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslateService } from '@ngx-translate/core';
 import { AiConnectionCheck, AiHandOver } from '@home/components/ai/ai-action.models';
@@ -27,6 +28,8 @@ function localOs(): string {
 }
 const COPIED_MS = 1500;
 const PROGRESS_KEY = 'tb.ai.handOver.';
+const PROGRESS_INDEX = 'tb.ai.handOvers';
+const MAX_SAVED_PROGRESS = 50;
 
 export interface AiHandOverProgress {
   title: string;
@@ -41,7 +44,7 @@ export function aiHandOverProgress(cardId: string): AiHandOverProgress | null {
     return null;
   }
   try {
-    const saved = localStorage.getItem(PROGRESS_KEY + cardId);
+    const saved = readStored(PROGRESS_KEY + cardId);
     return saved ? JSON.parse(saved) as AiHandOverProgress : null;
   } catch {
     return null;
@@ -52,11 +55,16 @@ function aiSaveHandOverProgress(cardId: string, progress: AiHandOverProgress): v
   if (!cardId) {
     return;
   }
+  writeStored(PROGRESS_KEY + cardId, JSON.stringify(progress));
+  let saved: string[] = [];
   try {
-    localStorage.setItem(PROGRESS_KEY + cardId, JSON.stringify(progress));
+    saved = JSON.parse(readStored(PROGRESS_INDEX) ?? '[]');
   } catch {
-    return;
+    saved = [];
   }
+  const kept = [...saved.filter(id => id !== cardId), cardId];
+  kept.slice(0, Math.max(0, kept.length - MAX_SAVED_PROGRESS)).forEach(id => writeStored(PROGRESS_KEY + id, null));
+  writeStored(PROGRESS_INDEX, JSON.stringify(kept.slice(-MAX_SAVED_PROGRESS)));
 }
 
 @Component({
@@ -71,6 +79,17 @@ export class AiHandOverComponent implements AfterViewChecked {
   time = input<number>(0);
   files = input<ReadonlyMap<string, AiFile>>(new Map());
   cardId = input<string>('');
+  testRequest = input(0);
+
+  private handledTest = 0;
+
+  private testRequested = effect(() => {
+    const request = this.testRequest();
+    if (request > this.handledTest) {
+      this.handledTest = request;
+      untracked(() => this.sendTest());
+    }
+  });
   canListenAgain = input(false);
 
   @Output() prompt = new EventEmitter<string>();
@@ -92,7 +111,9 @@ export class AiHandOverComponent implements AfterViewChecked {
   readonly shown = signal<ReadonlySet<string>>(new Set());
   readonly copied = signal<string | null>(null);
   readonly now = signal(Date.now());
-  readonly open = signal(false);
+  private readonly fold = aiFold();
+
+  readonly open = this.fold.open;
   readonly testState = signal<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   readonly testAt = signal(0);
   readonly testError = signal('');

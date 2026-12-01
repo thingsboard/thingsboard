@@ -5,7 +5,7 @@
 
 -->
 @if (folded()) {
-  <button type="button" class="k-plan-fold" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  <button type="button" class="k-plan-fold" [attr.aria-expanded]="open()" (click)="toggleFold()">
     @if (replacedAfter() !== null) {
       <span class="k-stage-ring" aria-hidden="true"></span>
     } @else {
@@ -35,13 +35,7 @@
           <input type="checkbox" class="k-check" [checked]="checked($index)" (change)="toggle($index)"
                  [attr.aria-label]="step.text">
         } @else {
-          <span class="k-pmark" [class]="'k-pmark ' + marks()[$index]">
-            @if (marks()[$index] === 'done') {
-              <mat-icon aria-hidden="true">check</mat-icon>
-            } @else if (marks()[$index] === 'off') {
-              <mat-icon aria-hidden="true">remove</mat-icon>
-            }
-          </span>
+          <tb-ai-step-mark [mark]="marks()[$index]"></tb-ai-step-mark>
         }
         <span class="k-what">@if (step.by === 'user') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>}@for (part of parts(step.text); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}@if (step.by === 'user' && step.needs) {<span class="k-need"> {{ 'ai-assistant.plan.needs.' + step.needs | translate }}</span>}</span>
       </li>

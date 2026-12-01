@@ -69,9 +69,7 @@ const VALUE_TOKENS: Record<string, string[]> = {
 
 const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 
-const OWN_HEAD_KINDS = new Set(['MY_PROFILE', 'MY_TWO_FACTOR', 'RELATION']);
-const THE_HEAD_KINDS = new Set(['WHITE_LABELING', 'TWO_FACTOR_SETTINGS', 'MAIL_SERVER', 'PLATFORM_SETTINGS', 'NOTIFICATION_SETTINGS',
-  'NOTIFICATION_PREFERENCES', 'CUSTOM_MENU', 'CUSTOM_TRANSLATION']);
+const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
 const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol']);
@@ -157,7 +155,7 @@ const OWN_TYPE_LABELS = new Set(['ALARM_RULE', 'DASHBOARD_WIDGET', 'DASHBOARD_ST
 
 const PROFILE_TYPES = new Set<string>([EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE]);
 
-export function aiApproveLabel(data: ToolExecutionRequested): string {
+function aiApproveLabel(data: ToolExecutionRequested): string {
   const review = data?.review;
   const versionId = HUB_INSTALL_TOOLS.has(data?.tool) ? (data.arguments as {versionId?: unknown})?.versionId : null;
   if (typeof versionId === 'string' && versionId) {
@@ -179,7 +177,7 @@ export function aiApproveLabel(data: ToolExecutionRequested): string {
   }
 }
 
-export function aiReviewTypeLabel(translate: TranslateService, entityType: string): string {
+function aiReviewTypeLabel(translate: TranslateService, entityType: string): string {
   if (OWN_TYPE_LABELS.has(entityType)) {
     return translate.instant('ai-assistant.review.type.' + entityType);
   }
@@ -187,21 +185,21 @@ export function aiReviewTypeLabel(translate: TranslateService, entityType: strin
   return translation ? translate.instant(translation) : entityType;
 }
 
-export function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested): string | null {
+function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested): string | null {
   const review = data?.review;
   const label = aiApproveLabel(data);
   if (!review?.entityType || label === 'ai-assistant.approve') {
     return null;
   }
-  const verb = translate.instant(label);
-  if (review.verb && REVIEW_VERBS.has(review.verb) && !['install', 'delete', 'update', 'acknowledge', 'clear', 'assign', 'unassign'].includes(review.verb)) {
-    return verb;
+  const verb = label.split('.').pop();
+  if (!HEAD_VERBS.has(verb)) {
+    return translate.instant(label);
   }
-  const kind = review.detail === 'alarm-rule' ? translate.instant('ai-assistant.review.type.ALARM_RULE') : aiReviewTypeLabel(translate, review.entityType);
-  const noun = /^[A-Z][a-z]/.test(kind) ? kind.charAt(0).toLowerCase() + kind.slice(1) : kind;
-  const form = OWN_HEAD_KINDS.has(review.entityType) ? 'own' : THE_HEAD_KINDS.has(review.entityType) ? 'the'
-    : /^(?:[aeio]|u(?![sn]i|s[eu])|[AEFHILMNORX][A-Z])/.test(noun) ? 'an' : 'a';
-  return translate.instant('ai-assistant.review.head-change.' + form, {verb, kind: noun});
+  const type = review.detail === 'alarm-rule' ? 'ALARM_RULE' : review.entityType;
+  const key = 'ai-assistant.review.kind.' + type;
+  const phrase = translate.instant(key);
+  const kind = phrase !== key ? phrase : aiReviewTypeLabel(translate, type);
+  return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
 }
 
 export function aiReviewHead(translate: TranslateService, data: ToolExecutionRequested): string {
@@ -224,6 +222,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   @Input() autoApprove = false;
 
   @Input() answered = false;
+
+  @Input() busy = false;
 
   @ViewChild('denyInput') denyInput: ElementRef<HTMLInputElement>;
 

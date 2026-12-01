@@ -3,14 +3,14 @@
 import { Component, computed, effect, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { decorateReferences } from '@home/components/ai/ai-references';
-import { AiPlanProgress, AiPlanStep } from '@home/components/ai/ai-action.models';
+import { AiPlanProgress, AiPlanStep, aiPlanStatus } from '@home/components/ai/ai-action.models';
+import { aiFold } from '@home/components/ai/ai-disclosure.component';
 
 export interface AiPlanRun {
   auto: boolean;
   skipped: number[];
 }
 
-type AiPlanMark = 'todo' | 'now' | 'done' | 'off';
 
 @Component({
   selector: 'tb-ai-plan',
@@ -25,7 +25,9 @@ export class AiPlanComponent {
   autoApprove = input(false);
   replacedAfter = input<number | null>(null);
 
-  open = signal(false);
+  private fold = aiFold();
+
+  open = this.fold.open;
 
   @Output() run = new EventEmitter<AiPlanRun>();
   @Output() change = new EventEmitter<void>();
@@ -49,27 +51,17 @@ export class AiPlanComponent {
     });
   });
 
-  marks = computed<AiPlanMark[]>(() => {
-    const progress = this.progress();
-    return this.steps().map((_, index) => {
-      const number = index + 1;
-      if (progress?.done.includes(number)) {
-        return 'done';
-      }
-      if (progress?.skipped.includes(number)) {
-        return 'off';
-      }
-      return progress?.now === number ? 'now' : 'todo';
-    });
-  });
+  status = computed(() => aiPlanStatus(this.steps(), this.progress()));
+
+  marks = computed(() => this.status().marks);
 
   counted = computed(() => this.gate()
     ? this.steps().filter((step, index) => !step.optional || !this.cleared().has(index)).length
-    : this.marks().filter(mark => mark !== 'off').length);
+    : this.status().counted);
 
-  done = computed(() => this.marks().filter(mark => mark === 'done').length);
+  done = computed(() => this.status().done);
 
-  finished = computed(() => !this.gate() && !!this.progress() && this.marks().every(mark => mark === 'done' || mark === 'off'));
+  finished = computed(() => !this.gate() && this.status().finished);
 
   folded = computed(() => this.replacedAfter() !== null || this.finished());
 
@@ -79,6 +71,10 @@ export class AiPlanComponent {
       ? translate.instant('ai-assistant.plan.replaced', {done: this.replacedAfter(), count: this.counted()})
       : translate.instant('ai-assistant.plan.folded', {done: this.done(), count: this.counted()});
   });
+
+  toggleFold(): void {
+    this.fold.toggle();
+  }
 
   parts(text: string): {text: string; code: boolean}[] {
     return text.split('`').map((part, index) => ({text: part, code: index % 2 === 1})).filter(part => part.text);

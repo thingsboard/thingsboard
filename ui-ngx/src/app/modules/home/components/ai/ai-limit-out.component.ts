@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiLocale } from '@home/components/ai/ai-text';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
@@ -20,9 +21,7 @@ type LimitAction = 'request' | 'license' | 'pricing' | 'none';
 interface LimitView {
   icon: string;
   title: string;
-  text: string;
   action: LimitAction;
-  usage: boolean;
   requestLabel?: string;
   storageKey: string;
   send?: () => Observable<void>;
@@ -86,13 +85,11 @@ export class AiLimitOutComponent {
   }
 
   private count(value: number): string {
-    return value.toLocaleString(this.translate.currentLang?.replace('_', '-') || undefined);
+    return value.toLocaleString(aiLocale(this.translate.currentLang));
   }
 
   private viewOf(limit: AiPlatformLimit): LimitView {
-    const tenantAdmin = this.user?.authority === Authority.TENANT_ADMIN;
     const sysAdmin = this.user?.authority === Authority.SYS_ADMIN;
-    const customer = this.user?.authority === Authority.CUSTOMER_USER;
     const oldLicense = !(this.authState?.licenseVersion > 1);
     const config = {ignoreLoading: true, ignoreErrors: true};
     if (limit.errorCode === 41 && limit.entityType) {
@@ -100,11 +97,7 @@ export class AiLimitOutComponent {
       return {
         icon: 'data_usage',
         title: this.say('entity-title', {entities: this.entities(entityType)}),
-        text: customer
-          ? this.say('tenant-text-plain', {entities: this.entities(entityType).toLowerCase()})
-          : this.say('tenant-text', {limit: this.count(limit.limit), entities: this.entities(entityType).toLowerCase()}),
         action: 'request',
-        usage: tenantAdmin,
         requestLabel: 'ai-assistant.limit-out.request',
         storageKey: `tb-entity-limit-request:${this.user?.tenantId}:${entityType}:${limit.limit}`,
         send: () => this.notificationService.sendEntitiesLimitIncreaseRequest(entityType, false, config)
@@ -116,11 +109,7 @@ export class AiLimitOutComponent {
       return {
         icon: 'data_usage',
         title: this.say('entity-title', {entities: this.entities(licensedType)}),
-        text: oldLicense
-          ? this.say('license-text-old', {entities: this.entities(licensedType).toLowerCase()})
-          : this.say('license-text', {entities: this.entities(licensedType).toLowerCase()}),
         action: oldLicense ? 'pricing' : (sysAdmin ? 'license' : 'request'),
-        usage: false,
         requestLabel: 'ai-assistant.limit-out.request',
         storageKey: `tb-entity-limit-request:${this.user?.tenantId}:${licensedType}:license`,
         send: () => this.notificationService.sendEntitiesLimitIncreaseRequest(licensedType, true, config)
@@ -137,9 +126,7 @@ export class AiLimitOutComponent {
           ? this.translate.instant(`platform-feature.${featureKey}.not-in-ce-grant`)
           : (whiteLabeling ? this.translate.instant('platform-feature.white-labeling.not-in-plan')
             : this.say('feature-title', {feature: this.say(`feature.${featureKey}`)})),
-        text: this.say(addon === AddonType.WHITE_LABELING ? 'white-labeling-text' : 'pack-text'),
         action: sysAdmin ? 'license' : (oldLicense && !grant ? 'pricing' : 'request'),
-        usage: false,
         requestLabel: 'subscription.request-access',
         storageKey: addon === AddonType.WHITE_LABELING ? WL_REQUESTED_STORAGE_KEY : PE_PACK_REQUESTED_STORAGE_KEY,
         send: () => this.notificationService.sendAddonAccessRequest(addon, config)
@@ -148,9 +135,7 @@ export class AiLimitOutComponent {
     return {
       icon: 'lock',
       title: this.say('license-required'),
-      text: limit.message ?? '',
       action: sysAdmin ? 'license' : 'none',
-      usage: false,
       storageKey: ''
     };
   }

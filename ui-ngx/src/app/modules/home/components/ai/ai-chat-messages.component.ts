@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { aiClockText, aiLocale } from '@home/components/ai/ai-text';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { ActionChatMessage, AiQuestion, AiQuestionAnswer, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
 import { ClipboardService } from 'ngx-clipboard';
 import { Observable, of } from 'rxjs';
@@ -39,6 +40,7 @@ import {
   aiGroupableRead,
   isHiddenAiAction,
   isKitCardTool,
+  aiPlanStatus,
   PROPOSE_PLAN_TOOL,
   SUGGEST_PROMPTS_TOOL,
   UPDATE_PLAN_TOOL
@@ -68,7 +70,7 @@ export interface AnswerReportEvent {
   comment?: string;
 }
 import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
-import { AiHandOverComponent, AiHandOverWait } from '@home/components/ai/ai-hand-over.component';
+import { AiHandOverWait } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
 import { AlarmSeverity, alarmSeverityTranslations } from '@shared/models/alarm.models';
@@ -128,7 +130,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() dockShown = new EventEmitter<boolean>();
   @Output() listen = new EventEmitter<void>();
   @Input() slotTaken = false;
-  @ViewChildren(AiHandOverComponent) handOverCards: QueryList<AiHandOverComponent>;
+  testRequests: Record<string, number> = {};
+
+  private readonly severityWord = (severity: string): string => this.translate.instant('alarm.severity-' + severity.toLowerCase());
   dock: AiDockRow | null = null;
   private madeUrls = new Map<string, Observable<string | null>>();
   dockVisible = false;
@@ -516,8 +520,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       const msgs = changes.messages.currentValue as ChatMessage[];
       const lastMsg = msgs[msgs.length - 1];
       // In auto-approve we are not blocked on the user, so the assistant keeps working: the
-      // thinking indicator must stay visible (waitApproval false) and the view must follow the
-      // stream of auto-generated cards down to the bottom.
+      // thinking indicator stays visible (waitApproval false), and the view follows the stream of
+      // auto-generated cards only while the reader is near the bottom.
       this.waitApproval = lastMsg?.from === 'APPROVAL' && !this.autoApprove && !this.isAnswered(lastMsg as ApprovalChatMessage);
       if (this.autoApprove) {
         if (wasNearBottom) {
@@ -635,7 +639,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     const options: Intl.DateTimeFormatOptions = days > 1 && days <= 6
       ? {weekday: 'long', day: 'numeric', month: 'long'}
       : date.getFullYear() === today.getFullYear() ? {day: 'numeric', month: 'long'} : {day: 'numeric', month: 'long', year: 'numeric'};
-    return new Intl.DateTimeFormat(this.translate.currentLang?.replace('_', '-') || undefined, options).format(date).replace(',', '');
+    return new Intl.DateTimeFormat(aiLocale(this.translate.currentLang), options).format(date).replace(',', '');
   }
 
   private findSummaries(): Record<number, EntityId[]> {
@@ -748,7 +752,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   }
 
   clockText(time?: number): string {
-    return new Date(time ?? Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+    return aiClockText(time, this.translate.currentLang);
   }
 
   stoppedText(index: number, content: string): string {
@@ -802,7 +806,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
         return null;
       }
       if (message.from === 'ACTION' && message.data.tool === ASK_USER_TOOL) {
-        const questions = aiQuestionsOf(message.data.arguments);
+        const questions = aiQuestionsOf(message.data.arguments, this.severityWord);
         return questions.length ? {index: i, questions} : null;
       }
     }
@@ -1032,8 +1036,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   }
 
   private planFinished(plan: {steps: AiPlanStep[]; progress: AiPlanProgress | null}): boolean {
-    const progress = plan.progress;
-    return !!progress && plan.steps.every((_, index) => progress.done.includes(index + 1) || progress.skipped.includes(index + 1));
+    return aiPlanStatus(plan.steps, plan.progress).finished;
   }
 
   private findAnswers(): Record<number, AiQuestionAnswer[]> {
@@ -1041,7 +1044,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     let questions: AiQuestion[] = [];
     this.messages.forEach((message, index) => {
       if (message.from === 'ACTION' && message.data.tool === ASK_USER_TOOL) {
-        questions = aiQuestionsOf(message.data.arguments);
+        questions = aiQuestionsOf(message.data.arguments, this.severityWord);
       } else if (message.from === 'USER') {
         const found = questions.length ? aiAnswersOf(message.content, questions) : null;
         if (found) {
@@ -1098,7 +1101,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   dockTest(): void {
     const id = this.dock ? (this.messages[this.dock.index] as ActionChatMessage)?.data.executionId : null;
-    this.handOverCards?.find(card => card.cardId() === id)?.sendTest();
+    if (id) {
+      this.testRequests = {...this.testRequests, [id]: (this.testRequests[id] ?? 0) + 1};
+    }
   }
 
   private findDock(): AiDockRow | null {
@@ -1114,12 +1119,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     if (!plan?.progress || plan.replacedAfter !== null || this.planFinished(plan)) {
       return null;
     }
-    const progress = plan.progress;
-    const counted = plan.steps.filter((_, index) => !progress.skipped.includes(index + 1));
-    const now = progress.now ?? plan.steps.findIndex((_, index) => !progress.done.includes(index + 1) && !progress.skipped.includes(index + 1)) + 1;
-    const step = plan.steps[Math.max(0, now - 1)];
+    const status = aiPlanStatus(plan.steps, plan.progress);
+    const step = plan.steps[Math.max(0, status.now - 1)];
     return {kind: 'plan', index: planIndex, text: step?.text.replace(/`/g, '') ?? '', state: this.loading ? 'run' : 'idle',
-      count: this.translate.instant('ai-assistant.plan.done-of', {done: progress.done.length, count: counted.length})};
+      count: this.translate.instant('ai-assistant.plan.done-of', {done: status.done, count: status.counted})};
   }
 
   private followDock(): void {

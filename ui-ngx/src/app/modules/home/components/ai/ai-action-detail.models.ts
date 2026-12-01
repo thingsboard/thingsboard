@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiTrueMinus } from '@home/components/ai/ai-text';
 import { AiAction } from '@shared/models/ai-chat.models';
 import { aiPartTitle, aiPartWord, AiWordList, aiWordList, alarmUpdateAction, widgetParts } from '@home/components/ai/ai-action.models';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
@@ -228,9 +229,6 @@ const idOf = (value: unknown): string | undefined => typeof value === 'string' ?
 
 const okId = (result: unknown): string | undefined => typeof result === 'string' ? OK_ID.exec(result.trim())?.[1] : undefined;
 
-export function aiTrueMinus(text: string): string {
-  return text.replace(/(^|[\s(=:])-(?=\d)/g, '$1\u2212');
-}
 
 export function aiValueText(value: unknown): string {
   if (value === null || value === undefined) {

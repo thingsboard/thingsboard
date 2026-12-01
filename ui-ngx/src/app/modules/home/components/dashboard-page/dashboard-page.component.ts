@@ -1333,6 +1333,9 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   }
 
   private setEditMode(isEdit: boolean, revert: boolean) {
+    if (!isEdit) {
+      this.panelService.clearKeptEdits('dashboard');
+    }
     this.isEdit = isEdit;
     this.editedWhileEmpty = false;
     if (this.isEdit) {

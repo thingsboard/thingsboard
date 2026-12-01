@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-License-Identifier: Apache-2.0
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -7,6 +8,7 @@ import {
   Component,
   ComponentRef,
   EventEmitter,
+  inject,
   Injector,
   Input,
   OnDestroy,
@@ -59,6 +61,8 @@ export class EntityDetailsPanelComponent extends PageComponent implements AfterV
 
   entitiesTableConfigValue: EntityTableConfig<BaseData<HasId>>;
   isEditValue = false;
+
+  private aiPanelService = inject(AiAssistantPanelService);
   selectedTab = 0;
 
   entityTypes = EntityType;
@@ -115,6 +119,9 @@ export class EntityDetailsPanelComponent extends PageComponent implements AfterV
   }
 
   set isEdit(val: boolean) {
+    if (this.isEditValue && !val) {
+      this.aiPanelService.clearKeptEdits('entity');
+    }
     this.isEditValue = val;
     if (this.entityComponent) {
       this.entityComponent.isEdit = val;

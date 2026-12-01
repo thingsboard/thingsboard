@@ -154,14 +154,16 @@
       <tb-ai-credits-out [limitType]="limitType" (dismissed)="creditsOut.set(null)"></tb-ai-credits-out>
     } @else if (limitOut(); as platformLimit) {
       <tb-ai-limit-out [platformLimit]="platformLimit" (dismissed)="limitOut.set(null)"></tb-ai-limit-out>
+    } @else if (notice(); as current) {
+      <div class="k-notice k-notice-edge" [class]="'k-notice k-notice-edge ' + (current.kind === 'block' ? 'blocking' : current.kind)" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
+        <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+      </div>
     } @else if (keptEdits(); as kept) {
       <div class="k-notice k-notice-edge" role="status">
         <mat-icon aria-hidden="true">sync</mat-icon><span>{{ ('ai-assistant.kept-edits.' + kept.kind) | translate }}</span>
         <button mat-button type="button" (click)="reloadKeptEdits()">{{ 'ai-assistant.kept-edits.reload' | translate }}</button>
-      </div>
-    } @else if (notice(); as current) {
-      <div class="k-notice k-notice-edge" [class]="'k-notice k-notice-edge ' + (current.kind === 'block' ? 'blocking' : current.kind)" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
-        <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+        <button mat-icon-button type="button" class="k-notice-x" [matTooltip]="'action.close' | translate" [attr.aria-label]="'action.close' | translate"
+                (click)="dismissKeptEdits()"><mat-icon>close</mat-icon></button>
       </div>
     }
     <tb-ai-prompt-input
@@ -284,7 +286,7 @@
           </div>
         }
         <div class="art-tools">
-          <button type="button" class="art-tool icon-only art-copy" [class.copied]="fileCopied()" (click)="copyFile(file)"
+          <button type="button" class="art-tool icon-only" [class.copied]="fileCopied()" (click)="copyFile(file)"
                   [matTooltip]="(fileCopied() ? 'ai-assistant.copied' : 'ai-assistant.file.copy') | translate" matTooltipPosition="below"
                   [attr.aria-label]="'ai-assistant.file.copy' | translate">
             <mat-icon class="tb-mat-18" aria-hidden="true">{{ fileCopied() ? 'check' : 'content_copy' }}</mat-icon>
