@@ -341,7 +341,7 @@ export class AuthService {
 
   private isDeepLink(url: string): boolean {
     const segments = this.router.parseUrl(url).root.children[PRIMARY_OUTLET]?.segments.map(segment => segment.path) ?? [];
-    return segments.length > 0 && !(segments.length === 1 && (segments[0] === 'home' || segments[0] === 'login'));
+    return segments.length > 0 && segments[0] !== 'login' && !(segments.length === 1 && segments[0] === 'home');
   }
 
   private loadUser(doTokenRefresh): Observable<AuthPayload> {
