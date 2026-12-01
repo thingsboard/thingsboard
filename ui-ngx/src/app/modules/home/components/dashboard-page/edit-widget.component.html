@@ -20,6 +20,7 @@
       <div class="tb-widget-config-header-prefix">
         @if (previewMode) {
           <button mat-button
+                  type="button"
                   (click)="previewMode = false">
             <mat-icon>chevron_left</mat-icon>
             {{ 'action.back' | translate }}
@@ -30,6 +31,7 @@
             class="gt-sm:!hidden"
             [disabled]="!widgetFormGroup.valid"
             mat-button color="primary"
+            type="button"
             (click)="previewMode = true">
             <mat-icon>visibility</mat-icon>
             {{ 'widget-config.preview' | translate }}
@@ -43,22 +45,23 @@
             [disabled]="!widgetFormGroup.valid"
             mat-button color="primary"
             type="button"
-                (click)="previewMode = true">
-          <mat-icon>visibility</mat-icon>
-          {{ 'widget-config.preview' | translate }}
-        </button>}
+            (click)="previewMode = true">
+            <mat-icon>visibility</mat-icon>
+            {{ 'widget-config.preview' | translate }}
+          </button>
+        }
         <div class="flex flex-row items-center justify-start gap-3">
           <button [disabled]="!widgetFormGroup.dirty"
                   mat-stroked-button color="primary"
                   type="button"
-            (click)="onRevertWidgetConfig()">
+                  (click)="onRevertWidgetConfig()">
             <mat-icon>close</mat-icon>
             {{ 'action.decline' | translate }}
           </button>
           <button [disabled]="!widgetFormGroup.valid || !widgetFormGroup.dirty"
                   mat-flat-button color="primary"
                   type="button"
-            (click)="onApplyWidgetConfig()">
+                  (click)="onApplyWidgetConfig()">
             <mat-icon>done</mat-icon>
             {{ 'action.apply' | translate }}
           </button>
