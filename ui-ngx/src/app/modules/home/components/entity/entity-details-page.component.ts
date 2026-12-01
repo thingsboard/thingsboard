@@ -97,6 +97,20 @@ export class EntityDetailsPageComponent extends EntityDetailsPanelComponent impl
         this.reload();
       }
     }));
+    this.subscriptions.push(this.panelService.updatedData$.subscribe(affected => {
+      const id = this.currentEntityId?.id;
+      if (!id || !affected.some(entityId => entityId.id === id)) {
+        return;
+      }
+      if (this.isEdit) {
+        this.panelService.keepEdits('entity', () => {
+          this.onToggleDetailsEditMode();
+          this.reload();
+        });
+      } else {
+        this.reload();
+      }
+    }));
     this.subscriptions.push(this.route.paramMap.subscribe( paramMap => {
       if (this.entitiesTableConfig) {
         const entityType = this.entitiesTableConfig.entityType;

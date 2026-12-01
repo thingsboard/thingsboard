@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import { DashboardSelectComponent } from '@shared/components/dashboard-select.component';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -361,6 +362,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   @ViewChild('dashboardWidgetSelect') dashboardWidgetSelectComponent: DashboardWidgetSelectComponent;
 
+  @ViewChild(DashboardSelectComponent) dashboardSelect: DashboardSelectComponent;
+
   private changeMobileSize = new Subject<boolean>();
 
   constructor(protected store: Store<AppState>,
@@ -435,6 +438,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
         this.panelService.updatedDataBatches$.subscribe(affected => {
           const dashboards = affected.filter(entityId => entityId.entityType === EntityType.DASHBOARD);
           if (dashboards.length) {
+            this.dashboardSelect?.reload();
             if (dashboards.some(dashboard => dashboard.id === this.currentDashboardId)) {
               if (this.isEdit && !(this.editedWhileEmpty && this.dashboardUtils.isEmptyDashboard(this.dashboard))) {
                 this.panelService.keepEdits('dashboard', () => {
@@ -444,7 +448,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
               } else {
                 this.reloadDashboard();
               }
-            } else {
+            } else if (!this.isEdit) {
               this.currentDashboardIdChanged(dashboards[0].id);
             }
           }
@@ -707,6 +711,9 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.openAiAssistant = false;
 
     this.isFullscreen = false;
+    if (this.isEdit) {
+      this.panelService.clearKeptEdits('dashboard');
+    }
     this.isEdit = false;
     this.isEditingWidget = false;
     this.isEditingWidgetClosed = true;

@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, output, Renderer2, signal, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, output, signal } from '@angular/core';
 import { AiQuestion } from '@shared/models/solution-creator.models';
-import { TbPopoverService } from '@shared/components/popover.service';
-import { ColorPickerPanelComponent } from '@shared/components/color-picker/color-picker-panel.component';
-import tinycolor from 'tinycolor2';
 import { aiColorOf, aiHexOf, aiIsFree } from '@home/components/ai/ai-question.models';
 
 export function aiColorReady(question: AiQuestion, value: string): boolean {
@@ -29,9 +26,6 @@ export class AiColorFieldComponent {
   enter = output<Event>();
 
   private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
-  private popoverService = inject(TbPopoverService);
-  private renderer = inject(Renderer2);
-  private viewContainerRef = inject(ViewContainerRef);
 
   readonly colorOf = aiColorOf;
   readonly wrong = signal(false);
@@ -81,31 +75,20 @@ export class AiColorFieldComponent {
     }
   }
 
-  openPicker(trigger: HTMLElement, field: HTMLInputElement): void {
+  openPicker(picker: HTMLInputElement, field: HTMLInputElement): void {
     if (this.disabled()) {
       return;
     }
-    if (this.popoverService.hasPopover(trigger)) {
-      this.popoverService.hidePopover(trigger);
-      return;
+    picker.value = aiHexOf(field.value) ?? '#000000';
+    try {
+      picker.showPicker();
+    } catch {
+      picker.click();
     }
-    const popover = this.popoverService.displayPopover({
-      trigger,
-      renderer: this.renderer,
-      hostView: this.viewContainerRef,
-      componentType: ColorPickerPanelComponent,
-      preferredPlacement: ['bottomLeft', 'bottom', 'topLeft', 'top'],
-      context: {color: this.hex() ?? '#305680', disableAlpha: true, colorCancelButton: true},
-      showCloseButton: false,
-      popoverContentStyle: {padding: '12px 4px 12px 12px'},
-      isModal: true
-    });
-    popover.tbComponentRef.instance.popover = popover;
-    popover.tbComponentRef.instance.colorSelected.subscribe((color: string) => {
-      popover.hide();
-      field.value = tinycolor(color).toHex().toUpperCase();
-      this.typeHex(field);
-    });
-    popover.tbComponentRef.instance.colorCancelDialog.subscribe(() => popover.hide());
+  }
+
+  pickColor(picker: HTMLInputElement, field: HTMLInputElement): void {
+    field.value = picker.value.slice(1).toUpperCase();
+    this.typeHex(field);
   }
 }

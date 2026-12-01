@@ -28,7 +28,7 @@ import {
   widgetTypesData
 } from '@shared/models/widget.models';
 import { ActivatedRoute, Router } from '@angular/router';
-import { deepClone } from '@core/utils';
+import { deepClone, isEqual } from '@core/utils';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
 import { AuthUser } from '@shared/models/user.model';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -251,7 +251,8 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
     this.panelService.setEditorDraftProvider(() => this.aiEditorDraft());
     this.updateAiClientContext();
     this.rxSubscriptions.push(this.panelService.updatedData$.subscribe(affected => {
-      if (!this.widgetTypeDetails && affected.some(entityId => entityId.entityType === EntityType.WIDGET_TYPE)) {
+      if (!this.widgetTypeDetails && affected.some(entityId => entityId.entityType === EntityType.WIDGET_TYPE)
+        && isEqual(this.widget, this.origWidget)) {
         this.isDirty = false;
       }
     }));

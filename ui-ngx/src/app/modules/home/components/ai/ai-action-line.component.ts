@@ -183,8 +183,12 @@ export class AiActionLineComponent {
     const facts = this.facts();
     const stages = this.action().stages ?? [];
     const done = this.action().status === 'SUCCESS' && this.action().progress ? [...stages, this.action().progress] : stages;
+    const labelOf = (fact: AiDetailFact) => (fact.raw ? fact.label : this.translate.instant(fact.label) as string).trim().toLowerCase();
+    const changed = new Set(facts.filter(fact => fact.change).map(labelOf));
+    const own = changed.size ? view.blocks.map(block => block.type === 'facts' ? {...block, rows: block.rows.filter(fact => !changed.has(labelOf(fact)))} : block)
+      .filter(block => block.type !== 'facts' || block.rows.length) : view.blocks;
     const blocks = [...(done.length ? [{type: 'list' as const, label: {key: 'ai-assistant.detail.stages'}, rows: done}] : []),
-      ...view.blocks, ...(facts.length ? [{type: 'facts' as const, rows: facts}] : [])];
+      ...own, ...(facts.length ? [{type: 'facts' as const, rows: facts}] : [])];
     return {...view, blocks};
   });
 

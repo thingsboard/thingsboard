@@ -52,25 +52,49 @@
       }
     }
     @case ('values') {
-      @if (block.label) {
+      @if (block.entity) {
+        <p class="k-group-h">{{ entityName(block.entity) }}</p>
+      } @else if (block.label) {
         <div class="k-detail-label">{{ say(block.label) }}</div>
       }
-      <div class="k-tels">
+      <dl class="k-vals">
         @for (row of block.rows; track $index) {
-          <span class="k-tel" [matTooltip]="row.time ? time(row.time) : ''" [matTooltipDisabled]="!row.time" matTooltipPosition="above"><code class="k-tel-key">{{ row.key }}</code><span class="k-tel-val">{{ row.value }}</span></span>
+          <dt><span class="k-key">{{ row.key }}</span></dt>
+          <dd [matTooltip]="row.time ? time(row.time) : ''" [matTooltipDisabled]="!row.time" matTooltipPosition="above">{{ row.value }}</dd>
         }
-      </div>
+      </dl>
     }
     @case ('series') {
-      <div class="k-series">
-        @for (row of block.rows; track row.key) {
-          <div class="k-series-row">
-            <code class="k-tel-key">{{ row.key }}</code>
-            <svg class="k-series-spark" viewBox="0 0 96 20" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="row.path"></path></svg>
-            <span class="k-series-meta">{{ 'ai-assistant.detail.series' | translate:{points: row.points, min: number(row.min), max: number(row.max), last: number(row.last)} }}</span>
-          </div>
-        }
-      </div>
+      @if (block.entity) {
+        <p class="k-group-h">{{ entityName(block.entity) }}</p>
+      }
+      <table class="k-hist">
+        <thead>
+          <tr>
+            <th scope="col"><span class="tb-ai-sr-only">{{ 'ai-assistant.detail.history-key' | translate }}</span></th>
+            <th scope="col"><span class="tb-ai-sr-only">{{ 'ai-assistant.detail.history-curve' | translate }}</span></th>
+            <th scope="col" class="n">{{ 'ai-assistant.detail.history-last' | translate }}</th>
+            <th scope="col">{{ 'ai-assistant.detail.history-range' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of block.rows; track row.key) {
+            <tr>
+              <th scope="row"><span class="k-key">{{ row.key }}</span></th>
+              <td class="c">
+                <div class="tb-spark" role="img" [attr.aria-label]="row.key">
+                  <svg class="tb-spark-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path [attr.d]="row.path"></path></svg>
+                  <span class="tb-spark-dot" [style.top]="'calc(' + row.dot + '% - 3px)'"></span>
+                </div>
+              </td>
+              <td class="n">{{ row.lastText ?? number(row.last) }}</td>
+              <td class="q">{{ row.changes !== undefined
+                ? ('ai-assistant.detail.history-changes' | translate: {count: row.changes})
+                : ('ai-assistant.detail.history-span' | translate: {min: number(row.min), max: number(row.max)}) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     }
     @case ('keys') {
       @if (block.label) {
@@ -83,8 +107,43 @@
       </div>
     }
     @case ('facts') {
+      @if (changeRows(block.rows); as changes) {
+        @if (changes.length) {
+          <div class="k-diff">
+            @for (change of changes; track $index) {
+              <div class="k-diff-f" [class.long]="change.long">
+                <div class="k-diff-l">{{ label(change) }}</div>
+                @if (change.images; as pair) {
+                  <div class="k-diff-v k-img">
+                    @if (pair.current) {
+                      <img tbAiFadeIn [src]="pair.current | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                    } @else {
+                      <span class="k-img-none"></span>
+                    }
+                    <mat-icon class="tb-mat-18" aria-hidden="true">arrow_forward</mat-icon>
+                    <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
+                    @if (pair.value) {
+                      <img tbAiFadeIn [src]="pair.value | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                    } @else {
+                      <span class="k-img-none"></span>
+                    }
+                  </div>
+                } @else {
+                  <div class="k-diff-v" [class.mono]="change.mono">
+                    <span class="k-diff-was">{{ change.was }}</span>
+                    <span class="k-diff-to" aria-hidden="true">→</span>
+                    <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
+                    <span class="k-diff-now">{{ factValue(change) }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+      @if (plainRows(block.rows).length) {
       <dl class="k-fields k-detail-facts">
-        @for (fact of block.rows; track $index) {
+        @for (fact of plainRows(block.rows); track $index) {
           <dt>{{ label(fact) }}</dt>
           <dd [class.mono]="fact.mono">
             @if (fact.images; as pair) {
@@ -121,6 +180,7 @@
           </dd>
         }
       </dl>
+      }
     }
     @case ('list') {
       @if (block.label) {
@@ -139,7 +199,7 @@
       @if (block.title) {
         <div class="k-detail-label">{{ ('ai-assistant.action.' + block.title) | translate }}</div>
       }
-      <pre><code [class]="'language-' + (block.lang || block.label.toLowerCase())" [attr.data-label]="block.lang ? codeLabel(block.label) : null">{{ block.text }}</code></pre>
+      <pre><code [class]="'language-' + (block.lang || block.label.toLowerCase())" [attr.data-label]="block.lang ? codeLabel(block.label) : null" data-fold>{{ block.text }}</code></pre>
     }
     @case ('links') {
       <div class="k-detail-links">
@@ -173,6 +233,9 @@
     }
     @case ('warning') {
       <div class="k-warn-block" role="note"><span class="tb-ai-sr-only">{{ 'ai-assistant.detail.heads-up' | translate }}</span>@if (block.label) {<b>{{ say(block.label) }}</b> }@for (row of block.rows; track $index) {<span>{{ rowText(row) }}</span>@if (!$last) {<span>; </span>}}</div>
+    }
+    @case ('found') {
+      <p class="k-found">{{ say(block.text) }}</p>
     }
     @case ('note') {
       <p class="k-detail-note">{{ say(block.text) }}</p>

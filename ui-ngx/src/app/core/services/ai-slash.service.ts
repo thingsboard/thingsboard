@@ -50,7 +50,8 @@ export class AiSlashService {
 
   private onKeydown(event: KeyboardEvent): void {
     if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || this.dialog.openDialogs.length
-      || (event.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable]')) {
+      || (event.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable], [role="combobox"], [role="listbox"], [role="menu"], [role="menuitem"]')
+      || document.querySelector('.cdk-overlay-container .mat-mdc-select-panel, .cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-container .mat-mdc-autocomplete-panel')) {
       return;
     }
     const visible = Array.from(this.composers)
