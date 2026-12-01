@@ -191,7 +191,9 @@ export class AuthService {
   }
 
   public logout(captureLastUrl: boolean = false, ignoreRequest = false) {
-    this.redirectUrl = captureLastUrl ? this.router.url : null;
+    if (captureLastUrl) {
+      this.redirectUrl = this.router.url;
+    }
     if (!ignoreRequest) {
       this.http.post('/api/auth/logout', null, defaultHttpOptions(true, true))
         .subscribe(() => {
