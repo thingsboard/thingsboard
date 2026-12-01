@@ -10,7 +10,7 @@ import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { setEdqsEnabled, setNullsOrderStrategy } from '@shared/models/page/page-link';
 
 import { LoginRequest, LoginResponse, PublicLoginRequest } from '@shared/models/login.models';
-import { Router, UrlTree } from '@angular/router';
+import { PRIMARY_OUTLET, Router, UrlTree } from '@angular/router';
 import { defaultHttpOptions, defaultHttpOptionsFromConfig, RequestConfig } from '../http/http-utils';
 import { UserService } from '../http/user.service';
 import { Store } from '@ngrx/store';
@@ -281,24 +281,12 @@ export class AuthService {
       } else if (authState.authUser.authority === Authority.MFA_CONFIGURATION_TOKEN) {
         result = this.router.parseUrl('login/force-mfa');
       } else if (!path || path === 'login' || this.forceDefaultPlace(authState, path, params)) {
-        if (this.redirectUrl) {
-          const redirectUrl = this.redirectUrl;
-          this.redirectUrl = null;
+        const redirectUrl = this.redirectUrl;
+        this.redirectUrl = null;
+        if (redirectUrl && !authState.authUser.isPublic && this.isDeepLink(redirectUrl)) {
           result = this.router.parseUrl(redirectUrl);
         } else {
-          result = this.router.parseUrl('home');
-        }
-        if (authState.authUser.authority === Authority.TENANT_ADMIN || authState.authUser.authority === Authority.CUSTOMER_USER) {
-          if (this.userHasDefaultDashboard(authState)) {
-            const dashboardId = authState.userDetails.additionalInfo.defaultDashboardId;
-            if (authState.forceFullscreen) {
-              result = this.router.parseUrl(`dashboard/${dashboardId}`);
-            } else {
-              result = this.router.parseUrl(`dashboards/${dashboardId}`);
-            }
-          } else if (authState.authUser.isPublic && authState.lastPublicDashboardId) {
-            result = this.router.parseUrl(`dashboard/${authState.lastPublicDashboardId}`);
-          }
+          result = this.defaultPlaceUrl(authState);
         }
       }
     } else {
@@ -337,6 +325,23 @@ export class AuthService {
         this.notifyUserLoaded(true);
         return of(null);
      }));
+  }
+
+  private defaultPlaceUrl(authState: AuthState): UrlTree {
+    if (authState.authUser.authority === Authority.TENANT_ADMIN || authState.authUser.authority === Authority.CUSTOMER_USER) {
+      if (this.userHasDefaultDashboard(authState)) {
+        const dashboardId = authState.userDetails.additionalInfo.defaultDashboardId;
+        return this.router.parseUrl(authState.forceFullscreen ? `dashboard/${dashboardId}` : `dashboards/${dashboardId}`);
+      } else if (authState.authUser.isPublic && authState.lastPublicDashboardId) {
+        return this.router.parseUrl(`dashboard/${authState.lastPublicDashboardId}`);
+      }
+    }
+    return this.router.parseUrl('home');
+  }
+
+  private isDeepLink(url: string): boolean {
+    const segments = this.router.parseUrl(url).root.children[PRIMARY_OUTLET]?.segments.map(segment => segment.path) ?? [];
+    return segments.length > 0 && segments[0] !== 'login' && !(segments.length === 1 && segments[0] === 'home');
   }
 
   private loadUser(doTokenRefresh): Observable<AuthPayload> {
