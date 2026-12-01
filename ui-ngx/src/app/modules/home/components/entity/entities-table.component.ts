@@ -235,7 +235,14 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
           affectedEntities.some(entityId => entityId.entityType === (entitiesTableConfig.aiReloadEntityType ?? entitiesTableConfig.entityType))),
         takeUntil(this.destroy$)
       ).subscribe(() => {
-        this.updateData(false);
+        if (this.isDetailsOpen && this.entityDetailsPanel?.isEdit) {
+          this.panelService.keepEdits('entity', () => {
+            this.entityDetailsPanel.isEdit = false;
+            this.updateData(false, true);
+          });
+        } else {
+          this.updateData(false);
+        }
       });
     }
 

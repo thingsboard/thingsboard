@@ -436,7 +436,14 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
           const dashboards = affected.filter(entityId => entityId.entityType === EntityType.DASHBOARD);
           if (dashboards.length) {
             if (dashboards.some(dashboard => dashboard.id === this.currentDashboardId)) {
-              this.reloadDashboard();
+              if (this.isEdit && !(this.editedWhileEmpty && this.dashboardUtils.isEmptyDashboard(this.dashboard))) {
+                this.panelService.keepEdits('dashboard', () => {
+                  this.setEditMode(false, true);
+                  this.reloadDashboard();
+                });
+              } else {
+                this.reloadDashboard();
+              }
             } else {
               this.currentDashboardIdChanged(dashboards[0].id);
             }

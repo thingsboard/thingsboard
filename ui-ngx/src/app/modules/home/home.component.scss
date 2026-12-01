@@ -179,7 +179,7 @@
 
   .tb-site-content {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
   }
 
   .tb-site-main.openAiAssistant {

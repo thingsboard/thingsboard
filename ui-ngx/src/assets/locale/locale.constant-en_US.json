@@ -694,7 +694,6 @@
         "question": {
             "other-chip": "Other…",
             "other-color": "Other color…",
-            "pick-color": "Pick a color",
             "needs-answer": "Needs an answer",
             "count": "{{at}} of {{of}}",
             "other": "Something else",
@@ -707,7 +706,19 @@
             "no-answer": "No answer",
             "your-answer": "Your answer",
             "type-answer": "Type the answer",
-            "type-secret": "Paste it here; it stays hidden"
+            "type-secret": "Paste it here; it stays hidden",
+            "higher": "Higher by {{step}}",
+            "lower": "Lower by {{step}}",
+            "today": "{{day}}, today",
+            "time-wrong": "A time such as 9:30, from 0:00 to 23:59.",
+            "apply": "Apply",
+            "time": "Time",
+            "month-after": "The month after",
+            "month-before": "The month before",
+            "another-day": "Another day",
+            "hide": "Hide",
+            "show": "Show",
+            "other-color-short": "Other color"
         },
         "ai-assistant": "AI Assistant",
         "configure-with-ai": "Configure with AI",
@@ -739,7 +750,7 @@
         "approved": "Done",
         "error": "Failed",
         "thinking": "Thinking...",
-        "stopped-after": "{ count, plural, =1 {You stopped this reply after 1 step. Nothing more was done.} other {You stopped this reply after # steps. Nothing more was done.} }",
+        "stopped-after": "You stopped this reply. The steps above are done; nothing after them ran.",
         "stopped-before": "You stopped this reply before any step. Nothing was done.",
         "notice": {
             "connection-lost": "The connection to the AI service is lost. Reconnecting…",
@@ -774,6 +785,29 @@
             },
             "not-visible": "{{count}} not visible to the customer",
             "all-visible": "The customer can see every entity this dashboard shows.",
+            "alarm-meta": "{{severity}}, {{status}} · since {{since}}",
+            "asked-for": "Asked for",
+            "heads-up": "Heads-up",
+            "stages": "Stages",
+            "asked": {
+                "named": "names like '{{name}}'",
+                "typed": "the {{types}} profile",
+                "text": "'{{text}}'",
+                "related-from": "what {{entity}} points to",
+                "related-to": "what points to {{entity}}",
+                "alarms-of": "{{entity}}",
+                "attributes-scope": "the {{scope}} of {{entity}}",
+                "history": "{{entity}}, {{from}} – {{to}}",
+                "history-keys": "{{keys}} on {{entity}}, {{from}} – {{to}}",
+                "latest-keys": "{{keys}} of {{entity}}",
+                "query": "'{{query}}'"
+            },
+            "alarm-status": {
+                "ACTIVE_UNACK": "active, not acknowledged",
+                "ACTIVE_ACK": "active, acknowledged",
+                "CLEARED_UNACK": "cleared, not acknowledged",
+                "CLEARED_ACK": "cleared, acknowledged"
+            },
             "state-aliases": "Resolved only when the dashboard opens: {{aliases}}",
             "access-truncated": "Only the first 50 entities were checked.",
             "user-groups": "User groups",
@@ -1280,6 +1314,74 @@
             "search-users": {
                 "run": "Looking up users",
                 "done": "Looked up users"
+            },
+            "search-entity-views": {
+                "run": "Looking up entity views",
+                "done": "Looked up entity views"
+            },
+            "search-edges": {
+                "run": "Looking up edges",
+                "done": "Looked up edges"
+            },
+            "search-tenants": {
+                "run": "Looking up tenants",
+                "done": "Looked up tenants"
+            },
+            "search-device-profiles": {
+                "run": "Looking up device profiles",
+                "done": "Looked up device profiles"
+            },
+            "search-asset-profiles": {
+                "run": "Looking up asset profiles",
+                "done": "Looked up asset profiles"
+            },
+            "search-groups": {
+                "run": "Looking up groups",
+                "done": "Looked up groups"
+            },
+            "search-gateways": {
+                "run": "Looking up gateways",
+                "done": "Looked up gateways"
+            },
+            "search-alarms": {
+                "run": "Looking up alarms",
+                "done": "Looked up alarms"
+            },
+            "search-alarm-rules": {
+                "run": "Looking up alarm rules",
+                "done": "Looked up alarm rules"
+            },
+            "search-calculated-fields": {
+                "run": "Looking up calculated fields",
+                "done": "Looked up calculated fields"
+            },
+            "search-notification-targets": {
+                "run": "Looking up notification recipients",
+                "done": "Looked up notification recipients"
+            },
+            "search-notification-templates": {
+                "run": "Looking up notification templates",
+                "done": "Looked up notification templates"
+            },
+            "search-notification-rules": {
+                "run": "Looking up notification rules",
+                "done": "Looked up notification rules"
+            },
+            "search-images": {
+                "run": "Looking up images",
+                "done": "Looked up images"
+            },
+            "discover-attribute-keys": {
+                "run": "Finding the attribute keys",
+                "done": "Found the attribute keys"
+            },
+            "read-connect-commands": {
+                "run": "Preparing the device's connection commands",
+                "done": "Prepared the device's connection commands"
+            },
+            "read-billing": {
+                "run": "Reading the plan and billing",
+                "done": "Read the plan and billing"
             },
             "search-tenant": {
                 "run": "Searching the tenant",
@@ -2206,8 +2308,11 @@
                 "done": "The solution is installed"
             },
             "failed": "Failed while {{words}}",
-            "auto-approved": "{{words}} · auto-approved",
             "details": "Details",
+            "took": "Took {{time}}",
+            "took-auto": "Auto-approved, took {{time}}",
+            "done-auto": "Done, auto-approved",
+            "times": "{words} { count, plural, =2 {twice} other {# times} }",
             "request": "Request",
             "result": "Result",
             "payload": "Payload",
@@ -2221,12 +2326,29 @@
             "mail-server": "Mail server",
             "qr-code": "QR code",
             "settings": "Settings",
-            "try-again": "Try again",
-            "try-again-prompt": "Try that again"
+            "try-again": "Try again"
         },
         "go-to-end": "Go to the end",
+        "go-to-card": "{{label}}: go to the end",
+        "kept-edits": {
+            "dashboard": "The chat changed this dashboard. Reload to see the change; your unsaved edits go.",
+            "entity": "The chat changed what this page shows. Reload to see the change; your unsaved edits go.",
+            "reload": "Reload"
+        },
         "resume": "Resume",
         "run-failed": "The run stopped with an error.",
+        "failed": {
+            "headline": "The run stopped before its answer.",
+            "steps-done": "The steps above are done; nothing else changed.",
+            "nothing-changed": "Nothing was changed.",
+            "reason": {
+                "TIMED_OUT": "The AI model took too long to answer.",
+                "MODEL_ERROR": "The AI model service returned an error.",
+                "CREDITS_USED_UP": "AI credits are used up, so the rest of your request waits."
+            },
+            "tried-again": "Tried again at {{time}}",
+            "resumed": "Resumed at {{time}}"
+        },
         "new-count": "{{ count }} new",
         "start-a-task": "Start a task",
         "credits": {
@@ -2239,12 +2361,12 @@
         },
         "hand-over": {
             "stop-listening": "Stop listening",
+            "stopped-at": "Stopped listening at {{time}}",
+            "listen-again": "Listen again",
             "test-first": "Test from this computer first",
-            "what-you-see": "What you should see",
             "send-test": "Send a test value",
-            "send-test-here": "Send a test value from here",
             "send-test-tip": "Sends one value as the device, marked as a test; the wait keeps listening for the device itself",
-            "test-sent": "A test value went in at {{time}} and is on the device's latest telemetry. The wait keeps listening for the device itself.",
+            "test-sent": "Sent a test value at {{time}}; it is on the latest telemetry. The wait goes on for the device itself.",
             "test-failed": "The test value did not go through: {{error}}.",
             "needs-you": "Needs you",
             "fold": "Fold",
@@ -2266,8 +2388,8 @@
             "wait-message": "listening for the first message",
             "wait-uplink": "listening for the first uplink",
             "wait-gateway": "listening for the gateway",
-            "nothing-heard": "nothing heard for {{minutes}} min",
-            "not-decoded": "uplinks arrived but were not decoded",
+            "nothing-heard": "Nothing heard for {{minutes}} min",
+            "not-decoded": "Uplinks arrived but were not decoded",
             "keep-waiting": "It is on now, keep waiting",
             "keep-waiting-prompt": "It is on. Keep waiting for the data.",
             "what-wrong": "What could be wrong?",
@@ -2285,6 +2407,8 @@
         },
         "limit-out": {
             "entity-title": "{{entities}} limit reached",
+            "notice-count": "{{title}}: {{limit}} of {{limit}}.",
+            "notice": "{{title}}.",
             "tenant-text": "Your tenant can have up to {{limit}} {{entities}}. Your system administrator can raise the limit.",
             "tenant-text-plain": "Your tenant has reached its limit of {{entities}}. Your system administrator can raise the limit.",
             "license-text": "Your license allows no more {{entities}}. Your system administrator can raise the limit in License management.",
@@ -2562,17 +2686,27 @@
                 "upgrade-agent": "Upgrade the agent",
                 "delete": "Delete",
                 "cancel": "Cancel the operation",
-                "sync": "Sync"
+                "sync": "Sync",
+                "unassign": "Unassign",
+                "assign": "Assign",
+                "clear": "Clear",
+                "acknowledge": "Acknowledge"
             },
             "head": {
                 "pending": "Needs your review",
                 "approved": "Approved",
                 "auto": "Auto-approved",
-                "denied": "Denied",
-                "expired": "No answer in time"
+                "denied": "Denied"
+            },
+            "head-change": {
+                "a": "{{verb}} a {{kind}}",
+                "an": "{{verb}} an {{kind}}",
+                "the": "{{verb}} the {{kind}}",
+                "own": "{{verb}} {{kind}}"
             },
             "current": "Current",
             "new": "New",
+            "changes-to": "changes to",
             "unchanged": "{{count}} unchanged",
             "hide-unchanged": "Hide unchanged",
             "not-set": "not set",
@@ -2580,9 +2714,6 @@
             "create": "Create",
             "update": "Update",
             "denied-text": "Nothing was made.",
-            "expired-text": "Nothing was made. The run waits here.",
-            "ask-again": "Ask again",
-            "ask-again-message": "Ask me again for the same change.",
             "field": {
                 "integrationType": "Integration type",
                 "agent": "Agent",
@@ -4311,14 +4442,16 @@
             "title": "Plan",
             "steps": "{ count, plural, =1 {1 step} other {# steps} }",
             "done-of": "{{done}} of {{count}}",
+            "folded": "Plan, {{done}} of {{count}} done",
+            "replaced": "Plan replaced by the one below, after {{done}} of {{count}}",
             "change": "Change the plan",
             "change-ask": "Change the plan.",
             "you": "You",
             "needs": {
-                "device": "Requires device",
-                "account": "Requires account",
-                "computer": "Requires computer",
-                "phone": "Requires phone"
+                "device": "Requires a device.",
+                "account": "Requires an account.",
+                "computer": "Requires a computer.",
+                "phone": "Requires a phone."
             },
             "run": "Run",
             "run-step-by-step": "Run step by step",
@@ -4327,6 +4460,12 @@
             "run-auto-tip": "Changes are made as the plan says. Every action still shows, and Stop halts the run.",
             "run-prompt": "Run the plan.",
             "leave-out": "Leave out step {{number}}: {{text}}"
+        },
+        "dock": {
+            "hand-label": "Your step",
+            "plan-label": "Plan",
+            "to-hand": "Show the hand-over in the chat",
+            "to-plan": "Show the plan in the chat"
         },
         "offer": {
             "label": "Auto-approve offer",
@@ -15560,6 +15699,9 @@
     "solution-creator": {
         "opening": "Opening the solution…",
         "stopped": "You stopped this step. Nothing was changed.",
+        "stopped-build": "You stopped building the solution. Nothing was installed.",
+        "stopped-install": "You stopped the install. It rolled back: nothing from the solution is left.",
+        "change-design": "Change the design",
         "pane": {
             "alarms": "Alarms",
             "attribute": "attribute",
@@ -15652,7 +15794,7 @@
         "example-tip": "Puts the example in the composer",
         "limits": "Nothing is created in your tenant until you approve the design and install it.",
         "what-is-solution": "What is a solution?",
-        "about-title": "AI solution creator",
+        "about-title": "ThingsBoard Solutions",
         "about-design-title": "A description becomes a design",
         "about-design": "The AI drafts the architecture: device and asset profiles, relations, roles, calculated fields and alarm rules.",
         "about-approve-title": "You approve each step",

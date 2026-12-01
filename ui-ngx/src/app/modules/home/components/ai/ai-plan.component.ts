@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { Component, computed, effect, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { decorateReferences } from '@home/components/ai/ai-references';
 import { AiPlanProgress, AiPlanStep } from '@home/components/ai/ai-action.models';
 
@@ -22,6 +23,9 @@ export class AiPlanComponent {
   progress = input<AiPlanProgress | null>(null);
   gate = input(false);
   autoApprove = input(false);
+  replacedAfter = input<number | null>(null);
+
+  open = signal(false);
 
   @Output() run = new EventEmitter<AiPlanRun>();
   @Output() change = new EventEmitter<void>();
@@ -29,9 +33,12 @@ export class AiPlanComponent {
   private cleared = signal<ReadonlySet<number>>(new Set());
 
   private host = inject(ElementRef<HTMLElement>);
+  private translate = inject(TranslateService);
 
   private chips = effect(() => {
     const steps = this.steps();
+    this.open();
+    this.folded();
     setTimeout(() => {
       const whats = (this.host.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.k-plan li .k-what');
       steps.forEach((step, index) => {
@@ -61,6 +68,17 @@ export class AiPlanComponent {
     : this.marks().filter(mark => mark !== 'off').length);
 
   done = computed(() => this.marks().filter(mark => mark === 'done').length);
+
+  finished = computed(() => !this.gate() && !!this.progress() && this.marks().every(mark => mark === 'done' || mark === 'off'));
+
+  folded = computed(() => this.replacedAfter() !== null || this.finished());
+
+  foldText = computed(() => {
+    const translate = this.translate;
+    return this.replacedAfter() !== null
+      ? translate.instant('ai-assistant.plan.replaced', {done: this.replacedAfter(), count: this.counted()})
+      : translate.instant('ai-assistant.plan.folded', {done: this.done(), count: this.counted()});
+  });
 
   parts(text: string): {text: string; code: boolean}[] {
     return text.split('`').map((part, index) => ({text: part, code: index % 2 === 1})).filter(part => part.text);

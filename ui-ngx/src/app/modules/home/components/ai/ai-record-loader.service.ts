@@ -27,6 +27,7 @@ import { ItemType, itemTypeTranslations } from '@shared/models/iot-hub/iot-hub-i
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { DeviceInfo } from '@shared/models/device.models';
 import { getEntityDetailsPageURL } from '@core/utils';
+import { aiDateText } from '@home/components/ai/ai-action-detail.models';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
 import { HttpClient } from '@angular/common/http';
 import { AiRecordRef, AiRecordState, AiRecordView } from '@home/components/ai/ai-record.models';
@@ -167,7 +168,7 @@ export class AiRecordLoaderService {
           const base = group.type ? baseDetailsPageByEntityType.get(group.type) : undefined;
           const typeKey = group.type ? entityTypeTranslations.get(group.type)?.type : undefined;
           return {
-            key, entityType, alarmRule: false, name: group.name,
+            key, entityType, alarmRule: false, name: group.name, groupType: group.type,
             url: base ? `${base.replace(/\/all$/, '/groups')}/${entity.id}` : undefined,
             meta: typeKey ? this.translate.instant('ai-assistant.record.group-of', {type: this.translate.instant(typeKey)})
               : this.typeLabel(entityType)
@@ -323,9 +324,6 @@ export class AiRecordLoaderService {
   }
 
   private time(ts: number): string {
-    const date = new Date(ts);
-    const today = new Date().toDateString() === date.toDateString();
-    return new Intl.DateTimeFormat(this.locale(), today ? {hour: '2-digit', minute: '2-digit'}
-      : {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}).format(date);
+    return aiDateText(new Date(ts), this.locale());
   }
 }

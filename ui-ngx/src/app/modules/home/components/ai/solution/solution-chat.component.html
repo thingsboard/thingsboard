@@ -232,8 +232,7 @@
                 <button type="button" class="art-tool icon-only art-copy" [class.copied]="jsonCopied()" (click)="copyJson()"
                         [matTooltip]="(jsonCopied() ? 'ai-assistant.copied' : 'ai-assistant.file.copy') | translate" matTooltipPosition="below"
                         [attr.aria-label]="'ai-assistant.file.copy' | translate">
-                  <mat-icon class="tb-mat-18 art-copy-ic" aria-hidden="true">content_copy</mat-icon>
-                  <svg class="art-copy-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                  <mat-icon class="tb-mat-18" aria-hidden="true">{{ jsonCopied() ? 'check' : 'content_copy' }}</mat-icon>
                 </button>
                 <span class="tb-ai-sr-only" aria-live="polite">{{ jsonCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
                 <button type="button" class="art-tool icon-only" (click)="downloadJson()"

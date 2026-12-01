@@ -70,12 +70,16 @@ export interface AiQuestion {
   id: string;
   label?: string;
   question: string;
+  parts?: Array<{text?: string; severity?: string}>;
   why?: string;
   options: AiQuestionOption[];
   recommended?: string | string[];
   multiple?: boolean;
   secret?: boolean;
   color?: boolean;
+  other?: {label?: string; placeholder?: string};
+  number?: {suggested?: number; unit?: string; step?: number; size?: 'short' | 'medium' | 'long'};
+  date?: boolean;
 }
 
 export interface AiQuestionAnswer {
@@ -253,7 +257,8 @@ export interface GeneralChatMessage {
   references?: Array<{name: string; entityType: string; id: string}>;
   severities?: string[];
   readings?: Array<{key: string; values: string[]}>;
-  status?: 'INCOMPLETE' | 'STOPPED';
+  status?: 'INCOMPLETE' | 'STOPPED' | 'RETRIED' | 'RESUMED';
+  failure?: {reason?: string; wrote?: boolean};
   streaming?: boolean;
   rating?: 'UP' | 'DOWN';
   reported?: boolean;

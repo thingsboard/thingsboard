@@ -70,37 +70,40 @@
     @if (numbered) {
       <span class="k-qn" aria-hidden="true"><b>{{ numbered }}</b></span>
     }
-    <b>{{ step.question }}</b>
+    <b>@if (step.parts) {@for (part of step.parts; track $index) {@if (part.severity) {<span [class]="'k-sev ' + part.severity.toLowerCase()"><tb-ai-sev-mark [severity]="part.severity"></tb-ai-sev-mark>{{ ('alarm.severity-' + part.severity.toLowerCase()) | translate }}</span>} @else {{{ part.text }}}}} @else {{{ step.question }}}</b>
     @if (step.why) {
       <span class="k-why">{{ step.why }}</span>
     }
   </div>
   <div class="k-ask-a">
     @if (isFree(step) && isColor(step)) {
-      <div class="k-optrow">
-        <button #freeColor type="button" class="ob-chip" [attr.aria-pressed]="!!otherText(step)" [disabled]="disabled()"
-                (click)="pickColor(step, freeColor)">
-          @if (colorOf(otherText(step)); as color) {
-            <span class="k-swatch" [style.background]="color" aria-hidden="true"></span>{{ color }}
-          } @else {
-            <mat-icon aria-hidden="true">palette</mat-icon>{{ 'ai-assistant.question.pick-color' | translate }}
-          }
-        </button>
+      <div class="k-colours" role="radiogroup" [attr.aria-label]="step.question">
+        <ng-container *ngTemplateOutlet="otherColorTile; context: {$implicit: step}"></ng-container>
       </div>
+    } @else if (step.secret && isFree(step)) {
+      <div class="k-secret">
+        <span class="k-secret-f">
+          <input #secretInput class="k-opt-input" [type]="shownSecret() === step.id ? 'text' : 'password'" autocomplete="new-password" spellcheck="false"
+                 [disabled]="disabled()" [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.type-secret' | translate)"
+                 [attr.aria-label]="step.question" (input)="type(step, secretInput)" (keydown.enter)="onEnter($event)">
+          <button mat-icon-button type="button" class="k-show" [disabled]="disabled()"
+                  [attr.aria-label]="(shownSecret() === step.id ? 'ai-assistant.question.hide' : 'ai-assistant.question.show') | translate"
+                  [matTooltip]="(shownSecret() === step.id ? 'ai-assistant.question.hide' : 'ai-assistant.question.show') | translate"
+                  (click)="toggleSecret(step, secretInput)">
+            <mat-icon>{{ shownSecret() === step.id ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </span>
+      </div>
+    } @else if (isNumber(step) && isFree(step)) {
+      <ng-container *ngTemplateOutlet="numField; context: {$implicit: step}"></ng-container>
     } @else if (isFree(step)) {
       <div class="k-optcards list">
         <div class="k-optcard other free" (click)="$any($event.currentTarget).querySelector('.k-opt-input')?.focus()">
           <span class="k-optbody">
-            <b>{{ 'ai-assistant.question.your-answer' | translate }}</b>
-            @if (step.secret) {
-              <input #secretInput class="k-opt-input" type="password" autocomplete="new-password" spellcheck="false" [disabled]="disabled()"
-                     [value]="otherText(step)" [placeholder]="'ai-assistant.question.type-secret' | translate"
-                     [attr.aria-label]="step.question" (input)="type(step, secretInput)" (keydown.enter)="onEnter($event)">
-            } @else {
-              <textarea #freeArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
-                        [value]="otherText(step)" [placeholder]="'ai-assistant.question.type-answer' | translate"
-                        [attr.aria-label]="step.question" (input)="type(step, freeArea)" (keydown.enter)="onEnter($event)"></textarea>
-            }
+            <b>{{ otherLabel(step) }}</b>
+            <textarea #freeArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
+                      [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.type-answer' | translate)"
+                      [attr.aria-label]="step.question" (input)="type(step, freeArea)" (keydown.enter)="onEnter($event)"></textarea>
           </span>
         </div>
       </div>
@@ -117,65 +120,150 @@
         <div class="k-optcard multi other" role="checkbox" [attr.aria-checked]="isOther(step)" (click)="multiArea.focus()">
           <span class="k-optdot"><mat-icon aria-hidden="true">check</mat-icon></span>
           <span class="k-optbody">
-            <b>{{ 'ai-assistant.question.other' | translate }}</b>
+            <b>{{ otherLabel(step) }}</b>
             <textarea #multiArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
-                      [value]="otherText(step)" [placeholder]="'ai-assistant.question.other-hint' | translate"
-                      [attr.aria-label]="step.question + ' · ' + ('ai-assistant.question.other' | translate)"
+                      [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
+                      [attr.aria-label]="step.question + ' · ' + otherLabel(step)"
                       (input)="type(step, multiArea)" (keydown.enter)="onEnter($event)"></textarea>
           </span>
         </div>
+      </div>
+    } @else if (isColor(step)) {
+      <div class="k-colours" role="radiogroup" [attr.aria-label]="step.question">
+        @for (option of step.options; track option.label) {
+          <button type="button" role="radio" class="k-colour" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
+                  [disabled]="disabled()" (click)="pick(step, option.label)">
+            <span class="k-sw" [style.background]="colorOf(option.label)" aria-hidden="true"></span>
+            <span class="k-colour-t"><b>{{ option.hint || colorOf(option.label)?.toUpperCase() }}</b>@if (option.hint) {<small>{{ colorOf(option.label)?.toUpperCase() }}</small>}</span>
+          </button>
+        }
+        <ng-container *ngTemplateOutlet="otherColorTile; context: {$implicit: step}"></ng-container>
+      </div>
+    } @else if (step.date) {
+      <div class="k-optrow" role="radiogroup" [attr.aria-label]="step.question">
+        @for (option of step.options; track option.label) {
+          <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
+                  [attr.aria-pressed]="!isOther(step) && valueOf(step) === option.label"
+                  [disabled]="disabled()" (click)="pick(step, option.label)">{{ option.label }}</button>
+        }
+        <span class="k-anchor">
+          <button #dayChip type="button" role="radio" class="ob-chip" aria-haspopup="dialog" [attr.aria-expanded]="calendar()?.id === step.id"
+                  [attr.aria-checked]="isOther(step) && !!otherText(step)" [attr.aria-pressed]="isOther(step) && !!otherText(step)"
+                  [disabled]="disabled()" (click)="toggleCalendar(step, dayChip)">
+            <mat-icon aria-hidden="true">calendar_today</mat-icon>{{ isOther(step) && otherText(step) ? otherText(step) : otherLabel(step) + '…' }}
+          </button>
+          @if (calendar(); as cal) {
+            @if (cal.id === step.id) {
+              <div #calPop class="k-pop" [class.up]="cal.up" [style.left.px]="cal.shift" role="dialog"
+                   [attr.aria-label]="'ai-assistant.question.another-day' | translate" (keydown.escape)="$event.stopPropagation(); closeCalendar(true)">
+                <div class="k-cal">
+                  <div class="k-cal-h">
+                    <button mat-icon-button type="button" [disabled]="!canGoBack()" [attr.aria-label]="'ai-assistant.question.month-before' | translate" (click)="shiftMonth(-1)"><mat-icon>chevron_left</mat-icon></button>
+                    <b aria-live="polite">{{ monthTitle() }}</b>
+                    <button mat-icon-button type="button" [attr.aria-label]="'ai-assistant.question.month-after' | translate" (click)="shiftMonth(1)"><mat-icon>chevron_right</mat-icon></button>
+                  </div>
+                  <div class="k-cal-g" role="group" [attr.aria-label]="monthTitle()" (keydown)="calendarKey($event)">
+                    @for (day of weekdays(); track $index) {
+                      <span class="k-cal-w" aria-hidden="true">{{ day }}</span>
+                    }
+                    @for (blank of leadDays(); track $index) {
+                      <span></span>
+                    }
+                    @for (day of monthDays(); track day.time) {
+                      <button type="button" class="k-cal-d" [class.today]="day.today" [disabled]="day.past" [attr.aria-pressed]="day.selected"
+                              [attr.tabindex]="day.selected ? 0 : -1" [attr.aria-label]="day.label" (click)="selectDay(day.date)">{{ day.day }}</button>
+                    }
+                  </div>
+                  <div class="k-cal-t">
+                    <span>{{ 'ai-assistant.question.time' | translate }}</span>
+                    <input #timeInput type="text" inputmode="numeric" class="k-cal-time" maxlength="5" spellcheck="false" autocomplete="off"
+                           [value]="cal.time" [attr.aria-invalid]="cal.error || null" [attr.aria-label]="'ai-assistant.question.time' | translate"
+                           (input)="typeTime(timeInput.value)" (blur)="settleTime(timeInput)"
+                           (keydown.arrowup)="$event.preventDefault(); stepTime(timeInput, 15)" (keydown.arrowdown)="$event.preventDefault(); stepTime(timeInput, -15)"
+                           (keydown.enter)="$event.preventDefault(); applyDay(step, timeInput)">
+                    <span class="tb-spacer"></span>
+                    <button mat-flat-button type="button" color="primary" (click)="applyDay(step, timeInput)">{{ 'ai-assistant.question.apply' | translate }}</button>
+                  </div>
+                  @if (cal.error) {
+                    <p class="k-opterr k-cal-err">{{ 'ai-assistant.question.time-wrong' | translate }}</p>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </span>
       </div>
     } @else if (isChipRow(step)) {
       <div class="k-optrow" role="radiogroup" [attr.aria-label]="step.question">
         @for (option of step.options; track option.label) {
           <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
                   [attr.aria-pressed]="!isOther(step) && valueOf(step) === option.label"
-                  [disabled]="disabled()" (click)="pick(step, option.label)">@if (colorOf(option.label); as color) {<span class="k-swatch" [style.background]="color" aria-hidden="true"></span>}{{ option.label }}</button>
+                  [disabled]="disabled()" (click)="pick(step, option.label)">{{ option.label }}</button>
         }
-        @if (isColor(step)) {
-          <button #otherColor type="button" role="radio" class="ob-chip" [attr.aria-checked]="isOther(step)" [attr.aria-pressed]="isOther(step)"
-                  [disabled]="disabled()" (click)="pickColor(step, otherColor)">
-            @if (isOther(step) && colorOf(otherText(step)); as color) {
-              <span class="k-swatch" [style.background]="color" aria-hidden="true"></span>{{ color }}
-            } @else {
-              <mat-icon aria-hidden="true">palette</mat-icon>{{ 'ai-assistant.question.other-color' | translate }}
-            }
-          </button>
-        } @else {
-          <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="isOther(step)" [attr.aria-pressed]="isOther(step)"
-                  [disabled]="disabled()" (click)="pickOther(step)">{{ 'ai-assistant.question.other-chip' | translate }}</button>
-        }
+        <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="isOther(step)" [attr.aria-pressed]="isOther(step)"
+                [disabled]="disabled()" (click)="pickOther(step)">{{ step.other?.label ? step.other.label + '…' : ('ai-assistant.question.other-chip' | translate) }}</button>
       </div>
-      @if (isOther(step) && !isColor(step)) {
+      @if (isOther(step) && isNumber(step)) {
+        <ng-container *ngTemplateOutlet="numField; context: {$implicit: step}"></ng-container>
+      } @else if (isOther(step)) {
         <textarea #rowArea class="k-opt-input k-other-area" rows="1" spellcheck="false" [disabled]="disabled()"
-                  [value]="otherText(step)" [placeholder]="'ai-assistant.question.other-hint' | translate"
-                  [attr.aria-label]="step.question + ' · ' + ('ai-assistant.question.other' | translate)"
+                  [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
+                  [attr.aria-label]="step.question + ' · ' + otherLabel(step)"
                   (input)="type(step, rowArea)" (keydown.enter)="onEnter($event)"></textarea>
       } @else if (chosenHint(step); as hint) {
         <p class="k-opthint">{{ hint }}</p>
       }
     } @else {
-      <div class="k-optcards" [class.list]="step.options.length >= 5" role="radiogroup" [attr.aria-label]="step.question"
+      <div class="k-optcards" [class.list]="step.options.length >= 5 || step.options.length < 2" role="radiogroup" [attr.aria-label]="step.question"
            [style.--n]="step.options.length">
         @for (option of step.options; track option.label) {
           <button type="button" role="radio" class="k-optcard" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
                   [disabled]="disabled()" (click)="pick(step, option.label)">
             <span class="k-optdot"></span>
-            <span class="k-optbody"><b>@if (colorOf(option.label); as color) {<span class="k-swatch" [style.background]="color" aria-hidden="true"></span>}{{ option.label }}</b>@if (option.hint) {<span>{{ option.hint }}</span>}</span>
+            <span class="k-optbody"><b>{{ option.label }}</b>@if (option.hint) {<span>{{ option.hint }}</span>}</span>
           </button>
         }
         <div class="k-optcard other" role="radio" [attr.aria-checked]="isOther(step)" (click)="otherArea.focus()">
           <span class="k-optdot"></span>
           <span class="k-optbody">
-            <b>{{ 'ai-assistant.question.other' | translate }}</b>
+            <b>{{ otherLabel(step) }}</b>
             <textarea #otherArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
                       [value]="otherText(step)"
-                      [placeholder]="'ai-assistant.question.other-hint' | translate"
-                      [attr.aria-label]="step.question + ' · ' + ('ai-assistant.question.other' | translate)"
+                      [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
+                      [attr.aria-label]="step.question + ' · ' + otherLabel(step)"
                       (focus)="pickOther(step)" (input)="type(step, otherArea)" (keydown.enter)="onEnter($event)"></textarea>
           </span>
         </div>
       </div>
     }
   </div>
+</ng-template>
+
+<ng-template #numField let-step>
+  <div class="k-numf" [class.s]="numSize(step) === 's'" [class.m]="numSize(step) === 'm'" [class.l]="numSize(step) === 'l'">
+    <button mat-icon-button type="button" [disabled]="disabled()" [attr.aria-label]="'ai-assistant.question.lower' | translate: {step: stepOf(step)}"
+            (click)="stepNumber(step, numInput, -1)"><mat-icon>remove</mat-icon></button>
+    <input #numInput class="k-num-in" type="text" inputmode="decimal" spellcheck="false" [disabled]="disabled()"
+           [value]="otherText(step)" [attr.aria-label]="step.question + (step.number?.unit ? ' · ' + step.number.unit : '')"
+           (input)="type(step, numInput)" (keydown.arrowup)="$event.preventDefault(); stepNumber(step, numInput, 1)"
+           (keydown.arrowdown)="$event.preventDefault(); stepNumber(step, numInput, -1)" (keydown.enter)="onEnter($event)">
+    @if (step.number?.unit) {
+      <span class="k-unit">{{ step.number.unit }}</span>
+    }
+    <button mat-icon-button type="button" [disabled]="disabled()" [attr.aria-label]="'ai-assistant.question.higher' | translate: {step: stepOf(step)}"
+            (click)="stepNumber(step, numInput, 1)"><mat-icon>add</mat-icon></button>
+  </div>
+</ng-template>
+
+<ng-template #otherColorTile let-step>
+  <button #otherColor type="button" role="radio" class="k-colour" [attr.aria-checked]="isOther(step) && !!colorOf(otherText(step))"
+          [disabled]="disabled()" (click)="pickColor(step, otherColor)">
+    @if (isOther(step) && colorOf(otherText(step)); as color) {
+      <span class="k-sw" [style.background]="color" aria-hidden="true"></span>
+      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color-short' | translate }}</b><small>{{ color.toUpperCase() }}</small></span>
+    } @else {
+      <span class="k-sw other" aria-hidden="true"><mat-icon class="tb-mat-16">palette</mat-icon></span>
+      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color' | translate }}</b></span>
+    }
+  </button>
 </ng-template>

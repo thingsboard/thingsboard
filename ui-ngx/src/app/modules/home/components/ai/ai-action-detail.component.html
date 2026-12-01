@@ -5,14 +5,14 @@
 
 -->
 @if (hood()) {
-  <p class="k-hood"><mat-icon class="tb-mat-16" aria-hidden="true">code</mat-icon><span>{{ hood() }}</span></p>
+  <p class="k-asked"><b>{{ 'ai-assistant.detail.asked-for' | translate }}</b>{{ hood() }}</p>
 }
 @for (block of view().blocks; track $index) {
   @switch (block.type) {
     @case ('hub') {
       <div class="k-detail-recs k-detail-hub tb-list-body" role="list">
         @for (rec of shown(hub(), 'hub'); track rec.key) {
-          <tb-ai-record role="listitem" [entityType]="rec.entityType" [alarmRule]="rec.alarmRule" [name]="rec.name" [badge]="rec.badge" [url]="rec.url"
+          <tb-ai-record role="listitem" [entityType]="rec.entityType" [alarmRule]="rec.alarmRule" [groupType]="rec.groupType" [name]="rec.name" [badge]="rec.badge" [url]="rec.url"
                         [hub]="rec.hub"></tb-ai-record>
         }
         @if (hub().length > LIST_SHOWN) {
@@ -26,14 +26,19 @@
       }
       <div class="k-detail-recs k-detail-list tb-list-body" role="list">
         @for (row of shown(block.rows, 'records' + $index); track $index) {
-          <div class="tb-rec line" [attr.data-pal]="kind(row.entityType).palette">
-            <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ kind(row.entityType).icon }}</mat-icon></span>
+          <div class="tb-rec line" [attr.data-pal]="kind(row.entityType, row.groupType).palette">
+            <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ kind(row.entityType, row.groupType).icon }}</tb-icon></span>
             @if (recordUrl(row); as url) {
               <a class="tb-rec-name" [routerLink]="url">{{ row.name }}</a>
             } @else {
               <span class="tb-rec-name">{{ row.name }}</span>
             }
-            @if (row.meta) {
+            @if (row.status) {
+              <span class="tb-rec-meta k-sev-quiet"><tb-ai-sev-mark [severity]="(row.severity || 'INDETERMINATE').toUpperCase()"></tb-ai-sev-mark>{{ 'ai-assistant.detail.alarm-meta' | translate:{
+                severity: ('alarm.severity-' + (row.severity || 'indeterminate').toLowerCase()) | translate,
+                status: ('ai-assistant.detail.alarm-status.' + row.status) | translate,
+                since: row.since || '—'} }}</span>
+            } @else if (row.meta) {
               <span class="tb-rec-meta">{{ row.meta }}</span>
             }
           </div>
@@ -99,7 +104,7 @@
                 @if (chip.image) {
                   <img [src]="chip.image" alt="" aria-hidden="true">
                 } @else if (chip.icon) {
-                  <mat-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</mat-icon>
+                  <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon>
                 }
                 {{ factValue(fact) }}
               </span>
@@ -165,6 +170,9 @@
           </figure>
         }
       </div>
+    }
+    @case ('warning') {
+      <div class="k-warn-block" role="note"><span class="tb-ai-sr-only">{{ 'ai-assistant.detail.heads-up' | translate }}</span>@if (block.label) {<b>{{ say(block.label) }}</b> }@for (row of block.rows; track $index) {<span>{{ rowText(row) }}</span>@if (!$last) {<span>; </span>}}</div>
     }
     @case ('note') {
       <p class="k-detail-note">{{ say(block.text) }}</p>

@@ -32,7 +32,7 @@ import { AiAction, HUB_INSTALL_TOOLS } from '@home/components/ai/ai-action.model
 import { EntityType, entityTypeTranslations } from '@shared/models/entity-type.models';
 import { MailTemplate, mailTemplateTranslations } from '@shared/models/settings.models';
 
-export type ApprovalCardState = 'pending' | 'approved' | 'auto' | 'denied' | 'expired';
+export type ApprovalCardState = 'pending' | 'waiting' | 'approved' | 'auto' | 'denied';
 
 import { AiDetailFact } from '@home/components/ai/ai-action-detail.models';
 import { AiRecordLoaderService } from '@home/components/ai/ai-record-loader.service';
@@ -69,7 +69,10 @@ const VALUE_TOKENS: Record<string, string[]> = {
 
 const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 
-const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync']);
+const OWN_HEAD_KINDS = new Set(['MY_PROFILE', 'MY_TWO_FACTOR', 'RELATION']);
+const THE_HEAD_KINDS = new Set(['WHITE_LABELING', 'TWO_FACTOR_SETTINGS', 'MAIL_SERVER', 'PLATFORM_SETTINGS', 'NOTIFICATION_SETTINGS',
+  'NOTIFICATION_PREFERENCES', 'CUSTOM_MENU', 'CUSTOM_TRANSLATION']);
+const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
 const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol']);
 
@@ -148,11 +151,62 @@ const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLI
 
 const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
 
-const STACK_AT = 24;
+const LONG_CHANGE_AT = 36;
 const COMMON_VALUES = new Set(['on', 'off', 'automatic', 'set', 'not set', 'default']);
 const OWN_TYPE_LABELS = new Set(['ALARM_RULE', 'DASHBOARD_WIDGET', 'DASHBOARD_STATE', 'DASHBOARD_ENTITY_ALIAS', 'DASHBOARD_FILTER', 'NOTIFICATION', 'NOTIFICATION_SETTINGS', 'NOTIFICATION_PREFERENCES', 'IMAGE', 'PLATFORM_SETTINGS', 'RELATION', 'VERSION', 'WHITE_LABELING', 'MAIL_TEMPLATE', 'CUSTOM_TRANSLATION', 'CUSTOM_MENU', 'MOBILE_APP', 'MOBILE_BUNDLE', 'MOBILE_QR_CODE', 'TWO_FACTOR_SETTINGS', 'MY_PROFILE', 'MY_TWO_FACTOR', 'MAIL_SERVER', 'REPORT_COMPONENT', 'REPORT_ENTITY_ALIAS', 'REPORT_FILTER', 'SCHEDULED_REPORT', 'SCADA_SYMBOL']);
 
 const PROFILE_TYPES = new Set<string>([EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE]);
+
+export function aiApproveLabel(data: ToolExecutionRequested): string {
+  const review = data?.review;
+  const versionId = HUB_INSTALL_TOOLS.has(data?.tool) ? (data.arguments as {versionId?: unknown})?.versionId : null;
+  if (typeof versionId === 'string' && versionId) {
+    return 'ai-assistant.record.install';
+  }
+  if (review?.verb && REVIEW_VERBS.has(review.verb)) {
+    return 'ai-assistant.review.verb.' + review.verb;
+  }
+  if (data?.destructive) {
+    return 'ai-assistant.review.delete';
+  }
+  switch (review?.change) {
+    case 'CREATE':
+      return 'ai-assistant.review.create';
+    case 'UPDATE':
+      return 'ai-assistant.review.update';
+    default:
+      return 'ai-assistant.approve';
+  }
+}
+
+export function aiReviewTypeLabel(translate: TranslateService, entityType: string): string {
+  if (OWN_TYPE_LABELS.has(entityType)) {
+    return translate.instant('ai-assistant.review.type.' + entityType);
+  }
+  const translation = entityTypeTranslations.get(entityType as EntityType)?.type;
+  return translation ? translate.instant(translation) : entityType;
+}
+
+export function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested): string | null {
+  const review = data?.review;
+  const label = aiApproveLabel(data);
+  if (!review?.entityType || label === 'ai-assistant.approve') {
+    return null;
+  }
+  const verb = translate.instant(label);
+  if (review.verb && REVIEW_VERBS.has(review.verb) && !['install', 'delete', 'update', 'acknowledge', 'clear', 'assign', 'unassign'].includes(review.verb)) {
+    return verb;
+  }
+  const kind = review.detail === 'alarm-rule' ? translate.instant('ai-assistant.review.type.ALARM_RULE') : aiReviewTypeLabel(translate, review.entityType);
+  const noun = /^[A-Z][a-z]/.test(kind) ? kind.charAt(0).toLowerCase() + kind.slice(1) : kind;
+  const form = OWN_HEAD_KINDS.has(review.entityType) ? 'own' : THE_HEAD_KINDS.has(review.entityType) ? 'the'
+    : /^(?:[aeio]|u(?![sn]i|s[eu])|[AEFHILMNORX][A-Z])/.test(noun) ? 'an' : 'a';
+  return translate.instant('ai-assistant.review.head-change.' + form, {verb, kind: noun});
+}
+
+export function aiReviewHead(translate: TranslateService, data: ToolExecutionRequested): string {
+  return aiChangeHead(translate, data) ?? translate.instant('ai-assistant.review.head.pending');
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -175,7 +229,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   @Output() approvalAction = new EventEmitter<ApprovalResult>();
 
-  @Output() askAgain = new EventEmitter<void>();
+  @Output() answerLater = new EventEmitter<ApprovalResult>();
 
   denying = false;
 
@@ -218,7 +272,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     if (changes.completedExecution && this.completedExecution?.executionId === this.data.executionId) {
       const result = this.completedExecution;
       if (result.approvalStatus === ToolApprovalResult.TIMEOUT) {
-        this.state = 'expired';
+        this.state = 'waiting';
       } else if (result.approvalStatus === ToolApprovalResult.DENIED) {
         this.state = 'denied';
       } else {
@@ -255,16 +309,22 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
         return 'bolt';
       case 'denied':
         return 'block';
-      case 'expired':
-        return 'timer_off';
       default:
         return 'rate_review';
     }
   }
 
   get headText(): string {
+    if (this.state === 'pending' || this.state === 'waiting') {
+      return this.changeHead() ?? this.translate.instant('ai-assistant.review.head.pending');
+    }
     return this.translate.instant('ai-assistant.review.head.' + this.state);
   }
+
+  private changeHead(): string | null {
+    return aiChangeHead(this.translate, this.data);
+  }
+
 
   get outcomeText(): string {
     const result = this.completedExecution;
@@ -282,24 +342,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   get approveLabel(): string {
-    if (this.hubVersionId) {
-      return 'ai-assistant.record.install';
-    }
-    if (this.review?.verb && REVIEW_VERBS.has(this.review.verb)) {
-      return 'ai-assistant.review.verb.' + this.review.verb;
-    }
-    if (this.isDestructive) {
-      return 'ai-assistant.review.delete';
-    }
-    switch (this.review?.change) {
-      case 'CREATE':
-        return 'ai-assistant.review.create';
-      case 'UPDATE':
-        return 'ai-assistant.review.update';
-      default:
-        return 'ai-assistant.approve';
-    }
+    return aiApproveLabel(this.data);
   }
+
 
   get recordName(): string {
     const name = this.review?.name;
@@ -355,9 +400,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     ];
   }
 
-  get stackedDiff(): boolean {
-    return this.changes.some(change => !change.image && !change.currentImage
-      && ((change.current?.length ?? 0) > STACK_AT || (change.value?.length ?? 0) > STACK_AT));
+  isLongChange(change: AiReviewRow): boolean {
+    return !change.image && !change.currentImage && (change.current?.length ?? 0) + (change.value?.length ?? 0) > LONG_CHANGE_AT;
   }
 
   get changes(): AiReviewRow[] {
@@ -369,7 +413,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   get recordClosed(): boolean {
-    return this.state === 'pending' || this.state === 'denied' || this.state === 'expired';
+    return this.state === 'pending' || this.state === 'denied' || this.state === 'waiting';
   }
 
   toggleUnchanged(): void {
@@ -380,9 +424,10 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   approve(): void {
+    const later = this.state === 'waiting';
     this.state = this.autoApproved ? 'auto' : 'approved';
     this.denying = false;
-    this.approvalAction.emit({executionId: this.data.executionId, approved: true});
+    (later ? this.answerLater : this.approvalAction).emit({executionId: this.data.executionId, approved: true});
   }
 
   deny(): void {
@@ -396,9 +441,10 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   sendDeny(words: string): void {
     const reason = words.trim();
+    const later = this.state === 'waiting';
     this.denying = false;
     this.state = 'denied';
-    this.approvalAction.emit(reason
+    (later ? this.answerLater : this.approvalAction).emit(reason
       ? {executionId: this.data.executionId, approved: false, reason}
       : {executionId: this.data.executionId, approved: false});
   }
@@ -475,10 +521,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   private typeLabel(entityType: string): string {
-    if (OWN_TYPE_LABELS.has(entityType)) {
-      return this.translate.instant('ai-assistant.review.type.' + entityType);
-    }
-    const translation = entityTypeTranslations.get(entityType as EntityType)?.type;
-    return translation ? this.translate.instant(translation) : entityType;
+    return aiReviewTypeLabel(this.translate, entityType);
   }
+
 }

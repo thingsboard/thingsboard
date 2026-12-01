@@ -34,6 +34,10 @@ export function decorateReferences(root: HTMLElement, references: AiReference[] 
   nodes.forEach(node => replaceIn(node, pattern, linkable));
 }
 
+const PLAIN_WORD = /^\p{Ll}+$/u;
+const QUOTE_OPEN = /["'“‘«]$/u;
+const QUOTE_CLOSE = /^["'”’»]/u;
+
 function replaceIn(node: Text, pattern: RegExp, references: AiReference[]): void {
   let rest = node.textContent ?? '';
   let match = pattern.exec(rest);
@@ -46,14 +50,56 @@ function replaceIn(node: Text, pattern: RegExp, references: AiReference[]): void
       fragment.append(rest.slice(0, match.index));
     }
     const reference = references.find(item => item.name === match[1]);
-    fragment.append(reference ? chip(reference) : match[1]);
-    rest = rest.slice(match.index + match[1].length);
+    const before = rest.slice(0, match.index);
+    const after = rest.slice(match.index + match[1].length);
+    const standsAsName = !reference || !PLAIN_WORD.test(reference.name)
+      || (node.textContent ?? '').trim() === reference.name || (QUOTE_OPEN.test(before) && QUOTE_CLOSE.test(after));
+    fragment.append(reference && standsAsName ? chip(reference) : match[1]);
+    rest = after;
     match = pattern.exec(rest);
   }
   if (rest) {
     fragment.append(rest);
   }
   node.replaceWith(fragment);
+}
+
+const SVG_ICONS = new Map<string, Promise<SVGElement | null>>();
+
+function svgIcon(name: string): Promise<SVGElement | null> {
+  let icon = SVG_ICONS.get(name);
+  if (!icon) {
+    const [namespace, file] = name.split(':');
+    icon = namespace !== 'mdi' || !/^[a-z0-9-]+$/.test(file) ? Promise.resolve(null)
+      : fetch(`./assets/mdi/${file}.svg`).then(response => response.ok ? response.text() : '').then(text => {
+        const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        return svg?.nodeName === 'svg' ? svg as unknown as SVGElement : null;
+      }).catch(() => null);
+    SVG_ICONS.set(name, icon);
+  }
+  return icon;
+}
+
+export function aiIconElement(name: string, className: string): HTMLElement {
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  if (!name.includes(':')) {
+    icon.className = 'mat-icon notranslate material-icons mat-ligature-font ' + className;
+    icon.textContent = name;
+    return icon;
+  }
+  icon.className = 'mat-icon notranslate ' + className;
+  svgIcon(name).then(svg => {
+    if (svg) {
+      const copy = svg.cloneNode(true) as SVGElement;
+      copy.setAttribute('width', '100%');
+      copy.setAttribute('height', '100%');
+      copy.setAttribute('fill', 'currentColor');
+      copy.setAttribute('focusable', 'false');
+      icon.replaceChildren(copy);
+    }
+  });
+  return icon;
 }
 
 const REFERENCE_PAGES: Record<string, string> = {
@@ -66,11 +112,7 @@ function chip(reference: AiReference): HTMLElement {
   const code = document.createElement('code');
   code.className = 'k-ent';
   code.dataset.pal = kind.palette;
-  const icon = document.createElement('span');
-  icon.className = 'mat-icon notranslate material-icons mat-ligature-font k-ent-ic';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = kind.icon;
-  code.append(icon, reference.name);
+  code.append(aiIconElement(kind.icon, 'k-ent-ic'), reference.name);
   const base = REFERENCE_PAGES[reference.entityType] ?? baseDetailsPageByEntityType.get(reference.entityType as EntityType);
   if (!base || !reference.id) {
     return code;
@@ -145,43 +187,95 @@ function lastText(root: Node): Text | null {
   return null;
 }
 
-const SEVERITY_SKIP = 'code, pre, a, table, .k-sev, .tb-chiplink';
+const SEVERITY_SKIP = 'code, pre, a, table, .k-sev, .tb-chiplink, .tb-rec, tb-ai-record, tb-ai-records';
+const MARK_SKIP = 'code, pre, a, .k-sev, .tb-chiplink';
+const SEVERITY_MARK = /\{(CRITICAL|MAJOR|MINOR|WARNING|INDETERMINATE)\}/;
 
-export function decorateSeverities(root: HTMLElement, severities: string[] | undefined, label: (severity: string) => string): void {
-  if (!severities?.length) {
-    return;
-  }
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${severities.map(severity => severity.toLowerCase()).join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
+export function aiHasSeverityMarks(text: string | undefined): boolean {
+  return !!text && SEVERITY_MARK.test(text);
+}
+
+export function aiPlainSeverities(text: string, label: (severity: string) => string): string {
+  return text.replace(new RegExp(SEVERITY_MARK.source, 'g'), (_, severity: string) => label(severity));
+}
+
+function severityChip(severity: string, label: (severity: string) => string): HTMLElement {
+  const chip = document.createElement('span');
+  chip.className = 'k-sev ' + severity.toLowerCase();
+  chip.append(aiSevMarkElement(severity), label(severity));
+  return chip;
+}
+
+function textNodes(root: HTMLElement, skip: string): Text[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: node => node.parentElement?.closest(SEVERITY_SKIP) || !node.textContent?.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    acceptNode: node => node.parentElement?.closest(skip) || !node.textContent?.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
   });
   const nodes: Text[] = [];
   while (walker.nextNode()) {
     nodes.push(walker.currentNode as Text);
   }
-  nodes.forEach(node => {
-    let rest = node.textContent ?? '';
-    let match = pattern.exec(rest);
-    if (!match) {
+  return nodes;
+}
+
+function replaceMatches(node: Text, pattern: RegExp, chip: (match: RegExpExecArray) => Node | null): void {
+  let rest = node.textContent ?? '';
+  let match = pattern.exec(rest);
+  if (!match) {
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  while (match) {
+    if (match.index > 0) {
+      fragment.append(rest.slice(0, match.index));
+    }
+    fragment.append(chip(match) ?? match[0]);
+    rest = rest.slice(match.index + match[0].length);
+    match = pattern.exec(rest);
+  }
+  if (rest) {
+    fragment.append(rest);
+  }
+  node.replaceWith(fragment);
+}
+
+export function decorateSeverities(root: HTMLElement, severities: string[] | undefined, label: (severity: string) => string): void {
+  if (aiHasSeverityMarks(root.textContent ?? '')) {
+    textNodes(root, MARK_SKIP).forEach(node => replaceMatches(node, SEVERITY_MARK, match => severityChip(match[1], label)));
+    decorateAlarmTables(root);
+    return;
+  }
+  if (!severities?.length) {
+    return;
+  }
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${severities.map(severity => severity.toLowerCase()).join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
+  const chipped = new Set<string>();
+  textNodes(root, SEVERITY_SKIP).forEach(node => replaceMatches(node, pattern, match => {
+    const severity = match[1].toUpperCase();
+    if (chipped.has(severity)) {
+      return null;
+    }
+    chipped.add(severity);
+    return severityChip(severity, label);
+  }));
+}
+
+function decorateAlarmTables(root: HTMLElement): void {
+  root.querySelectorAll('table').forEach(table => {
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+    const columns = table.querySelectorAll('thead th').length;
+    if (columns < 4 || !rows.length || !rows.every(row => row.children[2]?.querySelector('.k-sev'))) {
       return;
     }
-    const fragment = document.createDocumentFragment();
-    while (match) {
-      if (match.index > 0) {
-        fragment.append(rest.slice(0, match.index));
+    table.classList.add('k-alarms');
+    rows.forEach(row => {
+      const [alarm, device] = [row.children[0] as HTMLElement, row.children[1] as HTMLElement];
+      if (!alarm.querySelector('.k-cell-meta') && device?.textContent?.trim()) {
+        const meta = document.createElement('span');
+        meta.className = 'k-cell-meta';
+        meta.append(...Array.from(device.childNodes).map(node => node.cloneNode(true)));
+        alarm.append(meta);
       }
-      const severity = match[1].toUpperCase();
-      const chip = document.createElement('span');
-      chip.className = 'k-sev ' + severity.toLowerCase();
-      chip.append(aiSevMarkElement(severity), label(severity));
-      fragment.append(chip);
-      rest = rest.slice(match.index + match[1].length);
-      match = pattern.exec(rest);
-    }
-    if (rest) {
-      fragment.append(rest);
-    }
-    node.replaceWith(fragment);
+    });
   });
 }
 

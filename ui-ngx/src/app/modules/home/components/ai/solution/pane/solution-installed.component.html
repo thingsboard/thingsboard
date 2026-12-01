@@ -47,11 +47,11 @@
               @if (link(row.type, row); as url) {
                 <a class="sol-name sol-ent" [attr.data-pal]="row.palette" [routerLink]="url" matTooltipPosition="above" matTooltipShowDelay="600"
                    [matTooltip]="'solution-creator.pane.open-list' | translate: {name: row.primary.additionalData?.name}">
-                  <mat-icon aria-hidden="true">{{ row.icon }}</mat-icon><b>{{ row.primary.additionalData?.name }}</b>
+                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name }}</b>
                 </a>
               } @else {
                 <span class="sol-name" [attr.data-pal]="row.palette">
-                  <mat-icon aria-hidden="true">{{ row.icon }}</mat-icon><b>{{ row.primary.additionalData?.name }}</b>
+                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name }}</b>
                 </span>
               }
             </td>
@@ -107,7 +107,7 @@
               @default {
                 <td>
                   @if (row.details.chip; as chip) {
-                    <code class="k-ent" [attr.data-pal]="chip.palette"><mat-icon class="k-ent-ic" aria-hidden="true">{{ chip.icon }}</mat-icon>{{ chip.label }}</code>
+                    <code class="k-ent" [attr.data-pal]="chip.palette"><tb-icon class="k-ent-ic" aria-hidden="true">{{ chip.icon }}</tb-icon>{{ chip.label }}</code>
                   }
                 </td>
               }

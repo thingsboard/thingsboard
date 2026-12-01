@@ -6,12 +6,9 @@
 -->
 <section class="k-hand" [class.done]="folded()" [attr.aria-label]="'ai-assistant.hand-over.needs-you' | translate">
   @if (folded()) {
-    <div class="k-head">
-      <mat-icon class="tb-mat-16" aria-hidden="true">person</mat-icon><span class="k-who">{{ 'ai-assistant.hand-over.needs-you' | translate }}</span>
-      <span class="k-sub">{{ handOver().title }}</span>
-    </div>
-    <button mat-icon-button type="button" class="k-hand-close" (click)="unfold()" [attr.aria-expanded]="false"
-            [attr.aria-label]="'ai-assistant.hand-over.unfold' | translate"><mat-icon>expand_more</mat-icon></button>
+    <button type="button" class="k-hand-fold" [attr.aria-expanded]="false" [attr.aria-label]="'ai-assistant.hand-over.unfold' | translate" (click)="unfold()">
+      <mat-icon class="tb-mat-18" aria-hidden="true">check_circle</mat-icon><span>{{ handOver().title }}</span><mat-icon class="tb-mat-18" aria-hidden="true">expand_more</mat-icon>
+    </button>
     <div class="k-body"><p>{{ arrivedLine() }}</p></div>
   } @else {
     <div class="k-head">
@@ -37,7 +34,7 @@
               @for (option of choice.options; track option.id) {
                 <button type="button" [attr.aria-pressed]="choiceValue() === option.id" (click)="pick(option.id)">
                   @if (option.icon) {
-                    <mat-icon class="tb-mat-18" aria-hidden="true">{{ option.icon }}</mat-icon>
+                    <tb-icon class="tb-mat-18" aria-hidden="true">{{ option.icon }}</tb-icon>
                   }
                   {{ option.label }}
                 </button>
@@ -70,6 +67,7 @@
               }
               @if (step.values.length || step.markdown) {
                 <div class="k-step-x">
+                  <div class="k-values" [class.k-vgroup]="step.values.length > 1">
                   @for (value of step.values; track $index; let v = $index) {
                     <div class="tb-codeblock value k-value" data-lang="text" [class.secret]="value.secret">
                       <mat-icon class="tb-mat-16 k-value-ic" aria-hidden="true">{{ value.icon }}</mat-icon>
@@ -90,6 +88,7 @@
                       </button>
                     </div>
                   }
+                  </div>
                   @if (step.markdown) {
                     <tb-markdown usePlainMarkdown [highlight]="false" [data]="md(step.markdown)" (ready)="decorate()"></tb-markdown>
                   }
@@ -105,36 +104,40 @@
             <p class="ob-hint">{{ test.hint }}</p>
           }
           <div class="k-test-slot"></div>
-          @if (test.outcomes.length) {
-            <tb-ai-disclosure variant="section" [summary]="'ai-assistant.hand-over.what-you-see' | translate">
-              <table class="k-outcomes">
-                @for (outcome of test.outcomes; track $index) {
-                  <tr [class.ok]="outcome.ok" [class.warn]="!outcome.ok">
-                    <td><code>{{ outcome.output }}</code></td>
-                    <td>{{ outcome.meaning }}</td>
-                  </tr>
-                }
-              </table>
-            </tb-ai-disclosure>
-          }
         </tb-ai-disclosure>
       }
-      @if (quiet() || stoppedQuiet()) {
+      @if (stopped()) {
+        <div class="k-quiet">
+          <div class="k-wait stopped" role="status">
+            <mat-icon class="tb-mat-18" aria-hidden="true">stop_circle</mat-icon>
+            <span class="k-wait-t">{{ 'ai-assistant.hand-over.stopped-at' | translate: {time: stoppedAt()} }}</span>
+            @if (canListenAgain()) {
+              <span class="k-wait-tools">
+                <button mat-button type="button" (click)="listenAgain.emit()">
+                  <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.hand-over.listen-again' | translate }}
+                </button>
+              </span>
+            }
+          </div>
+        </div>
+      } @else if (quiet()) {
         <div class="k-quiet">
           <div class="k-wait warn" role="status">
             <mat-icon class="tb-mat-18" aria-hidden="true">schedule</mat-icon>
             <span>{{ (undecoded() ? 'ai-assistant.hand-over.not-decoded' : 'ai-assistant.hand-over.nothing-heard') | translate: {minutes: quietMinutes()} }}</span>
-            @if (waiting()) {
-              <span class="clock">{{ clock() }}</span>
-            }
+            <span class="clock">{{ clock() }}</span>
+            <span class="k-wait-tools">
+              <button type="button" class="k-wait-tool" (click)="stop.emit()"
+                      [matTooltip]="'ai-assistant.hand-over.stop-listening' | translate" matTooltipPosition="above"
+                      [attr.aria-label]="'ai-assistant.hand-over.stop-listening' | translate">
+                <mat-icon class="tb-mat-16" aria-hidden="true">stop</mat-icon>
+              </button>
+            </span>
           </div>
-          @if (handOver().quiet && !undecoded()) {
-            <p class="ob-hint">{{ handOver().quiet }}</p>
-          }
           <div class="k-chips">
-            @if (canSendTest() && waiting()) {
-              <button type="button" class="ob-chip" [disabled]="testState() === 'sending'" (click)="sendTest()">
-                <mat-icon aria-hidden="true">science</mat-icon>{{ 'ai-assistant.hand-over.send-test-here' | translate }}
+            @if (canSendTest()) {
+              <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()">
+                <mat-icon>science</mat-icon>{{ 'ai-assistant.hand-over.send-test' | translate }}
               </button>
             }
             <button type="button" class="ob-chip" (click)="say('ai-assistant.hand-over.keep-waiting-prompt')">
@@ -167,15 +170,18 @@
         </div>
         @if (canSendTest()) {
           <div class="k-chips">
-            <button type="button" class="ob-chip" [disabled]="testState() === 'sending'" (click)="sendTest()"
+            <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()"
                     [matTooltip]="'ai-assistant.hand-over.send-test-tip' | translate" matTooltipPosition="above">
-              <mat-icon aria-hidden="true">science</mat-icon>{{ 'ai-assistant.hand-over.send-test' | translate }}
+              <mat-icon>science</mat-icon>{{ 'ai-assistant.hand-over.send-test' | translate }}
             </button>
           </div>
         }
-        @if (testNote(); as note) {
-          <p class="k-test-note" [class.warn]="testState() === 'failed'" role="status">{{ note }}</p>
-        }
+        </div>
+      }
+      @if (testNote(); as note) {
+        <div class="k-test-line" [class.warn]="testState() === 'failed'" role="status">
+          <mat-icon class="tb-mat-18" aria-hidden="true">{{ testState() === 'failed' ? 'error_outline' : 'science' }}</mat-icon>
+          <span>{{ note }}</span>
         </div>
       }
     </div>

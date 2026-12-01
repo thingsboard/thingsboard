@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, computed, EventEmitter, inject, input, Output, Renderer2, signal, ViewContainerRef } from '@angular/core';
+import { Component, computed, ElementRef, EventEmitter, HostListener, inject, input, Output, Renderer2, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AiQuestion, AiQuestionAnswer } from '@shared/models/solution-creator.models';
 import { TbPopoverService } from '@shared/components/popover.service';
@@ -48,6 +48,49 @@ export function aiAnswersOf(content: string | undefined, questions: AiQuestion[]
   return answers.length ? answers : null;
 }
 
+interface AiCalendarState {
+  id: string;
+  y: number;
+  m: number;
+  sel: number;
+  time: string;
+  error: boolean;
+  up: boolean;
+  shift: number;
+}
+
+interface AiCalendarDay {
+  date: Date;
+  time: number;
+  day: number;
+  past: boolean;
+  today: boolean;
+  selected: boolean;
+  label: string;
+}
+
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function sayNumber(value: number): string {
+  return String(value).replace('-', '\u2212');
+}
+
+function readNumber(text: string): number {
+  return parseFloat(String(text).replace(/[,\s]/g, '').replace('\u2212', '-'));
+}
+
+function readTime(text: string): string | null {
+  const match = String(text).trim().match(/^(\d{1,2})(?:[:.h]?(\d{2}))?$/);
+  if (!match) {
+    return null;
+  }
+  const hours = +match[1];
+  const minutes = match[2] ? +match[2] : 0;
+  return hours < 24 && minutes < 60 ? `${hours}:${String(minutes).padStart(2, '0')}` : null;
+}
+
 function recommendedOf(question: AiQuestion): string[] {
   const recommended = Array.isArray(question.recommended) ? question.recommended : question.recommended ? [question.recommended] : [];
   return recommended.filter(label => question.options.some(option => option.label === label));
@@ -78,6 +121,11 @@ export class AiQuestionComponent {
   at = signal(0);
   move = signal<'next' | 'back' | null>(null);
   private picked = signal<Record<string, string>>({});
+  shownSecret = signal<string | null>(null);
+  calendar = signal<AiCalendarState | null>(null);
+  @ViewChild('calPop') calPop?: ElementRef<HTMLElement>;
+  private calTrigger: HTMLElement | null = null;
+  private days: Record<string, {date: number; time: string}> = {};
   private chosen = signal<Record<string, string[]>>({});
   private typed = signal<Record<string, string>>({});
 
@@ -89,7 +137,7 @@ export class AiQuestionComponent {
     if (picked !== undefined) {
       return picked;
     }
-    return this.isFree(question) ? '' : this.defaultOf(question);
+    return this.isFree(question) || question.date ? '' : this.defaultOf(question);
   }
 
   isFree(question: AiQuestion): boolean {
@@ -116,7 +164,232 @@ export class AiQuestionComponent {
   }
 
   otherText(question: AiQuestion): string {
-    return this.typed()[question.id] ?? '';
+    const typed = this.typed()[question.id];
+    if (typed !== undefined) {
+      return typed;
+    }
+    const suggested = this.isNumber(question) ? question.number?.suggested : undefined;
+    return suggested !== undefined && suggested !== null ? sayNumber(suggested) : '';
+  }
+
+  otherLabel(question: AiQuestion): string {
+    return question.other?.label || this.translate.instant(this.isFree(question) ? 'ai-assistant.question.your-answer'
+      : question.date ? 'ai-assistant.question.another-day' : 'ai-assistant.question.other');
+  }
+
+  isNumber(question: AiQuestion): boolean {
+    return !!question.number && !question.multiple && !question.secret && !question.date && !this.isColor(question);
+  }
+
+  numSize(question: AiQuestion): 's' | 'm' | 'l' {
+    return question.number?.size === 'short' ? 's' : question.number?.size === 'medium' ? 'm' : 'l';
+  }
+
+  stepOf(question: AiQuestion): number {
+    return question.number?.step && question.number.step > 0 ? question.number.step : 1;
+  }
+
+  stepNumber(question: AiQuestion, input: HTMLInputElement, direction: number): void {
+    if (this.disabled()) {
+      return;
+    }
+    const current = readNumber(input.value);
+    const base = isNaN(current) ? (question.number?.suggested ?? 0) : current;
+    input.value = sayNumber(Math.round((base + direction * this.stepOf(question)) * 100) / 100);
+    this.type(question, input);
+    input.focus();
+  }
+
+  toggleSecret(question: AiQuestion, input: HTMLInputElement): void {
+    this.shownSecret.update(id => id === question.id ? null : question.id);
+    input.focus();
+  }
+
+  toggleCalendar(question: AiQuestion, chip: HTMLElement): void {
+    if (this.disabled()) {
+      return;
+    }
+    if (this.calendar()?.id === question.id) {
+      this.closeCalendar(false);
+      return;
+    }
+    const today = startOfDay(new Date());
+    const chosen = this.days[question.id];
+    const day = chosen ? new Date(chosen.date) : new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    this.calTrigger = chip;
+    this.calendar.set({id: question.id, y: day.getFullYear(), m: day.getMonth(), sel: day.getTime(), time: chosen?.time ?? '9:00', error: false, up: false, shift: 0});
+    setTimeout(() => {
+      this.placeCalendar();
+      this.focusDay();
+    });
+  }
+
+  closeCalendar(back: boolean): void {
+    this.calendar.set(null);
+    if (back) {
+      this.calTrigger?.focus();
+    }
+  }
+
+  canGoBack(): boolean {
+    const cal = this.calendar();
+    const today = new Date();
+    return !!cal && (cal.y > today.getFullYear() || (cal.y === today.getFullYear() && cal.m > today.getMonth()));
+  }
+
+  shiftMonth(by: number): void {
+    this.calendar.update(cal => {
+      if (!cal) {
+        return cal;
+      }
+      const first = new Date(cal.y, cal.m + by, 1);
+      return {...cal, y: first.getFullYear(), m: first.getMonth()};
+    });
+  }
+
+  monthTitle(): string {
+    const cal = this.calendar();
+    return cal ? new Date(cal.y, cal.m, 1).toLocaleDateString(this.locale(), {month: 'long', year: 'numeric'}) : '';
+  }
+
+  weekdays(): string[] {
+    return Array.from({length: 7}, (_, index) => new Date(2024, 0, 1 + index).toLocaleDateString(this.locale(), {weekday: 'short'}).slice(0, 2));
+  }
+
+  leadDays(): number[] {
+    const cal = this.calendar();
+    return cal ? Array.from({length: (new Date(cal.y, cal.m, 1).getDay() + 6) % 7}, (_, index) => index) : [];
+  }
+
+  monthDays(): AiCalendarDay[] {
+    const cal = this.calendar();
+    if (!cal) {
+      return [];
+    }
+    const today = startOfDay(new Date()).getTime();
+    const count = new Date(cal.y, cal.m + 1, 0).getDate();
+    return Array.from({length: count}, (_, index) => {
+      const date = new Date(cal.y, cal.m, index + 1);
+      const time = date.getTime();
+      const label = date.toLocaleDateString(this.locale(), {weekday: 'long', day: 'numeric', month: 'long'});
+      return {date, time, day: index + 1, past: time < today, today: time === today, selected: time === cal.sel,
+        label: time === today ? this.translate.instant('ai-assistant.question.today', {day: label}) : label};
+    });
+  }
+
+  selectDay(date: Date): void {
+    this.calendar.update(cal => cal ? {...cal, sel: date.getTime()} : cal);
+    setTimeout(() => this.focusDay());
+  }
+
+  calendarKey(event: KeyboardEvent): void {
+    const cal = this.calendar();
+    if (!cal || !(event.target as HTMLElement).classList.contains('k-cal-d')) {
+      return;
+    }
+    const weekday = (new Date(cal.sel).getDay() + 6) % 7;
+    const by = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday}[event.key];
+    if (by === undefined) {
+      return;
+    }
+    event.preventDefault();
+    const current = new Date(cal.sel);
+    const next = new Date(current.getFullYear(), current.getMonth(), current.getDate() + by);
+    if (next.getTime() < startOfDay(new Date()).getTime()) {
+      return;
+    }
+    this.calendar.set({...cal, sel: next.getTime(), y: next.getFullYear(), m: next.getMonth()});
+    setTimeout(() => this.focusDay());
+  }
+
+  typeTime(value: string): void {
+    this.calendar.update(cal => cal ? {...cal, time: value, error: false} : cal);
+  }
+
+  settleTime(input: HTMLInputElement): void {
+    const time = readTime(input.value);
+    if (time) {
+      input.value = time;
+      this.typeTime(time);
+    }
+  }
+
+  stepTime(input: HTMLInputElement, minutes: number): void {
+    const time = readTime(input.value);
+    if (!time) {
+      return;
+    }
+    const [hours, mins] = time.split(':').map(Number);
+    const total = (((hours * 60 + mins + minutes) % 1440) + 1440) % 1440;
+    input.value = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+    this.typeTime(input.value);
+  }
+
+  applyDay(question: AiQuestion, input: HTMLInputElement): void {
+    const cal = this.calendar();
+    if (!cal) {
+      return;
+    }
+    const time = readTime(input.value);
+    if (!time) {
+      this.calendar.set({...cal, error: true});
+      input.focus();
+      return;
+    }
+    const day = new Date(cal.sel);
+    this.days[question.id] = {date: cal.sel, time};
+    this.picked.update(values => ({...values, [question.id]: null}));
+    this.typed.update(values => ({...values, [question.id]:
+      `${day.toLocaleDateString(this.locale(), {weekday: 'long', day: 'numeric', month: 'short'})}, ${time}`}));
+    this.closeCalendar(true);
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onDocumentDown(event: MouseEvent): void {
+    if (!this.calendar()) {
+      return;
+    }
+    const target = event.target as Node;
+    if (!this.calPop?.nativeElement.contains(target) && !this.calTrigger?.contains(target)) {
+      this.closeCalendar(false);
+    }
+  }
+
+  private placeCalendar(): void {
+    const pop = this.calPop?.nativeElement;
+    const cal = this.calendar();
+    if (!pop || !cal) {
+      return;
+    }
+    const box = pop.getBoundingClientRect();
+    let top = 0;
+    let bottom = innerHeight;
+    let left = 0;
+    let right = innerWidth;
+    for (let element = pop.parentElement; element && element !== document.body; element = element.parentElement) {
+      const style = getComputedStyle(element);
+      if (/(auto|scroll|hidden|clip)/.test(style.overflowY + style.overflowX)) {
+        const rect = element.getBoundingClientRect();
+        top = Math.max(top, rect.top);
+        bottom = Math.min(bottom, rect.bottom);
+        left = Math.max(left, rect.left);
+        right = Math.min(right, rect.right);
+      }
+    }
+    const anchor = pop.parentElement.getBoundingClientRect();
+    const up = box.bottom > bottom - 8 && anchor.top - top - 6 >= box.height;
+    const over = box.right - (right - 8);
+    const shift = over > 0 ? -Math.min(over, Math.max(0, box.left - left - 8)) : 0;
+    this.calendar.set({...cal, up, shift});
+  }
+
+  private focusDay(): void {
+    const pop = this.calPop?.nativeElement;
+    (pop?.querySelector('.k-cal-d[aria-pressed="true"]') as HTMLElement ?? pop?.querySelector('.k-cal-d:not([disabled])') as HTMLElement)?.focus({preventScroll: true});
+  }
+
+  private locale(): string {
+    return (this.translate.currentLang || 'en_US').replace('_', '-');
   }
 
   ready(question: AiQuestion): boolean {
@@ -273,6 +546,10 @@ export class AiQuestionComponent {
         values.push(typed);
       }
       return values.length ? values.join(MULTI_SEPARATOR) : this.translate.instant('ai-assistant.question.none');
+    }
+    if (this.isOther(question) && this.isNumber(question)) {
+      const value = this.otherText(question).trim();
+      return value && question.number?.unit ? `${value} ${question.number.unit}` : value;
     }
     return this.isOther(question) ? this.otherText(question).trim() : this.valueOf(question);
   }

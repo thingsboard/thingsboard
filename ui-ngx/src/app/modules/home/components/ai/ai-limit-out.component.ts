@@ -60,6 +60,11 @@ export class AiLimitOutComponent {
   readonly pricingUrl = PRICING_URL;
   readonly state = signal<RequestState>('idle');
   readonly view = computed(() => this.viewOf(this.platformLimit()));
+  readonly noticeText = computed(() => {
+    const limit = this.platformLimit();
+    const title = this.view().title;
+    return limit.limit ? this.say('notice-count', {title, limit: limit.limit}) : this.say('notice', {title});
+  });
 
   constructor() {
     effect(() => this.state.set(this.wasRequested(this.view().storageKey) ? 'sent' : 'idle'));

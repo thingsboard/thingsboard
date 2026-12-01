@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
 import { ActionChatMessage, AiQuestion, AiQuestionAnswer, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
 import { ClipboardService } from 'ngx-clipboard';
+import { Observable, of } from 'rxjs';
+import { catchError, shareReplay } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import {
   ANSWER_PROBLEMS,
@@ -33,6 +35,8 @@ import {
   CHECK_CONNECTION_TOOL,
   CITE_SOURCES_TOOL,
   HAND_OVER_TOOL,
+  AiAction,
+  aiGroupableRead,
   isHiddenAiAction,
   isKitCardTool,
   PROPOSE_PLAN_TOOL,
@@ -64,13 +68,22 @@ export interface AnswerReportEvent {
   comment?: string;
 }
 import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
-import { AiHandOverWait } from '@home/components/ai/ai-hand-over.component';
+import { AiHandOverComponent, AiHandOverWait } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
 import { AlarmSeverity, alarmSeverityTranslations } from '@shared/models/alarm.models';
 import { Router } from '@angular/router';
 
 const SOLUTION_STEP_TOOLS = ['create_solution', 'install_solution'];
+
+interface AiDockRow {
+  kind: 'hand' | 'plan';
+  index: number;
+  text: string;
+  state: 'listen' | 'stopped' | 'run' | 'idle';
+  count?: string;
+  canTest?: boolean;
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,9 +122,19 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() chip = new EventEmitter<string>();
   @Output() report = new EventEmitter<AnswerReportEvent>();
   @Output() approvalAction = new EventEmitter<ApprovalResult>();
-  @Output() askAgain = new EventEmitter<void>();
+  @Output() answerLater = new EventEmitter<ApprovalResult>();
   @Output() editMessage = new EventEmitter<string>();
   @Output() resume = new EventEmitter<void>();
+  @Output() dockShown = new EventEmitter<boolean>();
+  @Output() listen = new EventEmitter<void>();
+  @Input() slotTaken = false;
+  @ViewChildren(AiHandOverComponent) handOverCards: QueryList<AiHandOverComponent>;
+  dock: AiDockRow | null = null;
+  private madeUrls = new Map<string, Observable<string | null>>();
+  dockVisible = false;
+  private dockScroller: HTMLElement | null = null;
+  private readonly placeDockOnScroll = () => this.placeDock();
+  @Output() retry = new EventEmitter<void>();
   @Output() autoApproveRest = new EventEmitter<void>();
   @Output() runPlan = new EventEmitter<{run: AiPlanRun; steps: AiPlanStep[]}>();
   @Output() changePlan = new EventEmitter<void>();
@@ -128,6 +151,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   actionRunning = false;
 
   runningLead = -1;
+
+  readGroups: Record<number, AiAction[]> = {};
+
+  groupedAway = new Set<number>();
 
   runningCount = 0;
 
@@ -149,7 +176,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   records: Record<number, AiShownRecords[]> = {};
 
   made: Record<number, string[]> = {};
-  plans: Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean}> = {};
+  plans: Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean; replacedAfter: number | null}> = {};
   handOvers: Record<number, {handOver: AiHandOver; wait: AiHandOverWait | null}> = {};
   waitsInCards = new Set<number>();
   private movedWaits = new Set<number>();
@@ -191,6 +218,15 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
               private router: Router,
               private dialog: MatDialog,
               private aiResourceService: AiResourceService) {}
+
+  madeUrl(file: AiMadeFile): Observable<string | null> {
+    let url = this.madeUrls.get(file.executionId);
+    if (!url) {
+      url = this.aiResourceService.getUrl(file.resource.id).pipe(catchError(() => of(null)), shareReplay(1));
+      this.madeUrls.set(file.executionId, url);
+    }
+    return url;
+  }
 
   openMadeFile(file: AiMadeFile): void {
     if (file.preview === 'image') {
@@ -399,6 +435,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       && !changes.messages?.firstChange && this.isNearBottom()) {
       setTimeout(() => this.followTurnEnd(), 0);
     }
+    if (changes.slotTaken && !changes.slotTaken.firstChange) {
+      setTimeout(() => this.placeDock());
+    }
     if (changes.messages) {
       this.refreshDayLines();
       this.detailNames = aiDetailNames(this.messages as Array<{from: string; data?: any; references?: Array<{id: string; name: string; entityType: string}>}>, this.detailNames);
@@ -423,6 +462,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       }
       this.plans = this.findPlans();
       this.handOvers = this.findHandOvers();
+      this.dock = this.findDock();
+      this.followDock();
       this.files = this.findFiles();
       this.latestFiles = new Map(Object.values(this.files).map(file => [file.name, file]));
       this.madeFiles = this.findMadeFiles();
@@ -459,6 +500,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.actionRunning = running.length > 0;
       this.runningLead = running.length ? running[0] : -1;
       this.runningCount = running.length;
+      this.findReadGroups();
       if (changes.messages.firstChange) {
         if (this.initialScroll === 'bottom') {
           this.pinToBottom();
@@ -477,7 +519,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       // stream of auto-generated cards down to the bottom.
       this.waitApproval = lastMsg?.from === 'APPROVAL' && !this.autoApprove && !this.isAnswered(lastMsg as ApprovalChatMessage);
       if (this.autoApprove) {
-        setTimeout(() => this.scrollToBottom('auto'), 0);
+        if (wasNearBottom) {
+          setTimeout(() => this.scrollToBottom('auto'), 0);
+        }
       } else if (lastMsg?.from === 'USER') {
         setTimeout(() => this.scrollToBottom('smooth'), 0);
       } else if (lastMsg?.from === 'AI') {
@@ -491,7 +535,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
           setTimeout(() => this.scrollToBottom('smooth'), 0);
         }
       } else if (lastMsg?.from === 'APPROVAL' && this.waitApproval) {
-        setTimeout(() => this.revealLastApproval(), 0);
+        if (wasNearBottom) {
+          setTimeout(() => this.revealLastApproval(), 0);
+        }
       } else if (lastMsg?.from === 'APPROVAL') {
         if (prevLastMsg?.from === 'USER') {
           setTimeout(() => this.scrollToLastUserMessage(), 0);
@@ -633,6 +679,50 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     return summaries;
   }
 
+  private findReadGroups(): void {
+    const groups: Record<number, AiAction[]> = {};
+    const away = new Set<number>();
+    const turns: number[][] = [[]];
+    this.messages.forEach((message, index) => {
+      if (message.from === 'USER') {
+        turns.push([]);
+      }
+      turns[turns.length - 1].push(index);
+    });
+    for (const turn of turns) {
+      const answered = turn.some(index => this.messages[index].from === 'AI' && !(this.messages[index] as GeneralChatMessage).streaming
+        && turn.indexOf(index) === turn.length - 1);
+      let lead = -1;
+      for (const index of turn) {
+        const message = this.messages[index];
+        const action = message.from === 'ACTION' ? (message as ActionChatMessage).data : null;
+        if (action && isHiddenAiAction(action.tool)) {
+          continue;
+        }
+        if (action && this.isListedAction(message, index) && aiGroupableRead(action)) {
+          if (lead >= 0) {
+            groups[lead].push(action);
+            away.add(index);
+          } else {
+            lead = index;
+            groups[lead] = [action];
+          }
+          continue;
+        }
+        if (!answered || message.from === 'USER' || message.from === 'AI') {
+          lead = -1;
+        }
+      }
+    }
+    Object.keys(groups).forEach(key => {
+      if (groups[Number(key)].length < 2) {
+        delete groups[Number(key)];
+      }
+    });
+    this.readGroups = groups;
+    this.groupedAway = away;
+  }
+
   isListedAction(message: ChatMessage, index = -1): boolean {
     return message.from === 'ACTION' && !isKitCardTool(message.data.tool) && !isHiddenAiAction(message.data.tool)
       && !(index >= 0 && (this.waitsInCards.has(index) || this.movedWaits.has(index)));
@@ -642,8 +732,22 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     this.answer.emit(aiAnswersPrompt(answers));
   }
 
-  get retryPrompt(): string {
-    return this.translate.instant('ai-assistant.action.try-again-prompt');
+  failText(index: number, message: GeneralChatMessage): string {
+    let steps = false;
+    for (let i = index - 1; i >= 0 && this.messages[i].from !== 'USER'; i--) {
+      if (this.messages[i].from === 'APPROVAL' || (this.messages[i].from === 'ACTION' && this.isListedAction(this.messages[i] as ActionChatMessage))) {
+        steps = true;
+        break;
+      }
+    }
+    const reason = message.failure?.reason;
+    const words = reason === 'TIMED_OUT' || reason === 'MODEL_ERROR' || reason === 'CREDITS_USED_UP' ? [this.translate.instant('ai-assistant.failed.reason.' + reason)] : [];
+    words.push(this.translate.instant(steps ? 'ai-assistant.failed.steps-done' : 'ai-assistant.failed.nothing-changed'));
+    return words.join(' ');
+  }
+
+  clockText(time?: number): string {
+    return new Date(time ?? Date.now()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   }
 
   stoppedText(index: number, content: string): string {
@@ -660,7 +764,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     }
     for (let i = this.messages.length - 1; i >= 0; i--) {
       const message = this.messages[i];
-      if (message.from === 'USER') {
+      if (message.from === 'USER' || (message as GeneralChatMessage).status === 'INCOMPLETE' || !this.retry.observed) {
         return -1;
       }
       if (message.from === 'ACTION' && this.isListedAction(message)) {
@@ -746,6 +850,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     } else {
       this.keepAsking();
     }
+  }
+
+  listenAgain(): void {
+    this.listen.emit();
   }
 
   resumeActions(): AiCardAction[] {
@@ -859,7 +967,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     };
     this.messages.forEach((message, index) => {
       if (message.from === 'USER') {
-        current = -1;
+        if (current >= 0 && (!cards[current].handOver.waitFor || cards[current].wait?.check?.dataArriving)) {
+          current = -1;
+        }
         early = -1;
         return;
       }
@@ -893,8 +1003,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     return cards;
   }
 
-  private findPlans(): Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean}> {
-    const plans: Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean}> = {};
+  private findPlans(): Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean; replacedAfter: number | null}> {
+    const plans: Record<number, {steps: AiPlanStep[]; progress: AiPlanProgress | null; gate: boolean; replacedAfter: number | null}> = {};
     let current = -1;
     this.messages.forEach((message, index) => {
       if (message.from !== 'ACTION') {
@@ -903,7 +1013,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       if (message.data.tool === PROPOSE_PLAN_TOOL) {
         const steps = aiPlanOf(message.data.arguments);
         if (steps.length) {
-          plans[index] = {steps, progress: null, gate: false};
+          if (current >= 0 && plans[current].progress && !this.planFinished(plans[current])) {
+            plans[current].replacedAfter = plans[current].progress.done.length;
+          }
+          plans[index] = {steps, progress: null, gate: false, replacedAfter: null};
           current = index;
         }
       } else if (message.data.tool === UPDATE_PLAN_TOOL && current >= 0) {
@@ -915,6 +1028,11 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       plans[current].gate = true;
     }
     return plans;
+  }
+
+  private planFinished(plan: {steps: AiPlanStep[]; progress: AiPlanProgress | null}): boolean {
+    const progress = plan.progress;
+    return !!progress && plan.steps.every((_, index) => progress.done.includes(index + 1) || progress.skipped.includes(index + 1));
   }
 
   private findAnswers(): Record<number, AiQuestionAnswer[]> {
@@ -966,7 +1084,72 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     return -1;
   }
 
+  dockClicked(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('a, button')) {
+      this.toDockCard();
+    }
+  }
+
+  toDockCard(): void {
+    const card = this.dock ? this.elementRef.nativeElement.querySelector<HTMLElement>(`[data-dock="${this.dock.index}"]`) : null;
+    card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+
+  dockTest(): void {
+    const id = this.dock ? (this.messages[this.dock.index] as ActionChatMessage)?.data.executionId : null;
+    this.handOverCards?.find(card => card.cardId() === id)?.sendTest();
+  }
+
+  private findDock(): AiDockRow | null {
+    const lastUser = this.messages.map(message => message.from).lastIndexOf('USER');
+    const handIndex = Object.keys(this.handOvers).map(Number).pop();
+    const card = handIndex !== undefined ? this.handOvers[handIndex] : undefined;
+    if (card?.handOver.waitFor && card.wait && !card.wait.check?.dataArriving && (card.wait.running || handIndex > lastUser)) {
+      return {kind: 'hand', index: handIndex, text: card.handOver.title, state: card.wait.running ? 'listen' : 'stopped',
+        canTest: !!card.handOver.test?.sample && card.handOver.waitFor === 'message'};
+    }
+    const planIndex = Object.keys(this.plans).map(Number).pop();
+    const plan = planIndex !== undefined ? this.plans[planIndex] : undefined;
+    if (!plan?.progress || plan.replacedAfter !== null || this.planFinished(plan)) {
+      return null;
+    }
+    const progress = plan.progress;
+    const counted = plan.steps.filter((_, index) => !progress.skipped.includes(index + 1));
+    const now = progress.now ?? plan.steps.findIndex((_, index) => !progress.done.includes(index + 1) && !progress.skipped.includes(index + 1)) + 1;
+    const step = plan.steps[Math.max(0, now - 1)];
+    return {kind: 'plan', index: planIndex, text: step?.text.replace(/`/g, '') ?? '', state: this.loading ? 'run' : 'idle',
+      count: this.translate.instant('ai-assistant.plan.done-of', {done: progress.done.length, count: counted.length})};
+  }
+
+  private followDock(): void {
+    const scroller = this.scroller;
+    if (scroller !== this.dockScroller) {
+      this.dockScroller?.removeEventListener('scroll', this.placeDockOnScroll);
+      scroller.addEventListener('scroll', this.placeDockOnScroll, {passive: true});
+      this.dockScroller = scroller;
+    }
+    setTimeout(() => this.placeDock());
+  }
+
+  private placeDock(): void {
+    let visible = false;
+    if (this.dock && !this.slotTaken) {
+      const card = this.elementRef.nativeElement.querySelector<HTMLElement>(`[data-dock="${this.dock.index}"]`);
+      if (card) {
+        const box = this.scroller.getBoundingClientRect();
+        const rect = card.getBoundingClientRect();
+        visible = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) <= 40;
+      }
+    }
+    if (visible !== this.dockVisible) {
+      this.dockVisible = visible;
+      this.dockShown.emit(visible);
+      this.cd.markForCheck();
+    }
+  }
+
   ngOnDestroy(): void {
+    this.dockScroller?.removeEventListener('scroll', this.placeDockOnScroll);
     clearTimeout(this.copiedTimeout);
     clearTimeout(this.dayTimer);
     this.releaseBottom?.();
@@ -1035,17 +1218,21 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   }
 
   scrollToLastUserMessage(): void {
-    const userMessages = this.elementRef.nativeElement.querySelectorAll('.user');
-    if (userMessages.length) {
-      userMessages[userMessages.length - 1].scrollIntoView({block: 'start', behavior: this.motion('smooth')});
-    }
+    this.scrollToStart(this.elementRef.nativeElement.querySelectorAll('.user'));
   }
 
   private scrollToLastAiMessage(): void {
-    const aiMessages = this.elementRef.nativeElement.querySelectorAll('.ai');
-    if (aiMessages.length) {
-      aiMessages[aiMessages.length - 1].scrollIntoView({block: 'start', behavior: this.motion('smooth')});
+    this.scrollToStart(this.elementRef.nativeElement.querySelectorAll('.ai'));
+  }
+
+  private scrollToStart(messages: NodeListOf<HTMLElement>): void {
+    const message = messages[messages.length - 1];
+    const scroller = this.scroller;
+    if (!message || !scroller) {
+      return;
     }
+    const top = scroller.scrollTop + message.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({top, behavior: this.motion('smooth')});
   }
 
   parseResult(msg: string): string {
