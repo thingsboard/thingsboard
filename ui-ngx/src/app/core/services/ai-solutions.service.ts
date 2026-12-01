@@ -35,6 +35,7 @@ export class AiSolutionsService {
   private _running = signal<ReadonlySet<string>>(new Set());
   readonly running = this._running.asReadonly();
   private _failed = signal<ReadonlyMap<string, string>>(new Map());
+  private _needs = signal<ReadonlySet<string>>(new Set());
 
   private api = inject(SolutionsCreatorService);
   private dialog = inject(DialogService);
@@ -110,11 +111,29 @@ export class AiSolutionsService {
     ).subscribe();
   }
 
+  setNeeds(solutionId: string | undefined, needs: boolean): void {
+    if (!solutionId || this._needs().has(solutionId) === needs) {
+      return;
+    }
+    if (needs && !['FAILED', 'RUNNING'].includes(this.find(solutionId)?.status)) {
+      this.update(solutionId, {status: 'NEEDS_YOU', statusReason: undefined});
+    }
+    this._needs.update(set => {
+      const next = new Set(set);
+      if (needs) {
+        next.add(solutionId);
+      } else {
+        next.delete(solutionId);
+      }
+      return next;
+    });
+  }
+
   setRunning(solutionId: string | undefined, running: boolean): void {
     if (!solutionId || this._running().has(solutionId) === running) {
       return;
     }
-    if (running) {
+    if (running && this.find(solutionId)?.status !== 'RUNNING') {
       this.update(solutionId, {status: undefined, statusReason: undefined});
     }
     this._running.update(set => {
@@ -126,6 +145,9 @@ export class AiSolutionsService {
       }
       return next;
     });
+    if (!running && this.find(solutionId)?.status === 'RUNNING') {
+      this.followRunning();
+    }
   }
 
   isRunning(solutionId: string): boolean {
@@ -155,7 +177,7 @@ export class AiSolutionsService {
       return 'error';
     }
     if (open) {
-      return solution.status === 'FAILED' ? 'error' : null;
+      return solution.status === 'FAILED' ? 'error' : this._needs().has(solution.id) ? 'needs' : null;
     }
     return solution.status === 'NEEDS_YOU' ? 'needs' : solution.status === 'RUNNING' ? 'running' : solution.status === 'FAILED' ? 'error' : null;
   }

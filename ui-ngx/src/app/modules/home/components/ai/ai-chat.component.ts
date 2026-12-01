@@ -512,6 +512,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         this.fileOpen.set(false);
       }
       this.unlisting.set(null);
+      this.newChatAutoApprove.set(false);
       this.unlisted.set(new Set(AiChatComponent.storedList(chatId ? AiChatComponent.UNLISTED_KEY + chatId : null)));
       this.show(chatId);
     });
@@ -1485,7 +1486,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private finishAction(finished: ToolFinished): void {
     this.toolDurations.update(map => ({...map, [finished.executionId]: finished.durationMs}));
     const known = this.messages().find(message => message.from === 'ACTION' && message.data.executionId === finished.executionId);
-    if (known?.from === 'ACTION' && known.data.status !== 'RUNNING') {
+    if (known?.from === 'ACTION' && known.data.status !== 'RUNNING' && (known.data.result !== undefined || !isKitCardTool(known.data.tool))) {
       return;
     }
     if (finished.status === 'SUCCESS') {

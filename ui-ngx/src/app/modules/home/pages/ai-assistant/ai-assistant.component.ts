@@ -131,7 +131,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       const index = chat.pinned ? 0 : chat.createdTime >= today ? 1 : chat.createdTime >= today - DAY ? 2 : chat.createdTime >= today - WEEK ? 3 : 4;
       groups[index].chats.push(chat);
     }
-    const needsFirst = (row: AiRailRow) => this.needsAttention(row) ? 0 : 1;
+    const needsFirst = (row: AiRailRow) => {
+      const level = row.chat ? this.aiChats.levelOf(row.chat, true) : this.aiSolutions.levelOf(row.solution);
+      return level === 'needs' || level === 'error' ? 0 : 1;
+    };
     groups.forEach(group => group.chats.sort((a, b) => needsFirst(a) - needsFirst(b)));
     groups[0].chats.sort((a, b) => (b.pinnedTime ?? b.createdTime) - (a.pinnedTime ?? a.createdTime));
     return groups.filter(group => group.chats.length);

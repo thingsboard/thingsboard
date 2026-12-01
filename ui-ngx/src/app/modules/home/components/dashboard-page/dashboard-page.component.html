@@ -434,7 +434,7 @@
         }
         @if (!readonly && (hideToolbar || widgetEditMode)) {
           <section data-html2canvas-ignore class="tb-header-buttons tb-enter-edit-mode flex flex-row flex-wrap items-end justify-start" *ngIf="!readonly && (hideToolbar || widgetEditMode)">
-            <button [class.!hidden]="isEdit"
+            <button [class.!hidden]="isEdit || aiAssistantPanelOpen"
                     color="tb-primary"
                     mat-mini-fab
                     class="tb-btn-header tb-btn-edit"
