@@ -47,7 +47,7 @@ import {
 } from '@shared/models/telemetry/telemetry.models';
 import { UtilsService } from '@core/services/utils.service';
 import { EntityDataListener, EntityDataLoadResult } from '@core/api/entity-data.service';
-import { deepClone, isDefined, isDefinedAndNotNull, isNumeric, isObject, objectHashCode } from '@core/utils';
+import { deepClone, isDefined, isDefinedAndNotNull, isEmpty, isNumeric, isObject, objectHashCode } from '@core/utils';
 import { PageData } from '@shared/models/page/page-data';
 import { DataAggregator, onAggregatedData } from '@core/api/data-aggregator';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
@@ -406,35 +406,7 @@ export class EntityDataSubscription {
           this.subscriber.reconnect$.subscribe(() => {
             if (this.started) {
               const targetCommand = this.entityDataSubscriptionOptions.isPaginatedDataSubscription ? this.dataCommand : this.subsCommand;
-              if (!this.history && (this.entityDataSubscriptionOptions.type === widgetType.timeseries && this.tsFields.length ||
-                this.aggTsValues.length > 0 && !this.isFloatingTimewindow)) {
-                const newSubsTw = this.listener.updateRealtimeSubscription();
-                this.subsTw = newSubsTw;
-                if (this.entityDataSubscriptionOptions.type === widgetType.timeseries && this.tsFields.length) {
-                  targetCommand.tsCmd.startTs = this.subsTw.startTs;
-                  targetCommand.tsCmd.timeWindow = this.subsTw.aggregation.timeWindow;
-                  if (typeof this.subsTw.aggregation.interval === 'number') {
-                    targetCommand.tsCmd.interval = this.subsTw.aggregation.interval;
-                    targetCommand.tsCmd.intervalType = IntervalType.MILLISECONDS;
-                  } else {
-                    targetCommand.tsCmd.intervalType = this.subsTw.aggregation.interval;
-                  }
-                  targetCommand.tsCmd.timeZoneId = this.subsTw.timezone;
-                  targetCommand.tsCmd.limit = this.subsTw.aggregation.limit;
-                  targetCommand.tsCmd.agg = this.subsTw.aggregation.type;
-                  targetCommand.tsCmd.fetchLatestPreviousPoint = this.subsTw.aggregation.stateData;
-                  this.dataAggregators.forEach((dataAggregator) => {
-                    dataAggregator.reset(newSubsTw);
-                  });
-                }
-                if (this.aggTsValues.length > 0 && !this.isFloatingTimewindow) {
-                  targetCommand.aggTsCmd.startTs = this.subsTw.startTs;
-                  targetCommand.aggTsCmd.timeWindow = this.subsTw.aggregation.timeWindow;
-                  this.tsLatestDataAggregators.forEach((dataAggregator) => {
-                    dataAggregator.reset(newSubsTw);
-                  });
-                }
-              }
+              this.updateRealtimeCommand(targetCommand, true);
               if (this.entityDataSubscriptionOptions.type === widgetType.timeseries) {
                 this.subscriber.setTsOffset(this.subsTw.tsOffset);
               } else {
@@ -913,6 +885,12 @@ export class EntityDataSubscription {
         return;
       }
     }
+    const refetchTimeseries = this.isTimeseriesRefetchRequired(isInitialData, pageData);
+    const prevPageData = this.pageData;
+    const prevData = this.data;
+    if (refetchTimeseries) {
+      this.updateRealtimeCommand(this.dataCommand, false);
+    }
     this.pageData = pageData;
 
     if (this.entityDataSubscriptionOptions.isPaginatedDataSubscription) {
@@ -931,6 +909,83 @@ export class EntityDataSubscription {
         }
       );
     }
+    if (refetchTimeseries) {
+      this.restorePreviousData(prevPageData, prevData);
+    }
+    this.onPageDataProcessed(pageData, isInitialData);
+    if (refetchTimeseries) {
+      this.subscriber.subscriptionCommands = [this.dataCommand];
+      this.subscriber.update();
+    }
+  }
+
+  private isTimeseriesRefetchRequired(isInitialData: boolean, pageData: PageData<EntityData>): boolean {
+    if (isInitialData || this.history || !this.entityDataSubscriptionOptions.isPaginatedDataSubscription) {
+      return false;
+    }
+    const hasRealtimeTimeseries = this.entityDataSubscriptionOptions.type === widgetType.timeseries && this.tsFields.length > 0 ||
+      this.aggTsValues.length > 0 && !this.isFloatingTimewindow;
+    return hasRealtimeTimeseries && entityPageDataChanged(this.pageData, pageData) &&
+      pageData.data.every(entityData => isEmpty(entityData.timeseries) && isEmpty(entityData.aggLatest));
+  }
+
+  private restorePreviousData(prevPageData: PageData<EntityData>, prevData: Array<Array<DataSetHolder>>) {
+    const prevDataIndexByEntityId = new Map<string, number>();
+    prevPageData.data.forEach((entityData, index) => prevDataIndexByEntityId.set(entityData.entityId.id, index));
+    this.pageData.data.forEach((entityData, dataIndex) => {
+      const prevEntityData = prevData[prevDataIndexByEntityId.get(entityData.entityId.id)];
+      if (!prevEntityData) {
+        return;
+      }
+      if (!this.data[dataIndex]) {
+        this.data[dataIndex] = [];
+      }
+      prevEntityData.forEach((prevHolder, dataKeyIndex) => {
+        if (prevHolder?.data?.length && !this.data[dataIndex][dataKeyIndex]?.data?.length) {
+          this.data[dataIndex][dataKeyIndex] = prevHolder;
+        }
+      });
+    });
+  }
+
+  private updateRealtimeCommand(targetCommand: EntityDataCmd, resetAggregators: boolean) {
+    if (this.history || !(this.entityDataSubscriptionOptions.type === widgetType.timeseries && this.tsFields.length ||
+      this.aggTsValues.length > 0 && !this.isFloatingTimewindow)) {
+      return;
+    }
+    const newSubsTw = this.listener.updateRealtimeSubscription();
+    this.subsTw = newSubsTw;
+    if (this.entityDataSubscriptionOptions.type === widgetType.timeseries && this.tsFields.length) {
+      targetCommand.tsCmd.startTs = this.subsTw.startTs;
+      targetCommand.tsCmd.timeWindow = this.subsTw.aggregation.timeWindow;
+      if (typeof this.subsTw.aggregation.interval === 'number') {
+        targetCommand.tsCmd.interval = this.subsTw.aggregation.interval;
+        targetCommand.tsCmd.intervalType = IntervalType.MILLISECONDS;
+      } else {
+        targetCommand.tsCmd.intervalType = this.subsTw.aggregation.interval;
+      }
+      targetCommand.tsCmd.timeZoneId = this.subsTw.timezone;
+      targetCommand.tsCmd.limit = this.subsTw.aggregation.limit;
+      targetCommand.tsCmd.agg = this.subsTw.aggregation.type;
+      targetCommand.tsCmd.fetchLatestPreviousPoint = this.subsTw.aggregation.stateData;
+      if (resetAggregators) {
+        this.dataAggregators.forEach((dataAggregator) => {
+          dataAggregator.reset(newSubsTw);
+        });
+      }
+    }
+    if (this.aggTsValues.length > 0 && !this.isFloatingTimewindow) {
+      targetCommand.aggTsCmd.startTs = this.subsTw.startTs;
+      targetCommand.aggTsCmd.timeWindow = this.subsTw.aggregation.timeWindow;
+      if (resetAggregators) {
+        this.tsLatestDataAggregators.forEach((dataAggregator) => {
+          dataAggregator.reset(newSubsTw);
+        });
+      }
+    }
+  }
+
+  private onPageDataProcessed(pageData: PageData<EntityData>, isInitialData: boolean) {
     if (!this.dataResolved) {
       this.dataResolved = true;
       this.entityDataResolveSubject.next(
