@@ -21,7 +21,7 @@ export interface AiCardAction {
               [matTooltip]="action.tip ?? ''" [matTooltipDisabled]="!action.tip" matTooltipPosition="above"
               (click)="press(action)">
         @if (action.icon) {
-          <mat-icon aria-hidden="true">{{ action.icon }}</mat-icon>
+          <tb-icon aria-hidden="true">{{ action.icon }}</tb-icon>
         }
         {{ action.label }}
       </button>

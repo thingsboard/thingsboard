@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { readStored, writeStored } from '@core/local-storage/stored';
 import { AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, input, NgZone, Output, signal, untracked } from '@angular/core';
 import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.models';
-import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslateService } from '@ngx-translate/core';
 import { AiConnectionCheck, AiHandOver } from '@home/components/ai/ai-action.models';
@@ -26,6 +27,45 @@ function localOs(): string {
   return /Windows/i.test(platform) ? 'windows' : /Mac/i.test(platform) ? 'macos' : 'linux';
 }
 const COPIED_MS = 1500;
+const PROGRESS_KEY = 'tb.ai.handOver.';
+const PROGRESS_INDEX = 'tb.ai.handOvers';
+const MAX_SAVED_PROGRESS = 50;
+
+export interface AiHandOverProgress {
+  title: string;
+  choice?: string;
+  ticks: number[];
+  ticked: string[];
+  steps: number;
+}
+
+export function aiHandOverProgress(cardId: string): AiHandOverProgress | null {
+  if (!cardId) {
+    return null;
+  }
+  try {
+    const saved = readStored(PROGRESS_KEY + cardId);
+    return saved ? JSON.parse(saved) as AiHandOverProgress : null;
+  } catch {
+    return null;
+  }
+}
+
+function aiSaveHandOverProgress(cardId: string, progress: AiHandOverProgress): void {
+  if (!cardId) {
+    return;
+  }
+  writeStored(PROGRESS_KEY + cardId, JSON.stringify(progress));
+  let saved: string[] = [];
+  try {
+    saved = JSON.parse(readStored(PROGRESS_INDEX) ?? '[]');
+  } catch {
+    saved = [];
+  }
+  const kept = [...saved.filter(id => id !== cardId), cardId];
+  kept.slice(0, Math.max(0, kept.length - MAX_SAVED_PROGRESS)).forEach(id => writeStored(PROGRESS_KEY + id, null));
+  writeStored(PROGRESS_INDEX, JSON.stringify(kept.slice(-MAX_SAVED_PROGRESS)));
+}
 
 @Component({
   selector: 'tb-ai-hand-over',
@@ -38,12 +78,26 @@ export class AiHandOverComponent implements AfterViewChecked {
   wait = input<AiHandOverWait | null>(null);
   time = input<number>(0);
   files = input<ReadonlyMap<string, AiFile>>(new Map());
+  cardId = input<string>('');
+  testRequest = input(0);
+
+  private handledTest = 0;
+
+  private testRequested = effect(() => {
+    const request = this.testRequest();
+    if (request > this.handledTest) {
+      this.handledTest = request;
+      untracked(() => this.sendTest());
+    }
+  });
+  canListenAgain = input(false);
 
   @Output() prompt = new EventEmitter<string>();
 
   @Output() stop = new EventEmitter<void>();
   @Output() compose = new EventEmitter<string>();
   @Output() openFile = new EventEmitter<AiFile>();
+  @Output() listenAgain = new EventEmitter<void>();
 
   readonly fileMark = aiFileMark;
   readonly fileName = aiFileName;
@@ -57,10 +111,13 @@ export class AiHandOverComponent implements AfterViewChecked {
   readonly shown = signal<ReadonlySet<string>>(new Set());
   readonly copied = signal<string | null>(null);
   readonly now = signal(Date.now());
-  readonly open = signal(false);
+  private readonly fold = aiFold();
+
+  readonly open = this.fold.open;
   readonly testState = signal<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   readonly testAt = signal(0);
   readonly testError = signal('');
+  readonly lastTickAt = signal(0);
 
   readonly choiceValue = computed(() => this.picked() ?? this.handOver().choice?.value ?? null);
   readonly steps = computed(() => {
@@ -97,12 +154,17 @@ export class AiHandOverComponent implements AfterViewChecked {
   });
   readonly silenceMs = computed(() => Math.min(MAX_SILENCE_MS,
     Math.max(MIN_SILENCE_MS, 2 * 1000 * (this.handOver().waitFor === 'gateway' ? 0 : this.handOver().intervalSeconds ?? 0))));
-  readonly quiet = computed(() => this.waiting() && this.elapsed() >= this.silenceMs());
-  readonly quietMinutes = computed(() => Math.max(2, Math.floor(this.elapsed() / 60000)));
+  readonly silent = computed(() => Math.max(0, this.now() - Math.max(this.wait()?.startedAt ?? this.now(), this.lastTickAt())));
+  readonly quiet = computed(() => this.waiting() && this.silent() >= this.silenceMs());
+  readonly quietMinutes = computed(() => Math.max(2, Math.floor(this.silent() / 60000)));
   readonly undecoded = computed(() => this.wait()?.check?.failedStep === 'decoded');
-  readonly stoppedQuiet = computed(() => {
+  readonly stopped = computed(() => {
     const wait = this.wait();
     return !!wait && !wait.running && !!wait.check && !wait.check.dataArriving;
+  });
+  readonly stoppedAt = computed(() => {
+    const at = this.wait()?.endedAt;
+    return at ? new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
   });
 
   constructor() {
@@ -125,6 +187,15 @@ export class AiHandOverComponent implements AfterViewChecked {
       }
     });
     inject(DestroyRef).onDestroy(stopTimer);
+    effect(() => {
+      const saved = aiHandOverProgress(this.cardId());
+      untracked(() => {
+        if (saved?.choice) {
+          this.picked.set(saved.choice);
+        }
+        this.ticked.set(new Set(saved?.ticks ?? []));
+      });
+    });
     effect(() => {
       this.choiceText();
       this.steps();
@@ -168,6 +239,7 @@ export class AiHandOverComponent implements AfterViewChecked {
   pick(id: string): void {
     this.picked.set(id);
     this.ticked.set(new Set());
+    this.saveProgress();
   }
 
   tick(index: number): void {
@@ -178,6 +250,19 @@ export class AiHandOverComponent implements AfterViewChecked {
       next.add(index);
     }
     this.ticked.set(next);
+    this.lastTickAt.set(Date.now());
+    this.saveProgress();
+  }
+
+  private saveProgress(): void {
+    const steps = this.steps();
+    aiSaveHandOverProgress(this.cardId(), {
+      title: this.handOver().title,
+      choice: this.picked() ?? undefined,
+      ticks: [...this.ticked()],
+      ticked: steps.filter((_, index) => this.done(index)).map(step => step.title),
+      steps: steps.length
+    });
   }
 
   done(index: number): boolean {

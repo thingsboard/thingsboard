@@ -9,7 +9,7 @@ export { AiRecordState } from '@home/components/ai/ai-record.models';
 @Component({
   selector: 'tb-ai-record',
   template: `
-    <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ kind().icon }}</mat-icon></span>
+    <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ kind().icon }}</tb-icon></span>
     @if (url()) {
       <a class="tb-rec-name" [routerLink]="url()" [matTooltip]="name()" matTooltipPosition="above" [matTooltipShowDelay]="600">{{ name() }}</a>
     } @else {
@@ -50,6 +50,7 @@ export class AiRecordComponent {
   entityType = input.required<string>();
 
   alarmRule = input(false);
+  groupType = input<string | undefined>(undefined);
 
   name = input.required<string>();
 
@@ -65,5 +66,5 @@ export class AiRecordComponent {
 
   hub = input<AiHubMeta>();
 
-  kind = computed(() => aiEntityKind(this.entityType(), this.alarmRule()));
+  kind = computed(() => aiEntityKind(this.entityType(), this.alarmRule(), this.groupType()));
 }

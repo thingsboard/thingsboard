@@ -56,10 +56,10 @@ export function aiWidgetThumb(): string {
             } @else {
               <span class="tb-rec-img" [innerHTML]="thumb()"></span>
             }
-            <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ kind().icon }}</mat-icon></span>
+            <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ kind().icon }}</tb-icon></span>
           </span>
         } @else {
-          <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ kind().icon }}</mat-icon></span>
+          <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ kind().icon }}</tb-icon></span>
         }
         <div class="tb-rec-body">
           @if (rec.url) {
@@ -123,9 +123,9 @@ export function aiWidgetThumb(): string {
           @if (note()) {
             <p class="tb-rec-note">{{ note() }}</p>
           }
-          @if (facts().length) {
+          @if (shownFacts().length) {
             <dl class="tb-ai-facts tb-rec-facts">
-              @for (fact of facts(); track $index) {
+              @for (fact of shownFacts(); track $index) {
                 <dt>{{ fact.label }}</dt>
                 <dd>@for (part of parts(fact); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}</dd>
               }
@@ -163,7 +163,7 @@ export class AiRecordCardComponent {
 
   installing = signal(false);
 
-  kind = computed(() => aiEntityKind(this.view().entityType, this.view().alarmRule));
+  kind = computed(() => aiEntityKind(this.view().entityType, this.view().alarmRule, this.view().groupType));
 
   picture = computed(() => {
     const view = this.view();
@@ -178,7 +178,14 @@ export class AiRecordCardComponent {
     return primary === 'open' && this.view().url ? 'open' : null;
   });
 
-  hasFoot = computed(() => !!this.note() || this.facts().length > 0 || this.actions().length > 0);
+  shownFacts = computed(() => {
+    const view = this.view();
+    const said = [view.badge, this.meta() || view.meta].filter(Boolean).map(text => text.toLowerCase());
+    const sameWords = (value: string) => said.some(text => text === value || text.split(' · ').includes(value));
+    return this.facts().filter(fact => !sameWords(fact.value.trim().toLowerCase()));
+  });
+
+  hasFoot = computed(() => !!this.note() || this.shownFacts().length > 0 || this.actions().length > 0);
 
   thumb = computed(() => this.sanitizer.bypassSecurityTrustHtml(this.view().entityType === EntityType.WIDGET_TYPE
     ? aiWidgetThumb() : aiDashboardThumb(this.view().widgets ?? 4)));

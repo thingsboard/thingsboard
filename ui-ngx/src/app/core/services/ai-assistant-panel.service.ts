@@ -448,11 +448,31 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
+  private readonly _keptEdits = signal<{kind: 'dashboard' | 'entity'; reload: () => void} | null>(null);
+  readonly keptEdits = this._keptEdits.asReadonly();
+
+  keepEdits(kind: 'dashboard' | 'entity', reload: () => void): void {
+    this._keptEdits.set({kind, reload});
+  }
+
+  clearKeptEdits(kind?: 'dashboard' | 'entity'): void {
+    if (!kind || this._keptEdits()?.kind === kind) {
+      this._keptEdits.set(null);
+    }
+  }
+
+  reloadKeptEdits(): void {
+    const kept = this._keptEdits();
+    this._keptEdits.set(null);
+    kept?.reload();
+  }
+
   emitUpdatedData(affectedEntities: Array<EntityId>): void {
     this._updatedData$.next(affectedEntities);
   }
 
   teardown(): void {
+    this._keptEdits.set(null);
     this._editorDraftProvider = null;
     this._enabled.set(false);
     this._detailsOpen.set(false);

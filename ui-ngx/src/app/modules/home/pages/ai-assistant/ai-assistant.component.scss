@@ -212,7 +212,7 @@
 
   &:focus-within {
     background: var(--tb-surface);
-    box-shadow: inset 0 0 0 1px var(--k-stroke-hover);
+    box-shadow: inset 0 0 0 1px var(--ai-focus);
 
     .mat-icon {
       color: var(--tb-ink);
@@ -275,11 +275,22 @@
 }
 
 .ai-list {
+  --fade-t: 0px;
+  --fade-b: 0px;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   margin-top: 4px;
   padding-right: 4px;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent 100%);
+
+  &.scrolled {
+    --fade-t: 24px;
+  }
+
+  &.more {
+    --fade-b: 24px;
+  }
 }
 
 .ai-sect {

@@ -158,6 +158,8 @@ export interface ErrorEvent extends BaseChatEvent {
   data: {
     message: string;
     code?: 'CREDITS_USED_UP' | 'RATE_LIMITED';
+    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED';
+    wrote?: boolean;
   };
 }
 
@@ -188,6 +190,8 @@ export interface ToolStarted extends BaseChatToolEventData {
   tool: string;
   arguments?: unknown;
   startedAt?: number;
+  readOnly?: boolean;
+  groupId?: string;
 }
 
 export interface ToolStartedEvent extends BaseChatEvent {
@@ -220,6 +224,8 @@ export interface AiAction {
   affectedEntities?: Array<EntityId>;
   edited?: boolean;
   progress?: string;
+  readOnly?: boolean;
+  stages?: string[];
 }
 
 export interface ApprovalResult {
@@ -463,6 +469,7 @@ export interface AiChatClientContext {
   view: AiChatView;
   timeZone?: string;
   os?: string;
+  handOver?: {title: string; ticked: string[]; steps: number};
 }
 
 export function aiClientOs(): string | undefined {
@@ -478,7 +485,12 @@ export interface SendChatMessageRequest {
   resources?: string[];
   secrets?: Record<string, string>;
   editorDraft?: unknown;
+  again?: AiRunAgain;
+  executionId?: string;
+  reason?: string;
 }
+
+export type AiRunAgain = 'retry' | 'resume' | 'listen' | 'approve' | 'deny';
 
 export interface AiResourceFacts {
   pages?: number;

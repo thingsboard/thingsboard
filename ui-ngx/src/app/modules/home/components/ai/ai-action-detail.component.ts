@@ -184,8 +184,8 @@ export class AiActionDetailComponent {
     return this.urlOf(record.id, record.entityType);
   }
 
-  kind(entityType: string) {
-    return entityType === 'IMAGE' ? {icon: 'image', palette: 'view'} : aiEntityKind(entityType, entityType === 'ALARM_RULE');
+  kind(entityType: string, groupType?: string) {
+    return entityType === 'IMAGE' ? {icon: 'image', palette: 'view'} : aiEntityKind(entityType, entityType === 'ALARM_RULE', groupType);
   }
 
   more(block: AiDetailBlock): number {

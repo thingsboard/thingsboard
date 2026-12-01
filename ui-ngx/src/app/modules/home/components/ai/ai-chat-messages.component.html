@@ -65,6 +65,17 @@
         <mat-icon class="tb-mat-18 art-card-chev" aria-hidden="true">chevron_right</mat-icon>
       </button>
     </div>
+  } @else if (msg.from === 'ACTION' && madeFiles[$index]?.preview === 'image') {
+    @let pic = madeFiles[$index];
+    <div class="ai k-made-pic-row">
+      <button type="button" class="k-made-pic" (click)="openMadeFile(pic)" [attr.aria-label]="'ai-assistant.file.open' | translate">
+        @if (madeUrl(pic) | async; as url) {
+          <img [src]="url" [alt]="pic.resource.name">
+        } @else {
+          <span class="k-made-pic-wait" aria-hidden="true"></span>
+        }
+      </button>
+    </div>
   } @else if (msg.from === 'ACTION' && madeFiles[$index]; as made) {
     <div class="ai art-cards">
       <div class="art-card made">
@@ -80,14 +91,15 @@
       </div>
     </div>
   } @else if (msg.from === 'ACTION' && plans[$index]; as plan) {
-    <div class="ai plan">
-      <tb-ai-plan [steps]="plan.steps" [progress]="plan.progress" [gate]="plan.gate" [autoApprove]="autoApprove"
+    <div class="ai plan" [attr.data-dock]="$index">
+      <tb-ai-plan [steps]="plan.steps" [progress]="plan.progress" [gate]="plan.gate" [replacedAfter]="plan.replacedAfter" [autoApprove]="autoApprove"
                   (run)="runPlan.emit({run: $event, steps: plan.steps})" (change)="changePlan.emit()"></tb-ai-plan>
     </div>
   } @else if (msg.from === 'ACTION' && handOvers[$index]; as card) {
-    <div class="ai hand">
+    <div class="ai hand" [attr.data-dock]="$index">
       <tb-ai-hand-over [handOver]="card.handOver" [wait]="card.wait" [time]="msg.data.startedAt" (prompt)="prompt.emit($event)" (stop)="stopRun.emit()" (compose)="compose.emit($event)"
-                       [files]="latestFiles" (openFile)="openFile.emit($event)"></tb-ai-hand-over>
+                       [files]="latestFiles" (openFile)="openFile.emit($event)" [cardId]="msg.data.executionId"
+                       [canListenAgain]="!loading" (listenAgain)="listenAgain()" [testRequest]="testRequests[msg.data.executionId] ?? 0"></tb-ai-hand-over>
     </div>
     @if (waitAfterCard[$index] !== undefined && messages[waitAfterCard[$index]]; as moved) {
       @if (moved.from === 'ACTION' && !waitsInCards.has(waitAfterCard[$index])) {
@@ -101,16 +113,13 @@
       <tb-ai-question [questions]="asking.questions" [time]="msg.data.startedAt" (done)="answerQuestions($event)" (skip)="answerQuestions($event)"></tb-ai-question>
     </div>
   } @else if (msg.from === 'ACTION') {
-    @if (isListedAction(msg, $index) && (msg.data.status !== 'RUNNING' || $index === runningLead)) {
+    @if (isListedAction(msg, $index) && !groupedAway.has($index) && (msg.data.status !== 'RUNNING' || $index === runningLead)) {
       <div class="ai action">
-        <tb-ai-action-line [action]="msg.data" [names]="detailNames" [more]="$index === runningLead ? runningCount - 1 : 0"></tb-ai-action-line>
-        @if ($index === retryIndex) {
-          <div class="k-actions action-ways">
-            <button mat-stroked-button type="button" (click)="prompt.emit(retryPrompt)">
-              <mat-icon>replay</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
-            </button>
-          </div>
-        }
+        <tb-ai-action-line [action]="msg.data" [names]="detailNames" [more]="$index === runningLead ? runningCount - 1 : 0" [group]="readGroups[$index] ?? []">
+          @if ($index === retryIndex) {
+            <div class="k-fix"><ng-container *ngTemplateOutlet="tryAgain"></ng-container></div>
+          }
+        </tb-ai-action-line>
       </div>
     }
   } @else {
@@ -130,19 +139,32 @@
           [completedExecution]="getCompletedExecution(msg)"
           [autoApprove]="autoApprove"
           [answered]="!!denyReasons[getApprovalData(msg).executionId]"
+          [busy]="loading"
           (approvalAction)="approval($event)"
-          (askAgain)="askAgain.emit()">
+          (answerLater)="answerLater.emit($event)">
         </tb-ai-approval-card>
+      } @else if (msg.status === 'RETRIED' || msg.status === 'RESUMED') {
+        <p class="k-retried"><mat-icon aria-hidden="true">{{ msg.status === 'RETRIED' ? 'refresh' : 'play_arrow' }}</mat-icon>{{ (msg.status === 'RETRIED' ? 'ai-assistant.failed.tried-again' : 'ai-assistant.failed.resumed') | translate: {time: clockText(msg.time)} }}</p>
       } @else if (msg.status === 'INCOMPLETE' || msg.status === 'STOPPED') {
-        <div class="incomplete flex" role="status">
-          <mat-icon class="incomplete-icon">warning_amber</mat-icon>
-          <span>{{ msg.status === 'STOPPED' ? stoppedText($index, msg.content) : msg.content }}</span>
-        </div>
+        @if (msg.status === 'INCOMPLETE') {
+          <div class="k-failgrp">
+            <div class="k-fail" role="status"><p><b>{{ 'ai-assistant.failed.headline' | translate }}</b> {{ failText($index, msg) }}</p></div>
+            @if ($last && !loading && retry.observed) {
+              <div class="k-fix"><ng-container *ngTemplateOutlet="tryAgain"></ng-container></div>
+            }
+          </div>
+        } @else {
+          <p class="stop-note" role="status">{{ stoppedText($index, msg.content) }}</p>
+        }
         @if (summaries[$index]; as entities) {
           <tb-ai-run-summary class="summary" [entities]="entities"></tb-ai-run-summary>
         }
         @if (msg.status === 'STOPPED' && $last && !loading) {
-          <tb-ai-card-actions [actions]="resumeActions()" (act)="resume.emit()"></tb-ai-card-actions>
+          @if (msg.chips?.length) {
+            <tb-ai-card-actions [actions]="chipActions(msg.chips)" (act)="chip.emit($event)"></tb-ai-card-actions>
+          } @else {
+            <tb-ai-card-actions [actions]="resumeActions()" (act)="resume.emit()"></tb-ai-card-actions>
+          }
         }
       } @else {
         <div class="agent" [class.done]="msg.done" [class.streaming]="msg.streaming" #answer>
@@ -235,7 +257,7 @@
             @for (option of prompts.items; track $index) {
               <button type="button" class="ob-chip" (click)="prompt.emit(option.text)">
                 @if (option.icon) {
-                  <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+                  <tb-icon aria-hidden="true">{{ option.icon }}</tb-icon>
                 }
                 {{ option.text }}
               </button>
@@ -277,6 +299,29 @@
     }
   }
 }
+@if (dock && dockVisible) {
+  <div class="k-dock-row" [class.you]="dock.kind === 'hand'" role="region"
+       [attr.aria-label]="(dock.kind === 'hand' ? 'ai-assistant.dock.hand-label' : 'ai-assistant.dock.plan-label') | translate">
+    <div class="k-plan-strip-row" (click)="dockClicked($event)">
+      <tb-ai-step-mark [mark]="dock.state === 'idle' ? 'todo' : dock.state"></tb-ai-step-mark>
+      <span class="k-plan-strip-t">@if (dock.kind === 'hand' && dock.state !== 'stopped') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>}{{ dock.text }}</span>
+      @if (dock.count) {
+        <span class="k-plan-strip-n">{{ dock.count }}</span>
+      }
+      @if (dock.kind === 'hand' && dock.state === 'listen' && dock.canTest) {
+        <button mat-button type="button" (click)="dockTest()"><mat-icon>science</mat-icon>{{ 'ai-assistant.hand-over.send-test' | translate }}</button>
+      }
+      @if (dock.kind === 'hand' && dock.state === 'stopped' && !loading) {
+        <button mat-button type="button" (click)="listenAgain()"><mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.hand-over.listen-again' | translate }}</button>
+      }
+      <button type="button" class="k-iconbtn" (click)="toDockCard()"
+              [matTooltip]="(dock.kind === 'hand' ? 'ai-assistant.dock.to-hand' : 'ai-assistant.dock.to-plan') | translate" matTooltipPosition="above"
+              [attr.aria-label]="(dock.kind === 'hand' ? 'ai-assistant.dock.to-hand' : 'ai-assistant.dock.to-plan') | translate">
+        <mat-icon class="tb-mat-18" aria-hidden="true">{{ dockBelow ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+}
 @if (loading && !waitApproval && !actionRunning && !streaming) {
   <div class="generating flex items-center">
     @if (work) {
@@ -289,3 +334,9 @@
     }
   </div>
 }
+
+<ng-template #tryAgain>
+  <button mat-stroked-button type="button" (click)="retry.emit()">
+    <mat-icon>refresh</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
+  </button>
+</ng-template>

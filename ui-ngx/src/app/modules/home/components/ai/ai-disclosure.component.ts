@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, WritableSignal } from '@angular/core';
 
 const STORE = 'tb-ai-disclosure';
 
@@ -25,6 +25,26 @@ export function aiDisclosureRemember(key: string, open: boolean): void {
   } catch {
     return;
   }
+}
+
+export interface AiFold {
+  readonly open: WritableSignal<boolean>;
+  toggle(): boolean;
+}
+
+export function aiFold(key?: () => string): AiFold {
+  const open = linkedSignal(() => key ? aiDisclosureRemembered(key()) : false);
+  return {
+    open,
+    toggle: () => {
+      const next = !open();
+      open.set(next);
+      if (key) {
+        aiDisclosureRemember(key(), next);
+      }
+      return next;
+    }
+  };
 }
 
 const REVEAL_GAP = 12;
@@ -79,26 +99,19 @@ export class AiDisclosureComponent {
 
   summary = input.required<string>();
 
-  variant = input<'details' | 'section' | 'divided'>('section');
-
-  key = input<string>('');
+  variant = input<'section' | 'divided'>('section');
 
   private host = inject(ElementRef<HTMLElement>);
 
-  private toggledOpen = signal<boolean | null>(null);
+  private fold = aiFold();
 
-  open = computed(() => this.toggledOpen() ?? aiDisclosureRemembered(this.key()));
+  open = this.fold.open;
 
-  classes = computed(() => 'tb-disc ' + (this.variant() === 'details' ? 'tb-disc-details'
-    : this.variant() === 'divided' ? 'tb-disc-section tb-disc-divided' : 'tb-disc-section'));
+  classes = computed(() => 'tb-disc tb-disc-section' + (this.variant() === 'divided' ? ' tb-disc-divided' : ''));
 
   toggled(open: boolean): void {
-    if (open !== this.open()) {
-      this.toggledOpen.set(open);
-      aiDisclosureRemember(this.key(), open);
-      if (open) {
-        aiRevealOpened(this.host.nativeElement);
-      }
+    if (open !== this.open() && this.fold.toggle()) {
+      aiRevealOpened(this.host.nativeElement);
     }
   }
 }

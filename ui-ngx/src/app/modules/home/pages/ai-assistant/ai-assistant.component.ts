@@ -72,6 +72,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   @ViewChild(AiChatComponent) chat: AiChatComponent;
   @ViewChild(SolutionChatComponent) solutionChat: SolutionChatComponent;
   @ViewChild('searchInput') searchInput: ElementRef<HTMLInputElement>;
+  @ViewChild('chatList') chatList: ElementRef<HTMLElement>;
 
   readonly toastTarget = 'aiAssistantPage';
 
@@ -210,6 +211,20 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       });
     }
   });
+
+  private listEdgesEffect = effect(() => {
+    this.groups();
+    setTimeout(() => this.listEdges());
+  });
+
+  listEdges(): void {
+    const list = this.chatList?.nativeElement;
+    if (!list) {
+      return;
+    }
+    list.classList.toggle('scrolled', list.scrollTop > 1);
+    list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+  }
 
   private leaveGetStarted = effect(() => {
     if (this.chatId() || this.solutionId()) {

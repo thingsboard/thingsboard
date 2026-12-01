@@ -1,19 +1,24 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, computed, EventEmitter, inject, input, Output, Renderer2, signal, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, EventEmitter, inject, input, Output, Renderer2, signal, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { AiQuestion, AiQuestionAnswer } from '@shared/models/solution-creator.models';
+import { AiQuestion, AiQuestionAnswer, AiQuestionKind } from '@shared/models/solution-creator.models';
 import { TbPopoverService } from '@shared/components/popover.service';
-import { ColorPickerPanelComponent } from '@shared/components/color-picker/color-picker-panel.component';
-import tinycolor from 'tinycolor2';
+import {
+  aiColorOf,
+  aiIsFree,
+  aiIsNumber,
+  aiKindOf,
+  aiLocale,
+  aiNumberReady,
+  aiSayNumber
+} from '@home/components/ai/ai-question.models';
+import { aiColorAnswer, aiColorReady } from '@home/components/ai/ai-color-field.component';
+import { AiDatePanelComponent, AiPickedDay } from '@home/components/ai/ai-date-panel.component';
+
+export { aiColorOf } from '@home/components/ai/ai-question.models';
 
 const MULTI_SEPARATOR = ', ';
-
-const HEX_COLOR = /#[0-9a-f]{6}(?![0-9a-z])|#[0-9a-f]{3}(?![0-9a-z])/i;
-
-export function aiColorOf(text: string | undefined): string | null {
-  return text?.match(HEX_COLOR)?.[0] ?? null;
-}
 
 export function aiAnswersText(answers: AiQuestionAnswer[]): string {
   return answers.map(item => item.question.question.trim() + ' ' + item.answer.trim()).join('\n');
@@ -56,6 +61,7 @@ function recommendedOf(question: AiQuestion): string[] {
 @Component({
   selector: 'tb-ai-question',
   templateUrl: './ai-question.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class AiQuestionComponent {
@@ -74,10 +80,13 @@ export class AiQuestionComponent {
   private viewContainerRef = inject(ViewContainerRef);
 
   colorOf = aiColorOf;
+  isFree = aiIsFree;
 
   at = signal(0);
   move = signal<'next' | 'back' | null>(null);
+  dayOpen = signal<string | null>(null);
   private picked = signal<Record<string, string>>({});
+  private days: Record<string, AiPickedDay> = {};
   private chosen = signal<Record<string, string[]>>({});
   private typed = signal<Record<string, string>>({});
 
@@ -89,11 +98,11 @@ export class AiQuestionComponent {
     if (picked !== undefined) {
       return picked;
     }
-    return this.isFree(question) ? '' : this.defaultOf(question);
+    return this.isFree(question) || question.date ? '' : this.defaultOf(question);
   }
 
-  isFree(question: AiQuestion): boolean {
-    return !question.options?.length;
+  kind(question: AiQuestion): AiQuestionKind {
+    return aiKindOf(question);
   }
 
   isChosen(question: AiQuestion, label: string): boolean {
@@ -116,18 +125,94 @@ export class AiQuestionComponent {
   }
 
   otherText(question: AiQuestion): string {
-    return this.typed()[question.id] ?? '';
+    const typed = this.typed()[question.id];
+    if (typed !== undefined) {
+      return typed;
+    }
+    const suggested = aiIsNumber(question) ? question.number?.suggested : undefined;
+    return suggested !== undefined && suggested !== null ? aiSayNumber(suggested) : '';
+  }
+
+  otherLabel(question: AiQuestion): string {
+    return question.other?.label || this.translate.instant(this.isFree(question) ? 'ai-assistant.question.your-answer'
+      : question.date ? 'ai-assistant.question.another-day' : 'ai-assistant.question.other');
+  }
+
+  colorValue(question: AiQuestion): string {
+    const picked = this.picked()[question.id];
+    return picked === null || aiIsFree(question) ? this.typed()[question.id] ?? '' : picked ?? this.defaultOf(question);
+  }
+
+  setColor(question: AiQuestion, value: string): void {
+    if (question.options.some(option => option.label === value)) {
+      this.pick(question, value);
+    } else {
+      this.picked.update(values => ({...values, [question.id]: null}));
+      this.typed.update(values => ({...values, [question.id]: value}));
+    }
+  }
+
+  setTyped(question: AiQuestion, value: string): void {
+    this.pickOther(question);
+    this.typed.update(values => ({...values, [question.id]: value}));
+  }
+
+  openDay(question: AiQuestion, chip: HTMLElement): void {
+    if (this.disabled()) {
+      return;
+    }
+    if (this.popoverService.hasPopover(chip)) {
+      this.popoverService.hidePopover(chip);
+      return;
+    }
+    const today = new Date();
+    const chosen = this.days[question.id];
+    const popover = this.popoverService.displayPopover({
+      trigger: chip,
+      renderer: this.renderer,
+      hostView: this.viewContainerRef,
+      componentType: AiDatePanelComponent,
+      preferredPlacement: ['bottomLeft', 'bottom', 'topLeft', 'top'],
+      context: {
+        selected: chosen?.date ?? new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
+        time: chosen?.time ?? '9:00'
+      },
+      showCloseButton: false,
+      popoverContentStyle: {padding: '8px 12px 12px'},
+      isModal: true
+    });
+    this.dayOpen.set(question.id);
+    popover.tbHideStart.subscribe(() => this.dayOpen.set(null));
+    popover.tbComponentRef.instance.popover = popover;
+    popover.tbComponentRef.instance.applied.subscribe((day: AiPickedDay) => {
+      this.days[question.id] = day;
+      this.picked.update(values => ({...values, [question.id]: null}));
+      this.typed.update(values => ({...values, [question.id]:
+        `${day.date.toLocaleDateString(this.locale(), {weekday: 'long', day: 'numeric', month: 'short'})}, ${day.time}`}));
+      popover.hide();
+      chip.focus();
+    });
+  }
+
+  private locale(): string {
+    return aiLocale(this.translate.currentLang);
   }
 
   ready(question: AiQuestion): boolean {
     if (question.multiple && !this.isFree(question)) {
       return true;
     }
+    if (aiKindOf(question) === 'color') {
+      return aiColorReady(question, this.colorValue(question));
+    }
+    if (this.isOther(question) && aiIsNumber(question)) {
+      return aiNumberReady(this.otherText(question), this.locale());
+    }
     return this.isOther(question) ? !!this.otherText(question).trim() : !!this.valueOf(question);
   }
 
   sheet = computed(() => this.questions().length > 1 && this.questions().every(question =>
-    !question.multiple && !this.isFree(question) && (this.isChipRow(question) || question.options.length <= 3)));
+    !question.multiple && !aiIsFree(question) && (aiKindOf(question) === 'chips' || aiKindOf(question) === 'color' || question.options.length <= 3)));
 
   allReady = computed(() => this.questions().every(question => this.ready(question)));
 
@@ -137,11 +222,6 @@ export class AiQuestionComponent {
     }
   }
 
-  isChipRow(question: AiQuestion): boolean {
-    return !question.multiple && question.options.length >= 2 && question.options.length <= (this.isColor(question) ? 6 : 4)
-      && question.options.every(option => option.label.length <= 24);
-  }
-
   chosenHint(question: AiQuestion): string | undefined {
     const value = this.valueOf(question);
     return question.options.find(option => option.label === value)?.hint;
@@ -149,50 +229,6 @@ export class AiQuestionComponent {
 
   pick(question: AiQuestion, label: string): void {
     this.picked.update(values => ({...values, [question.id]: label}));
-  }
-
-  isColor(question: AiQuestion): boolean {
-    return !question.multiple && !question.secret
-      && (!!question.color || (!!question.options?.length && question.options.every(option => !!aiColorOf(option.label))));
-  }
-
-  pickColor(question: AiQuestion, trigger: HTMLElement): void {
-    if (this.disabled()) {
-      return;
-    }
-    if (this.popoverService.hasPopover(trigger)) {
-      this.popoverService.hidePopover(trigger);
-      return;
-    }
-    const current = aiColorOf(this.isOther(question) ? this.otherText(question) : this.valueOf(question)) ?? '#305680';
-    const popover = this.popoverService.displayPopover({
-      trigger,
-      renderer: this.renderer,
-      hostView: this.viewContainerRef,
-      componentType: ColorPickerPanelComponent,
-      preferredPlacement: ['bottomLeft', 'bottom', 'topLeft', 'top'],
-      context: {color: current, disableAlpha: true, colorCancelButton: true},
-      showCloseButton: false,
-      popoverContentStyle: {padding: '12px 4px 12px 12px'},
-      isModal: true
-    });
-    popover.tbComponentRef.instance.popover = popover;
-    popover.tbComponentRef.instance.colorSelected.subscribe((color: string) => {
-      popover.hide();
-      const hex = tinycolor(color).toHexString();
-      if (!question.options?.length) {
-        this.typed.update(values => ({...values, [question.id]: hex}));
-        return;
-      }
-      const option = question.options.find(item => aiColorOf(item.label)?.toLowerCase() === hex);
-      if (option) {
-        this.pick(question, option.label);
-      } else {
-        this.picked.update(values => ({...values, [question.id]: null}));
-        this.typed.update(values => ({...values, [question.id]: hex}));
-      }
-    });
-    popover.tbComponentRef.instance.colorCancelDialog.subscribe(() => popover.hide());
   }
 
   pickOther(question: AiQuestion): void {
@@ -273,6 +309,13 @@ export class AiQuestionComponent {
         values.push(typed);
       }
       return values.length ? values.join(MULTI_SEPARATOR) : this.translate.instant('ai-assistant.question.none');
+    }
+    if (aiKindOf(question) === 'color') {
+      return aiColorAnswer(question, this.colorValue(question));
+    }
+    if (this.isOther(question) && aiIsNumber(question)) {
+      const value = this.otherText(question).trim();
+      return value && question.number?.unit ? `${value} ${question.number.unit}` : value;
     }
     return this.isOther(question) ? this.otherText(question).trim() : this.valueOf(question);
   }

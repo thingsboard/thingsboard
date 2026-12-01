@@ -225,7 +225,7 @@
 .rq-hfield { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 16px; border-radius: var(--tb-widget-radius); background: var(--tb-surface); box-shadow: var(--tb-widget-shadow); transition: box-shadow .2s ease; }
 .rq-hfield .rq-pre { flex: none; width: 18px; font-size: 20px; line-height: 24px; color: var(--ai-action); }
 .rq-hfield .rq-typing { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font: 400 16px/24px var(--tb-font); color: var(--tb-ink); text-align: left; }
-.rq-hkey { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 22px; height: 22px; margin-right: 8px; padding: 0 6px; border: 1px solid var(--tb-line); border-radius: 6px; font: 500 12px/1 var(--tb-font); color: var(--tb-ink-54); }
+.rq-hkey { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; height: 20px; margin-right: 8px; padding: 0 5px; border: 1px solid var(--tb-line); border-bottom-width: 2px; border-radius: 5px; background: var(--chat-key, #f6f7f9); color: var(--tb-ink-76); font: 500 11px/1 var(--tb-font); letter-spacing: .2px; white-space: nowrap; }
 .rq-hfield .rq-send { display: none; align-self: center; width: 32px; height: 32px; }
 .rq-hrow.typing .rq-hfield { box-shadow: 0 0 0 2px var(--ai-focus), 0 8px 24px var(--ai-focus-shadow); }
 .rq-hrow.typing .rq-hfield .rq-pre { color: var(--ai-focus); }
