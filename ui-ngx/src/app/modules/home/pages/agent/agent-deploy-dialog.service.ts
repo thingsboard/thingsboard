@@ -32,7 +32,7 @@ export class AgentDeployDialogService {
     return this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
       AgentAppInstallWizardComponent, {
         disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: {
           mode: 'install',
           selectAgent: true,

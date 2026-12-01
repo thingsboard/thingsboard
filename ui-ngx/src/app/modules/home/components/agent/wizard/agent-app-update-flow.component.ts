@@ -244,7 +244,7 @@ export class AgentAppUpdateFlowComponent extends PageComponent implements OnInit
     this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
       AgentAppProfileWizardComponent, {
         disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: { profile: this.profileForCompare }
       }).afterClosed().subscribe(saved => {
         if (saved) {

@@ -170,7 +170,7 @@ export class AgentProfileWizardComponent implements OnInit {
     this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
       AgentAppProfileWizardComponent, {
         disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: { lockedAppType: this.lockedAppType }
       }
     ).afterClosed().subscribe(saved => {

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, DestroyRef, ElementRef, EventEmitter, HostBinding, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -59,7 +59,10 @@ import { EdgeTemplateCompatibilityService } from '@home/pages/agent/util/edge-te
   selector: 'tb-agent-app-install-flow',
   templateUrl: './agent-app-install-flow.component.html',
   styleUrls: ['./agent-app-install-flow.component.scss'],
-  standalone: false
+  standalone: false,
+  host: {
+    '[class.tb-embedded]': 'embedded'
+  }
 })
 export class AgentAppInstallFlowComponent extends PageComponent implements OnInit {
 
@@ -69,7 +72,6 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
   @Input() lockedRelatedEntity: EntityId | null = null;
   @Input() navigateToAgentOnFinish = false;
   @Input() selectAgent = false;
-  @HostBinding('class.tb-embedded')
   @Input() embedded = false;
   @Input() showBack = false;
   @Input() stepperOrientation: Observable<StepperOrientation>;
@@ -416,7 +418,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
     this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
       AgentAppProfileWizardComponent, {
         disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: { lockedAppType: appType, presetName }
       }).afterClosed().subscribe(saved => {
         if (saved) {
@@ -435,7 +437,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
     this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
       AgentAppProfileWizardComponent, {
         disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: { profile: this.selectedProfile }
       }).afterClosed().subscribe(saved => {
         if (saved) {

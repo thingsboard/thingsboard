@@ -221,7 +221,7 @@ export class EdgeComponent extends GroupEntityComponent<EdgeInfo> {
       this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
         AgentAppInstallWizardComponent, {
           disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: {
             agentId: full.agentId?.id,
             agent: null,
