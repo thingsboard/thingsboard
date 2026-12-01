@@ -6,7 +6,8 @@
 
 -->
 <form class="tb-add-widget-dialog" [formGroup]="widgetFormGroup">
-  <button type="submit" disabled hidden aria-hidden="true"></button>
+  <!-- Disabled default button: stops Enter in a field from submitting the form -->
+  <button type="submit" disabled hidden></button>
   <mat-toolbar color="tb-primary" class="tb-bottom-border">
     <div class="tb-add-widget-toolbar">
       <h2>{{'widget.add' | translate}}:</h2>
