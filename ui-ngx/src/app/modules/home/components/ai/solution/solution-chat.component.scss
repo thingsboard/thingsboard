@@ -666,13 +666,9 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
 
 .sol-feats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
   align-items: start;
-
-  @media (max-width: 860px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   @media (max-width: 480px) {
     grid-template-columns: minmax(0, 1fr);
@@ -680,23 +676,28 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
 }
 
 .sol-feat {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
   min-width: 0;
 
   > .mat-icon {
-    flex: none;
+    box-sizing: content-box;
     font-size: 20px;
     width: 20px;
     height: 20px;
-    line-height: 16px;
-    margin-top: 1px;
-    color: var(--k-grey);
+    line-height: 20px;
+    margin-top: -6px;
+    padding: 6px;
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--tb-ink) 5%, transparent);
+    color: var(--tb-ink-76);
   }
 
   > div {
     display: grid;
-    gap: 2px;
+    gap: 4px;
     align-content: start;
     min-width: 0;
   }

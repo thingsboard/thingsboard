@@ -348,6 +348,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   get recordName(): string {
     const name = this.review?.name;
+    if (this.review?.entityType === 'WHITE_LABELING' && (name === 'GENERAL' || name === 'LOGIN')) {
+      return this.translate.instant('ai-assistant.review.white-labeling-target.' + name);
+    }
     const template = this.review?.entityType === 'MAIL_TEMPLATE' && name ? mailTemplateTranslations.get(name as MailTemplate) : undefined;
     return template ? this.translate.instant(template) : name;
   }

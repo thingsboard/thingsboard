@@ -139,6 +139,24 @@
         }
         <ng-container *ngTemplateOutlet="otherColorTile; context: {$implicit: step}"></ng-container>
       </div>
+      @if (isOther(step)) {
+        <div class="k-hexf">
+          <span class="k-hexf-f">
+            <span class="k-hexf-hash" aria-hidden="true">#</span>
+            <input #hexInput class="k-hex-in" type="text" maxlength="7" placeholder="00897B" spellcheck="false" autocomplete="off"
+                   [value]="hexDigits(step)" [disabled]="disabled()" [attr.aria-invalid]="hexWrong()[step.id] ? 'true' : null"
+                   [attr.aria-label]="'ai-assistant.question.hex-label' | translate: {question: step.question, label: ('ai-assistant.question.other-color-short' | translate)}"
+                   (input)="typeHex(step, hexInput)" (blur)="checkHex(step, hexInput)" (keydown.enter)="hexEnter(step, $event, hexInput)">
+            <button mat-icon-button type="button" [disabled]="disabled()"
+                    [matTooltip]="'ai-assistant.question.pick-color' | translate" matTooltipPosition="above"
+                    [attr.aria-label]="'ai-assistant.question.pick-color' | translate"
+                    (click)="openColorPicker(step, $any($event.currentTarget), hexInput)"><mat-icon>colorize</mat-icon></button>
+          </span>
+        </div>
+        @if (hexWrong()[step.id]) {
+          <p class="k-opterr row" role="alert">{{ 'ai-assistant.question.hex-error' | translate }}</p>
+        }
+      }
     } @else if (step.date) {
       <div class="k-optrow" role="radiogroup" [attr.aria-label]="step.question">
         @for (option of step.options; track option.label) {
@@ -256,11 +274,14 @@
 </ng-template>
 
 <ng-template #otherColorTile let-step>
-  <button #otherColor type="button" role="radio" class="k-colour" [attr.aria-checked]="isOther(step) && !!colorOf(otherText(step))"
-          [disabled]="disabled()" (click)="pickColor(step, otherColor)">
-    @if (isOther(step) && colorOf(otherText(step)); as color) {
+  <button type="button" role="radio" class="k-colour" [attr.aria-checked]="isOther(step)"
+          [disabled]="disabled()" (click)="openHex(step, undefined)">
+    @if (isOther(step) && hexOf(otherText(step)); as color) {
       <span class="k-sw" [style.background]="color" aria-hidden="true"></span>
-      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color-short' | translate }}</b><small>{{ color.toUpperCase() }}</small></span>
+      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color-short' | translate }}</b><small>{{ color }}</small></span>
+    } @else if (isOther(step)) {
+      <span class="k-sw other" aria-hidden="true"><mat-icon class="tb-mat-16">palette</mat-icon></span>
+      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color-short' | translate }}</b></span>
     } @else {
       <span class="k-sw other" aria-hidden="true"><mat-icon class="tb-mat-16">palette</mat-icon></span>
       <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color' | translate }}</b></span>

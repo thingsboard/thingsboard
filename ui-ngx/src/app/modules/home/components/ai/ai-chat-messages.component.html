@@ -337,7 +337,7 @@
       <button type="button" class="k-iconbtn" (click)="toDockCard()"
               [matTooltip]="(dock.kind === 'hand' ? 'ai-assistant.dock.to-hand' : 'ai-assistant.dock.to-plan') | translate" matTooltipPosition="above"
               [attr.aria-label]="(dock.kind === 'hand' ? 'ai-assistant.dock.to-hand' : 'ai-assistant.dock.to-plan') | translate">
-        <mat-icon class="tb-mat-18" aria-hidden="true">arrow_upward</mat-icon>
+        <mat-icon class="tb-mat-18" aria-hidden="true">{{ dockBelow ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
       </button>
     </div>
   </div>

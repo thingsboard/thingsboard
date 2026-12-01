@@ -40,10 +40,13 @@
       position: relative;
 
       > .mat-icon {
-        width: 16px;
-        height: 16px;
-        font-size: 16px;
-        line-height: 16px;
+        display: inline-flex;
+        justify-content: center;
+        width: 20px;
+        height: 22px;
+        font-size: 22px;
+        line-height: 22px;
+        overflow: visible;
         color: inherit;
       }
     }
@@ -51,15 +54,16 @@
 
   .k-mark-bolt {
     position: absolute;
-    right: 1px;
-    bottom: -3px;
+    right: -5px;
+    bottom: -2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 12px;
-    height: 12px;
-    border-radius: 6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
     background: var(--tb-surface);
+    box-shadow: 0 0 0 1.5px var(--tb-surface);
     color: var(--tb-ok);
 
     > .mat-icon {

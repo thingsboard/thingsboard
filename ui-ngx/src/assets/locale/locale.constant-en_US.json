@@ -718,7 +718,10 @@
             "another-day": "Another day",
             "hide": "Hide",
             "show": "Show",
-            "other-color-short": "Other color"
+            "other-color-short": "Other color",
+            "hex-label": "{{question}} · {{label}}, as a hex",
+            "hex-error": "A hex has three or six digits, 0–9 and A–F, such as 00897B.",
+            "pick-color": "Pick with the color picker"
         },
         "ai-assistant": "AI Assistant",
         "configure-with-ai": "Configure with AI",
@@ -3049,6 +3052,10 @@
                 "NOTIFICATION": "Notification",
                 "NOTIFICATION_SETTINGS": "Notification delivery",
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
+            },
+            "white-labeling-target": {
+                "GENERAL": "Platform",
+                "LOGIN": "Login page"
             }
         },
         "record": {

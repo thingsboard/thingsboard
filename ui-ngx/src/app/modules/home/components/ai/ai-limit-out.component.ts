@@ -63,7 +63,7 @@ export class AiLimitOutComponent {
   readonly noticeText = computed(() => {
     const limit = this.platformLimit();
     const title = this.view().title;
-    return limit.limit ? this.say('notice-count', {title, limit: limit.limit}) : this.say('notice', {title});
+    return limit.limit ? this.say('notice-count', {title, limit: this.count(limit.limit)}) : this.say('notice', {title});
   });
 
   constructor() {
@@ -85,6 +85,10 @@ export class AiLimitOutComponent {
     });
   }
 
+  private count(value: number): string {
+    return value.toLocaleString(this.translate.currentLang?.replace('_', '-') || undefined);
+  }
+
   private viewOf(limit: AiPlatformLimit): LimitView {
     const tenantAdmin = this.user?.authority === Authority.TENANT_ADMIN;
     const sysAdmin = this.user?.authority === Authority.SYS_ADMIN;
@@ -98,7 +102,7 @@ export class AiLimitOutComponent {
         title: this.say('entity-title', {entities: this.entities(entityType)}),
         text: customer
           ? this.say('tenant-text-plain', {entities: this.entities(entityType).toLowerCase()})
-          : this.say('tenant-text', {limit: limit.limit, entities: this.entities(entityType).toLowerCase()}),
+          : this.say('tenant-text', {limit: this.count(limit.limit), entities: this.entities(entityType).toLowerCase()}),
         action: 'request',
         usage: tenantAdmin,
         requestLabel: 'ai-assistant.limit-out.request',

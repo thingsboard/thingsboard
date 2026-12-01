@@ -136,11 +136,11 @@
   <div #composer class="ai-chat-composer">
     @if (pill(); as current) {
       <button type="button" class="k-pill" [class.new]="current.mode !== 'work'"
-              [matTooltip]="current.label" matTooltipPosition="above"
-              [attr.aria-label]="current.mode === 'card' ? ('ai-assistant.go-to-card' | translate: {label: current.label}) : ('ai-assistant.go-to-end' | translate)"
+              [matTooltip]="current.mode === 'card' && dockShown() ? ('ai-assistant.go-to-end' | translate) : current.label" matTooltipPosition="above"
+              [attr.aria-label]="current.mode === 'card' && !dockShown() ? ('ai-assistant.go-to-card' | translate: {label: current.label}) : ('ai-assistant.go-to-end' | translate)"
               (click)="goToEnd(chatArea)">
         @if (current.mode === 'card') {
-          <mat-icon class="tb-mat-18">arrow_downward</mat-icon>{{ current.label }}
+          <mat-icon class="tb-mat-18">arrow_downward</mat-icon>@if (!dockShown()) {{{ current.label }}}
         } @else if (current.mode === 'new') {
           <mat-icon class="tb-mat-18">arrow_downward</mat-icon>{{ current.count }}
         } @else if (dockShown()) {

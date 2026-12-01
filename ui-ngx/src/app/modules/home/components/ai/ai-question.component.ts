@@ -112,6 +112,7 @@ export class AiQuestionComponent {
   @Output() skip = new EventEmitter<AiQuestionAnswer[]>();
 
   private translate = inject(TranslateService);
+  private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
   private popoverService = inject(TbPopoverService);
   private renderer = inject(Renderer2);
   private viewContainerRef = inject(ViewContainerRef);
@@ -122,6 +123,7 @@ export class AiQuestionComponent {
   move = signal<'next' | 'back' | null>(null);
   private picked = signal<Record<string, string>>({});
   shownSecret = signal<string | null>(null);
+  hexWrong = signal<Record<string, boolean>>({});
   calendar = signal<AiCalendarState | null>(null);
   @ViewChild('calPop') calPop?: ElementRef<HTMLElement>;
   private calTrigger: HTMLElement | null = null;
@@ -396,6 +398,9 @@ export class AiQuestionComponent {
     if (question.multiple && !this.isFree(question)) {
       return true;
     }
+    if (this.isOther(question) && this.isColor(question)) {
+      return !!this.hexOf(this.otherText(question));
+    }
     return this.isOther(question) ? !!this.otherText(question).trim() : !!this.valueOf(question);
   }
 
@@ -429,7 +434,57 @@ export class AiQuestionComponent {
       && (!!question.color || (!!question.options?.length && question.options.every(option => !!aiColorOf(option.label))));
   }
 
-  pickColor(question: AiQuestion, trigger: HTMLElement): void {
+  hexOf(text: string | undefined): string | null {
+    const digits = (text ?? '').trim().replace(/^#/, '');
+    if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(digits)) {
+      return null;
+    }
+    const full = digits.length === 3 ? digits.split('').map(digit => digit + digit).join('') : digits;
+    return '#' + full.toUpperCase();
+  }
+
+  hexDigits(question: AiQuestion): string {
+    return this.otherText(question).replace(/^#/, '');
+  }
+
+  openHex(question: AiQuestion, field: HTMLInputElement | undefined): void {
+    if (this.disabled()) {
+      return;
+    }
+    if (!this.isOther(question)) {
+      this.picked.update(values => ({...values, [question.id]: null}));
+    }
+    setTimeout(() => (field ?? this.elementRef.nativeElement.querySelector<HTMLInputElement>('.k-hex-in'))?.focus());
+  }
+
+  typeHex(question: AiQuestion, field: HTMLInputElement): void {
+    if (field.value.startsWith('#')) {
+      field.value = field.value.slice(1);
+    }
+    this.pickOther(question);
+    this.typed.update(values => ({...values, [question.id]: field.value.trim()}));
+    if (this.hexOf(field.value)) {
+      this.hexWrong.update(values => ({...values, [question.id]: false}));
+    }
+  }
+
+  checkHex(question: AiQuestion, field: HTMLInputElement): void {
+    this.hexWrong.update(values => ({...values, [question.id]: !!field.value.trim() && !this.hexOf(field.value)}));
+  }
+
+  hexEnter(question: AiQuestion, event: Event, field: HTMLInputElement): void {
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
+    event.preventDefault();
+    if (this.hexOf(field.value)) {
+      this.onEnter(event);
+    } else {
+      this.hexWrong.update(values => ({...values, [question.id]: true}));
+    }
+  }
+
+  openColorPicker(question: AiQuestion, trigger: HTMLElement, field: HTMLInputElement): void {
     if (this.disabled()) {
       return;
     }
@@ -437,14 +492,13 @@ export class AiQuestionComponent {
       this.popoverService.hidePopover(trigger);
       return;
     }
-    const current = aiColorOf(this.isOther(question) ? this.otherText(question) : this.valueOf(question)) ?? '#305680';
     const popover = this.popoverService.displayPopover({
       trigger,
       renderer: this.renderer,
       hostView: this.viewContainerRef,
       componentType: ColorPickerPanelComponent,
       preferredPlacement: ['bottomLeft', 'bottom', 'topLeft', 'top'],
-      context: {color: current, disableAlpha: true, colorCancelButton: true},
+      context: {color: this.hexOf(this.otherText(question)) ?? '#305680', disableAlpha: true, colorCancelButton: true},
       showCloseButton: false,
       popoverContentStyle: {padding: '12px 4px 12px 12px'},
       isModal: true
@@ -452,18 +506,8 @@ export class AiQuestionComponent {
     popover.tbComponentRef.instance.popover = popover;
     popover.tbComponentRef.instance.colorSelected.subscribe((color: string) => {
       popover.hide();
-      const hex = tinycolor(color).toHexString();
-      if (!question.options?.length) {
-        this.typed.update(values => ({...values, [question.id]: hex}));
-        return;
-      }
-      const option = question.options.find(item => aiColorOf(item.label)?.toLowerCase() === hex);
-      if (option) {
-        this.pick(question, option.label);
-      } else {
-        this.picked.update(values => ({...values, [question.id]: null}));
-        this.typed.update(values => ({...values, [question.id]: hex}));
-      }
+      field.value = tinycolor(color).toHex().toUpperCase();
+      this.typeHex(question, field);
     });
     popover.tbComponentRef.instance.colorCancelDialog.subscribe(() => popover.hide());
   }
@@ -550,6 +594,9 @@ export class AiQuestionComponent {
     if (this.isOther(question) && this.isNumber(question)) {
       const value = this.otherText(question).trim();
       return value && question.number?.unit ? `${value} ${question.number.unit}` : value;
+    }
+    if (this.isOther(question) && this.isColor(question)) {
+      return this.hexOf(this.otherText(question)) ?? '';
     }
     return this.isOther(question) ? this.otherText(question).trim() : this.valueOf(question);
   }

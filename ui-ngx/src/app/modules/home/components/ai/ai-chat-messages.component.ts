@@ -132,6 +132,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   dock: AiDockRow | null = null;
   private madeUrls = new Map<string, Observable<string | null>>();
   dockVisible = false;
+  dockBelow = false;
   private dockScroller: HTMLElement | null = null;
   private readonly placeDockOnScroll = () => this.placeDock();
   @Output() retry = new EventEmitter<void>();
@@ -1133,13 +1134,19 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   private placeDock(): void {
     let visible = false;
+    let below = this.dockBelow;
     if (this.dock && !this.slotTaken) {
       const card = this.elementRef.nativeElement.querySelector<HTMLElement>(`[data-dock="${this.dock.index}"]`);
       if (card) {
         const box = this.scroller.getBoundingClientRect();
         const rect = card.getBoundingClientRect();
         visible = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) <= 40;
+        below = rect.top >= box.bottom - 40;
       }
+    }
+    if (below !== this.dockBelow) {
+      this.dockBelow = below;
+      this.cd.markForCheck();
     }
     if (visible !== this.dockVisible) {
       this.dockVisible = visible;
