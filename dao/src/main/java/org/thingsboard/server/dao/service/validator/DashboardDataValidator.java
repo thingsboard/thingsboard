@@ -43,7 +43,6 @@ public class DashboardDataValidator extends DataValidator<Dashboard> {
         fillTenantOwner(dashboard);
     }
 
-    // BaseDashboardProcessor repeats this rule before comparing an edge update with the stored dashboard.
     public static void fillTenantOwner(Dashboard dashboard) {
         if (dashboard.getCustomerId() == null) {
             dashboard.setCustomerId(new CustomerId(NULL_UUID));
