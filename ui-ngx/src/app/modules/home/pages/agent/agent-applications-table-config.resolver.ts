@@ -350,7 +350,7 @@ export class AgentApplicationsTableConfigResolver {
       this.dialog.open<AgentAppDeleteDialogComponent, AgentAppDeleteDialogData, AgentAppEvent | null>(
         AgentAppDeleteDialogComponent, {
           disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: {
             application: app,
             agentName: this.agent?.name,

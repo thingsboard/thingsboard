@@ -676,7 +676,7 @@ export class AgentApplicationComponent extends EntityComponent<AgentApplicationI
           mergeMap(composeDownStep => this.dialog.open<AgentAppDeleteDialogComponent, AgentAppDeleteDialogData, AgentAppEvent | null>(
             AgentAppDeleteDialogComponent, {
               disableClose: false,
-              panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+              panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
               data: { application: full, composeDownStep }
             }
           ).afterClosed().pipe(map(event => ({ full, event }))))

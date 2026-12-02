@@ -16,7 +16,7 @@ tb-agent-compose-editor {
 
   .yaml-editor-ace {
     padding: 0;
-    height: clamp(220px, calc(85vh - 280px), 520px);
+    height: clamp(220px, calc(75vh - 240px), 520px);
     overflow: hidden;
     overscroll-behavior: contain;
     .ace_editor {

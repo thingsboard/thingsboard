@@ -8,7 +8,7 @@ tb-agent-compose-diff {
   .diff-viewer {
     position: relative;
     overflow: hidden;
-    height: clamp(220px, calc(85vh - 280px), 520px);
+    height: clamp(220px, calc(75vh - 240px), 520px);
     width: 100%;
 
     .acediff__wrap {
