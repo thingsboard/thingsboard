@@ -2582,6 +2582,9 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
 }
 
 .k-optbody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
   b {
     display: block;
     font-size: 15px;
