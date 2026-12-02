@@ -91,10 +91,14 @@ export abstract class BasicWidgetConfigComponent extends PageComponent implement
 
   ngAfterViewInit(): void {
     if (!this.validateConfig()) {
-      setTimeout(() => {
-          this.onConfigChanged(this.prepareOutputConfig(this.configForm().getRawValue()));
-      }, 0);
+      this.emitConfigChangedDeferred();
     }
+  }
+
+  protected emitConfigChangedDeferred() {
+    setTimeout(() => {
+      this.onConfigChanged(this.prepareOutputConfig(this.configForm().getRawValue()));
+    }, 0);
   }
 
   protected setupConfig(widgetConfig: WidgetConfigComponentData) {

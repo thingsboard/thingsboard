@@ -10,7 +10,8 @@ import {
   Font
 } from '@shared/models/widget-settings.models';
 import { WidgetConfigComponentData } from '@home/models/widget-component.models';
-import { Datasource, DatasourceType } from '@shared/models/widget.models';
+import { DatasourceType } from '@shared/models/widget.models';
+import { AlarmSearchStatus } from '@shared/models/alarm.models';
 import { DataKeyType } from '@shared/models/telemetry/telemetry.models';
 import { UtilsService } from '@core/services/utils.service';
 
@@ -116,19 +117,22 @@ export const countDefaultSettings = (alarmElseEntity: boolean): CountWidgetSetti
   chevronColor: 'rgba(0, 0, 0, 0.38)'
 });
 
-export const normalizeCountWidgetDatasource = (configData: WidgetConfigComponentData, type: DatasourceType, utils: UtilsService,
-                                                 onNormalize?: (datasource: Datasource) => void): void => {
+export const normalizeCountWidgetDatasource = (configData: WidgetConfigComponentData, type: DatasourceType.alarmCount | DatasourceType.entityCount,
+                                               utils: UtilsService, force = false): boolean => {
   let datasources = configData.config.datasources;
   if (!datasources || !datasources.length) {
     datasources = [{}];
     configData.config.datasources = datasources;
   }
-  if (datasources[0].type !== type) {
-    datasources[0].type = type;
-    delete datasources[0].name;
-    datasources[0].dataKeys = [utils.createKey({name: 'count'}, DataKeyType.count)];
-    if (onNormalize) {
-      onNormalize(datasources[0]);
-    }
+  const datasource = datasources[0];
+  if (!force && datasource.type === type) {
+    return false;
   }
+  datasource.type = type;
+  delete datasource.name;
+  datasource.dataKeys = [utils.createKey({name: 'count'}, DataKeyType.count)];
+  if (type === DatasourceType.alarmCount) {
+    datasource.alarmFilterConfig = {statusList: [AlarmSearchStatus.ACTIVE]};
+  }
+  return true;
 };
