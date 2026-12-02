@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { Component, computed, effect, ElementRef, inject, NgZone, signal, untracked, ViewChild } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
@@ -23,7 +24,8 @@ import { AiAssistantContextService } from '@home/components/ai/ai-assistant-cont
     '(window:resize)': 'fit()',
     '(click)': 'onClick($event)',
     '(keydown.escape)': '$event.stopPropagation()'
-  }
+  },
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class AiAssistantPanelComponent {
 
@@ -36,6 +38,10 @@ export class AiAssistantPanelComponent {
   private zone = inject(NgZone);
 
   private static readonly PAGE_REFLOW_MS = 50;
+
+  private static readonly COMPOSE_DELAY_MS = 60;
+
+  private static readonly CLOSE_PAST = 72;
 
   resizing = signal(false);
 
@@ -96,6 +102,11 @@ export class AiAssistantPanelComponent {
   private openEffect = effect(() => {
     if (this.panelService.open()) {
       untracked(() => {
+        if (this.panelService.composesFresh()) {
+          this.chatId.set(undefined);
+          this.chats.load().subscribe();
+          return;
+        }
         const carried = this.panelService.hasCarriedChat();
         if (!carried) {
           this.dropChatFromOtherContext();
@@ -110,6 +121,18 @@ export class AiAssistantPanelComponent {
           }
           this.selectLastChat();
         });
+      });
+    }
+  });
+
+  private composeEffect = effect(() => {
+    if (this.panelService.composed() && this.panelService.open()) {
+      untracked(() => {
+        const composed = this.panelService.takeComposed();
+        if (composed.fresh) {
+          this.chatId.set(undefined);
+        }
+        setTimeout(() => this.chat?.composeText(composed.text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
       });
     }
   });
@@ -211,6 +234,7 @@ export class AiAssistantPanelComponent {
     this.room.set(host.parentElement?.clientWidth ?? window.innerWidth);
     const widest = this.widest();
     let current = startWidth;
+    let closing = false;
     let frame = 0;
     let pageTimer: ReturnType<typeof setTimeout> | undefined;
     let pageAt = 0;
@@ -230,7 +254,13 @@ export class AiAssistantPanelComponent {
     document.body.classList.add('tb-ai-resizing');
     this.zone.runOutsideAngular(() => {
       const move = (e: PointerEvent) => {
-        current = Math.round(Math.min(widest, Math.max(this.minWidth, startWidth + (startX - e.clientX))));
+        const wanted = startWidth + (startX - e.clientX);
+        const past = wanted < this.minWidth - AiAssistantPanelComponent.CLOSE_PAST;
+        if (past !== closing) {
+          closing = past;
+          host.classList.toggle('closing', past);
+        }
+        current = Math.round(Math.min(widest, Math.max(this.minWidth, wanted)));
         if (!frame) {
           frame = requestAnimationFrame(paint);
         }
@@ -242,9 +272,15 @@ export class AiAssistantPanelComponent {
         cancelAnimationFrame(frame);
         clearTimeout(pageTimer);
         document.body.classList.remove('tb-ai-resizing');
+        host.classList.remove('closing');
         host.style.width = '';
         this.zone.run(() => {
           this.resizing.set(false);
+          if (closing) {
+            this.setWidth(startWidth);
+            this.close();
+            return;
+          }
           this.setWidth(current, current !== startWidth);
         });
       };

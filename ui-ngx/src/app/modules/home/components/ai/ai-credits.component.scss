@@ -1,12 +1,25 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
 .cred {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+
+  > :not(.cred-line) {
+    flex-shrink: 0;
+  }
 }
 
 .cred-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 400 var(--chat-meta)/var(--chat-meta-lh) var(--tb-font);
   color: var(--tb-ink-76);
   white-space: nowrap;

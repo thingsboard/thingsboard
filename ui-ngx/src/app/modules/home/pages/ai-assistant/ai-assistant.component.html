@@ -66,8 +66,7 @@
                      [class.attn]="needsAttention(chat)"
                      [attr.aria-current]="isActive(chat) ? 'page' : null"
                      (click)="selectRow(chat)" (keydown.enter)="selectRow(chat)">
-                  <span class="ai-row-title" [matTooltip]="'ai-assistant.double-click-to-rename' | translate" matTooltipPosition="after"
-                        matTooltipPositionAtOrigin matTooltipClass="tb-ai-cursor-tooltip" matTooltipShowDelay="500"
+                  <span class="ai-row-title"
                         (dblclick)="$event.stopPropagation(); startRename(chat)">
                     @if (chat.solution) {
                       <mat-icon class="ai-row-ic" fontSet="material-icons-round" aria-hidden="true">layers</mat-icon>

@@ -691,6 +691,10 @@
         "use-system-mobile-settings": "Use system mobile settings"
       },
     "ai-assistant": {
+        "ask": {
+            "device-dashboard": "Build a dashboard for {{name}}",
+            "device-dashboard-keys": "Build a dashboard for {{name}} showing {{keys}}"
+        },
         "question": {
             "other-chip": "Other…",
             "other-color": "Other color…",
@@ -815,7 +819,6 @@
                 "text": "'{{text}}'",
                 "related-from": "what {{entity}} points to",
                 "related-to": "what points to {{entity}}",
-                "alarms-of": "{{entity}}",
                 "alarms": "{{filter}}",
                 "alarms-on": "on {{entity}}",
                 "alarms-filter-on": "{{filter}}, on {{entity}}",
@@ -857,7 +860,6 @@
             "search-named": "Searched {{what}} named like '{{name}}'",
             "search-typed": "Searched {{what}} of the {{types}} profile",
             "search-text": "Searched {{what}} matching '{{text}}'",
-            "search-alarms-of": "Searched the alarms of {{entity}}",
             "what": {
                 "devices": "devices",
                 "assets": "assets",
@@ -1131,6 +1133,7 @@
             "search-web": "Searched the web for '{{query}}'",
             "fetch-page": "Read {{url}}",
             "create-dashboard": "Created the dashboard '{{name}}'",
+            "generate-device-dashboard": "Designed a dashboard for {{entity}} from its data",
             "update-dashboard": "Updated {{entity}}",
             "read-dashboard": "Read the layout of {{entity}}",
             "add-state": "Added the state '{{name}}' to {{entity}}",
@@ -1456,6 +1459,10 @@
             },
             "create-dashboard": {
                 "run": "Creating the dashboard",
+                "done": "Created the dashboard"
+            },
+            "generate-device-dashboard": {
+                "run": "Designing the dashboard",
                 "done": "Created the dashboard"
             },
             "update-dashboard": {
@@ -2393,7 +2400,7 @@
             "test-first": "Test from this computer first",
             "test-here": "Test from this computer",
             "send-test": "Send a test value",
-            "send-test-tip": "Sends one value as the device, marked as a test; the wait keeps listening for the device itself",
+            "send-test-tip": "Marked as a test",
             "test-sent": "Sent a test value at {{time}}; it is on the latest telemetry. The wait goes on for the device itself.",
             "test-failed": "The test value did not go through: {{error}}.",
             "needs-you": "Needs you",
@@ -2694,7 +2701,7 @@
             }
         },
         "copy": "Copy",
-        "edit-message": "Edit: the words back in the composer",
+        "edit-message": "Edit",
         "show-all": "Show all",
         "rename-save": "Save (Enter)",
         "rename-discard": "Discard (Esc)",
@@ -2853,6 +2860,7 @@
                 "tag": "Tag",
                 "entities": "Entities",
                 "includes": "Also saves",
+                "shows": "Shows",
                 "removeOthers": "Delete what the version lacks",
                 "assignee": "Assignee",
                 "comment": "Comment",
@@ -2861,6 +2869,7 @@
                 "window": "Time window",
                 "type": "Type",
                 "dashboard": "Default dashboard",
+                "dashboard-image": "Picture",
                 "queue": "Queue",
                 "image": "Picture",
                 "value": "Value",
@@ -3076,6 +3085,7 @@
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
             },
             "kind": {
+                "attributes": "attributes",
                 "ADMIN_SETTINGS": "the admin settings",
                 "AGENT": "an agent",
                 "AGENT_APPLICATION": "an application",
@@ -3236,14 +3246,13 @@
         "pinned": "Pinned",
         "pin": "Pin to the top",
         "unpin": "Unpin",
-        "double-click-to-rename": "Double-click to rename",
         "new-solution": "New solution",
         "edit-design": "Edit the design",
-        "chats-menu": "Chats and this chat",
         "resize-panel": "Resize the AI Assistant panel",
         "resize-panel-hint": "Drag to resize; double-click to reset",
         "open-full-screen": "Open full screen",
         "recent-chats": "Recent chats",
+        "on-this-page": "On this page",
         "all-chats": "All chats",
         "panel-title": "Ask about this page",
         "panel-line": "What is on it, what to change, or something new.",
@@ -3259,7 +3268,6 @@
             "open-chat": "Open the chat"
         },
         "started-from": "Started from",
-        "open-page": "Open {{name}}",
         "page": {
             "DEVICE_LIST": "Devices",
             "DEVICE_GROUP_LIST": "Device groups",
@@ -4567,7 +4575,7 @@
             "run-step-by-step": "Run step by step",
             "run-auto": "Run with auto-approve",
             "run-tip": "Each change waits for your approval",
-            "run-auto-tip": "Changes are made as the plan says. Every action still shows, and Stop halts the run.",
+            "run-auto-tip": "Stop still works",
             "run-prompt": "Run the plan.",
             "leave-out": "Leave out step {{number}}: {{text}}"
         },
@@ -15831,12 +15839,10 @@
             "get-started": "Get started",
             "installed": "Solution installed",
             "installed-line": "{ entities, plural, =1 {1 entity} other {# entities} } · { dashboards, plural, =1 {1 dashboard} other {# dashboards} } · live on simulated data",
-            "view-as-user": "View as {{name}}",
-            "json-note": "Edits here are applied as they are; the AI does not review them.",
+            "json-note": "The AI does not review these edits",
             "json-invalid": "Not valid JSON: {{message}}",
             "json-applied": "Applied",
             "json-discarded": "Your JSON changes were discarded.",
-            "json-tip": "View as JSON",
             "view-json": "View",
             "keys": "{ count, plural, =1 {1 key} other {# keys} }",
             "list": "List",
@@ -15877,8 +15883,6 @@
             "view-as-main": "View as user",
             "install-failed": "Install failed",
             "step-failed": "Step failed",
-            "open-name": "Opens {{name}}",
-            "open-list": "Opens {{name}} in ThingsBoard",
             "pending-DEVICE": "{{profile}} devices",
             "pending-ASSET": "{{profile}} assets",
             "pending-CUSTOMER": "{{profile}} customers",
@@ -15901,7 +15905,6 @@
         "installed-already-note": "The installed solution stays as it is until you create it again; creating then replaces it.",
         "what-should-it-do": "What should the solution do?",
         "what-it-becomes": "A description becomes profiles, roles, calculated fields, alarm rules and dashboards, on simulated devices.",
-        "example-tip": "Puts the example in the composer",
         "limits": "Nothing is created in your tenant until you approve the design and install it.",
         "what-is-solution": "What is a solution?",
         "about-title": "ThingsBoard Solutions",
@@ -15989,14 +15992,7 @@
         "info": "Info",
         "main-dashboard": "Main dashboard",
         "view-as": "View as {{ name }}",
-        "estimate-wait-time": "Estimated wait time is ~{{ time }}",
         "condition": "Condition",
-        "step-reading-device-data": "Reading device data…",
-        "step-analyzing-telemetry-attributes": "Analyzing telemetry & attributes…",
-        "step-selecting-widgets": "Selecting widgets for your data…",
-        "step-configuring-titles-units-ranges": "Configuring titles, units, and ranges…",
-        "step-designing-layout": "Designing the layout…",
-        "step-arranging-widgets": "Arranging widgets on the dashboard…",
         "generate-dashboard": "Generate dashboard",
         "generate-dashboard-with-ai": "Generate dashboard with AI",
         "no-telemetry-title": "No telemetry data found",

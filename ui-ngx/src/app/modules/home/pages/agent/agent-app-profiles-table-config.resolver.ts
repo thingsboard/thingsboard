@@ -23,10 +23,7 @@ import { AgentService } from '@core/http/agent.service';
 import { AgentAppProfileComponent } from '@home/pages/agent/agent-app-profile.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from '@core/services/dialog.service';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
 import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 
@@ -135,13 +132,7 @@ export class AgentAppProfilesTableConfigResolver {
   }
 
   private openProfileWizard(): Observable<AgentAppProfile | null> {
-    return this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: {}
-      }
-    ).afterClosed().pipe(
+    return openAgentAppProfileWizard(this.dialog, {}, false).pipe(
       tap(saved => {
         if (saved) {
           this.templateCache.clear();

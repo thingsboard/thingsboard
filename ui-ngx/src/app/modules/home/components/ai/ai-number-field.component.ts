@@ -15,7 +15,6 @@ export class AiNumberFieldComponent {
 
   question = input.required<AiQuestion>();
   value = model('');
-  disabled = input(false);
   enter = output<Event>();
 
   private translate = inject(TranslateService);
@@ -31,9 +30,6 @@ export class AiNumberFieldComponent {
   }
 
   stepBy(field: HTMLInputElement, direction: number): void {
-    if (this.disabled()) {
-      return;
-    }
     const current = aiReadNumber(field.value, this.locale());
     const base = isNaN(current) ? (this.question().number?.suggested ?? 0) : current;
     const decimals = Math.max(aiStepDecimals(this.step()), isNaN(current) ? 0 : aiStepDecimals(current));

@@ -6,7 +6,6 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   Input,
@@ -216,7 +215,6 @@ export class AttributeTableComponent extends PageComponent implements AfterViewI
               private elementRef: ElementRef,
               private fb: FormBuilder,
               private timeService: TimeService,
-              private destroyRef: DestroyRef,
               private aiDashboardGenerationService: AiDashboardGenerationService) {
     super(store);
     this.isSysAdmin = getCurrentAuthUser(this.store).authority === Authority.SYS_ADMIN;
@@ -677,8 +675,11 @@ export class AttributeTableComponent extends PageComponent implements AfterViewI
 
   generateDashboard($event: Event) {
     $event.stopPropagation();
-    const selectedTimeseries = this.dataSource.selection.selected.map(telemetry => telemetry.key);
-    this.aiDashboardGenerationService.generate(this.entityIdValue.id, this.destroyRef, selectedTimeseries);
+    this.aiDashboardGenerationService.askInChat({
+      deviceId: this.entityIdValue.id,
+      keys: this.dataSource.selection.selected.map(telemetry => telemetry.key),
+      checkTelemetry: false
+    });
   }
 
   isAllowedDashboardGenerate(): boolean {

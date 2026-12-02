@@ -39,6 +39,10 @@
       <p class="sol-lead">{{ 'solution-creator.what-it-becomes' | translate }}</p>
       @if (creditsOut(); as limitType) {
         <tb-ai-credits-out class="sol-hero-credits" [limitType]="limitType" (dismissed)="creditsOut.set(null)"></tb-ai-credits-out>
+      } @else if (notice(); as current) {
+        <div [class]="'k-notice sol-hero-notice ' + (current.kind === 'block' ? 'blocking' : current.kind)" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
+          <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+        </div>
       }
       <tb-ai-prompt-input class="sol-hero-input"
                           [placeholder]="activePlaceholder() | translate"
@@ -48,7 +52,7 @@
       </tb-ai-prompt-input>
       <div class="sol-examples">
         @for (ex of solutionExamples; track ex.key) {
-          <button type="button" class="ob-chip" [matTooltip]="'solution-creator.example-tip' | translate" matTooltipPosition="below"
+          <button type="button" class="ob-chip"
                   (click)="fillExample(ex.key)">
             <mat-icon aria-hidden="true">{{ ex.icon }}</mat-icon>{{ ex.labelKey | translate }}
           </button>
@@ -199,7 +203,6 @@
             @for (view of views(); track view.id) {
               <button type="button" [attr.aria-pressed]="currentView() === view.id" [class.working]="view.state === 'working' && currentView() !== view.id"
                       [disabled]="view.state === 'next'" (click)="pickView(view.id)"
-                      [matTooltip]="('solution-creator.pane.view-' + view.id) | translate" matTooltipPosition="below"
                       [attr.aria-label]="('solution-creator.pane.view-' + view.id) | translate">
                 @if (view.state === 'working' && currentView() !== view.id) {
                   <tb-ai-spin [kind]="view.id === 'solution' ? 'install' : 'gen'"></tb-ai-spin>
@@ -243,8 +246,7 @@
             </div>
           }
           @if (jsonAvailable()) {
-            <button artHead type="button" class="sol-tool" [class.on]="json()" [attr.aria-pressed]="json()" (click)="toggleJson()"
-                    [matTooltip]="'solution-creator.pane.json-tip' | translate" matTooltipPosition="below">
+            <button artHead type="button" class="sol-tool" [class.on]="json()" [attr.aria-pressed]="json()" (click)="toggleJson()">
               <mat-icon aria-hidden="true">data_object</mat-icon><span>JSON</span>
             </button>
           }

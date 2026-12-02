@@ -475,8 +475,32 @@
   }
 }
 
-.mat-mdc-tooltip.tb-ai-cursor-tooltip {
-  translate: -12px 30px;
+@keyframes tb-ai-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tb-ai-tip-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.mat-mdc-tooltip.tb-ai-tip {
+  &.mat-mdc-tooltip-show {
+    animation: tb-ai-tip-in 100ms ease-out forwards;
+  }
+
+  &.mat-mdc-tooltip-hide {
+    animation: tb-ai-tip-out 60ms ease-in forwards;
+  }
 }
 
 @mixin tb-ai-kbd {
@@ -2199,6 +2223,48 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 }
 
+@container k-chat (max-width: 400px) {
+  .tb-ai-composer .composer-foot:has(.cred.near, .cred.over) .composer-auto .label {
+    display: none;
+  }
+}
+
+@container k-chat (max-width: 340px) {
+  .tb-ai-composer .cred:has(.cred-topup) .cred-line {
+    display: none;
+  }
+}
+
+.tb-ai-composer.docked .composer-auto {
+  gap: 0;
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@container k-chat (max-width: 560px) {
+  tb-ai-action-detail.k-detail table.k-hist {
+    :is(th, td) {
+      padding-right: 8px;
+    }
+
+    :is(th, td):last-child {
+      padding-right: 0;
+    }
+
+    td.c,
+    .tb-spark {
+      width: 56px;
+    }
+  }
+}
+
 @container k-chat (max-width: 560px) {
   .k-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -2565,6 +2631,9 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
 }
 
 .k-optbody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
   b {
     display: block;
     font-size: 15px;
@@ -4160,6 +4229,26 @@ cursor: pointer;
     font-weight: 400;
     vertical-align: 1px;
   }
+
+.composer-ghost-end {
+    white-space: nowrap;
+  }
+
+  &.tight {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > kbd {
+      flex: none;
+    }
+  }
 }
 
 .tb-ai-sr-only {
@@ -4536,10 +4625,10 @@ cursor: pointer;
   gap: 8px;
 
   .ob-chip {
-    height: calc(var(--chat-control) + 2px);
+    height: var(--chat-control);
     padding: 0 14px;
     font-size: var(--chat-line);
-    line-height: var(--chat-control);
+    line-height: calc(var(--chat-control) - 2px);
 
     &[aria-pressed="true"] {
       border-color: var(--ai-selected);
@@ -5168,6 +5257,7 @@ tb-ai-action-detail.k-detail {
   font-family: var(--tb-font);
 
   .k-detail-recs,
+  .k-detail-facts.capped,
   .k-tels,
   .k-made,
   .k-detail-links {
@@ -5380,6 +5470,7 @@ tb-ai-action-detail.k-detail {
   }
 
   .k-hist {
+    max-width: 100%;
     margin-top: 10px;
     border-collapse: collapse;
     font-size: var(--chat-line);
@@ -5455,7 +5546,7 @@ tb-ai-action-detail.k-detail {
     }
 
     td.q {
-      white-space: nowrap;
+      min-width: 9ch;
       font-variant-numeric: tabular-nums;
       color: var(--tb-text-secondary);
     }

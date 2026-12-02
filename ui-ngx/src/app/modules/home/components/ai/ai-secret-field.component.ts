@@ -13,7 +13,6 @@ export class AiSecretFieldComponent {
 
   question = input.required<AiQuestion>();
   value = model('');
-  disabled = input(false);
   enter = output<Event>();
 
   readonly shown = signal(false);
