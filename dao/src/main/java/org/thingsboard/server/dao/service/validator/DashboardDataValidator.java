@@ -40,7 +40,11 @@ public class DashboardDataValidator extends DataValidator<Dashboard> {
                 throw new DataValidationException("Dashboard is referencing to non-existent tenant!");
             }
         }
-        // BaseDashboardProcessor repeats this rule before comparing an edge update with the stored dashboard.
+        fillTenantOwner(dashboard);
+    }
+
+    // BaseDashboardProcessor repeats this rule before comparing an edge update with the stored dashboard.
+    public static void fillTenantOwner(Dashboard dashboard) {
         if (dashboard.getCustomerId() == null) {
             dashboard.setCustomerId(new CustomerId(NULL_UUID));
         }
