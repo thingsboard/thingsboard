@@ -120,7 +120,7 @@ export class CalculatedFieldsTableConfig extends EntityTableConfig<CalculatedFie
     this.entityTranslations = entityTypeTranslations.get(EntityType.CALCULATED_FIELD);
     this.entityResources = entityTypeResources.get(EntityType.CALCULATED_FIELD);
 
-    if (this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL)) {
+    if (this.userPermissionsService.isAiAvailable()) {
       this.aiAssistantConfig = {
         view: {
           entityView: AiAssistantViewType.CALCULATED_FIELD,
@@ -513,7 +513,6 @@ export class CalculatedFieldsTableConfig extends EntityTableConfig<CalculatedFie
     }
     return false;
   }
-
 
   private openReprocessing($event: Event, calculatedField: CalculatedFieldsTableEntity): void {
     $event?.stopPropagation();

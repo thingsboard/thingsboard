@@ -64,12 +64,12 @@ class DefaultAiChatServiceTest {
     }
 
     @Test
-    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenCreateChatCalled() {
+    void shouldProcessWithCreditCheckAndDelegateToClient_whenCreateChatCalled() {
         // GIVEN
         JsonNode request = createChatRequest("New chat");
         UUID chatId = UUID.randomUUID();
         JsonNode expectedResponse = TextNode.valueOf(chatId.toString());
-        given(tbAiService.process(any(), same(user), eq(false))).willReturn(expectedResponse);
+        given(tbAiService.process(any(), same(user), eq(true))).willReturn(expectedResponse);
 
         // WHEN
         JsonNode result = service.createChat(request, user);
@@ -77,7 +77,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(true).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_CREATE.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(null, request), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -94,7 +94,7 @@ class DefaultAiChatServiceTest {
         service.updateChat(chatId, request, user);
 
         // THEN
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_UPDATE.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, request), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -113,7 +113,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_LIST.equals(operation.type())
                 && Objects.equals(null, operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -132,7 +132,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_MESSAGES.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, JacksonUtil.newObjectNode().put("toolCards", true)), operation.payload())),
                 same(user), same(tokenProvider));
@@ -149,8 +149,24 @@ class DefaultAiChatServiceTest {
         service.deleteChat(chatId, user);
 
         // THEN
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_DELETE.equals(operation.type())
+                && Objects.equals(new ChatOperationRequest(chatId, null), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStopChatCalled() {
+        // GIVEN
+        UUID chatId = UUID.randomUUID();
+        given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
+
+        // WHEN
+        service.stopChat(chatId, user);
+
+        // THEN
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
+        then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_STOP.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, null), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
     }
@@ -211,9 +227,9 @@ class DefaultAiChatServiceTest {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private TbAiService.TbAiCall<TbAiClient.TbAiResponse> captureProcessCall() {
+    private TbAiService.TbAiCall<TbAiClient.TbAiResponse> captureProcessCall(boolean checkCredits) {
         ArgumentCaptor<TbAiService.TbAiCall> callCaptor = ArgumentCaptor.forClass(TbAiService.TbAiCall.class);
-        then(tbAiService).should().process(callCaptor.capture(), same(user), eq(false));
+        then(tbAiService).should().process(callCaptor.capture(), same(user), eq(checkCredits));
         return callCaptor.getValue();
     }
 
