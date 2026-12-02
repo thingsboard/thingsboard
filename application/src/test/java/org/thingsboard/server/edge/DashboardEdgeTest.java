@@ -275,6 +275,34 @@ public class DashboardEdgeTest extends AbstractEdgeTest {
     }
 
     @Test
+    public void testSendUnchangedDashboardWithoutCustomerToCloud() throws Exception {
+        Dashboard dashboard = new Dashboard();
+        dashboard.setTitle("Tenant Dashboard");
+        dashboard = doPost("/api/dashboard", dashboard, Dashboard.class);
+
+        Dashboard dashboardUpdate = new Dashboard(dashboard);
+        dashboardUpdate.setCustomerId(null);
+        sendUplinkMsgAndWaitForResponse(uplinkMsgBuilder -> uplinkMsgBuilder.addDashboardUpdateMsg(
+                EdgeMsgConstructorUtils.constructDashboardUpdatedMsg(UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, dashboardUpdate, null)));
+
+        Assert.assertEquals(dashboard.getVersion(), doGet("/api/dashboard/" + dashboard.getUuidId(), Dashboard.class).getVersion());
+    }
+
+    @Test
+    public void testSendUnchangedDashboardStoredWithNullCustomerToCloud() throws Exception {
+        Dashboard dashboard = new Dashboard();
+        dashboard.setTitle("Legacy Tenant Dashboard");
+        dashboard = doPost("/api/dashboard", dashboard, Dashboard.class);
+        jdbcTemplate.update("UPDATE dashboard SET customer_id = NULL WHERE id = ?", dashboard.getUuidId());
+
+        Dashboard dashboardUpdate = new Dashboard(dashboard);
+        sendUplinkMsgAndWaitForResponse(uplinkMsgBuilder -> uplinkMsgBuilder.addDashboardUpdateMsg(
+                EdgeMsgConstructorUtils.constructDashboardUpdatedMsg(UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, dashboardUpdate, null)));
+
+        Assert.assertEquals(dashboard.getVersion(), doGet("/api/dashboard/" + dashboard.getUuidId(), Dashboard.class).getVersion());
+    }
+
+    @Test
     public void testSendDashboardUpdateForDashboardOfDifferentTenantToCloud() throws Exception {
         loginDifferentTenant();
         Dashboard dashboard = new Dashboard();

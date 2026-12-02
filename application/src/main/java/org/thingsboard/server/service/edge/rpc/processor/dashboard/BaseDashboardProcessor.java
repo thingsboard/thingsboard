@@ -9,6 +9,7 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -18,6 +19,8 @@ import org.thingsboard.server.gen.edge.v1.DashboardUpdateMsg;
 import org.thingsboard.server.service.edge.rpc.processor.BaseEdgeProcessor;
 
 import java.util.UUID;
+
+import static org.thingsboard.server.dao.model.ModelConstants.NULL_UUID;
 
 @Slf4j
 public abstract class BaseDashboardProcessor extends BaseEdgeProcessor {
@@ -41,6 +44,8 @@ public abstract class BaseDashboardProcessor extends BaseEdgeProcessor {
             changeOwnerIfRequired(tenantId, null, dashboardId);
         }
 
+        fillTenantOwner(dashboardById);
+        fillTenantOwner(dashboard);
         if (isSaveRequired(dashboardById, dashboard)) {
             dashboardValidator.validate(dashboard, Dashboard::getTenantId);
             if (created) {
@@ -53,6 +58,13 @@ public abstract class BaseDashboardProcessor extends BaseEdgeProcessor {
         }
         safeAddToEntityGroup(tenantId, dashboardUpdateMsg, dashboardId);
         return created;
+    }
+
+    // Same null customerId rule as DashboardDataValidator, applied to both copies so null and NULL_UUID compare equal.
+    private static void fillTenantOwner(Dashboard dashboard) {
+        if (dashboard != null && dashboard.getCustomerId() == null) {
+            dashboard.setCustomerId(new CustomerId(NULL_UUID));
+        }
     }
 
     private void safeAddToEntityGroup(TenantId tenantId, DashboardUpdateMsg dashboardUpdateMsg, DashboardId dashboardId) {
