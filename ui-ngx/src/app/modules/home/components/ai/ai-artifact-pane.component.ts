@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { readStored, writeStored } from '@core/local-storage/stored';
-import { AfterViewInit, Component, ElementRef, EventEmitter, inject, input, Output, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, input, Output, signal, ViewChild } from '@angular/core';
 
 const PANE_MIN = 360;
 const CHAT_MIN = 340;
 const WIDTH_KEY = 'tbSolutionPaneWidth';
+const ESCAPE_OWNERS = ['mat-mdc-dialog-container', 'mat-mdc-menu-panel', 'mat-mdc-select-panel', 'mat-mdc-autocomplete-panel']
+  .map(owner => '.cdk-overlay-container .' + owner).join(', ');
 
 @Component({
   selector: 'tb-ai-artifact-pane',
@@ -16,7 +18,8 @@ const WIDTH_KEY = 'tbSolutionPaneWidth';
     '[class.scrolled]': 'scrolled()',
     '[class.more]': 'more()',
     '[style.flex-basis]': 'width() ? width() + "px" : null',
-    '(keydown.escape)': 'onEscape($event)'
+    '(keydown.escape)': 'onEscape($event)',
+    '(document:keydown.escape)': 'onDocumentEscape($event)'
   }
 })
 export class AiArtifactPaneComponent implements AfterViewInit {
@@ -32,9 +35,13 @@ export class AiArtifactPaneComponent implements AfterViewInit {
   more = signal(false);
 
   private host = inject(ElementRef<HTMLElement>);
+  private destroyRef = inject(DestroyRef);
 
   ngAfterViewInit(): void {
     setTimeout(() => this.refreshEdges(), 50);
+    const columns = (this.host.nativeElement as HTMLElement).parentElement;
+    columns?.addEventListener('keydown', this.onColumnsEscape);
+    this.destroyRef.onDestroy(() => columns?.removeEventListener('keydown', this.onColumnsEscape));
   }
 
   refreshEdges(): void {
@@ -50,6 +57,25 @@ export class AiArtifactPaneComponent implements AfterViewInit {
       return;
     }
     event.stopPropagation();
+    this.closed.emit();
+  }
+
+  onDocumentEscape(event: KeyboardEvent): void {
+    if (event.target === document.body || event.target === document.documentElement) {
+      this.closeOnEscape(event);
+    }
+  }
+
+  private onColumnsEscape = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !(this.host.nativeElement as HTMLElement).contains(event.target as Node)) {
+      this.closeOnEscape(event);
+    }
+  };
+
+  private closeOnEscape(event: KeyboardEvent): void {
+    if (event.defaultPrevented || document.querySelector(ESCAPE_OWNERS)) {
+      return;
+    }
     this.closed.emit();
   }
 

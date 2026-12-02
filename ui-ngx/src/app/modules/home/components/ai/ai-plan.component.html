@@ -22,7 +22,7 @@
     <span class="k-plan-count">{{ gate() || !progress() ? ('ai-assistant.plan.steps' | translate: {count: counted()}) : ('ai-assistant.plan.done-of' | translate: {done: done(), count: counted()}) }}</span>
     <span class="tb-spacer"></span>
     @if (gate()) {
-      <button type="button" class="k-iconbtn" (click)="change.emit()" [matTooltip]="'ai-assistant.plan.change' | translate"
+      <button type="button" class="k-iconbtn" (click)="changeRequested.emit()" [matTooltip]="'ai-assistant.plan.change' | translate"
               matTooltipPosition="above" [attr.aria-label]="'ai-assistant.plan.change' | translate">
         <mat-icon class="tb-mat-18" aria-hidden="true">edit</mat-icon>
       </button>
