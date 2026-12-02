@@ -11,7 +11,7 @@
         <span class="mat-headline-5">{{ (isLoginWl ? 'white-labeling.login-white-labeling' : 'white-labeling.white-labeling') | translate }}</span>
       </mat-card-title>
       <span class="flex-1"></span>
-      <div tb-help="whiteLabeling"></div>
+      <div [tb-help]="isLoginWl ? 'loginWhiteLabeling' : 'whiteLabeling'"></div>
     </mat-card-header>
     @if (isLoading$ | async) {
       <mat-progress-bar color="warn" mode="indeterminate">
@@ -266,7 +266,7 @@
                   <mat-checkbox
                     [disabled]="wlSettings.get('hideConnectivityDialog')?.disabled"
                     [checked]="!wlSettings.get('hideConnectivityDialog')?.value"
-                    (change)="wlSettings.get('hideConnectivityDialog')?.setValue(!$event.checked)">
+                    (change)="onShowConnectivityDialogChange($event.checked)">
                     <div class="flex flex-col gap-1">
                       <div class="tb-wl-subtitle">{{ 'white-labeling.show-connectivity-dialog' | translate }}</div>
                       <div class="tb-wl-desc">{{ 'white-labeling.show-connectivity-dialog-desc' | translate }}</div>

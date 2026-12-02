@@ -110,10 +110,8 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
   isDetailsOpen = false;
   detailsPanelOpened = new EventEmitter<boolean>();
 
-  get isAiAssistantOpen() { return this.panelService.open(); }
   aiEnabled = getCurrentAuthState(this.store).aiEnabled;
 
-  configureWithAiButton: HeaderActionDescriptor;
 
   replaceComponent: Type<any>;
 
@@ -203,7 +201,11 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
   }
 
   goBack(): void {
-    this.router.navigate(this.entitiesTableConfig.backNavigationCommands, { relativeTo: this.route });
+    if (isDefinedAndNotNull(this.entitiesTableConfig.backNavigationUrl)) {
+      this.router.navigateByUrl(this.entitiesTableConfig.backNavigationUrl);
+    } else {
+      this.router.navigate(this.entitiesTableConfig.backNavigationCommands, { relativeTo: this.route });
+    }
   }
 
   private init(entitiesTableConfig: EntityTableConfig<BaseData<HasId>>) {
@@ -224,23 +226,24 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
     if (aiConfig) {
       this.panelService.setEnabled(true);
       this.panelService.setConfig(aiConfig);
-      this.configureWithAiButton = {
-        name: this.translate.instant('ai-assistant.configure-with-ai'),
-        icon: 'mdi:creation',
-        isEnabled: () => this.aiEnabled && aiConfig.showButton !== false && !this.isAiAssistantOpen,
-        onAction: ($event) => this.toggleAiAssistant($event)
-      };
       this.updateAiClientContext();
-      this.aiUpdatedData$?.unsubscribe();
-      if (entitiesTableConfig.entityType) {
-        this.aiUpdatedData$ = this.panelService.updatedData$.pipe(
-          filter(affectedEntities =>
-            affectedEntities.some(entityId => entityId.entityType === entitiesTableConfig.entityType)),
-          takeUntil(this.destroy$)
-        ).subscribe(() => {
-          this.updateData();
-        });
-      }
+    }
+    this.aiUpdatedData$?.unsubscribe();
+    if (entitiesTableConfig.entityType) {
+      this.aiUpdatedData$ = this.panelService.updatedData$.pipe(
+        filter(affectedEntities =>
+          affectedEntities.some(entityId => entityId.entityType === (entitiesTableConfig.aiReloadEntityType ?? entitiesTableConfig.entityType))),
+        takeUntil(this.destroy$)
+      ).subscribe(() => {
+        if (this.isDetailsOpen && this.entityDetailsPanel?.isEdit) {
+          this.panelService.keepEdits('entity', () => {
+            this.entityDetailsPanel.isEdit = false;
+            this.updateData(false, true);
+          });
+        } else {
+          this.updateData(false);
+        }
+      });
     }
 
     this.pageMode = this.entitiesTableConfig.pageMode;
@@ -529,9 +532,6 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
   toggleEntityDetails($event: Event, entity) {
     if ($event) {
       $event.stopPropagation();
-      if (($event as MouseEvent).detail > 1) {
-        return;
-      }
     }
     const open = this.dataSource.toggleCurrentEntity(entity) ? true : !this.isDetailsOpen;
     this.setEntityDetailsOpen(open);
@@ -566,6 +566,7 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
       ? {type: viewConfig.entityView, entityId: entity.id as EntityId}
       : {type: viewConfig.listView, entityId: viewConfig.listEntityId};
     this.panelService.setClientContextForView(view);
+    this.panelService.setViewName(viewConfig.entityView && entity ? this.entitiesTableConfig.entityTitle(entity) : null);
   }
 
   toggleAiAssistant($event: Event) {
@@ -790,9 +791,8 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
         res = column.cellTooltipFunction(entity, column.key);
         res = isDefined(res) ? res : null;
         this.cellTooltipCache[index] = res;
-      } else {
-        return res !== null ? res : undefined;
       }
+      return res !== null ? res : undefined;
     } else {
       return undefined;
     }

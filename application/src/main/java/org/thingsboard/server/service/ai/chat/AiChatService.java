@@ -15,14 +15,21 @@ public interface AiChatService {
 
     void updateChat(UUID chatId, JsonNode request, SecurityUser user);
 
+    void stopChat(UUID chatId, SecurityUser user);
+
     JsonNode listChats(SecurityUser user);
+
+    JsonNode listChatStatuses(SecurityUser user);
 
     JsonNode getChatMessages(UUID chatId, SecurityUser user);
 
     void deleteChat(UUID chatId, SecurityUser user);
 
     Flux<ServerSentEvent<String>> sendChatMessage(
-            UUID chatId, JsonNode request, String tbAccessToken, String acceptLanguage, SecurityUser user
+            UUID chatId, JsonNode request, String tbAccessToken, String acceptLanguage, String clientOrigin,
+            SecurityUser user
     );
+
+    Flux<ServerSentEvent<String>> resumeChat(UUID chatId, String tbAccessToken, String acceptLanguage, String clientOrigin, SecurityUser user);
 
 }

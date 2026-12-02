@@ -13,6 +13,8 @@ server:
   tomcat:
     # Maximum size of data that could be sent over HTTP form POST request
     max-http-form-post-size: "${MAX_HTTP_FORM_POST_SIZE:10000000}" # 10Mb
+    # Maximum number of GET and POST request parameters Tomcat parses per request
+    max-parameter-count: "${SERVER_TOMCAT_MAX_PARAMETER_COUNT:10000}"
 
 # Spring common parameters
 # Controls Spring Boot circular reference handling and multipart file upload size limits.
@@ -332,7 +334,7 @@ queue:
           pause-between-retries: "${TB_QUEUE_RE_SQ_PROCESSING_STRATEGY_RETRY_PAUSE:5}" # Time in seconds to wait in consumer thread before retries;
           max-pause-between-retries: "${TB_QUEUE_RE_SQ_PROCESSING_STRATEGY_MAX_RETRY_PAUSE:5}" # Max allowed time in seconds for pause between retries.
   integration:
-    # Name of hash function used for consistent hash ring in Cluster Mode. See architecture docs for more details. Valid values - murmur3_32, murmur3_128 or sha256
+    # Number of partitions in each integration queue; there is one queue per integration type. Integrations that run on only one executor at a time (MQTT, OPC-UA, Kafka and similar) are distributed across executors by partition, so executors above this number stay idle for those types. When you add executors, set it to at least the number of executors that run the same integration types, and use the same value on the ThingsBoard nodes.
     partitions: "${TB_QUEUE_INTEGRATION_PARTITIONS:3}"
     # For high-priority notifications that require minimum latency and processing time
     notifications_topic: "${TB_QUEUE_INTEGRATION_NOTIFICATIONS_TOPIC:tb_integration_executor.notifications}"
@@ -429,14 +431,23 @@ js:
       # Interval of logging for remote JS executor stats
       print_interval_ms: "${TB_JS_REMOTE_STATS_PRINT_INTERVAL_MS:10000}"
 
-# JSON converter parameters
-# Controls JSON telemetry/attribute parsing behaviour, including type casting and maximum string value length.
+# JSON converter and SSL certificate reload parameters
+# Controls JSON telemetry/attribute parsing behaviour, including type casting and maximum string value length, and real-time reload of CoAP DTLS certificates.
 transport:
   json:
     # Cast String data types to Numeric if possible when processing Telemetry/Attributes JSON
     type_cast_enabled: "${JSON_TYPE_CAST_ENABLED:true}"
     # Maximum allowed string value length when processing Telemetry/Attributes JSON (0 value disables string value length check)
     max_string_value_length: "${JSON_MAX_STRING_VALUE_LENGTH:0}"
+  ssl:
+    # SSL/TLS settings
+    certificate:
+      # X.509 certificate configuration to auto-detect and reload certificate used by the CoAP server (DTLS) in real-time
+      reload:
+        # Enable/disable automatic SSL certificates reload
+        enabled: "${TB_TRANSPORT_SSL_CERTIFICATE_RELOAD_ENABLED:true}"
+        # Check interval in seconds for certificates reload
+        check_interval_seconds: "${TB_TRANSPORT_SSL_CERTIFICATE_RELOAD_CHECK_INTERVAL_SECONDS:60}"
 
 # Cache parameters
 # Configures the cache backend type (Caffeine or Redis) and per-cache TTL and size limits.
@@ -489,6 +500,9 @@ redis:
     nodes: "${REDIS_NODES:}"
     # Maximum number of redirects to follow when executing commands across the cluster.
     max-redirects: "${REDIS_MAX_REDIRECTS:12}"
+    # Period in seconds of the background refresh of the cluster slot map. It finds slots that moved to another node
+    # (after a failover, or when a node gets a new IP) even before a command to the old node fails. Set 0 to disable.
+    topology-refresh-period-sec: "${REDIS_CLUSTER_TOPOLOGY_REFRESH_PERIOD_SEC:30}"
     # if set false will be used pool config build from values of the pool config section
     useDefaultPoolConfig: "${REDIS_USE_DEFAULT_POOL_CONFIG:true}"
   sentinel:
