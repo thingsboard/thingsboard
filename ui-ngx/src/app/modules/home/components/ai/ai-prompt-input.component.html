@@ -53,7 +53,7 @@
     <div class="composer-row">
       <span class="composer-chevron" aria-hidden="true"></span>
       @if (suggestion && !hasText()) {
-        <div class="composer-ghost" aria-hidden="true"><span>{{ suggestion }}</span><kbd>Tab</kbd></div>
+        <div class="composer-ghost" [class.tight]="ghostTight()" aria-hidden="true">@if (ghostTight()) {<span>{{ suggestion }}</span><kbd>Tab</kbd>} @else {<span>{{ ghostHead() }}<span class="composer-ghost-end">{{ ghostLast() }}<kbd>Tab</kbd></span></span>}</div>
         <span id="composer-suggestion" class="tb-ai-sr-only">{{ 'ai-assistant.suggestion-sr' | translate: {text: suggestion} }}</span>
       }
       <textarea #textarea

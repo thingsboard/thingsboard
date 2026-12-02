@@ -22,7 +22,6 @@ export class AiColorFieldComponent {
 
   question = input.required<AiQuestion>();
   value = model('');
-  disabled = input(false);
   enter = output<Event>();
 
   private elementRef: ElementRef<HTMLElement> = inject(ElementRef);
@@ -40,9 +39,6 @@ export class AiColorFieldComponent {
   }
 
   openHex(): void {
-    if (this.disabled()) {
-      return;
-    }
     if (!this.other()) {
       this.value.set('#');
     }
@@ -76,9 +72,6 @@ export class AiColorFieldComponent {
   }
 
   openPicker(picker: HTMLInputElement, field: HTMLInputElement): void {
-    if (this.disabled()) {
-      return;
-    }
     picker.value = aiHexOf(field.value) ?? '#000000';
     try {
       picker.showPicker();

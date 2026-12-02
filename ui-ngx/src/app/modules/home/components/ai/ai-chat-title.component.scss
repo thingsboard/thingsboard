@@ -142,3 +142,9 @@
 .ai-ib {
   @include ai-icon-button;
 }
+
+@container k-head (max-width: 399px) {
+  .ai-chat-status > span:last-child {
+    display: none;
+  }
+}

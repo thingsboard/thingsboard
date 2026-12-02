@@ -56,7 +56,7 @@ const LIST_PAGES: Record<string, {entityType: string; url: string}> = {
     @if (page(); as current) {
       <span>{{ 'ai-assistant.started-from' | translate }}</span>
       @if (current.url) {
-        <a class="tb-chiplink" [routerLink]="current.url" [matTooltip]="'ai-assistant.open-page' | translate: {name: current.name}" matTooltipPosition="above">
+        <a class="tb-chiplink" [routerLink]="current.url">
           <code class="k-ent" [attr.data-pal]="kind().palette"><tb-icon class="k-ent-ic" aria-hidden="true">{{ kind().icon }}</tb-icon>{{ current.name }}<mat-icon class="tb-chip-go" aria-hidden="true">chevron_right</mat-icon></code>
         </a>
       } @else {

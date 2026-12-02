@@ -50,10 +50,6 @@ export class AiChatService {
     return this.http.get<Array<ChatMessage>>(`/api/ai/chats/${chatId}/messages`, defaultHttpOptionsFromConfig(config))
   }
 
-  public generateDashboard(deviceId: string, timeseriesKeys?: string[], config?: RequestConfig): Observable<string> {
-    return this.http.post<string>(`/api/ai/devices/${deviceId}/dashboard`, { timeseriesKeys }, defaultHttpOptionsFromConfig(config));
-  }
-
   public resolveToolApproval(result: ApprovalResult, config?: RequestConfig): Observable<ToolApprovalResult> {
     return this.http.post<ToolApprovalResult>('/api/ai/tools/resolve-approval', result, defaultHttpOptionsFromConfig(config))
   }

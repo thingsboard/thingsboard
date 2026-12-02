@@ -12,7 +12,7 @@
   @if (variant() === 'panel') {
     <tb-ai-mark size="32"></tb-ai-mark>
   }
-  <tb-ai-chat-title [title]="chat()?.title" [placeholder]="historyLoading() ? '' : ((showGetStarted() ? 'ai-assistant.get-started.title' : 'ai-assistant.new-chat') | translate)" [level]="level()"
+  <tb-ai-chat-title [title]="shownTitle()" [placeholder]="historyLoading() ? '' : ((showGetStarted() ? 'ai-assistant.get-started.title' : 'ai-assistant.new-chat') | translate)" [level]="level()"
                     [statusTip]="statusTip()" [compact]="variant() === 'panel'" (renamed)="rename($event)"></tb-ai-chat-title>
   <div class="ai-chat-actions">
     @if (chatFiles().length && !titleRef?.renaming()) {
@@ -26,15 +26,23 @@
     }
     @if (variant() === 'panel') {
       @if (!titleRef?.renaming()) {
+        @if (chat()) {
+          <button type="button" class="ai-ib ai-new-chat" (click)="newChat()"
+                  [matTooltip]="'ai-assistant.new-chat' | translate" matTooltipPosition="above" [attr.aria-label]="'ai-assistant.new-chat' | translate">
+            <mat-icon fontSet="material-icons-round">add</mat-icon>
+          </button>
+        }
         <button type="button" class="ai-ib more" [matMenuTriggerFor]="panelMenu"
-                [matTooltip]="'ai-assistant.chats-menu' | translate" matTooltipPosition="above" [attr.aria-label]="'ai-assistant.chats-menu' | translate">
+                [matTooltip]="'action.more' | translate" matTooltipPosition="above" [attr.aria-label]="'action.more' | translate">
           <mat-icon>more_vert</mat-icon>
         </button>
-        <button type="button" class="ai-ib" (click)="toggleFullscreen()"
-                [matTooltip]="(fullscreen() ? 'fullscreen.exit' : 'ai-assistant.open-full-screen') | translate" matTooltipPosition="above"
-                [attr.aria-label]="(fullscreen() ? 'fullscreen.exit' : 'ai-assistant.open-full-screen') | translate">
-          <mat-icon fontSet="material-icons-round">{{ fullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
-        </button>
+        @if (fullscreen() || !headNarrow()) {
+          <button type="button" class="ai-ib" (click)="toggleFullscreen()"
+                  [matTooltip]="(fullscreen() ? 'fullscreen.exit' : 'ai-assistant.open-full-screen') | translate" matTooltipPosition="above"
+                  [attr.aria-label]="(fullscreen() ? 'fullscreen.exit' : 'ai-assistant.open-full-screen') | translate">
+            <mat-icon fontSet="material-icons-round">{{ fullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+          </button>
+        }
         @if (!fullscreen()) {
           <button type="button" class="ai-ib" (click)="closed.emit()"
                   [matTooltip]="'action.close' | translate" matTooltipPosition="above" [attr.aria-label]="'action.close' | translate">
@@ -263,9 +271,9 @@
 @if (shownFile(); as file) {
   @if (fileOpen()) {
     <tb-ai-artifact-pane [class.art-dark]="fileDark(file)" [dark]="fileCode(file)" (closed)="fileOpen.set(false)">
-      <h2 artHead class="art-title" [matTooltip]="file.name" matTooltipPosition="below" [matTooltipShowDelay]="600">
+      <h2 artHead class="art-title" [matTooltip]="file.name" aiTipIfCut matTooltipPosition="below">
         <mat-icon class="tb-mat-20" aria-hidden="true">{{ fileMark(file) }}</mat-icon>
-        <span class="art-name">{{ fileName(file.name).base }}<span class="art-ext">{{ fileName(file.name).ext }}</span></span>
+        <span class="art-name tb-ai-cut">{{ fileName(file.name).base }}<span class="art-ext">{{ fileName(file.name).ext }}</span></span>
       </h2>
       <div artHead class="art-head-r">
         @if (!file.previewed) {
@@ -399,14 +407,10 @@
 </div>
 
 <mat-menu #panelMenu="matMenu" xPosition="before" class="tb-ai-chat-menu">
-  @if (chat()) {
-    <button mat-menu-item (click)="startRename()">
-      <mat-icon fontSet="material-icons-round">edit</mat-icon>
-      <span>{{ 'action.rename' | translate }}</span>
-    </button>
-    <button mat-menu-item (click)="newChat()">
-      <mat-icon fontSet="material-icons-round">add</mat-icon>
-      <span>{{ 'ai-assistant.new-chat' | translate }}</span>
+  @if (!fullscreen() && headNarrow()) {
+    <button mat-menu-item (click)="toggleFullscreen()">
+      <mat-icon fontSet="material-icons-round">fullscreen</mat-icon>
+      <span>{{ 'ai-assistant.open-full-screen' | translate }}</span>
     </button>
   }
   @if (docked() && (split() || splitAvailable())) {
@@ -415,9 +419,23 @@
       <span>{{ (split() ? 'ai-assistant.back-to-panel' : 'ai-assistant.split-view') | translate }}</span>
     </button>
   }
-  @if (recentChats().length) {
-    <div class="tb-ai-menu-h">{{ 'ai-assistant.recent-chats' | translate }}</div>
-    @for (other of recentChats(); track other.id) {
+  @if (chat()) {
+    <button mat-menu-item (click)="startRename()">
+      <mat-icon fontSet="material-icons-round">edit</mat-icon>
+      <span>{{ 'action.rename' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="togglePinned()">
+      <mat-icon fontSet="material-icons-round">push_pin</mat-icon>
+      <span>{{ (chat()?.pinned ? 'ai-assistant.unpin' : 'ai-assistant.pin') | translate }}</span>
+    </button>
+    <button mat-menu-item class="danger" (click)="deleteChat()">
+      <mat-icon fontSet="material-icons-round">delete_outline</mat-icon>
+      <span>{{ 'action.delete' | translate }}</span>
+    </button>
+  }
+  @for (group of otherChats(); track group.label) {
+    <div class="tb-ai-menu-h">{{ group.label | translate }}</div>
+    @for (other of group.chats; track other.id) {
       <button mat-menu-item class="chat" (click)="chatId.set(other.id)">
         <mat-icon fontSet="material-icons-round">chat_bubble_outline</mat-icon>
         <span class="tb-ai-menu-chat">
@@ -433,12 +451,6 @@
     <mat-icon fontSet="material-icons-round">forum</mat-icon>
     <span>{{ 'ai-assistant.all-chats' | translate }}</span>
   </button>
-  @if (chat()) {
-    <button mat-menu-item class="danger" (click)="deleteChat()">
-      <mat-icon fontSet="material-icons-round">delete_outline</mat-icon>
-      <span>{{ 'action.delete' | translate }}</span>
-    </button>
-  }
 </mat-menu>
 
 <mat-menu #chatMenu="matMenu" xPosition="before" class="tb-ai-chat-menu">

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { TourService } from '@core/services/tour.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { AiChatService } from '@core/http/ai-chat.service';
@@ -61,7 +62,8 @@ export interface AiChatsGroup {
   host: {
     'data-ai': '',
     '[class.rail-open]': 'railOpen()'
-  }
+  },
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class AiAssistantComponent implements OnInit, OnDestroy {
 

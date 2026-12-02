@@ -561,6 +561,10 @@
           padding: 0;
           background: none;
           box-shadow: none;
+          font-weight: 400;
+        }
+
+        td:first-child code.k-ent {
           font-weight: 500;
         }
 

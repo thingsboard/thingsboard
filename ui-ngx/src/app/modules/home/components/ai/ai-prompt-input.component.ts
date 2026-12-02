@@ -23,6 +23,7 @@ import {
 import { FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dialog.component';
@@ -79,6 +80,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   @Input() placeholder = '';
 
   @Input() suggestion: string | null = null;
+
+  ghostTight = signal(false);
 
   @Input() quote: AiLinesQuote | null = null;
 
@@ -176,6 +179,9 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (changes.dropZone) {
       this.listenForDrops(this.dropZone ?? this.host.nativeElement);
     }
+    if (changes.suggestion) {
+      setTimeout(() => this.fitGhost());
+    }
   }
 
   ngAfterViewInit(): void {
@@ -258,18 +264,39 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.clearAttachments(true);
   }
 
+  restoreAttachments(resources: AiResourceInfo[]): void {
+    const kept = untracked(() => this.attachments());
+    const missing = (resources ?? []).filter(resource => !kept.some(attachment => attachment.resource?.id === resource.id));
+    for (const resource of missing) {
+      const kind = aiAttachmentKind(resource.mediaType, resource.name);
+      const key = guid();
+      this.attachments.update(list => [...list, {
+        key, name: resource.name, size: resource.size, icon: kind.icon, kind: kind.label, status: 'ready', progress: 100, resource
+      }]);
+      if (resource.mediaType?.startsWith('image/')) {
+        this.aiResourceService.getUrl(resource.id).pipe(take(1)).subscribe({
+          next: previewUrl => this.patch(key, {previewUrl}),
+          error: () => {}
+        });
+      }
+    }
+  }
+
   focus(): void {
     this.textarea?.nativeElement.focus();
   }
 
-  setValue(value: string): void {
+  setValue(value: string, showStart = false): void {
     this.message.setValue(value);
     this.hasText.set(!!value);
     setTimeout(() => {
       const field = this.textarea?.nativeElement;
-      field?.focus();
+      field?.focus({preventScroll: showStart});
       field?.setSelectionRange(field.value.length, field.value.length);
       this.resize();
+      if (field && showStart) {
+        field.scrollTop = 0;
+      }
     });
   }
 
@@ -423,6 +450,37 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
+    this.fitGhost();
+  }
+
+  ghostHead(): string {
+    const text = this.suggestion ?? '';
+    const space = text.lastIndexOf(' ');
+    return space < 0 ? '' : text.slice(0, space + 1);
+  }
+
+  ghostLast(): string {
+    const text = this.suggestion ?? '';
+    return text.slice(text.lastIndexOf(' ') + 1);
+  }
+
+  private fitGhost(): void {
+    const ghost = this.host.nativeElement.querySelector<HTMLElement>('.composer-ghost');
+    const words = ghost?.firstElementChild as HTMLElement | null;
+    const key = ghost?.querySelector<HTMLElement>('kbd');
+    if (!ghost || !words || !key) {
+      this.ghostTight.set(false);
+      return;
+    }
+    ghost.classList.remove('tight');
+    const wrap = ghost.style.whiteSpace;
+    ghost.style.whiteSpace = 'nowrap';
+    const keyWidth = key.getBoundingClientRect().width + parseFloat(getComputedStyle(key).marginLeft || '0');
+    const wordsWidth = words.getBoundingClientRect().width - (words.contains(key) ? keyWidth : 0);
+    ghost.style.whiteSpace = wrap;
+    const tight = wordsWidth <= ghost.clientWidth && wordsWidth + keyWidth > ghost.clientWidth;
+    ghost.classList.toggle('tight', tight);
+    this.ghostTight.set(tight);
   }
 
   private clearText(): void {

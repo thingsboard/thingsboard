@@ -74,7 +74,6 @@ export class AiQuestionComponent {
 
   questions = input.required<AiQuestion[]>();
   answered = input<AiQuestionAnswer[] | null>(null);
-  disabled = input(false);
   time = input<number | undefined>(undefined);
 
   @Output() done = new EventEmitter<AiQuestionAnswer[]>();
@@ -164,9 +163,6 @@ export class AiQuestionComponent {
   }
 
   openDay(question: AiQuestion, chip: HTMLElement): void {
-    if (this.disabled()) {
-      return;
-    }
     if (this.popoverService.hasPopover(chip)) {
       this.popoverService.hidePopover(chip);
       return;
@@ -227,7 +223,7 @@ export class AiQuestionComponent {
   allReady = computed(() => this.questions().every(question => this.ready(question)));
 
   finish(): void {
-    if (!this.disabled() && this.questions().every(question => this.ready(question))) {
+    if (this.questions().every(question => this.ready(question))) {
       this.done.emit(this.answers());
     }
   }
@@ -265,7 +261,7 @@ export class AiQuestionComponent {
 
   next(): void {
     const question = this.current();
-    if (!question || !this.ready(question) || this.disabled()) {
+    if (!question || !this.ready(question)) {
       return;
     }
     if (this.last()) {
@@ -282,11 +278,9 @@ export class AiQuestionComponent {
   }
 
   skipAll(): void {
-    if (!this.disabled()) {
-      this.skip.emit(this.questions().map(question => this.given(question)
-        ? {question, answer: this.answerOf(question), secret: !!question.secret && !question.options?.length}
-        : {question, answer: this.defaultOf(question)}));
-    }
+    this.skip.emit(this.questions().map(question => this.given(question)
+      ? {question, answer: this.answerOf(question), secret: !!question.secret && !question.options?.length}
+      : {question, answer: this.defaultOf(question)}));
   }
 
   onEnter(event: Event): void {

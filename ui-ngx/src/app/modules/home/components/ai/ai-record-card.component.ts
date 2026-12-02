@@ -81,7 +81,7 @@ export function aiWidgetThumb(): string {
         </div>
         <span class="tb-rec-side">
           @if (rec.hub) {
-            <span class="tb-ai-state hub" [matTooltip]="'ai-assistant.detail.on-iot-hub' | translate" matTooltipPosition="above">
+            <span class="tb-ai-state hub">
               <mat-icon class="tb-mat-16" aria-hidden="true">hub</mat-icon>IoT Hub
             </span>
           } @else if (rec.alarm; as current) {

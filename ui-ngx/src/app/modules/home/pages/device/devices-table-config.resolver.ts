@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { DestroyRef, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
   CellActionDescriptor,
@@ -91,7 +91,6 @@ export class DevicesTableConfigResolver  {
               private router: Router,
               private dialog: MatDialog,
               private wl: WhiteLabelingService,
-              private destroyRef: DestroyRef,
               private iotHubActions: IotHubActionsService,
               private aiDashboardGenerationService: AiDashboardGenerationService) {
   }
@@ -453,9 +452,9 @@ export class DevicesTableConfigResolver  {
 
   generateDashboard($event: Event, device: DeviceInfo) {
     $event.stopPropagation();
-    this.aiDashboardGenerationService.generateWithTelemetryCheck({
+    this.aiDashboardGenerationService.askInChat({
       deviceId: device.id.id,
-      destroyRef: this.destroyRef,
+      deviceName: device.name,
       noTelemetry: { checkConnectivity: () => this.checkConnectivity($event, device.id) }
     });
   }
