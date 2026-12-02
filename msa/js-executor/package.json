@@ -37,5 +37,8 @@
       "node_modules/config/**/*.*",
       "node_modules/@antoniomuso/lz4-napi-*/**/*.node"
     ]
+  },
+  "resolutions": {
+    "tar": "8.0.2"
   }
 }

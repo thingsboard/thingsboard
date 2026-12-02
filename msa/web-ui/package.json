@@ -36,5 +36,8 @@
     "assets": [
       "node_modules/config/**/*.*"
     ]
+  },
+  "resolutions": {
+    "tar": "8.0.2"
   }
 }

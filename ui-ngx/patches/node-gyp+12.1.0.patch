@@ -1,0 +1,49 @@
+--- a/node_modules/node-gyp/lib/install.js
++++ b/node_modules/node-gyp/lib/install.js
+@@ -223,21 +223,31 @@
+               throw new Error(`${res.status} response downloading ${release.tarballUrl}`)
+             }
+ 
+-            await pipeline(
+-              res.body,
+-              // content checksum
+-              new ShaSum((_, checksum) => {
+-                const filename = path.basename(release.tarballUrl).trim()
+-                contentShasums[filename] = checksum
+-                log.verbose('content checksum', filename, checksum)
+-              }),
+-              tar.extract({
+-                strip: 1,
+-                cwd: tarExtractDir,
+-                filter: isValid,
+-                onwarn
+-              })
+-            )
++            const shaSum = new ShaSum((_, checksum) => {
++              const filename = path.basename(release.tarballUrl).trim()
++              contentShasums[filename] = checksum
++              log.verbose('content checksum', filename, checksum)
++            })
++            const chunks = shaSum[Symbol.asyncIterator]()
++            const next = () => chunks.next().catch(() => ({ done: true, value: undefined }))
++            const extract = async () => {
++              try {
++                await tar.extract({
++                  strip: 1,
++                  cwd: tarExtractDir,
++                  filter: isValid,
++                  onwarn,
++                  input: { [Symbol.asyncIterator]: () => ({ next }) }
++                })
++              } catch (err) {
++                shaSum.destroy()
++                throw err
++              }
++              while (!(await next()).done) {
++                continue
++              }
++            }
++            await Promise.all([pipeline(res.body, shaSum), extract()])
+           } catch (err) {
+           // something went wrong downloading the tarball?
+             if (err.code === 'ENOTFOUND') {

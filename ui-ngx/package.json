@@ -138,6 +138,7 @@
   "resolutions": {
     "esbuild": "0.28.1",
     "rollup": "4.59.0",
-    "js-beautify/**/minimatch": "^9.0.7"
+    "js-beautify/**/minimatch": "^9.0.7",
+    "tar": "8.0.2"
   }
 }
