@@ -320,6 +320,37 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   });
 
+  private static readonly STARTED_KEY = 'tb-ai-panel-started';
+  private static readonly STARTED_MAX = 20;
+
+  private _startedByContext = signal<Record<string, string[]>>(AiAssistantPanelService.readStarted());
+
+  private static readStarted(): Record<string, string[]> {
+    try {
+      const stored = JSON.parse(AiAssistantPanelService.readSession(AiAssistantPanelService.STARTED_KEY) ?? '{}');
+      return stored && typeof stored === 'object' ? stored : {};
+    } catch {
+      return {};
+    }
+  }
+
+  noteStartedHere(chatId: string): void {
+    const key = this.contextKey();
+    if (!key) {
+      return;
+    }
+    this._startedByContext.update(started => {
+      const next = {...started, [key]: [chatId, ...(started[key] ?? []).filter(id => id !== chatId)].slice(0, AiAssistantPanelService.STARTED_MAX)};
+      AiAssistantPanelService.writeSession(AiAssistantPanelService.STARTED_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  chatsStartedHere(): string[] {
+    const key = this.contextKey();
+    return key ? this._startedByContext()[key] ?? [] : [];
+  }
+
   setLastChatId(id: string | undefined): void {
     const key = this.contextKey();
     if (!key) {
@@ -349,6 +380,27 @@ export class AiAssistantPanelService implements OnDestroy {
     }
     this._restored.set(false);
     this._open.set(true);
+  }
+
+  private _composed = signal<{text: string; fresh: boolean} | null>(null);
+  readonly composed = this._composed.asReadonly();
+
+  compose(text: string): void {
+    if (this._suppressed()) {
+      return;
+    }
+    this._composed.set({text, fresh: !this._open()});
+    this.openPanel();
+  }
+
+  composesFresh(): boolean {
+    return !!this._composed()?.fresh;
+  }
+
+  takeComposed(): {text: string; fresh: boolean} | null {
+    const composed = this._composed();
+    this._composed.set(null);
+    return composed;
   }
 
   setEnabled(enabled: boolean): void {

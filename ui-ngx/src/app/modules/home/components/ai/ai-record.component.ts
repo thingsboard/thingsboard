@@ -11,9 +11,9 @@ export { AiRecordState } from '@home/components/ai/ai-record.models';
   template: `
     <span class="tb-rec-tile"><tb-icon aria-hidden="true">{{ kind().icon }}</tb-icon></span>
     @if (url()) {
-      <a class="tb-rec-name" [routerLink]="url()" [matTooltip]="name()" matTooltipPosition="above" [matTooltipShowDelay]="600">{{ name() }}</a>
+      <a class="tb-rec-name" [routerLink]="url()" [matTooltip]="name()" aiTipIfCut matTooltipPosition="above">{{ name() }}</a>
     } @else {
-      <span class="tb-rec-name" [matTooltip]="name()" matTooltipPosition="above" [matTooltipShowDelay]="600">{{ name() }}</span>
+      <span class="tb-rec-name" [matTooltip]="name()" aiTipIfCut matTooltipPosition="above">{{ name() }}</span>
     }
     @if (badge(); as label) {
       <span class="tb-rec-badge" [attr.data-badge]="label.toLowerCase()">{{ label }}</span>

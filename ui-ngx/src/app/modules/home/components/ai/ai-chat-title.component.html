@@ -24,10 +24,7 @@
   } @else {
     <span class="ai-chat-name-wrap" [class.static]="!renamable()">
       <button #chatName type="button" class="ai-chat-name" [class.clipped]="nameClipped()" [class.compact]="compact()"
-              [matTooltip]="nameClipped() ? name : renamable() ? ('ai-assistant.double-click-to-rename' | translate) : ''"
-              [matTooltipDisabled]="!nameClipped() && !renamable()"
-              matTooltipPosition="after" matTooltipPositionAtOrigin matTooltipClass="tb-ai-cursor-tooltip" matTooltipShowDelay="500"
-              (mouseenter)="nameClipped.set(chatName.scrollWidth > chatName.clientWidth + 1)"
+              [matTooltip]="name" [matTooltipDisabled]="!nameClipped()" matTooltipPosition="below"
               (keydown.enter)="startRename()" (keydown.f2)="startRename()" (dblclick)="startRename()">{{ name }}</button>
       @if (renamable()) {
         <button type="button" class="ai-chat-name-pen" [attr.aria-label]="'action.rename' | translate"

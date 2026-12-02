@@ -81,6 +81,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   @Input() suggestion: string | null = null;
 
+  ghostTight = signal(false);
+
   @Input() quote: AiLinesQuote | null = null;
 
   @Output() quoteRemoved = new EventEmitter<void>();
@@ -176,6 +178,9 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.dropZone) {
       this.listenForDrops(this.dropZone ?? this.host.nativeElement);
+    }
+    if (changes.suggestion) {
+      setTimeout(() => this.fitGhost());
     }
   }
 
@@ -445,6 +450,37 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
+    this.fitGhost();
+  }
+
+  ghostHead(): string {
+    const text = this.suggestion ?? '';
+    const space = text.lastIndexOf(' ');
+    return space < 0 ? '' : text.slice(0, space + 1);
+  }
+
+  ghostLast(): string {
+    const text = this.suggestion ?? '';
+    return text.slice(text.lastIndexOf(' ') + 1);
+  }
+
+  private fitGhost(): void {
+    const ghost = this.host.nativeElement.querySelector<HTMLElement>('.composer-ghost');
+    const words = ghost?.firstElementChild as HTMLElement | null;
+    const key = ghost?.querySelector<HTMLElement>('kbd');
+    if (!ghost || !words || !key) {
+      this.ghostTight.set(false);
+      return;
+    }
+    ghost.classList.remove('tight');
+    const wrap = ghost.style.whiteSpace;
+    ghost.style.whiteSpace = 'nowrap';
+    const keyWidth = key.getBoundingClientRect().width + parseFloat(getComputedStyle(key).marginLeft || '0');
+    const wordsWidth = words.getBoundingClientRect().width - (words.contains(key) ? keyWidth : 0);
+    ghost.style.whiteSpace = wrap;
+    const tight = wordsWidth <= ghost.clientWidth && wordsWidth + keyWidth > ghost.clientWidth;
+    ghost.classList.toggle('tight', tight);
+    this.ghostTight.set(tight);
   }
 
   private clearText(): void {

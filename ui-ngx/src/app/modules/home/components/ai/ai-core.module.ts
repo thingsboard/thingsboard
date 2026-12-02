@@ -10,8 +10,8 @@ import { AiTipDirective } from '@home/components/ai/ai-tip.directive';
 import { AiFadeInImageDirective } from '@home/components/ai/ai-fade-in-image.directive';
 import { AiSpinComponent } from '@home/components/ai/ai-spin.component';
 import { AiSevMarkComponent } from '@home/components/ai/ai-sev-mark.component';
-import { AiLoadingModalComponent } from '@home/components/ai/ai-loading-modal.component';
 import { AiNoTelemetryModalComponent } from '@home/components/ai/ai-no-telemetry-modal.component';
+import { AiTipIfCutDirective, AiTooltipChainDirective } from '@home/components/ai/ai-tooltip';
 
 @NgModule({
   declarations: [
@@ -22,12 +22,13 @@ import { AiNoTelemetryModalComponent } from '@home/components/ai/ai-no-telemetry
     AiFadeInImageDirective,
     AiSpinComponent,
     AiSevMarkComponent,
-    AiLoadingModalComponent,
     AiNoTelemetryModalComponent
   ],
   imports: [
     CommonModule,
-    SharedModule
+    SharedModule,
+    AiTooltipChainDirective,
+    AiTipIfCutDirective
   ],
   exports: [
     AiAssistantButtonComponent,
@@ -37,8 +38,9 @@ import { AiNoTelemetryModalComponent } from '@home/components/ai/ai-no-telemetry
     AiFadeInImageDirective,
     AiSpinComponent,
     AiSevMarkComponent,
-    AiLoadingModalComponent,
-    AiNoTelemetryModalComponent
+    AiNoTelemetryModalComponent,
+    AiTooltipChainDirective,
+    AiTipIfCutDirective
   ]
 })
 export class AiCoreModule {}

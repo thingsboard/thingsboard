@@ -47,7 +47,7 @@
         <button mat-flat-button type="button" (click)="start(true)" [matTooltip]="'ai-assistant.plan.run-auto-tip' | translate" matTooltipPosition="above">
           <mat-icon>bolt</mat-icon>{{ 'ai-assistant.plan.run-auto' | translate }}
         </button>
-        <button mat-stroked-button type="button" (click)="start(false)" [matTooltip]="'ai-assistant.plan.run-tip' | translate" matTooltipPosition="above">
+        <button mat-stroked-button type="button" (click)="start(false)">
           <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run-step-by-step' | translate }}
         </button>
       } @else {

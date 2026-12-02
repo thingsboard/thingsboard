@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-credits.models';
 import { AiCardAction } from '@home/components/ai/ai-card-actions.component';
 import { AiNotice } from '@shared/models/ai-chat.models';
@@ -103,7 +104,8 @@ const isVisibleMessage = (msg: ChatMessage): boolean =>
   selector: 'tb-solution-chat',
   templateUrl: './solution-chat.component.html',
   styleUrls: ['./solution-chat.component.scss'],
-  standalone: false
+  standalone: false,
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class SolutionChatComponent extends PageComponent implements OnInit, OnDestroy {
 

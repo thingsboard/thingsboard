@@ -22,6 +22,17 @@
   }
 }
 
+@media (min-width: 641px) and (max-height: 640px) {
+  .tb-invite-panel {
+    max-height: calc(100dvh - 16px) !important;
+
+    .tb-invite {
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
+    }
+  }
+}
+
 @media (max-width: 640px) {
   .tb-invite-panel {
     width: 100vw;

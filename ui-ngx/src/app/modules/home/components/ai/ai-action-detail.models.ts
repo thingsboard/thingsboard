@@ -1295,6 +1295,10 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       };
     case 'create_dashboard':
       return {hood: text('create-dashboard', {name: str(values.title) ?? '—'}), blocks: []};
+    case 'generate_device_dashboard': {
+      const keys = Array.isArray(values.keys) ? values.keys.map(String) : [];
+      return {hood: text('generate-device-dashboard', {entity: of(values.deviceId, 'DEVICE')}), blocks: keys.length ? [{type: 'keys', keys}] : []};
+    }
     case 'update_dashboard':
       return {hood: text('update-dashboard', {entity: dashboard}), blocks: changes(values, ['dashboardId'], names)};
     case 'read_dashboard_overview':
@@ -2359,6 +2363,9 @@ function namesOf(message: {from: string; data?: any; references?: Array<{id: str
     switch (action.tool) {
       case 'create_dashboard':
         put(created, values.title, 'DASHBOARD');
+        break;
+      case 'generate_device_dashboard':
+        put(created, undefined, 'DASHBOARD');
         break;
       case 'save_device':
         put(created ?? savedObject(values).id, savedObject(values).name, 'DEVICE');

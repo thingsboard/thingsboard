@@ -40,6 +40,7 @@ const TOOL_WORDS: Record<string, string> = {
   test_converter: 'test-converter',
   read_converter_library: 'read-converter-library',
   create_dashboard: 'create-dashboard',
+  generate_device_dashboard: 'generate-device-dashboard',
   update_dashboard: 'update-dashboard',
   add_dashboard_state: 'add-dashboard-state',
   update_dashboard_state: 'update-dashboard-state',

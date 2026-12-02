@@ -74,7 +74,7 @@ const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
-const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol']);
+const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image']);
 
 const BLOCK_FIELDS = new Set(['script']);
 
