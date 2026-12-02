@@ -30,6 +30,7 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { AuthUser } from '@shared/models/user.model';
 import { edgeCreationAllowed } from '@shared/models/edge.models';
+import { Authority } from '@shared/models/authority.enum';
 
 export class EntityGroupsTableConfig extends EntityTableConfig<EntityGroupInfo> {
 
@@ -289,9 +290,11 @@ export class EntityGroupsTableConfig extends EntityTableConfig<EntityGroupInfo> 
       $event.stopPropagation();
     }
     let ownerId = this.userPermissionsService.getUserOwnerId();
-    if (this.edgeOwnerId) {
+    if (this.edgeOwnerId && this.authUser.authority === Authority.TENANT_ADMIN) {
       // List groups of the edge owner and its parent owners, so the groups of the customer that owns the edge are
-      // available no matter which page the edge was opened from (Edge management or Customers)
+      // available no matter which page the edge was opened from (Edge management or Customers).
+      // Tenant admin only: for a customer user the edge owner may be outside their owner chain (an edge shared
+      // from the tenant or a parent customer), and the hierarchy request is then denied
       ownerId = this.edgeOwnerId;
     } else if (this.params.customerId) {
       ownerId = {
