@@ -88,6 +88,7 @@
         <netty-tcnative.version>2.0.85.Final</netty-tcnative.version> <!-- must match netty-bom -->
         <lz4-java.version>1.11.4</lz4-java.version> <!-- to fix CVE-2026-59949, CVE-2026-106450 and CVE-2026-106451. Transitive dependency of amazon-kinesis-producer 0.15.12 and kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer and kafka-clients pull lz4-java >= 1.11.4 -->
         <zstd-jni.version>1.5.7-14</zstd-jni.version> <!-- to fix CVE-2026-87795, CVE-2026-87823, CVE-2026-87824, CVE-2026-87825, CVE-2026-87877, CVE-2026-90560 and CVE-2026-90852. Transitive dependency of kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once kafka-clients pulls zstd-jni >= 1.5.7-14 -->
+        <conscrypt.version>2.10.0</conscrypt.version> <!-- to fix CVE-2026-132784. Transitive dependency of google-cloud-pubsub; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once google-cloud-pubsub pulls conscrypt-openjdk-uber >= 2.10.0 -->
         <jjwt.version>0.13.0</jjwt.version>
         <rat.version>0.10</rat.version> <!-- unused -->
         <metrics.version>4.2.25</metrics.version>
@@ -1471,6 +1472,13 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Temporary conscrypt-openjdk-uber version override -->
+            <dependency>
+                <groupId>org.conscrypt</groupId>
+                <artifactId>conscrypt-openjdk-uber</artifactId>
+                <version>${conscrypt.version}</version>
+            </dependency>
+            <!-- End of conscrypt-openjdk-uber version override -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
