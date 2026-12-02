@@ -46,6 +46,9 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
 
     private static final Map<String, String> alarmFieldColumnMap = new HashMap<>();
 
+    private static final String SEVERITY_RANK = "case a." + ModelConstants.ALARM_SEVERITY_PROPERTY
+            + " when 'CRITICAL' then 0 when 'MAJOR' then 1 when 'MINOR' then 2 when 'WARNING' then 3 when 'INDETERMINATE' then 4 else 5 end";
+
     private static final Set<String> ALARM_TABLE_SORT_COLUMNS = Set.of(ModelConstants.CREATED_TIME_PROPERTY, ModelConstants.ALARM_ACK_TS_PROPERTY,
             ModelConstants.ALARM_CLEAR_TS_PROPERTY, ModelConstants.ALARM_ASSIGN_TS_PROPERTY, ModelConstants.ALARM_END_TS_PROPERTY,
             ModelConstants.ALARM_START_TS_PROPERTY, ModelConstants.ALARM_ACKNOWLEDGED_PROPERTY, ModelConstants.ALARM_CLEARED_PROPERTY,
@@ -211,7 +214,8 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 if ("status".equalsIgnoreCase(sortOrderKey)) {
                     selectPart.append(", a.status as status ");
                 }
-                sortPart.append(alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey))
+                String sortColumn = alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey);
+                sortPart.append(ModelConstants.ALARM_SEVERITY_PROPERTY.equals(sortColumn) ? SEVERITY_RANK : sortColumn)
                         .append(" ").append(sortOrder.getDirection().name());
                 if (ownerScoped) {
                     sortPart.append(", a.created_time desc, a.id desc");

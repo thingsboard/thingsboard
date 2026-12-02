@@ -48,7 +48,7 @@ import {
   SolutionStepStatus
 } from '@shared/models/solution-creator.models';
 import { AiPromptInputComponent } from '@home/components/ai/ai-prompt-input.component';
-import { AiPromptMessage } from '@shared/models/ai-chat.models';
+import { AiPromptMessage, AiResourceInfo } from '@shared/models/ai-chat.models';
 import { SolutionsCreatorService } from '@core/http/solutions-creator.service';
 import {
   catchError,
@@ -632,6 +632,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   );
 
   activePlaceholder = computed(() => this.isInitialEmpty()
+    || (this.creatorStep() === 'chat' && this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION && !this.isReadyStep() && !this.pendingQuestions().length)
     ? 'solution-creator.describe-solution-you-want'
     : this.pendingQuestions().length ? 'solution-creator.type-the-answer'
       : this.creatorStep() === 'result' ? 'solution-creator.ask-about-solution' : 'solution-creator.say-what-to-change');
@@ -762,7 +763,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       switchMap(data => {
         if (data.solutionId && data.solutionId !== NEW_SOLUTION_ID) {
           this.opening.set(true);
-          return this.solutionCreator.getSolutionById(data.solutionId, {ignoreLoading: true, ignoreErrors: true}).pipe(
+          const listed$ = this.aiSolutions.loaded() ? of(null) : this.aiSolutions.load().pipe(catchError(() => of(null)));
+          return forkJoin([this.solutionCreator.getSolutionById(data.solutionId, {ignoreLoading: true, ignoreErrors: true}), listed$]).pipe(
+            map(([solution]) => solution),
             catchError(err => {
               this.opening.set(false);
               this.creatorStep.set('chat');
@@ -871,11 +874,16 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   private restorePrompt(msg: string): void {
     const messages = this.messages();
     const last = messages.map(message => message.from).lastIndexOf('USER');
+    let resources: AiResourceInfo[] = [];
     if (last >= 0 && (messages[last] as GeneralChatMessage).content === msg) {
+      resources = (messages[last] as GeneralChatMessage).resources ?? [];
       this.messages.set([...messages.slice(0, last), ...messages.slice(last + 1)]);
       this.messageSteps = this.messageSteps.slice(0, -1);
     }
-    setTimeout(() => this.promptInput?.setValue(msg));
+    setTimeout(() => {
+      this.promptInput?.setValue(msg);
+      this.promptInput?.restoreAttachments(resources);
+    });
   }
 
   private discardFreshSolution(msg: string): boolean {
@@ -960,87 +968,96 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   fillExample(key: string): void {
     const example = this.solutionExamples.find(ex => ex.key === key);
     if (example) {
-      this.promptInput?.setValue(example.message);
+      this.promptInput?.setValue(example.message, true);
     }
   }
 
   nextStep() {
-    if(this.solutionInfo.states[this.solutionStep()]?.status === SolutionStepStatus.READY) {
-      if (this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION) {
-        const dashboardState = this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION];
-        const notStarted = !dashboardState || (!dashboardState.messages?.length && dashboardState.status !== SolutionStepStatus.READY);
-        if (notStarted) {
-          this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION] = {
-            messages: [],
-            status: SolutionStepStatus.IN_PROGRESS,
-            chatId: dashboardState?.chatId ?? null
-          }
-          this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
-          this.updatedCurrentMsg();
-          this.sendDashboardConfigurationMsg('<start/>');
-        } else if (dashboardState.pendingChanges?.length) {
-          this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
-          this.updatedCurrentMsg();
-          this.sendDashboardConfigurationMsg('<sync/>');
-        } else {
-          this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
-          this.updatedCurrentMsg();
+    const toDashboards = this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION || this.currentView() === 'overview';
+    if (toDashboards && this.solutionInfo.states[SolutionStep.INITIAL_CONFIGURATION]?.status !== SolutionStepStatus.READY) {
+      return;
+    }
+    if (!toDashboards && this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION]?.status !== SolutionStepStatus.READY) {
+      if (this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION]?.pendingChanges?.length) {
+        this.sendDashboardConfigurationMsg('<sync/>');
+      }
+      return;
+    }
+    this.pickedView.set(null);
+    if (toDashboards) {
+      const dashboardState = this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION];
+      const notStarted = !dashboardState || (!dashboardState.messages?.length && dashboardState.status !== SolutionStepStatus.READY);
+      if (notStarted) {
+        this.solutionInfo.states[SolutionStep.DASHBOARDS_CONFIGURATION] = {
+          messages: [],
+          status: SolutionStepStatus.IN_PROGRESS,
+          chatId: dashboardState?.chatId ?? null
         }
-      } else if (this.solutionStep() === SolutionStep.DASHBOARDS_CONFIGURATION) {
-        if (this.solutionInfo.metadata?.built) {
-          this.creatorStep.set('result');
-        } else {
-          this.installProgress.set(null);
-          this.makeStartedAt.set(Date.now());
-          this.installOnly.set(false);
-          SolutionChatComponent.markMaking(this.solutionId, true);
-          const dialogRef = this.initGenerateState('create');
-          const uninstallOrContinue$ = !this.solutionInfo.metadata?.installed
-            ? of(null)
-            : this.solutionCreator.uninstallSolution(this.solutionId, {ignoreLoading: true, ignoreErrors: true});
-          uninstallOrContinue$.pipe(
-            switchMap(() => this.withProgress(this.solutionCreator.createSolution(this.solutionId, {
-              ignoreLoading: true,
-              ignoreErrors: true
-            }))),
-            tap(() => this.creatorStep.set('result')),
-            switchMap((solution) =>
-              this.installWithProgress()
-                .pipe(map((installData) => {
-                  if (!solution.metadata) {
-                    solution.metadata = {} as SolutionMetadata;
-                  }
-                  solution.metadata.installed = true;
-                  if (!solution.metadata.installResult) {
-                    solution.metadata.installResult = {} as SolutionInstallResult;
-                  }
-                  Object.assign(solution.metadata.installResult, installData);
-                  return solution;
-                }))
-            ),
-            takeUntil(this.cancelPending$),
-            finalize(() => {
-              this.isGenerating.set(false);
-              dialogRef.close();
-            })
-          )
-            .subscribe({
-              next: (value) => {
-                SolutionChatComponent.markMaking(value.id, false);
-                this.solutionInfo = value;
-                this.aiSolutions.upsert(value);
-                this.showInstalled();
-              },
-              error: (err) => {
-                if (err?.status !== 0 && !SolutionChatComponent.unloading) {
-                  SolutionChatComponent.markMaking(this.solutionId, false);
+        this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
+        this.updatedCurrentMsg();
+        this.sendDashboardConfigurationMsg('<start/>');
+      } else if (dashboardState.pendingChanges?.length) {
+        this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
+        this.updatedCurrentMsg();
+        this.sendDashboardConfigurationMsg('<sync/>');
+      } else {
+        this.solutionStep.set(SolutionStep.DASHBOARDS_CONFIGURATION);
+        this.updatedCurrentMsg();
+      }
+    } else {
+      if (this.solutionInfo.metadata?.built) {
+        this.creatorStep.set('result');
+      } else {
+        this.installProgress.set(null);
+        this.makeStartedAt.set(Date.now());
+        this.installOnly.set(false);
+        SolutionChatComponent.markMaking(this.solutionId, true);
+        const dialogRef = this.initGenerateState('create');
+        const uninstallOrContinue$ = !this.solutionInfo.metadata?.installed
+          ? of(null)
+          : this.solutionCreator.uninstallSolution(this.solutionId, {ignoreLoading: true, ignoreErrors: true});
+        uninstallOrContinue$.pipe(
+          switchMap(() => this.withProgress(this.solutionCreator.createSolution(this.solutionId, {
+            ignoreLoading: true,
+            ignoreErrors: true
+          }))),
+          tap(() => this.creatorStep.set('result')),
+          switchMap((solution) =>
+            this.installWithProgress()
+              .pipe(map((installData) => {
+                if (!solution.metadata) {
+                  solution.metadata = {} as SolutionMetadata;
                 }
-                if (!this.wasStopped(err, () => this.nextStep(), 'build') && !this.noticeFor(err)) {
-                  this.reportFailure(err);
+                solution.metadata.installed = true;
+                if (!solution.metadata.installResult) {
+                  solution.metadata.installResult = {} as SolutionInstallResult;
                 }
+                Object.assign(solution.metadata.installResult, installData);
+                return solution;
+              }))
+          ),
+          takeUntil(this.cancelPending$),
+          finalize(() => {
+            this.isGenerating.set(false);
+            dialogRef.close();
+          })
+        )
+          .subscribe({
+            next: (value) => {
+              SolutionChatComponent.markMaking(value.id, false);
+              this.solutionInfo = value;
+              this.aiSolutions.upsert(value);
+              this.showInstalled();
+            },
+            error: (err) => {
+              if (err?.status !== 0 && !SolutionChatComponent.unloading) {
+                SolutionChatComponent.markMaking(this.solutionId, false);
               }
-            });
-        }
+              if (!this.wasStopped(err, () => this.nextStep(), 'build') && !this.noticeFor(err)) {
+                this.reportFailure(err);
+              }
+            }
+          });
       }
     }
   }
@@ -1250,8 +1267,10 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     this.solutionCreator.updateSolutionData(this.solutionId, 'solutionDescriptor', descriptor, {ignoreLoading: true}).pipe(
       takeUntil(this.cancelPending$)
     ).subscribe(value => {
-        this.solutionInfo = value;
-      });
+      this.solutionInfo = value;
+      this.aiSolutions.upsert(value);
+      this.updatedCurrentMsg();
+    });
   }
 
   updatedDashboardOverview(dashboards: DashboardsOverview[]) {
@@ -1259,6 +1278,8 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       takeUntil(this.cancelPending$)
     ).subscribe(value => {
       this.solutionInfo = value;
+      this.aiSolutions.upsert(value);
+      this.updatedCurrentMsg();
     });
   }
 
@@ -1695,6 +1716,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   private stepAwaitingReply(solution: SolutionCreatorInfo | undefined, step: SolutionStep): boolean {
     const state = solution?.states?.[step];
     const last = state?.messages?.at(-1) as GeneralChatMessage | undefined;
+    if (state && state.status !== SolutionStepStatus.READY && this.aiSolutions.find(solution.id)?.status === 'RUNNING') {
+      return true;
+    }
     if (state && !last && state.status !== SolutionStepStatus.READY) {
       return !this.aiSolutions.loaded() || this.aiSolutions.find(solution.id)?.status === 'RUNNING';
     }

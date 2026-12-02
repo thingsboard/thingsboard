@@ -23,6 +23,7 @@ import {
 import { FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dialog.component';
@@ -258,18 +259,39 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.clearAttachments(true);
   }
 
+  restoreAttachments(resources: AiResourceInfo[]): void {
+    const kept = untracked(() => this.attachments());
+    const missing = (resources ?? []).filter(resource => !kept.some(attachment => attachment.resource?.id === resource.id));
+    for (const resource of missing) {
+      const kind = aiAttachmentKind(resource.mediaType, resource.name);
+      const key = guid();
+      this.attachments.update(list => [...list, {
+        key, name: resource.name, size: resource.size, icon: kind.icon, kind: kind.label, status: 'ready', progress: 100, resource
+      }]);
+      if (resource.mediaType?.startsWith('image/')) {
+        this.aiResourceService.getUrl(resource.id).pipe(take(1)).subscribe({
+          next: previewUrl => this.patch(key, {previewUrl}),
+          error: () => {}
+        });
+      }
+    }
+  }
+
   focus(): void {
     this.textarea?.nativeElement.focus();
   }
 
-  setValue(value: string): void {
+  setValue(value: string, showStart = false): void {
     this.message.setValue(value);
     this.hasText.set(!!value);
     setTimeout(() => {
       const field = this.textarea?.nativeElement;
-      field?.focus();
+      field?.focus({preventScroll: showStart});
       field?.setSelectionRange(field.value.length, field.value.length);
       this.resize();
+      if (field && showStart) {
+        field.scrollTop = 0;
+      }
     });
   }
 
