@@ -55,6 +55,8 @@ const MAX_FIELDS = 5;
 
 const DETAIL_TOKENS = new Set(['server-attributes', 'shared-attributes']);
 
+const ATTRIBUTE_TOOLS = new Set(['save_attributes', 'delete_attributes']);
+
 const VALUE_TOKENS: Record<string, string[]> = {
   undo: ['none'],
   defaultDashboard: ['none'],
@@ -194,6 +196,11 @@ function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested)
   const verb = label.split('.').pop();
   if (!HEAD_VERBS.has(verb)) {
     return translate.instant(label);
+  }
+  if (DETAIL_TOKENS.has(review.detail) || ATTRIBUTE_TOOLS.has(data.tool)) {
+    const kind = DETAIL_TOKENS.has(review.detail) ? translate.instant('ai-assistant.review.detail.' + review.detail)
+      : translate.instant('ai-assistant.review.kind.attributes');
+    return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
   }
   const type = review.detail === 'alarm-rule' ? 'ALARM_RULE' : review.entityType;
   const key = 'ai-assistant.review.kind.' + type;

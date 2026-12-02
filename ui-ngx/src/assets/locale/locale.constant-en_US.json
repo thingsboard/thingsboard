@@ -3074,6 +3074,7 @@
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
             },
             "kind": {
+                "attributes": "attributes",
                 "ADMIN_SETTINGS": "the admin settings",
                 "AGENT": "an agent",
                 "AGENT_APPLICATION": "an application",

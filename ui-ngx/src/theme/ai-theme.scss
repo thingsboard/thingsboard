@@ -2199,6 +2199,13 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 }
 
+@container k-chat (max-width: 400px) {
+  .tb-ai-composer .composer-foot:has(.cred.near, .cred.over) .composer-auto .label,
+  .tb-ai-composer .cred:has(.cred-topup) .cred-line {
+    display: none;
+  }
+}
+
 @container k-chat (max-width: 560px) {
   tb-ai-action-detail.k-detail table.k-hist {
     :is(th, td) {

@@ -215,6 +215,9 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   toggle(): void {
+    if (this._suppressed() && !this._open()) {
+      return;
+    }
     this._restored.set(false);
     this._open.update(open => !open);
   }
@@ -341,6 +344,9 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   openPanel(): void {
+    if (this._suppressed()) {
+      return;
+    }
     this._restored.set(false);
     this._open.set(true);
   }

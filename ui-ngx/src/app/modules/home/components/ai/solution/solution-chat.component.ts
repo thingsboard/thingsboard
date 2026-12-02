@@ -1214,7 +1214,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           this.aiSolutions.update(this.solutionId, {installed: false});
           this.uninstalledAt.set(Date.now());
           if (this.creatorStep() === 'result') {
-            this.back();
+            this.pickedView.set({view: 'solution', phase: this.phase()});
           }
         });
       }
