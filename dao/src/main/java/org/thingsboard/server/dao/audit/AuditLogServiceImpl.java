@@ -281,6 +281,7 @@ public class AuditLogServiceImpl implements AuditLogService {
                 actionData.put("entityId", strEntityId);
                 actionData.put("removedFromEntityGroupId", strEntityGroupId);
                 actionData.put("removedFromEntityGroupName", strEntityGroupName);
+                break;
             case RELATION_ADD_OR_UPDATE:
             case RELATION_DELETED:
                 EntityRelation relation = extractParameter(EntityRelation.class, 0, additionalInfo);
@@ -292,6 +293,7 @@ public class AuditLogServiceImpl implements AuditLogService {
                 strEntityGroupName = extractParameter(String.class, 1, additionalInfo);
                 actionData.put("entityGroupId", strEntityGroupId);
                 actionData.put("entityGroupName", strEntityGroupName);
+                break;
             case LOGIN:
             case LOGOUT:
             case LOCKOUT:
