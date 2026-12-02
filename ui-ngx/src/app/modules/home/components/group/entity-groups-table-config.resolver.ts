@@ -114,6 +114,7 @@ export class EntityGroupsTableConfigResolver  {
     return this.edgeService.getEdge(config.edgeId).pipe(
       map((info) => {
         config.tableTitle = info.name + ': ' + this.translate.instant(entityGroupsTitle(config.groupType));
+        config.edgeOwnerId = info.ownerId;
         return config;
       })
     );
