@@ -482,8 +482,6 @@ export class TbTripsDataLayer extends TbMapDataLayer<TripsDataLayerSettings, TbT
 
   private rawTripsData: FormattedData<TbMapDatasource>[][];
   private latestTripsDataByEntity = new Map<string, FormattedData<TbMapDatasource>>();
-  private subscribedEntityIds = new Set<string>();
-  private lastDataEntityIds = new Set<string>();
 
   constructor(protected map: TbMap<any>,
               inputSettings: TripsDataLayerSettings) {
@@ -498,15 +496,12 @@ export class TbTripsDataLayer extends TbMapDataLayer<TripsDataLayerSettings, TbT
     return this.settings.showMarker;
   }
 
-  public prepareTripsData(tripsData: FormattedData<TbMapDatasource>[][], tripsLatestData: FormattedData<TbMapDatasource>[],
-                           datasources: TbMapDatasource[]): {minTime: number; maxTime: number} {
+  public prepareTripsData(tripsData: FormattedData<TbMapDatasource>[][], tripsLatestData: FormattedData<TbMapDatasource>[]): {minTime: number; maxTime: number} {
     let minTime = Infinity;
     let maxTime = -Infinity;
-    const filteredTripsData = tripsData.filter(d => !!d.length && this.hasData(d[0]));
-    this.subscribedEntityIds = new Set(
-      datasources.filter(d => this.belongsToLayer(d)).map(d => d.entityId)
-    );
-    this.rawTripsData = filteredTripsData.map(item => this.clearIncorrectFirsLastDatapoint(item)).filter(arr => arr.length);
+    this.rawTripsData =
+      tripsData.filter(d => !!d.length && d[0].$datasource.mapDataIds.includes(this.mapDataId)).map(
+        item => this.clearIncorrectFirsLastDatapoint(item)).filter(arr => arr.length);
     this.setLatestTripsData(tripsLatestData);
     this.rawTripsData.forEach((dataSource) => {
       minTime = Math.min(dataSource[0].time, minTime);
@@ -516,10 +511,9 @@ export class TbTripsDataLayer extends TbMapDataLayer<TripsDataLayerSettings, TbT
   }
 
   public updateTrips() {
-    const currentDataEntityIds = new Set<string>();
+    const toDelete = new Set(Array.from(this.layerItems.keys()));
     this.rawTripsData.forEach(rawTripData => {
       const entityId = rawTripData[0].entityId;
-      currentDataEntityIds.add(entityId);
       let tripItem = this.layerItems.get(entityId);
       if (tripItem) {
         tripItem.update(rawTripData);
@@ -528,16 +522,11 @@ export class TbTripsDataLayer extends TbMapDataLayer<TripsDataLayerSettings, TbT
         tripItem = new TbTripDataItem(rawTripData, latestData, this.settings, this);
         this.layerItems.set(entityId, tripItem);
       }
+      toDelete.delete(entityId);
     });
-    // an entity missing data for a single update is tolerated (avoids marker flicker on a momentarily empty payload);
-    // it is only dropped once it also has no data in the previous update, or is no longer subscribed at all.
-    Array.from(this.layerItems.keys()).forEach(entityId => {
-      if (!currentDataEntityIds.has(entityId) &&
-        (!this.subscribedEntityIds.has(entityId) || !this.lastDataEntityIds.has(entityId))) {
-        this.removeItem(entityId);
-      }
+    toDelete.forEach((key) => {
+      this.removeItem(key);
     });
-    this.lastDataEntityIds = currentDataEntityIds;
   }
 
   public updateTripsLatestData(tripsLatestData: FormattedData<TbMapDatasource>[]) {
@@ -681,7 +670,7 @@ export class TbTripsDataLayer extends TbMapDataLayer<TripsDataLayerSettings, TbT
   private setLatestTripsData(tripsLatestData: FormattedData<TbMapDatasource>[]) {
     this.latestTripsDataByEntity.clear();
     for (const data of tripsLatestData) {
-      if (this.hasData(data) && !this.latestTripsDataByEntity.has(data.entityId)) {
+      if (data.$datasource.mapDataIds.includes(this.mapDataId) && !this.latestTripsDataByEntity.has(data.entityId)) {
         this.latestTripsDataByEntity.set(data.entityId, data);
       }
     }
