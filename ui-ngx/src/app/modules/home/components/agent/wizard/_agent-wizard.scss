@@ -18,9 +18,7 @@
     @media #{$mat-gt-xs} {
       max-height: calc(100vh - 32px);
     }
-  }
 
-  :host-context(.mat-mdc-dialog-container) {
     .mat-mdc-dialog-content {
       overscroll-behavior: contain;
 
