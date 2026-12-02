@@ -2200,6 +2200,23 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
 }
 
 @container k-chat (max-width: 560px) {
+  tb-ai-action-detail.k-detail table.k-hist {
+    :is(th, td) {
+      padding-right: 8px;
+    }
+
+    :is(th, td):last-child {
+      padding-right: 0;
+    }
+
+    td.c,
+    .tb-spark {
+      width: 56px;
+    }
+  }
+}
+
+@container k-chat (max-width: 560px) {
   .k-fields {
     grid-template-columns: minmax(0, 1fr);
     gap: 1px 0;
@@ -5168,6 +5185,7 @@ tb-ai-action-detail.k-detail {
   font-family: var(--tb-font);
 
   .k-detail-recs,
+  .k-detail-facts.capped,
   .k-tels,
   .k-made,
   .k-detail-links {
@@ -5380,6 +5398,7 @@ tb-ai-action-detail.k-detail {
   }
 
   .k-hist {
+    max-width: 100%;
     margin-top: 10px;
     border-collapse: collapse;
     font-size: var(--chat-line);
@@ -5455,7 +5474,7 @@ tb-ai-action-detail.k-detail {
     }
 
     td.q {
-      white-space: nowrap;
+      min-width: 9ch;
       font-variant-numeric: tabular-nums;
       color: var(--tb-text-secondary);
     }

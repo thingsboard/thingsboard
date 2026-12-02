@@ -52,6 +52,7 @@ import { AiPromptMessage } from '@shared/models/ai-chat.models';
 import { SolutionsCreatorService } from '@core/http/solutions-creator.service';
 import {
   catchError,
+  defaultIfEmpty,
   filter,
   finalize,
   map,
@@ -93,6 +94,9 @@ function formatCredits(credits: number): string {
   }
   return String(credits);
 }
+
+const isVisibleMessage = (msg: ChatMessage): boolean =>
+  msg.from === 'AI' || (msg.from === 'USER' && !/^<[a-z-]+\/>$/.test(((msg as GeneralChatMessage).content ?? '').trim()));
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1419,8 +1423,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     const steps = this.solutionStep() === SolutionStep.DASHBOARDS_CONFIGURATION
       ? [SolutionStep.INITIAL_CONFIGURATION, SolutionStep.DASHBOARDS_CONFIGURATION]
       : [SolutionStep.INITIAL_CONFIGURATION];
-    const visible = (msg: ChatMessage) => msg.from === 'AI' || (msg.from === 'USER' && !/^<[a-z-]+\/>$/.test(((msg as GeneralChatMessage).content ?? '').trim()));
-    const tagged = steps.flatMap(step => (this.solutionInfo.states[step]?.messages ?? []).filter(visible).map(message => ({message, step})));
+    const tagged = steps.flatMap(step => (this.solutionInfo.states[step]?.messages ?? []).filter(isVisibleMessage).map(message => ({message, step})));
     this.messageSteps = tagged.map(item => item.step);
     this.messages.set(tagged.map(item => item.message));
     const stepState = this.solutionInfo.states[this.solutionStep()];
@@ -1663,14 +1666,17 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
         this.aiSolutions.load()
       ]).pipe(catchError(() => EMPTY))),
       take(1),
+      defaultIfEmpty(null),
       takeUntil(this.cancelPending$),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(([solution]) => {
+    ).subscribe(result => {
       if (this.solutionId !== solutionId) {
         return;
       }
       this.notice.set(null);
-      const received = (solution.states?.[step]?.messages ?? []).filter(message => message.from === 'USER').length >= sent;
+      const solution = result?.[0];
+      const received = !!solution && (solution.states?.[step]?.messages ?? [])
+        .filter(message => message.from === 'USER' && isVisibleMessage(message)).length >= sent;
       if (!received) {
         this.restorePrompt(msg);
         this.setNotice('warn', 'wifi_off', 'connection-failed');

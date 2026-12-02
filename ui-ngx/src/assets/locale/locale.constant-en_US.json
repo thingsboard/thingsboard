@@ -815,7 +815,6 @@
                 "text": "'{{text}}'",
                 "related-from": "what {{entity}} points to",
                 "related-to": "what points to {{entity}}",
-                "alarms-of": "{{entity}}",
                 "alarms": "{{filter}}",
                 "alarms-on": "on {{entity}}",
                 "alarms-filter-on": "{{filter}}, on {{entity}}",
@@ -857,7 +856,6 @@
             "search-named": "Searched {{what}} named like '{{name}}'",
             "search-typed": "Searched {{what}} of the {{types}} profile",
             "search-text": "Searched {{what}} matching '{{text}}'",
-            "search-alarms-of": "Searched the alarms of {{entity}}",
             "what": {
                 "devices": "devices",
                 "assets": "assets",

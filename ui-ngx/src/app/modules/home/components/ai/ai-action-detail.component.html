@@ -142,7 +142,7 @@
         }
       }
       @if (plainRows(block.rows).length) {
-      <dl class="k-fields k-detail-facts">
+      <dl class="k-fields k-detail-facts" [class.capped]="!changeRows(block.rows).length">
         @for (fact of plainRows(block.rows); track $index) {
           <dt>{{ label(fact) }}</dt>
           <dd [class.mono]="fact.mono">

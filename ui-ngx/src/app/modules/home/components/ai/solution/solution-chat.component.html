@@ -39,6 +39,10 @@
       <p class="sol-lead">{{ 'solution-creator.what-it-becomes' | translate }}</p>
       @if (creditsOut(); as limitType) {
         <tb-ai-credits-out class="sol-hero-credits" [limitType]="limitType" (dismissed)="creditsOut.set(null)"></tb-ai-credits-out>
+      } @else if (notice(); as current) {
+        <div [class]="'k-notice sol-hero-notice ' + (current.kind === 'block' ? 'blocking' : current.kind)" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
+          <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+        </div>
       }
       <tb-ai-prompt-input class="sol-hero-input"
                           [placeholder]="activePlaceholder() | translate"
