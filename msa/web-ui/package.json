@@ -38,6 +38,6 @@
     ]
   },
   "resolutions": {
-    "tar": "8.0.2"
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }

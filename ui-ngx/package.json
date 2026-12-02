@@ -139,6 +139,6 @@
     "esbuild": "0.28.1",
     "rollup": "4.59.0",
     "js-beautify/**/minimatch": "^9.0.7",
-    "tar": "8.0.2"
+    "@angular/cli/**/tar": "^8.0.5"
   }
 }
