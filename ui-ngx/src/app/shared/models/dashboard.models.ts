@@ -215,7 +215,6 @@ export type DashboardInfo = Dashboard & GroupEntityInfo<DashboardId>;
 
 export interface HomeDashboard extends Dashboard {
   hideDashboardToolbar: boolean;
-  isSystemDashboard?: boolean;
 }
 
 export interface HomeDashboardInfo {
@@ -255,3 +254,6 @@ export const isCurrentPublicDashboardCustomer = (dashboard: DashboardInfo, custo
     return false;
   }
 };
+
+export const maxGridsterCol = 3000;
+export const maxGridsterRow = 3000;

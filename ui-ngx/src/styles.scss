@@ -2,8 +2,7 @@
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 /* You can add global styles to this file, and also import other style files */
-@import 'typeface-roboto/index.css';
-@import 'typeface-roboto-mono/index.css';
+@import './scss/roboto';
 @import 'font-awesome/css/font-awesome.min.css';
 @import './scss/constants';
 @import './scss/animations';
@@ -258,11 +257,8 @@ pre.tb-highlight {
   }
 }
 
-.tb-notice {
-  padding: 15px;
-  font-size: 16px;
-  background-color: #f7f7f7;
-  border: 1px solid #ccc;
+tb-entities-table.white-background {
+  --mat-sidenav-content-background-color: white;
 }
 
 .ace_editor {
@@ -542,6 +538,10 @@ pre.tb-highlight {
     &.tb-error {
       color: rgb(221, 44, 0);
     }
+    &.tb-warning {
+      color: rgb(199, 106, 0);
+      pointer-events: auto;
+    }
   }
 
   .mat-mdc-tooltip {
@@ -578,10 +578,14 @@ pre.tb-highlight {
   }
 
   .mat-padding {
-    padding: 8px;
+    padding: $tb-content-spacing;
     @media #{$mat-gt-sm} {
-      padding: 16px;
+      padding: $tb-content-spacing-gt-sm;
     }
+  }
+
+  .tb-content-card {
+    @include tb-content-card;
   }
 
   .mat-content {
