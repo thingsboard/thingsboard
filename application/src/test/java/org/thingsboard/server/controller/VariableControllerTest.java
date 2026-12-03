@@ -116,7 +116,9 @@ public class VariableControllerTest extends AbstractControllerTest {
         doPost("/api/variable", constructVariable("b", "2", null), Variable.class);
 
         assertThat(doGetTyped("/api/variables/values?names=a,b,missing,Invalid", MAP_TYPE_REF)).isEqualTo(Map.of("a", "1", "b", "2"));
-        doGet("/api/variables/values").andExpect(status().isBadRequest());
+        doGet("/api/variables/values")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", is("Parameter 'names' is required!")));
 
         String tooMany = IntStream.rangeClosed(0, VariableController.MAX_NAMES_PER_REQUEST).mapToObj(i -> "n" + i).collect(Collectors.joining(","));
         doGet("/api/variables/values?names=" + tooMany)

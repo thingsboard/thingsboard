@@ -39,7 +39,6 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import static org.thingsboard.server.controller.ControllerConstants.DASHBOARD_ID_PARAM_DESCRIPTION;
-import static org.thingsboard.server.controller.DashboardController.DASHBOARD_ID;
 import static org.thingsboard.server.controller.ControllerConstants.NEW_LINE;
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_DATA_PARAMETERS;
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_NUMBER_DESCRIPTION;
@@ -59,6 +58,7 @@ import static org.thingsboard.server.controller.ControllerConstants.VARIABLE_TEX
 public class VariableController extends BaseController {
 
     public static final String VARIABLE_ID = "variableId";
+    private static final String DASHBOARD_ID = "dashboardId";
     static final int MAX_NAMES_PER_REQUEST = 100;
     private static final String VARIABLE_ID_PARAM_DESCRIPTION = "A string value representing the variable id. For example, '784f394c-42b6-435a-983c-b7beff2784f9'";
 
@@ -128,10 +128,14 @@ public class VariableController extends BaseController {
                     "Names of non-existing variables and invalid names are left out. At most " + MAX_NAMES_PER_REQUEST +
                     " names per request." + TENANT_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
-    @GetMapping(value = "/variables/values", params = {"names"})
+    @GetMapping(value = "/variables/values")
     public Map<String, String> getVariableValues(@Parameter(description = "Comma-separated list of variable names.", required = true)
-                                                 @RequestParam("names") Set<String> names) throws ThingsboardException {
+                                                 @RequestParam(value = "names", required = false) Set<String> names) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.VARIABLE, Operation.READ);
+        // Checked here rather than by Spring, which would answer a missing parameter with a 500
+        if (names == null || names.isEmpty()) {
+            throw new ThingsboardException("Parameter 'names' is required!", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
         if (names.size() > MAX_NAMES_PER_REQUEST) {
             throw new ThingsboardException("At most " + MAX_NAMES_PER_REQUEST + " variable names can be requested at once!",
                     ThingsboardErrorCode.BAD_REQUEST_PARAMS);

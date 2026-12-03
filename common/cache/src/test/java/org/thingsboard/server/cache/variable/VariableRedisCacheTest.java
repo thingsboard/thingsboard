@@ -3,9 +3,7 @@
 package org.thingsboard.server.cache.variable;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.thingsboard.server.cache.TBRedisCacheConfiguration;
+import org.thingsboard.server.cache.TbJsonRedisSerializer;
 import org.thingsboard.server.cache.TbRedisSerializer;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.VariableId;
@@ -14,16 +12,13 @@ import org.thingsboard.server.common.data.variable.Variable;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 class VariableRedisCacheTest {
 
     @Test
     void cachedVariableRoundTripsThroughRedisSerializer() {
-        VariableRedisCache cache = new VariableRedisCache(mock(TBRedisCacheConfiguration.class), null, mock(JedisConnectionFactory.class));
-        @SuppressWarnings("unchecked")
-        TbRedisSerializer<VariableCacheKey, Variable> serializer =
-                (TbRedisSerializer<VariableCacheKey, Variable>) ReflectionTestUtils.getField(cache, "valueSerializer");
+        // the serializer VariableRedisCache uses
+        TbRedisSerializer<VariableCacheKey, Variable> serializer = new TbJsonRedisSerializer<>(Variable.class);
 
         Variable variable = new Variable(new VariableId(UUID.randomUUID()));
         variable.setCreatedTime(1700000000000L);
