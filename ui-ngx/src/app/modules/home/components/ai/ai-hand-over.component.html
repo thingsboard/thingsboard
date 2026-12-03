@@ -23,7 +23,7 @@
     }
     <div class="k-body">
       @if (handOver().text) {
-        <tb-markdown usePlainMarkdown [highlight]="false" [data]="md(handOver().text)" (ready)="decorate()"></tb-markdown>
+        <tb-markdown usePlainMarkdown sanitizeHtml [highlight]="false" [data]="md(handOver().text)" (ready)="decorate()"></tb-markdown>
       }
       @if (handOver().choice; as choice) {
         <div class="k-choice-panel">
@@ -42,7 +42,7 @@
             </span>
           </div>
           @if (choiceText()) {
-            <div class="k-choice-body"><tb-markdown usePlainMarkdown [highlight]="false" [data]="md(choiceText())" (ready)="decorate()"></tb-markdown></div>
+            <div class="k-choice-body"><tb-markdown usePlainMarkdown sanitizeHtml [highlight]="false" [data]="md(choiceText())" (ready)="decorate()"></tb-markdown></div>
           }
         </div>
       }
@@ -90,7 +90,7 @@
                   }
                   </div>
                   @if (step.markdown) {
-                    <tb-markdown usePlainMarkdown [highlight]="false" [data]="md(step.markdown)" (ready)="decorate()"></tb-markdown>
+                    <tb-markdown usePlainMarkdown sanitizeHtml [highlight]="false" [data]="md(step.markdown)" (ready)="decorate()"></tb-markdown>
                   }
                 </div>
               }
@@ -108,9 +108,9 @@
       }
       @if (stopped()) {
         <div class="k-quiet">
-          <div class="k-wait stopped" role="status">
-            <mat-icon class="tb-mat-18" aria-hidden="true">stop_circle</mat-icon>
-            <span class="k-wait-t">{{ 'ai-assistant.hand-over.stopped-at' | translate: {time: stoppedAt()} }}</span>
+          <div class="k-wait" [class.stopped]="!undecoded()" [class.warn]="undecoded()" role="status">
+            <mat-icon class="tb-mat-18" aria-hidden="true">{{ undecoded() ? 'schedule' : 'stop_circle' }}</mat-icon>
+            <span class="k-wait-t">{{ (undecoded() ? 'ai-assistant.hand-over.not-decoded' : 'ai-assistant.hand-over.stopped-at') | translate: {time: stoppedAt()} }}</span>
             @if (canListenAgain()) {
               <span class="k-wait-tools">
                 <button mat-button type="button" (click)="listenAgain.emit()">
