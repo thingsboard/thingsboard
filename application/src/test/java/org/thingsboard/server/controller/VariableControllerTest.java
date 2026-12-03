@@ -119,11 +119,28 @@ public class VariableControllerTest extends AbstractControllerTest {
         doGet("/api/variables/values")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", is("Parameter 'names' is required!")));
+        doGet("/api/variables/values?names=")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", is("Parameter 'names' is required!")));
 
         String tooMany = IntStream.rangeClosed(0, VariableController.MAX_NAMES_PER_REQUEST).mapToObj(i -> "n" + i).collect(Collectors.joining(","));
         doGet("/api/variables/values?names=" + tooMany)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("At most " + VariableController.MAX_NAMES_PER_REQUEST)));
+    }
+
+    @Test
+    public void testGetVariableValues_cachedAndUncachedNamesInOneRequest() throws Exception {
+        doPost("/api/variable", constructVariable("a", "1", null), Variable.class);
+        doPost("/api/variable", constructVariable("b", "2", null), Variable.class);
+        assertThat(values("a")).isEqualTo(Map.of("a", "1"));
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "a"))).isNotNull();
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "b"))).isNull();
+
+        // "a" comes from the cache, "b" and "missing" from one query
+        assertThat(values("a", "b", "missing")).isEqualTo(Map.of("a", "1", "b", "2"));
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "b")).get().getValue()).isEqualTo("2");
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "missing"))).isNull();
     }
 
     @Test

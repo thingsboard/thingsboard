@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.server.common.data.Dashboard;
+import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.DashboardId;
@@ -133,7 +134,7 @@ public class VariableController extends BaseController {
                                                  @RequestParam(value = "names", required = false) Set<String> names) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.VARIABLE, Operation.READ);
         // Checked here rather than by Spring, which would answer a missing parameter with a 500
-        if (names == null || names.isEmpty()) {
+        if (names == null || names.stream().allMatch(StringUtils::isBlank)) {
             throw new ThingsboardException("Parameter 'names' is required!", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
         if (names.size() > MAX_NAMES_PER_REQUEST) {
