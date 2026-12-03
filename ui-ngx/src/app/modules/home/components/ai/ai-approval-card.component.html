@@ -52,14 +52,7 @@
             </div>
           }
           @if (unchanged.length && showUnchanged) {
-            <div class="k-diff-same">
-              @for (same of unchanged; track $index) {
-                <div class="k-diff-f">
-                  <div class="k-diff-l">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</div>
-                  <div class="k-diff-v"><span class="k-diff-was">{{ same.value }}</span></div>
-                </div>
-              }
-            </div>
+            <ng-container *ngTemplateOutlet="unchangedFields"></ng-container>
           }
         </div>
         @if (unchanged.length) {
@@ -70,14 +63,7 @@
         }
       } @else if (unchanged.length) {
         <div class="k-diff">
-          <div class="k-diff-same">
-            @for (same of unchanged; track $index) {
-              <div class="k-diff-f">
-                <div class="k-diff-l">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</div>
-                <div class="k-diff-v"><span class="k-diff-was">{{ same.value }}</span></div>
-              </div>
-            }
-          </div>
+          <ng-container *ngTemplateOutlet="unchangedFields"></ng-container>
         </div>
       }
       <div class="k-actions">
@@ -107,3 +93,13 @@
   }
 </div>
 }
+<ng-template #unchangedFields>
+  <div class="k-diff-same">
+    @for (same of unchanged; track $index) {
+      <div class="k-diff-f">
+        <div class="k-diff-l">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</div>
+        <div class="k-diff-v"><span class="k-diff-was">{{ same.value }}</span></div>
+      </div>
+    }
+  </div>
+</ng-template>

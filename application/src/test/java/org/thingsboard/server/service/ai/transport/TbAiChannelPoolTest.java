@@ -7,17 +7,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiHeaders;
+import org.thingsboard.ai.common.client.TbAiTokenFactory;
+import org.thingsboard.ai.common.data.usage.RateLimitScope;
+import org.thingsboard.ai.common.data.usage.RateLimitedApi;
+import org.thingsboard.ai.common.data.user.ProfileConfig;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -28,6 +35,8 @@ import static org.mockito.Mockito.mock;
 class TbAiChannelPoolTest {
 
     static final String TB_VERSION = "4.4.0";
+    static final TbAiTokenFactory TOKEN_FACTORY = new TbAiTokenFactory("test", Base64.getEncoder()
+            .encodeToString("tb-ai-channel-pool-test-signing-key-".repeat(2).getBytes(StandardCharsets.UTF_8)), Duration.ofMinutes(60));
 
     AtomicLong now = new AtomicLong(1_000_000_000L);
     FakeTbAiServer server = FakeTbAiServer.start((connection, frame) -> {});
@@ -246,6 +255,68 @@ class TbAiChannelPoolTest {
         await().atMost(5, TimeUnit.SECONDS).until(() -> pool.pooledConnections() == 0);
     }
 
+    @Test
+    void shouldRetireIdleChannel_whenTheTokenCarriesOtherLimits() {
+        // GIVEN
+        pool = pool(10);
+        SecurityUser user = user();
+        AtomicReference<String> token = new AtomicReference<>(token("10:60", "198.51.100.10"));
+        TbAiTurnContext context = context(user, token);
+        TbAiPooledConnection before = join(pool.acquire(context, false));
+        before.unreserve(now.get());
+
+        // WHEN
+        token.set(token("1:60", "198.51.100.10"));
+        TbAiPooledConnection after = join(pool.acquire(context, false));
+
+        // THEN
+        assertThat(after).isNotSameAs(before);
+        assertThat(server.connections.get()).isEqualTo(2);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> server.openConnections.get() == 1);
+    }
+
+    @Test
+    void shouldFinishTheRunningCallOnAStaleChannel_thenCloseIt() {
+        // GIVEN
+        pool = pool(10);
+        AtomicReference<String> token = new AtomicReference<>(token("10:60", "198.51.100.10"));
+        TbAiTurnContext context = context(user(), token);
+        TbAiPooledConnection busy = join(pool.acquire(context, false));
+
+        // WHEN
+        token.set(token("1:60", "198.51.100.10"));
+        TbAiPooledConnection next = join(pool.acquire(context, false));
+        int openWhileBusy = server.openConnections.get();
+        busy.unreserve(now.get());
+
+        // THEN
+        assertThat(next).isNotSameAs(busy);
+        assertThat(openWhileBusy).isEqualTo(2);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> server.openConnections.get() == 1);
+    }
+
+    @Test
+    void shouldKeepChannel_whenOnlyTheClientAddressChanged() {
+        // GIVEN
+        pool = pool(10);
+        AtomicReference<String> token = new AtomicReference<>(token("10:60", "198.51.100.10"));
+        TbAiTurnContext context = context(user(), token);
+        TbAiPooledConnection desktop = join(pool.acquire(context, false));
+        desktop.unreserve(now.get());
+
+        // WHEN
+        token.set(token("10:60", "203.0.113.20"));
+        TbAiPooledConnection mobile = join(pool.acquire(context, false));
+        mobile.unreserve(now.get());
+        token.set(token("10:60", "198.51.100.10"));
+        TbAiPooledConnection desktopAgain = join(pool.acquire(context, false));
+
+        // THEN
+        assertThat(mobile).isSameAs(desktop);
+        assertThat(desktopAgain).isSameAs(desktop);
+        assertThat(server.connections.get()).isEqualTo(1);
+    }
+
     TbAiChannelPool pool(int maxConnections) {
         return new TbAiChannelPool(server.client(), TB_VERSION, maxConnections, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), now::get, false);
     }
@@ -263,6 +334,16 @@ class TbAiChannelPoolTest {
 
     static TbAiTurnContext context(SecurityUser user, String origin) {
         return new TbAiTurnContext(user, null, null, () -> "token", origin);
+    }
+
+    static TbAiTurnContext context(SecurityUser user, AtomicReference<String> token) {
+        return new TbAiTurnContext(user, null, null, token::get, "https://tb.example.com");
+    }
+
+    static String token(String chatRequestsLimit, String clientAddress) {
+        ProfileConfig profileConfig = new ProfileConfig();
+        profileConfig.setRateLimits(Map.of(RateLimitedApi.AI_CHAT_REQUESTS, Map.of(RateLimitScope.TENANT, chatRequestsLimit)));
+        return TOKEN_FACTORY.createToken(UUID.randomUUID().toString(), profileConfig, Map.of("clientAddress", clientAddress));
     }
 
 }

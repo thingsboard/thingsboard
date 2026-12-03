@@ -4,6 +4,7 @@ package org.thingsboard.server.service.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -171,7 +172,7 @@ class DefaultTbAiServiceTest {
 
     @ParameterizedTest
     @CsvSource({"400, BAD_REQUEST_PARAMS", "413, BAD_REQUEST_PARAMS", "403, PERMISSION_DENIED", "404, ITEM_NOT_FOUND",
-            "409, VERSION_CONFLICT", "429, TOO_MANY_REQUESTS", "401, PERMISSION_DENIED", "500, GENERAL", "0, SERVICE_UNAVAILABLE",
+            "409, VERSION_CONFLICT", "429, TOO_MANY_REQUESTS", "401, PERMISSION_DENIED", "500, GENERAL", "0, GENERAL",
             "502, SERVICE_UNAVAILABLE", "503, SERVICE_UNAVAILABLE", "504, SERVICE_UNAVAILABLE"})
     void shouldKeepTheStatusOfTheAiService_whenProcessAndResponseIsFailure(int status, ThingsboardErrorCode errorCode) {
         // GIVEN
@@ -494,12 +495,12 @@ class DefaultTbAiServiceTest {
     static List<Arguments> upstreamErrors() {
         return List.of(
                 // PE-side inactivity timeout from the .timeout(...) operator
-                arguments(new TimeoutException("inactivity"), "The AI service did not answer in time. Try again."),
+                arguments(new TimeoutException("inactivity"), TbAiOperations.TIMED_OUT_MESSAGE),
                 // the AI channel cannot be opened or closed before the turn started
-                arguments(new TbAiChannelUnavailableException("Connection refused", null), "The AI service is unavailable. Try again."),
+                arguments(new TbAiChannelUnavailableException("Connection refused", null), TbAiOperations.UNAVAILABLE_MESSAGE),
                 // the channel handshake was refused: the reason phrase is shown
-                arguments(new TbAiChannelRejectedException("Unauthorized"), "Unauthorized"),
-                arguments(new TbAiChannelRejectedException("Forbidden"), "Forbidden"),
+                arguments(new TbAiChannelRejectedException(HttpStatus.UNAUTHORIZED), "Unauthorized"),
+                arguments(new TbAiChannelRejectedException(HttpStatus.FORBIDDEN), "Forbidden"),
                 // any other unexpected throwable
                 arguments(new RuntimeException("boom"), "Internal error")
         );

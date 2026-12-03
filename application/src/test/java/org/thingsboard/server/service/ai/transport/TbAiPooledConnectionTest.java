@@ -89,21 +89,21 @@ class TbAiPooledConnectionTest {
     }
 
     @Test
-    void shouldBeStale_whenTheCallerHoldsANewerToken() {
+    void shouldBeStale_whenTheCallerHoldsOtherLimits() {
         // GIVEN
         TbAiPooledConnection connection = connection();
-        connection.handshakeToken("token-before-the-profile-change");
+        connection.handshakeLimits("limits-before-the-profile-change");
 
         // WHEN-THEN
-        assertThat(connection.isStaleFor("token-after-the-profile-change")).isTrue();
-        assertThat(connection.isStaleFor("token-before-the-profile-change")).isFalse();
+        assertThat(connection.isStaleFor("limits-after-the-profile-change")).isTrue();
+        assertThat(connection.isStaleFor("limits-before-the-profile-change")).isFalse();
         assertThat(connection.isStaleFor(null)).isFalse();
     }
 
     @Test
-    void shouldNotBeStale_whenItsHandshakeTokenIsUnknown() {
+    void shouldNotBeStale_whenItsHandshakeLimitsAreUnknown() {
         // WHEN-THEN
-        assertThat(connection().isStaleFor("any-token")).isFalse();
+        assertThat(connection().isStaleFor("any-limits")).isFalse();
     }
 
     TbAiPooledConnection connection() {

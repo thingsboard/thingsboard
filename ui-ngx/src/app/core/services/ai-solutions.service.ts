@@ -184,6 +184,9 @@ export class AiSolutionsService {
 
   needsAttention(solution: SolutionInfo): boolean {
     const level = this.levelOf(solution);
+    if (this._needs().has(solution.id)) {
+      return level === 'error';
+    }
     return level === 'needs' || level === 'error';
   }
 
@@ -210,6 +213,7 @@ export class AiSolutionsService {
     const solution: SolutionInfo = {
       id: info.id,
       createdTime: info.createdTime,
+      updatedTime: this.find(info.id)?.updatedTime ?? info.createdTime,
       solutionTitle: info.data?.solutionTitle || info.data?.aiSolutionTitle || this.find(info.id)?.solutionTitle || '',
       built: !!info.metadata?.built,
       installed: !!info.metadata?.installed

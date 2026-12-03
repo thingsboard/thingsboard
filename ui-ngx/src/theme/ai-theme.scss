@@ -7,6 +7,8 @@
 // one-off shades of the design (mostly on dark surfaces) stay literal.
 // [data-ai] gives AI surfaces the AI's teal instead of the white-labeled primary palette, as the design specifies.
 
+@use '../app/modules/home/components/ai/ai-breakpoints' as *;
+
 :root {
   --tb-ink-76: rgba(0, 0, 0, 0.76);
   --tb-ink-60: rgba(0, 0, 0, 0.6);
@@ -2214,14 +2216,8 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 }
 
-@container k-chat (max-width: 400px) {
+@container k-chat (max-width: #{$ai-composer-auto-label-max}) {
   .tb-ai-composer .composer-foot:has(.cred.near, .cred.over) .composer-auto .label {
-    display: none;
-  }
-}
-
-@container k-chat (max-width: 340px) {
-  .tb-ai-composer .cred:has(.cred-topup) .cred-line {
     display: none;
   }
 }

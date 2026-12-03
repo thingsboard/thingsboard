@@ -92,7 +92,8 @@ export class WaitingAIChatsHomeComponent {
       title: this.solutions.titleOf(solution),
       level: this.solutions.levelOf(solution),
       tip: this.solutions.tipOf(solution),
-      recency: solution.createdTime ?? 0,
+      updatedTime: solution.updatedTime,
+      recency: solution.updatedTime ?? solution.createdTime ?? 0,
       queryParams: {solutionId: solution.id}
     }))
   ].sort((a, b) => (a.level === 'error' ? 0 : 1) - (b.level === 'error' ? 0 : 1) || b.recency - a.recency));

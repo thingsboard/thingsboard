@@ -119,7 +119,7 @@ export class AiAssistantPanelComponent {
   });
 
   private startComposed(text: string, opened: boolean): void {
-    this.chat?.keepDraft();
+    this.chat?.keepDraftForCompose();
     this.chatId.set(undefined);
     if (opened) {
       this.chats.load().subscribe();

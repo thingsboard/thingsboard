@@ -54,7 +54,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
     private volatile ChannelSession session;
     private volatile int maxFrameBytes = TbAiChannelClient.DEFAULT_MAX_FRAME_BYTES;
     private volatile List<String> serverCapabilities = List.of();
-    private volatile String handshakeToken;
+    private volatile String handshakeLimits;
 
     /**
      * Created with one reservation for the caller that opens it, so callers waiting on the same handshake cannot
@@ -199,21 +199,18 @@ final class TbAiPooledConnection implements ChannelFrameListener {
         }
     }
 
-    String handshakeToken() {
-        return handshakeToken;
-    }
-
-    void handshakeToken(String token) {
-        this.handshakeToken = token;
+    void handshakeLimits(String limits) {
+        this.handshakeLimits = limits;
     }
 
     /**
-     * True when the channel shook hands with a token other than the caller's current one: its view of the user (the
-     * tenant profile's rate limits among it) is out of date, so it should take no new work.
+     * True when the channel shook hands with other limits than the caller's current token carries (the tenant
+     * profile's rate limits among them): its view of the user is out of date, so it should take no new work. Claims
+     * that change on every signing, such as the client address or the issue time, do not count.
      */
-    boolean isStaleFor(String currentToken) {
-        String token = handshakeToken;
-        return currentToken != null && token != null && !token.equals(currentToken);
+    boolean isStaleFor(String currentLimits) {
+        String limits = handshakeLimits;
+        return currentLimits != null && limits != null && !limits.equals(currentLimits);
     }
 
     void retire() {

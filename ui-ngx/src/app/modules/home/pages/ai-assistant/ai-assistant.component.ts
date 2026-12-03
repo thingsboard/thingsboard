@@ -222,7 +222,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     if (composed && this.ready() && this.panelService.suppressed()) {
       untracked(() => {
         const text = this.panelService.takeComposed();
-        this.chat?.keepDraft();
+        this.chat?.keepDraftForCompose();
         this.newChat();
         setTimeout(() => this.chat?.composeText(text));
       });
