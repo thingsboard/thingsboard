@@ -208,14 +208,14 @@
     {
       "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableCaffeineCache.java",
       "header": "busl",
-      "reason": "Caffeine cache for the new tenant-level variables map (PE widget-variables feature); extending the shared CaffeineTbTransactionalCache with a cache name and constructor is template use, not the CE tenant-exists cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/tenant/TenantExistsCaffeineCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 3012eba487d178cfd04ae4daa8836ff3c682fc10).",
-      "contentHash": "sha256:5d170dedc68ed99baf680709ab7e895466a88182249eccbc05814a5c0985a3b8"
+      "reason": "Caffeine cache for the new per-name variables cache (PE widget-variables feature); extending the shared CaffeineTbTransactionalCache with a cache name and constructor is template use, not the CE tenant-exists cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/tenant/TenantExistsCaffeineCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 3012eba487d178cfd04ae4daa8836ff3c682fc10).",
+      "contentHash": "sha256:8dac5c18a197aa31012ab61212859952dfbd4280412609fc291883d9fb2cc869"
     },
     {
       "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableRedisCache.java",
       "header": "busl",
-      "reason": "Redis cache for the new tenant-level variables map (PE widget-variables feature); extending the shared RedisTbTransactionalCache with a cache name and serializer is template use, not the CE alarm-types cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/alarm/AlarmTypesRedisCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 5a194f53c90821546ac5b7b972fa9e0bf07a800d).",
-      "contentHash": "sha256:9c86342adf27c5de0308722c0b10638e4782922a3d74e6d3962e4f30bae2c9eb"
+      "reason": "Redis cache for the new per-name variables cache (PE widget-variables feature); extending the shared RedisTbTransactionalCache with a cache name and serializer is template use, not the CE alarm-types cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/alarm/AlarmTypesRedisCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 5a194f53c90821546ac5b7b972fa9e0bf07a800d).",
+      "contentHash": "sha256:5c1730afbcd40f091e9f4ffccc991119a0a8918e9349c98c0dcf0e80ae294ada"
     },
     {
       "path": "common/dao-api/src/main/java/org/thingsboard/server/dao/ota/OtaPackageStateService.java",
@@ -419,7 +419,7 @@
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/id/VariableId.java",
       "header": "busl",
       "reason": "ID wrapper for the new PE-only VARIABLE entity; extending UUIDBased/EntityId and repeating its constructor, JSON creator and entity type is template use. Reviewed similarity candidate common/data/src/main/java/org/thingsboard/server/common/data/id/ApiKeyId.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 186dcaca4033090b058113211d1f1ce37f9caf22).",
-      "contentHash": "sha256:5ed2fb90b87ea97ce5d668ec4acdd10d7abb78fad1a945cc03d5d8e6cef5272d"
+      "contentHash": "sha256:d47598b2a71231128e36cf3269ccf82425c289afee9417660fc499f166a540cf"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/job/CfReprocessingJobResult.java",
@@ -1127,7 +1127,7 @@
       "path": "msa/black-box-tests/src/test/resources/smokesVariables.xml",
       "header": "busl",
       "reason": "New TestNG suite selecting the PE widget-variables UI scenario (DashboardVariablesTest); the shared suite/listener boilerplate is configuration syntax, not the CE alarm-assignee suite. Reviewed similarity candidate msa/black-box-tests/src/test/resources/alarmAssignee.xml at 1c2741812f353f96857962a1942151962d14fe90 (blob 00c298238609b9dc9d8fef2cd0c274a69d20cf81).",
-      "contentHash": "sha256:87651f7a0f3e540026ecbeae17945cc0b04506b47750c544ac7ef7f4f4d8a640"
+      "contentHash": "sha256:6441fa6d26917d594a3f59ca5ad406775644d5b1adb1c6f9affbb296dc755048"
     },
     {
       "path": "msa/black-box-tests/src/test/resources/solutionTemplates.xml",
