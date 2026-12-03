@@ -32,6 +32,7 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.variable.TbVariableService;
 
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -143,6 +144,7 @@ public class VariableController extends BaseController {
             notes = "Returns the values of the tenant variables referenced from the widget settings of the dashboard " +
                     "with '${tbvar:name}' placeholders, as a JSON object keyed by variable name. " +
                     "Placeholders outside of widget settings and names of non-existing variables are ignored. " +
+                    "At most " + MAX_NAMES_PER_REQUEST + " names are resolved, the first ones in dashboard order. " +
                     "Requires only read access to the dashboard, so it is available to every user able to open it, " +
                     "including public dashboard viewers. " +
                     "Variable values are not secret: a user who can edit any dashboard of the tenant, including a " +
@@ -158,6 +160,12 @@ public class VariableController extends BaseController {
         Set<String> names = VariablePlaceholders.findInWidgetSettings(dashboard.getConfiguration());
         if (names.isEmpty()) {
             return Map.of();
+        }
+        if (names.size() > MAX_NAMES_PER_REQUEST) {
+            // Dashboard editors choose the names, so the work per request is bounded the same way as for /variables/values.
+            log.debug("[{}] Dashboard [{}] references {} variable names, resolving the first {}", dashboard.getTenantId(),
+                    dashboard.getId(), names.size(), MAX_NAMES_PER_REQUEST);
+            names = names.stream().limit(MAX_NAMES_PER_REQUEST).collect(Collectors.toCollection(LinkedHashSet::new));
         }
         return new TreeMap<>(variableService.findValuesByNames(dashboard.getTenantId(), names));
     }

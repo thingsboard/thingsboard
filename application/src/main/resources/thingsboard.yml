@@ -1053,7 +1053,7 @@ cache:
       timeToLiveInMinutes: "${CACHE_SPECS_SECRETS_SETTINGS_TTL:1440}" # Secrets cache TTL
       maxSize: "${CACHE_SPECS_SECRETS_SETTINGS_MAX_SIZE:10000}" # 0 means the cache is disabled
     variables:
-      timeToLiveInMinutes: "${CACHE_SPECS_VARIABLES_TTL:1440}" # Variables cache TTL (one entry per tenant and variable name, names that do not exist are cached too)
+      timeToLiveInMinutes: "${CACHE_SPECS_VARIABLES_TTL:1440}" # Variables cache TTL (one entry per existing variable, keyed by tenant and name)
       maxSize: "${CACHE_SPECS_VARIABLES_MAX_SIZE:10000}" # 0 means the cache is disabled
 
   # deliberately placed outside the 'specs' group above

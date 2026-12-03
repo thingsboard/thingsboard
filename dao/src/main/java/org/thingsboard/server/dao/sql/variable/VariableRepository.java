@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 import org.thingsboard.server.dao.model.sql.VariableEntity;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +22,8 @@ public interface VariableRepository extends JpaRepository<VariableEntity, UUID> 
     Page<VariableEntity> findByTenantId(@Param("tenantId") UUID tenantId,
                                         @Param("searchText") String searchText,
                                         Pageable pageable);
+
+    List<VariableEntity> findByTenantIdAndNameIn(UUID tenantId, Collection<String> names);
 
     @Query("SELECT v.name FROM VariableEntity v WHERE v.tenantId = :tenantId")
     List<String> findNamesByTenantId(@Param("tenantId") UUID tenantId);

@@ -125,15 +125,37 @@ public class VariableControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testMissingName_cachedAndEvictedWhenCreated() throws Exception {
+    public void testMissingName_notCached() throws Exception {
         assertThat(values("late")).isEmpty();
-        // the miss is cached, so the next lookup doesn't hit the database...
-        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late"))).isNotNull();
-        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late")).get()).isNull();
+        // names that don't exist are not cached, so dashboard editors can't fill the cache with them
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late"))).isNull();
 
-        // ...and creating the variable evicts it
         doPost("/api/variable", constructVariable("late", "here", null), Variable.class);
         assertThat(values("late")).isEqualTo(Map.of("late", "here"));
+        // an existing variable is cached once read
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late")).get().getValue()).isEqualTo("here");
+    }
+
+    @Test
+    public void testGetDashboardVariables_resolvesAtMostTheFirstNames() throws Exception {
+        int count = VariableController.MAX_NAMES_PER_REQUEST + 1;
+        StringBuilder html = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            variableService.saveVariable(tenantId, constructTenantVariable("n" + i, "v" + i));
+            html.append("${tbvar:n").append(i).append("} ");
+        }
+        Dashboard dashboard = new Dashboard();
+        dashboard.setTitle("Many variables");
+        dashboard.setConfiguration(JacksonUtil.newObjectNode().set("widgets", JacksonUtil.newObjectNode()
+                .set("w1", JacksonUtil.newObjectNode().set("config", JacksonUtil.newObjectNode()
+                        .set("settings", JacksonUtil.newObjectNode().put("cardHtml", html.toString()))))));
+        dashboard = doPost("/api/dashboard", dashboard, Dashboard.class);
+
+        Map<String, String> values = doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables/values", MAP_TYPE_REF);
+        assertThat(values).hasSize(VariableController.MAX_NAMES_PER_REQUEST)
+                .containsEntry("n0", "v0")
+                .containsEntry("n" + (count - 2), "v" + (count - 2))
+                .doesNotContainKey("n" + (count - 1));
     }
 
     @Test
@@ -414,6 +436,12 @@ public class VariableControllerTest extends AbstractControllerTest {
 
     private Map<String, String> values(String... names) throws Exception {
         return doGetTyped("/api/variables/values?names=" + String.join(",", names), MAP_TYPE_REF);
+    }
+
+    private Variable constructTenantVariable(String name, String value) {
+        Variable variable = constructVariable(name, value, null);
+        variable.setTenantId(tenantId);
+        return variable;
     }
 
     private static Variable constructVariable(String name, String value, String description) {

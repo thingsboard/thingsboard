@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
+import org.thingsboard.server.cache.TbCacheTransaction;
+import org.thingsboard.server.cache.TbCacheValueWrapper;
 import org.thingsboard.server.cache.variable.VariableCacheEvictEvent;
 import org.thingsboard.server.cache.variable.VariableCacheKey;
 import org.thingsboard.server.common.data.EntityType;
@@ -22,6 +24,7 @@ import org.thingsboard.server.dao.eventsourcing.DeleteEntityEvent;
 import org.thingsboard.server.dao.eventsourcing.SaveEntityEvent;
 import org.thingsboard.server.dao.service.validator.VariableDataValidator;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -115,14 +118,39 @@ public class VariableServiceImpl extends AbstractCachedEntityService<VariableCac
         log.trace("Executing findValuesByNames [{}] [{}]", tenantId, names);
         validateId(tenantId, id -> INCORRECT_TENANT_ID + id);
         Map<String, String> values = new HashMap<>();
+        List<String> misses = new ArrayList<>();
         for (String name : new LinkedHashSet<>(names)) {
-            // One transactional lookup per name: only names that are not cached yet hit the database, and a name that
-            // doesn't exist is cached as missing. Unlike a single multi-key load, this stays safe on a Redis cluster.
-            Variable variable = cache.getAndPutInTransaction(new VariableCacheKey(tenantId, name),
-                    () -> variableDao.findByTenantIdAndName(tenantId, name), true);
+            TbCacheValueWrapper<Variable> cached = cache.get(new VariableCacheKey(tenantId, name));
+            Variable variable = cached != null ? cached.get() : null;
             if (variable != null) {
                 values.put(name, variable.getValue());
+            } else {
+                misses.add(name);
             }
+        }
+        if (misses.isEmpty()) {
+            return values;
+        }
+        // All misses are read with one query. The transaction over their keys is opened before the read, so a save or
+        // delete that evicts one of them in between fails the commit and a stale value is never cached. The keys share
+        // a Redis hash slot (see VariableCacheKey), so this works on a Redis cluster too. Names that don't exist are
+        // not cached: dashboard editors choose the names, and caching misses would let them fill the shared cache.
+        TbCacheTransaction<VariableCacheKey, Variable> transaction =
+                cache.newTransactionForKeys(misses.stream().map(name -> new VariableCacheKey(tenantId, name)).toList());
+        try {
+            List<Variable> found = variableDao.findByTenantIdAndNames(tenantId, misses);
+            for (Variable variable : found) {
+                values.put(variable.getName(), variable.getValue());
+                transaction.put(new VariableCacheKey(tenantId, variable.getName()), variable);
+            }
+            if (found.isEmpty()) {
+                transaction.rollback();
+            } else {
+                transaction.commit();
+            }
+        } catch (Throwable e) {
+            transaction.rollback();
+            throw e;
         }
         return values;
     }

@@ -17,6 +17,7 @@ import org.thingsboard.server.dao.sql.JpaAbstractDao;
 import org.thingsboard.server.dao.util.SqlDao;
 import org.thingsboard.server.dao.variable.VariableDao;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,6 +32,11 @@ public class JpaVariableDao extends JpaAbstractDao<VariableEntity, Variable> imp
     @Override
     public PageData<Variable> findByTenantId(TenantId tenantId, PageLink pageLink) {
         return DaoUtil.toPageData(variableRepository.findByTenantId(tenantId.getId(), pageLink.getTextSearch(), DaoUtil.toPageable(pageLink)));
+    }
+
+    @Override
+    public List<Variable> findByTenantIdAndNames(TenantId tenantId, Collection<String> names) {
+        return DaoUtil.convertDataList(variableRepository.findByTenantIdAndNameIn(tenantId.getId(), names));
     }
 
     @Override

@@ -40,4 +40,10 @@ class VariableRedisCacheTest {
         assertThat(serializer.deserialize(key, null)).isNull();
     }
 
+    @Test
+    void cacheKeyUsesTenantIdAsRedisHashTag() {
+        TenantId tenantId = TenantId.fromUUID(UUID.fromString("0b6f6a4e-9a4e-11f0-8de9-0242ac120002"));
+        assertThat(new VariableCacheKey(tenantId, "site").toString()).isEqualTo("{" + tenantId + "}_site");
+    }
+
 }

@@ -9,10 +9,14 @@ import java.io.Serializable;
 
 public record VariableCacheKey(TenantId tenantId, String name) implements Serializable {
 
+    /**
+     * The tenant id is a Redis hash tag, so all keys of one tenant map to the same Redis cluster slot and can be
+     * watched in one transaction (see VariableServiceImpl.findValuesByNames).
+     */
     @NotNull
     @Override
     public String toString() {
-        return tenantId + "_" + name;
+        return "{" + tenantId + "}_" + name;
     }
 
 }

@@ -24,7 +24,7 @@ public interface VariableService extends EntityDaoService {
 
     /**
      * Returns the values of the given variables of the tenant, keyed by variable name. Names of non-existing variables
-     * are left out. Each name is served from the variables cache, which also remembers names that don't exist.
+     * are left out. Existing variables are served from the variables cache; names that are not cached are read with one query.
      */
     Map<String, String> findValuesByNames(TenantId tenantId, Collection<String> names);
 
