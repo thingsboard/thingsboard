@@ -120,6 +120,12 @@ import { IModulesMap } from '@modules/common/modules-map.models';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
 import { CompiledTbFunction, compileTbFunction, isNotEmptyTbFunction } from '@shared/models/js-function.models';
 import { HttpClient } from '@angular/common/http';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { Operation, Resource } from '@shared/models/security.models';
+import { openVariableDialog } from '@home/components/variable/variable-dialog.component';
+import { Variable } from '@shared/models/variable.models';
+import tinycolor from 'tinycolor2';
 
 @Component({
     selector: 'tb-widget',
@@ -161,6 +167,10 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
   typeParameters: WidgetTypeParameters;
   widgetTypeInstance: WidgetTypeInstance;
   widgetErrorData: ExceptionData;
+  unresolvedVariables: string[] = [];
+  canManageVariables = false;
+  variablesOverlayStyle: {[key: string]: string} = {};
+  private variablesReady = false;
   loadingData: boolean;
   displayNoData = false;
   noDataDisplayMessageText: string;
@@ -218,7 +228,9 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
               private unitService: UnitService,
               private ngZone: NgZone,
               private cd: ChangeDetectorRef,
-              private http: HttpClient) {
+              private http: HttpClient,
+              private dashboardVariablesService: DashboardVariablesService,
+              private userPermissionsService: UserPermissionsService) {
     super(store);
     this.cssParser.testMode = false;
   }
@@ -245,6 +257,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.widgetContext.changeDetector = this.cd;
     this.widgetContext.ngZone = this.ngZone;
     this.widgetContext.store = this.store;
+    this.widgetContext.attachDashboardVariables(this.dashboardVariablesService);
     this.widgetContext.servicesMap = ServicesMap;
     this.widgetContext.isEdit = this.isEdit;
     this.widgetContext.isPreview = this.isPreview;
@@ -351,17 +364,38 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.subscriptionContext.widgetUtils = this.widgetContext.utils;
     this.subscriptionContext.getServerTimeDiff = this.dashboardService.getServerTimeDiff.bind(this.dashboardService);
 
-    this.widgetComponentService.getWidgetInfo(this.widget.typeFullFqn).subscribe({
+    this.canManageVariables = this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.CREATE);
+    this.variablesOverlayStyle = this.buildVariablesOverlayStyle();
+
+    this.rxSubscriptions.push(this.dashboardVariablesService.version$.subscribe(() => {
+      this.updateUnresolvedVariables();
+    }));
+
+    // Wait for variable values used in the widget settings (loaded when the dashboard is opened)
+    // before the widget is initialized, so the widget receives resolved settings from the start.
+    this.rxSubscriptions.push(this.dashboardVariablesService.whenReady(this.widget.config.settings).pipe(
+      mergeMap(() => this.widgetComponentService.getWidgetInfo(this.widget.typeFullFqn))
+    ).subscribe({
       next: (widgetInfo) => {
+        if (this.destroyed) {
+          return;
+        }
+        this.variablesReady = true;
+        this.updateUnresolvedVariables();
         this.widgetInfo = widgetInfo;
         this.loadFromWidgetInfo();
       },
       error: (errorData) => {
+        if (this.destroyed) {
+          return;
+        }
+        this.variablesReady = true;
+        this.updateUnresolvedVariables();
         this.widgetInfo = errorData.widgetInfo;
         this.errorMessages = errorData.errorMessages;
         this.loadFromWidgetInfo();
       }
-    });
+    }));
 
     const noDataDisplayMessage = this.widget.config.noDataDisplayMessage;
     if (isNotEmptyStr(noDataDisplayMessage)) {
@@ -793,6 +827,48 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
       this.dynamicWidgetComponentRef.destroy();
       this.dynamicWidgetComponentRef = null;
     }
+  }
+
+  /**
+   * The overlay covers the widget, so it uses the widget's own colours (dark dashboards included). The background is
+   * composited over white and made opaque: a translucent tint keeps the colour the user actually sees, and the widget
+   * content never shows through the warning. A fully transparent or unparsable background gives white with the
+   * default text colour.
+   */
+  private buildVariablesOverlayStyle(): {[key: string]: string} {
+    const defaultColor = 'rgba(0, 0, 0, 0.87)';
+    const background = tinycolor(this.widget.config.backgroundColor || '#fff');
+    if (!background.isValid() || background.getAlpha() === 0) {
+      return {background: '#fff', color: defaultColor};
+    }
+    return {
+      background: tinycolor.mix('#fff', background.clone().setAlpha(1), background.getAlpha() * 100).toRgbString(),
+      color: this.widget.config.color || defaultColor
+    };
+  }
+
+  private updateUnresolvedVariables() {
+    if (!this.variablesReady) {
+      return;
+    }
+    const unresolvedVariables = this.widgetContext?.unresolvedVariables ?? [];
+    if (unresolvedVariables.join(',') !== this.unresolvedVariables.join(',')) {
+      this.unresolvedVariables = unresolvedVariables;
+      this.detectChanges();
+    }
+  }
+
+  /**
+   * Opens the Add variable dialog for a name the widget uses but this environment doesn't have. Once it's saved the
+   * widget is initialized again, since many widgets read their settings only on init.
+   */
+  addVariable($event: Event, name: string) {
+    $event?.stopPropagation();
+    openVariableDialog(this.dialog, {variable: {name} as Variable, isAdd: true, readonly: false}).subscribe(saved => {
+      if (saved && !this.destroyed) {
+        this.reInit();
+      }
+    });
   }
 
   private handleWidgetException(e: any) {

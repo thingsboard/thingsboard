@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 .tb-widget {
   .tb-widget-error {
     display: flex;
@@ -9,6 +10,23 @@
 
     span {
       color: #f00;
+    }
+  }
+
+  .tb-widget-variables-not-set {
+    z-index: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    overflow: auto;
+
+    .mat-icon {
+      color: #faa405;
+    }
+
+    span {
+      word-break: break-word;
     }
   }
 

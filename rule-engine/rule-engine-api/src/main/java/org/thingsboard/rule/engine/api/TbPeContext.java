@@ -33,6 +33,7 @@ import org.thingsboard.server.dao.report.ReportTemplateService;
 import org.thingsboard.server.dao.role.RoleService;
 import org.thingsboard.server.dao.scheduler.SchedulerEventService;
 import org.thingsboard.server.dao.secret.SecretService;
+import org.thingsboard.server.dao.variable.VariableService;
 
 import java.util.Set;
 
@@ -62,6 +63,8 @@ public interface TbPeContext {
     SchedulerEventService getSchedulerEventService();
 
     SecretService getSecretService();
+
+    VariableService getVariableService();
 
     AgentService getAgentService();
 

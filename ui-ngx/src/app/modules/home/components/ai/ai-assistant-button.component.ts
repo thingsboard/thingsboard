@@ -28,7 +28,8 @@ import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { escapeHtml } from '@core/utils';
 import { TourService } from '@core/services/tour.service';
 import { AiAssistantContextService } from '@home/components/ai/ai-assistant-context.service';
 import { AiSlashService } from '@core/services/ai-slash.service';
@@ -207,7 +208,7 @@ export class AiAssistantButtonComponent {
       renderer: this.renderer,
       placement: ['bottomRight', 'bottom', 'bottomLeft'],
       title: welcome.title || this.translate.instant('ai-assistant.panel-title'),
-      text: escapeTourText(lead) + keys,
+      text: escapeHtml(lead) + keys,
       skipLabel: this.translate.instant('ai-assistant.intro.got-it'),
       nextLabel: this.translate.instant('ai-assistant.intro.open-chat'),
       onSkip: () => this.closeIntro(),

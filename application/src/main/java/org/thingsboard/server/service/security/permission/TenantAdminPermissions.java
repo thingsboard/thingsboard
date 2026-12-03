@@ -89,6 +89,7 @@ public class TenantAdminPermissions extends AbstractPermissions {
         put(Resource.AI_MODEL, tenantStandaloneEntityPermissionChecker);
         put(Resource.AI, tenantStandaloneEntityPermissionChecker);
         put(Resource.API_KEY, tenantStandaloneEntityPermissionChecker);
+        put(Resource.VARIABLE, tenantStandaloneEntityPermissionChecker);
         put(Resource.AGENT, tenantGroupEntityPermissionChecker);
         put(Resource.AGENT_APP_PROFILE, tenantStandaloneEntityPermissionChecker);
         put(Resource.AGENT_PROFILE, tenantStandaloneEntityPermissionChecker);

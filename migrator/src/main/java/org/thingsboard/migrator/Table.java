@@ -18,6 +18,7 @@ public enum Table {
     ADMIN_SETTINGS("admin_settings"),
     ENCRYPTION_KEY("encryption_key"),
     SECRET("secret"),
+    VARIABLE("variable"),
     CUSTOM_MENU("custom_menu"),
     QUEUE("queue"),
     RPC("rpc"),

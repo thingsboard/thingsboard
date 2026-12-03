@@ -73,6 +73,7 @@ import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.data.scheduler.SchedulerEvent;
 import org.thingsboard.server.common.data.secret.Secret;
+import org.thingsboard.server.common.data.variable.Variable;
 import org.thingsboard.server.common.data.widget.WidgetType;
 import org.thingsboard.server.common.data.widget.WidgetsBundle;
 import org.thingsboard.server.dao.agent.AgentAppEventService;
@@ -116,6 +117,7 @@ import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.dao.scheduler.SchedulerEventService;
 import org.thingsboard.server.dao.secret.SecretService;
 import org.thingsboard.server.dao.user.UserService;
+import org.thingsboard.server.dao.variable.VariableService;
 import org.thingsboard.server.dao.widget.WidgetTypeService;
 import org.thingsboard.server.dao.widget.WidgetsBundleService;
 
@@ -216,6 +218,8 @@ public class TenantIdLoaderTest {
     private SecretService secretService;
     @Mock
     private ApiKeyService apiKeyService;
+    @Mock
+    private VariableService variableService;
     @Mock
     private AgentService agentService;
     @Mock
@@ -565,6 +569,12 @@ public class TenantIdLoaderTest {
                 agentBulkAction.setTenantId(tenantId);
                 when(tbPeContext.getAgentBulkActionService()).thenReturn(agentBulkActionService);
                 doReturn(agentBulkAction).when(agentBulkActionService).findById(eq(tenantId), any());
+                break;
+            case VARIABLE:
+                Variable variable = new Variable();
+                variable.setTenantId(tenantId);
+                when(tbPeContext.getVariableService()).thenReturn(variableService);
+                doReturn(variable).when(variableService).findVariableById(eq(tenantId), any());
                 break;
             default:
                 throw new RuntimeException("Unexpected originator EntityType " + entityType);

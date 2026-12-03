@@ -1052,6 +1052,9 @@ cache:
     secrets:
       timeToLiveInMinutes: "${CACHE_SPECS_SECRETS_SETTINGS_TTL:1440}" # Secrets cache TTL
       maxSize: "${CACHE_SPECS_SECRETS_SETTINGS_MAX_SIZE:10000}" # 0 means the cache is disabled
+    variables:
+      timeToLiveInMinutes: "${CACHE_SPECS_VARIABLES_TTL:1440}" # Variables cache TTL (one entry per existing variable, keyed by tenant and name)
+      maxSize: "${CACHE_SPECS_VARIABLES_MAX_SIZE:10000}" # 0 means the cache is disabled
 
   # deliberately placed outside the 'specs' group above
   notificationRules:
@@ -1310,6 +1313,7 @@ audit-log:
       "role": "${AUDIT_LOG_MASK_ROLE:W}" # Roles logging levels.
       "group_permission": "${AUDIT_LOG_MASK_GROUP_PERMISSION:W}" # Group permission logging levels.
       "report_template": "${AUDIT_LOG_MASK_REPORT_TEMPLATE:W}" # Report template logging levels.
+      "variable": "${AUDIT_LOG_MASK_VARIABLE:W}" # Variable logging levels.
   sink:
     # Type of external sink. possible options: none, elasticsearch
     type: "${AUDIT_LOG_SINK_TYPE:none}"

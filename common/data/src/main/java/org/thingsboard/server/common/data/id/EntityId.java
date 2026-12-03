@@ -65,6 +65,7 @@ import java.util.UUID;
                 @DiscriminatorMapping(value = "RULE_NODE", schema = RuleNodeId.class),
                 @DiscriminatorMapping(value = "SCHEDULER_EVENT", schema = SchedulerEventId.class),
                 @DiscriminatorMapping(value = "SECRET", schema = SecretId.class),
+                @DiscriminatorMapping(value = "VARIABLE", schema = VariableId.class),
                 @DiscriminatorMapping(value = "TB_RESOURCE", schema = TbResourceId.class),
                 @DiscriminatorMapping(value = "TENANT", schema = TenantId.class),
                 @DiscriminatorMapping(value = "TENANT_PROFILE", schema = TenantProfileId.class),

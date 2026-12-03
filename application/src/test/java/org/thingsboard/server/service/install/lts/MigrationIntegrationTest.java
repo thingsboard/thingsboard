@@ -57,9 +57,9 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     private static final String SCHEMA_UPDATE_SQL = "schema_update.sql";
 
     // Versions with a registered bean but no schema_update.sql, because their whole change is programmatic:
-    // 4.3.1.5 rewrites one JSON column through the DAO, 4.4.2.0 adds a notification template. Entries here opt out of the dir/bean check below,
+    // 4.3.1.5 rewrites one JSON column through the DAO. Entries here opt out of the dir/bean check below,
     // so add one only when the version genuinely ships no SQL.
-    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5", "4.4.2.0");
+    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5");
 
     @Autowired
     private MigrationService migrationService;
@@ -586,6 +586,23 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         // ...and the in-range older-family 4.3.1.x beans ran too.
         assertTrue(columnExists("calculated_field", "additional_info"));
         assertTrue(tableExists("iot_hub_installed_item"));
+    }
+
+    @Test
+    public void appliesSchemaForV4420CreatesVariableTableAndReRunIsNoOp() {
+        // The test-context schema already ships the variable table, so drop it first to prove the 4.4.2.0
+        // schema_update.sql creates it. The migration recreates it, so the shared suite schema stays intact.
+        jdbcTemplate.execute("DROP TABLE IF EXISTS variable");
+        assertFalse(tableExists("variable"));
+
+        // Drive the runner over a range whose target (4.4.2.0) selects only the 4.4.2.0 migration.
+        migrationService.applyMigrations("4.4.1.0", "4.4.2.0", false, () -> {});
+        assertTrue(tableExists("variable"));
+        assertTrue(constraintExists("variable_unq_key"));
+
+        // The schema SQL is idempotent: running it again over the existing table neither fails nor changes anything.
+        migrationService.runSchemaMigrations("4.4.1.0", "4.4.2.0", false);
+        assertTrue(tableExists("variable"));
     }
 
     @Test

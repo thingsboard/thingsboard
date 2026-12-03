@@ -57,6 +57,8 @@ import { catchError, tap } from 'rxjs/operators';
 import { JsLibraryTableConfigResolver } from '@home/pages/admin/resource/js-library-table-config.resolver';
 import { secretsRoutes } from '@home/pages/secret-storage/secret-storage-routing.module';
 import { aiModelRoutes } from '@home/pages/ai-model/ai-model-routing.module';
+import { variablesRoutes } from '@home/pages/variable/variable-routing.module';
+import { VariablesTableConfigResolver } from '@home/pages/variable/variable-table-config.resolver';
 import { LicenseManagementComponent } from '@home/pages/admin/license-management.component';
 import { SubscriptionInfo } from '@shared/models/subscription.models';
 import { AdminService } from '@core/http/admin.service';
@@ -463,6 +465,7 @@ const routes: Routes = [
         }
       },
       ...aiModelRoutes,
+      ...variablesRoutes,
       {
         path: 'security-settings',
         redirectTo: '/security-settings/general'
@@ -652,7 +655,8 @@ const routes: Routes = [
   providers: [
     ResourcesLibraryTableConfigResolver,
     JsLibraryTableConfigResolver,
-    QueuesTableConfigResolver
+    QueuesTableConfigResolver,
+    VariablesTableConfigResolver
   ]
 })
 export class AdminRoutingModule { }

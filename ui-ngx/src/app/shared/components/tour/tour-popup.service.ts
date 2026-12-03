@@ -26,9 +26,6 @@ export interface TourPopupConfig {
   onHidden?: () => void;
 }
 
-export const escapeTourText = (text: string): string =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 export interface TourPopupRef {
   close(): void;
 }

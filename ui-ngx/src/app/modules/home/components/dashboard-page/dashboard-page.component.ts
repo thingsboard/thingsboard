@@ -68,6 +68,7 @@ import { EntityService } from '@core/http/entity.service';
 import { AliasController } from '@core/api/alias-controller';
 import { BehaviorSubject, Observable, of, Subject, Subscription, throwError } from 'rxjs';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
 import { HtmlContainerWidgetSettings } from '@shared/models/html-container.models';
 import { DashboardService } from '@core/http/dashboard.service';
 import {
@@ -375,6 +376,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
               private utils: UtilsService,
               private reportService: DashboardReportService,
               private dashboardUtils: DashboardUtilsService,
+              private dashboardVariablesService: DashboardVariablesService,
               private entityService: EntityService,
               private dialogService: DialogService,
               private widgetComponentService: WidgetComponentService,
@@ -556,6 +558,11 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.openAiAssistant = this.route.snapshot.queryParamMap.get('action') === 'aiAssistant';
 
     this.currentDashboardId = data.currentDashboardId;
+
+    // Start loading variable values (${tbvar:name} placeholders in widget settings) before widgets are rendered.
+    // Widgets using placeholders wait for this load (see WidgetComponent). Top level dashboards always reload values,
+    // embedded dashboards (dashboard states, popovers, dialogs) reuse values already loaded for the same dashboard.
+    this.dashboardVariablesService.loadDashboardVariables(this.dashboard, !this.embedded && !this.parentDashboard);
 
     this.dashboardConfiguration = this.dashboard.configuration;
     if (this.reportService.reportTimewindow) {

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 export * from './script/node-script-test.service';
 export * from './broadcast.models';
 export * from './broadcast.service';
 export * from './dashboard-utils.service';
+export * from './dashboard-variables.service';
 export * from './dialog.service';
 export * from './dynamic-component-factory.service';
 export * from './item-buffer.service';

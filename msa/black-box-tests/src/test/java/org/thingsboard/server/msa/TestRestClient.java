@@ -63,6 +63,7 @@ import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.SecretId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.id.VariableId;
 import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.job.Job;
@@ -88,6 +89,7 @@ import org.thingsboard.server.common.data.setup.SystemSetupState;
 import org.thingsboard.server.common.data.trendz.TrendzHealthcheckResult;
 import org.thingsboard.server.common.data.trendz.TrendzSummary;
 import org.thingsboard.server.common.data.trendz.TrendzSynchronizationResult;
+import org.thingsboard.server.common.data.variable.Variable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -1231,6 +1233,15 @@ public class TestRestClient {
                 .as(Dashboard.class);
     }
 
+    public Dashboard getDashboardById(DashboardId dashboardId) {
+        return given().spec(requestSpec)
+                .get("/api/dashboard/{dashboardId}", dashboardId.getId())
+                .then()
+                .statusCode(HTTP_OK)
+                .extract()
+                .as(Dashboard.class);
+    }
+
     public void deleteDashboard(DashboardId dashboardId) {
         given().spec(requestSpec)
                 .delete("/api/dashboard/{dashboardId}", dashboardId.getId())
@@ -1427,6 +1438,34 @@ public class TestRestClient {
                 .delete("/api/secret/{secretId}", secretId.getId())
                 .then()
                 .statusCode(HTTP_OK);
+    }
+
+    public Variable saveVariable(Variable variable) {
+        return given().spec(requestSpec)
+                .body(variable)
+                .post("/api/variable")
+                .then()
+                .statusCode(HTTP_OK)
+                .extract()
+                .as(Variable.class);
+    }
+
+    public ValidatableResponse deleteVariable(VariableId variableId) {
+        return given().spec(requestSpec)
+                .delete("/api/variable/{variableId}", variableId.getId())
+                .then()
+                .statusCode(HTTP_OK);
+    }
+
+    public Map<String, String> getVariableValues(String... names) {
+        return given().spec(requestSpec)
+                .queryParam("names", String.join(",", names))
+                .get("/api/variables/values")
+                .then()
+                .statusCode(HTTP_OK)
+                .extract()
+                .as(new TypeRef<Map<String, String>>() {
+                });
     }
 
     public TenantProfile postTenantProfile(TenantProfile tenantProfile) {

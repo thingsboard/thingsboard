@@ -11,7 +11,8 @@ import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { TourLauncherApi, TourService } from '@core/services/tour.service';
 import { PopoverPreferredPlacement } from '@shared/components/popover.models';
-import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { escapeHtml } from '@core/utils';
 import { TourHostComponent } from '@modules/tour/tour-host.component';
 import {
   TourPerson,
@@ -190,7 +191,7 @@ export class TourLauncher implements TourLauncherApi {
         renderer: host.instance.renderer,
         placement: PLACEMENTS[stop.side],
         title: stop.title,
-        text: escapeTourText(stop.text()),
+        text: escapeHtml(stop.text()),
         count: live.length > 1 ? this.translate.instant('tour.assistant.count', {step: at + 1, count: live.length}) : null,
         skipLabel: last ? null : this.translate.instant('tour.assistant.skip'),
         nextLabel: this.translate.instant(last ? 'tour.assistant.done' : 'tour.assistant.next'),

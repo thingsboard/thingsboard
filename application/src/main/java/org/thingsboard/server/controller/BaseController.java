@@ -139,6 +139,7 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.TenantProfileId;
 import org.thingsboard.server.common.data.id.UUIDBased;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.id.VariableId;
 import org.thingsboard.server.common.data.id.WidgetTypeId;
 import org.thingsboard.server.common.data.id.WidgetsBundleId;
 import org.thingsboard.server.common.data.integration.Integration;
@@ -184,6 +185,7 @@ import org.thingsboard.server.common.data.subscription.SubscriptionInfo;
 import org.thingsboard.server.common.data.scheduler.SchedulerEventWithCustomerInfo;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.util.ThrowingBiFunction;
+import org.thingsboard.server.common.data.variable.Variable;
 import org.thingsboard.server.common.data.widget.WidgetTypeDetails;
 import org.thingsboard.server.common.data.widget.WidgetTypeInfo;
 import org.thingsboard.server.common.data.widget.WidgetsBundle;
@@ -247,6 +249,7 @@ import org.thingsboard.server.dao.tenant.TbTenantProfileCache;
 import org.thingsboard.server.dao.tenant.TenantProfileService;
 import org.thingsboard.server.dao.tenant.TenantService;
 import org.thingsboard.server.dao.user.UserService;
+import org.thingsboard.server.dao.variable.VariableService;
 import org.thingsboard.server.dao.widget.WidgetTypeService;
 import org.thingsboard.server.dao.widget.WidgetsBundleService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
@@ -536,6 +539,9 @@ public abstract class BaseController {
 
     @Autowired
     protected SecretService secretService;
+
+    @Autowired
+    protected VariableService variableService;
 
     @Autowired
     protected AiModelService aiModelService;
@@ -1102,6 +1108,7 @@ public abstract class BaseController {
                 case AGENT_BULK_ACTION -> checkAgentBulkActionId(new AgentBulkActionId(entityId.getId()), operation);
                 case AGENT_APP_PROFILE -> checkAgentAppProfileId(new AgentAppProfileId(entityId.getId()), operation);
                 case AGENT_PROFILE -> checkAgentProfileId(new AgentProfileId(entityId.getId()), operation);
+                case VARIABLE -> checkVariableId(new VariableId(entityId.getId()), operation);
                 default -> (HasId<? extends EntityId>) checkEntityId(entityId, entitiesService::findEntityByTenantIdAndId, operation);
             };
         } catch (Exception e) {
@@ -1412,6 +1419,10 @@ public abstract class BaseController {
 
     SecretInfo checkSecretId(SecretId secretId, Operation operation) throws ThingsboardException {
         return checkEntityId(secretId, secretService::findSecretInfoById, operation);
+    }
+
+    Variable checkVariableId(VariableId variableId, Operation operation) throws ThingsboardException {
+        return checkEntityId(variableId, variableService::findVariableById, operation);
     }
 
     AiModel checkAiModelId(AiModelId modelId, Operation operation) throws ThingsboardException {

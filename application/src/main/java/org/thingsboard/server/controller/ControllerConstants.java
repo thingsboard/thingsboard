@@ -121,6 +121,7 @@ public class ControllerConstants {
     protected static final String DEVICE_PROFILE_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the device profile name.";
     protected static final String AI_MODEL_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the AI model name, provider and model ID.";
     protected static final String SECRET_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the secret name and description.";
+    protected static final String VARIABLE_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the variable name.";
     protected static final String API_KEY_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the description.";
     protected static final String TRENDZ_VIEW_TEXT_SEARCH_DESCRIPTION = "The case insensitive 'substring' filter based on the Trendz view name.";
 
