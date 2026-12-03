@@ -128,7 +128,8 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
         dashboardWidget.waitUntilWidgetContentTextIs(CARD_ELEMENT_ID, VARIABLE_VALUE);
 
         // leave the dashboard inside the app, so the loaded values stay in the browser
-        sideBarMenuView.dashboardsBtn().click();
+        // (a script click: the native click on the side menu link is sometimes dropped by ChromeDriver)
+        jsClick(sideBarMenuView.dashboardsBtn());
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.not(ExpectedConditions.urlContains(dashboardId.getId().toString())));
 
