@@ -830,9 +830,10 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
   }
 
   /**
-   * The overlay covers the widget, so it uses the widget's own colours (dark dashboards included). A translucent
-   * background is made opaque, so the widget content never shows through the warning; a fully transparent or
-   * unparsable one falls back to white with the default text colour.
+   * The overlay covers the widget, so it uses the widget's own colours (dark dashboards included). The background is
+   * composited over white and made opaque: a translucent tint keeps the colour the user actually sees, and the widget
+   * content never shows through the warning. A fully transparent or unparsable background gives white with the
+   * default text colour.
    */
   private buildVariablesOverlayStyle(): {[key: string]: string} {
     const defaultColor = 'rgba(0, 0, 0, 0.87)';
@@ -841,7 +842,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
       return {background: '#fff', color: defaultColor};
     }
     return {
-      background: background.setAlpha(1).toRgbString(),
+      background: tinycolor.mix('#fff', background.clone().setAlpha(1), background.getAlpha() * 100).toRgbString(),
       color: this.widget.config.color || defaultColor
     };
   }
