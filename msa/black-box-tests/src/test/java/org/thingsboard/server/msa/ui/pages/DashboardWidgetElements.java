@@ -17,7 +17,7 @@ public class DashboardWidgetElements extends AbstractBasePage {
     protected static final String WIDGET_CONTENT_ELEMENT_BY_ID = "//tb-widget//*[@id='%s']";
     protected static final String VARIABLE_NOT_SET_OVERLAY = "//tb-widget//div[contains(@class,'tb-widget-variables-not-set')]";
     protected static final String VARIABLE_NOT_SET_MESSAGE = VARIABLE_NOT_SET_OVERLAY +
-            "/span[normalize-space(text()) = 'Variable %s is not set on this environment']";
+            "//span[normalize-space(text()) = 'Variable %s is not set on this environment']";
 
     public WebElement widgetContentElement(String elementId) {
         return waitUntilVisibilityOfElementLocated(String.format(WIDGET_CONTENT_ELEMENT_BY_ID, elementId));

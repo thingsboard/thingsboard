@@ -5,7 +5,6 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
 import {
   CellActionDescriptor,
   defaultEntityTablePermissions,
@@ -19,7 +18,7 @@ import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { VariableService } from '@core/http/variable.service';
 import { Variable } from '@shared/models/variable.models';
 import { VariableTableHeaderComponent } from '@home/pages/variable/variable-table-header.component';
-import { VariableDialogComponent, VariableDialogData } from '@home/pages/variable/variable-dialog.component';
+import { openVariableDialog } from '@home/components/variable/variable-dialog.component';
 import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
 import { escapeHtml } from '@core/utils';
 
@@ -30,8 +29,6 @@ const CELL_TEXT_MAX_LENGTH = 80;
 export class VariablesTableConfigResolver {
 
   private readonly config: EntityTableConfig<Variable> = new EntityTableConfig<Variable>();
-  /** Names of the listed variables, so a delete can tell open dashboards which name is gone. */
-  private readonly namesById = new Map<string, string>();
 
   constructor(private variableService: VariableService,
               private dashboardVariablesService: DashboardVariablesService,
@@ -61,20 +58,13 @@ export class VariablesTableConfigResolver {
     );
 
     this.config.addEntity = () => this.openVariableDialog(null, true);
-    this.config.entitiesFetchFunction = pageLink => this.variableService.getVariables(pageLink).pipe(
-      tap(pageData => pageData.data.forEach(variable => this.namesById.set(variable.id.id, variable.name)))
-    );
+    this.config.entitiesFetchFunction = pageLink => this.variableService.getVariables(pageLink);
     this.config.deleteEntityTitle = variable =>
       this.translate.instant('variable.delete-variable-title', {variableName: variable.name});
     this.config.deleteEntityContent = () => this.translate.instant('variable.delete-variable-text');
     this.config.deleteEntitiesTitle = count => this.translate.instant('variable.delete-variables-title', {count});
     this.config.deleteEntitiesContent = () => this.translate.instant('variable.delete-variables-text');
-    this.config.deleteEntity = id => {
-      const name = this.namesById.get(id.id);
-      return this.variableService.deleteVariable(id.id).pipe(
-        tap(() => name && this.dashboardVariablesService.variableChanged(name, null))
-      );
-    };
+    this.config.deleteEntity = id => this.dashboardVariablesService.deleteVariable(id.id);
 
     this.config.cellActionDescriptors = this.configureCellActions();
     this.config.handleRowClick = ($event, variable) => {
@@ -116,14 +106,10 @@ export class VariablesTableConfigResolver {
   }
 
   private openVariableDialog(variable: Variable, isAdd: boolean): Observable<Variable> {
-    return this.dialog.open<VariableDialogComponent, VariableDialogData, Variable>(VariableDialogComponent, {
-      disableClose: true,
-      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
-      data: {
-        variable,
-        isAdd,
-        readonly: !isAdd && !this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.WRITE)
-      }
-    }).afterClosed();
+    return openVariableDialog(this.dialog, {
+      variable,
+      isAdd,
+      readonly: !isAdd && !this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.WRITE)
+    });
   }
 }

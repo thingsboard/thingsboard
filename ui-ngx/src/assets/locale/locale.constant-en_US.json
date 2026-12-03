@@ -5815,7 +5815,8 @@
         "delete-variable-text": "Be careful, after the confirmation the variable will become unrecoverable and widgets that use it will show the 'variable is not set' message.",
         "delete-variables-title": "Are you sure you want to delete { count, plural, =1 {1 variable} other {# variables} }?",
         "delete-variables-text": "Be careful, after the confirmation all selected variables will be removed and widgets that use them will show the 'variable is not set' message.",
-        "widget-variable-not-set": "Variable {{name}} is not set on this environment"
+        "widget-variable-not-set": "Variable {{name}} is not set on this environment",
+        "add-named-variable": "Add {{name}}"
     },
     "ai-models": {
         "ai-models": "AI models",

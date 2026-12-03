@@ -123,7 +123,7 @@ import { HttpClient } from '@angular/common/http';
 import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
-import { VariableDialogComponent, VariableDialogData } from '@home/pages/variable/variable-dialog.component';
+import { openVariableDialog } from '@home/components/variable/variable-dialog.component';
 import { Variable } from '@shared/models/variable.models';
 import tinycolor from 'tinycolor2';
 
@@ -863,15 +863,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
    */
   addVariable($event: Event, name: string) {
     $event?.stopPropagation();
-    this.dialog.open<VariableDialogComponent, VariableDialogData, Variable>(VariableDialogComponent, {
-      disableClose: true,
-      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
-      data: {
-        variable: {name} as Variable,
-        isAdd: true,
-        readonly: false
-      }
-    }).afterClosed().subscribe(saved => {
+    openVariableDialog(this.dialog, {variable: {name} as Variable, isAdd: true, readonly: false}).subscribe(saved => {
       if (saved && !this.destroyed) {
         this.reInit();
       }

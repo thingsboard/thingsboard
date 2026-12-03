@@ -25,9 +25,7 @@ import org.thingsboard.server.msa.ui.pages.SideBarMenuViewHelper;
 import org.thingsboard.server.msa.ui.utils.EntityPrototypes;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,7 +36,6 @@ import static org.thingsboard.server.msa.ui.base.AbstractBasePage.random;
 @Feature("Variables in widget settings")
 public class DashboardVariablesTest extends AbstractDriverBaseTest {
 
-    private static final String HTML_CARD_FQN = "system.cards.html_card";
     private static final String CARD_ELEMENT_ID = "bbt-var";
     private static final String VARIABLE_VALUE = "Hello from variable";
     private static final String CHANGED_VARIABLE_VALUE = "Changed value";
@@ -159,9 +156,8 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
 
     private static JsonNode htmlCardDashboardConfiguration(String cardHtml) {
         JsonNode configuration;
-        try (InputStream fixture = DashboardVariablesTest.class.getClassLoader().getResourceAsStream(DASHBOARD_FIXTURE)) {
-            assertThat(fixture).as("Dashboard fixture " + DASHBOARD_FIXTURE).isNotNull();
-            configuration = JacksonUtil.toJsonNode(new String(fixture.readAllBytes(), StandardCharsets.UTF_8));
+        try {
+            configuration = JacksonUtil.OBJECT_MAPPER.readTree(DashboardVariablesTest.class.getClassLoader().getResourceAsStream(DASHBOARD_FIXTURE));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -22,7 +22,8 @@ import { AiTourStep } from '@shared/models/user-settings.models';
 import { TourService } from '@core/services/tour.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiSolutionsService } from '@core/services/ai-solutions.service';
-import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
+import { escapeHtml } from '@core/utils';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
@@ -111,8 +112,8 @@ export class AiAssistantHomeComponent implements AfterViewInit {
       placement: ['bottom', 'top'],
       hint: true,
       title: this.translate.instant('home.ai.offer-title'),
-      text: escapeTourText(this.translate.instant('home.ai.offer-text')),
-      foot: keyboard ? escapeTourText(this.translate.instant('home.ai.offer-key', {key: '\u0000'})).replace('\u0000', '<kbd>/</kbd>') : null,
+      text: escapeHtml(this.translate.instant('home.ai.offer-text')),
+      foot: keyboard ? escapeHtml(this.translate.instant('home.ai.offer-key', {key: '\u0000'})).replace('\u0000', '<kbd>/</kbd>') : null,
       nextLabel: this.translate.instant('home.ai.offer-action'),
       onNext: () => this.closeOffer(true),
       onClose: () => this.closeOffer(false),

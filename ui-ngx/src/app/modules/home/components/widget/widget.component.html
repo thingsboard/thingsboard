@@ -21,12 +21,14 @@
        [style]="variablesOverlayStyle">
     <mat-icon class="tb-mat-20">warning</mat-icon>
     @for (name of unresolvedVariables; track name) {
-      <span>{{ 'variable.widget-variable-not-set' | translate: {name} }}</span>
-    }
-    @if (canManageVariables) {
-      <button mat-stroked-button color="primary" type="button" (click)="addVariable($event, unresolvedVariables[0])">
-        {{ 'variable.add' | translate }}
-      </button>
+      <div class="flex flex-col items-center gap-1">
+        <span>{{ 'variable.widget-variable-not-set' | translate: {name} }}</span>
+        @if (canManageVariables) {
+          <button mat-stroked-button color="primary" type="button" (click)="addVariable($event, name)">
+            {{ 'variable.add-named-variable' | translate: {name} }}
+          </button>
+        }
+      </div>
     }
   </div>
 }

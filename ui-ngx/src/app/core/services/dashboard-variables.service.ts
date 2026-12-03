@@ -3,7 +3,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, defer, forkJoin, Observable, of } from 'rxjs';
-import { catchError, finalize, map, mergeMap, shareReplay } from 'rxjs/operators';
+import { catchError, finalize, map, mergeMap, shareReplay, tap } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
@@ -16,6 +16,7 @@ import {
   collectVariableNames,
   ResolvedVariables,
   resolveVariables,
+  Variable,
   VARIABLE_VALUES_MAX_NAMES,
   VariableValues
 } from '@shared/models/variable.models';
@@ -119,10 +120,30 @@ export class DashboardVariablesService {
   }
 
   /**
+   * Saves the variable and updates its value for open and cached dashboards. Every save in the app goes through here.
+   */
+  saveVariable(variable: Variable): Observable<Variable> {
+    return this.variableService.saveVariable(variable).pipe(
+      tap(saved => this.variableChanged(saved.name, saved.value))
+    );
+  }
+
+  /**
+   * Deletes the variable and drops its value for open and cached dashboards. Every delete in the app goes through here.
+   */
+  deleteVariable(variableId: string): Observable<void> {
+    return this.variableService.getVariable(variableId).pipe(
+      mergeMap(variable => this.variableService.deleteVariable(variableId).pipe(
+        tap(() => this.variableChanged(variable.name, null))
+      ))
+    );
+  }
+
+  /**
    * Updates one value after the variable was saved (value is a string) or deleted (value is null) in this browser,
    * so open and cached dashboards pick up the change without reloading every value.
    */
-  variableChanged(name: string, value: string | null): void {
+  private variableChanged(name: string, value: string | null): void {
     const newValues: VariableValues = {...this.values};
     if (typeof value === 'string') {
       newValues[name] = value;
