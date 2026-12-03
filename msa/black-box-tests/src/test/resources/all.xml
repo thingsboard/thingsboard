@@ -68,6 +68,16 @@
             <package name="org.thingsboard.server.msa.ui.tests.devicessmoke"/>
         </packages>
     </test>
+    <test name="Smoke variables tests">
+        <groups>
+            <run>
+                <exclude name="broken"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="org.thingsboard.server.msa.ui.tests.variablessmoke"/>
+        </packages>
+    </test>
     <test name="Alarm assignee tests">
         <groups>
             <run>
