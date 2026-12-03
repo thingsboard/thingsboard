@@ -125,6 +125,7 @@ import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { VariableDialogComponent, VariableDialogData } from '@home/pages/variable/variable-dialog.component';
 import { Variable } from '@shared/models/variable.models';
+import tinycolor from 'tinycolor2';
 
 @Component({
     selector: 'tb-widget',
@@ -364,11 +365,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.subscriptionContext.getServerTimeDiff = this.dashboardService.getServerTimeDiff.bind(this.dashboardService);
 
     this.canManageVariables = this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.CREATE);
-    // The overlay covers the widget, so it uses the widget's own colours (dark dashboards included).
-    this.variablesOverlayStyle = {
-      background: this.widget.config.backgroundColor || '#fff',
-      color: this.widget.config.color || 'rgba(0, 0, 0, 0.87)'
-    };
+    this.variablesOverlayStyle = this.buildVariablesOverlayStyle();
 
     this.rxSubscriptions.push(this.dashboardVariablesService.version$.subscribe(() => {
       this.updateUnresolvedVariables();
@@ -830,6 +827,23 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
       this.dynamicWidgetComponentRef.destroy();
       this.dynamicWidgetComponentRef = null;
     }
+  }
+
+  /**
+   * The overlay covers the widget, so it uses the widget's own colours (dark dashboards included). A translucent
+   * background is made opaque, so the widget content never shows through the warning; a fully transparent or
+   * unparsable one falls back to white with the default text colour.
+   */
+  private buildVariablesOverlayStyle(): {[key: string]: string} {
+    const defaultColor = 'rgba(0, 0, 0, 0.87)';
+    const background = tinycolor(this.widget.config.backgroundColor || '#fff');
+    if (!background.isValid() || background.getAlpha() === 0) {
+      return {background: '#fff', color: defaultColor};
+    }
+    return {
+      background: background.setAlpha(1).toRgbString(),
+      color: this.widget.config.color || defaultColor
+    };
   }
 
   private updateUnresolvedVariables() {
