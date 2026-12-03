@@ -22,13 +22,13 @@ import { AiTipIfCutDirective, AiTooltipChainDirective } from '@home/components/a
     AiFadeInImageDirective,
     AiSpinComponent,
     AiSevMarkComponent,
-    AiNoTelemetryModalComponent
+    AiNoTelemetryModalComponent,
+    AiTooltipChainDirective,
+    AiTipIfCutDirective
   ],
   imports: [
     CommonModule,
-    SharedModule,
-    AiTooltipChainDirective,
-    AiTipIfCutDirective
+    SharedModule
   ],
   exports: [
     AiAssistantButtonComponent,

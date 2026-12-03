@@ -21,7 +21,7 @@ const CHAT_NAME_MAX = 44;
 const CHAT_NAME_MIN_CUT = 20;
 
 export function aiChatNameOf(prompt: string): string {
-  const first = prompt.replace(/[*_`#>]/g, '').trim().split(/[.:\n]/)[0].trim();
+  const first = prompt.replace(/[*`#>]|(?<![^\s])_+|_+(?![^\s])/g, '').trim().split(/[.!?](?:\s|$)|:\s|\n/)[0].trim();
   if (first.length <= CHAT_NAME_MAX) {
     return first;
   }

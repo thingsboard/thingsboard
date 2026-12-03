@@ -303,10 +303,6 @@ export class SolutionInstalledComponent {
     return (severity ?? '').toLowerCase();
   }
 
-  dashboardUser(row: AggregatedEntityResult): string {
-    return this.userName(row.primary?.additionalData?.userId);
-  }
-
   canViewAs(row: AggregatedEntityResult): boolean {
     return !!row.primary?.additionalData?.userId && row.status !== IssueStatus.ERROR;
   }
@@ -317,10 +313,6 @@ export class SolutionInstalledComponent {
     const tenantUser = !this.findUser(userId)?.additionalData?.customer;
     this.authService.redirectUrl = tenantUser ? `/dashboards/all/${entity.id.id}` : `/dashboards/${entity.id.id}`;
     this.authService.loginAsUser(userId).subscribe(() => {});
-  }
-
-  private userName(userId: string | undefined): string {
-    return userId ? this.findUser(userId)?.additionalData?.name ?? '' : '';
   }
 
   private findUser(userId: string): EntityResult | undefined {

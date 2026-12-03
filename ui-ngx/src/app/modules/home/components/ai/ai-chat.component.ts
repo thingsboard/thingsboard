@@ -530,9 +530,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
     untracked(() => this.countNewTurns());
   });
 
+  private keptDraft: {chatId: string; text: string} | null = null;
+
   private chatIdEffect = effect(() => {
     const chatId = this.chatId();
     untracked(() => {
+      if (chatId && this.keptDraft?.chatId === chatId) {
+        const draft = this.keptDraft.text;
+        this.keptDraft = null;
+        setTimeout(() => this.promptInput?.setValue(draft));
+      }
       if (this.fileChat !== chatId) {
         this.shownFile.set(null);
         this.fileOpen.set(false);
@@ -633,6 +640,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
   newChat(): void {
     this.chatId.set(undefined);
     setTimeout(() => this.focus());
+  }
+
+  keepDraft(): void {
+    const chatId = this.chatId();
+    const draft = this.promptInput?.message.value ?? '';
+    this.keptDraft = chatId && draft.trim() ? {chatId, text: draft} : null;
   }
 
   composeText(text: string): void {
