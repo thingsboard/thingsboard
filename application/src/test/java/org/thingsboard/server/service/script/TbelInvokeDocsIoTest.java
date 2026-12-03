@@ -1582,6 +1582,40 @@ class TbelInvokeDocsIoTest extends AbstractTbelInvokeTest {
     }
 
     @Test
+    public void scriptRuntimeError_WithoutNearBlock_Test() {
+        msgStr = "{}";
+        decoderStr = "// " + "x".repeat(1000) + "\n" + """
+                    var a = "x";
+                    var r = a ? 1 : 2;
+                    return r;
+                """;
+        assertThatThrownBy(() -> {
+            invokeScript(evalScript(decoderStr), msgStr);
+        }).cause()
+                .isInstanceOf(TbScriptException.class)
+                .hasMessageContaining("[Error: Invalid statement: a ? 1 : 2]")
+                .hasMessageContaining("[Line: 3, Column: ")
+                .hasMessageNotContaining("[Near");
+    }
+
+    @Test
+    public void nestedCompilationError_WithoutNearBlock_Test() {
+        msgStr = "{}";
+        decoderStr = "// " + "x".repeat(1000) + "\n" + """
+                    var a = "x";
+                    var r = a && true;
+                    return r;
+                """;
+        assertThatThrownBy(() -> {
+            invokeScript(evalScript(decoderStr), msgStr);
+        }).cause()
+                .isInstanceOf(TbScriptException.class)
+                .hasMessageContaining("was expecting type: java.lang.Boolean; but found type: java.lang.String")
+                .hasMessageContaining("[Line: 3, Column: ")
+                .hasMessageNotContaining("[Near");
+    }
+
+    @Test
     public void printUnsignedBytes_Test() throws ExecutionException, InterruptedException {
         msgStr = "{}";
         decoderStr = """
