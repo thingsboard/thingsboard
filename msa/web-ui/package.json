@@ -36,5 +36,8 @@
     "assets": [
       "node_modules/config/**/*.*"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
