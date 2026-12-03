@@ -1556,6 +1556,12 @@
       "contentHash": "sha256:25881e213149ea49b1012efc7381d8c4e708ce3498ea21015cee2f2316c5427a"
     },
     {
+      "path": "ui-ngx/src/app/modules/home/pages/variable/variable.module.ts",
+      "header": "busl",
+      "reason": "Angular module of the new PE Settings > Variables page; declaring one component with CommonModule and SharedModule is template use, not the CE mobile module. Reviewed similarity candidate ui-ngx/src/app/modules/home/pages/mobile/common/common-mobile.module.ts at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 55bc896b9a0b42acccbc7f088d3e66c45ac132c3).",
+      "contentHash": "sha256:3fa28a1dc381899ee738c4ad8ac527c34547a7ca2f18812054f8bd8322994f61"
+    },
+    {
       "path": "ui-ngx/src/app/modules/signup/pages/signup/signup-dialog.component.scss",
       "header": "busl",
       "reason": "PE component stylesheet signup-dialog.component.scss. Reviewed overlap consists of shared Material fieldset/panel/button typography, sizing, spacing or host-layout conventions; it does not identify a relocated CE component implementation. Curated as PE-specific UI template use. Reviewed CE candidate ui-ngx/src/app/shared/components/dialog/alert-dialog.component.scss at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 47d8bacd5a1553261a5270fdbe20483feaefe019).",
