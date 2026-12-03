@@ -4,13 +4,12 @@
 import { AfterViewInit, Component, computed, createNgModule, ElementRef, Inject, Injector, OnDestroy, OnInit, Renderer2, signal, ViewChild, ViewContainerRef, inject } from '@angular/core';
 import { combineLatest, Observable, skip, startWith, Subject } from 'rxjs';
 import { select, Store } from '@ngrx/store';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, map, share, take, takeUntil } from 'rxjs/operators';
 
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { PageComponent } from '@shared/components/page.component';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState, selectAuth, selectUserSettingsProperty } from '@core/auth/auth.selectors';
+import { getCurrentAuthState, selectUserSettingsProperty } from '@core/auth/auth.selectors';
 import { MediaBreakpoints } from '@shared/models/constants';
 import screenfull from 'screenfull';
 import { MatSidenav } from '@angular/material/sidenav';
@@ -22,6 +21,7 @@ import { FormBuilder } from '@angular/forms';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TourService } from '@core/services/tour.service';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { HomeService } from '@core/services/home.service';
@@ -75,10 +75,7 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
 
   private tourService = inject(TourService);
 
-  readonly aiAvailable = toSignal(inject(Store<AppState>).select(selectAuth).pipe(
-    map(() => this.tourService.aiAvailable()),
-    distinctUntilChanged()
-  ), {initialValue: this.tourService.aiAvailable()});
+  readonly aiAvailable = inject(UserPermissionsService).aiAvailable;
 
   readonly aiPanelLoaded = signal(false);
 

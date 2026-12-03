@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { distinctUntilChanged, map, tap } from 'rxjs/operators';
 import {
   AllowedPermissionsInfo,
   groupResourceByGroupType,
@@ -19,7 +20,7 @@ import { isArray } from '@core/utils';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
+import { getCurrentAuthState, selectAuth } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 
 @Injectable({
@@ -34,6 +35,11 @@ export class UserPermissionsService {
   private allowedResources: Resource[];
   private userPermissions: MergedUserPermissions;
   private userOwnerId: EntityId;
+
+  readonly aiAvailable = toSignal(inject(Store<AppState>).select(selectAuth).pipe(
+    map(() => this.isAiAvailable()),
+    distinctUntilChanged()
+  ), {initialValue: false});
 
   constructor(
     private http: HttpClient,
