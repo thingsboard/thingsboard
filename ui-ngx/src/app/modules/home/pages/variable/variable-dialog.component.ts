@@ -16,6 +16,8 @@ import {
   variablePlaceholder
 } from '@shared/models/variable.models';
 import { VariableService } from '@core/http/variable.service';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export interface VariableDialogData {
   variable?: Variable;
@@ -38,13 +40,16 @@ export class VariableDialogComponent extends DialogComponent<VariableDialogCompo
   isAdd: boolean;
   readonly: boolean;
   dialogTitle: string;
+  /** Placeholder for the entered name, or null while the name is not valid. */
+  placeholder: string = null;
 
   constructor(protected store: Store<AppState>,
               protected router: Router,
               protected dialogRef: MatDialogRef<VariableDialogComponent, Variable>,
               @Inject(MAT_DIALOG_DATA) public data: VariableDialogData,
               private fb: FormBuilder,
-              private variableService: VariableService) {
+              private variableService: VariableService,
+              private dashboardVariablesService: DashboardVariablesService) {
     super(store, router, dialogRef);
     this.isAdd = data.isAdd;
     this.readonly = data.readonly;
@@ -56,6 +61,8 @@ export class VariableDialogComponent extends DialogComponent<VariableDialogCompo
       value: [variable?.value ?? '', [Validators.maxLength(VARIABLE_VALUE_MAX_LENGTH)]],
       description: [variable?.description ?? '', [Validators.maxLength(VARIABLE_DESCRIPTION_MAX_LENGTH)]]
     });
+    this.updatePlaceholder(this.variableForm.get('name').value);
+    this.variableForm.get('name').valueChanges.pipe(takeUntilDestroyed()).subscribe(name => this.updatePlaceholder(name));
     if (!this.isAdd) {
       // Renaming would silently break every ${tbvar:name} placeholder that references the variable.
       this.variableForm.get('name').disable({emitEvent: false});
@@ -65,14 +72,8 @@ export class VariableDialogComponent extends DialogComponent<VariableDialogCompo
     }
   }
 
-  get placeholder(): string {
-    const name: string = this.variableForm.get('name').value;
-    return variablePlaceholder(name && VARIABLE_NAME_PATTERN.test(name) ? name : '<name>');
-  }
-
-  get placeholderValid(): boolean {
-    const name: string = this.variableForm.get('name').value;
-    return !!name && VARIABLE_NAME_PATTERN.test(name);
+  private updatePlaceholder(name: string) {
+    this.placeholder = name && VARIABLE_NAME_PATTERN.test(name) ? variablePlaceholder(name) : null;
   }
 
   cancel(): void {
@@ -86,12 +87,13 @@ export class VariableDialogComponent extends DialogComponent<VariableDialogCompo
     const formValue = this.variableForm.getRawValue();
     const variable: Variable = {
       ...(this.data.variable ?? {}),
-      name: formValue.name.trim(),
+      name: formValue.name,
       value: formValue.value ?? '',
       description: formValue.description?.trim() ? formValue.description.trim() : null
     } as Variable;
-    this.variableService.saveVariable(variable).subscribe(
-      saved => this.dialogRef.close(saved)
-    );
+    this.variableService.saveVariable(variable).subscribe(saved => {
+      this.dashboardVariablesService.variableChanged(saved.name, saved.value);
+      this.dialogRef.close(saved);
+    });
   }
 }

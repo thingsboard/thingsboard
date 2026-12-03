@@ -189,6 +189,36 @@ export class WidgetContext {
     if (!this.dashboardVariablesService || !settings) {
       return settings;
     }
+    this.ensureResolved(settings);
+    return this.resolvedSettingsValue;
+  }
+
+  /**
+   * Names of variables referenced in widget settings that are not set on the current environment.
+   */
+  get unresolvedVariables(): string[] {
+    const settings = this.widget.config.settings;
+    if (!this.dashboardVariablesService || !settings) {
+      return [];
+    }
+    this.ensureResolved(settings);
+    return this.unresolvedVariablesValue;
+  }
+
+  /**
+   * Sets the service that resolves ${tbvar:name} placeholders in settings. Called once by the widget component.
+   */
+  attachDashboardVariables(dashboardVariablesService: DashboardVariablesService) {
+    if (!this.dashboardVariablesService) {
+      this.dashboardVariablesService = dashboardVariablesService;
+    }
+  }
+
+  /**
+   * Rebuilds the resolved settings and the unresolved names when the raw settings object or the variables version
+   * changed since the last call.
+   */
+  private ensureResolved(settings: any) {
     const version = this.dashboardVariablesService.version;
     if (settings !== this.resolvedSettingsSource || version !== this.resolvedSettingsVersion) {
       const resolved = this.dashboardVariablesService.resolve(settings);
@@ -197,14 +227,6 @@ export class WidgetContext {
       this.resolvedSettingsValue = resolved.result;
       this.unresolvedVariablesValue = Array.from(resolved.unknownNames);
     }
-    return this.resolvedSettingsValue;
-  }
-
-  /**
-   * Names of variables referenced in widget settings that are not set on the current environment.
-   */
-  get unresolvedVariables(): string[] {
-    return this.settings && this.dashboardVariablesService ? this.unresolvedVariablesValue : [];
   }
 
   get units(): TbUnit {
@@ -274,7 +296,7 @@ export class WidgetContext {
   private changeDetectorValue: ChangeDetectorRef;
   private containerChangeDetectorValue: ChangeDetectorRef;
 
-  dashboardVariablesService?: DashboardVariablesService;
+  private dashboardVariablesService: DashboardVariablesService;
 
   private resolvedSettingsSource: any;
   private resolvedSettingsVersion = -1;

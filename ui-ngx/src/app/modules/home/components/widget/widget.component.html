@@ -17,14 +17,15 @@
 </div>
 }
 @if (unresolvedVariables?.length && !widgetErrorData) {
-  <div class="tb-absolute-fill tb-widget-variables-not-set flex flex-col items-center justify-center gap-2">
+  <div class="tb-absolute-fill tb-widget-variables-not-set flex flex-col items-center justify-center gap-2"
+       [style]="variablesOverlayStyle">
     <mat-icon class="tb-mat-20">warning</mat-icon>
     @for (name of unresolvedVariables; track name) {
       <span>{{ 'variable.widget-variable-not-set' | translate: {name} }}</span>
     }
     @if (canManageVariables) {
-      <button mat-stroked-button color="primary" type="button" (click)="openVariables($event)">
-        {{ 'variable.open-variables' | translate }}
+      <button mat-stroked-button color="primary" type="button" (click)="addVariable($event, unresolvedVariables[0])">
+        {{ 'variable.add' | translate }}
       </button>
     }
   </div>

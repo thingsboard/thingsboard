@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, defer, forkJoin, Observable, of } from 'rxjs';
-import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
+import { catchError, finalize, map, mergeMap, shareReplay } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { defaultHttpOptionsFromConfig } from '@core/http/http-utils';
+import { VariableService } from '@core/http/variable.service';
 import { Authority } from '@shared/models/authority.enum';
 import { Operation, Resource } from '@shared/models/security.models';
 import { Dashboard } from '@shared/models/dashboard.models';
@@ -17,6 +16,7 @@ import {
   collectVariableNames,
   ResolvedVariables,
   resolveVariables,
+  VARIABLE_VALUES_MAX_NAMES,
   VariableValues
 } from '@shared/models/variable.models';
 
@@ -29,10 +29,11 @@ import {
  * (WidgetContext.settings) can cache resolved settings and rebuild them only when needed.
  *
  * Loading strategy:
- *  - Tenant administrators with READ permission on VARIABLE load all values (GET /api/variables/values).
- *    This also covers unsaved placeholders in dashboard edit mode, widget editor and previews.
- *  - Everybody else (customer users, public dashboard viewers) loads only the values used by the opened
- *    dashboard (GET /api/dashboard/{dashboardId}/variables), once per dashboard id.
+ *  - When a dashboard is opened, every user (tenant administrators included) loads the values of the names its saved
+ *    widget settings use (GET /api/dashboard/{dashboardId}/variables/values).
+ *  - Names that are not known after that (unsaved placeholders in dashboard edit mode, widget editor and previews) are
+ *    loaded by name (GET /api/variables/values?names=...) by tenant administrators with READ permission on VARIABLE.
+ *    For other users they stay unresolved.
  */
 @Injectable({
   providedIn: 'root'
@@ -40,17 +41,21 @@ import {
 export class DashboardVariablesService {
 
   private values: VariableValues = {};
+  /** Names whose value, or absence, has been loaded. */
+  private knownNames = new Set<string>();
   private versionValue = 0;
   private versionSubject = new BehaviorSubject<number>(0);
 
   private userId: string = null;
+  /** Incremented by {@link invalidate}, so loads started before it don't apply their now stale results. */
+  private generation = 0;
   private dashboardLoads = new Map<string, Observable<void>>();
-  private allValuesLoad: Observable<void> = null;
+  private nameLoads = new Map<string, Observable<void>>();
   private inflightLoads = new Set<Observable<void>>();
 
   readonly version$ = this.versionSubject.asObservable();
 
-  constructor(private http: HttpClient,
+  constructor(private variableService: VariableService,
               private store: Store<AppState>,
               private userPermissionsService: UserPermissionsService) {
   }
@@ -70,10 +75,6 @@ export class DashboardVariablesService {
    */
   loadDashboardVariables(dashboard: Dashboard, force = false): void {
     this.checkUser();
-    if (this.canReadAllValues()) {
-      this.loadAllValues(force);
-      return;
-    }
     const dashboardId = dashboard?.id?.id;
     if (!dashboardId) {
       return;
@@ -86,40 +87,27 @@ export class DashboardVariablesService {
       this.dashboardLoads.set(dashboardId, of(null));
       return;
     }
-    const load$ = this.http.get<VariableValues>(`/api/dashboard/${dashboardId}/variables`,
-      defaultHttpOptionsFromConfig({ignoreLoading: true, ignoreErrors: true})).pipe(
-      catchError(() => of(null as VariableValues)),
-      tap(values => {
-        if (values) {
-          this.applyValues(values, names);
-        }
-      }),
-      map(() => null as void),
-      shareReplay(1)
-    );
-    this.dashboardLoads.set(dashboardId, load$);
-    this.track(load$);
+    this.dashboardLoads.set(dashboardId, this.load(this.variableService.getDashboardVariableValues(dashboardId,
+      {ignoreLoading: true, ignoreErrors: true}), names));
   }
 
   /**
    * Returns an observable that completes once the values for all placeholders used in the given settings are
    * available (or are known to be missing). Completes immediately if settings have no placeholders.
+   *
+   * Always waits for loads already in flight first, so a forced reload (e.g. when a dashboard is reopened after a
+   * variable changed) is never skipped in favour of values known from before.
    */
   whenReady(settings: any): Observable<void> {
     return defer(() => {
       this.checkUser();
       const names = collectVariableNames(settings);
-      if (!names.size || this.allKnown(names)) {
+      if (!names.size) {
         return of(null);
       }
-      const waits: Observable<void>[] = Array.from(this.inflightLoads);
-      if (this.canReadAllValues() && !this.allValuesLoad) {
-        waits.push(this.loadAllValues(false));
-      }
-      if (!waits.length) {
-        return of(null);
-      }
-      return forkJoin(waits).pipe(map(() => null));
+      const inflight = Array.from(this.inflightLoads);
+      const inflight$ = inflight.length ? forkJoin(inflight).pipe(map(() => null as void)) : of(null as void);
+      return inflight$.pipe(mergeMap(() => this.loadUnknownNames(names)));
     });
   }
 
@@ -131,75 +119,106 @@ export class DashboardVariablesService {
   }
 
   /**
-   * Drops all cached values, e.g. after a variable was created, changed or deleted.
+   * Updates one value after the variable was saved (value is a string) or deleted (value is null) in this browser,
+   * so open and cached dashboards pick up the change without reloading every value.
    */
-  invalidate(): void {
-    this.dashboardLoads.clear();
-    this.allValuesLoad = null;
-  }
-
-  private loadAllValues(force: boolean): Observable<void> {
-    if (!force && this.allValuesLoad) {
-      return this.allValuesLoad;
+  variableChanged(name: string, value: string | null): void {
+    const newValues: VariableValues = {...this.values};
+    if (typeof value === 'string') {
+      newValues[name] = value;
+    } else {
+      delete newValues[name];
     }
-    const load$ = this.http.get<VariableValues>('/api/variables/values',
-      defaultHttpOptionsFromConfig({ignoreLoading: true, ignoreErrors: true})).pipe(
-      catchError(() => of(null as VariableValues)),
-      tap(values => {
-        if (values) {
-          this.applyValues(values);
-        }
-      }),
-      map(() => null as void),
-      shareReplay(1)
-    );
-    this.allValuesLoad = load$;
-    this.track(load$);
-    return load$;
-  }
-
-  private track(load$: Observable<void>) {
-    this.inflightLoads.add(load$);
-    load$.pipe(
-      finalize(() => this.inflightLoads.delete(load$))
-    ).subscribe();
+    this.knownNames.add(name);
+    this.setValues(newValues);
   }
 
   /**
-   * @param values loaded values
-   * @param names names the loaded values are authoritative for; when omitted values replace the whole map
+   * Drops all loaded values and loads, e.g. when the user changes.
    */
-  private applyValues(values: VariableValues, names?: Set<string>) {
-    const newValues: VariableValues = names ? {...this.values} : {};
-    if (names) {
-      names.forEach(name => {
-        if (Object.prototype.hasOwnProperty.call(values, name) && typeof values[name] === 'string') {
-          newValues[name] = values[name];
-        } else {
-          delete newValues[name];
-        }
-      });
-    } else {
-      Object.keys(values).forEach(name => {
-        if (typeof values[name] === 'string') {
-          newValues[name] = values[name];
-        }
-      });
+  invalidate(): void {
+    this.generation++;
+    this.dashboardLoads.clear();
+    this.nameLoads.clear();
+    this.knownNames.clear();
+    this.setValues({});
+  }
+
+  private loadUnknownNames(names: Set<string>): Observable<void> {
+    const waits: Observable<void>[] = [];
+    const toLoad: string[] = [];
+    names.forEach(name => {
+      if (this.knownNames.has(name)) {
+        return;
+      }
+      const pending = this.nameLoads.get(name);
+      if (pending) {
+        waits.push(pending);
+      } else {
+        toLoad.push(name);
+      }
+    });
+    if (toLoad.length && this.canReadValues()) {
+      for (let i = 0; i < toLoad.length; i += VARIABLE_VALUES_MAX_NAMES) {
+        const chunk = toLoad.slice(i, i + VARIABLE_VALUES_MAX_NAMES);
+        const load$ = this.load(this.variableService.getVariableValues(chunk,
+          {ignoreLoading: true, ignoreErrors: true}), new Set(chunk));
+        chunk.forEach(name => this.nameLoads.set(name, load$));
+        waits.push(load$);
+      }
     }
+    return waits.length ? forkJoin(waits).pipe(map(() => null as void)) : of(null as void);
+  }
+
+  /**
+   * @param values$ request returning values
+   * @param names names the loaded values are authoritative for
+   */
+  private load(values$: Observable<VariableValues>, names: Set<string>): Observable<void> {
+    const generation = this.generation;
+    const load$ = values$.pipe(
+      catchError(() => of(null as VariableValues)),
+      map(values => {
+        if (values && generation === this.generation) {
+          this.applyValues(values, names);
+        }
+        return null as void;
+      }),
+      shareReplay(1)
+    );
+    this.inflightLoads.add(load$);
+    load$.pipe(
+      finalize(() => {
+        this.inflightLoads.delete(load$);
+        names.forEach(name => {
+          if (this.nameLoads.get(name) === load$) {
+            this.nameLoads.delete(name);
+          }
+        });
+      })
+    ).subscribe();
+    return load$;
+  }
+
+  private applyValues(values: VariableValues, names: Set<string>) {
+    const newValues: VariableValues = {...this.values};
+    names.forEach(name => {
+      if (Object.prototype.hasOwnProperty.call(values, name) && typeof values[name] === 'string') {
+        newValues[name] = values[name];
+      } else {
+        delete newValues[name];
+      }
+      this.knownNames.add(name);
+    });
+    this.setValues(newValues);
+  }
+
+  private setValues(newValues: VariableValues) {
     if (!this.equalValues(this.values, newValues)) {
       this.values = newValues;
       this.versionValue++;
       this.versionSubject.next(this.versionValue);
     }
-  }
-
-  private allKnown(names: Set<string>): boolean {
-    for (const name of names) {
-      if (!Object.prototype.hasOwnProperty.call(this.values, name)) {
-        return false;
-      }
-    }
-    return true;
   }
 
   private equalValues(a: VariableValues, b: VariableValues): boolean {
@@ -218,7 +237,7 @@ export class DashboardVariablesService {
     return names;
   }
 
-  private canReadAllValues(): boolean {
+  private canReadValues(): boolean {
     const authUser = getCurrentAuthUser(this.store);
     return authUser?.authority === Authority.TENANT_ADMIN &&
       this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.READ);
@@ -229,11 +248,6 @@ export class DashboardVariablesService {
     if (userId !== this.userId) {
       this.userId = userId;
       this.invalidate();
-      if (Object.keys(this.values).length) {
-        this.values = {};
-        this.versionValue++;
-        this.versionSubject.next(this.versionValue);
-      }
     }
   }
 }

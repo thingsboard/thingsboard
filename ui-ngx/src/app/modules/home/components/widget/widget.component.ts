@@ -123,6 +123,8 @@ import { HttpClient } from '@angular/common/http';
 import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
+import { VariableDialogComponent, VariableDialogData } from '@home/pages/variable/variable-dialog.component';
+import { Variable } from '@shared/models/variable.models';
 
 @Component({
     selector: 'tb-widget',
@@ -166,6 +168,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
   widgetErrorData: ExceptionData;
   unresolvedVariables: string[] = [];
   canManageVariables = false;
+  variablesOverlayStyle: {[key: string]: string} = {};
   private variablesReady = false;
   loadingData: boolean;
   displayNoData = false;
@@ -253,7 +256,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.widgetContext.changeDetector = this.cd;
     this.widgetContext.ngZone = this.ngZone;
     this.widgetContext.store = this.store;
-    this.widgetContext.dashboardVariablesService = this.dashboardVariablesService;
+    this.widgetContext.attachDashboardVariables(this.dashboardVariablesService);
     this.widgetContext.servicesMap = ServicesMap;
     this.widgetContext.isEdit = this.isEdit;
     this.widgetContext.isPreview = this.isPreview;
@@ -360,8 +363,12 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.subscriptionContext.widgetUtils = this.widgetContext.utils;
     this.subscriptionContext.getServerTimeDiff = this.dashboardService.getServerTimeDiff.bind(this.dashboardService);
 
-    this.canManageVariables = this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.WRITE) ||
-      this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.CREATE);
+    this.canManageVariables = this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.CREATE);
+    // The overlay covers the widget, so it uses the widget's own colours (dark dashboards included).
+    this.variablesOverlayStyle = {
+      background: this.widget.config.backgroundColor || '#fff',
+      color: this.widget.config.color || 'rgba(0, 0, 0, 0.87)'
+    };
 
     this.rxSubscriptions.push(this.dashboardVariablesService.version$.subscribe(() => {
       this.updateUnresolvedVariables();
@@ -369,23 +376,29 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
 
     // Wait for variable values used in the widget settings (loaded when the dashboard is opened)
     // before the widget is initialized, so the widget receives resolved settings from the start.
-    this.dashboardVariablesService.whenReady(this.widget.config.settings).pipe(
+    this.rxSubscriptions.push(this.dashboardVariablesService.whenReady(this.widget.config.settings).pipe(
       mergeMap(() => this.widgetComponentService.getWidgetInfo(this.widget.typeFullFqn))
     ).subscribe({
       next: (widgetInfo) => {
+        if (this.destroyed) {
+          return;
+        }
         this.variablesReady = true;
         this.updateUnresolvedVariables();
         this.widgetInfo = widgetInfo;
         this.loadFromWidgetInfo();
       },
       error: (errorData) => {
+        if (this.destroyed) {
+          return;
+        }
         this.variablesReady = true;
         this.updateUnresolvedVariables();
         this.widgetInfo = errorData.widgetInfo;
         this.errorMessages = errorData.errorMessages;
         this.loadFromWidgetInfo();
       }
-    });
+    }));
 
     const noDataDisplayMessage = this.widget.config.noDataDisplayMessage;
     if (isNotEmptyStr(noDataDisplayMessage)) {
@@ -830,9 +843,25 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     }
   }
 
-  openVariables($event: Event) {
+  /**
+   * Opens the Add variable dialog for a name the widget uses but this environment doesn't have. Once it's saved the
+   * widget is initialized again, since many widgets read their settings only on init.
+   */
+  addVariable($event: Event, name: string) {
     $event?.stopPropagation();
-    this.router.navigate(['/settings/variables']);
+    this.dialog.open<VariableDialogComponent, VariableDialogData, Variable>(VariableDialogComponent, {
+      disableClose: true,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {
+        variable: {name} as Variable,
+        isAdd: true,
+        readonly: false
+      }
+    }).afterClosed().subscribe(saved => {
+      if (saved && !this.destroyed) {
+        this.reInit();
+      }
+    });
   }
 
   private handleWidgetException(e: any) {

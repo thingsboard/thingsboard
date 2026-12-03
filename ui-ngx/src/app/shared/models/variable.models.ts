@@ -13,12 +13,21 @@ export interface Variable extends Omit<BaseData<VariableId>, 'label'> {
 
 export type VariableValues = {[name: string]: string};
 
-export const VARIABLE_NAME_PATTERN = /^[a-z][a-z0-9._-]{0,254}$/;
 export const VARIABLE_NAME_MAX_LENGTH = 255;
 export const VARIABLE_VALUE_MAX_LENGTH = 10000;
 export const VARIABLE_DESCRIPTION_MAX_LENGTH = 1024;
+/** Mirrors VariableController.MAX_NAMES_PER_REQUEST. */
+export const VARIABLE_VALUES_MAX_NAMES = 100;
 
-const VARIABLE_PLACEHOLDER_SOURCE = '\\$\\{tbvar:([a-z][a-z0-9._-]*)\\}';
+// The name grammar, defined once here and once in VariablePlaceholders.java: a lowercase latin letter, then lowercase
+// latin letters, digits, '.', '_' or '-'.
+const VARIABLE_NAME_FIRST_CHAR = '[a-z]';
+const VARIABLE_NAME_NEXT_CHAR = '[a-z0-9._-]';
+
+export const VARIABLE_NAME_PATTERN =
+  new RegExp(`^${VARIABLE_NAME_FIRST_CHAR}${VARIABLE_NAME_NEXT_CHAR}{0,${VARIABLE_NAME_MAX_LENGTH - 1}}$`);
+
+const VARIABLE_PLACEHOLDER_SOURCE = `\\$\\{tbvar:(${VARIABLE_NAME_FIRST_CHAR}${VARIABLE_NAME_NEXT_CHAR}*)\\}`;
 const VARIABLE_PLACEHOLDER_TEST = new RegExp(VARIABLE_PLACEHOLDER_SOURCE);
 
 export const variablePlaceholder = (name: string): string => '${tbvar:' + name + '}';

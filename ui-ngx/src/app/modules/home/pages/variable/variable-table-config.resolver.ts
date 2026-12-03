@@ -5,6 +5,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import {
   CellActionDescriptor,
   defaultEntityTablePermissions,
@@ -19,13 +20,21 @@ import { VariableService } from '@core/http/variable.service';
 import { Variable } from '@shared/models/variable.models';
 import { VariableTableHeaderComponent } from '@home/pages/variable/variable-table-header.component';
 import { VariableDialogComponent, VariableDialogData } from '@home/pages/variable/variable-dialog.component';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
+import { escapeHtml } from '@core/utils';
+
+/** Longer values and descriptions are truncated in table cells and shown in full in a tooltip. */
+const CELL_TEXT_MAX_LENGTH = 80;
 
 @Injectable()
 export class VariablesTableConfigResolver {
 
   private readonly config: EntityTableConfig<Variable> = new EntityTableConfig<Variable>();
+  /** Names of the listed variables, so a delete can tell open dashboards which name is gone. */
+  private readonly namesById = new Map<string, string>();
 
   constructor(private variableService: VariableService,
+              private dashboardVariablesService: DashboardVariablesService,
               private userPermissionsService: UserPermissionsService,
               private translate: TranslateService,
               private dialog: MatDialog) {
@@ -40,24 +49,32 @@ export class VariablesTableConfigResolver {
     this.config.defaultSortOrder = {property: 'name', direction: Direction.ASC};
 
     this.config.columns.push(
-      new EntityTableColumn<Variable>('name', 'variable.name', '25%', variable => this.escape(variable.name)),
+      // Table cells are rendered as trusted HTML, values are plain text and must be escaped.
+      new EntityTableColumn<Variable>('name', 'variable.name', '25%', variable => escapeHtml(variable.name)),
       new EntityTableColumn<Variable>('value', 'variable.value', '45%',
-        variable => this.escape(this.truncate(variable.value)), () => ({}), false, () => ({}),
-        variable => variable.value?.length > 80 ? variable.value : undefined),
+        variable => escapeHtml(this.truncate(variable.value)), () => ({}), false, () => ({}),
+        variable => this.isTruncated(variable.value) ? variable.value : undefined),
       new EntityTableColumn<Variable>('description', 'variable.description', '30%',
-        variable => this.escape(this.truncate(variable.description)),
+        variable => escapeHtml(this.truncate(variable.description)),
         () => ({}), false, () => ({}),
-        variable => variable.description?.length > 80 ? variable.description : undefined)
+        variable => this.isTruncated(variable.description) ? variable.description : undefined)
     );
 
     this.config.addEntity = () => this.openVariableDialog(null, true);
-    this.config.entitiesFetchFunction = pageLink => this.variableService.getVariables(pageLink);
+    this.config.entitiesFetchFunction = pageLink => this.variableService.getVariables(pageLink).pipe(
+      tap(pageData => pageData.data.forEach(variable => this.namesById.set(variable.id.id, variable.name)))
+    );
     this.config.deleteEntityTitle = variable =>
       this.translate.instant('variable.delete-variable-title', {variableName: variable.name});
     this.config.deleteEntityContent = () => this.translate.instant('variable.delete-variable-text');
     this.config.deleteEntitiesTitle = count => this.translate.instant('variable.delete-variables-title', {count});
     this.config.deleteEntitiesContent = () => this.translate.instant('variable.delete-variables-text');
-    this.config.deleteEntity = id => this.variableService.deleteVariable(id.id);
+    this.config.deleteEntity = id => {
+      const name = this.namesById.get(id.id);
+      return this.variableService.deleteVariable(id.id).pipe(
+        tap(() => name && this.dashboardVariablesService.variableChanged(name, null))
+      );
+    };
 
     this.config.cellActionDescriptors = this.configureCellActions();
     this.config.handleRowClick = ($event, variable) => {
@@ -85,17 +102,12 @@ export class VariablesTableConfigResolver {
     ];
   }
 
-  // Table cells are rendered as trusted HTML, values are plain text and must be escaped.
-  private escape(text: string): string {
-    return (text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  private isTruncated(text: string): boolean {
+    return text?.length > CELL_TEXT_MAX_LENGTH;
   }
 
   private truncate(text: string): string {
-    if (text && text.length > 80) {
-      return text.substring(0, 80) + '…';
-    }
-    return text ?? '';
+    return this.isTruncated(text) ? text.substring(0, CELL_TEXT_MAX_LENGTH) + '…' : (text ?? '');
   }
 
   private editVariable($event: Event, variable: Variable): void {

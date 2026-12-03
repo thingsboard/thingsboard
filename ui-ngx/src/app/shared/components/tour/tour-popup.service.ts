@@ -5,6 +5,7 @@ import { TbPopoverService } from '@shared/components/popover.service';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { PopoverPreferredPlacement } from '@shared/components/popover.models';
 import { TourPopupComponent } from '@shared/components/tour/tour-popup.component';
+import { escapeHtml } from '@core/utils';
 
 export interface TourPopupConfig {
   target: Element;
@@ -26,8 +27,7 @@ export interface TourPopupConfig {
   onHidden?: () => void;
 }
 
-export const escapeTourText = (text: string): string =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escapeTourText = (text: string): string => escapeHtml(text);
 
 export interface TourPopupRef {
   close(): void;

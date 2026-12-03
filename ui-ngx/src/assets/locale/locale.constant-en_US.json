@@ -5810,13 +5810,12 @@
         "description-max-length": "Description must be {{max}} characters or less.",
         "use-in-widget-settings": "Use in widget settings as",
         "copy-placeholder": "Copy placeholder",
-        "visibility-warning": "Variable values are visible to every user who can open a dashboard of this tenant. Do not store passwords, tokens or keys here - use Secret storage for sensitive values.",
+        "visibility-warning": "Variable values are not secret: every user who can open a dashboard of this tenant that uses a variable can see its value, and every user who can edit a dashboard, including customer users, can read any variable by name. Do not store passwords, tokens or keys here - use Secret storage for sensitive values.",
         "delete-variable-title": "Are you sure you want to delete the variable '{{variableName}}'?",
         "delete-variable-text": "Be careful, after the confirmation the variable will become unrecoverable and widgets that use it will show the 'variable is not set' message.",
         "delete-variables-title": "Are you sure you want to delete { count, plural, =1 {1 variable} other {# variables} }?",
         "delete-variables-text": "Be careful, after the confirmation all selected variables will be removed and widgets that use them will show the 'variable is not set' message.",
-        "widget-variable-not-set": "Variable {{name}} is not set on this environment",
-        "open-variables": "Open variables"
+        "widget-variable-not-set": "Variable {{name}} is not set on this environment"
     },
     "ai-models": {
         "ai-models": "AI models",
