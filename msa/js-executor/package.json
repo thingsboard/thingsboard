@@ -49,5 +49,8 @@
       "node_modules/config/**/*.*",
       "node_modules/@antoniomuso/lz4-napi-*/**/*.node"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
