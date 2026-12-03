@@ -55,7 +55,7 @@
     "hugerte": "~1.0.14",
     "jquery": "^3.7.1",
     "jquery.terminal": "^2.48.1",
-    "js-beautify": "1.15.4",
+    "js-beautify": "2.0.3",
     "jstree": "^3.3.17",
     "jstree-bootstrap-theme": "^1.0.1",
     "jszip": "^3.10.2",
@@ -133,7 +133,6 @@
   "resolutions": {
     "esbuild": "0.28.1",
     "rollup": "4.59.0",
-    "js-beautify/**/minimatch": "^9.0.7",
     "@angular/cli/**/tar": "^8.0.5"
   }
 }
