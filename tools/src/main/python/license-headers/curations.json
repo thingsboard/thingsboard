@@ -206,6 +206,18 @@
       "contentHash": "sha256:57d9b4ecaf1793a33a3df7df6a3eae5e1327e5e31cee77ef4fd6da3b4163c707"
     },
     {
+      "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableCaffeineCache.java",
+      "header": "busl",
+      "reason": "Caffeine cache for the new tenant-level variables map (PE widget-variables feature); extending the shared CaffeineTbTransactionalCache with a cache name and constructor is template use, not the CE tenant-exists cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/tenant/TenantExistsCaffeineCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 3012eba487d178cfd04ae4daa8836ff3c682fc10).",
+      "contentHash": "sha256:5d170dedc68ed99baf680709ab7e895466a88182249eccbc05814a5c0985a3b8"
+    },
+    {
+      "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableRedisCache.java",
+      "header": "busl",
+      "reason": "Redis cache for the new tenant-level variables map (PE widget-variables feature); extending the shared RedisTbTransactionalCache with a cache name and serializer is template use, not the CE alarm-types cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/alarm/AlarmTypesRedisCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 5a194f53c90821546ac5b7b972fa9e0bf07a800d).",
+      "contentHash": "sha256:9c86342adf27c5de0308722c0b10638e4782922a3d74e6d3962e4f30bae2c9eb"
+    },
+    {
       "path": "common/dao-api/src/main/java/org/thingsboard/server/dao/ota/OtaPackageStateService.java",
       "header": "ce-modified",
       "reason": "CE OTA state-service contract moved from the application service package into common/dao-api in 79a6b84b380, with PE group-update support and a changed package declaration. Reviewed introduction 79a6b84b3805feb9975d3eac7350f14f52b2f471 against source application/src/main/java/org/thingsboard/server/service/ota/OtaPackageStateService.java (source blob 72e594b90f3fff06e148547282a3da373bb4763f); selected CE counterpart fa82445a7078506defbaadc5bea07227dc1b016d (blob d22fa1971078445fbafee45c6d323d2c572f2354). The current normalized body differs.",
@@ -404,6 +416,12 @@
       "contentHash": "sha256:03a67a1bea463f9ad641dfc4f27f82ef1936a47745dbd019d9f9ea0a88623db8"
     },
     {
+      "path": "common/data/src/main/java/org/thingsboard/server/common/data/id/VariableId.java",
+      "header": "busl",
+      "reason": "ID wrapper for the new PE-only VARIABLE entity; extending UUIDBased/EntityId and repeating its constructor, JSON creator and entity type is template use. Reviewed similarity candidate common/data/src/main/java/org/thingsboard/server/common/data/id/ApiKeyId.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 186dcaca4033090b058113211d1f1ce37f9caf22).",
+      "contentHash": "sha256:5ed2fb90b87ea97ce5d668ec4acdd10d7abb78fad1a945cc03d5d8e6cef5272d"
+    },
+    {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/job/CfReprocessingJobResult.java",
       "header": "apache",
       "reason": "Retained CE file. Added by CE commit 215c5dbb966 (2025-04-23, 'Jobs'), deleted by CE commit 44a4d9d6904 (2025-04-30) before reaching the CE first-parent history, then re-added by PE commit 5ddfb54aadd with a body identical to the last CE version (blob 2d756f6d53feb88b834809aef855403bd7ab826d). Absence from the selected CE tree does not change origin; the unmodified body takes the Apache header. Maintainer rule (2026-09-09): a file that exists in CE and carries PE changes is modified CE; a file that does not exist in CE and implements a PE feature is PE-only, however closely it resembles a CE file.",
@@ -461,7 +479,7 @@
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/permission/Resource.java",
       "header": "ce-modified",
       "reason": "Reviewed relocation from application/src/main/java/org/thingsboard/server/service/security/permission/Resource.java in PE commit d97b2f71224e96c27fbdf287f592a08b6fa0407b. The source exists in shared CE ancestry 4c2aa4a60368318eafc2dea155b93721668654c4. The relocated CE permission enum has PE permission/group extensions. Compared with CE fa82445a7078506defbaadc5bea07227dc1b016d (blob d8b4dd8f4ef95df06ba22fd584813f437a8b453a); a move alone does not imply PE authorship.",
-      "contentHash": "sha256:0f4157c5bea567a4fc31dfd45e793fe111a26e520a27442bf9f72b18348beb7d"
+      "contentHash": "sha256:da15e430dec3d745a37b29f7fc35653835d353aab178837011473e883d7375e6"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/query/EntityGroupNameFilter.java",
@@ -1106,6 +1124,12 @@
       "contentHash": "sha256:2a0dca3720c2f97ea0c782b69e2ff574656838600f459b31ff2ccff857147695"
     },
     {
+      "path": "msa/black-box-tests/src/test/resources/smokesVariables.xml",
+      "header": "busl",
+      "reason": "New TestNG suite selecting the PE widget-variables UI scenario (DashboardVariablesTest); the shared suite/listener boilerplate is configuration syntax, not the CE alarm-assignee suite. Reviewed similarity candidate msa/black-box-tests/src/test/resources/alarmAssignee.xml at 1c2741812f353f96857962a1942151962d14fe90 (blob 00c298238609b9dc9d8fef2cd0c274a69d20cf81).",
+      "contentHash": "sha256:87651f7a0f3e540026ecbeae17945cc0b04506b47750c544ac7ef7f4f4d8a640"
+    },
+    {
       "path": "msa/black-box-tests/src/test/resources/solutionTemplates.xml",
       "header": "busl",
       "reason": "PE black-box test setup and logging/suite configuration. This selects the PE test environment and scenarios using shared configuration syntax. Curated as PE-only test scaffolding consistently with the maintainer decision for PE module launch/logging files. Reviewed similarity candidate msa/black-box-tests/src/test/resources/smokeDevices.xml at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob cfcd51065f974c4474ffc02b1912edd5ae6e4ff9).",
@@ -1532,6 +1556,12 @@
       "contentHash": "sha256:c97d917157cdbed82ac411d7e6a69a1c8590ac8dedace15ad8b1959f917cb6bf"
     },
     {
+      "path": "ui-ngx/src/app/modules/home/pages/variable/variable-table-header.component.ts",
+      "header": "busl",
+      "reason": "Table header for the new PE Settings > Variables page; extending EntityTableHeaderComponent with the standard constructor is template use, not the AI model page header. Reviewed similarity candidate ui-ngx/src/app/modules/home/pages/ai-model/ai-model-table-header.component.ts at 1c2741812f353f96857962a1942151962d14fe90 (blob 551d0250c3f5d04afea3c7de01648f5f83b2ef1d).",
+      "contentHash": "sha256:25881e213149ea49b1012efc7381d8c4e708ce3498ea21015cee2f2316c5427a"
+    },
+    {
       "path": "ui-ngx/src/app/modules/signup/pages/signup/signup-dialog.component.scss",
       "header": "busl",
       "reason": "PE component stylesheet signup-dialog.component.scss. Reviewed overlap consists of shared Material fieldset/panel/button typography, sizing, spacing or host-layout conventions; it does not identify a relocated CE component implementation. Curated as PE-specific UI template use. Reviewed CE candidate ui-ngx/src/app/shared/components/dialog/alert-dialog.component.scss at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 47d8bacd5a1553261a5270fdbe20483feaefe019).",
@@ -1674,6 +1704,12 @@
       "header": "busl",
       "reason": "ID wrapper for a PE-only entity. Maintainer resolved ConverterId and comparable PE-only entity wrappers as PE-authored; extending the common ID type and repeating its annotations/type tag is template use. Reviewed similarity candidate ui-ngx/src/app/shared/models/id/asset-id.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 86ca874a92346a950b6912d78116f1f7ee6bb654).",
       "contentHash": "sha256:5427b1c6bf59f9e9372c47717fee96bf94bddeaf65ad920b77647b16539bf5f9"
+    },
+    {
+      "path": "ui-ngx/src/app/shared/models/id/variable-id.ts",
+      "header": "busl",
+      "reason": "ID wrapper for the new PE-only VARIABLE entity; extending the common ID type and repeating its annotations/type tag is template use. Reviewed similarity candidate ui-ngx/src/app/shared/models/id/alarm-id.ts at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 5f15cf7bc2f01f942b74c8ffaeb1cb78c4f563b1).",
+      "contentHash": "sha256:d1fc5e15824bfe567ac323ffc613b1922d00cdaa53aee4aff730a01058437480"
     }
   ]
 }
