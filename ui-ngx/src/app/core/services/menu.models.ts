@@ -1579,7 +1579,7 @@ const menuFilters = new Map<MenuId, MenuFilter>([
   [
     MenuId.iot_hub, (authState, userPermissionsService) =>
           authState.authUser.authority === Authority.TENANT_ADMIN &&
-          userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL)
+          userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL)
   ],
   [
     MenuId.ai_assistant, (_authState, userPermissionsService) => userPermissionsService.isAiAvailable()

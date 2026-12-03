@@ -4,6 +4,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Input, OnInit, signal } from '@angular/core';
 import { MenuId, MenuSection } from '@core/services/menu.models';
 import { AiChatsService } from '@core/services/ai-chats.service';
+import { AiSolutionsService } from '@core/services/ai-solutions.service';
 import { coerceBoolean } from '@shared/decorators/coercion';
 
 @Component({
@@ -27,13 +28,16 @@ export class MenuLinkComponent implements OnInit {
 
   private countsChats = signal(false);
 
+  private solutions = inject(AiSolutionsService);
+
   readonly needYou = computed(() => this.countsChats()
-    ? this.chats.statusChats().filter(chat => this.chats.needsAttention(chat)).length : 0);
+    ? this.chats.statusChats().filter(chat => this.chats.needsAttention(chat)).length + this.solutions.attention().length : 0);
 
   ngOnInit(): void {
     if (this.section?.id === MenuId.ai_assistant) {
       this.countsChats.set(true);
       this.chats.watchStatus();
+      this.solutions.ensureLoaded();
     }
   }
 

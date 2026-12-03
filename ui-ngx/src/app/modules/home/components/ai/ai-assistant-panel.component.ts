@@ -99,43 +99,50 @@ export class AiAssistantPanelComponent {
     onCleanup(() => document.documentElement.classList.remove('tb-ai-docked'));
   });
 
+  private wasOpen = false;
+
   private openEffect = effect(() => {
-    if (this.panelService.open()) {
-      untracked(() => {
-        if (this.panelService.composesFresh()) {
-          this.chatId.set(undefined);
-          this.chats.load().subscribe();
-          return;
-        }
-        const carried = this.panelService.hasCarriedChat();
-        if (!carried) {
-          this.dropChatFromOtherContext();
-        }
-        this.chats.load().subscribe(() => {
-          if (carried) {
-            const chatId = this.panelService.takeCarriedChat();
-            if (chatId && this.chats.find(chatId)) {
-              this.chatId.set(chatId);
-              return;
-            }
-          }
-          this.selectLastChat();
-        });
-      });
-    }
+    const open = this.panelService.open();
+    const composed = this.panelService.composed();
+    untracked(() => {
+      const opened = open && !this.wasOpen;
+      this.wasOpen = open;
+      if (!open) {
+        return;
+      }
+      if (composed) {
+        this.startComposed(this.panelService.takeComposed(), opened);
+      } else if (opened) {
+        this.restoreChat();
+      }
+    });
   });
 
-  private composeEffect = effect(() => {
-    if (this.panelService.composed() && this.panelService.open()) {
-      untracked(() => {
-        const composed = this.panelService.takeComposed();
-        if (composed.fresh) {
-          this.chatId.set(undefined);
-        }
-        setTimeout(() => this.chat?.composeText(composed.text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
-      });
+  private startComposed(text: string, opened: boolean): void {
+    this.chat?.keepDraftForCompose();
+    this.chatId.set(undefined);
+    if (opened) {
+      this.chats.load().subscribe();
     }
-  });
+    setTimeout(() => this.chat?.composeText(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+  }
+
+  private restoreChat(): void {
+    const carried = this.panelService.hasCarriedChat();
+    if (!carried) {
+      this.dropChatFromOtherContext();
+    }
+    this.chats.load().subscribe(() => {
+      if (carried) {
+        const chatId = this.panelService.takeCarriedChat();
+        if (chatId && this.chats.find(chatId)) {
+          this.chatId.set(chatId);
+          return;
+        }
+      }
+      this.selectLastChat();
+    });
+  }
 
   private contextSwitchEffect = effect(() => {
     const key = this.panelService.contextKey();

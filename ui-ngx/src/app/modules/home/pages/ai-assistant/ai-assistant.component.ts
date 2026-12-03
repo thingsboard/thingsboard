@@ -217,6 +217,18 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
   });
 
+  private composeEffect = effect(() => {
+    const composed = this.panelService.composed();
+    if (composed && this.ready() && this.panelService.suppressed()) {
+      untracked(() => {
+        const text = this.panelService.takeComposed();
+        this.chat?.keepDraftForCompose();
+        this.newChat();
+        setTimeout(() => this.chat?.composeText(text));
+      });
+    }
+  });
+
   private listEdgesEffect = effect(() => {
     this.groups();
     setTimeout(() => this.listEdges());
@@ -267,7 +279,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       next: ([, chats]) => {
         const params = this.route.snapshot.queryParamMap;
         const handOff = this.panelService.takeHandOff();
-        const first = !handOff && !params.get('chatId') && !params.get('solutionId') && !chats.length;
+        const first = !handOff && !this.panelService.composed() && !params.get('chatId') && !params.get('solutionId') && !chats.length;
         this.openFromUrl(params.get('chatId'), params.get('solutionId'), chats, first || params.get('getStarted') === 'true',
           params.get('cli') === 'true');
         this.ready.set(true);

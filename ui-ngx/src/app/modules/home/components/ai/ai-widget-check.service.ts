@@ -352,9 +352,8 @@ export class AiWidgetCheckService {
   }
 
   private plain(html: string): string {
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    return (div.textContent || '').replace(/\s+/g, ' ').trim();
+    const body = new DOMParser().parseFromString(html, 'text/html').body;
+    return (body.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
   private clip(text: string): string {

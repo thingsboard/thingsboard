@@ -38,6 +38,11 @@ interface Section {
 
 const OPERATIONS: Record<string, string> = {C: 'create', R: 'read', U: 'update', D: 'delete'};
 
+export function roleOperations(permissions: string | undefined): string[] {
+  const operations = (permissions ?? '').toUpperCase().split('').filter(letter => OPERATIONS[letter]).map(letter => OPERATIONS[letter]);
+  return operations.length === Object.keys(OPERATIONS).length ? ['all'] : operations;
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-solution-overview',
@@ -177,7 +182,7 @@ export class SolutionOverviewComponent implements OnChanges, AfterViewInit, OnDe
   }
 
   operations(iam: SolutionDescriptorIam): string[] {
-    return (iam.permissions ?? '').toUpperCase().split('').filter(letter => OPERATIONS[letter]).map(letter => OPERATIONS[letter]);
+    return roleOperations(iam.permissions);
   }
 
   alarmKey(alarm: SolutionDescriptorAlarm): string {

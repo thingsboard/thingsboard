@@ -81,7 +81,7 @@ export class HomePermissionsService {
   }
 
   canUseIotHub(): boolean {
-    return this.tenantAdmin && this.userPermissions.hasGenericPermission(Resource.ALL, Operation.ALL);
+    return this.tenantAdmin && this.userPermissions.hasGenericPermissionExceptAi(Operation.ALL);
   }
 
   canReadApiUsage(): boolean {
@@ -90,7 +90,7 @@ export class HomePermissionsService {
   }
 
   canReadUsageInfo(): boolean {
-    return this.tenantAdmin && this.userPermissions.hasGenericPermission(Resource.ALL, Operation.READ);
+    return this.tenantAdmin && this.userPermissions.hasGenericPermissionExceptAi(Operation.READ);
   }
 
   canReadMobileAppSettings(): boolean {

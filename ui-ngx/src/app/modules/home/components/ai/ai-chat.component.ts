@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { escapeHtml } from '@core/utils';
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
+import { AI_NARROW_HEAD_WIDTH } from '@home/components/ai/ai-breakpoints';
 import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-credits.models';
 import { aiClientOs, aiPageView, isAiTitledView } from '@shared/models/ai-chat.models';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
@@ -123,8 +125,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private static readonly MENU_CHATS = 4;
 
   private static readonly NEW_CHAT_TITLE = 'New chat';
-
-  private static readonly NARROW_HEAD = 500;
 
   @ViewChild(AiPromptInputComponent) promptInput: AiPromptInputComponent;
   @ViewChild(AiChatTitleComponent) titleRef: AiChatTitleComponent;
@@ -530,9 +530,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
     untracked(() => this.countNewTurns());
   });
 
+  private readonly keptDrafts = new Map<string | null, string>();
+
+  private composing = false;
+
   private chatIdEffect = effect(() => {
-    const chatId = this.chatId();
+    const chatId = this.chatId() ?? null;
     untracked(() => {
+      const draft = this.keptDrafts.get(chatId);
+      if (draft !== undefined && !(chatId === null && this.composing)) {
+        this.keptDrafts.delete(chatId);
+        setTimeout(() => this.promptInput?.setValue(draft));
+      }
       if (this.fileChat !== chatId) {
         this.shownFile.set(null);
         this.fileOpen.set(false);
@@ -578,7 +587,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (typeof ResizeObserver !== 'undefined') {
       const head = new ResizeObserver(() => {
         const width = this.hostElement.querySelector('.ai-chat-head')?.clientWidth ?? 0;
-        this.headNarrow.set(width > 0 && width < AiChatComponent.NARROW_HEAD);
+        this.headNarrow.set(width > 0 && width < AI_NARROW_HEAD_WIDTH);
       });
       head.observe(this.hostElement);
       this.destroyRef.onDestroy(() => head.disconnect());
@@ -635,7 +644,19 @@ export class AiChatComponent implements OnInit, OnDestroy {
     setTimeout(() => this.focus());
   }
 
+  keepDraftForCompose(): void {
+    const chatId = this.chatId() ?? null;
+    const draft = this.promptInput?.message.value ?? '';
+    if (draft.trim()) {
+      this.keptDrafts.set(chatId, draft);
+    } else {
+      this.keptDrafts.delete(chatId);
+    }
+    this.composing = true;
+  }
+
   composeText(text: string): void {
+    this.composing = false;
     this.promptInput?.setValue(text);
     setTimeout(() => this.focus());
   }
@@ -676,11 +697,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (chatId) {
       AiChatComponent.store(AiChatComponent.UNLISTED_KEY + chatId, JSON.stringify([...next]));
     }
-    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: escapeHtml(file.name)}), 'success');
   }
 
   onFileDiscarded(file: AiFile): void {
-    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: escapeHtml(file.name)}), 'success');
   }
 
   private saveFile(content: string): Promise<boolean> {
