@@ -6434,6 +6434,8 @@
     "install-confirm": "Įdiegti {{name}} v{{version}}?",
     "install-confirm-title": "Įdiegti „{{name}}“?",
     "install-desc": "Tai įdiegus, jūsų nuomininko aplinkoje bus automatiškai sukurti ir sukonfigūruoti reikalingi ištekliai",
+    "requires-trendz": "Reikalingas Trendz",
+    "requires-trendz-notice": "Šis sprendimas taip pat įdiegia Trendz Analytics turinį.",
     "install-success-desc": "Elementas „{{name}}“ sėkmingai įdiegtas",
     "remove": "Pašalinti",
     "remove-confirm-title": "Pašalinti „{{name}}“?",

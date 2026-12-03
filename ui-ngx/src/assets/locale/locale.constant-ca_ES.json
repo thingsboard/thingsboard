@@ -6434,6 +6434,8 @@
         "install-confirm": "Voleu instal·lar {{name}} v{{version}}?",
         "install-confirm-title": "Voleu instal·lar '{{name}}'?",
         "install-desc": "En instal·lar-ho, es crearan i es configuraran automàticament els recursos necessaris dins del vostre inquilí",
+        "requires-trendz": "Requereix Trendz",
+        "requires-trendz-notice": "Aquesta solució també instal·la contingut de Trendz Analytics.",
         "install-success-desc": "'{{name}}' s'ha instal·lat correctament",
         "remove": "Elimina",
         "remove-confirm-title": "Voleu eliminar '{{name}}'?",

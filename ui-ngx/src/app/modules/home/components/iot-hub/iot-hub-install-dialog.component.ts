@@ -30,6 +30,7 @@ import { DeviceProfileService } from '@core/http/device-profile.service';
 import { AssetProfileService } from '@core/http/asset-profile.service';
 import { RuleChainService } from '@core/http/rule-chain.service';
 import { RuleChainId } from '@shared/models/id/rule-chain-id';
+import { requiresTrendz } from '@home/components/iot-hub/iot-hub-utils';
 
 interface SelectEntityConfig {
   allowed: EntityType[];
@@ -99,6 +100,7 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
   };
   missingEntries: InstallPlanEntry[] = [];
   resolvingPlan = false;
+  requiresTrendz = false;
 
   private readonly selectEntityConfig: Partial<Record<ItemType, SelectEntityConfig>> = {
     [ItemType.CALCULATED_FIELD]: {
@@ -136,6 +138,7 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
     super(store, router, dialogRef);
     this.item = data.item;
     this.state = this.computeInitialState();
+    this.requiresTrendz = requiresTrendz(this.item);
     if (this.item.type === ItemType.RULE_CHAIN) {
       this.initRuleChainForm();
     }

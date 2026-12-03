@@ -6434,6 +6434,8 @@
     "install-confirm": "{{name}} v{{version}}をインストールしますか？",
     "install-confirm-title": "'{{name}}'をインストールしますか？",
     "install-desc": "インストールすると、テナント内に必要なリソースが自動的に作成され、設定されます",
+    "requires-trendz": "Trendz が必要です",
+    "requires-trendz-notice": "このソリューションは Trendz Analytics のコンテンツもインストールします。",
     "install-success-desc": "'{{name}}'が正常にインストールされました",
     "remove": "削除",
     "remove-confirm-title": "'{{name}}'を削除しますか？",

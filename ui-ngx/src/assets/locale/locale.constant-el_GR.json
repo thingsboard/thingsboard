@@ -6434,6 +6434,8 @@
     "install-confirm": "Εγκατάσταση του {{name}} v{{version}};",
     "install-confirm-title": "Εγκατάσταση του '{{name}}';",
     "install-desc": "Η εγκατάσταση θα δημιουργήσει και θα διαμορφώσει αυτόματα τους απαραίτητους πόρους στον ενοικιαστή σας",
+    "requires-trendz": "Απαιτεί Trendz",
+    "requires-trendz-notice": "Αυτή η λύση εγκαθιστά επίσης περιεχόμενο του Trendz Analytics.",
     "install-success-desc": "Το '{{name}}' εγκαταστάθηκε με επιτυχία",
     "remove": "Αφαίρεση",
     "remove-confirm-title": "Αφαίρεση του '{{name}}';",

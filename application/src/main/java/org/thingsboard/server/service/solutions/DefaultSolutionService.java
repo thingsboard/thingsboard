@@ -200,6 +200,7 @@ public class DefaultSolutionService implements SolutionService {
     private static final int MAX_LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + MAX_LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
+    private static final String TRENDZ_REQUIRED_MESSAGE = "This solution requires Trendz Analytics to be connected";
 
     @Value("${ui.solution_templates.docs_base_url:https://thingsboard.io/docs/pe}")
     private String docsBaseUrl;
@@ -254,6 +255,7 @@ public class DefaultSolutionService implements SolutionService {
     private final ExecutorService emulatorExecutor = ThingsBoardExecutors.newWorkStealingPool(10, getClass());
     private final ExecutorService cfsReprocessingExecutor = ThingsBoardExecutors.newWorkStealingPool(Math.max(4, Runtime.getRuntime().availableProcessors()), "solution-cfs-reprocessing-executor");
     private final SubscriptionService subscriptionService;
+    private final TrendzSolutionService trendzSolutionService;
 
     @PreDestroy
     private void destroy() {
@@ -292,6 +294,9 @@ public class DefaultSolutionService implements SolutionService {
     @Override
     public void deleteSolution(TenantId tenantId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
         try {
+            if (descriptor.isHasTrendzEntities()) {
+                trendzSolutionService.delete(user, descriptor.getSolutionId());
+            }
             if (descriptor.getCreatedEntityIds() != null && !descriptor.getCreatedEntityIds().isEmpty()) {
                 List<EntityId> entityIds = new ArrayList<>(descriptor.getCreatedEntityIds());
                 // Delete in the descending order of creation to avoid dependency issues.
@@ -324,6 +329,9 @@ public class DefaultSolutionService implements SolutionService {
 
     SolutionValidationResult validateSolution(TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
+        if ((loadRequiresTrendz(tempDir) || trendzSolutionService.hasTemplate(tempDir)) && !trendzSolutionService.isAvailable()) {
+            return SolutionValidationResult.failed(TRENDZ_REQUIRED_MESSAGE);
+        }
 
         //TODO: validate entity counts before install.
         //TODO: pre-validate what still only fails at provision time: customer users (unique by email),
@@ -566,6 +574,8 @@ public class DefaultSolutionService implements SolutionService {
 
             var devices = provisionDevices(user, ctx);
 
+            trendzSolutionService.provisionTrendz(ctx);
+
             provisionDashboards(ctx);
 
             provisionCustomerUsers(ctx, customers);
@@ -597,6 +607,8 @@ public class DefaultSolutionService implements SolutionService {
                 finalUpdateRuleChains(ctx);
             }
 
+            trendzSolutionService.runTasks(ctx);
+
             log.info("[{}] Solution template installed, created {} entities", tenantId, ctx.getCreatedEntitiesList().size());
 
             return new SolutionInstallResponse(
@@ -604,7 +616,9 @@ public class DefaultSolutionService implements SolutionService {
                     true,
                     ctx.getCreatedEntitiesList(),
                     loadTenantTelemetryKeys(ctx.getTempDir()),
-                    loadTenantAttributeKeys(ctx.getTempDir())
+                    loadTenantAttributeKeys(ctx.getTempDir()),
+                    ctx.getSolutionId(),
+                    ctx.isHasTrendzEntities()
             );
         } catch (Throwable e) {
             log.error("[{}][{}] Failed to install solution template", tenantId, solutionId, e);
@@ -634,6 +648,7 @@ public class DefaultSolutionService implements SolutionService {
     }
 
     private void rollback(TenantId tenantId, String solutionId, SolutionInstallContext ctx, Throwable e) {
+        trendzSolutionService.rollback(ctx);
         List<EntityId> createdEntities = new ArrayList<>(ctx.getCreatedEntitiesList());
         Collections.reverse(createdEntities);
         for (EntityId entityId : createdEntities) {
@@ -2038,6 +2053,15 @@ public class DefaultSolutionService implements SolutionService {
             }
         }
         return null;
+    }
+
+    private boolean loadRequiresTrendz(Path tempDir) {
+        Path solutionJson = tempDir.resolve("solution.json");
+        if (Files.exists(solutionJson)) {
+            JsonNode node = JacksonUtil.toJsonNode(solutionJson);
+            return node != null && node.path("requiresTrendz").asBoolean(false);
+        }
+        return false;
     }
 
     private long loadInstallTimeoutMs(Path tempDir) {

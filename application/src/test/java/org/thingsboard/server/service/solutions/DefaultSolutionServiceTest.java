@@ -9,10 +9,14 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.common.data.Customer;
+import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.DashboardInfo;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
@@ -21,8 +25,11 @@ import org.thingsboard.server.common.data.asset.Asset;
 import org.thingsboard.server.common.data.asset.AssetProfile;
 import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.group.EntityGroup;
+import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemDescriptor;
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainType;
@@ -37,21 +44,32 @@ import org.thingsboard.server.dao.group.EntityGroupService;
 import org.thingsboard.server.dao.role.RoleService;
 import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
+import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
 import org.thingsboard.server.service.solutions.data.SolutionValidationResult;
+import org.thingsboard.server.service.solutions.data.solution.SolutionInstallResponse;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -67,6 +85,7 @@ class DefaultSolutionServiceTest {
     private static final int LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
+    private static final String TRENDZ_REQUIRED_MESSAGE = "This solution requires Trendz Analytics to be connected";
 
     private final TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
 
@@ -92,6 +111,8 @@ class DefaultSolutionServiceTest {
     private AssetProfileService assetProfileService;
     @Mock
     private SubscriptionService subscriptionService;
+    @Mock
+    private TrendzSolutionService trendzSolutionService;
 
     @InjectMocks
     private DefaultSolutionService service;
@@ -344,6 +365,127 @@ class DefaultSolutionServiceTest {
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
                 .contains("- **Entity Group**: 'Tenant group' (Type: " + groupType.getNormalName() + ", Owner: Tenant)");
+    }
+
+    @Test
+    void testValidateSolutionRefusesASolutionRequiringTrendzWhenTrendzIsNotAvailable() throws IOException {
+        writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
+        when(trendzSolutionService.isAvailable()).thenReturn(false);
+
+        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+
+        assertThat(result.isPassed()).isFalse();
+        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_REQUIRED_MESSAGE);
+    }
+
+    @Test
+    void testValidateSolutionRefusesASolutionWithTrendzTemplateWhenTrendzIsNotAvailable() throws IOException {
+        writeFile("solution.json", "{\"title\": \"Smart Office\"}");
+        when(trendzSolutionService.hasTemplate(tempDir)).thenReturn(true);
+        when(trendzSolutionService.isAvailable()).thenReturn(false);
+
+        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+
+        assertThat(result.isPassed()).isFalse();
+        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_REQUIRED_MESSAGE);
+    }
+
+    @Test
+    void testInstallSolutionProvisionsTrendzBeforeDashboardsAndRunsTasksLast() throws Exception {
+        UUID viewOldId = UUID.randomUUID();
+        UUID viewNewId = UUID.randomUUID();
+        byte[] zip = zip(dashboardSolutionFiles(viewOldId));
+        doAnswer(invocation -> {
+            SolutionInstallContext ctx = invocation.getArgument(0);
+            ctx.getRealIds().put(viewOldId.toString(), viewNewId.toString());
+            ctx.setHasTrendzEntities(true);
+            return null;
+        }).when(trendzSolutionService).provisionTrendz(any());
+        when(dashboardService.saveDashboard(any(Dashboard.class))).thenAnswer(invocation -> {
+            Dashboard dashboard = invocation.getArgument(0);
+            dashboard.setId(new DashboardId(UUID.randomUUID()));
+            return dashboard;
+        });
+        when(entityGroupService.findEntityGroupByTypeAndName(eq(tenantId), any(), eq(EntityType.DASHBOARD), eq(EntityGroup.GROUP_ALL_NAME)))
+                .thenReturn(Optional.of(entityGroup(EntityGroup.GROUP_ALL_NAME, EntityType.DASHBOARD)));
+
+        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, zip, null);
+
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getSolutionId()).isEqualTo("smart-office");
+        assertThat(response.isHasTrendzEntities()).isTrue();
+        ArgumentCaptor<Dashboard> dashboardCaptor = ArgumentCaptor.forClass(Dashboard.class);
+        InOrder inOrder = inOrder(trendzSolutionService, dashboardService);
+        inOrder.verify(trendzSolutionService).provisionTrendz(any());
+        inOrder.verify(dashboardService).saveDashboard(dashboardCaptor.capture());
+        inOrder.verify(trendzSolutionService).runTasks(any());
+        assertThat(dashboardCaptor.getValue().getConfiguration().get("trendzViewId").asText()).isEqualTo(viewNewId.toString());
+        verify(trendzSolutionService, never()).rollback(any());
+    }
+
+    @Test
+    void testInstallSolutionFailureRollsTrendzBackAndDoesNotRunTasks() throws Exception {
+        byte[] zip = zip(dashboardSolutionFiles(UUID.randomUUID()));
+        doAnswer(invocation -> {
+            SolutionInstallContext ctx = invocation.getArgument(0);
+            ctx.setHasTrendzEntities(true);
+            return null;
+        }).when(trendzSolutionService).provisionTrendz(any());
+        when(dashboardService.saveDashboard(any(Dashboard.class))).thenThrow(new IllegalStateException("Dashboard save failed"));
+
+        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, zip, null);
+
+        assertThat(response.isSuccess()).isFalse();
+        assertThat(response.getDetails()).isEqualTo("Dashboard save failed");
+        ArgumentCaptor<SolutionInstallContext> ctxCaptor = ArgumentCaptor.forClass(SolutionInstallContext.class);
+        InOrder inOrder = inOrder(trendzSolutionService);
+        inOrder.verify(trendzSolutionService).provisionTrendz(any());
+        inOrder.verify(trendzSolutionService).rollback(ctxCaptor.capture());
+        assertThat(ctxCaptor.getValue().getSolutionId()).isEqualTo("smart-office");
+        assertThat(ctxCaptor.getValue().isHasTrendzEntities()).isTrue();
+        verify(trendzSolutionService, never()).runTasks(any());
+    }
+
+    @Test
+    void testDeleteSolutionDeletesTrendzEntities() throws Exception {
+        SecurityUser user = installingUser();
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setSolutionId("smart-office");
+        descriptor.setHasTrendzEntities(true);
+
+        service.deleteSolution(tenantId, descriptor, user);
+
+        verify(trendzSolutionService).delete(user, "smart-office");
+    }
+
+    private Map<String, String> dashboardSolutionFiles(UUID trendzViewId) {
+        Map<String, String> files = new LinkedHashMap<>();
+        files.put("solution.json", "{\"title\": \"Smart Office\"}");
+        files.put("trendz/template.json", "{}");
+        files.put("entities/dashboards.json", "[{\"name\": \"Overview\", \"file\": \"overview.json\", \"main\": true}]");
+        files.put("dashboards/overview.json", "{\"configuration\": {\"trendzViewId\": \"" + trendzViewId + "\"}}");
+        return files;
+    }
+
+    private SecurityUser installingUser() {
+        SecurityUser user = new SecurityUser(new UserId(UUID.randomUUID()));
+        user.setTenantId(tenantId);
+        return user;
+    }
+
+    private byte[] zip(Map<String, String> files) throws IOException {
+        ReflectionTestUtils.setField(service, "maxArchiveEntryCount", 100);
+        ReflectionTestUtils.setField(service, "maxUncompressedEntryBytes", 1024 * 1024L);
+        ReflectionTestUtils.setField(service, "maxUncompressedArchiveBytes", 1024 * 1024L);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            for (Map.Entry<String, String> file : files.entrySet()) {
+                zip.putNextEntry(new ZipEntry(file.getKey()));
+                zip.write(file.getValue().getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
     }
 
     private EntityGroup entityGroup(String name, EntityType type) {

@@ -26,6 +26,9 @@ export type IotHubItemActionMode = 'open' | 'connect' | 'install';
  */
 export const isBuiltInItem = (item?: MpItemVersionView | null): boolean => item?.builtIn === true;
 
+export const requiresTrendz = (item?: MpItemVersionView | null): boolean =>
+  item?.type === ItemType.SOLUTION_TEMPLATE && item?.dataDescriptor?.requiresTrendz === true;
+
 export const iotHubItemActionMode = (item?: MpItemVersionView | null): IotHubItemActionMode => {
   if (isBuiltInItem(item)) {
     return 'open';

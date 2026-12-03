@@ -9246,6 +9246,8 @@
         "install-confirm": "要安裝 {{name}} v{{version}} 嗎？",
         "install-confirm-title": "要安裝「{{name}}」嗎？",
         "install-desc": "安裝時會自動在您的租戶中建立並設定必要的資源",
+        "requires-trendz": "需要 Trendz",
+        "requires-trendz-notice": "此解決方案也會安裝 Trendz Analytics 內容。",
         "install-success-desc": "已成功安裝「{{name}}」",
         "remove": "移除",
         "remove-confirm-title": "要移除「{{name}}」嗎？",

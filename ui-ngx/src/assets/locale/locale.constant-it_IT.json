@@ -6434,6 +6434,8 @@
     "install-confirm": "Installare {{name}} v{{version}}?",
     "install-confirm-title": "Installare '{{name}}'?",
     "install-desc": "L'installazione creerà e configurerà automaticamente le risorse necessarie nel tuo tenant",
+    "requires-trendz": "Richiede Trendz",
+    "requires-trendz-notice": "Questa soluzione installa anche contenuti di Trendz Analytics.",
     "install-success-desc": "'{{name}}' è stato installato correttamente",
     "remove": "Rimuovi",
     "remove-confirm-title": "Rimuovere '{{name}}'?",

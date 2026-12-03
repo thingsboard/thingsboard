@@ -6426,6 +6426,8 @@
         "install-confirm": "{{name}} v{{version}}을(를) 설치하시겠습니까?",
         "install-confirm-title": "'{{name}}'을(를) 설치하시겠습니까?",
         "install-desc": "설치하면 테넌트 내에 필요한 리소스가 자동으로 생성되고 구성됩니다",
+        "requires-trendz": "Trendz 필요",
+        "requires-trendz-notice": "이 솔루션은 Trendz Analytics 콘텐츠도 설치합니다.",
         "install-success-desc": "'{{name}}'이(가) 성공적으로 설치되었습니다",
         "remove": "제거",
         "remove-confirm-title": "'{{name}}'을(를) 제거하시겠습니까?",

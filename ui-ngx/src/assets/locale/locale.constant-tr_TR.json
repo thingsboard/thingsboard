@@ -6434,6 +6434,8 @@
     "install-confirm": "{{name}} v{{version}} kurulsun mu?",
     "install-confirm-title": "'{{name}}' kurulsun mu?",
     "install-desc": "Bunu kurmak, kiracınızda gerekli kaynakları otomatik olarak oluşturur ve yapılandırır",
+    "requires-trendz": "Trendz gerektirir",
+    "requires-trendz-notice": "Bu çözüm Trendz Analytics içeriğini de yükler.",
     "install-success-desc": "'{{name}}' başarıyla kuruldu",
     "remove": "Kaldır",
     "remove-confirm-title": "'{{name}}' kaldırılsın mı?",

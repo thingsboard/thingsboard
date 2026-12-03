@@ -23,18 +23,24 @@ public class SolutionInstallResponse extends TenantSolutionTemplateInstructions 
     private List<String> tenantTelemetryKeys;
     @Schema(description = "What attributes to delete during template uninstall")
     private List<String> tenantAttributeKeys;
+    @Schema(description = "Id of the installed solution")
+    private String solutionId;
+    @Schema(description = "Whether Trendz entities were installed with the solution and must be removed during template uninstall")
+    private boolean hasTrendzEntities;
 
     public SolutionInstallResponse(TenantSolutionTemplateInstructions instructions, boolean success, List<EntityId> createdEntityIds) {
-        this(instructions, success, createdEntityIds, Collections.emptyList(), Collections.emptyList());
+        this(instructions, success, createdEntityIds, Collections.emptyList(), Collections.emptyList(), null, false);
     }
 
     public SolutionInstallResponse(TenantSolutionTemplateInstructions instructions, boolean success, List<EntityId> createdEntityIds,
-                                   List<String> tenantTelemetryKeys,  List<String> tenantAttributeKeys) {
+                                   List<String> tenantTelemetryKeys,  List<String> tenantAttributeKeys, String solutionId, boolean hasTrendzEntities) {
         super(instructions);
         this.success = success;
         this.createdEntityIds = createdEntityIds != null ? createdEntityIds : new ArrayList<>();
         this.tenantTelemetryKeys = tenantTelemetryKeys;
         this.tenantAttributeKeys = tenantAttributeKeys;
+        this.solutionId = solutionId;
+        this.hasTrendzEntities = hasTrendzEntities;
     }
 
     public SolutionInstallResponse() {

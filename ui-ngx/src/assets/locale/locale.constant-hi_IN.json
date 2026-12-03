@@ -6434,6 +6434,8 @@
     "install-confirm": "{{name}} v{{version}} इंस्टॉल करें?",
     "install-confirm-title": "'{{name}}' इंस्टॉल करें?",
     "install-desc": "इसे इंस्टॉल करने से आपके टेनेंट में आवश्यक संसाधन स्वचालित रूप से बनाए और कॉन्फ़िगर किए जाएँगे",
+    "requires-trendz": "Trendz आवश्यक है",
+    "requires-trendz-notice": "यह समाधान Trendz Analytics की सामग्री भी इंस्टॉल करता है।",
     "install-success-desc": "'{{name}}' सफलतापूर्वक इंस्टॉल हो गया है",
     "remove": "निकालें",
     "remove-confirm-title": "'{{name}}' निकालें?",

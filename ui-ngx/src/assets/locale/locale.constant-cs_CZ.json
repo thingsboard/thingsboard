@@ -6434,6 +6434,8 @@
         "install-confirm": "Nainstalovat {{name}} v{{version}}?",
         "install-confirm-title": "Nainstalovat '{{name}}'?",
         "install-desc": "Instalace automaticky vytvoří a nakonfiguruje potřebné zdroje ve vašem tenantovi",
+        "requires-trendz": "Vyžaduje Trendz",
+        "requires-trendz-notice": "Toto řešení také nainstaluje obsah Trendz Analytics.",
         "install-success-desc": "Položka '{{name}}' byla úspěšně nainstalována",
         "remove": "Odstranit",
         "remove-confirm-title": "Odstranit '{{name}}'?",

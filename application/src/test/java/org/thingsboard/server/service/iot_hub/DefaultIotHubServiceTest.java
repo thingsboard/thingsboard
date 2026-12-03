@@ -52,6 +52,7 @@ import org.thingsboard.server.common.data.iot_hub.CalculatedFieldInstalledItemDe
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
 import org.thingsboard.server.common.data.iot_hub.IotHubInstalledItem;
 import org.thingsboard.server.common.data.iot_hub.RuleChainInstalledItemDescriptor;
+import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemDescriptor;
 import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.converter.Converter;
@@ -73,6 +74,9 @@ import org.thingsboard.server.service.entitiy.device.TbDeviceService;
 import org.thingsboard.server.service.entitiy.device.profile.TbDeviceProfileService;
 import org.thingsboard.server.service.rule.TbRuleChainService;
 import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.solutions.SolutionService;
+import org.thingsboard.server.service.solutions.data.solution.SolutionInstallResponse;
+import org.thingsboard.server.service.solutions.data.solution.TenantSolutionTemplateInstructions;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -86,6 +90,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -136,6 +141,8 @@ class DefaultIotHubServiceTest {
     private RuleChainService ruleChainService;
     @Mock
     private TbRuleChainService tbRuleChainService;
+    @Mock
+    private SolutionService solutionService;
 
     @Spy
     @InjectMocks
@@ -1357,6 +1364,45 @@ class DefaultIotHubServiceTest {
 
         assertThat(kept.getEntities()).containsExactly(new InstalledItemKeptEntities.KeptEntity(otherTenantDashboardId, null));
         verify(entityService, never()).fetchEntityName(any(), any());
+    }
+
+    @Test
+    void updateItemVersion_solutionTemplate_deletesOldSolutionAndKeepsNewTrendzSolutionInDescriptor() throws Exception {
+        mockTenant();
+        String versionId = UUID.randomUUID().toString();
+        byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setSolutionId("smart-office");
+        descriptor.setHasTrendzEntities(true);
+        IotHubInstalledItem item = installedItem(UUID.randomUUID());
+        item.setItemType("SOLUTION_TEMPLATE");
+        item.setItemVersionId(UUID.randomUUID());
+        item.setDescriptor(descriptor);
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
+        when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
+        doAnswer(invocation -> {
+            SolutionTemplateInstalledItemDescriptor deleted = invocation.getArgument(1);
+            assertThat(deleted.getSolutionId()).isEqualTo("smart-office");
+            assertThat(deleted.isHasTrendzEntities()).isTrue();
+            return null;
+        }).when(solutionService).deleteSolution(tenantId, descriptor, user);
+        when(solutionService.installSolution(user, tenantId, fileData, null)).thenReturn(solutionInstallResponse("smart-office-v2", false));
+
+        UpdateItemVersionResult result = service.updateItemVersion(user, item.getId(), versionId, true, null);
+
+        assertThat(result.isSuccess()).isTrue();
+        InOrder inOrder = inOrder(solutionService);
+        inOrder.verify(solutionService).deleteSolution(tenantId, descriptor, user);
+        inOrder.verify(solutionService).installSolution(user, tenantId, fileData, null);
+        assertThat(descriptor.getSolutionId()).isEqualTo("smart-office-v2");
+        assertThat(descriptor.isHasTrendzEntities()).isFalse();
+    }
+
+    private SolutionInstallResponse solutionInstallResponse(String solutionId, boolean hasTrendzEntities) {
+        return new SolutionInstallResponse(new TenantSolutionTemplateInstructions(), true, List.of(), List.of(), List.of(),
+                solutionId, hasTrendzEntities);
     }
 
 }

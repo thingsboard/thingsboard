@@ -30,6 +30,8 @@ import org.thingsboard.server.common.data.trendz.TrendzConfiguration;
 import org.thingsboard.server.common.data.trendz.TrendzHealthcheckResult;
 import org.thingsboard.server.common.data.trendz.TrendzPaginationData;
 import org.thingsboard.server.common.data.trendz.TrendzSettings;
+import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
+import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
 import org.thingsboard.server.common.data.trendz.TrendzSummary;
 import org.thingsboard.server.common.data.trendz.TrendzSynchronizationResult;
 import org.thingsboard.server.common.data.trendz.TrendzSynchronizationResultType;
@@ -70,6 +72,10 @@ public class TrendzClient {
 
     public static final String TRENDZ_SUMMARY_URI = "/apiTrendz/summary";
     public static final String TRENDZ_USAGE_URI = "/apiTrendz/summary/usage";
+
+    public static final String TRENDZ_SOLUTION_INSTALL_URI = "/apiTrendz/solution/install";
+    public static final String TRENDZ_SOLUTION_DELETE_URI = "/apiTrendz/solution/%s";
+    public static final String TRENDZ_SOLUTION_RUN_URI = "/apiTrendz/solution/%s/run";
 
     private static final Set<String> HOP_BY_HOP_HEADERS = Set.of(
             HttpHeaders.TRANSFER_ENCODING.toLowerCase(),
@@ -169,6 +175,37 @@ public class TrendzClient {
         return sendTrendzRequest(HttpMethod.GET, TRENDZ_USAGE_URI, Collections.emptyMap(), null,
                 new ParameterizedTypeReference<>() {
                 }, user, "Get Trendz usage", usageRestTemplate);
+    }
+
+    public TrendzSolutionInstallInfo installTrendzSolution(TrendzSolutionInstallRequest request, User user) throws ThingsboardException {
+        return sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_INSTALL_URI, Collections.emptyMap(), request,
+                new ParameterizedTypeReference<>() {
+                }, user, "Install Trendz solution");
+    }
+
+    public void deleteTrendzSolution(String solutionKey, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.DELETE, TRENDZ_SOLUTION_DELETE_URI.formatted(solutionKey), Collections.emptyMap(), null,
+                new ParameterizedTypeReference<Void>() {
+                }, user, "Delete Trendz solution");
+    }
+
+    public void runTrendzSolution(String solutionKey, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_RUN_URI.formatted(solutionKey), Collections.emptyMap(), null,
+                new ParameterizedTypeReference<Void>() {
+                }, user, "Run Trendz solution tasks");
+    }
+
+    public Optional<String> findTrendzVersion() {
+        if (!isSynced() || findTrendzApiKey().isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            JsonNode info = sendTrendzRequest(getBaseTrendzUrl(), TRENDZ_INFO_URI, HttpMethod.GET, null, JsonNode.class, "Get Trendz version");
+            return Optional.ofNullable(info).map(found -> found.path("version").asText(null));
+        } catch (ThingsboardException e) {
+            log.debug("Trendz version is not available: {}", e.getMessage());
+            return Optional.empty();
+        }
     }
 
     public ResponseEntity<byte[]> sendTrendzProxyRequest(String uriPath, Map<String, String[]> params, HttpMethod method, byte[] body, HttpHeaders headers) throws ThingsboardException {
@@ -279,9 +316,21 @@ public class TrendzClient {
         return null;
     }
 
+    private Optional<String> findTrendzApiKey() {
+        return Optional.ofNullable(apiKeyService.findInternalApiKeyByDescription(TenantId.SYS_TENANT_ID, TRENDZ_API_KEY_DESCRIPTION))
+                .map(ApiKey::getValue);
+    }
+
+    private boolean isSynced() {
+        return Optional.ofNullable(trendzSettingsService.findTrendzSettings())
+                .map(TrendzSettings::synchronizationResult)
+                .map(TrendzSynchronizationResult::status)
+                .filter(TrendzSynchronizationStatus.SYNCED::equals)
+                .isPresent();
+    }
+
     private HttpHeaders getTrendzAuthHeaders(User user) throws ThingsboardException {
-        String trendzApiKey = Optional.ofNullable(apiKeyService.findInternalApiKeyByDescription(TenantId.SYS_TENANT_ID, TRENDZ_API_KEY_DESCRIPTION))
-                .map(ApiKey::getValue)
+        String trendzApiKey = findTrendzApiKey()
                 .orElseThrow(() -> new ThingsboardException(
                         "Trendz API key is not configured. Please configure the Trendz API key in system settings.", ThingsboardErrorCode.GENERAL
                 ));

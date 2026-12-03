@@ -17,7 +17,8 @@ import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.s
 import {
   iotHubItemActionLabel,
   iotHubItemActionMode,
-  isBuiltInItem
+  isBuiltInItem,
+  requiresTrendz
 } from '@home/components/iot-hub/iot-hub-utils';
 
 export type IotHubItemDetailDialogMode = 'default' | 'add';
@@ -44,6 +45,7 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   mode: IotHubItemDetailDialogMode;
   showCreator: boolean;
   preview: boolean;
+  requiresTrendz: boolean;
   typeTranslations = itemTypeTranslations;
   readmeContent: string = '';
   installedItem?: IotHubInstalledItem;
@@ -70,6 +72,7 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     this.mode = data.mode || 'default';
     this.showCreator = data.showCreator !== false;
     this.preview = data.preview === true;
+    this.requiresTrendz = requiresTrendz(this.item);
     this.installedItem = data.installedItem;
     this.installedItemsCount = data.installedItemsCount || 0;
     this.versionLabel = isBuiltInItem(this.item)
