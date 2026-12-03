@@ -133,7 +133,7 @@ export class TbMarkdownComponent implements OnChanges {
       const preHtml = preElements.item(i).outerHTML.replace('ngnonbindable=""', 'ngNonBindable');
       template = template.replace(matches[i][0], preHtml);
     }
-    template = sanitizeTemplate(template);
+    template = this.sanitizeHtml ? sanitizeMarkdownHtml(template) : sanitizeTemplate(template);
     this.markdownContainer.clear();
     let styles: string[] = [];
     let readyObservable: Observable<void>;
@@ -148,7 +148,7 @@ export class TbMarkdownComponent implements OnChanges {
     if (this.additionalStyles) {
       styles = styles.concat(this.additionalStyles);
     }
-    if (this.usePlainMarkdown) {
+    if (this.usePlainMarkdown || this.sanitizeHtml) {
       readyObservable = this.plainMarkdown(template, styles);
       this.cd.detectChanges();
       readyObservable.subscribe(() => {
