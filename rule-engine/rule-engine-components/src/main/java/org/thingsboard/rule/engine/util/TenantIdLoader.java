@@ -56,6 +56,7 @@ import org.thingsboard.server.common.data.id.SecretId;
 import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.id.VariableId;
 import org.thingsboard.server.common.data.id.WidgetTypeId;
 import org.thingsboard.server.common.data.id.WidgetsBundleId;
 import org.thingsboard.server.common.data.rule.RuleNode;
@@ -240,6 +241,9 @@ public class TenantIdLoader {
                 break;
             case AGENT_BULK_ACTION:
                 tenantEntity = ctx.getPeContext().getAgentBulkActionService().findById(ctxTenantId, new AgentBulkActionId(id));
+                break;
+            case VARIABLE:
+                tenantEntity = ctx.getPeContext().getVariableService().findVariableById(ctxTenantId, new VariableId(id));
                 break;
             default:
                 throw new RuntimeException("Unexpected entity type: " + entityId.getEntityType());

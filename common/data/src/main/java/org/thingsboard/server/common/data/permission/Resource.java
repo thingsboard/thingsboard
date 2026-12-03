@@ -72,7 +72,8 @@ public enum Resource {
     AGENT_APP_PROFILE(EntityType.AGENT_APP_PROFILE),
     AGENT_PROFILE(EntityType.AGENT_PROFILE),
     AI,
-    API_KEY(EntityType.API_KEY);
+    API_KEY(EntityType.API_KEY),
+    VARIABLE(EntityType.VARIABLE);
 
     private static final Map<EntityType, Resource> groupResourceByGroupType = new HashMap<>();
     private static final Map<EntityType, Resource> resourceByEntityType = new HashMap<>();
@@ -162,6 +163,7 @@ public enum Resource {
         operationsByResource.put(Resource.AI, Set.of(Operation.ALL));
         operationsByResource.put(Resource.CUSTOM_MENU, Set.of(Operation.ALL, Operation.READ, Operation.WRITE, Operation.DELETE));
         operationsByResource.put(Resource.API_KEY, Operation.crudOperations);
+        operationsByResource.put(Resource.VARIABLE, Operation.crudOperations);
         operationsByResource.put(Resource.AGENT, Operation.defaultEntityOperations);
         operationsByResource.put(Resource.AGENT_APP_PROFILE, Operation.crudOperations);
         operationsByResource.put(Resource.AGENT_PROFILE, Operation.crudOperations);
@@ -247,7 +249,8 @@ public enum Resource {
                 Resource.AGENT_PROFILE,
                 Resource.AGENT_GROUP,
                 Resource.AI,
-                Resource.API_KEY
+                Resource.API_KEY,
+                Resource.VARIABLE
         ));
 
         resourcesByAuthority.put(Authority.CUSTOMER_USER, Set.of(

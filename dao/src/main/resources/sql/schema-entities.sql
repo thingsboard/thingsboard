@@ -679,6 +679,16 @@ CREATE TABLE IF NOT EXISTS secret (
     CONSTRAINT secret_unq_key UNIQUE (tenant_id, name)
 );
 
+CREATE TABLE IF NOT EXISTS variable (
+    id uuid NOT NULL CONSTRAINT variable_pkey PRIMARY KEY,
+    created_time bigint NOT NULL,
+    tenant_id uuid NOT NULL,
+    name varchar(255) NOT NULL,
+    value varchar(10000) NOT NULL,
+    description varchar(1024),
+    CONSTRAINT variable_unq_key UNIQUE (tenant_id, name)
+);
+
 CREATE TABLE IF NOT EXISTS encryption_key (
     id uuid NOT NULL CONSTRAINT encryption_key_pkey PRIMARY KEY,
     created_time bigint NOT NULL,

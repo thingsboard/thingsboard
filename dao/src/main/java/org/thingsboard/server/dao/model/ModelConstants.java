@@ -1060,6 +1060,14 @@ public class ModelConstants {
     public static final String SECRET_DESCRIPTION_COLUMN = "description";
 
     /**
+     * Variable constants.
+     */
+    public static final String VARIABLE_TABLE_NAME = "variable";
+    public static final String VARIABLE_NAME_COLUMN = "name";
+    public static final String VARIABLE_VALUE_COLUMN = "value";
+    public static final String VARIABLE_DESCRIPTION_COLUMN = "description";
+
+    /**
      * Encryption key constants.
      */
     public static final String ENCRYPTION_KEY_TABLE_NAME = "encryption_key";
