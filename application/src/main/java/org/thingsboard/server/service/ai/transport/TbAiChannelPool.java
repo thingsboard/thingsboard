@@ -120,11 +120,17 @@ class TbAiChannelPool {
         PoolKey key = new PoolKey(context.tenantId(), context.userId());
         CompletableFuture<TbAiPooledConnection> pending = null;
         if (!fresh) {
+            String token = currentToken(context);
             Group group = groups.computeIfAbsent(key, k -> new Group());
             synchronized (group) {
                 long now = nanoClock.getAsLong();
                 for (int i = group.connections.size() - 1; i >= 0; i--) {
                     TbAiPooledConnection connection = group.connections.get(i);
+                    if (connection.isStaleFor(token)) {
+                        log.debug("[{}] Retiring an AI channel opened with an older token", key);
+                        connection.retire();
+                        continue;
+                    }
                     if (connection.tryReserve(now)) {
                         return CompletableFuture.completedFuture(connection);
                     }
@@ -185,7 +191,9 @@ class TbAiChannelPool {
     private CompletableFuture<TbAiPooledConnection> connect(TbAiTurnContext context, PoolKey key, boolean pooled) {
         var connection = new TbAiPooledConnection(key, context.clientOrigin(), pooled,
                 maxOperationsPerConnection, channelClient.codec(), this, nanoClock.getAsLong());
-        channelClient.connect(handshakeTokenProvider(context), connection)
+        String token = currentToken(context);
+        connection.handshakeToken(token);
+        channelClient.connect(handshakeTokenProvider(context, token), connection)
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe(connection::opened, error -> connection.failed(toConnectError(error)));
         return connection.ready()
@@ -298,13 +306,21 @@ class TbAiChannelPool {
         return true;
     }
 
-    private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context) {
+    private static String currentToken(TbAiTurnContext context) {
+        try {
+            return context.tokenProvider() != null ? context.tokenProvider().getToken() : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context, String token) {
         TbAiClient.TokenProvider delegate = context.tokenProvider();
         String acceptLanguage = context.acceptLanguage();
         return new TbAiClient.TokenProvider() {
             @Override
             public String getToken() {
-                return delegate.getToken();
+                return token != null ? token : delegate.getToken();
             }
 
             @Override
