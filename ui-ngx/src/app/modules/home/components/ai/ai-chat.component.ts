@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { escapeHtml } from '@home/components/iot-hub/iot-hub-markdown.utils';
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-credits.models';
 import { aiClientOs, aiPageView, isAiTitledView } from '@shared/models/ai-chat.models';
@@ -689,11 +690,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (chatId) {
       AiChatComponent.store(AiChatComponent.UNLISTED_KEY + chatId, JSON.stringify([...next]));
     }
-    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: escapeHtml(file.name)}), 'success');
   }
 
   onFileDiscarded(file: AiFile): void {
-    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: escapeHtml(file.name)}), 'success');
   }
 
   private saveFile(content: string): Promise<boolean> {

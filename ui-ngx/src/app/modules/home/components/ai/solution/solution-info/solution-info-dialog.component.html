@@ -13,7 +13,7 @@
 </mat-toolbar>
 <div mat-dialog-content class="relative flex flex-col gap-2">
   <div class="text-justify">
-    <tb-markdown usePlainMarkdown [data]=solution.data.solutionDescription></tb-markdown>
+    <tb-markdown usePlainMarkdown sanitizeHtml [data]=solution.data.solutionDescription></tb-markdown>
   </div>
   @let dashboardEntries = aggregatedFor(EntityType.DASHBOARD);
   @if (dashboardEntries.length > 0) {
