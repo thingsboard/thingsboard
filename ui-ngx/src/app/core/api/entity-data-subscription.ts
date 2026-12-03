@@ -922,7 +922,8 @@ export class EntityDataSubscription {
     }
     this.onPageDataProcessed(pageData, isInitialData);
     if (refetchTimeseries) {
-      this.subscriber.subscriptionCommands = [this.dataCommand];
+      const refetchCommand = Object.assign(new EntityDataCmd(), this.dataCommand, {query: null});
+      this.subscriber.subscriptionCommands = [refetchCommand];
       this.subscriber.update();
     }
   }
