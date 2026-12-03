@@ -600,8 +600,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         assertTrue(tableExists("variable"));
         assertTrue(constraintExists("variable_unq_key"));
 
-        // The schema SQL is idempotent: running it again over an existing table (as on a source that already
-        // has it) neither fails nor changes anything.
+        // The schema SQL is idempotent: running it again over the existing table neither fails nor changes anything.
         migrationService.runSchemaMigrations("4.4.1.0", "4.4.2.0", false);
         assertTrue(tableExists("variable"));
     }

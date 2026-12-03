@@ -5,8 +5,7 @@
 
 -- VARIABLES START
 -- Tenant-level key/value variables referenced from widget settings with a ${tbvar:name} placeholder.
--- A new, empty table: creating it takes no lock on any existing table, and IF NOT EXISTS keeps a re-run a no-op,
--- including on a 4.3.1.10 source that already created it.
+-- A new, empty table: creating it takes no lock on any existing table, and IF NOT EXISTS keeps a re-run a no-op.
 CREATE TABLE IF NOT EXISTS variable (
     id uuid NOT NULL CONSTRAINT variable_pkey PRIMARY KEY,
     created_time bigint NOT NULL,
