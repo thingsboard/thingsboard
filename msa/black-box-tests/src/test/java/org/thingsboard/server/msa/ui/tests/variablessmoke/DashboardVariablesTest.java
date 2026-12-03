@@ -3,11 +3,12 @@
 package org.thingsboard.server.msa.ui.tests.variablessmoke;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -20,9 +21,14 @@ import org.thingsboard.server.common.data.variable.Variable;
 import org.thingsboard.server.msa.ui.base.AbstractDriverBaseTest;
 import org.thingsboard.server.msa.ui.pages.DashboardWidgetHelper;
 import org.thingsboard.server.msa.ui.pages.LoginPageHelper;
+import org.thingsboard.server.msa.ui.pages.SideBarMenuViewHelper;
 import org.thingsboard.server.msa.ui.utils.EntityPrototypes;
 
-import java.util.UUID;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.thingsboard.server.msa.TestProperties.getBaseUiUrl;
@@ -35,8 +41,11 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
     private static final String HTML_CARD_FQN = "system.cards.html_card";
     private static final String CARD_ELEMENT_ID = "bbt-var";
     private static final String VARIABLE_VALUE = "Hello from variable";
+    private static final String CHANGED_VARIABLE_VALUE = "Changed value";
+    private static final String DASHBOARD_FIXTURE = "variablesDashboard.json";
 
     private DashboardWidgetHelper dashboardWidget;
+    private SideBarMenuViewHelper sideBarMenuView;
     private String variableName;
     private String placeholder;
     private VariableId variableId;
@@ -46,6 +55,7 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
     public void login() {
         new LoginPageHelper(driver).authorizationTenant();
         dashboardWidget = new DashboardWidgetHelper(driver);
+        sideBarMenuView = new SideBarMenuViewHelper(driver);
     }
 
     @BeforeMethod
@@ -98,7 +108,7 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
 
         testRestClient.deleteVariable(variableId);
         variableId = null;
-        assertThat(testRestClient.getVariableValues()).as("Deleted variable is not returned by the values API")
+        assertThat(testRestClient.getVariableValues(variableName)).as("Deleted variable is not returned by the values API")
                 .doesNotContainKey(variableName);
 
         refreshPage();
@@ -109,6 +119,29 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
                 .as("Overlay names the missing variable")
                 .isEqualTo("Variable " + variableName + " is not set on this environment");
         assertThat(getStoredCardHtml(dashboardId)).as("Stored dashboard still keeps the placeholder").contains(placeholder);
+    }
+
+    @Test(groups = "smoke")
+    @Description("Widget shows the changed value when the dashboard is opened again without reloading the page")
+    public void widgetShowsChangedValueAfterInAppNavigation() {
+        openDashboard(dashboardId);
+        dashboardWidget.waitUntilWidgetContentTextIs(CARD_ELEMENT_ID, VARIABLE_VALUE);
+
+        // leave the dashboard inside the app, so the loaded values stay in the browser
+        sideBarMenuView.dashboardsBtn().click();
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.not(ExpectedConditions.urlContains(dashboardId.getId().toString())));
+
+        Variable variable = new Variable(variableId);
+        variable.setName(variableName);
+        variable.setValue(CHANGED_VARIABLE_VALUE);
+        testRestClient.saveVariable(variable);
+
+        // back to the dashboard, again without reloading the page: the widget must start with the new value
+        driver.navigate().back();
+        urlContains(dashboardId.getId().toString());
+        assertThat(dashboardWidget.waitUntilWidgetContentTextIs(CARD_ELEMENT_ID, CHANGED_VARIABLE_VALUE))
+                .as("HTML card shows the changed value").isEqualTo(CHANGED_VARIABLE_VALUE);
     }
 
     private void openDashboard(DashboardId dashboardId) {
@@ -124,78 +157,15 @@ public class DashboardVariablesTest extends AbstractDriverBaseTest {
     }
 
     private static JsonNode htmlCardDashboardConfiguration(String cardHtml) {
-        String widgetId = UUID.randomUUID().toString();
-
-        ObjectNode settings = JacksonUtil.newObjectNode();
+        JsonNode configuration;
+        try (InputStream fixture = DashboardVariablesTest.class.getClassLoader().getResourceAsStream(DASHBOARD_FIXTURE)) {
+            assertThat(fixture).as("Dashboard fixture " + DASHBOARD_FIXTURE).isNotNull();
+            configuration = JacksonUtil.toJsonNode(new String(fixture.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        ObjectNode settings = (ObjectNode) configuration.get("widgets").elements().next().get("config").get("settings");
         settings.put("cardHtml", cardHtml);
-        settings.put("cardCss", "#" + CARD_ELEMENT_ID + " { font-size: 24px; }");
-
-        ObjectNode functionKey = JacksonUtil.newObjectNode();
-        functionKey.put("name", "f(x)");
-        functionKey.put("type", "function");
-        functionKey.put("label", "Random");
-        functionKey.put("color", "#2196f3");
-        functionKey.set("settings", JacksonUtil.newObjectNode());
-        functionKey.put("funcBody", "return 0;");
-        ObjectNode datasource = JacksonUtil.newObjectNode();
-        datasource.put("type", "static");
-        datasource.put("name", "function");
-        datasource.set("dataKeys", JacksonUtil.newArrayNode().add(functionKey));
-        ArrayNode datasources = JacksonUtil.newArrayNode().add(datasource);
-
-        ObjectNode widgetConfig = JacksonUtil.newObjectNode();
-        widgetConfig.set("datasources", datasources);
-        widgetConfig.put("showTitle", false);
-        widgetConfig.put("backgroundColor", "rgb(255, 255, 255)");
-        widgetConfig.put("color", "rgba(0, 0, 0, 0.87)");
-        widgetConfig.put("padding", "8px");
-        widgetConfig.put("title", "HTML Card");
-        widgetConfig.put("dropShadow", true);
-        widgetConfig.set("settings", settings);
-
-        ObjectNode widget = JacksonUtil.newObjectNode();
-        widget.put("id", widgetId);
-        widget.put("typeFullFqn", HTML_CARD_FQN);
-        widget.put("type", "static");
-        widget.put("sizeX", 8);
-        widget.put("sizeY", 4);
-        widget.put("row", 0);
-        widget.put("col", 0);
-        widget.set("config", widgetConfig);
-
-        ObjectNode widgets = JacksonUtil.newObjectNode();
-        widgets.set(widgetId, widget);
-
-        ObjectNode widgetLayout = JacksonUtil.newObjectNode();
-        widgetLayout.put("sizeX", 8);
-        widgetLayout.put("sizeY", 4);
-        widgetLayout.put("row", 0);
-        widgetLayout.put("col", 0);
-        ObjectNode layoutWidgets = JacksonUtil.newObjectNode();
-        layoutWidgets.set(widgetId, widgetLayout);
-        ObjectNode gridSettings = JacksonUtil.newObjectNode();
-        gridSettings.put("backgroundColor", "#eeeeee");
-        gridSettings.put("columns", 24);
-        gridSettings.put("margin", 10);
-        ObjectNode mainLayout = JacksonUtil.newObjectNode();
-        mainLayout.set("widgets", layoutWidgets);
-        mainLayout.set("gridSettings", gridSettings);
-        ObjectNode layouts = JacksonUtil.newObjectNode();
-        layouts.set("main", mainLayout);
-        ObjectNode defaultState = JacksonUtil.newObjectNode();
-        defaultState.put("name", "Variables dashboard");
-        defaultState.put("root", true);
-        defaultState.set("layouts", layouts);
-        ObjectNode states = JacksonUtil.newObjectNode();
-        states.set("default", defaultState);
-
-        ObjectNode configuration = JacksonUtil.newObjectNode();
-        configuration.put("description", "");
-        configuration.set("widgets", widgets);
-        configuration.set("states", states);
-        configuration.set("entityAliases", JacksonUtil.newObjectNode());
-        configuration.set("filters", JacksonUtil.newObjectNode());
-        configuration.set("settings", JacksonUtil.newObjectNode().put("stateControllerId", "entity").put("showTitle", false));
         return configuration;
     }
 }

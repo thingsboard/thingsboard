@@ -1,0 +1,71 @@
+{
+  "description": "",
+  "widgets": {
+    "5b2c1e0a-7d1f-4f36-9a51-2d4c8e3b9f01": {
+      "id": "5b2c1e0a-7d1f-4f36-9a51-2d4c8e3b9f01",
+      "typeFullFqn": "system.cards.html_card",
+      "type": "static",
+      "sizeX": 8,
+      "sizeY": 4,
+      "row": 0,
+      "col": 0,
+      "config": {
+        "datasources": [
+          {
+            "type": "static",
+            "name": "function",
+            "dataKeys": [
+              {
+                "name": "f(x)",
+                "type": "function",
+                "label": "Random",
+                "color": "#2196f3",
+                "settings": {},
+                "funcBody": "return 0;"
+              }
+            ]
+          }
+        ],
+        "showTitle": false,
+        "backgroundColor": "rgb(255, 255, 255)",
+        "color": "rgba(0, 0, 0, 0.87)",
+        "padding": "8px",
+        "title": "HTML Card",
+        "dropShadow": true,
+        "settings": {
+          "cardHtml": "",
+          "cardCss": "#bbt-var { font-size: 24px; }"
+        }
+      }
+    }
+  },
+  "states": {
+    "default": {
+      "name": "Variables dashboard",
+      "root": true,
+      "layouts": {
+        "main": {
+          "widgets": {
+            "5b2c1e0a-7d1f-4f36-9a51-2d4c8e3b9f01": {
+              "sizeX": 8,
+              "sizeY": 4,
+              "row": 0,
+              "col": 0
+            }
+          },
+          "gridSettings": {
+            "backgroundColor": "#eeeeee",
+            "columns": 24,
+            "margin": 10
+          }
+        }
+      }
+    }
+  },
+  "entityAliases": {},
+  "filters": {},
+  "settings": {
+    "stateControllerId": "entity",
+    "showTitle": false
+  }
+}

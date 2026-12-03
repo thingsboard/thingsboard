@@ -1457,8 +1457,9 @@ public class TestRestClient {
                 .statusCode(HTTP_OK);
     }
 
-    public Map<String, String> getVariableValues() {
+    public Map<String, String> getVariableValues(String... names) {
         return given().spec(requestSpec)
+                .queryParam("names", String.join(",", names))
                 .get("/api/variables/values")
                 .then()
                 .statusCode(HTTP_OK)
