@@ -206,12 +206,6 @@
       "contentHash": "sha256:57d9b4ecaf1793a33a3df7df6a3eae5e1327e5e31cee77ef4fd6da3b4163c707"
     },
     {
-      "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableCaffeineCache.java",
-      "header": "busl",
-      "reason": "Caffeine cache for the new per-name variables cache (PE widget-variables feature); extending the shared CaffeineTbTransactionalCache with a cache name and constructor is template use, not the CE tenant-exists cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/tenant/TenantExistsCaffeineCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 3012eba487d178cfd04ae4daa8836ff3c682fc10).",
-      "contentHash": "sha256:8dac5c18a197aa31012ab61212859952dfbd4280412609fc291883d9fb2cc869"
-    },
-    {
       "path": "common/cache/src/main/java/org/thingsboard/server/cache/variable/VariableRedisCache.java",
       "header": "busl",
       "reason": "Redis cache for the new per-name variables cache (PE widget-variables feature); extending the shared RedisTbTransactionalCache with a cache name and serializer is template use, not the CE alarm-types cache. Reviewed similarity candidate dao/src/main/java/org/thingsboard/server/dao/alarm/AlarmTypesRedisCache.java at 269bc8dc73a4892e93cf61db6a8a41ea377c8636 (blob 5a194f53c90821546ac5b7b972fa9e0bf07a800d).",
