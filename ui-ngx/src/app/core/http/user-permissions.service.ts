@@ -23,6 +23,8 @@ import { AppState } from '@core/core.state';
 import { getCurrentAuthState, selectAuth } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 
+const AI_RESOURCES: Resource[] = [Resource.AI, Resource.AI_MODEL];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -127,6 +129,28 @@ export class UserPermissionsService {
     } else {
       return false;
     }
+  }
+
+  public hasGenericPermissionExceptAi(operation: Operation): boolean {
+    if (!this.userPermissions) {
+      return false;
+    }
+    if (this.hasGenericAllPermission(Resource.ALL, operation)) {
+      return true;
+    }
+    return Object.keys(this.operationsByResource ?? {})
+      .filter(resource => resource !== Resource.ALL && !AI_RESOURCES.includes(resource as Resource))
+      .every(resource => this.hasEveryOperation(resource as Resource, operation));
+  }
+
+  private hasEveryOperation(resource: Resource, operation: Operation): boolean {
+    const valid = this.operationsByResource[resource] ?? [];
+    if (operation !== Operation.ALL) {
+      return !valid.includes(operation) || this.hasGenericResourcePermission(resource, operation);
+    }
+    const required = valid.filter(op => op !== Operation.ALL);
+    return required.length ? required.every(op => this.hasGenericResourcePermission(resource, op))
+      : this.hasGenericResourcePermission(resource, Operation.ALL);
   }
 
   public isAiEnabled(): boolean {
