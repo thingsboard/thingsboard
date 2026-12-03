@@ -31,6 +31,7 @@ import org.thingsboard.server.dao.model.ModelConstants;
 import org.thingsboard.server.dao.sql.citus.CitusSettings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -47,7 +48,10 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
     private static final Map<String, String> alarmFieldColumnMap = new HashMap<>();
 
     private static final String SEVERITY_RANK = "case a." + ModelConstants.ALARM_SEVERITY_PROPERTY
-            + " when 'CRITICAL' then 0 when 'MAJOR' then 1 when 'MINOR' then 2 when 'WARNING' then 3 when 'INDETERMINATE' then 4 else 5 end";
+            + Arrays.stream(AlarmSeverity.values())
+            .map(severity -> " when '" + severity.name() + "' then " + severity.ordinal())
+            .collect(Collectors.joining())
+            + " else " + AlarmSeverity.values().length + " end";
 
     private static final Set<String> ALARM_TABLE_SORT_COLUMNS = Set.of(ModelConstants.CREATED_TIME_PROPERTY, ModelConstants.ALARM_ACK_TS_PROPERTY,
             ModelConstants.ALARM_CLEAR_TS_PROPERTY, ModelConstants.ALARM_ASSIGN_TS_PROPERTY, ModelConstants.ALARM_END_TS_PROPERTY,

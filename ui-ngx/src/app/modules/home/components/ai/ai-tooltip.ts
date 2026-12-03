@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Directive, ElementRef, HostListener, inject, Provider } from '@angular/core';
+import { Directive, ElementRef, inject, Provider } from '@angular/core';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltip, MatTooltipDefaultOptions } from '@angular/material/tooltip';
 
 export const AI_TOOLTIP_OPTIONS: MatTooltipDefaultOptions = {
@@ -17,54 +17,66 @@ const NEXT_AT_ONCE_MS = 400;
 
 let lastTipAt = 0;
 
+function focusedByKeyboard(element: HTMLElement): boolean {
+  return element.matches(':focus-visible');
+}
+
 @Directive({
   selector: '[matTooltip]',
-  standalone: true
+  standalone: false,
+  host: {
+    '(mouseenter)': 'onEnter()',
+    '(mouseleave)': 'onLeave()',
+    '(focus)': 'onFocus()'
+  }
 })
 export class AiTooltipChainDirective {
 
   private tooltip = inject(MatTooltip, {self: true});
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private inChat = inject(MAT_TOOLTIP_DEFAULT_OPTIONS, {optional: true}) === AI_TOOLTIP_OPTIONS;
 
-  @HostListener('mouseenter')
   onEnter(): void {
-    if (this.inChat()) {
+    if (this.inChat) {
       this.tooltip.showDelay = Date.now() - lastTipAt < NEXT_AT_ONCE_MS ? 0 : AI_TOOLTIP_OPTIONS.showDelay;
     }
   }
 
-  @HostListener('mouseleave')
   onLeave(): void {
-    if (this.inChat() && this.tooltip._isTooltipVisible()) {
+    if (this.inChat && this.tooltip._isTooltipVisible()) {
       lastTipAt = Date.now();
     }
   }
 
-  @HostListener('focus')
   onFocus(): void {
-    if (this.inChat()) {
-      this.tooltip.showDelay = this.host.nativeElement.matches(':focus-visible') ? 0 : AI_TOOLTIP_OPTIONS.showDelay;
+    if (this.inChat && !this.tooltip.disabled && focusedByKeyboard(this.host.nativeElement)) {
+      this.tooltip.show(0);
     }
-  }
-
-  private inChat(): boolean {
-    return (this.tooltip.tooltipClass as string | string[]) === AI_TOOLTIP_OPTIONS.tooltipClass;
   }
 }
 
 @Directive({
   selector: '[aiTipIfCut]',
-  standalone: true
+  standalone: false,
+  host: {
+    '(mouseenter)': 'check()',
+    '(focus)': 'onFocus()'
+  }
 })
 export class AiTipIfCutDirective {
 
   private tooltip = inject(MatTooltip, {self: true});
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @HostListener('mouseenter')
-  @HostListener('focus')
   check(): void {
     const element = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-cut') ?? this.host.nativeElement;
     this.tooltip.disabled = element.scrollWidth <= element.clientWidth + 1;
+  }
+
+  onFocus(): void {
+    this.check();
+    if (!this.tooltip.disabled && focusedByKeyboard(this.host.nativeElement)) {
+      this.tooltip.show(0);
+    }
   }
 }

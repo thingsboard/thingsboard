@@ -7,6 +7,8 @@
 // one-off shades of the design (mostly on dark surfaces) stay literal.
 // [data-ai] gives AI surfaces the AI's teal instead of the white-labeled primary palette, as the design specifies.
 
+@use '../app/modules/home/components/ai/ai-breakpoints' as *;
+
 :root {
   --tb-ink-76: rgba(0, 0, 0, 0.76);
   --tb-ink-60: rgba(0, 0, 0, 0.6);
@@ -475,31 +477,22 @@
   }
 }
 
-@keyframes tb-ai-tip-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes tb-ai-tip-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 .mat-mdc-tooltip.tb-ai-tip {
+  opacity: 0;
+  transform: scale(1) !important;
+
   &.mat-mdc-tooltip-show {
-    animation: tb-ai-tip-in 100ms ease-out forwards;
+    animation-duration: 100ms;
+    animation-timing-function: ease-out;
   }
 
   &.mat-mdc-tooltip-hide {
-    animation: tb-ai-tip-out 60ms ease-in forwards;
+    animation-duration: 60ms;
+    animation-timing-function: ease-in;
+  }
+
+  &._mat-animation-noopable.mat-mdc-tooltip-show {
+    opacity: 1;
   }
 }
 
@@ -2223,14 +2216,8 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 }
 
-@container k-chat (max-width: 400px) {
+@container k-chat (max-width: #{$ai-composer-auto-label-max}) {
   .tb-ai-composer .composer-foot:has(.cred.near, .cred.over) .composer-auto .label {
-    display: none;
-  }
-}
-
-@container k-chat (max-width: 340px) {
-  .tb-ai-composer .cred:has(.cred-topup) .cred-line {
     display: none;
   }
 }
@@ -2263,9 +2250,7 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
       width: 56px;
     }
   }
-}
 
-@container k-chat (max-width: 560px) {
   .k-fields {
     grid-template-columns: minmax(0, 1fr);
     gap: 1px 0;
@@ -4230,7 +4215,7 @@ cursor: pointer;
     vertical-align: 1px;
   }
 
-.composer-ghost-end {
+  .composer-ghost-end {
     white-space: nowrap;
   }
 

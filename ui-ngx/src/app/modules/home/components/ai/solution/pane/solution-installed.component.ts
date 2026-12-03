@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { roleOperations } from './solution-overview.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '@core/auth/auth.service';
@@ -69,7 +70,6 @@ const GROUPS: SectionSpec[] = [
   {id: 'chains', types: [EntityType.RULE_CHAIN], title: 'entity.type-rulechains', link: null}
 ];
 
-const OPERATIONS: Record<string, string> = {C: 'create', R: 'read', U: 'update', D: 'delete'};
 
 const SECTIONS: EntityType[] = GROUPS.flatMap(group => group.types);
 
@@ -239,8 +239,9 @@ export class SolutionInstalledComponent {
         return {kindLabel: this.translate.instant('entity.type-asset')};
       case EntityType.ROLE: {
         const permissions = solution?.solutionDescriptor?.iam?.find(role => role.name === name)?.permissions ?? '';
-        return {ops: permissions.toUpperCase().split('').filter(letter => OPERATIONS[letter])
-            .map(letter => this.translate.instant('solution-creator.pane.op-' + OPERATIONS[letter]))};
+        const operations = roleOperations(permissions);
+        return {ops: operations.length ? [this.translate.instant('solution-creator.pane.all-resources'),
+            ...operations.map(operation => this.translate.instant('solution-creator.pane.op-' + operation))] : []};
       }
       case EntityType.ALARM:
         return {severities: data.severities?.length ? data.severities
@@ -303,10 +304,6 @@ export class SolutionInstalledComponent {
     return (severity ?? '').toLowerCase();
   }
 
-  dashboardUser(row: AggregatedEntityResult): string {
-    return this.userName(row.primary?.additionalData?.userId);
-  }
-
   canViewAs(row: AggregatedEntityResult): boolean {
     return !!row.primary?.additionalData?.userId && row.status !== IssueStatus.ERROR;
   }
@@ -317,10 +314,6 @@ export class SolutionInstalledComponent {
     const tenantUser = !this.findUser(userId)?.additionalData?.customer;
     this.authService.redirectUrl = tenantUser ? `/dashboards/all/${entity.id.id}` : `/dashboards/${entity.id.id}`;
     this.authService.loginAsUser(userId).subscribe(() => {});
-  }
-
-  private userName(userId: string | undefined): string {
-    return userId ? this.findUser(userId)?.additionalData?.name ?? '' : '';
   }
 
   private findUser(userId: string): EntityResult | undefined {

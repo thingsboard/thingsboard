@@ -41,7 +41,7 @@ const intro: { owner: AiAssistantButtonComponent | null } = {owner: null};
 @Component({
   selector: 'tb-ai-assistant-button',
   template: `
-    @if (available && !panelService.open() && !panelService.suppressed()) {
+    @if (available() && !panelService.open() && !panelService.suppressed()) {
       @let status = cue();
       <button #aiButton tb-ai-mark class="tb-ai-assistant-button" [cue]="markCue()"
               [working]="status?.level === 'running'" [glow]="introOpen()"
@@ -76,7 +76,7 @@ export class AiAssistantButtonComponent {
 
   private readonly authState = getCurrentAuthState(this.store);
 
-  readonly available = inject(UserPermissionsService).isAiAvailable();
+  readonly available = inject(UserPermissionsService).aiAvailable;
 
   private dialog = inject(MatDialog);
 
@@ -136,7 +136,7 @@ export class AiAssistantButtonComponent {
     return level === 'needs' || level === 'error' ? level : null;
   });
 
-  private introWanted = computed(() => this.available && this.welcomeSeen() && !this.tourService.active() && !this.introSeen() && this.cue()?.level !== 'running' && !this.panelService.open()
+  private introWanted = computed(() => this.available() && this.welcomeSeen() && !this.tourService.active() && !this.introSeen() && this.cue()?.level !== 'running' && !this.panelService.open()
     && !this.panelService.suppressed() && !!this.buttonRef());
 
   private introEffect = effect(() => {
@@ -151,10 +151,13 @@ export class AiAssistantButtonComponent {
     });
   });
 
-  constructor() {
-    if (this.available) {
-      this.chats.watchStatus();
+  private statusWatch = effect(() => {
+    if (this.available()) {
+      untracked(() => this.chats.watchStatus());
     }
+  });
+
+  constructor() {
     inject(Router).events.pipe(
       filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
       takeUntilDestroyed()
@@ -167,7 +170,7 @@ export class AiAssistantButtonComponent {
       }
     });
     const removeOpener = inject(AiSlashService).setOpener({
-      canOpen: () => this.available && !this.panelService.open() && !this.panelService.suppressed(),
+      canOpen: () => this.available() && !this.panelService.open() && !this.panelService.suppressed(),
       open: () => this.openChat()
     });
     inject(DestroyRef).onDestroy(() => {
