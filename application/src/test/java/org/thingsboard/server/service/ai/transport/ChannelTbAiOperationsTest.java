@@ -189,7 +189,7 @@ class ChannelTbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getError()).isEqualTo("The AI service is unavailable. Try again.");
         assertThat(server.received(ChannelProtocol.SOLUTION_INSTALL)).hasSize(1);
     }
 
@@ -239,7 +239,7 @@ class ChannelTbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getError()).isEqualTo("The AI service is unavailable. Try again.");
         assertThat(server.received(ChannelProtocol.SOLUTION_INSTALL)).hasSize(1);
         assertThat(server.connections.get()).isEqualTo(1);
     }

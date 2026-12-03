@@ -33,7 +33,7 @@ public class TbAiOperations {
             return channelOperations.execute(operation, context);
         } catch (TbAiChannelUnavailableException e) {
             log.warn("[{}][{}] AI channel unavailable for '{}': {}", context.tenantId(), context.userId(), operation.type(), e.getMessage());
-            return ChannelTbAiOperations.failure("Service unavailable");
+            return ChannelTbAiOperations.failure("The AI service is unavailable. Try again.");
         } catch (TbAiChannelRejectedException e) {
             return ChannelTbAiOperations.failure(e.getMessage());
         }

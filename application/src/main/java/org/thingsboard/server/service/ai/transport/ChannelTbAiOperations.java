@@ -52,7 +52,7 @@ class ChannelTbAiOperations {
             } catch (NotStartedException e) {
                 if (attempt >= 2) {
                     log.warn("AI channel operation '{}' was refused twice: {}", operation.type(), e.getMessage());
-                    return failure("Service unavailable");
+                    return failure("The AI service is unavailable. Try again.");
                 }
                 log.debug("AI channel operation '{}' was not started ({}), retrying on a new channel", operation.type(), e.getMessage());
                 fresh = true;
@@ -138,13 +138,13 @@ class ChannelTbAiOperations {
                 Thread.currentThread().interrupt();
                 return failure("Request interrupted");
             } catch (TimeoutException e) {
-                return failure("Request timed out");
+                return failure("The AI service did not answer in time. Try again.");
             } catch (ExecutionException e) {
                 if (e.getCause() instanceof NotStartedException notStarted) {
                     throw notStarted;
                 }
                 log.warn("AI channel operation '{}' failed: {}", operation.type(), ExceptionUtils.getRootCauseMessage(e));
-                return failure("Service unavailable");
+                return failure("The AI service is unavailable. Try again.");
             } finally {
                 finish();
             }

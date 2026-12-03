@@ -50,7 +50,7 @@ class TbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getError()).isEqualTo("The AI service is unavailable. Try again.");
     }
 
     @Test
