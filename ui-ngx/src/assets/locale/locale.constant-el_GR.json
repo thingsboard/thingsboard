@@ -6788,7 +6788,7 @@
     "enable-authenticator-sms-description": "Εισαγάγετε τον 6ψήφιο κωδικό που μόλις στείλαμε στο ",
     "enable-authenticator-email": "Ενεργοποίηση ελέγχου ταυτότητας email",
     "enable-authenticator-email-description": "Ένας κωδικός ασφαλείας στάλθηκε στη διεύθυνση email σας στο ",
-    "enter-key-manually": "ή εισαγάγετε χειροκίνητα αυτό το κλειδί 32 ψηφίων:",
+    "enter-key-manually": "ή εισαγάγετε χειροκίνητα αυτό το κλειδί 32 χαρακτήρων:",
     "continue": "Συνέχεια",
     "confirm": "Επιβεβαίωση",
     "authenticator-app-success": "Η εφαρμογή ελέγχου ταυτότητας ενεργοποιήθηκε με επιτυχία",

@@ -6788,7 +6788,7 @@
     "enable-authenticator-sms-description": "请输入我们刚发送到以下号码的 6 位验证码：",
     "enable-authenticator-email": "启用邮箱验证",
     "enable-authenticator-email-description": "安全码已发送到您的邮箱：",
-    "enter-key-manually": "或手动输入此 32 位密钥：",
+    "enter-key-manually": "或手动输入此 32 个字符的密钥：",
     "continue": "继续",
     "confirm": "确认",
     "authenticator-app-success": "身份验证器应用已成功启用",

@@ -6788,7 +6788,7 @@
     "enable-authenticator-sms-description": "次に送信した 6 桁のコードを入力してください: ",
     "enable-authenticator-email": "メール認証を有効化",
     "enable-authenticator-email-description": "セキュリティコードを次のメールアドレスに送信しました: ",
-    "enter-key-manually": "または、この 32 桁のキーを手動で入力してください:",
+    "enter-key-manually": "または、この 32 文字のキーを手動で入力してください:",
     "continue": "続行",
     "confirm": "確認",
     "authenticator-app-success": "認証アプリを有効化しました",

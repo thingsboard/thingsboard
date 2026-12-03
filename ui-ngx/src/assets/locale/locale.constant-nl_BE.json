@@ -6788,7 +6788,7 @@
         "enable-authenticator-sms-description": "Voer een 6-cijferige code in die we zojuist hebben verzonden naar ",
         "enable-authenticator-email": "E-mailauthenticator inschakelen",
         "enable-authenticator-email-description": "Er is een beveiligingscode verzonden naar je e-mailadres ",
-        "enter-key-manually": "of voer deze 32-cijferige sleutel handmatig in:",
+        "enter-key-manually": "of voer deze sleutel van 32 tekens handmatig in:",
         "continue": "Doorgaan",
         "confirm": "Bevestigen",
         "authenticator-app-success": "Authenticator-app succesvol ingeschakeld",

@@ -6788,7 +6788,7 @@
         "enable-authenticator-sms-description": "Introduïu el codi de 6 dígits que acabem d'enviar a ",
         "enable-authenticator-email": "Activa l'autenticador per correu electrònic",
         "enable-authenticator-email-description": "S'ha enviat un codi de seguretat a la vostra adreça de correu electrònic ",
-        "enter-key-manually": "o introduïu manualment aquesta clau de 32 dígits:",
+        "enter-key-manually": "o introduïu manualment aquesta clau de 32 caràcters:",
         "continue": "Continua",
         "confirm": "Confirma",
         "authenticator-app-success": "L'aplicació d'autenticació s'ha activat correctament",
