@@ -56,6 +56,7 @@ import {
   defaultHttpUploadOptions
 } from '@core/http/http-utils';
 import { RafService } from '@core/services/raf.service';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
 import { WidgetTypeId } from '@shared/models/id/widget-type-id';
 import { TenantId } from '@shared/models/id/tenant-id';
 import { WidgetLayout } from '@shared/models/dashboard.models';
@@ -177,8 +178,33 @@ export class WidgetContext {
     return this.widget.config;
   }
 
+  /**
+   * Widget settings with ${tbvar:name} placeholders resolved using the current environment variable values.
+   * The result is cached and rebuilt only when the raw settings object reference or the variables version changes,
+   * so repeated reads return the same object. The raw widget.config.settings object is never mutated:
+   * edit mode, settings dialogs and dashboard save keep using the raw settings with placeholders.
+   */
   get settings(): any {
-    return this.widget.config.settings;
+    const settings = this.widget.config.settings;
+    if (!this.dashboardVariablesService || !settings) {
+      return settings;
+    }
+    const version = this.dashboardVariablesService.version;
+    if (settings !== this.resolvedSettingsSource || version !== this.resolvedSettingsVersion) {
+      const resolved = this.dashboardVariablesService.resolve(settings);
+      this.resolvedSettingsSource = settings;
+      this.resolvedSettingsVersion = version;
+      this.resolvedSettingsValue = resolved.result;
+      this.unresolvedVariablesValue = Array.from(resolved.unknownNames);
+    }
+    return this.resolvedSettingsValue;
+  }
+
+  /**
+   * Names of variables referenced in widget settings that are not set on the current environment.
+   */
+  get unresolvedVariables(): string[] {
+    return this.settings && this.dashboardVariablesService ? this.unresolvedVariablesValue : [];
   }
 
   get units(): TbUnit {
@@ -247,6 +273,13 @@ export class WidgetContext {
 
   private changeDetectorValue: ChangeDetectorRef;
   private containerChangeDetectorValue: ChangeDetectorRef;
+
+  dashboardVariablesService?: DashboardVariablesService;
+
+  private resolvedSettingsSource: any;
+  private resolvedSettingsVersion = -1;
+  private resolvedSettingsValue: any;
+  private unresolvedVariablesValue: string[] = [];
 
   inited = false;
   destroyed = false;

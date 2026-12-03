@@ -120,6 +120,9 @@ import { IModulesMap } from '@modules/common/modules-map.models';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
 import { CompiledTbFunction, compileTbFunction, isNotEmptyTbFunction } from '@shared/models/js-function.models';
 import { HttpClient } from '@angular/common/http';
+import { DashboardVariablesService } from '@core/services/dashboard-variables.service';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { Operation, Resource } from '@shared/models/security.models';
 
 @Component({
     selector: 'tb-widget',
@@ -161,6 +164,9 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
   typeParameters: WidgetTypeParameters;
   widgetTypeInstance: WidgetTypeInstance;
   widgetErrorData: ExceptionData;
+  unresolvedVariables: string[] = [];
+  canManageVariables = false;
+  private variablesReady = false;
   loadingData: boolean;
   displayNoData = false;
   noDataDisplayMessageText: string;
@@ -218,7 +224,9 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
               private unitService: UnitService,
               private ngZone: NgZone,
               private cd: ChangeDetectorRef,
-              private http: HttpClient) {
+              private http: HttpClient,
+              private dashboardVariablesService: DashboardVariablesService,
+              private userPermissionsService: UserPermissionsService) {
     super(store);
     this.cssParser.testMode = false;
   }
@@ -245,6 +253,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.widgetContext.changeDetector = this.cd;
     this.widgetContext.ngZone = this.ngZone;
     this.widgetContext.store = this.store;
+    this.widgetContext.dashboardVariablesService = this.dashboardVariablesService;
     this.widgetContext.servicesMap = ServicesMap;
     this.widgetContext.isEdit = this.isEdit;
     this.widgetContext.isPreview = this.isPreview;
@@ -351,12 +360,27 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     this.subscriptionContext.widgetUtils = this.widgetContext.utils;
     this.subscriptionContext.getServerTimeDiff = this.dashboardService.getServerTimeDiff.bind(this.dashboardService);
 
-    this.widgetComponentService.getWidgetInfo(this.widget.typeFullFqn).subscribe({
+    this.canManageVariables = this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.WRITE) ||
+      this.userPermissionsService.hasGenericPermission(Resource.VARIABLE, Operation.CREATE);
+
+    this.rxSubscriptions.push(this.dashboardVariablesService.version$.subscribe(() => {
+      this.updateUnresolvedVariables();
+    }));
+
+    // Wait for variable values used in the widget settings (loaded when the dashboard is opened)
+    // before the widget is initialized, so the widget receives resolved settings from the start.
+    this.dashboardVariablesService.whenReady(this.widget.config.settings).pipe(
+      mergeMap(() => this.widgetComponentService.getWidgetInfo(this.widget.typeFullFqn))
+    ).subscribe({
       next: (widgetInfo) => {
+        this.variablesReady = true;
+        this.updateUnresolvedVariables();
         this.widgetInfo = widgetInfo;
         this.loadFromWidgetInfo();
       },
       error: (errorData) => {
+        this.variablesReady = true;
+        this.updateUnresolvedVariables();
         this.widgetInfo = errorData.widgetInfo;
         this.errorMessages = errorData.errorMessages;
         this.loadFromWidgetInfo();
@@ -793,6 +817,22 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
       this.dynamicWidgetComponentRef.destroy();
       this.dynamicWidgetComponentRef = null;
     }
+  }
+
+  private updateUnresolvedVariables() {
+    if (!this.variablesReady) {
+      return;
+    }
+    const unresolvedVariables = this.widgetContext?.unresolvedVariables ?? [];
+    if (unresolvedVariables.join(',') !== this.unresolvedVariables.join(',')) {
+      this.unresolvedVariables = unresolvedVariables;
+      this.detectChanges();
+    }
+  }
+
+  openVariables($event: Event) {
+    $event?.stopPropagation();
+    this.router.navigate(['/settings/variables']);
   }
 
   private handleWidgetException(e: any) {

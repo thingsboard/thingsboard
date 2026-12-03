@@ -59,4 +59,5 @@ export * from './white-labeling.service';
 export * from './widget.service';
 export * from './usage-info.service';
 export * from './secret-storage.service'
+export * from './variable.service'
 export * from './ai-model.service'

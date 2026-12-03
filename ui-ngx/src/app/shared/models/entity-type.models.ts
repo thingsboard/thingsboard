@@ -59,6 +59,7 @@ export enum EntityType {
   AGENT_APP_UNIT = 'AGENT_APP_UNIT',
   AGENT_APP_PROFILE = 'AGENT_APP_PROFILE',
   AGENT_BULK_ACTION = 'AGENT_BULK_ACTION',
+  VARIABLE = 'VARIABLE',
 }
 
 export enum AliasEntityType {
@@ -695,6 +696,18 @@ export const entityTypeTranslations = new Map<EntityType | AliasEntityType, Enti
         noEntities: 'secret-storage.no-found',
         search: 'secret-storage.search',
         selectedEntities: 'secret-storage.selected-fields'
+      }
+    ],
+    [
+      EntityType.VARIABLE,
+      {
+        type: 'entity.type-variable',
+        typePlural: 'entity.type-variables',
+        list: 'variable.list',
+        add: 'variable.add',
+        noEntities: 'variable.no-found',
+        search: 'variable.search',
+        selectedEntities: 'variable.selected-variables'
       }
     ],
     [

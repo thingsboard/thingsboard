@@ -1,0 +1,100 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<form [formGroup]="variableForm" (ngSubmit)="save()" style="min-width: 400px; width: 700px;">
+  <mat-toolbar color="primary">
+    <h2>{{ dialogTitle | translate }}</h2>
+    <span class="flex-1"></span>
+    <button mat-icon-button
+            (click)="cancel()"
+            type="button">
+      <mat-icon class="material-icons">close</mat-icon>
+    </button>
+  </mat-toolbar>
+  @if (isLoading$ | async) {
+    <mat-progress-bar color="warn" mode="indeterminate">
+    </mat-progress-bar>
+  } @else {
+    <div style="height: 4px;"></div>
+  }
+  <div mat-dialog-content>
+    <section class="tb-form-panel no-gap no-border no-padding">
+      <mat-form-field class="mat-block" appearance="outline">
+        <mat-label translate>variable.name</mat-label>
+        <input matInput required formControlName="name" type="text" autocomplete="off">
+        @if (placeholderValid) {
+          <tb-copy-button matSuffix
+                          miniButton="false"
+                          [copyText]="placeholder"
+                          tooltipText="{{ 'variable.copy-placeholder' | translate }}"
+                          tooltipPosition="above"
+                          icon="content_copy">
+          </tb-copy-button>
+        }
+        <mat-hint align="end">
+          {{ placeholderValid
+            ? ('variable.use-in-widget-settings' | translate) + ' ' + placeholder
+            : ('variable.name-hint' | translate) }}
+        </mat-hint>
+        @if (variableForm.get('name').hasError('required')) {
+          <mat-error>
+            {{ 'variable.name-required' | translate }}
+          </mat-error>
+        }
+        @if (variableForm.get('name').hasError('pattern')) {
+          <mat-error>
+            {{ 'variable.name-pattern' | translate }}
+          </mat-error>
+        }
+        @if (variableForm.get('name').hasError('maxlength')) {
+          <mat-error>
+            {{ 'variable.name-max-length' | translate }}
+          </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="mat-block" appearance="outline">
+        <mat-label translate>variable.value</mat-label>
+        <input #valueInput matInput formControlName="value" type="text" autocomplete="off" [maxlength]="valueMaxLength">
+        <mat-hint align="end">{{ valueInput.value?.length || 0 }}/{{ valueMaxLength }}</mat-hint>
+        @if (variableForm.get('value').hasError('maxlength')) {
+          <mat-error>
+            {{ 'variable.value-max-length' | translate: {max: valueMaxLength} }}
+          </mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field class="mat-block" appearance="outline">
+        <mat-label translate>variable.description</mat-label>
+        <textarea #descriptionInput matInput formControlName="description" cdkTextareaAutosize rows="2"
+                  [maxlength]="descriptionMaxLength"></textarea>
+        <mat-hint align="end">{{ descriptionInput.value?.length || 0 }}/{{ descriptionMaxLength }}</mat-hint>
+        @if (variableForm.get('description').hasError('maxlength')) {
+          <mat-error>
+            {{ 'variable.description-max-length' | translate: {max: descriptionMaxLength} }}
+          </mat-error>
+        }
+      </mat-form-field>
+    </section>
+    <div class="tb-form-hint tb-primary-fill flex items-center gap-2">
+      <mat-icon class="tb-mat-20">info</mat-icon>
+      <span>{{ 'variable.visibility-warning' | translate }}</span>
+    </div>
+  </div>
+  <div mat-dialog-actions class="flex items-center justify-end">
+    <button mat-button color="primary"
+            type="button"
+            [disabled]="(isLoading$ | async)"
+            (click)="cancel()" cdkFocusInitial>
+      {{ (readonly ? 'action.close' : 'action.cancel') | translate }}
+    </button>
+    @if (!readonly) {
+      <button mat-raised-button color="primary"
+              type="submit"
+              [disabled]="(isLoading$ | async) || variableForm.invalid || !variableForm.dirty">
+        {{ (isAdd ? 'action.add' : 'action.save') | translate }}
+      </button>
+    }
+  </div>
+</form>

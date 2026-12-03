@@ -15,6 +15,19 @@
   <span [innerHtml]="('Widget Error:<br/><br/>' + widgetErrorData.message) | safe:'html'"></span>
 </div>
 }
+@if (unresolvedVariables?.length && !widgetErrorData) {
+  <div class="tb-absolute-fill tb-widget-variables-not-set flex flex-col items-center justify-center gap-2">
+    <mat-icon class="tb-mat-20">warning</mat-icon>
+    @for (name of unresolvedVariables; track name) {
+      <span>{{ 'variable.widget-variable-not-set' | translate: {name} }}</span>
+    }
+    @if (canManageVariables) {
+      <button mat-stroked-button color="primary" type="button" (click)="openVariables($event)">
+        {{ 'variable.open-variables' | translate }}
+      </button>
+    }
+  </div>
+}
 @if (displayNoData) {
   <div class="tb-absolute-fill tb-widget-no-data">
     <span style="display: flex;"

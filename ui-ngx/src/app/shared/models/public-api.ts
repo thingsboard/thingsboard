@@ -69,5 +69,6 @@ export * from './regex.constants';
 export * from './report-component.models';
 export * from './report.models';
 export * from './secret-storage.models';
+export * from './variable.models';
 export * from './ai-model.models';
 export * from './password.models';

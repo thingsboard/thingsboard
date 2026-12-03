@@ -176,6 +176,7 @@ export enum MenuId {
   trendz_settings = 'trendz_settings',
   secrets = 'secrets',
   ai_models = 'ai_models',
+  variables = 'variables',
   iot_hub = 'iot_hub',
   ai_assistant = 'ai_assistant',
   reporting = 'reporting',
@@ -400,6 +401,17 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       path: '/settings/ai-models',
       icon: 'auto_awesome',
       outlinedIcon: 'auto_awesome'
+    }
+  ],
+  [
+    MenuId.variables,
+    {
+      id: MenuId.variables,
+      name: 'variable.variables',
+      type: 'link',
+      path: '/settings/variables',
+      icon: 'mdi:variable',
+      outlinedIcon: 'mdi:variable'
     }
   ],
   [
@@ -1905,6 +1917,11 @@ const menuFilters = new Map<MenuId, MenuFilter>([
             userPermissionsService.hasReadGenericPermission(Resource.AI_MODEL)
   ],
   [
+    MenuId.variables, (authState, userPermissionsService) =>
+            authState.authUser.authority === Authority.TENANT_ADMIN &&
+            userPermissionsService.hasReadGenericPermission(Resource.VARIABLE)
+  ],
+  [
     MenuId.trendz_settings, (authState) =>
             authState.authUser.authority === Authority.SYS_ADMIN
   ]
@@ -2169,7 +2186,8 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
               {id: MenuId.notification_settings},
               {id: MenuId.repository_settings},
               {id: MenuId.auto_commit_settings},
-              {id: MenuId.ai_models}
+              {id: MenuId.ai_models},
+              {id: MenuId.variables}
             ]
           },
           {id: MenuId.api_usage}
