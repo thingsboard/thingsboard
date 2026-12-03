@@ -68,6 +68,17 @@
             {{ (showUnchanged ? 'ai-assistant.review.hide-unchanged' : 'ai-assistant.review.unchanged') | translate: {count: unchanged.length} }}
           </button>
         }
+      } @else if (unchanged.length) {
+        <div class="k-diff">
+          <div class="k-diff-same">
+            @for (same of unchanged; track $index) {
+              <div class="k-diff-f">
+                <div class="k-diff-l">@if (same.labelCode) { <code>{{ same.label }}</code> } @else { {{ same.label }} }</div>
+                <div class="k-diff-v"><span class="k-diff-was">{{ same.value }}</span></div>
+              </div>
+            }
+          </div>
+        </div>
       }
       <div class="k-actions">
         <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
