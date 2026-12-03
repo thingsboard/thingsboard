@@ -44,5 +44,8 @@
       "node_modules/playwright-core/lib/server/chromium/appIcon.png",
       "../../node_modules/playwright-core/lib/webp_codec.wasm"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
