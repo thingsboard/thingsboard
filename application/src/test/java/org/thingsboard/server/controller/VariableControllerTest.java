@@ -8,6 +8,8 @@ import org.awaitility.Awaitility;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.thingsboard.server.cache.TbTransactionalCache;
+import org.thingsboard.server.cache.variable.VariableCacheKey;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.EntityType;
@@ -23,10 +25,13 @@ import org.thingsboard.server.common.data.page.SortOrder;
 import org.thingsboard.server.common.data.variable.Variable;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.variable.VariableDao;
+import org.thingsboard.server.dao.variable.VariableService;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +48,10 @@ public class VariableControllerTest extends AbstractControllerTest {
 
     @Autowired
     private VariableDao variableDao;
+    @Autowired
+    private VariableService variableService;
+    @Autowired
+    private TbTransactionalCache<VariableCacheKey, Variable> variableCache;
 
     @Before
     public void setUp() throws Exception {
@@ -53,7 +62,7 @@ public class VariableControllerTest extends AbstractControllerTest {
     public void testSaveFindUpdateDeleteVariable() throws Exception {
         PageData<Variable> pageData = doGetTypedWithPageLink("/api/variables?", PAGE_DATA_VARIABLE_TYPE_REF, new PageLink(10, 0));
         assertThat(pageData.getData()).isEmpty();
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEmpty();
+        assertThat(values("api.base-url")).isEmpty();
 
         Variable saved = doPost("/api/variable", constructVariable("api.base-url", "https://qa.example.com", "QA backend"), Variable.class);
         assertThat(saved.getId()).isNotNull();
@@ -74,22 +83,57 @@ public class VariableControllerTest extends AbstractControllerTest {
 
         pageData = doGetTypedWithPageLink("/api/variables?", PAGE_DATA_VARIABLE_TYPE_REF, new PageLink(10, 0));
         assertThat(pageData.getData()).containsExactly(saved);
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEqualTo(Map.of("api.base-url", "https://qa.example.com"));
+        assertThat(values("api.base-url")).isEqualTo(Map.of("api.base-url", "https://qa.example.com"));
 
-        // update: value, description and name, the values cache must be refreshed
+        // update: value and description, the cached value must be refreshed
         saved.setValue("https://prod.example.com");
         saved.setDescription(null);
-        saved.setName("api.url");
         Variable updated = doPost("/api/variable", saved, Variable.class);
         assertThat(updated.getId()).isEqualTo(saved.getId());
         assertThat(updated.getValue()).isEqualTo("https://prod.example.com");
         assertThat(updated.getDescription()).isNull();
         assertThat(doGet("/api/variable/" + saved.getId().getId(), Variable.class)).isEqualTo(updated);
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEqualTo(Map.of("api.url", "https://prod.example.com"));
+        assertThat(values("api.base-url")).isEqualTo(Map.of("api.base-url", "https://prod.example.com"));
 
         doDelete("/api/variable/" + saved.getId().getId()).andExpect(status().isOk());
         doGet("/api/variable/" + saved.getId().getId()).andExpect(status().isNotFound());
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEmpty();
+        assertThat(values("api.base-url")).isEmpty();
+    }
+
+    @Test
+    public void testRenameVariable_rejected() throws Exception {
+        Variable saved = doPost("/api/variable", constructVariable("api.base-url", "https://qa.example.com", null), Variable.class);
+        saved.setName("api.url");
+        doPost("/api/variable", saved)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", is("Variable name can't be changed!")));
+        assertThat(doGet("/api/variable/" + saved.getId().getId(), Variable.class).getName()).isEqualTo("api.base-url");
+    }
+
+    @Test
+    public void testGetVariableValues_byNames() throws Exception {
+        doPost("/api/variable", constructVariable("a", "1", null), Variable.class);
+        doPost("/api/variable", constructVariable("b", "2", null), Variable.class);
+
+        assertThat(doGetTyped("/api/variables/values?names=a,b,missing,Invalid", MAP_TYPE_REF)).isEqualTo(Map.of("a", "1", "b", "2"));
+        doGet("/api/variables/values").andExpect(status().isBadRequest());
+
+        String tooMany = IntStream.rangeClosed(0, VariableController.MAX_NAMES_PER_REQUEST).mapToObj(i -> "n" + i).collect(Collectors.joining(","));
+        doGet("/api/variables/values?names=" + tooMany)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("At most " + VariableController.MAX_NAMES_PER_REQUEST)));
+    }
+
+    @Test
+    public void testMissingName_cachedAndEvictedWhenCreated() throws Exception {
+        assertThat(values("late")).isEmpty();
+        // the miss is cached, so the next lookup doesn't hit the database...
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late"))).isNotNull();
+        assertThat(variableCache.get(new VariableCacheKey(tenantId, "late")).get()).isNull();
+
+        // ...and creating the variable evicts it
+        doPost("/api/variable", constructVariable("late", "here", null), Variable.class);
+        assertThat(values("late")).isEqualTo(Map.of("late", "here"));
     }
 
     @Test
@@ -121,20 +165,31 @@ public class VariableControllerTest extends AbstractControllerTest {
         assertThat(page.getData()).extracting(Variable::getName).containsExactly("site.0", "site.1");
         assertThat(page.hasNext()).isTrue();
 
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).hasSize(6).containsEntry("site.3", "v3").containsEntry("other", "x");
+        assertThat(values("site.3", "other")).isEqualTo(Map.of("site.3", "v3", "other", "x"));
     }
 
     @Test
-    public void testSaveVariable_nameValidation() throws Exception {
-        String invalidNameMsg = "Variable name is invalid";
-        for (String name : List.of("Upper", ".dot", "_under", "-dash", "0digit", "2", "has space", "a}", "a".repeat(256))) {
+    public void testSaveVariable_invalidNameRejected() throws Exception {
+        for (String name : List.of("Upper", ".dot", "_under", "-dash", "0digit", "2", "has space", "a}")) {
             doPost("/api/variable", constructVariable(name, "v", null))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.message", containsString(name.length() > 255 ? "name length must be equal or less than 255" : invalidNameMsg)));
+                    .andExpect(jsonPath("$.message", containsString("Variable name is invalid")));
         }
         doPost("/api/variable", constructVariable(null, "v", null))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("name must not be blank")));
+    }
+
+    @Test
+    public void testSaveVariable_tooLongNameRejectedByLengthCheck() throws Exception {
+        // the length check runs before the name pattern check, so a too long name reports its length
+        doPost("/api/variable", constructVariable("a".repeat(256), "v", null))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("name length must be equal or less than 255")));
+    }
+
+    @Test
+    public void testSaveVariable_valueAndDescriptionValidation() throws Exception {
         doPost("/api/variable", constructVariable("ok", null, null))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("value must not be null")));
@@ -144,9 +199,12 @@ public class VariableControllerTest extends AbstractControllerTest {
         doPost("/api/variable", constructVariable("ok", "v", "d".repeat(1025)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("description length must be equal or less than 1024")));
+    }
 
-        // boundary values are accepted, an empty value is a valid value
+    @Test
+    public void testSaveVariable_boundaryValuesAccepted() throws Exception {
         doPost("/api/variable", constructVariable("a".repeat(255), "x".repeat(10000), "d".repeat(1024)), Variable.class);
+        // an empty value is a valid value
         Variable empty = doPost("/api/variable", constructVariable("a0.a_b-c", "", null), Variable.class);
         assertThat(empty.getValue()).isEmpty();
     }
@@ -158,12 +216,6 @@ public class VariableControllerTest extends AbstractControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", is("Variable with such name already exists!")));
 
-        Variable second = doPost("/api/variable", constructVariable("dup2", "2", null), Variable.class);
-        second.setName("dup");
-        doPost("/api/variable", second)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", is("Variable with such name already exists!")));
-
         // saving under its own name is fine
         first.setValue("11");
         assertThat(doPost("/api/variable", first, Variable.class).getValue()).isEqualTo("11");
@@ -172,7 +224,7 @@ public class VariableControllerTest extends AbstractControllerTest {
         loginDifferentTenant();
         Variable otherTenant = doPost("/api/variable", constructVariable("dup", "other", null), Variable.class);
         assertThat(otherTenant.getTenantId()).isEqualTo(differentTenantId);
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEqualTo(Map.of("dup", "other"));
+        assertThat(values("dup")).isEqualTo(Map.of("dup", "other"));
     }
 
     @Test
@@ -193,7 +245,7 @@ public class VariableControllerTest extends AbstractControllerTest {
         doDelete("/api/variable/" + saved.getId().getId()).andExpect(status().isForbidden());
         saved.setValue("hijacked");
         doPost("/api/variable", saved).andExpect(status().isForbidden());
-        assertThat(doGetTyped("/api/variables/values", MAP_TYPE_REF)).isEmpty();
+        assertThat(values("private")).isEmpty();
         assertThat(doGetTypedWithPageLink("/api/variables?", PAGE_DATA_VARIABLE_TYPE_REF, new PageLink(10, 0)).getData()).isEmpty();
     }
 
@@ -203,14 +255,14 @@ public class VariableControllerTest extends AbstractControllerTest {
 
         loginCustomerUser();
         doGet("/api/variables?pageSize=10&page=0").andExpect(status().isForbidden());
-        doGet("/api/variables/values").andExpect(status().isForbidden());
+        doGet("/api/variables/values?names=managed").andExpect(status().isForbidden());
         doGet("/api/variable/" + saved.getId().getId()).andExpect(status().isForbidden());
         doPost("/api/variable", constructVariable("new", "v", null)).andExpect(status().isForbidden());
         doDelete("/api/variable/" + saved.getId().getId()).andExpect(status().isForbidden());
 
         loginSysAdmin();
         doGet("/api/variables?pageSize=10&page=0").andExpect(status().isForbidden());
-        doGet("/api/variables/values").andExpect(status().isForbidden());
+        doGet("/api/variables/values?names=managed").andExpect(status().isForbidden());
     }
 
     @Test
@@ -223,7 +275,7 @@ public class VariableControllerTest extends AbstractControllerTest {
 
         Dashboard dashboard = saveDashboard("Variables dashboard", null);
 
-        Map<String, String> values = doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables", MAP_TYPE_REF);
+        Map<String, String> values = doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables/values", MAP_TYPE_REF);
         assertThat(values).isEqualTo(Map.of(
                 "api.url", "https://qa.example.com",
                 "site", "QA",
@@ -233,19 +285,23 @@ public class VariableControllerTest extends AbstractControllerTest {
         Variable site = doGetTypedWithPageLink("/api/variables?", PAGE_DATA_VARIABLE_TYPE_REF, new PageLink(10, 0, "site")).getData().get(0);
         site.setValue("PROD");
         doPost("/api/variable", site, Variable.class);
-        assertThat(doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables", MAP_TYPE_REF)).containsEntry("site", "PROD");
+        assertThat(doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables/values", MAP_TYPE_REF)).containsEntry("site", "PROD");
+
+        // ...and a deleted variable disappears from the cached dashboard values
+        doDelete("/api/variable/" + site.getId().getId()).andExpect(status().isOk());
+        assertThat(doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables/values", MAP_TYPE_REF)).doesNotContainKey("site");
 
         // a dashboard without placeholders gets an empty object
         Dashboard plain = new Dashboard();
         plain.setTitle("Plain");
         plain = doPost("/api/dashboard", plain, Dashboard.class);
-        assertThat(doGetTyped("/api/dashboard/" + plain.getUuidId() + "/variables", MAP_TYPE_REF)).isEmpty();
+        assertThat(doGetTyped("/api/dashboard/" + plain.getUuidId() + "/variables/values", MAP_TYPE_REF)).isEmpty();
 
-        doGet("/api/dashboard/" + UUID.randomUUID() + "/variables").andExpect(status().isNotFound());
+        doGet("/api/dashboard/" + UUID.randomUUID() + "/variables/values").andExpect(status().isNotFound());
 
         // another tenant cannot read it
         loginDifferentTenant();
-        doGet("/api/dashboard/" + dashboard.getUuidId() + "/variables").andExpect(status().isForbidden());
+        doGet("/api/dashboard/" + dashboard.getUuidId() + "/variables/values").andExpect(status().isForbidden());
     }
 
     @Test
@@ -258,19 +314,19 @@ public class VariableControllerTest extends AbstractControllerTest {
         // the customer administrator can open the customer dashboard, so it gets the variables it references
         loginCustomerAdminUser();
         doGet("/api/dashboard/" + customerDashboard.getUuidId()).andExpect(status().isOk());
-        assertThat(doGetTyped("/api/dashboard/" + customerDashboard.getUuidId() + "/variables", MAP_TYPE_REF))
+        assertThat(doGetTyped("/api/dashboard/" + customerDashboard.getUuidId() + "/variables/values", MAP_TYPE_REF))
                 .isEqualTo(Map.of("site", "QA"));
         // ...but it cannot browse the variables directly
-        doGet("/api/variables/values").andExpect(status().isForbidden());
+        doGet("/api/variables/values?names=managed").andExpect(status().isForbidden());
 
         // no access to the dashboard means no access to its variables
         doGet("/api/dashboard/" + tenantDashboard.getUuidId()).andExpect(status().isForbidden());
-        doGet("/api/dashboard/" + tenantDashboard.getUuidId() + "/variables").andExpect(status().isForbidden());
+        doGet("/api/dashboard/" + tenantDashboard.getUuidId() + "/variables/values").andExpect(status().isForbidden());
 
         // a customer user without permission on dashboards
         loginCustomerUser();
         doGet("/api/dashboard/" + customerDashboard.getUuidId()).andExpect(status().isForbidden());
-        doGet("/api/dashboard/" + customerDashboard.getUuidId() + "/variables").andExpect(status().isForbidden());
+        doGet("/api/dashboard/" + customerDashboard.getUuidId() + "/variables/values").andExpect(status().isForbidden());
     }
 
     @Test
@@ -296,11 +352,11 @@ public class VariableControllerTest extends AbstractControllerTest {
         JsonNode tokens = doPost("/api/auth/login/public", JacksonUtil.toJsonNode("{\"publicId\": \"" + publicCustomerId + "\"}"), JsonNode.class);
         this.token = tokens.get("token").asText();
 
-        assertThat(doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables", MAP_TYPE_REF))
+        assertThat(doGetTyped("/api/dashboard/" + dashboard.getUuidId() + "/variables/values", MAP_TYPE_REF))
                 .isEqualTo(Map.of("site", "QA", "api.url", "https://qa.example.com"));
-        doGet("/api/dashboard/" + privateDashboard.getUuidId() + "/variables").andExpect(status().isForbidden());
+        doGet("/api/dashboard/" + privateDashboard.getUuidId() + "/variables/values").andExpect(status().isForbidden());
         // the public user cannot browse variables directly
-        doGet("/api/variables/values").andExpect(status().isForbidden());
+        doGet("/api/variables/values?names=managed").andExpect(status().isForbidden());
         doGet("/api/variables?pageSize=10&page=0").andExpect(status().isForbidden());
     }
 
@@ -310,12 +366,18 @@ public class VariableControllerTest extends AbstractControllerTest {
         Variable saved = doPost("/api/variable", constructVariable("doomed", "v", null), Variable.class);
         TenantId otherTenantId = differentTenantId;
         assertThat(variableDao.findById(otherTenantId, saved.getId().getId())).isNotNull();
+        // load the value into the cache
+        assertThat(variableService.findValuesByNames(otherTenantId, List.of("doomed"))).isEqualTo(Map.of("doomed", "v"));
+        VariableCacheKey cacheKey = new VariableCacheKey(otherTenantId, "doomed");
+        assertThat(variableCache.get(cacheKey)).isNotNull();
 
         deleteDifferentTenant();
 
         Awaitility.await().atMost(30, TimeUnit.SECONDS)
                 .until(() -> variableDao.findById(otherTenantId, saved.getId().getId()) == null);
-        assertThat(variableDao.findAllByTenantId(otherTenantId)).isEmpty();
+        assertThat(variableDao.findNamesByTenantId(otherTenantId)).isEmpty();
+        // the cached value is evicted with the tenant
+        assertThat(variableCache.get(cacheKey)).isNull();
     }
 
     private Dashboard saveDashboard(String title, CustomerId customerId) {
@@ -348,6 +410,10 @@ public class VariableControllerTest extends AbstractControllerTest {
                 }
                 """));
         return doPost("/api/dashboard", dashboard, Dashboard.class);
+    }
+
+    private Map<String, String> values(String... names) throws Exception {
+        return doGetTyped("/api/variables/values?names=" + String.join(",", names), MAP_TYPE_REF);
     }
 
     private static Variable constructVariable(String name, String value, String description) {

@@ -4,6 +4,8 @@ package org.thingsboard.server.cache.variable;
 
 import org.thingsboard.server.common.data.id.TenantId;
 
-public record VariableCacheEvictEvent(TenantId tenantId) {
+import java.util.Collection;
+
+public record VariableCacheEvictEvent(TenantId tenantId, Collection<String> names) {
 
 }

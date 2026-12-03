@@ -15,9 +15,14 @@ import java.util.regex.Pattern;
  */
 public final class VariablePlaceholders {
 
-    public static final String NAME_REGEX = "^[a-z][a-z0-9._-]{0,254}$";
-    public static final Pattern NAME_PATTERN = Pattern.compile(NAME_REGEX);
-    public static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\$\\{tbvar:([a-z][a-z0-9._-]*)}");
+    public static final int NAME_MAX_LENGTH = 255;
+    // The name grammar, defined once here and once in ui-ngx variable.models.ts: a lowercase latin letter, then lowercase
+    // latin letters, digits, '.', '_' or '-'.
+    private static final String NAME_FIRST_CHAR = "[a-z]";
+    private static final String NAME_NEXT_CHAR = "[a-z0-9._-]";
+
+    public static final Pattern NAME_PATTERN = Pattern.compile("^" + NAME_FIRST_CHAR + NAME_NEXT_CHAR + "{0," + (NAME_MAX_LENGTH - 1) + "}$");
+    public static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("\\$\\{tbvar:(" + NAME_FIRST_CHAR + NAME_NEXT_CHAR + "*)}");
 
     private static final String WIDGETS = "widgets";
     private static final String CONFIG = "config";

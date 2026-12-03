@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.server.common.data.Dashboard;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.VariableId;
@@ -34,8 +35,10 @@ import org.thingsboard.server.service.entitiy.variable.TbVariableService;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import static org.thingsboard.server.controller.ControllerConstants.DASHBOARD_ID_PARAM_DESCRIPTION;
+import static org.thingsboard.server.controller.DashboardController.DASHBOARD_ID;
 import static org.thingsboard.server.controller.ControllerConstants.NEW_LINE;
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_DATA_PARAMETERS;
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_NUMBER_DESCRIPTION;
@@ -55,7 +58,7 @@ import static org.thingsboard.server.controller.ControllerConstants.VARIABLE_TEX
 public class VariableController extends BaseController {
 
     public static final String VARIABLE_ID = "variableId";
-    public static final String DASHBOARD_ID = "dashboardId";
+    static final int MAX_NAMES_PER_REQUEST = 100;
     private static final String VARIABLE_ID_PARAM_DESCRIPTION = "A string value representing the variable id. For example, '784f394c-42b6-435a-983c-b7beff2784f9'";
 
     private final TbVariableService tbVariableService;
@@ -120,12 +123,20 @@ public class VariableController extends BaseController {
     }
 
     @ApiOperation(value = "Get Tenant Variable values (getVariableValues)",
-            notes = "Returns the values of all variables owned by tenant as a JSON object, keyed by variable name." + TENANT_AUTHORITY_PARAGRAPH)
+            notes = "Returns the values of the requested variables owned by tenant as a JSON object, keyed by variable name. " +
+                    "Names of non-existing variables and invalid names are left out. At most " + MAX_NAMES_PER_REQUEST +
+                    " names per request." + TENANT_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
-    @GetMapping(value = "/variables/values")
-    public Map<String, String> getVariableValues() throws ThingsboardException {
+    @GetMapping(value = "/variables/values", params = {"names"})
+    public Map<String, String> getVariableValues(@Parameter(description = "Comma-separated list of variable names.", required = true)
+                                                 @RequestParam("names") Set<String> names) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.VARIABLE, Operation.READ);
-        return new TreeMap<>(variableService.findValuesByTenantId(getTenantId()));
+        if (names.size() > MAX_NAMES_PER_REQUEST) {
+            throw new ThingsboardException("At most " + MAX_NAMES_PER_REQUEST + " variable names can be requested at once!",
+                    ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        Set<String> validNames = names.stream().filter(VariablePlaceholders::isValidName).collect(Collectors.toSet());
+        return new TreeMap<>(variableService.findValuesByNames(getTenantId(), validNames));
     }
 
     @ApiOperation(value = "Get Dashboard Variable values (getDashboardVariableValues)",
@@ -133,26 +144,22 @@ public class VariableController extends BaseController {
                     "with '${tbvar:name}' placeholders, as a JSON object keyed by variable name. " +
                     "Placeholders outside of widget settings and names of non-existing variables are ignored. " +
                     "Requires only read access to the dashboard, so it is available to every user able to open it, " +
-                    "including public dashboard viewers." + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH)
+                    "including public dashboard viewers. " +
+                    "Variable values are not secret: a user who can edit any dashboard of the tenant, including a " +
+                    "customer-owned one, can add a placeholder for any variable name to its widget settings and read " +
+                    "that value. Store passwords, tokens and keys in Secret storage instead." + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
-    @GetMapping(value = "/dashboard/{dashboardId}/variables")
+    @GetMapping(value = "/dashboard/{dashboardId}/variables/values")
     public Map<String, String> getDashboardVariableValues(@Parameter(description = DASHBOARD_ID_PARAM_DESCRIPTION, required = true)
                                                           @PathVariable(DASHBOARD_ID) String strDashboardId) throws ThingsboardException {
         checkParameter(DASHBOARD_ID, strDashboardId);
         // Deliberately no Resource.VARIABLE check: whoever may open the dashboard may see the values it references.
         Dashboard dashboard = checkDashboardId(new DashboardId(toUUID(strDashboardId)), Operation.READ);
-        Map<String, String> result = new TreeMap<>();
         Set<String> names = VariablePlaceholders.findInWidgetSettings(dashboard.getConfiguration());
-        if (!names.isEmpty()) {
-            Map<String, String> values = variableService.findValuesByTenantId(dashboard.getTenantId());
-            for (String name : names) {
-                String value = values.get(name);
-                if (value != null) {
-                    result.put(name, value);
-                }
-            }
+        if (names.isEmpty()) {
+            return Map.of();
         }
-        return result;
+        return new TreeMap<>(variableService.findValuesByNames(dashboard.getTenantId(), names));
     }
 
 }

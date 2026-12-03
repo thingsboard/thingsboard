@@ -24,7 +24,7 @@ public class VariableDataValidator extends DataValidator<Variable> {
         }
         if (!VariablePlaceholders.isValidName(variable.getName())) {
             throw new DataValidationException("Variable name is invalid. It must start with a lowercase latin letter " +
-                    "and contain only lowercase latin letters, digits, '.', '_' or '-' (up to 255 characters).");
+                    "and contain only lowercase latin letters, digits, '.', '_' or '-' (up to " + VariablePlaceholders.NAME_MAX_LENGTH + " characters).");
         }
         Variable existing = variableDao.findByTenantIdAndName(tenantId, variable.getName());
         if (existing != null && !existing.getId().equals(variable.getId())) {
@@ -40,6 +40,10 @@ public class VariableDataValidator extends DataValidator<Variable> {
         }
         if (!old.getTenantId().equals(variable.getTenantId())) {
             throw new DataValidationException("Can't update variable of another tenant!");
+        }
+        if (!old.getName().equals(variable.getName())) {
+            // Dashboards reference the variable by name, so a rename would silently break every placeholder.
+            throw new DataValidationException("Variable name can't be changed!");
         }
         return old;
     }

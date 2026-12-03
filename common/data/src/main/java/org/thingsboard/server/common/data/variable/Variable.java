@@ -40,7 +40,7 @@ public class Variable extends BaseData<VariableId> implements TenantEntity, HasN
 
     @NoXss
     @NotBlank
-    @Length(fieldName = "name")
+    @Length(fieldName = "name", max = VariablePlaceholders.NAME_MAX_LENGTH)
     @Schema(description = "Variable name. Must start with a lowercase latin letter and contain only lowercase latin letters, " +
             "digits, '.', '_' or '-'. Unique in the scope of the tenant.",
             requiredMode = Schema.RequiredMode.REQUIRED, example = "api.base-url")

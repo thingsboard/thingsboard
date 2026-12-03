@@ -9,6 +9,7 @@ import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.variable.Variable;
 import org.thingsboard.server.dao.entity.EntityDaoService;
 
+import java.util.Collection;
 import java.util.Map;
 
 public interface VariableService extends EntityDaoService {
@@ -19,14 +20,12 @@ public interface VariableService extends EntityDaoService {
 
     Variable findVariableById(TenantId tenantId, VariableId variableId);
 
-    Variable findVariableByTenantIdAndName(TenantId tenantId, String name);
-
     PageData<Variable> findVariablesByTenantId(TenantId tenantId, PageLink pageLink);
 
     /**
-     * Returns the values of all variables of the tenant, keyed by variable name. Served from the per-tenant variables
-     * cache. The returned map is read-only.
+     * Returns the values of the given variables of the tenant, keyed by variable name. Names of non-existing variables
+     * are left out. Each name is served from the variables cache, which also remembers names that don't exist.
      */
-    Map<String, String> findValuesByTenantId(TenantId tenantId);
+    Map<String, String> findValuesByNames(TenantId tenantId, Collection<String> names);
 
 }

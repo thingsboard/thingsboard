@@ -34,8 +34,8 @@ public class JpaVariableDao extends JpaAbstractDao<VariableEntity, Variable> imp
     }
 
     @Override
-    public List<Variable> findAllByTenantId(TenantId tenantId) {
-        return DaoUtil.convertDataList(variableRepository.findAllByTenantId(tenantId.getId()));
+    public List<String> findNamesByTenantId(TenantId tenantId) {
+        return variableRepository.findNamesByTenantId(tenantId.getId());
     }
 
     @Override

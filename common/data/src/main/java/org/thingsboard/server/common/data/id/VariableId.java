@@ -21,10 +21,6 @@ public class VariableId extends UUIDBased implements EntityId {
         super(id);
     }
 
-    public static VariableId fromString(String variableId) {
-        return new VariableId(UUID.fromString(variableId));
-    }
-
     @Override
     @Schema(requiredMode = Schema.RequiredMode.REQUIRED, accessMode = Schema.AccessMode.READ_ONLY, description = "string", example = "VARIABLE", allowableValues = "VARIABLE")
     public EntityType getEntityType() {

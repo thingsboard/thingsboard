@@ -22,7 +22,8 @@ public interface VariableRepository extends JpaRepository<VariableEntity, UUID> 
                                         @Param("searchText") String searchText,
                                         Pageable pageable);
 
-    List<VariableEntity> findAllByTenantId(UUID tenantId);
+    @Query("SELECT v.name FROM VariableEntity v WHERE v.tenantId = :tenantId")
+    List<String> findNamesByTenantId(@Param("tenantId") UUID tenantId);
 
     VariableEntity findByTenantIdAndName(UUID tenantId, String name);
 

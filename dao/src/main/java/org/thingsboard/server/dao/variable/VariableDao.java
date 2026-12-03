@@ -14,7 +14,7 @@ public interface VariableDao extends Dao<Variable> {
 
     PageData<Variable> findByTenantId(TenantId tenantId, PageLink pageLink);
 
-    List<Variable> findAllByTenantId(TenantId tenantId);
+    List<String> findNamesByTenantId(TenantId tenantId);
 
     Variable findByTenantIdAndName(TenantId tenantId, String name);
 
