@@ -29,8 +29,10 @@
   <mat-drawer-content>
     <div class="mat-padding tb-entity-table tb-absolute-fill">
       <div class="tb-entity-table-content tb-outlined-border flex flex-col">
-        <mat-toolbar class="mat-mdc-table-toolbar" [class.!hidden]="textSearchMode || !dataSource.selection.isEmpty()">
-          <div class="mat-toolbar-tools">
+        <mat-toolbar class="mat-mdc-table-toolbar" [class.!hidden]="textSearchMode || !dataSource.selection.isEmpty()"
+                     [class.!h-auto]="timewindowInHeader" [class.!min-h-16]="timewindowInHeader">
+          <div class="mat-toolbar-tools" [class.!h-auto]="timewindowInHeader" [class.!min-h-16]="timewindowInHeader"
+               [class.!py-1.5]="timewindowInHeader">
             <div class="title-container flex flex-row items-center justify-start xs:flex-col xs:items-start xs:justify-center">
               @if (entitiesTableConfig.displayBackButton()) {
                 <button mat-icon-button
