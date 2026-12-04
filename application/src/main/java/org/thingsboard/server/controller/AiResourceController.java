@@ -4,7 +4,6 @@ package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,7 +25,6 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ai.resource.AiResourceService;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
-import java.time.Duration;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -64,7 +62,6 @@ class AiResourceController extends BaseController {
                 .contentType(MediaType.parseMediaType(content.mediaType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, toContentDisposition(content.name()))
                 .header("X-Content-Type-Options", "nosniff")
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate())
                 .body(content.data());
     }
 
