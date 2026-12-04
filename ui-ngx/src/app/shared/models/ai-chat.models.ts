@@ -40,6 +40,7 @@ export interface ChatInfo extends ChatConfiguration {
   pinned?: boolean;
   pinnedTime?: number;
   prompt?: string;
+  prompts?: string[];
   status?: ChatStatus;
   statusReason?: string;
   updatedTime?: number;

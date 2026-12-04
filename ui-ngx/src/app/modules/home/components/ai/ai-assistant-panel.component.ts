@@ -237,7 +237,8 @@ export class AiAssistantPanelComponent {
     this.resizing.set(true);
     const grip = event.target as HTMLElement;
     const host = this.elementRef.nativeElement as HTMLElement;
-    const root = document.documentElement;
+    const page = host.parentElement?.querySelector<HTMLElement>('.tb-site-main.openAiAssistant') ?? null;
+    const pageFollows = !!page && parseFloat(getComputedStyle(page).marginRight) > 0;
     const startX = event.clientX;
     const startWidth = this.width();
     this.room.set(host.parentElement?.clientWidth ?? window.innerWidth);
@@ -250,7 +251,9 @@ export class AiAssistantPanelComponent {
     const reflowPage = () => {
       pageTimer = undefined;
       pageAt = performance.now();
-      root.style.setProperty('--tb-ai-panel-w', current + 'px');
+      if (pageFollows) {
+        page.style.marginRight = current + 'px';
+      }
     };
     const paint = () => {
       frame = 0;
@@ -261,6 +264,7 @@ export class AiAssistantPanelComponent {
     };
     grip.setPointerCapture(event.pointerId);
     document.body.classList.add('tb-ai-resizing');
+    host.classList.add('resizing');
     this.zone.runOutsideAngular(() => {
       const move = (e: PointerEvent) => {
         const wanted = startWidth + (startX - e.clientX);
@@ -281,8 +285,11 @@ export class AiAssistantPanelComponent {
         cancelAnimationFrame(frame);
         clearTimeout(pageTimer);
         document.body.classList.remove('tb-ai-resizing');
-        host.classList.remove('closing');
+        host.classList.remove('closing', 'resizing');
         host.style.width = '';
+        if (page) {
+          page.style.marginRight = '';
+        }
         this.zone.run(() => {
           this.resizing.set(false);
           if (closing) {
