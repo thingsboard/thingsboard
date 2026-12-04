@@ -17,6 +17,9 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.ChatOperationRequest;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.service.ai.TbAiService;
 import org.thingsboard.server.service.ai.transport.TbAiTransport;
 import org.thingsboard.server.service.ai.transport.TbAiTurnContext;
@@ -53,23 +56,25 @@ class DefaultAiChatServiceTest {
     TbAiOperations operations;
     @Mock
     TbAiTransport tbAiTransport;
+    @Mock
+    RateLimitService rateLimitService;
 
     DefaultAiChatService service;
 
     @BeforeEach
     void setUp() {
-        service = new DefaultAiChatService(tbAiService, tbAiTransport, operations);
+        service = new DefaultAiChatService(tbAiService, tbAiTransport, operations, rateLimitService);
         lenient().when(operations.execute(any(TbAiOperation.class), any(SecurityUser.class), any(TbAiClient.TokenProvider.class)))
                 .thenReturn(tbAiResponse);
     }
 
     @Test
-    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenCreateChatCalled() {
+    void shouldProcessWithCreditCheckAndDelegateToClient_whenCreateChatCalled() {
         // GIVEN
         JsonNode request = createChatRequest("New chat");
         UUID chatId = UUID.randomUUID();
         JsonNode expectedResponse = TextNode.valueOf(chatId.toString());
-        given(tbAiService.process(any(), same(user), eq(false))).willReturn(expectedResponse);
+        given(tbAiService.process(any(), same(user), eq(true))).willReturn(expectedResponse);
 
         // WHEN
         JsonNode result = service.createChat(request, user);
@@ -77,7 +82,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(true).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_CREATE.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(null, request), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -94,7 +99,7 @@ class DefaultAiChatServiceTest {
         service.updateChat(chatId, request, user);
 
         // THEN
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_UPDATE.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, request), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -113,7 +118,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_LIST.equals(operation.type())
                 && Objects.equals(null, operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -132,7 +137,7 @@ class DefaultAiChatServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_MESSAGES.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, JacksonUtil.newObjectNode().put("toolCards", true)), operation.payload())),
                 same(user), same(tokenProvider));
@@ -149,8 +154,24 @@ class DefaultAiChatServiceTest {
         service.deleteChat(chatId, user);
 
         // THEN
-        assertThat(captureProcessCall().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_DELETE.equals(operation.type())
+                && Objects.equals(new ChatOperationRequest(chatId, null), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStopChatCalled() {
+        // GIVEN
+        UUID chatId = UUID.randomUUID();
+        given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
+
+        // WHEN
+        service.stopChat(chatId, user);
+
+        // THEN
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
+        then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_STOP.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, null), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
     }
@@ -166,6 +187,9 @@ class DefaultAiChatServiceTest {
                 .event("assistantMessage")
                 .data("{\"message\":\"ok\"}")
                 .build());
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        given(user.getTenantId()).willReturn(tenantId);
+        given(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).willReturn(true);
         given(tbAiService.processStream(eq(chatId), any(), same(user), any(TbAiTurnLink.class), eq(true))).willReturn(expectedStream);
         var clientOrigin = "https://tb.example.com";
         var expectedContext = new TbAiTurnContext(user, tbAccessToken, acceptLanguage, tokenProvider, clientOrigin);
@@ -182,6 +206,26 @@ class DefaultAiChatServiceTest {
         then(tbAiTransport).should().sendChatMessage(eq(chatId), same(request), eq(expectedContext), same(call.link()));
         then(tbAiTransport).shouldHaveNoMoreInteractions();
         then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldAnswerWithRateLimitedError_whenTenantExceedsAiChatRequestsLimit() {
+        // GIVEN
+        UUID chatId = UUID.randomUUID();
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        given(user.getTenantId()).willReturn(tenantId);
+        given(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).willReturn(false);
+
+        // WHEN
+        var events = service.sendChatMessage(chatId, sendMessageBody("And how many assets?", "DEVICE_LIST"),
+                "tb-access-token", "en-US", "https://tb.example.com", user).collectList().block();
+
+        // THEN
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0).event()).isEqualTo("error");
+        assertThat(events.get(0).data()).isEqualTo("{\"message\":\"Rate limit exceeded\",\"code\":\"RATE_LIMITED\"}");
+        then(tbAiService).shouldHaveNoInteractions();
+        then(tbAiTransport).shouldHaveNoInteractions();
     }
 
     @Test
@@ -211,9 +255,9 @@ class DefaultAiChatServiceTest {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private TbAiService.TbAiCall<TbAiClient.TbAiResponse> captureProcessCall() {
+    private TbAiService.TbAiCall<TbAiClient.TbAiResponse> captureProcessCall(boolean checkCredits) {
         ArgumentCaptor<TbAiService.TbAiCall> callCaptor = ArgumentCaptor.forClass(TbAiService.TbAiCall.class);
-        then(tbAiService).should().process(callCaptor.capture(), same(user), eq(false));
+        then(tbAiService).should().process(callCaptor.capture(), same(user), eq(checkCredits));
         return callCaptor.getValue();
     }
 

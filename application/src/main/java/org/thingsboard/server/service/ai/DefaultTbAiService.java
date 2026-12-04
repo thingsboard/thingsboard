@@ -17,6 +17,7 @@ import org.thingsboard.server.common.data.ApiUsageRecordKey;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
+import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
@@ -152,9 +153,9 @@ class DefaultTbAiService implements TbAiService {
 
     private static String toUserFriendlyMessage(Throwable e) {
         if (e instanceof TimeoutException) {
-            return "Request timed out";
+            return TbAiOperations.TIMED_OUT_MESSAGE;
         } else if (e instanceof TbAiChannelUnavailableException) {
-            return "Service unavailable";
+            return TbAiOperations.UNAVAILABLE_MESSAGE;
         } else if (e instanceof TbAiChannelRejectedException || e instanceof ThingsboardRuntimeException) {
             return e.getMessage();
         }
@@ -176,13 +177,15 @@ class DefaultTbAiService implements TbAiService {
             case 404 -> ThingsboardErrorCode.ITEM_NOT_FOUND;
             case 409 -> ThingsboardErrorCode.VERSION_CONFLICT;
             case 429 -> ThingsboardErrorCode.TOO_MANY_REQUESTS;
+            case 401, 403 -> ThingsboardErrorCode.PERMISSION_DENIED;
+            case 502, 503, 504 -> ThingsboardErrorCode.SERVICE_UNAVAILABLE;
             default -> ThingsboardErrorCode.GENERAL;
         };
     }
 
     private void checkApiUsage(SecurityUser user) {
         if (!apiUsageStateService.getApiUsageState(user.getTenantId()).isAiEnabled()) {
-            throw new ThingsboardRuntimeException("Out of AI credits", ThingsboardErrorCode.TOO_MANY_REQUESTS);
+            throw new AiCreditsExceededException(AiCreditsExceededException.TENANT_LIMIT);
         }
     }
 
