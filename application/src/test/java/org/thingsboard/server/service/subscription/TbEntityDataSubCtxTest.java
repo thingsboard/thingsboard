@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import org.apache.commons.lang3.RandomStringUtils;
@@ -32,10 +33,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 public class TbEntityDataSubCtxTest {
@@ -57,7 +60,7 @@ public class TbEntityDataSubCtxTest {
 
     @BeforeEach
     public void setUp() {
-        when(webSocketSessionRef.getSessionId()).thenReturn(sessionId);
+        lenient().when(webSocketSessionRef.getSessionId()).thenReturn(sessionId);
         subCtx = new TbEntityDataSubCtx(serviceId, webSocketService, mock(), mock(), mock(), mock(), webSocketSessionRef, cmdId, maxEntitiesPerDataSubscription);
 
         Map<Integer, EntityId> subToEntityIdMap = new HashMap<>();
@@ -112,6 +115,66 @@ public class TbEntityDataSubCtxTest {
         assertThat(entityDataUpdate.getData()).isNull();
         assertThat(entityDataUpdate.getUpdate()).isEqualTo(expected);
         assertThat(entityDataUpdate.getAllowedEntities()).isEqualTo(maxEntitiesPerDataSubscription);
+    }
+
+    @Test
+    public void shouldSendOnlyChangedEntity_whenEntityFieldValueChanged() {
+        DeviceId otherId = new DeviceId(UUID.randomUUID());
+        setCurrentData(entityWithFields(deviceId, "name", "Thermostat"), entityWithFields(otherId, "name", "Pump"));
+        Map<String, TsValue> changedFields = Map.of("name", new TsValue(2L, "Thermostat 2"));
+
+        subCtx.onSameEntities(Map.of(
+                deviceId, new EntityData(deviceId, false, false, Map.of(EntityKeyType.ENTITY_FIELD, changedFields), null),
+                otherId, entityWithFields(otherId, "name", "Pump")));
+
+        ArgumentCaptor<CmdUpdate> cmdUpdateCaptor = ArgumentCaptor.forClass(CmdUpdate.class);
+        then(webSocketService).should().sendUpdate(eq(sessionId), cmdUpdateCaptor.capture());
+        EntityDataUpdate update = (EntityDataUpdate) cmdUpdateCaptor.getValue();
+        assertThat(update.getCmdId()).isEqualTo(cmdId);
+        assertThat(update.getData()).isNull();
+        assertThat(update.getUpdate()).singleElement().satisfies(entityData -> {
+            assertThat(entityData.getEntityId()).isEqualTo(deviceId);
+            assertThat(entityData.getLatest()).isEqualTo(Map.of(EntityKeyType.ENTITY_FIELD, changedFields));
+        });
+        assertThat(currentFields(deviceId)).isEqualTo(changedFields);
+    }
+
+    @Test
+    public void shouldSendNothing_whenEntityFieldValuesUnchanged() {
+        setCurrentData(entityWithFields(deviceId, "name", "Thermostat"));
+
+        subCtx.onSameEntities(Map.of(deviceId, entityWithFields(deviceId, "name", "Thermostat")));
+
+        then(webSocketService).should(never()).sendUpdate(any(), any());
+    }
+
+    @Test
+    public void shouldSkipEntity_whenFreshEntityFieldsMissingOrEmpty() {
+        DeviceId otherId = new DeviceId(UUID.randomUUID());
+        setCurrentData(entityWithFields(deviceId, "name", "Thermostat"), entityWithFields(otherId, "name", "Pump"));
+
+        subCtx.onSameEntities(Map.of(otherId, new EntityData(otherId, false, false, new HashMap<>(Map.of(EntityKeyType.ENTITY_FIELD, Map.of())), null)));
+
+        then(webSocketService).should(never()).sendUpdate(any(), any());
+        assertThat(currentFields(deviceId)).containsOnlyKeys("name");
+        assertThat(currentFields(otherId)).containsOnlyKeys("name");
+    }
+
+    private void setCurrentData(EntityData... entities) {
+        ReflectionTestUtils.setField(subCtx, "data", new PageData<>(List.of(entities), 1, entities.length, false));
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, TsValue> currentFields(EntityId entityId) {
+        PageData<EntityData> data = (PageData<EntityData>) ReflectionTestUtils.getField(subCtx, "data");
+        return data.getData().stream().filter(entityData -> entityData.getEntityId().equals(entityId))
+                .findFirst().orElseThrow().getLatest().get(EntityKeyType.ENTITY_FIELD);
+    }
+
+    private static EntityData entityWithFields(EntityId entityId, String key, String value) {
+        Map<EntityKeyType, Map<String, TsValue>> latest = new HashMap<>();
+        latest.put(EntityKeyType.ENTITY_FIELD, new HashMap<>(Map.of(key, new TsValue(1L, value))));
+        return new EntityData(entityId, false, false, latest, null);
     }
 
 }

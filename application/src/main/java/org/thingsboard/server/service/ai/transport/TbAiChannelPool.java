@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.ai.transport;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.exceptions.JWTDecodeException;
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakeException;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.TbAiChannelClient;
+import org.thingsboard.ai.common.client.TbAiClaims;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiHeaders;
 import org.thingsboard.common.util.ThingsBoardThreadFactory;
@@ -120,11 +123,17 @@ class TbAiChannelPool {
         PoolKey key = new PoolKey(context.tenantId(), context.userId());
         CompletableFuture<TbAiPooledConnection> pending = null;
         if (!fresh) {
+            String limits = limitsOf(currentToken(context));
             Group group = groups.computeIfAbsent(key, k -> new Group());
             synchronized (group) {
                 long now = nanoClock.getAsLong();
                 for (int i = group.connections.size() - 1; i >= 0; i--) {
                     TbAiPooledConnection connection = group.connections.get(i);
+                    if (connection.isStaleFor(limits)) {
+                        log.debug("[{}] Retiring an AI channel opened with other limits", key);
+                        connection.retire();
+                        continue;
+                    }
                     if (connection.tryReserve(now)) {
                         return CompletableFuture.completedFuture(connection);
                     }
@@ -185,7 +194,9 @@ class TbAiChannelPool {
     private CompletableFuture<TbAiPooledConnection> connect(TbAiTurnContext context, PoolKey key, boolean pooled) {
         var connection = new TbAiPooledConnection(key, context.clientOrigin(), pooled,
                 maxOperationsPerConnection, channelClient.codec(), this, nanoClock.getAsLong());
-        channelClient.connect(handshakeTokenProvider(context), connection)
+        String token = currentToken(context);
+        connection.handshakeLimits(limitsOf(token));
+        channelClient.connect(handshakeTokenProvider(context, token), connection)
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe(connection::opened, error -> connection.failed(toConnectError(error)));
         return connection.ready()
@@ -298,13 +309,32 @@ class TbAiChannelPool {
         return true;
     }
 
-    private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context) {
+    private static String currentToken(TbAiTurnContext context) {
+        try {
+            return context.tokenProvider() != null ? context.tokenProvider().getToken() : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static String limitsOf(String token) {
+        if (token == null) {
+            return null;
+        }
+        try {
+            return JWT.decode(token).getClaim(TbAiClaims.PROFILE_CONFIG).asString();
+        } catch (JWTDecodeException e) {
+            return null;
+        }
+    }
+
+    private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context, String token) {
         TbAiClient.TokenProvider delegate = context.tokenProvider();
         String acceptLanguage = context.acceptLanguage();
         return new TbAiClient.TokenProvider() {
             @Override
             public String getToken() {
-                return delegate.getToken();
+                return token != null ? token : delegate.getToken();
             }
 
             @Override
@@ -324,7 +354,7 @@ class TbAiChannelPool {
             if (cause instanceof WebSocketClientHandshakeException handshake && handshake.response() != null) {
                 int status = handshake.response().status().code();
                 if (status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value()) {
-                    return new TbAiChannelRejectedException(HttpStatus.valueOf(status).getReasonPhrase());
+                    return new TbAiChannelRejectedException(HttpStatus.valueOf(status));
                 }
             }
             if (cause instanceof TbAiChannelRejectedException || cause instanceof TbAiChannelUnavailableException) {
