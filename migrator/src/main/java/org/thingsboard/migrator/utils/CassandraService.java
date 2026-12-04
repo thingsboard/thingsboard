@@ -16,6 +16,7 @@ import org.springframework.data.cassandra.core.cql.ArgumentPreparedStatementBind
 import org.springframework.data.cassandra.core.cql.CachedPreparedStatementCreator;
 import org.springframework.data.cassandra.core.cql.CqlOperations;
 import org.springframework.data.cassandra.core.cql.ResultSetExtractor;
+import org.springframework.data.cassandra.core.cql.RowMapper;
 import org.springframework.data.cassandra.core.cql.RowMapperResultSetExtractor;
 import org.springframework.data.cassandra.core.cql.SingleColumnRowMapper;
 import org.springframework.stereotype.Service;
@@ -59,6 +60,13 @@ public class CassandraService {
 
     public <T> List<T> query(String query, Class<T> type, Object... args) {
         return query(query, new RowMapperResultSetExtractor<>(SingleColumnRowMapper.newInstance(type)), args);
+    }
+
+    /**
+     * Reads all rows within the retries, unlike the lazy {@link ResultSet}, whose next pages are fetched without them.
+     */
+    public <T> List<T> query(String query, RowMapper<T> rowMapper, Object... args) {
+        return query(query, new RowMapperResultSetExtractor<>(rowMapper), args);
     }
 
     @SuppressWarnings("deprecation")

@@ -5,7 +5,9 @@ package org.thingsboard.migrator.utils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.Mockito;
 
+import java.io.FilterWriter;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Path;
@@ -18,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -140,6 +143,24 @@ class TsKvWriterTest {
 
         assertThat(storage.listFiles(TsKvFiles.ALL)).isEmpty();
         assertThatThrownBy(() -> TsKvFiles.listForImport(storage)).hasMessageContaining("No time-series files");
+    }
+
+    @Test
+    void abortDeletesFilesThatFailToClose() throws IOException {
+        Storage failingStorage = Mockito.spy(storage);
+        Mockito.doAnswer(invocation -> new FilterWriter((Writer) invocation.callRealMethod()) {
+            @Override
+            public void close() throws IOException {
+                super.close();
+                throw new IOException("No space left on device");
+            }
+        }).when(failingStorage).newWriter(Mockito.anyString(), Mockito.any(AtomicLong.class));
+        TsKvWriter writer = new TsKvWriter(failingStorage, MAX_FILE_SIZE);
+        writer.write(row(1));
+
+        writer.abort();
+
+        assertThat(storage.listFiles(TsKvFiles.ALL)).isEmpty();
     }
 
     @Test

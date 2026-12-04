@@ -39,9 +39,6 @@ export:
         # Partition size (ms) used to compute the lower bound of partitions for startTs filtering.
         # We will start scanning partitions from (startTs - partition_size_ms). Defaults to 31 days in ms.
         partition_size_ms: ${CASSANDRA_EXPORT_TS_FILTER_PARTITION_SIZE_MS:${CASSANDRA_EXPORT_TS_FILTER_MONTH_MS:2678400000}}
-      order:
-        # Enforce result order by ts in the query. Disabled by default because explicit ordering is not required for export and results may be returned in any order.
-        ts: ${CASSANDRA_EXPORT_TS_ORDER_TS:false}
   # Exports time-series history from PostgreSQL/TimescaleDB ts_kv into the same ts_kv file the Cassandra importer reads.
   # Mutually exclusive with export.cassandra (CASSANDRA_EXPORT_ENABLED must be false).
   postgres_ts:
@@ -50,6 +47,8 @@ export:
     # MINUTES, HOURS, DAYS, MONTHS, YEARS, INDEFINITE
     partitioning: ${POSTGRES_TS_EXPORT_PARTITIONING:MONTHS}
     batch_size: ${POSTGRES_TS_EXPORT_BATCH_SIZE:10000}
+    # Retries of a failed ts_kv query on transient errors (lost connection, timeout, failover), with backoff from 1s up to 30s
+    max_retries: ${POSTGRES_TS_EXPORT_MAX_RETRIES:10}
     filter:
       # Inclusive bounds in epoch millis. Leave empty to export all available data.
       start_ts: ${POSTGRES_TS_EXPORT_FILTER_START_TS:}

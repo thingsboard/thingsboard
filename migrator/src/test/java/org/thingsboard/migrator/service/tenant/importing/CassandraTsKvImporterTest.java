@@ -88,6 +88,21 @@ class CassandraTsKvImporterTest {
     }
 
     @Test
+    void failedInsertStopsReadingTheFile() throws Exception {
+        TsKvWriter writer = new TsKvWriter(storage, 0);
+        for (long ts = 0; ts < 20_000; ts++) {
+            writer.write(row(ts, "long_v", ts));
+        }
+        writer.finish();
+        failingTs = 100;
+        CassandraTsKvImporter importer = importer(0);
+
+        assertThatThrownBy(importer::run).hasMessageContaining("CASSANDRA_IMPORT_TS_KV_SKIP_LINES=100");
+        // rows read ahead are bounded by the executor queue
+        assertThat((long) ReflectionTestUtils.getField(importer, "nextPosition")).isLessThan(20_000);
+    }
+
+    @Test
     void truncatedFileStopsImportWithResumePosition() throws Exception {
         List<TsKvFiles.Part> parts = writeExport(3_000);
         Path secondFile = workingDir.resolve(parts.get(1).name() + ".gz");

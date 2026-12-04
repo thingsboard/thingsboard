@@ -62,6 +62,15 @@ public abstract class MigrationService {
         } catch (Throwable e) {
             // Idle non-daemon workers would otherwise keep the JVM running
             executor.shutdownNow();
+            if (executor.awaitTermination(1, TimeUnit.MINUTES)) {
+                try {
+                    afterFailed();
+                } catch (Throwable cleanupError) {
+                    e.addSuppressed(cleanupError);
+                }
+            } else {
+                log.warn("Workers didn't stop within a minute, skipping the cleanup");
+            }
             throw e;
         }
 
@@ -74,6 +83,11 @@ public abstract class MigrationService {
     protected abstract void start() throws Exception;
 
     protected void afterFinished() throws Exception {}
+
+    /**
+     * Called instead of {@link #afterFinished()} when {@link #start()} throws, once the workers have stopped.
+     */
+    protected void afterFailed() throws Exception {}
 
     protected void reportTotal(String key, long total) {
         this.total.put(key, total);

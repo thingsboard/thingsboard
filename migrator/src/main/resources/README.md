@@ -43,7 +43,10 @@ POSTGRES_TS_EXPORT_PARTITIONING=MONTHS
 - Optional: `POSTGRES_TS_EXPORT_FILTER_START_TS` / `POSTGRES_TS_EXPORT_FILTER_END_TS` (inclusive, epoch millis), `POSTGRES_TS_EXPORT_BATCH_SIZE` (default 10000).
 - History is exported only for keys present in `ts_kv_latest`. Keys without a latest value are not exported, e.g. keys saved by
   the "Save time series" node with the latest processing strategy set to skip, or keys whose latest value was deleted.
+- A `ts_kv` query that fails on a lost connection, a timeout or a failover is retried with the same cursor, without duplicating rows
+  (`POSTGRES_TS_EXPORT_MAX_RETRIES`, default 10, backoff from 1s up to 30s). Other errors are not retried.
 - If any key fails to export, the migrator exits with an error, deletes the time-series files and doesn't create `data.tar`.
+  Key names missing from `key_dictionary` (when `ts_kv_latest.gz` comes from another database) are logged as warnings and skipped.
 - `DATABASE_MAX_POOL_SIZE` (default 16) must be greater than `PARALLELISM_LEVEL`, the export checks it at startup.
 - `POSTGRES_EXPORT_DELAY_BETWEEN_QUERIES` also throttles the time-series export: it sleeps after every `ts_kv` query.
 - Each key is one query (per `POSTGRES_TS_EXPORT_BATCH_SIZE` rows) that probes every `ts_kv` partition or TimescaleDB chunk.
@@ -90,6 +93,8 @@ Time-series files:
 - Timeouts and unavailable nodes are retried (`CASSANDRA_RETRY_MAX_RETRIES`, default 10), other errors such as an invalid query are not.
   If an insert still fails, the import stops and exits with an error naming the `CASSANDRA_IMPORT_TS_KV_SKIP_LINES` value to resume from:
   every row before it is imported. Rows imported again are overwritten, so resuming earlier is safe.
+- The Cassandra export reads each partition in pages of `CASSANDRA_REQUEST_PAGE_SIZE` rows ordered by `ts`, and retries a failed page like the import does.
+  If a key still fails, the export exits with an error and deletes the time-series files.
 - If Cassandra nodes crashed during the import (rather than becoming unreachable), writes they acknowledged since their last commit log sync
   (`commitlog_sync_period`, 10s by default) can be lost when a single replica holds them. Resume from an earlier position or import again.
 - `data.tar` is limited to about 2GB, use `ARCHIVE_RESULT=false` for larger exports and transfer the files as they are.

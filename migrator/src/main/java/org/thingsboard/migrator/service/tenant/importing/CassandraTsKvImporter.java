@@ -78,17 +78,19 @@ public class CassandraTsKvImporter extends MigrationService {
             log.info("Importing {}", storage.getFileInfo(part.name()));
             try {
                 storage.readAndProcess(part.name(), toSkip, row -> {
-                    long position = nextPosition++;
                     // after a failure the rest is imported on resume
                     if (failedInserts.get() > 0) {
-                        return;
+                        throw new ImportStoppedException();
                     }
+                    long position = nextPosition++;
                     try {
                         saveTsKv(row, position);
                     } catch (Throwable e) {
                         onFailure(position, row, e);
                     }
                 });
+            } catch (ImportStoppedException e) {
+                break;
             } catch (Exception e) {
                 // e.g. a truncated file; rows already submitted still complete
                 onFailure(nextPosition, "file " + part.name(), e);
@@ -173,6 +175,13 @@ public class CassandraTsKvImporter extends MigrationService {
             long resumePosition = firstFailedPosition.get();
             throw new IllegalStateException(failedInserts.get() + " time-series inserts failed, see errors above. " +
                     "All rows before position " + resumePosition + " are imported: fix the cause and resume with CASSANDRA_IMPORT_TS_KV_SKIP_LINES=" + resumePosition);
+        }
+    }
+
+    // Stops reading the file
+    private static class ImportStoppedException extends RuntimeException {
+        ImportStoppedException() {
+            super(null, null, false, false);
         }
     }
 

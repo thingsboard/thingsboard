@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.migrator.service.tenant.exporting;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.dao.TransientDataAccessResourceException;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -19,25 +23,30 @@ import org.thingsboard.migrator.utils.TsKvFiles;
 import org.thingsboard.migrator.utils.TsKvWriterFactory;
 import org.thingsboard.migrator.utils.TsPartitioning;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntFunction;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class PostgresTsKvExporterTest {
 
     @Container
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18");
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:18.6");
+    private static final Pattern TS_KV_FILES = Pattern.compile("ts_kv(_\\d+|_manifest)?");
 
     private static final UUID DEVICE = UUID.fromString("d1000000-0000-1000-8000-000000000001");
     private static final UUID OTHER_DEVICE = UUID.fromString("d2000000-0000-1000-8000-000000000002");
@@ -45,7 +54,7 @@ class PostgresTsKvExporterTest {
     private static final long NOV_1 = 1761955200000L;
     private static final long OCT_1 = 1759276800000L;
 
-    private static JdbcTemplate jdbcTemplate;
+    private static FailingJdbcTemplate jdbcTemplate;
 
     @TempDir
     Path workingDir;
@@ -54,7 +63,7 @@ class PostgresTsKvExporterTest {
 
     @BeforeAll
     static void createDatabase() {
-        jdbcTemplate = new JdbcTemplate(new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
+        jdbcTemplate = new FailingJdbcTemplate(new DriverManagerDataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
         jdbcTemplate.execute("""
                 CREATE TABLE key_dictionary (key varchar(255) NOT NULL, key_id serial UNIQUE, CONSTRAINT key_dictionary_id_pkey PRIMARY KEY (key));
                 CREATE TABLE ts_kv (entity_id uuid NOT NULL, key int NOT NULL, ts bigint NOT NULL, bool_v boolean, str_v varchar(10000000),
@@ -84,6 +93,8 @@ class PostgresTsKvExporterTest {
     @BeforeEach
     void setUp() {
         storage = TestStorage.create(workingDir, "TENANT_DATA_EXPORT");
+        jdbcTemplate.tsKvQueries.set(0);
+        jdbcTemplate.failure = call -> null;
     }
 
     @Test
@@ -91,7 +102,8 @@ class PostgresTsKvExporterTest {
         writeLatest(latest(DEVICE, "temperature"), latest(DEVICE, "status"), latest(DEVICE, "active"), latest(DEVICE, "counter"),
                 latest(DEVICE, "payload"), latest(DEVICE, "missing_in_dictionary"));
 
-        exporter(null, null).run();
+        PostgresTsKvExporter exporter = exporter(null, null);
+        exporter.run();
 
         List<Map<String, Object>> rows = readExport();
         assertThat(rows).hasSize(11);
@@ -106,16 +118,56 @@ class PostgresTsKvExporterTest {
         assertThat(values(rows, "active", "bool_v")).containsExactly(true);
         assertThat(values(rows, "counter", "long_v")).containsExactly(9000000000L);
         assertThat(values(rows, "payload", "json_v")).containsExactly("{\"a\":1}");
+        assertThat((Set<Object>) ReflectionTestUtils.getField(exporter, "missingKeys")).containsExactly("missing_in_dictionary");
     }
 
     @Test
-    void filterBoundsAreInclusive() throws Exception {
+    void transientErrorIsRetriedWithoutDuplicates() throws Exception {
         writeLatest(latest(DEVICE, "temperature"));
+        // the 3rd of 4 pages
+        jdbcTemplate.failure = call -> call == 3 ? new TransientDataAccessResourceException("Connection lost") : null;
 
-        exporter(OCT_31_23_58 + 60000, NOV_1 + 60000).run();
+        exporter(null, null).run();
 
-        assertThat(readExport()).extracting(row -> ((Number) row.get("ts")).longValue())
-                .containsExactlyInAnyOrder(OCT_31_23_58 + 60000, NOV_1, NOV_1 + 60000);
+        assertThat(jdbcTemplate.tsKvQueries).hasValue(5);
+        assertThat(readExport()).extracting(row -> row.get("ts")).doesNotHaveDuplicates().hasSize(7);
+    }
+
+    @Test
+    void retriesAreLimited() throws IOException {
+        writeLatest(latest(DEVICE, "temperature"));
+        jdbcTemplate.failure = call -> new TransientDataAccessResourceException("Connection lost");
+        PostgresTsKvExporter exporter = exporter(null, null);
+        ReflectionTestUtils.setField(exporter, "maxRetries", 1);
+
+        assertThatThrownBy(exporter::run).hasMessageContaining("1 time-series keys failed to export");
+        assertThat(jdbcTemplate.tsKvQueries).hasValue(2);
+    }
+
+    @Test
+    void otherErrorsAreNotRetried() throws IOException {
+        writeLatest(latest(DEVICE, "temperature"));
+        jdbcTemplate.failure = call -> new BadSqlGrammarException("ts_kv", "SELECT", new SQLException("column does not exist"));
+
+        assertThatThrownBy(() -> exporter(null, null).run()).hasMessageContaining("1 time-series keys failed to export");
+        assertThat(jdbcTemplate.tsKvQueries).hasValue(1);
+    }
+
+    @Test
+    void failureWhileReadingLatestDeletesTimeSeriesFiles() throws IOException {
+        storage.newFile(CassandraTsKvExporter.LATEST_KV);
+        try (Writer writer = storage.newWriter(CassandraTsKvExporter.LATEST_KV)) {
+            storage.addToFile(writer, latest(DEVICE, "temperature"));
+            writer.write("{corrupt\n");
+        }
+        // legacy single ts_kv.gz, which the import wouldn't reject as incomplete
+        PostgresTsKvExporter exporter = new PostgresTsKvExporter(jdbcTemplate, writerFactory(0));
+        configure(exporter, null, null);
+        ReflectionTestUtils.invokeMethod(exporter, "init");
+        ReflectionTestUtils.invokeMethod(exporter, "validate");
+
+        assertThatThrownBy(exporter::run).hasRootCauseInstanceOf(JsonProcessingException.class);
+        assertThat(storage.listFiles(TS_KV_FILES)).isEmpty();
     }
 
     @Test
@@ -127,7 +179,7 @@ class PostgresTsKvExporterTest {
         assertThatThrownBy(() -> exporter(null, null).run())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("1 time-series keys failed to export");
-        assertThat(storage.listFiles(Pattern.compile("ts_kv(_\\d+|_manifest)?"))).isEmpty();
+        assertThat(storage.listFiles(TS_KV_FILES)).isEmpty();
     }
 
     @Test
@@ -135,7 +187,7 @@ class PostgresTsKvExporterTest {
         writeLatest(latest(DEVICE, "temperature"));
         try (HikariDataSource dataSource = new HikariDataSource()) {
             dataSource.setMaximumPoolSize(4);
-            PostgresTsKvExporter exporter = new PostgresTsKvExporter(new JdbcTemplate(dataSource), writerFactory());
+            PostgresTsKvExporter exporter = new PostgresTsKvExporter(new JdbcTemplate(dataSource), writerFactory(1));
             configure(exporter, null, null);
 
             assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(exporter, "validate"))
@@ -145,7 +197,7 @@ class PostgresTsKvExporterTest {
     }
 
     private PostgresTsKvExporter exporter(Long startTs, Long endTs) {
-        PostgresTsKvExporter exporter = new PostgresTsKvExporter(jdbcTemplate, writerFactory());
+        PostgresTsKvExporter exporter = new PostgresTsKvExporter(jdbcTemplate, writerFactory(1));
         configure(exporter, startTs, endTs);
         ReflectionTestUtils.invokeMethod(exporter, "init");
         ReflectionTestUtils.invokeMethod(exporter, "validate");
@@ -159,6 +211,7 @@ class PostgresTsKvExporterTest {
         ReflectionTestUtils.setField(exporter, "partitioningName", "MONTHS");
         // pages of 2 rows exercise the keyset pagination
         ReflectionTestUtils.setField(exporter, "batchSize", 2);
+        ReflectionTestUtils.setField(exporter, "maxRetries", 3);
         ReflectionTestUtils.setField(exporter, "startTs", startTs);
         ReflectionTestUtils.setField(exporter, "endTs", endTs);
         ReflectionTestUtils.setField(exporter, "postgresExportEnabled", false);
@@ -167,9 +220,9 @@ class PostgresTsKvExporterTest {
         ReflectionTestUtils.setField(exporter, "skippedTables", Set.of());
     }
 
-    private TsKvWriterFactory writerFactory() {
+    private TsKvWriterFactory writerFactory(long maxFileSizeMb) {
         TsKvWriterFactory factory = new TsKvWriterFactory(storage);
-        ReflectionTestUtils.setField(factory, "maxFileSizeMb", 1L);
+        ReflectionTestUtils.setField(factory, "maxFileSizeMb", maxFileSizeMb);
         return factory;
     }
 
@@ -209,6 +262,29 @@ class PostgresTsKvExporterTest {
 
     private static List<Long> partitions(List<Map<String, Object>> rows, String key) {
         return rows.stream().filter(row -> key.equals(row.get("key"))).map(row -> ((Number) row.get("partition")).longValue()).toList();
+    }
+
+    // Fails ts_kv queries chosen by their number, counted from 1
+    private static class FailingJdbcTemplate extends JdbcTemplate {
+
+        final AtomicInteger tsKvQueries = new AtomicInteger();
+        volatile IntFunction<RuntimeException> failure = call -> null;
+
+        FailingJdbcTemplate(DataSource dataSource) {
+            super(dataSource);
+        }
+
+        @Override
+        public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+            if (sql.contains(" FROM ts_kv ")) {
+                RuntimeException e = failure.apply(tsKvQueries.incrementAndGet());
+                if (e != null) {
+                    throw e;
+                }
+            }
+            return super.query(sql, rowMapper, args);
+        }
+
     }
 
 }

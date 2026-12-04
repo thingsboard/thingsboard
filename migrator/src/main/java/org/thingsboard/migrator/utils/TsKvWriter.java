@@ -25,10 +25,10 @@ public class TsKvWriter {
     private final Storage storage;
     private final long maxFileSize;
     private final AtomicInteger lastPartIndex = new AtomicInteger();
-    private final ThreadLocal<File> threadPart = new ThreadLocal<>();
-    private final Set<File> openParts = ConcurrentHashMap.newKeySet();
-    private final List<File> closedParts = Collections.synchronizedList(new ArrayList<>());
-    private final File legacyFile;
+    private final ThreadLocal<OutputFile> threadPart = new ThreadLocal<>();
+    private final Set<OutputFile> openParts = ConcurrentHashMap.newKeySet();
+    private final List<OutputFile> closedParts = Collections.synchronizedList(new ArrayList<>());
+    private final OutputFile legacyFile;
 
     /**
      * @param maxFileSize in bytes; 0 or less writes a single legacy ts_kv.gz without a manifest
@@ -38,7 +38,7 @@ public class TsKvWriter {
         this.maxFileSize = maxFileSize;
         // Leftovers of a previous export would otherwise be picked up by the importer
         deleteFiles();
-        legacyFile = maxFileSize > 0 ? null : new File(TsKvFiles.NAME, 0);
+        legacyFile = maxFileSize > 0 ? null : new OutputFile(TsKvFiles.NAME, 0);
     }
 
     public void write(Map<String, Object> row) throws IOException {
@@ -49,13 +49,13 @@ public class TsKvWriter {
             }
             return;
         }
-        File part = threadPart.get();
+        OutputFile part = threadPart.get();
         if (part == null || part.compressedSize.get() >= maxFileSize) {
             if (part != null) {
                 close(part);
             }
             int index = lastPartIndex.incrementAndGet();
-            part = new File(TsKvFiles.partName(index), index);
+            part = new OutputFile(TsKvFiles.partName(index), index);
             openParts.add(part);
             threadPart.set(part);
         }
@@ -71,7 +71,7 @@ public class TsKvWriter {
             legacyFile.writer.close();
             return;
         }
-        for (File part : List.copyOf(openParts)) {
+        for (OutputFile part : List.copyOf(openParts)) {
             close(part);
         }
         List<TsKvFiles.Part> parts = closedParts.stream()
@@ -86,16 +86,18 @@ public class TsKvWriter {
      * Must be called after all writing threads are done.
      */
     public void abort() throws IOException {
-        if (legacyFile != null) {
-            legacyFile.writer.close();
-        }
-        for (File part : List.copyOf(openParts)) {
-            close(part);
+        List<OutputFile> files = legacyFile != null ? List.of(legacyFile) : List.copyOf(openParts);
+        for (OutputFile file : files) {
+            try {
+                file.writer.close();
+            } catch (IOException ignored) {
+                // e.g. disk full; the file is deleted anyway
+            }
         }
         deleteFiles();
     }
 
-    private void close(File part) throws IOException {
+    private void close(OutputFile part) throws IOException {
         part.writer.close();
         openParts.remove(part);
         closedParts.add(part);
@@ -108,7 +110,7 @@ public class TsKvWriter {
     }
 
     // Written by one thread at a time
-    private class File {
+    private class OutputFile {
 
         final String name;
         final int index;
@@ -116,7 +118,7 @@ public class TsKvWriter {
         final Writer writer;
         long rows;
 
-        File(String name, int index) throws IOException {
+        OutputFile(String name, int index) throws IOException {
             this.name = name;
             this.index = index;
             storage.newFile(name);
