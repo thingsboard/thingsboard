@@ -1,7 +1,7 @@
 {
   "name": "thingsboard-js-executor",
   "private": true,
-  "version": "4.3.1.9",
+  "version": "4.3.1.10",
   "description": "ThingsBoard JavaScript Executor Microservice",
   "main": "server.ts",
   "bin": "server.js",
@@ -37,5 +37,8 @@
       "node_modules/config/**/*.*",
       "node_modules/@antoniomuso/lz4-napi-*/**/*.node"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
