@@ -2462,7 +2462,7 @@
       "entity-title": "Pasiektas limitas: {{entities}}",
       "notice-count": "{{title}}: {{limit}} iš {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}} nėra jūsų plane",
+      "feature-unavailable-title": "Funkcija „{{feature}}“ nepasiekiama",
       "feature": {
         "white-labeling": "Prekės ženklo tinkinimo",
         "integrations": "Integracijų",

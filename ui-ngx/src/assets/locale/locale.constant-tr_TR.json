@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}} limitine ulaşıldı",
       "notice-count": "{{title}}: {{limit}} / {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}} planınıza dahil değil",
+      "feature-unavailable-title": "{{feature}} kullanılamıyor",
       "feature": {
         "white-labeling": "White labeling",
         "integrations": "Entegrasyonlar",

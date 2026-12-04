@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}}: sasniegts ierobežojums",
       "notice-count": "{{title}}: {{limit}} no {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "Funkcija nav iekļauta jūsu plānā: {{feature}}",
+      "feature-unavailable-title": "Funkcija “{{feature}}” nav pieejama",
       "feature": {
         "white-labeling": "Pielāgošana",
         "integrations": "Integrācijas",

@@ -15605,7 +15605,7 @@
             "entity-title": "已達 {{entities}} 上限",
             "notice-count": "{{title}}：{{limit}}/{{limit}}。",
             "notice": "{{title}}。",
-            "feature-title": "您的方案未包含{{feature}}",
+            "feature-unavailable-title": "{{feature}}無法使用",
             "feature": {
                 "white-labeling": "白標",
                 "integrations": "整合",

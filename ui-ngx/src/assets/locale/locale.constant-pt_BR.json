@@ -2462,7 +2462,7 @@
       "entity-title": "Limite de {{entities}} atingido",
       "notice-count": "{{title}}: {{limit}} de {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}}: fora do seu plano",
+      "feature-unavailable-title": "{{feature}}: indisponível",
       "feature": {
         "white-labeling": "Personalização de marca",
         "integrations": "Integrações",

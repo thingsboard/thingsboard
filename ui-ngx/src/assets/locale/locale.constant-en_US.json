@@ -2444,7 +2444,7 @@
             "entity-title": "{{entities}} limit reached",
             "notice-count": "{{title}}: {{limit}} of {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}} not included in your plan",
+            "feature-unavailable-title": "{{feature}} is not available",
             "feature": {
                 "white-labeling": "White labeling",
                 "integrations": "Integrations",
@@ -9231,7 +9231,6 @@
                 "open-results": "Open results in IoT Hub",
                 "all-devices": "All {{count}} devices",
                 "also": "Also in IoT Hub",
-                "unavailable": "IoT Hub is not available right now.",
             "templates": "Solution templates",
             "device-library": "Device library",
             "widgets": "Widgets",
@@ -9281,6 +9280,14 @@
             "system-status": "System",
             "license": "License",
             "install-items": "Install"
+            },
+            "load": {
+                "failed": "{{name}} didn't load.",
+                "retry": "Retry",
+                "stale-today": "Not refreshed since {{time}}.",
+                "stale-date": "Not refreshed since {{date}}, {{time}}.",
+                "qr-failed": "Didn't load.",
+                "progress-failed": "Your progress didn't load."
             },
             "alarms": {
                 "whose": "Whose alarms",

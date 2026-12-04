@@ -2462,7 +2462,7 @@
             "entity-title": "{{entities}} — osiągnięto limit",
             "notice-count": "{{title}}: {{limit}} z {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}}: poza zakresem Twojego planu",
+            "feature-unavailable-title": "Funkcja {{feature}} jest niedostępna",
             "feature": {
                 "white-labeling": "Branding",
                 "integrations": "Integracje",

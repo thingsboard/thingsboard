@@ -4,7 +4,8 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card">
+<tb-home-card [card]="card" skeleton="usage" [hasData]="groups().length > 0" [reading]="reading()" [failed]="failed()"
+              [readAt]="readAt()" (retry)="read()">
   <ng-container homeCardActions>
     @if (groups().length) {
       <tb-home-toggle class="tb-usage-tabs" [options]="tabOptions" [value]="tab()" [label]="'home.usage.view' | translate"
