@@ -63,8 +63,9 @@
             keyPlaceholderText="integration.header"
             isStrokedButton="true"
             showRequiredErrors
-        appearance="outline"
-        formControlName="additionalHeadersFilter">
+            appearance="outline"
+            secretValues
+            formControlName="additionalHeadersFilter">
           </tb-key-val-map>
           @if (kpnIntegrationConfigForm.get('additionalHeadersFilter').hasError('securityHeaderDuplicate')) {
             <mat-error>{{ 'integration.kpn-security-header-duplicate' | translate }}</mat-error>
