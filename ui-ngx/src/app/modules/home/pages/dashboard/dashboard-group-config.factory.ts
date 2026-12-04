@@ -8,7 +8,9 @@ import {
   EntityGroupStateInfo,
   GroupEntityTableConfig
 } from '@home/models/group/group-entities-table-config.models';
-import { Inject, Injectable } from '@angular/core';
+import { Inject, inject, Injectable } from '@angular/core';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityAction } from '@home/models/entity/entity-component.models';
 import { MatDialog } from '@angular/material/dialog';
@@ -22,7 +24,6 @@ import { DashboardService } from '@core/http/dashboard.service';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import { DashboardFormComponent } from '@home/pages/dashboard/dashboard-form.component';
 import { Operation, Resource } from '@shared/models/security.models';
 import { ImportExportService } from '@shared/import-export/import-export.service';
@@ -43,6 +44,8 @@ import {
 // @dynamic
 @Injectable()
 export class DashboardGroupConfigFactory implements EntityGroupStateConfigFactory<DashboardInfo> {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private groupConfigTableConfigService: GroupConfigTableConfigService<DashboardInfo>,
               private userPermissionsService: UserPermissionsService,
@@ -143,18 +146,9 @@ export class DashboardGroupConfigFactory implements EntityGroupStateConfigFactor
           onAction: ($event) => this.importDashboard($event, config)
         }
       );
-      if (getCurrentAuthState(this.store).aiEnabled &&
-        this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL)) {
-        config.headerButtonDescriptors.push(
-          {
-            name: this.translate.instant('ai-assistant.configure-with-ai'),
-            icon: 'mdi:creation',
-            isEnabled: () => true,
-            onAction: ($event) => this.generateWithAi($event, config, params)
-          }
-        );
-      }
+      config.headerActionDescriptors.push(...this.aiAssistantConfigService.configureAction($event => this.generateWithAi($event, config, params)));
     }
+    config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.DASHBOARD_GROUP, undefined, config.entityGroup.id);
     return this.groupConfigTableConfigService.prepareConfiguration(params, config);
   }
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { ChangeDetectorRef, Component, DestroyRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
@@ -429,7 +429,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     protected router: Router,
     protected dialogRef: MatDialogRef<TbDeviceInstallDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DeviceInstallDialogData,
-    private destroyRef: DestroyRef,
     private cdr: ChangeDetectorRef,
     private deviceProfileService: DeviceProfileService,
     private deviceService: DeviceService,
@@ -832,10 +831,10 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!deviceId) {
       return;
     }
-    this.aiDashboardGenerationService.generateWithTelemetryCheck({
+    this.aiDashboardGenerationService.askInChat({
       deviceId,
-      destroyRef: this.destroyRef,
-      noTelemetry: { hideSendTelemetry: true }
+      noTelemetry: { hideSendTelemetry: true },
+      beforeCompose: () => this.done()
     });
   }
 

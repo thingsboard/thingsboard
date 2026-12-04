@@ -1,32 +1,37 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { aiFileName } from '@home/components/ai/ai-file.models';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   EventEmitter,
-  HostListener,
   inject,
   Input,
   OnChanges,
   OnDestroy,
   Output,
   Renderer2,
+  SecurityContext,
   signal,
   SimpleChanges,
   untracked,
-  ViewChild,
-  SecurityContext
+  ViewChild
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { MatDialog } from '@angular/material/dialog';
+import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dialog.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { guid } from '@core/utils';
+import { AiSlashService } from '@core/services/ai-slash.service';
 import { AiResourceService } from '@core/http/ai-resource.service';
-import { AI_IMAGE_MEDIA_TYPES, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
+import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
 import {
   AI_SVG_EXTENSION,
   aiAttachmentKind,
@@ -36,8 +41,7 @@ import {
   isAiSvg,
   namePastedImage,
   svgToAiImage,
-  aiServerMessage
-} from '@home/components/ai/ai-attachment.models';
+  aiServerMessage, aiResourceFact } from '@home/components/ai/ai-attachment.models';
 
 interface PendingAttachment {
   key: string;
@@ -56,6 +60,7 @@ interface PendingAttachment {
 const FLY_DURATION = 520;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-prompt-input',
   templateUrl: './ai-prompt-input.component.html',
   styleUrls: ['./ai-prompt-input.component.scss'],
@@ -63,23 +68,73 @@ const FLY_DURATION = 520;
 })
 export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestroy {
 
+  readonly fileName = aiFileName;
+
   private aiResourceService = inject(AiResourceService);
   private translate = inject(TranslateService);
   private sanitizer = inject(DomSanitizer);
   private renderer = inject(Renderer2);
+  private dialog = inject(MatDialog);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   @Input() placeholder = '';
+
+  @Input() suggestion: string | null = null;
+
+  ghostTight = signal(false);
+
+  @Input() quote: AiLinesQuote | null = null;
+
+  @Output() quoteRemoved = new EventEmitter<void>();
 
   @Input() loading: boolean;
 
   @Input() docked = false;
 
+  @Input() slim = false;
+
+  @Input() pinned = false;
+
   @Input() dropZone: HTMLElement;
+
+  @Input() showAutoApprove = false;
+
+  @Input() autoApprove = false;
+
+  @Input() autoApproveInChat = true;
 
   @Output() messageSent = new EventEmitter<AiPromptMessage>();
 
+  @Output() autoApproveChange = new EventEmitter<boolean>();
+
+  @Input() stoppable = false;
+
+  @Input() stopping = false;
+
+  @Input() sendWhileWorking = false;
+
+  @Input() blocked = false;
+
+  @Output() stopped = new EventEmitter<void>();
+
+  get working(): boolean {
+    return this.loading && this.stoppable;
+  }
+
+  get canStop(): boolean {
+    return this.working && !(this.sendWhileWorking && this.hasContent());
+  }
+
+  stop(): void {
+    if (this.working && !this.stopping) {
+      this.stopped.emit();
+    }
+  }
+
   @ViewChild('textarea') textarea!: ElementRef<HTMLTextAreaElement>;
+
+  private slash = inject(AiSlashService);
+  private removeSlash: () => void;
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
@@ -113,16 +168,31 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   get canSend(): boolean {
     const ready = this.attachments().some(attachment => attachment.status === 'ready');
-    return !this.loading && !this.uploading() && (!!this.message.value?.trim() || ready);
+    return !this.blocked && (!this.loading || this.sendWhileWorking) && !this.uploading() && (!!this.message.value?.trim() || ready || !!this.quote);
+  }
+
+  private hasContent(): boolean {
+    return this.hasText() || this.attachments().some(attachment => attachment.status === 'ready');
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.dropZone) {
       this.listenForDrops(this.dropZone ?? this.host.nativeElement);
     }
+    if (changes.suggestion) {
+      setTimeout(() => this.fitGhost());
+    }
   }
 
   ngAfterViewInit(): void {
+    this.removeSlash = this.slash.addComposer({
+      field: () => this.textarea?.nativeElement,
+      focusEnd: () => {
+        const field = this.textarea?.nativeElement;
+        field.focus();
+        field.selectionStart = field.selectionEnd = field.value.length;
+      }
+    });
     if (!this.dropTarget) {
       this.listenForDrops(this.host.nativeElement);
     }
@@ -130,32 +200,38 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   ngOnDestroy(): void {
+    this.removeSlash?.();
     this.destroyed = true;
     clearTimeout(this.flyTimer);
     this.stopListening();
     this.clearAttachments(true);
   }
 
-  @HostListener('document:keydown', ['$event'])
-  onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+  openShortcuts(event: MouseEvent): void {
+    const from = event.currentTarget as HTMLElement;
+    if (this.dialog.openDialogs.some(open => open.componentInstance instanceof AiShortcutsDialogComponent)) {
       return;
     }
-    const target = event.target as HTMLElement;
-    if (target?.closest?.('input, textarea, select, [contenteditable]')) {
-      return;
-    }
-    const visible = Array.from(document.querySelectorAll<HTMLTextAreaElement>('.tb-ai-composer textarea'))
-      .filter(textarea => textarea.offsetParent);
-    const field = this.textarea?.nativeElement;
-    if (field && visible[visible.length - 1] === field) {
-      event.preventDefault();
-      field.focus();
-      field.selectionStart = field.selectionEnd = field.value.length;
-    }
+    this.dialog.open(AiShortcutsDialogComponent, {panelClass: ['tb-dialog', 'tb-ai-keys-dialog'], autoFocus: 'dialog', restoreFocus: true})
+      .afterClosed().subscribe(() => from?.focus({preventScroll: true}));
   }
 
   onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab' && !event.shiftKey && this.suggestion && !this.message.value) {
+      event.preventDefault();
+      this.setValue(this.suggestion);
+      return;
+    }
+    if (event.key === 'Escape' && this.working) {
+      event.preventDefault();
+      this.stop();
+      return;
+    }
+    if (event.key === 'Escape' && this.slim) {
+      event.preventDefault();
+      this.textarea?.nativeElement.blur();
+      return;
+    }
     if (event.key === 'Enter' && (!event.shiftKey || event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       this.send();
@@ -170,13 +246,17 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   send(): void {
     const msg = this.message.value?.trim() ?? '';
     const ready = this.attachments().filter(attachment => attachment.status === 'ready');
-    if (this.loading || this.uploading() || (!msg && !ready.length)) {
+    if ((this.loading && !this.sendWhileWorking) || this.uploading() || (!msg && !ready.length && !this.quote)) {
       return;
     }
     this.fly();
     this.clearText();
     this.clearAttachments(false);
-    this.messageSent.emit({message: msg, resources: ready.map(attachment => attachment.resource)});
+    const sent: AiPromptMessage = {message: msg, resources: ready.map(attachment => attachment.resource)};
+    if (this.quote) {
+      sent.quote = this.quote;
+    }
+    this.messageSent.emit(sent);
   }
 
   reset(): void {
@@ -184,17 +264,45 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.clearAttachments(true);
   }
 
+  restoreAttachments(resources: AiResourceInfo[]): void {
+    const kept = untracked(() => this.attachments());
+    const missing = (resources ?? []).filter(resource => !kept.some(attachment => attachment.resource?.id === resource.id));
+    for (const resource of missing) {
+      const kind = aiAttachmentKind(resource.mediaType, resource.name);
+      const key = guid();
+      this.attachments.update(list => [...list, {
+        key, name: resource.name, size: resource.size, icon: kind.icon, kind: kind.label, status: 'ready', progress: 100, resource
+      }]);
+      if (resource.mediaType?.startsWith('image/')) {
+        this.aiResourceService.getUrl(resource.id).pipe(take(1)).subscribe({
+          next: previewUrl => this.patch(key, {previewUrl}),
+          error: () => {}
+        });
+      }
+    }
+  }
+
   focus(): void {
     this.textarea?.nativeElement.focus();
   }
 
-  setValue(value: string): void {
+  setValue(value: string, showStart = false): void {
     this.message.setValue(value);
     this.hasText.set(!!value);
     setTimeout(() => {
-      this.textarea?.nativeElement.focus();
+      const field = this.textarea?.nativeElement;
+      field?.focus({preventScroll: showStart});
+      field?.setSelectionRange(field.value.length, field.value.length);
       this.resize();
+      if (field && showStart) {
+        field.scrollTop = 0;
+      }
     });
+  }
+
+  toggleAutoApprove(event: Event): void {
+    this.autoApprove = (event.target as HTMLInputElement).checked;
+    this.autoApproveChange.emit(this.autoApprove);
   }
 
   openFilePicker(): void {
@@ -228,7 +336,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (attachment.status === 'uploading') {
       return this.translate.instant('ai-assistant.attachment-uploading', {progress: attachment.progress});
     }
-    return `${this.translate.instant(attachment.kind)} · ${formatAiFileSize(attachment.size)}`;
+    const fact = aiResourceFact(attachment.resource?.facts, this.translate);
+    return `${this.translate.instant(attachment.kind)} · ${fact ?? formatAiFileSize(attachment.size)}`;
   }
 
   addFiles(files: File[]): void {
@@ -338,9 +447,40 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (!field) {
       return;
     }
-    const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(220, Math.round(innerHeight * 0.4));
+    const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
+    this.fitGhost();
+  }
+
+  ghostHead(): string {
+    const text = this.suggestion ?? '';
+    const space = text.lastIndexOf(' ');
+    return space < 0 ? '' : text.slice(0, space + 1);
+  }
+
+  ghostLast(): string {
+    const text = this.suggestion ?? '';
+    return text.slice(text.lastIndexOf(' ') + 1);
+  }
+
+  private fitGhost(): void {
+    const ghost = this.host.nativeElement.querySelector<HTMLElement>('.composer-ghost');
+    const words = ghost?.firstElementChild as HTMLElement | null;
+    const key = ghost?.querySelector<HTMLElement>('kbd');
+    if (!ghost || !words || !key) {
+      this.ghostTight.set(false);
+      return;
+    }
+    ghost.classList.remove('tight');
+    const wrap = ghost.style.whiteSpace;
+    ghost.style.whiteSpace = 'nowrap';
+    const keyWidth = key.getBoundingClientRect().width + parseFloat(getComputedStyle(key).marginLeft || '0');
+    const wordsWidth = words.getBoundingClientRect().width - (words.contains(key) ? keyWidth : 0);
+    ghost.style.whiteSpace = wrap;
+    const tight = wordsWidth <= ghost.clientWidth && wordsWidth + keyWidth > ghost.clientWidth;
+    ghost.classList.toggle('tight', tight);
+    this.ghostTight.set(tight);
   }
 
   private clearText(): void {

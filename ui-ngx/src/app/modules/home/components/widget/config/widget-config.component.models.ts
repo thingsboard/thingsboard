@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { WidgetActionCallbacks } from '@home/components/widget/action/manage-widget-actions.component.models';
 import { DatasourceCallbacks } from '@home/components/widget/config/datasource.component.models';
 import { WidgetConfigComponentData } from '@home/models/widget-component.models';
@@ -91,10 +92,14 @@ export abstract class BasicWidgetConfigComponent extends PageComponent implement
 
   ngAfterViewInit(): void {
     if (!this.validateConfig()) {
-      setTimeout(() => {
-          this.onConfigChanged(this.prepareOutputConfig(this.configForm().getRawValue()));
-      }, 0);
+      this.emitConfigChangedDeferred();
     }
+  }
+
+  protected emitConfigChangedDeferred() {
+    setTimeout(() => {
+      this.onConfigChanged(this.prepareOutputConfig(this.configForm().getRawValue()));
+    }, 0);
   }
 
   protected setupConfig(widgetConfig: WidgetConfigComponentData) {
