@@ -81,7 +81,7 @@ class TbPolygonDataLayerItem extends TbLatestDataLayerItem<PolygonsDataLayerSett
   }
 
   protected bindLabel(content: L.Content): void {
-    this.polygonContainer.bindTooltip(content, {className: 'tb-polygon-label', permanent: true, direction: 'center'})
+    this.polygonContainer.bindTooltip(L.TB.labelTooltip(content, {className: 'tb-polygon-label', permanent: true, direction: 'center'}))
     .openTooltip(this.polygonContainer.getBounds().getCenter());
   }
 

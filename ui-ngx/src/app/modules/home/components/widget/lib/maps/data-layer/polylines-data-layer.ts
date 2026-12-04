@@ -86,7 +86,7 @@ class TbPolylineDataLayerItem extends TbLatestDataLayerItem<PolylinesDataLayerSe
   }
 
   protected bindLabel(content: L.Content): void {
-    this.polylineContainer.bindTooltip(content, {className: 'tb-polyline-label', permanent: true, direction: 'center'})
+    this.polylineContainer.bindTooltip(L.TB.labelTooltip(content, {className: 'tb-polyline-label', permanent: true, direction: 'center'}))
       .openTooltip(this.polylineContainer.getBounds().getCenter());
   }
 

@@ -366,7 +366,7 @@ class TbTripDataItem extends TbDataLayerItem<TripsDataLayerSettings, TbTripsData
         }
       } else {
         this.marker.unbindTooltip();
-        this.marker.bindTooltip(content, { className: 'tb-marker-label', permanent: true, direction: 'top', offset: this.labelOffset });
+        this.marker.bindTooltip(L.TB.labelTooltip(content, { className: 'tb-marker-label', permanent: true, direction: 'top', offset: this.labelOffset }));
       }
       this.labelContent = content;
       this.boundLabelOffset = this.labelOffset;
