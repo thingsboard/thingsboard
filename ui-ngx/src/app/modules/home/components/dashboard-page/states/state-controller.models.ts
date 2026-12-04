@@ -15,4 +15,5 @@ export interface IStateControllerComponent extends IStateController {
   dashboardId: string;
   preservedState: any;
   init(): void;
+  replaceStates(states: {[id: string]: DashboardState }): void;
 }
