@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, effect, ElementRef, EventEmitter, inject, input, Output, signal } from '@angular/core';
 import { ChatLevel } from '@shared/models/ai-chat.models';
 
 @Component({
@@ -24,6 +24,28 @@ export class AiChatTitleComponent {
 
   renaming = signal(false);
   nameClipped = signal(false);
+
+  constructor() {
+    const head = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.measure()) : null;
+    afterNextRender(() => {
+      const parent = this.host.nativeElement.parentElement;
+      if (parent) {
+        head?.observe(parent);
+      }
+      this.measure();
+    });
+    effect(() => {
+      this.title();
+      this.renaming();
+      setTimeout(() => this.measure());
+    });
+    inject(DestroyRef).onDestroy(() => head?.disconnect());
+  }
+
+  measure(): void {
+    const name = this.host.nativeElement.querySelector<HTMLElement>('.ai-chat-name');
+    this.nameClipped.set(!!name && name.scrollWidth > name.clientWidth + 1);
+  }
 
   startRename(): void {
     if (!this.title() || !this.renamable()) {

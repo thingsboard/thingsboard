@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { escapeHtml } from '@core/utils';
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
+import { AI_NARROW_HEAD_WIDTH } from '@home/components/ai/ai-breakpoints';
 import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-credits.models';
 import { aiClientOs, aiPageView, isAiTitledView } from '@shared/models/ai-chat.models';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
@@ -46,6 +49,7 @@ import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { environment as env } from '@env/environment';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
+import { aiChatNameOf } from '@home/components/ai/ai-text';
 import { ActionChatMessage, AiStartedFrom, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
 import {
   AiAssistantPromptExample,
@@ -110,14 +114,17 @@ interface AiRefusal {
     '[class.split]': 'split() && docked()',
     '[class.v-page]': '!docked()',
     '[class.v-panel]': 'docked()'
-  }
+  },
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class AiChatComponent implements OnInit, OnDestroy {
 
   private static readonly RESUME_ATTEMPTS = 4;
   private static readonly RESUME_DELAY_MS = 2000;
   private static readonly NOTICE_MS = 6000;
-  private static readonly RECENT_CHATS = 5;
+  private static readonly MENU_CHATS = 4;
+
+  private static readonly NEW_CHAT_TITLE = 'New chat';
 
   @ViewChild(AiPromptInputComponent) promptInput: AiPromptInputComponent;
   @ViewChild(AiChatTitleComponent) titleRef: AiChatTitleComponent;
@@ -167,10 +174,29 @@ export class AiChatComponent implements OnInit, OnDestroy {
     {key: 'datasheet', icon: 'attach_file', file: true}
   ];
 
-  recentChats = computed(() => this.chats.chats()
-    .filter(chat => chat.id !== this.chatId())
-    .sort((a, b) => b.createdTime - a.createdTime)
-    .slice(0, AiChatComponent.RECENT_CHATS));
+  otherChats = computed<{label: string; chats: ChatInfo[]}[]>(() => {
+    const others = this.chats.chats()
+      .filter(chat => chat.id !== this.chatId())
+      .sort((a, b) => (b.updatedTime ?? b.createdTime) - (a.updatedTime ?? a.createdTime));
+    const startedHere = new Set(this.panelService.chatsStartedHere());
+    const here = others.filter(chat => startedHere.has(chat.id)).slice(0, AiChatComponent.MENU_CHATS - 1);
+    const recent = others.filter(chat => !startedHere.has(chat.id)).slice(0, Math.max(1, AiChatComponent.MENU_CHATS - here.length));
+    return [
+      ...(here.length ? [{label: 'ai-assistant.on-this-page', chats: here}] : []),
+      ...(recent.length ? [{label: 'ai-assistant.recent-chats', chats: recent}] : [])
+    ];
+  });
+
+  headNarrow = signal(false);
+
+  shownTitle = computed(() => {
+    const title = this.chat()?.title;
+    if (title && title !== AiChatComponent.NEW_CHAT_TITLE) {
+      return title;
+    }
+    const first = this.messages().find(message => message.from === 'USER') as GeneralChatMessage | undefined;
+    return typeof first?.content === 'string' && first.content.trim() ? aiChatNameOf(first.content) : title;
+  });
 
   fullscreen = signal<boolean>(false);
 
@@ -504,9 +530,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
     untracked(() => this.countNewTurns());
   });
 
+  private readonly keptDrafts = new Map<string | null, string>();
+
+  private composing = false;
+
   private chatIdEffect = effect(() => {
-    const chatId = this.chatId();
+    const chatId = this.chatId() ?? null;
     untracked(() => {
+      const draft = this.keptDrafts.get(chatId);
+      if (draft !== undefined && !(chatId === null && this.composing)) {
+        this.keptDrafts.delete(chatId);
+        setTimeout(() => this.promptInput?.setValue(draft));
+      }
       if (this.fileChat !== chatId) {
         this.shownFile.set(null);
         this.fileOpen.set(false);
@@ -549,6 +584,14 @@ export class AiChatComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    if (typeof ResizeObserver !== 'undefined') {
+      const head = new ResizeObserver(() => {
+        const width = this.hostElement.querySelector('.ai-chat-head')?.clientWidth ?? 0;
+        this.headNarrow.set(width > 0 && width < AI_NARROW_HEAD_WIDTH);
+      });
+      head.observe(this.hostElement);
+      this.destroyRef.onDestroy(() => head.disconnect());
+    }
     this.loadChat$.pipe(
       switchMap(id => this.aiChat.getChatMessages(id, {ignoreLoading: true, ignoreErrors: true}).pipe(
         catchError(err => {
@@ -601,7 +644,19 @@ export class AiChatComponent implements OnInit, OnDestroy {
     setTimeout(() => this.focus());
   }
 
+  keepDraftForCompose(): void {
+    const chatId = this.chatId() ?? null;
+    const draft = this.promptInput?.message.value ?? '';
+    if (draft.trim()) {
+      this.keptDrafts.set(chatId, draft);
+    } else {
+      this.keptDrafts.delete(chatId);
+    }
+    this.composing = true;
+  }
+
   composeText(text: string): void {
+    this.composing = false;
     this.promptInput?.setValue(text);
     setTimeout(() => this.focus());
   }
@@ -642,11 +697,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (chatId) {
       AiChatComponent.store(AiChatComponent.UNLISTED_KEY + chatId, JSON.stringify([...next]));
     }
-    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.unlisted', {name: escapeHtml(file.name)}), 'success');
   }
 
   onFileDiscarded(file: AiFile): void {
-    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: file.name}), 'success');
+    this.showToast(this.translate.instant('ai-assistant.file.discarded', {name: escapeHtml(file.name)}), 'success');
   }
 
   private saveFile(content: string): Promise<boolean> {
@@ -1054,8 +1109,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.messageCancelled = false;
     const startOrContinue$ = this.chatId()
       ? of(null)
-      : this.chats.create('New chat', this.newChatAutoApprove()).pipe(
+      : this.chats.create(AiChatComponent.NEW_CHAT_TITLE, this.newChatAutoApprove()).pipe(
         tap(chat => {
+          if (this.variant() === 'panel') {
+            this.panelService.noteStartedHere(chat.id);
+          }
           this.freshChatId = chat.id;
           this.shownChatId = chat.id;
           this.chatId.set(chat.id);

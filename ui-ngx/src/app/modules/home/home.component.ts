@@ -21,6 +21,7 @@ import { FormBuilder } from '@angular/forms';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TourService } from '@core/services/tour.service';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { HomeService } from '@core/services/home.service';
@@ -74,17 +75,24 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
 
   private tourService = inject(TourService);
 
-  readonly aiAvailable = this.tourService.aiAvailable();
+  readonly aiAvailable = inject(UserPermissionsService).aiAvailable;
 
   readonly aiPanelLoaded = signal(false);
 
   private injector = inject(Injector);
 
-  @ViewChild('aiPanelHost', {read: ViewContainerRef}) set aiPanelHost(host: ViewContainerRef) {
-    if (host && !this.aiPanelLoaded()) {
+  private panelHost: ViewContainerRef | undefined;
+
+  @ViewChild('aiPanelHost', {read: ViewContainerRef}) set aiPanelHost(host: ViewContainerRef | undefined) {
+    this.panelHost = host;
+    if (!host) {
+      this.aiPanelLoaded.set(false);
+      return;
+    }
+    if (!this.aiPanelLoaded()) {
       Promise.all([import('@home/components/ai/ai.module'), import('@home/components/ai/ai-assistant-panel.component')])
         .then(([{AiModule}, {AiAssistantPanelComponent}]) => {
-          if (!this.aiPanelLoaded()) {
+          if (this.panelHost === host && !this.aiPanelLoaded()) {
             host.createComponent(AiAssistantPanelComponent, {ngModuleRef: createNgModule(AiModule, this.injector)});
             this.aiPanelLoaded.set(true);
           }

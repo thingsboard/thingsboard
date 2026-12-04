@@ -92,3 +92,8 @@
     }
   }
 }
+
+:host(.closing) > :not(.tb-ai-grip) {
+  opacity: .4;
+  transition: opacity .2s ease;
+}

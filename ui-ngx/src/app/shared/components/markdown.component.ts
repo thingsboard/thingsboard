@@ -25,6 +25,7 @@ import { SHARED_MODULE_TOKEN } from '@shared/components/tokens';
 import { guid, isDefinedAndNotNull } from '@core/utils';
 import { Observable, of, ReplaySubject } from 'rxjs';
 import { coerceBoolean } from '@shared/decorators/coercion';
+import { sanitizeMarkdownHtml } from '@shared/components/markdown-html-sanitize';
 import { sanitizeTemplate } from './markdown-sanitize.helper';
 
 let defaultMarkdownStyle: string;
@@ -70,6 +71,10 @@ export class TbMarkdownComponent implements OnChanges {
 
   @Input()
   @coerceBoolean()
+  sanitizeHtml = false;
+
+  @Input()
+  @coerceBoolean()
   highlight = true;
 
   @Output() ready = new EventEmitter<void>();
@@ -106,7 +111,8 @@ export class TbMarkdownComponent implements OnChanges {
   }
 
   private render(markdown: string) {
-    const compiled = this.markdownService.parse(markdown, { decodeHtml: false, disableSanitizer: true });
+    const parsed = this.markdownService.parse(markdown, { decodeHtml: false, disableSanitizer: true });
+    const compiled = this.sanitizeHtml ? sanitizeMarkdownHtml(parsed as string) : parsed;
     let markdownClass = 'tb-markdown-view';
     if (this.markdownClass) {
       markdownClass += ` ${this.markdownClass}`;
@@ -127,7 +133,7 @@ export class TbMarkdownComponent implements OnChanges {
       const preHtml = preElements.item(i).outerHTML.replace('ngnonbindable=""', 'ngNonBindable');
       template = template.replace(matches[i][0], preHtml);
     }
-    template = sanitizeTemplate(template);
+    template = this.sanitizeHtml ? sanitizeMarkdownHtml(template) : sanitizeTemplate(template);
     this.markdownContainer.clear();
     let styles: string[] = [];
     let readyObservable: Observable<void>;
@@ -142,7 +148,7 @@ export class TbMarkdownComponent implements OnChanges {
     if (this.additionalStyles) {
       styles = styles.concat(this.additionalStyles);
     }
-    if (this.usePlainMarkdown) {
+    if (this.usePlainMarkdown || this.sanitizeHtml) {
       readyObservable = this.plainMarkdown(template, styles);
       this.cd.detectChanges();
       readyObservable.subscribe(() => {

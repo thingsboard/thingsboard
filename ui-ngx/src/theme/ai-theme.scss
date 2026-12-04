@@ -7,6 +7,8 @@
 // one-off shades of the design (mostly on dark surfaces) stay literal.
 // [data-ai] gives AI surfaces the AI's teal instead of the white-labeled primary palette, as the design specifies.
 
+@use '../app/modules/home/components/ai/ai-breakpoints' as *;
+
 :root {
   --tb-ink-76: rgba(0, 0, 0, 0.76);
   --tb-ink-60: rgba(0, 0, 0, 0.6);
@@ -475,8 +477,23 @@
   }
 }
 
-.mat-mdc-tooltip.tb-ai-cursor-tooltip {
-  translate: -12px 30px;
+.mat-mdc-tooltip.tb-ai-tip {
+  opacity: 0;
+  transform: scale(1) !important;
+
+  &.mat-mdc-tooltip-show {
+    animation-duration: 100ms;
+    animation-timing-function: ease-out;
+  }
+
+  &.mat-mdc-tooltip-hide {
+    animation-duration: 60ms;
+    animation-timing-function: ease-in;
+  }
+
+  &._mat-animation-noopable.mat-mdc-tooltip-show {
+    opacity: 1;
+  }
 }
 
 @mixin tb-ai-kbd {
@@ -2199,7 +2216,41 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 }
 
+@container k-chat (max-width: #{$ai-composer-auto-label-max}) {
+  .tb-ai-composer .composer-foot:has(.cred.near, .cred.over) .composer-auto .label {
+    display: none;
+  }
+}
+
+.tb-ai-composer.docked .composer-auto {
+  gap: 0;
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 @container k-chat (max-width: 560px) {
+  tb-ai-action-detail.k-detail table.k-hist {
+    :is(th, td) {
+      padding-right: 8px;
+    }
+
+    :is(th, td):last-child {
+      padding-right: 0;
+    }
+
+    td.c,
+    .tb-spark {
+      width: 56px;
+    }
+  }
+
   .k-fields {
     grid-template-columns: minmax(0, 1fr);
     gap: 1px 0;
@@ -2565,6 +2616,9 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
 }
 
 .k-optbody {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
   b {
     display: block;
     font-size: 15px;
@@ -4160,6 +4214,26 @@ cursor: pointer;
     font-weight: 400;
     vertical-align: 1px;
   }
+
+  .composer-ghost-end {
+    white-space: nowrap;
+  }
+
+  &.tight {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > kbd {
+      flex: none;
+    }
+  }
 }
 
 .tb-ai-sr-only {
@@ -4536,10 +4610,10 @@ cursor: pointer;
   gap: 8px;
 
   .ob-chip {
-    height: calc(var(--chat-control) + 2px);
+    height: var(--chat-control);
     padding: 0 14px;
     font-size: var(--chat-line);
-    line-height: var(--chat-control);
+    line-height: calc(var(--chat-control) - 2px);
 
     &[aria-pressed="true"] {
       border-color: var(--ai-selected);
@@ -5168,6 +5242,7 @@ tb-ai-action-detail.k-detail {
   font-family: var(--tb-font);
 
   .k-detail-recs,
+  .k-detail-facts.capped,
   .k-tels,
   .k-made,
   .k-detail-links {
@@ -5380,6 +5455,7 @@ tb-ai-action-detail.k-detail {
   }
 
   .k-hist {
+    max-width: 100%;
     margin-top: 10px;
     border-collapse: collapse;
     font-size: var(--chat-line);
@@ -5455,7 +5531,7 @@ tb-ai-action-detail.k-detail {
     }
 
     td.q {
-      white-space: nowrap;
+      min-width: 9ch;
       font-variant-numeric: tabular-nums;
       color: var(--tb-text-secondary);
     }

@@ -127,7 +127,7 @@ export interface AiStepView {
 
 const ASKED_FOR: Record<string, string> = {
   'search-named': 'named', 'search-typed': 'typed', 'search-text': 'text', 'search-related-from': 'related-from',
-  'search-related-to': 'related-to', 'search-alarms-of': 'alarms-of', 'read-attributes-scope': 'attributes-scope',
+  'search-related-to': 'related-to', 'read-attributes-scope': 'attributes-scope',
   'search-alarms': 'alarms', 'search-alarms-on': 'alarms-on', 'search-alarms-filter-on': 'alarms-filter-on', 'search-alarms-window': 'alarms-window',
   'search-alarms-filter-window': 'alarms-filter-window', 'search-alarms-on-window': 'alarms-on-window', 'search-alarms-filter-on-window': 'alarms-filter-on-window',
   'read-history': 'history', 'read-history-keys': 'history-keys', 'read-latest-keys': 'latest-keys', 'iot-hub-query': 'query',
@@ -1295,6 +1295,10 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       };
     case 'create_dashboard':
       return {hood: text('create-dashboard', {name: str(values.title) ?? '—'}), blocks: []};
+    case 'generate_device_dashboard': {
+      const keys = Array.isArray(values.keys) ? values.keys.map(String) : [];
+      return {hood: text('generate-device-dashboard', {entity: of(values.deviceId, 'DEVICE')}), blocks: keys.length ? [{type: 'keys', keys}] : []};
+    }
     case 'update_dashboard':
       return {hood: text('update-dashboard', {entity: dashboard}), blocks: changes(values, ['dashboardId'], names)};
     case 'read_dashboard_overview':
@@ -2359,6 +2363,9 @@ function namesOf(message: {from: string; data?: any; references?: Array<{id: str
     switch (action.tool) {
       case 'create_dashboard':
         put(created, values.title, 'DASHBOARD');
+        break;
+      case 'generate_device_dashboard':
+        put(created, undefined, 'DASHBOARD');
         break;
       case 'save_device':
         put(created ?? savedObject(values).id, savedObject(values).name, 'DEVICE');
