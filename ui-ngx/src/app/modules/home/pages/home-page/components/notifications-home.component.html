@@ -4,9 +4,10 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [count]="total()" [class.tb-mark-all-icon]="markAllIcon()">
+<tb-home-card [card]="card" [count]="loaded() ? total() : null" [class.tb-mark-all-icon]="markAllIcon()" skeleton="notifications"
+              [hasData]="loaded()" [reading]="!loaded()" [keepHeight]="!expanded()" (retry)="refresh()">
   <ng-container homeCardActions>
-    @if (rows().length) {
+    @if (loaded() && rows().length) {
       <button mat-button color="primary" type="button" class="tb-notifications-mark-all"
               [matTooltip]="markAllIcon() ? ('notification.mark-all-as-read' | translate) : ''" (click)="markAllAsRead()">
         <mat-icon>done_all</mat-icon>

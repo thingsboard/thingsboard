@@ -44,7 +44,7 @@ import {
 } from '@shared/models/custom-menu.models';
 import { TbPopoverService } from '@shared/components/popover.service';
 import { TranslateService } from '@ngx-translate/core';
-import { MenuSection, menuSectionMap } from '@core/services/menu.models';
+import { defaultMenuSection, MenuSection } from '@core/services/menu.models';
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { coerceBoolean } from '@shared/decorators/coercion';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
@@ -229,7 +229,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       this.menuItemRowFormGroup.setControl('pages', this.preparePagesFormArray(value.pages), {emitEvent: false});
     }
     if (isDefaultMenuItem(this.modelValue)) {
-      this.defaultMenuSection = menuSectionMap.get(this.modelValue.id);
+      this.defaultMenuSection = defaultMenuSection(this.modelValue.id, this.scope === CMScope.SYSTEM);
       this.isDefaultMenuItem = true;
       this.defaultItemName = this.translate.instant(this.defaultMenuSection.name);
       if (!value.icon) {

@@ -969,6 +969,15 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return view.type.endsWith('_LIST') || view.type === 'NOTIFICATION_INBOX' ? {type: view.type} : undefined;
   }
 
+  reload(): void {
+    const chatId = this.shownChatId;
+    if (!chatId || this.loading()) {
+      return;
+    }
+    this.shownChatId = undefined;
+    this.show(chatId);
+  }
+
   private show(chatId: string | undefined): void {
     if (chatId === this.shownChatId) {
       return;
@@ -1034,6 +1043,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private sendWhileWorking(prompt: AiPromptMessage, userMessage: ChatMessage): void {
     const chatId = this.chatId();
     let ownTurn = false;
+    this.chats.addPrompt(chatId, prompt.message);
     this.aiChat.sendChatMessage(chatId, this.chatRequest(prompt), {ignoreLoading: true, ignoreErrors: true}).pipe(
       takeUntil(this.cancelMessage$),
       concatMap(event => {
@@ -1135,6 +1145,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return startOrContinue$.pipe(
       tap(() => {
         this.chats.clearFailure(this.chatId());
+        if (!again) {
+          this.chats.addPrompt(this.chatId(), prompt.message);
+        }
         this.startLoading();
       }),
       switchMap(() => this.aiChat.sendChatMessage(this.chatId(), request, {ignoreLoading: true, ignoreErrors: true})),

@@ -61,9 +61,13 @@
     color: inherit;
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--tb-ok, #198038);
     color: var(--tb-ok, #198038);
+  }
+
+  &:disabled {
+    cursor: default;
   }
 
   &:focus-visible {
@@ -76,6 +80,13 @@ li.done .tb-gs-mark {
   border-color: transparent;
   background: var(--tb-ok-tint, rgba(25, 128, 56, 0.08));
   color: var(--tb-ok, #198038);
+}
+
+.tb-gs-steps.pending .tb-gs-mark {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.06);
+  color: transparent;
+  cursor: default;
 }
 
 .tb-gs-title {

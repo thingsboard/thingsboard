@@ -119,11 +119,13 @@ export class AiAssistantPanelComponent {
   });
 
   private startComposed(text: string, opened: boolean): void {
+    if (!opened && this.chat) {
+      this.chat.composeText(text);
+      return;
+    }
     this.chat?.keepDraftForCompose();
     this.chatId.set(undefined);
-    if (opened) {
-      this.chats.load().subscribe();
-    }
+    this.chats.load().subscribe();
     setTimeout(() => this.chat?.composeText(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
   }
 
@@ -133,14 +135,16 @@ export class AiAssistantPanelComponent {
       this.dropChatFromOtherContext();
     }
     this.chats.load().subscribe(() => {
-      if (carried) {
-        const chatId = this.panelService.takeCarriedChat();
-        if (chatId && this.chats.find(chatId)) {
-          this.chatId.set(chatId);
-          return;
-        }
+      const shown = this.chatId();
+      const chatId = carried ? this.panelService.takeCarriedChat() : undefined;
+      if (chatId && this.chats.find(chatId)) {
+        this.chatId.set(chatId);
+      } else {
+        this.selectLastChat();
       }
-      this.selectLastChat();
+      if (shown && this.chatId() === shown) {
+        this.chat?.reload();
+      }
     });
   }
 
@@ -235,7 +239,8 @@ export class AiAssistantPanelComponent {
     this.resizing.set(true);
     const grip = event.target as HTMLElement;
     const host = this.elementRef.nativeElement as HTMLElement;
-    const root = document.documentElement;
+    const page = host.parentElement?.querySelector<HTMLElement>('.tb-site-main.openAiAssistant') ?? null;
+    const pageFollows = !!page && parseFloat(getComputedStyle(page).marginRight) > 0;
     const startX = event.clientX;
     const startWidth = this.width();
     this.room.set(host.parentElement?.clientWidth ?? window.innerWidth);
@@ -248,7 +253,9 @@ export class AiAssistantPanelComponent {
     const reflowPage = () => {
       pageTimer = undefined;
       pageAt = performance.now();
-      root.style.setProperty('--tb-ai-panel-w', current + 'px');
+      if (pageFollows) {
+        page.style.marginRight = current + 'px';
+      }
     };
     const paint = () => {
       frame = 0;
@@ -259,6 +266,7 @@ export class AiAssistantPanelComponent {
     };
     grip.setPointerCapture(event.pointerId);
     document.body.classList.add('tb-ai-resizing');
+    host.classList.add('resizing');
     this.zone.runOutsideAngular(() => {
       const move = (e: PointerEvent) => {
         const wanted = startWidth + (startX - e.clientX);
@@ -279,8 +287,11 @@ export class AiAssistantPanelComponent {
         cancelAnimationFrame(frame);
         clearTimeout(pageTimer);
         document.body.classList.remove('tb-ai-resizing');
-        host.classList.remove('closing');
+        host.classList.remove('closing', 'resizing');
         host.style.width = '';
+        if (page) {
+          page.style.marginRight = '';
+        }
         this.zone.run(() => {
           this.resizing.set(false);
           if (closing) {

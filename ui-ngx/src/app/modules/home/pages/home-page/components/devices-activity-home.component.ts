@@ -249,6 +249,10 @@ export class DevicesActivityHomeComponent implements AfterViewInit {
     return `${day}, ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
   }
 
+  retry(): void {
+    this.subscribe();
+  }
+
   setTab(tab: ActivitySeries): void {
     this.tab.set(tab);
     setTimeout(() => Object.values(this.charts).forEach(chart => chart.resize()));

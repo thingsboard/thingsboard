@@ -12,6 +12,7 @@ const routes: Routes = [
     path: 'ai-assistant',
     loadChildren: () => import('./ai-assistant-page.module').then(m => m.AiAssistantPageModule),
     data: {
+      title: 'ai-assistant.ai-assistant',
       breadcrumb: {
         menuId: MenuId.ai_assistant
       },

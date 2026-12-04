@@ -124,8 +124,7 @@ export class AiLimitOutComponent {
         icon: whiteLabeling ? 'palette' : 'lock',
         title: grant
           ? this.translate.instant(`platform-feature.${featureKey}.not-in-ce-grant`)
-          : (whiteLabeling ? this.translate.instant('platform-feature.white-labeling.not-in-plan')
-            : this.say('feature-title', {feature: this.say(`feature.${featureKey}`)})),
+          : this.say('feature-unavailable-title', {feature: this.say(`feature.${featureKey}`)}),
         action: sysAdmin ? 'license' : (oldLicense && !grant ? 'pricing' : 'request'),
         requestLabel: 'subscription.request-access',
         storageKey: addon === AddonType.WHITE_LABELING ? WL_REQUESTED_STORAGE_KEY : PE_PACK_REQUESTED_STORAGE_KEY,

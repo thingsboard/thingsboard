@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { of, Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { catchError, debounceTime, map, switchMap } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -22,6 +22,7 @@ import { HomeCardId, UserDashboardAction, UserDashboardsInfo } from '@shared/mod
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { homeAgo, homeListShown, homeToast } from '@home/pages/home-page/home-list.models';
 import { MINUTE } from '@shared/models/time/time.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import { HomeToggleOption } from '@home/pages/home-page/components/home-toggle.component';
 
 type DashboardsTab = 'last' | 'starred';
@@ -42,6 +43,12 @@ interface StarCandidate {
   id: string;
   title: string;
   ago: string | null;
+}
+
+interface DashboardsRead {
+  info: UserDashboardsInfo;
+  others: {id: string; title: string}[];
+  total: number;
 }
 
 @Component({
@@ -94,6 +101,13 @@ export class DashboardsHomeComponent {
 
   readonly loaded = computed(() => this.total() !== null && this.info() !== null);
 
+  private readonly load = inject(HomeLoadService);
+  readonly state = this.load.reader<DashboardsRead>(this.card.id, () => this.request(), read => {
+    this.info.set(read.info);
+    this.others.set(read.others);
+    this.total.set(read.total);
+  });
+
   private readonly starredIds = computed(() => new Set((this.info()?.starred ?? []).map(dashboard => dashboard.id)));
 
   private readonly visits = computed(() => new Map((this.info()?.last ?? []).map(dashboard => [dashboard.id, dashboard.lastVisited])));
@@ -144,16 +158,7 @@ export class DashboardsHomeComponent {
 
   constructor() {
     if (this.dashboardsLink && this.authUser?.authority !== Authority.SYS_ADMIN) {
-      this.userSettingsService.getUserDashboardsInfo({ignoreLoading: true}).subscribe(info => {
-        this.info.set({last: info?.last ?? [], starred: info?.starred ?? []});
-      });
-      this.dashboardService.getUserDashboards(this.authUser.userId, null,
-        new PageLink(FILL_SIZE, 0, null, {property: 'createdTime', direction: Direction.DESC}), {ignoreLoading: true}).pipe(
-        catchError(() => of(null))
-      ).subscribe(page => {
-        this.others.set((page?.data ?? []).map(dashboard => ({id: dashboard.id.id, title: dashboard.title})));
-        this.total.set(page?.totalElements ?? 0);
-      });
+      this.state.start();
     } else {
       this.info.set({last: [], starred: []});
       this.total.set(0);
@@ -177,6 +182,19 @@ export class DashboardsHomeComponent {
     });
     const tick = setInterval(() => this.now.set(Date.now()), MINUTE);
     inject(DestroyRef).onDestroy(() => clearInterval(tick));
+  }
+
+  private request(): Observable<DashboardsRead> {
+    const config = {ignoreLoading: true, ignoreErrors: true};
+    return forkJoin([
+      this.userSettingsService.getUserDashboardsInfo(config),
+      this.dashboardService.getUserDashboards(this.authUser.userId, null,
+        new PageLink(FILL_SIZE, 0, null, {property: 'createdTime', direction: Direction.DESC}), config)
+    ]).pipe(map(([info, page]) => ({
+      info: {last: info?.last ?? [], starred: info?.starred ?? []},
+      others: (page?.data ?? []).map(dashboard => ({id: dashboard.id.id, title: dashboard.title})),
+      total: page?.totalElements ?? 0
+    })));
   }
 
   setTab(tab: DashboardsTab): void {

@@ -524,7 +524,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     }
     return Object.values(results).flat()
       .filter(entry => entry?.status === 'ERROR' || entry?.status === 'WARN')
-      .map(entry => ({name: entry.additionalData?.name ?? '', status: entry.status, message: entry.error?.message}));
+      .map(entry => ({name: entry.additionalData?.name ?? entry.additionalData?.email ?? '', status: entry.status, message: entry.error?.message}));
   });
 
   private paneEdgeEffect = effect(() => {
