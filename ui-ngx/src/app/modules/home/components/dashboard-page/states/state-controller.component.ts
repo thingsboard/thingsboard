@@ -79,6 +79,10 @@ export abstract class StateControllerComponent implements IStateControllerCompon
     return this.statesValue;
   }
 
+  public replaceStates(states: { [id: string]: DashboardState }) {
+    this.statesValue = states;
+  }
+
   currentState: string;
 
   syncStateWithQueryParam: boolean;
