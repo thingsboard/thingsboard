@@ -969,6 +969,15 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return view.type.endsWith('_LIST') || view.type === 'NOTIFICATION_INBOX' ? {type: view.type} : undefined;
   }
 
+  reload(): void {
+    const chatId = this.shownChatId;
+    if (!chatId || this.loading()) {
+      return;
+    }
+    this.shownChatId = undefined;
+    this.show(chatId);
+  }
+
   private show(chatId: string | undefined): void {
     if (chatId === this.shownChatId) {
       return;

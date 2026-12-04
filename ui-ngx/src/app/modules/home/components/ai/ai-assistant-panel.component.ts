@@ -135,14 +135,16 @@ export class AiAssistantPanelComponent {
       this.dropChatFromOtherContext();
     }
     this.chats.load().subscribe(() => {
-      if (carried) {
-        const chatId = this.panelService.takeCarriedChat();
-        if (chatId && this.chats.find(chatId)) {
-          this.chatId.set(chatId);
-          return;
-        }
+      const shown = this.chatId();
+      const chatId = carried ? this.panelService.takeCarriedChat() : undefined;
+      if (chatId && this.chats.find(chatId)) {
+        this.chatId.set(chatId);
+      } else {
+        this.selectLastChat();
       }
-      this.selectLastChat();
+      if (shown && this.chatId() === shown) {
+        this.chat?.reload();
+      }
     });
   }
 
