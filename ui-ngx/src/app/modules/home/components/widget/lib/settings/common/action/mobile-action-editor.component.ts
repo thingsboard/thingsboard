@@ -53,7 +53,12 @@ import { TbFunction } from '@shared/models/js-function.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WidgetActionCallbacks } from '@home/components/widget/action/manage-widget-actions.component.models';
 import { isDefinedAndNotNull } from '@core/utils';
-import { defaultMobilePageMap, getDefaultMobileMenuItem, WEB_URL_REGEX } from '@shared/models/mobile-app.models';
+import {
+  defaultMobilePageMap,
+  getDefaultMobileMenuItem,
+  WEB_URL_REGEX,
+  withDefaultWebScheme
+} from '@shared/models/mobile-app.models';
 
 @Component({
     selector: 'tb-mobile-action-editor',
@@ -194,7 +199,8 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
     if (this.mobileActionFormGroup.valid && this.mobileActionTypeFormGroup.valid) {
       descriptor = { ...this.mobileActionFormGroup.getRawValue(), ...this.mobileActionTypeFormGroup.getRawValue() };
       if (descriptor.type === WidgetMobileActionType.navigateTo) {
-        descriptor.navigationTarget = this.mobileActionTypeFormGroup.get('navigationTarget').value;
+        const target: MobileNavigationTarget = this.mobileActionTypeFormGroup.get('navigationTarget').value;
+        descriptor.navigationTarget = target.url ? {...target, url: withDefaultWebScheme(target.url)} : target;
       }
     }
     this.propagateChange(descriptor);

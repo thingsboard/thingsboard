@@ -14,7 +14,8 @@ import {
   CustomMobilePage,
   MobilePageType,
   mobilePageTypeTranslations,
-  WEB_URL_REGEX
+  WEB_URL_REGEX,
+  withDefaultWebScheme
 } from '@shared/models/mobile-app.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -89,7 +90,9 @@ export class CustomMobilePageComponent implements ControlValueAccessor, Validato
 
     this.customMobilePageForm.valueChanges.pipe(
       takeUntilDestroyed()
-    ).subscribe((value) => this.propagateChange(value))
+    ).subscribe((value: CustomMobilePage) =>
+      this.propagateChange(value?.url ? {...value, url: withDefaultWebScheme(value.url)} : value)
+    );
   }
 
   registerOnChange(fn: any) {
