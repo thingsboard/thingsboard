@@ -52,6 +52,86 @@
         </mat-form-field>
       </div>
     }
+    @if (mobileActionFormGroup.get('type').value === mobileActionType.navigateTo) {
+      <ng-container formGroupName="navigationTarget">
+        <div class="tb-form-row">
+          <div class="fixed-title-width"
+               tb-hint-tooltip-icon="{{ 'widget-action.mobile.navigation-target-hint' | translate }}">
+            {{ 'widget-action.mobile.navigation-target' | translate }}
+          </div>
+          <mat-form-field class="flex-1" appearance="outline" subscriptSizing="dynamic">
+            <mat-select formControlName="type">
+              @for (targetType of navigationTargetTypes; track targetType) {
+                <mat-option [value]="targetType">
+                  {{ navigationTargetTypeTranslations.get(targetType) | translate }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        @switch (mobileActionTypeFormGroup.get('navigationTarget.type').value) {
+          @case (navigationTargetType.DEFAULT) {
+            <div class="tb-form-row">
+              <div class="fixed-title-width">{{ 'widget-action.mobile.app-page' | translate }}*</div>
+              <mat-form-field class="flex-1" appearance="outline" subscriptSizing="dynamic">
+                <mat-select formControlName="id" placeholder="{{ 'widget-action.mobile.select-app-page' | translate }}">
+                  @for (page of navigationAppPages; track page.id) {
+                    <mat-option [value]="page.id">{{ page.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          }
+          @case (navigationTargetType.DASHBOARD) {
+            <div class="tb-form-row">
+              <div class="fixed-title-width">{{ 'dashboard.dashboard' | translate }}*</div>
+              <tb-dashboard-autocomplete class="flex-1"
+                                         formControlName="dashboardId"
+                                         required
+                                         requiredText="dashboard.dashboard-required"
+                                         placeholder="{{ 'dashboard.select-dashboard' | translate }}"
+                                         inlineField
+                                         [selectFirstDashboard]="false">
+              </tb-dashboard-autocomplete>
+            </div>
+          }
+          @case (navigationTargetType.CUSTOM) {
+            <div class="tb-form-row">
+              <div class="fixed-title-width">{{ 'mobile.path' | translate }}*</div>
+              <mat-form-field class="flex-1" appearance="outline" subscriptSizing="dynamic">
+                <input required matInput formControlName="path" placeholder="/alarmDetails/...">
+                @if (mobileActionTypeFormGroup.get('navigationTarget.path').hasError('pattern')) {
+                  <mat-icon matSuffix
+                            matTooltipPosition="above"
+                            matTooltipClass="tb-error-tooltip"
+                            [matTooltip]="'mobile.invalid-path-format' | translate"
+                            class="tb-error">
+                    warning
+                  </mat-icon>
+                }
+              </mat-form-field>
+            </div>
+          }
+          @case (navigationTargetType.WEB_VIEW) {
+            <div class="tb-form-row">
+              <div class="fixed-title-width">{{ 'mobile.url' | translate }}*</div>
+              <mat-form-field class="flex-1" appearance="outline" subscriptSizing="dynamic">
+                <input required matInput formControlName="url" placeholder="https://...">
+                @if (mobileActionTypeFormGroup.get('navigationTarget.url').hasError('pattern')) {
+                  <mat-icon matSuffix
+                            matTooltipPosition="above"
+                            matTooltipClass="tb-error-tooltip"
+                            [matTooltip]="'mobile.invalid-url-format' | translate"
+                            class="tb-error">
+                    warning
+                  </mat-icon>
+                }
+              </mat-form-field>
+            </div>
+          }
+        }
+      </ng-container>
+    }
     @if (mobileActionFormGroup.get('type').value === mobileActionType.getLocation) {
       <div class="tb-form-row">
         <mat-slide-toggle class="mat-slide" formControlName="saveToEntity">

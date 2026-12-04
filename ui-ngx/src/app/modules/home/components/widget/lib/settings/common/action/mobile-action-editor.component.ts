@@ -12,6 +12,9 @@ import {
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import {
   ActionConfig,
+  MobileNavigationTarget,
+  MobileNavigationTargetType,
+  mobileNavigationTargetTypeTranslationMap,
   ProvisionType,
   provisionTypeTranslationMap,
   WidgetActionType,
@@ -50,6 +53,7 @@ import { TbFunction } from '@shared/models/js-function.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WidgetActionCallbacks } from '@home/components/widget/action/manage-widget-actions.component.models';
 import { isDefinedAndNotNull } from '@core/utils';
+import { defaultMobilePageMap, getDefaultMobileMenuItem, WEB_URL_REGEX } from '@shared/models/mobile-app.models';
 
 @Component({
     selector: 'tb-mobile-action-editor',
@@ -77,6 +81,14 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
 
   actionConfig: ActionConfig[];
   commonActionConfig: ActionConfig[];
+
+  navigationTargetTypes = Object.values(MobileNavigationTargetType);
+  navigationTargetTypeTranslations = mobileNavigationTargetTypeTranslationMap;
+  navigationTargetType = MobileNavigationTargetType;
+  navigationAppPages = getDefaultMobileMenuItem().map(page => ({
+    id: page.id as string,
+    label: defaultMobilePageMap.get(page.id)?.label ?? page.id
+  }));
 
   provisionTypes = Object.values(ProvisionType);
   provisionTypeTranslationMap = provisionTypeTranslationMap;
@@ -158,6 +170,10 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
       this.mobileActionFormGroup.enable({emitEvent: false});
       if (this.mobileActionTypeFormGroup) {
         this.mobileActionTypeFormGroup.enable({emitEvent: false});
+        const targetGroup = this.mobileActionTypeFormGroup.get('navigationTarget') as UntypedFormGroup;
+        if (targetGroup) {
+          this.updateNavigationTargetControls(targetGroup, targetGroup.get('type').value);
+        }
       }
     }
   }
@@ -177,6 +193,9 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
     let descriptor: WidgetMobileActionDescriptor = null;
     if (this.mobileActionFormGroup.valid && this.mobileActionTypeFormGroup.valid) {
       descriptor = { ...this.mobileActionFormGroup.getRawValue(), ...this.mobileActionTypeFormGroup.getRawValue() };
+      if (descriptor.type === WidgetMobileActionType.navigateTo) {
+        descriptor.navigationTarget = this.mobileActionTypeFormGroup.get('navigationTarget').value;
+      }
     }
     this.propagateChange(descriptor);
   }
@@ -362,6 +381,9 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
             'provisionType',
             this.fb.control(action?.provisionType || ProvisionType.auto, [])
           );
+          break;
+        case WidgetMobileActionType.navigateTo:
+          this.addNavigationTargetControls(action?.navigationTarget);
       }
     }
     this.mobileActionTypeFormGroup.valueChanges.pipe(
@@ -394,6 +416,40 @@ export class MobileActionEditorComponent implements ControlValueAccessor, OnInit
 
   private defaultProcessLocationFunction(saveToEntity?: boolean): TbFunction {
     return saveToEntity ? getDefaultProcessLocationWithSaveFunction() : getDefaultProcessLocationFunction();
+  }
+
+  private addNavigationTargetControls(target: MobileNavigationTarget | undefined) {
+    const targetGroup = this.fb.group({
+      type: [target?.type ?? MobileNavigationTargetType.HOME, [Validators.required]],
+      id: [target?.id ?? null, [Validators.required]],
+      dashboardId: [target?.dashboardId ?? null, [Validators.required]],
+      path: [target?.path ?? null, [Validators.required, Validators.pattern(/^\/[\w\-._~:/?#[\]@!$&'()*+,;=%]*$/)]],
+      url: [target?.url ?? null, [Validators.required, Validators.pattern(WEB_URL_REGEX)]]
+    });
+    this.mobileActionTypeFormGroup.addControl('navigationTarget', targetGroup);
+    this.updateNavigationTargetControls(targetGroup, targetGroup.get('type').value);
+    targetGroup.get('type').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((type: MobileNavigationTargetType) => {
+      this.updateNavigationTargetControls(targetGroup, type);
+    });
+  }
+
+  private updateNavigationTargetControls(targetGroup: UntypedFormGroup, type: MobileNavigationTargetType) {
+    const fieldByType = new Map<MobileNavigationTargetType, string>([
+      [MobileNavigationTargetType.DEFAULT, 'id'],
+      [MobileNavigationTargetType.DASHBOARD, 'dashboardId'],
+      [MobileNavigationTargetType.CUSTOM, 'path'],
+      [MobileNavigationTargetType.WEB_VIEW, 'url']
+    ]);
+    fieldByType.forEach((field, fieldType) => {
+      const control = targetGroup.get(field);
+      if (fieldType === type) {
+        control.enable({emitEvent: false});
+      } else {
+        control.disable({emitEvent: false});
+      }
+    });
   }
 
   private addLocationTargetControls(action: WidgetMobileActionDescriptor | undefined, availableKeys: LocationKey[]) {
