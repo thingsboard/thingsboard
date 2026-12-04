@@ -8864,8 +8864,8 @@
     "limit-reached-text": "<b>{{ entities }}</b> sınırına ulaştınız. Daha fazla öğe eklemek için lütfen Sistem Yöneticinizden {{ entity }} sınırınızı artırmasını isteyin.",
     "request-limit-increase": "Sınır artışı talep et",
     "request-sysadmin-text": "Sistem yöneticisi misiniz?",
-    "login-here": "Buradan giriş yap",
-    "to-increase-limit": "sınırı artırmak için.",
+    "login-here": "Buradan giriş yapın",
+    "to-increase-limit": "ve sınırı artırın.",
     "increase-limit-request-sent-title": "Sistem Yöneticinize sınır artışı için otomatik bir talep gönderdik",
     "increase-limit-request-sent-text": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın. Değişiklikleri görmek için bu sayfayı yenilemeniz gerekebilir."
   },
