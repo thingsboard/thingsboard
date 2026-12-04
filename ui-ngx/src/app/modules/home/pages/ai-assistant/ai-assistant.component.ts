@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { TourService } from '@core/services/tour.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { AiChatService } from '@core/http/ai-chat.service';
@@ -61,7 +62,8 @@ export interface AiChatsGroup {
   host: {
     'data-ai': '',
     '[class.rail-open]': 'railOpen()'
-  }
+  },
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class AiAssistantComponent implements OnInit, OnDestroy {
 
@@ -215,6 +217,18 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
   });
 
+  private composeEffect = effect(() => {
+    const composed = this.panelService.composed();
+    if (composed && this.ready() && this.panelService.suppressed()) {
+      untracked(() => {
+        const text = this.panelService.takeComposed();
+        this.chat?.keepDraftForCompose();
+        this.newChat();
+        setTimeout(() => this.chat?.composeText(text));
+      });
+    }
+  });
+
   private listEdgesEffect = effect(() => {
     this.groups();
     setTimeout(() => this.listEdges());
@@ -265,7 +279,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       next: ([, chats]) => {
         const params = this.route.snapshot.queryParamMap;
         const handOff = this.panelService.takeHandOff();
-        const first = !handOff && !params.get('chatId') && !params.get('solutionId') && !chats.length;
+        const first = !handOff && !this.panelService.composed() && !params.get('chatId') && !params.get('solutionId') && !chats.length;
         this.openFromUrl(params.get('chatId'), params.get('solutionId'), chats, first || params.get('getStarted') === 'true',
           params.get('cli') === 'true');
         this.ready.set(true);

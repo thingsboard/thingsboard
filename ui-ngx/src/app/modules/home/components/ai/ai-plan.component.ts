@@ -30,7 +30,7 @@ export class AiPlanComponent {
   open = this.fold.open;
 
   @Output() run = new EventEmitter<AiPlanRun>();
-  @Output() change = new EventEmitter<void>();
+  @Output() changeRequested = new EventEmitter<void>();
 
   private cleared = signal<ReadonlySet<number>>(new Set());
 

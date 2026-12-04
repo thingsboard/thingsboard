@@ -6,7 +6,7 @@
 -->
 <div class="art-pane-edge" role="separator" tabindex="0" aria-orientation="vertical"
      [attr.aria-label]="'ai-assistant.artifact.resize' | translate"
-     [matTooltip]="'ai-assistant.artifact.resize-hint' | translate" matTooltipPosition="left" matTooltipShowDelay="600"
+     [matTooltip]="'ai-assistant.artifact.resize-hint' | translate" matTooltipPosition="left"
      (pointerdown)="startResize($event)" (dblclick)="resetWidth()" (keydown)="onEdgeKey($event)"></div>
 <div class="art-pane-head">
   <button type="button" class="art-ib art-pane-close" (click)="closed.emit()"

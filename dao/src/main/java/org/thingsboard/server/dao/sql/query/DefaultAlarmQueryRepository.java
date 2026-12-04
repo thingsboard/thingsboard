@@ -31,6 +31,7 @@ import org.thingsboard.server.dao.model.ModelConstants;
 import org.thingsboard.server.dao.sql.citus.CitusSettings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -45,6 +46,12 @@ import java.util.stream.Collectors;
 public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
 
     private static final Map<String, String> alarmFieldColumnMap = new HashMap<>();
+
+    private static final String SEVERITY_RANK = "case a." + ModelConstants.ALARM_SEVERITY_PROPERTY
+            + Arrays.stream(AlarmSeverity.values())
+            .map(severity -> " when '" + severity.name() + "' then " + severity.ordinal())
+            .collect(Collectors.joining())
+            + " else " + AlarmSeverity.values().length + " end";
 
     private static final Set<String> ALARM_TABLE_SORT_COLUMNS = Set.of(ModelConstants.CREATED_TIME_PROPERTY, ModelConstants.ALARM_ACK_TS_PROPERTY,
             ModelConstants.ALARM_CLEAR_TS_PROPERTY, ModelConstants.ALARM_ASSIGN_TS_PROPERTY, ModelConstants.ALARM_END_TS_PROPERTY,
@@ -211,7 +218,8 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 if ("status".equalsIgnoreCase(sortOrderKey)) {
                     selectPart.append(", a.status as status ");
                 }
-                sortPart.append(alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey))
+                String sortColumn = alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey);
+                sortPart.append(ModelConstants.ALARM_SEVERITY_PROPERTY.equals(sortColumn) ? SEVERITY_RANK : sortColumn)
                         .append(" ").append(sortOrder.getDirection().name());
                 if (ownerScoped) {
                     sortPart.append(", a.created_time desc, a.id desc");

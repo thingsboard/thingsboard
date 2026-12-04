@@ -8,7 +8,7 @@ tb-agent-compose-diff {
   .diff-viewer {
     position: relative;
     overflow: hidden;
-    height: clamp(220px, calc(85vh - 280px), 520px);
+    height: clamp(220px, calc(75vh - 240px), 520px);
     width: 100%;
 
     .acediff__wrap {
@@ -32,7 +32,7 @@ tb-agent-compose-diff {
     .ace_editor {
       font-family: $agent-mono-font !important;
     }
-    .ace_gutter { width: 44px !important; background: #f5f5f5; color: rgba(0, 0, 0, 0.42); }
+    .ace_gutter { width: 44px !important; background: $agent-surface-soft; color: $agent-ink-42; }
     .ace_gutter-layer { width: 44px !important; }
 
     .acediff__right .ace_gutter {

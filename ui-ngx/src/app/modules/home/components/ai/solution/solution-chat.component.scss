@@ -194,6 +194,16 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
   }
 }
 
+.sol-hero-notice {
+  align-self: stretch;
+  margin: 24px 0 8px;
+  text-align: left;
+
+  + .sol-hero-input {
+    margin-top: 0;
+  }
+}
+
 .sol-examples {
   display: flex;
   flex-wrap: wrap;

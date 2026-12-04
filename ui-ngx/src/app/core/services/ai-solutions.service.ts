@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -182,6 +182,16 @@ export class AiSolutionsService {
     return solution.status === 'NEEDS_YOU' ? 'needs' : solution.status === 'RUNNING' ? 'running' : solution.status === 'FAILED' ? 'error' : null;
   }
 
+  needsAttention(solution: SolutionInfo): boolean {
+    const level = this.levelOf(solution);
+    if (this._needs().has(solution.id)) {
+      return level === 'error';
+    }
+    return level === 'needs' || level === 'error';
+  }
+
+  readonly attention = computed(() => this._solutions().filter(solution => this.needsAttention(solution)));
+
   tipOf(solution: SolutionInfo, open = false): string {
     const level = this.levelOf(solution, open);
     if (!level) {
@@ -203,6 +213,7 @@ export class AiSolutionsService {
     const solution: SolutionInfo = {
       id: info.id,
       createdTime: info.createdTime,
+      updatedTime: this.find(info.id)?.updatedTime ?? info.createdTime,
       solutionTitle: info.data?.solutionTitle || info.data?.aiSolutionTitle || this.find(info.id)?.solutionTitle || '',
       built: !!info.metadata?.built,
       installed: !!info.metadata?.installed

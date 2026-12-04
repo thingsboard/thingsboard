@@ -217,7 +217,8 @@ export class AlarmTableConfig extends EntityTableConfig<AlarmInfo, TimePageLink>
           allowAcknowledgment: this.writeEnabled,
           allowClear: this.writeEnabled,
           displayDetails: true,
-          allowAssign: true
+          allowAssign: true,
+          displayOriginatorName: true
         }
       }).afterClosed();
     const closed$ = this.aiAssistantConfig

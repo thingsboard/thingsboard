@@ -508,6 +508,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.runningLead = running.length ? running[0] : -1;
       this.runningCount = running.length;
       this.findReadGroups();
+      const last = this.messages[this.messages.length - 1];
+      this.waitApproval = last?.from === 'APPROVAL' && !this.autoApprove && !this.isAnswered(last as ApprovalChatMessage);
       if (changes.messages.firstChange) {
         if (this.initialScroll === 'bottom') {
           this.pinToBottom();
@@ -521,10 +523,6 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       const prevLastMsg = prevMsgs?.[prevMsgs.length - 1];
       const msgs = changes.messages.currentValue as ChatMessage[];
       const lastMsg = msgs[msgs.length - 1];
-      // In auto-approve we are not blocked on the user, so the assistant keeps working: the
-      // thinking indicator stays visible (waitApproval false), and the view follows the stream of
-      // auto-generated cards only while the reader is near the bottom.
-      this.waitApproval = lastMsg?.from === 'APPROVAL' && !this.autoApprove && !this.isAnswered(lastMsg as ApprovalChatMessage);
       if (this.autoApprove) {
         if (wasNearBottom) {
           setTimeout(() => this.scrollToBottom('auto'), 0);

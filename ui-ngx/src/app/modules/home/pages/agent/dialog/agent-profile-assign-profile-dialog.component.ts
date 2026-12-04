@@ -7,11 +7,8 @@ import { Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { AgentAppProfile, AgentApplicationType } from '@shared/models/agent.models';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { AgentApplicationType } from '@shared/models/agent.models';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 
 export interface AgentProfileAssignProfileDialogData {
   selectedIds?: string[];
@@ -62,13 +59,7 @@ export class AgentProfileAssignProfileDialogComponent
   }
 
   private openAppProfileWizard() {
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: { lockedAppType: this.data?.lockedAppType }
-      }
-    ).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { lockedAppType: this.data?.lockedAppType }).subscribe(saved => {
       if (saved) {
         const currentIds: string[] = this.formGroup.value?.appProfileIds ?? [];
         if (!currentIds.includes(saved.id.id)) {

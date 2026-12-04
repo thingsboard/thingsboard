@@ -84,6 +84,9 @@ export class AiAssistantPanelService implements OnDestroy {
     ).subscribe(event => {
       const suppressed = AiAssistantPanelService.withoutPanel(event.urlAfterRedirects);
       this._suppressed.set(suppressed);
+      if (suppressed && !AiAssistantPanelService.onAiPage(event.urlAfterRedirects)) {
+        this._composed.set(null);
+      }
       const openHere = this._openOnArrival && !suppressed;
       if (!suppressed) {
         this._openOnArrival = false;
@@ -126,6 +129,11 @@ export class AiAssistantPanelService implements OnDestroy {
   private storeChats(): void {
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
       this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
+  }
+
+  private static onAiPage(url: string): boolean {
+    const path = (url || '/').split(/[?#]/)[0];
+    return path === '/ai-assistant' || path.startsWith('/ai-assistant/');
   }
 
   private static withoutPanel(url: string): boolean {
@@ -215,6 +223,9 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   toggle(): void {
+    if (this._suppressed() && !this._open()) {
+      return;
+    }
     this._restored.set(false);
     this._open.update(open => !open);
   }
@@ -317,6 +328,37 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   });
 
+  private static readonly STARTED_KEY = 'tb-ai-panel-started';
+  private static readonly STARTED_MAX = 20;
+
+  private _startedByContext = signal<Record<string, string[]>>(AiAssistantPanelService.readStarted());
+
+  private static readStarted(): Record<string, string[]> {
+    try {
+      const stored = JSON.parse(AiAssistantPanelService.readSession(AiAssistantPanelService.STARTED_KEY) ?? '{}');
+      return stored && typeof stored === 'object' ? stored : {};
+    } catch {
+      return {};
+    }
+  }
+
+  noteStartedHere(chatId: string): void {
+    const key = this.contextKey();
+    if (!key) {
+      return;
+    }
+    this._startedByContext.update(started => {
+      const next = {...started, [key]: [chatId, ...(started[key] ?? []).filter(id => id !== chatId)].slice(0, AiAssistantPanelService.STARTED_MAX)};
+      AiAssistantPanelService.writeSession(AiAssistantPanelService.STARTED_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  chatsStartedHere(): string[] {
+    const key = this.contextKey();
+    return key ? this._startedByContext()[key] ?? [] : [];
+  }
+
   setLastChatId(id: string | undefined): void {
     const key = this.contextKey();
     if (!key) {
@@ -341,8 +383,29 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   openPanel(): void {
+    if (this._suppressed()) {
+      return;
+    }
     this._restored.set(false);
     this._open.set(true);
+  }
+
+  private _composed = signal<string | null>(null);
+  readonly composed = this._composed.asReadonly();
+
+  compose(text: string): void {
+    this._composed.set(text);
+    if (!this._suppressed()) {
+      this.openPanel();
+    } else if (!AiAssistantPanelService.onAiPage(this.router.url)) {
+      this.router.navigateByUrl('/ai-assistant');
+    }
+  }
+
+  takeComposed(): string | null {
+    const composed = this._composed();
+    this._composed.set(null);
+    return composed;
   }
 
   setEnabled(enabled: boolean): void {

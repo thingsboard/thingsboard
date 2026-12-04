@@ -30,11 +30,11 @@
       </section>
     }
     <div class="k-actions">
-      <button mat-flat-button type="button" color="primary" [disabled]="disabled() || !allReady()" (click)="finish()">
+      <button mat-flat-button type="button" color="primary" [disabled]="!allReady()" (click)="finish()">
         <mat-icon>check</mat-icon>{{ 'ai-assistant.question.done' | translate }}
       </button>
       <span class="tb-spacer"></span>
-      <button mat-button type="button" [disabled]="disabled()" (click)="skipAll()">{{ 'ai-assistant.question.skip' | translate }}</button>
+      <button mat-button type="button" (click)="skipAll()">{{ 'ai-assistant.question.skip' | translate }}</button>
     </div>
   </div>
 } @else if (current(); as question) {
@@ -56,11 +56,11 @@
           <mat-icon>arrow_back</mat-icon>{{ 'action.back' | translate }}
         </button>
       }
-      <button mat-flat-button type="button" color="primary" [disabled]="disabled() || !ready(question)" (click)="next()">
+      <button mat-flat-button type="button" color="primary" [disabled]="!ready(question)" (click)="next()">
         <mat-icon>{{ last() ? 'check' : 'arrow_forward' }}</mat-icon>{{ (last() ? 'ai-assistant.question.done' : 'ai-assistant.question.next') | translate }}
       </button>
       <span class="tb-spacer"></span>
-      <button mat-button type="button" [disabled]="disabled()" (click)="skipAll()">{{ 'ai-assistant.question.skip' | translate }}</button>
+      <button mat-button type="button" (click)="skipAll()">{{ 'ai-assistant.question.skip' | translate }}</button>
     </div>
   </div>
 }
@@ -78,15 +78,15 @@
   <div class="k-ask-a">
     @switch (kind(step)) {
       @case ('color') {
-        <tb-ai-color-field [question]="step" [value]="colorValue(step)" [disabled]="disabled()"
+        <tb-ai-color-field [question]="step" [value]="colorValue(step)"
                            (valueChange)="setColor(step, $event)" (enter)="onEnter($event)"></tb-ai-color-field>
       }
       @case ('secret') {
-        <tb-ai-secret-field [question]="step" [value]="otherText(step)" [disabled]="disabled()"
+        <tb-ai-secret-field [question]="step" [value]="otherText(step)"
                             (valueChange)="setTyped(step, $event)" (enter)="onEnter($event)"></tb-ai-secret-field>
       }
       @case ('number') {
-        <tb-ai-number-field [question]="step" [value]="otherText(step)" [disabled]="disabled()"
+        <tb-ai-number-field [question]="step" [value]="otherText(step)"
                             (valueChange)="setTyped(step, $event)" (enter)="onEnter($event)"></tb-ai-number-field>
       }
       @case ('text') {
@@ -94,7 +94,7 @@
           <div class="k-optcard other free" (click)="$any($event.currentTarget).querySelector('.k-opt-input')?.focus()">
             <span class="k-optbody">
               <b>{{ otherLabel(step) }}</b>
-              <textarea #freeArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
+              <textarea #freeArea class="k-opt-input" rows="1" spellcheck="false"
                         [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.type-answer' | translate)"
                         [attr.aria-label]="step.question" (input)="type(step, freeArea)" (keydown.enter)="onEnter($event)"></textarea>
             </span>
@@ -106,7 +106,7 @@
              [style.--n]="step.options.length">
           @for (option of step.options; track option.label) {
             <button type="button" role="checkbox" class="k-optcard multi" [attr.aria-checked]="isChosen(step, option.label)"
-                    [disabled]="disabled()" (click)="toggle(step, option.label)">
+                    (click)="toggle(step, option.label)">
               <span class="k-optdot"><mat-icon aria-hidden="true">check</mat-icon></span>
               <span class="k-optbody"><b>@if (colorOf(option.label); as color) {<span class="k-swatch" [style.background]="color" aria-hidden="true"></span>}{{ option.label }}</b>@if (option.hint) {<span>{{ option.hint }}</span>}</span>
             </button>
@@ -115,7 +115,7 @@
             <span class="k-optdot"><mat-icon aria-hidden="true">check</mat-icon></span>
             <span class="k-optbody">
               <b>{{ otherLabel(step) }}</b>
-              <textarea #multiArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
+              <textarea #multiArea class="k-opt-input" rows="1" spellcheck="false"
                         [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
                         [attr.aria-label]="step.question + ' · ' + otherLabel(step)"
                         (input)="type(step, multiArea)" (keydown.enter)="onEnter($event)"></textarea>
@@ -128,11 +128,11 @@
           @for (option of step.options; track option.label) {
             <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
                     [attr.aria-pressed]="!isOther(step) && valueOf(step) === option.label"
-                    [disabled]="disabled()" (click)="pick(step, option.label)">{{ option.label }}</button>
+                    (click)="pick(step, option.label)">{{ option.label }}</button>
           }
           <button #dayChip type="button" role="radio" class="ob-chip" aria-haspopup="dialog" [attr.aria-expanded]="dayOpen() === step.id"
                   [attr.aria-checked]="isOther(step) && !!otherText(step)" [attr.aria-pressed]="isOther(step) && !!otherText(step)"
-                  [disabled]="disabled()" (click)="openDay(step, dayChip)">
+                  (click)="openDay(step, dayChip)">
             <mat-icon aria-hidden="true">calendar_today</mat-icon>{{ isOther(step) && otherText(step) ? otherText(step) : otherLabel(step) + '…' }}
           </button>
         </div>
@@ -142,16 +142,16 @@
           @for (option of step.options; track option.label) {
             <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
                     [attr.aria-pressed]="!isOther(step) && valueOf(step) === option.label"
-                    [disabled]="disabled()" (click)="pick(step, option.label)">{{ option.label }}</button>
+                    (click)="pick(step, option.label)">{{ option.label }}</button>
           }
           <button type="button" role="radio" class="ob-chip" [attr.aria-checked]="isOther(step)" [attr.aria-pressed]="isOther(step)"
-                  [disabled]="disabled()" (click)="pickOther(step)">{{ step.other?.label ? step.other.label + '…' : ('ai-assistant.question.other-chip' | translate) }}</button>
+                  (click)="pickOther(step)">{{ step.other?.label ? step.other.label + '…' : ('ai-assistant.question.other-chip' | translate) }}</button>
         </div>
         @if (isOther(step) && step.number) {
-          <tb-ai-number-field [question]="step" [value]="otherText(step)" [disabled]="disabled()"
+          <tb-ai-number-field [question]="step" [value]="otherText(step)"
                               (valueChange)="setTyped(step, $event)" (enter)="onEnter($event)"></tb-ai-number-field>
         } @else if (isOther(step)) {
-          <textarea #rowArea class="k-opt-input k-other-area" rows="1" spellcheck="false" [disabled]="disabled()"
+          <textarea #rowArea class="k-opt-input k-other-area" rows="1" spellcheck="false"
                     [value]="otherText(step)" [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
                     [attr.aria-label]="step.question + ' · ' + otherLabel(step)"
                     (input)="type(step, rowArea)" (keydown.enter)="onEnter($event)"></textarea>
@@ -164,7 +164,7 @@
              [style.--n]="step.options.length">
           @for (option of step.options; track option.label) {
             <button type="button" role="radio" class="k-optcard" [attr.aria-checked]="!isOther(step) && valueOf(step) === option.label"
-                    [disabled]="disabled()" (click)="pick(step, option.label)">
+                    (click)="pick(step, option.label)">
               <span class="k-optdot"></span>
               <span class="k-optbody"><b>{{ option.label }}</b>@if (option.hint) {<span>{{ option.hint }}</span>}</span>
             </button>
@@ -173,7 +173,7 @@
             <span class="k-optdot"></span>
             <span class="k-optbody">
               <b>{{ otherLabel(step) }}</b>
-              <textarea #otherArea class="k-opt-input" rows="1" spellcheck="false" [disabled]="disabled()"
+              <textarea #otherArea class="k-opt-input" rows="1" spellcheck="false"
                         [value]="otherText(step)"
                         [placeholder]="step.other?.placeholder || ('ai-assistant.question.other-hint' | translate)"
                         [attr.aria-label]="step.question + ' · ' + otherLabel(step)"

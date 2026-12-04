@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpEvent, HttpEventType, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 import { Observable } from 'rxjs/internal/Observable';
 import { DOCUMENT, Inject, Injectable } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { Constants } from '@shared/models/constants';
-import { catchError, delay, finalize, mergeMap, switchMap } from 'rxjs/operators';
+import { catchError, delay, finalize, mergeMap, switchMap, tap } from 'rxjs/operators';
 import { of, throwError } from 'rxjs';
 import { InterceptorConfig } from './interceptor-config';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { ActionLoadFinish, ActionLoadStart } from './load.actions';
-import { ActionNotificationShow } from '@app/core/notification/notification.actions';
+import { ActionNotificationHide, ActionNotificationShow } from '@app/core/notification/notification.actions';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
 import { parseHttpErrorMessage } from '@core/utils';
@@ -23,6 +23,8 @@ import { isSetupIncompleteError } from '@shared/models/system-setup.models';
 
 const tmpHeaders = {};
 
+const CONNECTION_ERROR = 'Unable to connect';
+
 @Injectable()
 export class GlobalHttpInterceptor implements HttpInterceptor {
 
@@ -30,6 +32,8 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
   private AUTH_HEADER_NAME = 'X-Authorization';
 
   private activeRequests = 0;
+
+  private connectionErrorShown = false;
 
   constructor(
     private store: Store<AppState>,
@@ -39,7 +43,9 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
     private sanitizer: DomSanitizer,
     private systemSetupService: SystemSetupService,
     @Inject(DOCUMENT) private document: Document
-  ) {}
+  ) {
+    this.document.defaultView?.addEventListener('online', () => this.connectionRestored());
+  }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (req.url.startsWith('/api/')) {
@@ -80,6 +86,11 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
 
   private handleRequest(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(req).pipe(
+      tap(event => {
+        if (event.type === HttpEventType.ResponseHeader || event.type === HttpEventType.Response) {
+          this.connectionRestored();
+        }
+      }),
       catchError((err) => {
         const errorResponse = err as HttpErrorResponse;
         return this.handleResponseError(req, next, errorResponse);
@@ -92,6 +103,9 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
     const ignoreErrors = config.ignoreErrors;
     const resendRequest = config.resendRequest;
     const errorCode = errorResponse.error ? errorResponse.error.errorCode : null;
+    if (errorResponse.status > 0) {
+      this.connectionRestored();
+    }
     if (errorResponse.error && errorResponse.error.refreshTokenPending ||
       errorResponse.status === 401 && req.url !== Constants.entryPoints.tokenRefresh) {
       if (errorResponse.error && errorResponse.error.refreshTokenPending ||
@@ -122,7 +136,8 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
       this.handleLock(errorResponse.error);
     } else if (errorResponse.status === 0 || errorResponse.status === -1) {
       if (!ignoreErrors) {
-        this.showError('Unable to connect');
+        this.connectionErrorShown = true;
+        this.showError(CONNECTION_ERROR);
       }
     } else if (!(req.url.startsWith('/api/rpc') || req.url.startsWith('/api/plugins/rpc'))) {
       if (errorResponse.status === 404) {
@@ -215,6 +230,13 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
   private handleLock(error: any ) {
     if (isSetupIncompleteError(error)) {
       this.systemSetupService.handleSetupState(error.setupState);
+    }
+  }
+
+  private connectionRestored(): void {
+    if (this.connectionErrorShown) {
+      this.connectionErrorShown = false;
+      this.store.dispatch(new ActionNotificationHide({message: CONNECTION_ERROR}));
     }
   }
 

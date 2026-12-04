@@ -30,8 +30,7 @@
     <div class="sol-sec-head">
       <h3>
         @if (section.link) {
-          <a class="sol-sec-link" [routerLink]="section.link" matTooltipPosition="above" matTooltipShowDelay="600"
-             [matTooltip]="'solution-creator.pane.open-list' | translate: {name: (section.title | translate)}">
+          <a class="sol-sec-link" [routerLink]="section.link">
             {{ section.title | translate }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
           </a>
         } @else {
@@ -45,8 +44,7 @@
           <tr [class.waiting]="row.progress === 'wait'">
             <td class="wrap sol-installed-name">
               @if (link(row.type, row); as url) {
-                <a class="sol-name sol-ent" [attr.data-pal]="row.palette" [routerLink]="url" matTooltipPosition="above" matTooltipShowDelay="600"
-                   [matTooltip]="'solution-creator.pane.open-list' | translate: {name: row.primary.additionalData?.name}">
+                <a class="sol-name sol-ent" [attr.data-pal]="row.palette" [routerLink]="url">
                   <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name }}</b>
                 </a>
               } @else {
@@ -61,14 +59,12 @@
                 <td class="act">
                   <span class="sol-acts">
                     @if (link(row.type, row); as url) {
-                      <a mat-button class="sol-act" [routerLink]="url" matTooltipPosition="above" matTooltipShowDelay="600"
-                         [matTooltip]="'solution-creator.pane.open-name' | translate: {name: row.primary.additionalData?.name}">
+                      <a mat-button class="sol-act" [routerLink]="url">
                         <mat-icon>open_in_new</mat-icon>{{ 'solution-creator.pane.open' | translate }}
                       </a>
                     }
                     @if (canViewAs(row)) {
-                      <button mat-button type="button" class="sol-act" (click)="viewAs(row)" matTooltipPosition="above" matTooltipShowDelay="600"
-                              [matTooltip]="'solution-creator.pane.view-as-user' | translate: {name: dashboardUser(row)}">
+                      <button mat-button type="button" class="sol-act" (click)="viewAs(row)">
                         <mat-icon>person</mat-icon>{{ 'solution-creator.pane.view-as' | translate }}
                       </button>
                     }

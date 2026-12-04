@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 @use './ai-icon-button' as *;
+@use './ai-breakpoints' as *;
 :host {
   display: contents;
 }
@@ -141,4 +142,10 @@
 
 .ai-ib {
   @include ai-icon-button;
+}
+
+@container k-head (max-width: #{$ai-head-status-hidden-below - 1px}) {
+  .ai-chat-status > span:last-child {
+    display: none;
+  }
 }
