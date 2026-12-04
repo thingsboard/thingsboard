@@ -62,7 +62,7 @@
             <th class="col-severity sortable" [class.sorted]="sortKey() === 'severity'" [attr.aria-sort]="ariaSort('severity')">
               <button type="button" class="th-label" [matTooltip]="'home.alarms.sort-severity' | translate" (click)="sortBy('severity')">
                 <span class="th-text">{{ 'home.alarms.severity' | translate }}</span>
-                <mat-icon class="tb-sort-icon">{{ sortKey() === 'severity' && !sortDesc() ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                <mat-icon class="tb-sort-icon">{{ sortIcon('severity') }}</mat-icon>
               </button>
             </th>
             <th class="col-type">{{ 'home.alarms.type' | translate }}</th>
@@ -70,7 +70,7 @@
             <th class="col-age col-time sortable" [class.sorted]="sortKey() === 'createdTime'" [attr.aria-sort]="ariaSort('createdTime')">
               <button type="button" class="th-label" [matTooltip]="'home.alarms.sort-started' | translate" (click)="sortBy('createdTime')">
                 <span class="th-text">{{ 'home.alarms.started' | translate }}</span>
-                <mat-icon class="tb-sort-icon">{{ sortKey() === 'createdTime' && !sortDesc() ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                <mat-icon class="tb-sort-icon">{{ sortIcon('createdTime') }}</mat-icon>
               </button>
             </th>
             @if (!mine()) {
