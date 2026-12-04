@@ -89,6 +89,9 @@ export class SecretKeyInputComponent extends PageComponent implements OnInit, Co
 
   secretStorageKey: string;
 
+  /** Name of a referenced secret that does not exist; the placeholder is kept as a plain value. */
+  missingSecretName: string;
+
   allowSecret = getCurrentAuthUser(this.store).authority !== Authority.CUSTOMER_USER;
 
   private modelValue: string;
@@ -174,6 +177,7 @@ export class SecretKeyInputComponent extends PageComponent implements OnInit, Co
   writeValue(value: string): void {
     const parsedSecret = parseSecret(value);
     this.modelValue = value;
+    this.missingSecretName = null;
     if (parsedSecret) {
       this.secretStorageService.getSecretByName(parsedSecret, {ignoreErrors: true}).subscribe({
         next: () => {
@@ -183,11 +187,13 @@ export class SecretKeyInputComponent extends PageComponent implements OnInit, Co
           );
         },
         error: () => {
+          // Keep the placeholder as is (e.g. after import into another tenant or a deleted secret)
+          // instead of clearing the value and making the form dirty and invalid.
           this.secretStorageKey = null;
+          this.missingSecretName = parsedSecret;
           this.secretKeyFormGroup.patchValue(
-            {secretKey: null}, {emitEvent: true}
+            {secretKey: this.modelValue}, {emitEvent: false}
           );
-          this.secretKeyFormGroup.get('secretKey').markAsTouched();
         }
       })
     } else {
@@ -200,6 +206,7 @@ export class SecretKeyInputComponent extends PageComponent implements OnInit, Co
 
   private updateModel() {
     const secretKey: string = this.secretKeyFormGroup.get('secretKey').value;
+    this.missingSecretName = null;
     this.secretStorageKey = parseSecret(secretKey);
     if (this.modelValue !== secretKey) {
       this.modelValue = secretKey;
