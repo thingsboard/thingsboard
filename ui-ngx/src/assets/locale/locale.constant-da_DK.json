@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "Indtast den 6-cifrede kode, vi lige har sendt til ",
     "enable-authenticator-email": "Aktivér e-mail-godkendelse",
     "enable-authenticator-email-description": "En sikkerhedskode er blevet sendt til din e-mailadresse på ",
-    "enter-key-manually": "eller indtast denne 32-cifrede nøgle manuelt:",
+    "enter-key-manually": "eller indtast denne nøgle på 32 tegn manuelt:",
     "continue": "Fortsæt",
     "confirm": "Bekræft",
     "authenticator-app-success": "Godkendelsesapp blev aktiveret",

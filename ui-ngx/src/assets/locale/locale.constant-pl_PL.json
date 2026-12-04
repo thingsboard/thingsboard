@@ -11465,7 +11465,7 @@
         "enable-authenticator-sms-description": "Wprowadź 6-cyfrowy kod, który właśnie wysłaliśmy na ",
         "enable-authenticator-email": "Włącz uwierzytelnianie e-mail",
         "enable-authenticator-email-description": "Kod zabezpieczający został wysłany na Twój adres e-mail ",
-        "enter-key-manually": "lub wprowadź ręcznie ten 32-cyfrowy klucz:",
+        "enter-key-manually": "lub wprowadź ręcznie ten 32-znakowy klucz:",
         "continue": "Kontynuuj",
         "confirm": "Potwierdź",
         "authenticator-app-success": "Aplikacja uwierzytelniająca została pomyślnie włączona",

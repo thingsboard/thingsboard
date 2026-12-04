@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "Angi en 6-sifret kode vi nettopp sendte til ",
     "enable-authenticator-email": "Aktiver e-postautentisering",
     "enable-authenticator-email-description": "En sikkerhetskode er sendt til e-postadressen din på ",
-    "enter-key-manually": "eller angi denne 32-sifrede nøkkelen manuelt:",
+    "enter-key-manually": "eller angi denne nøkkelen på 32 tegn manuelt:",
     "continue": "Fortsett",
     "confirm": "Bekreft",
     "authenticator-app-success": "Autentiseringsapp ble aktivert",

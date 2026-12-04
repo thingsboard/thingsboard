@@ -11465,7 +11465,7 @@
         "enable-authenticator-sms-description": "Introduceți codul din 6 cifre pe care tocmai l-am trimis la ",
         "enable-authenticator-email": "Activează autentificarea prin e-mail",
         "enable-authenticator-email-description": "Un cod de securitate a fost trimis la adresa dumneavoastră de e-mail ",
-        "enter-key-manually": "sau introduceți manual această cheie de 32 de cifre:",
+        "enter-key-manually": "sau introduceți manual această cheie de 32 de caractere:",
         "continue": "Continuă",
         "confirm": "Confirmă",
         "authenticator-app-success": "Aplicația de autentificare a fost activată cu succes",

@@ -11109,7 +11109,7 @@
         "enable-authenticator-sms-description": "Enter a 6-digit code we just sent to ",
         "enable-authenticator-email": "Enable email authenticator",
         "enable-authenticator-email-description": "A security code has been sent to your email address at ",
-        "enter-key-manually": "or enter this 32-digits key manually:",
+        "enter-key-manually": "or enter this 32-character key manually:",
         "continue": "Continue",
         "confirm": "Confirm",
         "authenticator-app-success": "Authenticator app successfully enabled",

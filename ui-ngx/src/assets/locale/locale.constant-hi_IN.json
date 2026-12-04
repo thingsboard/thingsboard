@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "हमने अभी इस नंबर पर 6-अंकों का कोड भेजा है, उसे दर्ज करें: ",
     "enable-authenticator-email": "ईमेल ऑथेंटिकेटर सक्षम करें",
     "enable-authenticator-email-description": "सुरक्षा कोड आपके इस ईमेल पते पर भेजा गया है: ",
-    "enter-key-manually": "या इस 32-अंकों की कुंजी को मैन्युअल रूप से दर्ज करें:",
+    "enter-key-manually": "या इस 32-वर्णों की कुंजी को मैन्युअल रूप से दर्ज करें:",
     "continue": "जारी रखें",
     "confirm": "पुष्टि करें",
     "authenticator-app-success": "ऑथेंटिकेटर ऐप सफलतापूर्वक सक्षम किया गया",

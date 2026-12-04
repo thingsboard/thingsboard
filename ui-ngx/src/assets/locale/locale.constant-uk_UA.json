@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "Введіть 6-значний код, який ми щойно надіслали на ",
     "enable-authenticator-email": "Увімкнути email-автентифікатор",
     "enable-authenticator-email-description": "Код безпеки було надіслано на вашу email-адресу ",
-    "enter-key-manually": "або введіть цей 32-значний ключ вручну:",
+    "enter-key-manually": "або введіть цей 32-символьний ключ вручну:",
     "continue": "Продовжити",
     "confirm": "Підтвердити",
     "authenticator-app-success": "Застосунок автентифікації успішно увімкнено",

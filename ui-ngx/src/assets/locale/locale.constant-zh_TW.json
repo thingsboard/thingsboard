@@ -3907,7 +3907,7 @@
         "enable-authenticator-sms-description": "請輸入我們剛傳送到以下號碼的 6 位驗證碼：",
         "enable-authenticator-email": "啟用電子郵件驗證",
         "enable-authenticator-email-description": "安全碼已傳送到您的電子郵件地址：",
-        "enter-key-manually": "或手動輸入此 32 位金鑰：",
+        "enter-key-manually": "或手動輸入此 32 個字元的金鑰：",
         "continue": "繼續",
         "confirm": "確認",
         "authenticator-app-success": "身分驗證器應用程式已成功啟用",

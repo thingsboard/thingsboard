@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "Introduce el código de 6 dígitos que acabamos de enviar a ",
     "enable-authenticator-email": "Activar autenticación por Email",
     "enable-authenticator-email-description": "Se ha enviado un código de seguridad a tu dirección de email en ",
-    "enter-key-manually": "o introduce manualmente esta clave de 32 dígitos:",
+    "enter-key-manually": "o introduce manualmente esta clave de 32 caracteres:",
     "continue": "Continuar",
     "confirm": "Confirmar",
     "authenticator-app-success": "Aplicación de autenticación activada correctamente",

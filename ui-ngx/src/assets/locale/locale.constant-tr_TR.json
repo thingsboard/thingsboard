@@ -11465,7 +11465,7 @@
     "enable-authenticator-sms-description": "Şu numaraya az önce gönderdiğimiz 6 haneli kodu girin: ",
     "enable-authenticator-email": "E-posta kimlik doğrulayıcıyı etkinleştir",
     "enable-authenticator-email-description": "Şu e-posta adresinize bir güvenlik kodu gönderildi: ",
-    "enter-key-manually": "veya bu 32 haneli anahtarı manuel olarak girin:",
+    "enter-key-manually": "veya bu 32 karakterli anahtarı manuel olarak girin:",
     "continue": "Devam et",
     "confirm": "Onayla",
     "authenticator-app-success": "Kimlik doğrulayıcı uygulaması başarıyla etkinleştirildi",
