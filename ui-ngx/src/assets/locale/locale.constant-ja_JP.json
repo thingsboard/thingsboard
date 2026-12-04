@@ -8865,7 +8865,7 @@
     "request-limit-increase": "上限引き上げを依頼",
     "request-sysadmin-text": "システム管理者ですか？",
     "login-here": "ここでログイン",
-    "to-increase-limit": "上限を引き上げるには。",
+    "to-increase-limit": "して上限を引き上げてください。",
     "increase-limit-request-sent-title": "上限を引き上げるための自動リクエストをシステム管理者に送信しました",
     "increase-limit-request-sent-text": "リクエストの確認と設定更新まで少し時間がかかる場合があります。変更を確認するには、このページを更新する必要がある場合があります。"
   },
