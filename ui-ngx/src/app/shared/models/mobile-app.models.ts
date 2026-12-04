@@ -11,6 +11,12 @@ import { MobileSelfRegistrationParams } from '@shared/models/self-register.model
 
 export const WEB_URL_REGEX = /^(https?:\/\/)?(localhost|([\p{L}\p{M}\w-]+\.)+[\p{L}\p{M}\w-]+)(:\d+)?(\/[\w\-._~:/?#[\]@!$&'()*+,;=%\p{L}\p{N}]*)?$/u;
 
+// WEB_URL_REGEX accepts an address without a scheme, which the mobile app's web view can't open.
+export const withDefaultWebScheme = (url: string): string => {
+  const value = url?.trim();
+  return !value || /^https?:\/\//i.test(value) ? value : `https://${value}`;
+};
+
 export interface QrCodeSettings extends HasTenantId {
   useSystemSettings: boolean;
   useDefaultApp: boolean;
