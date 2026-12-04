@@ -77,9 +77,9 @@ export class AiAssistantPanelService implements OnDestroy {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(event => {
       this._openByEntry.set(this._entryId, this._open());
-      const entryId = event.restoredState?.navigationId ?? event.id;
-      this._restoreOpen = event.navigationTrigger === 'popstate' && this._openByEntry.has(entryId) ? this._openByEntry.get(entryId) : null;
-      this._entryId = entryId;
+      const restoredId = event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
+      this._restoreOpen = restoredId !== undefined && this._openByEntry.has(restoredId) ? this._openByEntry.get(restoredId) : null;
+      this._entryId = event.id;
       const suppressed = AiAssistantPanelService.withoutPanel(event.url);
       this._suppressed.set(suppressed);
       if (suppressed) {
