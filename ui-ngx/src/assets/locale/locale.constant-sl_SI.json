@@ -2462,7 +2462,7 @@
             "entity-title": "Dosežena omejitev: {{entities}}",
             "notice-count": "{{title}}: {{limit}} od {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "Funkcija »{{feature}}« ni vključena v vaš paket",
+            "feature-unavailable-title": "Funkcija {{feature}} ni na voljo",
             "feature": {
                 "white-labeling": "Prilagajanje znamke",
                 "integrations": "Integracije",

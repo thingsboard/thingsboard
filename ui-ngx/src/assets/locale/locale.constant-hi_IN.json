@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}} की सीमा पूरी हो गई",
       "notice-count": "{{title}}: {{limit}} में से {{limit}}।",
       "notice": "{{title}}।",
-      "feature-title": "{{feature}} आपके प्लान में शामिल नहीं है",
+      "feature-unavailable-title": "{{feature}} उपलब्ध नहीं है",
       "feature": {
         "white-labeling": "व्हाइट लेबलिंग",
         "integrations": "इंटीग्रेशन",

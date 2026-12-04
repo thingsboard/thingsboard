@@ -2462,7 +2462,7 @@
             "entity-title": "Limita pentru {{entities}} a fost atinsă",
             "notice-count": "{{title}}: {{limit}} din {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "Funcția {{feature}} nu este inclusă în planul dumneavoastră",
+            "feature-unavailable-title": "{{feature}}: indisponibil",
             "feature": {
                 "white-labeling": "Personalizare marcă",
                 "integrations": "Integrări",

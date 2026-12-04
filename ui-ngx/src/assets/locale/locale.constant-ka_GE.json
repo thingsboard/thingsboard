@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}} — ლიმიტი მიღწეულია",
       "notice-count": "{{title}}: {{limit}} {{limit}}-დან.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}} არ შედის თქვენს სატარიფო გეგმაში",
+      "feature-unavailable-title": "ფუნქცია „{{feature}}“ მიუწვდომელია",
       "feature": {
         "white-labeling": "ბრენდირება",
         "integrations": "ინტეგრაციები",

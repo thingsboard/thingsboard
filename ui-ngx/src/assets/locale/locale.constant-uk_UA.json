@@ -2462,7 +2462,7 @@
       "entity-title": "Досягнуто ліміту: {{entities}}",
       "notice-count": "{{title}}: {{limit}} з {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "Функція «{{feature}}» не входить до вашого тарифного плану",
+      "feature-unavailable-title": "Функція «{{feature}}» недоступна",
       "feature": {
         "white-labeling": "Брендування",
         "integrations": "Інтеграції",

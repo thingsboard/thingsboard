@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}}の上限に達しました",
       "notice-count": "{{title}}: {{limit}}件中{{limit}}件。",
       "notice": "{{title}}。",
-      "feature-title": "{{feature}}はご利用のプランに含まれていません",
+      "feature-unavailable-title": "{{feature}}は利用できません",
       "feature": {
         "white-labeling": "ホワイトラベリング",
         "integrations": "統合",

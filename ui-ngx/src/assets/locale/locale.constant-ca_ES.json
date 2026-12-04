@@ -2462,7 +2462,7 @@
             "entity-title": "S'ha assolit el límit de {{entities}}",
             "notice-count": "{{title}}: {{limit}} de {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}}: fora del vostre pla",
+            "feature-unavailable-title": "{{feature}}: no disponible",
             "feature": {
                 "white-labeling": "Marca blanca",
                 "integrations": "Integracions",

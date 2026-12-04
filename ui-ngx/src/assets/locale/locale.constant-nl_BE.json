@@ -2462,7 +2462,7 @@
             "entity-title": "Limiet voor {{entities}} bereikt",
             "notice-count": "{{title}}: {{limit}} van {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}} niet inbegrepen in je abonnement",
+            "feature-unavailable-title": "{{feature}} is niet beschikbaar",
             "feature": {
                 "white-labeling": "White labeling",
                 "integrations": "Integraties",

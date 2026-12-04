@@ -2444,7 +2444,7 @@
             "entity-title": "{{entities}} limit reached",
             "notice-count": "{{title}}: {{limit}} of {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}} not included in your plan",
+            "feature-unavailable-title": "{{feature}} is not available",
             "feature": {
                 "white-labeling": "White labeling",
                 "integrations": "Integrations",

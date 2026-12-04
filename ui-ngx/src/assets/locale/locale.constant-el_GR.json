@@ -2462,7 +2462,7 @@
       "entity-title": "Επιτεύχθηκε το όριο ({{entities}})",
       "notice-count": "{{title}}: {{limit}} από {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}}: δεν περιλαμβάνεται στο πρόγραμμα συνδρομής σας",
+      "feature-unavailable-title": "Η λειτουργία «{{feature}}» δεν είναι διαθέσιμη",
       "feature": {
         "white-labeling": "White labeling",
         "integrations": "Ενσωματώσεις",

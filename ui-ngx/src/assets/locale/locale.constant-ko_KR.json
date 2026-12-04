@@ -2462,7 +2462,7 @@
             "entity-title": "{{entities}} 한도 도달",
             "notice-count": "{{title}}: {{limit}}/{{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "{{feature}}이(가) 현재 플랜에 포함되지 않음",
+            "feature-unavailable-title": "{{feature}}을(를) 사용할 수 없습니다",
             "feature": {
                 "white-labeling": "화이트 라벨링",
                 "integrations": "통합",

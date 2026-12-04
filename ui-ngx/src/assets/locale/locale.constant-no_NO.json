@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}}: grensen er nådd",
       "notice-count": "{{title}}: {{limit}} av {{limit}}.",
       "notice": "{{title}}.",
-      "feature-title": "{{feature}} er ikke inkludert i planen din",
+      "feature-unavailable-title": "{{feature}} er ikke tilgjengelig",
       "feature": {
         "white-labeling": "White labeling",
         "integrations": "Integrasjoner",

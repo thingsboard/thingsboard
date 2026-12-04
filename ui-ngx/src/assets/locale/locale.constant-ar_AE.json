@@ -2462,7 +2462,7 @@
             "entity-title": "تم الوصول إلى حد {{entities}}",
             "notice-count": "{{title}}: {{limit}} من {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "لا تتضمن خطتك {{feature}}",
+            "feature-unavailable-title": "الميزة «{{feature}}» غير متاحة",
             "feature": {
                 "white-labeling": "تخصيص العلامة التجارية",
                 "integrations": "التكاملات",

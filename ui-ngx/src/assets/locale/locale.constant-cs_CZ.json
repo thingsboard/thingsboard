@@ -2462,7 +2462,7 @@
             "entity-title": "Dosažen limit: {{entities}}",
             "notice-count": "{{title}}: {{limit}} z {{limit}}.",
             "notice": "{{title}}.",
-            "feature-title": "Funkce {{feature}} není součástí vašeho tarifu",
+            "feature-unavailable-title": "Funkce {{feature}} není k dispozici",
             "feature": {
                 "white-labeling": "Vlastní branding",
                 "integrations": "Integrace",

@@ -2462,7 +2462,7 @@
       "entity-title": "{{entities}}已达上限",
       "notice-count": "{{title}}：{{limit}} / {{limit}}。",
       "notice": "{{title}}。",
-      "feature-title": "您的套餐不包含{{feature}}",
+      "feature-unavailable-title": "{{feature}}不可用",
       "feature": {
         "white-labeling": "白标",
         "integrations": "集成",
