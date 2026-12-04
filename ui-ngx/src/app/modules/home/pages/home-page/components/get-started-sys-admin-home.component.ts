@@ -5,24 +5,22 @@ import {
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
   signal
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { ActionPreferencesUpdateHomeCards } from '@core/auth/auth.actions';
 import { UserSettingsService } from '@core/http/user-settings.service';
+import { AdminService } from '@core/http/admin.service';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { FeaturesInfo } from '@shared/models/settings.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { HomeCountService } from '@home/pages/home-page/home-count.service';
-import { readStored, writeStored } from '@core/local-storage/stored';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
 
 type SysAdminStepKey = 'tenant' | 'email' | 'sms' | 'wl' | '2fa' | 'oauth' | 'slack';
@@ -47,12 +45,11 @@ const STEPS: SysAdminStep[] = [
   {key: 'slack', needed: false, link: '/settings/notifications', guide: 'user-guide/ui/slack-settings/', feature: 'notificationEnabled'}
 ];
 
-const LOADING_HEIGHT = 398;
-const HEIGHT_KEY = 'tb-home-get-started-sys-admin-height';
-
-const storedHeight = (): number => {
-  return Number(readStored(HEIGHT_KEY)) || LOADING_HEIGHT;
-};
+interface SysAdminStartRead {
+  tenants: number;
+  features: FeaturesInfo;
+  skipped: string[];
+}
 
 export type StepState = 'done' | 'skipped' | 'todo';
 
@@ -65,7 +62,7 @@ export type StepState = 'done' | 'skipped' | 'todo';
 })
 export class GetStartedSysAdminHomeComponent {
 
-  private readonly card = HOME_CARDS[HomeCardId.GET_STARTED_SYS_ADMIN];
+  readonly card = HOME_CARDS[HomeCardId.GET_STARTED_SYS_ADMIN];
 
   readonly total = STEPS.length;
 
@@ -86,7 +83,12 @@ export class GetStartedSysAdminHomeComponent {
 
   readonly loaded = computed(() => this.tenants() !== null && this.features() !== null && this.skipped() !== null);
 
-  readonly cardDefinition = computed(() => this.loaded() ? this.card : {...this.card, height: storedHeight()});
+  private readonly load = inject(HomeLoadService);
+  private readonly fresh = signal({tenants: false, features: false, skipped: false});
+  readonly reading = computed(() => !this.failed() && Object.values(this.fresh()).some(value => !value));
+  readonly failed = signal(false);
+  readonly readAt = signal<number | null>(null);
+  private readonly adminService = inject(AdminService);
 
   readonly states = computed<Record<SysAdminStepKey, StepState>>(() => {
     const features = this.features();
@@ -121,18 +123,32 @@ export class GetStartedSysAdminHomeComponent {
   readonly tenantCount = computed(() => this.tenants() ?? 0);
 
   constructor() {
-    const config = {ignoreErrors: true, ignoreLoading: true};
-    inject(SysAdminHomeService).featuresInfo$.subscribe(features => this.features.set(features ?? {} as FeaturesInfo));
-    this.userSettingsService.getGettingStarted(config).pipe(catchError(() => of(null)))
-      .subscribe(settings => this.skipped.set(settings?.skipped ?? []));
-    const destroyRef = inject(DestroyRef);
-    inject(HomeCountService).watchEntityCount(EntityType.TENANT, count => this.tenants.set(count), destroyRef);
-    const host = inject<ElementRef<HTMLElement>>(ElementRef);
-    const observer = new ResizeObserver(() => this.rememberHeight(host.nativeElement));
-    observer.observe(host.nativeElement);
-    destroyRef.onDestroy(() => {
-      observer.disconnect();
-    });
+    const last = this.load.lastRead<SysAdminStartRead>(this.card.id);
+    if (last) {
+      this.tenants.set(last.tenants);
+      this.features.set(last.features);
+      this.skipped.set(last.skipped);
+      this.readAt.set(this.load.readAt(this.card.id));
+    }
+    inject(SysAdminHomeService).featuresInfo$.subscribe(features => this.setFeatures(features));
+    this.readSkipped();
+    inject(HomeCountService).watchEntityCount(EntityType.TENANT, count => {
+      this.tenants.set(count);
+      this.markFresh('tenants');
+    }, inject(DestroyRef));
+  }
+
+  read(): void {
+    this.failed.set(false);
+    if (!this.fresh().features) {
+      this.adminService.getFeaturesInfo({ignoreErrors: true, ignoreLoading: true}).subscribe({
+        next: features => this.setFeatures(features),
+        error: () => this.failed.set(true)
+      });
+    }
+    if (!this.fresh().skipped) {
+      this.readSkipped();
+    }
   }
 
   state(step: SysAdminStep): StepState {
@@ -156,15 +172,37 @@ export class GetStartedSysAdminHomeComponent {
     const next = skipped.includes(step.key) ? skipped.filter(key => key !== step.key) : [...skipped, step.key];
     this.skipped.set(next);
     this.selected.set(null);
+    if (this.loaded()) {
+      this.load.keepRead<SysAdminStartRead>(this.card.id, {tenants: this.tenants(), features: this.features(), skipped: next});
+    }
     this.userSettingsService.updateGettingStarted({skipped: next}).subscribe();
   }
 
-  private rememberHeight(element: HTMLElement): void {
-    const height = Math.round(element.getBoundingClientRect().height);
-    if (!this.loaded() || !height) {
+  private readSkipped(): void {
+    this.userSettingsService.getGettingStarted({ignoreErrors: true, ignoreLoading: true}).subscribe({
+      next: settings => {
+        this.skipped.set(settings?.skipped ?? []);
+        this.markFresh('skipped');
+      },
+      error: () => this.failed.set(true)
+    });
+  }
+
+  private setFeatures(features: FeaturesInfo | null): void {
+    if (!features) {
+      this.failed.set(true);
       return;
     }
-    writeStored(HEIGHT_KEY, String(height));
+    this.features.set(features);
+    this.markFresh('features');
+  }
+
+  private markFresh(part: 'tenants' | 'features' | 'skipped'): void {
+    this.fresh.set({...this.fresh(), [part]: true});
+    if (Object.values(this.fresh()).every(value => value)) {
+      this.load.keepRead<SysAdminStartRead>(this.card.id, {tenants: this.tenants(), features: this.features(), skipped: this.skipped()});
+      this.readAt.set(Date.now());
+    }
   }
 
   close(): void {

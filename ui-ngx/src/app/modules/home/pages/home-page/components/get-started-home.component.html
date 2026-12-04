@@ -4,16 +4,17 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [hideable]="true" [countText]="progress()">
+<tb-home-card [card]="card" [hideable]="true" [countText]="progress()" [reading]="reading()" [failed]="failed()" [readAt]="readAt()"
+              [footText]="footText()" (retry)="read()">
   @if (loaded()) {
-    <ol class="tb-gs-steps">
+    <ol class="tb-gs-steps" [class.pending]="!known()">
       @for (step of steps; track step.key; let i = $index) {
         <li [class.done]="isDone(i)" [class.open]="open() === i">
           <div class="tb-gs-row">
             <button type="button" class="tb-gs-mark" role="checkbox" [attr.aria-checked]="isDone(i)"
                     [attr.aria-label]="'home.get-started.done-aria' | translate: {title: ('home.get-started.' + step.key + '.title' | translate)}"
                     [matTooltip]="(isDone(i) ? 'home.get-started.mark-undone' : 'home.get-started.mark-done') | translate"
-                    (click)="toggle(i)">
+                    [disabled]="!known()" (click)="toggle(i)">
               @if (isDone(i)) {
                 <mat-icon>check</mat-icon>
               } @else {
@@ -43,7 +44,7 @@
                   }
                   <span class="tb-gs-spacer"></span>
                   @if (!isDone(i)) {
-                    <button mat-button type="button" class="tb-gs-done" (click)="toggle(i)">
+                    <button mat-button type="button" class="tb-gs-done" [disabled]="!known()" (click)="toggle(i)">
                       <mat-icon>check</mat-icon>{{ 'home.get-started.done' | translate }}
                     </button>
                   }

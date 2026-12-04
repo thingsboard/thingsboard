@@ -139,6 +139,8 @@ export class AlarmsHomeComponent {
   private readonly alarms = signal<AlarmData[] | null>(null);
   readonly listed = signal(0);
   readonly alarmsLoaded = computed(() => this.alarms() !== null);
+  readonly ready = computed(() => this.total() !== null && this.alarms() !== null && this.hasRules() !== null && this.devices() !== null);
+  readonly refreshing = signal(false);
   private readonly now = signal(Date.now());
 
   private totalSubscriber: TelemetrySubscriber | null = null;
@@ -336,6 +338,7 @@ export class AlarmsHomeComponent {
 
   private subscribeAlarms(pageLink: AlarmDataPageLink): void {
     this.dataSubscriber?.unsubscribe();
+    this.refreshing.set(this.alarms() !== null);
     const cmd = new AlarmDataCmd();
     cmd.query = {
       entityFilter: null,
@@ -351,6 +354,7 @@ export class AlarmsHomeComponent {
       if (update.data) {
         this.listed.set(update.data.totalElements);
         this.alarms.set(update.data.data);
+        this.refreshing.set(false);
       } else if (update.update) {
         const byId = new Map(update.update.map(alarm => [alarm.id.id, alarm]));
         this.alarms.set((this.alarms() ?? []).map(alarm => byId.get(alarm.id.id) ?? alarm));
@@ -379,7 +383,7 @@ export class AlarmsHomeComponent {
     return subscriber;
   }
 
-  private refresh(): void {
+  refresh(): void {
     this.subscribeAlarms(this.pageLink());
     this.totalSubscriber?.unsubscribe();
     this.totalSubscriber = this.subscribeCount(this.total);

@@ -165,3 +165,130 @@
     padding-top: var(--tb-home-card-padding, 20px);
   }
 }
+
+:host(.tb-mark-all-icon) .tb-home-card-header {
+  flex-wrap: nowrap;
+}
+
+:host(.tb-mark-all-icon) .tb-home-card-title-group {
+  flex: 1 1 auto;
+}
+
+:host(.tb-mark-all-icon) .tb-home-card-title > span:not(.tb-home-card-count) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-home-load-failed {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0;
+  font: 400 14px/20px var(--tb-font, Roboto, sans-serif);
+  letter-spacing: 0.2px;
+  color: var(--tb-text-secondary, rgba(0, 0, 0, 0.6));
+}
+
+.tb-home-load-failed-glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--tb-ink-54, rgba(0, 0, 0, 0.54));
+
+  .mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.tb-home-load-failed-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tb-home-load-retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--tb-primary-500, #305680);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tb-primary-500, #305680);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.tb-home-load-stale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--tb-line-soft, rgba(0, 0, 0, 0.05));
+  font: 400 14px/20px var(--tb-font, Roboto, sans-serif);
+  color: var(--tb-text-secondary, rgba(0, 0, 0, 0.6));
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    color: var(--tb-ink-38, rgba(0, 0, 0, 0.38));
+  }
+
+  .tb-home-load-retry {
+    margin-left: auto;
+  }
+}
+
+.tb-landed ::ng-deep > :not(.tb-home-card-header) {
+  animation: tb-home-load-land var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+@keyframes tb-home-load-land {
+  from {
+    opacity: 0;
+  }
+}
+
+.tb-refreshing ::ng-deep > :not(.tb-home-card-header) {
+  pointer-events: none;
+  animation: tb-home-load-dim var(--motion-base, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) 300ms both;
+}
+
+@keyframes tb-home-load-dim {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-landed ::ng-deep > :not(.tb-home-card-header) {
+    animation: none;
+  }
+
+  .tb-refreshing ::ng-deep > :not(.tb-home-card-header) {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+:host ::ng-deep tb-home-list-footer + .tb-home-load-stale {
+  padding-top: 0;
+  border-top: none;
+}

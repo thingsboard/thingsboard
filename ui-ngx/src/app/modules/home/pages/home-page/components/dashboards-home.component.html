@@ -4,7 +4,8 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [count]="total()">
+<tb-home-card [card]="card" [count]="total()" skeleton="dashboards" [hasData]="loaded()" [reading]="reading()" [failed]="failed()"
+              [readAt]="readAt()" (retry)="read()">
   <ng-container homeCardActions>
     @if (total()) {
       <tb-home-toggle [options]="tabOptions" [value]="tab()" [label]="'home.dashboards.view' | translate" (valueChange)="setTab($event)"></tb-home-toggle>

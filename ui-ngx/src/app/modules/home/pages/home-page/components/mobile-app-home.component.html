@@ -4,12 +4,23 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [hideable]="true">
+<tb-home-card [card]="card" [hideable]="true" [hasData]="!!settings()" [reading]="reading()" [failed]="failed()"
+              [readAt]="readAt()" (retry)="read()">
   @if (settings()) {
     <div class="tb-app-widget" [class.badges-left]="badgesLeft()">
       <div class="tb-app-widget-row">
-        <div class="tb-app-qr" role="img" [attr.aria-label]="'home.mobile-app.qr' | translate"
-             [innerHTML]="qrCode() | safe: 'html'" (click)="openDeepLink()"></div>
+        @if (qrCode()) {
+          <div class="tb-app-qr" role="img" [attr.aria-label]="'home.mobile-app.qr' | translate"
+               [innerHTML]="qrCode() | safe: 'html'" (click)="openDeepLink()"></div>
+        } @else if (qrFailed()) {
+          <div class="tb-app-qr failed" role="status">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            <span>{{ 'home.load.qr-failed' | translate }}</span>
+            <button type="button" class="tb-app-qr-retry" (click)="retryQr()">{{ 'home.load.retry' | translate }}</button>
+          </div>
+        } @else {
+          <div class="tb-app-qr loading" aria-hidden="true"></div>
+        }
         @if (badges()) {
           <div class="tb-store-badges">
             @if (settings().iosEnabled) {

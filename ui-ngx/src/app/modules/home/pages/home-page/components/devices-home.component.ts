@@ -123,6 +123,14 @@ export class DevicesHomeComponent {
 
   readonly loaded = computed(() => this.lists().length > 0 && this.lists().every(list => list !== null));
 
+  private readonly settled = signal(false);
+  private readonly waiting = signal(new Set<number>());
+
+  readonly ready = computed(() => this.total() !== null && this.inactive() !== null && this.active() !== null
+    && (this.total() === 0 || this.loaded() || this.settled()));
+
+  readonly refreshing = computed(() => this.settled() && this.waiting().size > 0);
+
   readonly listed = computed(() => this.listTotals().reduce((sum, count, index) =>
     this.listQueries[index]?.counted ? sum + count : sum, 0));
 
@@ -219,6 +227,10 @@ export class DevicesHomeComponent {
     return this.sortKey() === 'last' && !this.sortDesc() ? 'arrow_upward' : 'arrow_downward';
   }
 
+  refresh(): void {
+    this.subscribeLists(this.queries(), homeListPageSize(this.expanded()));
+  }
+
   open(row: DeviceHomeRow): void {
     if (row.url) {
       this.router.navigateByUrl(row.url);
@@ -233,6 +245,7 @@ export class DevicesHomeComponent {
       return;
     }
     this.listQueries = queries;
+    this.waiting.set(new Set(queries.map((_, index) => index)));
     const previous = this.lists();
     const previousTotals = this.listTotals();
     this.lists.set(queries.map((_, index) => previous[index] ?? null));
@@ -282,6 +295,14 @@ export class DevicesHomeComponent {
     const lists = [...this.lists()];
     lists[index] = data;
     this.lists.set(lists);
+    if (this.waiting().has(index)) {
+      const waiting = new Set(this.waiting());
+      waiting.delete(index);
+      this.waiting.set(waiting);
+    }
+    if (this.loaded()) {
+      this.settled.set(true);
+    }
     if (total !== null) {
       const totals = [...this.listTotals()];
       totals[index] = total;

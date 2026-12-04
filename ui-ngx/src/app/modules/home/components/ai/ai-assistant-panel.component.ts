@@ -119,11 +119,13 @@ export class AiAssistantPanelComponent {
   });
 
   private startComposed(text: string, opened: boolean): void {
+    if (!opened && this.chat) {
+      this.chat.composeText(text);
+      return;
+    }
     this.chat?.keepDraftForCompose();
     this.chatId.set(undefined);
-    if (opened) {
-      this.chats.load().subscribe();
-    }
+    this.chats.load().subscribe();
     setTimeout(() => this.chat?.composeText(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
   }
 

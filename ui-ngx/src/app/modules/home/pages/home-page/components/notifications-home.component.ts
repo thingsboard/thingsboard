@@ -71,6 +71,7 @@ export class NotificationsHomeComponent {
   readonly expanded = signal(false);
   readonly openId = signal<string | null>(null);
   readonly markAllIcon = signal(false);
+  private markAllWidth = 0;
 
   readonly loaded = computed(() => this.notifications() !== null);
 
@@ -162,18 +163,33 @@ export class NotificationsHomeComponent {
     }
   }
 
+  refresh(): void {
+    this.subscriber.unsubscribe();
+    this.subscriber.subscribe();
+  }
+
   private measureHeader(): void {
     const element: HTMLElement = this.host.nativeElement;
-    const title = element.querySelector('.tb-home-card-title-group');
-    const button = element.querySelector('.tb-notifications-mark-all');
-    if (!title || !button) {
+    const header = element.querySelector<HTMLElement>('.tb-home-card-header');
+    const title = element.querySelector<HTMLElement>('.tb-home-card-title-group');
+    const button = element.querySelector<HTMLElement>('.tb-notifications-mark-all');
+    if (!header || !title || !button) {
       return;
     }
-    this.zone.run(() => this.markAllIcon.set(false));
-    requestAnimationFrame(() => {
-      const wrapped = button.getBoundingClientRect().top >= title.getBoundingClientRect().bottom - 4;
-      this.zone.run(() => this.markAllIcon.set(wrapped));
-    });
+    if (!this.markAllIcon()) {
+      this.markAllWidth = button.getBoundingClientRect().width;
+    }
+    if (!this.markAllWidth) {
+      return;
+    }
+    const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
+    const titleGap = parseFloat(getComputedStyle(title).columnGap) || 0;
+    const parts = Array.from(title.children) as HTMLElement[];
+    const titleWidth = parts.reduce((width, part) => width + part.scrollWidth, 0) + titleGap * Math.max(parts.length - 1, 0);
+    const icon = titleWidth + gap + this.markAllWidth > header.clientWidth;
+    if (icon !== this.markAllIcon()) {
+      this.zone.run(() => this.markAllIcon.set(icon));
+    }
   }
 
   private toRow(notification: Notification, now: number): NotificationHomeRow {

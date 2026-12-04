@@ -8,6 +8,7 @@ import { BadgePosition, QrCodeSettings } from '@shared/models/mobile-app.models'
 import { MINUTE } from '@shared/models/time/time.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 
 @Component({
   selector: 'tb-mobile-app-home',
@@ -27,6 +28,13 @@ export class MobileAppHomeComponent {
 
   readonly qrCode = signal('');
 
+  readonly qrFailed = signal(false);
+
+  private readonly load = inject(HomeLoadService);
+  readonly reading = signal(false);
+  readonly failed = signal(false);
+  readonly readAt = signal<number | null>(null);
+
   readonly badges = computed(() => {
     const settings = this.settings();
     return !!settings?.qrCodeConfig?.badgeEnabled && (settings.iosEnabled || settings.androidEnabled);
@@ -44,12 +52,40 @@ export class MobileAppHomeComponent {
   private destroyed = false;
 
   constructor() {
-    this.mobileAppService.getMergedMobileAppSettings().subscribe(settings => this.settings.set(settings));
-    this.loadDeepLink();
+    const last = this.load.lastRead<QrCodeSettings>(this.card.id);
+    if (last) {
+      this.settings.set(last);
+      this.readAt.set(this.load.readAt(this.card.id));
+    }
+    this.read();
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.deepLinkTimer);
     });
+  }
+
+  read(): void {
+    this.reading.set(true);
+    this.failed.set(false);
+    this.mobileAppService.getMergedMobileAppSettings({ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: settings => {
+        this.settings.set(settings);
+        this.load.keepRead(this.card.id, settings);
+        this.readAt.set(Date.now());
+        this.reading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.reading.set(false);
+      }
+    });
+    if (!this.qrCode()) {
+      this.loadDeepLink();
+    }
+  }
+
+  retryQr(): void {
+    this.loadDeepLink();
   }
 
   openDeepLink(): void {
@@ -60,7 +96,12 @@ export class MobileAppHomeComponent {
 
   private loadDeepLink(): void {
     clearTimeout(this.deepLinkTimer);
-    this.mobileAppService.getMobileAppDeepLink().subscribe(link => {
+    this.qrFailed.set(false);
+    this.mobileAppService.getMobileAppDeepLink({ignoreLoading: true, ignoreErrors: true}).subscribe({error: () => {
+      if (!this.destroyed && !this.qrCode()) {
+        this.qrFailed.set(true);
+      }
+    }, next: link => {
       if (this.destroyed) {
         return;
       }
@@ -74,6 +115,6 @@ export class MobileAppHomeComponent {
       if (ttl > 0) {
         this.deepLinkTimer = setTimeout(() => this.loadDeepLink(), ttl);
       }
-    });
+    }});
   }
 }

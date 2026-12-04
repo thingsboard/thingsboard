@@ -7,6 +7,7 @@ import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { HomeCountService } from '@home/pages/home-page/home-count.service';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
+import { AdminService } from '@core/http/admin.service';
 
 interface InstallCount {
   label: string;
@@ -63,10 +64,31 @@ export class InstallItemsHomeComponent {
 
   readonly configured = computed(() => this.features().filter(feature => feature.on).length);
 
+  readonly ready = computed(() => this.counts.every(item => item.count() !== null) && (!this.withFeatures() || this.loaded()));
+
+  private readonly adminService = inject(AdminService);
+  private readonly homeCounts = inject(HomeCountService);
+  private readonly destroyRef = inject(DestroyRef);
+  private releases: (() => void)[] = [];
+
   constructor() {
     inject(SysAdminHomeService).featuresInfo$.subscribe(info => this.featuresInfo.set(info));
-    const homeCounts = inject(HomeCountService);
-    const destroyRef = inject(DestroyRef);
-    this.counts.forEach(item => homeCounts.watchEntityCount(item.entityType, count => item.count.set(count), destroyRef));
+    this.watchCounts();
+  }
+
+  retry(): void {
+    if (!this.loaded()) {
+      this.adminService.getFeaturesInfo({ignoreErrors: true, ignoreLoading: true}).subscribe({
+        next: info => this.featuresInfo.set(info),
+        error: () => {}
+      });
+    }
+    this.releases.forEach(release => release());
+    this.watchCounts();
+  }
+
+  private watchCounts(): void {
+    this.releases = this.counts.map(item =>
+      this.homeCounts.watchEntityCount(item.entityType, count => item.count.set(count), this.destroyRef));
   }
 }

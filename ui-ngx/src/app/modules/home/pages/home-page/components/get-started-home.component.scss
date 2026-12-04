@@ -78,6 +78,13 @@ li.done .tb-gs-mark {
   color: var(--tb-ok, #198038);
 }
 
+.tb-gs-steps.pending .tb-gs-mark {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.06);
+  color: transparent;
+  cursor: default;
+}
+
 .tb-gs-title {
   display: flex;
   flex: 1;

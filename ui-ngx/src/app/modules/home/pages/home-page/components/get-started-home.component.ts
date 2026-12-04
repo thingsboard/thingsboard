@@ -21,6 +21,7 @@ import { baseUrl } from '@core/utils';
 import { GettingStarted, HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { homeToast } from '@home/pages/home-page/home-list.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 
 export interface GetStartedStep {
@@ -68,6 +69,13 @@ export class GetStartedHomeComponent {
 
   readonly loaded = computed(() => this.settings() !== null);
 
+  private readonly load = inject(HomeLoadService);
+  readonly known = signal(false);
+  readonly reading = signal(false);
+  readonly failed = signal(false);
+  readonly readAt = signal<number | null>(null);
+  readonly footText = computed(() => this.failed() && !this.known() ? this.translate.instant('home.load.progress-failed') : null);
+
   readonly done = computed(() => Math.min(this.steps.length, Math.max(0, this.settings()?.maxSelectedIndex ?? 0)));
 
   readonly allDone = computed(() => this.done() >= this.steps.length);
@@ -81,7 +89,7 @@ export class GetStartedHomeComponent {
   });
 
   readonly progress = computed(() => {
-    if (!this.loaded() || !this.done()) {
+    if (!this.known() || !this.done()) {
       return null;
     }
     return this.allDone()
@@ -90,14 +98,36 @@ export class GetStartedHomeComponent {
   });
 
   constructor() {
-    this.userSettingsService.getGettingStarted({ignoreLoading: true}).subscribe({
-      next: settings => this.settings.set({lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0}),
-      error: () => this.settings.set({lastSelectedIndex: 0, maxSelectedIndex: 0})
-    });
+    const last = this.load.lastRead<GettingStarted>(this.card.id);
+    this.settings.set(last ?? {lastSelectedIndex: 0, maxSelectedIndex: 0});
+    if (last) {
+      this.known.set(true);
+      this.readAt.set(this.load.readAt(this.card.id));
+    }
+    this.read();
     effect(() => {
       this.open();
       untracked(() => afterNextRender(() => decorateCodeBlocks(this.host.nativeElement, this.translate,
         text => this.clipboard.copyFromContent(text)), {injector: this.injector}));
+    });
+  }
+
+  read(): void {
+    this.reading.set(true);
+    this.failed.set(false);
+    this.userSettingsService.getGettingStarted({ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: settings => {
+        const read = {lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0};
+        this.settings.set(read);
+        this.load.keepRead(this.card.id, read);
+        this.readAt.set(Date.now());
+        this.known.set(true);
+        this.reading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.reading.set(false);
+      }
     });
   }
 
@@ -135,6 +165,7 @@ export class GetStartedHomeComponent {
 
   private save(settings: GettingStarted): void {
     this.settings.set(settings);
+    this.load.keepRead(this.card.id, settings);
     this.userSettingsService.updateGettingStarted(settings, {ignoreLoading: true}).subscribe();
   }
 }

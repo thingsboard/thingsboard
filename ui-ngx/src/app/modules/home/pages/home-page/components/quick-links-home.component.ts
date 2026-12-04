@@ -39,6 +39,7 @@ import {
   quickWebLinkId
 } from '@home/pages/home-page/quick-links.models';
 import { homeToast } from '@home/pages/home-page/home-list.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import {
   QuickLinkDialogComponent,
   QuickLinkDialogData
@@ -79,6 +80,12 @@ export class QuickLinksHomeComponent {
 
   readonly loaded = computed(() => this.settings() !== null);
 
+  private readonly load = inject(HomeLoadService);
+  readonly reading = signal(false);
+  readonly failed = signal(false);
+  readonly fresh = signal(false);
+  readonly readAt = signal<number | null>(null);
+
   readonly links = computed<QuickLinkView[]>(() => {
     const settings = this.settings();
     const pages = this.pages();
@@ -102,7 +109,12 @@ export class QuickLinksHomeComponent {
   readonly full = computed(() => this.links().length >= QUICK_LINKS_MAX);
 
   constructor() {
-    this.userSettingsService.getQuickLinks().subscribe(quickLinks => this.settings.set(this.withDefaults(quickLinks)));
+    const last = this.load.lastRead<QuickLinks>(this.card.id);
+    if (last) {
+      this.settings.set(last);
+      this.readAt.set(this.load.readAt(this.card.id));
+    }
+    this.read();
     effect(() => {
       this.links();
       this.editing();
@@ -111,6 +123,25 @@ export class QuickLinksHomeComponent {
     const observer = new ResizeObserver(() => this.fitColumns());
     observer.observe(this.host.nativeElement);
     inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
+
+  read(): void {
+    this.reading.set(true);
+    this.failed.set(false);
+    this.userSettingsService.getQuickLinks({ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: quickLinks => {
+        const settings = this.withDefaults(quickLinks);
+        this.settings.set(settings);
+        this.load.keepRead(this.card.id, settings);
+        this.readAt.set(Date.now());
+        this.fresh.set(true);
+        this.reading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.reading.set(false);
+      }
+    });
   }
 
   toggleEdit(): void {
@@ -199,6 +230,7 @@ export class QuickLinksHomeComponent {
 
   private save(quickLinks: QuickLinks): void {
     this.settings.set(quickLinks);
+    this.load.keepRead(this.card.id, quickLinks);
     this.userSettingsService.updateQuickLinks(quickLinks).subscribe();
   }
 

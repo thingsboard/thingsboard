@@ -283,8 +283,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'image.images',
       type: 'link',
       path: '/resources/images',
-      icon: 'filter',
-      outlinedIcon: 'filter'
+      icon: 'image',
+      outlinedIcon: 'image'
     }
   ],
   [
@@ -724,8 +724,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'device.devices',
       type: 'link',
       path: '/entities/devices',
-      icon: 'devices_other',
-      outlinedIcon: 'devices_other'
+      icon: 'memory',
+      outlinedIcon: 'memory'
     }
   ],
   [
@@ -735,8 +735,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'asset.assets',
       type: 'link',
       path: '/entities/assets',
-      icon: 'domain',
-      outlinedIcon: 'domain'
+      icon: 'mdi:cube-outline',
+      outlinedIcon: 'mdi:cube-outline'
     }
   ],
   [
@@ -904,8 +904,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'agent.agents',
       type: 'link',
       path: '/edgeManagement/agents',
-      icon: 'memory',
-      outlinedIcon: 'memory',
+      icon: 'settings_applications',
+      outlinedIcon: 'settings_applications',
       isNew: true
     }
   ],
@@ -917,8 +917,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'agent.all-agents',
       type: 'link',
       path: '/edgeManagement/agents/all',
-      icon: 'memory',
-      outlinedIcon: 'memory'
+      icon: 'settings_applications',
+      outlinedIcon: 'settings_applications'
     }
   ],
   [
@@ -929,8 +929,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.agent-groups',
       type: 'link',
       path: '/edgeManagement/agents/groups',
-      icon: 'memory',
-      outlinedIcon: 'memory'
+      icon: 'settings_applications',
+      outlinedIcon: 'settings_applications'
     }
   ],
   [
@@ -941,8 +941,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.shared-agent-groups',
       type: 'link',
       path: '/edgeManagement/agents/shared',
-      icon: 'memory',
-      outlinedIcon: 'memory',
+      icon: 'settings_applications',
+      outlinedIcon: 'settings_applications',
       rootOnly: true
     }
   ],
@@ -986,8 +986,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'ota-update.ota-updates',
       type: 'link',
       path: '/features/otaUpdates',
-      icon: 'memory',
-      outlinedIcon: 'memory'
+      icon: 'system_update_alt',
+      outlinedIcon: 'system_update_alt'
     }
   ],
   [
@@ -1125,8 +1125,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'device.all-devices',
       type: 'link',
       path: '/entities/devices/all',
-      icon: 'devices_other',
-      outlinedIcon: 'devices_other'
+      icon: 'memory',
+      outlinedIcon: 'memory'
     }
   ],
   [
@@ -1137,8 +1137,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.device-groups',
       type: 'link',
       path: '/entities/devices/groups',
-      icon: 'devices_other',
-      outlinedIcon: 'devices_other'
+      icon: 'memory',
+      outlinedIcon: 'memory'
     }
   ],
   [
@@ -1149,8 +1149,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.shared-device-groups',
       type: 'link',
       path: '/entities/devices/shared',
-      icon: 'devices_other',
-      outlinedIcon: 'devices_other',
+      icon: 'memory',
+      outlinedIcon: 'memory',
       rootOnly: true
     }
   ],
@@ -1162,8 +1162,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'asset.all-assets',
       type: 'link',
       path: '/entities/assets/all',
-      icon: 'domain',
-      outlinedIcon: 'domain'
+      icon: 'mdi:cube-outline',
+      outlinedIcon: 'mdi:cube-outline'
     }
   ],
   [
@@ -1174,8 +1174,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.asset-groups',
       type: 'link',
       path: '/entities/assets/groups',
-      icon: 'domain',
-      outlinedIcon: 'domain'
+      icon: 'mdi:cube-outline',
+      outlinedIcon: 'mdi:cube-outline'
     }
   ],
   [
@@ -1186,8 +1186,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       fullName: 'entity-group.shared-asset-groups',
       type: 'link',
       path: '/entities/assets/shared',
-      icon: 'domain',
-      outlinedIcon: 'domain',
+      icon: 'mdi:cube-outline',
+      outlinedIcon: 'mdi:cube-outline',
       rootOnly: true
     }
   ],
@@ -1436,8 +1436,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'secret-storage.secrets-storage',
       type: 'link',
       path: '/security-settings/secrets',
-      icon: 'mdi:key-variant',
-      outlinedIcon: 'mdi:key-variant'
+      icon: 'lock',
+      outlinedIcon: 'lock'
     }
   ],
   [
@@ -1469,8 +1469,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'report.reports',
       type: 'link',
       path: '/reporting',
-      icon: 'mdi:chart-box-multiple',
-      outlinedIcon: 'mdi:chart-box-multiple-outline'
+      icon: 'summarize',
+      outlinedIcon: 'summarize'
     }
   ],
   [
@@ -1502,8 +1502,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'report.reports',
       type: 'link',
       path: '/reporting/reports',
-      icon: 'mdi:chart-box-multiple',
-      outlinedIcon: 'mdi:chart-box-multiple-outline'
+      icon: 'summarize',
+      outlinedIcon: 'summarize'
     }
   ],
   [
@@ -2392,8 +2392,7 @@ export const menuItemToMenuSection = (authState: AuthState,
     if (isDefinedAndNotNull(item.visible) && !item.visible) {
       return undefined;
     }
-    const section = menuSectionMap.get(item.id);
-    const result = deepClone(section);
+    const result = roleSection(authState, menuSectionMap.get(item.id));
     if (isNotEmptyStr(item.icon)) {
       result.icon = item.icon;
       result.outlinedIcon = item.icon;
@@ -2426,12 +2425,21 @@ export const menuItemToMenuSection = (authState: AuthState,
   }
 };
 
+const roleSection = (authState: AuthState, section: MenuSection): MenuSection => {
+  const result = deepClone(section);
+  if (result?.id === MenuId.notifications_center && authState.authUser.authority !== Authority.SYS_ADMIN) {
+    result.icon = 'notifications';
+    result.outlinedIcon = 'notifications';
+  }
+  return result;
+};
+
 const referenceToMenuSection = (authState: AuthState, userPermissionsService: UserPermissionsService,
                                 reference: MenuReference): MenuSection | undefined => {
   if (filterMenuReference(authState, userPermissionsService, [], reference)) {
     const section = menuSectionMap.get(MenuId[reference.id]);
     if (section) {
-      const result = deepClone(section);
+      const result = roleSection(authState, section);
       if (reference.pages?.length) {
         result.pages = reference.pages.map(page =>
           referenceToMenuSection(authState, userPermissionsService, page)).filter(page => !!page);

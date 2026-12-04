@@ -59,7 +59,7 @@ const routes: Routes = [
           },
           title: 'item.type-solution-template-plural',
           itemType: 'SOLUTION_TEMPLATE',
-          breadcrumb: { label: 'item.type-solution-template-plural', icon: 'integration_instructions' }
+          breadcrumb: { label: 'item.type-solution-template-plural', icon: 'dashboard_customize' }
         }
       },
       {
@@ -72,7 +72,7 @@ const routes: Routes = [
           },
           title: 'item.type-calculated-field-plural',
           itemType: 'CALCULATED_FIELD',
-          breadcrumb: { label: 'item.type-calculated-field-plural', icon: 'functions' }
+          breadcrumb: { label: 'item.type-calculated-field-plural', icon: 'mdi:function-variant' }
         }
       },
       {
@@ -82,7 +82,7 @@ const routes: Routes = [
           auth: [Authority.TENANT_ADMIN],
           title: 'item.type-alarm-rule-plural',
           itemType: 'ALARM_RULE',
-          breadcrumb: { label: 'item.type-alarm-rule-plural', icon: 'notification_important' }
+          breadcrumb: { label: 'item.type-alarm-rule-plural', icon: 'mdi:bell-cog' }
         }
       },
       {
@@ -95,7 +95,7 @@ const routes: Routes = [
           },
           title: 'item.type-rule-chain-plural',
           itemType: 'RULE_CHAIN',
-          breadcrumb: { label: 'item.type-rule-chain-plural', icon: 'account_tree' }
+          breadcrumb: { label: 'item.type-rule-chain-plural', icon: 'settings_ethernet' }
         }
       },
       {

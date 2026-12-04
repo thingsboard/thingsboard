@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { interval } from 'rxjs';
@@ -19,20 +19,13 @@ import {
   usageItemTypeTranslationMap
 } from '@shared/models/subscription.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
-import { readStored, writeStored } from '@core/local-storage/stored';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import {
   LicenseActionsService,
   licenseLimitCritical,
   licenseLimitWarn,
   licenseMeterWidth
 } from '@home/components/license/license-actions.service';
-
-const LOADING_HEIGHT = 398;
-const HEIGHT_KEY = 'tb-home-license-height';
-
-const storedHeight = (): number => {
-  return Number(readStored(HEIGHT_KEY)) || LOADING_HEIGHT;
-};
 
 const AGO_REFRESH_MS = 30_000;
 
@@ -112,10 +105,12 @@ export class LicenseHomeComponent {
   readonly refreshing = signal(false);
   private readonly now = signal(Date.now());
 
-  readonly cardDefinition = computed(() => {
-    const card = HOME_CARDS[HomeCardId.LICENSE];
-    return this.info() ? card : {...card, height: storedHeight()};
-  });
+  readonly card = HOME_CARDS[HomeCardId.LICENSE];
+
+  private readonly load = inject(HomeLoadService);
+  readonly reading = signal(false);
+  readonly failed = signal(false);
+  readonly readAt = signal<number | null>(null);
 
   readonly kind = computed(() => {
     const info = this.info();
@@ -218,20 +213,35 @@ export class LicenseHomeComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    this.adminService.getSubscriptionInfo({ignoreLoading: true}).pipe(takeUntilDestroyed(destroyRef))
-      .subscribe(info => this.info.set(info));
+    const last = this.load.lastRead<SubscriptionInfo>(this.card.id);
+    if (last) {
+      this.info.set(last);
+      this.readAt.set(this.load.readAt(this.card.id));
+    }
+    this.read();
     interval(AGO_REFRESH_MS).pipe(takeUntilDestroyed(destroyRef)).subscribe(() => this.now.set(Date.now()));
-    const host = inject<ElementRef<HTMLElement>>(ElementRef);
-    const observer = new ResizeObserver(() => this.rememberHeight(host.nativeElement));
-    observer.observe(host.nativeElement);
-    destroyRef.onDestroy(() => observer.disconnect());
+  }
+
+  read(): void {
+    this.reading.set(true);
+    this.failed.set(false);
+    this.adminService.getSubscriptionInfo({ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: info => {
+        this.setInfo(info);
+        this.reading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.reading.set(false);
+      }
+    });
   }
 
   refresh(): void {
     this.refreshing.set(true);
     this.adminService.refreshLicense({ignoreLoading: true}).subscribe({
       next: info => {
-        this.info.set(info);
+        this.setInfo(info);
         this.refreshing.set(false);
       },
       error: () => this.refreshing.set(false)
@@ -266,12 +276,10 @@ export class LicenseHomeComponent {
     window.open(PLANS_URL, '_blank');
   }
 
-  private rememberHeight(element: HTMLElement): void {
-    const height = Math.round(element.getBoundingClientRect().height);
-    if (!this.info() || !height) {
-      return;
-    }
-    writeStored(HEIGHT_KEY, String(height));
+  private setInfo(info: SubscriptionInfo): void {
+    this.info.set(info);
+    this.load.keepRead(this.card.id, info);
+    this.readAt.set(Date.now());
   }
 
   private limit(info: SubscriptionInfo, itemType: UsageItemType, used: number, max: number, addEnabled: boolean,
