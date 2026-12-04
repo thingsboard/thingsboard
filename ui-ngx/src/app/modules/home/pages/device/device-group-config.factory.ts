@@ -10,7 +10,7 @@ import {
   EntityGroupStateInfo,
   GroupEntityTableConfig
 } from '@home/models/group/group-entities-table-config.models';
-import { DestroyRef, Inject, Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { EntityType } from '@shared/models/entity-type.models';
 import { DeviceComponent } from '@home/pages/device/device.component';
 import { map, mergeMap, take, tap } from 'rxjs/operators';
@@ -65,7 +65,6 @@ export class DeviceGroupConfigFactory implements EntityGroupStateConfigFactory<D
               private wl: WhiteLabelingService,
               private iotHubActions: IotHubActionsService,
               @Inject(WINDOW) private window: Window,
-              private destroyRef: DestroyRef,
               private aiDashboardGenerationService: AiDashboardGenerationService) {
   }
 
@@ -311,9 +310,9 @@ export class DeviceGroupConfigFactory implements EntityGroupStateConfigFactory<D
 
   generateDashboard($event: Event, device: ShortEntityView) {
     $event.stopPropagation();
-    this.aiDashboardGenerationService.generateWithTelemetryCheck({
+    this.aiDashboardGenerationService.askInChat({
       deviceId: device.id.id,
-      destroyRef: this.destroyRef,
+      deviceName: device.name,
       noTelemetry: { checkConnectivity: () => this.checkConnectivity($event, device.id) }
     });
   }

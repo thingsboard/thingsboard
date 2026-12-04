@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { distinctUntilChanged, map, tap } from 'rxjs/operators';
 import {
   AllowedPermissionsInfo,
   groupResourceByGroupType,
@@ -19,7 +20,10 @@ import { isArray } from '@core/utils';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
+import { getCurrentAuthState, selectAuth } from '@core/auth/auth.selectors';
+import { Authority } from '@shared/models/authority.enum';
+
+const AI_RESOURCES: Resource[] = [Resource.AI, Resource.AI_MODEL];
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +37,11 @@ export class UserPermissionsService {
   private allowedResources: Resource[];
   private userPermissions: MergedUserPermissions;
   private userOwnerId: EntityId;
+
+  readonly aiAvailable = toSignal(inject(Store<AppState>).select(selectAuth).pipe(
+    map(() => this.isAiAvailable()),
+    distinctUntilChanged()
+  ), {initialValue: false});
 
   constructor(
     private http: HttpClient,
@@ -122,14 +131,41 @@ export class UserPermissionsService {
     }
   }
 
+  public hasGenericPermissionExceptAi(operation: Operation): boolean {
+    if (!this.userPermissions) {
+      return false;
+    }
+    if (this.hasGenericAllPermission(Resource.ALL, operation)) {
+      return true;
+    }
+    return Object.keys(this.operationsByResource ?? {})
+      .filter(resource => resource !== Resource.ALL && !AI_RESOURCES.includes(resource as Resource))
+      .every(resource => this.hasEveryOperation(resource as Resource, operation));
+  }
+
+  private hasEveryOperation(resource: Resource, operation: Operation): boolean {
+    const valid = this.operationsByResource[resource] ?? [];
+    if (operation !== Operation.ALL) {
+      return !valid.includes(operation) || this.hasGenericResourcePermission(resource, operation);
+    }
+    const required = valid.filter(op => op !== Operation.ALL);
+    return required.length ? required.every(op => this.hasGenericResourcePermission(resource, op))
+      : this.hasGenericResourcePermission(resource, Operation.ALL);
+  }
+
   public isAiEnabled(): boolean {
     return getCurrentAuthState(this.store).aiEnabled;
+  }
+
+  public isAiAvailable(operation: Operation = Operation.ALL): boolean {
+    const authState = getCurrentAuthState(this.store);
+    return !!authState?.aiEnabled && authState.authUser?.authority === Authority.TENANT_ADMIN
+      && this.hasGenericPermission(Resource.AI, operation);
   }
 
   private isResourceAllowed(resource: Resource): boolean {
     return !this.allowedResources || this.allowedResources.indexOf(resource) > -1;
   }
-
 
   public hasGenericPermissionByEntityGroupType(operation: Operation, groupType: EntityType): boolean {
     if (!groupType) {
