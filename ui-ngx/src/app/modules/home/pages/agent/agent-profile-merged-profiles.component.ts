@@ -28,7 +28,6 @@ import {
   AgentAppConfigType,
   AgentAppEventActionType,
   agentAppEventActionTypeTranslationMap,
-  AgentAppProfile,
   AgentAppProfileRelationInfo,
   AgentAppTemplate,
   AgentApplicationType,
@@ -321,7 +320,7 @@ export class AgentProfileMergedProfilesComponent implements OnInit, OnChanges, O
       this.dialog.open<AgentProfileAssignProfileDialogComponent, AgentProfileAssignProfileDialogData, string[]>(
         AgentProfileAssignProfileDialogComponent, {
           disableClose: true,
-          panelClass: ['tb-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: { selectedIds }
         }
       ).afterClosed().pipe(takeUntil(this.destroy$)).subscribe(nextIds => {
@@ -476,7 +475,7 @@ export class AgentProfileMergedProfilesComponent implements OnInit, OnChanges, O
       switchMap(({ templates, preview }) => this.dialog.open<AgentProfileBulkActionDialogComponent, AgentProfileBulkActionDialogData>(
         AgentProfileBulkActionDialogComponent, {
           disableClose: false,
-          panelClass: ['tb-dialog'],
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
           data: {
             agentProfile: this.agentProfile,
             profile,

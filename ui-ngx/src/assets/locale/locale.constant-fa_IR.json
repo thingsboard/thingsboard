@@ -88,10 +88,7 @@
     },
     "ai-assistant": {
         "configure-with-ai": "پیکربندی با هوش مصنوعی",
-        "follow-up-prompt-placeholder": "پاسخ...",
-        "sub-title": "می‌توانم در راه‌اندازی و مدیریت دستگاه‌ها، داشبوردها، فیلدهای محاسبه‌شده، قوانین هشدار و اعلان‌های شما کمک کنم — کافی است آنچه نیاز دارید را توضیح دهید و بقیه را به من بسپارید.",
         "new-chat": "گفت‌وگوی جدید",
-        "no-chats": "هنوز گفت‌وگویی وجود ندارد",
         "today": "امروز",
         "yesterday": "دیروز",
         "last-7-days": "7 روز گذشته",
@@ -99,16 +96,11 @@
         "delete-chat-title": "آیا مطمئن هستید که می‌خواهید '{{name}}' را حذف کنید؟",
         "delete-chat-text": "همه پیام‌های گفت‌وگو از دست خواهند رفت",
         "delete-chat-confirm": "بله، حذف کن",
-        "action-approval-required": "تأیید اقدام لازم است",
         "approve": "تأیید",
         "deny": "رد",
-        "processing": "در حال پردازش...",
         "approved": "انجام شد",
-        "denied": "رد شد",
         "error": "ناموفق",
-        "thinking": "در حال فکر کردن...",
-        "rename-chat-title": "تغییر نام این گفت‌وگو",
-        "main-title": "سلام! من دستیار هوش مصنوعی شما هستم"
+        "thinking": "در حال فکر کردن..."
     },
     "alarm-rule": {
         "ai-assistant-example-suggest-rules-label": "پیشنهاد قوانین هشدار",

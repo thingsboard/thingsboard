@@ -691,11 +691,58 @@
     "use-system-mobile-settings": "システムのモバイル設定を使用"
   },
   "ai-assistant": {
+    "ask": {
+      "device-dashboard": "{{name}}のダッシュボードを作成してください",
+      "device-dashboard-keys": "{{name}}の{{keys}}を表示するダッシュボードを作成してください"
+    },
+    "question": {
+      "other-chip": "その他…",
+      "other-color": "その他の色…",
+      "needs-answer": "要回答",
+      "count": "{{at}} / {{of}}",
+      "other": "その他",
+      "other-hint": "回答を入力",
+      "next": "次へ",
+      "done": "完了",
+      "skip": "スキップ",
+      "you-said": "あなたの発言",
+      "none": "なし",
+      "no-answer": "回答なし",
+      "your-answer": "あなたの回答",
+      "type-answer": "回答を入力",
+      "type-secret": "ここに貼り付けてください。入力内容は表示されません",
+      "higher": "{{step}}増やす",
+      "lower": "{{step}}減らす",
+      "time-wrong": "0:00～23:59の時刻を入力してください（例: 9:30）。",
+      "apply": "適用",
+      "time": "時刻",
+      "another-day": "別の日",
+      "hide": "非表示",
+      "show": "表示",
+      "other-color-short": "その他の色",
+      "hex-label": "{{question}} · {{label}}（16進数）",
+      "hex-error": "16進数は0～9とA～Fからなる3桁または6桁です（例: 00897B）。",
+      "number-error": "数値を入力してください（例: 12.5）。",
+      "pick-color": "カラーピッカーで選択"
+    },
+    "ai-assistant": "AIアシスタント",
     "configure-with-ai": "AI で構成",
-    "follow-up-prompt-placeholder": "返信...",
-    "sub-title": "デバイス、ダッシュボード、計算フィールド、アラームルール、通知の設定と管理をお手伝いします。必要なことを説明していただければ、あとはお任せください。",
+    "follow-up-prompt-placeholder": "内容を追加するか、何が起きたかを質問…",
+    "split-view": "分割表示",
+    "loading-chat": "チャットを開いています…",
+    "ai-assistant-cue": "AIアシスタント · {{ cue }}",
+    "keys": {
+      "title": "キーボードショートカット",
+      "composer": "入力欄",
+      "chat": "チャット",
+      "stop": "AIアシスタントを停止",
+      "slash": "入力欄に移動、またはページの横にチャットを開く",
+      "search-chats": "チャットを検索",
+      "find": "開いているファイル内を検索",
+      "close-panel": "チャットの横のパネルを閉じる"
+    },
+    "back-to-panel": "パネルに戻る",
     "new-chat": "新しいチャット",
-    "no-chats": "チャットはまだありません",
     "today": "今日",
     "yesterday": "昨日",
     "last-7-days": "過去 7 日",
@@ -703,18 +750,4252 @@
     "delete-chat-title": "'{{name}}' を削除してもよろしいですか？",
     "delete-chat-text": "すべてのチャットメッセージが失われます",
     "delete-chat-confirm": "はい、削除します",
-    "action-approval-required": "操作の承認が必要です",
     "approve": "承認",
-    "approve-all": "以降のすべてのアクションを承認",
     "deny": "拒否",
-    "processing": "処理中...",
     "approved": "完了",
-    "denied": "拒否済み",
     "error": "失敗",
     "thinking": "考え中...",
-    "rename-chat-title": "このチャットの名前を変更",
+    "stopped-after": "この応答を停止しました。上記のステップは完了しています。それ以降は何も実行されていません。",
+    "stopped-before": "ステップの実行前にこの応答を停止しました。何も実行されていません。",
+    "notice": {
+      "connection-lost": "AIサービスへの接続が切断されました。再接続しています…",
+      "connection-failed": "AIサービスへの接続が切断されました。再試行するには、メッセージを再送信してください。",
+      "connected-again": "再接続しました。実行は停止した時点から再開されます。",
+      "reconnect-failed": "再接続できませんでした。再試行するには、メッセージを再送信してください。",
+      "rate-limited": "一時的にリクエストが多すぎます。1分後にメッセージを再送信してください。",
+      "credits-used-up": "AIクレジットを使い切りました。上限がリセットされると送信が再開されます。"
+    },
+    "ask-the-assistant": "AI アシスタントに質問",
+    "send": "送信",
+    "new-line": "改行",
+    "focus-composer": "入力欄にフォーカス",
+    "shortcuts": "ショートカット",
+    "add-files": "ファイルを追加",
+    "add-files-text": "PDF、スプレッドシート、画像、またはテキスト。",
+    "add-files-hint": "最大 {{count}} 個、各 {{size}} まで。ここにドロップすることもできます。",
+    "remove-file": "{{name}} を削除",
+    "attachment-failed": "アップロードに失敗しました",
+    "attachment-load-failed": "ファイルを読み込めませんでした",
+    "attachment-uploading": "アップロード中 · {{progress}} %",
+    "attachment-unsupported": "対応していない形式です（PDF、スプレッドシート、画像、テキストのみ）",
+    "attachment-larger-than": "{{size}} を超えています",
+    "attachment-svg-failed": "この SVG は画像に変換できません",
+    "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
+    "detail": {
+      "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
+      "notification-status": {
+        "sent": "送信済み",
+        "scheduled": "スケジュール済み",
+        "processing": "送信中"
+      },
+      "not-visible": "{{count}}件は顧客に表示されません",
+      "all-visible": "顧客はこのダッシュボードに表示されるすべてのエンティティを閲覧できます。",
+      "alarm-meta": "{{severity}}、{{status}} · {{since}}以降",
+      "asked-for": "要求内容",
+      "several": "複数のエンティティ",
+      "history-key": "キー",
+      "history-curve": "推移",
+      "history-last": "最新",
+      "history-range": "範囲",
+      "history-changes": "{{count}}件の変更",
+      "history-span": "{{min}}～{{max}}",
+      "no-alarms": "アラームなし",
+      "alarm-filter": {
+        "ACTIVE": "アクティブ",
+        "CLEARED": "クリア済み",
+        "ACK": "確認済み",
+        "UNACK": "未確認",
+        "CRITICAL": "致命的",
+        "MAJOR": "重大",
+        "MINOR": "軽微",
+        "WARNING": "警告",
+        "INDETERMINATE": "未確定"
+      },
+      "heads-up": "注意",
+      "stages": "ステージ",
+      "asked": {
+        "named": "'{{name}}'のような名前",
+        "typed": "{{types}}プロファイル",
+        "text": "'{{text}}'",
+        "related-from": "{{entity}}の参照先",
+        "related-to": "{{entity}}の参照元",
+        "alarms": "{{filter}}",
+        "alarms-on": "{{entity}}で発生",
+        "alarms-filter-on": "{{filter}}、{{entity}}で発生",
+        "alarms-window": "{{window}}",
+        "alarms-filter-window": "{{filter}}、{{window}}",
+        "alarms-on-window": "{{entity}}で発生、{{window}}",
+        "alarms-filter-on-window": "{{filter}}、{{entity}}で発生、{{window}}",
+        "attributes-scope": "{{entity}}の{{scope}}",
+        "history": "{{entity}}、{{from}} – {{to}}",
+        "history-keys": "{{entity}}の{{keys}}、{{from}} – {{to}}",
+        "latest-keys": "{{entity}}の{{keys}}",
+        "query": "'{{query}}'",
+        "widget": "{{name}}"
+      },
+      "alarm-status": {
+        "ACTIVE_UNACK": "アクティブ、未確認",
+        "ACTIVE_ACK": "アクティブ、確認済み",
+        "CLEARED_UNACK": "クリア済み、未確認",
+        "CLEARED_ACK": "クリア済み、確認済み"
+      },
+      "state-aliases": "ダッシュボードを開いたときにのみ解決されます: {{aliases}}",
+      "access-truncated": "最初の50件のエンティティのみチェックされました。",
+      "user-groups": "ユーザーグループ",
+      "grants": "付与するロール",
+      "members": "メンバー",
+      "shared-with": "共有先",
+      "roles": "ロール",
+      "user-error": "ユーザーは作成されませんでした: {{reason}}",
+      "activation-email": "アクティベーションメールを送信しました",
+      "iot-hub-query": "IoT Hubに対して'{{query}}'クエリを実行しました",
+      "iot-hub-browse": "IoT Hubを閲覧しました",
+      "iot-hub-installed": "IoT Hubからインストールされたアイテムを一覧表示しました",
+      "iot-hub-read": "IoT Hubで'{{name}}'を読み取りました",
+      "iot-hub-install": "IoT Hubから'{{name}}'をインストールしました",
+      "search": "{{what}}を検索しました",
+      "search-one": "{{entity}}を検索しました",
+      "search-related-from": "{{entity}}が指す{{what}}を検索しました",
+      "search-related-to": "{{entity}}を指す{{what}}を検索しました",
+      "search-named": "名前に'{{name}}'を含む{{what}}を検索しました",
+      "search-typed": "{{types}}プロファイルの{{what}}を検索しました",
+      "search-text": "'{{text}}'に一致する{{what}}を検索しました",
+      "what": {
+        "devices": "デバイス",
+        "assets": "アセット",
+        "devices-assets": "デバイスとアセット",
+        "entity-views": "エンティティビュー",
+        "edges": "Edge",
+        "customers": "顧客",
+        "users": "ユーザー",
+        "dashboards": "ダッシュボード",
+        "tenants": "テナント",
+        "device-profiles": "デバイスプロファイル",
+        "asset-profiles": "アセットプロファイル",
+        "groups": "エンティティグループ",
+        "gateways": "Gateway",
+        "alarms": "アラーム",
+        "alarm-rules": "アラームルール",
+        "calculated-fields": "計算フィールド",
+        "notification-targets": "通知受信者",
+        "notification-templates": "通知テンプレート",
+        "notification-rules": "通知ルール",
+        "images": "画像",
+        "entities": "エンティティ"
+      },
+      "what-found": {
+        "devices": "デバイス",
+        "assets": "アセット",
+        "entity-views": "エンティティビュー",
+        "edges": "Edges",
+        "customers": "顧客",
+        "users": "ユーザー",
+        "dashboards": "ダッシュボード",
+        "tenants": "テナント",
+        "device-profiles": "デバイスプロファイル",
+        "asset-profiles": "アセットプロファイル",
+        "groups": "エンティティグループ",
+        "entities": "エンティティ"
+      },
+      "read-entity": "{{entity}}を読み取りました",
+      "read-relations": "{{entity}}のリレーションを読み取りました",
+      "relation-from": "{{type}}、このエンティティから",
+      "relation-to": "{{type}}、このエンティティへ",
+      "read-latest": "{{entity}}の最新の値を読み取りました",
+      "read-latest-keys": "{{entity}}の最新の{{keys}}を読み取りました",
+      "read-history": "{{entity}}の{{from}} – {{to}}の履歴を読み取りました",
+      "read-history-keys": "{{entity}}の{{keys}}について{{from}} – {{to}}の履歴を読み取りました",
+      "read-keys": "{{entity}}のテレメトリキーとその最新の値を一覧表示しました",
+      "read-attributes": "{{entity}}の属性を読み取りました",
+      "read-attributes-scope": "{{entity}}の{{scope}}を読み取りました",
+      "discover-attribute-keys": "{{entity}}のデバイスで使用されている属性キーを一覧表示しました",
+      "delete-attributes": "{{entity}}から{{scope}}を削除しました",
+      "scope": {
+        "server": "サーバー属性",
+        "shared": "共有属性",
+        "client": "クライアント属性",
+        "other": "属性"
+      },
+      "read-credentials": "{{entity}}の認証情報を読み取りました",
+      "read-endpoints": "プラットフォームの接続設定を読み取りました",
+      "read-api-usage": "API使用状況を読み取りました",
+      "read-audit-logs": "監査ログを読み取りました",
+      "read-audit-logs-of": "{{entity}}の監査ログを読み取りました",
+      "read-tasks": "タスクマネージャーを読み取りました",
+      "save-image": "画像{{name}}を画像ギャラリーに追加しました",
+      "update-alarms": {
+        "acknowledge": "{ count, plural, =1 {アラームを確認しました} other {# 件のアラームを確認しました} }",
+        "clear": "{ count, plural, =1 {アラームをクリアしました} other {# 件のアラームをクリアしました} }",
+        "assign": "{ count, plural, =1 {アラームを割り当てました} other {# 件のアラームを割り当てました} }",
+        "unassign": "{ count, plural, =1 {アラームの割り当てを解除しました} other {# 件のアラームの割り当てを解除しました} }",
+        "comment": "{ count, plural, =1 {アラームにコメントしました} other {# 件のアラームにコメントしました} }",
+        "other": "{ count, plural, =1 {アラームを更新しました} other {# 件のアラームを更新しました} }"
+      },
+      "alarms-done": "完了",
+      "alarms-skipped": "すでにその状態です",
+      "alarms-failed": "失敗",
+      "save-relations": "リレーションを変更しました",
+      "relations-added": "追加済み",
+      "relations-removed": "削除済み",
+      "relations-failed": "失敗",
+      "read-versions": "保存済みバージョンを読み取りました",
+      "read-gateway-status": "Gateway {{name}}を確認しました",
+      "gateway-online": "オンライン",
+      "gateway-offline": "オフライン",
+      "gateway-connectors": "コネクター",
+      "read-ota": "{count, plural, =1 {1 台のデバイスのアップデートを確認しました} other {# 台のデバイスのアップデートを確認しました} }",
+      "read-ota-packages": "OTAパッケージを読み取りました",
+      "read-edges": "Edgeを読み取りました",
+      "read-edge": "Edge {{name}}を読み取りました",
+      "edge-assigned": "Edgeに割り当て済み",
+      "read-edge-events": "Edgeのダウンリンクを読み取りました",
+      "read-edge-install-instructions": "Edgeのインストール手順を読み取りました",
+      "read-edge-upgrade-instructions": "Edgeのアップグレード手順を読み取りました",
+      "create-edge": "Edge {{name}}を作成",
+      "update-edge": "Edgeを更新",
+      "assign-to-edge": "Edgeの受信内容を変更",
+      "edge-missing-rule-chains": "Edgeに不足しているルールチェーン",
+      "sync-edge": "Edgeを同期",
+      "read-rule-chain-templates": "Edgeのルールチェーンを読み取りました",
+      "read-rule-chain-template": "Edgeのルールチェーン{{name}}を読み取りました",
+      "rule-chain-template-root": "新しいEdgeのルートルールチェーン",
+      "rule-chain-template-auto": "新しいEdgeに割り当て済み",
+      "rule-chain-template-edges": "Edgeに割り当て済み",
+      "rule-chain-template-nodes": "ルールノード",
+      "set-rule-chain-template": "新しいEdgeへのルールチェーンの配布方法を変更",
+      "read-agents": "Agentを読み取りました",
+      "read-agent": "{{name}}を読み取りました",
+      "agent-applications": "アプリケーション",
+      "agent-units": "ユニット",
+      "agent-operations": "最近の操作",
+      "read-agent-instructions": "Agentのインストールコマンドを読み取りました",
+      "read-agent-profiles": "Agentプロファイルを読み取りました",
+      "create-agent": "Agent {{name}}を作成",
+      "update-agent": "Agentを更新",
+      "install-agent-application": "Agentにアプリケーションをインストール",
+      "run-agent-operation": "Agentで操作を実行",
+      "save-agent-profile": "Agentプロファイルを保存",
+      "save-agent-app-profile": "アプリケーションプロファイルを保存",
+      "run-agent-bulk-action": "一括操作を実行",
+      "wait-agent-operation": "Agentの操作を追跡しました",
+      "read-white-labeling": "ホワイトラベリングを読み取りました",
+      "read-website-brand": "{{site}}のブランドを読み取りました",
+      "website-colors": "色",
+      "website-logos": "ロゴ候補",
+      "image-logo": "ロゴ",
+      "image-collapsed-logo": "折りたたみ時のロゴ",
+      "image-favicon": "ファビコン",
+      "website-not-read": "サイトが自動読み取りをブロックしたため、アイコンのみを読み取りました",
+      "save-white-labeling": "プラットフォームのホワイトラベリングを変更しました",
+      "save-white-labeling-login": "ログインページのホワイトラベリングを変更しました",
+      "read-mail-templates": "メールテンプレートを読み取りました",
+      "read-mail-template": "メール「{{template}}」を読み取りました",
+      "mail-system-in-use": "プラットフォーム標準のメールテンプレートを使用しています",
+      "mail-own-in-use": "テナント独自のメールテンプレートを使用しています",
+      "save-mail-template": "メール「{{template}}」を変更しました",
+      "save-mail-templates": "メールを変更しました",
+      "mail-use-system": "プラットフォーム標準のメールテンプレートに戻しました",
+      "mail-replaced": "置き換え済み",
+      "read-custom-translation": "{{locale}}のカスタム翻訳を読み取りました",
+      "translation-matches": "見つかったテキスト",
+      "translation-customized": "カスタマイズ済みテキスト",
+      "save-custom-translation": "{{locale}}のテキストを変更しました",
+      "translation-set": "変更済み",
+      "translation-removed": "プラットフォームのテキストに戻しました",
+      "read-custom-menus": "カスタムメニューを読み取りました",
+      "read-security-settings": "セキュリティ設定を読み取りました",
+      "read-mobile-center": "モバイルセンターを読み取りました",
+      "read-scheduler-events": "スケジューラーを読み取りました",
+      "create-report-template": "レポートテンプレート「{{name}}」を作成しました",
+      "update-report-template": "レポートテンプレートを変更しました",
+      "read-report-template": "'{{name}}'のレイアウトを読み取りました",
+      "read-report-component": "'{{name}}'のコンポーネント{{path}}を読み取りました",
+      "sub-report": "サブレポート",
+      "report-components": "コンポーネント",
+      "report-problems": "問題",
+      "add-report-components": "レポートコンポーネントを追加しました",
+      "update-report-component": "コンポーネント{{path}}を変更しました",
+      "move-report-component": "{{path}}を{{target}}に移動しました",
+      "save-report-alias": "エンティティエイリアス{{name}}を保存しました",
+      "save-report-filter": "フィルター{{name}}を保存しました",
+      "test-report-template": "レポートをチェックしました",
+      "report-pages": "{ count, plural, =1 {1 ページ} other {# ページ} }",
+      "report-rows": "{ count, plural, =1 {1 行} other {# 行} }",
+      "report-pages-clean": "{ count, plural, =1 {1 ページ} other {# ページ} }、エラーなし",
+      "report-rows-clean": "{ count, plural, =1 {1 行} other {# 行} }、エラーなし",
+      "report-errors": "エラー",
+      "save-two-factor-settings": "二要素認証の設定を変更しました",
+      "save-oauth2-domain": "ドメインのOAuth 2.0サインインを変更しました",
+      "read-my-account": "アカウントを読み取りました",
+      "read-mail-server": "メールサーバーを読み取りました",
+      "save-mail-server": "メールサーバーを変更しました",
+      "save-my-profile": "プロフィールを変更しました",
+      "save-my-two-factor": "二要素認証の方式を変更しました",
+      "update-api-key": "APIキーを変更しました",
+      "delete-api-key": "APIキーを削除しました",
+      "read-scheduler-event": "スケジューラーイベント{{name}}を読み取りました",
+      "no-scheduler-events": "スケジューラーイベントはまだありません。",
+      "save-scheduler-event": "スケジューラーイベントを変更しました",
+      "create-scheduler-event": "スケジューラーイベント{{name}}を作成しました",
+      "read-reports": "レポートを読み取りました",
+      "read-report-templates": "レポートテンプレートを読み取りました",
+      "no-report-templates": "レポートテンプレートはありません",
+      "read-scheduled-reports": "スケジュール設定されたレポートを読み取りました",
+      "read-generated-reports": "生成されたレポートを読み取りました",
+      "no-scheduled-reports": "スケジュール設定されたレポートはありません",
+      "no-generated-reports": "生成されたレポートはありません",
+      "attach-report": "{{name}}を添付しました",
+      "read-scheduled-report": "スケジュール設定されたレポート{{name}}を読み取りました",
+      "save-scheduled-report": "スケジュール設定されたレポートを変更しました",
+      "create-scheduled-report": "スケジュール設定されたレポート{{name}}を作成しました",
+      "generate-report": "レポートを生成しました",
+      "report-still-running": "まだ生成中です。完了するとレポートページに表示されます。",
+      "mobile-apps": "アプリケーション",
+      "no-mobile-apps": "モバイルアプリケーションはまだありません。",
+      "no-mobile-bundles": "モバイルバンドルがまだないため、アプリケーションには標準メニューが表示されます。",
+      "save-mobile-app": "モバイルアプリケーションを変更しました",
+      "register-mobile-app": "モバイルアプリケーション{{name}}を登録しました",
+      "save-mobile-bundle": "モバイルバンドルを変更しました",
+      "create-mobile-bundle": "モバイルバンドル{{name}}を作成しました",
+      "read-widgets": "ウィジェットを読み取りました",
+      "read-widgets-bundles": "ウィジェットバンドルを読み取りました",
+      "read-widgets-bundle": "ウィジェットバンドル{{name}}を読み取りました",
+      "no-widgets": "ウィジェットがありません",
+      "no-widgets-bundles": "ウィジェットバンドルがありません",
+      "read-widget-type": "ウィジェット{{name}}を読み取りました",
+      "read-widget-parts": "'{{name}}'の{{parts}}を読み取りました",
+      "widget-problems": "問題",
+      "read-scada-symbols": "SCADAシンボルを読み取りました",
+      "read-scada-symbol": "SCADAシンボル{{name}}を読み取りました",
+      "read-scada-symbol-parts": "'{{name}}'の{{parts}}を読み取りました",
+      "no-scada-symbols": "SCADAシンボルがありません",
+      "create-scada-symbol": "SCADAシンボル{{name}}を描画しました",
+      "update-scada-symbol": "SCADAシンボル{{name}}を再描画しました",
+      "copy-scada-symbol": "SCADAシンボルを{{name}}としてコピーしました",
+      "change-scada-symbol": "SCADAシンボル{{name}}を変更しました",
+      "check-scada-symbol": "SCADAシンボルを実行しました",
+      "create-scada-symbol-widget": "{{name}}をウィジェットライブラリに追加しました",
+      "scada-symbol-check-clean": "エラーなしでレンダリングされました",
+      "scada-symbol-check-not-rendered": "シンボルがレンダリングされませんでした",
+      "scada-symbol-behaviors": "動作",
+      "scada-symbol-problems": "問題",
+      "create-widget": "ウィジェット{{name}}を作成しました",
+      "update-widget-type": "ウィジェットを変更しました",
+      "update-widget-edits": "ウィジェットを変更しました: { count, plural, =1 {1 件の編集} other {# 件の編集} }",
+      "widget-warnings": "警告",
+      "check-widget": "プレビューでウィジェットを実行しました",
+      "widget-check-errors": "{ count, plural, =1 {1 件のエラー} other {# 件のエラー} }",
+      "widget-check-clean": "エラーなしで実行されました",
+      "widget-check-not-run": "ウィジェットは起動しませんでした",
+      "widget-errors": "エラー",
+      "widget-console": "コンソールエラー",
+      "save-widgets-bundle": "ウィジェットバンドルを変更しました",
+      "create-widgets-bundle": "ウィジェットバンドル{{name}}を作成しました",
+      "widgets": "ウィジェット",
+      "save-mobile-qr-code": "モバイルアプリケーションのQRコードを変更しました",
+      "mobile-bundle-menu": "{{name}}のメニュー",
+      "read-custom-menu": "メニュー{{name}}を読み取りました",
+      "save-custom-menu": "カスタムメニューを変更しました",
+      "create-custom-menu": "カスタムメニュー{{name}}を作成しました",
+      "menu-changes": "変更点",
+      "reset-white-labeling": "プラットフォームのホワイトラベリングをデフォルトにリセットしました",
+      "reset-white-labeling-login": "ログインページのホワイトラベリングをデフォルトにリセットしました",
+      "save-ota-package": "OTAパッケージ{{name}}を作成しました",
+      "assign-ota-package": "OTAパッケージを割り当てました",
+      "clear-ota-package": "OTAパッケージの割り当てを解除しました",
+      "commit-version": "バージョン'{{name}}'を保存しました",
+      "restore-version": "バージョン{{version}}から復元しました",
+      "read-platform-settings": "プラットフォーム設定を読み取りました",
+      "save-platform-settings": "プラットフォーム設定を保存しました",
+      "usage": {
+        "devices": "デバイス",
+        "assets": "アセット",
+        "customers": "顧客",
+        "users": "ユーザー",
+        "dashboards": "ダッシュボード",
+        "edges": "Edges",
+        "transportMessages": "今月のトランスポートメッセージ数",
+        "transportDataPoints": "今月のトランスポートデータポイント数",
+        "ruleEngineExecutions": "今月のルールエンジン実行数",
+        "javaScriptExecutions": "今月のJavaScript実行数",
+        "tbelExecutions": "今月のTBEL実行数",
+        "storedDataPoints": "今月の保存データポイント数",
+        "createdAlarms": "今月作成されたアラーム数",
+        "emails": "今月のメール数",
+        "sms": "今月のSMS数",
+        "aiCredits": "今月のAIクレジット",
+        "generatedReports": "今月生成されたレポート数",
+        "limited": "{ count, plural, =1 {1 件の制限が上限に近づいているか、上限に達しています。} other {# 件の制限が上限に近づいているか、上限に達しています。} }"
+      },
+      "read-connect-commands": "{{entity}}を接続するコマンドを読み取りました",
+      "research": "{{device}}の接続方法を調査しました",
+      "research-question": "{{device}}を調査しました: {{question}}",
+      "search-web": "'{{query}}'をウェブで検索しました",
+      "fetch-page": "{{url}}を読み取りました",
+      "create-dashboard": "ダッシュボード'{{name}}'を作成しました",
+      "generate-device-dashboard": "{{entity}}のデータからダッシュボードを設計しました",
+      "update-dashboard": "{{entity}}を更新しました",
+      "read-dashboard": "{{entity}}のレイアウトを読み取りました",
+      "add-state": "{{entity}}に状態'{{name}}'を追加しました",
+      "update-state": "{{entity}}の状態'{{state}}'を更新しました",
+      "add-alias": "{{entity}}にエンティティエイリアス'{{name}}'を追加しました",
+      "update-alias": "{{entity}}のエンティティエイリアス'{{name}}'を更新しました",
+      "read-alias": "エンティティエイリアス'{{name}}'を読み取りました",
+      "add-filter": "{{entity}}にフィルター'{{name}}'を追加しました",
+      "update-filter": "{{entity}}のフィルター'{{name}}'を更新しました",
+      "read-filter": "フィルター'{{name}}'を読み取りました",
+      "add-widget": "{{entity}}にウィジェットを追加しました",
+      "add-widgets": "{{entity}}に{{count}}個のウィジェットを追加しました",
+      "add-scada-connectors": "{{entity}}に{{count}}本のパイプを描画しました",
+      "update-widget": "{{entity}}のウィジェット'{{name}}'を更新しました",
+      "read-widget": "ウィジェット'{{name}}'を読み取りました",
+      "place-widgets": "{entity}に{count, plural, =1 {1 個のウィジェット} other {# 個のウィジェット} }を配置しました",
+      "save-attributes": {
+        "server": "{entity}に{count, plural, =1 {1 件のサーバー属性} other {# 件のサーバー属性} }を保存しました",
+        "shared": "{entity}に{count, plural, =1 {1 件の共有属性} other {# 件の共有属性} }を保存しました",
+        "client": "{entity}に{count, plural, =1 {1 件のクライアント属性} other {# 件のクライアント属性} }を保存しました",
+        "other": "{entity}に{count, plural, =1 {1 件の属性} other {# 件の属性} }を保存しました"
+      },
+      "widget-size": "{{width}} × {{height}}",
+      "widget-size-at": "{{width}} × {{height}}（位置: {{col}}, {{row}}）",
+      "widget-placed": "{{name}} · {{width}} × {{height}}（位置: {{col}}, {{row}}）",
+      "set-html-page": "{{entity}}の状態'{{state}}'をHTMLページとして書き込みました",
+      "read-html-page": "{{entity}}の状態'{{state}}'のHTMLページを読み取りました",
+      "delete": "{{entity}}を削除しました",
+      "create-device": "デバイス'{{name}}'を作成しました",
+      "update-device": "デバイス'{{name}}'を更新しました",
+      "save": "{{what}}'{{name}}'を保存しました",
+      "kind": {
+        "calculated-field": "計算フィールド",
+        "entity-view": "エンティティビュー",
+        "asset": "アセット",
+        "asset-profile": "アセットプロファイル",
+        "secret": "シークレット",
+        "ai-model": "AIモデル",
+        "resource": "リソース",
+        "alarm-rule": "アラームルール",
+        "notification-target": "通知の受信者",
+        "notification-template": "通知テンプレート",
+        "notification-rule": "通知ルール"
+      },
+      "reprocess": "{{entity}}を再処理しました（{{from}} – {{to}}）",
+      "this": "この{{what}}",
+      "thing": {
+        "widget": "ウィジェット",
+        "state": "状態",
+        "alias": "エンティティエイリアス",
+        "filter": "フィルター",
+        "alarm-rule": "アラームルール",
+        "calculated-field": "計算フィールド",
+        "notification-rule": "通知ルール",
+        "notification-target": "受信者リスト",
+        "notification-template": "通知テンプレート",
+        "entity": "エンティティ",
+        "tenant": "テナント",
+        "tenant-profile": "テナントプロファイル",
+        "customer": "顧客",
+        "user": "ユーザー",
+        "device": "デバイス",
+        "device-profile": "デバイスプロファイル",
+        "asset-profile": "アセットプロファイル",
+        "asset": "アセット",
+        "entity-view": "エンティティビュー",
+        "edge": "Edge",
+        "rule-chain": "ルールチェーン",
+        "rule-node": "ルールノード",
+        "dashboard": "ダッシュボード",
+        "alarm": "アラーム",
+        "entity-group": "エンティティグループ",
+        "api-usage-state": "API使用状況",
+        "widget-type": "ウィジェット",
+        "widgets-bundle": "ウィジェットバンドル",
+        "converter": "データコンバーター",
+        "integration": "統合",
+        "scheduler-event": "スケジューラーイベント",
+        "blob-entity": "Blobエンティティ",
+        "report-template": "レポートテンプレート",
+        "report": "レポート",
+        "role": "ロール",
+        "group-permission": "グループ権限",
+        "tb-resource": "リソース",
+        "ota-package": "OTAパッケージ",
+        "job": "タスク",
+        "rpc": "RPC",
+        "queue": "キュー",
+        "queue-stats": "キュー統計",
+        "notification": "通知",
+        "notification-request": "通知リクエスト",
+        "domain": "ドメイン",
+        "oauth2-client": "OAuth 2.0クライアント",
+        "mobile-app": "モバイルアプリケーション",
+        "mobile-app-bundle": "モバイルバンドル",
+        "admin-settings": "管理者設定",
+        "ai-model": "AIモデル",
+        "secret": "シークレットストレージ",
+        "api-key": "APIキー",
+        "agent": "Agent",
+        "agent-profile": "Agentプロファイル",
+        "agent-application": "アプリケーション",
+        "agent-app-profile": "アプリケーションプロファイル",
+        "agent-app-event": "Agentアプリケーションイベント",
+        "agent-app-unit": "Agentアプリケーションユニット",
+        "agent-bulk-action": "一括操作"
+      },
+      "states": "状態",
+      "aliases": "エンティティエイリアス",
+      "filters": "フィルター",
+      "nothing-found": "一致するものはありません。",
+      "no-data": "データがありません。",
+      "no-attributes": "属性がありません。",
+      "no-attribute-keys": "属性キーがありません。",
+      "now": "現在",
+      "cut-short": "途中で打ち切られました: 先頭部分のみが報告されています。",
+      "more": "他{{count}}件",
+      "installs": "{{count}}件のインストール",
+      "hub-device": "デバイス",
+      "on-iot-hub": "IoT Hub上",
+      "show": "表示",
+      "yes": "はい",
+      "no": "いいえ",
+      "fact": {
+        "integration-type": "統合タイプ",
+        "link": "リンク",
+        "subject": "件名",
+        "last-connect": "最終接続",
+        "version": "バージョン",
+        "branch": "ブランチ",
+        "added": "追加",
+        "modified": "変更",
+        "removed": "削除",
+        "comment": "コメント",
+        "reference": "参照",
+        "tested": "保存前にテスト済み",
+        "permissions": "権限",
+        "status": "ステータス",
+        "sends-at": "送信日時",
+        "recipients": "受信者",
+        "delivered": "配信済み",
+        "error": "エラー",
+        "dashboard": "ダッシュボード",
+        "entities-checked": "チェック済みエンティティ",
+        "email": "メールアドレス",
+        "owner": "所有者",
+        "members": "メンバー",
+        "user-groups": "ユーザーグループ",
+        "activation": "アクティベーション",
+        "activation-link": "アクティベーションリンク",
+        "resolves": "解決先",
+        "entities": "エンティティ",
+        "entity": "エンティティ",
+        "multiple": "複数のエンティティ",
+        "title": "タイトル",
+        "widget-type": "ウィジェット",
+        "state": "状態",
+        "alias": "エンティティエイリアス",
+        "keys": "キー",
+        "size": "サイズ",
+        "theme": "テーマ",
+        "time-window": "時間範囲",
+        "format": "形式",
+        "page": "ページ",
+        "file-name": "ファイル名",
+        "header-footer": "ヘッダーとフッター",
+        "component": "コンポーネント",
+        "path": "パス",
+        "height": "高さ",
+        "state-id": "状態ID",
+        "type": "タイプ",
+        "on": "対象",
+        "arguments": "引数",
+        "expression": "式",
+        "output": "出力",
+        "severities": "重大度",
+        "clears": "自動クリア",
+        "settings": "設定",
+        "created": "作成日時",
+        "disabled": "無効",
+        "description": "説明",
+        "design": "デザイン",
+        "embeds": "埋め込み状態",
+        "aliases": "エンティティエイリアス",
+        "label": "ラベル",
+        "profile": "プロファイル",
+        "customer": "顧客",
+        "gateway": "Gateway"
+      }
+    },
+    "action": {
+      "search-devices": {
+        "run": "デバイスを検索中",
+        "done": "デバイスを検索しました"
+      },
+      "search-assets": {
+        "run": "アセットを検索中",
+        "done": "アセットを検索しました"
+      },
+      "search-dashboards": {
+        "run": "ダッシュボードを検索中",
+        "done": "ダッシュボードを検索しました"
+      },
+      "search-customers": {
+        "run": "顧客を検索中",
+        "done": "顧客を検索しました"
+      },
+      "search-users": {
+        "run": "ユーザーを検索中",
+        "done": "ユーザーを検索しました"
+      },
+      "search-entity-views": {
+        "run": "エンティティビューを検索中",
+        "done": "エンティティビューを検索しました"
+      },
+      "search-edges": {
+        "run": "Edgeを検索中",
+        "done": "Edgeを検索しました"
+      },
+      "search-tenants": {
+        "run": "テナントを検索中",
+        "done": "テナントを検索しました"
+      },
+      "search-device-profiles": {
+        "run": "デバイスプロファイルを検索中",
+        "done": "デバイスプロファイルを検索しました"
+      },
+      "search-asset-profiles": {
+        "run": "アセットプロファイルを検索中",
+        "done": "アセットプロファイルを検索しました"
+      },
+      "search-groups": {
+        "run": "グループを検索中",
+        "done": "グループを検索しました"
+      },
+      "search-gateways": {
+        "run": "Gatewayを検索中",
+        "done": "Gatewayを検索しました"
+      },
+      "search-alarms": {
+        "run": "アラームを検索中",
+        "done": "アラームを検索しました"
+      },
+      "search-alarm-rules": {
+        "run": "アラームルールを検索中",
+        "done": "アラームルールを検索しました"
+      },
+      "search-calculated-fields": {
+        "run": "計算フィールドを検索中",
+        "done": "計算フィールドを検索しました"
+      },
+      "search-notification-targets": {
+        "run": "通知の受信者を検索中",
+        "done": "通知の受信者を検索しました"
+      },
+      "search-notification-templates": {
+        "run": "通知テンプレートを検索中",
+        "done": "通知テンプレートを検索しました"
+      },
+      "search-notification-rules": {
+        "run": "通知ルールを検索中",
+        "done": "通知ルールを検索しました"
+      },
+      "search-images": {
+        "run": "画像を検索中",
+        "done": "画像を検索しました"
+      },
+      "discover-attribute-keys": {
+        "run": "属性キーを検出中",
+        "done": "属性キーを検出しました"
+      },
+      "read-connect-commands": {
+        "run": "デバイスの接続コマンドを準備中",
+        "done": "デバイスの接続コマンドを準備しました"
+      },
+      "read-billing": {
+        "run": "プランと請求情報を読み取り中",
+        "done": "プランと請求情報を読み取りました"
+      },
+      "search-tenant": {
+        "run": "テナント内を検索中",
+        "done": "テナント内を検索しました"
+      },
+      "read-entity": {
+        "run": "レコードを読み取り中",
+        "done": "レコードを読み取りました"
+      },
+      "read-latest-values": {
+        "run": "最新の値を読み取り中",
+        "done": "最新の値を読み取りました"
+      },
+      "read-history": {
+        "run": "履歴を読み取り中",
+        "done": "履歴を読み取りました"
+      },
+      "read-telemetry-keys": {
+        "run": "テレメトリキーを読み取り中",
+        "done": "テレメトリキーを読み取りました"
+      },
+      "read-attributes": {
+        "run": "属性を読み取り中",
+        "done": "属性を読み取りました"
+      },
+      "save-attributes": {
+        "run": "属性を更新中",
+        "done": "属性を更新しました"
+      },
+      "delete-attributes": {
+        "run": "属性を削除中",
+        "done": "属性を削除しました"
+      },
+      "read-relations": {
+        "run": "リレーションを追跡中",
+        "done": "リレーションを追跡しました"
+      },
+      "read-credentials": {
+        "run": "デバイス認証情報を読み取り中",
+        "done": "デバイス認証情報を読み取りました"
+      },
+      "recalculate-history": {
+        "run": "履歴を再処理中",
+        "done": "履歴を再処理しました"
+      },
+      "create-dashboard": {
+        "run": "ダッシュボードを作成中",
+        "done": "ダッシュボードを作成しました"
+      },
+      "generate-device-dashboard": {
+        "run": "ダッシュボードを設計中",
+        "done": "ダッシュボードを作成しました"
+      },
+      "update-dashboard": {
+        "run": "ダッシュボードを更新中",
+        "done": "ダッシュボードを更新しました"
+      },
+      "add-dashboard-state": {
+        "run": "ダッシュボードの状態を追加中",
+        "done": "ダッシュボードの状態を追加しました"
+      },
+      "update-dashboard-state": {
+        "run": "ダッシュボードの状態を更新中",
+        "done": "ダッシュボードの状態を更新しました"
+      },
+      "add-entity-alias": {
+        "run": "エンティティエイリアスを追加中",
+        "done": "エンティティエイリアスを追加しました"
+      },
+      "update-entity-alias": {
+        "run": "エンティティエイリアスを更新中",
+        "done": "エンティティエイリアスを更新しました"
+      },
+      "read-entity-alias": {
+        "run": "エンティティエイリアスを読み取り中",
+        "done": "エンティティエイリアスを読み取りました"
+      },
+      "add-dashboard-filter": {
+        "run": "ダッシュボードフィルターを追加中",
+        "done": "ダッシュボードフィルターを追加しました"
+      },
+      "update-dashboard-filter": {
+        "run": "ダッシュボードフィルターを更新中",
+        "done": "ダッシュボードフィルターを更新しました"
+      },
+      "read-dashboard-filter": {
+        "run": "ダッシュボードフィルターを読み取り中",
+        "done": "ダッシュボードフィルターを読み取りました"
+      },
+      "read-dashboard": {
+        "run": "ダッシュボードを読み取り中",
+        "done": "ダッシュボードを読み取りました"
+      },
+      "create-device": {
+        "run": "デバイスを作成中",
+        "done": "デバイスを作成しました"
+      },
+      "update-device": {
+        "run": "デバイスを更新中",
+        "done": "デバイスを更新しました"
+      },
+      "create-calculated-field": {
+        "run": "計算フィールドを作成中",
+        "done": "計算フィールドを作成しました"
+      },
+      "update-calculated-field": {
+        "run": "計算フィールドを更新中",
+        "done": "計算フィールドを更新しました"
+      },
+      "create-alarm-rule": {
+        "run": "アラームルールを作成中",
+        "done": "アラームルールを作成しました"
+      },
+      "update-alarm-rule": {
+        "run": "アラームルールを更新中",
+        "done": "アラームルールを更新しました"
+      },
+      "create-notification-target": {
+        "run": "通知の受信者を作成中",
+        "done": "通知の受信者を作成しました"
+      },
+      "update-notification-target": {
+        "run": "通知の受信者を更新中",
+        "done": "通知の受信者を更新しました"
+      },
+      "create-notification-template": {
+        "run": "通知テンプレートを作成中",
+        "done": "通知テンプレートを作成しました"
+      },
+      "update-notification-template": {
+        "run": "通知テンプレートを更新中",
+        "done": "通知テンプレートを更新しました"
+      },
+      "create-notification-rule": {
+        "run": "通知ルールを作成中",
+        "done": "通知ルールを作成しました"
+      },
+      "update-notification-rule": {
+        "run": "通知ルールを更新中",
+        "done": "通知ルールを更新しました"
+      },
+      "add-widget": {
+        "run": "ウィジェットを追加中",
+        "done": "ウィジェットを追加しました"
+      },
+      "add-widgets": {
+        "run": "ウィジェットを追加中",
+        "done": "ウィジェットを追加しました"
+      },
+      "add-scada-connectors": {
+        "run": "パイプを描画中",
+        "done": "パイプを描画しました"
+      },
+      "update-widget": {
+        "run": "ウィジェットを更新中",
+        "done": "ウィジェットを更新しました"
+      },
+      "place-widgets": {
+        "run": "ウィジェットを配置中",
+        "done": "ウィジェットを配置しました"
+      },
+      "read-widget": {
+        "run": "ウィジェットを読み取り中",
+        "done": "ウィジェットを読み取りました"
+      },
+      "lay-out-dashboard": {
+        "run": "ダッシュボードをレイアウト中",
+        "done": "ダッシュボードをレイアウトしました"
+      },
+      "read-dashboard-page": {
+        "run": "ダッシュボードページを読み取り中",
+        "done": "ダッシュボードページを読み取りました"
+      },
+      "search-iot-hub": {
+        "run": "IoT Hubを検索中",
+        "done": "IoT Hubを検索しました"
+      },
+      "read-iot-hub-item": {
+        "run": "IoT Hubアイテムを読み取り中",
+        "done": "IoT Hubアイテムを読み取りました"
+      },
+      "read-iot-hub-device": {
+        "run": "デバイスのIoT Hubパッケージを読み取り中",
+        "done": "デバイスのIoT Hubパッケージを読み取りました"
+      },
+      "list-installed-iot-hub-items": {
+        "run": "IoT Hubからインストール済みの内容を確認中",
+        "done": "IoT Hubからインストール済みの内容を確認しました"
+      },
+      "install-iot-hub-item": {
+        "run": "IoT Hubからインストール中",
+        "done": "IoT Hubからインストールしました"
+      },
+      "install-iot-hub-device": {
+        "run": "IoT Hubからデバイスをインストール中",
+        "done": "IoT Hubからデバイスをインストールしました"
+      },
+      "read-connection-settings": {
+        "run": "接続設定を確認中",
+        "done": "接続設定を確認しました"
+      },
+      "read-api-usage": {
+        "run": "API使用状況を確認中",
+        "done": "API使用状況を確認しました"
+      },
+      "read-audit-logs": {
+        "run": "監査ログを読み取り中",
+        "done": "監査ログを読み取りました"
+      },
+      "read-tasks": {
+        "run": "タスクマネージャーを確認中",
+        "done": "タスクマネージャーを確認しました"
+      },
+      "save-image": {
+        "run": "画像を追加中",
+        "done": "画像を追加しました"
+      },
+      "update-alarms": {
+        "acknowledge": {
+          "run": "アラームを確認中",
+          "done": "アラームを確認しました"
+        },
+        "clear": {
+          "run": "アラームをクリア中",
+          "done": "アラームをクリアしました"
+        },
+        "assign": {
+          "run": "アラームを割り当て中",
+          "done": "アラームを割り当てました"
+        },
+        "unassign": {
+          "run": "アラームの割り当てを解除中",
+          "done": "アラームの割り当てを解除しました"
+        },
+        "comment": {
+          "run": "アラームにコメント中",
+          "done": "アラームにコメントしました"
+        },
+        "other": {
+          "run": "アラームを更新中",
+          "done": "アラームを更新しました"
+        }
+      },
+      "delete-alarm": {
+        "run": "アラームを削除中",
+        "done": "アラームを削除しました"
+      },
+      "create-asset": {
+        "run": "アセットを作成中",
+        "done": "アセットを作成しました"
+      },
+      "update-asset": {
+        "run": "アセットを更新中",
+        "done": "アセットを更新しました"
+      },
+      "delete-asset": {
+        "run": "アセットを削除中",
+        "done": "アセットを削除しました"
+      },
+      "save-relations": {
+        "run": "リレーションを変更中",
+        "done": "リレーションを変更しました"
+      },
+      "read-versions": {
+        "run": "バージョンを読み取り中",
+        "done": "バージョンを読み取りました"
+      },
+      "read-gateway-status": {
+        "run": "Gatewayを確認中",
+        "done": "Gatewayを確認しました"
+      },
+      "read-ota": {
+        "run": "OTAアップデートを確認中",
+        "done": "OTAアップデートを確認しました"
+      },
+      "read-edges": {
+        "run": "Edgeを確認中",
+        "done": "Edgeを確認しました"
+      },
+      "read-edge-events": {
+        "run": "Edgeのダウンリンクを読み取り中",
+        "done": "Edgeのダウンリンクを読み取りました"
+      },
+      "read-edge-instructions": {
+        "run": "Edgeの手順を取得中",
+        "done": "Edgeの手順を取得しました"
+      },
+      "save-edge": {
+        "run": "Edgeを保存中",
+        "done": "Edgeを保存しました"
+      },
+      "assign-to-edge": {
+        "run": "Edgeが受信する内容を変更中",
+        "done": "Edgeが受信する内容を変更しました"
+      },
+      "sync-edge": {
+        "run": "Edgeを同期中",
+        "done": "Edgeの同期を開始しました"
+      },
+      "delete-edge": {
+        "run": "Edgeを削除中",
+        "done": "Edgeを削除しました"
+      },
+      "read-rule-chain-templates": {
+        "run": "Edgeのルールチェーンを読み取り中",
+        "done": "Edgeのルールチェーンを読み取りました"
+      },
+      "set-rule-chain-template": {
+        "run": "Edgeのルールチェーンを更新中",
+        "done": "Edgeのルールチェーンを更新しました"
+      },
+      "read-agents": {
+        "run": "Agentを確認中",
+        "done": "Agentを確認しました"
+      },
+      "read-agent-instructions": {
+        "run": "Agentのコマンドを取得中",
+        "done": "Agentのコマンドを取得しました"
+      },
+      "save-agent": {
+        "run": "Agentを保存中",
+        "done": "Agentを保存しました"
+      },
+      "install-agent-application": {
+        "run": "アプリケーションをインストール中",
+        "done": "インストールを開始しました"
+      },
+      "run-agent-operation": {
+        "run": "操作を開始中",
+        "done": "操作を開始しました"
+      },
+      "read-agent-profiles": {
+        "run": "Agentプロファイルを読み取り中",
+        "done": "Agentプロファイルを読み取りました"
+      },
+      "save-agent-profile": {
+        "run": "Agentプロファイルを保存中",
+        "done": "Agentプロファイルを保存しました"
+      },
+      "save-agent-app-profile": {
+        "run": "アプリケーションプロファイルを保存中",
+        "done": "アプリケーションプロファイルを保存しました"
+      },
+      "run-agent-bulk-action": {
+        "run": "一括操作を開始中",
+        "done": "一括操作を開始しました"
+      },
+      "wait-agent-operation": {
+        "run": "Agentを待機中",
+        "done": "Agentの処理が完了しました"
+      },
+      "delete-agent": {
+        "run": "Agentを削除中",
+        "done": "Agentを削除しました"
+      },
+      "delete-agent-profile": {
+        "run": "Agentプロファイルを削除中",
+        "done": "Agentプロファイルを削除しました"
+      },
+      "delete-agent-app-profile": {
+        "run": "アプリケーションプロファイルを削除中",
+        "done": "アプリケーションプロファイルを削除しました"
+      },
+      "read-white-labeling": {
+        "run": "ホワイトラベリングを読み取り中",
+        "done": "ホワイトラベリングを読み取りました"
+      },
+      "read-website-brand": {
+        "run": "Webサイトのブランドを読み取り中",
+        "done": "Webサイトのブランドを読み取りました"
+      },
+      "save-white-labeling": {
+        "run": "ホワイトラベリングを保存中",
+        "done": "ホワイトラベリングを保存しました"
+      },
+      "read-mail-templates": {
+        "run": "メールテンプレートを読み取り中",
+        "done": "メールテンプレートを読み取りました"
+      },
+      "save-mail-template": {
+        "run": "メールを変更中",
+        "done": "メールを変更しました"
+      },
+      "read-custom-translation": {
+        "run": "カスタム翻訳を読み取り中",
+        "done": "カスタム翻訳を読み取りました"
+      },
+      "save-custom-translation": {
+        "run": "テキストを変更中",
+        "done": "テキストを変更しました"
+      },
+      "read-custom-menus": {
+        "run": "カスタムメニューを読み取り中",
+        "done": "カスタムメニューを読み取りました"
+      },
+      "read-security-settings": {
+        "run": "セキュリティ設定を読み取り中",
+        "done": "セキュリティ設定を読み取りました"
+      },
+      "read-mobile-center": {
+        "run": "モバイルセンターを読み取り中",
+        "done": "モバイルセンターを読み取りました"
+      },
+      "save-mobile-app": {
+        "run": "モバイルアプリケーションを保存中",
+        "done": "モバイルアプリケーションを保存しました"
+      },
+      "save-mobile-bundle": {
+        "run": "モバイルバンドルを保存中",
+        "done": "モバイルバンドルを保存しました"
+      },
+      "save-mobile-qr-code": {
+        "run": "QRコードを保存中",
+        "done": "QRコードを保存しました"
+      },
+      "read-scheduler-events": {
+        "run": "スケジューラーを読み取り中",
+        "done": "スケジューラーを読み取りました"
+      },
+      "save-scheduler-event": {
+        "run": "スケジューラーイベントを保存中",
+        "done": "スケジューラーイベントを保存しました"
+      },
+      "save-two-factor-settings": {
+        "run": "二要素認証の設定を保存中",
+        "done": "二要素認証の設定を保存しました"
+      },
+      "save-oauth2-domain": {
+        "run": "ドメインのサインイン設定を保存中",
+        "done": "ドメインのサインイン設定を保存しました"
+      },
+      "read-my-account": {
+        "run": "アカウントを読み取り中",
+        "done": "アカウントを読み取りました"
+      },
+      "read-mail-server": {
+        "run": "メールサーバーを読み取り中",
+        "done": "メールサーバーを読み取りました"
+      },
+      "save-mail-server": {
+        "run": "メールサーバーを保存中",
+        "done": "メールサーバーを保存しました"
+      },
+      "save-my-profile": {
+        "run": "プロフィールを保存中",
+        "done": "プロフィールを保存しました"
+      },
+      "save-my-two-factor": {
+        "run": "二要素認証の方法を保存中",
+        "done": "二要素認証の方法を保存しました"
+      },
+      "update-api-key": {
+        "run": "APIキーを保存中",
+        "done": "APIキーを保存しました"
+      },
+      "save-custom-menu": {
+        "run": "カスタムメニューを保存中",
+        "done": "カスタムメニューを保存しました"
+      },
+      "save-ota-package": {
+        "run": "OTAパッケージを作成中",
+        "done": "OTAパッケージを作成しました"
+      },
+      "assign-ota-package": {
+        "run": "OTAパッケージを割り当て中",
+        "done": "OTAパッケージを割り当てました"
+      },
+      "delete-ota-package": {
+        "run": "OTAパッケージを削除中",
+        "done": "OTAパッケージを削除しました"
+      },
+      "delete-mobile-app": {
+        "run": "モバイルアプリケーションを削除中",
+        "done": "モバイルアプリケーションを削除しました"
+      },
+      "delete-mobile-bundle": {
+        "run": "モバイルバンドルを削除中",
+        "done": "モバイルバンドルを削除しました"
+      },
+      "delete-scheduler-event": {
+        "run": "スケジューラーイベントを削除中",
+        "done": "スケジューラーイベントを削除しました"
+      },
+      "create-report-template": {
+        "run": "レポートテンプレートを作成中",
+        "done": "レポートテンプレートを作成しました"
+      },
+      "update-report-template": {
+        "run": "レポートテンプレートを保存中",
+        "done": "レポートテンプレートを保存しました"
+      },
+      "read-report-template": {
+        "run": "レポートテンプレートを読み取り中",
+        "done": "レポートテンプレートを読み取りました"
+      },
+      "read-report-component": {
+        "run": "コンポーネントを読み取り中",
+        "done": "コンポーネントを読み取りました"
+      },
+      "add-report-components": {
+        "run": "レポートコンポーネントを追加中",
+        "done": "レポートコンポーネントを追加しました"
+      },
+      "update-report-component": {
+        "run": "レポートコンポーネントを変更中",
+        "done": "レポートコンポーネントを変更しました"
+      },
+      "move-report-component": {
+        "run": "レポートコンポーネントを移動中",
+        "done": "レポートコンポーネントを移動しました"
+      },
+      "save-report-alias": {
+        "run": "エンティティエイリアスを保存中",
+        "done": "エンティティエイリアスを保存しました"
+      },
+      "save-report-filter": {
+        "run": "フィルターを保存中",
+        "done": "フィルターを保存しました"
+      },
+      "test-report-template": {
+        "run": "テストレポートを生成中",
+        "done": "レポートを確認しました"
+      },
+      "read-reports": {
+        "run": "レポートを読み取り中",
+        "done": "レポートを読み取りました"
+      },
+      "save-scheduled-report": {
+        "run": "スケジュール設定されたレポートを保存中",
+        "done": "スケジュール設定されたレポートを保存しました"
+      },
+      "generate-report": {
+        "run": "レポートを生成中",
+        "done": "レポートを生成しました"
+      },
+      "delete-report": {
+        "run": "レポートを削除中",
+        "done": "レポートを削除しました"
+      },
+      "read-widgets": {
+        "run": "ウィジェットライブラリを読み取り中",
+        "done": "ウィジェットライブラリを読み取りました"
+      },
+      "read-scada-symbols": {
+        "run": "SCADAシンボルを読み取り中",
+        "done": "SCADAシンボルを読み取りました"
+      },
+      "read-scada-symbol": {
+        "run": "SCADAシンボルを読み取り中",
+        "done": "SCADAシンボルを読み取りました"
+      },
+      "read-scada-symbol-parts": {
+        "run": "シンボルの{{parts}}を読み取り中",
+        "done": "シンボルの{{parts}}を読み取りました"
+      },
+      "build-widget": {
+        "run": "ウィジェットを記述中",
+        "done": "ウィジェットを記述しました"
+      },
+      "build-scada-symbol": {
+        "run": "SCADAシンボルを描画中",
+        "done": "SCADAシンボルを描画しました"
+      },
+      "copy-scada-symbol": {
+        "run": "SCADAシンボルをコピー中",
+        "done": "SCADAシンボルをコピーしました"
+      },
+      "update-scada-symbol": {
+        "run": "SCADAシンボルを変更中",
+        "done": "SCADAシンボルを変更しました"
+      },
+      "check-scada-symbol": {
+        "run": "SCADAシンボルを実行中",
+        "done": "SCADAシンボルを実行しました"
+      },
+      "create-scada-symbol-widget": {
+        "run": "シンボルをウィジェットライブラリに追加中",
+        "done": "シンボルをウィジェットライブラリに追加しました"
+      },
+      "read-widget-parts": {
+        "run": "ウィジェットの{{parts}}を読み取り中",
+        "done": "ウィジェットの{{parts}}を読み取りました"
+      },
+      "read-widget-type": {
+        "run": "ウィジェットを読み取り中",
+        "done": "ウィジェットを読み取りました"
+      },
+      "create-widget": {
+        "run": "ウィジェットを作成中",
+        "done": "ウィジェットを作成しました"
+      },
+      "update-widget-type": {
+        "run": "ウィジェットを変更中",
+        "done": "ウィジェットを変更しました"
+      },
+      "check-widget": {
+        "run": "プレビューでウィジェットを実行中",
+        "done": "プレビューでウィジェットを実行しました"
+      },
+      "save-widgets-bundle": {
+        "run": "ウィジェットバンドルを保存中",
+        "done": "ウィジェットバンドルを保存しました"
+      },
+      "delete-widget-type": {
+        "run": "ウィジェットを削除中",
+        "done": "ウィジェットを削除しました"
+      },
+      "delete-widgets-bundle": {
+        "run": "ウィジェットバンドルを削除中",
+        "done": "ウィジェットバンドルを削除しました"
+      },
+      "delete-report-template": {
+        "run": "レポートテンプレートを削除中",
+        "done": "レポートテンプレートを削除しました"
+      },
+      "delete-report-component": {
+        "run": "レポートコンポーネントを削除中",
+        "done": "レポートコンポーネントを削除しました"
+      },
+      "delete-report-alias": {
+        "run": "エンティティエイリアスを削除中",
+        "done": "エンティティエイリアスを削除しました"
+      },
+      "delete-report-filter": {
+        "run": "フィルターを削除中",
+        "done": "フィルターを削除しました"
+      },
+      "delete-custom-menu": {
+        "run": "カスタムメニューを削除中",
+        "done": "カスタムメニューを削除しました"
+      },
+      "commit-version": {
+        "run": "バージョンを保存中",
+        "done": "バージョンを保存しました"
+      },
+      "restore-version": {
+        "run": "バージョンから復元中",
+        "done": "バージョンから復元しました"
+      },
+      "create-entity-view": {
+        "run": "エンティティビューを作成中",
+        "done": "エンティティビューを作成しました"
+      },
+      "update-entity-view": {
+        "run": "エンティティビューを更新中",
+        "done": "エンティティビューを更新しました"
+      },
+      "create-asset-profile": {
+        "run": "アセットプロファイルを作成中",
+        "done": "アセットプロファイルを作成しました"
+      },
+      "update-asset-profile": {
+        "run": "アセットプロファイルを更新中",
+        "done": "アセットプロファイルを更新しました"
+      },
+      "create-secret": {
+        "run": "シークレットを作成中",
+        "done": "シークレットを作成しました"
+      },
+      "update-secret": {
+        "run": "シークレットを更新中",
+        "done": "シークレットを更新しました"
+      },
+      "create-ai-model": {
+        "run": "AIモデルをテストして追加中",
+        "done": "AIモデルを追加しました"
+      },
+      "update-ai-model": {
+        "run": "AIモデルを更新中",
+        "done": "AIモデルを更新しました"
+      },
+      "create-resource": {
+        "run": "リソースを追加中",
+        "done": "リソースを追加しました"
+      },
+      "update-resource": {
+        "run": "リソースを更新中",
+        "done": "リソースを更新しました"
+      },
+      "read-platform-settings": {
+        "run": "プラットフォーム設定を読み取り中",
+        "done": "プラットフォーム設定を読み込みました"
+      },
+      "save-platform-settings": {
+        "run": "プラットフォーム設定を保存中",
+        "done": "プラットフォーム設定を保存しました"
+      },
+      "delete-image": {
+        "run": "画像を削除中",
+        "done": "画像を削除しました"
+      },
+      "delete-entity-view": {
+        "run": "エンティティビューを削除中",
+        "done": "エンティティビューを削除しました"
+      },
+      "delete-asset-profile": {
+        "run": "アセットプロファイルを削除中",
+        "done": "アセットプロファイルを削除しました"
+      },
+      "save-credentials": {
+        "run": "デバイスの認証情報を変更中",
+        "done": "デバイスの認証情報を変更しました"
+      },
+      "test-converter": {
+        "run": "コンバーターをテスト中",
+        "done": "コンバーターをテストしました"
+      },
+      "read-converter-library": {
+        "run": "コンバーターライブラリを読み込み中",
+        "done": "コンバーターライブラリを読み込みました"
+      },
+      "create-device-profile": {
+        "run": "デバイスプロファイルを作成中",
+        "done": "デバイスプロファイルを作成しました"
+      },
+      "update-device-profile": {
+        "run": "デバイスプロファイルを更新中",
+        "done": "デバイスプロファイルを更新しました"
+      },
+      "create-converter": {
+        "run": "コンバーターを作成中",
+        "done": "コンバーターを作成しました"
+      },
+      "update-converter": {
+        "run": "コンバーターを更新中",
+        "done": "コンバーターを更新しました"
+      },
+      "create-integration": {
+        "run": "統合を作成中",
+        "done": "統合を作成しました"
+      },
+      "update-integration": {
+        "run": "統合を更新中",
+        "done": "統合を更新しました"
+      },
+      "delete-device-profile": {
+        "run": "デバイスプロファイルを削除中",
+        "done": "デバイスプロファイルを削除しました"
+      },
+      "delete-integration": {
+        "run": "統合を削除中",
+        "done": "統合を削除しました"
+      },
+      "delete-converter": {
+        "run": "コンバーターを削除中",
+        "done": "コンバーターを削除しました"
+      },
+      "check-connection": {
+        "run": "接続を確認中",
+        "done": "接続を確認しました"
+      },
+      "wait-for-data": {
+        "run": "データを待機中",
+        "done": "データを待機しました"
+      },
+      "delete-secret": {
+        "run": "シークレットを削除中",
+        "done": "シークレットを削除しました"
+      },
+      "delete-ai-model": {
+        "run": "AIモデルを削除中",
+        "done": "AIモデルを削除しました"
+      },
+      "delete-resource": {
+        "run": "リソースを削除中",
+        "done": "リソースを削除しました"
+      },
+      "research-device": {
+        "run": "デバイスを調査中",
+        "done": "デバイスを調査しました"
+      },
+      "search-web": {
+        "run": "Webを検索中",
+        "done": "Webを検索しました"
+      },
+      "read-page": {
+        "run": "ページを閲覧中",
+        "done": "ページを閲覧しました"
+      },
+      "read-site": {
+        "run": "{{site}}を閲覧中",
+        "done": "{{site}}を閲覧しました"
+      },
+      "delete-calculated-field": {
+        "run": "計算フィールドを削除中",
+        "done": "計算フィールドを削除しました"
+      },
+      "delete-alarm-rule": {
+        "run": "アラームルールを削除中",
+        "done": "アラームルールを削除しました"
+      },
+      "delete-notification-rule": {
+        "run": "通知ルールを削除中",
+        "done": "通知ルールを削除しました"
+      },
+      "delete-notification-target": {
+        "run": "通知の受信者を削除中",
+        "done": "通知の受信者を削除しました"
+      },
+      "delete-notification-template": {
+        "run": "通知テンプレートを削除中",
+        "done": "通知テンプレートを削除しました"
+      },
+      "delete-dashboard": {
+        "run": "ダッシュボードを削除中",
+        "done": "ダッシュボードを削除しました"
+      },
+      "delete-widget": {
+        "run": "ウィジェットを削除中",
+        "done": "ウィジェットを削除しました"
+      },
+      "delete-dashboard-state": {
+        "run": "ダッシュボードの状態を削除中",
+        "done": "ダッシュボードの状態を削除しました"
+      },
+      "delete-entity-alias": {
+        "run": "エンティティエイリアスを削除中",
+        "done": "エンティティエイリアスを削除しました"
+      },
+      "delete-dashboard-filter": {
+        "run": "ダッシュボードフィルターを削除中",
+        "done": "ダッシュボードフィルターを削除しました"
+      },
+      "delete-device": {
+        "run": "デバイスを削除中",
+        "done": "デバイスを削除しました"
+      },
+      "create-customer": {
+        "run": "顧客を作成中",
+        "done": "顧客を作成しました"
+      },
+      "update-customer": {
+        "run": "顧客を更新中",
+        "done": "顧客を更新しました"
+      },
+      "create-user": {
+        "run": "ユーザーを作成中",
+        "done": "ユーザーを作成しました"
+      },
+      "update-user": {
+        "run": "ユーザーを更新中",
+        "done": "ユーザーを更新しました"
+      },
+      "create-entity-group": {
+        "run": "グループを作成中",
+        "done": "グループを作成しました"
+      },
+      "update-entity-group": {
+        "run": "グループ名を変更中",
+        "done": "グループ名を変更しました"
+      },
+      "create-role": {
+        "run": "ロールを作成中",
+        "done": "ロールを作成しました"
+      },
+      "update-role": {
+        "run": "ロールを更新中",
+        "done": "ロールを更新しました"
+      },
+      "update-group-members": {
+        "run": "グループのメンバーを変更中",
+        "done": "グループのメンバーを変更しました"
+      },
+      "change-owner": {
+        "run": "所有者を変更中",
+        "done": "所有者を変更しました"
+      },
+      "share-group": {
+        "run": "グループを共有中",
+        "done": "グループを共有しました"
+      },
+      "grant-role": {
+        "run": "ロールを付与中",
+        "done": "ロールを付与しました"
+      },
+      "read-access": {
+        "run": "誰が何をできるかを読み取り中",
+        "done": "誰が何をできるかを読み取りました"
+      },
+      "check-dashboard-access": {
+        "run": "顧客が閲覧できる内容を確認中",
+        "done": "顧客が閲覧できる内容を確認しました"
+      },
+      "delete-customer": {
+        "run": "顧客を削除中",
+        "done": "顧客を削除しました"
+      },
+      "delete-user": {
+        "run": "ユーザーを削除中",
+        "done": "ユーザーを削除しました"
+      },
+      "delete-entity-group": {
+        "run": "グループを削除中",
+        "done": "グループを削除しました"
+      },
+      "delete-role": {
+        "run": "ロールを削除中",
+        "done": "ロールを削除しました"
+      },
+      "delete-grant": {
+        "run": "ロールの付与を取り消し中",
+        "done": "ロールの付与を取り消しました"
+      },
+      "send-notification": {
+        "run": "通知を送信中",
+        "done": "通知を送信しました"
+      },
+      "read-notifications": {
+        "run": "通知を読み込み中",
+        "done": "通知を読み込みました"
+      },
+      "mark-notifications-read": {
+        "run": "通知を既読に設定中",
+        "done": "通知を既読にしました"
+      },
+      "save-notification-settings": {
+        "run": "通知の配信設定を変更中",
+        "done": "通知の配信設定を変更しました"
+      },
+      "save-notification-preferences": {
+        "run": "通知の個人設定を変更中",
+        "done": "通知の個人設定を変更しました"
+      },
+      "delete-sent-notification": {
+        "run": "送信済みの通知を削除中",
+        "done": "送信済みの通知を削除しました"
+      },
+      "delete-inbox-notification": {
+        "run": "通知を削除中",
+        "done": "通知を削除しました"
+      },
+      "delete-other": {
+        "run": "削除中",
+        "done": "削除しました"
+      },
+      "other": {
+        "run": "ステップを実行中",
+        "done": "ステップを完了しました"
+      },
+      "create-solution": {
+        "run": "ソリューションを作成中",
+        "done": "ソリューションを作成しました"
+      },
+      "install-solution": {
+        "run": "ソリューションをインストール中",
+        "done": "ソリューションをインストールしました"
+      },
+      "failed": "{{words}}にエラーが発生しました",
+      "details": "詳細",
+      "took": "所要時間: {{time}}",
+      "took-auto": "自動承認、所要時間: {{time}}",
+      "done-auto": "完了、自動承認",
+      "times": "{words}（{ count, plural, other {#回} }）",
+      "request": "リクエスト",
+      "result": "結果",
+      "payload": "ペイロード",
+      "script": "スクリプト",
+      "metadata": "メタデータ",
+      "output": "出力",
+      "error": "エラー",
+      "template": "テンプレート",
+      "event": "イベント",
+      "account": "アカウント",
+      "mail-server": "メールサーバー",
+      "qr-code": "QRコード",
+      "settings": "設定",
+      "try-again": "再試行"
+    },
+    "go-to-end": "最後へ移動",
+    "go-to-card": "{{label}}: 最後へ移動",
+    "kept-edits": {
+      "dashboard": "チャットによってこのダッシュボードが変更されました。変更を表示するには再読み込みしてください。保存されていない編集内容は失われます。",
+      "entity": "チャットによってこのページの表示内容が変更されました。変更を表示するには再読み込みしてください。保存されていない編集内容は失われます。",
+      "reload": "再読み込み"
+    },
+    "resume": "再開",
+    "run-failed": "実行はエラーで停止しました。",
+    "failed": {
+      "headline": "回答の前に実行が停止しました。",
+      "steps-done": "上記のステップは完了しています。それ以外は何も変更されていません。",
+      "nothing-changed": "何も変更されていません。",
+      "reason": {
+        "TIMED_OUT": "AIモデルの応答に時間がかかりすぎました。",
+        "MODEL_ERROR": "AIモデルサービスがエラーを返しました。",
+        "CREDITS_USED_UP": "AIクレジットを使い切ったため、リクエストの残りの処理は保留中です。"
+      },
+      "tried-again": "{{time}}に再試行",
+      "resumed": "{{time}}に再開"
+    },
+    "new-count": "{{ count }}件の新着",
+    "start-a-task": "作業を開始",
+    "credits": {
+      "title": "AIクレジット",
+      "used": "今月{{max}}中{{used}}を使用",
+      "resets": "{{date}}にリセットされます。",
+      "left": "{count, plural, other {AIクレジット残り{left} } }",
+      "none-left": "AIクレジット残りなし",
+      "aria": "AIクレジット: 今月{{max}}中{{used}}を使用"
+    },
+    "hand-over": {
+      "stop-listening": "待機を停止",
+      "stopped-at": "{{time}}に待機を停止",
+      "listen-again": "再度待機",
+      "test-first": "まずこのコンピューターからテスト",
+      "test-here": "このコンピューターからテスト",
+      "send-test": "テスト値を送信",
+      "send-test-tip": "テストとしてマーク済み",
+      "test-sent": "{{time}}にテスト値を送信しました。最新のテレメトリに表示されています。デバイス自体からのデータの待機は続きます。",
+      "test-failed": "テスト値を送信できませんでした: {{error}}。",
+      "needs-you": "対応が必要",
+      "fold": "折りたたむ",
+      "unfold": "手順を表示",
+      "gateway-connected": "{{name}}が{{time}}に接続しました。",
+      "arrived-message": "最初のメッセージを{{time}}に受信しました。",
+      "arrived-message-from": "{{name}}からの最初のメッセージを{{time}}に受信しました。",
+      "arrived-uplink": "最初のアップリンクを{{time}}に受信しました。",
+      "arrived-uplink-from": "{{name}}からの最初のアップリンクを{{time}}に受信しました。",
+      "arrived-gateway": "Gatewayが{{time}}に接続しました。",
+      "arrived-gateway-from": "{{name}}が{{time}}に接続しました。",
+      "arrived-keys": "{{count}}個のキーを含む最初のメッセージを{{time}}に受信しました:",
+      "arrived-keys-from": "{{count}}個のキーを含む{{name}}からの最初のメッセージを{{time}}に受信しました:",
+      "arrived-key": "1個のキーを含む最初のメッセージを{{time}}に受信しました:",
+      "arrived-key-from": "1個のキーを含む{{name}}からの最初のメッセージを{{time}}に受信しました:",
+      "show": "表示",
+      "hide": "非表示",
+      "copied": "コピーしました",
+      "wait-message": "最初のメッセージを待機中",
+      "wait-uplink": "最初のアップリンクを待機中",
+      "wait-gateway": "Gatewayを待機中",
+      "nothing-heard": "{{minutes}}分間待機しましたが、データを受信していません",
+      "not-decoded": "アップリンクを受信しましたが、デコードされませんでした",
+      "keep-waiting": "電源は入っています、引き続き待機",
+      "keep-waiting-prompt": "電源は入っています。引き続きデータを待機してください。",
+      "what-wrong": "何が問題でしょうか？",
+      "what-wrong-prompt": "何も受信されていません。何が問題でしょうか？"
+    },
+    "credits-out": {
+      "title": "AIクレジットを使い切りました",
+      "tenant-text": "テナントは今月分のAIクレジット{{limit}}をすべて使い切りました。{{date}}にリセットされます。または、システム管理者が上限を引き上げることもできます。",
+      "tenant-text-plain": "テナントは今月分のAIクレジットをすべて使い切りました。{{date}}にリセットされます。または、システム管理者が上限を引き上げることもできます。",
+      "pool-text": "今月利用可能なAIクレジットはすべて使用されました。管理者にAIクレジットの追加を依頼できます。",
+      "request": "AIクレジットの追加をリクエスト",
+      "sent": "システム管理者にリクエストを送信しました。",
+      "failed": "リクエストを送信できませんでした。もう一度お試しください。",
+      "view-usage": "使用状況を表示"
+    },
+    "limit-out": {
+      "entity-title": "{{entities}}の上限に達しました",
+      "notice-count": "{{title}}: {{limit}}件中{{limit}}件。",
+      "notice": "{{title}}。",
+      "feature-title": "{{feature}}はご利用のプランに含まれていません",
+      "feature": {
+        "white-labeling": "ホワイトラベリング",
+        "integrations": "統合",
+        "scheduler": "スケジューラー",
+        "reporting": "レポート"
+      },
+      "license-required": "ライセンスが必要です",
+      "request": "上限の引き上げをリクエスト",
+      "manage-license": "ライセンスを管理",
+      "sent": "システム管理者にリクエストを送信しました。",
+      "failed": "リクエストを送信できませんでした。もう一度お試しください。"
+    },
+    "get-started": {
+      "title": "はじめに",
+      "heading": "何を構築していますか？または、どのようなデバイスをお持ちですか？",
+      "take-tour": "ツアーを開始",
+      "suggestion": "メインストリートの店舗12にある冷凍庫: ESP32が温度とドアの状態を読み取り、MQTTで送信します。温度が上がったら通知してください。",
+      "examples": "例から始める",
+      "examples-hint": "カードを選ぶと、そのプロンプトが入力欄に入ります。送信前に内容を確認して変更できます。",
+      "example": {
+        "mqtt": {
+          "title": "MQTTで送信する冷凍庫センサー",
+          "what": "デバイスとそのダッシュボード、アラート。トークンはご自身でデバイスに設定します",
+          "prompt": "メインストリートの店舗12にある冷凍庫: ESP32が温度とドアの状態を読み取り、MQTTで送信します。温度が上がったら通知してください。"
+        },
+        "things-stack": {
+          "title": "The Things Stack上のEM300-THセンサー",
+          "what": "コンバーターライブラリのデコーダーを使う統合。APIキーはご自身で作成します",
+          "prompt": "The Things Stackに登録された、私の店舗の冷蔵室にあるMilesight EM300-THセンサー。冷蔵室の温度が上がったら通知してください。"
+        },
+        "modbus": {
+          "title": "Modbus接続の冷凍庫コントローラー",
+          "what": "GatewayとModbusコネクター。店舗のPCでご自身で実行します",
+          "prompt": "6台の冷凍庫コントローラーが、192.168.1.50のシリアル-IP変換器を介してModbusで通信しています。冷凍庫の温度が上がったら通知してください。"
+        },
+        "datasheet": {
+          "title": "データシートからセンサーを接続",
+          "what": "PDFから読み取ったキーと単位。トークンはご自身でデバイスに設定します",
+          "prompt": "このデータシートのセンサーを接続してください: 店舗12の冷蔵室にあるESP32上のSHT31で、MQTTで送信します。温度が上がったら通知してください。"
+        }
+      }
+    },
+    "create-solution": "ソリューションを作成",
+    "create-solution-hint": "デバイス、ダッシュボード、アラームをまとめて設定",
+    "create-solution-start": "開始",
+    "cli": {
+      "title": "ThingsBoard CLI",
+      "kicker": "ThingsBoard CLI",
+      "connect-agents": "コーディングエージェントに接続",
+      "strip-tip": "ThingsBoard CLI: コーディングエージェントに接続",
+      "close": "閉じて「はじめに」に戻る",
+      "band": {
+        "heading": "コーディングエージェントで構築",
+        "line": "ThingsBoard CLI経由のClaude CodeまたはAntigravity",
+        "action": "今すぐCLIを試す"
+      },
+      "hero": {
+        "title": "コーディングエージェントでThingsBoard上に構築",
+        "lead": "デバイスを普段の言葉で説明してください。Claude CodeまたはAntigravityが数分でソリューションを構築します。",
+        "start": "はじめに",
+        "docs": "CLIドキュメント"
+      },
+      "term": {
+        "label": "セッション例",
+        "picture": "ターミナル内のコーディングエージェント: {{about}}。",
+        "thinking": "考え中…",
+        "running": "実行中…",
+        "done": "{{seconds}}秒で完了",
+        "connected": "eu.thingsboard.cloudに接続しました",
+        "detected": "コーディングエージェントを検出しました",
+        "office-sensor": {
+          "about": "CO2アラート付きのオフィスセンサーを依頼されると、コーディングエージェントがデバイス、アラームルール、ダッシュボードを作成し、デプロイ前に確認を求めてから、デプロイしてデモ用のシミュレーションデータをストリーミングします",
+          "you": "オフィスのセンサーを追加してください: 温度、湿度、CO2。CO2が1000を超えたら知らせてください。",
+          "written": "office: デバイス、プロファイル、アラームルール、ダッシュボードを書き込みました",
+          "ready": "完了しました。オフィスセンサーの準備ができました:",
+          "device": "デバイス「Office Sensor」と、温度・湿度・CO2を含むそのプロファイル",
+          "alarm": "アラームルール「CO2 High」、1000 ppm超",
+          "dashboard": "ダッシュボード「Office」: 3つのチャートとアラームリスト",
+          "ask": "ThingsBoardにデプロイし、シミュレーションデータを5分間ライブストリーミングしますか？",
+          "stream": "デプロイしてライブデータをストリーミング",
+          "deploy-only": "デプロイのみ",
+          "not-now": "後で",
+          "deployed": "officeをデプロイ済み · エンティティ4件",
+          "streaming": "Office Sensorへストリーミング中"
+        },
+        "smart-retail": {
+          "about": "スマートリテールソリューションを依頼されると、コーディングエージェントが設計し、構築の承認方法を尋ね、ダッシュボードを示して、承認後に構築します",
+          "devices": "eu.thingsboard.cloud · デバイス0台",
+          "connected": "ThingsBoardに接続しました。まだ何も構築されていません。",
+          "you": "スマートリテールソリューションを作成してください: 冷凍庫、冷蔵庫、ドアセンサーを備えた3店舗。",
+          "designed": "3店舗 · デバイス36台 · ダッシュボード4件 · ロール2件",
+          "approve": "設計が完了しました。構築をどのように承認しますか？",
+          "step": "ステップごと",
+          "whole": "全体を一括で構築",
+          "first": "まず、ダッシュボードから:",
+          "overview": "チェーン全体の概要: 地図上の店舗、店舗別のアクティブなアラーム",
+          "store": "店舗: 冷凍庫、冷蔵庫、ドアとそれらのアラーム",
+          "build": "デバイスとダッシュボードを構築しますか？",
+          "yes": "はい",
+          "not-yet": "まだしない",
+          "built": "smart-retail: 52件のエンティティを書き込み済み · 検証済み",
+          "next": "構築と検証が完了しました。次は冷凍庫のアラームです。"
+        },
+        "freezer-limits": {
+          "about": "冷凍庫ごとのアラーム上限値を依頼されると、コーディングエージェントはソリューションを更新し、変更点を一覧表示し、プッシュ前に確認を求め、「はい」の回答後にデプロイします",
+          "you": "冷凍庫ごとに個別のアラーム上限値が必要です。ダッシュボードから上限値を設定できるようにしてください。",
+          "updated": "属性、アラームルール、ダッシュボードを更新済み",
+          "done": "完了しました。各冷凍庫に個別の温度しきい値が設定されました:",
+          "attribute": "新しい属性temperatureThreshold、すべての冷凍庫で-15 °Cに設定",
+          "alarm": "「Freezer Too Warm」アラームは各冷凍庫の個別のしきい値を参照するようになりました",
+          "dashboard": "ダッシュボード: 冷凍庫ビューに「Temperature Threshold」カードを追加",
+          "ask": "これをdevにプッシュしますか？",
+          "push": "devにプッシュ",
+          "not-now": "後で",
+          "deployed": "smart-retailをデプロイ → dev · 9件のエンティティ"
+        }
+      },
+      "how-to-set-up": "セットアップ方法",
+      "way": {
+        "terminal": "自分でインストール",
+        "agent": "コーディングエージェントに依頼"
+      },
+      "terminal": "ターミナル",
+      "mac-linux": "macOSまたはLinux",
+      "windows": "Windows",
+      "setup-prompt-label": "セットアッププロンプト",
+      "setup-prompt": "このフォルダーにThingsBoard CLIをセットアップしてください:\n\n1. インストールまたはアップグレードします。macOSまたはLinuxでは次を実行します: curl -LsSf https://thingsboard.io/cli/install.sh | sh\n   Windowsでは次を実行します: powershell -ExecutionPolicy ByPass -c \"irm https://thingsboard.io/cli/install.ps1 | iex\"\n2. \"tb init --agent-format <agent> --browser\"を実行します。Claude Codeの場合は\"claude\"、Antigravityの場合は\"antigravity\"を使用してください。ThingsBoardのURLとAPIキーを入力するページが開きます。ページの入力を完了するよう私に伝えてから、待機してください。チャットでAPIキーを尋ねたり、シークレットを表示したりしないでください。\n3. \"tb device list\"で接続を確認します。\n\nすべて正常に動作した場合は、セットアップが完了したこと、そしてThingsBoardのスキルを読み込むために私があなたを再起動する必要があることを1文で返答してください。その後、あなた自身（使用中のコーディングエージェント）の再起動コマンドのみを表示してください。Claude Code: /exitと入力してから、claude --continueを実行します。Antigravity: 終了してから、このフォルダーでagyを実行します。いずれかの手順が失敗した場合は、何が失敗したか、どう修正すればよいかを教えてください。",
+      "how": {
+        "title": "仕組み",
+        "agent": {
+          "title": "コーディングエージェントが作業を担当",
+          "text": "CLIが提供するThingsBoardスキルを備えたClaude CodeまたはAntigravity。"
+        },
+        "files": {
+          "title": "ソリューションはGitに保存",
+          "text": "デバイス、ダッシュボード、アラームをJSONで保存し、各ステップをコミットとして記録します。",
+          "commit": "アラームのしきい値"
+        },
+        "deploy": {
+          "title": "確認なしに公開されることはありません",
+          "text": "CLIはデプロイの前に、ファイルをThingsBoardと照合してチェックします。",
+          "question": "devにプッシュしますか？",
+          "yes": "1. devにプッシュ",
+          "no": "2. 後で"
+        }
+      },
+      "steps": {
+        "title": "はじめに",
+        "hint": "約10分でダッシュボードにライブデータが表示されます。"
+      },
+      "setup": {
+        "title": "CLIをセットアップ",
+        "run-install": "インストールコマンドを実行",
+        "accept-folder": "プロジェクトフォルダーを確定",
+        "accept": "「Project folder」でEnterキーを押して{{folder}}のままにします。セットアップで接続を求められたら、もう一度Enterキーを押してください。",
+        "paste-url": "ThingsBoardのURLを貼り付け",
+        "url": "URL",
+        "copy-url": "URLをコピー",
+        "api-key": "APIキーを作成して貼り付け",
+        "api-key-text": "セットアップによりブラウザーで「セキュリティ」が開きます。「APIキー」で「管理」をクリックし、次に「+ 生成」をクリックして、キーをターミナルに貼り付けてください。",
+        "open-api-keys": "APIキーを開く",
+        "start-agent": "コーディングエージェントを起動",
+        "start-agent-text": "「Start Claude Code now?」または「Start Antigravity now?」でEnterキーを押してください。ThingsBoardのスキルが読み込まれた状態で、コーディングエージェントがプロジェクトフォルダーで開きます。",
+        "both-agents": "両方のコーディングエージェントがインストールされている場合、セットアップでは最初にどちらをセットアップするかを尋ねられます。{{claude}}または{{antigravity}}を選択してください。",
+        "come-back-folder": "後で再開するには、プロジェクトフォルダーからコーディングエージェントを起動してください:",
+        "agent-start": "新しいフォルダーでコーディングエージェントを起動",
+        "agent-send": "セットアッププロンプトを送信",
+        "agent-allow": "コーディングエージェントが実行を求めるコマンドを許可してください。",
+        "agent-connect": "接続ページでThingsBoardを選択",
+        "agent-connect-text": "ページがブラウザーで開きます。クラウドリージョンを選択するか、「独自のサーバー」を選択してURLを貼り付けてください。",
+        "agent-key": "接続ページ用のAPIキーを作成",
+        "agent-key-text": "「APIキーを作成」をクリックします。「APIキー」で「管理」、次に「+ 生成」をクリックし、キーをページに貼り付けてください。キーはチャットには含まれません。",
+        "agent-restart": "コーディングエージェントを再起動",
+        "restart": "スキルはコーディングエージェントの起動時にのみ読み込まれます。Claude Codeで{{exit}}と入力するか、Antigravityを閉じてから、次を実行してください:",
+        "come-back": "後で再開するには、同じフォルダーからコーディングエージェントを起動してください。"
+      },
+      "describe": {
+        "title": "作成するものを説明",
+        "text": "データの送信元、データの形式、表示する内容、アラートを出すタイミングをコーディングエージェントに伝えてください。",
+        "examples": "例",
+        "prompt": "プロンプト",
+        "sensor": {
+          "label": "1つのセンサーから始める",
+          "what": "コーディングエージェントがデバイス、ダッシュボード、アラームを1つずつ作成し、デプロイしてよいか確認します。"
+        },
+        "solution": {
+          "label": "完全なソリューションを構築",
+          "what": "コーディングエージェントが承認方法を確認し、設計、次にダッシュボードを提示して、承認されるたびに構築します。",
+          "link": "完全な例"
+        },
+        "change": {
+          "label": "ソリューションを変更",
+          "what": "コーディングエージェントが、各冷凍庫のしきい値、そのしきい値を読み取るアラーム、上限値を設定するダッシュボードカードを追加し、デプロイしてよいか確認します。",
+          "link": "コーディングエージェントでアラームを追加"
+        }
+      },
+      "deploy": {
+        "title": "デプロイしてダッシュボードを開く",
+        "text": "リクエストですでに指示していない限り、コーディングエージェントはデプロイ前に確認します。「デプロイしてライブデータをストリーミング」を選択し、返信内のダッシュボードリンクを開いてください。",
+        "push-note": "プッシュすると、ThingsBoard UIで行った変更が上書きされます。先にプルするようコーディングエージェントに依頼してください。",
+        "stream": "シミュレーションデータを再度ストリーミング:"
+      },
+      "connect-device": {
+        "title": "デバイスを接続",
+        "text": "デプロイ後、コーディングエージェントが実際のデバイスの接続を提案します。「はい」と答えて、デバイスを伝えてください（ESP32ボード、Raspberry Pi、または独自のコード）。コーディングエージェントがスケッチ、スクリプト、または設定を準備し、最初の値を待ちます。デバイスがまだない場合は、「後で」と答えてください。"
+      },
+      "docs": {
+        "title": "ドキュメントを見る",
+        "device": {
+          "title": "デバイスを接続",
+          "line": "ファームウェアまたはスクリプトによるHTTP、MQTT、CoAP"
+        },
+        "troubleshooting": {
+          "title": "トラブルシューティング",
+          "line": "接続、セットアップ、プッシュ、シミュレーションデータ"
+        },
+        "all": {
+          "title": "すべてのドキュメントを参照",
+          "line": "アラーム、顧客、CI、コマンド"
+        }
+      }
+    },
+    "code": {
+      "script": "スクリプト",
+      "lines": "{ count, plural, =1 {1行} other {#行} }",
+      "wrap-lines": "行を折り返す",
+      "one-line-each": "各行を1行で表示",
+      "wrap-long-lines": "長い行を折り返す",
+      "download": "ダウンロード",
+      "download-file": "{{name}}をダウンロード",
+      "label": {
+        "terminal": "ターミナル",
+        "log": "ログ",
+        "diff": "差分",
+        "text": "テキスト",
+        "config": "設定"
+      }
+    },
+    "task": {
+      "connect-device": {
+        "title": "デバイスを接続",
+        "hint": "センサー、Gateway、またはクラウド統合",
+        "prompt": "次を接続: "
+      },
+      "build-dashboard": {
+        "title": "ダッシュボードを作成",
+        "hint": "デバイスが送信するキーから",
+        "prompt": "次の対象のダッシュボードを作成: "
+      },
+      "set-up-alarm": {
+        "title": "アラームを設定",
+        "hint": "値に対するルールと通知先",
+        "prompt": "次の場合に通知: "
+      }
+    },
+    "copy": "コピー",
+    "edit-message": "編集",
+    "show-all": "すべて表示",
+    "rename-save": "保存（Enter）",
+    "rename-discard": "破棄（Esc）",
+    "review": {
+      "verb": {
+        "install": "インストール",
+        "restart": "再起動",
+        "update": "プロファイルに同期",
+        "upgrade": "アップグレード",
+        "upgrade-agent": "Agentをアップグレード",
+        "delete": "削除",
+        "cancel": "操作をキャンセル",
+        "sync": "同期",
+        "unassign": "割り当て解除",
+        "assign": "割り当て",
+        "clear": "クリア",
+        "acknowledge": "確認"
+      },
+      "head": {
+        "pending": "承認が必要です",
+        "approved": "承認済み",
+        "auto": "自動承認済み",
+        "denied": "拒否"
+      },
+      "head-change": {
+        "create": "{{kind}}を作成",
+        "update": "{{kind}}を更新",
+        "delete": "{{kind}}を削除",
+        "install": "{{kind}}をインストール",
+        "acknowledge": "{{kind}}を確認",
+        "clear": "{{kind}}をクリア",
+        "assign": "{{kind}}を割り当て",
+        "unassign": "{{kind}}の割り当てを解除"
+      },
+      "current": "現在",
+      "new": "新規",
+      "changes-to": "変更後: ",
+      "unchanged": "{{count}}件変更なし",
+      "hide-unchanged": "変更なしを非表示",
+      "not-set": "未設定",
+      "delete": "削除",
+      "create": "作成",
+      "update": "更新",
+      "denied-text": "何も変更されませんでした。",
+      "field": {
+        "integrationType": "統合タイプ",
+        "agent": "Agent",
+        "install": "インストール",
+        "runs": "実行",
+        "operation": "操作",
+        "application": "アプリケーション",
+        "applications": "アプリケーション",
+        "removeVolumes": "データを削除",
+        "provisionType": "プロビジョニング",
+        "transport": "トランスポート",
+        "script": "スクリプト",
+        "endpoint": "エンドポイント",
+        "converter": "コンバーター",
+        "integration": "統合",
+        "clientId": "クライアントID",
+        "certificate": "証明書",
+        "securityMode": "セキュリティモード",
+        "entity": "エンティティ",
+        "appProfiles": "アプリケーションプロファイル",
+        "default": "デフォルトプロファイル",
+        "variant": "バリアント",
+        "edgeTemplateRoot": "新規Edgeのルート",
+        "autoAssign": "新規Edgeに割り当て",
+        "cloudEndpoint": "クラウドエンドポイント",
+        "assign": "割り当て",
+        "unassign": "割り当て解除",
+        "rootRuleChain": "ルートルールチェーン",
+        "source": "ソース",
+        "appTitle": "タイトル",
+        "platformName": "プラットフォーム名",
+        "logoImageUrl": "ロゴ",
+        "logoImageHeight": "ロゴの高さ",
+        "collapsedLogoImageUrl": "折りたたみ時のロゴ",
+        "favicon": "ファビコン",
+        "paletteSettings": "色",
+        "primaryColorPanels": "カラーパネル",
+        "showNameVersion": "名前とバージョンを表示",
+        "enableHelpLinks": "ヘルプリンク",
+        "helpLinkBaseUrl": "ヘルプリンクのURL",
+        "customCss": "カスタムCSS",
+        "pageBackgroundColor": "ページの背景",
+        "darkForeground": "濃色テキスト",
+        "showNameBottom": "フォーム下部の名前",
+        "domain": "ドメイン",
+        "baseUrl": "ベースURL",
+        "prohibitDifferentUrl": "ベースURLのみ",
+        "subject": "件名",
+        "useSystemTemplates": "プラットフォームのメールテンプレート",
+        "assignTo": "割り当て先",
+        "assignees": "担当者",
+        "title": "タイトル",
+        "status": "ステータス",
+        "minVersion": "最小バージョン",
+        "minVersionReleaseNotes": "最小バージョンのリリースノート",
+        "latestVersion": "最新バージョン",
+        "latestVersionReleaseNotes": "最新バージョンのリリースノート",
+        "storeLink": "ストアリンク",
+        "sha256CertFingerprints": "証明書フィンガープリント",
+        "appId": "AppleアプリケーションID",
+        "appSecret": "アプリケーションシークレット",
+        "androidAppId": "Androidアプリケーション",
+        "iosAppId": "iOSアプリケーション",
+        "app": "アプリケーション",
+        "bundleId": "モバイルバンドル",
+        "androidEnabled": "Android",
+        "iosEnabled": "iOS",
+        "showOnHomePage": "ホームページ上",
+        "badges": "ストアバッジ",
+        "badgePosition": "バッジの位置",
+        "eventType": "イベントタイプ",
+        "target": "ターゲット",
+        "schedule": "スケジュール",
+        "method": "RPCメソッド",
+        "params": "パラメーター",
+        "oneway": "一方向",
+        "timeout": "タイムアウト, ms",
+        "persistent": "永続",
+        "package": "パッケージ",
+        "enabled": "有効",
+        "methods": "認証方法",
+        "issuerName": "アプリケーション内の名前",
+        "smsTemplate": "SMS本文",
+        "smsCodeLifetime": "SMSコードの有効期間, s",
+        "emailCodeLifetime": "メールコードの有効期間, s",
+        "backupCodes": "バックアップコード",
+        "resendPeriod": "コード再送信までの時間, s",
+        "maxFailures": "ロックアウトまでの失敗回数",
+        "totalTime": "検証の制限時間, s",
+        "checkRateLimit": "コード検証の回数制限",
+        "oauth2Enabled": "OAuth 2.0",
+        "clients": "サインインボタン",
+        "warning": "メモ",
+        "language": "言語",
+        "unitSystem": "単位",
+        "mainMethod": "メインの認証方法",
+        "apiKey": "APIキー",
+        "mailFrom": "送信元メール",
+        "smtpHost": "SMTPホスト",
+        "smtpPort": "SMTPポート",
+        "smtpProtocol": "プロトコル",
+        "enableTls": "TLS",
+        "username": "ユーザー名",
+        "password": "パスワード",
+        "enableProxy": "プロキシ",
+        "proxyUser": "プロキシユーザー",
+        "proxyPassword": "プロキシパスワード",
+        "oauth2": "OAuth 2.0",
+        "test": "テスト",
+        "useSystemSettings": "システム設定",
+        "url": "URL",
+        "tag": "タグ",
+        "entities": "エンティティ",
+        "includes": "併せて保存",
+        "shows": "表示内容",
+        "removeOthers": "バージョンにないものを削除",
+        "assignee": "担当者",
+        "comment": "コメント",
+        "timeseries": "テレメトリ",
+        "attributes": "属性",
+        "window": "時間範囲",
+        "type": "タイプ",
+        "dashboard": "デフォルトダッシュボード",
+        "dashboard-image": "画像",
+        "queue": "キュー",
+        "image": "画像",
+        "value": "値",
+        "provider": "プロバイダー",
+        "model": "モデル",
+        "credentials": "認証情報",
+        "hideToolbar": "ツールバーを非表示",
+        "repository": "リポジトリ",
+        "branch": "ブランチ",
+        "authMethod": "認証方式",
+        "autoCommit": "自動コミット",
+        "size": "サイズ",
+        "defaultDashboard": "デフォルトダッシュボード",
+        "homeDashboard": "ホームダッシュボード",
+        "hub-model": "モデル",
+        "hub-connection": "接続先",
+        "hub-profile": "デバイスプロファイル",
+        "hub-device": "デバイス",
+        "hub-gateway": "Gateway",
+        "hub-connector": "コネクター",
+        "hub-dashboard": "ダッシュボード",
+        "hub-ruleChain": "ルールチェーン",
+        "hub-integration": "統合",
+        "hub-converter": "コンバーター",
+        "hub-reused": "現状のまま維持",
+        "email": "メールアドレス",
+        "firstName": "名",
+        "lastName": "姓",
+        "phone": "電話番号",
+        "city": "市区町村",
+        "address": "住所",
+        "user": "ユーザー",
+        "userGroups": "ユーザーグループ",
+        "activation": "アクティベーション",
+        "owner": "所有者",
+        "groups": "グループ",
+        "sharedWith": "共有先",
+        "access": "アクセス",
+        "role": "ロール",
+        "appliesTo": "適用対象",
+        "permissions": "権限",
+        "description": "説明",
+        "report-title": "タイトル",
+        "report-text": "テキスト",
+        "report-html": "テキスト",
+        "report-keys": "キー",
+        "report-columns": "列",
+        "report-latestColumns": "追加の列",
+        "report-series": "シリーズ",
+        "report-key": "キー",
+        "report-timewindow": "時間範囲",
+        "report-thresholds": "しきい値",
+        "report-legend": "凡例",
+        "report-axes": "軸",
+        "report-height": "高さ",
+        "report-chart": "チャート",
+        "report-url": "画像",
+        "report-templateId": "サブレポート",
+        "report-statuses": "ステータス",
+        "report-severities": "重大度",
+        "report-types": "アラームタイプ",
+        "report-sortOrder": "並べ替え順序",
+        "report-states": "状態",
+        "report-ranges": "範囲",
+        "report-size": "テキストサイズ",
+        "report-bold": "太字",
+        "report-italic": "斜体",
+        "report-color": "色",
+        "report-align": "配置",
+        "report-verticalAlign": "垂直方向の配置",
+        "report-keepTogether": "分割しない",
+        "report-units": "単位",
+        "report-decimals": "小数点以下の桁数",
+        "reportTemplate": "レポートテンプレート",
+        "reportUser": "生成ユーザー",
+        "reportTimezone": "レポートのタイムゾーン",
+        "notificationTemplate": "通知テンプレート",
+        "reportFor": "生成対象",
+        "report-settings": "その他の変更",
+        "report-alias": "エンティティエイリアス",
+        "report-filter": "フィルター",
+        "report-position": "位置",
+        "report-resolves": "解決先",
+        "report-conditions": "条件",
+        "report-name": "名前",
+        "report-description": "説明",
+        "report-format": "形式",
+        "report-page-size": "ページ",
+        "report-page-orientation": "向き",
+        "report-page-margins": "余白",
+        "report-page-background": "ページの背景",
+        "report-fileName": "ファイル名",
+        "report-timeFormat": "時刻形式",
+        "report-header-enabled": "ヘッダー",
+        "report-header-firstPage": "最初のページのヘッダー",
+        "report-footer-enabled": "フッター",
+        "report-footer-firstPage": "最初のページのフッター",
+        "widget-code": "コード",
+        "widget-type": "ウィジェットの種類",
+        "widget-size": "デフォルトサイズ",
+        "widget-html": "HTML",
+        "widget-css": "CSS",
+        "widget-js": "JavaScript",
+        "widget-resources": "リソース",
+        "widget-settingsForm": "設定フォーム",
+        "widget-dataKeySettingsForm": "データキー設定フォーム",
+        "widget-latestDataKeySettingsForm": "最新のデータキー設定フォーム",
+        "widget-defaultConfig": "デフォルト設定",
+        "widget-tags": "タグ",
+        "widget-image": "プレビュー画像",
+        "widget-deprecated": "非推奨",
+        "widget-copyOf": "コピー元",
+        "widgetsBundle-order": "順序",
+        "widgetsBundle-widgets": "ウィジェット",
+        "widgetsBundle-image": "画像",
+        "scada-symbol": "シンボル",
+        "scada-family": "ファミリー",
+        "scada-size": "サイズ",
+        "scada-behavior": "動作",
+        "scada-properties": "設定",
+        "scada-tags": "タグを検索",
+        "scada-copyOf": "コピー元",
+        "scada-changed": "変更",
+        "scada-bundle": "バンドル",
+        "format": "形式",
+        "templateType": "テンプレートの種類",
+        "added": "追加",
+        "removed": "削除",
+        "name": "名前",
+        "version": "バージョン",
+        "dependencies": "同時にインストール",
+        "label": "ラベル",
+        "profile": "プロファイル",
+        "arguments": "引数",
+        "expression": "式",
+        "output": "出力",
+        "severities": "重大度",
+        "clears": "クリア",
+        "undo": "取り消し可能",
+        "template": "テンプレート",
+        "recipients": "受信者",
+        "delivery": "配信",
+        "when": "送信日時",
+        "slack": "Slack",
+        "mobileApp": "モバイルアプリ",
+        "sms": "SMS",
+        "body": "メッセージ",
+        "keys": "キー",
+        "scope": "スコープ",
+        "tlsVersion": "TLSバージョン",
+        "passwordSecret": "シークレットストレージのパスワード",
+        "proxyPasswordSecret": "シークレットストレージのプロキシパスワード"
+      },
+      "value": {
+        "removeVolumes-yes": "はい、完全に削除",
+        "removeVolumes-no": "いいえ、保持",
+        "default-yes": "はい",
+        "operation-restart": "再起動",
+        "operation-update": "Agentプロファイルに同期",
+        "operation-upgrade": "アップグレード",
+        "operation-delete": "削除",
+        "operation-cancel": "実行中の操作をキャンセル",
+        "operation-upgrade-agent": "Agentをアップグレード",
+        "edgeTemplateRoot-yes": "はい",
+        "autoAssign-yes": "はい",
+        "autoAssign-no": "いいえ",
+        "undo-none": "いいえ: 完全に削除されます",
+        "defaultDashboard-none": "なし: 現在のダッシュボードはクリアされます",
+        "homeDashboard-none": "なし: 現在のダッシュボードはクリアされます",
+        "clears-yes": "クリア条件を満たした場合",
+        "clears-no": "手動のみ",
+        "on": "オン",
+        "off": "オフ",
+        "automatic": "自動",
+        "set": "設定済み",
+        "not-set": "未設定",
+        "default": "デフォルト"
+      },
+      "detail": {
+        "server-attributes": "サーバー属性",
+        "shared-attributes": "共有属性"
+      },
+      "type": {
+        "IMAGE": "画像",
+        "VERSION": "バージョン",
+        "WHITE_LABELING": "ホワイトラベリング",
+        "MAIL_TEMPLATE": "メールテンプレート",
+        "CUSTOM_TRANSLATION": "カスタム翻訳",
+        "CUSTOM_MENU": "カスタムメニュー",
+        "MOBILE_APP": "モバイルアプリ",
+        "MOBILE_BUNDLE": "モバイルバンドル",
+        "MOBILE_QR_CODE": "モバイルアプリのQRコード",
+        "TWO_FACTOR_SETTINGS": "セキュリティ設定",
+        "MY_PROFILE": "プロフィール",
+        "MY_TWO_FACTOR": "アカウントのセキュリティ",
+        "MAIL_SERVER": "メールサーバー",
+        "RELATION": "リレーション",
+        "PLATFORM_SETTINGS": "プラットフォーム設定",
+        "ENTITY_GROUP": "グループ",
+        "ROLE": "ロール",
+        "ALARM_RULE": "アラームルール",
+        "DASHBOARD_WIDGET": "ウィジェット",
+        "DASHBOARD_STATE": "ダッシュボード状態",
+        "DASHBOARD_ENTITY_ALIAS": "エンティティエイリアス",
+        "DASHBOARD_FILTER": "ダッシュボードフィルター",
+        "REPORT_COMPONENT": "レポートコンポーネント",
+        "REPORT_ENTITY_ALIAS": "レポートエンティティエイリアス",
+        "REPORT_FILTER": "レポートフィルター",
+        "SCHEDULED_REPORT": "スケジュール設定されたレポート",
+        "SCADA_SYMBOL": "SCADAシンボル",
+        "NOTIFICATION": "通知",
+        "NOTIFICATION_SETTINGS": "通知配信",
+        "NOTIFICATION_PREFERENCES": "通知の環境設定"
+      },
+      "kind": {
+        "attributes": "属性",
+        "ADMIN_SETTINGS": "管理者設定",
+        "AGENT": "Agent",
+        "AGENT_APPLICATION": "アプリケーション",
+        "AGENT_APP_EVENT": "Agentアプリケーションイベント",
+        "AGENT_APP_PROFILE": "アプリケーションプロファイル",
+        "AGENT_APP_UNIT": "Agentアプリケーションユニット",
+        "AGENT_BULK_ACTION": "一括操作",
+        "AGENT_PROFILE": "Agentプロファイル",
+        "AI_MODEL": "AIモデル",
+        "ALARM": "アラーム",
+        "ALARM_RULE": "アラームルール",
+        "API_KEY": "APIキー",
+        "API_USAGE_STATE": "API使用状況",
+        "ASSET": "アセット",
+        "ASSET_PROFILE": "アセットプロファイル",
+        "BLOB_ENTITY": "Blobエンティティ",
+        "CALCULATED_FIELD": "計算フィールド",
+        "CONVERTER": "データコンバーター",
+        "CUSTOMER": "顧客",
+        "CUSTOM_MENU": "カスタムメニュー",
+        "CUSTOM_TRANSLATION": "カスタム翻訳",
+        "DASHBOARD": "ダッシュボード",
+        "DASHBOARD_ENTITY_ALIAS": "エンティティエイリアス",
+        "DASHBOARD_FILTER": "ダッシュボードフィルター",
+        "DASHBOARD_STATE": "ダッシュボードの状態",
+        "DASHBOARD_WIDGET": "ウィジェット",
+        "DEVICE": "デバイス",
+        "DEVICE_PROFILE": "デバイスプロファイル",
+        "DOMAIN": "ドメイン",
+        "EDGE": "Edge",
+        "ENTITY_GROUP": "エンティティグループ",
+        "ENTITY_VIEW": "エンティティビュー",
+        "GROUP_PERMISSION": "グループ権限",
+        "IMAGE": "画像",
+        "INTEGRATION": "統合",
+        "JOB": "タスク",
+        "MAIL_SERVER": "メールサーバー",
+        "MAIL_TEMPLATE": "メールテンプレート",
+        "MOBILE_APP": "モバイルアプリケーション",
+        "MOBILE_APP_BUNDLE": "モバイルバンドル",
+        "MOBILE_BUNDLE": "モバイルバンドル",
+        "MOBILE_QR_CODE": "モバイルアプリケーションのQRコード",
+        "MY_PROFILE": "プロフィール",
+        "MY_TWO_FACTOR": "アカウントのセキュリティ",
+        "NOTIFICATION": "通知",
+        "NOTIFICATION_PREFERENCES": "通知の環境設定",
+        "NOTIFICATION_REQUEST": "通知リクエスト",
+        "NOTIFICATION_RULE": "通知ルール",
+        "NOTIFICATION_SETTINGS": "通知の配信",
+        "NOTIFICATION_TARGET": "通知の受信者",
+        "NOTIFICATION_TEMPLATE": "通知テンプレート",
+        "OAUTH2_CLIENT": "OAuth 2.0クライアント",
+        "OTA_PACKAGE": "OTAパッケージ",
+        "PLATFORM_SETTINGS": "プラットフォーム設定",
+        "QUEUE": "キュー",
+        "QUEUE_STATS": "キュー統計",
+        "RELATION": "リレーション",
+        "REPORT": "レポート",
+        "REPORT_COMPONENT": "レポートコンポーネント",
+        "REPORT_ENTITY_ALIAS": "レポートエンティティエイリアス",
+        "REPORT_FILTER": "レポートフィルター",
+        "REPORT_TEMPLATE": "レポートテンプレート",
+        "ROLE": "ロール",
+        "RPC": "RPC",
+        "RULE_CHAIN": "ルールチェーン",
+        "RULE_NODE": "ルールノード",
+        "SCADA_SYMBOL": "SCADAシンボル",
+        "SCHEDULED_REPORT": "スケジュール設定されたレポート",
+        "SCHEDULER_EVENT": "スケジューラーイベント",
+        "SECRET": "シークレット",
+        "TB_RESOURCE": "リソース",
+        "TENANT": "テナント",
+        "TENANT_PROFILE": "テナントプロファイル",
+        "TWO_FACTOR_SETTINGS": "セキュリティ設定",
+        "USER": "ユーザー",
+        "VERSION": "バージョン",
+        "WHITE_LABELING": "ホワイトラベリング",
+        "WIDGETS_BUNDLE": "ウィジェットバンドル",
+        "WIDGET_TYPE": "ウィジェット"
+      },
+      "white-labeling-target": {
+        "GENERAL": "プラットフォーム",
+        "LOGIN": "ログインページ"
+      }
+    },
+    "record": {
+      "report": "レポート",
+      "sub-report": "サブレポート",
+      "scheduled-report": "スケジュール設定されたレポート",
+      "group-of": "{{type}}グループ",
+      "on": "対象: {{name}}",
+      "on-profile": "プロファイル「{{name}}」",
+      "active": "アクティブ",
+      "inactive": "非アクティブ",
+      "widgets": "{ count, plural, =1 {1 個のウィジェット} other {# 個のウィジェット} }",
+      "gateway": "Gateway",
+      "gateways": "Gateways",
+      "waiting-data": "データ待機中",
+      "waiting-connect": "接続待機中",
+      "invited": "招待済み",
+      "cleared": "クリア済み",
+      "alarm-active": "アクティブ",
+      "acknowledged": "確認済み",
+      "not-acknowledged": "未確認",
+      "since": "{{time}}以降",
+      "cleared-at": "{{time}}にクリア",
+      "installs": "{shown} { count, plural, other {件のインストール} }",
+      "open-on-iot-hub": "新しいタブでIoT Hubを開く",
+      "open-new-tab": "{{type}}を新しいタブで開く",
+      "open-type": "{{type}}を開く",
+      "entity": "エンティティ",
+      "install": "インストール",
+      "install-on": "インストール先…",
+      "install-on-prompt": "{{name}}のインストール先: ",
+      "hub-items": "{ count, plural, =1 {1 件のIoT Hubアイテム} other {# 件のIoT Hubアイテム} }",
+      "set-up-on": "セットアップ先"
+    },
+    "summary": {
+      "made": "この実行で作成または変更されたもの",
+      "entities": "{ count, plural, =1 {1 件のエンティティ} other {# 件のエンティティ} }",
+      "alarm-rules": "アラームルール",
+      "more": "他{{count}}件",
+      "fewer": "表示を減らす"
+    },
+    "work": {
+      "reading-request": "リクエストを読み取り中",
+      "going-through-results": "結果を確認中",
+      "applying-change": "変更を適用中",
+      "reading-what-to-change": "変更内容を読み取り中",
+      "estimate-minute": "約1分",
+      "taking-longer": "通常より時間がかかっています",
+      "more": "{{words}}、他{{count}}件",
+      "still": "引き続き{{words}}",
+      "stopped": "{{words}}に停止しました"
+    },
+    "file-kind": {
+      "image": "画像",
+      "pdf": "PDF",
+      "table": "表",
+      "document": "ドキュメント",
+      "slides": "スライド",
+      "json": "JSON",
+      "text": "テキスト",
+      "file": "ファイル"
+    },
     "export-chat": "チャットをエクスポート",
-    "main-title": "こんにちは！AI アシスタントです"
+    "chats": "チャット",
+    "open-chats": "チャットを開く",
+    "close-chats": "チャットを閉じる",
+    "search-chats": "チャットを検索",
+    "chats-found": "{ count, plural, =1 {1 件のチャット} other {# 件のチャット} }",
+    "no-chat-matches": "「{{query}}」に一致するチャットはありません。",
+    "chats-show-here": "チャットはここに表示されます。",
+    "chat-actions": "チャットの操作",
+    "chat-title": "チャットのタイトル",
+    "prompt-placeholder": "デバイス、ダッシュボード、アラームについて質問するか、新しいものを接続してください…",
+    "what-to-work-on": "何に取り組みますか？",
+    "pinned": "ピン留め済み",
+    "pin": "先頭にピン留め",
+    "unpin": "ピン留めを解除",
+    "new-solution": "新しいソリューション",
+    "edit-design": "設計を編集",
+    "resize-panel": "AIアシスタントパネルのサイズを変更",
+    "resize-panel-hint": "ドラッグでサイズを変更、ダブルクリックでリセット",
+    "open-full-screen": "全画面で開く",
+    "recent-chats": "最近のチャット",
+    "on-this-page": "このページ",
+    "all-chats": "すべてのチャット",
+    "panel-title": "このページについて質問",
+    "panel-line": "表示内容、変更したい点、または新しいことについて。",
+    "intro": {
+      "lead-dashboard": "チャットはダッシュボードの横に開き、その内容を把握します。",
+      "lead-dashboard-example": "チャットはダッシュボードの横に開き、その内容を把握します。「{{example}}」と聞いてみてください。",
+      "lead-list": "チャットはリストの横に開き、その内容を把握します。",
+      "lead-list-example": "チャットはリストの横に開き、リストの内容を把握します。「{{example}}」と聞いてみてください。",
+      "lead-page": "チャットはページの横に開き、ページの内容を把握します。",
+      "lead-page-example": "チャットはページの横に開き、ページの内容を把握します。「{{example}}」と聞いてみてください。",
+      "keys": "どのページでも<kbd>/</kbd>を押すとチャットを開けます。",
+      "got-it": "了解",
+      "open-chat": "チャットを開く"
+    },
+    "started-from": "開始元",
+    "page": {
+      "DEVICE_LIST": "デバイス",
+      "DEVICE_GROUP_LIST": "デバイスグループ",
+      "DASHBOARD_LIST": "ダッシュボード",
+      "ALARM_LIST": "アラーム",
+      "ALARM_RULE_LIST": "アラームルール",
+      "CALCULATED_FIELD_LIST": "計算フィールド",
+      "NOTIFICATION_TEMPLATE_LIST": "通知テンプレート",
+      "NOTIFICATION_RULE_LIST": "通知ルール",
+      "NOTIFICATION_RECIPIENT_LIST": "通知受信者",
+      "SENT_NOTIFICATION_LIST": "送信済み通知",
+      "NOTIFICATION_INBOX": "通知受信トレイ",
+      "ASSET_LIST": "アセット",
+      "ASSET_GROUP_LIST": "アセットグループ",
+      "ENTITY_VIEW_LIST": "エンティティビュー",
+      "DEVICE_PROFILE_LIST": "デバイスプロファイル",
+      "ASSET_PROFILE_LIST": "アセットプロファイル",
+      "CUSTOMER_LIST": "顧客",
+      "USER_LIST": "ユーザー",
+      "CUSTOMER_GROUP_LIST": "顧客グループ",
+      "USER_GROUP_LIST": "ユーザーグループ",
+      "ROLE_LIST": "ロール",
+      "RULE_CHAIN_LIST": "ルールチェーン",
+      "INTEGRATION_LIST": "統合",
+      "CONVERTER_LIST": "コンバーター",
+      "DASHBOARD_GROUP_LIST": "ダッシュボードグループ",
+      "ENTITY_VIEW_GROUP_LIST": "エンティティビューグループ"
+    },
+    "copy-answer": "回答をコピー",
+    "feedback": {
+      "helpful": "役に立った",
+      "not-helpful": "役に立たなかった",
+      "report": "問題を報告",
+      "reported": "報告済み",
+      "what-went-wrong": "どのような問題がありましたか？",
+      "problem": {
+        "WRONG": "誤った内容、または根拠のない内容",
+        "NOT_WHAT_I_ASKED": "依頼した内容と異なる",
+        "WRONG_CHANGE": "誤った箇所を変更した",
+        "TOO_SLOW": "遅すぎる",
+        "OTHER": "その他"
+      },
+      "comment": "補足事項（任意）",
+      "sent-with": "この回答と入力内容はThingsBoardチームに送信されます。",
+      "send": "送信",
+      "thanks": "ありがとうございます。レポートを送信しました。",
+      "failed": "フィードバックを保存できませんでした。もう一度お試しください。"
+    },
+    "copied": "コピーしました",
+    "opens-new-tab": "（新しいタブで開きます）",
+    "what-should-be-different": "どこを変更すればよいですか？",
+    "deny-placeholder": "または、変更してほしい点を入力…",
+    "status-needs": "対応が必要",
+    "status-nodata": "データなし",
+    "status-running": "実行中",
+    "status-error": "失敗",
+    "status-tip-needs": "回答または承認を待っています",
+    "status-tip-nodata": "デバイスからまだ何も届いていません",
+    "status-tip-running": "進行中",
+    "status-tip-error": "実行が停止しました",
+    "waiting-one": "対応を待っている{{ title }}を開く",
+    "waiting-one-tip": "{{ title }}: {{ status }}",
+    "waiting-many": "{ count, plural, =1 {1 件のチャットが対応を待っています} other {# 件のチャットが対応を待っています} }",
+    "running-one-tip": "{{ title }}は実行中です",
+    "running-many": "{ count, plural, =1 {1 件のチャットが実行中です} other {# 件のチャットが実行中です} }",
+    "stop": "停止",
+    "stopped": "この応答を停止しました。これ以上の操作は行われていません。",
+    "auto-approve": "自動承認",
+    "auto-approve-on": "オン",
+    "auto-approve-off": "オフ",
+    "auto-approve-text": "操作は承認を待たずに実行されます。",
+    "auto-approve-new-chat-text": "新しいチャットでは、操作は承認を待たずに実行されます。",
+    "run-again": "再実行",
+    "fact": {
+      "pages": "{ count, plural, =1 {1 ページ} other {# ページ} }",
+      "rows": "{ count, plural, =1 {1 行} other {# 行} }",
+      "columns": "{ count, plural, =1 {1 列} other {# 列} }",
+      "lines": "{ count, plural, =1 {1 行} other {# 行} }"
+    },
+    "accept-suggestion": "提案を承諾",
+    "start-suggestion": "温度センサーを接続して、その測定値をダッシュボードでグラフ表示してください",
+    "suggestion-sr": "提案: {{text}}。Tabキーで承諾します。",
+    "file": {
+      "lines": "{ count, plural, =1 {1 行} other {# 行} }",
+      "open": "ファイルを開く",
+      "wrap": "長い行を折り返す",
+      "copy": "ファイルをコピー",
+      "download": "ダウンロード",
+      "expand": "画像を拡大",
+      "download-svg": "SVGとしてダウンロード",
+      "download-png": "PNGとしてダウンロード",
+      "png-failed": "この画像からPNGを作成できませんでした。",
+      "find": "ファイル内を検索",
+      "no-matches": "一致する項目がありません",
+      "previous-match": "前の一致（Shift+Enter）",
+      "next-match": "次の一致（Enter）",
+      "close-find": "閉じる（Esc）",
+      "more": "その他: 空白、テーマ",
+      "show-whitespace": "空白を表示",
+      "theme": "テーマ",
+      "dark": "ダーク",
+      "light": "ライト",
+      "line": "{{from}}行目",
+      "lines-range": "{{from}}–{{to}}行目",
+      "clear": "クリア",
+      "ask-about": "これらについて質問",
+      "files": "このチャット内のファイル",
+      "files-in-chat": "{ count, plural, =1 {このチャット内のファイル 1 件} other {このチャット内のファイル # 件} }",
+      "unlist": "リストから削除します。ファイルはチャットに残ります。",
+      "unlist-ask": "リストから削除しますか？",
+      "unlist-do": "リストから削除",
+      "keep": "残す",
+      "unlisted": "{{name}}をリストから削除しました。チャットには残ります。",
+      "edit": "編集",
+      "done": "完了",
+      "discard": "破棄",
+      "save": "保存",
+      "saved": "保存済み",
+      "editing": "編集中",
+      "unsaved": "未保存の変更",
+      "position": "{{line}}行、{{col}}列",
+      "selected": "{{count}}文字選択",
+      "discarded": "{{name}}への変更は破棄されました。",
+      "editor": "{{name}}を編集",
+      "edited": "編集済み",
+      "edited-in-chat": "このチャットで編集済み",
+      "marked": "マーク済み",
+      "of-count": "/{{count}}",
+      "svg-broken": "このSVGは描画できません。編集するとソースが開きます。"
+    },
+    "welcome": {
+      "placeholder": "何でも質問するか、設定したい内容を説明してください…",
+      "edges": {
+        "title": "Edgeについて質問",
+        "title-customer": "この顧客のEdgeについて質問",
+        "line": "接続されているEdgeの確認、Edgeの追加、各Edgeが受信する内容の設定ができます。",
+        "suggestion": "オフラインのEdgeはどれですか？",
+        "example": {
+          "offline": {
+            "label": "オフラインのEdge",
+            "message": "オフラインのEdgeはどれで、いつからオフラインですか？"
+          },
+          "create": {
+            "label": "Edgeを追加",
+            "message": "新しいEdgeを追加し、Dockerでのインストール方法を教えてください。"
+          }
+        }
+      },
+      "edge": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このEdgeについて質問",
+        "line": "接続状態、割り当てられている内容、インストールまたはアップグレードの方法について。",
+        "suggestion": "このEdgeは接続されていますか？また、配信待ちのものはありますか？",
+        "example": {
+          "status": {
+            "label": "接続",
+            "message": "このEdgeは接続されていますか？また、失敗しているダウンリンクはありますか？"
+          },
+          "assign": {
+            "label": "受信する内容",
+            "message": "このEdgeに何が割り当てられていますか？不足しているものはありますか？"
+          },
+          "install": {
+            "label": "インストール",
+            "message": "DockerでこのEdgeをインストールするにはどうすればよいですか？"
+          }
+        }
+      },
+      "edge-groups": {
+        "title": "Edgeグループについて質問",
+        "title-customer": "この顧客のEdgeグループについて質問",
+        "line": "Edgeをグループ化し、顧客と共有して、まとめて確認できます。",
+        "suggestion": "オフラインのEdgeがあるEdgeグループはどれですか？",
+        "example": {
+          "find": {
+            "label": "オフラインのEdge",
+            "message": "オフラインのEdgeがあるEdgeグループはどれですか？"
+          }
+        }
+      },
+      "edge-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このEdgeグループについて質問",
+        "line": "グループ内のEdgeをまとめて確認できます。",
+        "suggestion": "このグループのすべてのEdgeは接続されていますか？",
+        "example": {
+          "status": {
+            "label": "接続",
+            "message": "このグループのすべてのEdgeは接続されていますか？"
+          }
+        }
+      },
+      "edge-scheduler": {
+        "title": "このEdgeのスケジューラーイベントについて質問",
+        "line": "このEdgeで実行されるスケジュール済みイベントを確認できます。",
+        "suggestion": "このEdgeに割り当てられているスケジューラーイベントはどれですか？",
+        "example": {
+          "assign": {
+            "label": "イベントを割り当て",
+            "message": "私のスケジューラーイベントの1つをこのEdgeに割り当ててください。"
+          }
+        }
+      },
+      "rule-chain-templates": {
+        "title": "Edgeのルールチェーンについて質問",
+        "line": "IoT HubからEdgeのルールチェーンを追加し、どの新しいEdgeに適用するかを選択できます。",
+        "suggestion": "新しいEdgeが最初に使用するルールチェーンはどれですか？",
+        "example": {
+          "root": {
+            "label": "新しいEdge",
+            "message": "新しいEdgeにはどのルールチェーンが割り当てられますか？"
+          },
+          "hub": {
+            "label": "IoT Hubから",
+            "message": "私のユースケースに合ったEdgeルールチェーンをIoT Hubで探してください。"
+          }
+        }
+      },
+      "rule-chain-template": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このEdgeルールチェーンについて質問",
+        "line": "新しいEdgeに割り当てられるかどうか、およびどのEdgeで使用されているか。",
+        "suggestion": "このルールチェーンを使用しているEdgeはどれですか？",
+        "example": {
+          "edges": {
+            "label": "使用しているEdge",
+            "message": "このルールチェーンを使用しているEdgeはどれですか？"
+          },
+          "auto": {
+            "label": "新しいEdge",
+            "message": "このルールチェーンをすべての新しいEdgeに割り当ててください。"
+          }
+        }
+      },
+      "integration-templates": {
+        "title": "Edge統合について質問",
+        "line": "Edgeで実行される統合。",
+        "suggestion": "統合テンプレートを実行しているEdgeはどれですか？",
+        "example": {
+          "edges": {
+            "label": "実行場所",
+            "message": "統合テンプレートを実行しているEdgeはどれですか？"
+          }
+        }
+      },
+      "integration-template": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このEdge統合について質問",
+        "line": "実行しているEdge。",
+        "suggestion": "この統合を実行しているEdgeはどれですか？",
+        "example": {
+          "edges": {
+            "label": "実行場所",
+            "message": "この統合を実行しているEdgeはどれですか？"
+          }
+        }
+      },
+      "converter-templates": {
+        "title": "Edgeコンバーターについて質問",
+        "line": "Edgeの統合で使用されるコンバーター。",
+        "suggestion": "これらのコンバーターを使用しているEdge統合はどれですか？",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "私のEdgeコンバーターは何をしていますか？"
+          }
+        }
+      },
+      "converter-template": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このEdgeコンバーターについて質問",
+        "line": "変換する内容と使用されている場所。",
+        "suggestion": "このコンバーターは何をしますか？",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "このコンバーターは何をしますか？"
+          }
+        }
+      },
+      "agents": {
+        "title": "Agentについて質問",
+        "title-customer": "この顧客のAgentについて質問",
+        "line": "Agentは、ホスト上でEdge、Gateway、その他のアプリケーションを実行します。",
+        "suggestion": "オフラインのAgent、またはアプリケーションに障害が発生しているAgentはどれですか？",
+        "example": {
+          "status": {
+            "label": "稼働状況",
+            "message": "オフラインのAgent、またはアプリケーションに障害が発生しているAgentはどれですか？"
+          },
+          "deploy": {
+            "label": "Agentを追加",
+            "message": "Agentを追加し、Linuxホストへのインストール方法を教えてください。"
+          }
+        }
+      },
+      "agent": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このAgentについて質問",
+        "line": "アプリケーションとその稼働状況、アップグレード。",
+        "suggestion": "このAgentのすべてのアプリケーションは実行中ですか？",
+        "example": {
+          "apps": {
+            "label": "アプリケーション",
+            "message": "このAgentのすべてのアプリケーションは実行中ですか？"
+          },
+          "edge": {
+            "label": "Edgeを実行",
+            "message": "このAgentにEdgeをインストールしてください。"
+          },
+          "upgrade": {
+            "label": "アップグレード",
+            "message": "このAgentに利用可能なアップグレードはありますか？"
+          }
+        }
+      },
+      "agent-groups": {
+        "title": "Agentグループについて質問",
+        "title-customer": "この顧客のAgentグループについて質問",
+        "line": "Agentをグループ化して、まとめて確認できます。",
+        "suggestion": "オフラインのAgentがあるAgentグループはどれですか？",
+        "example": {
+          "find": {
+            "label": "オフラインのAgent",
+            "message": "オフラインのAgentがあるAgentグループはどれですか？"
+          }
+        }
+      },
+      "agent-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このAgentグループについて質問",
+        "line": "グループ内のAgentをまとめて確認できます。",
+        "suggestion": "このグループのすべてのAgentはオンラインですか？",
+        "example": {
+          "status": {
+            "label": "稼働状況",
+            "message": "このグループのすべてのAgentはオンラインですか？"
+          }
+        }
+      },
+      "agent-applications": {
+        "title": "このAgentのアプリケーションについて質問",
+        "line": "実行中のアプリケーションをインストール、再起動、同期、またはアップグレードできます。",
+        "suggestion": "このAgentのすべてのアプリケーションは実行中ですか？",
+        "example": {
+          "status": {
+            "label": "稼働状況",
+            "message": "このAgentのすべてのアプリケーションは実行中ですか？"
+          },
+          "install": {
+            "label": "インストール",
+            "message": "このAgentにGatewayをインストールしてください。"
+          }
+        }
+      },
+      "agent-application": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアプリケーションについて質問",
+        "line": "そのユニット、ログ、最近の操作。",
+        "suggestion": "このアプリケーションが失敗したのはなぜですか？",
+        "example": {
+          "logs": {
+            "label": "失敗の原因",
+            "message": "このアプリケーションが失敗したのはなぜですか？ログを確認してください。"
+          },
+          "restart": {
+            "label": "再起動",
+            "message": "このアプリケーションを再起動してください。"
+          }
+        }
+      },
+      "agent-events": {
+        "title": "このAgentのイベントについて質問",
+        "line": "Agentが実行した操作とその結果。",
+        "suggestion": "このAgentで失敗した操作はどれですか？",
+        "example": {
+          "failed": {
+            "label": "失敗",
+            "message": "このAgentで失敗した操作はどれですか？その理由は何ですか？"
+          }
+        }
+      },
+      "agent-profiles": {
+        "title": "Agentプロファイルについて質問",
+        "line": "Agentのプロビジョニング方法と、インストールするアプリケーション。",
+        "suggestion": "新しいAgentはどのAgentプロファイルを使用しますか？",
+        "example": {
+          "create": {
+            "label": "プロファイルを追加",
+            "message": "すべての新しいAgentにEdgeをインストールするAgentプロファイルを作成してください。"
+          },
+          "default": {
+            "label": "デフォルト",
+            "message": "新しいAgentはどのAgentプロファイルを使用しますか？"
+          }
+        }
+      },
+      "agent-profile": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このAgentプロファイルについて質問",
+        "line": "アプリケーション、所属するAgent、一括同期。",
+        "suggestion": "このAgentプロファイルのすべてのAgentでアプリケーションを同期してください。",
+        "example": {
+          "apps": {
+            "label": "アプリケーション",
+            "message": "このプロファイルはどのアプリケーションをインストールしますか？"
+          },
+          "bulk": {
+            "label": "すべて同期",
+            "message": "このプロファイルのすべてのAgentでアプリケーションを同期してください。"
+          }
+        }
+      },
+      "agent-app-profiles": {
+        "title": "アプリケーションプロファイルについて質問",
+        "line": "Agent向けの既製のEdge、Gateway、その他のアプリケーション。",
+        "suggestion": "Edgeアプリケーションプロファイルを作成してください。",
+        "example": {
+          "edge": {
+            "label": "Edgeプロファイル",
+            "message": "Edgeアプリケーションプロファイルを作成してください。"
+          },
+          "gateway": {
+            "label": "Gatewayプロファイル",
+            "message": "Gatewayアプリケーションプロファイルを作成してください。"
+          }
+        }
+      },
+      "agent-app-profile": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアプリケーションプロファイルについて質問",
+        "line": "インストールされる内容と、それを使用しているAgentプロファイル。",
+        "suggestion": "このアプリケーションプロファイルは何をインストールしますか？",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "このアプリケーションプロファイルは何をインストールし、どこで使用されていますか？"
+          }
+        }
+      },
+      "agent-bulk-action": {
+        "title": "この一括操作について質問",
+        "line": "各Agentでの進捗。",
+        "suggestion": "この一括操作の進捗状況はどうですか？",
+        "example": {
+          "progress": {
+            "label": "進捗",
+            "message": "この一括操作の進捗状況はどうですか？また、どのAgentで失敗しましたか？"
+          }
+        }
+      },
+      "assets": {
+        "title": "アセットについて質問",
+        "line": "アセットのテレメトリとアラーム、またはそれらを監視するダッシュボード。",
+        "suggestion": "アセット用のダッシュボードを作成してください。",
+        "example": {
+          "find": {
+            "label": "アラームのあるアセットを検索",
+            "message": "アクティブなアラームがあるアセットはどれですか？"
+          },
+          "hierarchy": {
+            "label": "階層を構築",
+            "message": "各建物のアセットを作成し、そのデバイスを配下に配置してください。"
+          }
+        }
+      },
+      "asset": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアセットについて質問",
+        "line": "テレメトリ、アラーム、計算フィールド、またはダッシュボードについて。",
+        "suggestion": "このアセットの状態はどうですか？",
+        "example": {
+          "telemetry": {
+            "label": "最新のテレメトリを表示",
+            "message": "このアセットの最新のテレメトリを表示してください。"
+          },
+          "metric": {
+            "label": "計算フィールドを追加",
+            "message": "このアセットに計算フィールドを追加してください。"
+          },
+          "dashboard": {
+            "label": "ダッシュボードを作成",
+            "message": "このアセットのダッシュボードを作成してください。"
+          }
+        }
+      },
+      "asset-groups": {
+        "title": "アセットグループについて質問",
+        "title-customer": "この顧客のアセットグループについて質問",
+        "line": "グループのアセットをダッシュボードで監視したり、アラームを設定したりできます。",
+        "suggestion": "アセットグループの1つにダッシュボードを作成してください。",
+        "example": {
+          "find": {
+            "label": "アラームのあるグループを検索",
+            "message": "アクティブなアラームがあるアセットを含むアセットグループはどれですか？"
+          }
+        }
+      },
+      "asset-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアセットグループについて質問",
+        "line": "所属するアセット、その状態、またはすべてのアセットに設定する内容について。",
+        "suggestion": "このグループのアセットの状態はどうですか？",
+        "example": {
+          "status": {
+            "label": "グループを確認",
+            "message": "このグループのアセットの状態はどうですか？"
+          }
+        }
+      },
+      "entity-views": {
+        "title": "エンティティビューについて質問",
+        "line": "テレメトリとアラーム、またはそれらを表示するダッシュボード。",
+        "suggestion": "エンティティビュー用のダッシュボードを作成してください。",
+        "example": {
+          "find": {
+            "label": "エンティティビューを一覧表示",
+            "message": "どのエンティティビューがあり、それぞれどのエンティティを表示していますか？"
+          },
+          "create": {
+            "label": "ビューを作成",
+            "message": "デバイスの1つの温度のみを共有するエンティティビューを作成してください。"
+          }
+        }
+      },
+      "entity-view": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このエンティティビューについて質問",
+        "line": "テレメトリと表示対象のエンティティ、またはそのダッシュボード。",
+        "suggestion": "このエンティティビューの最新のテレメトリを表示してください。",
+        "example": {
+          "telemetry": {
+            "label": "最新のテレメトリを表示",
+            "message": "このエンティティビューの最新のテレメトリを表示してください。"
+          },
+          "source": {
+            "label": "対象エンティティを検索",
+            "message": "このエンティティビューはどのエンティティを表示していますか？"
+          }
+        }
+      },
+      "device-profiles": {
+        "title": "デバイスプロファイルについて質問",
+        "line": "プロファイルに属するデバイスのアラームルールと計算フィールド。",
+        "suggestion": "デバイスプロファイルのアラームルールを提案してください。",
+        "example": {
+          "find": {
+            "label": "アラームのないプロファイルを検索",
+            "message": "アラームルールがないデバイスプロファイルはどれですか？"
+          }
+        }
+      },
+      "device-profile": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このデバイスプロファイルについて質問",
+        "line": "所属デバイスのアラームルールと計算フィールド。",
+        "suggestion": "このデバイスプロファイルのアラームルールを設定してください。",
+        "example": {
+          "devices": {
+            "label": "デバイスを一覧表示",
+            "message": "このプロファイルを使用しているデバイスはどれですか？"
+          },
+          "alarm": {
+            "label": "アラームを設定",
+            "message": "このデバイスプロファイルのアラームルールを設定してください。"
+          },
+          "metric": {
+            "label": "計算フィールドを追加",
+            "message": "このデバイスプロファイルに計算フィールドを追加してください。"
+          }
+        }
+      },
+      "asset-profiles": {
+        "title": "アセットプロファイルについて質問",
+        "line": "プロファイルのアセットに対するアラームルールと計算フィールド。",
+        "suggestion": "アセットプロファイルに適したアラームルールを提案してください。",
+        "example": {
+          "find": {
+            "label": "アラームのないプロファイルを検索",
+            "message": "アラームルールが設定されていないアセットプロファイルはどれですか？"
+          },
+          "create": {
+            "label": "プロファイルを作成",
+            "message": "専用のデフォルトダッシュボードを持つ建物用のアセットプロファイルを作成してください。"
+          }
+        }
+      },
+      "asset-profile": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアセットプロファイルについて質問",
+        "line": "このプロファイルのアセットに対するアラームルールと計算フィールド。",
+        "suggestion": "このアセットプロファイルのアラームルールを設定してください。",
+        "example": {
+          "assets": {
+            "label": "アセットを一覧表示",
+            "message": "このプロファイルを使用しているアセットはどれですか？"
+          },
+          "alarm": {
+            "label": "アラームを設定",
+            "message": "このアセットプロファイルのアラームルールを設定してください。"
+          }
+        }
+      },
+      "customers": {
+        "title": "顧客について質問",
+        "line": "顧客とそのユーザーを追加したり、デバイスやダッシュボードを共有したり、機器の状態を確認したりできます。",
+        "suggestion": "顧客bob@acme.comを作成",
+        "example": {
+          "create": {
+            "label": "顧客を追加",
+            "message": "管理者ユーザーbob@acme.comを持つ顧客Acmeを作成してください。"
+          },
+          "find": {
+            "label": "アラームのある顧客を検索",
+            "message": "アクティブなアラームがあるデバイスを持つ顧客はどれですか？"
+          }
+        }
+      },
+      "customer": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この顧客について質問",
+        "line": "ユーザー、閲覧できる内容、デバイスとダッシュボード。",
+        "suggestion": "この顧客にユーザーを追加",
+        "example": {
+          "user": {
+            "label": "ユーザーを追加",
+            "message": "この顧客に読み取り専用ユーザーを追加してください。"
+          },
+          "share": {
+            "label": "ダッシュボードを共有",
+            "message": "ダッシュボードを、表示されているデバイスとともにこの顧客と共有してください。"
+          },
+          "devices": {
+            "label": "デバイスを一覧表示",
+            "message": "この顧客が所有しているデバイスはどれですか？"
+          }
+        }
+      },
+      "customer-groups": {
+        "title": "顧客グループについて質問",
+        "title-customer": "この顧客の顧客グループについて質問",
+        "line": "顧客をグループ化してまとめて管理したり、各グループの内容を確認したりできます。",
+        "suggestion": "どの顧客グループがありますか？",
+        "example": {
+          "create": {
+            "label": "グループを作成",
+            "message": "小売顧客用の顧客グループを作成してください。"
+          }
+        }
+      },
+      "customer-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この顧客グループについて質問",
+        "line": "所属する顧客、またはすべての顧客に対して設定する内容。",
+        "suggestion": "このグループにはどの顧客が含まれていますか？",
+        "example": {
+          "list": {
+            "label": "顧客を一覧表示",
+            "message": "このグループにはどの顧客が含まれていますか？"
+          }
+        }
+      },
+      "users": {
+        "title": "ユーザーについて質問",
+        "line": "ユーザーを追加したり、適切なアクセス権を付与したり、通知を受け取るユーザーを確認したりできます。",
+        "suggestion": "顧客Acmeにユーザーjohn@acme.comを追加",
+        "example": {
+          "invite": {
+            "label": "ユーザーを追加",
+            "message": "テナント管理者ユーザーを追加してください。"
+          },
+          "find": {
+            "label": "アラームの受信者を確認",
+            "message": "アラーム通知を受け取るのはどのユーザーですか？"
+          }
+        }
+      },
+      "user": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このユーザーについて質問",
+        "line": "このユーザーが閲覧・実行できる内容と、受け取る通知。",
+        "suggestion": "このユーザーは何を閲覧・実行できますか？",
+        "example": {
+          "access": {
+            "label": "アクセス権を確認",
+            "message": "このユーザーは何を閲覧・実行できますか？"
+          },
+          "notifications": {
+            "label": "このユーザーに通知",
+            "message": "致命的なアラームが発生したときにこのユーザーに通知してください。"
+          }
+        }
+      },
+      "user-groups": {
+        "title": "ユーザーグループについて質問",
+        "title-customer": "この顧客のユーザーグループについて質問",
+        "line": "グループによってユーザーのロールが決まります。グループを作成したり、各グループで何ができるかを確認したりできます。",
+        "suggestion": "各グループのユーザーは何ができますか？",
+        "example": {
+          "create": {
+            "label": "グループを作成",
+            "message": "デバイスの閲覧とコマンドの送信のみが可能なオペレーターのユーザーグループを作成してください。"
+          }
+        }
+      },
+      "user-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このユーザーグループについて質問",
+        "line": "所属するユーザー、付与されるロール、およびその適用対象。",
+        "suggestion": "このグループのユーザーは何ができますか？",
+        "example": {
+          "access": {
+            "label": "アクセス権を確認",
+            "message": "このグループのユーザーは何ができますか？"
+          },
+          "add": {
+            "label": "ユーザーを追加",
+            "message": "このグループにユーザーを追加してください。"
+          }
+        }
+      },
+      "roles": {
+        "title": "ロールについて質問",
+        "line": "各ロールで許可される操作、またはユーザーに必要な新しいロール。",
+        "suggestion": "どのロールがあり、それぞれ何が許可されていますか？",
+        "example": {
+          "create": {
+            "label": "ロールを作成",
+            "message": "デバイスとダッシュボードを閲覧できるが、何も変更できないロールを作成してください。"
+          },
+          "explain": {
+            "label": "ロールを説明",
+            "message": "どのロールがあり、それぞれ何が許可されていますか？"
+          }
+        }
+      },
+      "role": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このロールについて質問",
+        "line": "許可される操作と、このロールを持つユーザー。",
+        "suggestion": "このロールでは何が許可され、誰が持っていますか？",
+        "example": {
+          "explain": {
+            "label": "このロールを説明",
+            "message": "このロールでは何が許可され、誰が持っていますか？"
+          }
+        }
+      },
+      "iot-hub": {
+        "title": "IoT Hubで既製のものを検索",
+        "line": "ウィジェット、計算フィールド、アラームルール、ルールチェーン、ソリューションテンプレートをワンステップでインストールできます。",
+        "suggestion": "タンクの液位を表示するウィジェットを検索してください。",
+        "example": {
+          "popular": {
+            "label": "人気のアイテム",
+            "message": "IoT Hubで最も人気のあるアイテムは何ですか？"
+          },
+          "alarm": {
+            "label": "既製のアラーム",
+            "message": "バッテリー低下用の既製のアラームルールを見つけて、私のデバイスにインストールしてください。"
+          },
+          "installed": {
+            "label": "インストール済みのもの",
+            "message": "IoT Hubからインストールしたものは何ですか？また、アップデートはありますか？"
+          }
+        }
+      },
+      "rule-chains": {
+        "title": "何を設定しますか？",
+        "line": "アラームルール、計算フィールド、ダッシュボード、通知の設定、またはデバイスの接続。",
+        "suggestion": "致命的なアラームが発生したら通知してください。",
+        "example": {
+          "alarm": {
+            "label": "アラームを設定",
+            "message": "アラームルールの設定を手伝ってください。"
+          },
+          "notify": {
+            "label": "通知を受け取る",
+            "message": "致命的なアラームが発生したら通知してください。"
+          }
+        }
+      },
+      "integrations": {
+        "title": "統合について質問",
+        "line": "統合を介してデバイスを接続します。",
+        "suggestion": "統合を介したデバイスの接続を手伝ってください。",
+        "example": {
+          "connect": {
+            "label": "デバイスを接続",
+            "message": "統合を介したデバイスの接続を手伝ってください。"
+          }
+        }
+      },
+      "integration": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この統合について質問",
+        "line": "これを介してデバイスを接続します。",
+        "suggestion": "この統合を介したデバイスの接続を手伝ってください。",
+        "example": {
+          "connect": {
+            "label": "デバイスを接続",
+            "message": "この統合を介したデバイスの接続を手伝ってください。"
+          }
+        }
+      },
+      "converters": {
+        "title": "コンバーターについて質問",
+        "line": "統合とそのコンバーターを介してデバイスを接続します。",
+        "suggestion": "統合を介したデバイスの接続を手伝ってください。",
+        "example": {
+          "connect": {
+            "label": "デバイスを接続",
+            "message": "統合を介したデバイスの接続を手伝ってください。"
+          }
+        }
+      },
+      "converter": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このコンバーターについて質問",
+        "line": "このコンバーターを使用する統合を介してデバイスを接続します。",
+        "suggestion": "このコンバーターを使用してデバイスを接続するのを手伝ってください。",
+        "example": {
+          "connect": {
+            "label": "デバイスを接続",
+            "message": "このコンバーターを使用してデバイスを接続するのを手伝ってください。"
+          }
+        }
+      },
+      "dashboards": {
+        "title": "ダッシュボードについて質問",
+        "line": "ダッシュボードを検索したり、新しく作成したり、表示内容を変更したりできます。",
+        "suggestion": "自分のデバイスの1つ用にダッシュボードを作成してください",
+        "example": {
+          "build": {
+            "label": "ダッシュボードを作成",
+            "message": "自分のデバイスの1つについて、最新のテレメトリ、チャート、アクティブなアラームを表示するダッシュボードを作成してください。"
+          },
+          "find": {
+            "label": "ダッシュボードを検索",
+            "message": "デバイスのテレメトリを表示しているダッシュボードはどれですか？"
+          }
+        }
+      },
+      "dashboard": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このダッシュボードについて質問",
+        "line": "表示内容、変更点、または新しい内容について質問できます。",
+        "suggestion": "状況はどうですか？"
+      },
+      "devices": {
+        "title": "デバイスについて質問",
+        "line": "デバイスを検索したり、状態を確認したり、新しいデバイスを接続したりできます。",
+        "suggestion": "非アクティブなデバイスはどれですか？",
+        "example": {
+          "inactive": {
+            "label": "非アクティブなデバイスを検索",
+            "message": "非アクティブなデバイスはどれですか？"
+          }
+        }
+      },
+      "device": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このデバイスについて質問",
+        "line": "テレメトリ、アラーム、設定、または次に設定すべき項目について。",
+        "suggestion": "このデバイスの状態はどうですか？",
+        "example": {
+          "telemetry": {
+            "label": "最新のテレメトリを表示",
+            "message": "このデバイスの最新のテレメトリを表示してください。"
+          },
+          "alarm": {
+            "label": "アラームを設定",
+            "message": "このデバイスのアラームルールを設定してください。"
+          },
+          "dashboard": {
+            "label": "ダッシュボードを作成",
+            "message": "このデバイスのダッシュボードを作成してください。"
+          }
+        }
+      },
+      "device-groups": {
+        "title": "デバイスグループについて質問",
+        "title-customer": "この顧客のデバイスグループについて質問",
+        "line": "グループの内容、またはデバイスの整理方法について。",
+        "suggestion": "どのようなデバイスグループがありますか？"
+      },
+      "device-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このデバイスグループについて質問",
+        "line": "グループ内のデバイス、その状態、またはすべてのデバイスに設定すべき項目について。",
+        "suggestion": "このグループのデバイスの状態はどうですか？",
+        "example": {
+          "status": {
+            "label": "グループを確認",
+            "message": "このグループのデバイスの状態はどうですか？"
+          }
+        }
+      },
+      "alarm-rules": {
+        "title": "アラームルールについて質問",
+        "line": "既存のルールを確認したり、不足を見つけたり、新しいルールを追加したりできます。",
+        "suggestion": "私のデバイスを確認して、設定する価値のあるアラームルールを提案してください。"
+      },
+      "alarm-rule": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアラームルールについて質問",
+        "line": "監視対象、発生条件、変更方法について質問できます。",
+        "suggestion": "このアラームルールを説明してください",
+        "example": {
+          "explain": {
+            "label": "このルールを説明",
+            "message": "このアラームルールが何を監視し、いつアラームを発生させるかを説明してください。"
+          }
+        }
+      },
+      "alarms": {
+        "title": "アラームについて質問",
+        "line": "アクティブなアラーム、発生理由、対処方法について質問できます。",
+        "suggestion": "対応が必要なアラームはどれですか？",
+        "example": {
+          "attention": {
+            "label": "対応が必要なもの",
+            "message": "今すぐ対応が必要なアラームはどれですか？"
+          },
+          "triage": {
+            "label": "致命的なアラームを確認",
+            "message": "アクティブな致命的アラームをすべて確認し、その原因を教えてください。"
+          }
+        }
+      },
+      "alarm": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このアラームについて質問",
+        "line": "発生理由、まだ重要かどうか、対処方法について質問できます。",
+        "suggestion": "このアラームはなぜ発生したのですか？",
+        "example": {
+          "explain": {
+            "label": "発生理由",
+            "message": "このアラームはなぜ発生したのですか？問題はまだ続いていますか？"
+          },
+          "acknowledge": {
+            "label": "アラームを確認",
+            "message": "このアラームを確認し、調査中であるとコメントしてください。"
+          }
+        }
+      },
+      "calculated-fields": {
+        "title": "計算フィールドについて質問",
+        "line": "計算内容や、新たに設定する価値のある計算フィールドについて。",
+        "suggestion": "私のデバイスを確認して、設定する価値のある計算フィールドを提案してください。"
+      },
+      "calculated-field": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この計算フィールドについて質問",
+        "line": "計算内容や変更方法について。",
+        "suggestion": "この計算フィールドを説明してください",
+        "example": {
+          "explain": {
+            "label": "このフィールドを説明",
+            "message": "この計算フィールドが何を、どのキーから計算するかを説明してください。"
+          }
+        }
+      },
+      "notifications": {
+        "title": "通知について質問",
+        "line": "誰に、何を、どのように通知するか。",
+        "suggestion": "ThingsBoardで通知がどのように機能するかを説明してください。"
+      },
+      "notification-template": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この通知テンプレートについて質問",
+        "line": "内容、送信先、使用されるタイミングについて。",
+        "suggestion": "このテンプレートが何を送信するかを説明してください。",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "このテンプレートが何を、どの配信方法で送信するかを説明してください。"
+          },
+          "slack": {
+            "label": "Slackを追加",
+            "message": "このテンプレートの通知をSlackにも送信してください。"
+          }
+        }
+      },
+      "notification-rule": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この通知ルールについて質問",
+        "line": "トリガー、通知先、通知方法について。",
+        "suggestion": "このルールはいつトリガーされますか？",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "このルールはいつ発動し、誰に通知されますか？"
+          },
+          "escalate": {
+            "label": "エスカレーションを追加",
+            "message": "アラームが15分以内に確認されない場合のエスカレーションをこのルールに追加してください。"
+          }
+        }
+      },
+      "notification-recipient": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "この受信者グループについて質問",
+        "line": "含まれるメンバーと、このグループに通知するルール。",
+        "suggestion": "これらの受信者に通知するルールはどれですか？",
+        "example": {
+          "rules": {
+            "label": "使用しているルール",
+            "message": "これらの受信者に送信する通知ルールはどれですか？"
+          }
+        }
+      },
+      "dashboard-groups": {
+        "title": "ダッシュボードグループについて質問",
+        "title-customer": "この顧客のダッシュボードグループについて質問",
+        "line": "どのダッシュボードを誰が閲覧できるか、およびその整理方法。",
+        "suggestion": "ダッシュボードグループを顧客と共有してください。",
+        "example": {
+          "share": {
+            "label": "グループを共有",
+            "message": "ダッシュボードグループの1つを読み取り専用で顧客と共有してください。"
+          }
+        }
+      },
+      "dashboard-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このダッシュボードグループについて質問",
+        "line": "含まれるダッシュボードと、それを開けるユーザー。",
+        "suggestion": "このグループのダッシュボードを開けるのは誰ですか？",
+        "example": {
+          "access": {
+            "label": "開けるユーザー",
+            "message": "このグループのダッシュボードを開けるのは誰ですか？"
+          }
+        }
+      },
+      "entity-view-groups": {
+        "title": "エンティティビューグループについて質問",
+        "title-customer": "この顧客のエンティティビューグループについて質問",
+        "line": "公開する内容と公開先。",
+        "suggestion": "どのエンティティビューグループがありますか？"
+      },
+      "entity-view-group": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このエンティティビューグループについて質問",
+        "line": "所属するエンティティビューと、それぞれが公開する内容。",
+        "suggestion": "このグループのエンティティビューは何を表示しますか？",
+        "example": {
+          "list": {
+            "label": "ビューを一覧表示",
+            "message": "このグループのエンティティビューは何を表示しますか？"
+          }
+        }
+      },
+      "customer-hierarchy": {
+        "title": "顧客階層について質問",
+        "line": "どの顧客がどの顧客の配下にあり、それぞれが何を所有しているか。",
+        "suggestion": "顧客はどのように構成されていますか？",
+        "example": {
+          "move": {
+            "label": "顧客を移動",
+            "message": "顧客を別の顧客の配下に移動してください。"
+          }
+        }
+      },
+      "gateways": {
+        "title": "Gatewayについて質問",
+        "line": "Gatewayを介してフィールドデバイスを接続するか、その状態を確認します。",
+        "suggestion": "オフラインになっているGatewayはどれですか？",
+        "example": {
+          "modbus": {
+            "label": "Modbusデバイスを接続",
+            "message": "Gatewayを介してModbusデバイスを接続するのを手伝ってください。"
+          },
+          "status": {
+            "label": "Gatewayを確認",
+            "message": "アクティブなGatewayはどれで、それぞれに何が接続されていますか？"
+          }
+        }
+      },
+      "ota-updates": {
+        "title": "ファームウェア更新について質問",
+        "line": "OTAアップデートの仕組みと展開方法。",
+        "suggestion": "デバイスに新しいファームウェアを展開するにはどうすればよいですか？",
+        "example": {
+          "rollout": {
+            "label": "展開ステータス",
+            "message": "最新のファームウェア展開の進捗はどうですか？"
+          },
+          "add": {
+            "label": "OTAパッケージを追加",
+            "message": "デバイスプロファイルの1つに、URLからファームウェアを追加してください。"
+          }
+        }
+      },
+      "white-labeling": {
+        "title": "ホワイトラベルについて質問",
+        "line": "プラットフォーム全体で使う独自のロゴ、色、タイトル。",
+        "suggestion": "プラットフォームのロゴと色を変更するにはどうすればよいですか？",
+        "example": {
+          "brand": {
+            "label": "自社ブランドを適用",
+            "message": "当社のブランドカラー#0f7b6cとタイトル「Acme IoT」を使用してください。"
+          }
+        }
+      },
+      "login-white-labeling": {
+        "title": "ログインページについて質問",
+        "line": "ログインページの外観、ドメイン、サインイン前にユーザーに表示される内容。",
+        "suggestion": "ログインページを独自の外観にするにはどうすればよいですか？",
+        "example": {
+          "match": {
+            "label": "プラットフォームに合わせる",
+            "message": "ログインページにプラットフォームと同じ色とロゴを適用してください。"
+          }
+        }
+      },
+      "mail-templates": {
+        "title": "メールテンプレートについて質問",
+        "line": "アクティベーションやパスワードリセットなど、プラットフォームが送信するメール。",
+        "suggestion": "ここではどのメールを変更できますか？",
+        "example": {
+          "name": {
+            "label": "自社名を使用",
+            "message": "すべてのメールで、ThingsBoardの代わりに当社名「Acme IoT」を使用してください。"
+          },
+          "activation": {
+            "label": "より親しみやすいアクティベーションメール",
+            "message": "アクティベーションメールを当社のブランドカラー#0f7b6cで、より短く親しみやすくしてください。"
+          }
+        }
+      },
+      "custom-translation": {
+        "title": "カスタム翻訳について質問",
+        "line": "プラットフォームで使う独自の表現と言語。",
+        "suggestion": "UIのラベルを1つの言語だけで変更するにはどうすればよいですか？",
+        "example": {
+          "rename": {
+            "label": "用語を変更",
+            "message": "メニューとページタイトルで、デバイスを「マシン」と表示してください。"
+          },
+          "find": {
+            "label": "何を変更しましたか？",
+            "message": "これまでにカスタマイズしたテキストはどれですか？"
+          }
+        }
+      },
+      "custom-menu": {
+        "title": "カスタムメニューについて質問",
+        "line": "ユーザーに表示されるメニュー項目とその表示場所。",
+        "suggestion": "顧客のユーザーに対してメニュー項目を非表示にするにはどうすればよいですか？",
+        "example": {
+          "simple": {
+            "label": "顧客向けのシンプルなメニュー",
+            "message": "顧客ユーザー向けに、ホーム、ダッシュボード、アラームのみを含むメニューを作成してください。"
+          },
+          "link": {
+            "label": "ヘルプリンクを追加",
+            "message": "メニューの末尾にhttps://docs.example.comへのヘルプリンクを追加してください。"
+          }
+        }
+      },
+      "images": {
+        "title": "画像について質問",
+        "line": "ダッシュボード、ウィジェット、ホワイトラベル用の画像。",
+        "suggestion": "画像をダッシュボードの背景として使用するにはどうすればよいですか？",
+        "example": {
+          "icon": {
+            "label": "アイコンを描画",
+            "message": "シンプルなポンプのアイコンを描画して、画像に追加してください。"
+          }
+        }
+      },
+      "javascript-library": {
+        "title": "JavaScriptライブラリについて質問",
+        "line": "ウィジェットとアクションで共有するJavaScriptモジュール。",
+        "suggestion": "ウィジェットでJavaScriptモジュールを使用するにはどうすればよいですか？",
+        "example": {
+          "module": {
+            "label": "モジュールを作成",
+            "message": "単位変換ヘルパーを含むJavaScriptモジュールを作成してください。"
+          }
+        }
+      },
+      "resources-library": {
+        "title": "リソースライブラリについて質問",
+        "line": "プラットフォームが使用するファイル（LwM2Mモデルなど）。",
+        "suggestion": "リソースライブラリには何を保存できますか？"
+      },
+      "two-factor-auth": {
+        "title": "二要素認証について質問",
+        "line": "ユーザーが使用できる認証方法とその設定方法。",
+        "suggestion": "ユーザーに二要素認証を必須にするにはどうすればよいですか？",
+        "example": {
+          "review": {
+            "label": "2FAを確認",
+            "message": "どの二要素認証方式が許可されていますか？また、必須になっているユーザーはいますか？"
+          },
+          "methods": {
+            "label": "認証アプリとバックアップコードを許可",
+            "message": "ユーザーが認証アプリまたはバックアップコードでのみ認証できるようにしてください。"
+          },
+          "enforce": {
+            "label": "管理者に必須化",
+            "message": "テナント管理者に二要素認証を必須にするにはどうすればよいですか？"
+          }
+        }
+      },
+      "oauth2-domains": {
+        "title": "OAuth 2.0ドメインについて質問",
+        "line": "外部プロバイダーを通じてユーザーをサインインさせるドメイン。",
+        "suggestion": "自分のドメインでユーザーがGoogleでサインインできるようにするにはどうすればよいですか？",
+        "example": {
+          "missing": {
+            "label": "ボタンが表示されない",
+            "message": "ログインページに「Googleでサインイン」ボタンが表示されないのはなぜですか？"
+          },
+          "hide": {
+            "label": "サインインボタンを非表示",
+            "message": "当社のドメインでGitHubのサインインボタンを非表示にしてください。"
+          }
+        }
+      },
+      "oauth2-clients": {
+        "title": "OAuth 2.0クライアントについて質問",
+        "line": "ユーザーがサインインに使用する外部IDプロバイダー。",
+        "suggestion": "Microsoft Entra IDでのサインインを設定するにはどうすればよいですか？",
+        "example": {
+          "review": {
+            "label": "OAuth 2.0クライアントを確認",
+            "message": "どのOAuth 2.0クライアントがありますか？また、それらを通じてアカウントを取得するのは誰ですか？"
+          }
+        }
+      },
+      "self-registration": {
+        "title": "セルフ登録について質問",
+        "line": "新規ユーザーが自分でサインアップできるようにし、付与する内容を選択します。",
+        "suggestion": "顧客が自分でサインアップできるようにするにはどうすればよいですか？",
+        "example": {
+          "review": {
+            "label": "サインアップは安全ですか？",
+            "message": "セルフ登録の設定を確認してください: 有効になっていますか？また、新規ユーザーには何が付与されますか？"
+          }
+        }
+      },
+      "secrets": {
+        "title": "シークレットについて質問",
+        "line": "ルールチェーン、統合、設定に認証情報を直接記述しないようにします。",
+        "suggestion": "ルールノードでシークレットを使用するにはどうすればよいですか？",
+        "example": {
+          "create": {
+            "label": "シークレットを保存",
+            "message": "APIキーをシークレットとして保存してください。"
+          }
+        }
+      },
+      "audit-logs": {
+        "title": "監査ログについて質問",
+        "line": "誰が、いつ、何を変更したか。",
+        "suggestion": "監査ログには何が記録されますか？",
+        "example": {
+          "changes": {
+            "label": "最近の変更",
+            "message": "過去24時間に何が変更され、誰が変更しましたか？"
+          },
+          "logins": {
+            "label": "最近のサインイン",
+            "message": "今日サインインしたのは誰ですか？"
+          }
+        }
+      },
+      "version-control": {
+        "title": "バージョン管理について質問",
+        "line": "エンティティをGitで管理し、以前のバージョンを復元します。",
+        "suggestion": "ダッシュボードをGitに保存するにはどうすればよいですか？",
+        "example": {
+          "save": {
+            "label": "バージョンを保存",
+            "message": "すべてのダッシュボードのバージョンを保存してください。"
+          },
+          "history": {
+            "label": "最近のバージョン",
+            "message": "今週はどのバージョンが保存され、誰が保存しましたか？"
+          }
+        }
+      },
+      "task-manager": {
+        "title": "タスクマネージャーについて質問",
+        "line": "再処理などの長時間実行されるタスクと、その結果。",
+        "suggestion": "タスクマネージャーには何が表示されますか？",
+        "example": {
+          "failed": {
+            "label": "失敗したタスク",
+            "message": "最近失敗したタスクはどれで、その理由は何ですか？"
+          }
+        }
+      },
+      "report-templates": {
+        "title": "レポートテンプレートについて質問",
+        "line": "PDFやCSVのレポートを設計したり、既存のレポートを変更したりできます。",
+        "suggestion": "デバイスの週次PDFレポートを作成してください。",
+        "example": {
+          "fleet": {
+            "label": "週次フリートレポート",
+            "message": "デバイスの週次PDFレポートを作成してください: 前週の主な測定値のグラフ、最新の値の表、および致命的なアラームを含めてください。"
+          },
+          "export": {
+            "label": "データエクスポート",
+            "message": "デバイスの昨日のテレメトリを、1時間ごとに1行ずつCSVでエクスポートしてください。"
+          }
+        }
+      },
+      "report-template-new": {
+        "title": "このレポートを設計",
+        "title-unnamed": "このレポートを設計",
+        "line": "表示する内容、対象のデバイスと期間、送信頻度を指定してください。",
+        "suggestion": "デバイスの週次PDFレポートを作成してください。"
+      },
+      "scada-symbols": {
+        "title": "SCADAシンボルについて質問",
+        "line": "プロセス画面に適したシンボルを探したり、シンボルの仕組みを確認したりできます。",
+        "suggestion": "ポンプを表すシンボルはどれですか？",
+        "example": {
+          "find": {
+            "label": "ポンプを検索",
+            "message": "ポンプを表すHPシンボルはどれですか？また、それぞれのサイズはどのくらいですか？"
+          },
+          "connectors": {
+            "label": "パイプの接続",
+            "message": "パイプとコネクターを継ぎ目が見えないように接続するにはどうすればよいですか？"
+          }
+        }
+      },
+      "scada-symbol": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このシンボルについて質問",
+        "line": "表示内容、クリック時の動作、読み取る値について確認できます。",
+        "suggestion": "このシンボルは何を表示していますか？",
+        "example": {
+          "explain": {
+            "label": "説明",
+            "message": "このシンボルが何を表示し、クリックしたときに何が起こるかを説明してください。"
+          },
+          "values": {
+            "label": "このシンボルの値",
+            "message": "このシンボルはデフォルトでどの値を、どこから読み取りますか？"
+          }
+        }
+      },
+      "widget-types": {
+        "title": "ウィジェットについて質問",
+        "line": "標準ウィジェットでは表示できない内容のカスタムウィジェットを作成したり、独自のウィジェットを変更したりできます。",
+        "suggestion": "タンクの液位を表示するウィジェットを作成してください。",
+        "example": {
+          "tank": {
+            "label": "タンク液位ウィジェット",
+            "message": "タンクの充填レベルをパーセンテージ付きの縦型タンクとして表示し、10%未満では赤色にするウィジェットを作成してください。"
+          },
+          "heatmap": {
+            "label": "週間ヒートマップ",
+            "message": "キーを時間帯と曜日別のヒートマップとして表示するチャートウィジェットを作成してください。"
+          }
+        }
+      },
+      "widget-type": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このウィジェットについて質問",
+        "line": "機能、変更すべき点、動作しない原因について質問できます。",
+        "suggestion": "このウィジェットのエラーをチェックしてください。"
+      },
+      "widget-type-new": {
+        "title": "このウィジェットを作成",
+        "title-unnamed": "このウィジェットを作成",
+        "line": "表示する内容や動作を伝えると、AIアシスタントがコードを作成し、プレビューで確認します。",
+        "suggestion": "タンクの液位を表示するウィジェットを作成してください。"
+      },
+      "widgets-bundles": {
+        "title": "ウィジェットバンドルについて質問",
+        "line": "ウィジェットをバンドルにまとめて、ウィジェット追加ダイアログで使用できます。",
+        "suggestion": "カスタムウィジェット用のバンドルを作成してください。",
+        "example": {
+          "custom": {
+            "label": "ウィジェットをバンドルにまとめる",
+            "message": "カスタムウィジェット用のバンドルを作成し、すべてのカスタムウィジェットを追加してください。"
+          }
+        }
+      },
+      "widgets-bundle": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このウィジェットバンドルについて質問",
+        "line": "含まれるウィジェット、その順序、追加するものについて。",
+        "suggestion": "カスタムウィジェットをこのバンドルに追加してください。",
+        "example": {
+          "add": {
+            "label": "ウィジェットを追加",
+            "message": "カスタムウィジェットをこのバンドルに追加してください。"
+          },
+          "order": {
+            "label": "ウィジェットを並べ替え",
+            "message": "このバンドル内のウィジェットを名前順に並べ替えてください。"
+          }
+        }
+      },
+      "report-template": {
+        "title": "{{name}}について質問",
+        "title-unnamed": "このレポートテンプレートについて質問",
+        "line": "内容、変更点、追加するものについて。",
+        "suggestion": "このレポートは送信できる状態ですか？"
+      },
+      "scheduled-reports": {
+        "title": "スケジュール設定されたレポートについて質問",
+        "line": "毎日、毎週、毎月のスケジュールで、必要な人にレポートを送信します。",
+        "suggestion": "毎週月曜日に週次レポートを運用チームに送信してください。",
+        "example": {
+          "weekly": {
+            "label": "毎週月曜日の週次レポート",
+            "message": "毎週月曜日の07:00にレポートテンプレートのいずれかからレポートを生成し、私に送信してください。"
+          },
+          "next": {
+            "label": "次に送信されるのは？",
+            "message": "スケジュール設定されているレポートはどれですか？次回の実行はいつで、誰が受け取りますか？"
+          }
+        }
+      },
+      "reports": {
+        "title": "レポートについて質問",
+        "line": "これまでに生成されたレポートを検索、取得、整理するか、今すぐ生成します。",
+        "suggestion": "最新のレポートを表示してください。",
+        "example": {
+          "latest": {
+            "label": "最新のレポート",
+            "message": "最新の生成済みレポートをチャットに表示してください。"
+          },
+          "now": {
+            "label": "今すぐ生成",
+            "message": "テンプレートのいずれかから今すぐレポートを生成し、ここに保存してください。"
+          }
+        }
+      },
+      "scheduler": {
+        "title": "スケジューラーについて質問",
+        "line": "スケジュールに従ってアクションを実行します: 属性の更新、コマンドの送信、ファームウェアの展開。",
+        "suggestion": "毎晩デバイスにコマンドを送信するにはどうすればよいですか？",
+        "example": {
+          "night": {
+            "label": "平日のナイトモード",
+            "message": "平日の毎日22:00に、デバイスの共有属性「mode」を「night」に設定してください。"
+          },
+          "week": {
+            "label": "今週の実行予定は？",
+            "message": "今後7日間に実行されるスケジューラーイベントはどれで、いつ実行されますか？"
+          }
+        }
+      },
+      "home-settings": {
+        "title": "ホームページについて質問",
+        "line": "ユーザーに最初に表示されるダッシュボード。",
+        "suggestion": "ダッシュボードをユーザーのホームページとして設定するにはどうすればよいですか？",
+        "example": {
+          "set": {
+            "label": "ホームページを設定",
+            "message": "自分のダッシュボードの1つを全ユーザーのホームページに設定してください。"
+          }
+        }
+      },
+      "mail-server-settings": {
+        "title": "メールサーバーについて質問",
+        "line": "プラットフォームがお使いのサーバー経由でメールを送信する方法。",
+        "suggestion": "自分のメールサーバー経由でメールを送信するように設定してください。",
+        "example": {
+          "setup": {
+            "label": "メールを設定",
+            "message": "自分のメールサーバー経由でメールを送信するように設定してください。"
+          },
+          "check": {
+            "label": "メールは動作していますか？",
+            "message": "どのメールサーバー経由でメールを送信していて、正常に動作していますか？テストメールを送信してください。"
+          }
+        }
+      },
+      "notification-settings": {
+        "title": "通知の配信について質問",
+        "line": "通知手段としてのSlack、SMS、Microsoft Teams、モバイルアプリケーション。",
+        "suggestion": "Slackを接続して、そこで通知を受け取れるようにしてください。",
+        "example": {
+          "slack": {
+            "label": "Slackを接続",
+            "message": "Slackを接続して、そこで通知を受け取れるようにしてください。"
+          },
+          "sms": {
+            "label": "SMSを設定",
+            "message": "通知のSMS配信を設定してください。"
+          }
+        }
+      },
+      "repository-settings": {
+        "title": "Gitリポジトリについて質問",
+        "line": "バージョン管理でエンティティを保存する場所です。",
+        "suggestion": "GitHubリポジトリを接続するにはどうすればよいですか？",
+        "example": {
+          "connect": {
+            "label": "GitHubを接続",
+            "message": "バージョン管理用にGitHubリポジトリを接続してください。"
+          }
+        }
+      },
+      "auto-commit-settings": {
+        "title": "自動コミットについて質問",
+        "line": "変更されるたびにGitに保存されるエンティティです。",
+        "suggestion": "自動コミットはどのように機能しますか？",
+        "example": {
+          "devices": {
+            "label": "デバイスを自動コミット",
+            "message": "デバイスのすべての変更を自動的にGitにコミットしてください。"
+          }
+        }
+      },
+      "ai-models": {
+        "title": "AIモデルについて質問",
+        "line": "ルールノードやその他の機能が使用するモデルです。",
+        "suggestion": "OpenAIモデルを追加するにはどうすればよいですか？",
+        "example": {
+          "add": {
+            "label": "モデルを追加",
+            "message": "ルールチェーン用にOpenAIモデルを追加してください。"
+          }
+        }
+      },
+      "api-usage": {
+        "title": "API使用状況について質問",
+        "line": "制限に対するテナントの使用量です。",
+        "suggestion": "これらのAPI使用状況の数値はどういう意味ですか？",
+        "example": {
+          "limits": {
+            "label": "制限を確認",
+            "message": "今月、上限に近づいている制限はありますか？"
+          }
+        }
+      },
+      "mobile-bundles": {
+        "title": "モバイルバンドルについて質問",
+        "line": "モバイルアプリケーションのレイアウト、サインイン、ブランディングです。",
+        "suggestion": "顧客向けのモバイルアプリケーションを設定するにはどうすればよいですか？",
+        "example": {
+          "dashboard": {
+            "label": "アプリケーションにダッシュボードを追加",
+            "message": "私のダッシュボードの1つを、モバイルアプリケーションのメニューの「ホーム」の直後に追加してください。"
+          },
+          "review": {
+            "label": "ユーザーには何が表示されますか？",
+            "message": "当社のモバイルアプリケーションのメニューにはどのページが表示されますか？"
+          }
+        }
+      },
+      "mobile-apps": {
+        "title": "モバイルアプリケーションについて質問",
+        "line": "プラットフォームに接続するAndroidおよびiOSアプリケーション。",
+        "suggestion": "独自のモバイルアプリケーションを接続するにはどうすればよいですか？",
+        "example": {
+          "release": {
+            "label": "新しいリリース",
+            "message": "当社のアプリケーションのバージョン1.4.0をリリースしました。1.2.0未満を使用しているすべてのユーザーに更新を必須にしてください。"
+          },
+          "register": {
+            "label": "アプリケーションを登録",
+            "message": "当社のAndroidアプリケーションcom.acme.iotを登録してください。"
+          }
+        }
+      },
+      "account-profile": {
+        "title": "プロフィールについて質問",
+        "line": "名前、言語、単位、および最初に表示されるダッシュボード。",
+        "suggestion": "温度を華氏で表示",
+        "example": {
+          "home": {
+            "label": "ダッシュボードから開始",
+            "message": "サインインした直後に私のメインダッシュボードを開いてください。"
+          },
+          "units": {
+            "label": "単位を切り替え",
+            "message": "単位をヤード・ポンド法に切り替えてください。"
+          }
+        }
+      },
+      "account-security": {
+        "title": "アカウントのセキュリティについて質問",
+        "line": "二要素認証の方法、APIキー、パスワード。",
+        "suggestion": "認証アプリを設定するにはどうすればよいですか？",
+        "example": {
+          "review": {
+            "label": "セキュリティを確認",
+            "message": "私のアカウントはどのように保護されていますか？また、何を改善すべきですか？"
+          },
+          "keys": {
+            "label": "APIキーを確認",
+            "message": "どのAPIキーがありますか？また、未使用または期限切れのものはありますか？"
+          }
+        }
+      },
+      "account-notifications": {
+        "title": "通知について質問",
+        "line": "どの通知をどこで受け取るか。",
+        "suggestion": "デバイスのアクティビティに関するメールの送信を停止してください",
+        "example": {
+          "quiet": {
+            "label": "メールを減らす",
+            "message": "アラームについてのみメールで通知し、それ以外はすべてベルに表示してください。"
+          },
+          "review": {
+            "label": "何を受け取っていますか？",
+            "message": "どの通知をどの方法で受け取っていますか？"
+          }
+        }
+      },
+      "mobile-qr-code": {
+        "title": "モバイルQRコードについて質問",
+        "line": "お使いのプラットフォームのモバイルアプリケーションを開くQRコード。",
+        "suggestion": "ユーザーはQRコードでどのようにサインインしますか？",
+        "example": {
+          "home": {
+            "label": "ホームに表示",
+            "message": "モバイルアプリケーションのQRコードを、ラベル「アプリケーションを入手」付きでホームページに表示してください。"
+          }
+        }
+      },
+      "trendz": {
+        "title": "Trendz Analyticsについて質問",
+        "line": "データの分析、予測、異常検知。",
+        "suggestion": "Trendzは私のデータで何ができますか？"
+      }
+    },
+    "artifact": {
+      "close": "パネルを閉じる（Esc）",
+      "resize": "パネルのサイズを変更",
+      "resize-hint": "ドラッグでサイズを変更、ダブルクリックでリセット"
+    },
+    "plan": {
+      "title": "計画",
+      "steps": "{ count, plural, =1 {1 ステップ} other {# ステップ} }",
+      "done-of": "{{count}}件中{{done}}件",
+      "folded": "計画、{{count}}件中{{done}}件完了",
+      "replaced": "{{count}}ステップ中{{done}}ステップの完了後、計画は以下のものに置き換えられました",
+      "change": "計画を変更",
+      "change-ask": "計画を変更してください。",
+      "you": "あなた",
+      "needs": {
+        "device": "デバイスが必要です。",
+        "account": "アカウントが必要です。",
+        "computer": "コンピューターが必要です。",
+        "phone": "スマートフォンが必要です。"
+      },
+      "run": "実行",
+      "run-step-by-step": "ステップごとに実行",
+      "run-auto": "自動承認で実行",
+      "run-tip": "変更ごとにあなたの承認を待ちます",
+      "run-auto-tip": "停止は引き続き可能です",
+      "run-prompt": "計画を実行してください。",
+      "leave-out": "ステップ{{number}}を除外してください: {{text}}"
+    },
+    "dock": {
+      "hand-label": "ユーザー操作",
+      "plan-label": "計画",
+      "to-hand": "チャットにユーザー操作を表示",
+      "to-plan": "チャットに計画を表示"
+    },
+    "offer": {
+      "label": "自動承認の提案",
+      "text": "この実行の残りは、ステップごとにあなたの承認を待ちます。最後まで実行しますか？すべての操作は引き続きここに表示され、「停止」で実行を中止できます。",
+      "approve-rest": "残りを自動承認",
+      "keep-asking": "引き続き確認"
+    },
+    "list": {
+      "pair": "{{first}}と{{second}}",
+      "more": "{{first}}、{{rest}}"
+    },
+    "part": {
+      "html": "HTML",
+      "css": "CSS",
+      "js": "JavaScript",
+      "resources": "リソース",
+      "settingsForm": "設定フォーム",
+      "dataKeySettingsForm": "データキー設定フォーム",
+      "latestDataKeySettingsForm": "最新のデータキー設定フォーム",
+      "defaultConfig": "デフォルト設定",
+      "svg": "SVG",
+      "metadata": "メタデータ",
+      "functions": "関数",
+      "behavior": "動作",
+      "properties": "プロパティ"
+    },
+    "part-title": {
+      "html": "HTML",
+      "css": "CSS",
+      "js": "JavaScript",
+      "resources": "リソース",
+      "settingsForm": "設定フォーム",
+      "dataKeySettingsForm": "データキー設定フォーム",
+      "latestDataKeySettingsForm": "最新のデータキー設定フォーム",
+      "defaultConfig": "デフォルト設定",
+      "svg": "SVG",
+      "metadata": "メタデータ",
+      "functions": "関数",
+      "behavior": "動作",
+      "properties": "プロパティ"
+    },
+    "duration": {
+      "seconds": "{{seconds}}秒",
+      "minutes": "{{minutes}}分",
+      "minutes-seconds": "{{minutes}}分{{seconds}}秒"
+    }
   },
   "alarm": {
     "alarm": "アラーム",
@@ -966,6 +5247,7 @@
     "delete": "アセットを削除",
     "asset-public": "アセットは公開されています",
     "asset-type": "アセットタイプ",
+    "asset-filter-title": "アセットフィルター",
     "asset-type-required": "アセットタイプは必須です。",
     "select-asset-type": "アセットタイプを選択",
     "enter-asset-type": "アセットプロファイルを入力",
@@ -2354,6 +6636,7 @@
   "dashboard": {
     "ai-assistant-initial-prompt-placeholder": "設定したい内容を説明してください...",
     "ai-assistant-example-monitor-device-label": "デバイスを監視",
+    "ai-assistant-suggestion": "状況はどうですか？",
     "ai-assistant-example-monitor-device-message": "デバイスは ... です。このダッシュボードをこのデバイスの単一ステートのビューとして設定し、上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
     "ai-assistant-example-monitor-fleet-label": "デバイス群を監視",
     "ai-assistant-example-monitor-fleet-message": "デバイスタイプは ... です。このダッシュボードをそのタイプ用に2つのステートで設定してください。概要ステートには、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置します。デバイスを選択すると詳細ステートが開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示します。",
@@ -2503,6 +6786,7 @@
     "display-dashboard-export": "エクスポートを表示",
     "display-update-dashboard-image": "ダッシュボード画像の更新を表示",
     "display-configure-with-ai": "「AI で構成」ボタンを表示",
+    "ai-assistant-title": "このダッシュボードについて質問",
     "dashboard-logo-settings": "ダッシュボードロゴ設定",
     "display-dashboard-logo": "ダッシュボード全画面モードでロゴを表示",
     "dashboard-logo-image": "ダッシュボードロゴ画像",
@@ -2678,6 +6962,7 @@
   "device": {
     "ai-assistant-initial-prompt-placeholder": "設定したい内容を説明してください...",
     "ai-assistant-example-connect-label": "デバイスを接続",
+    "ai-assistant-suggestion": "非アクティブなデバイスはどれですか？",
     "ai-assistant-example-connect-message": "デバイスの1つをプラットフォームに接続し、実際のテレメトリを送信し始められるように手伝ってください。",
     "all": "すべて",
     "all-devices": "すべてのデバイス",
@@ -3326,6 +7611,7 @@
       "bootstrap-server": "ブートストラップサーバー",
       "lwm2m-server": "LwM2Mサーバー",
       "include-bootstrap-server": "ブートストラップサーバーの更新を含める",
+      "transport-run-without-bootstrap-server": "LwM2Mトランスポートがブートストラップサーバーなしで実行されました",
       "bootstrap-update-title": "ブートストラップサーバーはすでに設定されています。更新を除外してもよろしいですか？",
       "bootstrap-update-text": "注意: 確認後、ブートストラップサーバーの設定データは復元できなくなります。",
       "server-host": "ホスト",
@@ -3504,6 +7790,7 @@
     "sync": "Edge を同期",
     "edge-required": "Edge は必須です",
     "edge-type": "Edge タイプ",
+    "edge-filter-title": "Edgeフィルター",
     "edge-type-required": "Edge タイプは必須です。",
     "event-action": "イベントアクション",
     "entity-id": "エンティティ ID",
@@ -3727,6 +8014,8 @@
     "copy-profile-id": "プロファイルIDをコピー",
     "profile-id-copied-message": "プロファイルIDがクリップボードにコピーされました。",
     "app-profile-wizard-title": "アプリケーションプロファイルを作成",
+    "app-no-templates": "このアプリケーションタイプで利用可能なテンプレートはありません。",
+    "app-type-unavailable": "利用可能なテンプレートまたはアプリケーションプロファイルはありません",
     "app-profile-wizard-edit-title": "アプリケーションプロファイルを更新",
     "app-update-current-config": "現在のアプリケーション設定",
     "app-update-future-config": "適用予定のアプリケーション設定",
@@ -4842,6 +9131,7 @@
     "unassign-entity-views-title": "{ count, plural, =1 {1 件のエンティティビュー} other {# 件のエンティティビュー} } の割り当てを解除してもよろしいですか？",
     "unassign-entity-views-text": "確認後、選択したすべてのエンティティビューの割り当てが解除され、顧客はアクセスできなくなります。",
     "entity-view-type": "エンティティビュータイプ",
+    "entity-view-filter-title": "エンティティビューフィルター",
     "entity-view-type-required": "エンティティビュータイプは必須です。",
     "select-entity-view-type": "エンティティビュータイプを選択",
     "enter-entity-view-type": "エンティティビュータイプを入力",
@@ -5292,6 +9582,414 @@
     "show-help": "ヘルプを表示"
   },
   "home": {
+    "iot-hub": {
+      "search": "IoT Hubを検索",
+      "open-results": "IoT Hubで結果を開く",
+      "all-devices": "全{{count}}台のデバイス",
+      "also": "IoT Hubのその他の項目",
+      "unavailable": "現在IoT Hubは利用できません。",
+      "templates": "ソリューションテンプレート",
+      "device-library": "デバイスライブラリ",
+      "widgets": "ウィジェット",
+      "calculated-fields": "計算フィールド",
+      "alarm-rules": "アラームルール",
+      "rule-chains": "ルールチェーン"
+    },
+    "status": {
+      "critical-alarms": "{ count, plural, =1 {1 件の致命的なアラーム} other {# 件の致命的なアラーム} }",
+      "active-alarms": "{ count, plural, =1 {1 件のアクティブなアラーム、致命的なものなし} other {# 件のアクティブなアラーム、致命的なものなし} }",
+      "no-alarms": "アクティブなアラームはありません",
+      "inactive-devices": "{ count, plural, =1 {1 台のデバイスが非アクティブ} other {# 台のデバイスが非アクティブ} }",
+      "device-active": "デバイスがアクティブ",
+      "all-devices-active": "全{{count}}台のデバイスがアクティブ",
+      "nothing-assigned": "割り当てられたデバイスやダッシュボードはまだありません",
+      "system-ok": "CPU、RAM、ディスクの使用率は75%未満",
+      "system-high": "{{name}}が{{value}}%",
+      "system-high-on": "{{service}}で{{name}}が{{value}}%",
+      "system-high-services": "{{count}}個のサービスで{{name}}が{{value}}%",
+      "license-near": "ライセンス: {{items}}",
+      "license-devices": "デバイス{{percent}}%",
+      "license-assets": "アセット{{percent}}%",
+      "license-ai-credits": "AIクレジット{{percent}}%",
+      "no-tenants": "テナントはまだありません",
+      "features-off": "{ count, plural, =1 {1 件の機能が未設定} other {# 件の機能が未設定} }"
+    },
+    "greeting": {
+      "morning": "おはようございます",
+      "afternoon": "こんにちは",
+      "evening": "こんばんは",
+      "morning-name": "おはようございます、{{name}}さん",
+      "afternoon-name": "こんにちは、{{name}}さん",
+      "evening-name": "こんばんは、{{name}}さん"
+    },
+    "cards": {
+      "iot-hub": "IoT Hub",
+      "alarms": "アラーム",
+      "dashboards": "ダッシュボード",
+      "devices": "デバイス",
+      "activity": "アクティビティ",
+      "get-started": "はじめに",
+      "notifications": "通知",
+      "quick-links": "クイックリンク",
+      "usage": "使用状況",
+      "mobile-app": "モバイルアプリ",
+      "product-release": "製品リリース",
+      "system-status": "システム",
+      "license": "ライセンス",
+      "install-items": "インスタンス"
+    },
+    "alarms": {
+      "whose": "表示するアラーム",
+      "all": "すべて",
+      "mine": "自分",
+      "add-rule": "アラームルールを追加",
+      "no-rules": "アラームルールはまだありません。ルールを追加すると、ここにアラームが表示されます。",
+      "how-rules-work": "アラームルールの仕組み",
+      "no-alarms-yet": "アラームはまだありません",
+      "view-cleared": "クリア済みを表示",
+      "show-only": "{{severity}}のみ表示",
+      "show-every": "すべての重大度を表示",
+      "severity": "重大度",
+      "type": "タイプ",
+      "originator": "発生元",
+      "started": "開始",
+      "started-at": "{{time}}に開始",
+      "assignee": "担当者",
+      "ack": "確認",
+      "sort-severity": "重大度で並べ替え",
+      "sort-started": "開始時刻で並べ替え",
+      "assigned-you": "自分に割り当て済み",
+      "assigned-to": "{{name}}に割り当て済み",
+      "not-assigned": "未割り当て",
+      "assign-me": "自分に割り当て",
+      "acknowledge": "確認",
+      "acknowledged-tip": "確認済み",
+      "not-acknowledged": "未確認",
+      "open-details": "詳細を開く",
+      "clear": "クリア",
+      "clear-title": "{{name}}をクリアしますか？",
+      "clear-text": "アラームはアクティブな一覧から外れます。後で確認するには、アラームを「クリア済み」でフィルターしてください。",
+      "actions": "アラームのアクション",
+      "name": "{{originator}}の{{type}}",
+      "acknowledged": "{{name}}が確認されました",
+      "assigned": "{{name}}があなたに割り当てられました",
+      "cleared": "{{name}}がクリアされました",
+      "none-active": "アクティブなアラームはありません。",
+      "none-mine": "自分に割り当てられたアラームはありません。",
+      "none-severity": "{{severity}}のアラームはありません。",
+      "none-severity-mine": "自分に割り当てられた{{severity}}のアラームはありません。"
+    },
+    "dashboards": {
+      "view": "ダッシュボードビュー",
+      "last-viewed": "最近表示",
+      "starred": "お気に入り",
+      "add": "ダッシュボードを追加",
+      "name": "名前",
+      "star": "{{title}}をお気に入りに追加",
+      "unstar": "{{title}}をお気に入りから削除",
+      "star-tip": "お気に入りに追加",
+      "unstar-tip": "お気に入りから削除",
+      "none": "ダッシュボードはまだありません。ダッシュボードを追加すると、ここから開けます。",
+      "none-assigned": "割り当てられたダッシュボードはまだありません",
+      "from-template": "テンプレートから開始",
+      "how-to": "ダッシュボードの作成方法",
+      "none-viewed": "表示したダッシュボードはまだありません。",
+      "none-starred": "お気に入りのダッシュボードはまだありません。",
+      "star-a-dashboard": "ダッシュボードをお気に入りに追加",
+      "all-starred": "すべてのダッシュボードがお気に入りに追加済みです",
+      "search-to-star": "お気に入りに追加するダッシュボードを検索",
+      "no-match": "「{{query}}」に一致するダッシュボードはありません。",
+      "starred-toast": "「{{title}}」をお気に入りに追加しました",
+      "opens-new-tab": "（新しいタブで開きます）"
+    },
+    "devices": {
+      "add": "デバイスを追加",
+      "none": "デバイスはまだありません。デバイスを追加すると、ここに状態が表示されます。",
+      "none-assigned": "割り当てられたデバイスはまだありません",
+      "how-to": "デバイスの接続方法",
+      "inactive": "非アクティブ",
+      "active": "アクティブ",
+      "show-only-inactive": "非アクティブのみ表示",
+      "show-only-active": "アクティブのみ表示",
+      "show-every": "すべてのデバイスを表示",
+      "one-active": "デバイスはアクティブです。",
+      "all-active": "{{count}}台のデバイスはすべてアクティブです。",
+      "name": "名前",
+      "profile": "デバイスプロファイル",
+      "state": "状態",
+      "last-activity": "最終アクティビティ",
+      "last-activity-at": "最終アクティビティ {{time}}",
+      "sort-name": "名前で並べ替え",
+      "sort-last": "最終アクティビティで並べ替え",
+      "never": "なし",
+      "no-data": "まだデータを受信していません",
+      "none-inactive": "非アクティブなデバイスはありません。",
+      "none-active": "アクティブなデバイスはありません。"
+    },
+    "activity": {
+      "period": "過去30日間",
+      "series": "アクティビティ系列",
+      "devices": "アクティブなデバイス",
+      "messages": "メッセージ",
+      "today": "今日",
+      "none": "まだアクティビティはありません",
+      "no-messages": "デバイスからのメッセージはまだありません"
+    },
+    "get-started": {
+      "progress": "{{done}}/{{total}}",
+      "all-done": "すべて完了",
+      "step-of": "ステップ {{step}}/{{total}}",
+      "guide": "ガイド",
+      "open": "{{page}}を開く",
+      "done": "完了",
+      "done-aria": "完了: {{title}}",
+      "mark-done": "完了にする",
+      "mark-undone": "未完了にする",
+      "start-over": "最初からやり直す",
+      "started-over": "「はじめに」は最初のステップに戻りました",
+      "alarm-rules": "アラームルール",
+      "add-device": {
+        "title": "デバイスを追加",
+        "text": "「デバイス」ページでデバイスを追加し、そのアクセストークンをコピーしてください。"
+      },
+      "send-value": {
+        "title": "最初の値を送信",
+        "text": "$ACCESS_TOKENをデバイスのアクセストークンに置き換えて、これを実行してください。"
+      },
+      "add-dashboard": {
+        "title": "ダッシュボードを追加",
+        "text": "ダッシュボードと、デバイスの温度を表示するウィジェットを追加してください。"
+      },
+      "add-alarm-rule": {
+        "title": "アラームルールを追加",
+        "text": "温度が25 °Cを超えたときにアラームを発生させるルールを追加してください。"
+      },
+      "raise-alarm": {
+        "title": "アラームを発生させる",
+        "text": "25 °Cを超える値を送信して、アラームを発生させてください。"
+      },
+      "share": {
+        "title": "顧客と共有",
+        "text": "顧客を追加して、ダッシュボードを割り当ててください。顧客のユーザーには、割り当てられたものだけが表示されます。"
+      }
+    },
+    "notifications": {
+      "none": "未読の通知はありません。",
+      "show-full": "通知の全文を表示",
+      "marked-read": "通知を既読にしました",
+      "marked-all-read": "{{count}}件の通知を既読にしました"
+    },
+    "quick-links": {
+      "edit": "クイックリンクを編集",
+      "edit-link": "{{name}}を編集",
+      "remove": "{{name}}を削除",
+      "none": "クイックリンクはまだありません。よく開くページやリンクを追加してください。",
+      "add": "リンクを追加",
+      "full": "リンクは{{max}}件で、このカードの上限に達しています。追加するには、いずれかを削除してください。",
+      "reset": "デフォルトにリセット",
+      "reset-done": "クイックリンクをデフォルトにリセットしました",
+      "drag-hint": "行をドラッグして並べ替え",
+      "added": "\"{{name}}\"をクイックリンクに追加しました",
+      "removed": "\"{{name}}\"をクイックリンクから削除しました",
+      "saved": "\"{{name}}\"を保存しました",
+      "opens-new-tab": "（新しいタブで開きます）",
+      "documentation": "ドキュメント",
+      "user-guide": "ユーザーガイド",
+      "getting-started": "はじめに",
+      "tenant-profiles": "テナントプロファイル",
+      "api": "API",
+      "widgets-library": "ウィジェットライブラリ",
+      "add-title": "クイックリンクを追加",
+      "edit-web-link": "Webリンクを編集",
+      "link-type": "リンクの種類",
+      "page": "ページ",
+      "web-link": "Webリンク",
+      "pages": "ページ",
+      "search-pages": "ページを検索",
+      "added-mark": "追加済み",
+      "no-pages": "一致する項目がありません。別のサイトにリンクするには、Webリンクを使用してください。",
+      "address": "アドレス",
+      "name": "名前",
+      "name-placeholder": "リストに表示されます",
+      "icon": "アイコン",
+      "search-icons": "アイコンを検索",
+      "loading-icons": "アイコンを読み込み中…",
+      "no-icons": "\"{{query}}\"に一致するアイコンはありません。",
+      "icons-more": "{{total}}個のアイコンがあります。最初の{{shown}}個を表示しています。他のアイコンを表示するには、検索条件を絞り込んでください。",
+      "icons-count": "{ count, plural, =1 {1 個のアイコン} other {# 個のアイコン} }",
+      "opens-host": "新しいタブで<b>{{host}}</b>を開きます",
+      "only-web": "追加できるのはWebアドレス（httpまたはhttps）のみです。",
+      "full-address": "完全なWebアドレスを入力してください（例: docs.example.com）。",
+      "trust": "Webリンクは別のサイトを開きます。信頼できるサイトのみを追加してください。",
+      "insecure": "このアドレスは暗号化されていません（http）。サイトが対応している場合はhttpsを使用してください。"
+    },
+    "usage": {
+      "view": "使用状況ビュー",
+      "of-limit": "上限の{{percent}}%",
+      "no-limit": "上限なし"
+    },
+    "mobile-app": {
+      "qr": "モバイルアプリケーションに接続するためのQRコード",
+      "download-on-the": "ダウンロード",
+      "get-it-on": "入手先"
+    },
+    "release": {
+      "available": "アップデートがあります",
+      "title": "ThingsBoard {{version}}が利用可能です",
+      "read-notes": "アップグレードする前にリリースノートをお読みください。",
+      "notes": "リリースノート",
+      "upgrade": "アップグレード",
+      "hide": "非表示",
+      "hidden": "{{version}}を非表示にしました"
+    },
+    "get-started-sys-admin": {
+      "before-tenants": "テナントがサインインする前に",
+      "when-needed": "必要に応じて",
+      "progress": "{{done}}/{{total}}",
+      "tenants": "{ count, plural, =1 {1 件のテナント} other {# 件のテナント} }",
+      "configured": "設定済み",
+      "skipped": "スキップ済み",
+      "skip": "スキップ",
+      "undo-skip": "スキップを取り消す",
+      "finished": "すべてのステップが完了しました。ここには「インスタンス」カードが表示されます。",
+      "finished-skipped": "{{count}}件をスキップしました。ここには「インスタンス」カードが表示され、スキップした各機能はそこで設定できます。",
+      "tenant": {
+        "title": "テナントとその管理者を作成",
+        "text": "テナントはデバイスとアセットを所有します。テナントの管理者は、そのデバイス、アセット、顧客、ダッシュボードを作成および管理します。",
+        "action": "テナントを追加"
+      },
+      "email": {
+        "title": "メールサーバー",
+        "text": "メールサーバーの設定は、ユーザーのアクティベーション、パスワードの復旧、アラーム通知の配信に不可欠です。",
+        "action": "メールサーバーを開く"
+      },
+      "sms": {
+        "title": "SMSプロバイダー",
+        "text": "SMSプロバイダーを設定して、SMSで顧客にアラームを通知します。",
+        "action": "通知設定を開く"
+      },
+      "wl": {
+        "title": "ホワイトラベリング",
+        "text": "コーディングやサービスの再起動なしで、会社や製品のロゴと配色をカスタマイズできます。",
+        "action": "ホワイトラベリングを開く"
+      },
+      "2fa": {
+        "title": "二要素認証（2FA）",
+        "text": "二要素認証でプラットフォームアカウントのセキュリティを強化します。",
+        "action": "二要素認証を開く"
+      },
+      "oauth": {
+        "title": "OAuth 2.0シングルサインオン",
+        "text": "OAuth 2.0によるシングルサインオン機能で、テナントユーザーと顧客ユーザーのログインを簡素化します。",
+        "action": "OAuth 2.0を開く"
+      },
+      "slack": {
+        "title": "Slack",
+        "text": "設定した通知ルールに従って、Slackでテナントユーザーと顧客ユーザーに通知を配信します。",
+        "action": "通知設定を開く"
+      }
+    },
+    "license": {
+      "development-mode": "開発モード",
+      "development-line": "非本番環境での使用のみ。制限は適用されず、ホワイトラベリングは利用できません。",
+      "updated-tooltip": "ライセンスポータルからライセンス情報を最後に読み込んだ日時",
+      "devices-and-assets": "デバイスとアセット",
+      "installations": "インスタンス",
+      "this-month": "今月",
+      "of-limit": "上限の{{percent}}%",
+      "at-limit": "上限に達しています",
+      "not-in-license": "ライセンスに含まれていません",
+      "go-to-production": "本番環境へ移行",
+      "see-plans": "プランを見る",
+      "production-use": "本番利用",
+      "production-use-text": "このインスタンス上の実際のデバイスと顧客。",
+      "ai-credits-text": "インスタンス全体でAIアシスタントが使用する月間AIクレジットプール。",
+      "add-ons-text": "ライセンスに追加されたEdge ComputingとTrendz Analytics。"
+    },
+    "install": {
+      "add-tenant": "テナントを追加",
+      "tenants": "テナント",
+      "tenant-profiles": "テナントプロファイル",
+      "users": "ユーザー",
+      "customers": "顧客",
+      "dashboards": "ダッシュボード",
+      "integrations": "統合",
+      "features": "機能",
+      "checking": "設定を確認中",
+      "features-count": "{{on}}/{{total}}",
+      "white-labeling": "ホワイトラベリング",
+      "mail-server": "メールサーバー",
+      "sms-provider": "SMSプロバイダー",
+      "slack": "Slack",
+      "oauth": "OAuth 2.0",
+      "two-fa": "2FA",
+      "configured": "設定済み",
+      "not-configured": "未設定"
+    },
+    "system": {
+      "last-hour": "過去1時間",
+      "services": "{ count, plural, =1 {1 個のサービス} other {# 個のサービス} }",
+      "version": "ThingsBoard {{version}}",
+      "release-notes": "{{version}}のリリースノート",
+      "available": "{{version}}が利用可能",
+      "show-update": "アップデートを再表示",
+      "cores": "{ count, plural, =1 {1 コア} other {# コア} }",
+      "gb": "{{value}} GB",
+      "at": "{{name}}: {{value}}%",
+      "at-on": "{{name}}: {{value}}%（{{services}}）",
+      "and": "{{first}}と{{second}}",
+      "now": "現在",
+      "chart": "過去1時間のCPU、RAM、ディスク",
+      "service-id": "サービスID",
+      "service-type": "サービス種別"
+    },
+    "list": {
+      "show-more": "さらに表示",
+      "show-all": "すべて表示",
+      "show-less": "表示を減らす",
+      "shown-of": "{{shown}} / {{total}}",
+      "view-all": "一覧を開く"
+    },
+    "ago": {
+      "now": "たった今",
+      "min": "{{count}}分前",
+      "hour": "{{count}}時間前",
+      "day": "{{count}}日前",
+      "week": "{{count}}週間前"
+    },
+    "elapsed": {
+      "now": "今",
+      "min": "{{count}}分",
+      "hour": "{{count}}時間",
+      "day": "{{count}}日",
+      "week": "{{count}}週間"
+    },
+    "ai": {
+      "placeholder": "AIアシスタントに質問…",
+      "chats": "チャット",
+      "waiting": "対応待ち",
+      "waiting-tip": "{{tip}}、{{ago}}",
+      "start-title": "AIではじめる",
+      "start-device": "デバイスを接続",
+      "start-device-tip": "AIアシスタントの「はじめに」: サンプルから1台のデバイスを接続",
+      "start-solution": "ソリューションを作成",
+      "start-solution-tip": "AIアシスタントの「新しいソリューション」: 内容を説明するか、サンプルから開始",
+      "start-cli": "CLIを使用",
+      "start-cli-tip": "コーディングエージェント向けのThingsBoard CLIガイドを開きます",
+      "offer-title": "ホームから質問",
+      "offer-text": "質問するか、デバイスの接続、ダッシュボードの作成、アラームルールの追加を依頼してください。",
+      "offer-action": "質問",
+      "offer-key": "{{key}}で質問"
+    },
+    "customize": {
+      "title": "ホームをカスタマイズ",
+      "show-on-home": "ホームに表示",
+      "show-all": "すべて表示",
+      "cards": "ホームのカード",
+      "hide": "{{name}}を非表示",
+      "hidden": "{{name}}を非表示にしました",
+      "undo": "元に戻す"
+    },
     "home": "ホーム",
     "profile": "プロフィール",
     "logout": "ログアウト",
@@ -5380,6 +10078,7 @@
     "column-example": "例：値データ",
     "column-key": "属性/テレメトリキー",
     "credentials": "認証情報",
+    "gateway": "Gateway",
     "csv-delimiter": "CSV区切り文字",
     "csv-first-line-header": "最初の行に列名が含まれています",
     "csv-update-data": "属性/テレメトリの更新",
@@ -5576,14 +10275,24 @@
     "credentials": "認証情報",
     "credentials-type": "認証情報タイプ",
     "credentials-type-required": "認証情報タイプは必須です。",
+    "downlink-credentials": "ダウンリンク認証情報",
     "username": "ユーザー名",
     "username-required": "ユーザー名は必須です。",
     "password": "パスワード",
     "password-required": "パスワードは必須です。",
     "destination-shared-secret": "宛先共有シークレット",
     "destination-shared-secret-required": "宛先共有シークレットは必須です。",
+    "kpn-security-header": "セキュリティヘッダー（X-Things-Secret）",
+    "kpn-security-header-hint": "KPN ThingsのThingsBoard宛先で生成された値",
+    "kpn-security-header-duplicate": "X-Things-Secretはセキュリティヘッダーフィールドに設定してください。追加ヘッダーフィルターには設定しないでください",
+    "kpn-https-destination-settings": "HTTPS宛先設定",
+    "kpn-destination-shared-secret-hint": "KPN ThingsのHTTPS宛先専用です。ThingsBoard宛先の場合は空のままにしてください",
+    "kpn-additional-headers-filter": "追加ヘッダーフィルター",
+    "kpn-additional-headers-filter-hint": "リクエストには、一致する値を持つ各ヘッダーが含まれている必要があります",
+    "kpn-no-security-warning": "このエンドポイントへのリクエストは認証されません。KPN Thingsで生成されたセキュリティヘッダーを追加してください。",
     "customer-id": "顧客ID",
     "api-id": "API ID",
+    "api-id-required": "API IDは必須です。",
     "azure-ca-cert": "CA証明書ファイル",
     "ca-cert": "CA証明書ファイル",
     "private-key": "秘密鍵ファイル",
@@ -5631,21 +10340,21 @@
     "application-id-required": "アプリケーションIDは必須です。",
     "access-id": "アクセスID",
     "access-id-required": "アクセスIDは必須です。",
-    "access-key": "アクセスキー",
-    "access-key-required": "アクセスキーは必須です。",
+    "access-key": "アクセスシークレット",
+    "access-key-required": "アクセスシークレットは必須です。",
     "connection-parameters": "接続パラメーター",
     "service-bus-namespace-name": "サービスバス名前空間名",
     "service-bus-namespace-name-required": "サービスバス名前空間名は必須です。",
     "connection-string": "接続文字列",
     "consumer-group": "コンシューマグループ",
-    "connection-string-required": "接続文字列は必須です！",
+    "connection-string-required": "接続文字列は必須です。",
     "event-hub-name": "イベントハブ名",
     "event-hub-name-required": "イベントハブ名は必須です。",
-    "event-iot-hub-name-required": "ダウンリンクにはIoT Hub名が必要です",
+    "event-iot-hub-name-required": "IoT Hub名は必須です。",
     "enable-persistent-checkpoints": "永続的チェックポイントを有効化",
     "enable-persistent-checkpoints-hint": "再起動後、最後のチェックポイントから処理を再開するためにAzure Blob Storageを有効にします。無効にすると、常に最新のイベントから開始します。",
     "storage-connection-string": "ストレージ接続文字列",
-    "storage-connection-string-required": "ストレージ接続文字列は必須です！",
+    "storage-connection-string-required": "ストレージ接続文字列は必須です。",
     "container-name": "コンテナー名",
     "container-name-required": "コンテナー名は必須です。",
     "sas-key-name": "SASキー名",
@@ -5780,6 +10489,9 @@
     "add-subscription-tag-prompt": "サブスクリプションタグを追加してください",
     "key": "キー",
     "path": "パス",
+    "opc-ua-path-hint": "パスは、デバイスノード配下のノードと一致する必要があります。名前空間プレフィックスを除いたBrowseName（例: 2:MySwitchではなくMySwitch）か、ノードの文字列NodeIdにデバイス名が含まれている場合は、NodeIdのうちデバイス名と区切り文字より後の部分（例: NodeIdがns=2;s=Device1.MySwitchの場合、パスはMySwitch）を指定します。",
+    "opc-ua-path-whitespace-warning": "パスの先頭または末尾に空白があります。ノード名に同じ空白がある場合のみ一致します。",
+    "opc-ua-path-trailing-dot-warning": "パスの末尾にドットがあります。ノード名の末尾にドットがある場合のみ一致します。",
     "required": "必須",
     "integration-key": "統合キー",
     "copy-integration-key": "統合キーをコピー",
@@ -5920,13 +10632,13 @@
     "region-eu": "ヨーロッパ",
     "region-in": "インド",
     "topic-name": "トピック名",
-    "topic-name-required": "トピック名は必須です",
+    "topic-name-required": "トピック名は必須です。",
     "sub-name": "サブスクリプション名",
-    "sub-name-required": "サブスクリプション名は必須です",
+    "sub-name-required": "サブスクリプション名は必須です。",
     "downlink-connection-string": "ダウンリンク接続文字列",
-    "downlink-connection-string-required": "ダウンリンク接続文字列は必須です",
+    "downlink-connection-string-required": "ダウンリンク接続文字列は必須です。",
     "downlink-topic-name": "ダウンリンクトピック名",
-    "downlink-topic-name-required": "ダウンリンクトピック名は必須です"
+    "downlink-topic-name-required": "ダウンリンクトピック名は必須です。"
   },
   "scada": {
     "symbols": "SCADAシンボル",
@@ -6282,6 +10994,11 @@
     "type-device-plural": "デバイス"
   },
   "iot-hub": {
+    "advanced-settings": "詳細設定",
+    "back-to-configuration": "設定に戻る",
+    "checking-connection": "接続を確認中…",
+    "connection-check-failed-title": "{{method}}への接続に失敗しました",
+    "connection-check-failed-text": "接続設定を確認してから、もう一度お試しください。",
     "iot-hub": "IoT Hub",
     "generate-random-value": "ランダムな値を生成",
     "home-title": "ThingsBoard IoT Hub",
@@ -6396,6 +11113,11 @@
     "remove": "削除",
     "remove-confirm-title": "'{{name}}'を削除しますか？",
     "remove-desc": "削除すると、インストールされたエンティティとテナント内の関連リソースも削除されます",
+    "remove-kept-title": "{ kept, plural, =1 {このエンティティは削除されません} other {これらのエンティティは削除されません} }",
+    "remove-kept-used": "他のインストール済みパッケージが{ kept, plural, =1 {このエンティティを使用しています} other {これらのエンティティを使用しています} }。",
+    "remove-kept-own": "パッケージがインストールされる前から{ kept, plural, =1 {このエンティティは存在していました} other {これらのエンティティは存在していました} }。",
+    "remove-kept-referenced": "他のテナントエンティティから参照されています。",
+    "remove-kept-own-or-used": "{ kept, plural, =1 {このエンティティは} other {これらのエンティティは} }パッケージがインストールされる前から存在していたか、他のインストール済みパッケージが使用しています。",
     "remove-desc-solution-template": "このソリューションテンプレートを削除すると、ダッシュボード、ルールチェーン、デバイス、その他のテナント内の関連リソースを含む、作成されたすべてのエンティティも削除されます",
     "remove-anyway": "それでも削除",
     "select-entity-for-cf": "計算フィールド'{{name}}'のエンティティを選択",
@@ -6440,6 +11162,11 @@
     "install-partial-desc": "'{{name}}'はインストールされましたが、一部の必須アイテムが不足していました。",
     "install-rollback-partial": "失敗前にインストールされた一部のアイテムを自動的に削除できなかったため、手動で削除する必要がある場合があります。",
     "check-for-updates": "更新を確認",
+    "check-for-updates-failed": "更新を確認できませんでした",
+    "items-with-update": "{{total}}件中{{count}}件に更新があります",
+    "no-newer-versions": "IoT Hubに新しいバージョンはありません",
+    "show-all-items": "すべてのアイテムを表示",
+    "show-only-updates": "更新のみ表示",
     "updates": "更新",
     "up-to-date": "最新",
     "update": "更新",
@@ -6469,6 +11196,7 @@
     "installed-date": "インストール日",
     "no-installed-items": "インストール済みアイテムが見つかりません",
     "no-installed-items-text": "検索条件またはフィルターを調整してください。",
+    "no-items-with-updates": "フィルターに一致する更新対象のアイテムはありません",
     "remove-installed-item-title": "インストール済みアイテムを削除",
     "remove-installed-item-text": "'{{name}}'を削除してもよろしいですか？インストールされたエンティティも削除されます。",
     "installed-item-removed": "'{{name}}'を削除しました",
@@ -6477,6 +11205,7 @@
     "view-item-details": "アイテムの詳細を表示",
     "review-device-instructions": "デバイスの手順を確認",
     "open-item-type": "{{type}}を開く",
+    "nothing-to-open": "開く対象がありません",
     "back-to-marketplace": "マーケットプレイスに戻る",
     "device-install-select-connectivity": "デバイスの接続方法を選択",
     "connection-method": "接続方法",
@@ -6495,8 +11224,30 @@
     "device-install-step-type-INTEGRATION": "統合",
     "use-secret": "シークレットを使用",
     "use-plain-text": "プレーンテキストを使用",
-    "device-install-conflict-exists": "この名前の{{type}}は既に存在します。",
+    "device-install-conflict-exists": "「{{name}}」という名前の{{type}}は既に存在します",
     "device-install-use-existing": "既存のものを使用",
+    "device-install-transport-host-step": "接続",
+    "device-install-thingsboard-connection": "ThingsBoard接続",
+    "device-install-mqtt-host": "MQTTホスト",
+    "device-install-mqtt-host-hint": "デバイスがMQTTで接続するホストです。ブラウザーでThingsBoardを開くアドレスとは異なる場合があります。",
+    "device-install-mqtt-host-request-hint": "ThingsBoardを開いたアドレスから取得されます。デバイスから到達可能であることを確認してください。",
+    "device-install-mqtt-host-base-url-hint": "一般設定のベースURLから取得されます。デバイスから到達可能であることを確認してください。",
+    "device-install-mqtt-host-loopback-hint": "MQTTホストは{{host}}に解決されましたが、これはデバイス上ではデバイス自身を意味します。デバイスから到達可能なアドレスを入力してください。",
+    "device-install-mqtt-host-base-url-loopback-hint": "一般設定のベースURLから取得されており、{{host}}を指しています。デバイスから到達可能なアドレスを入力してください。",
+    "device-install-mqtt-host-opened-via-loopback-hint": "ThingsBoardは{{host}}経由で開かれているため、デバイスから到達可能なアドレスを入力してください。",
+    "device-install-mqtt-host-configured-hint": "プラットフォームによって設定されます。デバイスはこのホストに接続します。",
+    "device-install-mqtt-port": "MQTTポート",
+    "device-install-transport-host-error": "デバイスから到達可能なホスト名またはIPアドレスを入力してください（localhost不可）",
+    "device-install-transport-port-error": "1から65535までのポートを入力してください",
+    "device-install-gateway-mqtt-host-hint": "Gatewayが動作するマシンからMQTTで接続するホストです。ブラウザーでThingsBoardを開くアドレスとは異なる場合があります。",
+    "device-install-gateway-mqtt-host-request-hint": "ThingsBoardを開いたアドレスから取得されます。Gatewayが動作するマシンから到達可能であることを確認してください。",
+    "device-install-gateway-mqtt-host-base-url-hint": "一般設定のベースURLから取得されます。Gatewayが動作するマシンから到達可能であることを確認してください。",
+    "device-install-gateway-mqtt-host-loopback-hint": "MQTTホストは{{host}}に解決されましたが、これはGatewayにとっては自身のコンテナーまたはマシンを意味します。Gatewayから到達可能なアドレスを入力してください。ThingsBoardと同じマシンで動作している場合はhost.docker.internalでも構いません。",
+    "device-install-gateway-mqtt-host-base-url-loopback-hint": "一般設定のベースURLから取得されており、{{host}}を指しています。Gatewayから到達可能なアドレスを入力してください。ThingsBoardと同じマシンで動作している場合はhost.docker.internalでも構いません。",
+    "device-install-gateway-mqtt-host-opened-via-loopback-hint": "ThingsBoardは{{host}}経由で開かれているため、Gatewayから到達可能なアドレスを入力してください。ThingsBoardと同じマシンで動作している場合はhost.docker.internalでも構いません。",
+    "device-install-gateway-mqtt-host-configured-hint": "プラットフォームによって設定されます。Gatewayはこのホストに接続します。",
+    "device-install-gateway-transport-host-error": "Gatewayから到達可能なホスト名またはIPアドレスを入力してください（localhost不可）",
+    "device-install-which-host": "どのホストを使用すればよいですか？",
     "device-install-overwrite": "上書き",
     "device-install-create-copy": "コピーを作成",
     "device-install-resolution-created": "作成済み",
@@ -6505,6 +11256,22 @@
     "device-install-resolution-create-copy": "コピーを作成済み",
     "device-install-title": "「{{name}}」を接続",
     "device-installing-title": "「{{name}}」をインストール中",
+    "device-update-title": "「{{name}}」を更新",
+    "device-update-step": "更新",
+    "device-update-will-update": "更新されます",
+    "device-package-will-create": "作成されます",
+    "device-update-no-changes": "変更なし",
+    "device-update-new": "新規",
+    "device-update-shared": "他のパッケージで使用されています。更新はそれらにも影響します。",
+    "device-update-modified": "ローカルの変更があります。現行バージョンは<a>こちら</a>からダウンロードできます。",
+    "device-install-unexpected-error": "問題が発生しました。もう一度お試しください。",
+    "device-install-duplicate-step": "このデバイスパッケージの2つのインストール手順が同じキー {{key}} を持っています。パッケージの作成者にご連絡ください。",
+    "device-install-nothing-installed": "何もインストールされませんでした。",
+    "device-package-confirm-warnings": "{action}を有効にするには、{ count, plural, =1 {1 件の警告} other {# 件の警告} }を確認してください",
+    "device-package-skipped": "変更なし",
+    "device-package-updated": "更新済み",
+    "device-package-created": "作成済み",
+    "device-package-try-again": "再試行",
     "done": "完了",
     "in-progress": "進行中",
     "item-detail": "IoT Hubアイテム",
@@ -6566,7 +11333,9 @@
   },
   "key-val": {
     "key": "キー",
+    "key-required": "キーは必須です。",
     "value": "値",
+    "value-required": "値は必須です。",
     "remove-entry": "エントリを削除",
     "add-entry": "エントリを追加",
     "no-data": "エントリがありません"
@@ -7174,6 +11943,7 @@
       "addon-access-error": "アドオン/機能アクセスエラー",
       "addon-access-request": "アドオン/機能へのアクセスリクエスト",
       "plan-upgrade-request": "プランのアップグレードリクエスト",
+      "ai-credits-limit-increase-request": "AIクレジット上限の引き上げリクエスト",
       "entity-action": "エンティティアクション",
       "general": "一般",
       "integration-lifecycle-event": "統合ライフサイクルイベント",
@@ -7492,6 +12262,7 @@
     "resource-files": "リソースファイル",
     "resource-library-details": "リソースの詳細",
     "resource-type": "リソースタイプ",
+    "resource-filter-title": "リソースフィルター",
     "resources-library": "リソースライブラリ",
     "files": "ファイル",
     "search": "リソースを検索",
@@ -7537,6 +12308,7 @@
     "javascript-library": "JavaScriptライブラリ",
     "scripts": "スクリプト",
     "script-type": "スクリプトタイプ",
+    "script-filter-title": "スクリプトフィルター",
     "javascript-resource-details": "JavaScriptリソースの詳細",
     "javascript-resource-is-in-use": "JavaScriptリソースは他のエンティティによって使用されています",
     "javascript-resources-are-in-use": "JavaScriptリソースは他のエンティティによって使用されています",
@@ -8834,7 +13606,7 @@
         "WRITE_ATTRIBUTES": "属性を書き込み",
         "READ_TELEMETRY": "テレメトリを読み取り",
         "WRITE_TELEMETRY": "テレメトリを書き込み",
-        "CLAIM_DEVICES": "デバイスをクレーム",
+        "CLAIM_DEVICES": "デバイスを登録",
         "IMPERSONATE": "なりすまし",
         "CHANGE_OWNER": "所有者を変更",
         "ADD_TO_GROUP": "グループに追加",
@@ -9039,6 +13811,22 @@
     "copy-public-link": "リンクをコピー"
   },
   "report-template": {
+    "ai-reload-title": "AIがこのテンプレートを変更しました",
+    "ai-reload-text": "AIのバージョンを読み込みますか？保存されていない変更は失われます。",
+    "ai-reload-keep": "変更を保持",
+    "ai-reload-confirm": "AIのバージョンを読み込む",
+    "ai-assistant-title": "このレポートテンプレートについて質問",
+    "ai-assistant-initial-prompt-placeholder": "必要なレポートを説明してください…",
+    "ai-assistant-suggestion": "このレポートは送信できる状態ですか？",
+    "ai-assistant-example-fleet-label": "週次フリートレポート",
+    "ai-assistant-example-fleet-message": "デバイスの週次PDFレポートを作成してください。前週の主な測定値のグラフ、最新の値の表、致命的なアラームを含めてください。",
+    "ai-assistant-example-export-label": "データエクスポート",
+    "ai-assistant-example-export-message": "デバイスの昨日のテレメトリを、1時間ごとに1行のCSVでエクスポートしてください。",
+    "ai-assistant-example-check-label": "レポートを確認",
+    "ai-assistant-example-check-message": "テストレポートを生成し、誤っている箇所や空の箇所を教えてください。",
+    "ai-assistant-example-per-device-label": "デバイスごとに1セクション",
+    "ai-assistant-example-per-device-message": "デバイスごとにグラフと表を含む専用のセクションを作成し、それぞれ新しいページから始めてください。",
+    "new-report-template-name": "新しいレポートテンプレート",
     "report-template": "レポートテンプレート",
     "report-templates": "レポートテンプレート",
     "add": "レポートテンプレートを追加",
@@ -9112,6 +13900,7 @@
     "bottom": "下",
     "background": "背景",
     "border": "枠線",
+    "double-border-width-hint": "「二重線」は、この幅の線を2本、線と同じ幅の間隔を空けて描画するため、枠線の幅は3倍になります。",
     "radius": "角丸",
     "insert-update-image": "画像を挿入/更新",
     "edit-image": "画像を編集",
@@ -9119,6 +13908,7 @@
     "image-size": "画像サイズ",
     "width": "幅",
     "height": "高さ",
+    "style": "スタイル",
     "preserve-image-proportions": "画像の縦横比を保持",
     "text-style": "テキストスタイル",
     "background-color": "背景色",
@@ -9159,6 +13949,7 @@
         "line-type-solid": "実線",
         "line-type-dashed": "破線",
         "line-type-dotted": "点線",
+        "line-type-double": "二重線",
         "line-width": "線の太さ"
       },
       "page-break": {
@@ -9905,6 +14696,152 @@
     "show-stack-total": "積み上げモードで合計値を表示",
     "background-color": "背景色",
     "background-blur": "背景のぼかし"
+  },
+  "tour": {
+    "invite": {
+      "pill-before": "新しいAIアシスタントのご紹介",
+      "pill-new": "AIアシスタントのご紹介",
+      "news": "数分で動作する環境を構築できます。",
+      "cover-title": "質問するだけです。",
+      "cover-lead": "AIアシスタントはデバイスのセットアップ、ダッシュボードの作成、アラームルールの作成を行います。データについて質問すると、何がなぜ変わったのかを説明します。",
+      "note": "AIソリューション作成ツールはAIアシスタントに移動しました。",
+      "kicker-before": "新機能",
+      "kicker-new": "仕組み",
+      "kicker": "{{kicker}} · {{step}}/{{count}}",
+      "step": "ステップ{{step}}/{{count}}",
+      "go-before": "新機能を見る",
+      "go-new": "仕組みを見る",
+      "later": "後で",
+      "back": "戻る",
+      "next": "次へ",
+      "show-around": "ツアーを開始",
+      "card-1": {
+        "title": "ここから始めましょう",
+        "lead": "新しいホームには、判断が必要なものが最初に表示されます: 致命的なアラーム、通信が途絶えたデバイス、返信を待っているチャット。いずれについても同じページから質問できます。"
+      },
+      "card-2": {
+        "title": "どのページでも質問",
+        "lead": "チャットはページの横に表示され、その内容を読み取ります。「このメーター」と言えば、どれのことかを理解します。"
+      },
+      "card-3": {
+        "title": "手順ではなく結果を説明",
+        "lead": "1つの文が計画になります: ダッシュボード、アラームルール、通知先。変更はあなたの承認があるまで適用されません。"
+      },
+      "card-4": {
+        "title": "入力せずにクリック",
+        "lead": "しきい値、色、対象のデバイス: 選択肢から選んでください。当てはまるものがない場合のみ入力してください。"
+      },
+      "card-5": {
+        "title": "ファイルを渡す。ファイルを受け取る。",
+        "lead": "データシート、写真、スプレッドシートを添付できます。コード、設定、ドキュメントはファイルとして返され、開いて編集し、ダウンロードできます。"
+      }
+    },
+    "scene": {
+      "cover": {
+        "placeholder": "何に取り組みますか？",
+        "ask-1": "今日、対応が必要なものは何ですか？",
+        "reply-1": "致命的なアラームが2件あり、どちらも店舗7で発生しています。",
+        "record-1-name": "冷凍庫2 · 店舗7",
+        "record-1-meta": "致命的 · 18分継続",
+        "ask-2": "店舗12の冷凍庫のダッシュボードを作成してください",
+        "reply-2": "冷凍庫3台と、それぞれの温度とドアの状態です。",
+        "record-2-name": "店舗12の冷凍庫",
+        "record-2-meta": "ダッシュボード · 作成済み",
+        "ask-3": "このデータシートのセンサーを接続してください",
+        "file-3-name": "SHT31データシート.pdf",
+        "file-3-meta": "PDF",
+        "reply-3": "温度と湿度は3ページ目から読み取りました。"
+      },
+      "home": {
+        "ask": "非アクティブなデバイスはどれですか？",
+        "morning": "おはようございます",
+        "afternoon": "こんにちは",
+        "evening": "こんばんは",
+        "critical": "3件の致命的なアラーム",
+        "inactive": "4台のデバイスが非アクティブ",
+        "placeholder": "AIアシスタントに質問…",
+        "chats": "チャット",
+        "waiting": "対応待ち",
+        "chat-1": "冷蔵室のセンサー",
+        "chat-2": "店舗PC上のGateway",
+        "alarms": "アラーム",
+        "notifications": "通知"
+      },
+      "page": {
+        "ask": "このメーターが02:00に急上昇したのはなぜですか？",
+        "load": "現在の負荷",
+        "today": "今日",
+        "alarm": "夜間負荷が8 kWを超過",
+        "title": "このダッシュボードについて質問",
+        "prompt-2": "このチャートに冷凍庫のドアを追加してください",
+        "answer": "冷凍庫2は01:52から連続稼働しています。ドアが開いたままでした。",
+        "record-name": "冷凍庫2 · 店舗12",
+        "record-meta": "ドア開放 3時間",
+        "page": "エネルギー · 店舗12",
+        "range": "過去6時間",
+        "new-chat": "新しいチャット"
+      },
+      "plan": {
+        "request": "店舗12の冷凍庫用のダッシュボード、冷凍庫の温度が上がったときのアラーム、そして店長への通知",
+        "plan": "計画",
+        "steps": "3ステップ",
+        "run": "実行",
+        "running": "実行中",
+        "done": "完了",
+        "row-1": "店舗12の冷凍庫",
+        "row-2": "冷凍庫の高温",
+        "row-3": "店長に通知",
+        "dashboard": "ダッシュボード",
+        "alarm-rule": "アラームルール",
+        "notification-rule": "通知ルール",
+        "planned": "{{type}} · 計画済み",
+        "created": "{{type}} · 作成済み"
+      },
+      "ask": {
+        "needs-answer": "回答が必要です",
+        "count-1": "1/2",
+        "count-2": "2/2",
+        "question-1": "アラートを受け取るのは誰ですか？",
+        "why-1": "冷凍庫の温度が高いままのときにメールを送信します。",
+        "option-1-1": "自分",
+        "option-1-2": "店長",
+        "option-1-3": "両方",
+        "other": "その他…",
+        "hint-1": "発生時には店長が店舗にいます",
+        "next": "次へ",
+        "skip": "スキップ",
+        "said": "アラートを受け取る人",
+        "question-2": "何度を超えたら高すぎますか？",
+        "why-2": "冷凍庫1の現在の温度は−18.4 °Cです。",
+        "option-2-1": "−15 °C",
+        "option-2-2": "−14 °C",
+        "option-2-3": "−12 °C",
+        "hint-2": "ドアを短時間開けただけでは発生しないように",
+        "done": "完了"
+      },
+      "files": {
+        "in": "入力",
+        "out": "出力",
+        "edit": "編集"
+      }
+    },
+    "assistant": {
+      "count": "{{step}}/{{count}}",
+      "skip": "ツアーをスキップ",
+      "next": "次へ",
+      "done": "完了",
+      "menu-title": "メニュー内のAIアシスタント",
+      "menu-text": "チャットとソリューションはここにあります。他のページでは、上部バーのAIアシスタントボタンから同じチャットをページの横に開けます。",
+      "chats-title": "すべてのチャットを1つのリストに",
+      "chats-text": "ここ、ホーム、または任意のページの横で開始したチャットです。ドットは回答を待っているチャットを示します。",
+      "chats-folded-text": "ここでリストを開けます: ここ、ホーム、または各ページの横で開始したチャットが表示されます。",
+      "solutions-title-before": "AIソリューション作成ツールはこちらに移動しました",
+      "solutions-text-before": "「新しいソリューション」をクリックして開始します。各ソリューションはこのリスト内のチャットで、これまでどおり、その横に設計とインストールが表示されます。",
+      "solutions-title-new": "ソリューション全体を構築",
+      "solutions-text-new": "「新しいソリューション」をクリックして、ユースケースを説明してください。いくつかの質問の後、プロファイル、ダッシュボード、アラームルールの設計がチャットの横に開き、確認してインストールできます。",
+      "start-title": "最初のチャット",
+      "start-text": "構築しているものや、お持ちのデバイスについて説明してください。または、下の例を選択し、送信前に編集してください。"
+    }
   },
   "unit": {
     "set-unit-conversion": "単位変換を設定",
@@ -10683,6 +15620,20 @@
     "generate-report-canceled": "レポート生成がキャンセルされました"
   },
   "widget": {
+    "ai-assistant-title": "このウィジェットについて質問",
+    "ai-assistant-initial-prompt-placeholder": "必要なウィジェットを説明してください…",
+    "ai-assistant-suggestion": "このウィジェットのエラーをチェックしてください。",
+    "ai-assistant-example-explain-label": "このウィジェットを説明",
+    "ai-assistant-example-explain-message": "このウィジェットの機能を説明してください: データ、設定、レンダリング方法。",
+    "ai-assistant-example-setting-label": "設定を追加",
+    "ai-assistant-example-setting-message": "値の色の設定オプションを追加してください。",
+    "ai-assistant-example-check-label": "エラーをチェック",
+    "ai-assistant-example-check-message": "このウィジェットのエラーをチェックして修正してください。",
+    "ai-assistant-example-tank-label": "タンクレベルウィジェット",
+    "ai-assistant-example-tank-message": "これを、タンクの充填レベルを縦型タンクとパーセンテージで表示し、10%未満で赤色になるウィジェットにしてください。",
+    "ai-assistant-example-status-label": "ステータスカード",
+    "ai-assistant-example-status-message": "これを、デバイスがオンラインかどうかを色付きのドットと最終アクティビティの時刻で表示するカードにしてください。",
+    "new-widget-name": "新しいウィジェット",
     "widget-library": "ウィジェットライブラリ",
     "widget-bundle": "ウィジェットバンドル",
     "all-bundles": "すべてのバンドル",
@@ -11233,47 +16184,150 @@
     "select-recaptcha-enterprise-service-account-file": "アカウント認証情報ファイルをドラッグ＆ドロップ"
   },
   "solution-creator": {
-    "ai-solution-creator": "AIソリューション作成",
+    "opening": "ソリューションを開いています…",
+    "stopped": "このステップを停止しました。何も変更されていません。",
+    "stopped-build": "ソリューションの構築を停止しました。何もインストールされていません。",
+    "stopped-install": "インストールを停止しました。ロールバックされたため、ソリューションの内容は何も残っていません。",
+    "change-design": "設計を変更",
+    "pane": {
+      "alarms": "アラーム",
+      "attribute": "属性",
+      "calculated-fields": "計算フィールド",
+      "calculates": "計算内容",
+      "creating": "作成中…",
+      "dashboards": "ダッシュボード",
+      "data": "データ",
+      "description": "説明",
+      "designing": "設計中…",
+      "estimate-overview": "約30秒",
+      "estimate-dashboards": "約30秒",
+      "estimate-solution": "約1分",
+      "about-seconds": "約{{count}}秒",
+      "about-minutes": "約{{count}}分",
+      "credits": "{credits} { count, plural, =1 {AIクレジット} other {AIクレジット} }",
+      "get-started": "はじめに",
+      "installed": "ソリューションをインストールしました",
+      "installed-line": "{ entities, plural, =1 {1 件のエンティティ} other {# 件のエンティティ} } · { dashboards, plural, =1 {1 件のダッシュボード} other {# 件のダッシュボード} } · シミュレーションデータで稼働中",
+      "json-note": "AIはこれらの編集をレビューしません",
+      "json-invalid": "無効なJSON: {{message}}",
+      "json-applied": "適用済み",
+      "json-discarded": "JSONへの変更は破棄されました。",
+      "view-json": "表示",
+      "keys": "{ count, plural, =1 {1 件のキー} other {# 件のキー} }",
+      "list": "一覧",
+      "list-or-schema": "一覧またはスキーマ",
+      "name": "名前",
+      "no-alarms": "この設計にはアラームルールがありません。",
+      "no-calculated-fields": "この設計には計算フィールドがありません。",
+      "no-dashboards": "ダッシュボードはまだありません。",
+      "no-keys": "キーがありません。",
+      "no-relations": "リレーションがありません。",
+      "no-roles": "この設計にはロールがありません。",
+      "nothing-created": "まだ何も作成されていません。",
+      "not-installed": "ソリューションは作成されましたが、インストールされていません。テナントにエンティティを作成するには、インストールしてください。",
+      "on": "対象",
+      "op-create": "作成",
+      "op-read": "読み取り",
+      "op-update": "更新",
+      "op-delete": "削除",
+      "open": "開く",
+      "operations": "操作",
+      "profiles": "プロファイル",
+      "relations": "{ count, plural, =1 {1 件のリレーション} other {# 件のリレーション} }",
+      "relations-tab": "リレーション",
+      "remove": "削除",
+      "role": "ロール",
+      "roles": "ロール",
+      "schema": "スキーマ",
+      "scope": "スコープ",
+      "sections": "セクション",
+      "severity": "重大度",
+      "solution": "ソリューション",
+      "status-ok": "作成済み",
+      "status-warn": "作成済み、未接続",
+      "status-wait": "次に作成",
+      "status-now": "作成中",
+      "alarm-rules": "アラームルール",
+      "alarm-rule": "アラームルール",
+      "view-as-main": "ユーザーとして表示",
+      "install-failed": "インストール失敗",
+      "step-failed": "ステップ失敗",
+      "pending-DEVICE": "{{profile}}のデバイス",
+      "pending-ASSET": "{{profile}}のアセット",
+      "pending-CUSTOMER": "{{profile}}の顧客",
+      "pending-USER": "{{profile}}のユーザー",
+      "status-error": "未作成",
+      "telemetry": "テレメトリ",
+      "time-series": "時系列",
+      "type": "タイプ",
+      "view": "表示",
+      "view-overview": "概要",
+      "view-dashboards": "ダッシュボード",
+      "view-solution": "ソリューション",
+      "view-as": "ユーザーとして表示"
+    },
+    "view-as-name": "{{name}}として表示",
+    "connect-devices": "実デバイスを接続",
+    "uninstalled-at": "{{time}}にアンインストールされました。",
+    "uninstalled-note": "エンティティは削除されましたが、設計は保持されています。「ソリューションを作成」で再度インストールされます。",
+    "installed-already": "インストール済みです。",
+    "installed-already-note": "インストール済みのソリューションは、再度作成するまでそのまま維持されます。再度作成すると置き換えられます。",
+    "what-should-it-do": "ソリューションで何を実現しますか？",
+    "what-it-becomes": "説明をもとに、シミュレーションデバイス上にプロファイル、ロール、計算フィールド、アラームルール、ダッシュボードが作成されます。",
+    "limits": "設計を承認してインストールするまで、テナントには何も作成されません。",
+    "what-is-solution": "ソリューションとは？",
+    "about-title": "ThingsBoardソリューション",
+    "about-design-title": "説明が設計になります",
+    "about-design": "AIがアーキテクチャを作成します: デバイスプロファイルとアセットプロファイル、リレーション、ロール、計算フィールド、アラームルール。",
+    "about-approve-title": "各ステップをあなたが承認します",
+    "about-approve": "チャットで自由に変更し、再生成してから次に進めます。指示するまで何も作成されません。",
+    "about-dashboards-title": "ダッシュボードも付属",
+    "about-dashboards": "各ロールに専用のダッシュボードが用意されます。お使いのデバイスが接続されるまでは、シミュレーションデバイスからのシミュレーションデータが表示されます。",
+    "about-installed-title": "お使いのテナントにインストール済み",
+    "about-installed": "実際のエンティティとしてそのまま保持できます。設計の編集やアンインストールは、ソリューションのチャットから行えます。",
+    "issues-lead": "インストール後、{ count, plural, =1 {1 件の項目} other {# 件の項目} }への対応が必要です:",
+    "issues-tip-lead": "ヒント:",
+    "issues-tip": "「ソリューション」ビューを開いて各項目の問題を確認するか、ここで質問してください。",
+    "assumptions": "前提条件",
+    "next-dashboards-note": "変更内容を指示するか、ダッシュボードに進んでください。",
+    "next-create": "変更内容を指示するか、ソリューションを作成してください。",
+    "type-the-answer": "または、ここに回答を入力…",
+    "say-what-to-change": "設計の変更内容を入力…",
+    "ask-about-solution": "ソリューションについて質問…",
+    "next-dashboards": "次へ: ダッシュボード",
+    "closing-installed": "ソリューションがテナントにインストールされました。",
+    "closing-created": "ソリューションが作成されました。インストールすると、テナントにエンティティが作成されます。",
+    "installed-made": {
+      "device": "{ count, plural, =1 {1 台のデバイス} other {# 台のデバイス} }",
+      "asset": "{ count, plural, =1 {1 件のアセット} other {# 件のアセット} }",
+      "profile": "{ count, plural, =1 {1 件のプロファイル} other {# 件のプロファイル} }",
+      "calculated-field": "{ count, plural, =1 {1 件の計算フィールド} other {# 件の計算フィールド} }",
+      "alarm-rule": "{ count, plural, =1 {1 件のアラームルール} other {# 件のアラームルール} }",
+      "role": "{ count, plural, =1 {1 件のロール} other {# 件のロール} }",
+      "user": "{ count, plural, =1 {1 人のユーザー} other {# 人のユーザー} }",
+      "dashboard": "{ count, plural, =1 {1 件のダッシュボード} other {# 件のダッシュボード} }"
+    },
+    "installed-summary": "ソリューションをインストールしました: {{items}}。",
+    "installed-and": "および",
+    "shared-with": "{{name}}と共有",
+    "closing-simulated-lead": "シミュレーションデータは7日間生成されます。",
+    "closing-simulated": "実デバイスが接続すると、シミュレーションデバイスに代わって動作します。",
+    "work-reading": "説明を読み取り中",
+    "work-thinking": "設計を作成中",
     "describe-solution-you-want": "作成したいソリューションを説明してください",
-    "enter-your-prompt": "プロンプトを入力",
     "target": "ターゲット",
     "install-solution": "インストール",
-    "solution-overview": "ソリューションの概要: {{ name }}",
-    "dashboards-overview": "ダッシュボードの概要: {{ name }}",
-    "entity-profile": "エンティティプロファイル",
-    "entity-profiles": "エンティティプロファイル",
-    "name": "名前",
-    "iam": "IAM",
-    "iam-full": "IDおよびアクセス管理",
-    "table-view": "テーブル",
-    "schema-view": "スキーマ",
-    "iam-info": "IAM情報",
     "operation": {
       "C": "作成",
       "R": "読み取り",
       "U": "更新",
       "D": "削除"
     },
-    "alarm-info": "アラーム情報",
     "description": "説明",
-    "data": "データ",
-    "entity-info": "エンティティ情報",
-    "calculated-field-info": "計算フィールド情報",
-    "field-type": "フィールドタイプ",
-    "scope": "スコープ",
     "delete-alarm-title": "この提案されたアラームを削除しますか？",
     "delete-alarm-text": "説明に基づいて提案されたこのアラームは、提案されたソリューションのビルドに追加されません。<br/>アラームは後からいつでも手動で編集または再作成できます。この操作は元に戻せません。",
-    "basic-mode": "基本",
-    "advanced-mode": "詳細",
     "create-solution": "ソリューションを作成",
     "go-dashboard-manager": "次へ: ダッシュボード設計",
-    "success-generate-title": "ソリューションの準備ができました！",
-    "success-generate-sub-title": "下のボタンをクリックすると、お使いのアカウントにインストールできます。",
-    "success-generate-install-title": "ソリューションがインストールされました！",
-    "success-generate-install-sub-title": "ソリューションを編集するには、まず既存のインスタンスをアンインストールしてください。",
-    "main-title": "こんにちは！AIアシスタントです",
-    "sub-title": "要件を完全に機能するIoTソリューションに変換するお手伝いをします。\n実現したいことを説明していただければ、残りは私が対応します。",
-    "solutions": "ソリューション",
     "new-solution": "新しいソリューション",
     "uninstall-solution": "アンインストール",
     "uninstall-solution-dialog-title": "‘{{ name }}’をアンインストールしてもよろしいですか？",
@@ -11283,12 +16337,9 @@
     "delete-solution-text": "すべてのデータが失われます",
     "delete-solution-confirm": "はい、削除します",
     "copy-solution": "ソリューションをコピー",
-    "expand-sidebar": "サイドバーを展開",
-    "collapse-sidebar": "サイドバーを折りたたむ",
     "solution-id": "ソリューションID",
     "solution-id-required": "ソリューションIDは必須です。",
-    "rename-solution-title": "このソリューションの名前を変更",
-    "generate-again": "再生成",
+    "regenerate": "再生成",
     "skip-interview": "インタビューをスキップ",
     "update-solution": "ソリューションを更新",
     "finish-edit": "編集を終了",
@@ -11298,8 +16349,6 @@
     "water-metering": "水道検針",
     "coffee-machine-monitoring": "コーヒーマシンのモニタリング",
     "fleet-geofencing": "車両ジオフェンシング",
-    "more-examples": "その他の例",
-    "hide": "非表示",
     "solution-info": "ソリューション情報",
     "solution-info-with-name": "ソリューション情報: {{ name }}",
     "status": "ステータス",
@@ -11312,20 +16361,7 @@
     "info": "情報",
     "main-dashboard": "メインダッシュボード",
     "view-as": "{{ name }}として表示",
-    "generated-by-calculated-field-name": "計算フィールド‘{{ name }}’によって生成",
-    "estimate-wait-time": "推定待ち時間は約{{ time }}です。",
-    "analyzing-your-request": "リクエストを分析しています...",
     "condition": "条件",
-    "installing": "ソリューションをインストールしています...",
-    "step-architecture-design": "アーキテクチャ設計",
-    "step-dashboard-design": "ダッシュボード設計",
-    "step-solution-installation": "ソリューションのインストール",
-    "step-reading-device-data": "デバイスデータを読み取っています…",
-    "step-analyzing-telemetry-attributes": "テレメトリと属性を分析しています…",
-    "step-selecting-widgets": "データに適したウィジェットを選択しています…",
-    "step-configuring-titles-units-ranges": "タイトル、単位、範囲を設定しています…",
-    "step-designing-layout": "レイアウトを設計しています…",
-    "step-arranging-widgets": "ダッシュボードにウィジェットを配置しています…",
     "generate-dashboard": "ダッシュボードを生成",
     "generate-dashboard-with-ai": "AIでダッシュボードを生成",
     "no-telemetry-title": "テレメトリデータが見つかりません",
@@ -11351,11 +16387,7 @@
     "step-loading-building-alarm-rules": "アラームルールを構築しています…",
     "step-loading-assembling-dashboards": "ダッシュボードを構成しています…",
     "step-loading-preparing-states": "状態を準備しています…",
-    "step-loading-initializing-solution": "ソリューションを初期化しています…",
-    "ai-credits": "AIクレジット",
-    "ai-credits-update": "プランを変更",
-    "ai-credits-usage": "AIクレジット: {{ used }}/{{ max }}使用済み",
-    "ai-credits-description": "今月はAIクレジット<strong>{{ max }}</strong>のうち<strong>{{ used }}</strong>を使用しました。上限は{{ date }}にリセットされます。AIクレジットの上限を増やすには、システム管理者にお問い合わせください。"
+    "step-loading-initializing-solution": "ソリューションを初期化しています…"
   },
   "markdown": {
     "edit": "編集",
@@ -12187,10 +17219,10 @@
     "input-widgets": {
       "attribute-not-allowed": "このウィジェットでは属性パラメーターは使用できません",
       "blocked-location": "ブラウザーで位置情報がブロックされています",
-      "claim-device": "デバイスをクレーム",
-      "claim-failed": "デバイスのクレームに失敗しました！",
+      "claim-device": "デバイスを登録",
+      "claim-failed": "デバイスの登録に失敗しました！",
       "claim-not-found": "デバイスが見つかりません！",
-      "claim-successful": "デバイスは正常にクレームされました！",
+      "claim-successful": "デバイスは正常に登録されました！",
       "date": "日付",
       "device-name": "デバイス名",
       "device-name-required": "デバイス名は必須です",
@@ -12231,16 +17263,16 @@
       "value": "値",
       "general-settings": "一般設定",
       "widget-title": "ウィジェットタイトル",
-      "claim-button-label": "クレームボタンのラベル",
+      "claim-button-label": "登録ボタンのラベル",
       "show-secret-key-field": "'シークレットキー'入力フィールドを表示",
       "labels-settings": "ラベル設定",
       "show-labels": "ラベルを表示",
       "device-name-label": "デバイス名入力フィールドのラベル",
       "secret-key-label": "シークレットキー入力フィールドのラベル",
       "messages-settings": "メッセージ設定",
-      "claim-device-success-message": "デバイスクレーム成功のテキストメッセージ",
+      "claim-device-success-message": "デバイス登録成功のテキストメッセージ",
       "claim-device-not-found-message": "デバイスが見つからない場合のテキストメッセージ",
-      "claim-device-failed-message": "デバイスクレーム失敗のテキストメッセージ",
+      "claim-device-failed-message": "デバイス登録失敗のテキストメッセージ",
       "claim-device-name-required-message": "'デバイス名は必須' エラーメッセージ",
       "claim-device-secret-key-required-message": "'シークレットキーは必須' エラーメッセージ",
       "relations-settings": "リレーション設定",
@@ -12583,6 +17615,13 @@
         "zoom-scroll": "スクロール",
         "zoom-double-click": "ダブルクリック",
         "zoom-control-buttons": "コントロールボタン",
+        "gesture-handling": "ジェスチャー操作",
+        "gesture-handling-hint": "ユーザーがページをスクロールする際に地図がどのように反応するかを定義します。「デフォルト」—マウスホイールで地図をズームし、1本指で移動します。「協調」—ページは通常どおりスクロールされます。地図をズームするにはCtrl/⌘を押しながらスクロールし、タッチデバイスでは2本指で移動します。",
+        "gesture-handling-default": "デフォルト",
+        "gesture-handling-cooperative": "協調",
+        "gesture-handling-touch": "2本指で地図を移動",
+        "gesture-handling-scroll": "Ctrl + スクロールで地図をズーム",
+        "gesture-handling-scroll-mac": "⌘ + スクロールで地図をズーム",
         "scale": "スケール",
         "scale-metric": "メートル法",
         "scale-imperial": "インペリアル単位",
@@ -12631,6 +17670,7 @@
         "webgl-not-available": "選択した地図レイヤーを表示するには、グラフィックアクセラレーションが必要です。ブラウザーの設定で「ハードウェアアクセラレーション」を有効にするか、別のレイヤーに切り替えてください。",
         "reference": {
           "reference-layer": "参照レイヤー",
+          "api-key": "ArcGIS APIキー",
           "no-layer": "レイヤーなし",
           "openstreetmap-hybrid": "OpenStreetMap ハイブリッド",
           "world-edition-hybrid": "ワールドエディション ハイブリッド",
@@ -12650,6 +17690,9 @@
             "title": "CARTO",
             "positron": "Positron",
             "dark-matter": "DarkMatter"
+          },
+          "esri": {
+            "title": "Esri"
           },
           "google": {
             "title": "Google",
@@ -12689,7 +17732,9 @@
         },
         "credentials": {
           "credentials": "認証情報",
-          "api-key": "APIキー"
+          "api-key": "APIキー",
+          "api-key-missing": "APIキーがない場合、プロバイダーはこのレイヤーを表示しないか、透かし付きで表示することがあります。APIキーを指定してください。",
+          "arcgis-api-key-missing": "ArcGIS APIキーがない場合、レイヤーは公開されているArcGIS Onlineサービスから読み込まれます。Esriの利用規約により、このコンテンツの使用にArcGISアカウントが必要となる場合があります。ArcGIS APIキーを指定してください。"
         }
       },
       "overlays": {
@@ -13781,11 +18826,6 @@
       "disk-warning-text": "ディスクの空き容量が少なくなっています。データ損失を避けるため、ディスクの空き容量を確保するか、ディスクの容量を増加させてください。",
       "disk-critical-text": "ディスクの空き容量が非常に少ない状態です。データ損失を避けるため、ディスクの空き容量を確保するか、ディスクの容量を増加させてください。"
     },
-    "cluster-info": {
-      "service-id": "サービスID",
-      "service-type": "サービスタイプ",
-      "no-data": "データなし"
-    },
     "transport-messages": {
       "title": "トランスポートメッセージ",
       "info": "デバイスから送信されたすべてのメッセージ"
@@ -13824,40 +18864,8 @@
       "no-last-viewed-dashboards": "最後に表示したダッシュボードはまだありません"
     },
     "configured-features": {
-      "title": "設定された機能",
-      "info": "設定が必要な機能の状態",
-      "white-labeling-feature": "ホワイトラベリング",
-      "email-feature": "メール",
-      "sms-feature": "SMS",
-      "slack-feature": "Slack",
-      "oauth2-feature": "OAuth 2",
-      "2fa-feature": "2FA",
       "feature-configured": "機能は設定されています。\n設定するにはクリック",
       "feature-not-configured": "機能は設定されていません。\n設定するにはクリック"
-    },
-    "version-info": {
-      "title": "バージョン",
-      "contact-us": "お問い合わせ",
-      "current-version": "現在のバージョン",
-      "current": "現行",
-      "available-version": "利用可能なバージョン",
-      "available": "利用可能",
-      "upgrade": "アップグレード",
-      "version-is-up-to-date": "バージョンは最新です"
-    },
-    "license-info": {
-      "title": "ライセンス情報",
-      "view-all": "すべて表示",
-      "license-portal": "ライセンスポータル",
-      "devices-info": "{count} / { max, plural, =0 {∞} other {#} } デバイス",
-      "assets-info": "{count} / { max, plural, =0 {∞} other {#} } アセット",
-      "edges-info": "{count} / { max, plural, =0 {∞} other {#} } Edge",
-      "dashboards-info": "{count} / { max, plural, =0 {∞} other {#} } ダッシュボード",
-      "integrations-info": "{count} / { max, plural, =0 {∞} other {#} } 統合",
-      "community-support": "コミュニティサポート",
-      "white-labeling": "ホワイトラベリング",
-      "unlimited-datapoints-and-messages": "無制限のデータポイントとメッセージ",
-      "unlimited-api-calls": "無制限のAPI呼び出し"
     },
     "usage-info": {
       "title": "使用状況",

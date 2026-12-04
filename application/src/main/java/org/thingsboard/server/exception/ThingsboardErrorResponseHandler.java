@@ -93,6 +93,7 @@ public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHand
         errorCodeToStatusMap.put(ThingsboardErrorCode.ENTITIES_LIMIT_EXCEEDED, HttpStatus.FORBIDDEN);
         errorCodeToStatusMap.put(ThingsboardErrorCode.VERSION_CONFLICT, HttpStatus.CONFLICT);
         errorCodeToStatusMap.put(ThingsboardErrorCode.SETUP_INCOMPLETE, HttpStatus.LOCKED);
+        errorCodeToStatusMap.put(ThingsboardErrorCode.SERVICE_UNAVAILABLE, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     private static ThingsboardErrorCode statusToErrorCode(HttpStatus status) {
@@ -198,6 +199,12 @@ public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHand
     }
 
     private void handleThingsboardRuntimeException(ThingsboardRuntimeException thingsboardRuntimeException, HttpServletResponse response) throws IOException {
+        if (thingsboardRuntimeException instanceof AiCreditsExceededException aiCreditsExceeded) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            JacksonUtil.writeValue(response.getWriter(),
+                    ThingsboardAiCreditsExceededResponse.of(aiCreditsExceeded.getMessage(), aiCreditsExceeded.getLimitType()));
+            return;
+        }
         ThingsboardErrorCode errorCode = thingsboardRuntimeException.getErrorCode();
         HttpStatus status = errorCodeToStatus(errorCode);
         response.setStatus(status.value());

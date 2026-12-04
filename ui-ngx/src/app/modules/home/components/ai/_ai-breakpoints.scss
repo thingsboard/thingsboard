@@ -1,0 +1,7 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+
+// Widths at which the AI chat drops secondary text. The chat head's narrow width used by the
+// component code is AI_NARROW_HEAD_WIDTH in ai-breakpoints.ts.
+$ai-head-status-hidden-below: 400px;
+$ai-composer-auto-label-max: 400px;

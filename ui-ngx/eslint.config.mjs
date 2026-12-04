@@ -20,16 +20,6 @@ export default tsEslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      "@typescript-eslint/explicit-member-accessibility": [
-        "off",
-        {
-          accessibility: "explicit"
-        }
-      ],
-      "arrow-parens": [
-        "off",
-        "always"
-      ],
       "@angular-eslint/component-selector": [
         "error",
         {
@@ -38,7 +28,7 @@ export default tsEslint.config(
           ]
         }
       ],
-      "id-blacklist": [
+      "id-denylist": [
         "error",
         "any",
         "Number",
@@ -49,11 +39,9 @@ export default tsEslint.config(
         "Undefined",
         "undefined"
       ],
-      "import/order": "off",
       "@typescript-eslint/member-ordering": "off",
       "no-underscore-dangle": "off",
       "@typescript-eslint/naming-convention": "off",
-      "jsdoc/newline-after-description": 0,
       "@typescript-eslint/consistent-indexed-object-style": "off",
       "@typescript-eslint/array-type": "off",
       "no-extra-boolean-cast": "off",

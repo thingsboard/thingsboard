@@ -1,7 +1,7 @@
 {
   "name": "thingsboard-web-report",
   "private": true,
-  "version": "4.4.1",
+  "version": "4.4.2",
   "description": "ThingsBoard Web Reporting Microservice",
   "main": "server.ts",
   "bin": "server.js",
@@ -18,7 +18,7 @@
     "config": "~4.4.2",
     "express": "~5.3.0",
     "js-yaml": "^4.3.2",
-    "playwright-core": "~1.64.1",
+    "playwright-core": "~1.65.2",
     "winston": "~3.19.0",
     "winston-daily-rotate-file": "~5.0.0"
   },
@@ -44,5 +44,8 @@
       "node_modules/playwright-core/lib/server/chromium/appIcon.png",
       "../../node_modules/playwright-core/lib/webp_codec.wasm"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
