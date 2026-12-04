@@ -66,12 +66,20 @@ export class AiAssistantPanelService implements OnDestroy {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
+  private _openByEntry = new Map<number, boolean>();
+  private _entryId = 0;
+  private _restoreOpen: boolean | null = null;
+
   private routeWatch = (() => {
     this._suppressed.set(AiAssistantPanelService.withoutPanel(this.router.url));
     this.router.events.pipe(
       filter((event): event is NavigationStart => event instanceof NavigationStart),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(event => {
+      this._openByEntry.set(this._entryId, this._open());
+      const entryId = event.restoredState?.navigationId ?? event.id;
+      this._restoreOpen = event.navigationTrigger === 'popstate' && this._openByEntry.has(entryId) ? this._openByEntry.get(entryId) : null;
+      this._entryId = entryId;
       const suppressed = AiAssistantPanelService.withoutPanel(event.url);
       this._suppressed.set(suppressed);
       if (suppressed) {
@@ -93,7 +101,10 @@ export class AiAssistantPanelService implements OnDestroy {
       }
       if (openHere) {
         this._open.set(true);
+      } else if (!suppressed && this._restoreOpen !== null) {
+        this._open.set(this._restoreOpen);
       }
+      this._restoreOpen = null;
     });
   })();
 
