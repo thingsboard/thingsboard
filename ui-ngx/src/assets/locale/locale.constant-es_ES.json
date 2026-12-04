@@ -8864,7 +8864,7 @@
     "limit-reached-text": "Has alcanzado el límite de <b>{{ entities }}</b>. Para agregar más, pide a tu administrador del sistema que aumente tu límite de {{ entity }}.",
     "request-limit-increase": "Solicitar aumento del límite",
     "request-sysadmin-text": "¿Eres el administrador del sistema?",
-    "login-here": "Iniciar sesión aquí",
+    "login-here": "Inicia sesión aquí",
     "to-increase-limit": "para aumentar el límite.",
     "increase-limit-request-sent-title": "Hemos enviado una solicitud automática a tu administrador del sistema para aumentar el límite",
     "increase-limit-request-sent-text": "Por favor, permite algo de tiempo para que revisen la solicitud y actualicen la configuración. Puede que necesites actualizar esta página para ver los cambios."
