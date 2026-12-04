@@ -130,6 +130,9 @@
               </td>
               <td>
                 <div class="sol-chips">
+                  @if (operations(iam).length) {
+                    <span class="sol-op">{{ 'solution-creator.pane.all-resources' | translate }}</span>
+                  }
                   @for (operation of operations(iam); track operation) {
                     <span class="sol-op">{{ ('solution-creator.pane.op-' + operation) | translate }}</span>
                   } @empty {

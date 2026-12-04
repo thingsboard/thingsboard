@@ -26,4 +26,5 @@ export class NotificationMessage {
 
 export class HideNotification {
   target?: string;
+  message?: string;
 }

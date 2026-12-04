@@ -17,6 +17,9 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.ChatOperationRequest;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.service.ai.TbAiService;
 import org.thingsboard.server.service.ai.transport.TbAiTransport;
 import org.thingsboard.server.service.ai.transport.TbAiTurnContext;
@@ -53,12 +56,14 @@ class DefaultAiChatServiceTest {
     TbAiOperations operations;
     @Mock
     TbAiTransport tbAiTransport;
+    @Mock
+    RateLimitService rateLimitService;
 
     DefaultAiChatService service;
 
     @BeforeEach
     void setUp() {
-        service = new DefaultAiChatService(tbAiService, tbAiTransport, operations);
+        service = new DefaultAiChatService(tbAiService, tbAiTransport, operations, rateLimitService);
         lenient().when(operations.execute(any(TbAiOperation.class), any(SecurityUser.class), any(TbAiClient.TokenProvider.class)))
                 .thenReturn(tbAiResponse);
     }
@@ -182,6 +187,9 @@ class DefaultAiChatServiceTest {
                 .event("assistantMessage")
                 .data("{\"message\":\"ok\"}")
                 .build());
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        given(user.getTenantId()).willReturn(tenantId);
+        given(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).willReturn(true);
         given(tbAiService.processStream(eq(chatId), any(), same(user), any(TbAiTurnLink.class), eq(true))).willReturn(expectedStream);
         var clientOrigin = "https://tb.example.com";
         var expectedContext = new TbAiTurnContext(user, tbAccessToken, acceptLanguage, tokenProvider, clientOrigin);
@@ -198,6 +206,26 @@ class DefaultAiChatServiceTest {
         then(tbAiTransport).should().sendChatMessage(eq(chatId), same(request), eq(expectedContext), same(call.link()));
         then(tbAiTransport).shouldHaveNoMoreInteractions();
         then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldAnswerWithRateLimitedError_whenTenantExceedsAiChatRequestsLimit() {
+        // GIVEN
+        UUID chatId = UUID.randomUUID();
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        given(user.getTenantId()).willReturn(tenantId);
+        given(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).willReturn(false);
+
+        // WHEN
+        var events = service.sendChatMessage(chatId, sendMessageBody("And how many assets?", "DEVICE_LIST"),
+                "tb-access-token", "en-US", "https://tb.example.com", user).collectList().block();
+
+        // THEN
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0).event()).isEqualTo("error");
+        assertThat(events.get(0).data()).isEqualTo("{\"message\":\"Rate limit exceeded\",\"code\":\"RATE_LIMITED\"}");
+        then(tbAiService).shouldHaveNoInteractions();
+        then(tbAiTransport).shouldHaveNoInteractions();
     }
 
     @Test

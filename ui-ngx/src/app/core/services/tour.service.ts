@@ -32,7 +32,7 @@ export class TourService {
   private offered = false;
 
   aiAvailable(): boolean {
-    return this.userPermissions.isAiAvailable();
+    return this.userPermissions.aiAvailable();
   }
 
   offerWelcome(): void {

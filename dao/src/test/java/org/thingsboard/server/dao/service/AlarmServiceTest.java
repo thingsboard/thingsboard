@@ -64,6 +64,7 @@ import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.exception.DataValidationException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -834,6 +835,26 @@ public class AlarmServiceTest extends AbstractServiceTest {
         pageLink.setSortOrder(new EntityDataSortOrder(new EntityKey(EntityKeyType.ALARM_FIELD, "severity"), EntityDataSortOrder.Direction.DESC));
         Assert.assertEquals(byPriority.reversed(), alarmService.findAlarmDataByQuery(tenantId, null, mergedUserPermissions, ownerQuery)
                 .getData().stream().map(AlarmData::getId).toList());
+
+        pageLink.setSortOrder(new EntityDataSortOrder(new EntityKey(EntityKeyType.ALARM_FIELD, "severity"), EntityDataSortOrder.Direction.ASC));
+        pageLink.setTextSearch("Severity");
+        Assert.assertEquals(byPriority, alarmService.findAlarmDataByQuery(tenantId, null, mergedUserPermissions, ownerQuery)
+                .getData().stream().map(AlarmData::getId).toList());
+        Assert.assertEquals(byPriority, alarmService.findAlarmDataByQueryForEntities(tenantId, mergedUserPermissions, toQuery(pageLink), List.of(device.getId()))
+                .getData().stream().map(AlarmData::getId).toList());
+
+        List<String> types = Arrays.stream(AlarmSeverity.values()).map(severity -> "Severity " + severity).toList();
+        for (SortOrder.Direction direction : SortOrder.Direction.values()) {
+            List<AlarmId> expected = direction == SortOrder.Direction.ASC ? byPriority : byPriority.reversed();
+            TimePageLink timePageLink = new TimePageLink(10, 0, null, new SortOrder("severity", direction), null, null);
+            Assert.assertEquals(expected, alarmService.findAlarmsV2(tenantId, AlarmQueryV2.builder()
+                    .affectedEntityId(device.getId()).pageLink(timePageLink).build()).getData().stream().map(AlarmInfo::getId).toList());
+            Assert.assertEquals(expected, alarmService.findAlarmsV2(tenantId, AlarmQueryV2.builder()
+                    .typeList(types).pageLink(timePageLink).build()).getData().stream().map(AlarmInfo::getId).toList());
+            Assert.assertEquals(expected, alarmService.findAlarms(tenantId, AlarmQuery.builder()
+                    .affectedEntityId(device.getId()).pageLink(new TimePageLink(10, 0, "Severity", new SortOrder("severity", direction), null, null)).build())
+                    .getData().stream().map(AlarmInfo::getId).toList());
+        }
     }
 
     private AlarmDataQuery toQuery(AlarmDataPageLink pageLink) {
