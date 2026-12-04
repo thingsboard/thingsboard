@@ -28,7 +28,7 @@ export function aggregateByName(entityType: EntityType, entries: EntityResult[] 
 
   const groups = new Map<string, EntityResult[]>();
   for (const e of entries) {
-    const name = e.additionalData?.name ?? '';
+    const name = e.additionalData?.name ?? e.additionalData?.email ?? '';
     let list = groups.get(name);
     if (!list) {
       list = [];
