@@ -4,8 +4,8 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" skeleton="license" [hasData]="!!info()" [reading]="reading()" [failed]="failed()" [readAt]="readAt()"
-              (retry)="read()">
+<tb-home-card [card]="card" skeleton="license" [hasData]="!!info()" [reading]="state.reading()" [failed]="state.failed()" [readAt]="state.readAt()"
+              (retry)="state.read()">
   <ng-container homeCardActions>
     @if (managed() && updatedAgo()) {
       <span class="tb-license-updated">

@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use './home-load';
+
 :host {
   display: block;
   min-width: 0;
@@ -39,22 +41,6 @@
     height: 100%;
   }
 
-  &.loading {
-    position: relative;
-    overflow: hidden;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.06);
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 300%;
-      background: linear-gradient(90deg, transparent 33.3%, rgba(255, 255, 255, 0.8) 50%, transparent 66.7%);
-      transform: translateX(-66.667%);
-      animation: tb-app-qr-shimmer var(--loop-shimmer, 2.4s) linear 400ms infinite;
-    }
-  }
 
   &.failed {
     display: flex;
@@ -78,28 +64,10 @@
   }
 }
 
-.tb-app-qr-retry {
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: var(--tb-primary-500, #305680);
-  cursor: pointer;
-}
-
-@keyframes tb-app-qr-shimmer {
-  from {
-    transform: translateX(-66.667%);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tb-app-qr.loading::after {
-    display: none;
-  }
+.tb-app-qr-skeleton {
+  flex: none;
+  width: 96px;
+  height: 96px;
 }
 
 .tb-store-badges {

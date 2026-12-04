@@ -74,7 +74,7 @@ const SHIMMER_AFTER_MS = 400;
         <div class="tb-home-load-failed" role="status">
           <span class="tb-home-load-failed-glyph" aria-hidden="true"><mat-icon>cloud_off</mat-icon></span>
           <div class="tb-home-load-failed-text">
-            <span>{{ errorText() || ('home.load.failed' | translate: {name: (card().name | translate)}) }}</span>
+            <span>{{ 'home.load.failed' | translate: {name: (card().name | translate)} }}</span>
             <button type="button" class="tb-home-load-retry" (click)="onRetry()">{{ 'home.load.retry' | translate }}</button>
           </div>
         </div>
@@ -117,7 +117,7 @@ export class HomeCardComponent {
 
   refreshing = input(false);
 
-  errorText = input<string | null>(null);
+  keepHeight = input(true);
 
   footText = input<string | null>(null);
 
@@ -199,7 +199,7 @@ export class HomeCardComponent {
         if (element.offsetWidth !== this.width()) {
           this.width.set(element.offsetWidth);
         }
-        if (this.skeleton() && this.hasData() && !this.reading() && !this.bad() && !this.refreshing()) {
+        if (this.skeleton() && this.keepHeight() && !this.expanded() && this.hasData() && !this.reading() && !this.bad() && !this.refreshing()) {
           this.load.keepHeight(this.card().id, element.offsetWidth, element.offsetHeight);
         }
       });

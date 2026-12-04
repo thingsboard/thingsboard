@@ -5,7 +5,7 @@
 
 -->
 <tb-home-card [card]="card" [count]="ready() ? total() : null" skeleton="alarms" [hasData]="ready()" [reading]="!ready()"
-              [refreshing]="refreshing()" (retry)="refresh()">
+              [refreshing]="refreshing()" [keepHeight]="!expanded() && !severity()" (retry)="refresh()">
   <ng-container homeCardActions>
     @if (ready() && total()) {
       <tb-home-toggle [options]="whoseOptions" [value]="mine()" [label]="'home.alarms.whose' | translate" (valueChange)="setMine($event)"></tb-home-toggle>

@@ -69,7 +69,6 @@ export class InstallItemsHomeComponent {
   private readonly adminService = inject(AdminService);
   private readonly homeCounts = inject(HomeCountService);
   private readonly destroyRef = inject(DestroyRef);
-  private releases: (() => void)[] = [];
 
   constructor() {
     inject(SysAdminHomeService).featuresInfo$.subscribe(info => this.featuresInfo.set(info));
@@ -83,12 +82,10 @@ export class InstallItemsHomeComponent {
         error: () => {}
       });
     }
-    this.releases.forEach(release => release());
-    this.watchCounts();
+    this.counts.filter(item => item.count() === null).forEach(item => this.homeCounts.reread(item.entityType));
   }
 
   private watchCounts(): void {
-    this.releases = this.counts.map(item =>
-      this.homeCounts.watchEntityCount(item.entityType, count => item.count.set(count), this.destroyRef));
+    this.counts.forEach(item => this.homeCounts.watchEntityCount(item.entityType, count => item.count.set(count), this.destroyRef));
   }
 }

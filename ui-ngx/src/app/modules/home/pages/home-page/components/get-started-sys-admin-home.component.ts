@@ -87,8 +87,10 @@ export class GetStartedSysAdminHomeComponent {
   private readonly fresh = signal({tenants: false, features: false, skipped: false});
   readonly reading = computed(() => !this.failed() && Object.values(this.fresh()).some(value => !value));
   readonly failed = signal(false);
+  readonly canSkip = computed(() => this.fresh().skipped);
   readonly readAt = signal<number | null>(null);
   private readonly adminService = inject(AdminService);
+  private readonly homeCounts = inject(HomeCountService);
 
   readonly states = computed<Record<SysAdminStepKey, StepState>>(() => {
     const features = this.features();
@@ -132,7 +134,7 @@ export class GetStartedSysAdminHomeComponent {
     }
     inject(SysAdminHomeService).featuresInfo$.subscribe(features => this.setFeatures(features));
     this.readSkipped();
-    inject(HomeCountService).watchEntityCount(EntityType.TENANT, count => {
+    this.homeCounts.watchEntityCount(EntityType.TENANT, count => {
       this.tenants.set(count);
       this.markFresh('tenants');
     }, inject(DestroyRef));
@@ -148,6 +150,9 @@ export class GetStartedSysAdminHomeComponent {
     }
     if (!this.fresh().skipped) {
       this.readSkipped();
+    }
+    if (!this.fresh().tenants) {
+      this.homeCounts.reread(EntityType.TENANT);
     }
   }
 

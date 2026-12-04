@@ -61,9 +61,13 @@
     color: inherit;
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--tb-ok, #198038);
     color: var(--tb-ok, #198038);
+  }
+
+  &:disabled {
+    cursor: default;
   }
 
   &:focus-visible {

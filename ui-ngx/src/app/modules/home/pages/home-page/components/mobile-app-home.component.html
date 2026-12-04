@@ -4,8 +4,8 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [hideable]="true" [hasData]="!!settings()" [reading]="reading()" [failed]="failed()"
-              [readAt]="readAt()" (retry)="read()">
+<tb-home-card [card]="card" [hideable]="true" [hasData]="!!settings()" [reading]="state.reading()" [failed]="state.failed()"
+              [readAt]="state.readAt()" (retry)="read()">
   @if (settings()) {
     <div class="tb-app-widget" [class.badges-left]="badgesLeft()">
       <div class="tb-app-widget-row">
@@ -16,10 +16,10 @@
           <div class="tb-app-qr failed" role="status">
             <mat-icon aria-hidden="true">cloud_off</mat-icon>
             <span>{{ 'home.load.qr-failed' | translate }}</span>
-            <button type="button" class="tb-app-qr-retry" (click)="retryQr()">{{ 'home.load.retry' | translate }}</button>
+            <button type="button" class="tb-home-load-retry" (click)="retryQr()">{{ 'home.load.retry' | translate }}</button>
           </div>
         } @else {
-          <div class="tb-app-qr loading" aria-hidden="true"></div>
+          <tb-home-skeleton class="tb-app-qr-skeleton" shape="qr"></tb-home-skeleton>
         }
         @if (badges()) {
           <div class="tb-store-badges">

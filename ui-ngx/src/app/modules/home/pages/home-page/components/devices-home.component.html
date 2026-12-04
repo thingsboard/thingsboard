@@ -5,7 +5,7 @@
 
 -->
 <tb-home-card [card]="card" [count]="ready() ? total() : null" skeleton="devices" [hasData]="ready()" [reading]="!ready()"
-              [refreshing]="refreshing()" (retry)="refresh()">
+              [refreshing]="refreshing()" [keepHeight]="!expanded() && !filter()" (retry)="refresh()">
   <ng-container homeCardActions>
     @if (canAdd) {
       <a mat-button color="primary" class="tb-home-add" routerLink="/entities/devices/all" [queryParams]="{action: 'add'}">

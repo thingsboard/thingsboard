@@ -104,11 +104,11 @@ export class TbIotHubHomeComponent implements OnInit, OnDestroy {
 
   categoryCards: CategoryCard[] = [
     { type: ItemType.DEVICE, titleKey: 'iot-hub.device-library', icon: 'memory', cssClass: 'category-devices', image: 'assets/iot-hub/category-device-library-img.png' },
-    { type: ItemType.SOLUTION_TEMPLATE, titleKey: 'item.type-solution-template-plural', icon: 'dashboard_customize', cssClass: 'category-solutions', image: 'assets/iot-hub/category-solution-templates-img.png' },
+    { type: ItemType.SOLUTION_TEMPLATE, titleKey: 'item.type-solution-template-plural', icon: 'integration_instructions', cssClass: 'category-solutions', image: 'assets/iot-hub/category-solution-templates-img.png' },
     { type: ItemType.WIDGET, titleKey: 'item.type-widget-plural', icon: 'widgets', cssClass: 'category-widgets', image: 'assets/iot-hub/category-widgets-img.png' },
-    { type: ItemType.CALCULATED_FIELD, titleKey: 'item.type-calculated-field-plural', icon: 'mdi:function-variant', cssClass: 'category-calc-fields', image: 'assets/iot-hub/category-calculated-fields-img.png' },
-    { type: ItemType.ALARM_RULE, titleKey: 'item.type-alarm-rule-plural', icon: 'mdi:bell-cog', cssClass: 'category-alarm-rules', image: 'assets/iot-hub/category-alarm-rules-img.png' },
-    { type: ItemType.RULE_CHAIN, titleKey: 'item.type-rule-chain-plural', icon: 'settings_ethernet', cssClass: 'category-rule-chains', image: 'assets/iot-hub/category-rule-chains-img.png' }
+    { type: ItemType.CALCULATED_FIELD, titleKey: 'item.type-calculated-field-plural', icon: 'functions', cssClass: 'category-calc-fields', image: 'assets/iot-hub/category-calculated-fields-img.png' },
+    { type: ItemType.ALARM_RULE, titleKey: 'item.type-alarm-rule-plural', icon: 'notification_important', cssClass: 'category-alarm-rules', image: 'assets/iot-hub/category-alarm-rules-img.png' },
+    { type: ItemType.RULE_CHAIN, titleKey: 'item.type-rule-chain-plural', icon: 'account_tree', cssClass: 'category-rule-chains', image: 'assets/iot-hub/category-rule-chains-img.png' }
   ];
 
   popularWidgets: MpItemVersionView[] = [];

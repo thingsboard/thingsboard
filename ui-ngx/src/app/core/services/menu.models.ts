@@ -2425,13 +2425,18 @@ export const menuItemToMenuSection = (authState: AuthState,
   }
 };
 
-const roleSection = (authState: AuthState, section: MenuSection): MenuSection => {
-  const result = deepClone(section);
-  if (result?.id === MenuId.notifications_center && authState.authUser.authority !== Authority.SYS_ADMIN) {
-    result.icon = 'notifications';
-    result.outlinedIcon = 'notifications';
+export const defaultMenuSection = (id: MenuId | string, sysAdmin: boolean): MenuSection | undefined =>
+  roleIcons(deepClone(menuSectionMap.get(id as MenuId)), sysAdmin);
+
+const roleSection = (authState: AuthState, section: MenuSection): MenuSection =>
+  roleIcons(deepClone(section), authState.authUser.authority === Authority.SYS_ADMIN);
+
+const roleIcons = (section: MenuSection | undefined, sysAdmin: boolean): MenuSection | undefined => {
+  if (section?.id === MenuId.notifications_center && !sysAdmin) {
+    section.icon = 'notifications';
+    section.outlinedIcon = 'notifications';
   }
-  return result;
+  return section;
 };
 
 const referenceToMenuSection = (authState: AuthState, userPermissionsService: UserPermissionsService,

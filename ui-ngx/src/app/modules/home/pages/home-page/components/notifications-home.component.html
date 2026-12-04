@@ -5,7 +5,7 @@
 
 -->
 <tb-home-card [card]="card" [count]="loaded() ? total() : null" [class.tb-mark-all-icon]="markAllIcon()" skeleton="notifications"
-              [hasData]="loaded()" [reading]="!loaded()" (retry)="refresh()">
+              [hasData]="loaded()" [reading]="!loaded()" [keepHeight]="!expanded()" (retry)="refresh()">
   <ng-container homeCardActions>
     @if (loaded() && rows().length) {
       <button mat-button color="primary" type="button" class="tb-notifications-mark-all"

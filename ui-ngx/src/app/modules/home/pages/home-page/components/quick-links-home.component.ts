@@ -80,11 +80,11 @@ export class QuickLinksHomeComponent {
 
   readonly loaded = computed(() => this.settings() !== null);
 
-  private readonly load = inject(HomeLoadService);
-  readonly reading = signal(false);
-  readonly failed = signal(false);
-  readonly fresh = signal(false);
-  readonly readAt = signal<number | null>(null);
+  readonly state = inject(HomeLoadService).reader<QuickLinks>(this.card.id,
+    () => this.userSettingsService.getQuickLinks({ignoreLoading: true, ignoreErrors: true}).pipe(
+      map(quickLinks => this.withDefaults(quickLinks))
+    ),
+    settings => this.settings.set(settings));
 
   readonly links = computed<QuickLinkView[]>(() => {
     const settings = this.settings();
@@ -109,12 +109,7 @@ export class QuickLinksHomeComponent {
   readonly full = computed(() => this.links().length >= QUICK_LINKS_MAX);
 
   constructor() {
-    const last = this.load.lastRead<QuickLinks>(this.card.id);
-    if (last) {
-      this.settings.set(last);
-      this.readAt.set(this.load.readAt(this.card.id));
-    }
-    this.read();
+    this.state.start();
     effect(() => {
       this.links();
       this.editing();
@@ -123,25 +118,6 @@ export class QuickLinksHomeComponent {
     const observer = new ResizeObserver(() => this.fitColumns());
     observer.observe(this.host.nativeElement);
     inject(DestroyRef).onDestroy(() => observer.disconnect());
-  }
-
-  read(): void {
-    this.reading.set(true);
-    this.failed.set(false);
-    this.userSettingsService.getQuickLinks({ignoreLoading: true, ignoreErrors: true}).subscribe({
-      next: quickLinks => {
-        const settings = this.withDefaults(quickLinks);
-        this.settings.set(settings);
-        this.load.keepRead(this.card.id, settings);
-        this.readAt.set(Date.now());
-        this.fresh.set(true);
-        this.reading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.reading.set(false);
-      }
-    });
   }
 
   toggleEdit(): void {
@@ -230,7 +206,7 @@ export class QuickLinksHomeComponent {
 
   private save(quickLinks: QuickLinks): void {
     this.settings.set(quickLinks);
-    this.load.keepRead(this.card.id, quickLinks);
+    this.state.keep(quickLinks);
     this.userSettingsService.updateQuickLinks(quickLinks).subscribe();
   }
 

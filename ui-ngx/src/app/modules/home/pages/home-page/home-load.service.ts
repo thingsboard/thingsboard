@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -12,6 +13,52 @@ const READ_EVERY_MS = 60_000;
 interface Kept {
   h: Record<string, number>;
   at: Record<string, number>;
+}
+
+export class HomeRead<T> {
+
+  readonly reading = signal(false);
+  readonly failed = signal(false);
+  readonly fresh = signal(false);
+  readonly readAt = signal<number | null>(null);
+  readonly last: T | null;
+
+  constructor(private load: HomeLoadService,
+              private card: string,
+              private request: () => Observable<T>,
+              private apply: (data: T) => void) {
+    this.last = load.lastRead<T>(card);
+  }
+
+  start(): void {
+    if (this.last) {
+      this.apply(this.last);
+      this.readAt.set(this.load.readAt(this.card));
+    }
+    this.read();
+  }
+
+  read(): void {
+    this.reading.set(true);
+    this.failed.set(false);
+    this.request().subscribe({
+      next: data => {
+        this.apply(data);
+        this.keep(data);
+        this.fresh.set(true);
+        this.reading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.reading.set(false);
+      }
+    });
+  }
+
+  keep(data: T): void {
+    this.load.keepRead(this.card, data);
+    this.readAt.set(Date.now());
+  }
 }
 
 /**
@@ -69,6 +116,10 @@ export class HomeLoadService {
       return;
     }
     this.markRead(card);
+  }
+
+  reader<T>(card: string, request: () => Observable<T>, apply: (data: T) => void): HomeRead<T> {
+    return new HomeRead(this, card, request, apply);
   }
 
   private cardKey(card: string): string {

@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { forkJoin, of, Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject } from 'rxjs';
 import { catchError, debounceTime, map, switchMap } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -102,9 +102,11 @@ export class DashboardsHomeComponent {
   readonly loaded = computed(() => this.total() !== null && this.info() !== null);
 
   private readonly load = inject(HomeLoadService);
-  readonly reading = signal(false);
-  readonly failed = signal(false);
-  readonly readAt = signal<number | null>(null);
+  readonly state = this.load.reader<DashboardsRead>(this.card.id, () => this.request(), read => {
+    this.info.set(read.info);
+    this.others.set(read.others);
+    this.total.set(read.total);
+  });
 
   private readonly starredIds = computed(() => new Set((this.info()?.starred ?? []).map(dashboard => dashboard.id)));
 
@@ -156,14 +158,7 @@ export class DashboardsHomeComponent {
 
   constructor() {
     if (this.dashboardsLink && this.authUser?.authority !== Authority.SYS_ADMIN) {
-      const last = this.load.lastRead<DashboardsRead>(this.card.id);
-      if (last) {
-        this.info.set(last.info);
-        this.others.set(last.others);
-        this.total.set(last.total);
-        this.readAt.set(this.load.readAt(this.card.id));
-      }
-      this.read();
+      this.state.start();
     } else {
       this.info.set({last: [], starred: []});
       this.total.set(0);
@@ -189,33 +184,17 @@ export class DashboardsHomeComponent {
     inject(DestroyRef).onDestroy(() => clearInterval(tick));
   }
 
-  read(): void {
-    this.reading.set(true);
-    this.failed.set(false);
+  private request(): Observable<DashboardsRead> {
     const config = {ignoreLoading: true, ignoreErrors: true};
-    forkJoin([
+    return forkJoin([
       this.userSettingsService.getUserDashboardsInfo(config),
       this.dashboardService.getUserDashboards(this.authUser.userId, null,
         new PageLink(FILL_SIZE, 0, null, {property: 'createdTime', direction: Direction.DESC}), config)
-    ]).subscribe({
-      next: ([info, page]) => {
-        const read: DashboardsRead = {
-          info: {last: info?.last ?? [], starred: info?.starred ?? []},
-          others: (page?.data ?? []).map(dashboard => ({id: dashboard.id.id, title: dashboard.title})),
-          total: page?.totalElements ?? 0
-        };
-        this.info.set(read.info);
-        this.others.set(read.others);
-        this.total.set(read.total);
-        this.load.keepRead(this.card.id, read);
-        this.readAt.set(Date.now());
-        this.reading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.reading.set(false);
-      }
-    });
+    ]).pipe(map(([info, page]) => ({
+      info: {last: info?.last ?? [], starred: info?.starred ?? []},
+      others: (page?.data ?? []).map(dashboard => ({id: dashboard.id.id, title: dashboard.title})),
+      total: page?.totalElements ?? 0
+    })));
   }
 
   setTab(tab: DashboardsTab): void {

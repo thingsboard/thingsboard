@@ -108,9 +108,9 @@ export class LicenseHomeComponent {
   readonly card = HOME_CARDS[HomeCardId.LICENSE];
 
   private readonly load = inject(HomeLoadService);
-  readonly reading = signal(false);
-  readonly failed = signal(false);
-  readonly readAt = signal<number | null>(null);
+  readonly state = this.load.reader<SubscriptionInfo>(this.card.id,
+    () => this.adminService.getSubscriptionInfo({ignoreLoading: true, ignoreErrors: true}),
+    info => this.info.set(info));
 
   readonly kind = computed(() => {
     const info = this.info();
@@ -213,35 +213,16 @@ export class LicenseHomeComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    const last = this.load.lastRead<SubscriptionInfo>(this.card.id);
-    if (last) {
-      this.info.set(last);
-      this.readAt.set(this.load.readAt(this.card.id));
-    }
-    this.read();
+    this.state.start();
     interval(AGO_REFRESH_MS).pipe(takeUntilDestroyed(destroyRef)).subscribe(() => this.now.set(Date.now()));
-  }
-
-  read(): void {
-    this.reading.set(true);
-    this.failed.set(false);
-    this.adminService.getSubscriptionInfo({ignoreLoading: true, ignoreErrors: true}).subscribe({
-      next: info => {
-        this.setInfo(info);
-        this.reading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.reading.set(false);
-      }
-    });
   }
 
   refresh(): void {
     this.refreshing.set(true);
     this.adminService.refreshLicense({ignoreLoading: true}).subscribe({
       next: info => {
-        this.setInfo(info);
+        this.info.set(info);
+        this.state.keep(info);
         this.refreshing.set(false);
       },
       error: () => this.refreshing.set(false)
@@ -274,12 +255,6 @@ export class LicenseHomeComponent {
 
   seePlans(): void {
     window.open(PLANS_URL, '_blank');
-  }
-
-  private setInfo(info: SubscriptionInfo): void {
-    this.info.set(info);
-    this.load.keepRead(this.card.id, info);
-    this.readAt.set(Date.now());
   }
 
   private limit(info: SubscriptionInfo, itemType: UsageItemType, used: number, max: number, addEnabled: boolean,

@@ -3,7 +3,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 export type HomeSkeletonShape = 'alarms' | 'devices' | 'notifications' | 'activity' | 'dashboards' | 'links' | 'usage'
-  | 'system' | 'system-cluster' | 'install' | 'license' | 'get-started-sys-admin';
+  | 'system' | 'system-cluster' | 'install' | 'license' | 'get-started-sys-admin' | 'qr';
 
 type Width = number | string;
 
@@ -76,6 +76,9 @@ const SHAPES: Record<HomeSkeletonShape, Section[]> = {
   license: [
     {kind: 'part', part: block('100%', 72)},
     rows(['30%', '24%', '36%', '28%', '20%'], width => [bar(width), bar(56), bar('30%', true)], undefined, 'plain')
+  ],
+  qr: [
+    {kind: 'part', part: block('100%', '100%')}
   ],
   'get-started-sys-admin': [
     {kind: 'part', part: block('100%', 6)},

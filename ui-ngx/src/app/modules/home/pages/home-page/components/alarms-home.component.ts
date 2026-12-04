@@ -204,7 +204,7 @@ export class AlarmsHomeComponent {
       this.devices.set(1);
     }
     if (this.canReadRules) {
-      this.alarmRulesService.getAlarmRules(new PageLink(1), undefined, {ignoreLoading: true}).pipe(
+      this.alarmRulesService.getAlarmRules(new PageLink(1), undefined, {ignoreLoading: true, ignoreErrors: true}).pipe(
         catchError(() => of(null))
       ).subscribe(page => this.hasRules.set(!page || page.totalElements > 0));
     } else {

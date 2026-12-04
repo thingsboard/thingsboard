@@ -5,7 +5,7 @@
 
 -->
 <tb-home-card [card]="card" [hideable]="true" [expanded]="editing()" [class.editing]="editing()" skeleton="links"
-              [hasData]="loaded()" [reading]="reading()" [failed]="failed()" [readAt]="readAt()" (retry)="read()">
+              [hasData]="loaded()" [reading]="state.reading()" [failed]="state.failed()" [readAt]="state.readAt()" (retry)="state.read()">
   <ng-container homeCardActions>
     @if (loaded()) {
       @if (editing()) {
@@ -13,7 +13,7 @@
           {{ 'action.done' | translate }}
         </button>
       } @else {
-        <button mat-icon-button type="button" class="tb-quick-links-edit" [disabled]="!fresh()"
+        <button mat-icon-button type="button" class="tb-quick-links-edit" [disabled]="!state.fresh()"
                 [matTooltip]="'home.quick-links.edit' | translate" matTooltipPosition="above"
                 [attr.aria-label]="'home.quick-links.edit' | translate" (click)="toggleEdit()">
           <mat-icon>edit</mat-icon>

@@ -83,15 +83,11 @@ export class NotificationsHomeComponent {
     return list.slice(0, homeListShown(this.listed(), this.expanded())).map(notification => this.toRow(notification, now));
   });
 
-  private subscriber = NotificationSubscriber.createNotificationsSubscription(this.notificationWsService, this.zone, LIMIT);
+  private subscriber: NotificationSubscriber;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    this.subscriber.notifications$.pipe(
-      filter((value): value is Notification[] => Array.isArray(value))
-    ).subscribe(list => this.notifications.set([...list]));
-    this.subscriber.notificationCount$.subscribe(count => this.total.set(count));
-    this.subscriber.subscribe();
+    this.connect();
     const tick = setInterval(() => this.now.set(Date.now()), MINUTE);
     let observer: ResizeObserver | null = null;
     afterNextRender(() => {
@@ -165,6 +161,15 @@ export class NotificationsHomeComponent {
 
   refresh(): void {
     this.subscriber.unsubscribe();
+    this.connect();
+  }
+
+  private connect(): void {
+    this.subscriber = NotificationSubscriber.createNotificationsSubscription(this.notificationWsService, this.zone, LIMIT);
+    this.subscriber.notifications$.pipe(
+      filter((value): value is Notification[] => Array.isArray(value))
+    ).subscribe(list => this.notifications.set([...list]));
+    this.subscriber.notificationCount$.subscribe(count => this.total.set(count));
     this.subscriber.subscribe();
   }
 

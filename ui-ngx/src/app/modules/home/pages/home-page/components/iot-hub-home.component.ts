@@ -7,7 +7,7 @@ import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
-import { ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
+import { getItemTypeIcon, ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
 import { MpItemVersionQuery, MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { Direction, SortOrder } from '@shared/models/page/sort-order';
@@ -62,10 +62,10 @@ export interface IotHubKind {
 }
 
 const KINDS: IotHubKind[] = [
-  {type: ItemType.WIDGET, name: 'home.iot-hub.widgets', icon: 'widgets', route: 'widgets'},
-  {type: ItemType.CALCULATED_FIELD, name: 'home.iot-hub.calculated-fields', icon: 'mdi:function-variant', route: 'calculated-fields'},
-  {type: ItemType.ALARM_RULE, name: 'home.iot-hub.alarm-rules', icon: 'mdi:bell-cog', route: 'alarm-rules'},
-  {type: ItemType.RULE_CHAIN, name: 'home.iot-hub.rule-chains', icon: 'settings_ethernet', route: 'rule-chains'}
+  {type: ItemType.WIDGET, name: 'home.iot-hub.widgets', icon: getItemTypeIcon(ItemType.WIDGET), route: 'widgets'},
+  {type: ItemType.CALCULATED_FIELD, name: 'home.iot-hub.calculated-fields', icon: getItemTypeIcon(ItemType.CALCULATED_FIELD), route: 'calculated-fields'},
+  {type: ItemType.ALARM_RULE, name: 'home.iot-hub.alarm-rules', icon: getItemTypeIcon(ItemType.ALARM_RULE), route: 'alarm-rules'},
+  {type: ItemType.RULE_CHAIN, name: 'home.iot-hub.rule-chains', icon: getItemTypeIcon(ItemType.RULE_CHAIN), route: 'rule-chains'}
 ];
 
 interface HubTile {

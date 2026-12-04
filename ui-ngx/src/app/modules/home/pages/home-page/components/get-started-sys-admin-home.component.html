@@ -62,7 +62,7 @@
                     }
                     <span class="tb-sgs-spacer"></span>
                     @if (!step.needed && stepState !== 'done') {
-                      <button mat-button type="button" class="tb-sgs-skip" (click)="skip(step)">
+                      <button mat-button type="button" class="tb-sgs-skip" [disabled]="!canSkip()" (click)="skip(step)">
                         {{ (stepState === 'skipped' ? 'home.get-started-sys-admin.undo-skip' : 'home.get-started-sys-admin.skip') | translate }}
                       </button>
                     }

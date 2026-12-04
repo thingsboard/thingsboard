@@ -30,10 +30,9 @@ export class MobileAppHomeComponent {
 
   readonly qrFailed = signal(false);
 
-  private readonly load = inject(HomeLoadService);
-  readonly reading = signal(false);
-  readonly failed = signal(false);
-  readonly readAt = signal<number | null>(null);
+  readonly state = inject(HomeLoadService).reader<QrCodeSettings>(this.card.id,
+    () => this.mobileAppService.getMergedMobileAppSettings({ignoreLoading: true, ignoreErrors: true}),
+    settings => this.settings.set(settings));
 
   readonly badges = computed(() => {
     const settings = this.settings();
@@ -52,12 +51,8 @@ export class MobileAppHomeComponent {
   private destroyed = false;
 
   constructor() {
-    const last = this.load.lastRead<QrCodeSettings>(this.card.id);
-    if (last) {
-      this.settings.set(last);
-      this.readAt.set(this.load.readAt(this.card.id));
-    }
-    this.read();
+    this.state.start();
+    this.loadDeepLink();
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.deepLinkTimer);
@@ -65,20 +60,7 @@ export class MobileAppHomeComponent {
   }
 
   read(): void {
-    this.reading.set(true);
-    this.failed.set(false);
-    this.mobileAppService.getMergedMobileAppSettings({ignoreLoading: true, ignoreErrors: true}).subscribe({
-      next: settings => {
-        this.settings.set(settings);
-        this.load.keepRead(this.card.id, settings);
-        this.readAt.set(Date.now());
-        this.reading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.reading.set(false);
-      }
-    });
+    this.state.read();
     if (!this.qrCode()) {
       this.loadDeepLink();
     }
