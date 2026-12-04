@@ -1040,6 +1040,12 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
     this.watchImages();
   }
 
+  _animateZoom(e: L.ZoomAnimEvent) {
+    if (e.zoom === this._map.getZoom()) {
+      tooltipProto._animateZoom.call(this, e);
+    }
+  }
+
   _setPosition(pos: L.Point) {
     const container = this.getElement();
     const size = this.getLabelSize(container);
