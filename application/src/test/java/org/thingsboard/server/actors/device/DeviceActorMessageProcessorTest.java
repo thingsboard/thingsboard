@@ -883,6 +883,106 @@ public class DeviceActorMessageProcessorTest {
         assertThat(publishedRequestIds()).containsExactly(0);
     }
 
+    @Test
+    public void edgeAssignedDeviceWithDirectSessionGetsNonPersistentRpcOverTheSession() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(true);
+        subscribeAsyncSession();
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", nonPersistedRequest(UUID.randomUUID())));
+
+        // The device fell back to the server: its own RPC subscription wins over the edge queue.
+        assertThat(publishedRequestIds()).containsExactly(0);
+        verify(clusterService, never()).onEdgeHighPriorityMsg(any());
+    }
+
+    @Test
+    public void edgeAssignedDeviceWithDirectSessionGetsPersistentRpcOverTheSessionOnceDurable() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(true);
+        subscribeAsyncSession();
+        UUID rpcId = UUID.randomUUID();
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", persistedRequest(rpcId)));
+        verify(toTransport, never()).process(any(), any());
+
+        deliverPersistResult(rpcId, 0, RpcPersistResult.INSERTED);
+
+        assertThat(publishedRequestIds()).containsExactly(0);
+        verify(clusterService, never()).onEdgeHighPriorityMsg(any());
+    }
+
+    @Test
+    public void edgeAssignedDeviceWithDirectSessionGetsRpcEvenWhenTheEdgeIsInactive() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(false);
+        subscribeAsyncSession();
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", nonPersistedRequest(UUID.randomUUID())));
+
+        assertThat(publishedRequestIds()).containsExactly(0);
+        verify(clusterService, never()).onEdgeHighPriorityMsg(any());
+    }
+
+    @Test
+    public void edgeAssignedDeviceWithDirectSessionCompletesOneWayRpcAsSoonAsItIsSent() {
+        mockRpcInfra();
+        assignToEdge(true);
+        subscribeAsyncSession();
+        UUID rpcId = UUID.randomUUID();
+
+        processor.processRpcRequest(mock(TbActorCtx.class), new ToDeviceRpcRequestActorMsg("svc",
+                nonPersistedRequest(rpcId, System.currentTimeMillis() + 60_000, true)));
+
+        assertThat(publishedRequestIds()).containsExactly(0);
+        ArgumentCaptor<FromDeviceRpcResponse> captor = ArgumentCaptor.forClass(FromDeviceRpcResponse.class);
+        verify(coreRpcService).processRpcResponseFromDeviceActor(captor.capture());
+        assertThat(captor.getValue().getId()).isEqualTo(rpcId);
+        assertThat(processor.toDeviceRpcPendingMap).isEmpty();
+    }
+
+    @Test
+    public void edgeAssignedDeviceWithoutDirectSessionGetsRpcThroughTheEdgeQueue() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(true);
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", nonPersistedRequest(UUID.randomUUID())));
+
+        verify(clusterService).onEdgeHighPriorityMsg(any(EdgeHighPriorityMsg.class));
+        verify(toTransport, never()).process(any(), any());
+    }
+
+    @Test
+    public void rpcQueuedToTheEdgeIsAlsoSentWhenTheDeviceLaterSubscribesDirectly() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(true);
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", nonPersistedRequest(UUID.randomUUID())));
+        verify(clusterService).onEdgeHighPriorityMsg(any(EdgeHighPriorityMsg.class));
+
+        pushViaAsyncSession();
+
+        assertThat(publishedRequestIds()).containsExactly(0);
+    }
+
+    @Test
+    public void edgeRelationIsIgnoredWhenEdgesAreDisabled() {
+        mockRpcInfra();
+        TbClusterService clusterService = assignToEdge(true);
+        given(systemContext.isEdgesEnabled()).willReturn(false);
+
+        processor.processRpcRequest(mock(TbActorCtx.class),
+                new ToDeviceRpcRequestActorMsg("svc", nonPersistedRequest(UUID.randomUUID())));
+
+        verify(clusterService, never()).onEdgeHighPriorityMsg(any());
+        assertThat(processor.toDeviceRpcPendingMap).containsKey(0);
+    }
+
     // Keyed by requestId so a test can resolve them in any order, as batch flushes complete.
     private final Map<Integer, Consumer<RpcPersistResult>> persistCallbacks = new LinkedHashMap<>();
 
@@ -900,6 +1000,17 @@ public class DeviceActorMessageProcessorTest {
         given(systemContext.getServiceId()).willReturn("svc");
         toTransport = mock(TbCoreToTransportService.class);
         given(systemContext.getTbCoreToTransportService()).willReturn(toTransport);
+    }
+
+    private TbClusterService assignToEdge(boolean edgeActive) {
+        given(systemContext.isEdgesEnabled()).willReturn(true);
+        TbClusterService clusterService = mock(TbClusterService.class);
+        given(systemContext.getClusterService()).willReturn(clusterService);
+        EdgeService edgeService = mock(EdgeService.class);
+        given(systemContext.getEdgeService()).willReturn(edgeService);
+        given(edgeService.isEdgeActiveAsync(any(), any(), any())).willReturn(Futures.immediateFuture(edgeActive));
+        processor.processEdgeUpdate(new DeviceEdgeUpdateMsg(tenantId, deviceId, new EdgeId(UUID.randomUUID())));
+        return clusterService;
     }
 
     // Delivers turn 2, as the batch-flush callback would. Fails if turn 1 never enqueued a create.
