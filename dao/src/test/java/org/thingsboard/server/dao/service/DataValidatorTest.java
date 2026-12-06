@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.thingsboard.server.exception.DataValidationException;
 
@@ -68,6 +69,22 @@ public class DataValidatorTest {
     })
     public void validateEmailInvalid(String email) {
         Assertions.assertThrows(DataValidationException.class, () -> DataValidator.validateEmail(email));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"iot.example.test", "iot.example.test:8080", "iot.example.test:65535", "localhost", "localhost:8080"})
+    void isValidDomainAcceptsHostnamesWithOptionalPorts(String domainName) {
+        assertThat(DataValidator.isValidDomain(domainName)).isTrue();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {
+            "-iot.example.test:8080", "iot.example.test:", "iot.example.test:http", "iot.example.test:-1",
+            "iot.example.test:123456", "https://iot.example.test:8080", "iot.example.test:8080/login"
+    })
+    void isValidDomainRejectsMalformedHostnamesAndPorts(String domainName) {
+        assertThat(DataValidator.isValidDomain(domainName)).isFalse();
     }
 
     @ParameterizedTest
