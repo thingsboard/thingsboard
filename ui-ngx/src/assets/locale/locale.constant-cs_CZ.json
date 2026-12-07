@@ -16231,6 +16231,7 @@
             "op-update": "Aktualizovat",
             "op-delete": "Smazat",
             "open": "Otevřít",
+            "opens-section": "Otevře {{section}} v ThingsBoardu",
             "operations": "Operace",
             "profiles": "Profily",
             "relations": "{ count, plural, one {# vztah} few {# vztahy} many {# vztahu} other {# vztahů} }",

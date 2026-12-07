@@ -16231,6 +16231,7 @@
       "op-update": "Atjaunināt",
       "op-delete": "Dzēst",
       "open": "Atvērt",
+      "opens-section": "Atver {{section}} ThingsBoard",
       "operations": "Darbības",
       "profiles": "Profili",
       "relations": "{count, plural, one {# attiecība} other {# attiecības} }",

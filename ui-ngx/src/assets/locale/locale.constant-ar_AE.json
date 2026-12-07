@@ -16231,6 +16231,7 @@
             "op-update": "تحديث",
             "op-delete": "حذف",
             "open": "فتح",
+            "opens-section": "يفتح {{section}} في ThingsBoard",
             "operations": "العمليات",
             "profiles": "ملفات التعريف",
             "relations": "{count, plural, one {علاقة واحدة} two {علاقتان} few {# علاقات} other {# علاقة} }",

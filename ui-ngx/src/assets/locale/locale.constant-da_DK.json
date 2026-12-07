@@ -16231,6 +16231,7 @@
       "op-update": "Opdatér",
       "op-delete": "Slet",
       "open": "Åbn",
+      "opens-section": "Åbner {{section}} i ThingsBoard",
       "operations": "Handlinger",
       "profiles": "Profiler",
       "relations": "{ count, plural, =1 {1 relation} other {# relationer} }",

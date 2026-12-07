@@ -16231,6 +16231,7 @@
       "op-update": "Оновити",
       "op-delete": "Видалити",
       "open": "Відкрити",
+      "opens-section": "Відкриває {{section}} у ThingsBoard",
       "operations": "Операції",
       "profiles": "Профілі",
       "relations": "{ count, plural, =1 {1 зв’язок} one {# зв’язок} few {# зв’язки} many {# зв’язків} other {# зв’язку} }",

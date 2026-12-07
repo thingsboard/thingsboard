@@ -16231,6 +16231,7 @@
       "op-update": "更新",
       "op-delete": "删除",
       "open": "打开",
+      "opens-section": "在 ThingsBoard 中打开{{section}}",
       "operations": "操作",
       "profiles": "配置",
       "relations": "{count, plural, =1 {1 个关联} other {# 个关联} }",

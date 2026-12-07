@@ -16231,6 +16231,7 @@
       "op-update": "更新",
       "op-delete": "削除",
       "open": "開く",
+      "opens-section": "ThingsBoard で{{section}}を開きます",
       "operations": "操作",
       "profiles": "プロファイル",
       "relations": "{ count, plural, =1 {1 件のリレーション} other {# 件のリレーション} }",

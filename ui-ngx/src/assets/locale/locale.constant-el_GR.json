@@ -16231,6 +16231,7 @@
       "op-update": "Ενημέρωση",
       "op-delete": "Διαγραφή",
       "open": "Άνοιγμα",
+      "opens-section": "Ανοίγει {{section}} στο ThingsBoard",
       "operations": "Ενέργειες",
       "profiles": "Προφίλ",
       "relations": "{ count, plural, =1 {1 σχέση} one {# σχέση} other {# σχέσεις} }",

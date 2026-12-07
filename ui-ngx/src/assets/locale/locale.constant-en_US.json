@@ -15883,6 +15883,7 @@
             "op-update": "Update",
             "op-delete": "Delete",
             "open": "Open",
+            "opens-section": "Opens {{section}} in ThingsBoard",
             "operations": "Operations",
             "profiles": "Profiles",
             "relations": "{ count, plural, =1 {1 relation} other {# relations} }",

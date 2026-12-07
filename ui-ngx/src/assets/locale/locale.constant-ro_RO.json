@@ -16231,6 +16231,7 @@
             "op-update": "Actualizează",
             "op-delete": "Șterge",
             "open": "Deschide",
+            "opens-section": "Deschide {{section}} în ThingsBoard",
             "operations": "Operațiuni",
             "profiles": "Profiluri",
             "relations": "{ count, plural, one {# relație} few {# relații} other {# de relații} }",

@@ -16231,6 +16231,7 @@
       "op-update": "Bijwerken",
       "op-delete": "Verwijderen",
       "open": "Openen",
+      "opens-section": "Opent {{section}} in ThingsBoard",
       "operations": "Operaties",
       "profiles": "Profielen",
       "relations": "{ count, plural, one {# relatie} other {# relaties} }",

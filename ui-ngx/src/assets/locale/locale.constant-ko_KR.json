@@ -16305,6 +16305,7 @@
             "op-update": "업데이트",
             "op-delete": "삭제",
             "open": "열기",
+            "opens-section": "ThingsBoard에서 {{section}} 열기",
             "operations": "작업",
             "profiles": "프로필",
             "relations": "{ count, plural, =1 {관계 1개} other {관계 #개} }",

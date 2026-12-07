@@ -18170,6 +18170,7 @@
             "op-update": "更新",
             "op-delete": "刪除",
             "open": "開啟",
+            "opens-section": "在 ThingsBoard 中開啟{{section}}",
             "operations": "操作",
             "profiles": "設定檔",
             "relations": "{ count, plural, =1 {1 個關聯} other {# 個關聯} }",

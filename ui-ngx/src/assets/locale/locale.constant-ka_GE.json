@@ -16231,6 +16231,7 @@
       "op-update": "განახლება",
       "op-delete": "წაშლა",
       "open": "გახსნა",
+      "opens-section": "ხსნის {{section}}-ს ThingsBoard-ში",
       "operations": "ოპერაციები",
       "profiles": "პროფილები",
       "relations": "{ count, plural, other {# ურთიერთობა} }",

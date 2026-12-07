@@ -16231,6 +16231,7 @@
       "op-update": "Aktualisieren",
       "op-delete": "Löschen",
       "open": "Öffnen",
+      "opens-section": "Öffnet {{section}} in ThingsBoard",
       "operations": "Operationen",
       "profiles": "Profile",
       "relations": "{ count, plural, one {# Beziehung} other {# Beziehungen} }",

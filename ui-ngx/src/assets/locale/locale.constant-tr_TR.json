@@ -16231,6 +16231,7 @@
       "op-update": "Güncelle",
       "op-delete": "Sil",
       "open": "Aç",
+      "opens-section": "{{section}} öğesini ThingsBoard'da açar",
       "operations": "İşlemler",
       "profiles": "Profiller",
       "relations": "{ count, plural, =1 {1 ilişki} other {# ilişki} }",

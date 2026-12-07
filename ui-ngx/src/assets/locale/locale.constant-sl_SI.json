@@ -16305,6 +16305,7 @@
             "op-update": "Posodobi",
             "op-delete": "Izbriši",
             "open": "Odpri",
+            "opens-section": "Odpre {{section}} v ThingsBoardu",
             "operations": "Operacije",
             "profiles": "Profili",
             "relations": "{ count, plural, one {# relacija} two {# relaciji} few {# relacije} other {# relacij} }",
