@@ -9,6 +9,7 @@ import com.google.common.util.concurrent.Futures;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.awaitility.Awaitility;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,6 +18,8 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.rule.engine.kafka.TbKafkaNode;
+import org.thingsboard.rule.engine.kafka.TbKafkaNodeConfiguration;
 import org.thingsboard.rule.engine.metadata.TbGetAttributesNode;
 import org.thingsboard.rule.engine.mqtt.TbMqttNode;
 import org.thingsboard.rule.engine.mqtt.TbMqttNodeConfiguration;
@@ -25,6 +28,8 @@ import org.thingsboard.server.common.data.SecretType;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.TbSecretDeleteResult;
 import org.thingsboard.server.common.data.ai.AiModel;
+import org.thingsboard.server.common.data.audit.ActionStatus;
+import org.thingsboard.server.common.data.audit.AuditLog;
 import org.thingsboard.server.common.data.ai.dto.TbChatRequest;
 import org.thingsboard.server.common.data.ai.dto.TbChatResponse;
 import org.thingsboard.server.common.data.ai.dto.TbContent;
@@ -41,6 +46,7 @@ import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
 import org.thingsboard.server.common.data.rule.RuleNode;
@@ -51,7 +57,9 @@ import org.thingsboard.server.service.ai.AiRequestsExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -182,6 +190,39 @@ public class SecretControllerTest extends AbstractControllerTest {
         doDelete("/api/ruleChain/" + ruleChain.getId().toString()).andExpect(status().isOk());
         doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isOk());
         doGet("/api/secret/{id}/info", savedSecret.getId().getId()).andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testDeleteSecret_whenEmbeddedInKafkaNodeProperties_thenReceiveDeleteResultError() throws Exception {
+        String secretName = "KafkaNodeSecret";
+        SecretInfo savedSecret = doPost("/api/secret", constructSecret(secretName, "Password"), SecretInfo.class);
+
+        TbKafkaNodeConfiguration config = new TbKafkaNodeConfiguration().defaultConfiguration();
+        config.setOtherProperties(Map.of("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required " +
+                "username=\"user\" password=\"" + toSecretPlaceholder(secretName, SecretType.TEXT) + "\";"));
+        var ruleChain = createRuleChain("Rule Chain test kafka", TbKafkaNode.class.getName(), JacksonUtil.valueToTree(config));
+
+        String responseBody = doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+        JsonNode references = JacksonUtil.toJsonNode(responseBody).get("references");
+        assertThat(references.get("RULE_CHAIN")).isNotEmpty();
+
+        doDelete("/api/ruleChain/" + ruleChain.getId().toString()).andExpect(status().isOk());
+        doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveSecret_whenValidationFails_thenAuditLogHasNoSecretValue() throws Exception {
+        loginSysAdmin();
+        String value = "SysAdminSecretValue";
+        doPost("/api/secret", constructSecret("Invalid {name}", value)).andExpect(status().isBadRequest());
+
+        Awaitility.await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
+            List<AuditLog> failedSaves = doGetTypedWithTimePageLink("/api/audit/logs?", new TypeReference<PageData<AuditLog>>() {}, new TimePageLink(100))
+                    .getData().stream()
+                    .filter(auditLog -> auditLog.getEntityId().getEntityType() == EntityType.SECRET && auditLog.getActionStatus() == ActionStatus.FAILURE)
+                    .toList();
+            assertThat(failedSaves).isNotEmpty().allSatisfy(auditLog -> assertThat(auditLog.getActionData().toString()).doesNotContain(value));
+        });
     }
 
     @Test
@@ -428,6 +469,12 @@ public class SecretControllerTest extends AbstractControllerTest {
     }
 
     private RuleChainId createRuleChain(String name, String clazz, String secretName) {
+        TbMqttNodeConfiguration config = new TbMqttNodeConfiguration();
+        config.setHost(toSecretPlaceholder(secretName, SecretType.TEXT));
+        return createRuleChain(name, clazz, JacksonUtil.valueToTree(config));
+    }
+
+    private RuleChainId createRuleChain(String name, String clazz, JsonNode configuration) {
         RuleChain ruleChain = new RuleChain();
         ruleChain.setName(name);
         var result = doPost("/api/ruleChain", ruleChain, RuleChain.class);
@@ -437,9 +484,7 @@ public class SecretControllerTest extends AbstractControllerTest {
         RuleNode ruleNode = new RuleNode();
         ruleNode.setName("Test");
         ruleNode.setType(clazz);
-        TbMqttNodeConfiguration config = new TbMqttNodeConfiguration();
-        config.setHost(toSecretPlaceholder(secretName, SecretType.TEXT));
-        ruleNode.setConfiguration(JacksonUtil.valueToTree(config));
+        ruleNode.setConfiguration(configuration);
         List<RuleNode> ruleNodes = new ArrayList<>();
         ruleNodes.add(ruleNode);
         ruleChainMetaData.setFirstNodeIndex(0);

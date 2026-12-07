@@ -33,7 +33,7 @@ public class DefaultTbSecretService extends AbstractTbEntityService implements T
             logEntityActionService.logEntityAction(tenantId, savedSecret.getId(), savedSecret, actionType, user);
             return savedSecret;
         } catch (Exception e) {
-            logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.SECRET), secret, actionType, user, e);
+            logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.SECRET), new SecretInfo(secret), actionType, user, e);
             throw e;
         }
     }
