@@ -44,6 +44,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import { RequestWhiteLabelingDialogComponent } from '@shared/components/dialog/request-white-labeling-dialog.component';
+import { TrendzRequiredDialogComponent } from '@shared/components/dialog/trendz-required-dialog.component';
 import {
   RequestPackWhiteLabelingDialogComponent
 } from '@app/shared/components/dialog/request-pack-white-labeling-dialog.component';
@@ -158,6 +159,14 @@ export class DialogService {
     } else if (subscriptionErrorCode === SubscriptionErrorCode.FEATURE_DISABLED &&
       subscriptionEntry === SubscriptionEntry.WHITE_LABELING) {
       return this.whiteLabelingFeature();
+    } else if (subscriptionErrorCode === SubscriptionErrorCode.FEATURE_DISABLED &&
+      subscriptionEntry === SubscriptionEntry.TRENDZ) {
+      return this.dialog.open<TrendzRequiredDialogComponent>(TrendzRequiredDialogComponent,
+        {
+          disableClose: true,
+          autoFocus: false,
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        }).afterClosed();
     } else {
       return this.subscriptionAlert(error);
     }

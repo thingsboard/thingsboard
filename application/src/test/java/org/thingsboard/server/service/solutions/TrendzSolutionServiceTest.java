@@ -133,15 +133,23 @@ class TrendzSolutionServiceTest {
 
     @ParameterizedTest
     @CsvSource({
-            "1.16.2, true",
-            "1.17.0, true",
-            "1.16.1, false",
-            "1.15.10, false"
+            "1.16.2, false",
+            "1.17.0, false",
+            "1.16.1, true",
+            "1.15.10, true"
     })
-    void testIsAvailableComparesTheTrendzVersion(String version, boolean available) {
+    void testValidateTrendzComparesTheTrendzVersion(String version, boolean outdated) {
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of(version));
 
-        assertThat(service.isAvailable()).isEqualTo(available);
+        assertThat(service.validateTrendz())
+                .isEqualTo(outdated ? Optional.of(TrendzSolutionService.TRENDZ_OUTDATED_MESSAGE) : Optional.empty());
+    }
+
+    @Test
+    void testValidateTrendzReportsAnUnreachableTrendz() {
+        when(trendzClient.findTrendzVersion()).thenReturn(Optional.empty());
+
+        assertThat(service.validateTrendz()).contains(TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE);
     }
 
     private void writeTemplate() throws IOException {

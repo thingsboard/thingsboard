@@ -71,6 +71,8 @@ import org.thingsboard.server.common.data.rule.RuleChainType;
 import org.thingsboard.server.common.data.scheduler.SchedulerEvent;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.dao.alarm.AlarmService;
 import org.thingsboard.server.dao.asset.AssetProfileService;
@@ -200,7 +202,6 @@ public class DefaultSolutionService implements SolutionService {
     private static final int MAX_LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + MAX_LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
-    private static final String TRENDZ_REQUIRED_MESSAGE = "This solution requires Trendz Analytics to be connected";
 
     @Value("${ui.solution_templates.docs_base_url:https://thingsboard.io/docs/pe}")
     private String docsBaseUrl;
@@ -329,8 +330,14 @@ public class DefaultSolutionService implements SolutionService {
 
     SolutionValidationResult validateSolution(TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
-        if ((loadRequiresTrendz(tempDir) || trendzSolutionService.hasTemplate(tempDir)) && !trendzSolutionService.isAvailable()) {
-            return SolutionValidationResult.failed(TRENDZ_REQUIRED_MESSAGE);
+        if (loadRequiresTrendz(tempDir) || trendzSolutionService.hasTemplate(tempDir)) {
+            if (!subscriptionService.trendzEnabled(tenantId)) {
+                throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+            }
+            Optional<String> trendzProblem = trendzSolutionService.validateTrendz();
+            if (trendzProblem.isPresent()) {
+                return SolutionValidationResult.failed(trendzProblem.get());
+            }
         }
 
         //TODO: validate entity counts before install.

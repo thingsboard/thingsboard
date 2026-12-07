@@ -33,6 +33,9 @@ import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemD
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainType;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.dao.asset.AssetProfileService;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.customer.CustomerService;
@@ -65,6 +68,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -85,7 +89,7 @@ class DefaultSolutionServiceTest {
     private static final int LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
-    private static final String TRENDZ_REQUIRED_MESSAGE = "This solution requires Trendz Analytics to be connected";
+    private static final String TRENDZ_PROBLEM = "Trendz Analytics is not reachable right now.";
 
     private final TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
 
@@ -370,24 +374,38 @@ class DefaultSolutionServiceTest {
     @Test
     void testValidateSolutionRefusesASolutionRequiringTrendzWhenTrendzIsNotAvailable() throws IOException {
         writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
-        when(trendzSolutionService.isAvailable()).thenReturn(false);
+        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
+        when(trendzSolutionService.validateTrendz()).thenReturn(Optional.of(TRENDZ_PROBLEM));
 
         SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
-        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_REQUIRED_MESSAGE);
+        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_PROBLEM);
     }
 
     @Test
     void testValidateSolutionRefusesASolutionWithTrendzTemplateWhenTrendzIsNotAvailable() throws IOException {
         writeFile("solution.json", "{\"title\": \"Smart Office\"}");
         when(trendzSolutionService.hasTemplate(tempDir)).thenReturn(true);
-        when(trendzSolutionService.isAvailable()).thenReturn(false);
+        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
+        when(trendzSolutionService.validateTrendz()).thenReturn(Optional.of(TRENDZ_PROBLEM));
 
         SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
-        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_REQUIRED_MESSAGE);
+        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_PROBLEM);
+    }
+
+    @Test
+    void testValidateSolutionRequiringTrendzFailsWithSubscriptionViolationWhenThePlanHasNoTrendz() throws IOException {
+        writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
+        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.validateSolution(tenantId, tempDir))
+                .isInstanceOfSatisfying(SubscriptionException.class, e -> {
+                    assertThat(e.getErrorCode()).isEqualTo(SubscriptionErrorCode.FEATURE_DISABLED);
+                    assertThat(e.getEntry()).isEqualTo(SubscriptionEntry.TRENDZ);
+                });
     }
 
     @Test

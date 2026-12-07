@@ -1,0 +1,31 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="entity-limit-exceeded-dialog">
+  <button mat-icon-button class="close-btn" (click)="cancel()">
+    <tb-icon>close</tb-icon>
+  </button>
+  <div class="trendz-required-bg"></div>
+  <div class="entity-limit-exceeded-title">{{ 'subscription.trendz-required-title' | translate : {name: name} }}</div>
+  <div class="entity-limit-exceeded-container">
+    <div class="entity-limit-exceeded-text" [innerHTML]="'subscription.trendz-required-text' | translate : {name: name} | safe: 'html'"></div>
+  </div>
+  <div class="flex flex-row justify-center gap-2">
+    <button mat-flat-button color="primary" (click)="requestAccess($event)">
+      {{ 'subscription.request-access' | translate }}
+    </button>
+    <button mat-button (click)="cancel()">
+      {{ 'action.cancel' | translate }}
+    </button>
+  </div>
+  @if (!isCustomerUser) {
+    <div class="request-entity-limit-increase-sysadmin-prompt">
+      {{ 'subscription.request-feature-sysadmin-text' | translate }}
+      <a href="" (click)="loginAsSysAdmin($event)"> {{ 'subscription.login-here' | translate }} </a>
+      {{ 'subscription.to-enable-it' | translate }}
+    </div>
+  }
+</div>
