@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, NgZone, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, NgZone, signal, untracked } from '@angular/core';
 import { UsageInfoService } from '@core/http/usage-info.service';
 import { TourService } from '@core/services/tour.service';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
@@ -11,6 +11,7 @@ import { UsageInfo } from '@shared/models/usage.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { HomeToggleOption } from '@home/pages/home-page/components/home-toggle.component';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 
 const CRITICAL_PERCENT = 90;
 
@@ -47,6 +48,11 @@ const API_ROWS: [string, string, string][] = [
   ['api-usage.ai-credits', 'aiCreditsCount', 'aiCreditsLimit']
 ];
 
+interface UsageRead {
+  usage: UsageInfo;
+  apiUsage: {[key: string]: number};
+}
+
 @Component({
   selector: 'tb-api-usage-home',
   templateUrl: './api-usage-home.component.html',
@@ -71,6 +77,17 @@ export class ApiUsageHomeComponent {
   private readonly apiUsage = signal<{[key: string]: number} | null>(null);
   private tabChosen = false;
 
+  private readonly load = inject(HomeLoadService);
+  private readonly usageService = inject(UsageInfoService);
+  private readonly telemetryWsService = inject(TelemetryWebsocketService);
+  private readonly zone = inject(NgZone);
+  private subscriber: TelemetrySubscriber | null = null;
+  private readonly usageRead = signal(false);
+  private readonly apiRead = signal(false);
+  readonly failed = signal(false);
+  readonly readAt = signal<number | null>(null);
+  readonly reading = computed(() => !this.failed() && (!this.usageRead() || !this.apiRead()));
+
   readonly tab = signal<UsageGroupId>('entities');
 
   readonly groups = computed<UsageGroup[]>(() => {
@@ -94,12 +111,41 @@ export class ApiUsageHomeComponent {
   });
 
   constructor() {
-    inject(UsageInfoService).getUsageInfo().subscribe(usage => {
-      this.usage.set(usage);
+    const last = this.load.lastRead<UsageRead>(this.card.id);
+    if (last) {
+      this.usage.set(last.usage);
+      this.apiUsage.set(last.apiUsage);
+      this.readAt.set(this.load.readAt(this.card.id));
       this.chooseTab();
+    }
+    this.read();
+    effect(() => {
+      if (this.usageRead() && this.apiRead()) {
+        const usage = this.usage();
+        const apiUsage = this.apiUsage();
+        untracked(() => {
+          this.load.keepRead<UsageRead>(this.card.id, {usage, apiUsage});
+          this.readAt.set(Date.now());
+        });
+      }
     });
-    const subscriber = this.subscribeApiUsage(inject(TelemetryWebsocketService), inject(NgZone));
-    inject(DestroyRef).onDestroy(() => subscriber.unsubscribe());
+    inject(DestroyRef).onDestroy(() => this.subscriber?.unsubscribe());
+  }
+
+  read(): void {
+    this.failed.set(false);
+    this.usageRead.set(false);
+    this.apiRead.set(false);
+    this.usageService.getUsageInfo({ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: usage => {
+        this.usage.set(usage);
+        this.usageRead.set(true);
+        this.chooseTab();
+      },
+      error: () => this.failed.set(true)
+    });
+    this.subscriber?.unsubscribe();
+    this.subscriber = this.subscribeApiUsage(this.telemetryWsService, this.zone);
   }
 
   private subscribeApiUsage(telemetryWsService: TelemetryWebsocketService, zone: NgZone): TelemetrySubscriber {
@@ -128,6 +174,7 @@ export class ApiUsageHomeComponent {
         }
       });
       this.apiUsage.set(values);
+      this.apiRead.set(true);
       this.chooseTab();
     });
     subscriber.subscribe();

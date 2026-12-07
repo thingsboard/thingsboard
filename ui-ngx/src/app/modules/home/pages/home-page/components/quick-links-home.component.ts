@@ -39,6 +39,7 @@ import {
   quickWebLinkId
 } from '@home/pages/home-page/quick-links.models';
 import { homeToast } from '@home/pages/home-page/home-list.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import {
   QuickLinkDialogComponent,
   QuickLinkDialogData
@@ -79,6 +80,12 @@ export class QuickLinksHomeComponent {
 
   readonly loaded = computed(() => this.settings() !== null);
 
+  readonly state = inject(HomeLoadService).reader<QuickLinks>(this.card.id,
+    () => this.userSettingsService.getQuickLinks({ignoreLoading: true, ignoreErrors: true}).pipe(
+      map(quickLinks => this.withDefaults(quickLinks))
+    ),
+    settings => this.settings.set(settings));
+
   readonly links = computed<QuickLinkView[]>(() => {
     const settings = this.settings();
     const pages = this.pages();
@@ -102,7 +109,7 @@ export class QuickLinksHomeComponent {
   readonly full = computed(() => this.links().length >= QUICK_LINKS_MAX);
 
   constructor() {
-    this.userSettingsService.getQuickLinks().subscribe(quickLinks => this.settings.set(this.withDefaults(quickLinks)));
+    this.state.start();
     effect(() => {
       this.links();
       this.editing();
@@ -199,6 +206,7 @@ export class QuickLinksHomeComponent {
 
   private save(quickLinks: QuickLinks): void {
     this.settings.set(quickLinks);
+    this.state.keep(quickLinks);
     this.userSettingsService.updateQuickLinks(quickLinks).subscribe();
   }
 

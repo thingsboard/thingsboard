@@ -13,6 +13,7 @@ import {
   untracked
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { map } from 'rxjs/operators';
 import { ClipboardService } from 'ngx-clipboard';
 import { UserSettingsService } from '@core/http/user-settings.service';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
@@ -21,6 +22,7 @@ import { baseUrl } from '@core/utils';
 import { GettingStarted, HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { homeToast } from '@home/pages/home-page/home-list.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 
 export interface GetStartedStep {
@@ -68,6 +70,14 @@ export class GetStartedHomeComponent {
 
   readonly loaded = computed(() => this.settings() !== null);
 
+  readonly state = inject(HomeLoadService).reader<GettingStarted>(this.card.id,
+    () => this.userSettingsService.getGettingStarted({ignoreLoading: true, ignoreErrors: true}).pipe(
+      map(settings => ({lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0}))
+    ),
+    settings => this.settings.set(settings));
+  readonly known = computed(() => !!this.state.last || this.state.fresh());
+  readonly footText = computed(() => this.state.failed() && !this.known() ? this.translate.instant('home.load.progress-failed') : null);
+
   readonly done = computed(() => Math.min(this.steps.length, Math.max(0, this.settings()?.maxSelectedIndex ?? 0)));
 
   readonly allDone = computed(() => this.done() >= this.steps.length);
@@ -81,7 +91,7 @@ export class GetStartedHomeComponent {
   });
 
   readonly progress = computed(() => {
-    if (!this.loaded() || !this.done()) {
+    if (!this.known() || !this.done()) {
       return null;
     }
     return this.allDone()
@@ -90,10 +100,8 @@ export class GetStartedHomeComponent {
   });
 
   constructor() {
-    this.userSettingsService.getGettingStarted({ignoreLoading: true}).subscribe({
-      next: settings => this.settings.set({lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0}),
-      error: () => this.settings.set({lastSelectedIndex: 0, maxSelectedIndex: 0})
-    });
+    this.settings.set({lastSelectedIndex: 0, maxSelectedIndex: 0});
+    this.state.start();
     effect(() => {
       this.open();
       untracked(() => afterNextRender(() => decorateCodeBlocks(this.host.nativeElement, this.translate,
@@ -110,8 +118,13 @@ export class GetStartedHomeComponent {
   }
 
   select(index: number): void {
-    if (index !== this.open()) {
+    if (index === this.open()) {
+      return;
+    }
+    if (this.state.fresh()) {
       this.save({...this.settings(), lastSelectedIndex: index});
+    } else {
+      this.settings.set({...this.settings(), lastSelectedIndex: index});
     }
   }
 
@@ -135,6 +148,7 @@ export class GetStartedHomeComponent {
 
   private save(settings: GettingStarted): void {
     this.settings.set(settings);
+    this.state.keep(settings);
     this.userSettingsService.updateGettingStarted(settings, {ignoreLoading: true}).subscribe();
   }
 }

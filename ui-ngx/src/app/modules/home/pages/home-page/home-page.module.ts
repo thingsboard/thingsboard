@@ -12,6 +12,7 @@ import { SysAdminHomeComponent } from '@home/pages/home-page/pages/sys-admin-hom
 import { TenantAdminHomeComponent } from '@home/pages/home-page/pages/tenant-admin-home.component';
 import { CustomerUserHomeComponent } from '@home/pages/home-page/pages/customer-user-home.component';
 import { HomeCardComponent } from '@home/pages/home-page/components/home-card.component';
+import { HomeSkeletonComponent } from '@home/pages/home-page/components/home-skeleton.component';
 import { WelcomeHomeComponent } from '@home/pages/home-page/components/welcome-home.component';
 import { StatusLineHomeComponent } from '@home/pages/home-page/components/status-line-home.component';
 import { AiAssistantHomeComponent } from '@home/pages/home-page/components/ai-assistant-home.component';
@@ -48,6 +49,7 @@ import { AiComposerModule } from '@home/components/ai/ai-composer.module';
       TenantAdminHomeComponent,
       CustomerUserHomeComponent,
       HomeCardComponent,
+      HomeSkeletonComponent,
       WelcomeHomeComponent,
       StatusLineHomeComponent,
       AiAssistantHomeComponent,

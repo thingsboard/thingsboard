@@ -47,6 +47,8 @@ const SEVERITIES = [AlarmSeverity.CRITICAL, AlarmSeverity.MAJOR, AlarmSeverity.M
 
 type AlarmSortKey = 'severity' | 'createdTime';
 
+const DEFAULT_DIRECTION: Record<AlarmSortKey, Direction> = {severity: Direction.ASC, createdTime: Direction.DESC};
+
 interface SeverityTile {
   severity: AlarmSeverity;
   count: number;
@@ -113,7 +115,7 @@ export class AlarmsHomeComponent {
   readonly severity = signal<AlarmSeverity | null>(null);
   readonly expanded = signal(false);
   readonly sortKey = signal<AlarmSortKey>('severity');
-  readonly sortDesc = signal(true);
+  readonly sortDirection = signal<Direction>(DEFAULT_DIRECTION.severity);
 
   readonly total = signal<number | null>(null);
   readonly hasRules = signal<boolean | null>(null);
@@ -137,6 +139,8 @@ export class AlarmsHomeComponent {
   private readonly alarms = signal<AlarmData[] | null>(null);
   readonly listed = signal(0);
   readonly alarmsLoaded = computed(() => this.alarms() !== null);
+  readonly ready = computed(() => this.total() !== null && this.alarms() !== null && this.hasRules() !== null && this.devices() !== null);
+  readonly refreshing = signal(false);
   private readonly now = signal(Date.now());
 
   private totalSubscriber: TelemetrySubscriber | null = null;
@@ -179,13 +183,12 @@ export class AlarmsHomeComponent {
   private readonly pageLink = computed<AlarmDataPageLink>(() => {
     const severity = this.severity();
     const key = this.sortKey();
-    const desc = this.sortDesc();
     return {
       page: 0,
       pageSize: homeListPageSize(this.expanded()),
       sortOrder: {
         key: {type: EntityKeyType.ALARM_FIELD, key},
-        direction: key === 'severity' ? (desc ? Direction.ASC : Direction.DESC) : (desc ? Direction.DESC : Direction.ASC)
+        direction: this.sortDirection()
       },
       statusList: [AlarmSearchStatus.ACTIVE],
       ...(severity ? {severityList: [severity]} : {}),
@@ -201,7 +204,7 @@ export class AlarmsHomeComponent {
       this.devices.set(1);
     }
     if (this.canReadRules) {
-      this.alarmRulesService.getAlarmRules(new PageLink(1), undefined, {ignoreLoading: true}).pipe(
+      this.alarmRulesService.getAlarmRules(new PageLink(1), undefined, {ignoreLoading: true, ignoreErrors: true}).pipe(
         catchError(() => of(null))
       ).subscribe(page => this.hasRules.set(!page || page.totalElements > 0));
     } else {
@@ -243,18 +246,23 @@ export class AlarmsHomeComponent {
 
   sortBy(key: AlarmSortKey): void {
     if (this.sortKey() === key) {
-      this.sortDesc.set(!this.sortDesc());
+      this.sortDirection.set(this.sortDirection() === Direction.ASC ? Direction.DESC : Direction.ASC);
     } else {
       this.sortKey.set(key);
-      this.sortDesc.set(true);
+      this.sortDirection.set(DEFAULT_DIRECTION[key]);
     }
+  }
+
+  sortIcon(key: AlarmSortKey): string {
+    const direction = this.sortKey() === key ? this.sortDirection() : DEFAULT_DIRECTION[key];
+    return direction === Direction.ASC ? 'arrow_upward' : 'arrow_downward';
   }
 
   ariaSort(key: AlarmSortKey): string {
     if (this.sortKey() !== key) {
       return 'none';
     }
-    return this.sortDesc() ? 'descending' : 'ascending';
+    return this.sortDirection() === Direction.ASC ? 'ascending' : 'descending';
   }
 
   addAlarmRule(): void {
@@ -330,6 +338,7 @@ export class AlarmsHomeComponent {
 
   private subscribeAlarms(pageLink: AlarmDataPageLink): void {
     this.dataSubscriber?.unsubscribe();
+    this.refreshing.set(this.alarms() !== null);
     const cmd = new AlarmDataCmd();
     cmd.query = {
       entityFilter: null,
@@ -345,6 +354,7 @@ export class AlarmsHomeComponent {
       if (update.data) {
         this.listed.set(update.data.totalElements);
         this.alarms.set(update.data.data);
+        this.refreshing.set(false);
       } else if (update.update) {
         const byId = new Map(update.update.map(alarm => [alarm.id.id, alarm]));
         this.alarms.set((this.alarms() ?? []).map(alarm => byId.get(alarm.id.id) ?? alarm));
@@ -373,7 +383,7 @@ export class AlarmsHomeComponent {
     return subscriber;
   }
 
-  private refresh(): void {
+  refresh(): void {
     this.subscribeAlarms(this.pageLink());
     this.totalSubscriber?.unsubscribe();
     this.totalSubscriber = this.subscribeCount(this.total);

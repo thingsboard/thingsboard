@@ -70,7 +70,7 @@ export class ToastDirective implements AfterViewInit, OnDestroy {
       (hideNotification) => {
         if (hideNotification) {
           const target = hideNotification.target || 'root';
-          if (this.toastTarget === target) {
+          if (this.toastTarget === target && (!hideNotification.message || this.currentMessage?.message === hideNotification.message)) {
             this.currentMessage = null;
             this.ngZone.run(() => {
               if (this.snackBarRef) {

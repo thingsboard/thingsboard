@@ -14,6 +14,7 @@ export const NEW_SOLUTION_ID = 'new';
 export interface SolutionInfo {
   id: string;
   createdTime?: number;
+  updatedTime?: number;
   solutionTitle?: string;
   installed?: boolean;
   built?: boolean;

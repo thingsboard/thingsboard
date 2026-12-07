@@ -66,12 +66,20 @@ export class AiAssistantPanelService implements OnDestroy {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
+  private _openByEntry = new Map<number, boolean>();
+  private _entryId = 0;
+  private _restoreOpen: boolean | null = null;
+
   private routeWatch = (() => {
     this._suppressed.set(AiAssistantPanelService.withoutPanel(this.router.url));
     this.router.events.pipe(
       filter((event): event is NavigationStart => event instanceof NavigationStart),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(event => {
+      this._openByEntry.set(this._entryId, this._open());
+      const restoredId = event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
+      this._restoreOpen = restoredId !== undefined && this._openByEntry.has(restoredId) ? this._openByEntry.get(restoredId) : null;
+      this._entryId = event.id;
       const suppressed = AiAssistantPanelService.withoutPanel(event.url);
       this._suppressed.set(suppressed);
       if (suppressed) {
@@ -84,13 +92,19 @@ export class AiAssistantPanelService implements OnDestroy {
     ).subscribe(event => {
       const suppressed = AiAssistantPanelService.withoutPanel(event.urlAfterRedirects);
       this._suppressed.set(suppressed);
+      if (suppressed && !AiAssistantPanelService.onAiPage(event.urlAfterRedirects)) {
+        this._composed.set(null);
+      }
       const openHere = this._openOnArrival && !suppressed;
       if (!suppressed) {
         this._openOnArrival = false;
       }
       if (openHere) {
         this._open.set(true);
+      } else if (!suppressed && this._restoreOpen !== null) {
+        this._open.set(this._restoreOpen);
       }
+      this._restoreOpen = null;
     });
   })();
 
@@ -126,6 +140,11 @@ export class AiAssistantPanelService implements OnDestroy {
   private storeChats(): void {
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
       this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
+  }
+
+  private static onAiPage(url: string): boolean {
+    const path = (url || '/').split(/[?#]/)[0];
+    return path === '/ai-assistant' || path.startsWith('/ai-assistant/');
   }
 
   private static withoutPanel(url: string): boolean {
@@ -382,22 +401,19 @@ export class AiAssistantPanelService implements OnDestroy {
     this._open.set(true);
   }
 
-  private _composed = signal<{text: string; fresh: boolean} | null>(null);
+  private _composed = signal<string | null>(null);
   readonly composed = this._composed.asReadonly();
 
   compose(text: string): void {
-    if (this._suppressed()) {
-      return;
+    this._composed.set(text);
+    if (!this._suppressed()) {
+      this.openPanel();
+    } else if (!AiAssistantPanelService.onAiPage(this.router.url)) {
+      this.router.navigateByUrl('/ai-assistant');
     }
-    this._composed.set({text, fresh: !this._open()});
-    this.openPanel();
   }
 
-  composesFresh(): boolean {
-    return !!this._composed()?.fresh;
-  }
-
-  takeComposed(): {text: string; fresh: boolean} | null {
+  takeComposed(): string | null {
     const composed = this._composed();
     this._composed.set(null);
     return composed;

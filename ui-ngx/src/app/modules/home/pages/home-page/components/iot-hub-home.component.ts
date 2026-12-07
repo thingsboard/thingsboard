@@ -7,7 +7,7 @@ import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
-import { ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
+import { getItemTypeIcon, ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
 import { MpItemVersionQuery, MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { Direction, SortOrder } from '@shared/models/page/sort-order';
@@ -62,10 +62,10 @@ export interface IotHubKind {
 }
 
 const KINDS: IotHubKind[] = [
-  {type: ItemType.WIDGET, name: 'home.iot-hub.widgets', icon: 'widgets', route: 'widgets'},
-  {type: ItemType.CALCULATED_FIELD, name: 'home.iot-hub.calculated-fields', icon: 'functions', route: 'calculated-fields'},
-  {type: ItemType.ALARM_RULE, name: 'home.iot-hub.alarm-rules', icon: 'notification_important', route: 'alarm-rules'},
-  {type: ItemType.RULE_CHAIN, name: 'home.iot-hub.rule-chains', icon: 'account_tree', route: 'rule-chains'}
+  {type: ItemType.WIDGET, name: 'home.iot-hub.widgets', icon: getItemTypeIcon(ItemType.WIDGET), route: 'widgets'},
+  {type: ItemType.CALCULATED_FIELD, name: 'home.iot-hub.calculated-fields', icon: getItemTypeIcon(ItemType.CALCULATED_FIELD), route: 'calculated-fields'},
+  {type: ItemType.ALARM_RULE, name: 'home.iot-hub.alarm-rules', icon: getItemTypeIcon(ItemType.ALARM_RULE), route: 'alarm-rules'},
+  {type: ItemType.RULE_CHAIN, name: 'home.iot-hub.rule-chains', icon: getItemTypeIcon(ItemType.RULE_CHAIN), route: 'rule-chains'}
 ];
 
 interface HubTile {
@@ -95,6 +95,8 @@ export class IoTHubHomeComponent {
   readonly deviceTotal = signal(0);
   readonly loaded = signal(false);
   readonly failed = signal(false);
+  readonly reading = signal(false);
+  readonly readAt = signal<number | null>(null);
   readonly searching = signal(false);
   readonly query = signal('');
 
@@ -109,7 +111,7 @@ export class IoTHubHomeComponent {
   private installedDeviceCounts: Record<string, number> = {};
 
   constructor() {
-    this.load();
+    this.read();
   }
 
   isInstalled(item: MpItemVersionView): boolean {
@@ -174,11 +176,14 @@ export class IoTHubHomeComponent {
     }
   }
 
-  private load(): void {
+  read(): void {
     const cached = readSnapshot();
     if (cached) {
       this.apply(cached);
+      this.readAt.set(cached.at);
     }
+    this.reading.set(true);
+    this.failed.set(false);
     const config = {ignoreLoading: true, ignoreErrors: true};
     const sortOrder: SortOrder = {property: 'totalInstallCount', direction: Direction.DESC};
     const query = (type: ItemType) => new MpItemVersionQuery(new PageLink(SHOWN, 0, null, sortOrder), {type});
@@ -190,12 +195,12 @@ export class IoTHubHomeComponent {
         const snapshot = {at: Date.now(), templates: templates.data, devices: devices.data, deviceTotal: devices.totalElements};
         writeSnapshot(snapshot);
         this.apply(snapshot);
+        this.readAt.set(snapshot.at);
+        this.reading.set(false);
       },
       error: () => {
-        if (!cached) {
-          this.failed.set(true);
-          this.loaded.set(true);
-        }
+        this.failed.set(true);
+        this.reading.set(false);
       }
     });
     this.loadInstalled();

@@ -22,6 +22,7 @@ export class AiSlashService {
   private dialog = inject(MatDialog);
   private composers = new Set<AiSlashComposer>();
   private opener: AiSlashOpener | null = null;
+  private blocks = new Set<object>();
   private listening = false;
 
   addComposer(composer: AiSlashComposer): () => void {
@@ -38,6 +39,12 @@ export class AiSlashService {
         this.opener = null;
       }
     };
+  }
+
+  block(): () => void {
+    const token = {};
+    this.blocks.add(token);
+    return () => this.blocks.delete(token);
   }
 
   private listen(): void {
@@ -66,7 +73,7 @@ export class AiSlashService {
       this.zone.run(() => last.focusEnd());
       return;
     }
-    if (this.opener?.canOpen()) {
+    if (!this.blocks.size && this.opener?.canOpen()) {
       event.preventDefault();
       this.zone.run(() => this.opener.open());
     }

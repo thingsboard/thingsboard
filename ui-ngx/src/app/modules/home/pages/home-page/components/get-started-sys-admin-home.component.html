@@ -4,9 +4,10 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="cardDefinition()" [hideable]="true" [countText]="progress()">
+<tb-home-card [card]="card" [hideable]="true" [countText]="progress()" skeleton="get-started-sys-admin" [hasData]="loaded()"
+              [reading]="reading()" [failed]="failed()" [readAt]="readAt()" (retry)="read()">
   @if (loaded()) {
-    <div class="tb-sgs-bar" role="progressbar" [attr.aria-label]="cardDefinition().name | translate" aria-valuemin="0"
+    <div class="tb-sgs-bar" role="progressbar" [attr.aria-label]="card.name | translate" aria-valuemin="0"
          [attr.aria-valuemax]="total" [attr.aria-valuenow]="doneCount()">
       <i [style.width.%]="doneCount() / total * 100"></i>
     </div>
@@ -61,7 +62,7 @@
                     }
                     <span class="tb-sgs-spacer"></span>
                     @if (!step.needed && stepState !== 'done') {
-                      <button mat-button type="button" class="tb-sgs-skip" (click)="skip(step)">
+                      <button mat-button type="button" class="tb-sgs-skip" [disabled]="!canSkip()" (click)="skip(step)">
                         {{ (stepState === 'skipped' ? 'home.get-started-sys-admin.undo-skip' : 'home.get-started-sys-admin.skip') | translate }}
                       </button>
                     }

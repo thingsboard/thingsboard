@@ -216,7 +216,7 @@
     }
     @case ('markdown') {
       <div class="k-detail-md">
-        <tb-markdown usePlainMarkdown [highlight]="false" [data]="block.text"></tb-markdown>
+        <tb-markdown usePlainMarkdown sanitizeHtml [highlight]="false" [data]="block.text"></tb-markdown>
       </div>
     }
     @case ('images') {

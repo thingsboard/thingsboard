@@ -99,43 +99,54 @@ export class AiAssistantPanelComponent {
     onCleanup(() => document.documentElement.classList.remove('tb-ai-docked'));
   });
 
+  private wasOpen = false;
+
   private openEffect = effect(() => {
-    if (this.panelService.open()) {
-      untracked(() => {
-        if (this.panelService.composesFresh()) {
-          this.chatId.set(undefined);
-          this.chats.load().subscribe();
-          return;
-        }
-        const carried = this.panelService.hasCarriedChat();
-        if (!carried) {
-          this.dropChatFromOtherContext();
-        }
-        this.chats.load().subscribe(() => {
-          if (carried) {
-            const chatId = this.panelService.takeCarriedChat();
-            if (chatId && this.chats.find(chatId)) {
-              this.chatId.set(chatId);
-              return;
-            }
-          }
-          this.selectLastChat();
-        });
-      });
-    }
+    const open = this.panelService.open();
+    const composed = this.panelService.composed();
+    untracked(() => {
+      const opened = open && !this.wasOpen;
+      this.wasOpen = open;
+      if (!open) {
+        return;
+      }
+      if (composed) {
+        this.startComposed(this.panelService.takeComposed(), opened);
+      } else if (opened) {
+        this.restoreChat();
+      }
+    });
   });
 
-  private composeEffect = effect(() => {
-    if (this.panelService.composed() && this.panelService.open()) {
-      untracked(() => {
-        const composed = this.panelService.takeComposed();
-        if (composed.fresh) {
-          this.chatId.set(undefined);
-        }
-        setTimeout(() => this.chat?.composeText(composed.text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
-      });
+  private startComposed(text: string, opened: boolean): void {
+    if (!opened && this.chat) {
+      this.chat.composeText(text);
+      return;
     }
-  });
+    this.chat?.keepDraftForCompose();
+    this.chatId.set(undefined);
+    this.chats.load().subscribe();
+    setTimeout(() => this.chat?.composeText(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+  }
+
+  private restoreChat(): void {
+    const carried = this.panelService.hasCarriedChat();
+    if (!carried) {
+      this.dropChatFromOtherContext();
+    }
+    this.chats.load().subscribe(() => {
+      const shown = this.chatId();
+      const chatId = carried ? this.panelService.takeCarriedChat() : undefined;
+      if (chatId && this.chats.find(chatId)) {
+        this.chatId.set(chatId);
+      } else {
+        this.selectLastChat();
+      }
+      if (shown && this.chatId() === shown) {
+        this.chat?.reload();
+      }
+    });
+  }
 
   private contextSwitchEffect = effect(() => {
     const key = this.panelService.contextKey();
@@ -228,7 +239,8 @@ export class AiAssistantPanelComponent {
     this.resizing.set(true);
     const grip = event.target as HTMLElement;
     const host = this.elementRef.nativeElement as HTMLElement;
-    const root = document.documentElement;
+    const page = host.parentElement?.querySelector<HTMLElement>('.tb-site-main.openAiAssistant') ?? null;
+    const pageFollows = !!page && parseFloat(getComputedStyle(page).marginRight) > 0;
     const startX = event.clientX;
     const startWidth = this.width();
     this.room.set(host.parentElement?.clientWidth ?? window.innerWidth);
@@ -241,7 +253,9 @@ export class AiAssistantPanelComponent {
     const reflowPage = () => {
       pageTimer = undefined;
       pageAt = performance.now();
-      root.style.setProperty('--tb-ai-panel-w', current + 'px');
+      if (pageFollows) {
+        page.style.marginRight = current + 'px';
+      }
     };
     const paint = () => {
       frame = 0;
@@ -252,6 +266,7 @@ export class AiAssistantPanelComponent {
     };
     grip.setPointerCapture(event.pointerId);
     document.body.classList.add('tb-ai-resizing');
+    host.classList.add('resizing');
     this.zone.runOutsideAngular(() => {
       const move = (e: PointerEvent) => {
         const wanted = startWidth + (startX - e.clientX);
@@ -272,8 +287,11 @@ export class AiAssistantPanelComponent {
         cancelAnimationFrame(frame);
         clearTimeout(pageTimer);
         document.body.classList.remove('tb-ai-resizing');
-        host.classList.remove('closing');
+        host.classList.remove('closing', 'resizing');
         host.style.width = '';
+        if (page) {
+          page.style.marginRight = '';
+        }
         this.zone.run(() => {
           this.resizing.set(false);
           if (closing) {

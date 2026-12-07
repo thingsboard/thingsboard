@@ -4,7 +4,8 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="card" [hideable]="true" [expanded]="searching()">
+<tb-home-card [card]="card" [hideable]="true" [expanded]="searching()" [hasData]="!failed() || loaded()" [reading]="reading()"
+              [failed]="failed()" [readAt]="readAt()" (retry)="read()">
   <ng-container homeCardActions>
     @if (searching()) {
       <label class="tb-iot-hub-search" [class.has-text]="!!query().trim()" (focusout)="onSearchFocusOut($event)">
@@ -29,9 +30,7 @@
       </button>
     }
   </ng-container>
-  @if (failed()) {
-    <p class="tb-iot-hub-unavailable">{{ 'home.iot-hub.unavailable' | translate }}</p>
-  } @else {
+  @if (!failed() || loaded()) {
     <div class="tb-iot-hub-row">
       <a class="tb-iot-hub-row-title" routerLink="/iot-hub/solution-templates">{{ 'home.iot-hub.templates' | translate }}</a>
       <tb-home-hscroll [label]="'home.iot-hub.templates' | translate">
@@ -115,7 +114,7 @@
     <nav class="tb-iot-hub-kinds" [attr.aria-label]="'home.iot-hub.also' | translate">
       @for (kind of kinds; track kind.type) {
         <a class="tb-iot-hub-kind" [routerLink]="['/iot-hub', kind.route]">
-          <mat-icon aria-hidden="true">{{ kind.icon }}</mat-icon>
+          <tb-icon aria-hidden="true">{{ kind.icon }}</tb-icon>
           <span>{{ kind.name | translate }}</span>
         </a>
       }

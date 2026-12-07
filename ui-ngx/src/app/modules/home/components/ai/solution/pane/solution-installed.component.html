@@ -45,11 +45,11 @@
             <td class="wrap sol-installed-name">
               @if (link(row.type, row); as url) {
                 <a class="sol-name sol-ent" [attr.data-pal]="row.palette" [routerLink]="url">
-                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name }}</b>
+                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name ?? row.primary.additionalData?.email }}</b>
                 </a>
               } @else {
                 <span class="sol-name" [attr.data-pal]="row.palette">
-                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name }}</b>
+                  <tb-icon aria-hidden="true">{{ row.icon }}</tb-icon><b>{{ row.primary.additionalData?.name ?? row.primary.additionalData?.email }}</b>
                 </span>
               }
             </td>

@@ -123,12 +123,24 @@ export class DevicesHomeComponent {
 
   readonly loaded = computed(() => this.lists().length > 0 && this.lists().every(list => list !== null));
 
-  readonly listed = computed(() => this.listTotals().reduce((sum, count, index) =>
+  private readonly settled = signal(false);
+  private readonly waiting = signal(new Set<number>());
+
+  readonly ready = computed(() => this.total() !== null && this.inactive() !== null && this.active() !== null
+    && (this.total() === 0 || this.loaded() || this.settled()));
+
+  readonly refreshing = computed(() => this.settled() && this.waiting().size > 0);
+
+  private readonly held = signal<{rows: DeviceHomeRow[]; listed: number} | null>(null);
+
+  readonly listed = computed(() => this.held()?.listed ?? this.listTotals().reduce((sum, count, index) =>
     this.listQueries[index]?.counted ? sum + count : sum, 0));
 
   private listQueries: DeviceQuery[] = [];
 
-  readonly rows = computed<DeviceHomeRow[]>(() => {
+  readonly rows = computed<DeviceHomeRow[]>(() => this.held()?.rows ?? this.freshRows());
+
+  private readonly freshRows = computed<DeviceHomeRow[]>(() => {
     const keyType = this.stateKeyType();
     const now = this.now();
     const merged = this.lists().flatMap((list, index) => {
@@ -219,6 +231,22 @@ export class DevicesHomeComponent {
     return this.sortKey() === 'last' && !this.sortDesc() ? 'arrow_upward' : 'arrow_downward';
   }
 
+  refresh(): void {
+    const keyType = this.stateKeyType();
+    if (keyType) {
+      if (this.total() === null) {
+        this.homeCounts.reread(EntityType.DEVICE);
+      }
+      if (this.inactive() === null) {
+        this.homeCounts.reread(EntityType.DEVICE, this.activeFilter(keyType, false));
+      }
+      if (this.active() === null) {
+        this.homeCounts.reread(EntityType.DEVICE, this.activeFilter(keyType, true));
+      }
+    }
+    this.subscribeLists(this.queries(), homeListPageSize(this.expanded()));
+  }
+
   open(row: DeviceHomeRow): void {
     if (row.url) {
       this.router.navigateByUrl(row.url);
@@ -232,11 +260,13 @@ export class DevicesHomeComponent {
       this.dataSubscribers = [];
       return;
     }
+    if (this.settled() && !this.held()) {
+      this.held.set({rows: this.rows(), listed: this.listed()});
+    }
     this.listQueries = queries;
-    const previous = this.lists();
-    const previousTotals = this.listTotals();
-    this.lists.set(queries.map((_, index) => previous[index] ?? null));
-    this.listTotals.set(queries.map((_, index) => previousTotals[index] ?? 0));
+    this.waiting.set(new Set(queries.map((_, index) => index)));
+    this.lists.set(queries.map(() => null));
+    this.listTotals.set(queries.map(() => 0));
     this.dataSubscribers = queries.map((query, index) => {
       const cmd = new EntityDataCmd();
       const pageLink: EntityDataPageLink = {
@@ -267,8 +297,8 @@ export class DevicesHomeComponent {
       subscriber.entityData$.subscribe(update => {
         if (update.data) {
           this.setList(index, update.data.data, update.data.totalElements);
-        } else if (update.update) {
-          const list = this.lists()[index] ?? [];
+        } else if (update.update && this.lists()[index]) {
+          const list = this.lists()[index];
           const byId = new Map(update.update.map(data => [data.entityId.id, data]));
           this.setList(index, list.map(data => this.merge(data, byId.get(data.entityId.id))), null);
         }
@@ -282,6 +312,15 @@ export class DevicesHomeComponent {
     const lists = [...this.lists()];
     lists[index] = data;
     this.lists.set(lists);
+    if (this.waiting().has(index)) {
+      const waiting = new Set(this.waiting());
+      waiting.delete(index);
+      this.waiting.set(waiting);
+    }
+    if (this.loaded()) {
+      this.settled.set(true);
+      this.held.set(null);
+    }
     if (total !== null) {
       const totals = [...this.listTotals()];
       totals[index] = total;

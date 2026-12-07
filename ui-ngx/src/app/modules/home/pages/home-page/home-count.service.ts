@@ -23,21 +23,12 @@ export class HomeCountService {
   private counts = new Map<string, SharedCount>();
 
   watchEntityCount(entityType: EntityType, onCount: (count: number) => void, destroyRef: DestroyRef, keyFilters?: KeyFilter[]): () => void {
-    const key = JSON.stringify([entityType, keyFilters ?? null]);
+    const key = this.key(entityType, keyFilters);
     let shared = this.counts.get(key);
     if (!shared) {
-      const cmd = new EntityCountCmd();
-      cmd.query = {entityFilter: {type: AliasFilterType.entityType, entityType}, keyFilters};
-      const subscriber = new TelemetrySubscriber(this.telemetryWsService, this.zone);
-      subscriber.subscriptionCommands.push(cmd);
-      const created: SharedCount = {subscriber, listeners: new Set()};
-      subscriber.entityCount$.subscribe(update => {
-        created.last = update.count ?? 0;
-        created.listeners.forEach(listener => listener(created.last));
-      });
-      subscriber.subscribe();
-      this.counts.set(key, created);
-      shared = created;
+      shared = {subscriber: null, listeners: new Set()};
+      this.start(shared, entityType, keyFilters);
+      this.counts.set(key, shared);
     } else if (shared.last !== undefined) {
       onCount(shared.last);
     }
@@ -56,5 +47,30 @@ export class HomeCountService {
     };
     destroyRef.onDestroy(release);
     return release;
+  }
+
+  reread(entityType: EntityType, keyFilters?: KeyFilter[]): void {
+    const shared = this.counts.get(this.key(entityType, keyFilters));
+    if (shared && shared.last === undefined) {
+      shared.subscriber.unsubscribe();
+      this.start(shared, entityType, keyFilters);
+    }
+  }
+
+  private start(shared: SharedCount, entityType: EntityType, keyFilters?: KeyFilter[]): void {
+    const cmd = new EntityCountCmd();
+    cmd.query = {entityFilter: {type: AliasFilterType.entityType, entityType}, keyFilters};
+    const subscriber = new TelemetrySubscriber(this.telemetryWsService, this.zone);
+    subscriber.subscriptionCommands.push(cmd);
+    subscriber.entityCount$.subscribe(update => {
+      shared.last = update.count ?? 0;
+      shared.listeners.forEach(listener => listener(shared.last));
+    });
+    subscriber.subscribe();
+    shared.subscriber = subscriber;
+  }
+
+  private key(entityType: EntityType, keyFilters?: KeyFilter[]): string {
+    return JSON.stringify([entityType, keyFilters ?? null]);
   }
 }

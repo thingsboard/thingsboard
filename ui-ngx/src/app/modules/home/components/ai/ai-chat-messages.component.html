@@ -177,7 +177,7 @@
               <p class="lead">{{ msg.lead }}</p>
             }
             @for (key of [decorationKey(msg)]; track key) {
-              <tb-markdown usePlainMarkdown [highlight]="false" [additionalStyles]="additionalStyles" [data]="parseResult(msg.done !== undefined ? withoutDoneMark(msg.content) : msg.content)" (ready)="decorateCode(answer, msg)"></tb-markdown>
+              <tb-markdown usePlainMarkdown sanitizeHtml [highlight]="false" [additionalStyles]="additionalStyles" [data]="parseResult(msg.done !== undefined ? withoutDoneMark(msg.content) : msg.content)" (ready)="decorateCode(answer, msg)"></tb-markdown>
             }
             @let madeHere = made[$index] ?? [];
             @for (shown of records[$index] ?? []; track $index) {

@@ -10,6 +10,8 @@ import org.thingsboard.ai.common.data.solution.SolutionStep;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.common.data.util.CollectionsUtil;
+import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.SolutionChatRequest;
@@ -33,6 +35,7 @@ public class DefaultAiSolutionService implements AiSolutionService {
 
     private final TbAiService tbAiService;
     private final TbAiOperations operations;
+    private final RateLimitService rateLimitService;
 
     @Override
     public JsonNode startNew(SecurityUser user) {
@@ -58,6 +61,9 @@ public class DefaultAiSolutionService implements AiSolutionService {
         List<UUID> attached = CollectionsUtil.isEmpty(resources) ? null : resources;
         if (StringUtils.isBlank(text) && attached == null) {
             throw new ThingsboardRuntimeException("Message cannot be blank", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+        if (!rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, user.getTenantId())) {
+            throw new ThingsboardRuntimeException("Rate limit exceeded", ThingsboardErrorCode.TOO_MANY_REQUESTS);
         }
         return tbAiService.process(tokenProvider -> operations.execute(
                 new TbAiOperation(ChannelProtocol.SOLUTION_CHAT, new SolutionChatRequest(solutionId, step, text, attached)), user, tokenProvider), user);

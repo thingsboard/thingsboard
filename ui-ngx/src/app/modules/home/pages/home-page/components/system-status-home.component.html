@@ -4,7 +4,7 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<tb-home-card [card]="cardDefinition()">
+<tb-home-card [card]="card" [skeleton]="skeleton" [hasData]="loaded()" [reading]="!loaded()" [keepHeight]="!expanded()" (retry)="retry()">
   @if (loaded()) {
     <span homeCardTitleExtra class="tb-system-period">{{ cluster() ? ('home.system.services' | translate: {count: services().length}) : ('home.system.last-hour' | translate) }}</span>
   }

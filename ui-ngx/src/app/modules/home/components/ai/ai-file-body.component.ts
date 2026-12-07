@@ -42,7 +42,7 @@ const SAVED_MS = 1600;
       </div>
     } @else if (file().markdown) {
       <div class="file-md art-page agent">
-        <tb-markdown usePlainMarkdown [data]="file().content" [additionalStyles]="markdownStyles"></tb-markdown>
+        <tb-markdown usePlainMarkdown sanitizeHtml [data]="file().content" [additionalStyles]="markdownStyles"></tb-markdown>
       </div>
     } @else if (file().image) {
       <div class="file-svg">
