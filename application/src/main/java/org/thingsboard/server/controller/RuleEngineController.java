@@ -37,8 +37,6 @@ import org.thingsboard.server.exception.ToErrorResponseEntity;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ruleengine.RuleEngineCallService;
 import org.thingsboard.server.service.security.AccessValidator;
-import org.thingsboard.server.service.security.ValidationResult;
-import org.thingsboard.server.service.security.ValidationResultCode;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.HashMap;
@@ -162,7 +160,7 @@ public class RuleEngineController extends BaseController {
             }
             checkMsgReportUser(JacksonUtil.toJsonNode(requestBody));
             final DeferredResult<ResponseEntity> response = new DeferredResult<>();
-            validateRuleEngineCall(currentUser, entityId, new HttpValidationCallback(response, new FutureCallback<>() {
+            accessValidator.validateRuleEngineCall(currentUser, entityId, new HttpValidationCallback(response, new FutureCallback<>() {
                 @Override
                 public void onSuccess(@Nullable DeferredResult<ResponseEntity> result) {
                     long expTime = System.currentTimeMillis() + timeout;
@@ -199,39 +197,6 @@ public class RuleEngineController extends BaseController {
         } catch (IllegalArgumentException iae) {
             throw new ThingsboardException("Invalid request body", iae, ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
-    }
-
-    /**
-     * RULE_ENGINE_CALL is the permission for pushing messages to the rule engine through the originator. WRITE on the
-     * originator is accepted as well, so that roles granting WRITE keep the access they had before RULE_ENGINE_CALL
-     * existed. A user denied both gets the RULE_ENGINE_CALL denial.
-     */
-    private void validateRuleEngineCall(SecurityUser currentUser, EntityId originator, FutureCallback<ValidationResult> callback) {
-        accessValidator.validate(currentUser, Operation.RULE_ENGINE_CALL, originator, new FutureCallback<>() {
-            @Override
-            public void onSuccess(ValidationResult ruleEngineCallResult) {
-                if (ruleEngineCallResult.getResultCode() != ValidationResultCode.ACCESS_DENIED) {
-                    callback.onSuccess(ruleEngineCallResult);
-                    return;
-                }
-                accessValidator.validate(currentUser, Operation.WRITE, originator, new FutureCallback<>() {
-                    @Override
-                    public void onSuccess(ValidationResult writeResult) {
-                        callback.onSuccess(writeResult.getResultCode() == ValidationResultCode.OK ? writeResult : ruleEngineCallResult);
-                    }
-
-                    @Override
-                    public void onFailure(Throwable t) {
-                        callback.onFailure(t);
-                    }
-                });
-            }
-
-            @Override
-            public void onFailure(Throwable t) {
-                callback.onFailure(t);
-            }
-        });
     }
 
     private void reply(LocalRequestMetaData rpcRequest, TbMsg response) {

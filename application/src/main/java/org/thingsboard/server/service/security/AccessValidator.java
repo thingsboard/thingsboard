@@ -261,6 +261,39 @@ public class AccessValidator {
         return response;
     }
 
+    /**
+     * RULE_ENGINE_CALL is the permission for pushing messages to the rule engine through the originator. WRITE on the
+     * originator is accepted as well, so that roles granting WRITE keep the access they had before RULE_ENGINE_CALL
+     * existed. A user denied both gets the RULE_ENGINE_CALL denial.
+     */
+    public void validateRuleEngineCall(SecurityUser currentUser, EntityId originator, FutureCallback<ValidationResult> callback) {
+        validate(currentUser, Operation.RULE_ENGINE_CALL, originator, new FutureCallback<>() {
+            @Override
+            public void onSuccess(ValidationResult ruleEngineCallResult) {
+                if (ruleEngineCallResult.getResultCode() != ValidationResultCode.ACCESS_DENIED) {
+                    callback.onSuccess(ruleEngineCallResult);
+                    return;
+                }
+                validate(currentUser, Operation.WRITE, originator, new FutureCallback<>() {
+                    @Override
+                    public void onSuccess(ValidationResult writeResult) {
+                        callback.onSuccess(writeResult.getResultCode() == ValidationResultCode.OK ? writeResult : ruleEngineCallResult);
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        callback.onFailure(t);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                callback.onFailure(t);
+            }
+        });
+    }
+
     public void validate(SecurityUser currentUser, Operation operation, EntityId entityId, FutureCallback<ValidationResult> callback) {
         switch (entityId.getEntityType()) {
             case DEVICE -> validateDevice(currentUser, operation, entityId, callback);
