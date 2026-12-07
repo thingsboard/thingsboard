@@ -171,19 +171,24 @@ class TbCircleDataLayerItem extends TbLatestDataLayerItem<CirclesDataLayerSettin
       this.markDataStale();
       return false;
     }
-    let changed = this.geometryDirty;
+    const changed = this.geometryDirty;
     this.geometryDirty = false;
     const circleData = this.dataLayer.extractCircleCoordinates(data);
     const center = new L.LatLng(circleData.latitude, circleData.longitude);
+    let moved = false;
     if (!this.circle.getLatLng().equals(center)) {
       this.circle.setLatLng(center);
-      changed = true;
+      moved = true;
     }
     if (this.circle.getRadius() !== circleData.radius) {
       this.circle.setRadius(circleData.radius);
-      changed = true;
+      moved = true;
     }
-    return changed;
+    if (moved && this.circle.pm.enabled()) {
+      this.circle.pm.disable();
+      this.circle.pm.enable();
+    }
+    return changed || moved;
   }
 }
 
