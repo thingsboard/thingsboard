@@ -13,7 +13,7 @@ final class AuditLogCredentialsMasker {
 
     static final String MASK = "******";
     static final String KAFKA_NODE_TYPE = "org.thingsboard.rule.engine.kafka.TbKafkaNode";
-    // Producer and consumer keys of ConfigDef.Type.PASSWORD in kafka-clients
+    // ConfigDef.Type.PASSWORD keys of the kafka-clients producer and consumer, checked by AuditLogCredentialsMaskerTest
     static final Set<String> KAFKA_PASSWORD_PROPERTIES = Set.of(
             "sasl.jaas.config",
             "ssl.key.password",

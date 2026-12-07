@@ -3,11 +3,15 @@
 package org.thingsboard.server.dao.audit;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.config.ConfigDef;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -32,6 +36,7 @@ import org.thingsboard.server.dao.entity.EntityService;
 import org.thingsboard.server.dao.service.validator.AuditLogDataValidator;
 import org.thingsboard.server.dao.sql.JpaExecutorService;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,7 +74,7 @@ public class AuditLogCredentialsMaskerTest {
     private AuditLogSink auditLogSink;
 
     @Test
-    public void kafkaPasswordPropertiesMatchKafkaClientsConfigDef() {
+    public void givenKafkaClientsConfigDef_whenCollectPasswordKeys_thenMatchKafkaPasswordProperties() {
         var passwordKeys = Stream.of(ProducerConfig.configDef(), ConsumerConfig.configDef())
                 .flatMap(configDef -> configDef.configKeys().values().stream())
                 .filter(key -> key.type == ConfigDef.Type.PASSWORD)
@@ -92,7 +97,7 @@ public class AuditLogCredentialsMaskerTest {
                 ruleNode("org.thingsboard.rule.engine.rest.TbRestApiCallNode", Map.of("sasl.jaas.config", JAAS))
         ));
 
-        JsonNode actionData = logAndCaptureActionData(ruleChain.getId(), ruleChain, metaData);
+        JsonNode actionData = logAndCaptureActionData(ruleChain.getId(), ruleChain, ActionType.UPDATED, null, metaData);
 
         JsonNode kafkaProps = actionData.get("metadata").get("nodes").get(0).get("configuration").get("otherProperties");
         assertThat(kafkaProps.get("sasl.jaas.config").asText()).isEqualTo(MASK);
@@ -107,7 +112,7 @@ public class AuditLogCredentialsMaskerTest {
     public void givenKafkaIntegrationWithPlainCredentials_whenLogIntegrationUpdate_thenCredentialsMasked() throws Exception {
         Integration integration = integration(IntegrationType.KAFKA);
 
-        JsonNode actionData = logAndCaptureActionData(integration.getId(), integration);
+        JsonNode actionData = logAndCaptureActionData(integration.getId(), integration, ActionType.UPDATED, null);
 
         JsonNode props = actionData.get("entity").get("configuration").get("clientConfiguration").get("otherProperties");
         assertThat(props.get("sasl.jaas.config").asText()).isEqualTo(MASK);
@@ -120,16 +125,85 @@ public class AuditLogCredentialsMaskerTest {
     public void givenNonKafkaIntegration_whenLogIntegrationUpdate_thenConfigurationUnchanged() throws Exception {
         Integration integration = integration(IntegrationType.MQTT);
 
-        JsonNode actionData = logAndCaptureActionData(integration.getId(), integration);
+        JsonNode actionData = logAndCaptureActionData(integration.getId(), integration, ActionType.UPDATED, null);
 
         JsonNode props = actionData.get("entity").get("configuration").get("clientConfiguration").get("otherProperties");
         assertThat(props.get("sasl.jaas.config").asText()).isEqualTo(JAAS);
     }
 
-    private JsonNode logAndCaptureActionData(EntityId entityId, HasName entity, Object... additionalInfo) throws Exception {
+    @Test
+    public void givenFailedRuleChainMetaDataSave_whenLogEntityAction_thenCredentialsMasked() throws Exception {
+        RuleChainMetaData metaData = new RuleChainMetaData();
+        metaData.setNodes(List.of(ruleNode(AuditLogCredentialsMasker.KAFKA_NODE_TYPE, Map.of("sasl.jaas.config", JAAS))));
+
+        JsonNode actionData = logAndCaptureActionData(new RuleChainId(EntityId.NULL_UUID), null, ActionType.ADDED, new RuntimeException("Failed to save"), metaData);
+
+        JsonNode kafkaProps = actionData.get("metadata").get("nodes").get(0).get("configuration").get("otherProperties");
+        assertThat(kafkaProps.get("sasl.jaas.config").asText()).isEqualTo(MASK);
+    }
+
+    @Test
+    public void givenKafkaIntegration_whenLogIntegrationAdded_thenCredentialsMasked() throws Exception {
+        Integration integration = integration(IntegrationType.KAFKA);
+
+        JsonNode actionData = logAndCaptureActionData(integration.getId(), integration, ActionType.ADDED, null);
+
+        JsonNode props = actionData.get("entity").get("configuration").get("clientConfiguration").get("otherProperties");
+        assertThat(props.get("sasl.jaas.config").asText()).isEqualTo(MASK);
+        assertThat(props.get("ssl.key.password").asText()).isEqualTo(MASK);
+    }
+
+    @ParameterizedTest
+    @MethodSource("kafkaPasswordProperties")
+    public void givenPlainPasswordProperty_whenMaskRuleChainMetaData_thenMasked(String key) {
+        ObjectNode metaData = kafkaNodeMetaData(Map.of(key, "plain-value"));
+
+        AuditLogCredentialsMasker.maskRuleChainMetaData(metaData);
+
+        assertThat(kafkaProperties(metaData).get(key).asText()).isEqualTo(MASK);
+    }
+
+    @Test
+    public void givenPlaceholderEmbeddedInJaasConfig_whenMaskRuleChainMetaData_thenWholeValueMasked() {
+        String jaas = "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"user\" password=\"" + PLACEHOLDER + "\";";
+        ObjectNode metaData = kafkaNodeMetaData(Map.of("sasl.jaas.config", jaas));
+
+        AuditLogCredentialsMasker.maskRuleChainMetaData(metaData);
+
+        assertThat(kafkaProperties(metaData).get("sasl.jaas.config").asText()).isEqualTo(MASK);
+    }
+
+    @Test
+    public void givenNullAndEmptyValues_whenMaskRuleChainMetaData_thenNullKeptAndEmptyMasked() {
+        Map<String, String> otherProperties = new HashMap<>();
+        otherProperties.put("sasl.jaas.config", null);
+        otherProperties.put("ssl.key.password", "");
+        ObjectNode metaData = kafkaNodeMetaData(otherProperties);
+
+        AuditLogCredentialsMasker.maskRuleChainMetaData(metaData);
+
+        assertThat(kafkaProperties(metaData).get("sasl.jaas.config").isNull()).isTrue();
+        assertThat(kafkaProperties(metaData).get("ssl.key.password").asText()).isEqualTo(MASK);
+    }
+
+    @Test
+    public void givenMissingOrNonObjectOtherProperties_whenMaskRuleChainMetaData_thenMetaDataUnchanged() {
+        ObjectNode metaData = JacksonUtil.newObjectNode();
+        ArrayNode nodes = metaData.putArray("nodes");
+        nodes.addObject().put("type", AuditLogCredentialsMasker.KAFKA_NODE_TYPE).putObject("configuration").put("topicPattern", "my-topic");
+        nodes.addObject().put("type", AuditLogCredentialsMasker.KAFKA_NODE_TYPE).putObject("configuration").put("otherProperties", "sasl.jaas.config=" + JAAS);
+        nodes.addObject().put("type", AuditLogCredentialsMasker.KAFKA_NODE_TYPE).putNull("configuration");
+        JsonNode expected = metaData.deepCopy();
+
+        AuditLogCredentialsMasker.maskRuleChainMetaData(metaData);
+
+        assertThat(metaData).isEqualTo(expected);
+    }
+
+    private JsonNode logAndCaptureActionData(EntityId entityId, HasName entity, ActionType actionType, Exception e, Object... additionalInfo) throws Exception {
         given(auditLogLevelFilter.logEnabled(any(), any())).willReturn(true);
         auditLogService.logEntityAction(TENANT_ID, new CustomerId(CustomerId.NULL_UUID), new UserId(UUID.randomUUID()), "user",
-                entityId, entity, ActionType.UPDATED, null, additionalInfo);
+                entityId, entity, actionType, e, additionalInfo);
         ArgumentCaptor<Callable> submitTask = ArgumentCaptor.forClass(Callable.class);
         then(executor).should().submit(submitTask.capture());
         submitTask.getValue().call();
@@ -144,6 +218,20 @@ public class AuditLogCredentialsMaskerTest {
         node.setType(type);
         node.setConfiguration(JacksonUtil.newObjectNode().set("otherProperties", JacksonUtil.valueToTree(otherProperties)));
         return node;
+    }
+
+    private static Stream<String> kafkaPasswordProperties() {
+        return AuditLogCredentialsMasker.KAFKA_PASSWORD_PROPERTIES.stream();
+    }
+
+    private static ObjectNode kafkaNodeMetaData(Map<String, String> otherProperties) {
+        RuleChainMetaData metaData = new RuleChainMetaData();
+        metaData.setNodes(List.of(ruleNode(AuditLogCredentialsMasker.KAFKA_NODE_TYPE, otherProperties)));
+        return (ObjectNode) JacksonUtil.valueToTree(metaData);
+    }
+
+    private static JsonNode kafkaProperties(ObjectNode metaData) {
+        return metaData.get("nodes").get(0).get("configuration").get("otherProperties");
     }
 
     private static Integration integration(IntegrationType type) {
