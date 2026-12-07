@@ -1014,31 +1014,17 @@ class PatternImage extends PatternElement<L.TB.PatternImageOptions> implements L
 
 const tooltipProto = L.Tooltip.prototype as any;
 
+const LABEL_DIRECTIONS: {[direction: string]: [number, number]} = {
+  top: [0.5, 1],
+  bottom: [0.5, 0],
+  center: [0.5, 0.5],
+  right: [0, 0.5],
+  left: [1, 0.5]
+};
+
 class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
 
-  private labelSize: L.Point;
   private labelDirection: string;
-  private fontsReadyPending: boolean;
-  private readonly onLabelLayoutChange = () => {
-    this.labelSize = null;
-    if (this._map) {
-      tooltipProto._updatePosition.call(this);
-    }
-  };
-
-  onAdd(map: L.Map): this {
-    this.labelSize = null;
-    this.labelDirection = null;
-    super.onAdd(map);
-    this.watchFonts();
-    return this;
-  }
-
-  _updateContent() {
-    tooltipProto._updateContent.call(this);
-    this.labelSize = null;
-    this.watchImages();
-  }
 
   _animateZoom(e: L.ZoomAnimEvent) {
     if (e.zoom === this._map.getZoom()) {
@@ -1048,77 +1034,24 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
 
   _setPosition(pos: L.Point) {
     const container = this.getElement();
-    const size = this.getLabelSize(container);
-    const offset = L.point(this.options.offset as L.PointTuple);
-    const anchor: L.Point = tooltipProto._getAnchor.call(this);
-    let direction = this.options.direction;
-    let subX: number;
-    let subY: number;
-    if (direction === 'top') {
-      subX = size.x / 2;
-      subY = size.y;
-    } else if (direction === 'bottom') {
-      subX = size.x / 2;
-      subY = 0;
-    } else if (direction === 'center') {
-      subX = size.x / 2;
-      subY = size.y / 2;
-    } else if (direction === 'right') {
-      subX = 0;
-      subY = size.y / 2;
-    } else if (direction === 'left') {
-      subX = size.x;
-      subY = size.y / 2;
-    } else if (this._map.layerPointToContainerPoint(pos).x < this._map.latLngToContainerPoint(this._map.getCenter()).x) {
-      direction = 'right';
-      subX = 0;
-      subY = size.y / 2;
-    } else {
-      direction = 'left';
-      subX = size.x + (offset.x + anchor.x) * 2;
-      subY = size.y / 2;
+    const direction = this.options.direction;
+    const factors = LABEL_DIRECTIONS[direction];
+    if (!factors) {
+      if (this.labelDirection) {
+        container.classList.remove('leaflet-tooltip-center');
+        container.style.translate = '';
+        this.labelDirection = null;
+      }
+      return tooltipProto._setPosition.call(this, pos);
     }
-    pos = pos.subtract(L.point(subX, subY, true)).add(offset).add(anchor);
     if (this.labelDirection !== direction) {
-      L.DomUtil.removeClass(container, 'leaflet-tooltip-right');
-      L.DomUtil.removeClass(container, 'leaflet-tooltip-left');
-      L.DomUtil.removeClass(container, 'leaflet-tooltip-top');
-      L.DomUtil.removeClass(container, 'leaflet-tooltip-bottom');
-      L.DomUtil.addClass(container, 'leaflet-tooltip-' + direction);
+      Object.keys(LABEL_DIRECTIONS).forEach(d => container.classList.toggle(`leaflet-tooltip-${d}`, d === direction));
+      const [fx, fy] = factors;
+      container.style.translate = `${-fx * 100}% ${-fy * 100}%`;
+      container.style.translate = `round(${-fx * 100}%, 1px) round(${-fy * 100}%, 1px)`;
       this.labelDirection = direction;
     }
-    L.DomUtil.setPosition(container, pos);
-  }
-
-  private getLabelSize(container: HTMLElement): L.Point {
-    if (this.labelSize) {
-      return this.labelSize;
-    }
-    const size = L.point(container.offsetWidth, container.offsetHeight);
-    if (size.x > 0 && size.y > 0) {
-      this.labelSize = size;
-    }
-    return size;
-  }
-
-  private watchImages() {
-    this.getElement()?.querySelectorAll('img').forEach((img) => {
-      if (!img.complete) {
-        img.addEventListener('load', this.onLabelLayoutChange, {once: true});
-        img.addEventListener('error', this.onLabelLayoutChange, {once: true});
-      }
-    });
-  }
-
-  private watchFonts() {
-    const fonts = document.fonts;
-    if (fonts && fonts.status !== 'loaded' && !this.fontsReadyPending) {
-      this.fontsReadyPending = true;
-      fonts.ready.then(() => {
-        this.fontsReadyPending = false;
-        this.onLabelLayoutChange();
-      });
-    }
+    L.DomUtil.setPosition(container, pos.add(L.point(this.options.offset as L.PointTuple)).add(tooltipProto._getAnchor.call(this)));
   }
 }
 
