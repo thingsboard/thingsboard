@@ -1,0 +1,20 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+.tb-home-load-retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--tb-primary-500, #305680);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tb-primary-500, #305680);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

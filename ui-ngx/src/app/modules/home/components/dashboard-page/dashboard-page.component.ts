@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { DashboardSelectComponent } from '@shared/components/dashboard-select.component';
+import { AiSlashService } from '@core/services/ai-slash.service';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -12,6 +13,7 @@ import {
   EventEmitter,
   HostBinding,
   Inject,
+  inject,
   Injector,
   Input,
   NgZone,
@@ -240,6 +242,9 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   isMobileApp = this.mobileService.isMobileApp();
   isFullscreen = false;
   isEdit = false;
+
+  private aiSlash = inject(AiSlashService);
+  private releaseSlash: (() => void) | null = null;
 
   private editedWhileEmpty = false;
   isEditingWidget = false;
@@ -715,6 +720,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       this.panelService.clearKeptEdits('dashboard');
     }
     this.isEdit = false;
+    this.releaseSlash?.();
+    this.releaseSlash = null;
     this.isEditingWidget = false;
     this.isEditingWidgetClosed = true;
     this.forceDashboardMobileMode = false;
@@ -741,6 +748,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.releaseSlash?.();
     if (this.aiAssistantPanelEnabled) {
       this.panelService.teardown();
     }
@@ -1344,6 +1352,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       this.panelService.clearKeptEdits('dashboard');
     }
     this.isEdit = isEdit;
+    this.releaseSlash?.();
+    this.releaseSlash = isEdit ? this.aiSlash.block() : null;
     this.editedWhileEmpty = false;
     if (this.isEdit) {
       this.dashboardCtx.stateController.preserveState();

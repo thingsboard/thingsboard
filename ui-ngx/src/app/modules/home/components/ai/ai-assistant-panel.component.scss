@@ -20,6 +20,10 @@
     transition: none;
   }
 
+  &.resizing {
+    contain: layout style;
+  }
+
   &.restored {
     transition: none;
   }

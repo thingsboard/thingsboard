@@ -8,6 +8,7 @@ import { BadgePosition, QrCodeSettings } from '@shared/models/mobile-app.models'
 import { MINUTE } from '@shared/models/time/time.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
 
 @Component({
   selector: 'tb-mobile-app-home',
@@ -27,6 +28,12 @@ export class MobileAppHomeComponent {
 
   readonly qrCode = signal('');
 
+  readonly qrFailed = signal(false);
+
+  readonly state = inject(HomeLoadService).reader<QrCodeSettings>(this.card.id,
+    () => this.mobileAppService.getMergedMobileAppSettings({ignoreLoading: true, ignoreErrors: true}),
+    settings => this.settings.set(settings));
+
   readonly badges = computed(() => {
     const settings = this.settings();
     return !!settings?.qrCodeConfig?.badgeEnabled && (settings.iosEnabled || settings.androidEnabled);
@@ -44,12 +51,23 @@ export class MobileAppHomeComponent {
   private destroyed = false;
 
   constructor() {
-    this.mobileAppService.getMergedMobileAppSettings().subscribe(settings => this.settings.set(settings));
+    this.state.start();
     this.loadDeepLink();
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
       clearTimeout(this.deepLinkTimer);
     });
+  }
+
+  read(): void {
+    this.state.read();
+    if (!this.qrCode()) {
+      this.loadDeepLink();
+    }
+  }
+
+  retryQr(): void {
+    this.loadDeepLink();
   }
 
   openDeepLink(): void {
@@ -60,7 +78,12 @@ export class MobileAppHomeComponent {
 
   private loadDeepLink(): void {
     clearTimeout(this.deepLinkTimer);
-    this.mobileAppService.getMobileAppDeepLink().subscribe(link => {
+    this.qrFailed.set(false);
+    this.mobileAppService.getMobileAppDeepLink({ignoreLoading: true, ignoreErrors: true}).subscribe({error: () => {
+      if (!this.destroyed && !this.qrCode()) {
+        this.qrFailed.set(true);
+      }
+    }, next: link => {
       if (this.destroyed) {
         return;
       }
@@ -74,6 +97,6 @@ export class MobileAppHomeComponent {
       if (ttl > 0) {
         this.deepLinkTimer = setTimeout(() => this.loadDeepLink(), ttl);
       }
-    });
+    }});
   }
 }

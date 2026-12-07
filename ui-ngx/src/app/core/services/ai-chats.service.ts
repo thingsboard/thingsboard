@@ -299,6 +299,16 @@ export class AiChatsService {
     );
   }
 
+  addPrompt(chatId: string | undefined, text: string | undefined): void {
+    const prompt = text?.trim();
+    if (!chatId || !prompt) {
+      return;
+    }
+    this._chats.update(list => list.map(chat => chat.id === chatId
+      ? {...chat, prompt: chat.prompt ?? prompt, prompts: [...(chat.prompts ?? (chat.prompt ? [chat.prompt] : [])), prompt]}
+      : chat));
+  }
+
   setTitle(chatId: string, title: string): void {
     this._chats.update(list => list.map(chat => chat.id === chatId ? {...chat, title} : chat));
   }

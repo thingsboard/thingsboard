@@ -6,11 +6,13 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   NgZone,
   Renderer2,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
@@ -25,6 +27,8 @@ import { UpdateMessage } from '@shared/models/settings.models';
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { ECharts, echartsModule, EChartsOption } from '@home/components/widget/lib/chart/echarts-widget.models';
 import { HOME_CARDS } from '@home/pages/home-page/home-cards.models';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
+import { HomeSkeletonShape } from '@home/pages/home-page/components/home-skeleton.component';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
 import { homeChartHoverSymbol, homeChartTooltipHtml, homeChartTooltipOptions } from '@home/pages/home-page/home-chart.models';
 
@@ -66,7 +70,6 @@ const METRICS: MetricConfig[] = [
 const SERVICE_KEYS: Record<SystemMetric, 'cpuUsage' | 'memoryUsage' | 'discUsage'> = {cpu: 'cpuUsage', ram: 'memoryUsage', disk: 'discUsage'};
 const LATEST_KEYS = ['clusterMode', 'clusterSystemData', 'cpuUsage', 'cpuCount', 'memoryUsage', 'totalMemory', 'discUsage', 'totalDiscSpace'];
 const LABEL_STEP = 15 * MINUTE;
-const LOADING_HEIGHT = 304;
 const SERVICES_PREVIEW = 8;
 const SERVICES_SLACK = 2;
 const SERVICES_LIMIT = 20;
@@ -113,10 +116,15 @@ export class SystemStatusHomeComponent {
 
   readonly loaded = computed(() => this.latest() !== null);
 
-  readonly cardDefinition = computed(() => {
-    const card = HOME_CARDS[HomeCardId.SYSTEM_STATUS];
-    return this.loaded() ? card : {...card, height: LOADING_HEIGHT};
-  });
+  readonly card = HOME_CARDS[HomeCardId.SYSTEM_STATUS];
+
+  private readonly load = inject(HomeLoadService);
+
+  private readonly clusterKey = `${this.card.id}-cluster`;
+
+  readonly skeleton: HomeSkeletonShape = this.load.lastRead<boolean>(this.clusterKey) ? 'system-cluster' : 'system';
+
+  private subscriber: TelemetrySubscriber | null = null;
 
   readonly services = computed<ClusterService[]>(() => {
     const data = this.latest()?.clusterSystemData;
@@ -219,17 +227,28 @@ export class SystemStatusHomeComponent {
 
   constructor() {
     this.sysAdminHome.update$.subscribe(update => this.update.set(update));
-    const subscriber = this.subscribe();
+    this.subscriber = this.subscribe();
+    effect(() => {
+      if (this.loaded()) {
+        const cluster = this.cluster();
+        untracked(() => this.load.keepRead(this.clusterKey, cluster));
+      }
+    });
     const tick = setInterval(() => this.window.set({start: Date.now() - HOUR, end: Date.now()}), MINUTE);
     const resizeObserver = new ResizeObserver(() => this.chart?.resize());
     resizeObserver.observe(this.host.nativeElement);
     afterRenderEffect(() => this.render());
     inject(DestroyRef).onDestroy(() => {
-      subscriber.unsubscribe();
+      this.subscriber?.unsubscribe();
       clearInterval(tick);
       resizeObserver.disconnect();
       this.chart?.dispose();
     });
+  }
+
+  retry(): void {
+    this.subscriber?.unsubscribe();
+    this.subscriber = this.subscribe();
   }
 
   sortBy(key: ServiceSortKey): void {
