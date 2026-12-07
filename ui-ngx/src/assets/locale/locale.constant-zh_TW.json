@@ -16214,6 +16214,7 @@
                 "shared-attributes": "共用屬性"
             },
             "type": {
+                "GATEWAY": "閘道",
                 "IMAGE": "圖片",
                 "VERSION": "版本",
                 "WHITE_LABELING": "白標",
@@ -16274,6 +16275,7 @@
                 "DASHBOARD_STATE": "儀表板狀態",
                 "DASHBOARD_WIDGET": "小工具",
                 "DEVICE": "裝置",
+                "GATEWAY": "閘道",
                 "DEVICE_PROFILE": "裝置設定檔",
                 "DOMAIN": "網域",
                 "EDGE": "Edge",
@@ -18170,6 +18172,7 @@
             "op-update": "更新",
             "op-delete": "刪除",
             "open": "開啟",
+            "opens-section": "在 ThingsBoard 中開啟{{section}}",
             "operations": "操作",
             "profiles": "設定檔",
             "relations": "{ count, plural, =1 {1 個關聯} other {# 個關聯} }",

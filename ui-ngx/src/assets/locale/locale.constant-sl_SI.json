@@ -3071,6 +3071,7 @@
                 "shared-attributes": "skupni atributi"
             },
             "type": {
+                "GATEWAY": "Prehod",
                 "IMAGE": "Slika",
                 "VERSION": "Različica",
                 "WHITE_LABELING": "Prilagajanje znamke",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "stanje nadzorne plošče",
                 "DASHBOARD_WIDGET": "gradnik",
                 "DEVICE": "napravo",
+                "GATEWAY": "prehod",
                 "DEVICE_PROFILE": "profil naprave",
                 "DOMAIN": "domeno",
                 "EDGE": "instanco Edge",
@@ -16305,6 +16307,7 @@
             "op-update": "Posodobi",
             "op-delete": "Izbriši",
             "open": "Odpri",
+            "opens-section": "Odpre {{section}} v ThingsBoardu",
             "operations": "Operacije",
             "profiles": "Profili",
             "relations": "{ count, plural, one {# relacija} two {# relaciji} few {# relacije} other {# relacij} }",

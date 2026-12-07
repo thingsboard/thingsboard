@@ -3071,6 +3071,7 @@
         "shared-attributes": "спільні атрибути"
       },
       "type": {
+        "GATEWAY": "Шлюз",
         "IMAGE": "Зображення",
         "VERSION": "Версія",
         "WHITE_LABELING": "Брендування",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "стан дашборду",
         "DASHBOARD_WIDGET": "віджет",
         "DEVICE": "пристрій",
+        "GATEWAY": "шлюз",
         "DEVICE_PROFILE": "профіль пристрою",
         "DOMAIN": "домен",
         "EDGE": "Edge",
@@ -16231,6 +16233,7 @@
       "op-update": "Оновити",
       "op-delete": "Видалити",
       "open": "Відкрити",
+      "opens-section": "Відкриває {{section}} у ThingsBoard",
       "operations": "Операції",
       "profiles": "Профілі",
       "relations": "{ count, plural, =1 {1 зв’язок} one {# зв’язок} few {# зв’язки} many {# зв’язків} other {# зв’язку} }",
