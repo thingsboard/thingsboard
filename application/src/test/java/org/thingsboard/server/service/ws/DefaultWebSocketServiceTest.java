@@ -5,6 +5,7 @@ package org.thingsboard.server.service.ws;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.common.data.TenantProfile;
 import org.thingsboard.server.common.data.id.CustomerId;
@@ -31,22 +32,27 @@ import java.util.concurrent.ConcurrentMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.willReturn;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 
 class DefaultWebSocketServiceTest {
 
     DefaultWebSocketService service;
+    TbLocalSubscriptionService oldSubService;
+    TbEntityDataSubscriptionService entityDataSubService;
     TbTenantProfileCache tenantProfileCache;
     WebSocketMsgEndpoint msgEndpoint;
 
     @BeforeEach
     void setUp() {
+        oldSubService = mock(TbLocalSubscriptionService.class);
+        entityDataSubService = mock(TbEntityDataSubscriptionService.class);
         tenantProfileCache = mock(TbTenantProfileCache.class);
         msgEndpoint = mock(WebSocketMsgEndpoint.class);
 
         service = new DefaultWebSocketService(
-                mock(TbLocalSubscriptionService.class),
-                mock(TbEntityDataSubscriptionService.class),
+                oldSubService,
+                entityDataSubService,
                 mock(NotificationCommandsHandler.class),
                 msgEndpoint,
                 mock(AccessValidator.class),
@@ -243,6 +249,26 @@ class DefaultWebSocketServiceTest {
         Set<String> remaining = publicUserSubscriptionsMap.get(tenantId);
         assertThat(remaining).hasSize(1);
         assertThat(remaining).allMatch(subId -> subId.startsWith("[session-2]"));
+    }
+
+    @Test
+    void handleSessionEventClosed_cancelsEntityDataSubscriptionsBeforeLocalSubscriptions() {
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        String sessionId = "closing-entity-session";
+        WebSocketSessionRef sessionRef = mockPublicSessionRef(tenantId, sessionId);
+        TenantProfile profile = new TenantProfile();
+        profile.createDefaultTenantProfileData();
+        willReturn(profile).given(tenantProfileCache).get(tenantId);
+
+        service.handleSessionEvent(sessionRef, SessionEvent.onEstablished());
+        assertThat(service.hasSession(sessionId)).isTrue();
+
+        service.handleSessionEvent(sessionRef, SessionEvent.onClosed());
+
+        assertThat(service.hasSession(sessionId)).isFalse();
+        InOrder inOrder = inOrder(entityDataSubService, oldSubService);
+        inOrder.verify(entityDataSubService).cancelAllSessionSubscriptions(sessionId);
+        inOrder.verify(oldSubService).cancelAllSessionSubscriptions(tenantId, sessionId);
     }
 
     private WebSocketSessionRef mockPublicSessionRef(TenantId tenantId, String sessionId) {
