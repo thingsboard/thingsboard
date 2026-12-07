@@ -334,7 +334,7 @@ public class DefaultSolutionService implements SolutionService {
             if (!subscriptionService.trendzEnabled(tenantId)) {
                 throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
             }
-            Optional<String> trendzProblem = trendzSolutionService.validateTrendz();
+            Optional<String> trendzProblem = trendzSolutionService.validateTrendz(tempDir);
             if (trendzProblem.isPresent()) {
                 return SolutionValidationResult.failed(trendzProblem.get());
             }

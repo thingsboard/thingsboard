@@ -6434,7 +6434,6 @@
     "install-confirm": "Instalēt {{name}} v{{version}}?",
     "install-confirm-title": "Instalēt '{{name}}'?",
     "install-desc": "Instalēšana automātiski izveidos un konfigurēs nepieciešamos resursus jūsu nomnieka ietvaros",
-    "requires-trendz": "Nepieciešams Trendz",
     "requires-trendz-notice": "Šis risinājums instalē arī Trendz Analytics saturu.",
     "install-success-desc": "'{{name}}' ir veiksmīgi instalēts",
     "remove": "Noņemt",

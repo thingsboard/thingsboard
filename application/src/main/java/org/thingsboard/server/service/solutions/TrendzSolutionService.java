@@ -30,24 +30,29 @@ import java.util.UUID;
 public class TrendzSolutionService {
 
     private static final String TEMPLATE_FILE = "trendz/template.json";
+    private static final String SOLUTION_FILE = "solution.json";
     private static final String MIN_TRENDZ_VERSION = "1.16.2";
+    private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
     static final String TRENDZ_NOT_REACHABLE_MESSAGE =
             "Trendz Analytics is not reachable right now. Ask your System Administrator to check the Trendz connection, then try again.";
-    static final String TRENDZ_OUTDATED_MESSAGE =
-            "This solution template needs Trendz Analytics " + MIN_TRENDZ_VERSION + " or newer. Ask your System Administrator to upgrade Trendz.";
 
     private final TrendzClient trendzClient;
 
-    public Optional<String> validateTrendz() {
+    public Optional<String> validateTrendz(Path solutionDir) {
         Optional<String> version = trendzClient.findTrendzVersion();
         if (version.isEmpty()) {
             return Optional.of(TRENDZ_NOT_REACHABLE_MESSAGE);
         }
-        if (TbVersionUtils.compare(version.get(), MIN_TRENDZ_VERSION) < 0) {
-            log.warn("Trendz {} is older than {}, required to install solution templates with Trendz content", version.get(), MIN_TRENDZ_VERSION);
-            return Optional.of(TRENDZ_OUTDATED_MESSAGE);
+        String requiredVersion = findRequiredVersion(solutionDir);
+        if (TbVersionUtils.compare(version.get(), requiredVersion) < 0) {
+            log.warn("Trendz {} is older than {}, required by the solution template", version.get(), requiredVersion);
+            return Optional.of(outdatedMessage(requiredVersion));
         }
         return Optional.empty();
+    }
+
+    static String outdatedMessage(String requiredVersion) {
+        return "This solution template needs Trendz Analytics " + requiredVersion + " or newer. Ask your System Administrator to upgrade Trendz.";
     }
 
     public boolean hasTemplate(Path solutionDir) {
@@ -94,6 +99,18 @@ public class TrendzSolutionService {
         } catch (Exception e) {
             log.warn("[{}] Failed to delete Trendz solution content {}", user.getTenantId(), solutionKey, e);
         }
+    }
+
+    private String findRequiredVersion(Path solutionDir) {
+        Path solutionFile = solutionDir.resolve(SOLUTION_FILE);
+        if (!Files.exists(solutionFile)) {
+            return MIN_TRENDZ_VERSION;
+        }
+        String templateVersion = JacksonUtil.toJsonNode(solutionFile).path(MIN_TRENDZ_VERSION_FIELD).asText(null);
+        if (templateVersion == null || TbVersionUtils.compare(templateVersion, MIN_TRENDZ_VERSION) < 0) {
+            return MIN_TRENDZ_VERSION;
+        }
+        return templateVersion;
     }
 
     private Map<UUID, UUID> toTbIdMap(Map<String, String> realIds) {

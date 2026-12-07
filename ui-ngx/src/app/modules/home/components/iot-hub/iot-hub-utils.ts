@@ -29,6 +29,11 @@ export const isBuiltInItem = (item?: MpItemVersionView | null): boolean => item?
 export const requiresTrendz = (item?: MpItemVersionView | null): boolean =>
   item?.type === ItemType.SOLUTION_TEMPLATE && item?.dataDescriptor?.requiresTrendz === true;
 
+const MIN_TRENDZ_VERSION = '1.16.2';
+
+export const requiredTrendzVersion = (item?: MpItemVersionView | null): string =>
+  item?.dataDescriptor?.minTrendzVersion || MIN_TRENDZ_VERSION;
+
 export const iotHubItemActionMode = (item?: MpItemVersionView | null): IotHubItemActionMode => {
   if (isBuiltInItem(item)) {
     return 'open';

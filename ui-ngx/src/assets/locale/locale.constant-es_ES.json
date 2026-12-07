@@ -6434,7 +6434,6 @@
     "install-confirm": "¿Instalar {{name}} v{{version}}?",
     "install-confirm-title": "¿Instalar '{{name}}'?",
     "install-desc": "Al instalar esto, se crearán y configurarán automáticamente los recursos necesarios dentro de tu inquilino",
-    "requires-trendz": "Requiere Trendz",
     "requires-trendz-notice": "Esta solución también instala contenido de Trendz Analytics.",
     "install-success-desc": "'{{name}}' se instaló correctamente",
     "remove": "Quitar",

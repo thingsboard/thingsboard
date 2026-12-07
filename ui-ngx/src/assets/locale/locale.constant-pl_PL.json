@@ -6434,7 +6434,6 @@
         "install-confirm": "Czy chcesz zainstalować {{name}} v{{version}}?",
         "install-confirm-title": "Czy chcesz zainstalować „{{name}}”?",
         "install-desc": "Instalacja spowoduje automatyczne utworzenie i skonfigurowanie niezbędnych elementów w Twoim tenancie",
-        "requires-trendz": "Wymaga Trendz",
         "requires-trendz-notice": "To rozwiązanie instaluje również zawartość Trendz Analytics.",
         "install-success-desc": "Pomyślnie zainstalowano „{{name}}”",
         "remove": "Usuń",

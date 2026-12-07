@@ -375,7 +375,7 @@ class DefaultSolutionServiceTest {
     void testValidateSolutionRefusesASolutionRequiringTrendzWhenTrendzIsNotAvailable() throws IOException {
         writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
         when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
-        when(trendzSolutionService.validateTrendz()).thenReturn(Optional.of(TRENDZ_PROBLEM));
+        when(trendzSolutionService.validateTrendz(any())).thenReturn(Optional.of(TRENDZ_PROBLEM));
 
         SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
 
@@ -388,7 +388,7 @@ class DefaultSolutionServiceTest {
         writeFile("solution.json", "{\"title\": \"Smart Office\"}");
         when(trendzSolutionService.hasTemplate(tempDir)).thenReturn(true);
         when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
-        when(trendzSolutionService.validateTrendz()).thenReturn(Optional.of(TRENDZ_PROBLEM));
+        when(trendzSolutionService.validateTrendz(any())).thenReturn(Optional.of(TRENDZ_PROBLEM));
 
         SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
 

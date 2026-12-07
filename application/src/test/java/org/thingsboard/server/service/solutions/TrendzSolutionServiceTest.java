@@ -133,23 +133,30 @@ class TrendzSolutionServiceTest {
 
     @ParameterizedTest
     @CsvSource({
-            "1.16.2, false",
-            "1.17.0, false",
-            "1.16.1, true",
-            "1.15.10, true"
+            "1.16.2,  ,       ",
+            "1.17.0,  ,       ",
+            "1.16.1,  ,       1.16.2",
+            "1.15.10, ,       1.16.2",
+            "1.16.2,  1.16.0, ",
+            "1.15.10, 1.16.0, 1.16.2",
+            "1.17.0,  1.17.0, ",
+            "1.16.2,  1.17.0, 1.17.0"
     })
-    void testValidateTrendzComparesTheTrendzVersion(String version, boolean outdated) {
+    void testValidateTrendzComparesTheTrendzVersion(String version, String templateMinVersion, String requiredVersion) throws IOException {
+        if (templateMinVersion != null) {
+            Files.writeString(tempDir.resolve("solution.json"), "{\"minTrendzVersion\": \"" + templateMinVersion + "\"}");
+        }
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of(version));
 
-        assertThat(service.validateTrendz())
-                .isEqualTo(outdated ? Optional.of(TrendzSolutionService.TRENDZ_OUTDATED_MESSAGE) : Optional.empty());
+        assertThat(service.validateTrendz(tempDir))
+                .isEqualTo(Optional.ofNullable(requiredVersion).map(TrendzSolutionService::outdatedMessage));
     }
 
     @Test
     void testValidateTrendzReportsAnUnreachableTrendz() {
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.empty());
 
-        assertThat(service.validateTrendz()).contains(TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE);
+        assertThat(service.validateTrendz(tempDir)).contains(TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE);
     }
 
     private void writeTemplate() throws IOException {

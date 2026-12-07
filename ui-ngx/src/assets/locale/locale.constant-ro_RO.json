@@ -6434,7 +6434,6 @@
         "install-confirm": "Doriți să instalați {{name}} v{{version}}?",
         "install-confirm-title": "Doriți să instalați '{{name}}'?",
         "install-desc": "Instalarea va crea și configura automat resursele necesare în cadrul chiriașului dumneavoastră",
-        "requires-trendz": "Necesită Trendz",
         "requires-trendz-notice": "Această soluție instalează și conținut Trendz Analytics.",
         "install-success-desc": "'{{name}}' a fost instalat cu succes",
         "remove": "Elimină",
