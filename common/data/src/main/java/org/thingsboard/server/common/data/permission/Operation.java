@@ -32,7 +32,8 @@ public enum Operation {
     ASSIGN_TO_TENANT,
     READ_CALCULATED_FIELD(true),
     WRITE_CALCULATED_FIELD(true),
-    INVOKE;
+    INVOKE,
+    RULE_ENGINE_CALL(true);
 
     public static Set<Operation> defaultEntityOperations = new HashSet<>(Arrays.asList(ALL, READ, WRITE,
             CREATE, DELETE, READ_ATTRIBUTES, WRITE_ATTRIBUTES, READ_TELEMETRY, WRITE_TELEMETRY, CHANGE_OWNER));
@@ -78,6 +79,19 @@ public enum Operation {
     static {
         defaultCFEntityOperations.add(READ_CALCULATED_FIELD);
         defaultCFEntityOperations.add(WRITE_CALCULATED_FIELD);
+    }
+
+    /**
+     * Operations of an entity that can be the originator of a rule engine REST API call
+     * ({@code /api/rule-engine/...}): the default entity operations plus {@link #RULE_ENGINE_CALL}.
+     */
+    public static Set<Operation> ruleEngineOriginatorOperations = new HashSet<>(defaultEntityOperations);
+
+    public static Set<Operation> ruleEngineOriginatorCFOperations = new HashSet<>(defaultCFEntityOperations);
+
+    static {
+        ruleEngineOriginatorOperations.add(RULE_ENGINE_CALL);
+        ruleEngineOriginatorCFOperations.add(RULE_ENGINE_CALL);
     }
 
     @Getter

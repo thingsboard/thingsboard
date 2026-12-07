@@ -60,6 +60,7 @@ import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.relation.EntityRelation;
 import org.thingsboard.server.common.data.report.ReportTemplate;
 import org.thingsboard.server.common.data.role.Role;
+import org.thingsboard.server.common.data.role.RoleType;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
 import org.thingsboard.server.common.data.rule.RuleNode;
@@ -521,11 +522,56 @@ public class EdgeMsgConstructorUtilsTest {
         role.setName("Test Role");
         role.setVersion(42L);
 
-        String entity = EdgeMsgConstructorUtils.constructRoleProto(UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role).getEntity();
+        String entity = EdgeMsgConstructorUtils.constructRoleProto(UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_LATEST).getEntity();
         JsonNode json = JacksonUtil.toJsonNode(entity);
 
         Assertions.assertTrue(json.get("version") == null || json.get("version").isNull(),
                 "Role version should be null in serialized message");
+    }
+
+    @Test
+    public void testConstructRoleProto_ruleEngineCallLeftOutForEdgeOlderThan442() {
+        Role role = roleWithPermissions(RoleType.GENERIC, "{\"DEVICE\":[\"READ\",\"WRITE\",\"RULE_ENGINE_CALL\"],\"ALL\":[\"RULE_ENGINE_CALL\"]}");
+        role.setExcludedPermissions(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"));
+
+        JsonNode json = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
+                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_4_1).getEntity());
+
+        Assertions.assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"READ\",\"WRITE\"],\"ALL\":[]}"), json.get("permissions"));
+        Assertions.assertEquals(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\"]}"), json.get("excludedPermissions"));
+        Assertions.assertEquals(role.getName(), json.get("name").asText());
+        Assertions.assertEquals(RoleType.GENERIC.name(), json.get("type").asText());
+        Assertions.assertTrue(role.getPermissions().toString().contains("RULE_ENGINE_CALL"), "the role itself must not be modified");
+    }
+
+    @Test
+    public void testConstructRoleProto_groupRoleRuleEngineCallLeftOutForOlderEdge() {
+        Role role = roleWithPermissions(RoleType.GROUP, "[\"READ\",\"RULE_ENGINE_CALL\"]");
+
+        JsonNode json = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
+                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_3_1_9).getEntity());
+
+        Assertions.assertEquals(JacksonUtil.toJsonNode("[\"READ\"]"), json.get("permissions"));
+    }
+
+    @Test
+    public void testConstructRoleProto_ruleEngineCallKeptForEdge442AndNewer() {
+        Role role = roleWithPermissions(RoleType.GROUP, "[\"READ\",\"RULE_ENGINE_CALL\"]");
+
+        for (EdgeVersion edgeVersion : List.of(EdgeVersion.V_4_4_2, EdgeVersion.V_LATEST)) {
+            JsonNode json = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
+                    UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, edgeVersion).getEntity());
+            Assertions.assertEquals(JacksonUtil.toJsonNode("[\"READ\",\"RULE_ENGINE_CALL\"]"), json.get("permissions"));
+        }
+    }
+
+    private static Role roleWithPermissions(RoleType type, String permissions) {
+        Role role = new Role();
+        role.setId(new RoleId(UUID.randomUUID()));
+        role.setName("Rule engine callers");
+        role.setType(type);
+        role.setPermissions(JacksonUtil.toJsonNode(permissions));
+        return role;
     }
 
     @Test

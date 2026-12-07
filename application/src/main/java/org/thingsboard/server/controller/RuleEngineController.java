@@ -37,6 +37,8 @@ import org.thingsboard.server.exception.ToErrorResponseEntity;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ruleengine.RuleEngineCallService;
 import org.thingsboard.server.service.security.AccessValidator;
+import org.thingsboard.server.service.security.ValidationResult;
+import org.thingsboard.server.service.security.ValidationResultCode;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.HashMap;
@@ -75,7 +77,7 @@ public class RuleEngineController extends BaseController {
                     "Uses current User Id ( the one which credentials is used to perform the request) as the Rule Engine message originator. " +
                     MSG_DESCRIPTION +
                     "The default timeout of the request processing is 10 seconds."
-                    + "\n\n" + ControllerConstants.RBAC_WRITE_CHECK)
+                    + "\n\n" + ControllerConstants.RBAC_RULE_ENGINE_CALL_CHECK)
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @RequestMapping(value = "/", method = RequestMethod.POST)
     @ResponseBody
@@ -91,7 +93,7 @@ public class RuleEngineController extends BaseController {
                     "Uses specified Entity Id as the Rule Engine message originator. " +
                     MSG_DESCRIPTION +
                     "The default timeout of the request processing is 10 seconds."
-                    + "\n\n" + ControllerConstants.RBAC_WRITE_CHECK)
+                    + "\n\n" + ControllerConstants.RBAC_RULE_ENGINE_CALL_CHECK)
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @RequestMapping(value = "/{entityType}/{entityId}", method = RequestMethod.POST)
     @ResponseBody
@@ -111,7 +113,7 @@ public class RuleEngineController extends BaseController {
                     "Uses specified Entity Id as the Rule Engine message originator. " +
                     MSG_DESCRIPTION +
                     "The platform expects the timeout value in milliseconds."
-                    + "\n\n" + ControllerConstants.RBAC_WRITE_CHECK)
+                    + "\n\n" + ControllerConstants.RBAC_RULE_ENGINE_CALL_CHECK)
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @RequestMapping(value = "/{entityType}/{entityId}/{timeout}", method = RequestMethod.POST)
     @ResponseBody
@@ -134,7 +136,7 @@ public class RuleEngineController extends BaseController {
                     MSG_DESCRIPTION +
                     "If request sent for Device/Device Profile or Asset/Asset Profile entity, specified queue will be used instead of the queue selected in the device or asset profile. " +
                     "The platform expects the timeout value in milliseconds."
-                    + "\n\n" + ControllerConstants.RBAC_WRITE_CHECK)
+                    + "\n\n" + ControllerConstants.RBAC_RULE_ENGINE_CALL_CHECK)
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @RequestMapping(value = "/{entityType}/{entityId}/{queueName}/{timeout}", method = RequestMethod.POST)
     @ResponseBody
@@ -160,7 +162,7 @@ public class RuleEngineController extends BaseController {
             }
             checkMsgReportUser(JacksonUtil.toJsonNode(requestBody));
             final DeferredResult<ResponseEntity> response = new DeferredResult<>();
-            accessValidator.validate(currentUser, Operation.WRITE, entityId, new HttpValidationCallback(response, new FutureCallback<DeferredResult<ResponseEntity>>() {
+            validateRuleEngineCall(currentUser, entityId, new HttpValidationCallback(response, new FutureCallback<>() {
                 @Override
                 public void onSuccess(@Nullable DeferredResult<ResponseEntity> result) {
                     long expTime = System.currentTimeMillis() + timeout;
@@ -197,6 +199,39 @@ public class RuleEngineController extends BaseController {
         } catch (IllegalArgumentException iae) {
             throw new ThingsboardException("Invalid request body", iae, ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
+    }
+
+    /**
+     * RULE_ENGINE_CALL is the permission for pushing messages to the rule engine through the originator. WRITE on the
+     * originator is accepted as well, so that roles granting WRITE keep the access they had before RULE_ENGINE_CALL
+     * existed. A user denied both gets the RULE_ENGINE_CALL denial.
+     */
+    private void validateRuleEngineCall(SecurityUser currentUser, EntityId originator, FutureCallback<ValidationResult> callback) {
+        accessValidator.validate(currentUser, Operation.RULE_ENGINE_CALL, originator, new FutureCallback<>() {
+            @Override
+            public void onSuccess(ValidationResult ruleEngineCallResult) {
+                if (ruleEngineCallResult.getResultCode() != ValidationResultCode.ACCESS_DENIED) {
+                    callback.onSuccess(ruleEngineCallResult);
+                    return;
+                }
+                accessValidator.validate(currentUser, Operation.WRITE, originator, new FutureCallback<>() {
+                    @Override
+                    public void onSuccess(ValidationResult writeResult) {
+                        callback.onSuccess(writeResult.getResultCode() == ValidationResultCode.OK ? writeResult : ruleEngineCallResult);
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        callback.onFailure(t);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                callback.onFailure(t);
+            }
+        });
     }
 
     private void reply(LocalRequestMetaData rpcRequest, TbMsg response) {
