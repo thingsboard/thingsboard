@@ -31,8 +31,22 @@ export const requiresTrendz = (item?: MpItemVersionView | null): boolean =>
 
 const MIN_TRENDZ_VERSION = '1.16.2';
 
-export const requiredTrendzVersion = (item?: MpItemVersionView | null): string =>
-  item?.dataDescriptor?.minTrendzVersion || MIN_TRENDZ_VERSION;
+const compareVersions = (a: string, b: string): number => {
+  const left = a.split('.').map(Number);
+  const right = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const diff = (left[i] || 0) - (right[i] || 0);
+    if (diff) {
+      return diff;
+    }
+  }
+  return 0;
+};
+
+export const requiredTrendzVersion = (item?: MpItemVersionView | null): string => {
+  const templateVersion = item?.dataDescriptor?.minTrendzVersion;
+  return templateVersion && compareVersions(templateVersion, MIN_TRENDZ_VERSION) > 0 ? templateVersion : MIN_TRENDZ_VERSION;
+};
 
 export const iotHubItemActionMode = (item?: MpItemVersionView | null): IotHubItemActionMode => {
   if (isBuiltInItem(item)) {
