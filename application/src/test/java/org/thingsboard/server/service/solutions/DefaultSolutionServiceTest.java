@@ -117,6 +117,8 @@ class DefaultSolutionServiceTest {
     private SubscriptionService subscriptionService;
     @Mock
     private TrendzSolutionService trendzSolutionService;
+    @Mock
+    private JsModuleSolutionService jsModuleSolutionService;
 
     @InjectMocks
     private DefaultSolutionService service;

@@ -56,6 +56,7 @@ import org.thingsboard.server.common.data.id.EntityIdFactory;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.SchedulerEventId;
+import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.job.task.CfReprocessingTask;
@@ -257,6 +258,7 @@ public class DefaultSolutionService implements SolutionService {
     private final ExecutorService cfsReprocessingExecutor = ThingsBoardExecutors.newWorkStealingPool(Math.max(4, Runtime.getRuntime().availableProcessors()), "solution-cfs-reprocessing-executor");
     private final SubscriptionService subscriptionService;
     private final TrendzSolutionService trendzSolutionService;
+    private final JsModuleSolutionService jsModuleSolutionService;
 
     @PreDestroy
     private void destroy() {
@@ -582,6 +584,8 @@ public class DefaultSolutionService implements SolutionService {
             var devices = provisionDevices(user, ctx);
 
             trendzSolutionService.provisionTrendz(ctx);
+
+            jsModuleSolutionService.provisionJsModules(ctx);
 
             provisionDashboards(ctx);
 
@@ -1167,7 +1171,7 @@ public class DefaultSolutionService implements SolutionService {
             dashboard.setConfiguration(dashboardTemplate.getConfiguration());
             dashboard.setCustomerId(customerId);
             dashboard.setImage(dashboardTemplate.getImage());
-            dashboard.setResources(dashboardTemplate.getResources());
+            dashboard.setResources(jsModuleSolutionService.withJsModuleLinks(ctx, dashboardTemplate.getResources()));
             dashboard = dashboardService.saveDashboard(dashboard);
 
             ctx.register(entityDef, dashboard);
@@ -2226,6 +2230,9 @@ public class DefaultSolutionService implements SolutionService {
                 break;
             case SCHEDULER_EVENT:
                 schedulerEventService.deleteSchedulerEvent(tenantId, new SchedulerEventId(entityId.getId()));
+                break;
+            case TB_RESOURCE:
+                jsModuleSolutionService.deleteJsModule(tenantId, new TbResourceId(entityId.getId()));
                 break;
             default:
                 log.warn("[{}] Unsupported entity type for deletion: {}", tenantId, entityId.getEntityType());
