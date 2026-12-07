@@ -455,8 +455,6 @@ class TbDateTest {
         String pattern = "yyyy-MM-dd HH:mm:ss.SSS";
         String stringDate = "1995-12-04 00:12:00.000";
         Assertions.assertNotEquals(-1L,  TbDate.parse(stringDate, pattern));
-
-        actualMillis = TbDate.parse("2024-01-15");
     }
 
     @Test
