@@ -3071,6 +3071,7 @@
         "shared-attributes": "спільні атрибути"
       },
       "type": {
+        "GATEWAY": "Шлюз",
         "IMAGE": "Зображення",
         "VERSION": "Версія",
         "WHITE_LABELING": "Брендування",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "стан дашборду",
         "DASHBOARD_WIDGET": "віджет",
         "DEVICE": "пристрій",
+        "GATEWAY": "шлюз",
         "DEVICE_PROFILE": "профіль пристрою",
         "DOMAIN": "домен",
         "EDGE": "Edge",

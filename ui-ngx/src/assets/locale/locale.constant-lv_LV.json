@@ -3071,6 +3071,7 @@
         "shared-attributes": "koplietotie atribūti"
       },
       "type": {
+        "GATEWAY": "Vārteja",
         "IMAGE": "Attēls",
         "VERSION": "Versija",
         "WHITE_LABELING": "Pielāgošana",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "infopaneļa stāvokli",
         "DASHBOARD_WIDGET": "logrīku",
         "DEVICE": "iekārtu",
+        "GATEWAY": "vārteju",
         "DEVICE_PROFILE": "iekārtas profilu",
         "DOMAIN": "domēnu",
         "EDGE": "Edge eksemplāru",

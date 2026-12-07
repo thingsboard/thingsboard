@@ -3071,6 +3071,7 @@
         "shared-attributes": "共有属性"
       },
       "type": {
+        "GATEWAY": "ゲートウェイ",
         "IMAGE": "画像",
         "VERSION": "バージョン",
         "WHITE_LABELING": "ホワイトラベリング",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "ダッシュボードの状態",
         "DASHBOARD_WIDGET": "ウィジェット",
         "DEVICE": "デバイス",
+        "GATEWAY": "ゲートウェイ",
         "DEVICE_PROFILE": "デバイスプロファイル",
         "DOMAIN": "ドメイン",
         "EDGE": "Edge",

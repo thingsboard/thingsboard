@@ -3060,6 +3060,7 @@
                 "shared-attributes": "shared attributes"
             },
             "type": {
+                "GATEWAY": "Gateway",
                 "IMAGE": "Image",
                 "VERSION": "Version",
                 "WHITE_LABELING": "White labeling",
@@ -3120,6 +3121,7 @@
                 "DASHBOARD_STATE": "a dashboard state",
                 "DASHBOARD_WIDGET": "a widget",
                 "DEVICE": "a device",
+                "GATEWAY": "a gateway",
                 "DEVICE_PROFILE": "a device profile",
                 "DOMAIN": "a domain",
                 "EDGE": "an edge",

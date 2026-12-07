@@ -3071,6 +3071,7 @@
         "shared-attributes": "bendrinami atributai"
       },
       "type": {
+        "GATEWAY": "Šliuzas",
         "IMAGE": "Paveikslėlis",
         "VERSION": "Versija",
         "WHITE_LABELING": "Prekės ženklo tinkinimas",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "skydelio būseną",
         "DASHBOARD_WIDGET": "valdiklį",
         "DEVICE": "įrenginį",
+        "GATEWAY": "šliuzą",
         "DEVICE_PROFILE": "įrenginio profilį",
         "DOMAIN": "domeną",
         "EDGE": "Edge egzempliorių",

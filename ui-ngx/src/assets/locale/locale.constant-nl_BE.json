@@ -3071,6 +3071,7 @@
                 "shared-attributes": "gedeelde attributen"
             },
             "type": {
+                "GATEWAY": "Gateway",
                 "IMAGE": "Afbeelding",
                 "VERSION": "Versie",
                 "WHITE_LABELING": "White labeling",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "Dashboardtoestand",
                 "DASHBOARD_WIDGET": "Widget",
                 "DEVICE": "Apparaat",
+                "GATEWAY": "Gateway",
                 "DEVICE_PROFILE": "Apparaatprofiel",
                 "DOMAIN": "Domein",
                 "EDGE": "Edge",

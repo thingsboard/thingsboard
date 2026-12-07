@@ -3071,6 +3071,7 @@
                 "shared-attributes": "سمات مشتركة"
             },
             "type": {
+                "GATEWAY": "بوابة",
                 "IMAGE": "صورة",
                 "VERSION": "الإصدار",
                 "WHITE_LABELING": "تخصيص العلامة التجارية",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "حالة لوحة المعلومات",
                 "DASHBOARD_WIDGET": "أداة",
                 "DEVICE": "جهاز",
+                "GATEWAY": "بوابة",
                 "DEVICE_PROFILE": "ملف تعريف الجهاز",
                 "DOMAIN": "نطاق",
                 "EDGE": "مثيل Edge",

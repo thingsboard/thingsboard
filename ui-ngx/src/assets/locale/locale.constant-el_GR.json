@@ -3071,6 +3071,7 @@
         "shared-attributes": "κοινόχρηστα χαρακτηριστικά"
       },
       "type": {
+        "GATEWAY": "Πύλη",
         "IMAGE": "Εικόνα",
         "VERSION": "Έκδοση",
         "WHITE_LABELING": "White labeling",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "κατάστασης πίνακα ελέγχου",
         "DASHBOARD_WIDGET": "ένα widget",
         "DEVICE": "συσκευής",
+        "GATEWAY": "πύλης",
         "DEVICE_PROFILE": "προφίλ συσκευής",
         "DOMAIN": "τομέα",
         "EDGE": "ένα Edge",

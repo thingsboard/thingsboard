@@ -16214,6 +16214,7 @@
                 "shared-attributes": "共用屬性"
             },
             "type": {
+                "GATEWAY": "閘道",
                 "IMAGE": "圖片",
                 "VERSION": "版本",
                 "WHITE_LABELING": "白標",
@@ -16274,6 +16275,7 @@
                 "DASHBOARD_STATE": "儀表板狀態",
                 "DASHBOARD_WIDGET": "小工具",
                 "DEVICE": "裝置",
+                "GATEWAY": "閘道",
                 "DEVICE_PROFILE": "裝置設定檔",
                 "DOMAIN": "網域",
                 "EDGE": "Edge",

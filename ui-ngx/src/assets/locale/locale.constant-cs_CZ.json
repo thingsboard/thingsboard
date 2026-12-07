@@ -3071,6 +3071,7 @@
                 "shared-attributes": "sdílené atributy"
             },
             "type": {
+                "GATEWAY": "Brána",
                 "IMAGE": "Obrázek",
                 "VERSION": "Verze",
                 "WHITE_LABELING": "Vlastní branding",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "stav dashboardu",
                 "DASHBOARD_WIDGET": "widget",
                 "DEVICE": "zařízení",
+                "GATEWAY": "bránu",
                 "DEVICE_PROFILE": "profil zařízení",
                 "DOMAIN": "doménu",
                 "EDGE": "instanci Edge",

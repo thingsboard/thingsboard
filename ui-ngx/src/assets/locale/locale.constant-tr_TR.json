@@ -3071,6 +3071,7 @@
         "shared-attributes": "paylaşılan öznitelikler"
       },
       "type": {
+        "GATEWAY": "Ağ geçidi",
         "IMAGE": "Görsel",
         "VERSION": "Sürüm",
         "WHITE_LABELING": "White labeling",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "pano durumu",
         "DASHBOARD_WIDGET": "widget",
         "DEVICE": "cihaz",
+        "GATEWAY": "ağ geçidi",
         "DEVICE_PROFILE": "cihaz profili",
         "DOMAIN": "alan adı",
         "EDGE": "Edge",

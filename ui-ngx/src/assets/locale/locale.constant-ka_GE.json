@@ -3071,6 +3071,7 @@
         "shared-attributes": "საერთო ატრიბუტები"
       },
       "type": {
+        "GATEWAY": "შლუზი",
         "IMAGE": "სურათი",
         "VERSION": "ვერსია",
         "WHITE_LABELING": "ბრენდირება",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "სამუშაო დაფის მდგომარეობის",
         "DASHBOARD_WIDGET": "ვიჯეტის",
         "DEVICE": "მოწყობილობის",
+        "GATEWAY": "შლუზის",
         "DEVICE_PROFILE": "მოწყობილობის პროფილის",
         "DOMAIN": "დომენის",
         "EDGE": "Edge-ის",
