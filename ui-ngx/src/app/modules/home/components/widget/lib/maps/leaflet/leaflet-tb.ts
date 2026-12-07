@@ -1012,6 +1012,53 @@ class PatternImage extends PatternElement<L.TB.PatternImageOptions> implements L
   }
 }
 
+const tooltipProto = L.Tooltip.prototype as any;
+
+const LABEL_DIRECTIONS: {[direction: string]: [number, number]} = {
+  top: [0.5, 1],
+  bottom: [0.5, 0],
+  center: [0.5, 0.5],
+  right: [0, 0.5],
+  left: [1, 0.5]
+};
+
+class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
+
+  private labelDirection: string;
+
+  _animateZoom(e: L.ZoomAnimEvent) {
+    if (e.zoom === this._map.getZoom()) {
+      tooltipProto._animateZoom.call(this, e);
+    }
+  }
+
+  _setPosition(pos: L.Point) {
+    const container = this.getElement();
+    const direction = this.options.direction;
+    const factors = LABEL_DIRECTIONS[direction];
+    if (!factors) {
+      if (this.labelDirection) {
+        container.classList.remove('leaflet-tooltip-center');
+        container.style.translate = '';
+        this.labelDirection = null;
+      }
+      return tooltipProto._setPosition.call(this, pos);
+    }
+    if (this.labelDirection !== direction) {
+      Object.keys(LABEL_DIRECTIONS).forEach(d => container.classList.toggle(`leaflet-tooltip-${d}`, d === direction));
+      const [fx, fy] = factors;
+      container.style.translate = `${-fx * 100}% ${-fy * 100}%`;
+      container.style.translate = `round(${-fx * 100}%, 1px) round(${-fy * 100}%, 1px)`;
+      this.labelDirection = direction;
+    }
+    L.DomUtil.setPosition(container, pos.add(L.point(this.options.offset as L.PointTuple)).add(tooltipProto._getAnchor.call(this)));
+  }
+}
+
+const labelTooltip = (content: L.Content, options?: L.TooltipOptions): L.TB.LabelTooltip => {
+  return new LabelTooltip(options).setContent(content);
+}
+
 const sidebar = (options: TB.SidebarControlOptions): L.TB.SidebarControl => {
   return new SidebarControl(options);
 }
@@ -1478,6 +1525,8 @@ L.TB = L.TB || {
   PatternRect,
   PatternPath,
   PatternImage,
+  LabelTooltip,
+  labelTooltip,
   sidebar,
   sidebarPane,
   layers,

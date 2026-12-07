@@ -208,6 +208,9 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
         }
       }
     }
+    .leaflet-map-pane.leaflet-zoom-anim .leaflet-tooltip-pane {
+      visibility: hidden;
+    }
     .leaflet-map-pane:not(.leaflet-zoom-anim) {
       .leaflet-marker-icon {
         &.tb-hoverable:not(.tb-selected) {
@@ -290,7 +293,7 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
       width: 40px;
       height: 40px;
     }
-    .tb-marker-label, .tb-polygon-label, .tb-circle-label {
+    .tb-marker-label, .tb-polygon-label, .tb-circle-label, .tb-polyline-label {
       border: none;
       background: none;
       box-shadow: none;

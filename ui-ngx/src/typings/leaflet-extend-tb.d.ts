@@ -265,6 +265,12 @@ declare module 'leaflet' {
       setStyle(style: PatternImageOptions): this;
     }
 
+    class LabelTooltip extends Tooltip {
+      constructor(options?: TooltipOptions, source?: Layer);
+    }
+
+    function labelTooltip(content: Content, options?: TooltipOptions): LabelTooltip;
+
     function sidebar(options: SidebarControlOptions): SidebarControl;
 
     function sidebarPane<O extends SidebarPaneControlOptions>(options: O): SidebarPaneControl<O>;

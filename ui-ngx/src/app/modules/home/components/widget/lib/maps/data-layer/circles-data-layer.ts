@@ -76,7 +76,7 @@ class TbCircleDataLayerItem extends TbLatestDataLayerItem<CirclesDataLayerSettin
   }
 
   protected bindLabel(content: L.Content): void {
-    this.circle.bindTooltip(content, { className: 'tb-circle-label', permanent: true, direction: 'center'})
+    this.circle.bindTooltip(L.TB.labelTooltip(content, { className: 'tb-circle-label', permanent: true, direction: 'center'}))
     .openTooltip(this.circle.getLatLng());
   }
 
