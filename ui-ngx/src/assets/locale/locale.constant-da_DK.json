@@ -3071,6 +3071,7 @@
         "shared-attributes": "delte attributter"
       },
       "type": {
+        "GATEWAY": "Gateway",
         "IMAGE": "Billede",
         "VERSION": "Version",
         "WHITE_LABELING": "White labeling",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "en dashboardtilstand",
         "DASHBOARD_WIDGET": "en widget",
         "DEVICE": "en enhed",
+        "GATEWAY": "en gateway",
         "DEVICE_PROFILE": "en enhedsprofil",
         "DOMAIN": "et domæne",
         "EDGE": "en Edge",
@@ -16231,6 +16233,7 @@
       "op-update": "Opdatér",
       "op-delete": "Slet",
       "open": "Åbn",
+      "opens-section": "Åbner {{section}} i ThingsBoard",
       "operations": "Handlinger",
       "profiles": "Profiler",
       "relations": "{ count, plural, =1 {1 relation} other {# relationer} }",
