@@ -19,6 +19,7 @@ import org.thingsboard.server.dao.notification.NotificationService;
 import org.thingsboard.server.queue.discovery.TbServiceInfoProvider;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.service.subscription.TbLocalSubscriptionService;
 import org.thingsboard.server.service.subscription.TbSubscription;
 import org.thingsboard.server.service.ws.WebSocketService;
@@ -27,6 +28,7 @@ import org.thingsboard.server.service.ws.notification.cmd.MarkAllNotificationsAs
 import org.thingsboard.server.service.ws.notification.cmd.MarkNotificationsAsReadCmd;
 import org.thingsboard.server.service.ws.notification.cmd.NotificationsCountSubCmd;
 import org.thingsboard.server.service.ws.notification.cmd.NotificationsSubCmd;
+import org.thingsboard.server.service.ws.notification.sub.AbstractNotificationSubscription;
 import org.thingsboard.server.service.ws.notification.sub.NotificationRequestUpdate;
 import org.thingsboard.server.service.ws.notification.sub.NotificationUpdate;
 import org.thingsboard.server.service.ws.notification.sub.NotificationsCountSubscription;
@@ -57,11 +59,14 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
     @Override
     public void handleUnreadNotificationsSubCmd(WebSocketSessionRef sessionRef, NotificationsSubCmd cmd) {
         log.debug("[{}] Handling unread notifications subscription cmd (cmdId: {})", sessionRef.getSessionId(), cmd.getCmdId());
+        if (!validateCmdId(sessionRef, cmd.getCmdId())) {
+            return;
+        }
         SecurityUser securityCtx = sessionRef.getSecurityCtx();
         NotificationsSubscription subscription = NotificationsSubscription.builder()
                 .serviceId(serviceInfoProvider.getServiceId())
                 .sessionId(sessionRef.getSessionId())
-                .subscriptionId(cmd.getCmdId())
+                .cmdId(cmd.getCmdId())
                 .tenantId(securityCtx.getTenantId())
                 .entityId(securityCtx.getId())
                 .updateProcessor(this::handleNotificationsSubscriptionUpdate)
@@ -77,11 +82,14 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
     @Override
     public void handleUnreadNotificationsCountSubCmd(WebSocketSessionRef sessionRef, NotificationsCountSubCmd cmd) {
         log.debug("[{}] Handling unread notifications count subscription cmd (cmdId: {})", sessionRef.getSessionId(), cmd.getCmdId());
+        if (!validateCmdId(sessionRef, cmd.getCmdId())) {
+            return;
+        }
         SecurityUser securityCtx = sessionRef.getSecurityCtx();
         NotificationsCountSubscription subscription = NotificationsCountSubscription.builder()
                 .serviceId(serviceInfoProvider.getServiceId())
                 .sessionId(sessionRef.getSessionId())
-                .subscriptionId(cmd.getCmdId())
+                .cmdId(cmd.getCmdId())
                 .tenantId(securityCtx.getTenantId())
                 .entityId(securityCtx.getId())
                 .updateProcessor(this::handleNotificationsCountSubscriptionUpdate)
@@ -92,8 +100,16 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
         sendUpdate(sessionRef.getSessionId(), subscription.createUpdate());
     }
 
+    private boolean validateCmdId(WebSocketSessionRef sessionRef, int cmdId) {
+        if (cmdId > 0) {
+            return true;
+        }
+        wsService.sendError(sessionRef, cmdId, SubscriptionErrorCode.BAD_REQUEST, "cmdId must be positive");
+        return false;
+    }
+
     private void fetchUnreadNotifications(NotificationsSubscription subscription) {
-        log.trace("[{}, subId: {}] Fetching unread notifications from DB", subscription.getSessionId(), subscription.getSubscriptionId());
+        log.trace("[{}, cmdId: {}] Fetching unread notifications from DB", subscription.getSessionId(), subscription.getCmdId());
         PageData<Notification> notifications = notificationService.findLatestUnreadNotificationsByRecipientIdAndNotificationTypes(subscription.getTenantId(),
                 WEB, (UserId) subscription.getEntityId(), subscription.getNotificationTypes(), subscription.getLimit());
         subscription.getLatestUnreadNotifications().clear();
@@ -104,7 +120,7 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
     }
 
     private void fetchUnreadNotificationsCount(NotificationsCountSubscription subscription) {
-        log.trace("[{}, subId: {}] Fetching unread notifications count from DB", subscription.getSessionId(), subscription.getSubscriptionId());
+        log.trace("[{}, cmdId: {}] Fetching unread notifications count from DB", subscription.getSessionId(), subscription.getCmdId());
         int unreadCount = notificationService.countUnreadNotificationsByRecipientId(subscription.getTenantId(), WEB, (UserId) subscription.getEntityId());
         subscription.getTotalUnreadCounter().set(unreadCount);
     }
@@ -120,12 +136,12 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
                 handleNotificationRequestUpdate(subscription, subscriptionUpdate.getNotificationRequestUpdate());
             }
         } catch (Exception e) {
-            log.error("[{}, subId: {}] Failed to handle update for notifications subscription: {}", subscription.getSessionId(), subscription.getSubscriptionId(), subscriptionUpdate, e);
+            log.error("[{}, cmdId: {}] Failed to handle update for notifications subscription: {}", subscription.getSessionId(), subscription.getCmdId(), subscriptionUpdate, e);
         }
     }
 
     private void handleNotificationUpdate(NotificationsSubscription subscription, NotificationUpdate update) {
-        log.trace("[{}, subId: {}] Handling notification update: {}", subscription.getSessionId(), subscription.getSubscriptionId(), update);
+        log.trace("[{}, cmdId: {}] Handling notification update: {}", subscription.getSessionId(), subscription.getCmdId(), update);
         Notification notification = update.getNotification();
         UUID notificationId = notification != null ? notification.getUuidId() : update.getNotificationId();
         NotificationType notificationType = notification != null ? notification.getType() : update.getNotificationType();
@@ -169,7 +185,7 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
     }
 
     private void handleNotificationRequestUpdate(NotificationsSubscription subscription, NotificationRequestUpdate update) {
-        log.trace("[{}, subId: {}] Handling notification request update: {}", subscription.getSessionId(), subscription.getSubscriptionId(), update);
+        log.trace("[{}, cmdId: {}] Handling notification request update: {}", subscription.getSessionId(), subscription.getCmdId(), update);
         fetchUnreadNotifications(subscription);
         sendUpdate(subscription.getSessionId(), subscription.createFullUpdate());
     }
@@ -185,12 +201,12 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
                 handleNotificationRequestUpdate(subscription, subscriptionUpdate.getNotificationRequestUpdate());
             }
         } catch (Exception e) {
-            log.error("[{}, subId: {}] Failed to handle update for notifications count subscription: {}", subscription.getSessionId(), subscription.getSubscriptionId(), subscriptionUpdate, e);
+            log.error("[{}, cmdId: {}] Failed to handle update for notifications count subscription: {}", subscription.getSessionId(), subscription.getCmdId(), subscriptionUpdate, e);
         }
     }
 
     private void handleNotificationUpdate(NotificationsCountSubscription subscription, NotificationUpdate update) {
-        log.trace("[{}, subId: {}] Handling notification update for count sub: {}", subscription.getSessionId(), subscription.getSubscriptionId(), update);
+        log.trace("[{}, cmdId: {}] Handling notification update for count sub: {}", subscription.getSessionId(), subscription.getCmdId(), update);
         if (update.isCreated()) {
             subscription.getTotalUnreadCounter().incrementAndGet();
             sendUpdate(subscription.getSessionId(), subscription.createUpdate());
@@ -212,7 +228,7 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
     }
 
     private void handleNotificationRequestUpdate(NotificationsCountSubscription subscription, NotificationRequestUpdate update) {
-        log.trace("[{}, subId: {}] Handling notification request update for count sub: {}", subscription.getSessionId(), subscription.getSubscriptionId(), update);
+        log.trace("[{}, cmdId: {}] Handling notification request update for count sub: {}", subscription.getSessionId(), subscription.getCmdId(), update);
         fetchUnreadNotificationsCount(subscription);
         sendUpdate(subscription.getSessionId(), subscription.createUpdate());
     }
@@ -236,7 +252,10 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
 
     @Override
     public void handleUnsubCmd(WebSocketSessionRef sessionRef, UnsubscribeCmd cmd) {
-        localSubscriptionService.cancelSubscription(sessionRef.getTenantId(), sessionRef.getSessionId(), cmd.getCmdId());
+        if (cmd.getCmdId() <= 0) {
+            return;
+        }
+        localSubscriptionService.cancelSubscription(sessionRef.getTenantId(), sessionRef.getSessionId(), AbstractNotificationSubscription.toSubscriptionId(cmd.getCmdId()));
     }
 
     private void sendUpdate(String sessionId, CmdUpdate update) {

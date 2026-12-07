@@ -43,6 +43,7 @@ import org.thingsboard.server.queue.discovery.event.ClusterTopologyChangeEvent;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ws.WebSocketService;
 import org.thingsboard.server.service.ws.WebSocketSessionRef;
+import org.thingsboard.server.service.ws.notification.sub.AbstractNotificationSubscription;
 import org.thingsboard.server.service.ws.notification.sub.NotificationRequestUpdate;
 import org.thingsboard.server.service.ws.notification.sub.NotificationsSubscriptionUpdate;
 import org.thingsboard.server.service.log.sub.LogsSubscriptionUpdate;
@@ -208,15 +209,23 @@ public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionSer
         }
 
         log.debug("[{}][{}] Register subscription: {}", tenantId, entityId, subscription);
+        SubscriptionModificationResult replacedResult = null;
         SubscriptionModificationResult result;
         final Lock subsLock = getSubsLock(tenantId);
         subsLock.lock();
         try {
             Map<Integer, TbSubscription<?>> sessionSubscriptions = subscriptionsBySessionId.computeIfAbsent(subscription.getSessionId(), k -> new ConcurrentHashMap<>());
-            sessionSubscriptions.put(subscription.getSubscriptionId(), subscription);
+            TbSubscription<?> replaced = sessionSubscriptions.put(subscription.getSubscriptionId(), subscription);
+            if (replaced != null) {
+                // Otherwise the replaced subscription stays in the per-entity map with no way to cancel it.
+                replacedResult = modifySubscription(replaced.getTenantId(), replaced.getEntityId(), replaced, false);
+            }
             result = modifySubscription(tenantId, entityId, subscription, true);
         } finally {
             subsLock.unlock();
+        }
+        if (replacedResult != null && replacedResult.hasEvent()) {
+            pushSubscriptionEvent(replacedResult);
         }
         if (result.hasEvent()) {
             pushSubscriptionEvent(result);
@@ -681,7 +690,9 @@ public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionSer
         String deduplicationKey = sessionRef.getSessionId() + message;
         if (!DeduplicationUtil.alreadyProcessed(deduplicationKey, TimeUnit.SECONDS.toMillis(15))) {
             log.info("{} {}", sessionRef, message);
-            webSocketService.sendError(sessionRef, subscription.getSubscriptionId(), SubscriptionErrorCode.BAD_REQUEST, message);
+            int cmdId = subscription instanceof AbstractNotificationSubscription<?> notificationSubscription ?
+                    notificationSubscription.getCmdId() : subscription.getSubscriptionId();
+            webSocketService.sendError(sessionRef, cmdId, SubscriptionErrorCode.BAD_REQUEST, message);
         }
         throw new TbRateLimitsException(message);
     }

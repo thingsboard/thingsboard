@@ -17,9 +17,19 @@ public abstract class AbstractNotificationSubscription<T> extends TbSubscription
 
     protected final AtomicInteger sequence = new AtomicInteger();
     protected final AtomicInteger totalUnreadCounter = new AtomicInteger();
+    private final int cmdId;
 
-    public AbstractNotificationSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, type, updateProcessor);
+    public AbstractNotificationSubscription(String serviceId, String sessionId, int cmdId, TenantId tenantId, EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
+        super(serviceId, sessionId, toSubscriptionId(cmdId), tenantId, entityId, type, updateProcessor);
+        this.cmdId = cmdId;
+    }
+
+    // Negative ids are reserved for notification subscriptions; the session sequence hands out positive ids to all others.
+    public static int toSubscriptionId(int cmdId) {
+        if (cmdId <= 0) {
+            throw new IllegalArgumentException("cmdId must be positive: " + cmdId);
+        }
+        return -cmdId;
     }
 
 }

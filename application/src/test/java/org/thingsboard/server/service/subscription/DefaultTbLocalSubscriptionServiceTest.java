@@ -19,34 +19,43 @@ import org.thingsboard.server.cache.limits.RateLimitService;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.kv.BasicTsKvEntry;
 import org.thingsboard.server.common.data.kv.StringDataEntry;
 import org.thingsboard.server.common.data.kv.TsKvEntry;
 import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.common.msg.queue.TbCallback;
 import org.thingsboard.server.common.msg.queue.TopicPartitionInfo;
+import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.gen.transport.TransportProtos;
 import org.thingsboard.server.queue.discovery.PartitionService;
+import org.thingsboard.server.service.ws.WebSocketService;
 import org.thingsboard.server.service.ws.WebSocketSessionRef;
+import org.thingsboard.server.service.ws.notification.sub.NotificationsCountSubscription;
 import org.thingsboard.server.service.ws.telemetry.sub.TelemetrySubscriptionUpdate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class DefaultTbLocalSubscriptionServiceTest {
@@ -108,6 +117,78 @@ public class DefaultTbLocalSubscriptionServiceTest {
                 .anyMatch(log -> log.equals("java.util.ConcurrentModificationException"));
 
         assertFalse(exceptionLogged, "Detected ConcurrentModificationException!");
+    }
+
+    @Test
+    public void cancelAllSessionSubscriptionsRemovesDataAndNotificationSubscriptionsForSameCmdId() {
+        WebSocketSessionRef sessionRef = mock();
+        String sessionId = "session";
+
+        subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
+        subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+        subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
+
+        assertNoEntitySubscriptionsLeft();
+    }
+
+    @Test
+    public void addSubscriptionWithExistingIdReplacesPreviousSubscription() {
+        WebSocketSessionRef sessionRef = mock();
+        String sessionId = "session";
+        DeviceId otherDeviceId = new DeviceId(UUID.randomUUID());
+
+        subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
+        subscriptionService.addSubscription(timeSeriesSubscription(otherDeviceId, 1, sessionId), sessionRef);
+
+        assertEquals(Set.of(otherDeviceId.getId()), getSubscriptionsByEntityId().keySet());
+
+        subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
+        assertNoEntitySubscriptionsLeft();
+    }
+
+    @Test
+    public void rateLimitErrorForNotificationsSubscriptionUsesCmdId() {
+        RateLimitService rateLimitService = mock();
+        when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class))).thenReturn(false);
+        WebSocketService webSocketService = mock();
+        TbLocalSubscriptionService rateLimitedService = new DefaultTbLocalSubscriptionService(
+                mock(), mock(), mock(), mock(), mock(), mock(), webSocketService, rateLimitService);
+        String sessionId = UUID.randomUUID().toString();
+        WebSocketSessionRef sessionRef = mock();
+        when(sessionRef.getSessionId()).thenReturn(sessionId);
+        int cmdId = 5;
+
+        assertThrows(TbRateLimitsException.class, () -> rateLimitedService.addSubscription(notificationsCountSubscription(cmdId, sessionId), sessionRef));
+        verify(webSocketService).sendError(eq(sessionRef), eq(cmdId), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+    }
+
+    private TbTimeSeriesSubscription timeSeriesSubscription(EntityId entityId, int subscriptionId, String sessionId) {
+        return TbTimeSeriesSubscription.builder()
+                .tenantId(tenantId)
+                .entityId(entityId)
+                .subscriptionId(subscriptionId)
+                .sessionId(sessionId)
+                .keyStates(Map.of("temperature", 0L))
+                .build();
+    }
+
+    private NotificationsCountSubscription notificationsCountSubscription(int cmdId, String sessionId) {
+        return NotificationsCountSubscription.builder()
+                .tenantId(tenantId)
+                .entityId(new UserId(UUID.randomUUID()))
+                .cmdId(cmdId)
+                .sessionId(sessionId)
+                .build();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<UUID, ?> getSubscriptionsByEntityId() {
+        return (Map<UUID, ?>) ReflectionTestUtils.getField(subscriptionService, "subscriptionsByEntityId");
+    }
+
+    private void assertNoEntitySubscriptionsLeft() {
+        Map<UUID, ?> subscriptionsByEntityId = getSubscriptionsByEntityId();
+        assertTrue(subscriptionsByEntityId.isEmpty(), "Subscriptions left: " + subscriptionsByEntityId.keySet());
     }
 
     private TbSubscription<?> createSubscription(TenantId tenantId, EntityId entityId) {
