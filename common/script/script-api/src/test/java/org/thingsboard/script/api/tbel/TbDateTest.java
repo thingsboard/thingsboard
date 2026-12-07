@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.script.api.tbel;
 
 import com.google.common.util.concurrent.FutureCallback;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.mvel2.ConversionException;
 import org.thingsboard.common.util.JacksonUtil;
 
-import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -126,7 +126,7 @@ class TbDateTest {
                 .startsWith(datePrefix);
         TbDateTestEntity tbDateTest = new TbDateTestEntity(tbDate.getFullYear(), month, date,hrs + offsetLocalSecond/60/60);
         String datePrefixLocal = String.format(pattern, tbDateTest.geMonthStr(), tbDateTest.geDateStr(), tbDateTest.geHoursStr());
-        long offsetLocalMilli = offsetLocalSecond*1000;
+        long offsetLocalMilli = offsetLocalSecond*1000L;
         assertThat(new TbDate(ts + offsetLocalMilli).toISOString())
                 .as("new instance format in main thread")
                 .startsWith(datePrefixLocal);
@@ -451,10 +451,12 @@ class TbDateTest {
         String stringDateStart = "1970-01-01T00:00:00Z";
         TbDate d = new TbDate(stringDateStart);
         long actualMillis = TbDate.parse("1970-01-01 T00:00:00");
-        Assertions.assertEquals(-d.getLocaleZoneOffset().getTotalSeconds() * 1000, actualMillis);
+        Assertions.assertEquals(-d.getLocaleZoneOffset().getTotalSeconds() * 1000L, actualMillis);
         String pattern = "yyyy-MM-dd HH:mm:ss.SSS";
         String stringDate = "1995-12-04 00:12:00.000";
         Assertions.assertNotEquals(-1L,  TbDate.parse(stringDate, pattern));
+
+        actualMillis = TbDate.parse("2024-01-15");
     }
 
     @Test
@@ -463,10 +465,10 @@ class TbDateTest {
         TbDate d0 = new TbDate(1975, 12, 31, 23,15,30, 560,"UTC");
         TbDate d1 = new TbDate(1975, 12, 31, 23,15,30, 561,"+03:00");
         TbDate d2 = new TbDate(1975, 12, 31, 23,15,30, 562,"-02:00");
-        TbDate dLocal = new TbDate(d.parseSecondMilli() + d.getLocaleZoneOffset().getTotalSeconds()*1000);
-        TbDate dLocal0 = new TbDate(d0.parseSecondMilli() + d0.getLocaleZoneOffset().getTotalSeconds()*1000);
-        TbDate dLocal1 = new TbDate(d1.parseSecondMilli() + d1.getLocaleZoneOffset().getTotalSeconds()*1000);
-        TbDate dLocal2 = new TbDate(d2.parseSecondMilli() + d2.getLocaleZoneOffset().getTotalSeconds()*1000);
+        TbDate dLocal = new TbDate(d.parseSecondMilli() + d.getLocaleZoneOffset().getTotalSeconds()*1000L);
+        TbDate dLocal0 = new TbDate(d0.parseSecondMilli() + d0.getLocaleZoneOffset().getTotalSeconds()*1000L);
+        TbDate dLocal1 = new TbDate(d1.parseSecondMilli() + d1.getLocaleZoneOffset().getTotalSeconds()*1000L);
+        TbDate dLocal2 = new TbDate(d2.parseSecondMilli() + d2.getLocaleZoneOffset().getTotalSeconds()*1000L);
 
         Assertions.assertEquals(dLocal.getUTCFullYear(), d.getFullYear());
         Assertions.assertEquals(dLocal0.getUTCFullYear(), d0.getFullYear());
@@ -511,8 +513,11 @@ class TbDateTest {
 
     @Test
     void Test_Year_Moth_Date_Hours_Min_Sec_Without_TZ() {
-
-        TbDate d = new TbDate(2023, 8, 18);
+        TbDate d = new TbDate(2023);
+        Assertions.assertEquals("2023-01-01 00:00:00", d.toLocaleString());
+        d = new TbDate(2023, 8);
+        Assertions.assertEquals("2023-08-01 00:00:00", d.toLocaleString());
+        d = new TbDate(2023, 8, 18);
         Assertions.assertEquals("2023-08-18 00:00:00", d.toLocaleString());
         d = new TbDate(2023, 9, 17, 17, 34);
         Assertions.assertEquals("2023-09-17 17:34:00", d.toLocaleString());
@@ -601,19 +606,31 @@ class TbDateTest {
 
     @Test
     public void TestToUTC() {
-        Assertions.assertEquals(-2209075200000L, TbDate.UTC(0));
-        Assertions.assertEquals("1899-12-31T00:00:00Z", new TbDate(TbDate.UTC(0)).toJSON());
+        Assertions.assertEquals(0L, TbDate.UTC(0));
+        Assertions.assertEquals("1970-01-01T00:00:00Z", new TbDate(TbDate.UTC(0)).toJSON());
+        Assertions.assertEquals("1970-01-01T00:00:00Z", new TbDate(TbDate.UTC(0, 1)).toJSON());
+        Assertions.assertEquals("1969-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0)).toJSON());
+        Assertions.assertEquals("1969-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0, 0, 0, 0)).toJSON());
+        Assertions.assertEquals("1970-02-02T08:01:05Z", new TbDate(TbDate.UTC(0, 1, 0, 800, 1, 5)).toJSON());
+        Assertions.assertEquals("2021-11-30T03:04:05.678Z", new TbDate(TbDate.UTC(22, 0, 0, 3, 4, 5, 678)).toJSON());
         Assertions.assertEquals("1996-02-02T03:04:05Z", new TbDate(TbDate.UTC(96, 2, 2, 3, 4, 5)).toJSON());
-        Assertions.assertEquals("2022-12-31T03:04:05.678Z", new TbDate(TbDate.UTC(22, 0, 0, 3, 4, 5, 678)).toJSON());
-        Assertions.assertEquals("0903-12-31T03:04:05.678Z", new TbDate(TbDate.UTC(903, 0, 0, 3, 4, 5, 678)).toJSON());
-        Assertions.assertEquals("1958-12-31T03:04:05.678Z", new TbDate(TbDate.UTC(1958, 0, 0, 3, 4, 5, 678)).toJSON());
+        Assertions.assertEquals("2024-01-01T00:00:00Z", new TbDate(TbDate.UTC(2024)).toJSON());
+        Assertions.assertEquals("2024-02-01T00:00:00Z", new TbDate(TbDate.UTC(2024, 2)).toJSON());
+        Assertions.assertEquals("0902-12-31T03:04:05.678Z", new TbDate(TbDate.UTC(903, 1, 0, 3, 4, 5, 678)).toJSON());
+        Assertions.assertEquals("1957-12-01T03:04:05.678Z", new TbDate(TbDate.UTC(1958, 0, 1, 3, 4, 5, 678)).toJSON());
         Assertions.assertEquals("2032-04-05T03:04:05.678Z", new TbDate(TbDate.UTC(2032, 4, 5, 3, 4, 5, 678)).toJSON());
         Assertions.assertEquals("2024-02-29T03:04:05.678Z", new TbDate(TbDate.UTC(2024, 2, 29, 3, 4, 5, 678)).toJSON());
-        Exception actual = assertThrows(DateTimeException.class, () -> {
-            TbDate.UTC(2023, 2, 29, 3, 4, 5, 678);
-        });
-        String expectedMessage = "Invalid date 'February 29' as '2023' is not a leap year";
-        assertTrue(actual.getMessage().contains(expectedMessage));
+        Assertions.assertEquals("2023-03-01T03:04:05.678Z", new TbDate(TbDate.UTC(2023, 2, 29, 3, 4, 5, 678)).toJSON());
+        // Octal integer '010' == decimal integer '8'
+        Assertions.assertEquals("2008-02-02T08:01:05Z", new TbDate(TbDate.UTC(010, 1, 0, 800, 1, 5)).toJSON());
+        Assertions.assertEquals("1969-10-30T00:01:05Z", new TbDate(TbDate.UTC(0, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("1968-10-30T00:01:05Z", new TbDate(TbDate.UTC(-1, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("1967-10-30T00:01:05Z", new TbDate(TbDate.UTC(-2, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("0101-01-01T00:01:05Z", new TbDate(TbDate.UTC(101, 1, 1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("0096-12-01T00:01:05Z", new TbDate(TbDate.UTC(101, -48, 1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("2023-12-31T23:00:00Z", new TbDate(TbDate.UTC(2024, 1, 1, -1, 0, 0)).toJSON());
+        Assertions.assertEquals("2024-01-01T02:05:00Z", new TbDate(TbDate.UTC(2024, 1, 1, 0, 125, 0)).toJSON());
+        Assertions.assertEquals("2023-12-31T23:54:54Z", new TbDate(TbDate.UTC(2024, 1, 1, 0, 0, -306)).toJSON());
     }
 
     @Test
