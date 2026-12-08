@@ -3071,6 +3071,7 @@
         "shared-attributes": "attributs partagés"
       },
       "type": {
+        "GATEWAY": "Passerelle",
         "IMAGE": "Image",
         "VERSION": "Version",
         "WHITE_LABELING": "Marque blanche",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "un état de tableau de bord",
         "DASHBOARD_WIDGET": "un widget",
         "DEVICE": "un appareil",
+        "GATEWAY": "une passerelle",
         "DEVICE_PROFILE": "un profil d’appareil",
         "DOMAIN": "un domaine",
         "EDGE": "un Edge",
@@ -16232,6 +16234,7 @@
       "op-update": "Mettre à jour",
       "op-delete": "Supprimer",
       "open": "Ouvrir",
+      "opens-section": "Ouvre {{section}} dans ThingsBoard",
       "operations": "Opérations",
       "profiles": "Profils",
       "relations": "{ count, plural, =1 {1 relation} one {# relation} other {# relations} }",

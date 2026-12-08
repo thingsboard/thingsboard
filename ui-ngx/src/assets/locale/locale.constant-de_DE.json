@@ -3071,6 +3071,7 @@
         "shared-attributes": "Geteilte Attribute"
       },
       "type": {
+        "GATEWAY": "Gateway",
         "IMAGE": "Bild",
         "VERSION": "Version",
         "WHITE_LABELING": "White-Labeling",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "Dashboard-Zustand",
         "DASHBOARD_WIDGET": "Widget",
         "DEVICE": "Gerät",
+        "GATEWAY": "Gateway",
         "DEVICE_PROFILE": "Geräteprofil",
         "DOMAIN": "Domain",
         "EDGE": "Edge",
@@ -16232,6 +16234,7 @@
       "op-update": "Aktualisieren",
       "op-delete": "Löschen",
       "open": "Öffnen",
+      "opens-section": "Öffnet {{section}} in ThingsBoard",
       "operations": "Operationen",
       "profiles": "Profile",
       "relations": "{ count, plural, one {# Beziehung} other {# Beziehungen} }",

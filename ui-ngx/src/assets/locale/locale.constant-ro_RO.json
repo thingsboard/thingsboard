@@ -3071,6 +3071,7 @@
                 "shared-attributes": "atribute partajate"
             },
             "type": {
+                "GATEWAY": "Gateway",
                 "IMAGE": "Imagine",
                 "VERSION": "Versiune",
                 "WHITE_LABELING": "Personalizare marcă",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "o stare a tabloului de bord",
                 "DASHBOARD_WIDGET": "un widget",
                 "DEVICE": "un dispozitiv",
+                "GATEWAY": "un gateway",
                 "DEVICE_PROFILE": "un profil de dispozitiv",
                 "DOMAIN": "un domeniu",
                 "EDGE": "o instanță Edge",
@@ -16232,6 +16234,7 @@
             "op-update": "Actualizează",
             "op-delete": "Șterge",
             "open": "Deschide",
+            "opens-section": "Deschide {{section}} în ThingsBoard",
             "operations": "Operațiuni",
             "profiles": "Profiluri",
             "relations": "{ count, plural, one {# relație} few {# relații} other {# de relații} }",
