@@ -95,6 +95,7 @@ class TrendzSolutionServiceTest {
         verify(trendzClient).installTrendzSolution(captor.capture(), eq(user));
         TrendzSolutionInstallRequest request = captor.getValue();
         assertThat(request.solutionKey()).isEqualTo(ITEM_ID);
+        assertThat(request.minTrendzVersion()).isEqualTo("1.16.2");
         assertThat(request.tbIdMap()).containsExactly(Map.entry(deviceOldId, deviceNewId));
         assertThat(request.template()).isEqualTo(JacksonUtil.toJsonNode(TEMPLATE));
         assertThat(ctx.isHasTrendzEntities()).isTrue();

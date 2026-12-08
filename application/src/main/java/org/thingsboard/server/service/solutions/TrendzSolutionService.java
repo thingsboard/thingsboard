@@ -66,7 +66,8 @@ public class TrendzSolutionService {
         ctx.setHasTrendzEntities(true);
 
         TrendzSolutionInstallRequest request = new TrendzSolutionInstallRequest(
-                ctx.getItemId(), toTbIdMap(ctx.getRealIds()), JacksonUtil.toJsonNode(ctx.getTempDir().resolve(TEMPLATE_FILE)));
+                ctx.getItemId(), findRequiredVersion(ctx.getTempDir()), toTbIdMap(ctx.getRealIds()),
+                JacksonUtil.toJsonNode(ctx.getTempDir().resolve(TEMPLATE_FILE)));
         TrendzSolutionInstallInfo install = trendzClient.installTrendzSolution(request, ctx.getUser());
         if (install == null || install.idMap() == null) {
             throw new ThingsboardException("Trendz returned no install result", ThingsboardErrorCode.GENERAL);
