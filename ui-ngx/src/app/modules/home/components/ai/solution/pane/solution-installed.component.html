@@ -30,7 +30,8 @@
     <div class="sol-sec-head">
       <h3>
         @if (section.link) {
-          <a class="sol-sec-link" [routerLink]="section.link">
+          <a class="sol-sec-link" [routerLink]="section.link" matTooltipPosition="above"
+             [matTooltip]="'solution-creator.pane.opens-section' | translate: {section: (section.title | translate)}">
             {{ section.title | translate }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
           </a>
         } @else {

@@ -3071,6 +3071,7 @@
         "shared-attributes": "bendrinami atributai"
       },
       "type": {
+        "GATEWAY": "Šliuzas",
         "IMAGE": "Paveikslėlis",
         "VERSION": "Versija",
         "WHITE_LABELING": "Prekės ženklo tinkinimas",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "skydelio būseną",
         "DASHBOARD_WIDGET": "valdiklį",
         "DEVICE": "įrenginį",
+        "GATEWAY": "šliuzą",
         "DEVICE_PROFILE": "įrenginio profilį",
         "DOMAIN": "domeną",
         "EDGE": "Edge egzempliorių",
@@ -16231,6 +16233,7 @@
       "op-update": "Atnaujinti",
       "op-delete": "Ištrinti",
       "open": "Atidaryti",
+      "opens-section": "Atidaro {{section}} ThingsBoard",
       "operations": "Operacijos",
       "profiles": "Profiliai",
       "relations": "{ count, plural, one {# ryšys} few {# ryšiai} other {# ryšių} }",
