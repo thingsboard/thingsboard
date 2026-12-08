@@ -20,6 +20,7 @@ import org.thingsboard.server.dao.Dao;
 import org.thingsboard.server.dao.ExportableEntityDao;
 import org.thingsboard.server.dao.TenantEntityDao;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -127,6 +128,14 @@ public interface UserDao extends Dao<User>, TenantEntityDao<User>, ExportableEnt
     boolean existsByRoleIdAndUserId(RoleId roleId, UserId userId);
 
     int countUsersByTenantIdAndRoleIdAndIdNotIn(TenantId tenantId, RoleId roleId, List<UserId> userIds);
+
+    long countByAuthorities(Collection<Authority> authorities);
+
+    long countByTenantIdAndAuthority(TenantId tenantId, Authority authority);
+
+    long countTopLevelCustomerUsers(TenantId tenantId);
+
+    long countSubCustomerUsers(TenantId tenantId, CustomerId customerId, boolean directOnly);
 
     PageData<User> findAll(PageLink pageLink);
 

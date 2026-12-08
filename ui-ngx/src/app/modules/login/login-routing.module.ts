@@ -13,6 +13,7 @@ import { TwoFactorAuthLoginComponent } from '@modules/login/pages/login/two-fact
 import { Authority } from '@shared/models/authority.enum';
 import { LinkExpiredComponent } from '@modules/login/pages/login/link-expired.component';
 import { ForceTwoFactorAuthLoginComponent } from '@modules/login/pages/login/force-two-factor-auth-login.component';
+import { LegalAcceptanceComponent } from '@modules/login/pages/login/legal-acceptance.component';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from '@core/auth/auth.service';
@@ -101,6 +102,16 @@ const routes: Routes = [
     data: {
       title: 'login.two-factor-authentication',
       auth: [Authority.MFA_CONFIGURATION_TOKEN],
+      module: 'public'
+    },
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'login/legal',
+    component: LegalAcceptanceComponent,
+    data: {
+      title: 'legal-documents.legal-documents',
+      auth: [Authority.LEGAL_ACCEPTANCE_TOKEN],
       module: 'public'
     },
     canActivate: [AuthGuard]

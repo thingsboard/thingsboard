@@ -1,0 +1,187 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div>
+  <mat-card appearance="outlined" class="settings-card">
+    <mat-card-header>
+      <mat-card-title>
+        <span class="mat-headline-5" translate>legal-documents.legal-documents</span>
+      </mat-card-title>
+    </mat-card-header>
+    @if (isLoading$ | async) {
+      <mat-progress-bar color="warn" mode="indeterminate"></mat-progress-bar>
+    } @else {
+      <div style="height: 4px;"></div>
+    }
+    @if (loaded) {
+      <mat-card-content style="padding-top: 16px;">
+        <form [formGroup]="form" class="flex flex-col gap-4">
+          <div class="tb-legal-level-hint">{{ 'legal-documents.level-hint.' + level | translate }}</div>
+          <div class="flex flex-col gap-1">
+            @if (inheritedEnabled) {
+              <mat-slide-toggle [checked]="true" disabled>
+                {{ 'legal-documents.require-acceptance' | translate }}
+              </mat-slide-toggle>
+              <div class="tb-legal-hint">{{ 'legal-documents.required-above' | translate }}</div>
+            } @else {
+              <mat-slide-toggle formControlName="enabled">
+                {{ 'legal-documents.require-acceptance' | translate }}
+              </mat-slide-toggle>
+            }
+          </div>
+
+          <div class="tb-legal-section-title" translate>legal-documents.main-documents</div>
+          <mat-accordion multi>
+            @for (model of mainDocuments; track model) {
+              <ng-container *ngTemplateOutlet="documentPanel; context: {$implicit: model}"></ng-container>
+            }
+          </mat-accordion>
+
+          <div class="flex flex-row items-center justify-between gap-2">
+            <div class="tb-legal-section-title" translate>legal-documents.additional-agreements</div>
+            @if (!readonly) {
+              <button mat-stroked-button color="primary" type="button"
+                      [disabled]="ownAgreementsCount >= maxOwnAgreements"
+                      (click)="addAgreement()">
+                <mat-icon>add</mat-icon>
+                {{ 'legal-documents.add-agreement' | translate }}
+              </button>
+            }
+          </div>
+          @if (!effectiveEnabled) {
+            <div class="tb-legal-hint">{{ 'legal-documents.agreements-inactive-hint' | translate }}</div>
+          }
+          @if (additionalDocuments.length) {
+            <mat-accordion multi>
+              @for (model of additionalDocuments; track model) {
+                <ng-container *ngTemplateOutlet="documentPanel; context: {$implicit: model}"></ng-container>
+              }
+            </mat-accordion>
+          } @else {
+            <div class="tb-legal-hint">{{ 'legal-documents.no-agreements' | translate }}</div>
+          }
+
+          @if (!readonly) {
+            <div class="flex flex-row flex-wrap items-center justify-end gap-2">
+              @if (level === 'tenant') {
+                <button mat-stroked-button type="button" [disabled]="isLoading$ | async" (click)="importFromSelfRegistration()"
+                        matTooltip="{{ 'legal-documents.import-from-self-registration-hint' | translate }}">
+                  {{ 'legal-documents.import-from-self-registration' | translate }}
+                </button>
+              }
+              <span class="flex-1"></span>
+              <button mat-button type="button" [disabled]="(isLoading$ | async) || !form.dirty" (click)="undo()">
+                {{ 'action.undo' | translate }}
+              </button>
+              <button mat-raised-button color="primary" type="button"
+                      [disabled]="(isLoading$ | async) || form.invalid || !form.dirty" (click)="save()">
+                {{ 'action.save' | translate }}
+              </button>
+            </div>
+          }
+        </form>
+      </mat-card-content>
+    }
+  </mat-card>
+</div>
+
+<ng-template #documentPanel let-model>
+  <mat-expansion-panel class="tb-legal-document-panel" [formGroup]="model.form">
+    <mat-expansion-panel-header>
+      <mat-panel-title>{{ documentTitle(model) }}</mat-panel-title>
+      <mat-panel-description class="flex flex-row items-center justify-end gap-2">
+        @if (model.removedByParent) {
+          <span class="tb-legal-chip tb-legal-chip-warn" translate>legal-documents.removed-by-parent</span>
+        }
+        @if (!model.main && !model.form.get('enabled').value) {
+          <span class="tb-legal-chip" translate>legal-documents.disabled</span>
+        }
+        @if (model.own) {
+          <span class="tb-legal-chip" translate>legal-documents.own</span>
+        } @else if (customizable(model)) {
+          <span class="tb-legal-chip">{{ (customized(model) ? 'legal-documents.customized' : 'legal-documents.inherited') | translate }}</span>
+        } @else if (!model.form.get('text').value) {
+          <span class="tb-legal-chip tb-legal-chip-warn" translate>legal-documents.no-text</span>
+        }
+        @if (model.content && showEditor(model)) {
+          <span class="tb-legal-revision">{{ 'legal-documents.revision' | translate: {revision: model.content.revision} }}</span>
+        }
+      </mat-panel-description>
+    </mat-expansion-panel-header>
+    <ng-template matExpansionPanelContent>
+      <div class="flex flex-col gap-3">
+        @if (model.removedByParent) {
+          <div class="tb-legal-hint">{{ 'legal-documents.removed-by-parent-hint' | translate }}</div>
+        }
+        @if (!model.main) {
+          <div class="flex flex-row flex-wrap items-center gap-4">
+            <mat-slide-toggle formControlName="enabled">{{ 'legal-documents.required-for-users' | translate }}</mat-slide-toggle>
+            @if (model.own) {
+              <mat-form-field class="tb-legal-scope flex-1" appearance="outline" subscriptSizing="dynamic">
+                <mat-label translate>legal-documents.applies-to</mat-label>
+                <mat-select formControlName="scope">
+                  @for (scope of scopes; track scope) {
+                    <mat-option [value]="scope">{{ 'legal-documents.scope.' + level + '.' + scope | translate }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+          </div>
+          @if (showEditor(model)) {
+            <mat-form-field class="mat-block" appearance="outline" subscriptSizing="dynamic">
+              <mat-label translate>legal-documents.title</mat-label>
+              <input matInput formControlName="title" [required]="model.own"
+                     [placeholder]="model.inherited?.title ?? ''">
+              @if (model.form.get('title').hasError('required')) {
+                <mat-error>{{ 'legal-documents.title-required' | translate }}</mat-error>
+              }
+              @if (model.form.get('title').hasError('maxlength')) {
+                <mat-error>{{ 'legal-documents.title-max-length' | translate }}</mat-error>
+              }
+            </mat-form-field>
+          }
+        }
+        @if (showEditor(model)) {
+          <div class="tb-legal-editor">
+            <editor [init]="hugeRteOptions" formControlName="text"></editor>
+          </div>
+          <div class="tb-legal-hint">{{ 'legal-documents.app-title-hint' | translate }}</div>
+        } @else {
+          <div class="tb-legal-hint">{{ 'legal-documents.inherited-hint' | translate }}</div>
+        }
+        @if (!readonly) {
+          <div class="flex flex-row flex-wrap items-center gap-2">
+            @if (canRequireAgain(model)) {
+              <mat-checkbox formControlName="requireAgain">{{ 'legal-documents.require-again' | translate }}</mat-checkbox>
+            }
+            <span class="flex-1"></span>
+            @if (customizable(model)) {
+              @if (customized(model)) {
+                <button mat-button type="button" (click)="reset(model)">{{ 'legal-documents.reset' | translate }}</button>
+              } @else {
+                <button mat-stroked-button type="button" (click)="customize(model)">{{ 'legal-documents.customize' | translate }}</button>
+              }
+            }
+            @if (model.own) {
+              <button mat-icon-button type="button" [disabled]="isFirstOwn(model)" (click)="moveAgreement(model, -1)"
+                      matTooltip="{{ 'legal-documents.move-up' | translate }}">
+                <mat-icon>arrow_upward</mat-icon>
+              </button>
+              <button mat-icon-button type="button" [disabled]="isLastOwn(model)" (click)="moveAgreement(model, 1)"
+                      matTooltip="{{ 'legal-documents.move-down' | translate }}">
+                <mat-icon>arrow_downward</mat-icon>
+              </button>
+              <button mat-icon-button type="button" (click)="removeAgreement(model)"
+                      matTooltip="{{ 'legal-documents.delete-agreement' | translate }}">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </ng-template>
+  </mat-expansion-panel>
+</ng-template>

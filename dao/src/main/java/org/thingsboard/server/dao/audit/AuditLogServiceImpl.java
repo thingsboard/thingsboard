@@ -29,6 +29,8 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.kv.AttributeKvEntry;
 import org.thingsboard.server.common.data.kv.TsKvEntry;
+import org.thingsboard.server.common.data.legal.LegalConsentChannel;
+import org.thingsboard.server.common.data.legal.ResolvedLegalDocument;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.common.data.relation.EntityRelation;
@@ -367,6 +369,27 @@ public class AuditLogServiceImpl implements AuditLogService {
             case SMS_SENT:
                 String number = extractParameter(String.class, 0, additionalInfo);
                 actionData.put("recipientNumber", number);
+                break;
+            case LEGAL_DOCUMENTS_ACCEPTED:
+            case LEGAL_DOCUMENTS_DECLINED:
+                @SuppressWarnings("unchecked")
+                List<ResolvedLegalDocument> documents = extractParameter(List.class, 0, additionalInfo);
+                ArrayNode documentsNode = actionData.putArray("documents");
+                if (documents != null) {
+                    for (ResolvedLegalDocument document : documents) {
+                        ObjectNode documentNode = documentsNode.addObject()
+                                .put("key", document.getKey())
+                                .put("source", document.getSource())
+                                .put("revision", document.getRevision());
+                        if (document.getTitle() != null) {
+                            documentNode.put("title", document.getTitle());
+                        }
+                    }
+                }
+                LegalConsentChannel channel = extractParameter(LegalConsentChannel.class, 1, additionalInfo);
+                if (channel != null) {
+                    actionData.put("channel", channel.name());
+                }
                 break;
         }
         return actionData;

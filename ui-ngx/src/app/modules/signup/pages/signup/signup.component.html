@@ -101,7 +101,17 @@
               <ngx-recaptcha2 #recaptcha formControlName="recaptchaResponse" [useGlobalDomain]="true" [siteKey]="signupParams?.captcha?.siteKey"></ngx-recaptcha2>
             </div>
           }
-          @if(signupParams.showPrivacyPolicy && signupParams.showTermsOfUse) {
+          @for (document of legalDocuments; track document.key) {
+            <mat-checkbox class="tb-accept"
+              [(ngModel)]="acceptedLegalDocuments[document.key]"
+              [ngModelOptions]="{standalone: true}">
+              <div class="label ml-1">
+                <span class="text">{{ 'signup.accept' | translate}}&thinsp;</span>
+                <span class="read" (click)="openLegalDocument($event, document)">{{ legalDocumentTitle(document) }}</span>
+              </div>
+            </mat-checkbox>
+          }
+          @if(showLegacyPrivacyPolicy && showLegacyTermsOfUse) {
             <mat-checkbox class="tb-accept"
               [(ngModel)]="acceptAll"
               [ngModelOptions]="{standalone: true}">
@@ -112,7 +122,7 @@
                 <span class="read" (click)="openTermsOfUse($event)" translate>signup.terms-of-use</span>
               </div>
             </mat-checkbox>
-          } @else if (signupParams.showPrivacyPolicy) {
+          } @else if (showLegacyPrivacyPolicy) {
             <mat-checkbox class="tb-accept"
               [(ngModel)]="acceptPrivacyPolicy"
               [ngModelOptions]="{standalone: true}">
@@ -121,8 +131,8 @@
                 <span class="read" (click)="openPrivacyPolicy($event)" translate>signup.privacy-policy</span>
               </div>
             </mat-checkbox>
-          } @else if (signupParams.showTermsOfUse) {
-            @if (signupParams.showTermsOfUse) {
+          } @else if (showLegacyTermsOfUse) {
+            @if (showLegacyTermsOfUse) {
               <mat-checkbox class="tb-accept"
                 [(ngModel)]="acceptTermsOfUse"
                 [ngModelOptions]="{standalone: true}">

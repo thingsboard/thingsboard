@@ -1,0 +1,48 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="tb-legal-acceptance-content mat-app-background tb-dark flex flex-row items-center justify-center"
+     [class.dark-foreground]="wl.loginDarkForeground$ | async"
+     style="width: 100%;"
+     [style.background-color]="wl.loginPageBackgroundColor$ | async">
+  <mat-card appearance="raised" class="tb-legal-acceptance-card flex-initial">
+    <mat-card-header>
+      <mat-card-title class="mat-headline-5">
+        {{ 'legal-documents.review-and-accept' | translate }}
+      </mat-card-title>
+    </mat-card-header>
+    @if (isLoading$ | async) {
+      <mat-progress-bar color="warn" mode="indeterminate"></mat-progress-bar>
+    } @else {
+      <div style="height: 4px;"></div>
+    }
+    @if (loaded) {
+      <mat-card-content>
+        <fieldset class="flex flex-col gap-4" [disabled]="isLoading$ | async">
+          <p class="mat-body">
+            {{ (appTitle ? 'legal-documents.review-and-accept-text' : 'legal-documents.review-and-accept-text-no-title') | translate: {appTitle} }}
+          </p>
+          <div class="flex flex-col gap-2">
+            @for (document of documents; track document.key) {
+              <mat-checkbox [(ngModel)]="accepted[document.key]">
+                <span>{{ 'legal-documents.i-accept' | translate }}&thinsp;</span>
+                <a href="#" class="tb-legal-document-link" (click)="openDocument($event, document)">{{ title(document) }}</a>
+              </mat-checkbox>
+            }
+          </div>
+          <div class="flex flex-row items-center justify-end gap-2 xs:flex-col-reverse xs:items-stretch">
+            <button mat-button type="button" (click)="decline()">
+              {{ 'legal-documents.decline-and-sign-out' | translate }}
+            </button>
+            <button mat-raised-button color="primary" type="button" [disabled]="!allAccepted" (click)="accept()">
+              {{ 'legal-documents.accept-and-continue' | translate }}
+            </button>
+          </div>
+        </fieldset>
+      </mat-card-content>
+    }
+  </mat-card>
+</div>

@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+@import '../../../../../scss/constants';
+
+:host {
+  display: flex;
+  flex: 1 1 0;
+
+  .tb-legal-acceptance-content {
+    background-color: #eee;
+    --mat-card-elevated-container-elevation: none;
+
+    .tb-legal-acceptance-card {
+      padding: 48px;
+
+      @media #{$mat-gt-xs} {
+        width: 560px !important;
+      }
+
+      @media #{$mat-xs} {
+        padding: 24px 16px;
+      }
+
+      .mat-mdc-card-title {
+        font: 400 28px / 36px Roboto, "Helvetica Neue", sans-serif;
+      }
+
+      .mat-mdc-card-content {
+        margin-top: 24px;
+      }
+
+      fieldset {
+        border: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .mat-body {
+        margin: 0;
+      }
+
+      .tb-legal-document-link {
+        font-weight: 500;
+      }
+    }
+  }
+}

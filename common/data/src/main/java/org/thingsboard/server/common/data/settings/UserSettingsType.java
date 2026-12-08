@@ -13,7 +13,8 @@ public enum UserSettingsType {
     DASHBOARDS,
     GETTING_STARTED,
     NOTIFICATIONS,
-    MOBILE(true);
+    MOBILE(true),
+    LEGAL_CONSENT(true);
 
     @Getter
     private final boolean reserved;

@@ -150,7 +150,8 @@ public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
         } else {
             baseUrl += "/?";
         }
-        return baseUrl + "accessToken=" + tokenPair.getToken() + "&refreshToken=" + tokenPair.getRefreshToken();
+        String url = baseUrl + "accessToken=" + tokenPair.getToken();
+        return tokenPair.getRefreshToken() != null ? url + "&refreshToken=" + tokenPair.getRefreshToken() : url;
     }
 
 }

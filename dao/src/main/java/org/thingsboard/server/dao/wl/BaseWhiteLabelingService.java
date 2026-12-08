@@ -391,7 +391,7 @@ public class BaseWhiteLabelingService extends AbstractCachedService<WhiteLabelin
                 }
             } else {
                 if (isCustomerWhiteLabelingAllowed(customer.getTenantId())) {
-                    JsonNode allowWhiteLabelJsonNode = customer.getAdditionalInfo().get(ALLOW_WHITE_LABELING);
+                    JsonNode allowWhiteLabelJsonNode = customer.getAdditionalInfo() != null ? customer.getAdditionalInfo().get(ALLOW_WHITE_LABELING) : null;
                     if (allowWhiteLabelJsonNode == null) {
                         return true;
                     } else {
@@ -539,6 +539,11 @@ public class BaseWhiteLabelingService extends AbstractCachedService<WhiteLabelin
     }
 
     @Override
+    public WhiteLabeling saveWhiteLabeling(TenantId tenantId, WhiteLabeling whiteLabeling) {
+        return doSaveWhiteLabelingSettings(tenantId, whiteLabeling);
+    }
+
+    @Override
     public WhiteLabeling findByEntityId(TenantId tenantId, CustomerId customerId, WhiteLabelingType type) {
         WhiteLabelingCompositeKey key = new WhiteLabelingCompositeKey(tenantId, customerId, type);
         log.trace("Executing findById for key [{}] ", key);
@@ -645,6 +650,9 @@ public class BaseWhiteLabelingService extends AbstractCachedService<WhiteLabelin
             if (whiteLabeling.getDomainId() != null) {
                 Domain domain = domainService.findDomainById(tenantId, whiteLabeling.getDomainId());
                 publishEvictEvent(new WhiteLabelingEvictEvent(forTypeAndDomain(type, domain.getName())));
+            }
+            if (type == WhiteLabelingType.LEGAL_DOCUMENTS || type == WhiteLabelingType.LEGAL_DOCUMENTS_TEXT) {
+                return;
             }
             EdgeEventType edgeEventType = type.equals(LOGIN) ? EdgeEventType.LOGIN_WHITE_LABELING : EdgeEventType.WHITE_LABELING;
             eventPublisher.publishEvent(ActionEntityEvent.builder().tenantId(tenantId).entityId(getEntityIdForEvent(tenantId, customerId))

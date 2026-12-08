@@ -22,7 +22,9 @@ import { UnitService } from '@core/services/unit.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
+import { LegalDocumentsService } from '@core/http/legal-documents.service';
+import { LegalDocumentInfo } from '@shared/models/legal-documents.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -40,6 +42,8 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
   UnitSystems = UnitSystems;
   authState = getCurrentAuthState(this.store);
   readonly = !this.userPermissionsService.hasGenericPermission(Resource.PROFILE, Operation.WRITE);
+  legalDocuments: LegalDocumentInfo[] = [];
+  legalDocumentTextLoader = (key: string) => this.legalDocumentsService.getUserLegalDocument(key).pipe(map(info => info.text));
 
   constructor(protected store: Store<AppState>,
               private route: ActivatedRoute,
@@ -49,6 +53,7 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
               private fb: UntypedFormBuilder,
               private userPermissionsService: UserPermissionsService,
               private aiAssistantPanelService: AiAssistantPanelService,
+              private legalDocumentsService: LegalDocumentsService,
             ) {
     super(store);
     this.aiAssistantPanelService.customizationReload$('PROFILE', () => !this.profile?.dirty).pipe(
@@ -61,6 +66,17 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
     this.buildProfileForm();
     this.languageList = this.route.snapshot.data.locales;
     this.userLoaded(this.route.snapshot.data.user);
+    this.loadLegalDocuments();
+  }
+
+  private loadLegalDocuments() {
+    const authUser = this.authState.authUser;
+    if (authUser.authority === Authority.SYS_ADMIN || authUser.isPublic || authUser.impersonatedBy) {
+      return;
+    }
+    this.legalDocumentsService.getUserLegalDocuments({ignoreLoading: true, ignoreErrors: true}).subscribe(
+      info => this.legalDocuments = info.active ? info.documents : []
+    );
   }
 
   private buildProfileForm() {

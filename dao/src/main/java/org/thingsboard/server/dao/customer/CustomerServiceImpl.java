@@ -314,6 +314,8 @@ public class CustomerServiceImpl extends AbstractCachedEntityService<CustomerCac
         }
         whiteLabelingService.deleteWhiteLabeling(tenantId, customerId, WhiteLabelingType.LOGIN);
         whiteLabelingService.deleteWhiteLabeling(tenantId, customerId, WhiteLabelingType.GENERAL);
+        whiteLabelingService.deleteWhiteLabeling(tenantId, customerId, WhiteLabelingType.LEGAL_DOCUMENTS);
+        whiteLabelingService.deleteWhiteLabeling(tenantId, customerId, WhiteLabelingType.LEGAL_DOCUMENTS_TEXT);
         domainService.deleteDomainsByTenantIdAndCustomerId(tenantId, customerId);
         dashboardService.deleteDashboardsByTenantIdAndCustomerId(customer.getTenantId(), customerId);
         entityViewService.deleteEntityViewsByTenantIdAndCustomerId(customer.getTenantId(), customerId);

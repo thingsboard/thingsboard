@@ -184,6 +184,16 @@ public enum ActionType {
      */
     LOCKOUT,
     /**
+     * User accepted legal documents (Terms of Use, Privacy Policy, additional agreements). Does not push to rule engine.
+     * Audit log payload: accepted documents (key, source, revision) and the channel.
+     */
+    LEGAL_DOCUMENTS_ACCEPTED,
+    /**
+     * User declined pending legal documents and was logged out. Does not push to rule engine.
+     * Audit log payload: pending documents (key, source, revision).
+     */
+    LEGAL_DOCUMENTS_DECLINED,
+    /**
      * Entity assigned from another tenant (incoming side of cross-tenant transfer).
      * Pushes {@link TbMsgType#ENTITY_ASSIGNED_FROM_TENANT} to rule engine.
      * Rule engine msg metadata includes {@code assignedFromTenantId} and {@code assignedFromTenantName}.

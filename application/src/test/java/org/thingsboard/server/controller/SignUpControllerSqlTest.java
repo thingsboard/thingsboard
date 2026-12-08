@@ -46,7 +46,15 @@ import org.thingsboard.server.common.data.permission.GroupPermission;
 import org.thingsboard.server.common.data.permission.GroupPermissionInfo;
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.role.RoleType;
+import org.thingsboard.server.common.data.legal.AcceptedLegalDocument;
+import org.thingsboard.server.common.data.legal.LegalConsentChannel;
+import org.thingsboard.server.common.data.legal.LegalConsentEntry;
+import org.thingsboard.server.common.data.legal.LegalDocumentInfo;
+import org.thingsboard.server.common.data.legal.LegalDocumentUpdate;
+import org.thingsboard.server.common.data.legal.LegalDocumentsInfo;
+import org.thingsboard.server.common.data.legal.LegalDocumentsUpdateRequest;
 import org.thingsboard.server.common.data.security.Authority;
+import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.selfregistration.DefaultDashboardParams;
 import org.thingsboard.server.common.data.selfregistration.HomeDashboardParams;
@@ -66,6 +74,8 @@ import org.thingsboard.server.dao.menu.CustomMenuDao;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
 import org.thingsboard.server.dao.tenant.TenantService;
+import org.thingsboard.server.dao.legal.LegalConsentService;
+import org.thingsboard.server.dao.legal.LegalDocumentsService;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.entitiy.TbLogEntityActionService;
@@ -92,6 +102,8 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.PRIVACY_POLICY;
+import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.TERMS_OF_USE;
 
 @DaoSqlTest
 public class SignUpControllerSqlTest extends AbstractControllerTest {
@@ -139,6 +151,12 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
     @Autowired
     private GroupPermissionService groupPermissionService;
 
+    @Autowired
+    private LegalDocumentsService legalDocumentsService;
+
+    @Autowired
+    private LegalConsentService legalConsentService;
+
     @Before
     public void beforeTest() throws Exception {
         loginTenantAdmin();
@@ -160,6 +178,7 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
 
     @After
     public void afterTest() throws Exception {
+        legalDocumentsService.deleteSettings(TenantId.SYS_TENANT_ID, null);
         loginSysAdmin();
         whiteLabelingService.deleteAllTenantWhiteLabeling(tenantId);
 
@@ -305,6 +324,62 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
 
         int statusWithoutPlatform = doGet("/api/noauth/login?pkgName=" + mobilePkgName).andReturn().getResponse().getStatus();
         assertThat(statusWithoutPlatform).isNotEqualTo(HttpStatus.PERMANENT_REDIRECT.value());
+
+        removeCreatedUser(userService.findUserById(tenantId, user.getId()));
+    }
+
+    @Test
+    public void testSignUpRequiresLegalDocumentsAcceptance() throws Exception {
+        createWebSelfRegistrationSettings();
+        enableSystemLegalDocuments();
+
+        LegalDocumentsInfo documents = doGet("/api/noauth/selfRegistration/legalDocuments", LegalDocumentsInfo.class);
+        assertThat(documents.isActive()).isTrue();
+        assertThat(documents.getDocuments()).extracting("key").containsExactly(TERMS_OF_USE, PRIVACY_POLICY);
+        assertThat(documents.getDocuments()).extracting("source").containsOnlyNulls();
+        LegalDocumentInfo terms = doGet("/api/noauth/selfRegistration/legalDocuments/" + TERMS_OF_USE, LegalDocumentInfo.class);
+        assertThat(terms.getText()).contains("platform terms").doesNotContain("${appTitle}");
+
+        SignUpRequest signUpRequest = createWebSignUpRequest(CUSTOMER_TEST_EMAIL);
+        doPost("/api/noauth/signup", signUpRequest).andExpect(status().isBadRequest());
+        signUpRequest.setAcceptedLegalDocuments(documents.getDocuments().stream()
+                .map(document -> new AcceptedLegalDocument(document.getKey(), null, document.getRevision() + 1, document.getHash())).toList());
+        doPost("/api/noauth/signup", signUpRequest).andExpect(status().isConflict());
+        assertThat(userService.findUserByEmail(tenantId, CUSTOMER_TEST_EMAIL)).isNull();
+
+        signUpRequest.setAcceptedLegalDocuments(documents.getDocuments().stream()
+                .map(document -> new AcceptedLegalDocument(document.getKey(), null, document.getRevision(), document.getHash())).toList());
+        doSignUp(signUpRequest);
+
+        User user = userService.findUserByEmail(tenantId, CUSTOMER_TEST_EMAIL);
+        Map<String, LegalConsentEntry> consent = legalConsentService.findConsent(tenantId, user.getId());
+        assertThat(consent).containsOnlyKeys(TERMS_OF_USE, PRIVACY_POLICY);
+        assertThat(consent.values()).allSatisfy(entry -> assertThat(entry.getCurrent().getChannel()).isEqualTo(LegalConsentChannel.SIGNUP));
+
+        String activateToken = userService.findUserCredentialsByUserId(tenantId, user.getId()).getActivateToken();
+        JwtPair tokenPair = doPost("/api/noauth/activateByEmailCode", JwtPair.class, "emailCode", activateToken);
+        assertThat(tokenPair.getScope()).isNull();
+        assertThat(tokenPair.getRefreshToken()).isNotNull();
+
+        removeCreatedUser(userService.findUserById(tenantId, user.getId()));
+    }
+
+    @Test
+    public void testMobileSignUpWithoutLegalDocumentsAcceptsThemOnActivation() throws Exception {
+        String appSecret = StringUtils.randomAlphanumeric(24);
+        String mobilePkgName = "my.test.android.legal." + RandomStringUtils.randomAlphabetic(6).toLowerCase();
+        createMobileSelfRegistrationSettings(mobilePkgName, appSecret, PlatformType.ANDROID, createDashboard(), createDashboard());
+        enableSystemLegalDocuments();
+
+        doSignUp(createMobileSignUpRequest(CUSTOMER_TEST_EMAIL, mobilePkgName, appSecret, PlatformType.ANDROID));
+        User user = userService.findUserByEmail(tenantId, CUSTOMER_TEST_EMAIL);
+        assertThat(legalConsentService.findConsent(tenantId, user.getId())).isEmpty();
+
+        String activateToken = userService.findUserCredentialsByUserId(tenantId, user.getId()).getActivateToken();
+        JwtPair tokenPair = doPost("/api/noauth/activateByEmailCode", JwtPair.class,
+                "emailCode", activateToken, "pkgName", mobilePkgName, "platform", PlatformType.ANDROID.name());
+        assertThat(tokenPair.getScope()).isEqualTo(Authority.LEGAL_ACCEPTANCE_TOKEN);
+        assertThat(tokenPair.getRefreshToken()).isNull();
 
         removeCreatedUser(userService.findUserById(tenantId, user.getId()));
     }
@@ -682,6 +757,21 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
         updatedSettings.setJsonValue(jsonValue);
         adminSettingsService.saveAdminSettings(TenantId.SYS_TENANT_ID, updatedSettings);
         return generalSettings;
+    }
+
+    private void enableSystemLegalDocuments() {
+        LegalDocumentsUpdateRequest request = new LegalDocumentsUpdateRequest();
+        request.setEnabled(true);
+        request.setDocuments(List.of(legalDocument(TERMS_OF_USE, "<p>${appTitle} platform terms</p>"),
+                legalDocument(PRIVACY_POLICY, "<p>${appTitle} platform privacy</p>")));
+        legalDocumentsService.saveSettings(TenantId.SYS_TENANT_ID, null, request, null);
+    }
+
+    private static LegalDocumentUpdate legalDocument(String key, String text) {
+        LegalDocumentUpdate document = new LegalDocumentUpdate();
+        document.setKey(key);
+        document.setText(text);
+        return document;
     }
 
     private void createWebSelfRegistrationSettings() {

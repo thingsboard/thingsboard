@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+:host {
+  .tb-legal-level-hint {
+    font-size: 14px;
+    line-height: 20px;
+    color: rgba(0, 0, 0, 0.76);
+  }
+
+  .tb-legal-hint {
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  .tb-legal-section-title {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .tb-legal-document-panel {
+    .mat-expansion-panel-header-description {
+      flex-grow: 0;
+    }
+  }
+
+  .tb-legal-chip {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    background-color: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.76);
+
+    &.tb-legal-chip-warn {
+      background-color: rgba(209, 39, 48, 0.08);
+      color: #d12730;
+    }
+  }
+
+  .tb-legal-revision {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .tb-legal-scope {
+    min-width: 280px;
+  }
+
+  .tb-legal-editor {
+    min-height: 360px;
+  }
+}

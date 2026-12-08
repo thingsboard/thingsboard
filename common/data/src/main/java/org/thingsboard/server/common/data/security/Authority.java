@@ -10,7 +10,8 @@ public enum Authority {
 
     REFRESH_TOKEN(10),
     PRE_VERIFICATION_TOKEN(11),
-    MFA_CONFIGURATION_TOKEN(12);
+    MFA_CONFIGURATION_TOKEN(12),
+    LEGAL_ACCEPTANCE_TOKEN(13);
 
     private int code;
 
