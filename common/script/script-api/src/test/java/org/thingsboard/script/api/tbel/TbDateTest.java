@@ -13,6 +13,9 @@ import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mvel2.ConversionException;
 import org.thingsboard.common.util.JacksonUtil;
 
@@ -1028,5 +1031,146 @@ class TbDateTest {
 
         d.addNanos(-1000000);
         testResultChangeDateTime(d);
+    }
+
+    /**
+     * 1) Dates without time (with and without pattern) must resolve to local midnight consistently
+     * in both new TbDate() and TbDate.parse(), instead of failing due to missing InstantSeconds.
+     */
+    @ParameterizedTest
+    @CsvSource(value = {
+            "2024-01-15, NULL",
+            "2024-01-15, yyyy-MM-dd",
+            "15/01/2024, dd/MM/yyyy"
+    }, nullValues = "NULL")
+    void shouldParseDateWithoutTimeConsistently(String dateStr, String pattern) {
+        TbDate date = (pattern == null) ? new TbDate(dateStr) : new TbDate(dateStr, pattern);
+        long parsed = (pattern == null) ? TbDate.parse(dateStr) : TbDate.parse(dateStr, pattern);
+
+        Assertions.assertEquals(date.getTime(), parsed);
+        Assertions.assertEquals(0, date.getHours());
+        Assertions.assertEquals(0, date.getMinutes());
+        Assertions.assertEquals(0, date.getSeconds());
+        Assertions.assertEquals(0, date.getMilliseconds());
+    }
+
+    /**
+     * 2) TbDate.parse(String) must accept all formats supported by new TbDate(String),
+     * including RFC 1123 dates and ISO timestamps with more than 3 fractional second digits.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Mon, 15 Jan 2024 14:30:00 GMT",
+            "2024-01-15T14:30:00.123456Z"
+    })
+    void shouldParseRfc1123AndHighPrecisionIsoConsistently(String dateStr) {
+        TbDate date = new TbDate(dateStr);
+        long parsed = TbDate.parse(dateStr);
+
+        Assertions.assertEquals(date.getTime(), parsed);
+    }
+
+    /**
+     * ISO-8601 allows 24:00:00 as end-of-day midnight rollover to 00:00:00 of the next day.
+     */
+    @Test
+    void shouldAcceptIsoMidnight24HourConsistently() {
+        String endOfDay = "2024-01-15T24:00:00Z";
+        String nextDayStart = "2024-01-16T00:00:00Z";
+
+        TbDate date = new TbDate(endOfDay);
+        long parsed = TbDate.parse(endOfDay);
+        long expected = new TbDate(nextDayStart).getTime();
+
+        Assertions.assertEquals(expected, date.getTime());
+        Assertions.assertEquals(expected, parsed);
+    }
+
+    /**
+     * Boundary valid calendar dates and time limits must be parsed consistently
+     * by both new TbDate() and TbDate.parse():
+     * - Leap year Feb 29 (2024-02-29) and non-leap year Feb 28 (2023-02-28)
+     * - Month-end day limits for 30-day (Apr 30) and 31-day (Jan 31) months
+     * - Maximum valid time precision up to 9 fractional digits (23:59:59.999999999Z, truncated to milliseconds)
+     * - ISO-8601 end-of-day midnight notation (24:00:00Z) rolling over to 00:00:00Z of the next day
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "2024-02-29, 2024-02-29", // leap year
+            "2023-02-28, 2023-02-28", // non-leap year
+            "2024-04-30, 2024-04-30", // 30-day month boundary
+            "2024-01-31, 2024-01-31", // 31-day month boundary
+            "2024-12-31T23:59:59.999999999Z, 2024-12-31T23:59:59.999Z", // max valid nanosecond time boundary
+            "2024-01-15T24:00:00Z, 2024-01-16T00:00:00Z" // ISO-8601 24:00 end-of-day rollover
+    })
+    void shouldAcceptBoundaryValidDatesConsistently(String inputDate, String expectedDate) {
+        TbDate date = new TbDate(inputDate);
+        long parsed = TbDate.parse(inputDate);
+        long expected = new TbDate(expectedDate).getTime();
+
+        Assertions.assertEquals(expected, date.getTime());
+        Assertions.assertEquals(expected, parsed);
+    }
+
+    /**
+     * 3) Invalid calendar dates and time components (month, day, leap year, hours, minutes, seconds, millis)
+     * must be strictly rejected: TbDate.parse() returns -1 and new TbDate() throws ConversionException.
+     */
+    @ParameterizedTest
+    @CsvSource(value = {
+            // Without pattern (ISO)
+            "2024-02-31, NULL", // leap year
+            "2023-02-29, NULL", // non-leap year
+            "2024-04-31, NULL", // April has 30 days
+            "2024-13-01, NULL", // month > 12
+            "2024-00-10, NULL", // month 0
+            "2024-01-00, NULL", // day 0
+            "2024-01-15T25:00:00Z, NULL", // hour 25
+            "2024-01-15T12:60:00Z, NULL", // minute 60
+            "2024-01-15T12:00:60Z, NULL", // second 60
+            "2024-01-15T12:00:00.0123456789Z, NULL", // > 9 fractional second digits (exceeds nanosecond precision)
+
+            // With pattern
+            "2024-02-31, yyyy-MM-dd",
+            "2023-02-29, yyyy-MM-dd",
+            "2024-04-31, yyyy-MM-dd",
+            "2024-13-45, yyyy-MM-dd",
+            "2024-02-31 10:00, yyyy-MM-dd HH:mm",
+            "2024-01-15 25:00:00, yyyy-MM-dd HH:mm:ss",
+            "2024-01-15 12:60:00, yyyy-MM-dd HH:mm:ss",
+            "2024-01-15 12:00:60, yyyy-MM-dd HH:mm:ss",
+            "2024-01-15 12:00:00.1000, yyyy-MM-dd HH:mm:ss.SSS"
+    }, nullValues = "NULL")
+    void shouldRejectInvalidDatesAndTimesConsistently(String invalidDate, String pattern) {
+        long parsed = (pattern == null) ? TbDate.parse(invalidDate) : TbDate.parse(invalidDate, pattern);
+        Assertions.assertEquals(-1L, parsed);
+
+        ConversionException ex = Assertions.assertThrows(ConversionException.class, () -> {
+            if (pattern == null) {
+                new TbDate(invalidDate);
+            } else {
+                new TbDate(invalidDate, pattern);
+            }
+        });
+        Assertions.assertTrue(ex.getMessage().contains("Cannot parse value [" + invalidDate + "] as instant:"));
+    }
+
+    /**
+     * Numeric constructors must strictly reject out-of-range date and time components
+     * by throwing DateTimeException instead of rolling over.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "2024, 2, 31, 0, 0, 0, 0",    // Feb 31
+            "2023, 2, 29, 0, 0, 0, 0",    // Feb 29 on non-leap year
+            "2024, 13, 1, 0, 0, 0, 0",    // month 13
+            "2024, 1, 15, 24, 0, 0, 0",   // hour 24
+            "2024, 1, 15, 12, 60, 0, 0",  // minute 60
+            "2024, 1, 15, 12, 0, 60, 0",  // second 60
+            "2024, 1, 15, 12, 0, 0, 1000" // 1000 ms
+    })
+    void shouldRejectInvalidNumericDateComponents(int year, int month, int day, int hrs, int min, int sec, int ms) {
+        Assertions.assertThrows(java.time.DateTimeException.class,
+                () -> new TbDate(year, month, day, hrs, min, sec, ms));
     }
 }
