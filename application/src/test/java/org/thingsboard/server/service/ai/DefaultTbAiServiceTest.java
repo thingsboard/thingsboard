@@ -20,6 +20,7 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
+import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.ai.common.data.usage.Resource;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
@@ -37,6 +38,7 @@ import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
+import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
@@ -60,6 +62,7 @@ import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
@@ -512,7 +515,8 @@ class DefaultTbAiServiceTest {
 
     private DefaultTbAiService newService(boolean enabled, Optional<TbAiTokenProvider> tokenProvider) {
         return new DefaultTbAiService(apiUsageStateService, apiUsageReportClient, tokenProvider,
-                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations);
+                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations,
+                mock(TbAiDictationClient.class), mock(ProjectInfo.class));
     }
 
     @Test

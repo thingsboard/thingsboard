@@ -30,6 +30,13 @@ import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dia
 import { DomSanitizer } from '@angular/platform-browser';
 import { guid } from '@core/utils';
 import { AiSlashService } from '@core/services/ai-slash.service';
+import { AI_DICTATION_MOD, AiDictationService } from '@core/services/ai-dictation.service';
+import { aiMicConstraints, AiDictationFailure, AiDictationMeter, AiDictationRun } from '@core/services/ai-dictation-run';
+import { MatMenuTrigger } from '@angular/material/menu';
+import { Store } from '@ngrx/store';
+import { AppState } from '@core/core.state';
+import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiToast } from '@home/components/ai/ai-toast.models';
 import { AiResourceService } from '@core/http/ai-resource.service';
 import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
 import {
@@ -58,6 +65,42 @@ interface PendingAttachment {
 }
 
 const FLY_DURATION = 520;
+const QUIET_MS = 10000;
+const HOLD_MS = 400;
+const HOLD_LIVE_MS = 2500;
+const HIDDEN_STOP_MS = 1000;
+const ESC_GAP = 500;
+const SAID_MS = 450;
+const EQ_STEP_MS = 80;
+const MIC_KEY = 'tb-ai-microphone';
+
+const follower = () => {
+  let value = 0;
+  let at = 0;
+  return (x: number): number => {
+    const now = performance.now();
+    const k = 1 - Math.pow(1 - (x > value ? 0.5 : 0.12), Math.min(6, at ? (now - at) / 16.7 : 1));
+    at = now;
+    value += (x - value) * k;
+    return value;
+  };
+};
+
+export type AiMicState = 'idle' | 'wait' | 'on' | 'quiet' | 'blocked';
+
+interface DictationBase {
+  before: string;
+  after: string;
+  orig: string;
+}
+
+const MIC_WHY: Partial<Record<AiDictationFailure, string>> = {
+  'not-allowed': 'ai-assistant.dictation.why-not-allowed',
+  'audio-capture': 'ai-assistant.dictation.why-no-microphone',
+  'busy': 'ai-assistant.dictation.why-busy',
+  'network': 'ai-assistant.dictation.why-network',
+  'no-credits': 'ai-assistant.dictation.why-no-credits'
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,6 +119,58 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private dictation = inject(AiDictationService);
+  private store = inject<Store<AppState>>(Store);
+
+  readonly micKey = [AI_DICTATION_MOD, 'Shift', 'Space'];
+  readonly meterDots = Array.from({length: 24});
+  readonly micEnabled = this.dictation.enabled;
+  micState = signal<AiMicState>('idle');
+  micHeld = signal(false);
+  micWhy = signal('');
+  micDevices = signal<Array<{deviceId: string; label: string}>>([]);
+  micNamed = signal(true);
+  micDeviceName = signal('');
+  micLive = signal('');
+  listening = computed(() => this.micState() === 'on' || this.micState() === 'wait');
+
+  @ViewChild('micMenuTrigger') micMenuTrigger: MatMenuTrigger;
+  micMenuOpen = signal(false);
+  @ViewChild('mic') micButton: ElementRef<HTMLButtonElement>;
+
+  private run: AiDictationRun | null = null;
+  private base: DictationBase | null = null;
+  private placed = '';
+  private caret = 0;
+  private committing = false;
+  private quietTimer: ReturnType<typeof setTimeout> | undefined;
+  private heldTimer: ReturnType<typeof setTimeout> | undefined;
+  private pressAt = 0;
+  private pressed = false;
+  private clickFromPress = false;
+  private pressTouch = false;
+  private escAt = 0;
+  private deviceId: string | null = this.storedDevice();
+  private frame = 0;
+  private meterFrame = 0;
+  private meterStream: MediaStream | null = null;
+  private meterContext: AudioContext | null = null;
+  private eqAt = 0;
+  private saidRuns: Array<{a: number; b: number; t: number}> = [];
+  private removeDictation: () => void;
+  private readonly handle = {stop: () => this.stopDictation()};
+  private hiddenTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly onVisibility = () => {
+    clearTimeout(this.hiddenTimer);
+    if (document.hidden && this.listening()) {
+      this.hiddenTimer = setTimeout(() => {
+        if (document.hidden && this.listening()) {
+          this.stopDictation();
+        }
+      }, HIDDEN_STOP_MS);
+    }
+  };
+  private readonly onSelection = () => this.caretMoved();
 
   @Input() placeholder = '';
 
@@ -166,6 +261,19 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   private flyTimer: ReturnType<typeof setTimeout>;
   private destroyed = false;
 
+  micPlaceholder(): string | null {
+    switch (this.micState()) {
+      case 'wait':
+        return this.translate.instant('ai-assistant.dictation.waiting-placeholder');
+      case 'on':
+        return this.translate.instant(this.micHeld() ? 'ai-assistant.dictation.held-placeholder' : 'ai-assistant.dictation.listening-placeholder');
+      case 'quiet':
+        return this.translate.instant('ai-assistant.dictation.nothing-heard');
+      default:
+        return null;
+    }
+  }
+
   get canSend(): boolean {
     const ready = this.attachments().some(attachment => attachment.status === 'ready');
     return !this.blocked && (!this.loading || this.sendWhileWorking) && !this.uploading() && (!!this.message.value?.trim() || ready || !!this.quote);
@@ -196,11 +304,40 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (!this.dropTarget) {
       this.listenForDrops(this.host.nativeElement);
     }
+    this.dictation.getInfo().pipe(take(1)).subscribe();
+    this.removeDictation = this.dictation.addComposer({
+      element: () => this.host.nativeElement.querySelector('.composer-field') as HTMLElement,
+      hasFocus: () => this.host.nativeElement.contains(document.activeElement),
+      toggle: () => this.toggleDictation()
+    });
+    const field = this.textarea?.nativeElement;
+    if (field) {
+      ['keyup', 'pointerup', 'select'].forEach(type => this.unlistenField.push(this.renderer.listen(field, type, () => this.caretMoved())));
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(() => this.placeMirror());
+        observer.observe(field);
+        this.unlistenField.push(() => observer.disconnect());
+      }
+      this.unlistenField.push(this.renderer.listen(field, 'scroll', () => {
+        this.edge();
+        this.syncMirrorScroll();
+      }));
+    }
+    document.addEventListener('visibilitychange', this.onVisibility);
     setTimeout(() => this.resize());
   }
 
+  private unlistenField: Array<() => void> = [];
+
   ngOnDestroy(): void {
     this.removeSlash?.();
+    this.removeDictation?.();
+    this.unlistenField.forEach(unlisten => unlisten());
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    clearTimeout(this.hiddenTimer);
+    this.abortDictation();
+    this.stopMeter();
+    clearTimeout(this.heldTimer);
     this.destroyed = true;
     clearTimeout(this.flyTimer);
     this.stopListening();
@@ -217,14 +354,28 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Tab' && !event.shiftKey && this.suggestion && !this.message.value) {
+    if (this.micState() === 'quiet') {
+      this.micState.set('idle');
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === 'Tab' && !event.shiftKey && this.suggestion && !this.message.value && !this.listening()) {
       event.preventDefault();
       this.setValue(this.suggestion);
       return;
     }
+    if (event.key === 'Escape' && this.listening()) {
+      event.preventDefault();
+      this.stopDictation();
+      return;
+    }
     if (event.key === 'Escape' && this.working) {
       event.preventDefault();
-      this.stop();
+      if (!event.repeat && performance.now() - this.escAt > ESC_GAP) {
+        this.stop();
+      }
       return;
     }
     if (event.key === 'Escape' && this.slim) {
@@ -240,10 +391,16 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   onInput(): void {
     this.hasText.set(!!this.message.value);
+    if (!this.committing && this.listening() && this.base && this.textarea?.nativeElement.value !== this.placed) {
+      this.abortDictation();
+    } else if (this.micState() === 'quiet') {
+      this.micState.set('idle');
+    }
     this.resize();
   }
 
   send(): void {
+    this.abortDictation();
     const msg = this.message.value?.trim() ?? '';
     const ready = this.attachments().filter(attachment => attachment.status === 'ready');
     if ((this.loading && !this.sendWhileWorking) || this.uploading() || (!msg && !ready.length && !this.quote)) {
@@ -287,6 +444,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   setValue(value: string, showStart = false): void {
+    this.abortDictation();
+    this.endSaid();
     this.message.setValue(value);
     this.hasText.set(!!value);
     setTimeout(() => {
@@ -449,13 +608,737 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     }
     if (!field.value) {
       field.style.height = '';
+      this.edge();
       this.fitGhost();
       return;
     }
     const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
+    this.edge();
     this.fitGhost();
+  }
+
+  private edge(): void {
+    const field = this.textarea?.nativeElement;
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    if (!field || !composer) {
+      return;
+    }
+    const more = field.scrollHeight > field.clientHeight + 1;
+    composer.classList.toggle('scrolls', more);
+    composer.dataset.at = !more ? '' : field.scrollTop <= 1 ? 'top'
+      : field.scrollTop + field.clientHeight >= field.scrollHeight - 1 ? 'bottom' : 'mid';
+  }
+
+  takeSuggestion(): void {
+    if (this.suggestion && !this.message.value && !this.listening()) {
+      this.setValue(this.suggestion);
+    }
+  }
+
+  toggleDictation(): void {
+    if (this.listening()) {
+      this.stopDictation();
+    } else {
+      this.startDictation();
+    }
+  }
+
+  onMicClick(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.clickFromPress) {
+      this.clickFromPress = false;
+      return;
+    }
+    if (this.pressed) {
+      return;
+    }
+    this.toggleDictation();
+  }
+
+  onMicTouchStart(event: TouchEvent): void {
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+  }
+
+  onMicPointerDown(event: PointerEvent): void {
+    this.clickFromPress = false;
+    const touch = event.pointerType === 'touch';
+    if (touch && this.listening()) {
+      this.stopDictation();
+      return;
+    }
+    if (event.button !== 0 || event.ctrlKey || this.listening()) {
+      return;
+    }
+    this.clickFromPress = true;
+    this.pressed = true;
+    this.pressAt = performance.now();
+    this.pressTouch = touch;
+    this.startDictation(!touch);
+    this.capturePointer(event);
+    clearTimeout(this.heldTimer);
+    this.heldTimer = setTimeout(() => this.holdIfLive(), HOLD_MS);
+  }
+
+  onMicPointerUp(event?: PointerEvent): void {
+    if (event?.pointerType === 'touch' && this.pressTouch) {
+      return;
+    }
+    this.releasePress();
+  }
+
+  onMicTouchEnd(): void {
+    if (this.pressTouch) {
+      this.releasePress();
+    }
+  }
+
+  onMicTouchCancel(): void {
+    if (this.pressTouch) {
+      this.cancelPress();
+    }
+  }
+
+  private releasePress(): void {
+    if (!this.pressed) {
+      return;
+    }
+    clearTimeout(this.heldTimer);
+    const held = this.micHeld();
+    this.micHeld.set(false);
+    if (held && this.micState() === 'on') {
+      this.stopDictation();
+    } else if (held) {
+      this.armQuiet();
+    }
+    setTimeout(() => this.pressed = false);
+  }
+
+  onMicPointerCancel(event?: PointerEvent): void {
+    if (event?.pointerType === 'touch' && this.pressTouch) {
+      return;
+    }
+    this.cancelPress();
+  }
+
+  private cancelPress(): void {
+    if (!this.pressed) {
+      return;
+    }
+    clearTimeout(this.heldTimer);
+    this.pressed = false;
+    if (this.micHeld()) {
+      this.micHeld.set(false);
+      this.armQuiet();
+    }
+  }
+
+  private capturePointer(event: PointerEvent): void {
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    } catch {
+      return;
+    }
+  }
+
+  private holdIfLive(): void {
+    const elapsed = performance.now() - this.pressAt;
+    if (this.pressed && this.micState() === 'on' && elapsed >= HOLD_MS && elapsed <= HOLD_LIVE_MS) {
+      this.micHeld.set(true);
+      clearTimeout(this.quietTimer);
+    }
+  }
+
+  onMicContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    if ((event as PointerEvent).pointerType === 'touch') {
+      return;
+    }
+    this.openMicMenu();
+  }
+
+  openMicMenu(): void {
+    this.micMenuTrigger?.openMenu();
+  }
+
+  pickerHidden(): boolean {
+    const pick = this.host.nativeElement.querySelector<HTMLElement>('.composer-mic-pick');
+    return !pick?.offsetWidth;
+  }
+
+  onMicMenuOpened(): void {
+    this.micMenuOpen.set(true);
+    this.loadDevices().then(() => this.startMeter());
+  }
+
+  onMicMenuClosed(): void {
+    this.micMenuOpen.set(false);
+    this.stopMeter();
+    this.micButton?.nativeElement.focus({preventScroll: true});
+  }
+
+  pickDevice(device: {deviceId: string; label: string}): void {
+    const was = this.deviceId;
+    this.deviceId = device.deviceId || null;
+    this.micDeviceName.set(device.label);
+    this.storeDevice();
+    const name = device.label || this.translate.instant('ai-assistant.dictation.default-microphone');
+    if (this.listening() && was !== this.deviceId) {
+      const base = this.base;
+      const placed = this.placed;
+      this.run?.abort();
+      this.run = null;
+      this.base = base;
+      this.placed = placed;
+      this.openRun();
+    }
+    this.micLive.set(this.translate.instant('ai-assistant.dictation.microphone-is', {name}));
+  }
+
+  isCurrentDevice(device: {deviceId: string}): boolean {
+    const current = this.deviceId ?? this.micDevices()[0]?.deviceId ?? '';
+    return device.deviceId === current;
+  }
+
+  private startDictation(focusField = true): void {
+    const field = this.textarea?.nativeElement;
+    if (!field || !this.micEnabled() || this.listening()) {
+      return;
+    }
+    if (this.pendingRun) {
+      this.pendingRun.abort();
+      this.pendingRun = null;
+      this.commit();
+    }
+    this.dictation.claim(this.handle);
+    const a = field.selectionStart ?? field.value.length;
+    const b = field.selectionEnd ?? a;
+    this.base = {before: field.value.slice(0, a), after: field.value.slice(b), orig: field.value};
+    this.placed = field.value;
+    const focused = this.host.nativeElement.contains(document.activeElement);
+    if (!focused && focusField) {
+      field.focus({preventScroll: true});
+    }
+    if (focused || focusField) {
+      field.selectionStart = field.selectionEnd = this.caret = this.base.before.length;
+    } else {
+      this.caret = this.base.before.length;
+    }
+    this.micState.set('wait');
+    this.micLive.set(this.translate.instant('ai-assistant.dictation.waiting'));
+    document.addEventListener('selectionchange', this.onSelection);
+    this.openRun();
+    this.loop();
+  }
+
+  private openRun(): void {
+    const run = this.dictation.open({
+      ready: () => {
+        if (this.run !== run) {
+          return;
+        }
+        this.micState.set('on');
+        this.holdIfLive();
+        if (run.deviceLabel) {
+          this.micDeviceName.set(run.deviceLabel);
+        }
+        this.micLive.set(this.translate.instant('ai-assistant.dictation.listening'));
+        this.armQuiet();
+      },
+      words: (text, final) => {
+        if (this.run === run || (this.run === null && this.base)) {
+          this.heard(final ? text : text.replace(/([.!?])(?=[A-Z])/g, '$1 '));
+        }
+      },
+      ended: reason => {
+        if (this.run === run || this.run === null) {
+          this.finishDictation(run.heardAnything, reason);
+        }
+      },
+      failed: (failure, message) => {
+        if (this.run === run || this.run === null) {
+          this.dictationFailed(failure, message);
+        }
+      }
+    }, this.deviceId);
+    this.run = run;
+  }
+
+  private stopDictation(): void {
+    if (!this.listening()) {
+      return;
+    }
+    clearTimeout(this.quietTimer);
+    this.escAt = performance.now();
+    const run = this.run;
+    this.run = null;
+    this.endListening();
+    this.micLive.set(this.translate.instant('ai-assistant.dictation.stopped'));
+    if (run) {
+      this.pendingRun = run;
+      run.stop();
+    } else {
+      this.commit();
+    }
+  }
+
+  private pendingRun: AiDictationRun | null = null;
+
+  private abortDictation(): void {
+    if (!this.listening() && !this.pendingRun) {
+      return;
+    }
+    clearTimeout(this.quietTimer);
+    this.run?.abort();
+    this.pendingRun?.abort();
+    this.run = null;
+    this.pendingRun = null;
+    this.base = null;
+    this.endSaid();
+    if (this.listening()) {
+      this.endListening();
+      this.micLive.set(this.translate.instant('ai-assistant.dictation.stopped'));
+    }
+  }
+
+  private endListening(): void {
+    if (!this.base) {
+      this.endSaid();
+    }
+    document.removeEventListener('selectionchange', this.onSelection);
+    this.micState.set('idle');
+    this.micHeld.set(false);
+    this.dictation.release(this.handle);
+    cancelAnimationFrame(this.frame);
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    composer?.classList.remove('mic-heard');
+    composer?.style.setProperty('--lvl', '0');
+  }
+
+  private finishDictation(heardAnything: boolean, reason: string): void {
+    this.pendingRun = null;
+    const nothing = !heardAnything && !!this.base && this.placed === this.base.orig;
+    if (this.listening()) {
+      this.endListening();
+      this.micLive.set(this.translate.instant('ai-assistant.dictation.stopped'));
+    }
+    this.commit();
+    this.endSaid();
+    if (reason === 'silence' || (nothing && reason === 'idle')) {
+      this.micState.set('quiet');
+      this.micLive.set(this.translate.instant('ai-assistant.dictation.nothing-heard'));
+    }
+  }
+
+  private dictationFailed(failure: AiDictationFailure, message?: string): void {
+    const base = this.base;
+    this.pendingRun = null;
+    this.run = null;
+    this.base = null;
+    if (this.listening()) {
+      this.endListening();
+    }
+    this.endSaid();
+    if (base && this.textarea?.nativeElement.value === this.placed) {
+      this.base = base;
+      this.commit();
+    }
+    if (failure === 'dismissed') {
+      return;
+    }
+    if (failure === 'disabled') {
+      this.dictation.turnedOff();
+      return;
+    }
+    const why = this.translate.instant(MIC_WHY[failure] ?? 'ai-assistant.dictation.why-stopped');
+    if (failure === 'not-allowed' || failure === 'audio-capture') {
+      this.micState.set('blocked');
+      this.micWhy.set(why);
+      this.watchBack(failure);
+    }
+    this.micLive.set(why);
+    this.store.dispatch(new ActionNotificationShow(aiToast(why, 'error')));
+  }
+
+  private watchBack(failure: AiDictationFailure): void {
+    const back = (said: string) => {
+      if (this.micState() !== 'blocked' || this.destroyed) {
+        return;
+      }
+      this.micState.set('idle');
+      this.micLive.set(this.translate.instant(said));
+    };
+    const media = navigator.mediaDevices;
+    if (failure === 'audio-capture' && media?.addEventListener) {
+      const changed = () => media.enumerateDevices().then(list => {
+        const any = list.some(device => device.kind === 'audioinput');
+        if (this.micState() !== 'blocked' || any) {
+          media.removeEventListener('devicechange', changed);
+        }
+        if (any) {
+          back('ai-assistant.dictation.microphone-connected');
+        }
+      });
+      media.addEventListener('devicechange', changed);
+      return;
+    }
+    navigator.permissions?.query({name: 'microphone' as PermissionName}).then(status => {
+      status.onchange = () => {
+        if (status.state !== 'denied') {
+          status.onchange = null;
+          back('ai-assistant.dictation.microphone-allowed');
+        }
+      };
+    }).catch(() => {});
+  }
+
+  private armQuiet(): void {
+    clearTimeout(this.quietTimer);
+    if (this.micState() !== 'on' || this.micHeld()) {
+      return;
+    }
+    this.quietTimer = setTimeout(() => {
+      if (this.micState() !== 'on') {
+        return;
+      }
+      if (!this.run?.heardAnything && this.base && this.placed === this.base.orig) {
+        const base = this.base;
+        this.abortDictation();
+        this.base = base;
+        this.commit();
+        this.micState.set('quiet');
+        this.micLive.set(this.translate.instant('ai-assistant.dictation.nothing-heard'));
+        return;
+      }
+      this.stopDictation();
+    }, QUIET_MS);
+  }
+
+  private heard(text: string): void {
+    const field = this.textarea?.nativeElement;
+    if (!field || !this.base || field.value !== this.placed) {
+      return;
+    }
+    if (this.listening() && document.activeElement === field && (field.selectionStart !== this.caret || field.selectionEnd !== this.caret)) {
+      this.caretMoved();
+      return;
+    }
+    let said = text.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').trim();
+    if (!said) {
+      return;
+    }
+    const {before, after} = this.base;
+    if (!before.trim() || /[.!?]\s*$/.test(before)) {
+      said = said[0].toUpperCase() + said.slice(1);
+    }
+    const lead = before && !/\s$/.test(before) ? ' ' : '';
+    const tail = after && !/^\s/.test(after) ? ' ' : '';
+    const next = before + lead + said + tail + after;
+    if (next === field.value) {
+      return;
+    }
+    const prev = field.value;
+    const end = (before + lead + said).length;
+    let from = 0;
+    while (from < end && prev[from] === next[from]) {
+      from++;
+    }
+    if (from < end && !/\s/.test(next[from])) {
+      while (from > before.length && !/\s/.test(next[from - 1])) {
+        from--;
+      }
+    }
+    field.value = this.placed = next;
+    this.message.setValue(next, {emitEvent: false});
+    this.hasText.set(!!next);
+    if (document.activeElement === field) {
+      field.selectionStart = field.selectionEnd = end;
+    }
+    this.caret = end;
+    if (!after) {
+      field.scrollTop = field.scrollHeight;
+    }
+    this.resize();
+    this.drawSaid(from, end);
+    this.armQuiet();
+  }
+
+  private caretMoved(): void {
+    const field = this.textarea?.nativeElement;
+    if (!this.listening() || !field || document.activeElement !== field || !this.base || field.value !== this.placed) {
+      return;
+    }
+    if (field.selectionStart === this.caret && field.selectionEnd === this.caret) {
+      return;
+    }
+    const base = this.base;
+    clearTimeout(this.quietTimer);
+    this.run?.abort();
+    this.run = null;
+    this.endListening();
+    this.micLive.set(this.translate.instant('ai-assistant.dictation.stopped'));
+    this.base = base;
+    this.commit();
+    this.endSaid();
+  }
+
+  private commit(): void {
+    const field = this.textarea?.nativeElement;
+    const base = this.base;
+    this.base = null;
+    if (!field || !base || field.value !== this.placed || !this.host.nativeElement.contains(document.activeElement)) {
+      this.endSaid();
+      return;
+    }
+    const inField = document.activeElement === field;
+    const s0 = field.selectionStart;
+    const s1 = field.selectionEnd;
+    const moved = inField && (s0 !== this.caret || s1 !== this.caret);
+    const from = base.before.length;
+    const to = base.orig.length - base.after.length;
+    if (this.placed === base.orig) {
+      if (inField && !moved) {
+        field.selectionStart = from;
+        field.selectionEnd = to;
+      }
+      this.endSaid();
+      return;
+    }
+    const words = this.placed.slice(from, this.placed.length - base.after.length);
+    const back = document.activeElement as HTMLElement;
+    this.committing = true;
+    field.value = base.orig;
+    field.selectionStart = from;
+    field.selectionEnd = to;
+    if (back !== field) {
+      field.focus({preventScroll: true});
+    }
+    let ok = false;
+    try {
+      ok = document.execCommand('insertText', false, words);
+    } catch {
+      ok = false;
+    }
+    if (!ok || field.value !== this.placed) {
+      field.value = this.placed;
+    }
+    this.committing = false;
+    this.message.setValue(field.value, {emitEvent: false});
+    this.hasText.set(!!field.value);
+    field.selectionStart = moved ? s0 : this.caret;
+    field.selectionEnd = moved ? s1 : this.caret;
+    if (back && back !== field && back !== document.body && back.isConnected) {
+      back.focus({preventScroll: true});
+    }
+    this.endSaid();
+    this.resize();
+  }
+
+  private loop(): void {
+    cancelAnimationFrame(this.frame);
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    const cells = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.eq-cell i'));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const level = follower();
+    const bands = [follower(), follower(), follower()];
+    let hears = false;
+    let peaks = [0, 0, 0];
+    const draw = (lit: number[]) => lit.forEach((count, column) => {
+      for (let row = 0; row < 3; row++) {
+        cells[column + (2 - row) * 3]?.classList.toggle('on', row < count);
+      }
+    });
+    draw([1, 1, 1]);
+    composer?.classList.remove('mic-heard');
+    composer?.style.setProperty('--lvl', '0');
+    const tick = () => {
+      if (!this.listening()) {
+        return;
+      }
+      const levels = this.run?.levels();
+      if (levels) {
+        const e = level(levels.level);
+        hears = e > (hears ? 0.07 : 0.12);
+        composer?.classList.toggle('mic-heard', hears);
+        composer?.style.setProperty('--lvl', (calm ? 0.5 : e).toFixed(3));
+        const shaped = calm ? [0.4, 0.5, 0.3] : levels.bands.map((band, i) => bands[i](band));
+        peaks = peaks.map((peak, i) => Math.max(peak, shaped[i]));
+        const now = performance.now();
+        if (now - this.eqAt >= EQ_STEP_MS) {
+          this.eqAt = now;
+          draw(peaks.map(x => x < 0.3 ? 1 : x < 0.55 ? 2 : 3));
+          peaks = [0, 0, 0];
+        }
+      }
+      this.frame = requestAnimationFrame(tick);
+    };
+    this.frame = requestAnimationFrame(tick);
+  }
+
+  private async loadDevices(): Promise<void> {
+    if (!navigator.mediaDevices?.enumerateDevices) {
+      this.micDevices.set([]);
+      return;
+    }
+    try {
+      const list = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'audioinput');
+      const named = list.some(device => !!device.label);
+      this.micNamed.set(named);
+      this.micDevices.set(list.length ? list.map(device => ({deviceId: device.deviceId, label: device.label})) : [{deviceId: '', label: ''}]);
+      const current = list.find(device => device.deviceId === this.deviceId);
+      if (current?.label) {
+        this.micDeviceName.set(current.label);
+      }
+    } catch {
+      this.micDevices.set([{deviceId: '', label: ''}]);
+    }
+  }
+
+  private async startMeter(): Promise<void> {
+    this.stopMeter();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    document.querySelector<HTMLElement>('.tb-ai-mic-menu [aria-checked="true"]')?.focus();
+    const meter = document.querySelector<HTMLElement>('.tb-ai-mic-menu .mic-meter');
+    if (!meter || !this.micNamed()) {
+      return;
+    }
+    const cells = Array.from(meter.querySelectorAll<HTMLElement>('i'));
+    let read: (() => number) | null = null;
+    if (this.listening()) {
+      read = () => this.run?.levels()?.level ?? 0;
+    } else {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(aiMicConstraints(this.deviceId));
+        if (!this.micMenuTrigger?.menuOpen) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        this.meterStream = stream;
+        const context = new AudioContext();
+        this.meterContext = context;
+        const level = new AiDictationMeter(context, context.createMediaStreamSource(stream));
+        read = () => level.read().level;
+      } catch {
+        return;
+      }
+    }
+    let at = 0;
+    let value = 0;
+    const tick = () => {
+      const now = performance.now();
+      const x = read();
+      value += (x - value) * (x > value ? 0.5 : 0.12);
+      if (now - at >= EQ_STEP_MS) {
+        at = now;
+        const lit = Math.max(1, Math.round(Math.min(1, value * 1.25) * cells.length));
+        cells.forEach((cell, i) => cell.classList.toggle('on', i < lit));
+      }
+      this.meterFrame = requestAnimationFrame(tick);
+    };
+    this.meterFrame = requestAnimationFrame(tick);
+  }
+
+  private stopMeter(): void {
+    cancelAnimationFrame(this.meterFrame);
+    this.meterStream?.getTracks().forEach(track => track.stop());
+    this.meterStream = null;
+    this.meterContext?.close().catch(() => {});
+    this.meterContext = null;
+  }
+
+  private storeDevice(): void {
+    try {
+      if (this.deviceId) {
+        localStorage.setItem(MIC_KEY, this.deviceId);
+      } else {
+        localStorage.removeItem(MIC_KEY);
+      }
+    } catch {
+      return;
+    }
+  }
+
+  private storedDevice(): string | null {
+    try {
+      return localStorage.getItem(MIC_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private drawSaid(from: number, to: number): void {
+    const mirror = this.host.nativeElement.querySelector<HTMLElement>('.composer-said');
+    const field = this.textarea?.nativeElement;
+    if (!mirror || !field || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const now = performance.now();
+    const value = field.value;
+    this.saidRuns = this.saidRuns.filter(run => now - run.t < SAID_MS && run.b <= from);
+    if (to > from) {
+      this.saidRuns.push({a: from, b: to, t: now});
+    }
+    mirror.replaceChildren();
+    let at = 0;
+    for (const run of this.saidRuns) {
+      mirror.append(value.slice(at, run.a));
+      const word = document.createElement('i');
+      word.style.animationDelay = Math.round(run.t - now) + 'ms';
+      word.textContent = value.slice(run.a, run.b);
+      mirror.append(word);
+      at = run.b;
+    }
+    mirror.append(value.slice(at) + '\u200b');
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    if (!composer?.classList.contains('saying')) {
+      composer?.classList.add('saying');
+    }
+    this.placeMirror();
+  }
+
+  private placeMirror(): void {
+    const mirror = this.host.nativeElement.querySelector<HTMLElement>('.composer-said');
+    const field = this.textarea?.nativeElement;
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    if (!mirror || !field || !composer?.classList.contains('saying')) {
+      return;
+    }
+    const style = getComputedStyle(field);
+    Object.assign(mirror.style, {
+      left: field.offsetLeft + 'px',
+      top: field.offsetTop + 'px',
+      width: field.clientWidth + 'px',
+      height: field.clientHeight + 'px',
+      padding: style.padding,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      lineHeight: style.lineHeight,
+      letterSpacing: style.letterSpacing,
+      maskImage: style.maskImage,
+      webkitMaskImage: style.webkitMaskImage
+    });
+    mirror.scrollTop = field.scrollTop;
+  }
+
+  private syncMirrorScroll(): void {
+    const mirror = this.host.nativeElement.querySelector<HTMLElement>('.composer-said');
+    if (mirror && this.textarea) {
+      const style = getComputedStyle(this.textarea.nativeElement);
+      mirror.scrollTop = this.textarea.nativeElement.scrollTop;
+      mirror.style.maskImage = style.maskImage;
+      mirror.style.webkitMaskImage = style.webkitMaskImage;
+    }
+  }
+
+  private endSaid(): void {
+    const composer = this.host.nativeElement.querySelector<HTMLElement>('.tb-ai-composer');
+    composer?.classList.remove('saying');
+    this.host.nativeElement.querySelector<HTMLElement>('.composer-said')?.replaceChildren();
+    this.saidRuns = [];
   }
 
   ghostHead(): string {
@@ -489,6 +1372,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   private clearText(): void {
+    this.endSaid();
     this.message.reset('');
     this.hasText.set(false);
     setTimeout(() => this.resize());

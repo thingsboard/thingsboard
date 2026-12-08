@@ -29,6 +29,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiServiceUnreachable, aiToast } from '@home/components/ai/ai-toast.models';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { ChatInfo, ChatLevel } from '@shared/models/ai-chat.models';
 import { DAY, WEEK } from '@shared/models/time/time.models';
@@ -71,6 +72,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private static readonly RAIL_OPEN_KEY = 'tbAiAssistantRailOpen';
   private static readonly NARROW_WIDTH = 900;
   private static readonly REFRESH_MS = 20000;
+  private static readonly SERVICE_RETRY_MS = 5000;
 
   @ViewChild(AiChatComponent) chat: AiChatComponent;
   @ViewChild(SolutionChatComponent) solutionChat: SolutionChatComponent;
@@ -198,6 +200,9 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private pendingEdit: string | null = null;
 
   private ready = signal(false);
+  serviceDown = signal(false);
+  private serviceRetry: ReturnType<typeof setInterval>;
+  private probing = false;
 
   private urlEffect = effect(() => {
     const chatId = this.chatId() ?? null;
@@ -267,12 +272,13 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.refreshTimer);
+    clearInterval(this.serviceRetry);
   }
 
   ngOnInit(): void {
     forkJoin([
       this.aiSolutions.load().pipe(catchError(err => {
-        this.showErrorMessage(err);
+        this.loadFailed(err);
         return of([]);
       })),
       this.aiChats.load()
@@ -297,9 +303,35 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.ready.set(true);
-        this.showErrorMessage(err);
+        this.loadFailed(err);
       }
     });
+  }
+
+  private loadFailed(error: any): void {
+    if (!aiServiceUnreachable(error)) {
+      this.showErrorMessage(error);
+      return;
+    }
+    if (this.serviceDown()) {
+      return;
+    }
+    this.serviceDown.set(true);
+    clearInterval(this.serviceRetry);
+    this.serviceRetry = setInterval(() => {
+      if (document.hidden || this.probing) {
+        return;
+      }
+      this.probing = true;
+      forkJoin([this.aiSolutions.load(), this.aiChats.refresh()]).subscribe({
+        next: () => {
+          this.probing = false;
+          clearInterval(this.serviceRetry);
+          this.serviceDown.set(false);
+        },
+        error: () => this.probing = false
+      });
+    }, AiAssistantComponent.SERVICE_RETRY_MS);
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -660,13 +692,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   private showErrorMessage(error: any): void {
     const responseType = isNotEmptyStr(error?.error) ? 'text' : undefined;
-    this.store.dispatch(new ActionNotificationShow({
-      message: parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message,
-      target: this.toastTarget,
-      modern: true,
-      type: 'error',
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    }));
+    this.store.dispatch(new ActionNotificationShow(
+      aiToast(parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message, 'error', this.toastTarget)));
   }
 }

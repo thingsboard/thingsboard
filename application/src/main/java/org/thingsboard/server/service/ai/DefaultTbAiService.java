@@ -6,12 +6,19 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
+import org.thingsboard.ai.common.client.TbAiHeaders;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
+import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationInfo;
+import org.thingsboard.ai.common.dictation.DictationListener;
+import org.thingsboard.ai.common.dictation.DictationProtocol;
+import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
 import org.thingsboard.server.common.data.User;
@@ -25,12 +32,15 @@ import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableExcepti
 import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
+import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,6 +57,8 @@ class DefaultTbAiService implements TbAiService {
     private final Optional<TbAiTokenProvider> tokenProvider;
     private final TbAiSettings aiSettings;
     private final TbAiOperations operations;
+    private final TbAiDictationClient dictationClient;
+    private final ProjectInfo projectInfo;
 
     @Override
     public JsonNode process(TbAiCall<TbAiResponse> call, SecurityUser user, boolean checkCredits) {
@@ -112,6 +124,60 @@ class DefaultTbAiService implements TbAiService {
             log.warn("[{}][{}] Couldn't get AI API usage info", user.getTenantId(), user.getId(), e);
             return new ApiUsageInfo(Map.of(), 0);
         }
+    }
+
+    @Override
+    public DictationInfo getDictationInfo(SecurityUser user) {
+        if (!isEnabled() || tokenProvider.isEmpty()) {
+            return DictationInfo.disabled();
+        }
+        try {
+            DictationInfo info = JacksonUtil.IGNORE_UNKNOWN_PROPERTIES_AND_ENUMS_JSON_MAPPER.treeToValue(
+                    process(provider -> operations.execute(new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null), user, provider), user, false),
+                    DictationInfo.class);
+            return info != null ? info : DictationInfo.disabled();
+        } catch (Exception e) {
+            log.debug("[{}][{}] Dictation is not available: {}", user.getTenantId(), user.getId(), e.getMessage());
+            return DictationInfo.disabled();
+        }
+    }
+
+    @Override
+    public Mono<DictationConnection> openDictation(SecurityUser user, String acceptLanguage, DictationListener listener) {
+        checkEnabled();
+        checkApiUsage(user);
+        TbAiClient.TokenProvider delegate = createCheckedTokenProvider(user);
+        TbAiClient.TokenProvider handshake = new TbAiClient.TokenProvider() {
+            @Override
+            public String getToken() {
+                return delegate.getToken();
+            }
+
+            @Override
+            public Map<String, String> getAdditionalInfo() {
+                var headers = new HashMap<>(delegate.getAdditionalInfo());
+                headers.put(TbAiHeaders.TB_VERSION, projectInfo.getProjectVersion());
+                if (StringUtils.isNotBlank(acceptLanguage)) {
+                    headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
+                }
+                return headers;
+            }
+        };
+        return dictationClient.connect(handshake, new DictationListener() {
+            @Override
+            public void onText(String text) {
+                JsonNode event = JacksonUtil.toJsonNode(text);
+                if (event != null && DictationProtocol.ENDED.equals(event.path(DictationProtocol.TYPE).asText())) {
+                    reportCreditsUsed(user, event.path("credits").asInt(0));
+                }
+                listener.onText(text);
+            }
+
+            @Override
+            public void onClose(int code, String reason) {
+                listener.onClose(code, reason);
+            }
+        });
     }
 
     private void checkEnabled() {

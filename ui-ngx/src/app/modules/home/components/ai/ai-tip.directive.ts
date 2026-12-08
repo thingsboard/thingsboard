@@ -7,6 +7,7 @@ import { TbPopoverDirective } from '@shared/components/popover.component';
 const SHOW_DELAY = 0.35;
 const HIDE_DELAY = 0.08;
 const TIP_ID = 'tb-ai-tip';
+const TAP_TIP_MS = 5000;
 
 const openTip: { current: AiTipDirective | null } = {current: null};
 
@@ -22,9 +23,13 @@ export class AiTipDirective implements OnInit, OnDestroy {
 
   @Input('tbAiTip') template: TemplateRef<void>;
 
+  @Input() tbAiTipTap = false;
+
   private pointerType: string;
   private visibleSubscription: Subscription;
   private unlistenKeydown: () => void;
+  private unlistenOutside: () => void;
+  private tapTimer: ReturnType<typeof setTimeout> | undefined;
 
   private get trigger(): HTMLElement {
     return this.elementRef.nativeElement;
@@ -73,9 +78,37 @@ export class AiTipDirective implements OnInit, OnDestroy {
     this.popover.hide();
   }
 
+  @HostListener('pointerdown', ['$event'])
+  onPointerDown(event: PointerEvent): void {
+    this.pointerType = event.pointerType;
+  }
+
   @HostListener('click')
   onClick(): void {
+    if (this.tbAiTipTap && this.pointerType === 'touch') {
+      if (openTip.current === this) {
+        this.popover.hide();
+      } else {
+        this.popover.mouseEnterDelay = 0;
+        this.popover.show();
+        this.armTapClose();
+      }
+      return;
+    }
     this.popover.hide();
+  }
+
+  private armTapClose(): void {
+    this.unlistenOutside?.();
+    clearTimeout(this.tapTimer);
+    this.tapTimer = setTimeout(() => this.popover.hide(), TAP_TIP_MS);
+    setTimeout(() => {
+      this.unlistenOutside = this.renderer.listen('document', 'pointerdown', (event: PointerEvent) => {
+        if (!this.trigger.contains(event.target as Node)) {
+          this.popover.hide();
+        }
+      });
+    });
   }
 
   private onShown(): void {
@@ -104,6 +137,9 @@ export class AiTipDirective implements OnInit, OnDestroy {
     if (openTip.current === this) {
       openTip.current = null;
     }
+    this.unlistenOutside?.();
+    this.unlistenOutside = null;
+    clearTimeout(this.tapTimer);
     this.unlistenKeydown?.();
     this.unlistenKeydown = null;
     this.trigger.removeAttribute('aria-describedby');

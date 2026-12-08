@@ -48,6 +48,7 @@ import { ActionSettingsChangeLanguage } from '@core/settings/settings.actions';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { environment as env } from '@env/environment';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiToast } from '@home/components/ai/ai-toast.models';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { aiChatNameOf } from '@home/components/ai/ai-text';
 import { ActionChatMessage, AiStartedFrom, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
@@ -392,6 +393,23 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private newTurns = signal(0);
 
   notice = signal<AiNotice | null>(null);
+
+  serviceDown = input<boolean>(false);
+
+  private wasServiceDown = false;
+
+  private serviceWatch = effect(() => {
+    const down = this.serviceDown();
+    untracked(() => {
+      if (down) {
+        this.wasServiceDown = true;
+        this.setNotice('warn', 'wifi_off', 'service-unavailable');
+      } else if (this.wasServiceDown) {
+        this.wasServiceDown = false;
+        this.setNotice('info', 'wifi', 'service-back', AiChatComponent.NOTICE_MS);
+      }
+    });
+  });
 
   creditsOut = signal<AiCreditsLimitType | null>(null);
 
@@ -758,13 +776,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   downloadFileAsPng(file: AiFile): void {
-    downloadAiFileAsPng(file).catch(() => this.store.dispatch(new ActionNotificationShow({
-      message: this.translate.instant('ai-assistant.file.png-failed'),
-      type: 'error',
-      modern: true,
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    })));
+    downloadAiFileAsPng(file).catch(() => this.store.dispatch(new ActionNotificationShow(
+      aiToast(this.translate.instant('ai-assistant.file.png-failed'), 'error', this.toastTarget()))));
   }
 
   runPlan(event: {run: AiPlanRun; steps: AiPlanStep[]}): void {
@@ -1770,13 +1783,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private showToast(message: string, type: 'error' | 'success'): void {
-    this.store.dispatch(new ActionNotificationShow({
-      message,
-      target: this.toastTarget(),
-      modern: true,
-      type,
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    }));
+    this.store.dispatch(new ActionNotificationShow(aiToast(message, type, this.toastTarget())));
   }
 }

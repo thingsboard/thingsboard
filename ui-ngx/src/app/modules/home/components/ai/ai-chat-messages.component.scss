@@ -549,6 +549,10 @@
           min-width: 16em;
         }
 
+        &.k-alarms td.long {
+          min-width: 0;
+        }
+
         th[align="right"], td[align="right"] {
           text-align: right;
         }
@@ -611,6 +615,19 @@
             width: max-content;
             max-width: 172px;
             vertical-align: top;
+          }
+
+          &.k-alarms {
+            th:first-child, td:first-child {
+              position: static;
+              border-right: 0;
+            }
+
+            td:first-child > .k-md-lead {
+              display: inline;
+              width: auto;
+              max-width: none;
+            }
           }
         }
       }

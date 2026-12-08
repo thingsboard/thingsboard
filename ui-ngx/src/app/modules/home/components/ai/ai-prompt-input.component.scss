@@ -705,6 +705,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
   }
 
   &:not(:focus-within):not(.has-text) .composer-send-slot {
+    bottom: 6px;
     visibility: hidden;
   }
 
@@ -748,3 +749,516 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
   }
 }
 
+
+.tb-ai-composer.has-mic {
+  container-type: inline-size;
+  --mic-wash: var(--ai-teal-50, rgba(0, 105, 92, 0.06));
+
+  .composer-row {
+    isolation: isolate;
+  }
+
+  textarea {
+    padding-right: 112px;
+  }
+
+  .composer-send-slot {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .composer-mic-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .composer-mic, .composer-mic-pick {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tb-ink-54);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+
+    &:hover, &[aria-describedby], &[aria-expanded="true"] {
+      background: var(--tb-line-soft);
+      color: var(--tb-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ai-focus);
+      outline-offset: 1px;
+      color: var(--tb-ink);
+    }
+  }
+
+  .composer-mic {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    touch-action: none;
+    transition: background-color .12s ease, color .12s ease, translate .2s cubic-bezier(.4, 0, 1, 1);
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    &::before {
+      content: '';
+      grid-area: 1 / 1;
+      place-self: stretch;
+      margin: -2px;
+      border-radius: 10px;
+      background: transparent;
+      pointer-events: none;
+      transition: background-color .12s ease;
+    }
+
+    .mic-glyph {
+      position: relative;
+      transition: opacity .18s cubic-bezier(.2, 0, 0, 1) .08s, scale .18s cubic-bezier(.2, 0, 0, 1) .08s;
+    }
+
+    .mic-done {
+      position: relative;
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      opacity: 0;
+
+      svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      polyline {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+      }
+    }
+
+    &.on {
+      color: var(--ai-action);
+
+      &:hover, &[aria-describedby], &:focus-visible {
+        background: none;
+        color: var(--ai-action);
+      }
+
+      &:hover::before, &[aria-describedby]::before {
+        background: var(--tb-line-soft);
+      }
+
+      &:focus-visible {
+        outline: 0;
+
+        &::before {
+          box-shadow: inset 0 0 0 2px var(--ai-focus);
+        }
+      }
+
+      .mic-glyph {
+        opacity: 0;
+        scale: .6;
+        transition-delay: 0s;
+      }
+
+      .mic-done {
+        opacity: 1;
+        transition: opacity .12s ease .08s;
+
+        polyline {
+          stroke-dashoffset: 0;
+          transition: stroke-dashoffset .45s cubic-bezier(.2, 0, 0, 1) .16s;
+        }
+      }
+    }
+
+    &.off {
+      color: var(--tb-ink-38);
+    }
+  }
+
+  .composer-mic-pick {
+    width: 18px;
+    height: 32px;
+    margin-left: -2px;
+    border-radius: 6px;
+    color: var(--tb-ink-38);
+    transition: background-color .12s ease, color .12s ease, opacity .2s cubic-bezier(.2, 0, 0, 1) .1s;
+  }
+
+  .composer-mic-anchor {
+    position: absolute;
+    inset: 0 -2px 0 0;
+    pointer-events: none;
+  }
+
+  &.listening {
+    .composer-mic-pick {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .12s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .12s;
+    }
+
+    .composer-mic {
+      translate: 10px 0;
+    }
+
+    .composer-stop::after {
+      animation: none;
+      opacity: .35;
+    }
+  }
+
+  .composer-chevron {
+    display: grid;
+    place-items: center;
+    width: var(--chevron);
+
+    &::before, .eq-cell {
+      grid-area: 1 / 1;
+    }
+
+    &::before {
+      opacity: 1;
+      scale: 1;
+      transition: color .18s ease, opacity .24s cubic-bezier(.2, 0, 0, 1) .1s, scale .24s cubic-bezier(.2, 0, 0, 1) .1s;
+    }
+
+    .eq-cell {
+      display: grid;
+      grid-template-columns: repeat(3, 3px);
+      grid-template-rows: repeat(3, 3px);
+      gap: 2px;
+      opacity: 0;
+      scale: .4;
+      transition: opacity .16s cubic-bezier(.3, 0, .8, .15), scale .16s cubic-bezier(.3, 0, .8, .15);
+
+      i {
+        border-radius: 50%;
+        background: currentColor;
+        visibility: hidden;
+
+        &.on {
+          visibility: visible;
+        }
+      }
+    }
+  }
+
+  &.listening {
+    .composer-chevron {
+      color: var(--tb-ink-38);
+
+      &::before {
+        opacity: 0;
+        scale: .4;
+        transition: color .18s ease, opacity .16s cubic-bezier(.3, 0, .8, .15), scale .16s cubic-bezier(.3, 0, .8, .15);
+      }
+
+      .eq-cell {
+        opacity: 1;
+        scale: 1;
+        transition: opacity .24s cubic-bezier(.2, 0, 0, 1) .1s, scale .24s cubic-bezier(.2, 0, 0, 1) .1s;
+      }
+    }
+
+    &.mic-heard[data-mic="on"] .composer-chevron {
+      color: var(--ai-focus);
+    }
+  }
+
+  .composer-field:focus-within .composer-chevron {
+    color: var(--ai-focus);
+  }
+
+  &.listening .composer-field:focus-within .composer-chevron {
+    color: var(--tb-ink-38);
+  }
+
+  &.listening.mic-heard[data-mic="on"] .composer-field:focus-within .composer-chevron {
+    color: var(--ai-focus);
+  }
+
+  .composer-listen {
+    --listen-h: 64px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    height: var(--listen-h);
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s linear .48s;
+    -webkit-mask: radial-gradient(ellipse 78% 300% at 50% 300%, #000 66%, 78%, transparent 100%);
+    mask: radial-gradient(ellipse 78% 300% at 50% 300%, #000 66%, 78%, transparent 100%);
+
+    i {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 180%;
+      aspect-ratio: 1;
+      translate: -50% -25%;
+      background: var(--ai-glow);
+      animation: composer-glow-turn 6s linear infinite paused;
+    }
+
+    b {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      overflow: hidden;
+      mix-blend-mode: multiply;
+      scale: 0 1;
+      opacity: 0;
+      transition: scale .24s cubic-bezier(.3, 0, .8, .15) .24s, opacity .24s cubic-bezier(.3, 0, .8, .15) .24s;
+    }
+  }
+
+  &.docked .composer-listen {
+    --listen-h: 52px;
+  }
+
+  .composer-bloom {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    opacity: 0;
+    translate: 0 70%;
+    scale: 1 .75;
+    transition: opacity .45s cubic-bezier(.3, 0, .8, .15), translate .45s cubic-bezier(.2, 0, 0, 1), scale .1s linear;
+
+    i {
+      opacity: calc(.75 + var(--lvl, 0) * .25);
+      transition: opacity .1s linear;
+    }
+  }
+
+  &.listening {
+    .composer-listen {
+      visibility: visible;
+      transition: none;
+
+      i {
+        animation-play-state: running;
+      }
+
+      b {
+        scale: 1 1;
+        opacity: 1;
+        transition: scale .24s cubic-bezier(.2, 0, 0, 1), opacity .1s linear;
+      }
+    }
+  }
+
+  &[data-mic="on"] .composer-bloom {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1 calc(.75 + var(--lvl, 0) * .4);
+    transition: opacity .45s cubic-bezier(.2, 0, 0, 1) .1s, translate .45s cubic-bezier(.2, 0, 0, 1) .1s, scale .1s linear;
+  }
+
+  .composer-foot {
+    transition: border-top-color .24s linear .24s;
+  }
+
+  &.listening .composer-foot {
+    border-top-color: transparent;
+    transition: border-top-color .24s linear;
+  }
+
+  .composer-said {
+    position: absolute;
+    z-index: 1;
+    display: none;
+    box-sizing: border-box;
+    margin: 0;
+    overflow: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    color: var(--tb-ink);
+    pointer-events: none;
+
+    ::ng-deep i {
+      font-style: normal;
+      animation: composer-said-in .45s cubic-bezier(.2, 0, 0, 1) both;
+    }
+  }
+
+  &.saying {
+    textarea {
+      color: transparent;
+    }
+
+    .composer-said {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .composer-listen i {
+      animation: none;
+    }
+
+    .composer-chevron::before, .composer-chevron .eq-cell, .composer-listen b, .composer-bloom, .composer-bloom i, .composer-foot {
+      transition: none;
+    }
+
+    .composer-mic.on .mic-done polyline {
+      transition: none;
+    }
+  }
+
+  @container (max-width: 479px) {
+    &:not(.docked) {
+      textarea {
+        padding-right: 94px;
+      }
+
+      .composer-mic-pick {
+        display: none;
+      }
+
+      .composer-mic::before {
+        margin: 0;
+        border-radius: inherit;
+      }
+
+      &.listening .composer-mic {
+        translate: none;
+      }
+    }
+  }
+
+  &.docked {
+    textarea {
+      min-height: 64px;
+      padding-right: 44px;
+    }
+
+    .composer-send-slot {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .composer-mic {
+      width: 28px;
+      height: 28px;
+
+      &::before {
+        margin: 0;
+        border-radius: inherit;
+      }
+    }
+
+    .composer-mic-pick {
+      display: none;
+    }
+
+
+    &.listening .composer-mic {
+      translate: none;
+    }
+  }
+
+  &.slim:not(:focus-within):not(.has-text) .composer-listen {
+    display: none;
+  }
+}
+
+@keyframes composer-said-in {
+  from {
+    opacity: .33;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tip-mic-device {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--tb-line-soft);
+}
+
+.tip-mic-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.tb-ai-composer {
+  --composer-row-y: 8px;
+
+  &.docked {
+    --composer-row-y: 6px;
+  }
+
+  &.scrolls[data-at="top"] textarea {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+  }
+
+  &.scrolls[data-at="bottom"] textarea {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px);
+    mask-image: linear-gradient(to bottom, transparent, #000 18px);
+  }
+
+  &.scrolls[data-at="mid"] textarea {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
+
+  &.has-mic.scrolls[data-mic="on"] {
+    textarea {
+      box-sizing: content-box;
+      padding-bottom: calc(var(--composer-row-y) - 2px);
+      margin-bottom: calc(2px - var(--composer-row-y));
+    }
+
+    &[data-at="top"] textarea {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    &[data-at="mid"] textarea {
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px);
+      mask-image: linear-gradient(to bottom, transparent, #000 18px);
+    }
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .tb-ai-composer .composer-keys {
+    display: none;
+  }
+}

@@ -478,6 +478,8 @@
 }
 
 .mat-mdc-tooltip.tb-ai-tip {
+  --mdc-plain-tooltip-container-color: #424242;
+  --mat-tooltip-container-color: #424242;
   opacity: 0;
   transform: scale(1) !important;
 
@@ -518,7 +520,7 @@
 .tb-popover.tb-ai-tip {
   .tb-popover-inner {
     border-radius: 8px;
-    background-color: #1f2a31;
+    background-color: #424242;
     box-shadow: 0 6px 20px rgba(16, 24, 40, 0.22);
   }
 
@@ -528,14 +530,14 @@
   }
 
   &[class*='tb-popover-placement-top'] > .tb-popover-content > .tb-popover-arrow {
-    border-right-color: #1f2a31;
-    border-bottom-color: #1f2a31;
+    border-right-color: #424242;
+    border-bottom-color: #424242;
     box-shadow: none;
   }
 
   &[class*='tb-popover-placement-bottom'] > .tb-popover-content > .tb-popover-arrow {
-    border-top-color: #1f2a31;
-    border-left-color: #1f2a31;
+    border-top-color: #424242;
+    border-left-color: #424242;
     box-shadow: none;
   }
 
@@ -4215,6 +4217,47 @@ cursor: pointer;
     vertical-align: 1px;
   }
 
+  .composer-ghost-key {
+    position: relative;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: color .12s ease, border-color .12s ease;
+
+    &:hover {
+      color: var(--tb-ink-76);
+      border-color: var(--tb-ink-38);
+    }
+
+    .key-touch {
+      display: none;
+      width: 14px;
+      height: 14px;
+      font-size: 14px;
+      line-height: 14px;
+    }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .composer-ghost-key {
+      min-width: 28px;
+      vertical-align: middle;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -10px -8px;
+      }
+
+      .key-tab {
+        display: none;
+      }
+
+      .key-touch {
+        display: inline-block;
+      }
+    }
+  }
+
   .composer-ghost-end {
     white-space: nowrap;
   }
@@ -7751,6 +7794,10 @@ tb-ai-action-line .k-det tb-ai-action-detail.k-detail {
 }
 
 table.k-alarms {
+  td:first-child {
+    overflow-wrap: anywhere;
+  }
+
   th:last-child,
   td:last-child {
     padding-right: 0;
@@ -7856,4 +7903,105 @@ tb-ai-action-line .k-stage-ring {
   margin: 0 4px;
   border: 1.5px solid var(--tb-ink-38);
   border-radius: 50%;
+}
+
+.mat-mdc-menu-panel.tb-ai-mic-menu {
+  --tb-ai-mic-menu-bg: #424242;
+  --tb-ai-mic-menu-ink: #ffffff;
+  min-width: 200px;
+  max-width: 260px;
+  width: max-content;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: var(--tb-ai-mic-menu-bg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(16, 24, 40, 0.1), 0 12px 32px rgba(16, 24, 40, 0.1);
+  transform-origin: bottom right;
+
+  .mat-mdc-menu-content {
+    padding: 4px;
+  }
+
+  .mic-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 4px 8px;
+    font: 500 var(--chat-meta, 12px)/var(--chat-meta-lh, 16px) var(--tb-font);
+    color: var(--tb-ai-mic-menu-ink);
+
+    .mat-icon {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      font-family: 'Material Icons Round';
+      font-size: 18px;
+      line-height: 18px;
+      color: color-mix(in srgb, var(--tb-ai-mic-menu-ink) 62%, transparent);
+    }
+  }
+
+  .mic-meter {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 72px;
+    height: 3px;
+
+    i {
+      flex: none;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--tb-ai-mic-menu-ink) 18%, transparent);
+
+      &.on {
+        background: var(--ai-dark-accent);
+      }
+    }
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 30px;
+    height: 30px;
+    padding: 0 10px 0 8px;
+    border-radius: 5px;
+    color: var(--tb-ai-mic-menu-ink);
+
+    &:hover:not([disabled]), &.cdk-program-focused, &.cdk-keyboard-focused, &.mat-mdc-menu-item-highlighted {
+      background: color-mix(in srgb, var(--tb-ai-mic-menu-ink) 10%, transparent);
+    }
+
+    .mat-mdc-menu-item-text {
+      min-width: 0;
+      font: 400 13.5px/20px var(--tb-font);
+      letter-spacing: 0;
+      color: inherit;
+    }
+
+    .mat-icon.mic-check {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin-right: 8px;
+      font-family: 'Material Icons Round';
+      font-size: 18px;
+      line-height: 18px;
+      color: var(--ai-dark-accent);
+    }
+  }
+
+  .mic-name {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .mic-menu-note {
+    max-width: 220px;
+    margin: 2px 8px 6px;
+    font: 400 var(--chat-meta, 12px)/var(--chat-meta-lh, 16px) var(--tb-font);
+    color: color-mix(in srgb, var(--tb-ai-mic-menu-ink) 62%, transparent);
+  }
 }

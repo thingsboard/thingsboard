@@ -49,6 +49,6 @@ export const homeToast = (message: string, undo?: {label: string; action: () => 
   duration: undo ? HOME_UNDO_MS : HOME_TOAST_MS,
   horizontalPosition: 'right',
   verticalPosition: 'bottom',
-  panelClass: 'tb-home-toast',
+  panelClass: 'tb-dark-toast',
   ...(undo ? {actionLabel: undo.label, onAction: undo.action} : {})
 });

@@ -5,6 +5,7 @@ export interface SceneContext {
   t: (key: string, params?: Record<string, unknown>) => string;
   locale: string;
   still: boolean;
+  mic?: boolean;
 }
 
 type Child = Node | string | null | undefined | false | Child[];
@@ -125,10 +126,18 @@ async function pointAt(cursor: HTMLElement, el: HTMLElement, still: boolean): Pr
   el.classList.remove('rq-pressed');
 }
 
-function composer(words: HTMLElement, o: { focus?: boolean; compact?: boolean; docked?: boolean; empty?: boolean } = {}): HTMLElement {
+function sendCorner(send: HTMLElement, mic: boolean, docked = false): HTMLElement {
+  if (!mic) {
+    return send;
+  }
+  return h('span', {class: 'rq-slot'}, h('span', {class: 'rq-mic'}, icon('mic')),
+    docked ? null : h('span', {class: 'rq-mic-pick'}, icon('expand_more')), send);
+}
+
+function composer(words: HTMLElement, o: { focus?: boolean; compact?: boolean; docked?: boolean; empty?: boolean; mic?: boolean } = {}): HTMLElement {
   return q('rq-term' + (o.focus ? ' focus' : '') + (o.compact ? ' compact' : '') + (o.docked ? ' docked' : ''),
     q('rq-term-in', icon('chevron_right', 'rq-pre'), h('span', {class: 'rq-term-words'}, words),
-      h('span', {class: 'rq-send' + (o.empty ? ' off' : '')}, icon('keyboard_return'))),
+      sendCorner(h('span', {class: 'rq-send' + (o.empty ? ' off' : '')}, icon('keyboard_return')), !!o.mic, o.docked)),
     q('rq-term-foot', h('span', {class: 'rq-tool'}, icon('attach_file')), h('span', {class: 'rq-sp'}),
       h('span', {class: 'rq-tool'}, icon('keyboard'))));
 }
@@ -229,7 +238,7 @@ function sceneCover(ctx: SceneContext, words: CoverWords): HTMLElement[] {
   return [q('rq-hero',
     h('span', {class: 'iv-version'}, icon('auto_awesome'), words.pill),
     h('b', {class: 'rq-hero-t'}, h('span', null, words.news), h('span', {class: 'iv-grad'}, words.title)),
-    chat.log, composer(chat.words, {focus: true}))];
+    chat.log, composer(chat.words, {focus: true, mic: ctx.mic}))];
 }
 
 function sceneHome(ctx: SceneContext): HTMLElement[] {
@@ -244,7 +253,7 @@ function sceneHome(ctx: SceneContext): HTMLElement[] {
   const caret = h('i', {class: 'rq-caret', 'aria-hidden': 'true'});
   const box = h('span', {class: 'rq-typing'}, placeholder);
   const row = q('rq-hrow',
-    q('rq-hfield', icon('chevron_right', 'rq-pre'), box, h('kbd', {class: 'rq-hkey'}, '/'), h('span', {class: 'rq-send'}, icon('keyboard_return'))),
+    q('rq-hfield', icon('chevron_right', 'rq-pre'), box, h('kbd', {class: 'rq-hkey'}, '/'), sendCorner(h('span', {class: 'rq-send'}, icon('keyboard_return')), !!ctx.mic)),
     h('span', {class: 'rq-hchats'}, icon('forum'), h('span', null, t('chats')), icon('chevron_right')));
   const chat = (title: string, meta: string) => h('span', {class: 'rq-hchat'}, h('i', null), h('b', null, title), h('small', null, meta));
   const waits = wait(q('rq-hwait', h('small', null, t('waiting')), q('rq-hchatrow', chat(t('chat-1'), '12m'), chat(t('chat-2'), '2h'))));
@@ -288,7 +297,7 @@ function sceneAnyPage(ctx: SceneContext): HTMLElement[] {
     q('iv-sk-page', q('rq-ptop', h('b', null, t('page')), h('small', null, t('range'))),
       q('rq-dash', q('iv-sk-row', load, tile(t('today'), '96', 'kWh')), chart, alarm)),
     q('rq-companion', q('rq-chead', h('b', null, t('new-chat')), h('span', {class: 'rq-sp'}), icon('close')), body,
-      composer(h('span', {class: 'rq-ph'}, t('title')), {compact: true, empty: true, docked: true})));
+      composer(h('span', {class: 'rq-ph'}, t('title')), {compact: true, empty: true, docked: true, mic: ctx.mic})));
   story(win, ctx, [
     [800, () => chart.classList.add('drawn')],
     [640, () => {
