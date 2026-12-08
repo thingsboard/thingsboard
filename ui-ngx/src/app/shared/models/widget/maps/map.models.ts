@@ -381,7 +381,8 @@ const defaultMarkersDataSourceSettings = (mapType: MapType, timeSeries = false, 
 
 export const defaultMarkersDataLayerSettings = (mapType: MapType, functionsOnly = false): MarkersDataLayerSettings => mergeDeep(
   defaultMarkersDataSourceSettings(mapType, false, functionsOnly) as MarkersDataLayerSettings,
-  defaultBaseMarkersDataLayerSettings(mapType) as MarkersDataLayerSettings);
+  defaultBaseMarkersDataLayerSettings(mapType) as MarkersDataLayerSettings,
+  {markerClustering: {chunkedLoad: true}} as MarkersDataLayerSettings);
 
 export const defaultBaseMarkersDataLayerSettings = (mapType: MapType): Partial<MarkersDataLayerSettings> => mergeDeep({
   markerType: MarkerType.shape,

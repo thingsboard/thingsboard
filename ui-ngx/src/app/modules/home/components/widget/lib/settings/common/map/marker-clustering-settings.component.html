@@ -8,8 +8,10 @@
   <mat-expansion-panel class="tb-settings" [expanded]="settingsExpanded"
                        [disabled]="!clusteringSettingsFormGroup.get('enable').value">
     <mat-expansion-panel-header class="flex flex-row flex-wrap">
-      <mat-panel-title>
-        <mat-slide-toggle class="mat-slide flex items-stretch justify-center" formControlName="enable" (click)="$event.stopPropagation()">
+      <mat-panel-title class="grow-0 basis-auto"
+                       tb-hint-tooltip-icon="{{ 'widgets.maps.data-layer.marker.clustering.use-map-markers-clustering-hint' | translate }}"
+                       (click)="$event.stopPropagation()">
+        <mat-slide-toggle class="mat-slide flex items-stretch justify-center" formControlName="enable">
           {{ 'widgets.maps.data-layer.marker.clustering.use-map-markers-clustering' | translate }}
         </mat-slide-toggle>
       </mat-panel-title>
