@@ -3071,6 +3071,7 @@
         "shared-attributes": "共享属性"
       },
       "type": {
+        "GATEWAY": "网关",
         "IMAGE": "图片",
         "VERSION": "版本",
         "WHITE_LABELING": "白标",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "仪表板状态",
         "DASHBOARD_WIDGET": "部件",
         "DEVICE": "设备",
+        "GATEWAY": "网关",
         "DEVICE_PROFILE": "设备配置",
         "DOMAIN": "域名",
         "EDGE": "Edge",
@@ -16231,6 +16233,7 @@
       "op-update": "更新",
       "op-delete": "删除",
       "open": "打开",
+      "opens-section": "在 ThingsBoard 中打开{{section}}",
       "operations": "操作",
       "profiles": "配置",
       "relations": "{count, plural, =1 {1 个关联} other {# 个关联} }",

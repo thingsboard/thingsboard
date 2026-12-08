@@ -3071,6 +3071,7 @@
         "shared-attributes": "साझा विशेषताएँ"
       },
       "type": {
+        "GATEWAY": "गेटवे",
         "IMAGE": "इमेज",
         "VERSION": "वर्ज़न",
         "WHITE_LABELING": "व्हाइट लेबलिंग",
@@ -3131,6 +3132,7 @@
         "DASHBOARD_STATE": "डैशबोर्ड स्टेट",
         "DASHBOARD_WIDGET": "विजेट",
         "DEVICE": "डिवाइस",
+        "GATEWAY": "गेटवे",
         "DEVICE_PROFILE": "डिवाइस प्रोफ़ाइल",
         "DOMAIN": "डोमेन",
         "EDGE": "Edge",
@@ -16231,6 +16233,7 @@
       "op-update": "अपडेट करें",
       "op-delete": "हटाएँ",
       "open": "खोलें",
+      "opens-section": "ThingsBoard में {{section}} खोलता है",
       "operations": "ऑपरेशन",
       "profiles": "प्रोफ़ाइल",
       "relations": "{ count, plural, other {# संबंध} }",
