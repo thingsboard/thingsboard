@@ -35,7 +35,7 @@
           </div>
           <div class="flex flex-row items-center justify-end gap-2 xs:flex-col-reverse xs:items-stretch">
             <button mat-button type="button" (click)="decline()">
-              {{ 'legal-documents.decline-and-sign-out' | translate }}
+              {{ 'legal-documents.decline' | translate }}
             </button>
             <button mat-raised-button color="primary" type="button" [disabled]="!allAccepted" (click)="accept()">
               {{ 'legal-documents.accept-and-continue' | translate }}

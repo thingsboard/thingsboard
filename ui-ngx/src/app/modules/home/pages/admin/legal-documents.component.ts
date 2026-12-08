@@ -44,6 +44,7 @@ interface LegalDocumentModel {
   content?: LegalDocumentContentInfo;
   removedByParent: boolean;
   initiallyEnabled: boolean;
+  pristineBeforeEditor?: boolean;
   form: UntypedFormGroup;
 }
 
@@ -115,10 +116,15 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
   }
 
   documentTitle(model: LegalDocumentModel): string {
-    if (model.main) {
-      return this.translate.instant(legalDocumentTitleTranslations.get(model.key));
+    const title = this.showEditor(model) ? model.form.get('title').value : null;
+    return title || this.defaultTitle(model) || this.translate.instant('legal-documents.new-policy');
+  }
+
+  defaultTitle(model: LegalDocumentModel): string {
+    if (model.inherited?.title) {
+      return model.inherited.title;
     }
-    return model.form.get('title').value || model.inherited?.title || this.translate.instant('legal-documents.new-agreement');
+    return model.main ? this.translate.instant(legalDocumentTitleTranslations.get(model.key)) : '';
   }
 
   customizable(model: LegalDocumentModel): boolean {
@@ -145,6 +151,17 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     return this.models[this.models.length - 1] === model;
   }
 
+  editorStarting(model: LegalDocumentModel) {
+    model.pristineBeforeEditor = !this.form.dirty;
+  }
+
+  // the editor reformats the saved HTML when it starts, which is not a change made by the user
+  editorReady(model: LegalDocumentModel) {
+    if (model.pristineBeforeEditor) {
+      this.form.markAsPristine();
+    }
+  }
+
   customize(model: LegalDocumentModel) {
     this.legalDocumentsService.getInheritedLegalDocument(model.key).subscribe(document => {
       model.form.patchValue({customized: true, text: document.text ?? '', title: document.title ?? model.form.get('title').value});
@@ -155,7 +172,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
 
   reset(model: LegalDocumentModel) {
     model.form.patchValue({customized: false, text: '', requireAgain: false,
-      title: model.main ? null : model.inherited?.title ?? ''});
+      title: model.main ? '' : model.inherited?.title ?? ''});
     this.updateValidators(model);
     this.form.markAsDirty();
   }
@@ -268,7 +285,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
                       inherited: ResolvedLegalDocument): LegalDocumentModel {
     const enabled = main ? true : (own ? entry?.enabled === true : entry?.enabled !== false);
     const form = this.fb.group({
-      title: [main ? null : (entry?.content?.title ?? inherited?.title ?? '')],
+      title: [entry?.content?.title ?? (main ? '' : inherited?.title ?? '')],
       customized: [own || !!entry?.content],
       text: [text ?? ''],
       enabled: [enabled],
@@ -302,7 +319,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
       const value = model.form.getRawValue();
       if (model.main) {
         if (this.showEditor(model) && isNotEmptyStr(value.text)) {
-          documents.push({key: model.key, text: value.text, requireAgain: value.requireAgain});
+          documents.push({key: model.key, title: value.title || undefined, text: value.text, requireAgain: value.requireAgain});
         }
       } else if (model.own) {
         documents.push({key: model.key ?? undefined, title: value.title, text: value.text, enabled: value.enabled,

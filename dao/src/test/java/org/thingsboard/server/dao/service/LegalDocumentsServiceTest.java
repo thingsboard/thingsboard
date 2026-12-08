@@ -107,6 +107,29 @@ public class LegalDocumentsServiceTest extends AbstractServiceTest {
     }
 
     @Test
+    public void testTermsOfUseAndPrivacyPolicyTakeOptionalTitles() {
+        LegalDocumentUpdate termsOfService = main(TERMS_OF_USE, "<p>tou</p>", false);
+        termsOfService.setTitle(" Terms of Service ");
+        saveSystem(true, termsOfService, main(PRIVACY_POLICY, "<p>pp</p>", false));
+        ResolvedLegalDocuments system = legalDocumentsService.resolveForUser(user(Authority.TENANT_ADMIN, null));
+        assertThat(find(system, TERMS_OF_USE).getTitle()).isEqualTo("Terms of Service");
+        assertThat(find(system, PRIVACY_POLICY).getTitle()).isNull();
+
+        save(tenantId, null, true, main(TERMS_OF_USE, "<p>our tou</p>", false));
+        assertThat(find(legalDocumentsService.resolveForClientsOf(tenantId, null), TERMS_OF_USE).getTitle()).isEqualTo("Terms of Service");
+
+        LegalDocumentUpdate serviceAgreement = main(TERMS_OF_USE, "<p>our tou</p>", false);
+        serviceAgreement.setTitle("Service Agreement");
+        save(tenantId, null, true, serviceAgreement);
+        assertThat(find(legalDocumentsService.resolveForClientsOf(tenantId, null), TERMS_OF_USE).getTitle()).isEqualTo("Service Agreement");
+        assertThat(content(tenantId, null, TERMS_OF_USE).getRevision()).isEqualTo(1);
+
+        LegalDocumentUpdate badTitle = main(PRIVACY_POLICY, "<p>pp</p>", false);
+        badTitle.setTitle("<b>Privacy</b>");
+        assertThatThrownBy(() -> save(tenantId, null, true, badTitle)).isInstanceOf(DataValidationException.class);
+    }
+
+    @Test
     public void testAdditionalAgreementRules() {
         saveSystem(true, main(TERMS_OF_USE, "<p>tou</p>", false), main(PRIVACY_POLICY, "<p>pp</p>", false),
                 additional(null, "AI consent", "<p>ai</p>", true, LegalDocumentScope.ALL_BELOW));

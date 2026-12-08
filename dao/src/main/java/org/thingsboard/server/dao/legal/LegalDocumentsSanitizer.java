@@ -35,13 +35,13 @@ public final class LegalDocumentsSanitizer {
     public static String validateTitle(String title) {
         String trimmed = title != null ? title.trim() : null;
         if (StringUtils.isEmpty(trimmed)) {
-            throw new DataValidationException("Additional agreement title is required");
+            throw new DataValidationException("Legal document title is required");
         }
         if (trimmed.length() > MAX_TITLE_LENGTH) {
-            throw new DataValidationException("Additional agreement title is longer than " + MAX_TITLE_LENGTH + " characters");
+            throw new DataValidationException("Legal document title is longer than " + MAX_TITLE_LENGTH + " characters");
         }
         if (FORBIDDEN_TITLE_CHARS.matcher(trimmed).find()) {
-            throw new DataValidationException("Additional agreement title must not contain <, >, { or }");
+            throw new DataValidationException("Legal document title must not contain <, >, { or }");
         }
         return trimmed;
     }

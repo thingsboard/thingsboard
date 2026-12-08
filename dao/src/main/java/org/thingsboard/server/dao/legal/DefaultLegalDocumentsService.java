@@ -88,7 +88,9 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
     @Transactional
     public LegalDocumentsSettings saveSettings(TenantId tenantId, CustomerId customerId, LegalDocumentsUpdateRequest request, UserId updatedBy) {
         LegalDocumentsSettings current = findSettings(tenantId, customerId);
-        Map<String, ResolvedLegalDocument> inherited = resolveInheritedFor(tenantId, customerId).getDocuments().stream()
+        Map<String, ResolvedLegalDocument> resolvedAbove = resolveInheritedFor(tenantId, customerId).getDocuments().stream()
+                .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
+        Map<String, ResolvedLegalDocument> inherited = resolvedAbove.values().stream()
                 .filter(doc -> isAdditionalDocument(doc.getKey()))
                 .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
         Map<String, LegalDocumentEntry> previousEntries = current.getDocuments() != null ? current.getDocuments() : Map.of();
@@ -128,7 +130,8 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
                 if (text.length() > MAX_TEXT_LENGTH) {
                     throw new DataValidationException("Legal document text is longer than " + MAX_TEXT_LENGTH + " characters: " + key);
                 }
-                String title = main ? null : titleOf(update, override ? inherited.get(key).getTitle() : null);
+                ResolvedLegalDocument above = main || override ? resolvedAbove.get(key) : null;
+                String title = titleOf(update, above != null ? above.getTitle() : null, !main);
                 entry.setContent(nextContent(entry, previous, title, LegalDocumentsSanitizer.hash(text), update.isRequireAgain(), now, updatedBy));
                 texts.put(key, text);
             } else if (update.isRequireAgain()) {
@@ -378,9 +381,12 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         return new LegalDocumentContentInfo(title, revision, hash, now, updatedBy != null ? updatedBy.getId() : null);
     }
 
-    private static String titleOf(LegalDocumentUpdate update, String inheritedTitle) {
-        if (StringUtils.isBlank(update.getTitle()) && inheritedTitle != null) {
-            return inheritedTitle;
+    // without a title of their own, Terms of Use and Privacy Policy keep the title from above or the translated default
+    private static String titleOf(LegalDocumentUpdate update, String inheritedTitle, boolean required) {
+        if (StringUtils.isBlank(update.getTitle())) {
+            if (inheritedTitle != null || !required) {
+                return inheritedTitle;
+            }
         }
         return LegalDocumentsSanitizer.validateTitle(update.getTitle());
     }

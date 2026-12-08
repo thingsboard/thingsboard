@@ -19,17 +19,17 @@
     @if (loaded) {
       <mat-card-content style="padding-top: 16px;">
         <form [formGroup]="form" class="flex flex-col gap-4">
-          <div class="tb-legal-level-hint">{{ 'legal-documents.level-hint.' + level | translate }}</div>
           <div class="flex flex-col gap-1">
             @if (inheritedEnabled) {
               <mat-slide-toggle [checked]="true" disabled>
-                {{ 'legal-documents.require-acceptance' | translate }}
+                {{ 'legal-documents.enable' | translate }}
               </mat-slide-toggle>
               <div class="tb-legal-hint">{{ 'legal-documents.required-above' | translate }}</div>
             } @else {
               <mat-slide-toggle formControlName="enabled">
-                {{ 'legal-documents.require-acceptance' | translate }}
+                {{ 'legal-documents.enable' | translate }}
               </mat-slide-toggle>
+              <div class="tb-legal-hint">{{ 'legal-documents.enable-hint.' + level | translate }}</div>
             }
           </div>
 
@@ -41,13 +41,13 @@
           </mat-accordion>
 
           <div class="flex flex-row items-center justify-between gap-2">
-            <div class="tb-legal-section-title" translate>legal-documents.additional-agreements</div>
+            <div class="tb-legal-section-title" translate>legal-documents.other-documents</div>
             @if (!readonly) {
               <button mat-stroked-button color="primary" type="button"
                       [disabled]="ownAgreementsCount >= maxOwnAgreements"
                       (click)="addAgreement()">
                 <mat-icon>add</mat-icon>
-                {{ 'legal-documents.add-agreement' | translate }}
+                {{ 'legal-documents.create-policy' | translate }}
               </button>
             }
           </div>
@@ -61,7 +61,7 @@
               }
             </mat-accordion>
           } @else {
-            <div class="tb-legal-hint">{{ 'legal-documents.no-agreements' | translate }}</div>
+            <div class="tb-legal-hint">{{ 'legal-documents.no-other-documents' | translate }}</div>
           }
 
           @if (!readonly) {
@@ -130,23 +130,23 @@
               </mat-form-field>
             }
           </div>
-          @if (showEditor(model)) {
-            <mat-form-field class="mat-block" appearance="outline" subscriptSizing="dynamic">
-              <mat-label translate>legal-documents.title</mat-label>
-              <input matInput formControlName="title" [required]="model.own"
-                     [placeholder]="model.inherited?.title ?? ''">
-              @if (model.form.get('title').hasError('required')) {
-                <mat-error>{{ 'legal-documents.title-required' | translate }}</mat-error>
-              }
-              @if (model.form.get('title').hasError('maxlength')) {
-                <mat-error>{{ 'legal-documents.title-max-length' | translate }}</mat-error>
-              }
-            </mat-form-field>
-          }
+        }
+        @if (showEditor(model)) {
+          <mat-form-field class="mat-block" appearance="outline" subscriptSizing="dynamic">
+            <mat-label translate>legal-documents.title</mat-label>
+            <input matInput formControlName="title" [required]="model.own" [placeholder]="defaultTitle(model)">
+            @if (model.form.get('title').hasError('required')) {
+              <mat-error>{{ 'legal-documents.title-required' | translate }}</mat-error>
+            }
+            @if (model.form.get('title').hasError('maxlength')) {
+              <mat-error>{{ 'legal-documents.title-max-length' | translate }}</mat-error>
+            }
+          </mat-form-field>
         }
         @if (showEditor(model)) {
           <div class="tb-legal-editor">
-            <editor [init]="hugeRteOptions" formControlName="text"></editor>
+            <editor [init]="hugeRteOptions" formControlName="text"
+                    (onPreInit)="editorStarting(model)" (onInitNgModel)="editorReady(model)"></editor>
           </div>
           <div class="tb-legal-hint">{{ 'legal-documents.app-title-hint' | translate }}</div>
         } @else {
@@ -175,7 +175,7 @@
                 <mat-icon>arrow_downward</mat-icon>
               </button>
               <button mat-icon-button type="button" (click)="removeAgreement(model)"
-                      matTooltip="{{ 'legal-documents.delete-agreement' | translate }}">
+                      matTooltip="{{ 'legal-documents.delete-policy' | translate }}">
                 <mat-icon>delete</mat-icon>
               </button>
             }
