@@ -15,7 +15,6 @@ import {
 } from '@shared/models/widget/maps/map.models';
 import {
   fillDataPattern,
-  guid,
   isDefined,
   isDefinedAndNotNull,
   isNumber,
@@ -42,7 +41,12 @@ export const tbFunctionUsesAdditionalData = (value: any): boolean => {
   return typeof body === 'string' && (hasModules || additionalDataArgsRegex.test(body));
 };
 
+const actionSettingsKeys = ['click', 'tagActions'];
+
 const settingsUseAdditionalData = (value: any, key?: string): boolean => {
+  if (actionSettingsKeys.includes(key)) {
+    return false;
+  }
   if (key?.endsWith('Function')) {
     return tbFunctionUsesAdditionalData(value);
   }

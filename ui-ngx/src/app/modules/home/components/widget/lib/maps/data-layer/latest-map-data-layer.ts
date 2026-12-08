@@ -140,6 +140,15 @@ export abstract class TbLatestDataLayerItem<S extends MapDataLayerSettings = Map
     }
   }
 
+  public applyStaleData(dsData: FormattedData<TbMapDatasource>[]): boolean {
+    if (this.dataStale) {
+      this.dataStale = false;
+      this.doUpdate(this.data, dsData);
+      return true;
+    }
+    return false;
+  }
+
   public remove() {
     if (this.selected) {
       this.dataLayer.getMap().deselectItem(false, true);
@@ -154,6 +163,7 @@ export abstract class TbLatestDataLayerItem<S extends MapDataLayerSettings = Map
 
   protected markDataStale(): void {
     this.dataStale = true;
+    this.dataLayer.itemDataStale(this.data.entityId);
   }
 
   protected reapplyData(): void {
@@ -285,7 +295,8 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
 
   private editMode = false;
 
-  private unplacedItems: UnplacedMapDataItem[] = [];
+  private unplacedItems = new Map<number, UnplacedMapDataItem>();
+  private staleItemKeys = new Set<string>();
 
   protected constructor(map: TbMap<any>,
                         inputSettings: S) {
@@ -345,7 +356,8 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
   }
 
   public updateData(dsData: FormattedData<TbMapDatasource>[]) {
-    this.unplacedItems.length = 0;
+    this.unplacedItems.clear();
+    this.staleItemKeys.clear();
     const layerData = dsData.filter(d => d.$datasource.mapDataIds.includes(this.mapDataId));
     const toDelete = new Set(Array.from(this.layerItems.keys()));
     const updatedItems: TbLatestDataLayerItem<S,D,L>[] = [];
@@ -364,7 +376,7 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
         }
         toDelete.delete(data.entityId);
       } else {
-        this.unplacedItems.push({
+        this.unplacedItems.set(data.dsIndex, {
           entity: data,
           dataLayer: this
         });
@@ -381,8 +393,56 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
     }
   }
 
+  public updateDataChanges(changedData: FormattedData<TbMapDatasource>[], dsData: FormattedData<TbMapDatasource>[]) {
+    const staleKeys = Array.from(this.staleItemKeys);
+    this.staleItemKeys.clear();
+    const updatedItems = new Set<TbLatestDataLayerItem<S,D,L>>();
+    const createdItems: TbLatestDataLayerItem<S,D,L>[] = [];
+    for (const data of changedData) {
+      if (this.hasData(data)) {
+        let layerItem = this.layerItems.get(data.entityId);
+        if (this.isValidLayerData(data)) {
+          this.unplacedItems.delete(data.dsIndex);
+          if (layerItem) {
+            if (layerItem.update(data, dsData)) {
+              updatedItems.add(layerItem);
+            }
+          } else {
+            layerItem = this.createLayerItem(data, dsData);
+            this.layerItems.set(data.entityId, layerItem);
+            createdItems.push(layerItem);
+          }
+        } else {
+          if (layerItem) {
+            this.removeItem(data.entityId);
+          }
+          this.unplacedItems.set(data.dsIndex, {
+            entity: data,
+            dataLayer: this
+          });
+        }
+      }
+    }
+    for (const key of staleKeys) {
+      const layerItem = this.layerItems.get(key);
+      if (layerItem && !updatedItems.has(layerItem) && layerItem.applyStaleData(dsData)) {
+        updatedItems.add(layerItem);
+      }
+    }
+    if (createdItems.length) {
+      this.addItemsToContainer(createdItems);
+    }
+    if (updatedItems.size) {
+      this.layerItemsUpdated(Array.from(updatedItems));
+    }
+  }
+
+  public itemDataStale(key: string): void {
+    this.staleItemKeys.add(key);
+  }
+
   public hasUnplacedItems(): boolean {
-    return !!this.unplacedItems.length;
+    return !!this.unplacedItems.size;
   }
 
   public getUnplacedItems(): UnplacedMapDataItem[] {
@@ -427,9 +487,8 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
   }
 
   protected createItemFromUnplaced(unplacedItem: UnplacedMapDataItem): void {
-    const index = this.unplacedItems.indexOf(unplacedItem);
-    if (index > -1) {
-      this.unplacedItems.splice(index, 1);
+    if (this.unplacedItems.get(unplacedItem.entity.dsIndex) === unplacedItem) {
+      this.unplacedItems.delete(unplacedItem.entity.dsIndex);
       const layerItem = this.createLayerItem(unplacedItem.entity, this.map.getData());
       this.layerItems.set(unplacedItem.entity.entityId, layerItem);
       this.addItemsToContainer([layerItem]);
@@ -453,8 +512,9 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
   }
 
   private prepareUnplacedItems(): UnplacedMapDataItem[] {
+    const unplacedItems = Array.from(this.unplacedItems.values()).sort((a, b) => a.entity.dsIndex - b.entity.dsIndex);
     const div = document.createElement('div');
-    for (const item of this.unplacedItems) {
+    for (const item of unplacedItems) {
       if (!item.entity.entityDisplayName) {
         if (this.settings.label.show) {
           div.innerHTML = this.dataLayerLabelProcessor.processPattern(item.entity, this.getMap().getData());
@@ -464,7 +524,7 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
         }
       }
     }
-    return this.unplacedItems;
+    return unplacedItems;
   }
 
   private updateItemsEditMode() {

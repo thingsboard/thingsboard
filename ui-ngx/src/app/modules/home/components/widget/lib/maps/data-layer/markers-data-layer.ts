@@ -680,6 +680,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   private markersClusterContainer: L.MarkerClusterGroup;
   private pendingClusterLayers = new Set<L.Layer>();
   private removedPendingClusterLayers = new Set<L.Layer>();
+  private markersBounds: L.LatLngBounds = null;
   private clusterMarkerColorFunction: CompiledTbFunction<ClusterMarkerColorFunction>;
   private readonly markersPane: string;
 
@@ -690,6 +691,9 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     this.markersPane = map.getMarkersPane(markersLayerIndex);
     if (this.markersClusterContainer) {
       L.Util.setOptions(this.markersClusterContainer, {clusterPane: this.markersPane});
+    } else {
+      this.dataLayerContainer.on('layeradd', this.onMarkerAdded, this);
+      this.dataLayerContainer.on('layerremove', this.onMarkerRemoved, this);
     }
   }
 
@@ -806,6 +810,12 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   }
 
   public getBounds(): L.LatLngBounds {
+    if (!this.markersClusterContainer) {
+      if (!this.markersBounds) {
+        this.markersBounds = super.getBounds();
+      }
+      return new L.LatLngBounds(this.markersBounds.getSouthWest(), this.markersBounds.getNorthEast());
+    }
     let bounds = super.getBounds();
     if (this.pendingClusterLayers.size) {
       const result = new L.LatLngBounds(null, null);
@@ -837,6 +847,41 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     } else {
       super.addItemsToContainer(items);
     }
+  }
+
+  private onMarkerAdded(e: L.LayerEvent) {
+    if (e.layer instanceof L.Marker) {
+      e.layer.on('move', this.onMarkerMove, this);
+      this.markersBounds?.extend(e.layer.getLatLng());
+    } else {
+      this.markersBounds = null;
+    }
+  }
+
+  private onMarkerRemoved(e: L.LayerEvent) {
+    if (e.layer instanceof L.Marker) {
+      e.layer.off('move', this.onMarkerMove, this);
+      if (this.isOnMarkersBoundsEdge(e.layer.getLatLng())) {
+        this.markersBounds = null;
+      }
+    } else {
+      this.markersBounds = null;
+    }
+  }
+
+  private onMarkerMove(e: L.LeafletEvent & {oldLatLng: L.LatLng; latlng: L.LatLng}) {
+    if (this.isOnMarkersBoundsEdge(e.oldLatLng)) {
+      this.markersBounds = null;
+    } else {
+      this.markersBounds?.extend(e.latlng);
+    }
+  }
+
+  private isOnMarkersBoundsEdge(latLng: L.LatLng): boolean {
+    const bounds = this.markersBounds;
+    return !!bounds && (!bounds.isValid() || !latLng ||
+      latLng.lat <= bounds.getSouth() || latLng.lat >= bounds.getNorth() ||
+      latLng.lng <= bounds.getWest() || latLng.lng >= bounds.getEast());
   }
 
   private onClusterLayerAdded(layer: L.Layer) {
