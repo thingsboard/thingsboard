@@ -3071,6 +3071,7 @@
                 "shared-attributes": "atrybuty współdzielone"
             },
             "type": {
+                "GATEWAY": "Bramka",
                 "IMAGE": "Obraz",
                 "VERSION": "Wersja",
                 "WHITE_LABELING": "Branding",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "stan pulpitu",
                 "DASHBOARD_WIDGET": "widżet",
                 "DEVICE": "urządzenie",
+                "GATEWAY": "bramkę",
                 "DEVICE_PROFILE": "profil urządzenia",
                 "DOMAIN": "domena",
                 "EDGE": "instancja Edge",
@@ -16232,6 +16234,7 @@
             "op-update": "Aktualizuj",
             "op-delete": "Usuń",
             "open": "Otwórz",
+            "opens-section": "Otwiera {{section}} w ThingsBoard",
             "operations": "Operacje",
             "profiles": "Profile",
             "relations": "{ count, plural, one {# relacja} few {# relacje} other {# relacji} }",

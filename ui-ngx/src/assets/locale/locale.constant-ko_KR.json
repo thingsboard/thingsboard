@@ -3071,6 +3071,7 @@
                 "shared-attributes": "공유 속성"
             },
             "type": {
+                "GATEWAY": "게이트웨이",
                 "IMAGE": "이미지",
                 "VERSION": "버전",
                 "WHITE_LABELING": "화이트 라벨링",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "대시보드 상태",
                 "DASHBOARD_WIDGET": "위젯",
                 "DEVICE": "장치",
+                "GATEWAY": "게이트웨이",
                 "DEVICE_PROFILE": "장치 프로필",
                 "DOMAIN": "도메인",
                 "EDGE": "Edge",
@@ -16306,6 +16308,7 @@
             "op-update": "업데이트",
             "op-delete": "삭제",
             "open": "열기",
+            "opens-section": "ThingsBoard에서 {{section}} 열기",
             "operations": "작업",
             "profiles": "프로필",
             "relations": "{ count, plural, =1 {관계 1개} other {관계 #개} }",

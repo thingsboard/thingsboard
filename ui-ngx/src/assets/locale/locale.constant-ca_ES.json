@@ -3071,6 +3071,7 @@
                 "shared-attributes": "atributs compartits"
             },
             "type": {
+                "GATEWAY": "Passarel·la",
                 "IMAGE": "Imatge",
                 "VERSION": "Versió",
                 "WHITE_LABELING": "Marca blanca",
@@ -3131,6 +3132,7 @@
                 "DASHBOARD_STATE": "un estat del tauler",
                 "DASHBOARD_WIDGET": "un giny",
                 "DEVICE": "un dispositiu",
+                "GATEWAY": "una passarel·la",
                 "DEVICE_PROFILE": "un perfil de dispositiu",
                 "DOMAIN": "un domini",
                 "EDGE": "un Edge",
@@ -16232,6 +16234,7 @@
             "op-update": "Actualitza",
             "op-delete": "Suprimeix",
             "open": "Obre",
+            "opens-section": "Obre {{section}} a ThingsBoard",
             "operations": "Operacions",
             "profiles": "Perfils",
             "relations": "{ count, plural, one {# relació} other {# relacions} }",
