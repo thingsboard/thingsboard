@@ -5,6 +5,7 @@ package org.thingsboard.server.service.solutions;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.ResourceExportData;
 import org.thingsboard.server.common.data.ResourceSubType;
 import org.thingsboard.server.common.data.ResourceType;
@@ -19,10 +20,8 @@ import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 @TbCoreComponent
@@ -57,24 +56,20 @@ public class JsModuleSolutionService {
                     .data(Base64.getEncoder().encodeToString(Files.readAllBytes(file)))
                     .build();
             TbResource resource = provision(ctx, exportData);
-            ctx.getJsModuleLinks().put(TEMPLATE_LINK_PREFIX + fileName, resource.getLink());
+            putLink(ctx, TEMPLATE_LINK_PREFIX + fileName, resource.getLink());
         }
     }
 
-    public List<ResourceExportData> withJsModuleLinks(SolutionInstallContext ctx, List<ResourceExportData> resources) {
-        List<ResourceExportData> result = new ArrayList<>();
-        if (resources != null) {
-            for (ResourceExportData resource : resources) {
-                if (isEmbeddedJsModule(resource)) {
-                    resource.setNewLink(provision(ctx, resource).getLink());
-                }
-                result.add(resource);
+    public void provisionEmbeddedJsModules(SolutionInstallContext ctx, List<ResourceExportData> resources) {
+        if (resources == null) {
+            return;
+        }
+        for (ResourceExportData resource : resources) {
+            if (isEmbeddedJsModule(resource)) {
+                resource.setNewLink(provision(ctx, resource).getLink());
+                putLink(ctx, resource.getLink(), resource.getNewLink());
             }
         }
-        for (Map.Entry<String, String> link : ctx.getJsModuleLinks().entrySet()) {
-            result.add(ResourceExportData.builder().link(link.getKey()).newLink(link.getValue()).build());
-        }
-        return result;
     }
 
     public void deleteJsModule(TenantId tenantId, TbResourceId resourceId) {
@@ -91,6 +86,12 @@ public class JsModuleSolutionService {
             ctx.register(resource.getId());
         }
         return resource;
+    }
+
+    private static void putLink(SolutionInstallContext ctx, String link, String newLink) {
+        if (link != null && !link.equals(newLink)) {
+            ctx.getRealIds().put(DataConstants.TB_RESOURCE_PREFIX + link, DataConstants.TB_RESOURCE_PREFIX + newLink);
+        }
     }
 
     private static boolean isEmbeddedJsModule(ResourceExportData resource) {

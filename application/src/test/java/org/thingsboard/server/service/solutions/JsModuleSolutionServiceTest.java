@@ -80,10 +80,7 @@ class JsModuleSolutionServiceTest {
         assertThat(captor.getValue().getResourceKey()).isEqualTo("vib50.js");
         assertThat(new String(Base64.getDecoder().decode(captor.getValue().getData()), StandardCharsets.UTF_8)).isEqualTo(MODULE);
         assertThat(ctx.getCreatedEntitiesList()).containsExactly(created.getId());
-        assertThat(service.withJsModuleLinks(ctx, null)).singleElement().satisfies(link -> {
-            assertThat(link.getLink()).isEqualTo("/api/resource/js_module/tenant/vib50.js");
-            assertThat(link.getNewLink()).isEqualTo("/api/resource/js_module/tenant/vib50_1.js");
-        });
+        assertThat(ctx.getRealIds()).containsEntry("tb-resource;/api/resource/js_module/tenant/vib50.js", "tb-resource;/api/resource/js_module/tenant/vib50_1.js");
     }
 
     @Test
@@ -95,11 +92,11 @@ class JsModuleSolutionServiceTest {
 
         verify(resourceService, never()).saveResource(any());
         assertThat(ctx.getCreatedEntitiesList()).isEmpty();
-        assertThat(ctx.getJsModuleLinks()).containsEntry("/api/resource/js_module/tenant/vib50.js", "/api/resource/js_module/tenant/shared.js");
+        assertThat(ctx.getRealIds()).containsEntry("tb-resource;/api/resource/js_module/tenant/vib50.js", "tb-resource;/api/resource/js_module/tenant/shared.js");
     }
 
     @Test
-    void testWithJsModuleLinksCreatesAndRegistersAModuleEmbeddedInTheDashboard() {
+    void testProvisionEmbeddedJsModulesCreatesRegistersAndLinksAModuleEmbeddedInTheDashboard() {
         TbResource created = module(null, "utils.js");
         when(resourceService.toResource(eq(tenantId), any())).thenReturn(created);
         when(resourceService.saveResource(any())).thenAnswer(invocation -> {
@@ -112,11 +109,11 @@ class JsModuleSolutionServiceTest {
                 .data(Base64.getEncoder().encodeToString(MODULE.getBytes(StandardCharsets.UTF_8)))
                 .build();
 
-        List<ResourceExportData> links = service.withJsModuleLinks(ctx, List.of(embedded));
+        service.provisionEmbeddedJsModules(ctx, List.of(embedded));
 
-        assertThat(links).containsExactly(embedded);
         assertThat(embedded.getNewLink()).isEqualTo("/api/resource/js_module/tenant/utils.js");
         assertThat(ctx.getCreatedEntitiesList()).containsExactly(created.getId());
+        assertThat(ctx.getRealIds()).containsEntry("tb-resource;/api/resource/js_module/system/utils.js", "tb-resource;/api/resource/js_module/tenant/utils.js");
     }
 
     @Test

@@ -30,6 +30,7 @@ import org.thingsboard.server.common.data.kv.BaseDeleteTsKvQuery;
 import org.thingsboard.server.common.data.kv.DeleteTsKvQuery;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.HasName;
+import org.thingsboard.server.common.data.ResourceExportData;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.asset.Asset;
@@ -1162,7 +1163,10 @@ public class DefaultSolutionService implements SolutionService {
         for (DashboardDefinition entityDef : dashboards) {
             CustomerId customerId = ctx.getIdFromMap(EntityType.CUSTOMER, entityDef.getCustomer());
             Path dashboardsPath = ctx.getTempDir().resolve("dashboards").resolve(entityDef.getFile());
-            JsonNode dashboardJson = replaceIds(ctx, JacksonUtil.toJsonNode(dashboardsPath));
+            JsonNode templateJson = JacksonUtil.toJsonNode(dashboardsPath);
+            List<ResourceExportData> resources = JacksonUtil.treeToValue(templateJson, Dashboard.class).getResources();
+            jsModuleSolutionService.provisionEmbeddedJsModules(ctx, resources);
+            JsonNode dashboardJson = replaceIds(ctx, templateJson);
             Dashboard dashboardTemplate = JacksonUtil.treeToValue(dashboardJson, Dashboard.class);
 
             Dashboard dashboard = new Dashboard();
@@ -1171,7 +1175,7 @@ public class DefaultSolutionService implements SolutionService {
             dashboard.setConfiguration(dashboardTemplate.getConfiguration());
             dashboard.setCustomerId(customerId);
             dashboard.setImage(dashboardTemplate.getImage());
-            dashboard.setResources(jsModuleSolutionService.withJsModuleLinks(ctx, dashboardTemplate.getResources()));
+            dashboard.setResources(resources);
             dashboard = dashboardService.saveDashboard(dashboard);
 
             ctx.register(entityDef, dashboard);

@@ -64,7 +64,6 @@ public class SolutionInstallContext {
     private final Map<UUID, CreatedAlarmRuleInfo> createdAlarmRules = new LinkedHashMap<>();
     private final Map<UUID, CreatedCalculatedFieldInfo> createdCalculatedFields = new LinkedHashMap<>();
     private final List<DashboardLinkInfo> dashboardLinks = new ArrayList<>();
-    private final Map<String, String> jsModuleLinks = new LinkedHashMap<>();
     private final Map<String, EdgeLinkInfo> createdEdges = new LinkedHashMap<>();
 
     private final long installTs;
