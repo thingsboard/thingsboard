@@ -514,6 +514,9 @@ public class DefaultIotHubService implements IotHubService {
             return UpdateItemVersionResult.success(installedItem.getDescriptor());
         } catch (Exception e) {
             log.error("[{}] Failed to update IoT Hub installed item {} to version: {}", tenantId, installedItemId, versionId, e);
+            if (e instanceof SubscriptionException se) {
+                throw se;
+            }
             return UpdateItemVersionResult.error(e.getMessage());
         }
     }
