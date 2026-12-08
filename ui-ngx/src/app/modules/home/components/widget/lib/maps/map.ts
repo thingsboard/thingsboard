@@ -42,6 +42,7 @@ import {
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { IWidgetSubscription, PlaceMapItemActionData, WidgetSubscriptionOptions } from '@core/api/widget-api.models';
 import {
+  Datasource,
   DatasourceData,
   FormattedData,
   mapItemTooltipsTranslation,
@@ -81,7 +82,7 @@ type TooltipInstancesData = { root: HTMLElement, instances: ITooltipsterInstance
 
 const GESTURE_HANDLING_DURATION = 2000;
 
-const DATA_UPDATE_INTERVAL = 250;
+const mapDataGroupKey = (datasource: Datasource): string => datasource.entityId + datasource.mapDataIds[0];
 
 export abstract class TbMap<S extends BaseMapSettings> {
 
@@ -103,9 +104,6 @@ export abstract class TbMap<S extends BaseMapSettings> {
   private dsDataGroups: DatasourceData[][] = [];
   private dsDataGroupIndexes: number[] = [];
   private incrementalUpdateAllowed = false;
-  private updateTimer: ReturnType<typeof setTimeout>;
-  private lastUpdateTime = -Infinity;
-  private destroyed = false;
 
   protected timeline = false;
   protected minTime: number;
@@ -360,7 +358,12 @@ export abstract class TbMap<S extends BaseMapSettings> {
               trackDataChanges: true,
               callbacks: {
                 onDataUpdated: (subscription) => {
-                  this.scheduleUpdate(subscription);
+                  try {
+                    this.update(subscription);
+                  } catch (e) {
+                    this.incrementalUpdateAllowed = false;
+                    console.error(e);
+                  }
                 }
               }
             };
@@ -969,32 +972,6 @@ export abstract class TbMap<S extends BaseMapSettings> {
     return exportData;
   }
 
-  private scheduleUpdate(subscription: IWidgetSubscription) {
-    if (this.destroyed || this.updateTimer) {
-      return;
-    }
-    const delay = this.ctx.reportService.reportView ? 0 : this.lastUpdateTime + DATA_UPDATE_INTERVAL - performance.now();
-    if (delay <= 0) {
-      this.applyUpdate(subscription);
-    } else {
-      const flush = () => {
-        this.updateTimer = null;
-        this.applyUpdate(subscription);
-      };
-      this.updateTimer = this.ctx.ngZone ? this.ctx.ngZone.runOutsideAngular(() => setTimeout(flush, delay)) : setTimeout(flush, delay);
-    }
-  }
-
-  private applyUpdate(subscription: IWidgetSubscription) {
-    this.lastUpdateTime = performance.now();
-    try {
-      this.update(subscription);
-    } catch (e) {
-      this.incrementalUpdateAllowed = false;
-      console.error(e);
-    }
-  }
-
   private update(subscription: IWidgetSubscription) {
     const changes = subscription.consumeDataChanges();
     const changedData = changes.all ? null : this.updateChangedDsData(subscription, changes.dataIndexes);
@@ -1018,7 +995,7 @@ export abstract class TbMap<S extends BaseMapSettings> {
     this.dsDataGroups = [];
     this.dsDataGroupIndexes = new Array(subscription.data.length);
     subscription.data.forEach((el, index) => {
-      const key = el.datasource.entityId + (el.datasource as TbMapDatasource).mapDataIds[0];
+      const key = mapDataGroupKey(el.datasource);
       let groupIndex = groupIndexByKey.get(key);
       if (groupIndex === undefined) {
         groupIndex = this.dsDataGroups.length;
@@ -1070,9 +1047,9 @@ export abstract class TbMap<S extends BaseMapSettings> {
   }
 
   private updateTrips(subscription: IWidgetSubscription) {
-    const tripsData = formattedDataArrayFromDatasourceData<TbMapDatasource>(subscription.data, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+    const tripsData = formattedDataArrayFromDatasourceData<TbMapDatasource>(subscription.data, el => mapDataGroupKey(el.datasource));
     const tripsLatestData = formattedDataFormDatasourceData<TbMapDatasource>(subscription.latestData,
-      undefined, undefined, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+      undefined, undefined, el => mapDataGroupKey(el.datasource));
 
     let minTime = Infinity;
     let maxTime = -Infinity;
@@ -1103,7 +1080,7 @@ export abstract class TbMap<S extends BaseMapSettings> {
 
   private updateTripsWithLatestData(subscription: IWidgetSubscription) {
     const tripsLatestData = formattedDataFormDatasourceData<TbMapDatasource>(subscription.latestData,
-      undefined, undefined, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+      undefined, undefined, el => mapDataGroupKey(el.datasource));
     this.tripDataLayers.forEach(dl => dl.updateTripsLatestData(tripsLatestData));
     this.updateTripsAnchors();
   }
@@ -1508,11 +1485,6 @@ export abstract class TbMap<S extends BaseMapSettings> {
   }
 
   public destroy() {
-    this.destroyed = true;
-    if (this.updateTimer) {
-      clearTimeout(this.updateTimer);
-      this.updateTimer = null;
-    }
     if (this.mapResize$) {
       this.mapResize$.disconnect();
     }

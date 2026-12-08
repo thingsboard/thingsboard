@@ -41,10 +41,10 @@ export const tbFunctionUsesAdditionalData = (value: any): boolean => {
   return typeof body === 'string' && (hasModules || additionalDataArgsRegex.test(body));
 };
 
-const actionSettingsKeys = ['click', 'tagActions'];
+const actionFunctionKey = 'customFunction';
 
 const settingsUseAdditionalData = (value: any, key?: string): boolean => {
-  if (actionSettingsKeys.includes(key)) {
+  if (key === actionFunctionKey) {
     return false;
   }
   if (key?.endsWith('Function')) {
