@@ -99,7 +99,7 @@
             <div class="tb-form-row">
               <div class="fixed-title-width">{{ 'mobile.path' | translate }}*</div>
               <mat-form-field class="flex-1" appearance="outline" subscriptSizing="dynamic">
-                <input required matInput formControlName="path" placeholder="/alarmDetails/...">
+                <input required matInput formControlName="path" placeholder="/alarms/alarmDetails/...">
                 @if (mobileActionTypeFormGroup.get('navigationTarget.path').hasError('pattern')) {
                   <mat-icon matSuffix
                             matTooltipPosition="above"
