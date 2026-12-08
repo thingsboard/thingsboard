@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import com.google.gson.JsonParser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClientException;
@@ -69,6 +71,8 @@ import org.thingsboard.server.dao.subscription.PlatformFeature;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.exception.EntitiesLimitExceededException;
+import org.thingsboard.server.exception.ThingsboardEntitiesLimitExceededResponse;
+import org.thingsboard.server.exception.ThingsboardErrorResponse;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
 import org.thingsboard.server.service.entitiy.integration.TbIntegrationService;
@@ -242,7 +246,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             applied = change.apply();
         } catch (StepFailure e) {
             log.warn("[{}] Device package {} failed on step [{}], nothing was changed", tenantId, operation, e.stepKey, e.getCause());
-            return DevicePackageResult.error(userMessage(e.getCause()), e.stepKey);
+            return DevicePackageResult.error(userMessage(e.getCause()), e.stepKey, limitOf(e.getCause()));
         } catch (RestClientException e) {
             log.error("[{}] IoT Hub request failed during the device package {}", tenantId, operation, e);
             return DevicePackageResult.error("IoT Hub is unavailable. Try again later.", null);
@@ -433,7 +437,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             });
         }
         List<EntityId> stepEntityIds = new ArrayList<>();
-        Map<UUID, EntityId> usedExistingIds = usedExistingIds(previous);
+        Map<UUID, EntityId> usedExistingIds = new LinkedHashMap<>();
+        previous.getUsedExistingEntityIdsIncludingLegacy().forEach(id -> usedExistingIds.put(id.getId(), id));
         List<SavedEntity> saved = new ArrayList<>();
         List<SavedEntity> grouped = new ArrayList<>();
         List<DevicePackageRequest.Step> connectorSteps = new ArrayList<>();
@@ -1067,6 +1072,17 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
      * The message the wizard shows: the ones validation and limits give, as they are; anything else, e.g. a database
      * error, as a common message, with the details in the log.
      */
+    static JsonNode limitOf(Throwable e) {
+        SubscriptionException subscription = ExceptionUtils.throwableOfType(e, SubscriptionException.class);
+        if (subscription != null) {
+            return JacksonUtil.valueToTree(ThingsboardErrorResponse.ofSubscriptionViolation(subscription.getMessage(), subscription.getErrorCode(),
+                    subscription.getEntry(), subscription.getValue(), HttpStatus.FORBIDDEN));
+        }
+        EntitiesLimitExceededException entities = ExceptionUtils.throwableOfType(e, EntitiesLimitExceededException.class);
+        return entities == null ? null
+                : JacksonUtil.valueToTree(ThingsboardEntitiesLimitExceededResponse.of(entities.getMessage(), entities.getEntityType(), entities.getLimit()));
+    }
+
     static String userMessage(Throwable e) {
         if (e instanceof EntityVersionMismatchException) {
             return "Someone changed it meanwhile. Check the package again.";
@@ -1091,29 +1107,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
      */
     private static Set<UUID> ownedIds(DeviceInstalledItemDescriptor descriptor) {
         Set<UUID> ids = new HashSet<>(createdIds(descriptor).keySet());
-        ids.removeAll(usedExistingIds(descriptor).keySet());
-        return ids;
-    }
-
-    /**
-     * The entities the user chose to use as they were. An install made before the descriptor kept them has them only in
-     * its install state, which the first update carries over into the descriptor.
-     */
-    private static Map<UUID, EntityId> usedExistingIds(DeviceInstalledItemDescriptor descriptor) {
-        Map<UUID, EntityId> ids = new LinkedHashMap<>();
-        if (descriptor.getUsedExistingEntityIds() != null) {
-            descriptor.getUsedExistingEntityIds().forEach(id -> ids.put(id.getId(), id));
-            return ids;
-        }
-        Map<UUID, EntityId> createdIds = createdIds(descriptor);
-        if (descriptor.getInstallState() != null) {
-            descriptor.getInstallState().values().forEach(state -> {
-                UUID id = toUuid(state.path("entityOutput").path("id").asText());
-                if (id != null && "use-existing".equals(state.path("resolution").asText()) && createdIds.containsKey(id)) {
-                    ids.put(id, createdIds.get(id));
-                }
-            });
-        }
+        descriptor.getUsedExistingEntityIdsIncludingLegacy().forEach(id -> ids.remove(id.getId()));
         return ids;
     }
 

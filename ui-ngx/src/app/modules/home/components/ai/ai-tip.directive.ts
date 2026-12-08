@@ -22,8 +22,6 @@ export class AiTipDirective implements OnInit, OnDestroy {
 
   @Input('tbAiTip') template: TemplateRef<void>;
 
-  @Input() tipToggle = false;
-
   private pointerType: string;
   private visibleSubscription: Subscription;
   private unlistenKeydown: () => void;
@@ -75,14 +73,9 @@ export class AiTipDirective implements OnInit, OnDestroy {
     this.popover.hide();
   }
 
-  @HostListener('click', ['$event'])
-  onClick(event: MouseEvent): void {
-    if (!this.tipToggle || this.popover.component?.visible) {
-      this.popover.hide();
-      return;
-    }
-    event.preventDefault();
-    this.popover.show();
+  @HostListener('click')
+  onClick(): void {
+    this.popover.hide();
   }
 
   private onShown(): void {

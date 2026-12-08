@@ -263,6 +263,32 @@ const afterLoadMenuItems = (items: MenuItem[]): MenuItem[] => {
   return items;
 };
 
+const LEGACY_MENU_IDS: Record<string, string> = {
+  ai_solution_creator: 'ai_assistant'
+};
+
+export const withCurrentMenuIds = (config: CustomMenuConfig): CustomMenuConfig => {
+  if (!config?.items) {
+    return config;
+  }
+  const legacy = (items: MenuItem[]): boolean => items.some(item => !!LEGACY_MENU_IDS[item.id] || (!!item.pages && legacy(item.pages)));
+  if (!legacy(config.items)) {
+    return config;
+  }
+  const seen = new Set<string>();
+  const migrate = (items: MenuItem[]): MenuItem[] => items.flatMap(item => {
+    const id = LEGACY_MENU_IDS[item.id] ?? item.id;
+    if (id && seen.has(id)) {
+      return [];
+    }
+    if (id) {
+      seen.add(id);
+    }
+    return [{...item, ...(id ? {id: id as MenuId} : {}), ...(item.pages ? {pages: migrate(item.pages)} : {})}];
+  });
+  return {...config, items: migrate(config.items)};
+};
+
 const mergeFromDefaultMenu = (items: MenuItem[], defaultItems: MenuItem[]): MenuItem[] => {
   const menuItems: MenuItem[] = [];
   const defaultItemsMap = new Map<string, MenuItem>(defaultItems.map(item => [item.id, item]));
@@ -301,6 +327,7 @@ export const afterLoadCustomMenuConfig = (config: CustomMenuConfig, scope: CMSco
   if (!config?.items?.length) {
     return defaultMenuConfig;
   } else {
+    config = withCurrentMenuIds(config);
     config.items = afterLoadMenuItems(mergeFromDefaultMenu(config.items, defaultMenuConfig.items));
     return config;
   }

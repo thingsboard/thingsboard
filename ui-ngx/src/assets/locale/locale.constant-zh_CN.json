@@ -691,11 +691,58 @@
     "use-system-mobile-settings": "使用系统移动端设置"
   },
   "ai-assistant": {
+    "ask": {
+      "device-dashboard": "为“{{name}}”构建仪表板",
+      "device-dashboard-keys": "为“{{name}}”构建显示 {{keys}} 的仪表板"
+    },
+    "question": {
+      "other-chip": "其他…",
+      "other-color": "其他颜色…",
+      "needs-answer": "需要回答",
+      "count": "第 {{at}} 个，共 {{of}} 个",
+      "other": "其他",
+      "other-hint": "输入您的回答",
+      "next": "下一步",
+      "done": "完成",
+      "skip": "跳过",
+      "you-said": "您的回复",
+      "none": "无",
+      "no-answer": "未回答",
+      "your-answer": "您的回答",
+      "type-answer": "输入回答",
+      "type-secret": "粘贴到此处，内容将保持隐藏",
+      "higher": "增加 {{step}}",
+      "lower": "减少 {{step}}",
+      "time-wrong": "时间格式如 9:30，范围为 0:00 至 23:59。",
+      "apply": "应用",
+      "time": "时间",
+      "another-day": "其他日期",
+      "hide": "隐藏",
+      "show": "显示",
+      "other-color-short": "其他颜色",
+      "hex-label": "{{question}} · {{label}}，十六进制值",
+      "hex-error": "十六进制值为 3 位或 6 位，由 0–9 和 A–F 组成，例如 00897B。",
+      "number-error": "请输入数字，例如 12.5。",
+      "pick-color": "使用取色器选择"
+    },
+    "ai-assistant": "AI 助手",
     "configure-with-ai": "使用 AI 配置",
-    "follow-up-prompt-placeholder": "回复...",
-    "sub-title": "我可以帮助您设置和管理您的设备、仪表板、计算字段、告警规则和通知——只需描述您的需求，其余的交给我。",
+    "follow-up-prompt-placeholder": "补充内容，或询问发生了什么…",
+    "split-view": "分栏视图",
+    "loading-chat": "正在打开对话…",
+    "ai-assistant-cue": "AI 助手 · {{ cue }}",
+    "keys": {
+      "title": "键盘快捷键",
+      "composer": "输入框",
+      "chat": "对话",
+      "stop": "停止 AI 助手",
+      "slash": "转到输入框，或在页面旁打开对话",
+      "search-chats": "搜索对话",
+      "find": "在打开的文件中查找",
+      "close-panel": "关闭对话旁的面板"
+    },
+    "back-to-panel": "返回面板",
     "new-chat": "新对话",
-    "no-chats": "暂无对话",
     "today": "今天",
     "yesterday": "昨天",
     "last-7-days": "最近 7 天",
@@ -703,20 +750,4254 @@
     "delete-chat-title": "确定要删除 '{{name}}' 吗？",
     "delete-chat-text": "所有对话消息将丢失",
     "delete-chat-confirm": "是，删除",
-    "action-approval-required": "操作需要审批",
     "approve": "批准",
-    "approve-all": "批准后续所有操作",
     "deny": "拒绝",
-    "processing": "处理中...",
     "approved": "完成",
-    "denied": "已拒绝",
     "error": "失败",
     "thinking": "思考中...",
-    "connection-lost": "与 AI 助手的连接已断开。正在重新连接...",
-    "reconnect-failed": "无法重新连接到 AI 助手。请重新打开对话以查看其回复。",
-    "rename-chat-title": "重命名此对话",
+    "stopped-after": "您已停止此回复。上述步骤已完成，之后的步骤均未运行。",
+    "stopped-before": "您在执行任何步骤前停止了此回复。未执行任何操作。",
+    "notice": {
+      "connection-lost": "与 AI 服务的连接已断开。正在重新连接…",
+      "connection-failed": "与 AI 服务的连接已断开。请重新发送消息以重试。",
+      "connected-again": "已重新连接。运行将从中断处继续。",
+      "reconnect-failed": "无法重新连接。请重新发送消息以重试。",
+      "rate-limited": "请求暂时过多。请在 1 分钟后重新发送消息。",
+      "credits-used-up": "AI 额度已用完。限额重置后将恢复发送。"
+    },
+    "ask-the-assistant": "询问 AI 助手",
+    "send": "发送",
+    "new-line": "换行",
+    "focus-composer": "聚焦输入框",
+    "shortcuts": "快捷键",
+    "add-files": "添加文件",
+    "add-files-text": "PDF、电子表格、图片或文本。",
+    "add-files-hint": "最多 {{count}} 个，每个不超过 {{size}}。也可拖放到此处。",
+    "remove-file": "移除 {{name}}",
+    "attachment-failed": "上传失败",
+    "attachment-load-failed": "无法加载该文件",
+    "attachment-uploading": "上传中 · {{progress}} %",
+    "attachment-unsupported": "不支持的格式：仅支持 PDF、电子表格、图片或文本",
+    "attachment-larger-than": "超过 {{size}}",
+    "attachment-svg-failed": "该 SVG 无法转换为图片",
+    "attachment-over-limit": "文件数量超过 {{count}} 个",
+    "detail": {
+      "check-dashboard-access": "已检查客户“{{customer}}”在仪表板“{{dashboard}}”上可以看到的内容",
+      "notification-status": {
+        "sent": "已发送",
+        "scheduled": "已计划",
+        "processing": "发送中"
+      },
+      "not-visible": "{{count}} 个对客户不可见",
+      "all-visible": "客户可以看到此仪表板显示的所有实体。",
+      "alarm-meta": "{{severity}}，{{status}} · 自 {{since}} 起",
+      "asked-for": "请求内容",
+      "several": "多个实体",
+      "history-key": "键",
+      "history-curve": "随时间变化",
+      "history-last": "最近",
+      "history-range": "范围",
+      "history-changes": "{{count}} 次变化",
+      "history-span": "{{min}} 至 {{max}}",
+      "no-alarms": "无告警",
+      "alarm-filter": {
+        "ACTIVE": "活动",
+        "CLEARED": "已清除",
+        "ACK": "已确认",
+        "UNACK": "未确认",
+        "CRITICAL": "严重",
+        "MAJOR": "重要",
+        "MINOR": "次要",
+        "WARNING": "警告",
+        "INDETERMINATE": "不确定"
+      },
+      "heads-up": "注意",
+      "stages": "阶段",
+      "asked": {
+        "named": "类似“{{name}}”的名称",
+        "typed": "“{{types}}”配置",
+        "text": "“{{text}}”",
+        "related-from": "“{{entity}}”指向的对象",
+        "related-to": "指向“{{entity}}”的对象",
+        "alarms": "{{filter}}",
+        "alarms-on": "在“{{entity}}”上",
+        "alarms-filter-on": "{{filter}}，在“{{entity}}”上",
+        "alarms-window": "{{window}}",
+        "alarms-filter-window": "{{filter}}，{{window}}",
+        "alarms-on-window": "在“{{entity}}”上，{{window}}",
+        "alarms-filter-on-window": "{{filter}}，在“{{entity}}”上，{{window}}",
+        "attributes-scope": "“{{entity}}”的{{scope}}",
+        "history": "“{{entity}}”，{{from}} – {{to}}",
+        "history-keys": "“{{entity}}”的 {{keys}}，{{from}} – {{to}}",
+        "latest-keys": "“{{entity}}”的 {{keys}}",
+        "query": "“{{query}}”",
+        "widget": "{{name}}"
+      },
+      "alarm-status": {
+        "ACTIVE_UNACK": "活动，未确认",
+        "ACTIVE_ACK": "活动，已确认",
+        "CLEARED_UNACK": "已清除，未确认",
+        "CLEARED_ACK": "已清除，已确认"
+      },
+      "state-aliases": "仅在仪表板打开时解析：{{aliases}}",
+      "access-truncated": "仅检查了前 50 个实体。",
+      "user-groups": "用户组",
+      "grants": "授予的角色",
+      "members": "成员",
+      "shared-with": "共享对象",
+      "roles": "角色",
+      "user-error": "未创建用户：{{reason}}",
+      "activation-email": "已发送激活邮件",
+      "iot-hub-query": "已对 IoT Hub 执行查询“{{query}}”",
+      "iot-hub-browse": "已浏览 IoT Hub",
+      "iot-hub-installed": "已列出从 IoT Hub 安装的项目",
+      "iot-hub-read": "已读取 IoT Hub 中的“{{name}}”",
+      "iot-hub-install": "已从 IoT Hub 安装“{{name}}”",
+      "search": "已搜索{{what}}",
+      "search-one": "已查找“{{entity}}”",
+      "search-related-from": "已搜索“{{entity}}”指向的{{what}}",
+      "search-related-to": "已搜索指向“{{entity}}”的{{what}}",
+      "search-named": "已搜索名称类似“{{name}}”的{{what}}",
+      "search-typed": "已搜索属于“{{types}}”配置的{{what}}",
+      "search-text": "已搜索匹配“{{text}}”的{{what}}",
+      "what": {
+        "devices": "设备",
+        "assets": "资产",
+        "devices-assets": "设备和资产",
+        "entity-views": "实体视图",
+        "edges": "Edge",
+        "customers": "客户",
+        "users": "用户",
+        "dashboards": "仪表板",
+        "tenants": "租户",
+        "device-profiles": "设备配置",
+        "asset-profiles": "资产配置",
+        "groups": "实体分组",
+        "gateways": "Gateway",
+        "alarms": "告警",
+        "alarm-rules": "告警规则",
+        "calculated-fields": "计算字段",
+        "notification-targets": "通知接收者",
+        "notification-templates": "通知模板",
+        "notification-rules": "通知规则",
+        "images": "图片",
+        "entities": "实体"
+      },
+      "what-found": {
+        "devices": "设备",
+        "assets": "资产",
+        "entity-views": "实体视图",
+        "edges": "Edge",
+        "customers": "客户",
+        "users": "用户",
+        "dashboards": "仪表板",
+        "tenants": "租户",
+        "device-profiles": "设备配置",
+        "asset-profiles": "资产配置",
+        "groups": "实体分组",
+        "entities": "实体"
+      },
+      "read-entity": "已读取{{entity}}",
+      "read-relations": "已读取{{entity}}的关联",
+      "relation-from": "{{type}}，从此实体发出",
+      "relation-to": "{{type}}，指向此实体",
+      "read-latest": "已读取{{entity}}的最新值",
+      "read-latest-keys": "已读取{{entity}}的最新{{keys}}",
+      "read-history": "已读取{{entity}}的历史数据，{{from}} – {{to}}",
+      "read-history-keys": "已读取{{entity}}上{{keys}}的历史数据，{{from}} – {{to}}",
+      "read-keys": "已列出{{entity}}的遥测键及其最新值",
+      "read-attributes": "已读取{{entity}}的属性",
+      "read-attributes-scope": "已读取{{entity}}的{{scope}}",
+      "discover-attribute-keys": "已列出 {{entity}} 的设备所使用的属性键",
+      "delete-attributes": "已从 {{entity}} 删除{{scope}}",
+      "scope": {
+        "server": "服务端属性",
+        "shared": "共享属性",
+        "client": "客户端属性",
+        "other": "属性"
+      },
+      "read-credentials": "已读取 {{entity}} 的凭据",
+      "read-endpoints": "已读取平台的连接设置",
+      "read-api-usage": "已读取 API 使用量",
+      "read-audit-logs": "已读取审计日志",
+      "read-audit-logs-of": "已读取 {{entity}} 的审计日志",
+      "read-tasks": "已读取任务管理器",
+      "save-image": "已将图片 {{name}} 添加到图库",
+      "update-alarms": {
+        "acknowledge": "{ count, plural, =1 {已确认 1 条告警} other {已确认 # 条告警} }",
+        "clear": "{ count, plural, =1 {已清除 1 条告警} other {已清除 # 条告警} }",
+        "assign": "{ count, plural, =1 {已分配 1 条告警} other {已分配 # 条告警} }",
+        "unassign": "{ count, plural, =1 {已取消分配 1 条告警} other {已取消分配 # 条告警} }",
+        "comment": "{ count, plural, =1 {已评论 1 条告警} other {已评论 # 条告警} }",
+        "other": "{ count, plural, =1 {已更新 1 条告警} other {已更新 # 条告警} }"
+      },
+      "alarms-done": "完成",
+      "alarms-skipped": "已处于该状态",
+      "alarms-failed": "失败",
+      "save-relations": "已更改关联",
+      "relations-added": "已添加",
+      "relations-removed": "已移除",
+      "relations-failed": "失败",
+      "read-versions": "已读取已保存的版本",
+      "read-gateway-status": "已检查 Gateway {{name}}",
+      "gateway-online": "在线",
+      "gateway-offline": "离线",
+      "gateway-connectors": "连接器",
+      "read-ota": "{ count, plural, =1 {已检查 1 个设备的更新} other {已检查 # 个设备的更新} }",
+      "read-ota-packages": "已读取 OTA 软件包",
+      "read-edges": "已读取 Edge 列表",
+      "read-edge": "已读取 Edge {{name}}",
+      "edge-assigned": "已分配给 Edge",
+      "read-edge-events": "已读取 Edge 的下行消息",
+      "read-edge-install-instructions": "已读取 Edge 安装说明",
+      "read-edge-upgrade-instructions": "已读取 Edge 升级说明",
+      "create-edge": "创建 Edge {{name}}",
+      "update-edge": "更新 Edge",
+      "assign-to-edge": "更改 Edge 接收的内容",
+      "edge-missing-rule-chains": "Edge 缺少的规则链",
+      "sync-edge": "同步 Edge",
+      "read-rule-chain-templates": "已读取 Edge 规则链",
+      "read-rule-chain-template": "已读取 Edge 规则链 {{name}}",
+      "rule-chain-template-root": "新 Edge 的根规则链",
+      "rule-chain-template-auto": "分配给新 Edge",
+      "rule-chain-template-edges": "已分配给 Edge",
+      "rule-chain-template-nodes": "规则节点",
+      "set-rule-chain-template": "更改规则链分发到新 Edge 的方式",
+      "read-agents": "已读取 Agent",
+      "read-agent": "已读取 {{name}}",
+      "agent-applications": "应用",
+      "agent-units": "单元",
+      "agent-operations": "最近的操作",
+      "read-agent-instructions": "已读取 Agent 安装命令",
+      "read-agent-profiles": "已读取 Agent 配置",
+      "create-agent": "创建 Agent {{name}}",
+      "update-agent": "更新 Agent",
+      "install-agent-application": "在 Agent 上安装应用",
+      "run-agent-operation": "在 Agent 上运行操作",
+      "save-agent-profile": "保存 Agent 配置",
+      "save-agent-app-profile": "保存应用配置",
+      "run-agent-bulk-action": "运行批量操作",
+      "wait-agent-operation": "已跟踪 Agent 操作",
+      "read-white-labeling": "已读取白标配置",
+      "read-website-brand": "已读取 {{site}} 的品牌",
+      "website-colors": "颜色",
+      "website-logos": "候选 Logo",
+      "image-logo": "Logo",
+      "image-collapsed-logo": "折叠 Logo",
+      "image-favicon": "网站图标",
+      "website-not-read": "该网站阻止了自动读取，因此仅读取了其图标",
+      "save-white-labeling": "已更改平台的白标",
+      "save-white-labeling-login": "已更改登录页的白标",
+      "read-mail-templates": "已读取邮件模板",
+      "read-mail-template": "已读取 {{template}} 邮件",
+      "mail-system-in-use": "正在使用平台自带的模板",
+      "mail-own-in-use": "正在使用租户自己的模板",
+      "save-mail-template": "已更改 {{template}} 邮件",
+      "save-mail-templates": "已更改邮件",
+      "mail-use-system": "已恢复使用平台自带的邮件模板",
+      "mail-replaced": "已替换",
+      "read-custom-translation": "已读取自定义翻译 {{locale}}",
+      "translation-matches": "找到的文本",
+      "translation-customized": "已自定义的文本",
+      "save-custom-translation": "已更改 {{locale}} 的文本",
+      "translation-set": "已更改",
+      "translation-removed": "已恢复为平台文本",
+      "read-custom-menus": "已读取自定义菜单",
+      "read-security-settings": "已读取安全设置",
+      "read-mobile-center": "已读取移动中心",
+      "read-scheduler-events": "已读取调度器",
+      "create-report-template": "已创建报告模板 {{name}}",
+      "update-report-template": "已更改报告模板",
+      "read-report-template": "已读取“{{name}}”的布局",
+      "read-report-component": "已读取“{{name}}”的组件 {{path}}",
+      "sub-report": "子报告",
+      "report-components": "组件",
+      "report-problems": "问题",
+      "add-report-components": "已添加报告组件",
+      "update-report-component": "已更改组件 {{path}}",
+      "move-report-component": "已将 {{path}} 移动到 {{target}}",
+      "save-report-alias": "已保存实体别名 {{name}}",
+      "save-report-filter": "已保存过滤器 {{name}}",
+      "test-report-template": "已检查报告",
+      "report-pages": "{ count, plural, =1 {1 页} other {# 页} }",
+      "report-rows": "{ count, plural, =1 {1 行} other {# 行} }",
+      "report-pages-clean": "{ count, plural, =1 {1 页} other {# 页} }，无错误",
+      "report-rows-clean": "{ count, plural, =1 {1 行} other {# 行} }，无错误",
+      "report-errors": "错误",
+      "save-two-factor-settings": "已更改双因素认证设置",
+      "save-oauth2-domain": "已更改域的 OAuth 2.0 登录",
+      "read-my-account": "已读取您的账户",
+      "read-mail-server": "已读取邮件服务器",
+      "save-mail-server": "已更改邮件服务器",
+      "save-my-profile": "已更改您的个人资料",
+      "save-my-two-factor": "已更改您的双因素认证方式",
+      "update-api-key": "已更改 API 密钥",
+      "delete-api-key": "已删除 API 密钥",
+      "read-scheduler-event": "已读取调度器事件 {{name}}",
+      "no-scheduler-events": "暂无调度器事件。",
+      "save-scheduler-event": "已更改调度器事件",
+      "create-scheduler-event": "已创建调度器事件 {{name}}",
+      "read-reports": "已读取报告",
+      "read-report-templates": "已读取报告模板",
+      "no-report-templates": "无报告模板",
+      "read-scheduled-reports": "已读取定时报告",
+      "read-generated-reports": "已读取已生成的报告",
+      "no-scheduled-reports": "无定时报告",
+      "no-generated-reports": "无已生成的报告",
+      "attach-report": "已附加 {{name}}",
+      "read-scheduled-report": "已读取定时报告 {{name}}",
+      "save-scheduled-report": "已更改定时报告",
+      "create-scheduled-report": "已创建定时报告 {{name}}",
+      "generate-report": "已生成报告",
+      "report-still-running": "仍在生成中，完成后将显示在“报告”页面",
+      "mobile-apps": "应用",
+      "no-mobile-apps": "暂无移动应用。",
+      "no-mobile-bundles": "暂无移动包，因此应用显示标准菜单。",
+      "save-mobile-app": "已更改移动应用",
+      "register-mobile-app": "已注册移动应用 {{name}}",
+      "save-mobile-bundle": "已更改移动包",
+      "create-mobile-bundle": "已创建移动包“{{name}}”",
+      "read-widgets": "已读取部件",
+      "read-widgets-bundles": "已读取部件包",
+      "read-widgets-bundle": "已读取部件包“{{name}}”",
+      "no-widgets": "无部件",
+      "no-widgets-bundles": "无部件包",
+      "read-widget-type": "已读取部件“{{name}}”",
+      "read-widget-parts": "已读取“{{name}}”的{{parts}}",
+      "widget-problems": "问题",
+      "read-scada-symbols": "已读取 SCADA 符号",
+      "read-scada-symbol": "已读取 SCADA 符号“{{name}}”",
+      "read-scada-symbol-parts": "已读取“{{name}}”的{{parts}}",
+      "no-scada-symbols": "无 SCADA 符号",
+      "create-scada-symbol": "已绘制 SCADA 符号“{{name}}”",
+      "update-scada-symbol": "已重新绘制 SCADA 符号“{{name}}”",
+      "copy-scada-symbol": "已将 SCADA 符号复制为“{{name}}”",
+      "change-scada-symbol": "已修改 SCADA 符号“{{name}}”",
+      "check-scada-symbol": "已运行 SCADA 符号",
+      "create-scada-symbol-widget": "已将“{{name}}”添加到部件库",
+      "scada-symbol-check-clean": "渲染无错误",
+      "scada-symbol-check-not-rendered": "该符号未能渲染",
+      "scada-symbol-behaviors": "行为",
+      "scada-symbol-problems": "问题",
+      "create-widget": "已创建部件“{{name}}”",
+      "update-widget-type": "已更改部件",
+      "update-widget-edits": "已修改部件：{ count, plural, =1 {1 处编辑} other {# 处编辑} }",
+      "widget-warnings": "警告",
+      "check-widget": "已在预览中运行部件",
+      "widget-check-errors": "{ count, plural, =1 {1 个错误} other {# 个错误} }",
+      "widget-check-clean": "运行无错误",
+      "widget-check-not-run": "部件未能启动",
+      "widget-errors": "错误",
+      "widget-console": "控制台错误",
+      "save-widgets-bundle": "已更改部件包",
+      "create-widgets-bundle": "已创建部件包“{{name}}”",
+      "widgets": "部件",
+      "save-mobile-qr-code": "已更改移动应用二维码",
+      "mobile-bundle-menu": "“{{name}}”的菜单",
+      "read-custom-menu": "已读取菜单“{{name}}”",
+      "save-custom-menu": "已更改自定义菜单",
+      "create-custom-menu": "已创建自定义菜单“{{name}}”",
+      "menu-changes": "更改",
+      "reset-white-labeling": "已将平台白标重置为默认值",
+      "reset-white-labeling-login": "已将登录页白标重置为默认值",
+      "save-ota-package": "已创建 OTA 软件包“{{name}}”",
+      "assign-ota-package": "已分配 OTA 软件包",
+      "clear-ota-package": "已清除 OTA 软件包",
+      "commit-version": "已保存版本“{{name}}”",
+      "restore-version": "已从版本 {{version}} 恢复",
+      "read-platform-settings": "已读取平台设置",
+      "save-platform-settings": "已保存平台设置",
+      "usage": {
+        "devices": "设备",
+        "assets": "资产",
+        "customers": "客户",
+        "users": "用户",
+        "dashboards": "仪表板",
+        "edges": "Edge",
+        "transportMessages": "本月传输消息数",
+        "transportDataPoints": "本月传输数据点数",
+        "ruleEngineExecutions": "本月规则引擎执行次数",
+        "javaScriptExecutions": "本月 JavaScript 执行次数",
+        "tbelExecutions": "本月 TBEL 执行次数",
+        "storedDataPoints": "本月存储数据点数",
+        "createdAlarms": "本月创建的告警数",
+        "emails": "本月邮件数",
+        "sms": "本月短信数",
+        "aiCredits": "本月 AI 额度",
+        "generatedReports": "本月生成的报告数",
+        "limited": "{ count, plural, =1 {1 项限制已接近或达到上限。} other {# 项限制已接近或达到上限。} }"
+      },
+      "read-connect-commands": "已读取 {{entity}} 的连接命令",
+      "research": "已研究 {{device}} 的连接方式",
+      "research-question": "已研究 {{device}}：{{question}}",
+      "search-web": "已在网上搜索“{{query}}”",
+      "fetch-page": "已读取 {{url}}",
+      "create-dashboard": "已创建仪表板“{{name}}”",
+      "generate-device-dashboard": "已根据“{{entity}}”的数据为其设计仪表板",
+      "update-dashboard": "已更新 {{entity}}",
+      "read-dashboard": "已读取 {{entity}} 的布局",
+      "add-state": "已向 {{entity}} 添加状态“{{name}}”",
+      "update-state": "已更新 {{entity}} 的状态“{{state}}”",
+      "add-alias": "已向 {{entity}} 添加实体别名“{{name}}”",
+      "update-alias": "已更新 {{entity}} 的实体别名“{{name}}”",
+      "read-alias": "已读取实体别名“{{name}}”",
+      "add-filter": "已向 {{entity}} 添加过滤器“{{name}}”",
+      "update-filter": "已更新 {{entity}} 的过滤器“{{name}}”",
+      "read-filter": "已读取过滤器“{{name}}”",
+      "add-widget": "已向 {{entity}} 添加部件",
+      "add-widgets": "已向 {{entity}} 添加 {{count}} 个部件",
+      "add-scada-connectors": "已在 {{entity}} 上绘制 {{count}} 条管道",
+      "update-widget": "已更新 {{entity}} 的部件“{{name}}”",
+      "read-widget": "已读取部件“{{name}}”",
+      "place-widgets": "已在 {entity} 上放置 { count, plural, =1 {1 个部件} other {# 个部件} }",
+      "save-attributes": {
+        "server": "已在 {entity} 上保存 { count, plural, =1 {1 个服务端属性} other {# 个服务端属性} }",
+        "shared": "已在 {entity} 上保存 { count, plural, =1 {1 个共享属性} other {# 个共享属性} }",
+        "client": "已在 {entity} 上保存 { count, plural, =1 {1 个客户端属性} other {# 个客户端属性} }",
+        "other": "已在 {entity} 上保存 { count, plural, =1 {1 个属性} other {# 个属性} }"
+      },
+      "widget-size": "{{width}} × {{height}}",
+      "widget-size-at": "{{width}} × {{height}}，位于 {{col}}, {{row}}",
+      "widget-placed": "{{name}} · {{width}} × {{height}}，位于 {{col}}, {{row}}",
+      "set-html-page": "已将 {{entity}} 的状态“{{state}}”写为 HTML 页面",
+      "read-html-page": "已读取 {{entity}} 的状态“{{state}}”的 HTML 页面",
+      "delete": "已删除 {{entity}}",
+      "create-device": "已创建设备“{{name}}”",
+      "update-device": "已更新设备“{{name}}”",
+      "save": "已保存{{what}}“{{name}}”",
+      "kind": {
+        "calculated-field": "计算字段",
+        "entity-view": "实体视图",
+        "asset": "资产",
+        "asset-profile": "资产配置",
+        "secret": "密钥",
+        "ai-model": "AI 模型",
+        "resource": "资源",
+        "alarm-rule": "告警规则",
+        "notification-target": "通知收件人",
+        "notification-template": "通知模板",
+        "notification-rule": "通知规则"
+      },
+      "reprocess": "已重新计算 {{entity}}，{{from}} – {{to}}",
+      "this": "此{{what}}",
+      "thing": {
+        "widget": "部件",
+        "state": "状态",
+        "alias": "实体别名",
+        "filter": "过滤器",
+        "alarm-rule": "告警规则",
+        "calculated-field": "计算字段",
+        "notification-rule": "通知规则",
+        "notification-target": "收件人列表",
+        "notification-template": "通知模板",
+        "entity": "实体",
+        "tenant": "租户",
+        "tenant-profile": "租户配置",
+        "customer": "客户",
+        "user": "用户",
+        "device": "设备",
+        "device-profile": "设备配置",
+        "asset-profile": "资产配置",
+        "asset": "资产",
+        "entity-view": "实体视图",
+        "edge": "Edge",
+        "rule-chain": "规则链",
+        "rule-node": "规则节点",
+        "dashboard": "仪表板",
+        "alarm": "告警",
+        "entity-group": "实体组",
+        "api-usage-state": "API 使用量状态",
+        "widget-type": "部件",
+        "widgets-bundle": "部件包",
+        "converter": "数据转换器",
+        "integration": "集成",
+        "scheduler-event": "调度器事件",
+        "blob-entity": "Blob 实体",
+        "report-template": "报告模板",
+        "report": "报告",
+        "role": "角色",
+        "group-permission": "组权限",
+        "tb-resource": "资源",
+        "ota-package": "OTA 软件包",
+        "job": "任务",
+        "rpc": "RPC",
+        "queue": "队列",
+        "queue-stats": "队列统计",
+        "notification": "通知",
+        "notification-request": "通知请求",
+        "domain": "域名",
+        "oauth2-client": "OAuth 2.0 客户端",
+        "mobile-app": "移动应用",
+        "mobile-app-bundle": "移动包",
+        "admin-settings": "管理员设置",
+        "ai-model": "AI 模型",
+        "secret": "密钥",
+        "api-key": "API 密钥",
+        "agent": "Agent",
+        "agent-profile": "Agent 配置",
+        "agent-application": "应用",
+        "agent-app-profile": "应用配置",
+        "agent-app-event": "Agent 应用事件",
+        "agent-app-unit": "Agent 应用单元",
+        "agent-bulk-action": "批量操作"
+      },
+      "states": "状态",
+      "aliases": "实体别名",
+      "filters": "过滤器",
+      "nothing-found": "无匹配项。",
+      "no-data": "无数据。",
+      "no-attributes": "无属性。",
+      "no-attribute-keys": "无属性键。",
+      "now": "刚刚",
+      "cut-short": "内容被截断：仅报告了开头部分。",
+      "more": "以及另外 {{count}} 项",
+      "installs": "{{count}} 次安装",
+      "hub-device": "设备",
+      "on-iot-hub": "在 IoT Hub 上",
+      "show": "显示",
+      "yes": "是",
+      "no": "否",
+      "fact": {
+        "integration-type": "集成类型",
+        "link": "链接",
+        "subject": "主题",
+        "last-connect": "上次连接",
+        "version": "版本",
+        "branch": "分支",
+        "added": "已添加",
+        "modified": "已修改",
+        "removed": "已移除",
+        "comment": "评论",
+        "reference": "引用",
+        "tested": "保存前已测试",
+        "permissions": "权限",
+        "status": "状态",
+        "sends-at": "发送时间",
+        "recipients": "收件人",
+        "delivered": "已送达",
+        "error": "错误",
+        "dashboard": "仪表板",
+        "entities-checked": "已检查的实体",
+        "email": "邮箱",
+        "owner": "所有者",
+        "members": "成员",
+        "user-groups": "用户组",
+        "activation": "激活",
+        "activation-link": "激活链接",
+        "resolves": "解析为",
+        "entities": "实体",
+        "entity": "实体",
+        "multiple": "多个实体",
+        "title": "标题",
+        "widget-type": "部件",
+        "state": "状态",
+        "alias": "实体别名",
+        "keys": "键",
+        "size": "大小",
+        "theme": "主题样式",
+        "time-window": "时间窗口",
+        "format": "格式",
+        "page": "页面",
+        "file-name": "文件名",
+        "header-footer": "页眉和页脚",
+        "component": "组件",
+        "path": "路径",
+        "height": "高度",
+        "state-id": "状态 ID",
+        "type": "类型",
+        "on": "应用于",
+        "arguments": "参数",
+        "expression": "表达式",
+        "output": "输出",
+        "severities": "级别",
+        "clears": "自动清除",
+        "settings": "设置",
+        "created": "已创建",
+        "disabled": "已禁用",
+        "description": "描述",
+        "design": "设计",
+        "embeds": "嵌入的状态",
+        "aliases": "实体别名",
+        "label": "标签",
+        "profile": "配置",
+        "customer": "客户",
+        "gateway": "Gateway"
+      }
+    },
+    "action": {
+      "search-devices": {
+        "run": "正在查找设备",
+        "done": "已查找设备"
+      },
+      "search-assets": {
+        "run": "正在查找资产",
+        "done": "已查找资产"
+      },
+      "search-dashboards": {
+        "run": "正在查找仪表板",
+        "done": "已查找仪表板"
+      },
+      "search-customers": {
+        "run": "正在查找客户",
+        "done": "已查找客户"
+      },
+      "search-users": {
+        "run": "正在查找用户",
+        "done": "已查找用户"
+      },
+      "search-entity-views": {
+        "run": "正在查找实体视图",
+        "done": "已查找实体视图"
+      },
+      "search-edges": {
+        "run": "正在查找 Edge 实例",
+        "done": "已查找 Edge 实例"
+      },
+      "search-tenants": {
+        "run": "正在查找租户",
+        "done": "已查找租户"
+      },
+      "search-device-profiles": {
+        "run": "正在查找设备配置",
+        "done": "已查找设备配置"
+      },
+      "search-asset-profiles": {
+        "run": "正在查找资产配置",
+        "done": "已查找资产配置"
+      },
+      "search-groups": {
+        "run": "正在查找分组",
+        "done": "已查找分组"
+      },
+      "search-gateways": {
+        "run": "正在查找 Gateway",
+        "done": "已查找 Gateway"
+      },
+      "search-alarms": {
+        "run": "正在搜索告警",
+        "done": "已搜索告警"
+      },
+      "search-alarm-rules": {
+        "run": "正在查找告警规则",
+        "done": "已查找告警规则"
+      },
+      "search-calculated-fields": {
+        "run": "正在查找计算字段",
+        "done": "已查找计算字段"
+      },
+      "search-notification-targets": {
+        "run": "正在查找通知接收者",
+        "done": "已查找通知接收者"
+      },
+      "search-notification-templates": {
+        "run": "正在查找通知模板",
+        "done": "已查找通知模板"
+      },
+      "search-notification-rules": {
+        "run": "正在查找通知规则",
+        "done": "已查找通知规则"
+      },
+      "search-images": {
+        "run": "正在查找图片",
+        "done": "已查找图片"
+      },
+      "discover-attribute-keys": {
+        "run": "正在查找属性键",
+        "done": "已找到属性键"
+      },
+      "read-connect-commands": {
+        "run": "正在准备设备连接命令",
+        "done": "已准备设备连接命令"
+      },
+      "read-billing": {
+        "run": "正在读取套餐和账单",
+        "done": "已读取套餐和账单"
+      },
+      "search-tenant": {
+        "run": "正在搜索租户",
+        "done": "已搜索租户"
+      },
+      "read-entity": {
+        "run": "正在读取记录",
+        "done": "已读取记录"
+      },
+      "read-latest-values": {
+        "run": "正在读取最新值",
+        "done": "已读取最新值"
+      },
+      "read-history": {
+        "run": "正在读取历史数据",
+        "done": "已读取历史数据"
+      },
+      "read-telemetry-keys": {
+        "run": "正在读取遥测键",
+        "done": "已读取遥测键"
+      },
+      "read-attributes": {
+        "run": "正在读取属性",
+        "done": "已读取属性"
+      },
+      "save-attributes": {
+        "run": "正在更新属性",
+        "done": "已更新属性"
+      },
+      "delete-attributes": {
+        "run": "正在删除属性",
+        "done": "已删除属性"
+      },
+      "read-relations": {
+        "run": "正在追踪关联",
+        "done": "已追踪关联"
+      },
+      "read-credentials": {
+        "run": "正在读取设备凭据",
+        "done": "已读取设备凭据"
+      },
+      "recalculate-history": {
+        "run": "正在重新计算历史数据",
+        "done": "已重新计算历史数据"
+      },
+      "create-dashboard": {
+        "run": "正在创建仪表板",
+        "done": "已创建仪表板"
+      },
+      "generate-device-dashboard": {
+        "run": "正在设计仪表板",
+        "done": "已创建仪表板"
+      },
+      "update-dashboard": {
+        "run": "正在更新仪表板",
+        "done": "已更新仪表板"
+      },
+      "add-dashboard-state": {
+        "run": "正在添加仪表板状态",
+        "done": "已添加仪表板状态"
+      },
+      "update-dashboard-state": {
+        "run": "正在更新仪表板状态",
+        "done": "已更新仪表板状态"
+      },
+      "add-entity-alias": {
+        "run": "正在添加实体别名",
+        "done": "已添加实体别名"
+      },
+      "update-entity-alias": {
+        "run": "正在更新实体别名",
+        "done": "已更新实体别名"
+      },
+      "read-entity-alias": {
+        "run": "正在读取实体别名",
+        "done": "已读取实体别名"
+      },
+      "add-dashboard-filter": {
+        "run": "正在添加仪表板过滤器",
+        "done": "已添加仪表板过滤器"
+      },
+      "update-dashboard-filter": {
+        "run": "正在更新仪表板过滤器",
+        "done": "已更新仪表板过滤器"
+      },
+      "read-dashboard-filter": {
+        "run": "正在读取仪表板过滤器",
+        "done": "已读取仪表板过滤器"
+      },
+      "read-dashboard": {
+        "run": "正在读取仪表板",
+        "done": "已读取仪表板"
+      },
+      "create-device": {
+        "run": "正在创建设备",
+        "done": "已创建设备"
+      },
+      "update-device": {
+        "run": "正在更新设备",
+        "done": "已更新设备"
+      },
+      "create-calculated-field": {
+        "run": "正在创建计算字段",
+        "done": "已创建计算字段"
+      },
+      "update-calculated-field": {
+        "run": "正在更新计算字段",
+        "done": "已更新计算字段"
+      },
+      "create-alarm-rule": {
+        "run": "正在创建告警规则",
+        "done": "已创建告警规则"
+      },
+      "update-alarm-rule": {
+        "run": "正在更新告警规则",
+        "done": "已更新告警规则"
+      },
+      "create-notification-target": {
+        "run": "正在创建通知接收者",
+        "done": "已创建通知接收者"
+      },
+      "update-notification-target": {
+        "run": "正在更新通知接收者",
+        "done": "已更新通知接收者"
+      },
+      "create-notification-template": {
+        "run": "正在创建通知模板",
+        "done": "已创建通知模板"
+      },
+      "update-notification-template": {
+        "run": "正在更新通知模板",
+        "done": "已更新通知模板"
+      },
+      "create-notification-rule": {
+        "run": "正在创建通知规则",
+        "done": "已创建通知规则"
+      },
+      "update-notification-rule": {
+        "run": "正在更新通知规则",
+        "done": "已更新通知规则"
+      },
+      "add-widget": {
+        "run": "正在添加部件",
+        "done": "已添加部件"
+      },
+      "add-widgets": {
+        "run": "正在添加部件",
+        "done": "已添加部件"
+      },
+      "add-scada-connectors": {
+        "run": "正在绘制管道",
+        "done": "已绘制管道"
+      },
+      "update-widget": {
+        "run": "正在更新部件",
+        "done": "已更新部件"
+      },
+      "place-widgets": {
+        "run": "正在放置部件",
+        "done": "已放置部件"
+      },
+      "read-widget": {
+        "run": "正在读取部件",
+        "done": "已读取部件"
+      },
+      "lay-out-dashboard": {
+        "run": "正在排布仪表板",
+        "done": "已排布仪表板"
+      },
+      "read-dashboard-page": {
+        "run": "正在读取仪表板页面",
+        "done": "已读取仪表板页面"
+      },
+      "search-iot-hub": {
+        "run": "正在搜索 IoT Hub",
+        "done": "已搜索 IoT Hub"
+      },
+      "read-iot-hub-item": {
+        "run": "正在读取 IoT Hub 项目",
+        "done": "已读取 IoT Hub 项目"
+      },
+      "read-iot-hub-device": {
+        "run": "正在读取设备的 IoT Hub 包",
+        "done": "已读取设备的 IoT Hub 包"
+      },
+      "list-installed-iot-hub-items": {
+        "run": "正在检查已从 IoT Hub 安装的内容",
+        "done": "已检查从 IoT Hub 安装的内容"
+      },
+      "install-iot-hub-item": {
+        "run": "正在从 IoT Hub 安装",
+        "done": "已从 IoT Hub 安装"
+      },
+      "install-iot-hub-device": {
+        "run": "正在从 IoT Hub 安装设备",
+        "done": "已从 IoT Hub 安装设备"
+      },
+      "read-connection-settings": {
+        "run": "正在查询连接设置",
+        "done": "已查询连接设置"
+      },
+      "read-api-usage": {
+        "run": "正在检查 API 使用量",
+        "done": "已检查 API 使用量"
+      },
+      "read-audit-logs": {
+        "run": "正在读取审计日志",
+        "done": "已读取审计日志"
+      },
+      "read-tasks": {
+        "run": "正在检查任务管理器",
+        "done": "已检查任务管理器"
+      },
+      "save-image": {
+        "run": "正在添加图片",
+        "done": "已添加图片"
+      },
+      "update-alarms": {
+        "acknowledge": {
+          "run": "正在确认告警",
+          "done": "已确认告警"
+        },
+        "clear": {
+          "run": "正在清除告警",
+          "done": "已清除告警"
+        },
+        "assign": {
+          "run": "正在分配告警",
+          "done": "已分配告警"
+        },
+        "unassign": {
+          "run": "正在取消分配告警",
+          "done": "已取消分配告警"
+        },
+        "comment": {
+          "run": "正在评论告警",
+          "done": "已评论告警"
+        },
+        "other": {
+          "run": "正在更新告警",
+          "done": "已更新告警"
+        }
+      },
+      "delete-alarm": {
+        "run": "正在删除告警",
+        "done": "已删除告警"
+      },
+      "create-asset": {
+        "run": "正在创建资产",
+        "done": "已创建资产"
+      },
+      "update-asset": {
+        "run": "正在更新资产",
+        "done": "已更新资产"
+      },
+      "delete-asset": {
+        "run": "正在删除资产",
+        "done": "已删除资产"
+      },
+      "save-relations": {
+        "run": "正在更改关联",
+        "done": "已更改关联"
+      },
+      "read-versions": {
+        "run": "正在读取版本",
+        "done": "已读取版本"
+      },
+      "read-gateway-status": {
+        "run": "正在检查 Gateway",
+        "done": "已检查 Gateway"
+      },
+      "read-ota": {
+        "run": "正在检查 OTA 更新",
+        "done": "已检查 OTA 更新"
+      },
+      "read-edges": {
+        "run": "正在检查 Edge",
+        "done": "已检查 Edge"
+      },
+      "read-edge-events": {
+        "run": "正在读取 Edge 的下行消息",
+        "done": "已读取 Edge 的下行消息"
+      },
+      "read-edge-instructions": {
+        "run": "正在获取 Edge 说明",
+        "done": "已获取 Edge 说明"
+      },
+      "save-edge": {
+        "run": "正在保存 Edge",
+        "done": "已保存 Edge"
+      },
+      "assign-to-edge": {
+        "run": "正在更改 Edge 接收的内容",
+        "done": "已更改 Edge 接收的内容"
+      },
+      "sync-edge": {
+        "run": "正在同步 Edge",
+        "done": "已开始 Edge 同步"
+      },
+      "delete-edge": {
+        "run": "正在删除 Edge",
+        "done": "已删除 Edge"
+      },
+      "read-rule-chain-templates": {
+        "run": "正在读取 Edge 规则链",
+        "done": "已读取 Edge 规则链"
+      },
+      "set-rule-chain-template": {
+        "run": "正在更新 Edge 规则链",
+        "done": "已更新 Edge 规则链"
+      },
+      "read-agents": {
+        "run": "正在检查 Agent",
+        "done": "已检查 Agent"
+      },
+      "read-agent-instructions": {
+        "run": "正在获取 Agent 命令",
+        "done": "已获取 Agent 命令"
+      },
+      "save-agent": {
+        "run": "正在保存 Agent",
+        "done": "已保存 Agent"
+      },
+      "install-agent-application": {
+        "run": "正在安装应用",
+        "done": "已开始安装"
+      },
+      "run-agent-operation": {
+        "run": "正在启动操作",
+        "done": "已启动操作"
+      },
+      "read-agent-profiles": {
+        "run": "正在读取 Agent 配置",
+        "done": "已读取 Agent 配置"
+      },
+      "save-agent-profile": {
+        "run": "正在保存 Agent 配置",
+        "done": "已保存 Agent 配置"
+      },
+      "save-agent-app-profile": {
+        "run": "正在保存应用配置",
+        "done": "已保存应用配置"
+      },
+      "run-agent-bulk-action": {
+        "run": "正在启动批量操作",
+        "done": "已启动批量操作"
+      },
+      "wait-agent-operation": {
+        "run": "正在等待 Agent",
+        "done": "Agent 已完成"
+      },
+      "delete-agent": {
+        "run": "正在删除 Agent",
+        "done": "已删除 Agent"
+      },
+      "delete-agent-profile": {
+        "run": "正在删除 Agent 配置",
+        "done": "已删除 Agent 配置"
+      },
+      "delete-agent-app-profile": {
+        "run": "正在删除应用配置",
+        "done": "已删除应用配置"
+      },
+      "read-white-labeling": {
+        "run": "正在读取白标设置",
+        "done": "已读取白标设置"
+      },
+      "read-website-brand": {
+        "run": "正在读取网站品牌",
+        "done": "已读取网站品牌"
+      },
+      "save-white-labeling": {
+        "run": "正在保存白标",
+        "done": "已保存白标"
+      },
+      "read-mail-templates": {
+        "run": "正在读取邮件模板",
+        "done": "已读取邮件模板"
+      },
+      "save-mail-template": {
+        "run": "正在修改邮件",
+        "done": "已修改邮件"
+      },
+      "read-custom-translation": {
+        "run": "正在读取自定义翻译",
+        "done": "已读取自定义翻译"
+      },
+      "save-custom-translation": {
+        "run": "正在修改文本",
+        "done": "已修改文本"
+      },
+      "read-custom-menus": {
+        "run": "正在读取自定义菜单",
+        "done": "已读取自定义菜单"
+      },
+      "read-security-settings": {
+        "run": "正在读取安全设置",
+        "done": "已读取安全设置"
+      },
+      "read-mobile-center": {
+        "run": "正在读取移动中心",
+        "done": "已读取移动中心"
+      },
+      "save-mobile-app": {
+        "run": "正在保存移动应用",
+        "done": "已保存移动应用"
+      },
+      "save-mobile-bundle": {
+        "run": "正在保存移动包",
+        "done": "已保存移动包"
+      },
+      "save-mobile-qr-code": {
+        "run": "正在保存二维码",
+        "done": "已保存二维码"
+      },
+      "read-scheduler-events": {
+        "run": "正在读取调度器",
+        "done": "已读取调度器"
+      },
+      "save-scheduler-event": {
+        "run": "正在保存调度器事件",
+        "done": "已保存调度器事件"
+      },
+      "save-two-factor-settings": {
+        "run": "正在保存双因素认证设置",
+        "done": "已保存双因素认证设置"
+      },
+      "save-oauth2-domain": {
+        "run": "正在保存域名的登录配置",
+        "done": "已保存域名的登录配置"
+      },
+      "read-my-account": {
+        "run": "正在读取您的账户",
+        "done": "已读取您的账户"
+      },
+      "read-mail-server": {
+        "run": "正在读取邮件服务器",
+        "done": "已读取邮件服务器"
+      },
+      "save-mail-server": {
+        "run": "正在保存邮件服务器",
+        "done": "已保存邮件服务器"
+      },
+      "save-my-profile": {
+        "run": "正在保存您的个人资料",
+        "done": "已保存您的个人资料"
+      },
+      "save-my-two-factor": {
+        "run": "正在保存您的双因素认证方式",
+        "done": "已保存您的双因素认证方式"
+      },
+      "update-api-key": {
+        "run": "正在保存 API 密钥",
+        "done": "已保存 API 密钥"
+      },
+      "save-custom-menu": {
+        "run": "正在保存自定义菜单",
+        "done": "已保存自定义菜单"
+      },
+      "save-ota-package": {
+        "run": "正在创建 OTA 软件包",
+        "done": "已创建 OTA 软件包"
+      },
+      "assign-ota-package": {
+        "run": "正在分配 OTA 软件包",
+        "done": "已分配 OTA 软件包"
+      },
+      "delete-ota-package": {
+        "run": "正在删除 OTA 软件包",
+        "done": "已删除 OTA 软件包"
+      },
+      "delete-mobile-app": {
+        "run": "正在删除移动应用",
+        "done": "已删除移动应用"
+      },
+      "delete-mobile-bundle": {
+        "run": "正在删除移动包",
+        "done": "已删除移动包"
+      },
+      "delete-scheduler-event": {
+        "run": "正在删除调度器事件",
+        "done": "已删除调度器事件"
+      },
+      "create-report-template": {
+        "run": "正在创建报告模板",
+        "done": "已创建报告模板"
+      },
+      "update-report-template": {
+        "run": "正在保存报告模板",
+        "done": "已保存报告模板"
+      },
+      "read-report-template": {
+        "run": "正在读取报告模板",
+        "done": "已读取报告模板"
+      },
+      "read-report-component": {
+        "run": "正在读取组件",
+        "done": "已读取组件"
+      },
+      "add-report-components": {
+        "run": "正在添加报告组件",
+        "done": "已添加报告组件"
+      },
+      "update-report-component": {
+        "run": "正在更改报告组件",
+        "done": "已更改报告组件"
+      },
+      "move-report-component": {
+        "run": "正在移动报告组件",
+        "done": "已移动报告组件"
+      },
+      "save-report-alias": {
+        "run": "正在保存实体别名",
+        "done": "已保存实体别名"
+      },
+      "save-report-filter": {
+        "run": "正在保存过滤器",
+        "done": "已保存过滤器"
+      },
+      "test-report-template": {
+        "run": "正在生成测试报告",
+        "done": "已检查报告"
+      },
+      "read-reports": {
+        "run": "正在读取报告",
+        "done": "已读取报告"
+      },
+      "save-scheduled-report": {
+        "run": "正在保存定时报告",
+        "done": "已保存定时报告"
+      },
+      "generate-report": {
+        "run": "正在生成报告",
+        "done": "已生成报告"
+      },
+      "delete-report": {
+        "run": "正在删除报告",
+        "done": "已删除报告"
+      },
+      "read-widgets": {
+        "run": "正在读取部件库",
+        "done": "已读取部件库"
+      },
+      "read-scada-symbols": {
+        "run": "正在读取 SCADA 符号",
+        "done": "已读取 SCADA 符号"
+      },
+      "read-scada-symbol": {
+        "run": "正在读取 SCADA 符号",
+        "done": "已读取 SCADA 符号"
+      },
+      "read-scada-symbol-parts": {
+        "run": "正在读取符号的{{parts}}",
+        "done": "已读取符号的{{parts}}"
+      },
+      "build-widget": {
+        "run": "正在编写部件",
+        "done": "已编写部件"
+      },
+      "build-scada-symbol": {
+        "run": "正在绘制 SCADA 符号",
+        "done": "已绘制 SCADA 符号"
+      },
+      "copy-scada-symbol": {
+        "run": "正在复制 SCADA 符号",
+        "done": "已复制 SCADA 符号"
+      },
+      "update-scada-symbol": {
+        "run": "正在更改 SCADA 符号",
+        "done": "已更改 SCADA 符号"
+      },
+      "check-scada-symbol": {
+        "run": "正在运行 SCADA 符号",
+        "done": "已运行 SCADA 符号"
+      },
+      "create-scada-symbol-widget": {
+        "run": "正在将符号添加到部件库",
+        "done": "已将符号添加到部件库"
+      },
+      "read-widget-parts": {
+        "run": "正在读取部件的{{parts}}",
+        "done": "已读取部件的{{parts}}"
+      },
+      "read-widget-type": {
+        "run": "正在读取部件",
+        "done": "已读取部件"
+      },
+      "create-widget": {
+        "run": "正在创建部件",
+        "done": "已创建部件"
+      },
+      "update-widget-type": {
+        "run": "正在更改部件",
+        "done": "已更改部件"
+      },
+      "check-widget": {
+        "run": "正在预览中运行部件",
+        "done": "已在预览中运行部件"
+      },
+      "save-widgets-bundle": {
+        "run": "正在保存部件包",
+        "done": "已保存部件包"
+      },
+      "delete-widget-type": {
+        "run": "正在删除部件",
+        "done": "已删除部件"
+      },
+      "delete-widgets-bundle": {
+        "run": "正在删除部件包",
+        "done": "已删除部件包"
+      },
+      "delete-report-template": {
+        "run": "正在删除报告模板",
+        "done": "已删除报告模板"
+      },
+      "delete-report-component": {
+        "run": "正在删除报告组件",
+        "done": "已删除报告组件"
+      },
+      "delete-report-alias": {
+        "run": "正在删除实体别名",
+        "done": "已删除实体别名"
+      },
+      "delete-report-filter": {
+        "run": "正在删除过滤器",
+        "done": "已删除过滤器"
+      },
+      "delete-custom-menu": {
+        "run": "正在删除自定义菜单",
+        "done": "已删除自定义菜单"
+      },
+      "commit-version": {
+        "run": "正在保存版本",
+        "done": "已保存版本"
+      },
+      "restore-version": {
+        "run": "正在从版本恢复",
+        "done": "已从版本恢复"
+      },
+      "create-entity-view": {
+        "run": "正在创建实体视图",
+        "done": "已创建实体视图"
+      },
+      "update-entity-view": {
+        "run": "正在更新实体视图",
+        "done": "已更新实体视图"
+      },
+      "create-asset-profile": {
+        "run": "正在创建资产配置",
+        "done": "已创建资产配置"
+      },
+      "update-asset-profile": {
+        "run": "正在更新资产配置",
+        "done": "已更新资产配置"
+      },
+      "create-secret": {
+        "run": "正在创建密钥",
+        "done": "已创建密钥"
+      },
+      "update-secret": {
+        "run": "正在更新密钥",
+        "done": "已更新密钥"
+      },
+      "create-ai-model": {
+        "run": "正在测试并添加 AI 模型",
+        "done": "已添加 AI 模型"
+      },
+      "update-ai-model": {
+        "run": "正在更新 AI 模型",
+        "done": "已更新 AI 模型"
+      },
+      "create-resource": {
+        "run": "正在添加资源",
+        "done": "已添加资源"
+      },
+      "update-resource": {
+        "run": "正在更新资源",
+        "done": "已更新资源"
+      },
+      "read-platform-settings": {
+        "run": "正在读取平台设置",
+        "done": "已读取平台设置"
+      },
+      "save-platform-settings": {
+        "run": "正在保存平台设置",
+        "done": "已保存平台设置"
+      },
+      "delete-image": {
+        "run": "正在删除图片",
+        "done": "已删除图片"
+      },
+      "delete-entity-view": {
+        "run": "正在删除实体视图",
+        "done": "已删除实体视图"
+      },
+      "delete-asset-profile": {
+        "run": "正在删除资产配置",
+        "done": "已删除资产配置"
+      },
+      "save-credentials": {
+        "run": "正在更改设备凭据",
+        "done": "已更改设备凭据"
+      },
+      "test-converter": {
+        "run": "正在测试转换器",
+        "done": "已测试转换器"
+      },
+      "read-converter-library": {
+        "run": "正在读取转换器库",
+        "done": "已读取转换器库"
+      },
+      "create-device-profile": {
+        "run": "正在创建设备配置",
+        "done": "已创建设备配置"
+      },
+      "update-device-profile": {
+        "run": "正在更新设备配置",
+        "done": "已更新设备配置"
+      },
+      "create-converter": {
+        "run": "正在创建转换器",
+        "done": "已创建转换器"
+      },
+      "update-converter": {
+        "run": "正在更新转换器",
+        "done": "已更新转换器"
+      },
+      "create-integration": {
+        "run": "正在创建集成",
+        "done": "已创建集成"
+      },
+      "update-integration": {
+        "run": "正在更新集成",
+        "done": "已更新集成"
+      },
+      "delete-device-profile": {
+        "run": "正在删除设备配置",
+        "done": "已删除设备配置"
+      },
+      "delete-integration": {
+        "run": "正在删除集成",
+        "done": "已删除集成"
+      },
+      "delete-converter": {
+        "run": "正在删除转换器",
+        "done": "已删除转换器"
+      },
+      "check-connection": {
+        "run": "正在检查连接",
+        "done": "已检查连接"
+      },
+      "wait-for-data": {
+        "run": "正在等待数据",
+        "done": "已等待数据"
+      },
+      "delete-secret": {
+        "run": "正在删除密钥",
+        "done": "已删除密钥"
+      },
+      "delete-ai-model": {
+        "run": "正在删除 AI 模型",
+        "done": "已删除 AI 模型"
+      },
+      "delete-resource": {
+        "run": "正在删除资源",
+        "done": "已删除资源"
+      },
+      "research-device": {
+        "run": "正在查找设备资料",
+        "done": "已查找设备资料"
+      },
+      "search-web": {
+        "run": "正在网上搜索",
+        "done": "已在网上搜索"
+      },
+      "read-page": {
+        "run": "正在阅读页面",
+        "done": "已阅读页面"
+      },
+      "read-site": {
+        "run": "正在阅读 {{site}}",
+        "done": "已阅读 {{site}}"
+      },
+      "delete-calculated-field": {
+        "run": "正在删除计算字段",
+        "done": "已删除计算字段"
+      },
+      "delete-alarm-rule": {
+        "run": "正在删除告警规则",
+        "done": "已删除告警规则"
+      },
+      "delete-notification-rule": {
+        "run": "正在删除通知规则",
+        "done": "已删除通知规则"
+      },
+      "delete-notification-target": {
+        "run": "正在删除通知接收者",
+        "done": "已删除通知接收者"
+      },
+      "delete-notification-template": {
+        "run": "正在删除通知模板",
+        "done": "已删除通知模板"
+      },
+      "delete-dashboard": {
+        "run": "正在删除仪表板",
+        "done": "已删除仪表板"
+      },
+      "delete-widget": {
+        "run": "正在删除部件",
+        "done": "已删除部件"
+      },
+      "delete-dashboard-state": {
+        "run": "正在删除仪表板状态",
+        "done": "已删除仪表板状态"
+      },
+      "delete-entity-alias": {
+        "run": "正在删除实体别名",
+        "done": "已删除实体别名"
+      },
+      "delete-dashboard-filter": {
+        "run": "正在删除仪表板过滤器",
+        "done": "已删除仪表板过滤器"
+      },
+      "delete-device": {
+        "run": "正在删除设备",
+        "done": "已删除设备"
+      },
+      "create-customer": {
+        "run": "正在创建客户",
+        "done": "已创建客户"
+      },
+      "update-customer": {
+        "run": "正在更新客户",
+        "done": "已更新客户"
+      },
+      "create-user": {
+        "run": "正在创建用户",
+        "done": "已创建用户"
+      },
+      "update-user": {
+        "run": "正在更新用户",
+        "done": "已更新用户"
+      },
+      "create-entity-group": {
+        "run": "正在创建组",
+        "done": "已创建组"
+      },
+      "update-entity-group": {
+        "run": "正在重命名组",
+        "done": "已重命名组"
+      },
+      "create-role": {
+        "run": "正在创建角色",
+        "done": "已创建角色"
+      },
+      "update-role": {
+        "run": "正在更新角色",
+        "done": "已更新角色"
+      },
+      "update-group-members": {
+        "run": "正在更改组成员",
+        "done": "已更改组成员"
+      },
+      "change-owner": {
+        "run": "正在更改所有者",
+        "done": "已更改所有者"
+      },
+      "share-group": {
+        "run": "正在共享组",
+        "done": "已共享组"
+      },
+      "grant-role": {
+        "run": "正在授予角色",
+        "done": "已授予角色"
+      },
+      "read-access": {
+        "run": "正在读取访问权限",
+        "done": "已读取访问权限"
+      },
+      "check-dashboard-access": {
+        "run": "正在检查客户可以查看的内容",
+        "done": "已检查客户可以查看的内容"
+      },
+      "delete-customer": {
+        "run": "正在删除客户",
+        "done": "已删除客户"
+      },
+      "delete-user": {
+        "run": "正在删除用户",
+        "done": "已删除用户"
+      },
+      "delete-entity-group": {
+        "run": "正在删除组",
+        "done": "已删除组"
+      },
+      "delete-role": {
+        "run": "正在删除角色",
+        "done": "已删除角色"
+      },
+      "delete-grant": {
+        "run": "正在撤销角色",
+        "done": "已撤销角色"
+      },
+      "send-notification": {
+        "run": "正在发送通知",
+        "done": "已发送通知"
+      },
+      "read-notifications": {
+        "run": "正在读取通知",
+        "done": "已读取通知"
+      },
+      "mark-notifications-read": {
+        "run": "正在将通知标记为已读",
+        "done": "已将通知标记为已读"
+      },
+      "save-notification-settings": {
+        "run": "正在更改通知发送方式",
+        "done": "已更改通知发送方式"
+      },
+      "save-notification-preferences": {
+        "run": "正在更改通知偏好设置",
+        "done": "已更改通知偏好设置"
+      },
+      "delete-sent-notification": {
+        "run": "正在删除已发送的通知",
+        "done": "已删除已发送的通知"
+      },
+      "delete-inbox-notification": {
+        "run": "正在删除通知",
+        "done": "已删除通知"
+      },
+      "delete-other": {
+        "run": "正在删除",
+        "done": "已删除"
+      },
+      "other": {
+        "run": "正在执行步骤",
+        "done": "已完成步骤"
+      },
+      "create-solution": {
+        "run": "正在创建解决方案",
+        "done": "已创建解决方案"
+      },
+      "install-solution": {
+        "run": "正在安装解决方案",
+        "done": "已安装解决方案"
+      },
+      "failed": "{{words}}时失败",
+      "details": "详情",
+      "took": "耗时 {{time}}",
+      "took-auto": "已自动批准，耗时 {{time}}",
+      "done-auto": "已完成，已自动批准",
+      "times": "{words} {count, plural, other {# 次} }",
+      "request": "请求",
+      "result": "结果",
+      "payload": "载荷",
+      "script": "脚本",
+      "metadata": "元数据",
+      "output": "输出",
+      "error": "错误",
+      "template": "模板",
+      "event": "事件",
+      "account": "账户",
+      "mail-server": "邮件服务器",
+      "qr-code": "二维码",
+      "settings": "设置",
+      "try-again": "重试"
+    },
+    "go-to-end": "转到末尾",
+    "go-to-card": "{{label}}：转到末尾",
+    "kept-edits": {
+      "dashboard": "对话已更改此仪表板。重新加载即可查看更改；您未保存的编辑将丢失。",
+      "entity": "对话已更改此页面显示的内容。重新加载即可查看更改；您未保存的编辑将丢失。",
+      "reload": "重新加载"
+    },
+    "resume": "继续",
+    "run-failed": "运行因错误而停止。",
+    "failed": {
+      "headline": "运行在给出回答前已停止。",
+      "steps-done": "以上步骤已完成；其他内容均未更改。",
+      "nothing-changed": "未做任何更改。",
+      "reason": {
+        "TIMED_OUT": "AI 模型回答耗时过长。",
+        "MODEL_ERROR": "AI 模型服务返回了错误。",
+        "CREDITS_USED_UP": "AI 额度已用完，您请求的其余部分将等待执行。"
+      },
+      "tried-again": "已于 {{time}} 重试",
+      "resumed": "已于 {{time}} 继续"
+    },
+    "new-count": "{{ count }} 条新消息",
+    "start-a-task": "开始任务",
+    "credits": {
+      "title": "AI 额度",
+      "used": "本月已用 {{used}}/{{max}}",
+      "resets": "将于 {{date}} 重置。",
+      "left": "剩余 {left} {count, plural, other {点额度} }",
+      "none-left": "额度已用完",
+      "aria": "AI 额度：本月已用 {{used}}/{{max}}"
+    },
+    "hand-over": {
+      "stop-listening": "停止监听",
+      "stopped-at": "已于 {{time}} 停止监听",
+      "listen-again": "重新监听",
+      "test-first": "先在此计算机上测试",
+      "test-here": "在此计算机上测试",
+      "send-test": "发送测试值",
+      "send-test-tip": "已标记为测试",
+      "test-sent": "已于 {{time}} 发送测试值，可在最新遥测中查看。将继续等待设备本身的数据。",
+      "test-failed": "测试值发送失败：{{error}}。",
+      "needs-you": "需要您处理",
+      "fold": "折叠",
+      "unfold": "显示步骤",
+      "gateway-connected": "{{name}} 已于 {{time}} 连接。",
+      "arrived-message": "第一条消息已于 {{time}} 到达。",
+      "arrived-message-from": "来自 {{name}} 的第一条消息已于 {{time}} 到达。",
+      "arrived-uplink": "第一条上行数据已于 {{time}} 到达。",
+      "arrived-uplink-from": "来自 {{name}} 的第一条上行数据已于 {{time}} 到达。",
+      "arrived-gateway": "Gateway 已于 {{time}} 连接。",
+      "arrived-gateway-from": "{{name}} 已于 {{time}} 连接。",
+      "arrived-keys": "第一条消息已于 {{time}} 到达，包含 {{count}} 个键：",
+      "arrived-keys-from": "来自 {{name}} 的第一条消息已于 {{time}} 到达，包含 {{count}} 个键：",
+      "arrived-key": "第一条消息已于 {{time}} 到达，包含 1 个键：",
+      "arrived-key-from": "来自 {{name}} 的第一条消息已于 {{time}} 到达，包含 1 个键：",
+      "show": "显示",
+      "hide": "隐藏",
+      "copied": "已复制",
+      "wait-message": "正在监听第一条消息",
+      "wait-uplink": "正在监听第一条上行数据",
+      "wait-gateway": "正在监听 Gateway",
+      "nothing-heard": "{{minutes}} 分钟内未监听到任何数据",
+      "not-decoded": "已收到上行数据，但未能解码",
+      "keep-waiting": "已开启，继续等待",
+      "keep-waiting-prompt": "已开启。请继续等待数据。",
+      "what-wrong": "可能是什么问题？",
+      "what-wrong-prompt": "没有收到任何数据。可能是什么问题？"
+    },
+    "credits-out": {
+      "title": "AI 额度已用完",
+      "tenant-text": "您的租户本月的全部 {{limit}} 点 AI 额度已用完。额度将于 {{date}} 重置，您也可以请系统管理员提高限额。",
+      "tenant-text-plain": "您的租户本月的 AI 额度已全部用完。额度将于 {{date}} 重置，您也可以请系统管理员提高限额。",
+      "pool-text": "本月所有可用的 AI 额度均已用完。您可以请管理员增加 AI 额度。",
+      "request": "申请更多额度",
+      "sent": "已向您的系统管理员发送请求。",
+      "failed": "无法发送请求。请重试。",
+      "view-usage": "查看用量"
+    },
+    "limit-out": {
+      "entity-title": "{{entities}}已达上限",
+      "notice-count": "{{title}}：{{limit}} / {{limit}}。",
+      "notice": "{{title}}。",
+      "feature-unavailable-title": "{{feature}}不可用",
+      "feature": {
+        "white-labeling": "白标",
+        "integrations": "集成",
+        "scheduler": "调度器",
+        "reporting": "报告"
+      },
+      "license-required": "需要许可证",
+      "request": "申请提高上限",
+      "manage-license": "管理许可证",
+      "sent": "已向您的系统管理员发送请求。",
+      "failed": "无法发送请求。请重试。"
+    },
+    "get-started": {
+      "title": "开始使用",
+      "heading": "您要构建什么，或者您有什么设备？",
+      "take-tour": "开始导览",
+      "suggestion": "主街上 12 号门店的一台冰柜：ESP32 读取温度和柜门状态，并通过 MQTT 发布。温度升高时向我发出告警。",
+      "examples": "从示例开始",
+      "examples-hint": "卡片会将其提示词放入输入框，您可以在发送前查看和修改。",
+      "example": {
+        "mqtt": {
+          "title": "通过 MQTT 发送数据的冰柜传感器",
+          "what": "一个设备、其仪表板和一条告警；令牌由您写入设备",
+          "prompt": "主街上 12 号门店的一台冰柜：ESP32 读取温度和柜门状态，并通过 MQTT 发布。温度升高时向我发出告警。"
+        },
+        "things-stack": {
+          "title": "The Things Stack 上的 EM300-TH 传感器",
+          "what": "使用转换器库解码器的集成；由您创建 API 密钥",
+          "prompt": "我门店冷库中的 Milesight EM300-TH 传感器，已在 The Things Stack 上注册。冷库温度升高时提醒我。"
+        },
+        "modbus": {
+          "title": "基于 Modbus 的冰柜控制器",
+          "what": "一个 Gateway 和一个 Modbus 连接器；由您在门店电脑上运行",
+          "prompt": "我们的六台冰柜控制器通过位于 192.168.1.50 的串口转 IP 设备使用 Modbus 通信。冰柜温度升高时提醒我。"
+        },
+        "datasheet": {
+          "title": "根据数据手册接入传感器",
+          "what": "从 PDF 中读取键和单位；令牌由您写入设备",
+          "prompt": "接入此数据手册中的传感器：12 号门店冷库中 ESP32 上的 SHT31，通过 MQTT 发布数据。温度升高时提醒我。"
+        }
+      }
+    },
+    "create-solution": "创建解决方案",
+    "create-solution-hint": "设备、仪表板和告警，一次性整体设置",
+    "create-solution-start": "开始",
+    "cli": {
+      "title": "ThingsBoard CLI",
+      "kicker": "ThingsBoard CLI",
+      "connect-agents": "连接到您的编程智能体",
+      "strip-tip": "ThingsBoard CLI：连接到您的编程智能体",
+      "close": "关闭，返回“开始使用”",
+      "band": {
+        "heading": "使用您的编程智能体构建",
+        "line": "通过 ThingsBoard CLI 使用 Claude Code 或 Antigravity",
+        "action": "立即试用 CLI"
+      },
+      "hero": {
+        "title": "使用您的编程智能体在 ThingsBoard 上构建",
+        "lead": "用平实的语言描述您的设备。Claude Code 或 Antigravity 几分钟内即可构建解决方案。",
+        "start": "开始使用",
+        "docs": "CLI 文档"
+      },
+      "term": {
+        "label": "示例会话",
+        "picture": "终端中的编程智能体：{{about}}。",
+        "thinking": "思考中…",
+        "running": "运行中…",
+        "done": "完成，用时 {{seconds}} 秒",
+        "connected": "已连接到 eu.thingsboard.cloud",
+        "detected": "已检测到编程智能体",
+        "office-sensor": {
+          "about": "收到添加带 CO2 告警的办公室传感器的请求后，编程智能体编写设备、告警规则和仪表板，部署前先征求确认，然后部署并持续推送演示数据",
+          "you": "添加我的办公室传感器：温度、湿度和 CO2。CO2 超过 1000 时提醒我。",
+          "written": "office：设备、设备配置、告警规则和仪表板已写入",
+          "ready": "完成。办公室传感器已就绪：",
+          "device": "设备“Office Sensor”，其设备配置包含 temperature、humidity 和 co2",
+          "alarm": "告警规则“CO2 High”，高于 1000 ppm",
+          "dashboard": "仪表板“Office”：三个图表和告警列表",
+          "ask": "部署到 ThingsBoard 并推送 5 分钟实时演示数据？",
+          "stream": "部署并推送实时数据",
+          "deploy-only": "仅部署",
+          "not-now": "暂不",
+          "deployed": "office 已部署 · 4 个实体",
+          "streaming": "正在向“Office Sensor”推送数据"
+        },
+        "smart-retail": {
+          "about": "收到创建智慧零售解决方案的请求后，编程智能体完成设计，询问如何批准构建，展示仪表板，并在获得同意后进行构建",
+          "devices": "eu.thingsboard.cloud · 0 个设备",
+          "connected": "已连接到 ThingsBoard，尚未构建任何内容。",
+          "you": "创建智慧零售解决方案：三家门店，配有冷冻柜、冷藏柜和门磁传感器。",
+          "designed": "3 家门店 · 36 个设备 · 4 个仪表板 · 2 个角色",
+          "approve": "设计方案已就绪。您希望如何批准构建？",
+          "step": "逐步进行",
+          "whole": "一次性完成整个构建",
+          "first": "首先是仪表板：",
+          "overview": "连锁概览：地图上的门店，按门店显示的未处理告警",
+          "store": "门店：冷冻柜、冷藏柜和门及其告警",
+          "build": "要构建设备和仪表板吗？",
+          "yes": "是",
+          "not-yet": "暂不",
+          "built": "smart-retail：已写入 52 个实体 · 已验证",
+          "next": "已构建并验证。接下来是冷冻柜告警。"
+        },
+        "freezer-limits": {
+          "about": "被要求为每台冷冻柜设置告警限值后，编程智能体更新解决方案，列出变更内容，推送前先询问，获得同意后再部署",
+          "you": "每台冷冻柜都需要单独的告警限值。我希望能在仪表板上设置限值。",
+          "updated": "属性、告警规则和仪表板已更新",
+          "done": "完成。现在每台冷冻柜都有各自的温度阈值：",
+          "attribute": "新属性 temperatureThreshold，所有冷冻柜均设为 -15 °C",
+          "alarm": "“Freezer Too Warm”告警现在读取每台冷冻柜各自的阈值",
+          "dashboard": "仪表板：冷冻柜视图新增“Temperature Threshold”卡片",
+          "ask": "要我将其推送到 dev 吗？",
+          "push": "推送到 dev",
+          "not-now": "暂不",
+          "deployed": "smart-retail 已部署 → dev · 9 个实体"
+        }
+      },
+      "how-to-set-up": "设置方法",
+      "way": {
+        "terminal": "自行安装",
+        "agent": "让编程智能体安装"
+      },
+      "terminal": "终端",
+      "mac-linux": "macOS 或 Linux",
+      "windows": "Windows",
+      "setup-prompt-label": "设置提示词",
+      "setup-prompt": "在此文件夹中设置 ThingsBoard CLI：\n\n1. 安装或升级 ThingsBoard CLI。在 macOS 或 Linux 上运行：curl -LsSf https://thingsboard.io/cli/install.sh | sh\n   在 Windows 上运行：powershell -ExecutionPolicy ByPass -c \"irm https://thingsboard.io/cli/install.ps1 | iex\"\n2. 运行 \"tb init --agent-format <agent> --browser\"。Claude Code 使用 \"claude\"，Antigravity 使用 \"antigravity\"。该命令会打开一个页面，我在其中输入 ThingsBoard URL 和 API 密钥。请提示我在该页面完成操作，然后等待。切勿在对话中向我索要 API 密钥，也切勿输出任何机密信息。\n3. 使用 \"tb device list\" 检查连接。\n\n如果一切正常，请用一句话回复：设置已完成，我需要重启编程智能体才能加载 ThingsBoard 技能。然后只显示适用于当前编程智能体的重启命令。Claude Code：输入 /exit，然后运行 claude --continue。Antigravity：关闭它，然后在此文件夹中运行 agy。如果某个步骤失败，请告诉我失败的内容及修复方法。",
+      "how": {
+        "title": "工作原理",
+        "agent": {
+          "title": "由编程智能体完成工作",
+          "text": "Claude Code 或 Antigravity，搭配 CLI 提供的 ThingsBoard 技能。"
+        },
+        "files": {
+          "title": "解决方案保存在 Git 中",
+          "text": "设备、仪表板和告警以 JSON 格式保存，每一步都是一次提交。",
+          "commit": "告警限值"
+        },
+        "deploy": {
+          "title": "未经同意，绝不上线",
+          "text": "每次部署前，CLI 都会对照 ThingsBoard 校验文件。",
+          "question": "要推送到 dev 吗？",
+          "yes": "1. 推送到 dev",
+          "no": "2. 暂不"
+        }
+      },
+      "steps": {
+        "title": "开始使用",
+        "hint": "大约 10 分钟即可在仪表板上看到实时数据。"
+      },
+      "setup": {
+        "title": "设置 CLI",
+        "run-install": "运行安装命令",
+        "accept-folder": "接受项目文件夹",
+        "accept": "在“Project folder”处按 Enter 以保留 {{folder}} 设置程序提示连接时，再次按 Enter。",
+        "paste-url": "粘贴您的 ThingsBoard URL",
+        "url": "URL",
+        "copy-url": "复制 URL",
+        "api-key": "创建并粘贴 API 密钥",
+        "api-key-text": "设置程序会在浏览器中打开“安全”页面。在“API 密钥”下，点击“管理”，然后点击“+ 生成”，并将密钥粘贴到终端中。",
+        "open-api-keys": "打开 API 密钥",
+        "start-agent": "启动编程智能体",
+        "start-agent-text": "在“Start Claude Code now?”或“Start Antigravity now?”处按 Enter。编程智能体将在项目文件夹中打开，并已加载 ThingsBoard 技能。",
+        "both-agents": "如果两个编程智能体都已安装，设置程序会先询问要设置哪一个。请选择 {{claude}} 或 {{antigravity}}",
+        "come-back-folder": "如需稍后返回，请从项目文件夹启动编程智能体：",
+        "agent-start": "在新文件夹中启动编程智能体",
+        "agent-send": "发送设置提示词",
+        "agent-allow": "允许编程智能体请求运行的命令。",
+        "agent-connect": "在连接页面上选择您的 ThingsBoard",
+        "agent-connect-text": "该页面会在浏览器中打开。选择您的云区域，或选择“Your own server”并粘贴 URL。",
+        "agent-key": "为连接页面创建 API 密钥",
+        "agent-key-text": "点击“Create an API key”。在“API 密钥”下，点击“管理”，然后点击“+ 生成”，并将密钥粘贴到该页面上。密钥不会出现在对话中。",
+        "agent-restart": "重启编程智能体",
+        "restart": "技能仅在编程智能体启动时加载。在 Claude Code 中输入 {{exit}}，或关闭 Antigravity，然后运行：",
+        "come-back": "如需稍后返回，请从同一文件夹启动编程智能体。"
+      },
+      "describe": {
+        "title": "描述要构建的内容",
+        "text": "告诉编程智能体由什么发送数据、数据是什么样的、要显示什么以及何时告警。",
+        "examples": "示例",
+        "prompt": "提示词",
+        "sensor": {
+          "label": "从一个传感器开始",
+          "what": "编程智能体会编写一个设备、一个仪表板和一个告警，然后询问是否部署。"
+        },
+        "solution": {
+          "label": "构建完整的解决方案",
+          "what": "编程智能体会询问批准方式，依次展示设计方案和仪表板，并在每次获得批准后进行构建。",
+          "link": "完整示例"
+        },
+        "change": {
+          "label": "修改解决方案",
+          "what": "编程智能体会为每台冷冻柜添加阈值，添加一个读取该阈值的告警，以及一个用于设置限值的仪表板卡片，然后询问是否部署。",
+          "link": "使用编程智能体添加告警"
+        }
+      },
+      "deploy": {
+        "title": "部署并打开仪表板",
+        "text": "编程智能体会在部署前询问您，除非您的请求中已说明要部署。选择“部署并推送实时数据”，然后打开回复中的仪表板链接。",
+        "push-note": "推送会覆盖在 ThingsBoard 界面中所做的更改。请先让编程智能体执行拉取。",
+        "stream": "再次推送演示数据："
+      },
+      "connect-device": {
+        "title": "连接您的设备",
+        "text": "部署完成后，编程智能体会提议连接真实设备。回答“是”并说明设备：ESP32 开发板、Raspberry Pi 或您自己的代码。编程智能体会准备好程序、脚本或设置，然后等待第一个数值。还没有设备？回答“以后再说”。"
+      },
+      "docs": {
+        "title": "浏览文档",
+        "device": {
+          "title": "连接设备",
+          "line": "通过固件或脚本，使用 HTTP、MQTT 或 CoAP"
+        },
+        "troubleshooting": {
+          "title": "故障排除",
+          "line": "连接、设置、推送和演示数据"
+        },
+        "all": {
+          "title": "浏览全部文档",
+          "line": "告警、客户、CI 和命令"
+        }
+      }
+    },
+    "code": {
+      "script": "脚本",
+      "lines": "{count, plural, =1 {1 行} other {# 行} }",
+      "wrap-lines": "自动换行",
+      "one-line-each": "每项一行",
+      "wrap-long-lines": "自动换行",
+      "download": "下载",
+      "download-file": "下载 {{name}}",
+      "label": {
+        "terminal": "终端",
+        "log": "日志",
+        "diff": "差异",
+        "text": "文本",
+        "config": "配置"
+      }
+    },
+    "task": {
+      "connect-device": {
+        "title": "连接设备",
+        "hint": "传感器、Gateway 或云集成",
+        "prompt": "连接 "
+      },
+      "build-dashboard": {
+        "title": "创建仪表板",
+        "hint": "基于设备发送的键",
+        "prompt": "为以下对象创建仪表板："
+      },
+      "set-up-alarm": {
+        "title": "设置告警",
+        "hint": "基于数值的规则，以及通知对象",
+        "prompt": "出现以下情况时提醒我："
+      }
+    },
+    "copy": "复制",
+    "edit-message": "编辑",
+    "show-all": "显示全部",
+    "rename-save": "保存（Enter）",
+    "rename-discard": "放弃（Esc）",
+    "review": {
+      "verb": {
+        "install": "安装",
+        "restart": "重启",
+        "update": "同步配置",
+        "upgrade": "升级",
+        "upgrade-agent": "升级 Agent",
+        "delete": "删除",
+        "cancel": "取消操作",
+        "sync": "同步",
+        "unassign": "取消分配",
+        "assign": "分配",
+        "clear": "清除",
+        "acknowledge": "确认"
+      },
+      "head": {
+        "pending": "待您批准",
+        "approved": "已批准",
+        "auto": "已自动批准",
+        "denied": "已拒绝"
+      },
+      "head-change": {
+        "create": "创建{{kind}}",
+        "update": "更新{{kind}}",
+        "delete": "删除{{kind}}",
+        "install": "安装{{kind}}",
+        "acknowledge": "确认{{kind}}",
+        "clear": "清除{{kind}}",
+        "assign": "分配{{kind}}",
+        "unassign": "取消分配{{kind}}"
+      },
+      "current": "当前",
+      "new": "新值",
+      "changes-to": "更改对象",
+      "unchanged": "{{count}} 项未更改",
+      "hide-unchanged": "隐藏未更改项",
+      "not-set": "未设置",
+      "delete": "删除",
+      "create": "创建",
+      "update": "更新",
+      "denied-text": "未做任何更改。",
+      "field": {
+        "integrationType": "集成类型",
+        "agent": "Agent",
+        "install": "安装",
+        "runs": "运行",
+        "operation": "操作",
+        "application": "应用",
+        "applications": "应用",
+        "removeVolumes": "删除其数据",
+        "provisionType": "预配",
+        "transport": "传输",
+        "script": "脚本",
+        "endpoint": "端点",
+        "converter": "转换器",
+        "integration": "集成",
+        "clientId": "Client ID",
+        "certificate": "证书",
+        "securityMode": "安全模式",
+        "entity": "实体",
+        "appProfiles": "应用配置",
+        "default": "默认配置",
+        "variant": "变体",
+        "edgeTemplateRoot": "新 Edge 的根规则链",
+        "autoAssign": "分配给新 Edge",
+        "cloudEndpoint": "云端 Endpoint",
+        "assign": "分配",
+        "unassign": "取消分配",
+        "rootRuleChain": "根规则链",
+        "source": "来源",
+        "appTitle": "标题",
+        "platformName": "平台名称",
+        "logoImageUrl": "Logo",
+        "logoImageHeight": "Logo 高度",
+        "collapsedLogoImageUrl": "折叠 Logo",
+        "favicon": "网站图标",
+        "paletteSettings": "颜色",
+        "primaryColorPanels": "彩色面板",
+        "showNameVersion": "显示名称和版本",
+        "enableHelpLinks": "帮助链接",
+        "helpLinkBaseUrl": "帮助链接 URL",
+        "customCss": "自定义 CSS",
+        "pageBackgroundColor": "页面背景",
+        "darkForeground": "深色文本",
+        "showNameBottom": "名称显示在表单下方",
+        "domain": "域名",
+        "baseUrl": "基础 URL",
+        "prohibitDifferentUrl": "仅限基础 URL",
+        "subject": "主题",
+        "useSystemTemplates": "平台模板",
+        "assignTo": "分配给",
+        "assignees": "受理人",
+        "title": "标题",
+        "status": "状态",
+        "minVersion": "最低版本",
+        "minVersionReleaseNotes": "最低版本说明",
+        "latestVersion": "最新版本",
+        "latestVersionReleaseNotes": "最新版本说明",
+        "storeLink": "应用商店链接",
+        "sha256CertFingerprints": "证书指纹",
+        "appId": "Apple 应用 ID",
+        "appSecret": "应用密钥",
+        "androidAppId": "Android 应用",
+        "iosAppId": "iOS 应用",
+        "app": "应用",
+        "bundleId": "包",
+        "androidEnabled": "Android",
+        "iosEnabled": "iOS",
+        "showOnHomePage": "显示在主页上",
+        "badges": "应用商店徽章",
+        "badgePosition": "徽章位置",
+        "eventType": "事件类型",
+        "target": "目标",
+        "schedule": "调度",
+        "method": "RPC 方法",
+        "params": "参数",
+        "oneway": "单向",
+        "timeout": "超时（毫秒）",
+        "persistent": "持久化",
+        "package": "软件包",
+        "enabled": "已启用",
+        "methods": "方法",
+        "issuerName": "应用中显示的名称",
+        "smsTemplate": "短信文本",
+        "smsCodeLifetime": "短信验证码有效期（秒）",
+        "emailCodeLifetime": "邮箱验证码有效期（秒）",
+        "backupCodes": "备用验证码",
+        "resendPeriod": "重新发送验证码间隔（秒）",
+        "maxFailures": "锁定前允许的失败次数",
+        "totalTime": "验证时限（秒）",
+        "checkRateLimit": "验证码校验次数限制",
+        "oauth2Enabled": "OAuth 2.0",
+        "clients": "登录按钮",
+        "warning": "注意",
+        "language": "语言",
+        "unitSystem": "单位",
+        "mainMethod": "主要方式",
+        "apiKey": "API 密钥",
+        "mailFrom": "发件人",
+        "smtpHost": "SMTP 主机",
+        "smtpPort": "SMTP 端口",
+        "smtpProtocol": "协议",
+        "enableTls": "TLS",
+        "username": "用户名",
+        "password": "密码",
+        "enableProxy": "代理",
+        "proxyUser": "代理用户",
+        "proxyPassword": "代理密码",
+        "oauth2": "OAuth 2.0",
+        "test": "测试",
+        "useSystemSettings": "系统设置",
+        "url": "URL",
+        "tag": "标签",
+        "entities": "实体",
+        "includes": "同时保存",
+        "shows": "显示",
+        "removeOthers": "删除版本中不存在的内容",
+        "assignee": "受理人",
+        "comment": "备注",
+        "timeseries": "遥测",
+        "attributes": "属性",
+        "window": "时间窗口",
+        "type": "类型",
+        "dashboard": "默认仪表板",
+        "dashboard-image": "图片",
+        "queue": "队列",
+        "image": "图片",
+        "value": "值",
+        "provider": "提供商",
+        "model": "模型",
+        "credentials": "凭据",
+        "hideToolbar": "隐藏工具栏",
+        "repository": "仓库",
+        "branch": "分支",
+        "authMethod": "登录方式",
+        "autoCommit": "自动提交",
+        "size": "大小",
+        "defaultDashboard": "默认仪表板",
+        "homeDashboard": "主页仪表板",
+        "hub-model": "型号",
+        "hub-connection": "连接",
+        "hub-profile": "设备配置",
+        "hub-device": "设备",
+        "hub-gateway": "Gateway",
+        "hub-connector": "连接器",
+        "hub-dashboard": "仪表板",
+        "hub-ruleChain": "规则链",
+        "hub-integration": "集成",
+        "hub-converter": "转换器",
+        "hub-reused": "保持不变",
+        "email": "邮箱",
+        "firstName": "名",
+        "lastName": "姓",
+        "phone": "电话",
+        "city": "城市",
+        "address": "地址",
+        "user": "用户",
+        "userGroups": "用户组",
+        "activation": "激活",
+        "owner": "所有者",
+        "groups": "分组",
+        "sharedWith": "共享对象",
+        "access": "访问权限",
+        "role": "角色",
+        "appliesTo": "适用于",
+        "permissions": "权限",
+        "description": "描述",
+        "report-title": "标题",
+        "report-text": "文本",
+        "report-html": "文本",
+        "report-keys": "键",
+        "report-columns": "列",
+        "report-latestColumns": "附加列",
+        "report-series": "系列",
+        "report-key": "键",
+        "report-timewindow": "时间窗口",
+        "report-thresholds": "阈值",
+        "report-legend": "图例",
+        "report-axes": "轴",
+        "report-height": "高度",
+        "report-chart": "图表",
+        "report-url": "图片",
+        "report-templateId": "子报告",
+        "report-statuses": "状态",
+        "report-severities": "级别",
+        "report-types": "告警类型",
+        "report-sortOrder": "排序顺序",
+        "report-states": "状态",
+        "report-ranges": "范围",
+        "report-size": "文本大小",
+        "report-bold": "粗体",
+        "report-italic": "斜体",
+        "report-color": "颜色",
+        "report-align": "对齐",
+        "report-verticalAlign": "垂直对齐",
+        "report-keepTogether": "保持在同一页",
+        "report-units": "单位",
+        "report-decimals": "小数位数",
+        "reportTemplate": "报告模板",
+        "reportUser": "生成身份",
+        "reportTimezone": "报告时区",
+        "notificationTemplate": "通知模板",
+        "reportFor": "生成对象",
+        "report-settings": "同时更改",
+        "report-alias": "实体别名",
+        "report-filter": "过滤器",
+        "report-position": "位置",
+        "report-resolves": "解析为",
+        "report-conditions": "条件",
+        "report-name": "名称",
+        "report-description": "描述",
+        "report-format": "格式",
+        "report-page-size": "页面",
+        "report-page-orientation": "方向",
+        "report-page-margins": "边距",
+        "report-page-background": "页面背景",
+        "report-fileName": "文件名",
+        "report-timeFormat": "时间格式",
+        "report-header-enabled": "页眉",
+        "report-header-firstPage": "首页页眉",
+        "report-footer-enabled": "页脚",
+        "report-footer-firstPage": "首页页脚",
+        "widget-code": "代码",
+        "widget-type": "部件类型",
+        "widget-size": "默认大小",
+        "widget-html": "HTML",
+        "widget-css": "CSS",
+        "widget-js": "JavaScript",
+        "widget-resources": "资源",
+        "widget-settingsForm": "设置表单",
+        "widget-dataKeySettingsForm": "数据键设置表单",
+        "widget-latestDataKeySettingsForm": "最新数据键设置表单",
+        "widget-defaultConfig": "默认配置",
+        "widget-tags": "标签",
+        "widget-image": "预览图片",
+        "widget-deprecated": "已弃用",
+        "widget-copyOf": "复制自",
+        "widgetsBundle-order": "排序",
+        "widgetsBundle-widgets": "部件",
+        "widgetsBundle-image": "图片",
+        "scada-symbol": "符号",
+        "scada-family": "系列",
+        "scada-size": "大小",
+        "scada-behavior": "行为",
+        "scada-properties": "设置",
+        "scada-tags": "搜索标签",
+        "scada-copyOf": "复制自",
+        "scada-changed": "已更改",
+        "scada-bundle": "包",
+        "format": "格式",
+        "templateType": "模板类型",
+        "added": "已添加",
+        "removed": "已移除",
+        "name": "名称",
+        "version": "版本",
+        "dependencies": "同时安装",
+        "label": "标签",
+        "profile": "配置",
+        "arguments": "参数",
+        "expression": "表达式",
+        "output": "输出",
+        "severities": "级别",
+        "clears": "清除",
+        "undo": "可撤销",
+        "template": "模板",
+        "recipients": "接收者",
+        "delivery": "发送方式",
+        "when": "发送时间",
+        "slack": "Slack",
+        "mobileApp": "移动应用",
+        "sms": "短信",
+        "body": "消息",
+        "keys": "键",
+        "scope": "范围",
+        "tlsVersion": "TLS 版本",
+        "passwordSecret": "密钥存储中的密码",
+        "proxyPasswordSecret": "密钥存储中的代理密码"
+      },
+      "value": {
+        "removeVolumes-yes": "是，永久删除",
+        "removeVolumes-no": "否，保留",
+        "default-yes": "是",
+        "operation-restart": "重启",
+        "operation-update": "同步到配置",
+        "operation-upgrade": "升级",
+        "operation-delete": "删除",
+        "operation-cancel": "取消正在运行的操作",
+        "operation-upgrade-agent": "升级 Agent",
+        "edgeTemplateRoot-yes": "是",
+        "autoAssign-yes": "是",
+        "autoAssign-no": "否",
+        "undo-none": "否：将被永久删除",
+        "defaultDashboard-none": "无：当前仪表板将被清除",
+        "homeDashboard-none": "无：当前仪表板将被清除",
+        "clears-yes": "满足清除条件时",
+        "clears-no": "仅手动",
+        "on": "开启",
+        "off": "关闭",
+        "automatic": "自动",
+        "set": "已设置",
+        "not-set": "未设置",
+        "default": "默认"
+      },
+      "detail": {
+        "server-attributes": "服务端属性",
+        "shared-attributes": "共享属性"
+      },
+      "type": {
+        "GATEWAY": "网关",
+        "IMAGE": "图片",
+        "VERSION": "版本",
+        "WHITE_LABELING": "白标",
+        "MAIL_TEMPLATE": "邮件模板",
+        "CUSTOM_TRANSLATION": "自定义翻译",
+        "CUSTOM_MENU": "自定义菜单",
+        "MOBILE_APP": "移动应用",
+        "MOBILE_BUNDLE": "移动包",
+        "MOBILE_QR_CODE": "移动应用二维码",
+        "TWO_FACTOR_SETTINGS": "安全设置",
+        "MY_PROFILE": "个人资料",
+        "MY_TWO_FACTOR": "账户安全",
+        "MAIL_SERVER": "邮件服务器",
+        "RELATION": "关联",
+        "PLATFORM_SETTINGS": "平台设置",
+        "ENTITY_GROUP": "分组",
+        "ROLE": "角色",
+        "ALARM_RULE": "告警规则",
+        "DASHBOARD_WIDGET": "部件",
+        "DASHBOARD_STATE": "仪表板状态",
+        "DASHBOARD_ENTITY_ALIAS": "实体别名",
+        "DASHBOARD_FILTER": "仪表板过滤器",
+        "REPORT_COMPONENT": "报告组件",
+        "REPORT_ENTITY_ALIAS": "报告实体别名",
+        "REPORT_FILTER": "报告过滤器",
+        "SCHEDULED_REPORT": "定时报告",
+        "SCADA_SYMBOL": "SCADA 符号",
+        "NOTIFICATION": "通知",
+        "NOTIFICATION_SETTINGS": "通知发送",
+        "NOTIFICATION_PREFERENCES": "通知偏好"
+      },
+      "kind": {
+        "attributes": "属性",
+        "ADMIN_SETTINGS": "管理员设置",
+        "AGENT": "Agent",
+        "AGENT_APPLICATION": "应用",
+        "AGENT_APP_EVENT": "Agent 应用事件",
+        "AGENT_APP_PROFILE": "应用配置",
+        "AGENT_APP_UNIT": "Agent 应用单元",
+        "AGENT_BULK_ACTION": "批量操作",
+        "AGENT_PROFILE": "Agent 配置",
+        "AI_MODEL": "AI 模型",
+        "ALARM": "告警",
+        "ALARM_RULE": "告警规则",
+        "API_KEY": "API 密钥",
+        "API_USAGE_STATE": "API 使用量状态",
+        "ASSET": "资产",
+        "ASSET_PROFILE": "资产配置",
+        "BLOB_ENTITY": "Blob 实体",
+        "CALCULATED_FIELD": "计算字段",
+        "CONVERTER": "数据转换器",
+        "CUSTOMER": "客户",
+        "CUSTOM_MENU": "自定义菜单",
+        "CUSTOM_TRANSLATION": "自定义翻译",
+        "DASHBOARD": "仪表板",
+        "DASHBOARD_ENTITY_ALIAS": "实体别名",
+        "DASHBOARD_FILTER": "仪表板过滤器",
+        "DASHBOARD_STATE": "仪表板状态",
+        "DASHBOARD_WIDGET": "部件",
+        "DEVICE": "设备",
+        "GATEWAY": "网关",
+        "DEVICE_PROFILE": "设备配置",
+        "DOMAIN": "域名",
+        "EDGE": "Edge",
+        "ENTITY_GROUP": "实体组",
+        "ENTITY_VIEW": "实体视图",
+        "GROUP_PERMISSION": "组权限",
+        "IMAGE": "图片",
+        "INTEGRATION": "集成",
+        "JOB": "任务",
+        "MAIL_SERVER": "邮件服务器",
+        "MAIL_TEMPLATE": "邮件模板",
+        "MOBILE_APP": "移动应用",
+        "MOBILE_APP_BUNDLE": "移动包",
+        "MOBILE_BUNDLE": "移动包",
+        "MOBILE_QR_CODE": "移动应用二维码",
+        "MY_PROFILE": "您的个人资料",
+        "MY_TWO_FACTOR": "您的账户安全",
+        "NOTIFICATION": "通知",
+        "NOTIFICATION_PREFERENCES": "通知偏好设置",
+        "NOTIFICATION_REQUEST": "通知请求",
+        "NOTIFICATION_RULE": "通知规则",
+        "NOTIFICATION_SETTINGS": "通知发送设置",
+        "NOTIFICATION_TARGET": "通知收件人",
+        "NOTIFICATION_TEMPLATE": "通知模板",
+        "OAUTH2_CLIENT": "OAuth 2.0 客户端",
+        "OTA_PACKAGE": "OTA 软件包",
+        "PLATFORM_SETTINGS": "平台设置",
+        "QUEUE": "队列",
+        "QUEUE_STATS": "队列统计",
+        "RELATION": "关联",
+        "REPORT": "报告",
+        "REPORT_COMPONENT": "报告组件",
+        "REPORT_ENTITY_ALIAS": "报告实体别名",
+        "REPORT_FILTER": "报告过滤器",
+        "REPORT_TEMPLATE": "报告模板",
+        "ROLE": "角色",
+        "RPC": "RPC",
+        "RULE_CHAIN": "规则链",
+        "RULE_NODE": "规则节点",
+        "SCADA_SYMBOL": "SCADA 符号",
+        "SCHEDULED_REPORT": "定时报告",
+        "SCHEDULER_EVENT": "调度器事件",
+        "SECRET": "密钥",
+        "TB_RESOURCE": "资源",
+        "TENANT": "租户",
+        "TENANT_PROFILE": "租户配置",
+        "TWO_FACTOR_SETTINGS": "安全设置",
+        "USER": "用户",
+        "VERSION": "版本",
+        "WHITE_LABELING": "白标",
+        "WIDGETS_BUNDLE": "部件包",
+        "WIDGET_TYPE": "部件"
+      },
+      "white-labeling-target": {
+        "GENERAL": "平台",
+        "LOGIN": "登录页面"
+      }
+    },
+    "record": {
+      "report": "报告",
+      "sub-report": "子报告",
+      "scheduled-report": "定时报告",
+      "group-of": "{{type}}组",
+      "on": "在“{{name}}”上",
+      "on-profile": "在配置“{{name}}”上",
+      "active": "活跃",
+      "inactive": "不活跃",
+      "widgets": "{ count, plural, =1 {1 个部件} other {# 个部件} }",
+      "gateway": "Gateway",
+      "gateways": "Gateway",
+      "waiting-data": "正在等待数据",
+      "waiting-connect": "正在等待连接",
+      "invited": "已邀请",
+      "cleared": "已清除",
+      "alarm-active": "活动",
+      "acknowledged": "已确认",
+      "not-acknowledged": "未确认",
+      "since": "自 {{time}} 起",
+      "cleared-at": "已清除于 {{time}}",
+      "installs": "{shown} {count, plural, other {次安装} }",
+      "open-on-iot-hub": "在 IoT Hub 中打开（新标签页）",
+      "open-new-tab": "在新标签页中打开{{type}}",
+      "open-type": "打开{{type}}",
+      "entity": "实体",
+      "install": "安装",
+      "install-on": "安装到…",
+      "install-on-prompt": "将 {{name}} 安装到 ",
+      "hub-items": "{count, plural, =1 {1 个 IoT Hub 项目} other {# 个 IoT Hub 项目} }",
+      "set-up-on": "设置于"
+    },
+    "summary": {
+      "made": "本次运行创建或更改的内容",
+      "entities": "{count, plural, =1 {1 个实体} other {# 个实体} }",
+      "alarm-rules": "告警规则",
+      "more": "还有 {{count}} 项",
+      "fewer": "收起"
+    },
+    "work": {
+      "reading-request": "正在读取请求",
+      "going-through-results": "正在查看结果",
+      "applying-change": "正在应用更改",
+      "reading-what-to-change": "正在读取要更改的内容",
+      "estimate-minute": "约 1 分钟",
+      "taking-longer": "耗时比平常更长",
+      "more": "{{words}}，另有 {{count}} 项",
+      "still": "仍{{words}}",
+      "stopped": "{{words}}时已停止"
+    },
+    "file-kind": {
+      "image": "图片",
+      "pdf": "PDF",
+      "table": "表格",
+      "document": "文档",
+      "slides": "幻灯片",
+      "json": "JSON",
+      "text": "文本",
+      "file": "文件"
+    },
     "export-chat": "导出对话",
-    "main-title": "您好！我是您的 AI 助手"
+    "chats": "对话",
+    "open-chats": "打开对话列表",
+    "close-chats": "关闭对话列表",
+    "search-chats": "搜索对话",
+    "chats-found": "{count, plural, =1 {1 个对话} other {# 个对话} }",
+    "no-chat-matches": "没有与“{{query}}”匹配的对话。",
+    "chats-show-here": "您的对话将显示在此处。",
+    "chat-actions": "对话操作",
+    "chat-title": "对话标题",
+    "prompt-placeholder": "询问有关设备、仪表板和告警的问题，或连接新的内容…",
+    "what-to-work-on": "您想做些什么？",
+    "pinned": "已置顶",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "new-solution": "新建解决方案",
+    "edit-design": "编辑设计方案",
+    "resize-panel": "调整 AI 助手面板大小",
+    "resize-panel-hint": "拖动以调整大小；双击以重置",
+    "open-full-screen": "全屏打开",
+    "recent-chats": "最近对话",
+    "on-this-page": "当前页面",
+    "all-chats": "所有对话",
+    "panel-title": "就此页面提问",
+    "panel-line": "页面上有什么、需要修改什么，或者新的需求。",
+    "intro": {
+      "lead-dashboard": "对话会在仪表板旁打开，并能看到其中的内容。",
+      "lead-dashboard-example": "对话会在仪表板旁打开，并能看到其中的内容。试试“{{example}}”。",
+      "lead-list": "对话会在列表旁打开，并能看到其中的内容。",
+      "lead-list-example": "对话会在列表旁打开，并能看到其中的内容。试试“{{example}}”。",
+      "lead-page": "对话会在页面旁打开，并能看到其中的内容。",
+      "lead-page-example": "对话会在页面旁打开，并能看到其中的内容。试试“{{example}}”。",
+      "keys": "在任意页面按 <kbd>/</kbd> 即可打开对话。",
+      "got-it": "知道了",
+      "open-chat": "打开对话"
+    },
+    "started-from": "发起自",
+    "page": {
+      "DEVICE_LIST": "设备",
+      "DEVICE_GROUP_LIST": "设备组",
+      "DASHBOARD_LIST": "仪表板",
+      "ALARM_LIST": "告警",
+      "ALARM_RULE_LIST": "告警规则",
+      "CALCULATED_FIELD_LIST": "计算字段",
+      "NOTIFICATION_TEMPLATE_LIST": "通知模板",
+      "NOTIFICATION_RULE_LIST": "通知规则",
+      "NOTIFICATION_RECIPIENT_LIST": "通知接收人",
+      "SENT_NOTIFICATION_LIST": "已发送通知",
+      "NOTIFICATION_INBOX": "通知收件箱",
+      "ASSET_LIST": "资产",
+      "ASSET_GROUP_LIST": "资产组",
+      "ENTITY_VIEW_LIST": "实体视图",
+      "DEVICE_PROFILE_LIST": "设备配置",
+      "ASSET_PROFILE_LIST": "资产配置",
+      "CUSTOMER_LIST": "客户",
+      "USER_LIST": "用户",
+      "CUSTOMER_GROUP_LIST": "客户组",
+      "USER_GROUP_LIST": "用户组",
+      "ROLE_LIST": "角色",
+      "RULE_CHAIN_LIST": "规则链",
+      "INTEGRATION_LIST": "集成",
+      "CONVERTER_LIST": "转换器",
+      "DASHBOARD_GROUP_LIST": "仪表板组",
+      "ENTITY_VIEW_GROUP_LIST": "实体视图组"
+    },
+    "copy-answer": "复制回答",
+    "feedback": {
+      "helpful": "有帮助",
+      "not-helpful": "没有帮助",
+      "report": "反馈问题",
+      "reported": "已反馈",
+      "what-went-wrong": "出了什么问题？",
+      "problem": {
+        "WRONG": "错误或凭空编造",
+        "NOT_WHAT_I_ASKED": "答非所问",
+        "WRONG_CHANGE": "改错了内容",
+        "TOO_SLOW": "太慢",
+        "OTHER": "其他"
+      },
+      "comment": "补充说明（可选）",
+      "sent-with": "此回答及您填写的内容将发送给 ThingsBoard 团队。",
+      "send": "发送",
+      "thanks": "谢谢，反馈已发送。",
+      "failed": "反馈未保存。请重试。"
+    },
+    "copied": "已复制",
+    "opens-new-tab": "（在新标签页中打开）",
+    "what-should-be-different": "应该做哪些调整？",
+    "deny-placeholder": "或者说明应做哪些调整…",
+    "status-needs": "需要您处理",
+    "status-nodata": "无数据",
+    "status-running": "运行中",
+    "status-error": "失败",
+    "status-tip-needs": "等待您的回复或批准",
+    "status-tip-nodata": "尚未收到设备的任何数据",
+    "status-tip-running": "进行中",
+    "status-tip-error": "运行已停止",
+    "waiting-one": "打开正在等待您处理的“{{ title }}”",
+    "waiting-one-tip": "{{ title }}：{{ status }}",
+    "waiting-many": "{ count, plural, =1 {1 个对话需要您处理} other {# 个对话需要您处理} }",
+    "running-one-tip": "“{{ title }}”正在运行",
+    "running-many": "{ count, plural, =1 {1 个对话正在运行} other {# 个对话正在运行} }",
+    "stop": "停止",
+    "stopped": "您已停止此回复。未执行任何其他操作。",
+    "auto-approve": "自动批准",
+    "auto-approve-on": "开",
+    "auto-approve-off": "关",
+    "auto-approve-text": "操作将直接执行，无需等待您的批准。",
+    "auto-approve-new-chat-text": "在新对话中，操作将直接执行，无需等待您的批准。",
+    "run-again": "重新运行",
+    "fact": {
+      "pages": "{ count, plural, =1 {1 页} other {# 页} }",
+      "rows": "{ count, plural, =1 {1 行} other {# 行} }",
+      "columns": "{ count, plural, =1 {1 列} other {# 列} }",
+      "lines": "{ count, plural, =1 {1 行} other {# 行} }"
+    },
+    "accept-suggestion": "接受建议",
+    "start-suggestion": "连接一个温度传感器，并在仪表板上用图表展示其读数",
+    "suggestion-sr": "建议：{{text}}。按 Tab 键接受。",
+    "file": {
+      "lines": "{ count, plural, =1 {1 行} other {# 行} }",
+      "open": "打开文件",
+      "wrap": "长行自动换行",
+      "copy": "复制文件",
+      "download": "下载",
+      "expand": "放大图片",
+      "download-svg": "下载为 SVG",
+      "download-png": "下载为 PNG",
+      "png-failed": "无法从此图片生成 PNG。",
+      "find": "在文件中查找",
+      "no-matches": "无匹配项",
+      "previous-match": "上一个匹配项（Shift+Enter）",
+      "next-match": "下一个匹配项（Enter）",
+      "close-find": "关闭（Esc）",
+      "more": "更多：空白字符、主题",
+      "show-whitespace": "显示空白字符",
+      "theme": "主题样式",
+      "dark": "深色",
+      "light": "浅色",
+      "line": "第 {{from}} 行",
+      "lines-range": "第 {{from}}–{{to}} 行",
+      "clear": "清除",
+      "ask-about": "询问这些文件",
+      "files": "此对话中的文件",
+      "files-in-chat": "{ count, plural, =1 {此对话中有 1 个文件} other {此对话中有 # 个文件} }",
+      "unlist": "从列表中移除。文件仍保留在对话中。",
+      "unlist-ask": "从列表中移除？",
+      "unlist-do": "从列表中移除",
+      "keep": "保留",
+      "unlisted": "已将“{{name}}”从列表中移除。它仍保留在对话中。",
+      "edit": "编辑",
+      "done": "完成",
+      "discard": "放弃",
+      "save": "保存",
+      "saved": "已保存",
+      "editing": "编辑中",
+      "unsaved": "未保存的更改",
+      "position": "行 {{line}}，列 {{col}}",
+      "selected": "已选择 {{count}} 项",
+      "discarded": "已放弃对“{{name}}”的更改。",
+      "editor": "编辑“{{name}}”",
+      "edited": "已编辑",
+      "edited-in-chat": "已在此对话中编辑",
+      "marked": "已标记",
+      "of-count": "/{{count}}",
+      "svg-broken": "此 SVG 无法渲染。“编辑”将打开其源代码。"
+    },
+    "welcome": {
+      "placeholder": "提出任何问题，或描述要设置的内容…",
+      "edges": {
+        "title": "关于您的 Edge 提问",
+        "title-customer": "关于此客户的 Edge 提问",
+        "line": "查看哪些 Edge 已连接、添加 Edge，或设置每个 Edge 接收的内容。",
+        "suggestion": "我的哪些 Edge 处于离线状态？",
+        "example": {
+          "offline": {
+            "label": "离线 Edge",
+            "message": "我的哪些 Edge 处于离线状态？从何时开始？"
+          },
+          "create": {
+            "label": "添加 Edge",
+            "message": "添加一个新的 Edge，并告诉我如何使用 Docker 安装它。"
+          }
+        }
+      },
+      "edge": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Edge 提问",
+        "line": "它的连接状态、分配给它的内容，以及如何安装或升级它。",
+        "suggestion": "此 Edge 是否已连接，是否有内容正在等待发送到它？",
+        "example": {
+          "status": {
+            "label": "连接",
+            "message": "此 Edge 是否已连接，是否有下行消息发送失败？"
+          },
+          "assign": {
+            "label": "它接收的内容",
+            "message": "分配给此 Edge 的内容有哪些，是否有遗漏？"
+          },
+          "install": {
+            "label": "安装",
+            "message": "如何使用 Docker 安装此 Edge？"
+          }
+        }
+      },
+      "edge-groups": {
+        "title": "关于您的 Edge 组提问",
+        "title-customer": "关于此客户的 Edge 组提问",
+        "line": "对 Edge 进行分组，与客户共享，并统一检查。",
+        "suggestion": "哪些 Edge 组中有离线的 Edge？",
+        "example": {
+          "find": {
+            "label": "离线 Edge",
+            "message": "哪些 Edge 组中有离线的 Edge？"
+          }
+        }
+      },
+      "edge-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Edge 组提问",
+        "line": "统一检查其中的 Edge。",
+        "suggestion": "此组中的所有 Edge 是否都已连接？",
+        "example": {
+          "status": {
+            "label": "连接",
+            "message": "此组中的所有 Edge 是否都已连接？"
+          }
+        }
+      },
+      "edge-scheduler": {
+        "title": "关于此 Edge 的调度器事件提问",
+        "line": "在此 Edge 上运行的调度器事件。",
+        "suggestion": "哪些调度器事件已分配给此 Edge？",
+        "example": {
+          "assign": {
+            "label": "分配事件",
+            "message": "将我的一个调度器事件分配给此 Edge。"
+          }
+        }
+      },
+      "rule-chain-templates": {
+        "title": "关于您的 Edge 规则链提问",
+        "line": "从 IoT Hub 添加 Edge 规则链，并选择哪些新 Edge 会获得它们。",
+        "suggestion": "新 Edge 最初使用哪个规则链？",
+        "example": {
+          "root": {
+            "label": "新 Edge",
+            "message": "新 Edge 会获得哪些规则链？"
+          },
+          "hub": {
+            "label": "来自 IoT Hub",
+            "message": "在 IoT Hub 上为我的用例查找 Edge 规则链。"
+          }
+        }
+      },
+      "rule-chain-template": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Edge 规则链提问",
+        "line": "新 Edge 是否会获得它，以及哪些 Edge 在使用它。",
+        "suggestion": "哪些 Edge 使用此规则链？",
+        "example": {
+          "edges": {
+            "label": "使用它的 Edge",
+            "message": "哪些 Edge 使用此规则链？"
+          },
+          "auto": {
+            "label": "新 Edge",
+            "message": "将此规则链分配给每个新 Edge。"
+          }
+        }
+      },
+      "integration-templates": {
+        "title": "关于您的 Edge 集成提问",
+        "line": "在 Edge 上运行的集成。",
+        "suggestion": "哪些 Edge 运行我的集成模板？",
+        "example": {
+          "edges": {
+            "label": "运行位置",
+            "message": "哪些 Edge 运行着我的集成模板？"
+          }
+        }
+      },
+      "integration-template": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Edge 集成提问",
+        "line": "哪些 Edge 运行它。",
+        "suggestion": "哪些 Edge 运行此集成？",
+        "example": {
+          "edges": {
+            "label": "运行位置",
+            "message": "哪些 Edge 运行此集成？"
+          }
+        }
+      },
+      "converter-templates": {
+        "title": "关于您的 Edge 转换器提问",
+        "line": "Edge 上的集成所使用的转换器。",
+        "suggestion": "哪些 Edge 集成使用这些转换器？",
+        "example": {
+          "explain": {
+            "label": "解释",
+            "message": "我的 Edge 转换器有什么作用？"
+          }
+        }
+      },
+      "converter-template": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Edge 转换器提问",
+        "line": "它转换哪些数据以及在哪里使用。",
+        "suggestion": "此转换器有什么作用？",
+        "example": {
+          "explain": {
+            "label": "解释",
+            "message": "此转换器有什么作用？"
+          }
+        }
+      },
+      "agents": {
+        "title": "关于您的 Agent 提问",
+        "title-customer": "关于此客户的 Agent 提问",
+        "line": "Agent 在您的主机上运行 Edge、Gateway 和其他应用。",
+        "suggestion": "哪些 Agent 已离线或有应用运行失败？",
+        "example": {
+          "status": {
+            "label": "健康状况",
+            "message": "哪些 Agent 已离线或有应用运行失败？"
+          },
+          "deploy": {
+            "label": "添加 Agent",
+            "message": "添加一个 Agent，并告诉我如何在 Linux 主机上安装它。"
+          }
+        }
+      },
+      "agent": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Agent 提问",
+        "line": "其应用、应用健康状况及升级。",
+        "suggestion": "此 Agent 上的所有应用是否都在运行？",
+        "example": {
+          "apps": {
+            "label": "应用",
+            "message": "此 Agent 上的所有应用是否都在运行？"
+          },
+          "edge": {
+            "label": "运行 Edge",
+            "message": "在此 Agent 上安装 Edge。"
+          },
+          "upgrade": {
+            "label": "升级",
+            "message": "此 Agent 是否有可用的升级？"
+          }
+        }
+      },
+      "agent-groups": {
+        "title": "关于您的 Agent 组提问",
+        "title-customer": "关于此客户的 Agent 组提问",
+        "line": "将 Agent 分组并统一检查。",
+        "suggestion": "哪些 Agent 组中有离线的 Agent？",
+        "example": {
+          "find": {
+            "label": "离线 Agent",
+            "message": "哪些 Agent 组中有离线的 Agent？"
+          }
+        }
+      },
+      "agent-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Agent 组提问",
+        "line": "统一检查组内的 Agent。",
+        "suggestion": "此组中的所有 Agent 是否都在线？",
+        "example": {
+          "status": {
+            "label": "健康状况",
+            "message": "此组中的所有 Agent 是否都在线？"
+          }
+        }
+      },
+      "agent-applications": {
+        "title": "关于此 Agent 的应用提问",
+        "line": "安装、重启、同步或升级其运行的应用。",
+        "suggestion": "此 Agent 上的所有应用是否都在运行？",
+        "example": {
+          "status": {
+            "label": "健康状况",
+            "message": "此 Agent 上的所有应用是否都在运行？"
+          },
+          "install": {
+            "label": "安装",
+            "message": "在此 Agent 上安装 Gateway。"
+          }
+        }
+      },
+      "agent-application": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此应用提问",
+        "line": "其单元、日志和近期操作。",
+        "suggestion": "此应用为什么失败？",
+        "example": {
+          "logs": {
+            "label": "失败原因",
+            "message": "此应用为什么失败？请检查其日志。"
+          },
+          "restart": {
+            "label": "重启",
+            "message": "重启此应用。"
+          }
+        }
+      },
+      "agent-events": {
+        "title": "关于此 Agent 的事件提问",
+        "line": "Agent 运行过的操作及其结果。",
+        "suggestion": "此 Agent 上哪些操作失败了？",
+        "example": {
+          "failed": {
+            "label": "失败",
+            "message": "此 Agent 上哪些操作失败了？原因是什么？"
+          }
+        }
+      },
+      "agent-profiles": {
+        "title": "关于您的 Agent 配置提问",
+        "line": "Agent 如何预配，以及安装哪些应用。",
+        "suggestion": "新 Agent 使用哪个 Agent 配置？",
+        "example": {
+          "create": {
+            "label": "添加配置",
+            "message": "创建一个 Agent 配置，在每个新 Agent 上安装 Edge。"
+          },
+          "default": {
+            "label": "默认",
+            "message": "新 Agent 使用哪个 Agent 配置？"
+          }
+        }
+      },
+      "agent-profile": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此 Agent 配置提问",
+        "line": "其应用、Agent 及批量同步。",
+        "suggestion": "同步此配置下所有 Agent 上的应用。",
+        "example": {
+          "apps": {
+            "label": "应用",
+            "message": "此配置会安装哪些应用？"
+          },
+          "bulk": {
+            "label": "全部同步",
+            "message": "同步此配置下所有 Agent 上的应用。"
+          }
+        }
+      },
+      "agent-app-profiles": {
+        "title": "关于您的应用配置提问",
+        "line": "为您的 Agent 提供现成的 Edge、Gateway 及其他应用。",
+        "suggestion": "创建一个 Edge 应用配置。",
+        "example": {
+          "edge": {
+            "label": "Edge 配置",
+            "message": "创建一个 Edge 应用配置。"
+          },
+          "gateway": {
+            "label": "Gateway 配置",
+            "message": "创建一个 Gateway 应用配置。"
+          }
+        }
+      },
+      "agent-app-profile": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此应用配置提问",
+        "line": "它安装的内容，以及哪些 Agent 配置使用它。",
+        "suggestion": "此应用配置会安装什么？",
+        "example": {
+          "explain": {
+            "label": "解释",
+            "message": "此应用配置会安装什么？在哪里使用？"
+          }
+        }
+      },
+      "agent-bulk-action": {
+        "title": "关于此批量操作提问",
+        "line": "它在每个 Agent 上的进度。",
+        "suggestion": "此批量操作进展如何？",
+        "example": {
+          "progress": {
+            "label": "进度",
+            "message": "此批量操作进展如何？哪些 Agent 失败了？"
+          }
+        }
+      },
+      "assets": {
+        "title": "关于您的资产提问",
+        "line": "它们的遥测和告警，或用于监控它们的仪表板。",
+        "suggestion": "为我的资产构建仪表板。",
+        "example": {
+          "find": {
+            "label": "查找有告警的资产",
+            "message": "我的哪些资产有活动告警？"
+          },
+          "hierarchy": {
+            "label": "构建层级结构",
+            "message": "为我的每栋建筑创建一个资产，并将其设备置于该资产下。"
+          }
+        }
+      },
+      "asset": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此资产提问",
+        "line": "它的遥测、告警和计算字段，或它的仪表板。",
+        "suggestion": "此资产状况如何？",
+        "example": {
+          "telemetry": {
+            "label": "显示其最新遥测",
+            "message": "显示此资产的最新遥测。"
+          },
+          "metric": {
+            "label": "添加计算字段",
+            "message": "为此资产添加计算字段。"
+          },
+          "dashboard": {
+            "label": "构建其仪表板",
+            "message": "为此资产构建仪表板。"
+          }
+        }
+      },
+      "asset-groups": {
+        "title": "关于您的资产组提问",
+        "title-customer": "关于此客户的资产组提问",
+        "line": "在仪表板上监控组内资产，或为其设置告警。",
+        "suggestion": "为我的某个资产组构建仪表板。",
+        "example": {
+          "find": {
+            "label": "查找有告警的组",
+            "message": "我的哪些资产组中有存在活动告警的资产？"
+          }
+        }
+      },
+      "asset-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此资产组提问",
+        "line": "组内的资产、它们的状况，或要为所有资产设置的内容。",
+        "suggestion": "此组中的资产状况如何？",
+        "example": {
+          "status": {
+            "label": "检查该组",
+            "message": "此组中的资产状况如何？"
+          }
+        }
+      },
+      "entity-views": {
+        "title": "关于您的实体视图提问",
+        "line": "它们的遥测和告警，或用于展示它们的仪表板。",
+        "suggestion": "为我的实体视图构建仪表板。",
+        "example": {
+          "find": {
+            "label": "列出我的实体视图",
+            "message": "我有哪些实体视图？它们展示的是哪些实体？"
+          },
+          "create": {
+            "label": "创建实体视图",
+            "message": "创建一个仅共享我某个设备温度的实体视图。"
+          }
+        }
+      },
+      "entity-view": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此实体视图提问",
+        "line": "它的遥测和所展示的实体，或它的仪表板。",
+        "suggestion": "显示此实体视图的最新遥测。",
+        "example": {
+          "telemetry": {
+            "label": "显示其最新遥测",
+            "message": "显示此实体视图的最新遥测。"
+          },
+          "source": {
+            "label": "查找其实体",
+            "message": "此实体视图显示的是哪个实体？"
+          }
+        }
+      },
+      "device-profiles": {
+        "title": "关于您的设备配置提问",
+        "line": "某一配置下设备的告警规则和计算字段。",
+        "suggestion": "为我的设备配置推荐告警规则。",
+        "example": {
+          "find": {
+            "label": "查找无告警的配置",
+            "message": "我的哪些设备配置没有告警规则？"
+          }
+        }
+      },
+      "device-profile": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此设备配置提问",
+        "line": "其设备的告警规则和计算字段。",
+        "suggestion": "为此设备配置设置一条告警规则。",
+        "example": {
+          "devices": {
+            "label": "列出其设备",
+            "message": "哪些设备使用此配置？"
+          },
+          "alarm": {
+            "label": "设置告警",
+            "message": "为此设备配置设置一条告警规则。"
+          },
+          "metric": {
+            "label": "添加计算字段",
+            "message": "为此设备配置添加计算字段。"
+          }
+        }
+      },
+      "asset-profiles": {
+        "title": "关于您的资产配置提问",
+        "line": "某一配置下资产的告警规则和计算字段。",
+        "suggestion": "为我的资产配置推荐告警规则。",
+        "example": {
+          "find": {
+            "label": "查找无告警的配置",
+            "message": "我的哪些资产配置没有告警规则？"
+          },
+          "create": {
+            "label": "创建配置",
+            "message": "为建筑物创建一个资产配置，并为其设置专属的默认仪表板。"
+          }
+        }
+      },
+      "asset-profile": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此资产配置提问",
+        "line": "其资产的告警规则和计算字段。",
+        "suggestion": "为此资产配置设置一条告警规则。",
+        "example": {
+          "assets": {
+            "label": "列出其资产",
+            "message": "哪些资产使用此配置？"
+          },
+          "alarm": {
+            "label": "设置告警",
+            "message": "为此资产配置设置一条告警规则。"
+          }
+        }
+      },
+      "customers": {
+        "title": "关于您的客户提问",
+        "line": "添加客户及其用户，与客户共享设备和仪表板，或查看其设备的运行状况。",
+        "suggestion": "创建客户 bob@acme.com",
+        "example": {
+          "create": {
+            "label": "添加客户",
+            "message": "创建客户 Acme，并添加管理员用户 bob@acme.com。"
+          },
+          "find": {
+            "label": "查找有告警的客户",
+            "message": "哪些客户的设备有活动告警？"
+          }
+        }
+      },
+      "customer": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此客户提问",
+        "line": "其用户、可见内容、设备和仪表板。",
+        "suggestion": "为此客户添加用户",
+        "example": {
+          "user": {
+            "label": "添加用户",
+            "message": "为此客户添加一个只读用户。"
+          },
+          "share": {
+            "label": "共享仪表板",
+            "message": "与此客户共享一个仪表板及其显示的设备。"
+          },
+          "devices": {
+            "label": "列出其设备",
+            "message": "此客户拥有哪些设备？"
+          }
+        }
+      },
+      "customer-groups": {
+        "title": "关于您的客户组提问",
+        "title-customer": "关于此客户的客户组提问",
+        "line": "将客户分组以便统一管理，或查看每个组包含的内容。",
+        "suggestion": "我有哪些客户组？",
+        "example": {
+          "create": {
+            "label": "创建组",
+            "message": "为我的零售客户创建一个客户组。"
+          }
+        }
+      },
+      "customer-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此客户组提问",
+        "line": "其中的客户，或要为所有客户统一设置的内容。",
+        "suggestion": "该组中有哪些客户？",
+        "example": {
+          "list": {
+            "label": "列出其客户",
+            "message": "该组中有哪些客户？"
+          }
+        }
+      },
+      "users": {
+        "title": "关于您的用户提问",
+        "line": "添加用户、授予合适的访问权限，或查看谁会收到通知。",
+        "suggestion": "向客户 Acme 添加用户 john@acme.com",
+        "example": {
+          "invite": {
+            "label": "添加用户",
+            "message": "添加一个租户管理员用户。"
+          },
+          "find": {
+            "label": "查找接收告警的用户",
+            "message": "哪些用户会接收告警通知？"
+          }
+        }
+      },
+      "user": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此用户提问",
+        "line": "该用户可以查看的内容和执行的操作，以及其接收的通知。",
+        "suggestion": "该用户可以查看哪些内容、执行哪些操作？",
+        "example": {
+          "access": {
+            "label": "检查其访问权限",
+            "message": "该用户可以查看哪些内容、执行哪些操作？"
+          },
+          "notifications": {
+            "label": "通知该用户",
+            "message": "触发严重告警时通知该用户。"
+          }
+        }
+      },
+      "user-groups": {
+        "title": "关于您的用户组提问",
+        "title-customer": "关于此客户的用户组提问",
+        "line": "用户组为用户赋予角色：创建用户组，或查看每个组可执行的操作。",
+        "suggestion": "每个组中的用户可以执行哪些操作？",
+        "example": {
+          "create": {
+            "label": "创建组",
+            "message": "创建一个操作员用户组，组内用户只能查看设备和发送命令。"
+          }
+        }
+      },
+      "user-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此用户组提问",
+        "line": "其中的用户、赋予的角色及其适用范围。",
+        "suggestion": "该组中的用户可以执行哪些操作？",
+        "example": {
+          "access": {
+            "label": "检查其访问权限",
+            "message": "该组中的用户可以执行哪些操作？"
+          },
+          "add": {
+            "label": "添加用户",
+            "message": "将用户添加到该组。"
+          }
+        }
+      },
+      "roles": {
+        "title": "关于您的角色提问",
+        "line": "每个角色允许的操作，或根据用户需求创建新角色。",
+        "suggestion": "我有哪些角色？它们分别允许哪些操作？",
+        "example": {
+          "create": {
+            "label": "创建角色",
+            "message": "创建一个可以查看设备和仪表板但不能更改任何内容的角色。"
+          },
+          "explain": {
+            "label": "解释角色",
+            "message": "我有哪些角色？它们分别允许哪些操作？"
+          }
+        }
+      },
+      "role": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此角色提问",
+        "line": "此角色允许的操作，以及拥有此角色的用户。",
+        "suggestion": "此角色允许哪些操作，哪些用户拥有此角色？",
+        "example": {
+          "explain": {
+            "label": "解释说明",
+            "message": "此角色允许哪些操作，哪些用户拥有此角色？"
+          }
+        }
+      },
+      "iot-hub": {
+        "title": "在 IoT Hub 中查找现成内容",
+        "line": "可一步安装的部件、计算字段、告警规则、规则链和解决方案模板。",
+        "suggestion": "查找显示储罐液位的部件。",
+        "example": {
+          "popular": {
+            "label": "最受欢迎",
+            "message": "IoT Hub 中最受欢迎的项目有哪些？"
+          },
+          "alarm": {
+            "label": "现成告警",
+            "message": "查找现成的低电量告警规则，并将其安装到我的设备上。"
+          },
+          "installed": {
+            "label": "已安装内容",
+            "message": "我从 IoT Hub 安装了哪些内容，是否有新版本？"
+          }
+        }
+      },
+      "rule-chains": {
+        "title": "您想设置什么？",
+        "line": "告警规则、计算字段、仪表板和通知，或连接设备。",
+        "suggestion": "触发严重告警时通知我。",
+        "example": {
+          "alarm": {
+            "label": "设置告警",
+            "message": "帮我设置告警规则。"
+          },
+          "notify": {
+            "label": "获取通知",
+            "message": "触发严重告警时通知我。"
+          }
+        }
+      },
+      "integrations": {
+        "title": "关于您的集成提问",
+        "line": "通过集成连接设备。",
+        "suggestion": "帮我通过集成连接设备。",
+        "example": {
+          "connect": {
+            "label": "连接设备",
+            "message": "帮我通过集成连接设备。"
+          }
+        }
+      },
+      "integration": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此集成提问",
+        "line": "通过此集成连接设备。",
+        "suggestion": "帮我通过此集成连接设备。",
+        "example": {
+          "connect": {
+            "label": "连接设备",
+            "message": "帮我通过此集成连接设备。"
+          }
+        }
+      },
+      "converters": {
+        "title": "关于您的转换器提问",
+        "line": "通过集成及其转换器连接设备。",
+        "suggestion": "帮我通过集成连接设备。",
+        "example": {
+          "connect": {
+            "label": "连接设备",
+            "message": "帮我通过集成连接设备。"
+          }
+        }
+      },
+      "converter": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此转换器提问",
+        "line": "通过使用此转换器的集成连接设备。",
+        "suggestion": "帮我使用此转换器连接设备。",
+        "example": {
+          "connect": {
+            "label": "连接设备",
+            "message": "帮我使用此转换器连接设备。"
+          }
+        }
+      },
+      "dashboards": {
+        "title": "关于您的仪表板提问",
+        "line": "查找仪表板、新建仪表板，或更改其显示内容。",
+        "suggestion": "为我的某个设备创建仪表板",
+        "example": {
+          "build": {
+            "label": "创建仪表板",
+            "message": "为我的某个设备构建一个仪表板，包含其最新遥测、一个图表及其活动告警。"
+          },
+          "find": {
+            "label": "查找仪表板",
+            "message": "我的哪些仪表板显示设备遥测？"
+          }
+        }
+      },
+      "dashboard": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此仪表板提问",
+        "line": "其中有哪些内容、需要更改什么，或添加新内容。",
+        "suggestion": "它的状况如何？"
+      },
+      "devices": {
+        "title": "关于您的设备提问",
+        "line": "查找设备、查看其状况，或连接新设备。",
+        "suggestion": "我的哪些设备处于非活动状态？",
+        "example": {
+          "inactive": {
+            "label": "查找非活动设备",
+            "message": "我的哪些设备处于非活动状态？"
+          }
+        }
+      },
+      "device": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此设备提问",
+        "line": "其遥测、告警和设置，或接下来要配置的内容。",
+        "suggestion": "此设备的状况如何？",
+        "example": {
+          "telemetry": {
+            "label": "显示其最新遥测",
+            "message": "显示此设备的最新遥测。"
+          },
+          "alarm": {
+            "label": "设置告警",
+            "message": "为此设备设置告警规则。"
+          },
+          "dashboard": {
+            "label": "构建其仪表板",
+            "message": "为此设备构建仪表板。"
+          }
+        }
+      },
+      "device-groups": {
+        "title": "关于您的设备组提问",
+        "title-customer": "关于此客户的设备组提问",
+        "line": "其中包含什么，或如何组织您的设备。",
+        "suggestion": "我有哪些设备组？"
+      },
+      "device-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此设备组提问",
+        "line": "其中的设备、它们的状况，或要为所有设备配置的内容。",
+        "suggestion": "此组中设备的状况如何？",
+        "example": {
+          "status": {
+            "label": "检查该组",
+            "message": "此组中设备的状况如何？"
+          }
+        }
+      },
+      "alarm-rules": {
+        "title": "关于您的告警规则提问",
+        "line": "审查规则、发现遗漏，或添加新规则。",
+        "suggestion": "查看我的设备，并建议值得设置的告警规则。"
+      },
+      "alarm-rule": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此告警规则提问",
+        "line": "它监控什么、何时触发，或如何更改。",
+        "suggestion": "解释此告警规则",
+        "example": {
+          "explain": {
+            "label": "解释此规则",
+            "message": "解释此告警规则监控什么以及何时触发告警。"
+          }
+        }
+      },
+      "alarms": {
+        "title": "关于您的告警提问",
+        "line": "哪些告警处于活动状态、触发原因，或如何处理。",
+        "suggestion": "哪些告警需要关注？",
+        "example": {
+          "attention": {
+            "label": "需要关注的内容",
+            "message": "目前哪些告警需要关注？"
+          },
+          "triage": {
+            "label": "确认严重告警",
+            "message": "确认所有活动的严重告警，并告诉我其原因。"
+          }
+        }
+      },
+      "alarm": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此告警提问",
+        "line": "它为何触发、是否仍需关注，以及如何处理。",
+        "suggestion": "为什么会触发此告警？",
+        "example": {
+          "explain": {
+            "label": "触发原因",
+            "message": "为什么会触发此告警？问题是否仍然存在？"
+          },
+          "acknowledge": {
+            "label": "确认告警",
+            "message": "确认此告警，并添加评论说明我正在处理。"
+          }
+        }
+      },
+      "calculated-fields": {
+        "title": "关于计算字段提问",
+        "line": "了解它们的计算内容，或值得新建的计算字段。",
+        "suggestion": "查看我的设备，并建议值得设置的计算字段。"
+      },
+      "calculated-field": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此计算字段提问",
+        "line": "了解它的计算内容，或如何修改它。",
+        "suggestion": "解释此计算字段",
+        "example": {
+          "explain": {
+            "label": "解释此字段",
+            "message": "解释此计算字段计算什么，以及基于哪些键。"
+          }
+        }
+      },
+      "notifications": {
+        "title": "关于通知提问",
+        "line": "通知谁、通知什么，以及如何通知。",
+        "suggestion": "解释通知在 ThingsBoard 中如何工作。"
+      },
+      "notification-template": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此通知模板提问",
+        "line": "它的内容、发送到哪里，以及何时使用。",
+        "suggestion": "解释此模板发送的内容。",
+        "example": {
+          "explain": {
+            "label": "解释",
+            "message": "解释此模板发送的内容，以及通过哪些渠道发送。"
+          },
+          "slack": {
+            "label": "添加 Slack",
+            "message": "同时将此模板的通知发送到 Slack。"
+          }
+        }
+      },
+      "notification-rule": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此通知规则提问",
+        "line": "由什么触发、通知谁，以及如何通知。",
+        "suggestion": "此规则何时触发？",
+        "example": {
+          "explain": {
+            "label": "解释",
+            "message": "此规则何时触发？会通知谁？"
+          },
+          "escalate": {
+            "label": "添加升级",
+            "message": "为此规则添加升级，在告警 15 分钟内未被确认时生效。"
+          }
+        }
+      },
+      "notification-recipient": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此接收人组提问",
+        "line": "其中包含哪些人，以及哪些规则会通知它。",
+        "suggestion": "哪些规则会通知这些接收人？",
+        "example": {
+          "rules": {
+            "label": "使用它的规则",
+            "message": "哪些通知规则会发送给这些接收人？"
+          }
+        }
+      },
+      "dashboard-groups": {
+        "title": "关于您的仪表板组提问",
+        "title-customer": "关于此客户的仪表板组提问",
+        "line": "谁可以查看哪些仪表板，以及如何组织它们。",
+        "suggestion": "将仪表板组共享给客户。",
+        "example": {
+          "share": {
+            "label": "共享组",
+            "message": "将我的一个仪表板组以只读方式共享给客户。"
+          }
+        }
+      },
+      "dashboard-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此仪表板组提问",
+        "line": "其中的仪表板以及谁可以打开它们。",
+        "suggestion": "谁可以打开此组中的仪表板？",
+        "example": {
+          "access": {
+            "label": "谁可以打开",
+            "message": "谁可以打开此组中的仪表板？"
+          }
+        }
+      },
+      "entity-view-groups": {
+        "title": "关于您的实体视图组提问",
+        "title-customer": "关于此客户的实体视图组提问",
+        "line": "它们公开哪些数据，以及向谁公开。",
+        "suggestion": "我有哪些实体视图组？"
+      },
+      "entity-view-group": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "关于此实体视图组提问",
+        "line": "其中的实体视图及其公开的数据。",
+        "suggestion": "此组中的实体视图显示哪些内容？",
+        "example": {
+          "list": {
+            "label": "列出其视图",
+            "message": "此组中的实体视图显示哪些内容？"
+          }
+        }
+      },
+      "customer-hierarchy": {
+        "title": "关于您的客户层级提问",
+        "line": "哪些客户隶属于哪些客户，以及每个客户拥有什么。",
+        "suggestion": "我的客户是如何组织的？",
+        "example": {
+          "move": {
+            "label": "移动客户",
+            "message": "将一个客户移动到另一个客户之下。"
+          }
+        }
+      },
+      "gateways": {
+        "title": "关于您的 Gateway 提问",
+        "line": "通过 Gateway 连接现场设备，或查看其运行状况。",
+        "suggestion": "我的哪些 Gateway 处于离线状态？",
+        "example": {
+          "modbus": {
+            "label": "连接 Modbus 设备",
+            "message": "帮我通过我的 Gateway 连接 Modbus 设备。"
+          },
+          "status": {
+            "label": "检查 Gateway",
+            "message": "我的哪些 Gateway 处于活动状态，各自连接了什么？"
+          }
+        }
+      },
+      "ota-updates": {
+        "title": "关于固件更新提问",
+        "line": "OTA 更新的工作原理，以及如何推送更新。",
+        "suggestion": "如何向我的设备推送新固件？",
+        "example": {
+          "rollout": {
+            "label": "推送状态",
+            "message": "最近一次固件推送进展如何？"
+          },
+          "add": {
+            "label": "添加软件包",
+            "message": "通过 URL 为我的某个设备配置添加固件。"
+          }
+        }
+      },
+      "white-labeling": {
+        "title": "关于白标提问",
+        "line": "您在整个平台上的徽标、颜色和标题。",
+        "suggestion": "如何更改平台的徽标和颜色？",
+        "example": {
+          "brand": {
+            "label": "应用我的品牌",
+            "message": "使用我们的品牌色 #0f7b6c 和标题 Acme IoT。"
+          }
+        }
+      },
+      "login-white-labeling": {
+        "title": "关于登录页面提问",
+        "line": "其外观、域名，以及用户登录前看到的内容。",
+        "suggestion": "如何为登录页面设置我们自己的外观？",
+        "example": {
+          "match": {
+            "label": "与平台保持一致",
+            "message": "为登录页面使用与平台相同的颜色和徽标。"
+          }
+        }
+      },
+      "mail-templates": {
+        "title": "关于邮件模板提问",
+        "line": "平台发送的邮件，例如激活邮件和密码重置邮件。",
+        "suggestion": "我可以在这里更改哪些邮件？",
+        "example": {
+          "name": {
+            "label": "使用我们的名称",
+            "message": "在所有邮件中将 ThingsBoard 替换为我们的公司名称 Acme IoT。"
+          },
+          "activation": {
+            "label": "更友好的激活邮件",
+            "message": "让激活邮件更简短、更友好，并使用我们的品牌色 #0f7b6c。"
+          }
+        }
+      },
+      "custom-translation": {
+        "title": "关于自定义翻译提问",
+        "line": "为平台设置您自己的措辞和语言。",
+        "suggestion": "如何为某一种语言更改界面中的标签？",
+        "example": {
+          "rename": {
+            "label": "重命名某个词",
+            "message": "在菜单和页面标题中将“设备”称为“机器”。"
+          },
+          "find": {
+            "label": "我们改了什么？",
+            "message": "到目前为止我们自定义了哪些文本？"
+          }
+        }
+      },
+      "custom-menu": {
+        "title": "关于自定义菜单提问",
+        "line": "您的用户能看到哪些菜单项，以及在何处看到。",
+        "suggestion": "如何对客户的用户隐藏菜单项？",
+        "example": {
+          "simple": {
+            "label": "为客户简化菜单",
+            "message": "为客户用户创建仅包含“首页”、“仪表板”和“告警”的菜单。"
+          },
+          "link": {
+            "label": "添加帮助链接",
+            "message": "在我们的菜单末尾添加指向 https://docs.example.com 的“帮助”链接。"
+          }
+        }
+      },
+      "images": {
+        "title": "关于您的图片提问",
+        "line": "用于仪表板、部件和白标的图片。",
+        "suggestion": "如何将图片用作仪表板背景？",
+        "example": {
+          "icon": {
+            "label": "绘制图标",
+            "message": "绘制一个简单的泵图标，并将其添加到我的图片中。"
+          }
+        }
+      },
+      "javascript-library": {
+        "title": "关于 JavaScript 库提问",
+        "line": "供部件和操作使用的共享 JavaScript 模块。",
+        "suggestion": "如何在部件中使用 JavaScript 模块？",
+        "example": {
+          "module": {
+            "label": "编写模块",
+            "message": "编写一个包含单位换算辅助函数的 JavaScript 模块。"
+          }
+        }
+      },
+      "resources-library": {
+        "title": "关于资源库提问",
+        "line": "平台使用的文件，例如 LwM2M 模型。",
+        "suggestion": "资源库中可以存放哪些资源？"
+      },
+      "two-factor-auth": {
+        "title": "关于双因素认证提问",
+        "line": "您的用户可以使用哪些方式，以及如何进行设置。",
+        "suggestion": "如何要求我的用户使用双因素认证？",
+        "example": {
+          "review": {
+            "label": "检查我们的 2FA",
+            "message": "允许使用哪些双因素认证方式，是否对某些用户强制启用？"
+          },
+          "methods": {
+            "label": "允许使用应用和备用码",
+            "message": "仅允许用户通过身份验证器应用或备用码进行验证。"
+          },
+          "enforce": {
+            "label": "对管理员强制启用",
+            "message": "如何要求租户管理员使用双因素认证？"
+          }
+        }
+      },
+      "oauth2-domains": {
+        "title": "关于 OAuth 2.0 域提问",
+        "line": "哪些域通过外部提供商让用户登录。",
+        "suggestion": "如何让用户在我的域上使用 Google 登录？",
+        "example": {
+          "missing": {
+            "label": "按钮未显示",
+            "message": "为什么我们的登录页面上没有“使用 Google 登录”按钮？"
+          },
+          "hide": {
+            "label": "隐藏登录按钮",
+            "message": "在我们的域上不再显示 GitHub 登录按钮。"
+          }
+        }
+      },
+      "oauth2-clients": {
+        "title": "关于 OAuth 2.0 客户端提问",
+        "line": "您的用户用于登录的外部身份提供商。",
+        "suggestion": "如何设置使用 Microsoft Entra ID 登录？",
+        "example": {
+          "review": {
+            "label": "查看我们的客户端",
+            "message": "我们有哪些 OAuth 2.0 客户端，谁会通过它们获得账号？"
+          }
+        }
+      },
+      "self-registration": {
+        "title": "关于自助注册提问",
+        "line": "让新用户自行注册，并决定他们获得什么。",
+        "suggestion": "如何让客户自行注册？",
+        "example": {
+          "review": {
+            "label": "注册是否安全？",
+            "message": "检查我们的自助注册设置：是否已启用，新用户会获得什么？"
+          }
+        }
+      },
+      "secrets": {
+        "title": "关于密钥提问",
+        "line": "避免将凭据直接写入规则链、集成和设置。",
+        "suggestion": "如何在规则节点中使用密钥？",
+        "example": {
+          "create": {
+            "label": "存储密钥",
+            "message": "将 API 密钥保存到密钥存储中。"
+          }
+        }
+      },
+      "audit-logs": {
+        "title": "关于审计日志提问",
+        "line": "谁在何时更改了什么。",
+        "suggestion": "审计日志会记录什么？",
+        "example": {
+          "changes": {
+            "label": "最近的更改",
+            "message": "过去 24 小时内有哪些更改，是谁做的？"
+          },
+          "logins": {
+            "label": "最近的登录",
+            "message": "今天有谁登录了？"
+          }
+        }
+      },
+      "version-control": {
+        "title": "关于版本控制提问",
+        "line": "将实体保存在 Git 中，并恢复早期版本。",
+        "suggestion": "如何将我的仪表板保存到 Git？",
+        "example": {
+          "save": {
+            "label": "保存版本",
+            "message": "为我的所有仪表板保存一个版本。"
+          },
+          "history": {
+            "label": "最近的版本",
+            "message": "本周保存了哪些版本，分别由谁保存？"
+          }
+        }
+      },
+      "task-manager": {
+        "title": "关于任务管理器提问",
+        "line": "长时间运行的任务（如重新处理）及其执行结果。",
+        "suggestion": "任务管理器显示哪些内容？",
+        "example": {
+          "failed": {
+            "label": "失败的任务",
+            "message": "最近有哪些任务失败了，原因是什么？"
+          }
+        }
+      },
+      "report-templates": {
+        "title": "关于您的报告模板提问",
+        "line": "设计 PDF 和 CSV 报告，或修改现有报告。",
+        "suggestion": "为我的设备创建每周 PDF 报告。",
+        "example": {
+          "fleet": {
+            "label": "设备群每周报告",
+            "message": "为我的设备创建每周 PDF 报告：包括其上一周主要读数的图表、最新值表格及其严重告警。"
+          },
+          "export": {
+            "label": "数据导出",
+            "message": "将我的设备昨天的遥测导出为 CSV，每小时一行。"
+          }
+        }
+      },
+      "report-template-new": {
+        "title": "设计此报告",
+        "title-unnamed": "设计此报告",
+        "line": "说明报告应显示哪些内容、针对哪些设备和时间段，以及发送频率。",
+        "suggestion": "为我的设备创建每周 PDF 报告。"
+      },
+      "scada-symbols": {
+        "title": "关于您的 SCADA 符号提问",
+        "line": "为工艺画面找到合适的符号，或了解某个符号的工作原理。",
+        "suggestion": "哪些符号表示泵？",
+        "example": {
+          "find": {
+            "label": "查找泵",
+            "message": "哪些 HP 符号显示泵，它们的尺寸是多少？"
+          },
+          "connectors": {
+            "label": "连接管道",
+            "message": "管道与连接件如何衔接而不留可见接缝？"
+          }
+        }
+      },
+      "scada-symbol": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "询问有关此符号的问题",
+        "line": "它显示什么、点击后执行什么操作，以及读取哪些值。",
+        "suggestion": "此符号显示什么？",
+        "example": {
+          "explain": {
+            "label": "解释说明",
+            "message": "解释此符号显示的内容，以及点击它时会发生什么。"
+          },
+          "values": {
+            "label": "它的值",
+            "message": "此符号默认读取哪些值，从何处读取？"
+          }
+        }
+      },
+      "widget-types": {
+        "title": "询问有关您的部件的问题",
+        "line": "为标准部件无法显示的内容编写自定义部件，或修改您自己的部件。",
+        "suggestion": "创建一个显示储罐液位的部件。",
+        "example": {
+          "tank": {
+            "label": "储罐液位部件",
+            "message": "创建一个部件，以竖直储罐的形式显示储罐液位及百分比，低于 10% 时显示为红色。"
+          },
+          "heatmap": {
+            "label": "每周热力图",
+            "message": "创建一个图表部件，按一天中的小时和一周中的星期以热力图显示某个键。"
+          }
+        }
+      },
+      "widget-type": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "询问有关此部件的问题",
+        "line": "它的作用、需要修改什么，或者为何出错。",
+        "suggestion": "检查此部件是否有错误。"
+      },
+      "widget-type-new": {
+        "title": "构建此部件",
+        "title-unnamed": "构建此部件",
+        "line": "说明它应显示什么或执行什么操作，助手会编写代码并在预览中进行检查。",
+        "suggestion": "创建一个显示储罐液位的部件。"
+      },
+      "widgets-bundles": {
+        "title": "询问有关您的部件包的问题",
+        "line": "将您的部件分组到部件包中，以便在添加部件对话框中使用。",
+        "suggestion": "为我的自定义部件创建一个部件包。",
+        "example": {
+          "custom": {
+            "label": "将我的部件归入部件包",
+            "message": "为我的自定义部件创建一个部件包，并将它们全部添加进去。"
+          }
+        }
+      },
+      "widgets-bundle": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "询问有关此部件包的问题",
+        "line": "它包含哪些部件、部件的顺序，或需要添加什么。",
+        "suggestion": "将我的自定义部件添加到此部件包。",
+        "example": {
+          "add": {
+            "label": "添加我的部件",
+            "message": "将我的自定义部件添加到此部件包。"
+          },
+          "order": {
+            "label": "对部件排序",
+            "message": "按名称对此部件包中的部件排序。"
+          }
+        }
+      },
+      "report-template": {
+        "title": "关于“{{name}}”提问",
+        "title-unnamed": "询问有关此报告模板的问题",
+        "line": "其中包含什么、需要修改什么，或需要添加什么。",
+        "suggestion": "这份报告可以发送了吗？"
+      },
+      "scheduled-reports": {
+        "title": "询问有关定时报告的问题",
+        "line": "定时发送报告：每天、每周或每月发送给需要的人。",
+        "suggestion": "每周一将我的每周报告发送给运维团队。",
+        "example": {
+          "weekly": {
+            "label": "每周一发送每周报告",
+            "message": "每周一 07:00 根据我的某个报告模板生成报告并发送给我。"
+          },
+          "next": {
+            "label": "接下来发送什么？",
+            "message": "哪些报告已设置定时发送？下次何时运行，发送给谁？"
+          }
+        }
+      },
+      "reports": {
+        "title": "咨询报告相关问题",
+        "line": "查找、获取或清理已生成的报告，或立即生成一份新报告。",
+        "suggestion": "显示最新的报告。",
+        "example": {
+          "latest": {
+            "label": "最新报告",
+            "message": "在对话中显示最新生成的报告。"
+          },
+          "now": {
+            "label": "立即生成",
+            "message": "立即使用我的某个模板生成报告，并保存在这里。"
+          }
+        }
+      },
+      "scheduler": {
+        "title": "咨询调度器相关问题",
+        "line": "按调度计划执行操作：更新属性、发送命令、推送固件。",
+        "suggestion": "如何每晚向我的设备发送命令？",
+        "example": {
+          "night": {
+            "label": "工作日夜间模式",
+            "message": "每个工作日 22:00，将我的设备的共享属性 mode 设置为 night。"
+          },
+          "week": {
+            "label": "本周运行哪些任务？",
+            "message": "未来 7 天内将运行哪些调度器事件？分别在何时运行？"
+          }
+        }
+      },
+      "home-settings": {
+        "title": "咨询主页相关问题",
+        "line": "您的用户首先看到哪个仪表板。",
+        "suggestion": "如何将仪表板设置为我的用户的主页？",
+        "example": {
+          "set": {
+            "label": "设置主页",
+            "message": "将我的某个仪表板设为所有用户的主页。"
+          }
+        }
+      },
+      "mail-server-settings": {
+        "title": "咨询邮件服务器相关问题",
+        "line": "平台如何通过您自己的服务器发送邮件。",
+        "suggestion": "设置通过我的邮件服务器发送邮件。",
+        "example": {
+          "setup": {
+            "label": "设置邮件",
+            "message": "设置通过我的邮件服务器发送邮件。"
+          },
+          "check": {
+            "label": "邮件是否正常？",
+            "message": "我们通过哪个邮件服务器发送邮件？它是否正常工作？给我发送一封测试邮件。"
+          }
+        }
+      },
+      "notification-settings": {
+        "title": "咨询通知发送相关问题",
+        "line": "Slack、短信、Microsoft Teams 和移动应用等通知方式。",
+        "suggestion": "连接 Slack，以便我在其中接收通知。",
+        "example": {
+          "slack": {
+            "label": "连接 Slack",
+            "message": "连接 Slack，以便我在其中接收通知。"
+          },
+          "sms": {
+            "label": "设置短信",
+            "message": "设置通过短信发送通知。"
+          }
+        }
+      },
+      "repository-settings": {
+        "title": "咨询 Git 仓库相关问题",
+        "line": "版本控制存储您的实体的位置。",
+        "suggestion": "如何连接 GitHub 仓库？",
+        "example": {
+          "connect": {
+            "label": "连接 GitHub",
+            "message": "连接用于版本控制的 GitHub 仓库。"
+          }
+        }
+      },
+      "auto-commit-settings": {
+        "title": "咨询自动提交相关问题",
+        "line": "哪些实体在每次更改时保存到 Git。",
+        "suggestion": "自动提交如何工作？",
+        "example": {
+          "devices": {
+            "label": "自动提交设备",
+            "message": "将每次设备更改自动提交到 Git。"
+          }
+        }
+      },
+      "ai-models": {
+        "title": "咨询 AI 模型相关问题",
+        "line": "规则节点和其他功能所使用的模型。",
+        "suggestion": "如何添加 OpenAI 模型？",
+        "example": {
+          "add": {
+            "label": "添加模型",
+            "message": "为我的规则链添加一个 OpenAI 模型。"
+          }
+        }
+      },
+      "api-usage": {
+        "title": "咨询 API 使用量相关问题",
+        "line": "您的租户的使用量及其与限额的对比。",
+        "suggestion": "这些 API 使用量数字是什么意思？",
+        "example": {
+          "limits": {
+            "label": "检查我的限额",
+            "message": "本月我是否接近任何限额？"
+          }
+        }
+      },
+      "mobile-bundles": {
+        "title": "咨询移动包相关问题",
+        "line": "您的移动应用的布局、登录方式和品牌。",
+        "suggestion": "如何为我的客户设置移动应用？",
+        "example": {
+          "dashboard": {
+            "label": "向应用添加仪表板",
+            "message": "将我的一个仪表板添加到移动应用菜单中，紧跟在“首页”之后。"
+          },
+          "review": {
+            "label": "用户能看到什么？",
+            "message": "我们的移动应用菜单显示哪些页面？"
+          }
+        }
+      },
+      "mobile-apps": {
+        "title": "咨询移动应用相关问题",
+        "line": "连接到平台的 Android 和 iOS 应用。",
+        "suggestion": "如何连接我自己的移动应用？",
+        "example": {
+          "release": {
+            "label": "新版本发布",
+            "message": "我们发布了应用的 1.4.0 版本；要求所有低于 1.2.0 版本的用户更新。"
+          },
+          "register": {
+            "label": "注册我们的应用",
+            "message": "注册我们的 Android 应用 com.acme.iot。"
+          }
+        }
+      },
+      "account-profile": {
+        "title": "咨询个人资料相关问题",
+        "line": "您的姓名、语言、单位以及登录后打开的仪表板。",
+        "suggestion": "以华氏度显示温度",
+        "example": {
+          "home": {
+            "label": "以仪表板作为起始页",
+            "message": "登录后立即打开我的主仪表板。"
+          },
+          "units": {
+            "label": "切换单位",
+            "message": "将我的单位切换为英制。"
+          }
+        }
+      },
+      "account-security": {
+        "title": "咨询账户安全相关问题",
+        "line": "您的双因素认证方式、API 密钥和密码。",
+        "suggestion": "如何设置身份验证器应用？",
+        "example": {
+          "review": {
+            "label": "检查我的安全设置",
+            "message": "我的账户目前有哪些保护措施，还应改进什么？"
+          },
+          "keys": {
+            "label": "查看我的 API 密钥",
+            "message": "我有哪些 API 密钥，其中是否有未使用或已过期的？"
+          }
+        }
+      },
+      "account-notifications": {
+        "title": "咨询您的通知相关问题",
+        "line": "您接收哪些通知，以及在何处接收。",
+        "suggestion": "不再向我发送设备活动相关的邮件",
+        "example": {
+          "quiet": {
+            "label": "减少邮件",
+            "message": "仅通过邮件通知我告警；其他通知都只在铃铛中显示。"
+          },
+          "review": {
+            "label": "我会收到什么？",
+            "message": "我会收到哪些通知，通过哪些方式接收？"
+          }
+        }
+      },
+      "mobile-qr-code": {
+        "title": "咨询移动应用二维码相关问题",
+        "line": "用于在您的平台上打开移动应用的二维码。",
+        "suggestion": "用户如何通过二维码登录？",
+        "example": {
+          "home": {
+            "label": "在首页显示",
+            "message": "在首页显示移动应用二维码，标签为“获取应用”。"
+          }
+        }
+      },
+      "trendz": {
+        "title": "咨询 Trendz Analytics 相关问题",
+        "line": "对您的数据进行分析、预测和异常检测。",
+        "suggestion": "Trendz 能对我的数据做什么？"
+      }
+    },
+    "artifact": {
+      "close": "关闭面板（Esc）",
+      "resize": "调整面板大小",
+      "resize-hint": "拖动以调整大小；双击以重置"
+    },
+    "plan": {
+      "title": "计划",
+      "steps": "{ count, plural, =1 {1 个步骤} other {# 个步骤} }",
+      "done-of": "{{done}}/{{count}}",
+      "folded": "计划，已完成 {{done}}/{{count}}",
+      "replaced": "完成 {{done}}/{{count}} 步后，计划已被下方的计划替换",
+      "change": "更改计划",
+      "change-ask": "更改计划。",
+      "you": "您",
+      "needs": {
+        "device": "需要设备。",
+        "account": "需要账户。",
+        "computer": "需要电脑。",
+        "phone": "需要手机。"
+      },
+      "run": "运行",
+      "run-step-by-step": "逐步运行",
+      "run-auto": "以自动批准方式运行",
+      "run-tip": "每项更改都需等待您的批准",
+      "run-auto-tip": "仍可停止",
+      "run-prompt": "运行计划。",
+      "leave-out": "跳过第 {{number}} 步：{{text}}"
+    },
+    "dock": {
+      "hand-label": "您的步骤",
+      "plan-label": "计划",
+      "to-hand": "在对话中显示移交步骤",
+      "to-plan": "在对话中显示计划"
+    },
+    "offer": {
+      "label": "自动批准建议",
+      "text": "本次运行的剩余部分将在每一步等待您的批准。是否让其一直运行到结束？所有操作仍会在此显示，点击“停止”即可中止运行。",
+      "approve-rest": "自动批准剩余步骤",
+      "keep-asking": "继续询问"
+    },
+    "list": {
+      "pair": "{{first}} 和 {{second}}",
+      "more": "{{first}}、{{rest}}"
+    },
+    "part": {
+      "html": "HTML",
+      "css": "CSS",
+      "js": "JavaScript",
+      "resources": "资源",
+      "settingsForm": "设置表单",
+      "dataKeySettingsForm": "数据键设置表单",
+      "latestDataKeySettingsForm": "最新数据键设置表单",
+      "defaultConfig": "默认配置",
+      "svg": "SVG",
+      "metadata": "元数据",
+      "functions": "函数",
+      "behavior": "行为",
+      "properties": "属性"
+    },
+    "part-title": {
+      "html": "HTML",
+      "css": "CSS",
+      "js": "JavaScript",
+      "resources": "资源",
+      "settingsForm": "设置表单",
+      "dataKeySettingsForm": "数据键设置表单",
+      "latestDataKeySettingsForm": "最新数据键设置表单",
+      "defaultConfig": "默认配置",
+      "svg": "SVG",
+      "metadata": "元数据",
+      "functions": "函数",
+      "behavior": "行为",
+      "properties": "属性"
+    },
+    "duration": {
+      "seconds": "{{seconds}} 秒",
+      "minutes": "{{minutes}} 分钟",
+      "minutes-seconds": "{{minutes}} 分钟 {{seconds}} 秒"
+    }
   },
   "alarm": {
     "alarm": "告警",
@@ -968,6 +5249,7 @@
     "delete": "删除资产",
     "asset-public": "资产为公开状态",
     "asset-type": "资产类型",
+    "asset-filter-title": "资产过滤器",
     "asset-type-required": "资产类型为必填项。",
     "select-asset-type": "选择资产类型",
     "enter-asset-type": "输入资产配置",
@@ -2356,6 +6638,7 @@
   "dashboard": {
     "ai-assistant-initial-prompt-placeholder": "描述您想要设置的内容...",
     "ai-assistant-example-monitor-device-label": "监控一台设备",
+    "ai-assistant-suggestion": "运行情况如何？",
     "ai-assistant-example-monitor-device-message": "设备是 ...。我想把这个仪表板设置为该设备的单状态视图，在顶部以值卡片显示它的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
     "ai-assistant-example-monitor-fleet-label": "监控设备群",
     "ai-assistant-example-monitor-fleet-message": "设备类型是 ...。我想为该类型设置一个具有两个状态的仪表板。概览状态应在实体表格中列出该类型的所有设备，下方显示这些设备的活动告警表格。选择某台设备会打开详情状态，在顶部以值卡片显示该设备的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
@@ -2505,6 +6788,7 @@
     "display-dashboard-export": "显示导出",
     "display-update-dashboard-image": "显示更新仪表板图片",
     "display-configure-with-ai": "显示“使用 AI 配置”按钮",
+    "ai-assistant-title": "就此仪表板提问",
     "dashboard-logo-settings": "仪表板 Logo 设置",
     "display-dashboard-logo": "在仪表板全屏模式下显示 Logo",
     "dashboard-logo-image": "仪表板 Logo 图片",
@@ -2680,6 +6964,7 @@
   "device": {
     "ai-assistant-initial-prompt-placeholder": "描述您想要设置的内容...",
     "ai-assistant-example-connect-label": "连接我的设备",
+    "ai-assistant-suggestion": "我的哪些设备处于非活动状态？",
     "ai-assistant-example-connect-message": "帮我把我的一台设备连接到平台，让它开始发送真实的遥测数据。",
     "all": "全部",
     "all-devices": "所有设备",
@@ -3328,6 +7613,7 @@
       "bootstrap-server": "Bootstrap 服务器",
       "lwm2m-server": "LwM2M 服务器",
       "include-bootstrap-server": "包含 Bootstrap 服务器更新",
+      "transport-run-without-bootstrap-server": "LwM2M 传输在没有 Bootstrap 服务器的情况下运行",
       "bootstrap-update-title": "您已配置了 Bootstrap 服务器。确定要排除更新吗？",
       "bootstrap-update-text": "请注意，确认后 Bootstrap 服务器配置数据将无法恢复。",
       "server-host": "主机",
@@ -3506,6 +7792,7 @@
     "sync": "同步 Edge",
     "edge-required": "Edge 为必填项",
     "edge-type": "Edge 类型",
+    "edge-filter-title": "Edge 过滤器",
     "edge-type-required": "Edge 类型为必填项。",
     "event-action": "事件操作",
     "entity-id": "实体 ID",
@@ -3729,6 +8016,8 @@
     "copy-profile-id": "复制配置 ID",
     "profile-id-copied-message": "配置 ID 已复制到剪贴板",
     "app-profile-wizard-title": "创建应用配置",
+    "app-no-templates": "此应用类型没有可用的模板。",
+    "app-type-unavailable": "没有可用的模板或应用配置",
     "app-profile-wizard-edit-title": "更新应用配置",
     "app-update-current-config": "当前应用配置",
     "app-update-future-config": "更新后的应用配置",
@@ -4844,6 +9133,7 @@
     "unassign-entity-views-title": "确定要取消分配 { count, plural, =1 {1 个实体视图} other {# 个实体视图} } 吗？",
     "unassign-entity-views-text": "确认后，所有选中的实体视图将被取消分配，客户将无法访问。",
     "entity-view-type": "实体视图类型",
+    "entity-view-filter-title": "实体视图过滤器",
     "entity-view-type-required": "实体视图类型为必填项。",
     "select-entity-view-type": "选择实体视图类型",
     "enter-entity-view-type": "输入实体视图类型",
@@ -5294,6 +9584,414 @@
     "show-help": "显示帮助"
   },
   "home": {
+    "iot-hub": {
+      "search": "搜索 IoT Hub",
+      "open-results": "在 IoT Hub 中打开结果",
+      "all-devices": "全部 {{count}} 个设备",
+      "also": "IoT Hub 中还有",
+      "unavailable": "IoT Hub 当前不可用。",
+      "templates": "解决方案模板",
+      "device-library": "设备库",
+      "widgets": "部件",
+      "calculated-fields": "计算字段",
+      "alarm-rules": "告警规则",
+      "rule-chains": "规则链"
+    },
+    "status": {
+      "critical-alarms": "{ count, plural, =1 {1 个严重告警} other {# 个严重告警} }",
+      "active-alarms": "{ count, plural, =1 {1 个活动告警，无严重告警} other {# 个活动告警，无严重告警} }",
+      "no-alarms": "无活动告警",
+      "inactive-devices": "{ count, plural, =1 {1 个设备不活跃} other {# 个设备不活跃} }",
+      "device-active": "设备处于活动状态",
+      "all-devices-active": "全部 {{count}} 个设备均处于活跃状态",
+      "nothing-assigned": "尚未向您分配任何设备或仪表板",
+      "system-ok": "CPU、内存和磁盘使用率均低于 75%",
+      "system-high": "{{name}} 达到 {{value}}%",
+      "system-high-on": "{{service}} 上的 {{name}} 达到 {{value}}%",
+      "system-high-services": "{{count}} 个服务上的 {{name}} 达到 {{value}}%",
+      "license-near": "许可证：{{items}}",
+      "license-devices": "设备 {{percent}}%",
+      "license-assets": "资产 {{percent}}%",
+      "license-ai-credits": "AI 额度 {{percent}}%",
+      "no-tenants": "暂无租户",
+      "features-off": "{ count, plural, =1 {1 项功能未配置} other {# 项功能未配置} }"
+    },
+    "greeting": {
+      "morning": "早上好",
+      "afternoon": "下午好",
+      "evening": "晚上好",
+      "morning-name": "早上好，{{name}}",
+      "afternoon-name": "下午好，{{name}}",
+      "evening-name": "晚上好，{{name}}"
+    },
+    "cards": {
+      "iot-hub": "IoT Hub",
+      "alarms": "告警",
+      "dashboards": "仪表板",
+      "devices": "设备",
+      "activity": "活动",
+      "get-started": "开始使用",
+      "notifications": "通知",
+      "quick-links": "快速链接",
+      "usage": "使用情况",
+      "mobile-app": "移动应用",
+      "product-release": "产品发布",
+      "system-status": "系统",
+      "license": "许可证",
+      "install-items": "实例"
+    },
+    "alarms": {
+      "whose": "告警归属",
+      "all": "全部",
+      "mine": "我的",
+      "add-rule": "添加告警规则",
+      "no-rules": "暂无告警规则。添加规则后，即可在此查看其告警。",
+      "how-rules-work": "告警规则的工作原理",
+      "no-alarms-yet": "暂无告警",
+      "view-cleared": "查看已清除",
+      "show-only": "仅显示{{severity}}",
+      "show-every": "显示所有级别",
+      "severity": "级别",
+      "type": "类型",
+      "originator": "发起者",
+      "started": "开始时间",
+      "started-at": "开始于 {{time}}",
+      "assignee": "受理人",
+      "ack": "确认",
+      "sort-severity": "按级别排序",
+      "sort-started": "按开始时间排序",
+      "assigned-you": "已分配给您",
+      "assigned-to": "已分配给 {{name}}",
+      "not-assigned": "未分配",
+      "assign-me": "分配给我",
+      "acknowledge": "确认",
+      "acknowledged-tip": "已确认",
+      "not-acknowledged": "未确认",
+      "open-details": "打开详情",
+      "clear": "清除",
+      "clear-title": "确定要清除“{{name}}”吗？",
+      "clear-text": "该告警将移出活动列表。如需稍后查看，请按“已清除”过滤告警。",
+      "actions": "告警操作",
+      "name": "{{originator}} 上的 {{type}}",
+      "acknowledged": "{{name}} 已确认",
+      "assigned": "{{name}} 已分配给您",
+      "cleared": "{{name}} 已清除",
+      "none-active": "没有活动告警。",
+      "none-mine": "没有分配给您的告警。",
+      "none-severity": "没有{{severity}}告警。",
+      "none-severity-mine": "没有分配给您的{{severity}}告警。"
+    },
+    "dashboards": {
+      "view": "仪表板视图",
+      "last-viewed": "最近查看",
+      "starred": "已收藏",
+      "add": "添加仪表板",
+      "name": "名称",
+      "star": "收藏“{{title}}”",
+      "unstar": "取消收藏“{{title}}”",
+      "star-tip": "收藏",
+      "unstar-tip": "取消收藏",
+      "none": "暂无仪表板。添加仪表板后即可从此处打开。",
+      "none-assigned": "暂无分配给您的仪表板",
+      "from-template": "从模板开始",
+      "how-to": "如何构建仪表板",
+      "none-viewed": "暂无查看过的仪表板。",
+      "none-starred": "暂无已收藏的仪表板。",
+      "star-a-dashboard": "收藏仪表板",
+      "all-starred": "所有仪表板均已收藏",
+      "search-to-star": "搜索要收藏的仪表板",
+      "no-match": "没有与“{{query}}”匹配的仪表板。",
+      "starred-toast": "已收藏“{{title}}”",
+      "opens-new-tab": "（在新标签页中打开）"
+    },
+    "devices": {
+      "add": "添加设备",
+      "none": "暂无设备。添加设备后即可在此处查看其状态。",
+      "none-assigned": "暂无分配给您的设备",
+      "how-to": "如何连接设备",
+      "inactive": "不活跃",
+      "active": "活跃",
+      "show-only-inactive": "仅显示非活动设备",
+      "show-only-active": "仅显示活动设备",
+      "show-every": "显示所有设备",
+      "one-active": "该设备处于活动状态。",
+      "all-active": "全部 {{count}} 个设备均处于活跃状态。",
+      "name": "名称",
+      "profile": "设备配置",
+      "state": "状态",
+      "last-activity": "最近活动",
+      "last-activity-at": "最近活动 {{time}}",
+      "sort-name": "按名称排序",
+      "sort-last": "按最近活动排序",
+      "never": "从未",
+      "no-data": "尚未收到数据",
+      "none-inactive": "没有非活动设备。",
+      "none-active": "没有活动设备。"
+    },
+    "activity": {
+      "period": "最近 30 天",
+      "series": "活动序列",
+      "devices": "活动设备",
+      "messages": "消息",
+      "today": "今天",
+      "none": "暂无活动",
+      "no-messages": "尚未收到来自设备的消息"
+    },
+    "get-started": {
+      "progress": "{{done}}/{{total}}",
+      "all-done": "全部完成",
+      "step-of": "第 {{step}} 步，共 {{total}} 步",
+      "guide": "指南",
+      "open": "打开 {{page}}",
+      "done": "完成",
+      "done-aria": "已完成：{{title}}",
+      "mark-done": "标记为已完成",
+      "mark-undone": "标记为未完成",
+      "start-over": "重新开始",
+      "started-over": "“开始使用”已回到第一步。",
+      "alarm-rules": "告警规则",
+      "add-device": {
+        "title": "添加设备",
+        "text": "在“设备”页面添加设备并复制其访问令牌。"
+      },
+      "send-value": {
+        "title": "发送第一个值",
+        "text": "运行此命令，并将 $ACCESS_TOKEN 替换为设备的访问令牌。"
+      },
+      "add-dashboard": {
+        "title": "添加仪表板",
+        "text": "添加一个仪表板和一个显示设备温度的部件。"
+      },
+      "add-alarm-rule": {
+        "title": "添加告警规则",
+        "text": "添加一条规则，在温度高于 25 °C 时触发告警。"
+      },
+      "raise-alarm": {
+        "title": "触发告警",
+        "text": "发送一个高于 25 °C 的值以触发告警。"
+      },
+      "share": {
+        "title": "与客户共享",
+        "text": "添加客户并分配仪表板。客户的用户只能看到分配给他们的内容。"
+      }
+    },
+    "notifications": {
+      "none": "没有未读通知。",
+      "show-full": "显示完整通知",
+      "marked-read": "通知已标记为已读。",
+      "marked-all-read": "已将 {{count}} 条通知标记为已读"
+    },
+    "quick-links": {
+      "edit": "编辑快速链接",
+      "edit-link": "编辑“{{name}}”",
+      "remove": "移除“{{name}}”",
+      "none": "暂无快速链接。请添加您经常打开的页面和链接。",
+      "add": "添加链接",
+      "full": "已有 {{max}} 个链接，达到此卡片的上限。请先移除一个再添加。",
+      "reset": "恢复默认设置",
+      "reset-done": "快速链接已恢复为默认设置。",
+      "drag-hint": "拖动行以重新排序",
+      "added": "“{{name}}”已添加到快速链接",
+      "removed": "“{{name}}”已从快速链接中移除",
+      "saved": "“{{name}}”已保存",
+      "opens-new-tab": "（在新标签页中打开）",
+      "documentation": "文档",
+      "user-guide": "用户指南",
+      "getting-started": "入门",
+      "tenant-profiles": "租户配置",
+      "api": "API",
+      "widgets-library": "部件库",
+      "add-title": "添加快速链接",
+      "edit-web-link": "编辑网页链接",
+      "link-type": "链接类型",
+      "page": "页面",
+      "web-link": "网页链接",
+      "pages": "页面",
+      "search-pages": "搜索页面",
+      "added-mark": "已添加",
+      "no-pages": "无匹配结果。如需链接到其他网站，请使用“网页链接”。",
+      "address": "地址",
+      "name": "名称",
+      "name-placeholder": "显示在列表中",
+      "icon": "图标",
+      "search-icons": "搜索图标",
+      "loading-icons": "正在加载图标…",
+      "no-icons": "没有与“{{query}}”匹配的图标。",
+      "icons-more": "共 {{total}} 个图标，仅显示前 {{shown}} 个；请细化搜索以查看其他图标。",
+      "icons-count": "{ count, plural, =1 {1 个图标} other {# 个图标} }",
+      "opens-host": "在新标签页中打开 <b>{{host}}</b>",
+      "only-web": "仅可添加网址（http 或 https）。",
+      "full-address": "请输入完整的网址，例如 docs.example.com。",
+      "trust": "网页链接会打开其他网站。请仅添加您信任的网站。",
+      "insecure": "此地址未加密（http）。如果网站支持，请使用 https。"
+    },
+    "usage": {
+      "view": "使用情况视图",
+      "of-limit": "限额的 {{percent}}%",
+      "no-limit": "无限制"
+    },
+    "mobile-app": {
+      "qr": "用于连接移动应用的二维码",
+      "download-on-the": "下载自",
+      "get-it-on": "获取自"
+    },
+    "release": {
+      "available": "有新版本可用",
+      "title": "ThingsBoard {{version}} 现已可用",
+      "read-notes": "升级前请阅读发行说明。",
+      "notes": "发行说明",
+      "upgrade": "升级",
+      "hide": "隐藏",
+      "hidden": "{{version}} 已隐藏"
+    },
+    "get-started-sys-admin": {
+      "before-tenants": "租户登录之前",
+      "when-needed": "需要时",
+      "progress": "{{done}}/{{total}}",
+      "tenants": "{ count, plural, =1 {1 个租户} other {# 个租户} }",
+      "configured": "已配置",
+      "skipped": "已跳过",
+      "skip": "跳过",
+      "undo-skip": "撤销跳过",
+      "finished": "所有步骤均已完成。“实例”卡片将显示在此处。",
+      "finished-skipped": "已跳过 {{count}} 项。“实例”卡片将显示在此处，每个已跳过的功能仍可在其中进行设置。",
+      "tenant": {
+        "title": "创建租户及其管理员",
+        "text": "租户拥有设备和资产；其管理员负责创建和管理该租户的设备、资产、客户和仪表板。",
+        "action": "添加租户"
+      },
+      "email": {
+        "title": "邮件服务器",
+        "text": "邮件服务器配置对于用户激活、密码找回和告警通知发送至关重要。",
+        "action": "打开“邮件服务器”"
+      },
+      "sms": {
+        "title": "短信提供商",
+        "text": "配置短信提供商，通过短信向客户发送告警通知。",
+        "action": "打开“通知设置”"
+      },
+      "wl": {
+        "title": "白标",
+        "text": "无需编写代码、无需重启服务，即可自定义公司或产品的徽标和配色方案。",
+        "action": "打开“白标”"
+      },
+      "2fa": {
+        "title": "双因素认证（2FA）",
+        "text": "使用双因素认证提升平台账户的安全性。",
+        "action": "打开“双因素认证”"
+      },
+      "oauth": {
+        "title": "OAuth 2.0 单点登录",
+        "text": "通过 OAuth 2.0 单点登录功能简化租户用户和客户用户的登录。",
+        "action": "打开“OAuth 2.0”"
+      },
+      "slack": {
+        "title": "Slack",
+        "text": "根据您设置的通知规则，通过 Slack 向租户用户和客户用户分发通知。",
+        "action": "打开“通知设置”"
+      }
+    },
+    "license": {
+      "development-mode": "开发模式",
+      "development-line": "仅限非生产环境使用。限制不适用；白标不可用。",
+      "updated-tooltip": "上次从许可证门户读取许可证信息的时间",
+      "devices-and-assets": "设备和资产",
+      "installations": "实例",
+      "this-month": "本月",
+      "of-limit": "已用限额的 {{percent}}%",
+      "at-limit": "已达限额",
+      "not-in-license": "不在您的许可证范围内",
+      "go-to-production": "转入生产环境",
+      "see-plans": "查看套餐",
+      "production-use": "生产环境使用",
+      "production-use-text": "此实例上的真实设备和客户。",
+      "ai-credits-text": "整个实例中 AI 助手共用的每月额度池。",
+      "add-ons-text": "Edge Computing 和 Trendz Analytics，已添加到许可证中。"
+    },
+    "install": {
+      "add-tenant": "添加租户",
+      "tenants": "租户",
+      "tenant-profiles": "租户配置",
+      "users": "用户",
+      "customers": "客户",
+      "dashboards": "仪表板",
+      "integrations": "集成",
+      "features": "功能",
+      "checking": "正在检查配置",
+      "features-count": "{{on}}/{{total}}",
+      "white-labeling": "白标",
+      "mail-server": "邮件服务器",
+      "sms-provider": "短信提供商",
+      "slack": "Slack",
+      "oauth": "OAuth 2.0",
+      "two-fa": "2FA",
+      "configured": "已配置",
+      "not-configured": "未配置"
+    },
+    "system": {
+      "last-hour": "最近 1 小时",
+      "services": "{ count, plural, =1 {1 个服务} other {# 个服务} }",
+      "version": "ThingsBoard {{version}}",
+      "release-notes": "{{version}} 发行说明",
+      "available": "{{version}} 现已发布",
+      "show-update": "再次显示新版本提示",
+      "cores": "{ count, plural, =1 {1 核} other {# 核} }",
+      "gb": "{{value}} GB",
+      "at": "{{name}} 为 {{value}}%",
+      "at-on": "{{name}} 在 {{services}} 上为 {{value}}%",
+      "and": "{{first}} 和 {{second}}",
+      "now": "刚刚",
+      "chart": "最近 1 小时的 CPU、内存和磁盘使用情况",
+      "service-id": "服务 ID",
+      "service-type": "服务类型"
+    },
+    "list": {
+      "show-more": "显示更多",
+      "show-all": "显示全部",
+      "show-less": "收起",
+      "shown-of": "{{shown}}/{{total}}",
+      "view-all": "查看全部"
+    },
+    "ago": {
+      "now": "刚刚",
+      "min": "{{count}} 分钟前",
+      "hour": "{{count}} 小时前",
+      "day": "{{count}} 天前",
+      "week": "{{count}} 周前"
+    },
+    "elapsed": {
+      "now": "刚刚",
+      "min": "{{count}} 分钟",
+      "hour": "{{count}} 小时",
+      "day": "{{count}} 天",
+      "week": "{{count}} 周"
+    },
+    "ai": {
+      "placeholder": "向 AI 助手提问…",
+      "chats": "对话",
+      "waiting": "等待您处理",
+      "waiting-tip": "{{tip}}，{{ago}}",
+      "start-title": "通过 AI 开始使用",
+      "start-device": "连接设备",
+      "start-device-tip": "AI 助手中的“开始使用”：基于示例连接一个设备",
+      "start-solution": "创建解决方案",
+      "start-solution-tip": "AI 助手中的“新建解决方案”：描述您的需求，或从示例开始",
+      "start-cli": "使用 CLI",
+      "start-cli-tip": "打开适用于您的编程智能体的 ThingsBoard CLI 指南",
+      "offer-title": "在首页提问",
+      "offer-text": "提出问题，或让它连接设备、构建仪表板或添加告警规则。",
+      "offer-action": "提问",
+      "offer-key": "按 {{key}} 提问"
+    },
+    "customize": {
+      "title": "自定义首页",
+      "show-on-home": "在首页显示",
+      "show-all": "全部显示",
+      "cards": "首页卡片",
+      "hide": "隐藏“{{name}}”",
+      "hidden": "已隐藏“{{name}}”",
+      "undo": "撤销"
+    },
     "home": "首页",
     "profile": "个人资料",
     "logout": "退出登录",
@@ -5382,6 +10080,7 @@
     "column-example": "示例值数据",
     "column-key": "属性/遥测键",
     "credentials": "凭据",
+    "gateway": "Gateway",
     "csv-delimiter": "CSV 分隔符",
     "csv-first-line-header": "第一行包含列名",
     "csv-update-data": "更新属性/遥测",
@@ -5578,14 +10277,24 @@
     "credentials": "凭据",
     "credentials-type": "凭据类型",
     "credentials-type-required": "凭据类型为必填项。",
+    "downlink-credentials": "下行凭据",
     "username": "用户名",
     "username-required": "用户名为必填项。",
     "password": "密码",
     "password-required": "密码为必填项。",
     "destination-shared-secret": "目标共享密钥",
     "destination-shared-secret-required": "目标共享密钥为必填项",
+    "kpn-security-header": "安全请求头 (X-Things-Secret)",
+    "kpn-security-header-hint": "在 KPN Things 的 ThingsBoard 目标中生成的值",
+    "kpn-security-header-duplicate": "请在“安全请求头”字段中设置 X-Things-Secret，而不是作为附加请求头过滤器",
+    "kpn-https-destination-settings": "HTTPS 目标设置",
+    "kpn-destination-shared-secret-hint": "仅用于 KPN Things HTTPS 目标。对于 ThingsBoard 目标请留空",
+    "kpn-additional-headers-filter": "附加请求头过滤器",
+    "kpn-additional-headers-filter-hint": "请求必须携带每个请求头并具有匹配的值",
+    "kpn-no-security-warning": "对此端点的请求未经身份验证。请添加在 KPN Things 中生成的安全请求头。",
     "customer-id": "客户 ID",
     "api-id": "API ID",
+    "api-id-required": "API ID 为必填项。",
     "azure-ca-cert": "CA 证书文件",
     "ca-cert": "CA 证书文件",
     "private-key": "私钥文件",
@@ -5631,25 +10340,25 @@
     "region-required": "区域为必填项。",
     "application-id": "Application ID",
     "application-id-required": "Application ID 为必填项。",
-    "access-id": "访问 ID",
-    "access-id-required": "访问 ID 为必填项。",
-    "access-key": "访问密钥",
-    "access-key-required": "访问密钥为必填项。",
+    "access-id": "Access ID",
+    "access-id-required": "Access ID 为必填项。",
+    "access-key": "Access Secret",
+    "access-key-required": "Access Secret 为必填项。",
     "connection-parameters": "连接参数",
     "service-bus-namespace-name": "Service Bus 命名空间名称",
     "service-bus-namespace-name-required": "Service Bus 命名空间名称为必填项。",
     "connection-string": "连接字符串",
     "consumer-group": "消费者组",
-    "connection-string-required": "连接字符串为必填项！",
+    "connection-string-required": "连接字符串为必填项。",
     "event-hub-name": "Event Hub 名称",
     "event-hub-name-required": "Event Hub 名称为必填项。",
-    "event-iot-hub-name-required": "IoT Hub 名称为下行必填项",
+    "event-iot-hub-name-required": "IoT Hub 名称为必填项。",
     "enable-persistent-checkpoints": "启用持久化检查点",
     "enable-persistent-checkpoints-hint": "启用 Azure Blob Storage 以在重启后从上一个检查点恢复处理。禁用后将始终从最新事件开始。",
     "storage-connection-string": "存储连接字符串",
-    "storage-connection-string-required": "存储连接字符串为必填项！",
+    "storage-connection-string-required": "存储连接字符串为必填项。",
     "container-name": "容器名称",
-    "container-name-required": "容器名称为必填项",
+    "container-name-required": "容器名称为必填项。",
     "sas-key-name": "SAS 密钥名称",
     "sas-key-name-required": "SAS 密钥名称为必填项。",
     "sas-key": "SAS 密钥",
@@ -5782,6 +10491,9 @@
     "add-subscription-tag-prompt": "请添加订阅标签",
     "key": "键",
     "path": "路径",
+    "opc-ua-path-hint": "路径必须匹配设备节点下的某个节点：其不带命名空间前缀的 BrowseName（例如 MySwitch，而不是 2:MySwitch），或者，如果该节点的字符串 NodeId 包含设备名称，则为 NodeId 中设备名称与分隔符之后的部分（例如 NodeId 为 ns=2;s=Device1.MySwitch 时，路径为 MySwitch）。",
+    "opc-ua-path-whitespace-warning": "路径以空格开头或结尾。仅当节点名称具有相同的空格时才会匹配。",
+    "opc-ua-path-trailing-dot-warning": "路径以句点结尾。仅当节点名称以句点结尾时才会匹配。",
     "required": "必填",
     "integration-key": "集成密钥",
     "copy-integration-key": "复制集成密钥",
@@ -5922,13 +10634,13 @@
     "region-eu": "欧洲",
     "region-in": "印度",
     "topic-name": "主题名称",
-    "topic-name-required": "主题名称为必填项",
+    "topic-name-required": "主题名称为必填项。",
     "sub-name": "订阅名称",
-    "sub-name-required": "订阅名称为必填项",
+    "sub-name-required": "订阅名称为必填项。",
     "downlink-connection-string": "下行连接字符串",
-    "downlink-connection-string-required": "下行连接字符串为必填项",
+    "downlink-connection-string-required": "下行连接字符串为必填项。",
     "downlink-topic-name": "下行主题名称",
-    "downlink-topic-name-required": "下行主题名称为必填项"
+    "downlink-topic-name-required": "下行主题名称为必填项。"
   },
   "scada": {
     "symbols": "SCADA 符号",
@@ -6284,6 +10996,11 @@
     "type-device-plural": "设备"
   },
   "iot-hub": {
+    "advanced-settings": "高级设置",
+    "back-to-configuration": "返回配置",
+    "checking-connection": "正在检查连接……",
+    "connection-check-failed-title": "无法连接到 {{method}}",
+    "connection-check-failed-text": "请检查连接设置，然后重试。",
     "iot-hub": "IoT Hub",
     "generate-random-value": "生成随机值",
     "home-title": "ThingsBoard IoT Hub",
@@ -6398,6 +11115,11 @@
     "remove": "移除",
     "remove-confirm-title": "移除“{{name}}”？",
     "remove-desc": "移除后，您租户内已安装的实体及其关联资源也将一并移除",
+    "remove-kept-title": "{ kept, plural, =1 {该实体将不会被移除} other {这些实体将不会被移除} }",
+    "remove-kept-used": "{ kept, plural, =1 {其他已安装的包正在使用它。} other {其他已安装的包正在使用它们。} }",
+    "remove-kept-own": "{ kept, plural, =1 {在安装该包之前，您已拥有它。} other {在安装该包之前，您已拥有它们。} }",
+    "remove-kept-referenced": "被其他租户实体引用。",
+    "remove-kept-own-or-used": "{ kept, plural, =1 {在安装该包之前，您已拥有它，或者其他已安装的包正在使用它。} other {在安装该包之前，您已拥有它们，或者其他已安装的包正在使用它们。} }",
     "remove-desc-solution-template": "移除此解决方案模板后，您租户内创建的所有实体也将一并移除，包括仪表板、规则链、设备及其他关联资源",
     "remove-anyway": "仍然移除",
     "select-entity-for-cf": "为计算字段“{{name}}”选择实体",
@@ -6442,6 +11164,11 @@
     "install-partial-desc": "“{{name}}”已安装，但缺少部分必需项。",
     "install-rollback-partial": "部分在失败前已安装的项无法自动移除，可能需要手动删除。",
     "check-for-updates": "检查更新",
+    "check-for-updates-failed": "无法检查更新",
+    "items-with-update": "{{total}} 项中有 {{count}} 项可更新",
+    "no-newer-versions": "IoT Hub 中没有更新的版本",
+    "show-all-items": "显示所有项",
+    "show-only-updates": "仅显示有更新的项",
     "updates": "更新",
     "up-to-date": "已是最新",
     "update": "更新",
@@ -6471,6 +11198,7 @@
     "installed-date": "安装日期",
     "no-installed-items": "未找到已安装项目",
     "no-installed-items-text": "请尝试调整搜索条件或过滤器。",
+    "no-items-with-updates": "没有符合筛选条件的可更新项",
     "remove-installed-item-title": "移除已安装项目",
     "remove-installed-item-text": "确定要移除“{{name}}”吗？已安装的实体也将被移除。",
     "installed-item-removed": "“{{name}}”已移除",
@@ -6479,6 +11207,7 @@
     "view-item-details": "查看项目详情",
     "review-device-instructions": "查看设备说明",
     "open-item-type": "打开{{type}}",
+    "nothing-to-open": "无内容可打开",
     "back-to-marketplace": "返回市场",
     "device-install-select-connectivity": "为您的设备选择连接方式",
     "connection-method": "连接方式",
@@ -6497,8 +11226,30 @@
     "device-install-step-type-INTEGRATION": "集成",
     "use-secret": "使用密钥",
     "use-plain-text": "使用明文",
-    "device-install-conflict-exists": "同名{{type}}已存在",
+    "device-install-conflict-exists": "名为“{{name}}”的{{type}}已存在",
     "device-install-use-existing": "使用现有",
+    "device-install-transport-host-step": "连接",
+    "device-install-thingsboard-connection": "ThingsBoard 连接",
+    "device-install-mqtt-host": "MQTT 主机",
+    "device-install-mqtt-host-hint": "设备通过 MQTT 连接的主机。它可能与您在浏览器中打开 ThingsBoard 使用的地址不同。",
+    "device-install-mqtt-host-request-hint": "取自您打开 ThingsBoard 使用的地址。请确保设备可以访问该地址。",
+    "device-install-mqtt-host-base-url-hint": "取自“常规设置”中的基础 URL。请确保设备可以访问该地址。",
+    "device-install-mqtt-host-loopback-hint": "MQTT 主机解析为 {{host}}，在设备上这表示设备自身。请输入设备可访问的地址。",
+    "device-install-mqtt-host-base-url-loopback-hint": "取自“常规设置”中的基础 URL，该值指向 {{host}}。请输入设备可访问的地址。",
+    "device-install-mqtt-host-opened-via-loopback-hint": "ThingsBoard 通过 {{host}} 打开，因此请输入设备可访问的地址。",
+    "device-install-mqtt-host-configured-hint": "由平台设置。设备将连接到此主机。",
+    "device-install-mqtt-port": "MQTT 端口",
+    "device-install-transport-host-error": "请输入设备可访问的主机名或 IP 地址（不能是 localhost）",
+    "device-install-transport-port-error": "请输入 1 到 65535 之间的端口",
+    "device-install-gateway-mqtt-host-hint": "Gateway 从其运行所在的机器通过 MQTT 连接的主机。该地址可能与您在浏览器中打开 ThingsBoard 所用的地址不同。",
+    "device-install-gateway-mqtt-host-request-hint": "取自您打开 ThingsBoard 所用的地址。请确保运行 Gateway 的机器可以访问该地址。",
+    "device-install-gateway-mqtt-host-base-url-hint": "取自“常规设置”中的基础 URL。请确保运行 Gateway 的机器可以访问该地址。",
+    "device-install-gateway-mqtt-host-loopback-hint": "MQTT 主机解析为 {{host}}，对 Gateway 而言这表示其自身的容器或机器。请输入 Gateway 可访问的地址；若 Gateway 运行在 ThingsBoard 机器上，可使用 host.docker.internal。",
+    "device-install-gateway-mqtt-host-base-url-loopback-hint": "取自“常规设置”中的基础 URL，该值指向 {{host}}。请输入 Gateway 可访问的地址；若 Gateway 运行在 ThingsBoard 机器上，可使用 host.docker.internal。",
+    "device-install-gateway-mqtt-host-opened-via-loopback-hint": "ThingsBoard 通过 {{host}} 打开，因此请输入 Gateway 可访问的地址；若 Gateway 运行在 ThingsBoard 机器上，可使用 host.docker.internal。",
+    "device-install-gateway-mqtt-host-configured-hint": "由平台设置。Gateway 将连接到此主机。",
+    "device-install-gateway-transport-host-error": "请输入 Gateway 可访问的主机名或 IP 地址（不能是 localhost）",
+    "device-install-which-host": "我应该使用哪个主机？",
     "device-install-overwrite": "覆盖",
     "device-install-create-copy": "创建副本",
     "device-install-resolution-created": "已创建",
@@ -6507,6 +11258,22 @@
     "device-install-resolution-create-copy": "已创建副本",
     "device-install-title": "连接“{{name}}”",
     "device-installing-title": "正在安装“{{name}}”",
+    "device-update-title": "更新“{{name}}”",
+    "device-update-step": "更新",
+    "device-update-will-update": "将被更新",
+    "device-package-will-create": "将被创建",
+    "device-update-no-changes": "无更改",
+    "device-update-new": "新增",
+    "device-update-shared": "被其他包使用。更新将影响它们。",
+    "device-update-modified": "存在本地更改。您可以在<a>此处</a>下载当前版本。",
+    "device-install-unexpected-error": "出现异常。请重试。",
+    "device-install-duplicate-step": "该设备包中有两个安装步骤使用了相同的键：{{key}}。请向该包的创作者报告。",
+    "device-install-nothing-installed": "未安装任何内容。",
+    "device-package-confirm-warnings": "确认 { count, plural, =1 {1 条警告} other {# 条警告} }以启用“{action}”",
+    "device-package-skipped": "未更改",
+    "device-package-updated": "已更新",
+    "device-package-created": "已创建",
+    "device-package-try-again": "重试",
     "done": "完成",
     "in-progress": "进行中",
     "item-detail": "IoT Hub 项目",
@@ -6568,7 +11335,9 @@
   },
   "key-val": {
     "key": "键",
+    "key-required": "键为必填项。",
     "value": "值",
+    "value-required": "值为必填项。",
     "remove-entry": "移除条目",
     "add-entry": "添加条目",
     "no-data": "无条目"
@@ -6698,7 +11467,7 @@
     "enable-authenticator-sms-description": "请输入我们刚发送到以下号码的 6 位验证码：",
     "enable-authenticator-email": "启用邮箱验证",
     "enable-authenticator-email-description": "安全码已发送到您的邮箱：",
-    "enter-key-manually": "或手动输入此 32 位密钥：",
+    "enter-key-manually": "或手动输入此 32 个字符的密钥：",
     "continue": "继续",
     "confirm": "确认",
     "authenticator-app-success": "身份验证器应用已成功启用",
@@ -7176,6 +11945,7 @@
       "addon-access-error": "附加功能访问错误",
       "addon-access-request": "附加功能访问请求",
       "plan-upgrade-request": "套餐升级请求",
+      "ai-credits-limit-increase-request": "AI 额度上限提升申请",
       "entity-action": "实体操作",
       "general": "通用",
       "integration-lifecycle-event": "集成生命周期事件",
@@ -7193,8 +11963,8 @@
     },
     "templates": "模板",
     "notification-templates": "通知 / 模板",
-    "tenant-profiles-list-rule-hint": "如果该字段为空，触发器将应用于所有租户配置",
-    "tenants-list-rule-hint": "如果该字段为空，触发器将应用于所有租户",
+    "tenant-profiles-list-rule-hint": "如果该字段为空，则包含所有租户配置",
+    "tenants-list-rule-hint": "如果该字段为空，则包含所有租户",
     "threshold": "阈值",
     "theme-color": "主题颜色",
     "time": "时间",
@@ -7494,6 +12264,7 @@
     "resource-files": "资源文件",
     "resource-library-details": "资源详情",
     "resource-type": "资源类型",
+    "resource-filter-title": "资源过滤器",
     "resources-library": "资源库",
     "files": "文件",
     "search": "搜索资源",
@@ -7539,6 +12310,7 @@
     "javascript-library": "JavaScript 库",
     "scripts": "脚本",
     "script-type": "脚本类型",
+    "script-filter-title": "脚本过滤器",
     "javascript-resource-details": "JavaScript 资源详情",
     "javascript-resource-is-in-use": "JavaScript 资源正被其他实体使用",
     "javascript-resources-are-in-use": "JavaScript 资源正被其他实体使用",
@@ -9041,6 +13813,22 @@
     "copy-public-link": "复制链接"
   },
   "report-template": {
+    "ai-reload-title": "AI 已更改此模板",
+    "ai-reload-text": "加载 AI 的版本？您未保存的更改将会丢失。",
+    "ai-reload-keep": "保留我的更改",
+    "ai-reload-confirm": "加载 AI 的版本",
+    "ai-assistant-title": "询问有关此报告模板的问题",
+    "ai-assistant-initial-prompt-placeholder": "描述您需要的报告…",
+    "ai-assistant-suggestion": "此报告可以发送了吗？",
+    "ai-assistant-example-fleet-label": "每周设备群报告",
+    "ai-assistant-example-fleet-message": "为我的设备创建每周 PDF 报告：包括上周主要读数的图表、最新值表格以及严重告警。",
+    "ai-assistant-example-export-label": "数据导出",
+    "ai-assistant-example-export-message": "将我的设备昨天的遥测导出为 CSV，每小时一行。",
+    "ai-assistant-example-check-label": "检查报告",
+    "ai-assistant-example-check-message": "生成一份测试报告，并告诉我其中哪些内容有误或为空。",
+    "ai-assistant-example-per-device-label": "每个设备一个章节",
+    "ai-assistant-example-per-device-message": "为每个设备单独设置一个章节，包含其图表和表格，每个章节均从新页面开始。",
+    "new-report-template-name": "新报告模板",
     "report-template": "报告模板",
     "report-templates": "报告模板",
     "add": "添加报告模板",
@@ -9114,6 +13902,7 @@
     "bottom": "下",
     "background": "背景",
     "border": "边框",
+    "double-border-width-hint": "“双线”会绘制两条该宽度的线，并在其间留出等宽间距，因此边框总宽为 3 倍。",
     "radius": "圆角",
     "insert-update-image": "插入/更新图片",
     "edit-image": "编辑图片",
@@ -9121,6 +13910,7 @@
     "image-size": "图片大小",
     "width": "宽度",
     "height": "高度",
+    "style": "样式",
     "preserve-image-proportions": "保持图片比例",
     "text-style": "文本样式",
     "background-color": "背景颜色",
@@ -9161,6 +13951,7 @@
         "line-type-solid": "实线",
         "line-type-dashed": "虚线",
         "line-type-dotted": "点线",
+        "line-type-double": "双线",
         "line-width": "线条宽度"
       },
       "page-break": {
@@ -9907,6 +14698,152 @@
     "show-stack-total": "在堆叠模式下显示总值",
     "background-color": "背景颜色",
     "background-blur": "背景模糊"
+  },
+  "tour": {
+    "invite": {
+      "pill-before": "认识全新的 AI 助手",
+      "pill-new": "认识 AI 助手",
+      "news": "几分钟内即可完成可用的配置。",
+      "cover-title": "直接提问即可。",
+      "cover-lead": "AI 助手可以配置设备、构建仪表板并编写告警规则。询问您的数据，它会说明发生了哪些变化以及原因。",
+      "note": "AI 解决方案创建器已迁移至 AI 助手。",
+      "kicker-before": "新功能",
+      "kicker-new": "工作原理",
+      "kicker": "{{kicker}} · 第 {{step}} 步，共 {{count}} 步",
+      "step": "第 {{step}} 步，共 {{count}} 步",
+      "go-before": "查看新功能",
+      "go-new": "了解工作原理",
+      "later": "以后再说",
+      "back": "返回",
+      "next": "下一步",
+      "show-around": "带我看看",
+      "card-1": {
+        "title": "从这里开始",
+        "lead": "全新的首页优先展示需要您决策的事项：严重告警、已无数据上报的设备、等待您回复的对话。在同一页面即可就其中任何内容提问。"
+      },
+      "card-2": {
+        "title": "在任意页面提问",
+        "lead": "对话显示在页面旁边，并能读取页面内容。说“这个电表”，它就知道是哪一个。"
+      },
+      "card-3": {
+        "title": "描述结果，而非步骤",
+        "lead": "一句话即可生成计划：仪表板、告警规则、通知对象。所有更改都需等待您的批准。"
+      },
+      "card-4": {
+        "title": "点选，无需输入",
+        "lead": "阈值、颜色、哪个设备：从选项中选择即可。只有在没有合适选项时才需输入。"
+      },
+      "card-5": {
+        "title": "文件输入。文件输出。",
+        "lead": "附加数据手册、照片或电子表格。代码、配置和文档将以文件形式返回，可直接打开、编辑和下载。"
+      }
+    },
+    "scene": {
+      "cover": {
+        "placeholder": "您想处理什么？",
+        "ask-1": "今天有哪些事项需要我关注？",
+        "reply-1": "有两个严重告警，均来自门店 7。",
+        "record-1-name": "冷冻柜 2 · 门店 7",
+        "record-1-meta": "严重状态已持续 18 分钟",
+        "ask-2": "为门店 12 的冷冻柜构建仪表板",
+        "reply-2": "三台冷冻柜，及其温度和柜门状态。",
+        "record-2-name": "门店 12 冷冻柜",
+        "record-2-meta": "仪表板 · 已创建",
+        "ask-3": "接入这份数据手册中的传感器",
+        "file-3-name": "SHT31 数据手册.pdf",
+        "file-3-meta": "PDF",
+        "reply-3": "温度和湿度，读取自第 3 页。"
+      },
+      "home": {
+        "ask": "哪些设备处于非活动状态？",
+        "morning": "早上好",
+        "afternoon": "下午好",
+        "evening": "晚上好",
+        "critical": "3 个严重告警",
+        "inactive": "4 个设备处于非活动状态",
+        "placeholder": "向 AI 助手提问…",
+        "chats": "对话",
+        "waiting": "等待您处理",
+        "chat-1": "冷库传感器",
+        "chat-2": "门店电脑上的 Gateway",
+        "alarms": "告警",
+        "notifications": "通知"
+      },
+      "page": {
+        "ask": "为什么这块电表在 02:00 读数骤升？",
+        "load": "当前负载",
+        "today": "今天",
+        "alarm": "夜间负载高于 8 kW",
+        "title": "就此仪表板提问",
+        "prompt-2": "将冷冻柜门添加到此图表",
+        "answer": "冷冻柜 2 自 01:52 起持续运行。其柜门未关闭。",
+        "record-name": "冷冻柜 2 · 门店 12",
+        "record-meta": "柜门开启 3 小时",
+        "page": "能耗 · 门店 12",
+        "range": "最近 6 小时",
+        "new-chat": "新对话"
+      },
+      "plan": {
+        "request": "为门店 12 的冷冻柜创建仪表板，在冷冻柜温度升高时触发告警，并通知门店经理",
+        "plan": "计划",
+        "steps": "3 个步骤",
+        "run": "运行",
+        "running": "运行中",
+        "done": "完成",
+        "row-1": "门店 12 冷冻柜",
+        "row-2": "冷冻柜温度过高",
+        "row-3": "通知经理",
+        "dashboard": "仪表板",
+        "alarm-rule": "告警规则",
+        "notification-rule": "通知规则",
+        "planned": "{{type}} · 已计划",
+        "created": "{{type}} · 已创建"
+      },
+      "ask": {
+        "needs-answer": "需要回答",
+        "count-1": "第 1 题，共 2 题",
+        "count-2": "第 2 题，共 2 题",
+        "question-1": "由谁接收告警？",
+        "why-1": "冷冻柜温度持续偏高时发送邮件。",
+        "option-1-1": "我",
+        "option-1-2": "门店经理",
+        "option-1-3": "两者都",
+        "other": "其他…",
+        "hint-1": "事发时经理就在门店",
+        "next": "下一步",
+        "skip": "跳过",
+        "said": "由谁接收告警",
+        "question-2": "温度多高算过高？",
+        "why-2": "冷冻柜 1 当前读数为 −18.4 °C。",
+        "option-2-1": "−15 °C",
+        "option-2-2": "−14 °C",
+        "option-2-3": "−12 °C",
+        "hint-2": "这样短暂开门不会触发告警",
+        "done": "完成"
+      },
+      "files": {
+        "in": "输入",
+        "out": "输出",
+        "edit": "编辑"
+      }
+    },
+    "assistant": {
+      "count": "{{step}}/{{count}}",
+      "skip": "跳过导览",
+      "next": "下一步",
+      "done": "完成",
+      "menu-title": "菜单中的 AI 助手",
+      "menu-text": "您的对话和解决方案都在这里。在其他任何页面上，点击顶栏中的“AI 助手”按钮，即可在页面旁打开相同的对话。",
+      "chats-title": "所有对话集中在一个列表中",
+      "chats-text": "这里列出在此处、“首页”或任意页面旁发起的对话。圆点表示该对话正在等待您的回复。",
+      "chats-folded-text": "在此处打开列表：在此处、“首页”或任意页面旁发起的对话。",
+      "solutions-title-before": "AI 解决方案创建器已移至此处",
+      "solutions-text-before": "点击“新建解决方案”即可开始。每个解决方案都是此列表中的一个对话，其设计方案和安装过程与以前一样显示在旁边。",
+      "solutions-title-new": "构建完整的解决方案",
+      "solutions-text-new": "点击“新建解决方案”并描述用例。回答几个问题后，包含设备和资产配置、仪表板和告警规则的设计方案将在对话旁打开，供您审阅并安装。",
+      "start-title": "您的第一个对话",
+      "start-text": "描述您正在构建的内容或您拥有的设备。也可以在下方选择一个示例，编辑后再发送。"
+    }
   },
   "unit": {
     "set-unit-conversion": "设置单位转换",
@@ -10685,6 +15622,20 @@
     "generate-report-canceled": "报告生成已取消"
   },
   "widget": {
+    "ai-assistant-title": "询问有关此部件的问题",
+    "ai-assistant-initial-prompt-placeholder": "描述您需要的部件…",
+    "ai-assistant-suggestion": "检查此部件是否有错误。",
+    "ai-assistant-example-explain-label": "解释此部件",
+    "ai-assistant-example-explain-message": "解释此部件的作用：其数据、设置以及渲染方式。",
+    "ai-assistant-example-setting-label": "添加设置",
+    "ai-assistant-example-setting-message": "为数值颜色添加一个设置项。",
+    "ai-assistant-example-check-label": "检查错误",
+    "ai-assistant-example-check-message": "检查此部件的错误并修复。",
+    "ai-assistant-example-tank-label": "储罐液位部件",
+    "ai-assistant-example-tank-message": "将其改为一个部件，以竖直储罐的形式显示储罐的液位及百分比，低于 10% 时显示为红色。",
+    "ai-assistant-example-status-label": "状态卡片",
+    "ai-assistant-example-status-message": "将其改为一个卡片，用彩色圆点显示设备是否在线，并显示其最后活动时间。",
+    "new-widget-name": "新部件",
     "widget-library": "部件库",
     "widget-bundle": "部件包",
     "all-bundles": "所有包",
@@ -11235,47 +16186,151 @@
     "select-recaptcha-enterprise-service-account-file": "拖放您的账户凭据文件"
   },
   "solution-creator": {
-    "ai-solution-creator": "AI 解决方案创建器",
+    "opening": "正在打开解决方案…",
+    "stopped": "您已停止此步骤。未进行任何更改。",
+    "stopped-build": "您已停止构建解决方案。未安装任何内容。",
+    "stopped-install": "您已停止安装。安装已回滚：解决方案中的内容均未保留。",
+    "change-design": "更改设计方案",
+    "pane": {
+      "alarms": "告警",
+      "attribute": "属性",
+      "calculated-fields": "计算字段",
+      "calculates": "计算",
+      "creating": "正在创建…",
+      "dashboards": "仪表板",
+      "data": "数据",
+      "description": "描述",
+      "designing": "正在设计…",
+      "estimate-overview": "约 30 秒",
+      "estimate-dashboards": "约 30 秒",
+      "estimate-solution": "约 1 分钟",
+      "about-seconds": "约 {{count}} 秒",
+      "about-minutes": "约 {{count}} 分钟",
+      "credits": "{credits} {count, plural, other {点额度} }",
+      "get-started": "开始使用",
+      "installed": "解决方案已安装",
+      "installed-line": "{entities, plural, =1 {1 个实体} other {# 个实体} } · {dashboards, plural, =1 {1 个仪表板} other {# 个仪表板} } · 基于模拟数据实时运行",
+      "json-note": "AI 不会审核这些修改",
+      "json-invalid": "JSON 无效：{{message}}",
+      "json-applied": "已应用",
+      "json-discarded": "您的 JSON 更改已被丢弃。",
+      "view-json": "查看",
+      "keys": "{count, plural, =1 {1 个键} other {# 个键} }",
+      "list": "列表",
+      "list-or-schema": "列表或结构图",
+      "name": "名称",
+      "no-alarms": "此设计方案中没有告警规则。",
+      "no-calculated-fields": "此设计方案中没有计算字段。",
+      "no-dashboards": "暂无仪表板。",
+      "no-keys": "暂无键。",
+      "no-relations": "暂无关联。",
+      "no-roles": "此设计方案中没有角色。",
+      "nothing-created": "尚未创建任何内容。",
+      "not-installed": "解决方案已创建但尚未安装。安装后将在您的租户中创建其实体。",
+      "on": "作用对象",
+      "op-create": "创建",
+      "op-read": "读取",
+      "op-update": "更新",
+      "op-delete": "删除",
+      "open": "打开",
+      "opens-section": "在 ThingsBoard 中打开{{section}}",
+      "operations": "操作",
+      "profiles": "配置",
+      "relations": "{count, plural, =1 {1 个关联} other {# 个关联} }",
+      "relations-tab": "关联",
+      "remove": "移除",
+      "role": "角色",
+      "roles": "角色",
+      "schema": "结构图",
+      "scope": "范围",
+      "sections": "部分",
+      "severity": "级别",
+      "solution": "解决方案",
+      "status-ok": "已创建",
+      "status-warn": "已创建，未连接",
+      "status-wait": "即将开始",
+      "status-now": "正在创建",
+      "alarm-rules": "告警规则",
+      "alarm-rule": "告警规则",
+      "view-as-main": "以用户身份查看",
+      "install-failed": "安装失败",
+      "step-failed": "步骤失败",
+      "pending-DEVICE": "{{profile}} 设备",
+      "pending-ASSET": "{{profile}} 资产",
+      "pending-CUSTOMER": "{{profile}} 客户",
+      "pending-USER": "{{profile}} 用户",
+      "status-error": "未创建",
+      "telemetry": "遥测",
+      "time-series": "时间序列",
+      "type": "类型",
+      "view": "查看",
+      "view-overview": "概览",
+      "view-dashboards": "仪表板",
+      "view-solution": "解决方案",
+      "view-as": "查看视角"
+    },
+    "view-as-name": "以 {{name}} 身份查看",
+    "connect-devices": "连接真实设备",
+    "uninstalled-at": "已于 {{time}} 卸载。",
+    "uninstalled-note": "实体已移除，设计方案仍保留。“创建解决方案”会重新安装它。",
+    "installed-already": "已安装。",
+    "installed-already-note": "已安装的解决方案将保持不变，直到您重新创建；重新创建时将替换它。",
+    "what-should-it-do": "该解决方案应实现什么功能？",
+    "what-it-becomes": "描述将转化为设备和资产配置、角色、计算字段、告警规则和仪表板，并运行在模拟设备上。",
+    "limits": "在您批准设计方案并安装之前，不会在您的租户中创建任何内容。",
+    "what-is-solution": "什么是解决方案？",
+    "about-title": "ThingsBoard 解决方案",
+    "about-design-title": "描述转化为设计方案",
+    "about-design": "AI 起草架构：设备配置与资产配置、关联、角色、计算字段及告警规则。",
+    "about-approve-title": "每一步都由您批准",
+    "about-approve": "在对话中修改任何内容，重新生成，然后继续。在您确认之前，不会创建任何内容。",
+    "about-dashboards-title": "附带仪表板",
+    "about-dashboards": "每个角色都有自己的仪表板；在您的设备接入之前，由模拟设备为其提供数据。",
+    "about-installed-title": "安装在您的租户中",
+    "about-installed": "真实实体，归您所有：可在解决方案的对话中编辑设计方案或将其卸载。",
+    "issues-lead": "安装后，{ count, plural, =1 {有 1 项需要您关注} other {有 # 项需要您关注} }：",
+    "issues-tip-lead": "提示：",
+    "issues-tip": "打开“解决方案”视图查看每一项的问题所在，或在此处询问。",
+    "assumptions": "假设",
+    "next-dashboards-note": "说明需要修改的内容，或继续处理仪表板。",
+    "next-create": "说明需要修改的内容，或创建解决方案。",
+    "type-the-answer": "或在此输入答案…",
+    "say-what-to-change": "说明设计方案中需要修改的内容…",
+    "ask-about-solution": "询问有关解决方案的问题…",
+    "next-dashboards": "下一步：仪表板",
+    "closing-installed": "解决方案已安装到您的租户中。",
+    "closing-created": "解决方案已创建。安装后将在您的租户中创建其实体。",
+    "installed-made": {
+      "device": "{ count, plural, =1 {1 个设备} other {# 个设备} }",
+      "asset": "{ count, plural, =1 {1 个资产} other {# 个资产} }",
+      "profile": "{ count, plural, =1 {1 个配置} other {# 个配置} }",
+      "calculated-field": "{ count, plural, =1 {1 个计算字段} other {# 个计算字段} }",
+      "alarm-rule": "{ count, plural, =1 {1 条告警规则} other {# 条告警规则} }",
+      "role": "{ count, plural, =1 {1 个角色} other {# 个角色} }",
+      "user": "{ count, plural, =1 {1 个用户} other {# 个用户} }",
+      "dashboard": "{ count, plural, =1 {1 个仪表板} other {# 个仪表板} }"
+    },
+    "installed-summary": "解决方案已安装：{{items}}。",
+    "installed-and": "和",
+    "shared-with": "已与 {{name}} 共享",
+    "closing-simulated-lead": "模拟数据将持续运行 7 天。",
+    "closing-simulated": "真实设备连接后将接替对应的模拟设备。",
+    "work-reading": "正在阅读您的描述",
+    "work-thinking": "正在设计方案",
     "describe-solution-you-want": "描述您要创建的解决方案",
-    "enter-your-prompt": "输入提示词",
     "target": "目标",
     "install-solution": "安装",
-    "solution-overview": "解决方案概览：{{ name }}",
-    "dashboards-overview": "仪表板概览：{{ name }}",
-    "entity-profile": "实体配置",
-    "entity-profiles": "实体配置",
-    "name": "名称",
-    "iam": "IAM",
-    "iam-full": "身份和访问管理",
-    "table-view": "表格",
-    "schema-view": "架构",
-    "iam-info": "IAM 信息",
     "operation": {
       "C": "创建",
       "R": "读取",
       "U": "更新",
       "D": "删除"
     },
-    "alarm-info": "告警信息",
     "description": "描述",
-    "data": "数据",
-    "entity-info": "实体信息",
-    "calculated-field-info": "计算字段信息",
-    "field-type": "字段类型",
-    "scope": "范围",
     "delete-alarm-title": "删除此建议告警？",
     "delete-alarm-text": "此告警是根据您的描述建议的，删除后将不会添加到拟构建的解决方案中。<br/>您以后随时可以手动编辑或重新创建告警。此操作无法撤销。",
-    "basic-mode": "基础",
-    "advanced-mode": "高级",
     "create-solution": "创建解决方案",
     "go-dashboard-manager": "下一步：仪表板设计",
-    "success-generate-title": "解决方案已就绪！",
-    "success-generate-sub-title": "点击下方按钮，即可将其安装到您的账户",
-    "success-generate-install-title": "解决方案已安装！",
-    "success-generate-install-sub-title": "如需编辑该解决方案，请先卸载现有实例",
-    "main-title": "您好！我是您的 AI 助手",
-    "sub-title": "我可以帮助您将需求转化为功能完备的物联网解决方案。\n只需描述您想实现的目标，其余的交给我。",
-    "solutions": "解决方案",
     "new-solution": "新建解决方案",
     "uninstall-solution": "卸载",
     "uninstall-solution-dialog-title": "确定要卸载“{{ name }}”吗？",
@@ -11285,12 +16340,9 @@
     "delete-solution-text": "您的所有数据都将丢失。",
     "delete-solution-confirm": "是，删除",
     "copy-solution": "复制解决方案",
-    "expand-sidebar": "展开侧边栏",
-    "collapse-sidebar": "收起侧边栏",
     "solution-id": "解决方案 ID",
     "solution-id-required": "解决方案 ID 为必填项。",
-    "rename-solution-title": "重命名此解决方案",
-    "generate-again": "重新生成",
+    "regenerate": "重新生成",
     "skip-interview": "跳过问答",
     "update-solution": "更新解决方案",
     "finish-edit": "完成编辑",
@@ -11300,8 +16352,6 @@
     "water-metering": "水表计量",
     "coffee-machine-monitoring": "咖啡机监控",
     "fleet-geofencing": "车队地理围栏",
-    "more-examples": "更多示例",
-    "hide": "隐藏",
     "solution-info": "解决方案信息",
     "solution-info-with-name": "解决方案信息：{{ name }}",
     "status": "状态",
@@ -11314,20 +16364,7 @@
     "info": "信息",
     "main-dashboard": "主仪表板",
     "view-as": "以 {{ name }} 身份查看",
-    "generated-by-calculated-field-name": "由计算字段“{{ name }}”生成",
-    "estimate-wait-time": "预计等待时间约为 {{ time }}",
-    "analyzing-your-request": "正在分析您的请求...",
     "condition": "条件",
-    "installing": "正在安装解决方案...",
-    "step-architecture-design": "架构设计",
-    "step-dashboard-design": "仪表板设计",
-    "step-solution-installation": "解决方案安装",
-    "step-reading-device-data": "正在读取设备数据…",
-    "step-analyzing-telemetry-attributes": "正在分析遥测和属性…",
-    "step-selecting-widgets": "正在为您的数据选择部件…",
-    "step-configuring-titles-units-ranges": "正在配置标题、单位和范围…",
-    "step-designing-layout": "正在设计布局…",
-    "step-arranging-widgets": "正在仪表板上排列部件…",
     "generate-dashboard": "生成仪表板",
     "generate-dashboard-with-ai": "使用 AI 生成仪表板",
     "no-telemetry-title": "未找到遥测数据",
@@ -11353,11 +16390,7 @@
     "step-loading-building-alarm-rules": "正在构建告警规则…",
     "step-loading-assembling-dashboards": "正在组装仪表板…",
     "step-loading-preparing-states": "正在准备状态…",
-    "step-loading-initializing-solution": "正在初始化解决方案…",
-    "ai-credits": "AI 额度",
-    "ai-credits-update": "更改套餐",
-    "ai-credits-usage": "AI 额度：已使用 {{ used }}/{{ max }}",
-    "ai-credits-description": "本月您已使用 AI 额度 <strong>{{ used }}</strong>/<strong>{{ max }}</strong>。额度将于 {{ date }} 重置。如需提高 AI 额度，请联系系统管理员。"
+    "step-loading-initializing-solution": "正在初始化解决方案…"
   },
   "markdown": {
     "edit": "编辑",
@@ -12585,6 +17618,13 @@
         "zoom-scroll": "滚动",
         "zoom-double-click": "双击",
         "zoom-control-buttons": "控制按钮",
+        "gesture-handling": "手势处理",
+        "gesture-handling-hint": "定义用户滚动页面时地图的响应方式。“默认”——鼠标滚轮缩放地图，单指移动地图。“协同”——页面继续滚动；按住 Ctrl/⌘ 并滚动可缩放地图，在触摸设备上使用双指移动地图。",
+        "gesture-handling-default": "默认",
+        "gesture-handling-cooperative": "协同",
+        "gesture-handling-touch": "使用双指移动地图",
+        "gesture-handling-scroll": "使用 Ctrl + 滚轮缩放地图",
+        "gesture-handling-scroll-mac": "使用 ⌘ + 滚轮缩放地图",
         "scale": "比例尺",
         "scale-metric": "公制",
         "scale-imperial": "英制",
@@ -12633,6 +17673,7 @@
         "webgl-not-available": "所选地图图层需要图形加速才能显示。请在浏览器设置中启用“硬件加速”，或切换到其他图层。",
         "reference": {
           "reference-layer": "参考图层",
+          "api-key": "ArcGIS API 密钥",
           "no-layer": "无图层",
           "openstreetmap-hybrid": "OpenStreetMap 混合",
           "world-edition-hybrid": "World Edition 混合",
@@ -12652,6 +17693,9 @@
             "title": "CARTO",
             "positron": "Positron",
             "dark-matter": "DarkMatter"
+          },
+          "esri": {
+            "title": "Esri"
           },
           "google": {
             "title": "Google",
@@ -12691,7 +17735,9 @@
         },
         "credentials": {
           "credentials": "凭据",
-          "api-key": "API 密钥"
+          "api-key": "API 密钥",
+          "api-key-missing": "如果没有 API 密钥，提供商可能不显示此图层，或显示带水印的图层。请指定您的 API 密钥。",
+          "arcgis-api-key-missing": "如果没有 ArcGIS API 密钥，图层将从公共 ArcGIS Online 服务加载。根据 Esri 使用条款，您使用此内容可能需要 ArcGIS 账户。请指定您的 ArcGIS API 密钥。"
         }
       },
       "overlays": {
@@ -13783,11 +18829,6 @@
       "disk-warning-text": "磁盘空间不足。为避免数据丢失，请释放或扩展磁盘空间。",
       "disk-critical-text": "磁盘空间严重不足。为避免数据丢失，请释放或扩展磁盘空间。"
     },
-    "cluster-info": {
-      "service-id": "服务 ID",
-      "service-type": "服务类型",
-      "no-data": "暂无数据"
-    },
     "transport-messages": {
       "title": "传输消息",
       "info": "来自设备的所有消息"
@@ -13826,40 +18867,8 @@
       "no-last-viewed-dashboards": "暂无最近查看的仪表板"
     },
     "configured-features": {
-      "title": "已配置功能",
-      "info": "需要配置的功能状态",
-      "white-labeling-feature": "白标",
-      "email-feature": "邮件",
-      "sms-feature": "短信",
-      "slack-feature": "Slack",
-      "oauth2-feature": "OAuth 2",
-      "2fa-feature": "双因素认证",
       "feature-configured": "功能已配置。\n点击进行设置",
       "feature-not-configured": "功能未配置。\n点击进行设置"
-    },
-    "version-info": {
-      "title": "版本",
-      "contact-us": "联系我们",
-      "current-version": "当前版本",
-      "current": "当前",
-      "available-version": "可用版本",
-      "available": "可用",
-      "upgrade": "升级",
-      "version-is-up-to-date": "版本已是最新"
-    },
-    "license-info": {
-      "title": "许可证信息",
-      "view-all": "查看全部",
-      "license-portal": "许可证门户",
-      "devices-info": "{count} / { max, plural, =0 {∞} other {#} } 设备",
-      "assets-info": "{count} / { max, plural, =0 {∞} other {#} } 资产",
-      "edges-info": "{count} / { max, plural, =0 {∞} other {#} } Edge",
-      "dashboards-info": "{count} / { max, plural, =0 {∞} other {#} } 仪表板",
-      "integrations-info": "{count} / { max, plural, =0 {∞} other {#} } 集成",
-      "community-support": "社区支持",
-      "white-labeling": "白标",
-      "unlimited-datapoints-and-messages": "无限数据点和消息",
-      "unlimited-api-calls": "无限 API 调用"
     },
     "usage-info": {
       "title": "使用情况",
