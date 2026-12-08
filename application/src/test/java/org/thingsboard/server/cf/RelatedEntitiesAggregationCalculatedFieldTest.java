@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.thingsboard.server.common.data.AttributeScope;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.Tenant;
@@ -35,6 +36,7 @@ import org.thingsboard.server.common.data.device.data.DefaultDeviceConfiguration
 import org.thingsboard.server.common.data.device.data.DefaultDeviceTransportConfiguration;
 import org.thingsboard.server.common.data.device.data.DeviceData;
 import org.thingsboard.server.common.data.id.AssetProfileId;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.job.Job;
@@ -268,6 +270,41 @@ public class RelatedEntitiesAggregationCalculatedFieldTest extends AbstractContr
                 .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
                 .untilAsserted(() -> {
                     verifyTelemetry(asset2.getId(), Map.of(
+                            "freeSpaces", "2",
+                            "occupiedSpaces", "0",
+                            "totalSpaces", "2"
+                    ));
+                });
+    }
+
+    @Test
+    public void testCreateCfOnCustomer_checkAggregation() throws Exception {
+        Customer customer = new Customer();
+        customer.setTitle("Parking operator");
+        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+
+        createEntityRelation(customerId, device1.getId(), "Contains");
+        createEntityRelation(customerId, device2.getId(), "Contains");
+
+        createOccupancyCF(customerId);
+
+        await().alias("create CF on customer and perform initial aggregation").atMost(deduplicationInterval * 2, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    verifyTelemetry(customerId, Map.of(
+                            "freeSpaces", "1",
+                            "occupiedSpaces", "1",
+                            "totalSpaces", "2"
+                    ));
+                });
+
+        postTelemetry(device1.getId(), "{\"occupied\":false}");
+
+        await().alias("update related device telemetry and perform aggregation on customer")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    verifyTelemetry(customerId, Map.of(
                             "freeSpaces", "2",
                             "occupiedSpaces", "0",
                             "totalSpaces", "2"

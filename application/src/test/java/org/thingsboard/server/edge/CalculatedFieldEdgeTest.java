@@ -9,6 +9,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
@@ -30,6 +31,7 @@ import org.thingsboard.server.gen.edge.v1.UplinkMsg;
 import org.thingsboard.server.gen.edge.v1.UplinkResponseMsg;
 import org.thingsboard.server.service.edge.EdgeMsgConstructorUtils;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -95,6 +97,39 @@ public class CalculatedFieldEdgeTest extends AbstractEdgeTest {
         Assert.assertEquals(UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE, calculatedFieldUpdateMsg.getMsgType());
         Assert.assertEquals(savedCalculatedField.getUuidId().getMostSignificantBits(), calculatedFieldUpdateMsg.getIdMSB());
         Assert.assertEquals(savedCalculatedField.getUuidId().getLeastSignificantBits(), calculatedFieldUpdateMsg.getIdLSB());
+    }
+
+    @Test
+    public void testCustomerCalculatedField_sentOnlyToEdgesOfThatCustomer() throws Exception {
+        edgeImitator.expectMessageAmount(1);
+        Customer customer = saveCustomer("Edge CF Customer", null);
+        Assert.assertFalse(edgeImitator.waitForMessages(1));
+
+        // the edge belongs to the tenant, so a CF on the customer must not reach it
+        edgeImitator.expectMessageAmount(1);
+        CalculatedField savedCalculatedField = doPost("/api/calculatedField",
+                createSimpleCalculatedField(customer.getId(), new SimpleCalculatedFieldConfiguration()), CalculatedField.class);
+        Assert.assertFalse(edgeImitator.waitForMessages(2));
+
+        changeEdgeOwnerFromTenantToCustomer(customer, 0);
+
+        // now the edge belongs to the customer, so an update of the customer's CF reaches it
+        edgeImitator.expectMessageAmount(1);
+        savedCalculatedField.setName(UPDATED_CF_NAME);
+        doPost("/api/calculatedField", savedCalculatedField, CalculatedField.class);
+        Assert.assertTrue(edgeImitator.waitForMessages());
+
+        List<CalculatedFieldUpdateMsg> calculatedFieldUpdateMsgs = edgeImitator.findAllMessagesByType(CalculatedFieldUpdateMsg.class);
+        Assert.assertEquals(1, calculatedFieldUpdateMsgs.size());
+        CalculatedFieldUpdateMsg calculatedFieldUpdateMsg = calculatedFieldUpdateMsgs.get(0);
+        Assert.assertEquals(savedCalculatedField.getUuidId().getMostSignificantBits(), calculatedFieldUpdateMsg.getIdMSB());
+        Assert.assertEquals(savedCalculatedField.getUuidId().getLeastSignificantBits(), calculatedFieldUpdateMsg.getIdLSB());
+        CalculatedField calculatedFieldFromMsg = JacksonUtil.fromString(calculatedFieldUpdateMsg.getEntity(), CalculatedField.class, true);
+        Assert.assertNotNull(calculatedFieldFromMsg);
+        Assert.assertEquals(customer.getId(), calculatedFieldFromMsg.getEntityId());
+        Assert.assertEquals(UPDATED_CF_NAME, calculatedFieldFromMsg.getName());
+
+        changeEdgeOwnerFromCustomerToTenant(customer, 2);
     }
 
     @Test

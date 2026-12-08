@@ -15,6 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.TestPropertySource;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AttributeScope;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.EntityInfo;
@@ -656,6 +657,122 @@ public class CalculatedFieldIntegrationTest extends CalculatedFieldControllerTes
                     assertThat(fahrenheitTemp.get("fahrenheitTemp").get(0).get("ts").asText()).isEqualTo(Long.toString(ts));
                     assertThat(fahrenheitTemp.get("fahrenheitTemp").get(0).get("value").asText()).isEqualTo("86.0");
                 });
+    }
+
+    @Test
+    public void testSimpleCalculatedFieldOnCustomer_withDeviceArgument() throws Exception {
+        Customer customer = createCustomer("CF customer");
+        Device device = createDevice("Customer device", "1234567890");
+        postTelemetry(customer.getId(), "{\"a\":5}");
+        postTelemetry(device.getId(), "{\"b\":10}");
+
+        createCalculatedField(customer.getId(), device.getId());
+
+        await().alias("create CF on customer -> perform initial calculation").atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ObjectNode result = getLatestTelemetry(customer.getId(), "result");
+                    assertThat(result).isNotNull();
+                    assertThat(result.get("result").get(0).get("value").asText()).isEqualTo("15.0");
+                });
+
+        postTelemetry(device.getId(), "{\"b\":20}");
+
+        await().alias("update referenced device telemetry -> recalculate customer CF").atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ObjectNode result = getLatestTelemetry(customer.getId(), "result");
+                    assertThat(result).isNotNull();
+                    assertThat(result.get("result").get(0).get("value").asText()).isEqualTo("25.0");
+                });
+
+        postTelemetry(customer.getId(), "{\"a\":7}");
+
+        await().alias("update customer telemetry -> recalculate customer CF").atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ObjectNode result = getLatestTelemetry(customer.getId(), "result");
+                    assertThat(result).isNotNull();
+                    assertThat(result.get("result").get(0).get("value").asText()).isEqualTo("27.0");
+                });
+    }
+
+    @Test
+    public void testScriptCalculatedFieldOnCustomer() throws Exception {
+        Customer customer = createCustomer("CF customer");
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"devicesLimit\":10}");
+        postTelemetry(customer.getId(), "{\"devicesCount\":4}");
+
+        CalculatedField calculatedField = new CalculatedField();
+        calculatedField.setEntityId(customer.getId());
+        calculatedField.setType(CalculatedFieldType.SCRIPT);
+        calculatedField.setName("Devices usage");
+        calculatedField.setDebugSettings(DebugSettings.all());
+        calculatedField.setConfigurationVersion(1);
+
+        ScriptCalculatedFieldConfiguration config = new ScriptCalculatedFieldConfiguration();
+        Argument limit = new Argument();
+        limit.setRefEntityKey(new ReferencedEntityKey("devicesLimit", ArgumentType.ATTRIBUTE, AttributeScope.SERVER_SCOPE));
+        Argument count = new Argument();
+        count.setRefEntityKey(new ReferencedEntityKey("devicesCount", ArgumentType.TS_LATEST, null));
+        config.setArguments(Map.of("limit", limit, "count", count));
+        config.setExpression("return {\"devicesUsage\": count / limit * 100};");
+        AttributesOutput output = new AttributesOutput();
+        output.setScope(AttributeScope.SERVER_SCOPE);
+        config.setOutput(output);
+        calculatedField.setConfiguration(config);
+
+        doPost("/api/calculatedField", calculatedField, CalculatedField.class);
+
+        await().alias("create script CF on customer -> perform initial calculation").atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ArrayNode usage = getServerAttributes(customer.getId(), "devicesUsage");
+                    assertThat(usage).isNotNull();
+                    assertThat(usage.get(0).get("value").asDouble()).isEqualTo(40.0);
+                });
+
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"devicesLimit\":5}");
+
+        await().alias("update customer attribute -> recalculate").atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ArrayNode usage = getServerAttributes(customer.getId(), "devicesUsage");
+                    assertThat(usage).isNotNull();
+                    assertThat(usage.get(0).get("value").asDouble()).isEqualTo(80.0);
+                });
+    }
+
+    @Test
+    public void testReprocessCalculatedFieldWhenEntityIsCustomer() throws Exception {
+        Customer customer = createCustomer("CF customer");
+        Device device = createDevice("Customer device", "1234567890");
+
+        long currentTime = System.currentTimeMillis();
+        long startTs = currentTime - TimeUnit.SECONDS.toMillis(120);
+        long endTs = currentTime - TimeUnit.SECONDS.toMillis(45);
+
+        long aTs = currentTime - TimeUnit.SECONDS.toMillis(80);
+        long bTs = currentTime - TimeUnit.SECONDS.toMillis(60);
+
+        postTelemetry(customer.getId(), String.format("{\"ts\":%s, \"values\":{\"a\":3}}", aTs));
+        postTelemetry(device.getId(), String.format("{\"ts\":%s, \"values\":{\"b\":7}}", bTs));
+
+        CalculatedField savedCalculatedField = createCalculatedField(customer.getId(), device.getId());
+
+        reprocessCalculatedFieldAndWait(savedCalculatedField, startTs, endTs);
+
+        ObjectNode result = getTimeSeries(customer.getId(), startTs, endTs, "result");
+        assertThat(result).isNotNull();
+        assertThat(result.get("result").get(0).get("ts").asText()).isEqualTo(Long.toString(bTs));
+        assertThat(result.get("result").get(0).get("value").asText()).isEqualTo("10.0");
+
+        Job cfReprocessingJob = findJobs(List.of(JobType.CF_REPROCESSING), List.of(customer.getUuidId())).stream().findFirst().orElseThrow();
+        assertThat(cfReprocessingJob.getStatus()).isEqualTo(JobStatus.COMPLETED);
+        assertThat(cfReprocessingJob.getResult().getSuccessfulCount()).isEqualTo(1);
+        assertThat(cfReprocessingJob.getResult().getTotalCount()).isEqualTo(1);
+        assertThat(cfReprocessingJob.getEntityId()).isEqualTo(customer.getId());
+        assertThat(cfReprocessingJob.getEntityName()).isEqualTo(customer.getTitle());
     }
 
     @Test
@@ -1780,6 +1897,59 @@ public class CalculatedFieldIntegrationTest extends CalculatedFieldControllerTes
     }
 
     @Test
+    public void testPropagationCalculatedField_fromCustomer() throws Exception {
+        Customer customer = createCustomer("CF customer");
+        Asset asset1 = createAsset("Customer site 1", null);
+        Asset asset2 = createAsset("Customer site 2", null);
+
+        createEntityRelation(customer.getId(), asset1.getId(), EntityRelation.CONTAINS_TYPE);
+        createEntityRelation(customer.getId(), asset2.getId(), EntityRelation.CONTAINS_TYPE);
+
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"tariff\":0.25}");
+
+        CalculatedField cf = new CalculatedField();
+        cf.setEntityId(customer.getId());
+        cf.setType(CalculatedFieldType.PROPAGATION);
+        cf.setName("Propagate tariff to sites");
+        cf.setConfigurationVersion(1);
+
+        PropagationCalculatedFieldConfiguration cfg = new PropagationCalculatedFieldConfiguration();
+        cfg.setRelation(new RelationPathLevel(EntitySearchDirection.FROM, EntityRelation.CONTAINS_TYPE));
+        cfg.setApplyExpressionToResolvedArguments(false);
+        Argument tariff = new Argument();
+        tariff.setRefEntityKey(new ReferencedEntityKey("tariff", ArgumentType.ATTRIBUTE, AttributeScope.SERVER_SCOPE));
+        cfg.setArguments(Map.of("tariff", tariff));
+        AttributesOutput output = new AttributesOutput();
+        output.setScope(AttributeScope.SERVER_SCOPE);
+        cfg.setOutput(output);
+        cf.setConfiguration(cfg);
+
+        doPost("/api/calculatedField", cf, CalculatedField.class);
+
+        await().alias("propagate customer attribute to related assets")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ArrayNode attrs1 = getServerAttributes(asset1.getId(), "tariff");
+                    ArrayNode attrs2 = getServerAttributes(asset2.getId(), "tariff");
+                    assertThat(attrs1).isNotEmpty();
+                    assertThat(attrs2).isNotEmpty();
+                    assertThat(attrs1.get(0).get("value").asDouble()).isEqualTo(0.25);
+                    assertThat(attrs2.get(0).get("value").asDouble()).isEqualTo(0.25);
+                });
+
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"tariff\":0.3}");
+
+        await().alias("propagate updated customer attribute")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    assertThat(getServerAttributes(asset1.getId(), "tariff").get(0).get("value").asDouble()).isEqualTo(0.3);
+                    assertThat(getServerAttributes(asset2.getId(), "tariff").get(0).get("value").asDouble()).isEqualTo(0.3);
+                });
+    }
+
+    @Test
     public void testPropagationCalculatedField_withoutExpression() throws Exception {
         // --- Arrange entities ---
         Device device = createDevice("Propagation Device Without Expression", "sn-prop-2");
@@ -2300,6 +2470,12 @@ public class CalculatedFieldIntegrationTest extends CalculatedFieldControllerTes
 
     private ArrayNode getServerAttributes(EntityId entityId, String... keys) throws Exception {
         return doGetAsync("/api/plugins/telemetry/" + entityId.getEntityType() + "/" + entityId.getId() + "/values/attributes/SERVER_SCOPE?keys=" + String.join(",", keys), ArrayNode.class);
+    }
+
+    private Customer createCustomer(String title) {
+        Customer customer = new Customer();
+        customer.setTitle(title);
+        return doPost("/api/customer", customer, Customer.class);
     }
 
     private Asset createAsset(String name, AssetProfileId assetProfileId) {

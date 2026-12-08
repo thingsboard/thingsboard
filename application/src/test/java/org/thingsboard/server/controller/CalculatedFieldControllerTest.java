@@ -7,6 +7,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.EntityType;
@@ -31,6 +32,7 @@ import org.thingsboard.server.common.data.cf.configuration.aggregation.single.in
 import org.thingsboard.server.common.data.cf.configuration.geofencing.EntityCoordinates;
 import org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.geofencing.ZoneGroupConfiguration;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
@@ -232,6 +234,26 @@ public class CalculatedFieldControllerTest extends AbstractControllerTest {
                 .singleElement().isEqualTo(calculatedField);
         assertThat(getEntityCalculatedFields(testDevice.getId(), CalculatedFieldType.SIMPLE, new PageLink(10)).getData())
                 .singleElement().isEqualTo(calculatedField);
+    }
+
+    @Test
+    public void testSaveCalculatedFieldsOnCustomer_allTypesSupported() throws Exception {
+        Customer customer = new Customer();
+        customer.setTitle("CF customer");
+        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+
+        List<CalculatedFieldType> types = List.of(CalculatedFieldType.SIMPLE, CalculatedFieldType.GEOFENCING,
+                CalculatedFieldType.PROPAGATION, CalculatedFieldType.ENTITY_AGGREGATION);
+        for (CalculatedFieldType type : types) {
+            CalculatedField saved = doPost("/api/calculatedField", getCalculatedField(customerId, type), CalculatedField.class);
+            assertThat(saved.getId()).isNotNull();
+            assertThat(saved.getEntityId()).isEqualTo(customerId);
+            assertThat(saved.getType()).isEqualTo(type);
+        }
+
+        assertThat(getEntityCalculatedFields(customerId, null, new PageLink(10)).getData())
+                .extracting(CalculatedField::getType)
+                .containsExactlyInAnyOrderElementsOf(types);
     }
 
     @Test

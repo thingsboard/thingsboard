@@ -33,6 +33,7 @@ import {
 } from '@shared/models/alarm-rule.models';
 import { CalculatedFieldFormService } from '@core/services/calculated-field-form.service';
 import { AssetInfo } from '@shared/models/asset.models';
+import { Customer } from '@shared/models/customer.model';
 import { DeviceInfo } from '@shared/models/device.models';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { EntityService } from '@core/http/entity.service';
@@ -164,9 +165,9 @@ export class AlarmRulesComponent extends EntityComponent<AlarmRuleTableEntity> {
   }
 
   getOwnerId(entityId: EntityId) {
-    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET) {
+    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET || entityId?.entityType === EntityType.CUSTOMER) {
       this.entityService.getEntity(entityId.entityType, entityId.id, { ignoreLoading: true, ignoreErrors: true }).subscribe(
-        (entity: AssetInfo | DeviceInfo) => {
+        (entity: AssetInfo | DeviceInfo | Customer) => {
           if (entity.ownerId) {
             this.ownerId = entity.ownerId;
           }
