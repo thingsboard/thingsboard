@@ -18,4 +18,6 @@ public interface SolutionService {
 
     void deleteSolution(TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException;
 
+    SolutionInstallResponse upgradeSolution(SecurityUser user, TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, byte[] zipData, HttpServletRequest request) throws Exception;
+
 }

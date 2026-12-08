@@ -331,16 +331,27 @@ public class DefaultSolutionService implements SolutionService {
         }
     }
 
+    @Override
+    public SolutionInstallResponse upgradeSolution(SecurityUser user, TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, byte[] zipData, HttpServletRequest request) throws Exception {
+        Path tempDir = Files.createTempDirectory("iot-hub-solution-");
+        try {
+            extractZip(zipData, tempDir);
+            Optional<String> trendzProblem = validateTrendz(tenantId, tempDir);
+            if (trendzProblem.isPresent()) {
+                return conflictResponse(trendzProblem.get());
+            }
+        } finally {
+            deleteDirectory(tempDir);
+        }
+        deleteSolution(tenantId, itemId, descriptor, user);
+        return installSolution(user, tenantId, itemId, zipData, request);
+    }
+
     SolutionValidationResult validateSolution(TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
-        if (loadRequiresTrendz(tempDir) || trendzSolutionService.hasTemplate(tempDir)) {
-            if (!subscriptionService.trendzEnabled(tenantId)) {
-                throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
-            }
-            Optional<String> trendzProblem = trendzSolutionService.validateTrendz(tempDir);
-            if (trendzProblem.isPresent()) {
-                return SolutionValidationResult.failed(trendzProblem.get());
-            }
+        Optional<String> trendzProblem = validateTrendz(tenantId, tempDir);
+        if (trendzProblem.isPresent()) {
+            return SolutionValidationResult.failed(trendzProblem.get());
         }
 
         //TODO: validate entity counts before install.
@@ -2067,6 +2078,16 @@ public class DefaultSolutionService implements SolutionService {
             }
         }
         return null;
+    }
+
+    private Optional<String> validateTrendz(TenantId tenantId, Path tempDir) {
+        if (!loadRequiresTrendz(tempDir) && !trendzSolutionService.hasTemplate(tempDir)) {
+            return Optional.empty();
+        }
+        if (!subscriptionService.trendzEnabled(tenantId)) {
+            throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+        }
+        return trendzSolutionService.validateTrendz(tempDir);
     }
 
     private boolean loadRequiresTrendz(Path tempDir) {

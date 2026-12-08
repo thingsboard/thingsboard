@@ -484,8 +484,7 @@ public class DefaultIotHubService implements IotHubService {
                 case "RULE_CHAIN" -> updateRuleChain(tenantId, (RuleChainInstalledItemDescriptor) descriptor, fileData);
                 case "SOLUTION_TEMPLATE" -> {
                     SolutionTemplateInstalledItemDescriptor stDescriptor = (SolutionTemplateInstalledItemDescriptor) descriptor;
-                    solutionService.deleteSolution(tenantId, installedItem.getItemId(), stDescriptor, user);
-                    SolutionInstallResponse response = solutionService.installSolution(user, tenantId, installedItem.getItemId(), fileData, request);
+                    SolutionInstallResponse response = solutionService.upgradeSolution(user, tenantId, installedItem.getItemId(), stDescriptor, fileData, request);
                     if (!response.isSuccess()) {
                         throw new RuntimeException(response.getDetails());
                     }

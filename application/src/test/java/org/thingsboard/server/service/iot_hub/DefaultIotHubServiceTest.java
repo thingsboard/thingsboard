@@ -1367,7 +1367,7 @@ class DefaultIotHubServiceTest {
     }
 
     @Test
-    void updateItemVersion_solutionTemplate_deletesOldSolutionByItemIdAndStoresNewTrendzFlag() throws Exception {
+    void updateItemVersion_solutionTemplate_upgradesSolutionByItemIdAndStoresNewTrendzFlag() throws Exception {
         mockTenant();
         String versionId = UUID.randomUUID().toString();
         byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
@@ -1383,18 +1383,15 @@ class DefaultIotHubServiceTest {
                 .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
         when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
         doAnswer(invocation -> {
-            SolutionTemplateInstalledItemDescriptor deleted = invocation.getArgument(2);
-            assertThat(deleted.isHasTrendzEntities()).isTrue();
-            return null;
-        }).when(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
-        when(solutionService.installSolution(user, tenantId, item.getItemId(), fileData, null)).thenReturn(solutionInstallResponse(false));
+            SolutionTemplateInstalledItemDescriptor upgraded = invocation.getArgument(3);
+            assertThat(upgraded.isHasTrendzEntities()).isTrue();
+            return solutionInstallResponse(false);
+        }).when(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
 
         UpdateItemVersionResult result = service.updateItemVersion(user, item.getId(), versionId, true, null);
 
         assertThat(result.isSuccess()).isTrue();
-        InOrder inOrder = inOrder(solutionService);
-        inOrder.verify(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
-        inOrder.verify(solutionService).installSolution(user, tenantId, item.getItemId(), fileData, null);
+        verify(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
         assertThat(descriptor.isHasTrendzEntities()).isFalse();
     }
 
