@@ -23,6 +23,7 @@ import {
   UnplacedMapDataItem
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { map } from 'rxjs/operators';
+import { latLngsEquals } from '@home/components/widget/lib/maps/data-layer/data-layer-utils';
 
 class TbPolylineDataLayerItem extends TbLatestDataLayerItem<PolylinesDataLayerSettings, TbPolylineDataLayer> {
 
@@ -391,6 +392,8 @@ class TbPolylineDataLayerItem extends TbLatestDataLayerItem<PolylinesDataLayerSe
     this.appliedGeometryKey = geometryKey;
 
     const polyData = this.dataLayer.extractPolylineCoordinates(data) as TbPolylineData;
+    const editModeEnabled = this.polyline.pm.enabled();
+    const prevLatLngs = this.polyline.getLatLngs();
     if (this.polyline instanceof L.Polyline && !(this.polyline instanceof L.Rectangle)) {
       this.polyline.setLatLngs(polyData as L.LatLngExpression[] | L.LatLngExpression[][]);
     } else if (this.polyline instanceof L.Rectangle && polyData.length === 2) {
@@ -409,6 +412,10 @@ class TbPolylineDataLayerItem extends TbLatestDataLayerItem<PolylinesDataLayerSe
 
       this.polyline.addTo(this.polylineContainer);
       this.editModeUpdated();
+    }
+    if (editModeEnabled && !latLngsEquals(prevLatLngs, this.polyline.getLatLngs())) {
+      this.polyline.pm.disable();
+      this.polyline.pm.enable();
     }
     return true;
   }

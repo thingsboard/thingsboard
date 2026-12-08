@@ -18,6 +18,7 @@ import {
   UnplacedMapDataItem
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { map } from 'rxjs/operators';
+import { latLngsEquals } from '@home/components/widget/lib/maps/data-layer/data-layer-utils';
 
 class TbPolygonDataLayerItem extends TbLatestDataLayerItem<PolygonsDataLayerSettings, TbPolygonsDataLayer> {
 
@@ -369,8 +370,13 @@ class TbPolygonDataLayerItem extends TbLatestDataLayerItem<PolygonsDataLayerSett
     }
     this.appliedGeometryKey = geometryKey;
     const polyData = this.dataLayer.extractPolygonCoordinates(data) as TbPolyData;
+    const editModeEnabled = this.polygon.pm.enabled();
+    const prevLatLngs = this.polygon.getLatLngs();
     if (isCutPolygon(polyData) || polyData.length !== 2) {
       if (this.polygon instanceof L.Rectangle) {
+        if (editModeEnabled) {
+          this.disablePolygonEditMode();
+        }
         this.polygonContainer.removeLayer(this.polygon);
         this.polygon = L.polygon(polyData, {
           ...this.polygonStyleInfo.style,
@@ -380,12 +386,19 @@ class TbPolygonDataLayerItem extends TbLatestDataLayerItem<PolygonsDataLayerSett
         });
         this.polygon.addTo(this.polygonContainer);
         this.editModeUpdated();
-      } else {
-        this.polygon.setLatLngs(polyData);
+        if (editModeEnabled) {
+          this.enablePolygonEditMode();
+        }
+        return true;
       }
+      this.polygon.setLatLngs(polyData);
     } else if (polyData.length === 2) {
       const bounds = new L.LatLngBounds(polyData as L.LatLngTuple[]);
       (this.polygon as L.Rectangle).setBounds(bounds);
+    }
+    if (editModeEnabled && !latLngsEquals(prevLatLngs, this.polygon.getLatLngs())) {
+      this.polygon.pm.disable();
+      this.polygon.pm.enable();
     }
     return true;
   }

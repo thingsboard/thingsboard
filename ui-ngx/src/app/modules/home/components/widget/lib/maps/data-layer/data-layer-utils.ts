@@ -113,3 +113,13 @@ const bindTooltipActions = (map: TbMap<any>, tooltip: L.Popup, settings: DataLay
     }
   );
 }
+
+type LatLngsTree = L.LatLng | LatLngsTree[];
+
+export const latLngsEquals = (a: LatLngsTree, b: LatLngsTree): boolean => {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length
+      && a.every((item, index) => latLngsEquals(item, b[index]));
+  }
+  return a.equals(b);
+}
