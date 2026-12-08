@@ -268,7 +268,7 @@ public class DefaultSolutionService implements SolutionService {
     }
 
     @Override
-    public SolutionInstallResponse installSolution(SecurityUser user, TenantId tenantId, byte[] zipData, HttpServletRequest request) throws Exception {
+    public SolutionInstallResponse installSolution(SecurityUser user, TenantId tenantId, UUID itemId, byte[] zipData, HttpServletRequest request) throws Exception {
         Path tempDir = Files.createTempDirectory("iot-hub-solution-");
         try {
             try {
@@ -289,17 +289,17 @@ public class DefaultSolutionService implements SolutionService {
             if (!validation.isPassed()) {
                 return conflictResponse(validation.getConflictReport());
             }
-            return doInstallSolution(user, tenantId, solutionId, tempDir, request);
+            return doInstallSolution(user, tenantId, solutionId, itemId, tempDir, request);
         } finally {
             deleteDirectory(tempDir);
         }
     }
 
     @Override
-    public void deleteSolution(TenantId tenantId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
+    public void deleteSolution(TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
         try {
             if (descriptor.isHasTrendzEntities()) {
-                trendzSolutionService.delete(user, descriptor.getSolutionId());
+                trendzSolutionService.delete(user, itemId);
             }
             if (descriptor.getCreatedEntityIds() != null && !descriptor.getCreatedEntityIds().isEmpty()) {
                 List<EntityId> entityIds = new ArrayList<>(descriptor.getCreatedEntityIds());
@@ -560,8 +560,8 @@ public class DefaultSolutionService implements SolutionService {
                 + " \"" + entityName + "\" references " + missingReference + "!", ThingsboardErrorCode.GENERAL);
     }
 
-    private SolutionInstallResponse doInstallSolution(User user, TenantId tenantId, String solutionId, Path tempDir, HttpServletRequest request) {
-        SolutionInstallContext ctx = new SolutionInstallContext(tenantId, solutionId, tempDir, user, new TenantSolutionTemplateInstructions());
+    private SolutionInstallResponse doInstallSolution(User user, TenantId tenantId, String solutionId, UUID itemId, Path tempDir, HttpServletRequest request) {
+        SolutionInstallContext ctx = new SolutionInstallContext(tenantId, solutionId, itemId, tempDir, user, new TenantSolutionTemplateInstructions());
         try {
 
             registerEmulatorsAndComputeOldestTelemetryTs(ctx);
@@ -629,7 +629,6 @@ public class DefaultSolutionService implements SolutionService {
                     ctx.getCreatedEntitiesList(),
                     loadTenantTelemetryKeys(ctx.getTempDir()),
                     loadTenantAttributeKeys(ctx.getTempDir()),
-                    ctx.getSolutionId(),
                     ctx.isHasTrendzEntities()
             );
         } catch (Throwable e) {

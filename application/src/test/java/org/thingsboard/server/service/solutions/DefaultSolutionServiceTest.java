@@ -86,6 +86,7 @@ class DefaultSolutionServiceTest {
     private static final String CONFLICTS_INTRO =
             "Some entities of the solution template already exist. Rename or delete them and install the template again:";
     // mirrors DefaultSolutionService.MAX_LISTED_NAMES_PER_TYPE and the note that goes with it
+    private static final UUID ITEM_ID = UUID.fromString("5b1a3c2e-1111-4a6b-9c1d-000000000001");
     private static final int LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
@@ -429,10 +430,9 @@ class DefaultSolutionServiceTest {
         when(entityGroupService.findEntityGroupByTypeAndName(eq(tenantId), any(), eq(EntityType.DASHBOARD), eq(EntityGroup.GROUP_ALL_NAME)))
                 .thenReturn(Optional.of(entityGroup(EntityGroup.GROUP_ALL_NAME, EntityType.DASHBOARD)));
 
-        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, zip, null);
+        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, ITEM_ID, zip, null);
 
         assertThat(response.isSuccess()).isTrue();
-        assertThat(response.getSolutionId()).isEqualTo("smart-office");
         assertThat(response.isHasTrendzEntities()).isTrue();
         ArgumentCaptor<Dashboard> dashboardCaptor = ArgumentCaptor.forClass(Dashboard.class);
         InOrder inOrder = inOrder(trendzSolutionService, dashboardService);
@@ -453,7 +453,7 @@ class DefaultSolutionServiceTest {
         }).when(trendzSolutionService).provisionTrendz(any());
         when(dashboardService.saveDashboard(any(Dashboard.class))).thenThrow(new IllegalStateException("Dashboard save failed"));
 
-        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, zip, null);
+        SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, ITEM_ID, zip, null);
 
         assertThat(response.isSuccess()).isFalse();
         assertThat(response.getDetails()).isEqualTo("Dashboard save failed");
@@ -461,7 +461,7 @@ class DefaultSolutionServiceTest {
         InOrder inOrder = inOrder(trendzSolutionService);
         inOrder.verify(trendzSolutionService).provisionTrendz(any());
         inOrder.verify(trendzSolutionService).rollback(ctxCaptor.capture());
-        assertThat(ctxCaptor.getValue().getSolutionId()).isEqualTo("smart-office");
+        assertThat(ctxCaptor.getValue().getItemId()).isEqualTo(ITEM_ID);
         assertThat(ctxCaptor.getValue().isHasTrendzEntities()).isTrue();
         verify(trendzSolutionService, never()).runTasks(any());
     }
@@ -470,12 +470,11 @@ class DefaultSolutionServiceTest {
     void testDeleteSolutionDeletesTrendzEntities() throws Exception {
         SecurityUser user = installingUser();
         SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
-        descriptor.setSolutionId("smart-office");
         descriptor.setHasTrendzEntities(true);
 
-        service.deleteSolution(tenantId, descriptor, user);
+        service.deleteSolution(tenantId, ITEM_ID, descriptor, user);
 
-        verify(trendzSolutionService).delete(user, "smart-office");
+        verify(trendzSolutionService).delete(user, ITEM_ID);
     }
 
     private Map<String, String> dashboardSolutionFiles(UUID trendzViewId) {

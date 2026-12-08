@@ -59,7 +59,7 @@ class JsModuleSolutionServiceTest {
     void setUp() throws IOException {
         User user = new User(new UserId(UUID.randomUUID()));
         user.setTenantId(tenantId);
-        ctx = new SolutionInstallContext(tenantId, "vibration", tempDir, user, new TenantSolutionTemplateInstructions());
+        ctx = new SolutionInstallContext(tenantId, "vibration", UUID.randomUUID(), tempDir, user, new TenantSolutionTemplateInstructions());
         Files.createDirectories(tempDir.resolve("js_modules"));
         Files.writeString(tempDir.resolve("js_modules/vib50.js"), MODULE);
     }

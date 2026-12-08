@@ -1367,14 +1367,14 @@ class DefaultIotHubServiceTest {
     }
 
     @Test
-    void updateItemVersion_solutionTemplate_deletesOldSolutionAndKeepsNewTrendzSolutionInDescriptor() throws Exception {
+    void updateItemVersion_solutionTemplate_deletesOldSolutionByItemIdAndStoresNewTrendzFlag() throws Exception {
         mockTenant();
         String versionId = UUID.randomUUID().toString();
         byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
         SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
-        descriptor.setSolutionId("smart-office");
         descriptor.setHasTrendzEntities(true);
         IotHubInstalledItem item = installedItem(UUID.randomUUID());
+        item.setItemId(UUID.randomUUID());
         item.setItemType("SOLUTION_TEMPLATE");
         item.setItemVersionId(UUID.randomUUID());
         item.setDescriptor(descriptor);
@@ -1383,26 +1383,24 @@ class DefaultIotHubServiceTest {
                 .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
         when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
         doAnswer(invocation -> {
-            SolutionTemplateInstalledItemDescriptor deleted = invocation.getArgument(1);
-            assertThat(deleted.getSolutionId()).isEqualTo("smart-office");
+            SolutionTemplateInstalledItemDescriptor deleted = invocation.getArgument(2);
             assertThat(deleted.isHasTrendzEntities()).isTrue();
             return null;
-        }).when(solutionService).deleteSolution(tenantId, descriptor, user);
-        when(solutionService.installSolution(user, tenantId, fileData, null)).thenReturn(solutionInstallResponse("smart-office-v2", false));
+        }).when(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
+        when(solutionService.installSolution(user, tenantId, item.getItemId(), fileData, null)).thenReturn(solutionInstallResponse(false));
 
         UpdateItemVersionResult result = service.updateItemVersion(user, item.getId(), versionId, true, null);
 
         assertThat(result.isSuccess()).isTrue();
         InOrder inOrder = inOrder(solutionService);
-        inOrder.verify(solutionService).deleteSolution(tenantId, descriptor, user);
-        inOrder.verify(solutionService).installSolution(user, tenantId, fileData, null);
-        assertThat(descriptor.getSolutionId()).isEqualTo("smart-office-v2");
+        inOrder.verify(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
+        inOrder.verify(solutionService).installSolution(user, tenantId, item.getItemId(), fileData, null);
         assertThat(descriptor.isHasTrendzEntities()).isFalse();
     }
 
-    private SolutionInstallResponse solutionInstallResponse(String solutionId, boolean hasTrendzEntities) {
+    private SolutionInstallResponse solutionInstallResponse(boolean hasTrendzEntities) {
         return new SolutionInstallResponse(new TenantSolutionTemplateInstructions(), true, List.of(), List.of(), List.of(),
-                solutionId, hasTrendzEntities);
+                hasTrendzEntities);
     }
 
 }

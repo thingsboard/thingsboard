@@ -44,7 +44,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class TrendzSolutionServiceTest {
 
-    private static final String SOLUTION_ID = "smart-office";
+    private static final UUID ITEM_ID = UUID.fromString("5b1a3c2e-1111-4a6b-9c1d-000000000001");
     private static final String TEMPLATE = "{\"views\": [{\"name\": \"Energy\"}]}";
 
     private final TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
@@ -64,7 +64,7 @@ class TrendzSolutionServiceTest {
     @BeforeEach
     void setUp() {
         user.setTenantId(tenantId);
-        ctx = new SolutionInstallContext(tenantId, SOLUTION_ID, tempDir, user, new TenantSolutionTemplateInstructions());
+        ctx = new SolutionInstallContext(tenantId, "smart-office", ITEM_ID, tempDir, user, new TenantSolutionTemplateInstructions());
     }
 
     @Test
@@ -94,7 +94,7 @@ class TrendzSolutionServiceTest {
         ArgumentCaptor<TrendzSolutionInstallRequest> captor = ArgumentCaptor.forClass(TrendzSolutionInstallRequest.class);
         verify(trendzClient).installTrendzSolution(captor.capture(), eq(user));
         TrendzSolutionInstallRequest request = captor.getValue();
-        assertThat(request.solutionKey()).isEqualTo(SOLUTION_ID);
+        assertThat(request.solutionKey()).isEqualTo(ITEM_ID);
         assertThat(request.tbIdMap()).containsExactly(Map.entry(deviceOldId, deviceNewId));
         assertThat(request.template()).isEqualTo(JacksonUtil.toJsonNode(TEMPLATE));
         assertThat(ctx.isHasTrendzEntities()).isTrue();
@@ -126,7 +126,7 @@ class TrendzSolutionServiceTest {
     void testRunTasksSwallowsTrendzFailures() throws ThingsboardException {
         ctx.setHasTrendzEntities(true);
         doThrow(new ThingsboardException("Run Trendz solution tasks. Unexpected error during Trendz request.", ThingsboardErrorCode.GENERAL))
-                .when(trendzClient).runTrendzSolution(SOLUTION_ID, user);
+                .when(trendzClient).runTrendzSolution(ITEM_ID, user);
 
         assertThatCode(() -> service.runTasks(ctx)).doesNotThrowAnyException();
     }

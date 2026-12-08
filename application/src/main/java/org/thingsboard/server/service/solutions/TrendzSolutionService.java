@@ -66,7 +66,7 @@ public class TrendzSolutionService {
         ctx.setHasTrendzEntities(true);
 
         TrendzSolutionInstallRequest request = new TrendzSolutionInstallRequest(
-                ctx.getSolutionId(), toTbIdMap(ctx.getRealIds()), JacksonUtil.toJsonNode(ctx.getTempDir().resolve(TEMPLATE_FILE)));
+                ctx.getItemId(), toTbIdMap(ctx.getRealIds()), JacksonUtil.toJsonNode(ctx.getTempDir().resolve(TEMPLATE_FILE)));
         TrendzSolutionInstallInfo install = trendzClient.installTrendzSolution(request, ctx.getUser());
         if (install == null || install.idMap() == null) {
             throw new ThingsboardException("Trendz returned no install result", ThingsboardErrorCode.GENERAL);
@@ -80,24 +80,24 @@ public class TrendzSolutionService {
         }
         User user = ctx.getUser();
         try {
-            trendzClient.runTrendzSolution(ctx.getSolutionId(), user);
-            log.debug("[{}][{}] Started Trendz solution {} tasks", user.getTenantId(), user.getId(), ctx.getSolutionId());
+            trendzClient.runTrendzSolution(ctx.getItemId(), user);
+            log.debug("[{}][{}] Started Trendz solution {} tasks", user.getTenantId(), user.getId(), ctx.getItemId());
         } catch (Exception e) {
-            log.warn("[{}][{}] Failed to start Trendz solution {} tasks", user.getTenantId(), user.getId(), ctx.getSolutionId(), e);
+            log.warn("[{}][{}] Failed to start Trendz solution {} tasks", user.getTenantId(), user.getId(), ctx.getItemId(), e);
         }
     }
 
     public void rollback(SolutionInstallContext ctx) {
         if (ctx.isHasTrendzEntities()) {
-            delete(ctx.getUser(), ctx.getSolutionId());
+            delete(ctx.getUser(), ctx.getItemId());
         }
     }
 
-    public void delete(User user, String solutionKey) {
+    public void delete(User user, UUID itemId) {
         try {
-            trendzClient.deleteTrendzSolution(solutionKey, user);
+            trendzClient.deleteTrendzSolution(itemId, user);
         } catch (Exception e) {
-            log.warn("[{}] Failed to delete Trendz solution content {}", user.getTenantId(), solutionKey, e);
+            log.warn("[{}] Failed to delete Trendz solution content {}", user.getTenantId(), itemId, e);
         }
     }
 

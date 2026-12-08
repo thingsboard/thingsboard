@@ -183,14 +183,14 @@ public class TrendzClient {
                 }, user, "Install Trendz solution");
     }
 
-    public void deleteTrendzSolution(String solutionKey, User user) throws ThingsboardException {
-        sendTrendzRequest(HttpMethod.DELETE, TRENDZ_SOLUTION_DELETE_URI.formatted(solutionKey), Collections.emptyMap(), null,
+    public void deleteTrendzSolution(UUID itemId, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.DELETE, TRENDZ_SOLUTION_DELETE_URI.formatted(itemId), Collections.emptyMap(), null,
                 new ParameterizedTypeReference<Void>() {
                 }, user, "Delete Trendz solution");
     }
 
-    public void runTrendzSolution(String solutionKey, User user) throws ThingsboardException {
-        sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_RUN_URI.formatted(solutionKey), Collections.emptyMap(), null,
+    public void runTrendzSolution(UUID itemId, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_RUN_URI.formatted(itemId), Collections.emptyMap(), null,
                 new ParameterizedTypeReference<Void>() {
                 }, user, "Run Trendz solution tasks");
     }
