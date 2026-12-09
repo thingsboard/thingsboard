@@ -5,6 +5,9 @@ package org.thingsboard.integration.http.chirpstack;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,10 +34,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -47,17 +53,22 @@ class ChirpStackDownlinkErrorTest {
     private static final String SERVER_URL = "http://chirpstack.test:8090";
     private static final String DEV_EUI = "0102030405060708";
     private static final String QUEUE_URL = SERVER_URL + "/api/devices/" + DEV_EUI + "/queue";
+    private static final String NOT_CONFIGURED_ERROR = "Downlink is not configured: set Application server URL and API Token.";
 
     private ChirpStackIntegration integration;
     private IntegrationContext context;
+    private TBDownlinkDataConverter downlinkConverter;
     private MockRestServiceServer server;
 
     @BeforeEach
     void setUp() throws Exception {
         integration = new ChirpStackIntegration();
         context = mock(IntegrationContext.class);
-        TBDownlinkDataConverter downlinkConverter = mock(TBDownlinkDataConverter.class);
-        integration.init(new TbIntegrationInitParams(context, integrationConfig(), null, downlinkConverter));
+        downlinkConverter = mock(TBDownlinkDataConverter.class);
+        integration.init(initParams(client -> {
+            client.put("applicationServerUrl", SERVER_URL);
+            client.put("applicationServerAPIToken", "test-token");
+        }));
 
         DownlinkData converted = DownlinkData.builder()
                 .contentType("TEXT")
@@ -99,6 +110,49 @@ class ChirpStackDownlinkErrorTest {
         assertThat(downlinkError()).isEqualTo("ChirpStack is not reachable: " + QUEUE_URL + " (ConnectException: Connection refused)");
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("missingCredentials")
+    void missingCredentialsAreReportedBeforeConverterRuns(String name, Consumer<ObjectNode> credentials) throws Exception {
+        ChirpStackIntegration notConfigured = new ChirpStackIntegration();
+        notConfigured.init(initParams(credentials));
+        server = MockRestServiceServer.bindTo((RestTemplate) ReflectionTestUtils.getField(notConfigured, "httpClient")).build();
+
+        notConfigured.onDownlinkMsg(downlink());
+
+        assertThat(downlinkError()).isEqualTo(NOT_CONFIGURED_ERROR);
+        verify(downlinkConverter, never()).convertDownLink(any(), any(), any());
+    }
+
+    static Stream<Arguments> missingCredentials() {
+        return Stream.of(
+                Arguments.of("null values", (Consumer<ObjectNode>) client -> {
+                    client.putNull("applicationServerUrl");
+                    client.putNull("applicationServerAPIToken");
+                }),
+                Arguments.of("empty values", (Consumer<ObjectNode>) client -> {
+                    client.put("applicationServerUrl", "");
+                    client.put("applicationServerAPIToken", "");
+                }),
+                Arguments.of("no keys", (Consumer<ObjectNode>) client -> {}),
+                Arguments.of("URL only", (Consumer<ObjectNode>) client -> client.put("applicationServerUrl", SERVER_URL)),
+                Arguments.of("token only", (Consumer<ObjectNode>) client -> client.put("applicationServerAPIToken", "test-token"))
+        );
+    }
+
+    @Test
+    void updateWithoutCredentialsDropsPreviousOnes() throws Exception {
+        integration.update(initParams(client -> {}));
+
+        integration.onDownlinkMsg(downlink());
+
+        assertThat(downlinkError()).isEqualTo(NOT_CONFIGURED_ERROR);
+        verify(downlinkConverter, never()).convertDownLink(any(), any(), any());
+    }
+
+    private TbIntegrationInitParams initParams(Consumer<ObjectNode> credentials) {
+        return new TbIntegrationInitParams(context, integrationConfig(credentials), null, downlinkConverter);
+    }
+
     private String downlinkError() {
         server.verify();
         ArgumentCaptor<IntegrationDebugEvent> captor = ArgumentCaptor.forClass(IntegrationDebugEvent.class);
@@ -122,12 +176,11 @@ class ChirpStackDownlinkErrorTest {
         return downlink;
     }
 
-    private static Integration integrationConfig() {
+    private static Integration integrationConfig(Consumer<ObjectNode> credentials) {
         ObjectNode root = JacksonUtil.newObjectNode();
         root.putObject("metadata");
         ObjectNode client = root.putObject("clientConfiguration");
-        client.put("applicationServerUrl", SERVER_URL);
-        client.put("applicationServerAPIToken", "test-token");
+        credentials.accept(client);
         client.put("useAPI4Plus", true);
 
         Integration integration = new Integration();

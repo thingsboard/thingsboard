@@ -60,12 +60,14 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
         super.init(params);
         JsonNode json = configuration.getConfiguration();
         JsonNode clientConfiguration = json.get("clientConfiguration");
-        if (clientConfiguration.has("applicationServerAPIToken")) {
-            applicationServerUrl = clientConfiguration.get("applicationServerUrl").asText();
-            applicationServerAPIToken = clientConfiguration.get("applicationServerAPIToken").asText();
-            useAPI4Plus = clientConfiguration.has("useAPI4Plus") && clientConfiguration.get("useAPI4Plus").asBoolean();
-        }
-        devicesUrl = applicationServerUrl + DEVICES_ENDPOINT;
+        applicationServerUrl = getText(clientConfiguration, "applicationServerUrl");
+        applicationServerAPIToken = getText(clientConfiguration, "applicationServerAPIToken");
+        useAPI4Plus = clientConfiguration.has("useAPI4Plus") && clientConfiguration.get("useAPI4Plus").asBoolean();
+        devicesUrl = StringUtils.isNotBlank(applicationServerUrl) ? applicationServerUrl + DEVICES_ENDPOINT : null;
+    }
+
+    private static String getText(JsonNode node, String field) {
+        return node.hasNonNull(field) ? node.get(field).asText() : "";
     }
 
     private HttpEntity<JsonNode> createRequest(JsonNode deviceInfo) {
@@ -99,16 +101,16 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
     @Override
     public void onDownlinkMsg(IntegrationDownlinkMsg downlink) {
         TbMsg msg = downlink.getTbMsg();
-        if (StringUtils.isEmpty(this.applicationServerAPIToken)) {
-            Exception e = new RuntimeException("Cannot send downlink because of Application Server API Token was not set.");
-            log.warn("Failed to process downLink message", e);
-            reportDownlinkError(context, msg, "ERROR", e);
+        logDownlink(context, "Downlink: " + msg.getType(), msg);
+        if (downlinkConverter == null) {
             return;
         }
-        logDownlink(context, "Downlink: " + msg.getType(), msg);
-        if (downlinkConverter != null) {
-            processDownLinkMsg(context, msg);
+        if (StringUtils.isBlank(applicationServerUrl) || StringUtils.isBlank(applicationServerAPIToken)) {
+            reportDownlinkError(context, msg, "ERROR", new ThingsboardException(
+                    "Downlink is not configured: set Application server URL and API Token.", ThingsboardErrorCode.BAD_REQUEST_PARAMS));
+            return;
         }
+        processDownLinkMsg(context, msg);
     }
 
     private void processDownLinkMsg(IntegrationContext context, TbMsg msg) {
