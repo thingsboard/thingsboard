@@ -1,19 +1,26 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Directive, ElementRef, HostListener, inject, Input, OnDestroy, OnInit, Renderer2, TemplateRef } from '@angular/core';
+import { Directive, ElementRef, inject, input, OnDestroy, OnInit, Renderer2, TemplateRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { TbPopoverDirective } from '@shared/components/popover.component';
 
 const SHOW_DELAY = 0.35;
 const HIDE_DELAY = 0.08;
 const TIP_ID = 'tb-ai-tip';
-const TAP_TIP_MS = 5000;
 
 const openTip: { current: AiTipDirective | null } = {current: null};
 
 @Directive({
   selector: '[tbAiTip]',
-  standalone: false
+  standalone: false,
+  host: {
+    '(pointerenter)': 'onPointerEnter($event)',
+    '(mouseenter)': 'onMouseEnter($event)',
+    '(focus)': 'onFocus()',
+    '(blur)': 'onBlur()',
+    '(pointerdown)': 'onPointerDown($event)',
+    '(click)': 'onClick()'
+  }
 })
 export class AiTipDirective implements OnInit, OnDestroy {
 
@@ -21,22 +28,21 @@ export class AiTipDirective implements OnInit, OnDestroy {
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private renderer = inject(Renderer2);
 
-  @Input('tbAiTip') template: TemplateRef<void>;
+  readonly template = input<TemplateRef<void>>(undefined, {alias: 'tbAiTip'});
 
-  @Input() tbAiTipTap = false;
+  readonly tbAiTipTap = input(false);
 
   private pointerType: string;
   private visibleSubscription: Subscription;
   private unlistenKeydown: () => void;
   private unlistenOutside: () => void;
-  private tapTimer: ReturnType<typeof setTimeout> | undefined;
 
   private get trigger(): HTMLElement {
     return this.elementRef.nativeElement;
   }
 
   ngOnInit(): void {
-    this.popover.content = this.template;
+    this.popover.content = this.template();
     this.popover.trigger = 'hover';
     this.popover.placement = ['top', 'topRight', 'topLeft', 'bottom', 'bottomRight', 'bottomLeft'];
     this.popover.showCloseButton = false;
@@ -51,7 +57,6 @@ export class AiTipDirective implements OnInit, OnDestroy {
     this.onHidden();
   }
 
-  @HostListener('pointerenter', ['$event'])
   onPointerEnter(event: PointerEvent): void {
     this.pointerType = event.pointerType;
     const other = openTip.current !== this ? openTip.current : null;
@@ -59,33 +64,28 @@ export class AiTipDirective implements OnInit, OnDestroy {
     other?.popover.hide();
   }
 
-  @HostListener('mouseenter', ['$event'])
   onMouseEnter(event: MouseEvent): void {
     if (this.pointerType === 'touch') {
       event.stopImmediatePropagation();
     }
   }
 
-  @HostListener('focus')
   onFocus(): void {
     if (this.trigger.matches(':focus-visible')) {
       this.popover.show();
     }
   }
 
-  @HostListener('blur')
   onBlur(): void {
     this.popover.hide();
   }
 
-  @HostListener('pointerdown', ['$event'])
   onPointerDown(event: PointerEvent): void {
     this.pointerType = event.pointerType;
   }
 
-  @HostListener('click')
   onClick(): void {
-    if (this.tbAiTipTap && this.pointerType === 'touch') {
+    if (this.tbAiTipTap() && this.pointerType === 'touch') {
       if (openTip.current === this) {
         this.popover.hide();
       } else {
@@ -100,8 +100,6 @@ export class AiTipDirective implements OnInit, OnDestroy {
 
   private armTapClose(): void {
     this.unlistenOutside?.();
-    clearTimeout(this.tapTimer);
-    this.tapTimer = setTimeout(() => this.popover.hide(), TAP_TIP_MS);
     setTimeout(() => {
       this.unlistenOutside = this.renderer.listen('document', 'pointerdown', (event: PointerEvent) => {
         if (!this.trigger.contains(event.target as Node)) {
@@ -139,7 +137,6 @@ export class AiTipDirective implements OnInit, OnDestroy {
     }
     this.unlistenOutside?.();
     this.unlistenOutside = null;
-    clearTimeout(this.tapTimer);
     this.unlistenKeydown?.();
     this.unlistenKeydown = null;
     this.trigger.removeAttribute('aria-describedby');

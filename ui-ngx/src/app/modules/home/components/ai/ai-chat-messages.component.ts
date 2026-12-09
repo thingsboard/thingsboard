@@ -87,6 +87,8 @@ interface AiDockRow {
   canTest?: boolean;
 }
 
+const INTENT_EVENTS = ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'pointerdown'];
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-chat-messages',
@@ -1146,8 +1148,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       return;
     }
     this.unwatchIntent();
-    ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'pointerdown'].forEach(type =>
-      scroller.addEventListener(type, this.markUserInput, {passive: true}));
+    INTENT_EVENTS.forEach(type => scroller.addEventListener(type, this.markUserInput, {passive: true}));
     scroller.addEventListener('scroll', this.trackIntent, {passive: true});
     this.intentScroller = scroller;
   }
@@ -1157,8 +1158,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     if (!scroller) {
       return;
     }
-    ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'pointerdown'].forEach(type =>
-      scroller.removeEventListener(type, this.markUserInput));
+    INTENT_EVENTS.forEach(type => scroller.removeEventListener(type, this.markUserInput));
     scroller.removeEventListener('scroll', this.trackIntent);
     this.intentScroller = undefined;
   }
@@ -1225,8 +1225,14 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   private followTurnEnd(): void {
     const scroller = this.scroller;
+    const answers = this.elementRef.nativeElement.querySelectorAll('.ai');
+    const answer = answers[answers.length - 1] as HTMLElement | undefined;
     this.pinToBottom(() => {
-      const target = scroller.scrollHeight - scroller.clientHeight;
+      let target = scroller.scrollHeight - scroller.clientHeight;
+      if (answer?.isConnected) {
+        const top = answer.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8;
+        target = Math.min(target, top);
+      }
       if (target > scroller.scrollTop) {
         scroller.scrollTop = target;
       }

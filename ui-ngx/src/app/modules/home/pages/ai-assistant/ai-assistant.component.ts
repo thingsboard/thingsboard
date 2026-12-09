@@ -329,7 +329,14 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
           clearInterval(this.serviceRetry);
           this.serviceDown.set(false);
         },
-        error: () => this.probing = false
+        error: probeError => {
+          this.probing = false;
+          if (!aiServiceUnreachable(probeError)) {
+            clearInterval(this.serviceRetry);
+            this.serviceDown.set(false);
+            this.showErrorMessage(probeError);
+          }
+        }
       });
     }, AiAssistantComponent.SERVICE_RETRY_MS);
   }

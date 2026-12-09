@@ -13,13 +13,16 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 @TbCoreComponent
 class TbAiConfiguration {
 
+    @Value("${ai.base_url:https://ai.thingsboard.cloud}")
+    private String baseUrl;
+
     @Bean
-    TbAiChannelClient tbAiChannelClient(@Value("${ai.base_url:https://ai.thingsboard.cloud}") String baseUrl) {
+    TbAiChannelClient tbAiChannelClient() {
         return new TbAiChannelClient(baseUrl);
     }
 
     @Bean
-    TbAiDictationClient tbAiDictationClient(@Value("${ai.base_url:https://ai.thingsboard.cloud}") String baseUrl) {
+    TbAiDictationClient tbAiDictationClient() {
         return new TbAiDictationClient(baseUrl);
     }
 

@@ -139,6 +139,7 @@
   --ai-link-strong: var(--ai-teal-900);
   --ai-focus-shadow: color-mix(in srgb, var(--ai-teal-500) 12%, transparent);
   --ai-dark: #24323b;
+  --ai-dark-tip: #424242;
   --ai-on-dark: #e6ebee;
   --ai-dark-accent: #8fe3d3;
   --ai-dark-accent-hover: #a6ecdf;
@@ -478,8 +479,8 @@
 }
 
 .mat-mdc-tooltip.tb-ai-tip {
-  --mdc-plain-tooltip-container-color: #424242;
-  --mat-tooltip-container-color: #424242;
+  --mdc-plain-tooltip-container-color: var(--ai-dark-tip);
+  --mat-tooltip-container-color: var(--ai-dark-tip);
   opacity: 0;
   transform: scale(1) !important;
 
@@ -520,7 +521,7 @@
 .tb-popover.tb-ai-tip {
   .tb-popover-inner {
     border-radius: 8px;
-    background-color: #424242;
+    background-color: var(--ai-dark-tip);
     box-shadow: 0 6px 20px rgba(16, 24, 40, 0.22);
   }
 
@@ -530,14 +531,14 @@
   }
 
   &[class*='tb-popover-placement-top'] > .tb-popover-content > .tb-popover-arrow {
-    border-right-color: #424242;
-    border-bottom-color: #424242;
+    border-right-color: var(--ai-dark-tip);
+    border-bottom-color: var(--ai-dark-tip);
     box-shadow: none;
   }
 
   &[class*='tb-popover-placement-bottom'] > .tb-popover-content > .tb-popover-arrow {
-    border-top-color: #424242;
-    border-left-color: #424242;
+    border-top-color: var(--ai-dark-tip);
+    border-left-color: var(--ai-dark-tip);
     box-shadow: none;
   }
 
@@ -7906,7 +7907,7 @@ tb-ai-action-line .k-stage-ring {
 }
 
 .mat-mdc-menu-panel.tb-ai-mic-menu {
-  --tb-ai-mic-menu-bg: #424242;
+  --tb-ai-mic-menu-bg: var(--ai-dark-tip);
   --tb-ai-mic-menu-ink: #ffffff;
   min-width: 200px;
   max-width: 260px;
@@ -7931,11 +7932,7 @@ tb-ai-action-line .k-stage-ring {
 
     .mat-icon {
       flex: none;
-      width: 18px;
-      height: 18px;
       font-family: 'Material Icons Round';
-      font-size: 18px;
-      line-height: 18px;
       color: color-mix(in srgb, var(--tb-ai-mic-menu-ink) 62%, transparent);
     }
   }
@@ -7981,12 +7978,8 @@ tb-ai-action-line .k-stage-ring {
 
     .mat-icon.mic-check {
       flex: none;
-      width: 18px;
-      height: 18px;
       margin-right: 8px;
       font-family: 'Material Icons Round';
-      font-size: 18px;
-      line-height: 18px;
       color: var(--ai-dark-accent);
     }
   }

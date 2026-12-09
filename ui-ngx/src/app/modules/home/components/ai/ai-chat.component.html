@@ -176,6 +176,7 @@
       </div>
     }
     <tb-ai-prompt-input
+      [toastTarget]="toastTarget()"
       [blocked]="notice()?.kind === 'block' || !!creditsOut()"
       [docked]="docked()"
       [placeholder]="placeholder()"

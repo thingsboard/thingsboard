@@ -6,13 +6,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.stereotype.Service;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
-import org.thingsboard.ai.common.client.TbAiHeaders;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
 import org.thingsboard.ai.common.dictation.DictationConnection;
 import org.thingsboard.ai.common.dictation.DictationInfo;
@@ -30,6 +28,7 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableException;
 import org.thingsboard.server.service.ai.transport.TbAiOperation;
+import org.thingsboard.server.service.ai.transport.TbAiHandshakeTokenProvider;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
 import org.thingsboard.server.service.install.ProjectInfo;
@@ -40,7 +39,6 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -146,23 +144,8 @@ class DefaultTbAiService implements TbAiService {
     public Mono<DictationConnection> openDictation(SecurityUser user, String acceptLanguage, DictationListener listener) {
         checkEnabled();
         checkApiUsage(user);
-        TbAiClient.TokenProvider delegate = createCheckedTokenProvider(user);
-        TbAiClient.TokenProvider handshake = new TbAiClient.TokenProvider() {
-            @Override
-            public String getToken() {
-                return delegate.getToken();
-            }
-
-            @Override
-            public Map<String, String> getAdditionalInfo() {
-                var headers = new HashMap<>(delegate.getAdditionalInfo());
-                headers.put(TbAiHeaders.TB_VERSION, projectInfo.getProjectVersion());
-                if (StringUtils.isNotBlank(acceptLanguage)) {
-                    headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
-                }
-                return headers;
-            }
-        };
+        TbAiClient.TokenProvider handshake = new TbAiHandshakeTokenProvider(createCheckedTokenProvider(user), null,
+                projectInfo.getProjectVersion(), acceptLanguage);
         return dictationClient.connect(handshake, new DictationListener() {
             @Override
             public void onText(String text) {

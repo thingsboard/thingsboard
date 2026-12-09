@@ -1,14 +1,12 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { AiDictationService } from '@core/services/ai-dictation.service';
+import { AI_DICTATION_MOD as MOD, AiDictationService } from '@core/services/ai-dictation.service';
 
 interface ShortcutRow {
   label: string;
   keys: string[][];
 }
-
-const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
 @Component({
   selector: 'tb-ai-shortcuts-dialog',

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 
-export type AiDictationFailure = 'not-allowed' | 'audio-capture' | 'busy' | 'network' | 'no-credits' | 'disabled' | 'dismissed' | 'error';
+export type AiDictationFailure = 'not-allowed' | 'audio-capture' | 'busy' | 'network' | 'no-credits' | 'unauthorized' | 'disabled'
+  | 'dismissed' | 'error';
 
 export interface AiDictationHandlers {
   ready(): void;
@@ -17,7 +18,7 @@ export interface AiDictationLevels {
 
 export interface AiDictationOptions {
   url: string;
-  token: string;
+  token: () => Promise<string>;
   language: string;
   deviceId?: string | null;
 }
@@ -25,6 +26,13 @@ export interface AiDictationOptions {
 const SAMPLE_RATE = 16000;
 const CHUNK_SAMPLES = SAMPLE_RATE / 10;
 const STOP_WAIT_MS = 6000;
+
+const SERVER_FAILURES: Record<string, AiDictationFailure> = {
+  NO_CREDITS: 'no-credits',
+  DISABLED: 'disabled',
+  UNAVAILABLE: 'network',
+  UNAUTHORIZED: 'unauthorized'
+};
 
 const WORKLET = `
 class TbPcmCapture extends AudioWorkletProcessor {
@@ -136,16 +144,65 @@ export class AiDictationMeter {
 
 }
 
+export const aiFollower = () => {
+  let value = 0;
+  let at = 0;
+  return (x: number): number => {
+    const now = performance.now();
+    const k = 1 - Math.pow(1 - (x > value ? 0.5 : 0.12), Math.min(6, at ? (now - at) / 16.7 : 1));
+    at = now;
+    value += (x - value) * k;
+    return value;
+  };
+};
+
+export class AiMicInput {
+
+  readonly label: string;
+
+  private constructor(readonly context: AudioContext, readonly source: MediaStreamAudioSourceNode,
+                      private stream: MediaStream, private meter: AiDictationMeter) {
+    this.label = stream.getAudioTracks()[0]?.label ?? '';
+  }
+
+  static async open(deviceId?: string | null, context?: AudioContext | null): Promise<AiMicInput> {
+    const stream = await navigator.mediaDevices.getUserMedia(aiMicConstraints(deviceId));
+    try {
+      const audio = context ?? new AudioContext();
+      const source = audio.createMediaStreamSource(stream);
+      const input = new AiMicInput(audio, source, stream, new AiDictationMeter(audio, source));
+      if (audio.state === 'suspended') {
+        await audio.resume();
+      }
+      return input;
+    } catch (error) {
+      stream.getTracks().forEach(track => track.stop());
+      throw error;
+    }
+  }
+
+  levels(): AiDictationLevels {
+    return this.meter.read();
+  }
+
+  close(): void {
+    this.stream.getTracks().forEach(track => track.stop());
+    this.context.close().catch(() => {});
+  }
+
+}
+
 export class AiDictationRun {
 
   private socket: WebSocket | null = null;
-  private stream: MediaStream | null = null;
+  private input: AiMicInput | null = null;
   private context: AudioContext | null = null;
   private worklet: AudioWorkletNode | null = null;
-  private meter: AiDictationMeter | null = null;
   private queued: ArrayBuffer[] = [];
+  private pending: string[] = [];
   private micOpen = false;
   private serverReady = false;
+  private authed = false;
   private announced = false;
   private stopping = false;
   private over = false;
@@ -173,7 +230,7 @@ export class AiDictationRun {
   }
 
   levels(): AiDictationLevels | null {
-    return this.meter?.read() ?? null;
+    return this.input?.levels() ?? null;
   }
 
   get heardAnything(): boolean {
@@ -195,16 +252,10 @@ export class AiDictationRun {
   }
 
   abort(): void {
-    if (this.over) {
-      return;
+    if (!this.over && this.authed && this.socket?.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify({type: 'cancel'}));
     }
-    this.over = true;
-    clearTimeout(this.stopTimer);
-    this.releaseMic();
-    if (this.socketOpen()) {
-      this.sendText({type: 'cancel'});
-    }
-    this.closeSocket();
+    this.teardown();
   }
 
   private openSocket(): void {
@@ -217,15 +268,20 @@ export class AiDictationRun {
     }
     socket.binaryType = 'arraybuffer';
     this.socket = socket;
-    socket.onopen = () => {
-      if (this.over) {
+    const token = this.options.token();
+    token.catch(() => this.fail('unauthorized'));
+    socket.onopen = () => token.then(value => {
+      if (this.over || this.socket !== socket) {
         return;
       }
-      socket.send(JSON.stringify({type: 'auth', token: this.options.token}));
+      socket.send(JSON.stringify({type: 'auth', token: value}));
       socket.send(JSON.stringify({type: 'start', language: this.options.language}));
+      this.authed = true;
       this.queued.forEach(chunk => socket.send(chunk));
       this.queued = [];
-    };
+      this.pending.forEach(message => socket.send(message));
+      this.pending = [];
+    }, () => undefined);
     socket.onmessage = event => this.onEvent(event.data);
     socket.onerror = () => this.fail('network');
     socket.onclose = () => {
@@ -244,36 +300,30 @@ export class AiDictationRun {
       this.fail('audio-capture');
       return;
     }
-    let stream: MediaStream;
+    let input: AiMicInput;
     try {
-      stream = await navigator.mediaDevices.getUserMedia(aiMicConstraints(this.options.deviceId));
+      input = await AiMicInput.open(this.options.deviceId, this.context);
     } catch (error) {
       this.fail(aiMicFailure(error));
       return;
     }
     if (this.over || this.stopping) {
-      stream.getTracks().forEach(track => track.stop());
+      input.close();
       return;
     }
-    this.stream = stream;
-    this.deviceLabel = stream.getAudioTracks()[0]?.label ?? '';
+    this.input = input;
+    this.context = input.context;
+    this.deviceLabel = input.label;
     try {
-      const context = this.context ?? new AudioContext();
-      this.context = context;
-      await context.audioWorklet.addModule(workletModule());
+      await input.context.audioWorklet.addModule(workletModule());
       if (this.over || this.stopping) {
         this.releaseMic();
         return;
       }
-      const source = context.createMediaStreamSource(stream);
-      const worklet = new AudioWorkletNode(context, 'tb-pcm-capture', {numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1});
+      const worklet = new AudioWorkletNode(input.context, 'tb-pcm-capture', {numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1});
       worklet.port.onmessage = event => this.onChunk(event.data as ArrayBuffer);
-      source.connect(worklet);
+      input.source.connect(worklet);
       this.worklet = worklet;
-      this.meter = new AiDictationMeter(context, source);
-      if (context.state === 'suspended') {
-        await context.resume();
-      }
     } catch {
       this.fail('error');
       return;
@@ -286,7 +336,7 @@ export class AiDictationRun {
     if (this.over || this.stopping) {
       return;
     }
-    if (this.socket?.readyState === WebSocket.OPEN) {
+    if (this.authed && this.socket?.readyState === WebSocket.OPEN) {
       this.socket.send(chunk);
     } else if (this.queued.length < 50) {
       this.queued.push(chunk);
@@ -317,8 +367,7 @@ export class AiDictationRun {
         this.finish(event.reason ?? 'stopped');
         break;
       case 'error':
-        this.fail(event.code === 'NO_CREDITS' ? 'no-credits' : event.code === 'DISABLED' ? 'disabled'
-          : event.code === 'UNAVAILABLE' ? 'network' : 'error', event.message);
+        this.fail(SERVER_FAILURES[event.code] ?? 'error', event.message);
         break;
     }
   }
@@ -331,29 +380,28 @@ export class AiDictationRun {
   }
 
   private finish(reason: string): void {
-    if (this.over) {
-      return;
+    if (this.teardown()) {
+      this.handlers.ended(reason);
     }
-    this.over = true;
-    clearTimeout(this.stopTimer);
-    this.releaseMic();
-    this.closeSocket();
-    this.handlers.ended(reason);
   }
 
   private fail(failure: AiDictationFailure, message?: string): void {
-    if (this.over) {
-      return;
-    }
     if (this.stopping && failure === 'network') {
       this.finish('stopped');
-      return;
+    } else if (this.teardown()) {
+      this.handlers.failed(failure, message);
+    }
+  }
+
+  private teardown(): boolean {
+    if (this.over) {
+      return false;
     }
     this.over = true;
     clearTimeout(this.stopTimer);
     this.releaseMic();
     this.closeSocket();
-    this.handlers.failed(failure, message);
+    return true;
   }
 
   private releaseMic(): void {
@@ -361,9 +409,8 @@ export class AiDictationRun {
     this.worklet?.port.close();
     this.worklet?.disconnect();
     this.worklet = null;
-    this.meter = null;
-    this.stream?.getTracks().forEach(track => track.stop());
-    this.stream = null;
+    this.input?.close();
+    this.input = null;
     this.context?.close().catch(() => {});
     this.context = null;
     this.queued = [];
@@ -374,10 +421,10 @@ export class AiDictationRun {
   }
 
   private sendText(message: object): void {
-    if (this.socket?.readyState === WebSocket.OPEN) {
+    if (this.authed && this.socket?.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify(message));
-    } else if (this.socket?.readyState === WebSocket.CONNECTING) {
-      this.socket.addEventListener('open', () => this.socket?.send(JSON.stringify(message)), {once: true});
+    } else if (this.socketOpen()) {
+      this.pending.push(JSON.stringify(message));
     }
   }
 

@@ -750,16 +750,16 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 }
 
 
-.tb-ai-composer.has-mic {
-  container-type: inline-size;
-  --mic-wash: var(--ai-teal-50, rgba(0, 105, 92, 0.06));
+$mic-ease: cubic-bezier(.2, 0, 0, 1);
+$mic-ease-in: cubic-bezier(.3, 0, .8, .15);
 
+.tb-ai-composer.has-mic {
   .composer-row {
     isolation: isolate;
   }
 
   textarea {
-    padding-right: 112px;
+    padding-right: 118px;
   }
 
   .composer-send-slot {
@@ -785,7 +785,6 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     background: none;
     color: var(--tb-ink-54);
     cursor: pointer;
-    transition: background-color .12s ease, color .12s ease;
 
     &:hover, &[aria-describedby], &[aria-expanded="true"] {
       background: var(--tb-line-soft);
@@ -825,7 +824,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
     .mic-glyph {
       position: relative;
-      transition: opacity .18s cubic-bezier(.2, 0, 0, 1) .08s, scale .18s cubic-bezier(.2, 0, 0, 1) .08s;
+      transition: opacity .18s $mic-ease .08s, scale .18s $mic-ease .08s;
     }
 
     .mic-done {
@@ -865,7 +864,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
       }
 
       &:focus-visible {
-        outline: 0;
+        outline: 2px solid transparent;
 
         &::before {
           box-shadow: inset 0 0 0 2px var(--ai-focus);
@@ -884,47 +883,24 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
         polyline {
           stroke-dashoffset: 0;
-          transition: stroke-dashoffset .45s cubic-bezier(.2, 0, 0, 1) .16s;
+          transition: stroke-dashoffset .45s $mic-ease .16s;
         }
       }
-    }
-
-    &.off {
-      color: var(--tb-ink-38);
     }
   }
 
   .composer-mic-pick {
-    width: 18px;
+    width: 24px;
     height: 32px;
     margin-left: -2px;
     border-radius: 6px;
-    color: var(--tb-ink-38);
-    transition: background-color .12s ease, color .12s ease, opacity .2s cubic-bezier(.2, 0, 0, 1) .1s;
+    transition: background-color .12s ease, color .12s ease, opacity .2s $mic-ease .1s;
   }
 
   .composer-mic-anchor {
     position: absolute;
     inset: 0 -2px 0 0;
     pointer-events: none;
-  }
-
-  &.listening {
-    .composer-mic-pick {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity .12s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .12s;
-    }
-
-    .composer-mic {
-      translate: 10px 0;
-    }
-
-    .composer-stop::after {
-      animation: none;
-      opacity: .35;
-    }
   }
 
   .composer-chevron {
@@ -939,7 +915,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     &::before {
       opacity: 1;
       scale: 1;
-      transition: color .18s ease, opacity .24s cubic-bezier(.2, 0, 0, 1) .1s, scale .24s cubic-bezier(.2, 0, 0, 1) .1s;
+      transition: color .18s ease, opacity .24s $mic-ease .1s, scale .24s $mic-ease .1s;
     }
 
     .eq-cell {
@@ -949,7 +925,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
       gap: 2px;
       opacity: 0;
       scale: .4;
-      transition: opacity .16s cubic-bezier(.3, 0, .8, .15), scale .16s cubic-bezier(.3, 0, .8, .15);
+      transition: opacity .16s $mic-ease-in, scale .16s $mic-ease-in;
 
       i {
         border-radius: 50%;
@@ -963,37 +939,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     }
   }
 
-  &.listening {
-    .composer-chevron {
-      color: var(--tb-ink-38);
-
-      &::before {
-        opacity: 0;
-        scale: .4;
-        transition: color .18s ease, opacity .16s cubic-bezier(.3, 0, .8, .15), scale .16s cubic-bezier(.3, 0, .8, .15);
-      }
-
-      .eq-cell {
-        opacity: 1;
-        scale: 1;
-        transition: opacity .24s cubic-bezier(.2, 0, 0, 1) .1s, scale .24s cubic-bezier(.2, 0, 0, 1) .1s;
-      }
-    }
-
-    &.mic-heard[data-mic="on"] .composer-chevron {
-      color: var(--ai-focus);
-    }
-  }
-
   .composer-field:focus-within .composer-chevron {
-    color: var(--ai-focus);
-  }
-
-  &.listening .composer-field:focus-within .composer-chevron {
-    color: var(--tb-ink-38);
-  }
-
-  &.listening.mic-heard[data-mic="on"] .composer-field:focus-within .composer-chevron {
     color: var(--ai-focus);
   }
 
@@ -1033,12 +979,8 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
       mix-blend-mode: multiply;
       scale: 0 1;
       opacity: 0;
-      transition: scale .24s cubic-bezier(.3, 0, .8, .15) .24s, opacity .24s cubic-bezier(.3, 0, .8, .15) .24s;
+      transition: scale .24s $mic-ease-in .24s, opacity .24s $mic-ease-in .24s;
     }
-  }
-
-  &.docked .composer-listen {
-    --listen-h: 52px;
   }
 
   .composer-bloom {
@@ -1048,7 +990,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     opacity: 0;
     translate: 0 70%;
     scale: 1 .75;
-    transition: opacity .45s cubic-bezier(.3, 0, .8, .15), translate .45s cubic-bezier(.2, 0, 0, 1), scale .1s linear;
+    transition: opacity .45s $mic-ease-in, translate .45s $mic-ease, scale .1s linear;
 
     i {
       opacity: calc(.75 + var(--lvl, 0) * .25);
@@ -1056,7 +998,58 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     }
   }
 
+  &[data-mic="on"] .composer-bloom {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1 calc(.75 + var(--lvl, 0) * .4);
+    transition: opacity .45s $mic-ease .1s, translate .45s $mic-ease .1s, scale .1s linear;
+  }
+
+  .composer-foot {
+    transition: border-top-color .24s linear .24s;
+  }
+
   &.listening {
+    .composer-mic-pick {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .12s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .12s;
+    }
+
+    .composer-mic {
+      translate: 10px 0;
+    }
+
+    .composer-stop::after {
+      animation: none;
+      opacity: .35;
+    }
+
+    .composer-chevron, .composer-field:focus-within .composer-chevron {
+      color: var(--tb-ink-38);
+    }
+
+    .composer-chevron {
+      &::before {
+        opacity: 0;
+        scale: .4;
+        transition: color .18s ease, opacity .16s $mic-ease-in, scale .16s $mic-ease-in;
+      }
+
+      .eq-cell {
+        opacity: 1;
+        scale: 1;
+        transition: opacity .24s $mic-ease .1s, scale .24s $mic-ease .1s;
+      }
+    }
+
+    &.mic-heard[data-mic="on"] {
+      .composer-chevron, .composer-field:focus-within .composer-chevron {
+        color: var(--ai-focus);
+      }
+    }
+
     .composer-listen {
       visibility: visible;
       transition: none;
@@ -1068,25 +1061,14 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
       b {
         scale: 1 1;
         opacity: 1;
-        transition: scale .24s cubic-bezier(.2, 0, 0, 1), opacity .1s linear;
+        transition: scale .24s $mic-ease, opacity .1s linear;
       }
     }
-  }
 
-  &[data-mic="on"] .composer-bloom {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1 calc(.75 + var(--lvl, 0) * .4);
-    transition: opacity .45s cubic-bezier(.2, 0, 0, 1) .1s, translate .45s cubic-bezier(.2, 0, 0, 1) .1s, scale .1s linear;
-  }
-
-  .composer-foot {
-    transition: border-top-color .24s linear .24s;
-  }
-
-  &.listening .composer-foot {
-    border-top-color: transparent;
-    transition: border-top-color .24s linear;
+    .composer-foot {
+      border-top-color: transparent;
+      transition: border-top-color .24s linear;
+    }
   }
 
   .composer-said {
@@ -1103,7 +1085,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
     ::ng-deep i {
       font-style: normal;
-      animation: composer-said-in .45s cubic-bezier(.2, 0, 0, 1) both;
+      animation: composer-said-in .45s $mic-ease both;
     }
   }
 
@@ -1118,48 +1100,29 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .composer-listen i {
+    .composer-listen i, .composer-said ::ng-deep i {
       animation: none;
     }
 
-    .composer-chevron::before, .composer-chevron .eq-cell, .composer-listen b, .composer-bloom, .composer-bloom i, .composer-foot {
+    .composer-mic, .composer-mic .mic-glyph, .composer-mic-pick, .composer-chevron::before, .composer-chevron .eq-cell,
+    .composer-listen b, .composer-bloom, .composer-bloom i, .composer-foot, .composer-mic.on .mic-done polyline {
       transition: none;
-    }
-
-    .composer-mic.on .mic-done polyline {
-      transition: none;
-    }
-  }
-
-  @container (max-width: 479px) {
-    &:not(.docked) {
-      textarea {
-        padding-right: 94px;
-      }
-
-      .composer-mic-pick {
-        display: none;
-      }
-
-      .composer-mic::before {
-        margin: 0;
-        border-radius: inherit;
-      }
-
-      &.listening .composer-mic {
-        translate: none;
-      }
     }
   }
 
   &.docked {
     textarea {
       min-height: 64px;
-      padding-right: 44px;
+      padding-right: 70px;
+    }
+
+    .composer-listen {
+      --listen-h: 52px;
     }
 
     .composer-send-slot {
       flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
     }
 
@@ -1174,9 +1137,10 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     }
 
     .composer-mic-pick {
-      display: none;
+      order: -1;
+      height: 28px;
+      margin: 0 2px 0 0;
     }
-
 
     &.listening .composer-mic {
       translate: none;
@@ -1216,6 +1180,10 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
   }
 }
 
+$fade-top: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+$fade-bottom: linear-gradient(to bottom, transparent, #000 18px);
+$fade-both: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+
 .tb-ai-composer {
   --composer-row-y: 8px;
 
@@ -1223,19 +1191,19 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
     --composer-row-y: 6px;
   }
 
-  &.scrolls[data-at="top"] textarea {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+  &.scrolls[data-at="top"] :is(textarea, .composer-said) {
+    -webkit-mask-image: $fade-top;
+    mask-image: $fade-top;
   }
 
-  &.scrolls[data-at="bottom"] textarea {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px);
-    mask-image: linear-gradient(to bottom, transparent, #000 18px);
+  &.scrolls[data-at="bottom"] :is(textarea, .composer-said) {
+    -webkit-mask-image: $fade-bottom;
+    mask-image: $fade-bottom;
   }
 
-  &.scrolls[data-at="mid"] textarea {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  &.scrolls[data-at="mid"] :is(textarea, .composer-said) {
+    -webkit-mask-image: $fade-both;
+    mask-image: $fade-both;
   }
 
   &.has-mic.scrolls[data-mic="on"] {
@@ -1245,14 +1213,14 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
       margin-bottom: calc(2px - var(--composer-row-y));
     }
 
-    &[data-at="top"] textarea {
+    &[data-at="top"] :is(textarea, .composer-said) {
       -webkit-mask-image: none;
       mask-image: none;
     }
 
-    &[data-at="mid"] textarea {
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18px);
-      mask-image: linear-gradient(to bottom, transparent, #000 18px);
+    &[data-at="mid"] :is(textarea, .composer-said) {
+      -webkit-mask-image: $fade-bottom;
+      mask-image: $fade-bottom;
     }
   }
 }

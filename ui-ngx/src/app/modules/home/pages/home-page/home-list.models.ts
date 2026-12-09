@@ -3,6 +3,7 @@
 import { TranslateService } from '@ngx-translate/core';
 import { MINUTE } from '@shared/models/time/time.models';
 import { NotificationMessage } from '@core/notification/notification.models';
+import { aiToast } from '@home/components/ai/ai-toast.models';
 
 export const HOME_LIST_PREVIEW = 5;
 export const HOME_LIST_SLACK = 2;
@@ -40,15 +41,8 @@ export const homeAgo = (translate: TranslateService, ms: number): string => agoT
 
 export const homeElapsed = (translate: TranslateService, ms: number): string => agoText(translate, ms, 'home.elapsed');
 
-const HOME_TOAST_MS = 4000;
 const HOME_UNDO_MS = 6000;
 
-export const homeToast = (message: string, undo?: {label: string; action: () => void}): NotificationMessage => ({
-  message,
-  type: 'info',
-  duration: undo ? HOME_UNDO_MS : HOME_TOAST_MS,
-  horizontalPosition: 'right',
-  verticalPosition: 'bottom',
-  panelClass: 'tb-dark-toast',
-  ...(undo ? {actionLabel: undo.label, onAction: undo.action} : {})
-});
+export const homeToast = (message: string, undo?: {label: string; action: () => void}): NotificationMessage => undo
+  ? {...aiToast(message, 'info', undefined, {label: undo.label, run: undo.action}), duration: HOME_UNDO_MS}
+  : aiToast(message, 'info');

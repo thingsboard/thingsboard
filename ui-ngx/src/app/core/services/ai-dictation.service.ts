@@ -4,7 +4,7 @@ import { inject, Injectable, NgZone, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, take, tap } from 'rxjs/operators';
 import { defaultHttpOptions } from '@core/http/http-utils';
 import { AuthService } from '@core/auth/auth.service';
@@ -27,6 +27,8 @@ export interface AiDictationHandle {
 
 export const AI_DICTATION_MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
+const OFF_RECHECK_MS = 60000;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -36,27 +38,28 @@ export class AiDictationService {
   private zone = inject(NgZone);
   private dialog = inject(MatDialog);
   private translate = inject(TranslateService);
+  private auth = inject(AuthService);
 
   readonly enabled = signal(false);
 
   private info$: Observable<AiDictationInfo> | null = null;
+  private offSince = 0;
   private composers = new Set<AiDictationComposer>();
   private active: AiDictationHandle | null = null;
   private listening = false;
 
   getInfo(): Observable<AiDictationInfo> {
+    if (this.info$ && this.offSince && Date.now() - this.offSince > OFF_RECHECK_MS) {
+      this.info$ = null;
+    }
     if (!this.info$) {
+      this.offSince = 0;
       this.info$ = this.http.get<AiDictationInfo>('/api/ai/dictation/config', defaultHttpOptions(true, true)).pipe(
         map(info => ({enabled: !!info?.enabled && this.supported(), maxSeconds: info?.maxSeconds})),
-        catchError(() => {
-          this.info$ = null;
-          return of({enabled: false});
-        }),
+        catchError(() => of({enabled: false})),
         tap(info => {
           this.enabled.set(info.enabled);
-          if (!info.enabled) {
-            this.info$ = null;
-          }
+          this.offSince = info.enabled ? 0 : Date.now();
         }),
         shareReplay(1)
       );
@@ -71,6 +74,7 @@ export class AiDictationService {
 
   turnedOff(): void {
     this.enabled.set(false);
+    this.offSince = Date.now();
     this.info$ = of({enabled: false}).pipe(shareReplay(1));
   }
 
@@ -96,12 +100,19 @@ export class AiDictationService {
   open(handlers: AiDictationHandlers, deviceId?: string | null): AiDictationRun {
     const run = new AiDictationRun({
       url: this.url(),
-      token: AuthService.getJwtToken(),
+      token: () => this.freshToken(),
       language: this.translate.currentLang || navigator.language || 'en-US',
       deviceId
     }, handlers);
     run.start();
     return run;
+  }
+
+  private freshToken(): Promise<string> {
+    if (AuthService.isJwtTokenValid()) {
+      return Promise.resolve(AuthService.getJwtToken());
+    }
+    return firstValueFrom(this.auth.refreshJwtToken()).then(() => AuthService.getJwtToken());
   }
 
   private supported(): boolean {

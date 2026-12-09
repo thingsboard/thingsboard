@@ -752,8 +752,8 @@
             "hold-to-talk": "Or hold to talk",
             "microphone": "Microphone",
             "microphone-is": "Microphone: {{name}}",
+            "microphones": "Microphones",
             "default-microphone": "The default microphone",
-            "right-click-to-change": "Right-click to change",
             "names-after-allowed": "Their names and level show once the microphone is allowed.",
             "waiting": "Waiting for the microphone",
             "waiting-placeholder": "Waiting for the microphone…",
@@ -769,6 +769,7 @@
             "why-busy": "Another app is using the microphone.",
             "why-network": "Dictation needs a connection.",
             "why-no-credits": "No AI credits left for dictation.",
+            "why-signed-out": "Your sign-in could not be confirmed. Reload the page to dictate.",
             "why-stopped": "Dictation stopped."
         },
         "back-to-panel": "Back to the panel",

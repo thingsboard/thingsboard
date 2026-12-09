@@ -34,11 +34,13 @@
 
   .tb-toast.success-toast::before {
     content: 'check_circle';
+    content: 'check_circle' / '';
     color: #6fcf86;
   }
 
   .tb-toast.error-toast::before {
     content: 'error';
+    content: 'error' / '';
     color: #ff8a80;
   }
 

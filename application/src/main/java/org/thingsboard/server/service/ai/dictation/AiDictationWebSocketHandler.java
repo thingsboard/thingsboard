@@ -9,9 +9,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketMessage;
 import org.springframework.web.socket.WebSocketSession;
-import org.springframework.web.socket.handler.AbstractWebSocketHandler;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.thingsboard.ai.common.dictation.DictationConnection;
 import org.thingsboard.ai.common.dictation.DictationListener;
@@ -21,6 +21,7 @@ import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.exception.AiCreditsExceededException;
+import org.thingsboard.server.queue.scheduler.SchedulerComponent;
 import org.thingsboard.server.service.ai.TbAiService;
 import org.thingsboard.server.service.security.auth.jwt.JwtAuthenticationProvider;
 import org.thingsboard.server.service.security.model.SecurityUser;
@@ -30,8 +31,6 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -42,43 +41,33 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RequiredArgsConstructor
-class AiDictationWebSocketHandler extends AbstractWebSocketHandler {
+class AiDictationWebSocketHandler implements WebSocketHandler {
 
     static final String PATH = "/api/ws/ai/dictation";
 
     private static final String STATE = AiDictationWebSocketHandler.class.getName();
-    private static final long AUTH_TIMEOUT_MS = 10_000;
-    private static final int SEND_TIME_LIMIT_MS = 10_000;
     private static final int SEND_BUFFER_BYTES = 256 * 1024;
     private static final int MAX_PENDING_MESSAGES = 100;
 
     private final TbAiService aiService;
     private final JwtAuthenticationProvider authenticationProvider;
     private final AccessControlService accessControlService;
-
-    private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(
-            Thread.ofPlatform().name("ai-dictation-auth").daemon().factory());
+    private final SchedulerComponent scheduler;
+    private final long authTimeoutMs;
+    private final int sendTimeoutMs;
 
     @Override
     public void afterConnectionEstablished(WebSocketSession rawSession) {
-        var browser = new ConcurrentWebSocketSessionDecorator(rawSession, SEND_TIME_LIMIT_MS, SEND_BUFFER_BYTES);
+        var browser = new ConcurrentWebSocketSessionDecorator(rawSession, sendTimeoutMs, SEND_BUFFER_BYTES);
         var state = new Bridge(browser, rawSession.getHandshakeHeaders().getFirst(HttpHeaders.ACCEPT_LANGUAGE));
         rawSession.getAttributes().put(STATE, state);
-        timer.schedule(state::authTimeout, AUTH_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        scheduler.schedule(state::authTimeout, authTimeoutMs, TimeUnit.MILLISECONDS);
     }
 
     @Override
-    protected void handleTextMessage(WebSocketSession rawSession, TextMessage message) {
+    public void handleMessage(WebSocketSession rawSession, WebSocketMessage<?> message) {
         Bridge bridge = bridge(rawSession);
-        if (bridge != null) {
-            bridge.fromBrowser(message);
-        }
-    }
-
-    @Override
-    protected void handleBinaryMessage(WebSocketSession rawSession, BinaryMessage message) {
-        Bridge bridge = bridge(rawSession);
-        if (bridge != null) {
+        if (bridge != null && (message instanceof TextMessage || message instanceof BinaryMessage)) {
             bridge.fromBrowser(message);
         }
     }
@@ -96,8 +85,9 @@ class AiDictationWebSocketHandler extends AbstractWebSocketHandler {
         }
     }
 
-    void destroy() {
-        timer.shutdownNow();
+    @Override
+    public boolean supportsPartialMessages() {
+        return false;
     }
 
     private static Bridge bridge(WebSocketSession rawSession) {
