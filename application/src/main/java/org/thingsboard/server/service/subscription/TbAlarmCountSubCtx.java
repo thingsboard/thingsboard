@@ -133,7 +133,7 @@ public class TbAlarmCountSubCtx extends TbAbstractEntityQuerySubCtx<AlarmCountQu
     }
 
     private void createAlarmSubscriptionForEntity(EntityId entityId) {
-        int subIdx = sessionRef.getSessionSubIdSeq().incrementAndGet();
+        int subIdx = sessionRef.nextSubscriptionId();
         subToEntityIdMap.put(subIdx, entityId);
         log.trace("[{}][{}][{}] Creating alarms subscription for [{}] ", serviceId, cmdId, subIdx, entityId);
         TbAlarmsSubscription subscription = TbAlarmsSubscription.builder()

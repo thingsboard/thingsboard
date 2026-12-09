@@ -195,7 +195,7 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
     }
 
     private void createAlarmSubscriptionForEntity(AlarmDataPageLink pageLink, long startTs, EntityData entityData) {
-        int subIdx = sessionRef.getSessionSubIdSeq().incrementAndGet();
+        int subIdx = sessionRef.nextSubscriptionId();
         subToEntityIdMap.put(subIdx, entityData.getEntityId());
         log.trace("[{}][{}][{}] Creating alarms subscription for [{}] with query: {}", serviceId, cmdId, subIdx, entityData.getEntityId(), pageLink);
         TbAlarmsSubscription subscription = TbAlarmsSubscription.builder()

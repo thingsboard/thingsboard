@@ -74,7 +74,9 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
                 .limit(cmd.getLimit())
                 .notificationTypes(cmd.getTypes())
                 .build();
-        localSubscriptionService.addSubscription(subscription, sessionRef);
+        if (!localSubscriptionService.addSubscription(subscription, sessionRef)) {
+            return;
+        }
 
         fetchUnreadNotifications(subscription);
         sendUpdate(sessionRef.getSessionId(), subscription.createFullUpdate());
@@ -95,17 +97,19 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
                 .entityId(securityCtx.getId())
                 .updateProcessor(this::handleNotificationsCountSubscriptionUpdate)
                 .build();
-        localSubscriptionService.addSubscription(subscription, sessionRef);
+        if (!localSubscriptionService.addSubscription(subscription, sessionRef)) {
+            return;
+        }
 
         fetchUnreadNotificationsCount(subscription);
         sendUpdate(sessionRef.getSessionId(), subscription.createUpdate());
     }
 
     private boolean validateCmdId(WebSocketSessionRef sessionRef, int cmdId) {
-        if (cmdId > 0) {
+        if (AbstractNotificationSubscription.isValidCmdId(cmdId)) {
             return true;
         }
-        wsService.sendError(sessionRef, cmdId, SubscriptionErrorCode.BAD_REQUEST, "cmdId must be positive");
+        wsService.sendError(sessionRef, cmdId, SubscriptionErrorCode.BAD_REQUEST, AbstractNotificationSubscription.INVALID_CMD_ID_ERROR);
         return false;
     }
 
@@ -253,7 +257,7 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
 
     @Override
     public void handleUnsubCmd(WebSocketSessionRef sessionRef, UnsubscribeCmd cmd) {
-        if (cmd.getCmdId() <= 0) {
+        if (!validateCmdId(sessionRef, cmd.getCmdId())) {
             return;
         }
         localSubscriptionService.cancelSubscription(sessionRef.getTenantId(), sessionRef.getSessionId(), AbstractNotificationSubscription.toSubscriptionId(cmd.getCmdId()));

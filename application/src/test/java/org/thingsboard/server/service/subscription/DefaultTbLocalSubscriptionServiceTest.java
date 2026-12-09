@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.cluster.TbClusterService;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -30,6 +31,7 @@ import org.thingsboard.server.common.msg.queue.TopicPartitionInfo;
 import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.gen.transport.TransportProtos;
 import org.thingsboard.server.queue.discovery.PartitionService;
+import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.ws.WebSocketService;
 import org.thingsboard.server.service.ws.WebSocketSessionRef;
 import org.thingsboard.server.service.ws.notification.sub.NotificationsCountSubscription;
@@ -43,12 +45,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,6 +60,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,6 +74,8 @@ public class DefaultTbLocalSubscriptionServiceTest {
     private TbLocalSubscriptionService subscriptionService;
     private ListeningExecutorService executorService;
     private WebSocketService webSocketService;
+    private RateLimitService rateLimitService;
+    private TbClusterService clusterService;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -78,13 +86,14 @@ public class DefaultTbLocalSubscriptionServiceTest {
         testLogAppender.start();
         logger.addAppender(testLogAppender);
 
-        RateLimitService rateLimitService = mock();
+        rateLimitService = mock();
         when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class))).thenReturn(true);
         PartitionService partitionService = mock();
         when(partitionService.resolve(any(), any(), any())).thenReturn(TopicPartitionInfo.builder().build());
         webSocketService = mock();
         when(webSocketService.hasSession(anyString())).thenReturn(true);
-        subscriptionService = new DefaultTbLocalSubscriptionService(mock(), mock(), mock(), partitionService, mock(), mock(), webSocketService, rateLimitService);
+        clusterService = mock();
+        subscriptionService = new DefaultTbLocalSubscriptionService(mock(), mock(), mock(), partitionService, clusterService, mock(), webSocketService, rateLimitService);
 
         ReflectionTestUtils.setField(subscriptionService, "serviceId", "serviceId");
         ReflectionTestUtils.setField(subscriptionService, "subscriptionUpdateExecutor", executorService);
@@ -125,11 +134,14 @@ public class DefaultTbLocalSubscriptionServiceTest {
 
     @Test
     public void cancelAllSessionSubscriptionsRemovesDataAndNotificationSubscriptionsForSameCmdId() {
-        WebSocketSessionRef sessionRef = mock();
         String sessionId = "session";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
 
         subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
         subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+        assertEquals(2, getSubscriptionsByEntityId().size());
+        assertEquals(2, ((Map<?, ?>) getSubscriptionsBySessionId().get(sessionId)).size());
+
         subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
 
         assertNoEntitySubscriptionsLeft();
@@ -137,46 +149,119 @@ public class DefaultTbLocalSubscriptionServiceTest {
 
     @Test
     public void addSubscriptionWithExistingIdReplacesPreviousSubscription() {
-        WebSocketSessionRef sessionRef = mock();
         String sessionId = "session";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
         DeviceId otherDeviceId = new DeviceId(UUID.randomUUID());
 
         subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
         subscriptionService.addSubscription(timeSeriesSubscription(otherDeviceId, 1, sessionId), sessionRef);
 
         assertEquals(Set.of(otherDeviceId.getId()), getSubscriptionsByEntityId().keySet());
+        verify(clusterService, times(2)).pushMsgToCore(any(), eq(deviceId.getId()), any(), any());
 
         subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
         assertNoEntitySubscriptionsLeft();
     }
 
     @Test
-    public void addSubscriptionForClosedSessionIsSkipped() {
-        WebSocketSessionRef sessionRef = mock();
-        String sessionId = "closed";
-        when(webSocketService.hasSession(sessionId)).thenReturn(false);
+    public void addSubscriptionWithExistingIdForSameEntityKeepsOnlyNewSubscription() {
+        String sessionId = "session";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
+        TbTimeSeriesSubscription replacement = timeSeriesSubscription(deviceId, 1, sessionId);
 
         subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
-        subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+        subscriptionService.addSubscription(replacement, sessionRef);
 
-        assertNoEntitySubscriptionsLeft();
-        assertTrue(((Map<?, ?>) ReflectionTestUtils.getField(subscriptionService, "subscriptionsBySessionId")).isEmpty());
+        Set<?> entitySubs = (Set<?>) ReflectionTestUtils.getField(getSubscriptionsByEntityId().get(deviceId.getId()), "subs");
+        assertEquals(1, entitySubs.size());
+        assertSame(replacement, entitySubs.iterator().next());
+
+        subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
+        assertNoSubscriptionsLeft();
     }
 
     @Test
-    public void rateLimitErrorForNotificationsSubscriptionUsesCmdId() {
-        RateLimitService rateLimitService = mock();
+    public void notificationSubscriptionWithSameCmdIdReplacesPreviousOne() {
+        String sessionId = "session";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
+
+        subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+        subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+
+        assertEquals(1, getSubscriptionsByEntityId().size());
+        assertEquals(1, ((Map<?, ?>) getSubscriptionsBySessionId().get(sessionId)).size());
+
+        subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
+        assertNoSubscriptionsLeft();
+    }
+
+    @Test
+    public void addSubscriptionForClosedSessionIsSkipped() {
+        String sessionId = "closed";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
+        when(webSocketService.hasSession(sessionId)).thenReturn(false);
+
+        assertFalse(subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef));
+        assertFalse(subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef));
+
+        assertNoSubscriptionsLeft();
+        verify(rateLimitService, never()).checkRateLimit(any(), any(Object.class), nullable(String.class));
+    }
+
+    @Test
+    public void addSubscriptionIsSkippedWhenSessionClosesDuringRegistration() {
+        String sessionId = "closing";
+        WebSocketSessionRef sessionRef = sessionRef(sessionId);
+        AtomicBoolean sessionOpen = new AtomicBoolean(true);
+        when(webSocketService.hasSession(sessionId)).thenAnswer(invocation -> sessionOpen.get());
+        when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class))).thenAnswer(invocation -> {
+            sessionOpen.set(false);
+            subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
+            return true;
+        });
+
+        assertFalse(subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef));
+
+        assertNoSubscriptionsLeft();
+    }
+
+    @Test
+    public void rateLimitErrorUsesIdKnownToClient() {
         when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class))).thenReturn(false);
-        WebSocketService webSocketService = mock();
-        TbLocalSubscriptionService rateLimitedService = new DefaultTbLocalSubscriptionService(
-                mock(), mock(), mock(), mock(), mock(), mock(), webSocketService, rateLimitService);
-        String sessionId = UUID.randomUUID().toString();
+        WebSocketSessionRef notificationsSessionRef = sessionRef(UUID.randomUUID().toString());
+        WebSocketSessionRef dataSessionRef = sessionRef(UUID.randomUUID().toString());
+
+        assertThrows(TbRateLimitsException.class, () -> subscriptionService.addSubscription(
+                notificationsCountSubscription(5, notificationsSessionRef.getSessionId()), notificationsSessionRef));
+        assertThrows(TbRateLimitsException.class, () -> subscriptionService.addSubscription(
+                timeSeriesSubscription(deviceId, 7, dataSessionRef.getSessionId()), dataSessionRef));
+
+        verify(webSocketService).sendError(eq(notificationsSessionRef), eq(5), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        verify(webSocketService).sendError(eq(dataSessionRef), eq(7), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        assertNoSubscriptionsLeft();
+    }
+
+    @Test
+    public void userRateLimitErrorUsesIdKnownToClient() {
+        when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class)))
+                .thenAnswer(invocation -> !(invocation.getArgument(1) instanceof UserId));
+        WebSocketSessionRef sessionRef = sessionRef(UUID.randomUUID().toString());
+        SecurityUser user = mock();
+        when(user.getId()).thenReturn(new UserId(UUID.randomUUID()));
+        when(sessionRef.getSecurityCtx()).thenReturn(user);
+
+        TbRateLimitsException e = assertThrows(TbRateLimitsException.class, () -> subscriptionService.addSubscription(
+                notificationsCountSubscription(5, sessionRef.getSessionId()), sessionRef));
+
+        assertEquals("Exceeded rate limit for WS subscriptions per user", e.getMessage());
+        verify(webSocketService).sendError(eq(sessionRef), eq(5), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        assertNoSubscriptionsLeft();
+    }
+
+    private WebSocketSessionRef sessionRef(String sessionId) {
         WebSocketSessionRef sessionRef = mock();
         when(sessionRef.getSessionId()).thenReturn(sessionId);
-        int cmdId = 5;
-
-        assertThrows(TbRateLimitsException.class, () -> rateLimitedService.addSubscription(notificationsCountSubscription(cmdId, sessionId), sessionRef));
-        verify(webSocketService).sendError(eq(sessionRef), eq(cmdId), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        return sessionRef;
     }
 
     private TbTimeSeriesSubscription timeSeriesSubscription(EntityId entityId, int subscriptionId, String sessionId) {
@@ -206,6 +291,16 @@ public class DefaultTbLocalSubscriptionServiceTest {
     private void assertNoEntitySubscriptionsLeft() {
         Map<UUID, ?> subscriptionsByEntityId = getSubscriptionsByEntityId();
         assertTrue(subscriptionsByEntityId.isEmpty(), "Subscriptions left: " + subscriptionsByEntityId.keySet());
+    }
+
+    private Map<?, ?> getSubscriptionsBySessionId() {
+        return (Map<?, ?>) ReflectionTestUtils.getField(subscriptionService, "subscriptionsBySessionId");
+    }
+
+    private void assertNoSubscriptionsLeft() {
+        assertNoEntitySubscriptionsLeft();
+        Map<?, ?> subscriptionsBySessionId = getSubscriptionsBySessionId();
+        assertTrue(subscriptionsBySessionId.isEmpty(), "Sessions left: " + subscriptionsBySessionId.keySet());
     }
 
     private TbSubscription<?> createSubscription(TenantId tenantId, EntityId entityId) {

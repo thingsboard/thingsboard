@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import lombok.Data;
@@ -17,11 +18,16 @@ public abstract class TbSubscription<T> {
 
     private final String serviceId;
     private final String sessionId;
+    // Unique within the session; negative values are reserved for notification subscriptions.
     private final int subscriptionId;
     private final TenantId tenantId;
     private final EntityId entityId;
     private final TbSubscriptionType type;
     private final BiConsumer<TbSubscription<T>, T> updateProcessor;
+
+    public int getClientId() {
+        return subscriptionId;
+    }
 
     @Override
     public boolean equals(Object o) {

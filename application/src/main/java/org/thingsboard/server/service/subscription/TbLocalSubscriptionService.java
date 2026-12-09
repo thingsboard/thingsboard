@@ -19,7 +19,14 @@ import java.util.List;
 
 public interface TbLocalSubscriptionService {
 
-    void addSubscription(TbSubscription<?> subscription, WebSocketSessionRef sessionRef);
+    /**
+     * Registers the subscription, replacing one with the same id in the same session.
+     *
+     * @return false if the session is already closed and nothing was registered; callers that do nothing else
+     * after registering may ignore it
+     * @throws org.thingsboard.server.common.msg.tools.TbRateLimitsException if a rate limit is exceeded; the client is notified first
+     */
+    boolean addSubscription(TbSubscription<?> subscription, WebSocketSessionRef sessionRef);
 
     void onSubEventCallback(TransportProtos.TbEntitySubEventCallbackProto subEventCallback, TbCallback callback);
 

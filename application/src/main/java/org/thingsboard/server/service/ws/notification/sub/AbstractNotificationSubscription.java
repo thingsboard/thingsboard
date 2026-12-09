@@ -25,10 +25,21 @@ public abstract class AbstractNotificationSubscription<T> extends TbSubscription
         this.cmdId = cmdId;
     }
 
+    @Override
+    public int getClientId() {
+        return cmdId;
+    }
+
+    public static final String INVALID_CMD_ID_ERROR = "cmdId must be positive";
+
+    public static boolean isValidCmdId(int cmdId) {
+        return cmdId > 0;
+    }
+
     // Negative ids are reserved for notification subscriptions; the session sequence hands out positive ids to all others.
     public static int toSubscriptionId(int cmdId) {
-        if (cmdId <= 0) {
-            throw new IllegalArgumentException("cmdId must be positive: " + cmdId);
+        if (!isValidCmdId(cmdId)) {
+            throw new IllegalArgumentException(INVALID_CMD_ID_ERROR + ": " + cmdId);
         }
         return -cmdId;
     }

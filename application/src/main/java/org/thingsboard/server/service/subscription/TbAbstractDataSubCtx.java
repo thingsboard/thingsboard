@@ -121,7 +121,7 @@ public abstract class TbAbstractDataSubCtx<T extends AbstractDataQuery<? extends
 
     public void createTimeSeriesSubscriptions(Map<EntityData, Map<String, Long>> entityKeyStates, long startTs, long endTs, boolean resultToLatestValues) {
         entityKeyStates.forEach((entityData, keyStates) -> {
-            int subIdx = sessionRef.getSessionSubIdSeq().incrementAndGet();
+            int subIdx = sessionRef.nextSubscriptionId();
             subToEntityIdMap.put(subIdx, entityData.getEntityId());
             registerSubscription(createTsSub(entityData, subIdx, false, startTs, endTs, keyStates, resultToLatestValues));
         });
@@ -144,7 +144,7 @@ public abstract class TbAbstractDataSubCtx<T extends AbstractDataQuery<? extends
     protected List<TbSubscription> addSubscriptions(EntityData entityData, Map<EntityKeyType, List<EntityKey>> keysByType, boolean latestValues, long startTs, long endTs) {
         List<TbSubscription> subscriptionList = new ArrayList<>();
         keysByType.forEach((keysType, keysList) -> {
-            int subIdx = sessionRef.getSessionSubIdSeq().incrementAndGet();
+            int subIdx = sessionRef.nextSubscriptionId();
             subToEntityIdMap.put(subIdx, entityData.getEntityId());
             switch (keysType) {
                 case TIME_SERIES:
