@@ -41,8 +41,10 @@ export interface NodeConnectionInfo {
   type: string;
 }
 
+export type RuleChainScope = 'tenant' | 'edges';
+
 export interface RuleChainParams extends EntityGroupParams {
-  ruleChainScope: 'tenant' | 'edges';
+  ruleChainScope: RuleChainScope;
 }
 
 export const ruleNodeTypeComponentTypes: ComponentType[] =

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, Inject, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -13,8 +13,8 @@ import { AgentService } from '@core/http/agent.service';
 import { StepperOrientation } from '@angular/material/stepper';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { catchError, map, shareReplay } from 'rxjs/operators';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import {
   AgentAppProfile,
@@ -31,10 +31,11 @@ import {
   pickComposeType
 } from '@home/pages/agent/util/agent-compose-yaml';
 import { orderTemplatesNewestFirst } from '@home/pages/agent/util/template-version-order';
-import { EdgeProfile } from '@shared/models/edge-profile.models';
+import { EdgeProfileInfo } from '@shared/models/edge-profile.models';
 import { EdgeTemplateCompatibilityService } from '@home/pages/agent/util/edge-template-compatibility.service';
 import { EdgeProfileId } from '@shared/models/id/edge-profile-id';
 import { EdgeProfileService } from '@core/http/edge-profile.service';
+import { AgentAppProfileEdgeProfileLink } from '@home/pages/agent/util/agent-app-profile-edge-profile-link';
 
 export interface AgentAppProfileWizardData {
   profile?: AgentAppProfile;
@@ -88,11 +89,10 @@ export class AgentAppProfileWizardComponent
   diffSyncScroll = false;
 
   submitting = false;
-  selectedEdgeProfile: EdgeProfile = null;
-  defaultEdgeProfile: EdgeProfile = null;
-  private edgeProfileLoaded = true;
-  // shown in place of an empty link; saving it untouched keeps the link empty
-  private edgeProfileDefaulted = false;
+  selectedEdgeProfile: EdgeProfileInfo = null;
+  defaultEdgeProfile: EdgeProfileInfo = null;
+  private readonly defaultEdgeProfile$: Observable<EdgeProfileInfo | null>;
+  private readonly edgeProfileLink: AgentAppProfileEdgeProfileLink;
 
   stepperOrientation: Observable<StepperOrientation>;
   stepperLabelPosition: Observable<'bottom' | 'end'>;
@@ -117,7 +117,7 @@ export class AgentAppProfileWizardComponent
     return this.selectedType === AgentApplicationType.EDGE;
   }
 
-  onEdgeProfileChanged(edgeProfile: EdgeProfile) {
+  onEdgeProfileChanged(edgeProfile: EdgeProfileInfo) {
     this.selectedEdgeProfile = edgeProfile;
   }
 
@@ -137,6 +137,12 @@ export class AgentAppProfileWizardComponent
       description: [''],
       edgeProfileId: [null]
     });
+    this.defaultEdgeProfile$ = this.edgeProfileService.getDefaultEdgeProfileInfo({ignoreErrors: true}).pipe(
+      catchError(() => of(null)),
+      shareReplay(1)
+    );
+    this.edgeProfileLink = new AgentAppProfileEdgeProfileLink(this.profileForm.get('edgeProfileId'), agentService,
+      this.defaultEdgeProfile$, inject(DestroyRef));
     this.stepperOrientation = this.breakpointObserver.observe(MediaBreakpoints['gt-sm'])
       .pipe(map(({ matches }) => matches ? 'horizontal' : 'vertical'));
     this.stepperLabelPosition = this.breakpointObserver.observe(MediaBreakpoints['gt-sm'])
@@ -151,9 +157,12 @@ export class AgentAppProfileWizardComponent
         error: () => {}
       });
     });
-    this.edgeProfileService.getDefaultEdgeProfile({ ignoreErrors: true }).subscribe({
-      next: edgeProfile => this.defaultEdgeProfile = edgeProfile,
-      error: () => {}
+    this.defaultEdgeProfile$.subscribe(edgeProfile => {
+      this.defaultEdgeProfile = edgeProfile;
+      const edgeProfileCtrl = this.profileForm.get('edgeProfileId');
+      if (!this.editMode && edgeProfile && !edgeProfileCtrl.dirty && !edgeProfileCtrl.value) {
+        edgeProfileCtrl.patchValue(new EdgeProfileId(edgeProfile.id.id));
+      }
     });
     if (this.editMode) {
       this.initForEdit(this.data.profile);
@@ -181,35 +190,10 @@ export class AgentAppProfileWizardComponent
     return this.translate.instant('agent.app-profile-name-placeholder-generic');
   }
 
-  private showDefaultEdgeProfile() {
-    this.edgeProfileService.getDefaultEdgeProfile({ ignoreErrors: true }).subscribe({
-      next: edgeProfile => {
-        if (edgeProfile && !this.profileForm.get('edgeProfileId').dirty) {
-          this.edgeProfileDefaulted = true;
-          this.profileForm.get('edgeProfileId').patchValue(new EdgeProfileId(edgeProfile.id.id));
-        }
-      },
-      error: () => {}
-    });
-  }
-
   private initForEdit(profile: AgentAppProfile) {
     this.selectedType = profile.appType;
     this.profileForm.patchValue({ name: profile.name, description: profile.description || '' });
-    if (profile.appType === AgentApplicationType.EDGE && profile.id?.id) {
-      this.edgeProfileLoaded = false;
-      this.agentService.getAgentAppProfileEdgeProfileId(profile.id.id, { ignoreErrors: true }).subscribe({
-        next: edgeProfileId => {
-          this.edgeProfileLoaded = true;
-          if (edgeProfileId) {
-            this.profileForm.get('edgeProfileId').patchValue(edgeProfileId);
-          } else {
-            this.showDefaultEdgeProfile();
-          }
-        },
-        error: () => {}
-      });
-    }
+    this.edgeProfileLink.load(profile);
     this.selectedTemplateVersion = profile.templateVersion || null;
     this.loadTemplatesForType(profile.appType);
     if (!profile.templateVersion) {
@@ -403,12 +387,7 @@ export class AgentAppProfileWizardComponent
       description: this.profileDescription.trim() || undefined,
     };
 
-    // an undefined edge profile id leaves any existing link untouched, so an unloaded one is never sent as a clear
-    const edgeProfileCtrl = this.profileForm.get('edgeProfileId');
-    const edgeProfileKnown = (this.edgeProfileLoaded && !this.edgeProfileDefaulted) || edgeProfileCtrl.dirty;
-    const edgeProfileId: string | undefined = this.isEdgeAppType && edgeProfileKnown
-      ? (edgeProfileCtrl.value?.id ?? '')
-      : undefined;
+    const edgeProfileId = this.isEdgeAppType ? this.edgeProfileLink.requestParam() : undefined;
 
     this.agentService.saveAgentAppProfile(profile, undefined, edgeProfileId).subscribe({
       next: saved => this.dialogRef.close(saved),

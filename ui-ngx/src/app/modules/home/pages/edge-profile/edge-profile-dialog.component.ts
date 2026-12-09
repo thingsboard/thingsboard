@@ -23,7 +23,6 @@ export interface EdgeProfileDialogData {
   selector: 'tb-edge-profile-dialog',
   templateUrl: './edge-profile-dialog.component.html',
   providers: [{ provide: ErrorStateMatcher, useExisting: EdgeProfileDialogComponent }],
-  styleUrls: [],
   standalone: false
 })
 export class EdgeProfileDialogComponent extends

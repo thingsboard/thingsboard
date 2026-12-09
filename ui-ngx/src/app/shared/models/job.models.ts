@@ -185,6 +185,9 @@ export class JobQuery {
   }
 }
 
+// the server keeps only the first 100 failures and refuses to reprocess a job with more
+export const isJobReprocessable = (job: Job): boolean => job?.status === JobStatus.FAILED && job.result.failedCount <= 100;
+
 export const processTask = (result: JobResult): number => {
   let progress = 0;
   if (result.discardedCount) {

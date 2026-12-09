@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
 import { PageLink } from '@shared/models/page/page-link';
 import { PageData } from '@shared/models/page/page-data';
-import { EdgeAssignments, EdgeProfile, EdgeProfileData } from '@shared/models/edge-profile.models';
+import { EdgeAssignments, EdgeProfile, EdgeProfileData, EdgeProfileInfo } from '@shared/models/edge-profile.models';
 import { EntityType } from '@shared/models/entity-type.models';
 import { Job } from '@shared/models/job.models';
 
@@ -30,16 +30,16 @@ export class EdgeProfileService {
     return this.http.get<EdgeProfile>('/api/edgeProfile/default', defaultHttpOptionsFromConfig(config));
   }
 
-  public getEdgeProfileInfos(pageLink: PageLink, config?: RequestConfig): Observable<PageData<EdgeProfile>> {
-    return this.http.get<PageData<EdgeProfile>>(`/api/edgeProfileInfos${pageLink.toQuery()}`, defaultHttpOptionsFromConfig(config));
+  public getEdgeProfileInfos(pageLink: PageLink, config?: RequestConfig): Observable<PageData<EdgeProfileInfo>> {
+    return this.http.get<PageData<EdgeProfileInfo>>(`/api/edgeProfileInfos${pageLink.toQuery()}`, defaultHttpOptionsFromConfig(config));
   }
 
-  public getEdgeProfileInfo(edgeProfileId: string, config?: RequestConfig): Observable<EdgeProfile> {
-    return this.http.get<EdgeProfile>(`/api/edgeProfile/info/${edgeProfileId}`, defaultHttpOptionsFromConfig(config));
+  public getEdgeProfileInfo(edgeProfileId: string, config?: RequestConfig): Observable<EdgeProfileInfo> {
+    return this.http.get<EdgeProfileInfo>(`/api/edgeProfile/info/${edgeProfileId}`, defaultHttpOptionsFromConfig(config));
   }
 
-  public getDefaultEdgeProfileInfo(config?: RequestConfig): Observable<EdgeProfile> {
-    return this.http.get<EdgeProfile>('/api/edgeProfile/info/default', defaultHttpOptionsFromConfig(config));
+  public getDefaultEdgeProfileInfo(config?: RequestConfig): Observable<EdgeProfileInfo> {
+    return this.http.get<EdgeProfileInfo>('/api/edgeProfile/info/default', defaultHttpOptionsFromConfig(config));
   }
 
   public saveEdgeProfile(edgeProfile: EdgeProfile, config?: RequestConfig): Observable<EdgeProfile> {

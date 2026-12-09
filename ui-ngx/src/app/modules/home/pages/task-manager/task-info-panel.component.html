@@ -127,23 +127,13 @@
       (click)="cancel()">
       {{ 'action.close' | translate }}
     </button>
-    @if (job.status === JobStatus.FAILED && hasWritePermission && job.result.failedCount <= 100) {
+    @if (hasWritePermission && isJobReprocessable(job)) {
       @switch (job.type) {
         @case (JobType.CF_REPROCESSING) {
-          <button mat-raised-button
-            color="primary"
-            type="button"
-            (click)="reprocess()">
-            {{ 'task.reprocess' | translate : {count: job.result.failedCount ?? 0} }}
-          </button>
+          <ng-container *ngTemplateOutlet="reprocessButton"></ng-container>
         }
         @case (JobType.EDGE_PROFILE_APPLY) {
-          <button mat-raised-button
-            color="primary"
-            type="button"
-            (click)="reprocess()">
-            {{ 'task.reprocess' | translate : {count: job.result.failedCount ?? 0} }}
-          </button>
+          <ng-container *ngTemplateOutlet="reprocessButton"></ng-container>
         }
         @case (JobType.REPORT) {
           <button mat-raised-button
@@ -164,4 +154,12 @@
       </button>
     }
   </div>
+  <ng-template #reprocessButton>
+    <button mat-raised-button
+      color="primary"
+      type="button"
+      (click)="reprocess()">
+      {{ 'task.reprocess' | translate : {count: job.result.failedCount ?? 0} }}
+    </button>
+  </ng-template>
 </div>

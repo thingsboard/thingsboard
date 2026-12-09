@@ -18,7 +18,7 @@
     [class.!hidden]="isEdit">
     {{'edge-profile.export' | translate }}
   </button>
-  @if (isTenantAdmin() && (resource.EDGE_PROFILE | hasGenericPermission: operation.WRITE)) {
+  @if (resource.EDGE_PROFILE | hasGenericPermission: operation.WRITE) {
     <button mat-stroked-button color="primary"
       [disabled]="(isLoading$ | async)"
       (click)="onEntityAction($event, 'setDefault')"
@@ -51,11 +51,11 @@
 </div>
 }
 <div [class.mat-padding]="!standalone" class="flex flex-col">
-  @if (!isEdit && entity?.id && isTenantAdmin()) {
+  @if (!isEdit && entity?.id) {
     <tb-edge-profile-job-status class="mb-4" [edgeProfileId]="entity.id.id"></tb-edge-profile-job-status>
   }
   <form [formGroup]="entityForm">
-    <fieldset [disabled]="(isLoading$ | async)" style="min-width: 0;" class="flex flex-col gap-2">
+    <fieldset [disabled]="(isLoading$ | async)" class="flex min-w-0 flex-col gap-2">
       <mat-form-field class="mat-block" appearance="outline">
         <mat-label translate>edge-profile.name</mat-label>
         <input matInput formControlName="name" required>

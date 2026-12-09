@@ -24,9 +24,9 @@ import { TruncatePipe } from '@shared/pipe/truncate.pipe';
 import { MatAutocomplete } from '@angular/material/autocomplete';
 import { emptyPageData } from '@shared/models/page/page-data';
 import { EdgeProfileId } from '@shared/models/id/edge-profile-id';
-import { EdgeProfile } from '@shared/models/edge-profile.models';
+import { EdgeProfile, EdgeProfileInfo } from '@shared/models/edge-profile.models';
 import { EdgeProfileService } from '@core/http/edge-profile.service';
-import { MatFormFieldAppearance, SubscriptSizing } from '@angular/material/form-field';
+import { SubscriptSizing } from '@angular/material/form-field';
 import { Operation, Resource } from '@shared/models/security.models';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
@@ -40,7 +40,6 @@ import {
 @Component({
   selector: 'tb-edge-profile-autocomplete',
   templateUrl: './edge-profile-autocomplete.component.html',
-  styleUrls: [],
   providers: [{
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => EdgeProfileAutocompleteComponent),
@@ -74,9 +73,6 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
   hint: string;
 
   @Input()
-  appearance: MatFormFieldAppearance = 'outline';
-
-  @Input()
   @coerceBoolean()
   showDetailsPageLink = false;
 
@@ -93,12 +89,12 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
   }
 
   @Output()
-  edgeProfileChanged = new EventEmitter<EdgeProfile>();
+  edgeProfileChanged = new EventEmitter<EdgeProfileInfo>();
 
   @ViewChild('edgeProfileInput', { static: true }) edgeProfileInput: ElementRef;
   @ViewChild('edgeProfileAutocomplete', { static: true }) edgeProfileAutocomplete: MatAutocomplete;
 
-  filteredEdgeProfiles: Observable<Array<EdgeProfile>>;
+  filteredEdgeProfiles: Observable<Array<EdgeProfileInfo>>;
 
   searchText = '';
 
@@ -130,7 +126,7 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
 
   ngOnInit() {
     this.filteredEdgeProfiles = this.selectEdgeProfileFormGroup.get('edgeProfile').valueChanges.pipe(
-      tap((value: EdgeProfile | string) => {
+      tap((value: EdgeProfileInfo | string) => {
         const modelValue = (typeof value === 'string' || !value) ? null : value;
         this.updateView(modelValue);
       }),
@@ -190,7 +186,7 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
     }
   }
 
-  updateView(edgeProfile: EdgeProfile | null) {
+  updateView(edgeProfile: EdgeProfileInfo | null) {
     const idValue = edgeProfile && edgeProfile.id ? new EdgeProfileId(edgeProfile.id.id) : null;
     if (!entityIdEquals(this.modelValue, idValue)) {
       this.modelValue = idValue;
@@ -199,18 +195,18 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
     }
   }
 
-  displayEdgeProfileFn(profile?: EdgeProfile): string | undefined {
+  displayEdgeProfileFn(profile?: EdgeProfileInfo): string | undefined {
     return profile ? profile.name : undefined;
   }
 
-  fetchEdgeProfiles(searchText?: string): Observable<Array<EdgeProfile>> {
+  fetchEdgeProfiles(searchText?: string): Observable<Array<EdgeProfileInfo>> {
     this.searchText = searchText;
     const pageLink = new PageLink(10, 0, searchText, {
       property: 'name',
       direction: Direction.ASC
     });
     return this.edgeProfileService.getEdgeProfileInfos(pageLink, { ignoreLoading: true }).pipe(
-      catchError(() => of(emptyPageData<EdgeProfile>())),
+      catchError(() => of(emptyPageData<EdgeProfileInfo>())),
       map(pageData => pageData.data)
     );
   }

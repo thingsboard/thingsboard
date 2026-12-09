@@ -9,7 +9,7 @@ import {
 } from '@home/models/entity/entities-table-config.models';
 import { TranslateService } from '@ngx-translate/core';
 import { DatePipe } from '@angular/common';
-import { RuleChain, RuleChainParams } from '@shared/models/rule-chain.models';
+import { RuleChain } from '@shared/models/rule-chain.models';
 import { RuleChainService } from '@core/http/rule-chain.service';
 import { DialogService } from '@core/services/dialog.service';
 import { ImportExportService } from '@shared/import-export/import-export.service';
@@ -37,11 +37,7 @@ export class RuleChainsTableConfigResolver  {
   }
 
   resolve(route: ActivatedRouteSnapshot): EntityTableConfig<RuleChain> {
-    return this.resolveRuleChainsTableConfig(route);
-  }
-
-  resolveRuleChainsTableConfig(params: ActivatedRouteSnapshot | RuleChainParams): EntityTableConfig<RuleChain> {
-    return new RuleChainsTableConfig (
+    return new RuleChainsTableConfig(
       this.ruleChainService,
       this.dialogService,
       this.importExport,
@@ -53,7 +49,7 @@ export class RuleChainsTableConfigResolver  {
       this.utils,
       this.userPermissionsService,
       this.iotHubActions,
-      params
+      route
     );
   }
 }

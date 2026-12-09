@@ -3694,6 +3694,7 @@
             "completed": "{op} reached { total, plural, =0 {no edges} =1 {1 edge} other {# edges} }.",
             "retry": "Retry failed edges",
             "details": "Details",
+            "progress": "Progress",
             "op": {
                 "add-rows": "Adding rows",
                 "remove-row": "Removing a row",
@@ -3729,11 +3730,11 @@
         "already-root": "Already the profile root",
         "root-cannot-be-removed": "The root cannot be removed. Set another root first",
         "set-root-title": "Set '{{ruleChainName}}' as the root rule chain?",
-        "set-root-text": "It will become the root rule chain for { count, plural, =0 {no edges} =1 {1 edge} other {# edges} } carrying this profile.",
+        "set-root-text": "{ count, plural, =0 {No edge carries this profile yet; edges that get it later will start with this root rule chain.} =1 {It will become the root rule chain for the edge carrying this profile.} other {It will become the root rule chain for the # edges carrying this profile.} }",
         "remove-from-profile": "Remove from profile",
         "remove-row-title": "Remove '{{name}}' from profile '{{profileName}}'?",
-        "remove-row-text": "It will be unassigned from { count, plural, =0 {no edges} =1 {1 edge} other {# edges} } carrying this profile.",
-        "remove-group-row-text": "It will be unassigned from { count, plural, =0 {no edges} =1 {1 edge} other {# edges} } carrying this profile. Each edge deletes the group's entities and their local telemetry.",
+        "remove-row-text": "{ count, plural, =0 {No edge carries this profile yet, so nothing is unassigned now.} =1 {It will be unassigned from the edge carrying this profile.} other {It will be unassigned from the # edges carrying this profile.} }",
+        "remove-group-row-text": "{ count, plural, =0 {No edge carries this profile yet, so nothing is unassigned now.} =1 {It will be unassigned from the edge carrying this profile, which deletes the group's entities and their local telemetry.} other {It will be unassigned from the # edges carrying this profile. Each edge deletes the group's entities and their local telemetry.} }",
         "add-device-group": "Add device group",
         "add-asset-group": "Add asset group",
         "add-entity-view-group": "Add entity view group",
@@ -3748,7 +3749,13 @@
         "range-empty": "0 of 0",
         "root-from-profile": "Root rule chain is '{{ruleChainName}}', set by profile '{{profileName}}'.",
         "assignments-from-profile": "Assignments from profile {{profileName}} can only be changed there. Anything added here applies to this edge only.",
-        "open-profile": "Open profile"
+        "open-profile": "Open profile",
+        "actions": "Actions",
+        "not-root": "Not the root rule chain",
+        "no-rows": "Nothing assigned",
+        "no-matches": "No matches",
+        "previous-page": "Previous page",
+        "next-page": "Next page"
     },
     "agent": {
         "agents": "Agents",

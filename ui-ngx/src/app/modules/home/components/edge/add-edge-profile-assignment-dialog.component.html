@@ -4,7 +4,7 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<form [formGroup]="formGroup" (ngSubmit)="add()" style="min-width: 600px;">
+<form class="min-w-[600px]" [formGroup]="formGroup" (ngSubmit)="add()">
   <mat-toolbar color="tb-primary" class="tb-bottom-border flex flex-row">
     <h2>{{ section.addLabel | translate }}</h2>
     <span class="flex-1"></span>
@@ -15,11 +15,11 @@
   @if (isLoading$ | async) {
     <mat-progress-bar color="warn" mode="indeterminate"></mat-progress-bar>
   } @else {
-    <div style="height: 4px;"></div>
+    <div class="h-1"></div>
   }
   <div mat-dialog-content>
     <fieldset [disabled]="isLoading$ | async" class="flex flex-col">
-      <span style="padding-bottom: 10px;">{{ 'edge-profile.add-assignment-text' | translate }}</span>
+      <span class="pb-2.5">{{ 'edge-profile.add-assignment-text' | translate }}</span>
       @if (isGroup) {
         <tb-owner-autocomplete
           required
@@ -32,6 +32,7 @@
           [groupType]="section.groupType"
           [ownerId]="ownerId"
           [excludeGroupAll]="true"
+          [excludeGroupIds]="data.existingIds"
           [ownerGroupsOnly]="true"
           formControlName="ids">
         </tb-edge-entity-group-list>
@@ -41,7 +42,8 @@
           required
           appearance="outline"
           [entityType]="section.entityType"
-          [entitySubType]="subType">
+          [entitySubType]="subType"
+          [fetchEntitiesFunction]="fetchEntities">
         </tb-entity-list>
       }
     </fieldset>

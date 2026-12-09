@@ -11,6 +11,7 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { EntityType, entityTypeTranslations } from '@shared/models/entity-type.models';
 import { edgeEntityGroupTypes } from '@shared/models/edge.models';
 import { HasTenantId, HasVersion } from '@shared/models/entity.models';
+import { camelCase } from '@core/utils';
 
 export interface EdgeProfileEntityGroup {
   groupType: EntityType;
@@ -32,6 +33,9 @@ export interface EdgeProfile extends BaseData<EdgeProfileId>, HasTenantId, HasVe
   rootRuleChainId?: RuleChainId;
   profileData?: EdgeProfileData;
 }
+
+// what the /info endpoints return: no root and empty rows, so it must never be saved back as a profile
+export type EdgeProfileInfo = Omit<EdgeProfile, 'rootRuleChainId' | 'profileData'>;
 
 export enum EdgeAssignmentSource {
   PROFILE = 'PROFILE',
@@ -97,10 +101,9 @@ const GROUP_SECTION_META = new Map<EntityType, GroupSectionMeta>([
 ]);
 
 // Preferred display order; types missing from it (new ones) are appended in edgeEntityGroupTypes order.
-const GROUP_SECTION_ORDER: EntityType[] = [EntityType.DEVICE, EntityType.ASSET, EntityType.ENTITY_VIEW, EntityType.DASHBOARD, EntityType.USER];
+const GROUP_SECTION_ORDER: EntityType[] = [...GROUP_SECTION_META.keys()];
 
-const groupSectionKey = (groupType: EntityType): EdgeAssignmentSectionKey =>
-  groupType.toLowerCase().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase()) + 'Groups';
+const groupSectionKey = (groupType: EntityType): EdgeAssignmentSectionKey => camelCase(groupType) + 'Groups';
 
 const groupSection = (groupType: EntityType): EdgeAssignmentSection => {
   const meta = GROUP_SECTION_META.get(groupType) ?? {

@@ -5,9 +5,9 @@ import {
   checkBoxCell,
   DateEntityTableColumn, defaultEntityTablePermissions,
   EntityColumn, EntityTableColumn,
-  EntityTableConfig, GroupActionDescriptor, HeaderActionDescriptor
+  EntityTableConfig, HeaderActionDescriptor
 } from '@home/models/entity/entities-table-config.models';
-import { RuleChain, RuleChainParams, RuleChainType } from '@shared/models/rule-chain.models';
+import { RuleChain, RuleChainParams, RuleChainScope, RuleChainType } from '@shared/models/rule-chain.models';
 import { RuleChainService } from '@core/http/rule-chain.service';
 import { DialogService } from '@core/services/dialog.service';
 import { ImportExportService } from '@shared/import-export/import-export.service';
@@ -45,8 +45,8 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
               private utils: UtilsService,
               private userPermissionsService: UserPermissionsService,
               private iotHubActions: IotHubActionsService,
-              private params: ActivatedRouteSnapshot | RuleChainParams) {
-    super((params as any)?.hierarchyView ? undefined : resolveGroupParams(params as any));
+              route: ActivatedRouteSnapshot) {
+    super(resolveGroupParams(route));
 
     this.entityType = EntityType.RULE_CHAIN;
     this.entityComponent = RuleChainComponent;
@@ -56,11 +56,10 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
 
     this.rowPointer = true;
 
-    this.componentsData = this.setComponentsData(this.params);
+    this.componentsData = {ruleChainScope: route.data.ruleChainsType ?? 'tenant'} as RuleChainParams;
     this.columns = this.configureEntityTableColumns(this.componentsData.ruleChainScope);
-    this.groupActionDescriptors = this.configureGroupActions(this.componentsData.ruleChainScope);
-    this.addActionDescriptors = this.configureAddActions(this.componentsData.ruleChainScope);
-    this.cellActionDescriptors = this.configureCellActions(this.componentsData);
+    this.addActionDescriptors = this.configureAddActions();
+    this.cellActionDescriptors = this.configureCellActions(this.componentsData.ruleChainScope);
     this.entitiesFetchFunction = this.configureEntityFunctions(this.componentsData.ruleChainScope);
 
     this.deleteEntityTitle = ruleChain => this.translate.instant('rulechain.delete-rulechain-title', {ruleChainName: ruleChain.name});
@@ -70,12 +69,12 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     this.loadEntity = id => this.ruleChainService.getRuleChain(id.id);
     this.saveEntity = ruleChain => this.saveRuleChain(ruleChain);
     this.deleteEntity = id => this.ruleChainService.deleteRuleChain(id.id);
-    this.onEntityAction = action => this.onRuleChainAction(action, this.componentsData);
+    this.onEntityAction = action => this.onRuleChainAction(action);
     this.handleRowClick = ($event, ruleChain) => {
       if (this.isDetailsOpen()) {
         this.toggleEntityDetails($event, ruleChain);
       } else {
-        this.openRuleChain($event, ruleChain, this.componentsData);
+        this.openRuleChain($event, ruleChain);
       }
       return true;
     };
@@ -84,23 +83,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     defaultEntityTablePermissions(this.userPermissionsService, this);
   }
 
-  private setComponentsData(params: any): RuleChainParams {
-    let ruleChainScope: 'tenant' | 'edges';
-    if (params?.hierarchyView) {
-      ruleChainScope = params.ruleChainScope;
-    } else {
-      ruleChainScope = params.data.ruleChainsType ? params.data.ruleChainsType : 'tenant';
-    }
-    return {
-      ruleChainScope,
-      hierarchyView: params?.hierarchyView,
-      entityGroupId: params?.entityGroupId,
-      childEntityGroupId: params?.childEntityGroupId,
-      customerId: params?.customerId
-    };
-  }
-
-  private configureEntityTableColumns(ruleChainScope: string): Array<EntityColumn<RuleChain>> {
+  private configureEntityTableColumns(ruleChainScope: RuleChainScope): Array<EntityColumn<RuleChain>> {
     const columns: Array<EntityColumn<RuleChain>> = [];
 
     this.entityTitle = (ruleChain) => ruleChain ?
@@ -119,38 +102,30 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     return columns;
   }
 
-  private configureGroupActions(ruleChainScope: string): Array<GroupActionDescriptor<RuleChain>> {
-    const actions: Array<GroupActionDescriptor<RuleChain>> = [];
-    return actions;
-  }
-
-  private configureAddActions(ruleChainScope: string): Array<HeaderActionDescriptor> {
-    const actions: Array<HeaderActionDescriptor> = [];
-    if (ruleChainScope === 'tenant' || ruleChainScope === 'edges') {
+  private configureAddActions(): Array<HeaderActionDescriptor> {
+    const actions: Array<HeaderActionDescriptor> = [
+      {
+        name: this.translate.instant('rulechain.create-new-rulechain'),
+        icon: 'insert_drive_file',
+        isEnabled: () => true,
+        onAction: ($event) => this.getTable().addEntity($event)
+      },
+      {
+        name: this.translate.instant('rulechain.import'),
+        icon: 'file_upload',
+        isEnabled: () => true,
+        onAction: ($event) => this.importRuleChain($event)
+      }
+    ];
+    if (this.userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL)) {
       actions.push(
         {
-          name: this.translate.instant('rulechain.create-new-rulechain'),
-          icon: 'insert_drive_file',
+          name: this.translate.instant('iot-hub.add-from-iot-hub'),
+          icon: 'hub',
           isEnabled: () => true,
-          onAction: ($event) => this.getTable().addEntity($event)
-        },
-        {
-          name: this.translate.instant('rulechain.import'),
-          icon: 'file_upload',
-          isEnabled: () => true,
-          onAction: ($event) => this.importRuleChain($event)
+          onAction: (_$event) => this.addRuleChainFromIotHub()
         }
       );
-      if (this.userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL)) {
-        actions.push(
-          {
-            name: this.translate.instant('iot-hub.add-from-iot-hub'),
-            icon: 'hub',
-            isEnabled: () => true,
-            onAction: (_$event) => this.addRuleChainFromIotHub()
-          }
-        );
-      }
     }
     return actions;
   }
@@ -187,7 +162,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     });
   }
 
-  private configureCellActions(params: RuleChainParams): Array<CellActionDescriptor<RuleChain>> {
+  private configureCellActions(ruleChainScope: RuleChainScope): Array<CellActionDescriptor<RuleChain>> {
     const actions: Array<CellActionDescriptor<RuleChain>> = [];
     actions.push(
       {
@@ -197,7 +172,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
         onAction: ($event, entity) => this.exportRuleChain($event, entity)
       }
     );
-    if (params.ruleChainScope === 'tenant') {
+    if (ruleChainScope === 'tenant') {
       actions.push(
         {
           name: this.translate.instant('rulechain.set-root'),
@@ -219,12 +194,10 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     return actions;
   }
 
-  private configureEntityFunctions(ruleChainScope: string): (pageLink) => Observable<PageData<RuleChain>> {
-    if (ruleChainScope === 'tenant') {
-      return pageLink => this.fetchRuleChains(pageLink);
-    } else if (ruleChainScope === 'edges') {
-      return pageLink => this.fetchEdgeRuleChains(pageLink);
-    }
+  private configureEntityFunctions(ruleChainScope: RuleChainScope): (pageLink) => Observable<PageData<RuleChain>> {
+    return ruleChainScope === 'edges'
+      ? pageLink => this.fetchEdgeRuleChains(pageLink)
+      : pageLink => this.fetchRuleChains(pageLink);
   }
 
   private fetchRuleChains(pageLink: PageLink): Observable<PageData<RuleChain>> {
@@ -237,22 +210,15 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
 
   private saveRuleChain(ruleChain: RuleChain): Observable<RuleChain> {
     if (isUndefined(ruleChain.type)) {
-      if (this.componentsData.ruleChainScope === 'tenant') {
-        ruleChain.type = RuleChainType.CORE;
-      } else if (this.componentsData.ruleChainScope === 'edges') {
-        ruleChain.type = RuleChainType.EDGE;
-      } else {
-        // safe fallback to default core type
-        ruleChain.type = RuleChainType.CORE;
-      }
+      ruleChain.type = this.componentsData.ruleChainScope === 'edges' ? RuleChainType.EDGE : RuleChainType.CORE;
     }
     return this.ruleChainService.saveRuleChain(ruleChain);
   }
 
-  private onRuleChainAction(action: EntityAction<RuleChain>, params: RuleChainParams): boolean {
+  private onRuleChainAction(action: EntityAction<RuleChain>): boolean {
     switch (action.action) {
       case 'open':
-        this.openRuleChain(action.event, action.entity, params);
+        this.openRuleChain(action.event, action.entity);
         return true;
       case 'export':
         this.exportRuleChain(action.event, action.entity);
@@ -264,7 +230,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     return false;
   }
 
-  private openRuleChain($event: Event, ruleChain: RuleChain, params?: RuleChainParams): void {
+  private openRuleChain($event: Event, ruleChain: RuleChain): void {
     if ($event) {
       $event.stopPropagation();
     }
@@ -315,7 +281,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
       this.deleteEnabled = (ruleChain) => ruleChain && !ruleChain.root &&
         this.userPermissionsService.hasGenericPermission(Resource.RULE_CHAIN, Operation.DELETE);
       this.tableTitle = this.configureTableTitle(this.componentsData.ruleChainScope);
-    } else if (this.componentsData.ruleChainScope === 'edges') {
+    } else {
       // an edge template's root now lives on the edge profile; the legacy 'root' flag is not shown and the server
       // rejects deleting a chain that is the root of a profile or of an edge
       this.entitySelectionEnabled = ruleChain => ruleChain &&
@@ -326,11 +292,7 @@ export class RuleChainsTableConfig extends EntityTableConfig<RuleChain> {
     }
   }
 
-  private configureTableTitle(ruleChainScope: string): string {
-    if (ruleChainScope === 'tenant') {
-      return this.translate.instant('rulechain.rulechains');
-    } else if (ruleChainScope === 'edges') {
-      return this.translate.instant('edge.rulechain-templates');
-    }
+  private configureTableTitle(ruleChainScope: RuleChainScope): string {
+    return this.translate.instant(ruleChainScope === 'edges' ? 'edge.rulechain-templates' : 'rulechain.rulechains');
   }
 }

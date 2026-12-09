@@ -10,14 +10,11 @@ import { EntityTableConfig } from '@home/models/entity/entities-table-config.mod
 import { EdgeProfile } from '@shared/models/edge-profile.models';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { Operation, Resource } from '@shared/models/security.models';
-import { getCurrentAuthUser } from '@core/auth/auth.selectors';
-import { Authority } from '@shared/models/authority.enum';
 import { RuleChainType } from '@shared/models/rule-chain.models';
 
 @Component({
   selector: 'tb-edge-profile',
   templateUrl: './edge-profile.component.html',
-  styleUrls: [],
   standalone: false
 })
 export class EdgeProfileComponent extends EntityComponent<EdgeProfile> {
@@ -41,11 +38,6 @@ export class EdgeProfileComponent extends EntityComponent<EdgeProfile> {
               public fb: UntypedFormBuilder,
               protected cd: ChangeDetectorRef) {
     super(store, fb, entityValue, entitiesTableConfigValue, cd);
-  }
-
-  // set-default and re-apply are tenant-admin only on the server, whatever generic permissions a customer user holds
-  isTenantAdmin(): boolean {
-    return getCurrentAuthUser(this.store)?.authority === Authority.TENANT_ADMIN;
   }
 
   hideDelete() {

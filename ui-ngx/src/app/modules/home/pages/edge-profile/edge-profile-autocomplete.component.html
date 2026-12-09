@@ -4,7 +4,7 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<mat-form-field [formGroup]="selectEdgeProfileFormGroup" class="mat-block" [subscriptSizing]="subscriptSizing" [appearance]="appearance">
+<mat-form-field [formGroup]="selectEdgeProfileFormGroup" class="mat-block" [subscriptSizing]="subscriptSizing" appearance="outline">
   <mat-label>{{ 'edge.edge-profile' | translate }}</mat-label>
   <input matInput type="text"
          #edgeProfileInput
@@ -36,7 +36,7 @@
   @if (!selectEdgeProfileFormGroup.get('edgeProfile').value && !disabled && addNewProfile && isTenantAdmin &&
        (resource.EDGE_PROFILE | hasGenericPermission: operation.CREATE)) {
     <button mat-button color="primary" matSuffix type="button" (click)="createEdgeProfile($event, '')">
-      <span style="white-space: nowrap">{{ 'notification.create-new' | translate }}</span>
+      <span class="whitespace-nowrap">{{ 'notification.create-new' | translate }}</span>
     </button>
   }
   <mat-autocomplete class="tb-autocomplete" #edgeProfileAutocomplete="matAutocomplete" [displayWith]="displayEdgeProfileFn">

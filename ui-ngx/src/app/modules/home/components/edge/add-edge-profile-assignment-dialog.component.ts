@@ -18,6 +18,10 @@ import { EntityId } from '@shared/models/id/entity-id';
 import { EdgeProfileService } from '@core/http/edge-profile.service';
 import { RuleChainType } from '@shared/models/rule-chain.models';
 import { IntegrationSubType } from '@shared/models/integration.models';
+import { EntityService } from '@core/http/entity.service';
+import { BaseData } from '@shared/models/base-data';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 // ownerId/edgeId/groupType are read by tb-edge-entity-group-list through MAT_DIALOG_DATA.
 export interface AddEdgeProfileAssignmentDialogData {
@@ -26,13 +30,14 @@ export interface AddEdgeProfileAssignmentDialogData {
   ownerId: EntityId;
   edgeId: string | null;
   groupType: EntityType;
+  // rows already on the profile: picking one again would only fan a no-op job out to every edge
+  existingIds: string[];
 }
 
 @Component({
   selector: 'tb-add-edge-profile-assignment-dialog',
   templateUrl: './add-edge-profile-assignment-dialog.component.html',
   providers: [{provide: ErrorStateMatcher, useExisting: AddEdgeProfileAssignmentDialogComponent}],
-  styleUrls: [],
   standalone: false
 })
 export class AddEdgeProfileAssignmentDialogComponent extends DialogComponent<AddEdgeProfileAssignmentDialogComponent, boolean>
@@ -48,6 +53,7 @@ export class AddEdgeProfileAssignmentDialogComponent extends DialogComponent<Add
               protected router: Router,
               @Inject(MAT_DIALOG_DATA) public data: AddEdgeProfileAssignmentDialogData,
               private edgeProfileService: EdgeProfileService,
+              private entityService: EntityService,
               @SkipSelf() private errorStateMatcher: ErrorStateMatcher,
               public dialogRef: MatDialogRef<AddEdgeProfileAssignmentDialogComponent, boolean>,
               public fb: UntypedFormBuilder) {
@@ -69,6 +75,11 @@ export class AddEdgeProfileAssignmentDialogComponent extends DialogComponent<Add
       this.formGroup.addControl('ownerId', this.fb.control(this.data.ownerId, [Validators.required]));
     }
   }
+
+  readonly fetchEntities = (searchText?: string): Observable<Array<BaseData<EntityId>>> =>
+    this.entityService.getEntitiesByNameFilter(this.section.entityType, searchText, 50, this.subType, {ignoreLoading: true}).pipe(
+      map(entities => (entities ?? []).filter(entity => !this.data.existingIds.includes(entity.id.id)))
+    );
 
   get ownerId(): EntityId {
     return this.formGroup?.get('ownerId')?.value ?? this.data.ownerId;

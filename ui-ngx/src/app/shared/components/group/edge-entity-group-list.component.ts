@@ -68,6 +68,9 @@ export class EdgeEntityGroupListComponent implements ControlValueAccessor, OnIni
   @Input()
   ownerGroupsOnly = false;
 
+  @Input()
+  excludeGroupIds: string[] = [];
+
   private requiredValue: boolean;
   get required(): boolean {
     return this.requiredValue;
@@ -254,7 +257,7 @@ export class EdgeEntityGroupListComponent implements ControlValueAccessor, OnIni
         if (this.excludeGroupAll) {
           data = data.filter(group => group.name !== 'All');
         }
-        return data;
+        return data.filter(group => !this.excludeGroupIds.includes(group.id.id));
       })
     );
   }

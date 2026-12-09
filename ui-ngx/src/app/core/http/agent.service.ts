@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { Injectable } from '@angular/core';
-import { defaultHttpOptionsFromConfig, RequestConfig } from './http-utils';
+import { createDefaultHttpOptions, defaultHttpOptionsFromConfig, RequestConfig } from './http-utils';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
@@ -354,11 +354,7 @@ export class AgentService {
   }
 
   public saveAgentAppProfile(profile: AgentAppProfile, config?: RequestConfig, edgeProfileId?: string): Observable<AgentAppProfile> {
-    // an undefined edge profile id leaves the existing link untouched, an empty one clears it
-    const url = edgeProfileId === undefined
-      ? '/api/agent/app/profile'
-      : `/api/agent/app/profile?edgeProfileId=${encodeURIComponent(edgeProfileId ?? '')}`;
-    return this.http.post<AgentAppProfile>(url, profile, defaultHttpOptionsFromConfig(config));
+    return this.http.post<AgentAppProfile>('/api/agent/app/profile', profile, createDefaultHttpOptions({edgeProfileId}, config));
   }
 
   public getAgentAppProfileEdgeProfileId(profileId: string, config?: RequestConfig): Observable<EntityId> {

@@ -6,8 +6,6 @@ import { DatePipe } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthUser } from '@core/auth/auth.selectors';
-import { Authority } from '@shared/models/authority.enum';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import {
@@ -70,21 +68,20 @@ export class EdgeProfilesTableConfigResolver {
         icon: 'flag',
         // a profile with no root rule chain is rejected by setDefaultEdgeProfile, and one created from this UI starts
         // without one, so without this the action is offered and always fails
-        isEnabled: (profile) => this.isTenantAdmin() && !profile.default && !!profile.rootRuleChainId &&
+        isEnabled: (profile) => !profile.default && !!profile.rootRuleChainId &&
           this.userPermissionsService.hasGenericPermission(Resource.EDGE_PROFILE, Operation.WRITE),
         onAction: ($event, entity) => this.setDefaultEdgeProfile($event, entity)
       },
       {
         name: this.translate.instant('edge-profile.reapply'),
         icon: 'autorenew',
-        isEnabled: () => this.isTenantAdmin() && this.userPermissionsService.hasGenericPermission(Resource.EDGE_PROFILE, Operation.WRITE),
+        isEnabled: () => this.userPermissionsService.hasGenericPermission(Resource.EDGE_PROFILE, Operation.WRITE),
         onAction: ($event, entity) => this.reapply($event, entity)
       }
     );
-    this.config.deleteEnabled = (profile) => this.isTenantAdmin() && profile && !profile.default &&
+    this.config.deleteEnabled = (profile) => profile && !profile.default &&
       this.userPermissionsService.hasGenericPermission(Resource.EDGE_PROFILE, Operation.DELETE);
-    this.config.entitySelectionEnabled = (profile) => this.isTenantAdmin() && profile && !profile.default &&
-      this.userPermissionsService.hasGenericPermission(Resource.EDGE_PROFILE, Operation.DELETE);
+    this.config.entitySelectionEnabled = this.config.deleteEnabled;
 
     this.config.deleteEntityTitle = profile => this.translate.instant('edge-profile.delete-edge-profile-title', {profileName: profile.name});
     this.config.deleteEntityContent = () => this.translate.instant('edge-profile.delete-edge-profile-text');
@@ -104,10 +101,6 @@ export class EdgeProfilesTableConfigResolver {
     // add / delete / readonly follow the user's generic EDGE_PROFILE permissions
     defaultEntityTablePermissions(this.userPermissionsService, this.config);
     return this.config;
-  }
-
-  private isTenantAdmin(): boolean {
-    return getCurrentAuthUser(this.store).authority === Authority.TENANT_ADMIN;
   }
 
   private addEdgeProfile(): Observable<EdgeProfile> {
