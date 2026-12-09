@@ -28,6 +28,7 @@ import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.subscription.SubscriptionInfo;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.dao.subscription.TbClusterStore;
+import org.thingsboard.server.dao.trendz.TrendzSyncService;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.license.NonProductionConfirmationService;
@@ -84,13 +85,15 @@ public class DefaultSystemSetupServiceTest {
     private NonProductionConfirmationService nonProductionConfirmationService;
     @Mock
     private TbLicenseCtx licenseCtx;
+    @Mock
+    private TrendzSyncService trendzSyncService;
 
     private DefaultSystemSetupService systemSetupService;
 
     @BeforeEach
     public void setUp() {
         systemSetupService = new DefaultSystemSetupService(subscriptionService, userService, setupDataService,
-                licensePortalClient, tbClusterStore, nonProductionConfirmationService, licenseCtx);
+                licensePortalClient, tbClusterStore, nonProductionConfirmationService, licenseCtx, trendzSyncService);
     }
 
     @Test
@@ -577,7 +580,7 @@ public class DefaultSystemSetupServiceTest {
         try {
             DefaultSystemSetupService service = new DefaultSystemSetupService(subscriptionService, userService,
                     setupDataService, new DefaultLicensePortalClient(), tbClusterStore,
-                    nonProductionConfirmationService, licenseCtx);
+                    nonProductionConfirmationService, licenseCtx, trendzSyncService);
             when(subscriptionService.isLicenseActivated()).thenReturn(false);
             when(tbClusterStore.getLicenseClaimToken()).thenReturn(Optional.of("claim-token"));
 
