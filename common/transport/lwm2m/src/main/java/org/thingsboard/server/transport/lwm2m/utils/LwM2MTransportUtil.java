@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.californium.elements.config.Configuration;
+import org.eclipse.californium.scandium.dtls.MaxFragmentLengthExtension;
 import org.eclipse.leshan.core.model.LwM2mModel;
 import org.eclipse.leshan.core.model.ObjectLoader;
 import org.eclipse.leshan.core.model.ResourceModel;
@@ -44,6 +45,8 @@ import java.util.stream.Collectors;
 
 import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_CONNECTION_ID_LENGTH;
 import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_CONNECTION_ID_NODE_ID;
+import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_MAX_FRAGMENT_LENGTH;
+import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_MAX_TRANSMISSION_UNIT;
 import static org.eclipse.leshan.core.model.ResourceModel.Type.BOOLEAN;
 import static org.eclipse.leshan.core.model.ResourceModel.Type.FLOAT;
 import static org.eclipse.leshan.core.model.ResourceModel.Type.INTEGER;
@@ -386,6 +389,37 @@ public class LwM2MTransportUtil {
         } else {
             serverCoapConfig.set(DTLS_CONNECTION_ID_NODE_ID, null);
         }
+    }
+
+    /**
+     * Applies the DTLS MTU and max fragment length (RFC 6066) to the Californium configuration,
+     * the same way as the CoAP transport does. A value of 0 (or less) leaves the Californium default:
+     * the LAN MTU is used and no max fragment length is configured.
+     * Unsupported fragment lengths (anything except 512, 1024, 2048, 4096) are ignored.
+     */
+    public static void setDtlsConnectorConfigMtu(Configuration serverCoapConfig, int maxTransmissionUnit, int maxFragmentLength) {
+        if (maxTransmissionUnit > 0) {
+            serverCoapConfig.setTransient(DTLS_MAX_TRANSMISSION_UNIT);
+            serverCoapConfig.set(DTLS_MAX_TRANSMISSION_UNIT, maxTransmissionUnit);
+        }
+        if (maxFragmentLength > 0) {
+            MaxFragmentLengthExtension.Length length = toMaxFragmentLength(maxFragmentLength);
+            if (length != null) {
+                serverCoapConfig.setTransient(DTLS_MAX_FRAGMENT_LENGTH);
+                serverCoapConfig.set(DTLS_MAX_FRAGMENT_LENGTH, length);
+            } else {
+                log.warn("Ignoring unsupported LwM2M DTLS max fragment length [{}]. Supported values: 512, 1024, 2048, 4096", maxFragmentLength);
+            }
+        }
+    }
+
+    private static MaxFragmentLengthExtension.Length toMaxFragmentLength(int length) {
+        for (MaxFragmentLengthExtension.Length l : MaxFragmentLengthExtension.Length.values()) {
+            if (l.length() == length) {
+                return l;
+            }
+        }
+        return null;
     }
 
     public static ConcurrentHashMap<Integer, String[]> groupByObjectIdVersionedIds(Set<String> targetIds) {

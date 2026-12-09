@@ -52,6 +52,7 @@ import static org.thingsboard.server.transport.lwm2m.server.LwM2MNetworkConfig.g
 import static org.thingsboard.server.transport.lwm2m.server.ota.DefaultLwM2MOtaUpdateService.FIRMWARE_UPDATE_COAP_RESOURCE;
 import static org.thingsboard.server.transport.lwm2m.server.ota.DefaultLwM2MOtaUpdateService.SOFTWARE_UPDATE_COAP_RESOURCE;
 import static org.thingsboard.server.transport.lwm2m.utils.LwM2MTransportUtil.setDtlsConnectorConfigCidLength;
+import static org.thingsboard.server.transport.lwm2m.utils.LwM2MTransportUtil.setDtlsConnectorConfigMtu;
 
 @Slf4j
 @Component
@@ -174,6 +175,7 @@ public class DefaultLwM2mTransportService implements LwM2MTransportService, Smar
         if (config.getDtlsCidLength() != null) {
             setDtlsConnectorConfigCidLength(serverCoapConfig, config.getDtlsCidLength());
         }
+        setDtlsConnectorConfigMtu(serverCoapConfig, config.getDtlsMaxTransmissionUnit(), config.getDtlsMaxFragmentLength());
 
         /* Create DTLS Config */
         this.setServerWithCredentials(builder);
