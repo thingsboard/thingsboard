@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { ItemType, itemTypeTranslations } from '@shared/models/iot-hub/iot-hub-item.models';
+import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import {
   getInstalledItemUrl,
   SolutionTemplateInstalledItemDescriptor
@@ -18,6 +19,11 @@ import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solutio
 
 export interface IotHubUpdateDialogData {
   installedItemId: string;
+  itemId: string;
+  // The installed version, which the changelog starts after
+  installedVersion: string;
+  // The new version, when the caller has it: its changelog and its page on the IoT Hub site
+  item?: MpItemVersionView;
   itemName: string;
   itemType: ItemType;
   version: string;
@@ -40,6 +46,10 @@ export class TbIotHubUpdateDialogComponent extends DialogComponent<TbIotHubUpdat
   state: UpdateState = 'confirm';
   errorMessage = '';
   entityDetailsUrl: string | null = null;
+  // The new version: its changelog and its page on the IoT Hub site
+  item: MpItemVersionView | undefined;
+  // What's new waits for it: an older IoT Hub falls back on its changelog
+  itemReady = false;
 
   constructor(
     protected store: Store<AppState>,
@@ -52,6 +62,18 @@ export class TbIotHubUpdateDialogComponent extends DialogComponent<TbIotHubUpdat
     private iotHubApiService: IotHubApiService
   ) {
     super(store, router, dialogRef);
+    this.item = data.item;
+    this.itemReady = !!this.item || !data.versionId;
+    if (!this.itemReady) {
+      this.iotHubApiService.getVersionInfo(data.versionId, { ignoreLoading: true, ignoreErrors: true })
+        .subscribe({
+          next: item => {
+            this.item = item;
+            this.itemReady = true;
+          },
+          error: () => this.itemReady = true
+        });
+    }
   }
 
   getTypeLabel(): string {

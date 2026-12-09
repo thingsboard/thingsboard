@@ -396,7 +396,7 @@ export class TbIotHubHomeComponent implements OnInit, OnDestroy {
 
   updateItem(item: MpItemVersionView): void {
     const installedItem = this.findInstalledItem(item);
-    this.iotHubActions.updateItem(installedItem, item.version, item.id as string).subscribe(result => {
+    this.iotHubActions.updateItem(installedItem, item.version, item.id as string, item).subscribe(result => {
       if (result === 'updated') {
         this.reloadInstalledItems(item.type);
       }

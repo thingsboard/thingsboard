@@ -279,6 +279,15 @@
       <div class="dlg-divider"></div>
     </div>
 
+    <!-- What's new since the installed version: on the first screen, above a readme of any length -->
+    @if (showWhatsNew()) {
+      <tb-iot-hub-whats-new class="dlg-whats-new"
+                            [itemId]="item.itemId"
+                            [installedVersion]="whatsNewSince"
+                            [item]="item">
+      </tb-iot-hub-whats-new>
+    }
+
     <!-- Rule Chain Nodes -->
     @if (item.type === ItemType.RULE_CHAIN && getNodes().length) {
       <div class="dlg-nodes">
@@ -290,12 +299,12 @@
     }
 
     <!-- Readme / Changelog -->
-    @if (readmeContent || shouldShowChangelog()) {
+    @if (readmeContent || (shouldShowChangelog() && !showWhatsNew())) {
       <div class="dlg-readme">
         @if (readmeContent) {
           <tb-iot-hub-markdown [data]="readmeContent" [item]="item"></tb-iot-hub-markdown>
         }
-        @if (shouldShowChangelog()) {
+        @if (shouldShowChangelog() && !showWhatsNew()) {
           <h3>{{ 'iot-hub.changelog' | translate }}</h3>
           <tb-iot-hub-markdown [data]="item.changelog" [item]="item"></tb-iot-hub-markdown>
         }

@@ -148,7 +148,8 @@ export class IotHubActionsService {
     }).afterClosed();
   }
 
-  updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string): Observable<string | boolean> {
+  updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string,
+             item?: MpItemVersionView): Observable<string | boolean> {
     if (!installedItem) {
       return of(false);
     }
@@ -161,6 +162,9 @@ export class IotHubActionsService {
       autoFocus: false,
       data: {
         installedItemId: installedItem.id.id,
+        itemId: installedItem.itemId,
+        installedVersion: installedItem.version,
+        item,
         itemName: installedItem.itemName,
         itemType: installedItem.itemType as ItemType,
         version,

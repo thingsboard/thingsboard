@@ -10,11 +10,14 @@ import { MpItemVersionView, cfTypeTranslations, cfTypeIcons, ruleChainTypeTransl
 import { getItemTypeIcon, isCompactItemType, ItemType, itemTypeTranslations } from '@shared/models/iot-hub/iot-hub-item.models';
 import { getInstalledItemUrl, IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
+import { PageLink } from '@shared/models/page/page-link';
+import { EMPTY, expand } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
 import { SolutionTemplateInstalledItemDescriptor } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
 import {
+  compareVersions,
   iotHubItemActionLabel,
   iotHubItemActionMode,
   isBuiltInItem
@@ -48,6 +51,8 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   readmeContent: string = '';
   installedItem?: IotHubInstalledItem;
   installedItemsCount = 0;
+  // Devices: the oldest installed version behind this one, if any
+  oldestOutdatedVersion: string | null = null;
   carouselImages: string[] = [];
   // Pauses carousel autoplay, so the slide behind the open image stays the one it zooms back to
   lightboxOpen = false;
@@ -77,6 +82,34 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
       : `v ${this.item.version}`;
     this.buildCarouselImages();
     this.loadReadme();
+    this.loadOutdatedInstalls();
+  }
+
+  /**
+   * A device is installed once per connected device, so the dialog gets only their count:
+   * What's new starts from the oldest of them that is behind this version.
+   */
+  private loadOutdatedInstalls(): void {
+    if (this.installedItem || !this.installedItemsCount || this.preview) {
+      return;
+    }
+    // Every page: a package installed on many devices has more installs than one page holds
+    const config = { ignoreLoading: true, ignoreErrors: true };
+    const versions: string[] = [];
+    let pageIndex = 0;
+    this.iotHubApiService.getInstalledItems(new PageLink(100), undefined, this.item.itemId, config).pipe(
+      expand(page => page.hasNext
+        ? this.iotHubApiService.getInstalledItems(new PageLink(100, ++pageIndex), undefined, this.item.itemId, config)
+        : EMPTY)
+    ).subscribe({
+      next: page => versions.push(...page.data.map(installed => installed.version)),
+      complete: () => {
+        this.oldestOutdatedVersion = versions
+          .filter(version => !!version && compareVersions(version, this.item.version) < 0)
+          .sort(compareVersions)[0] ?? null;
+      },
+      error: () => {}
+    });
   }
 
   // The counter and the separator that would otherwise dangle next to it share this boolean.
@@ -167,6 +200,16 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     return !!changelog && changelog !== 'Initial release';
   }
 
+  /** The installed version What's new starts from: this install's, or the oldest outdated device's. */
+  get whatsNewSince(): string | null {
+    return this.hasUpdate() ? this.installedItem.version || null : this.oldestOutdatedVersion;
+  }
+
+  /** Who has an update sees what it brings; the others keep the latest changelog under the readme. */
+  showWhatsNew(): boolean {
+    return !!this.whatsNewSince;
+  }
+
   hasUpdate(): boolean {
     return this.installedItem != null
       && this.installedItem.itemVersionId !== this.item.id;
@@ -207,7 +250,7 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   }
 
   updateItem(): void {
-    this.iotHubActions.updateItem(this.installedItem, this.item.version, this.item.id as string).subscribe(result => {
+    this.iotHubActions.updateItem(this.installedItem, this.item.version, this.item.id as string, this.item).subscribe(result => {
       if (result === 'updated') {
         this.dialogRef.close('updated');
       }

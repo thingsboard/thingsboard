@@ -4,33 +4,55 @@
     SPDX-License-Identifier: Apache-2.0
 
 -->
-<div class="flex flex-col gap-5 p-6">
+<h2 mat-dialog-title class="tb-iot-hub-install-title tb-iot-hub-update-title">
   @switch (state) {
-    @case ('confirm') {
-      <h2 class="tb-iot-hub-install-title">{{ 'iot-hub.update-confirm-title' | translate:{ name: data.itemName } }}</h2>
-      <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>
-    }
-    @case ('updating') {
-      <h2 class="tb-iot-hub-install-title">{{ 'iot-hub.update-confirm-title' | translate:{ name: data.itemName } }}</h2>
-      <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>
-    }
     @case ('success') {
-      <h2 class="tb-iot-hub-install-title">{{ 'iot-hub.update-success-title' | translate }}</h2>
-      <p class="tb-iot-hub-install-desc">{{ 'iot-hub.update-success-desc' | translate:{ name: data.itemName } }}</p>
+      {{ 'iot-hub.update-success-title' | translate }}
     }
     @case ('error') {
-      <h2 class="tb-iot-hub-install-title">{{ 'iot-hub.update-error-title' | translate }}</h2>
-      <p class="tb-iot-hub-install-desc">{{ 'iot-hub.update-error-message' | translate:{ name: data.itemName } }}</p>
-      @if (data?.itemType === ItemType.SOLUTION_TEMPLATE) {
-        <tb-iot-hub-markdown class="tb-iot-hub-error-details-markdown" [data]="errorMessage"></tb-iot-hub-markdown>
-      } @else {
-        <div class="tb-iot-hub-error-details">
-          {{ errorMessage }}
-        </div>
+      {{ 'iot-hub.update-error-title' | translate }}
+    }
+    @default {
+      {{ 'iot-hub.update-confirm-title' | translate:{ name: data.itemName } }}
+      @if (data.installedVersion) {
+        <span class="tb-iot-hub-update-versions">{{ data.installedVersion }} → {{ data.version }}</span>
       }
     }
   }
-</div>
+</h2>
+<mat-dialog-content class="!pt-0">
+  <div class="flex flex-col gap-5">
+    @switch (state) {
+      @case ('confirm') {
+        <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>
+        @if (itemReady) {
+          <tb-iot-hub-whats-new layout="box"
+                                [itemId]="data.itemId"
+                                [installedVersion]="data.installedVersion"
+                                [targetVersion]="data.version"
+                                [item]="item">
+          </tb-iot-hub-whats-new>
+        }
+      }
+      @case ('updating') {
+        <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>
+      }
+      @case ('success') {
+        <p class="tb-iot-hub-install-desc">{{ 'iot-hub.update-success-desc' | translate:{ name: data.itemName } }}</p>
+      }
+      @case ('error') {
+        <p class="tb-iot-hub-install-desc">{{ 'iot-hub.update-error-message' | translate:{ name: data.itemName } }}</p>
+        @if (data?.itemType === ItemType.SOLUTION_TEMPLATE) {
+          <tb-iot-hub-markdown class="tb-iot-hub-error-details-markdown" [data]="errorMessage"></tb-iot-hub-markdown>
+        } @else {
+          <div class="tb-iot-hub-error-details">
+            {{ errorMessage }}
+          </div>
+        }
+      }
+    }
+  </div>
+</mat-dialog-content>
 <mat-dialog-actions align="end">
   @switch (state) {
     @case ('confirm') {

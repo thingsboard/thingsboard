@@ -10,6 +10,15 @@
   <div class="tb-wizard-step-content">
     @switch (ws.type) {
 
+      @case ('whats-new') {
+        <tb-iot-hub-whats-new class="tb-device-update-whats-new"
+                              layout="sections"
+                              [itemId]="data.item.itemId"
+                              [installedVersion]="data.update.fromVersion"
+                              [item]="data.item">
+        </tb-iot-hub-whats-new>
+      }
+
       @case ('placeholder') {
         <!-- Inert placeholder shown in the stepper indicator while the
              user is on the connectivity step. Linear mode prevents
@@ -315,6 +324,12 @@
             <button mat-stroked-button color="primary"
                     [disabled]="!selectedInstallMethod"
                     (click)="confirmConnectivity()">
+              {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+            </button>
+          }
+          @case ('whats-new') {
+            <ng-container *ngTemplateOutlet="closeOrCancel"></ng-container>
+            <button mat-stroked-button color="primary" [disabled]="isBusy" (click)="continueAfterWhatsNew()">
               {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
             </button>
           }

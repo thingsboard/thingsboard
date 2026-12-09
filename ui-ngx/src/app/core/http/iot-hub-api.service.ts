@@ -9,6 +9,7 @@ import { map } from 'rxjs/operators';
 import { PageData } from '@shared/models/page/page-data';
 import { PageLink } from '@shared/models/page/page-link';
 import {
+  MpItemChangelogEntry,
   MpItemVersionQuery,
   MpItemVersionQueryOptions,
   MpItemVersionView
@@ -120,6 +121,14 @@ export class IotHubApiService {
     }
     const url = `${this.baseUrl}/api/item-listing/widgetCategories?${queryParams.join('&')}`;
     return this.http.get<WidgetCategory[]>(url, { params: this.buildParams(config) });
+  }
+
+  /** The changelog of every version after sinceVersion, newest first. An IoT Hub older than this call answers 404. */
+  public getItemChangelog(itemId: string, sinceVersion: string, config?: IotHubRequestConfig): Observable<MpItemChangelogEntry[]> {
+    return this.http.get<MpItemChangelogEntry[]>(
+      `${this.baseUrl}/api/items/${itemId}/changelog?sinceVersion=${encodeURIComponent(sinceVersion)}`,
+      { params: this.buildParams(config) }
+    );
   }
 
   public getVersionInfo(versionId: string, config?: IotHubRequestConfig): Observable<MpItemVersionView> {

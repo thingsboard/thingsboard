@@ -568,7 +568,7 @@ export class TbIotHubBrowseComponent implements OnInit, AfterViewInit, OnDestroy
 
   updateItem(item: MpItemVersionView): void {
     const installedItem = this.getInstalledItem(item);
-    this.iotHubActions.updateItem(installedItem, item.version, item.id).subscribe(result => {
+    this.iotHubActions.updateItem(installedItem, item.version, item.id, item).subscribe(result => {
       if (result === 'updated') {
         this.reloadInstalledItems();
       }

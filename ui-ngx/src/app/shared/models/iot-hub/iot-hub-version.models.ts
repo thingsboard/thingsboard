@@ -86,6 +86,8 @@ export interface MpItemVersionView {
   creatorId: string;
   name: string;
   type: ItemType;
+  // Its listing's slug: the item's page on the IoT Hub site
+  listingSlug?: string;
   peOnly: boolean;
   tags: string[];
   creatorDisplayName: string;
@@ -197,4 +199,10 @@ export class MpItemVersionQuery {
   public toQuery(): string {
     return this.pageLink.toQuery() + filtersToQuery(this.options);
   }
+}
+
+/** One version in an item's changelog on IoT Hub, newest first. */
+export interface MpItemChangelogEntry {
+  version: string;
+  changes: string | null;
 }

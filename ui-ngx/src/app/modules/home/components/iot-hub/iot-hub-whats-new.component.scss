@@ -1,0 +1,216 @@
+/**
+ * SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+$text-color: rgba(0, 0, 0, 0.76);
+$secondary-text-color: rgba(0, 0, 0, 0.54);
+$divider-color: rgba(0, 0, 0, 0.08);
+
+:host {
+  display: block;
+  font-size: 14px;
+  line-height: 24px;
+  color: $text-color;
+}
+
+// The changes are short markdown inside a row: none of the readme's own padding
+.tb-whats-new-changes {
+  position: relative;
+
+  ::ng-deep tb-iot-hub-markdown tb-markdown .tb-markdown-view {
+    padding: 0;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+    p {
+      margin: 0;
+    }
+    // A changelog's own headings are subheadings of its version, not sections of the dialog
+    h1, h2, h3, h4, h5, h6 {
+      margin: 8px 0 4px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+    ul, ol {
+      margin: 4px 0;
+    }
+  }
+
+  &.tb-whats-new-clamped {
+    max-height: 144px;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      background: linear-gradient(rgba(255, 255, 255, 0), #ffffff);
+    }
+  }
+}
+
+.tb-whats-new-empty {
+  color: $secondary-text-color;
+  font-style: italic;
+}
+
+// A Material text button; its text lines up with the changes above it
+.tb-whats-new-toggle {
+  margin: 4px 0 0 -12px;
+}
+
+.tb-whats-new-history-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+// list
+.tb-whats-new-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.1px;
+  color: $text-color;
+}
+
+.tb-whats-new-heading-note {
+  font-size: 14px;
+  font-weight: 400;
+  color: $secondary-text-color;
+}
+
+.tb-whats-new-rows {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.tb-whats-new-row {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid $divider-color;
+}
+
+.tb-whats-new-version {
+  width: 56px;
+  flex-shrink: 0;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.tb-whats-new-text {
+  flex: 1;
+  min-width: 0;
+}
+
+// box
+.tb-whats-new-box .tb-whats-new-changes.tb-whats-new-clamped {
+  max-height: 60px;
+
+  &::after {
+    height: 24px;
+  }
+}
+
+.tb-whats-new-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tb-whats-new-caption {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: $text-color;
+}
+
+.tb-whats-new-box-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+}
+
+.tb-whats-new-box-row {
+  display: flex;
+  gap: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & + & {
+    border-top: 1px solid $divider-color;
+  }
+}
+
+.tb-whats-new-box-version {
+  width: 44px;
+  flex-shrink: 0;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.tb-whats-new-box-text {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: 0.2px;
+}
+
+// sections: as the instruction steps, a 20px heading, 14px text, each version under its own heading
+.tb-whats-new-sections {
+  display: flex;
+  flex-direction: column;
+
+  > .tb-whats-new-history-link {
+    margin-top: 20px;
+  }
+}
+
+.tb-whats-new-section-heading,
+.tb-whats-new-section-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: 0.1px;
+  color: $text-color;
+}
+
+.tb-whats-new-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.tb-whats-new-section-note {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: $secondary-text-color;
+}
+
+.tb-whats-new-section-text {
+  margin-top: 8px;
+}
