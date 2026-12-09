@@ -254,7 +254,6 @@ public class EdgeEntityProcessor extends BaseEdgeProcessor {
         }
     }
 
-    // the body keeps the pack dedup from folding the re-send into an earlier assignment of the same row
     private ListenableFuture<Void> resendRowsKeptByProfile(Edge edge, List<KeptRow> keptRows) {
         if (keptRows.isEmpty()) {
             return Futures.immediateFuture(null);

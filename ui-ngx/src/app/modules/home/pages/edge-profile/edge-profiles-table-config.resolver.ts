@@ -103,13 +103,6 @@ export class EdgeProfilesTableConfigResolver {
     this.config.tableTitle = this.translate.instant('edge-profile.edge-profiles');
     // add / delete / readonly follow the user's generic EDGE_PROFILE permissions
     defaultEntityTablePermissions(this.userPermissionsService, this.config);
-    // but every write endpoint of EdgeProfileController is tenant-admin only, so a customer user reaching this page
-    // through its own edge would be offered add, edit and delete and get a 403 from each of them
-    if (!this.isTenantAdmin()) {
-      this.config.addEnabled = false;
-      this.config.entitiesDeleteEnabled = false;
-      this.config.detailsReadonly = () => true;
-    }
     return this.config;
   }
 

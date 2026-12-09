@@ -30,6 +30,7 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.dao.edge.EdgeProfileService;
 import org.thingsboard.server.service.entitiy.edge.profile.TbEdgeProfileService;
+import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
 import org.thingsboard.server.service.solutions.data.definition.EdgeDefinition;
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.rule.RuleChain;
@@ -125,11 +126,14 @@ class DefaultSolutionServiceTest {
         EdgeDefinition definition = new EdgeDefinition();
         definition.setName("default");
 
+        SolutionInstallContext ctx = installContext(user);
+
         EdgeProfile result = ReflectionTestUtils.invokeMethod(service, "getEdgeProfileWithRootRuleChain",
-                tenantId, definition, newRoot, user);
+                ctx, definition, newRoot, user);
 
         assertThat(result).isEqualTo(ownProfile);
         verify(tbEdgeProfileService, never()).setRootRuleChain(eq(inUse), any(), any());
+        assertThat(ctx.getCreatedEntitiesList()).containsExactly(ownProfile.getId());
     }
 
     @Test
@@ -149,11 +153,43 @@ class DefaultSolutionServiceTest {
         definition.setType("gateway");
 
         EdgeProfile result = ReflectionTestUtils.invokeMethod(service, "getEdgeProfileWithRootRuleChain",
-                tenantId, definition, newRoot, user);
+                installContext(user), definition, newRoot, user);
 
         assertThat(result).isEqualTo(ownProfile);
         verify(tbEdgeProfileService, never()).setRootRuleChain(eq(typeProfile), any(), any());
         verify(tbEdgeProfileService, never()).setRootRuleChain(eq(nameProfile), any(), any());
+    }
+
+    @Test
+    void testSolutionEdgeOnAnExistingProfileLeavesThatProfileToTheUser() throws Exception {
+        User user = new User();
+        RuleChainId root = new RuleChainId(UUID.randomUUID());
+        EdgeProfile existing = edgeProfile("gateway", root);
+        when(edgeProfileService.findEdgeProfileByName(tenantId, "gateway")).thenReturn(existing);
+        when(edgeProfileService.findOrCreateEdgeProfile(tenantId, "gateway")).thenReturn(existing);
+        EdgeDefinition definition = new EdgeDefinition();
+        definition.setName("Main edge");
+        definition.setType("gateway");
+        SolutionInstallContext ctx = installContext(user);
+
+        EdgeProfile result = ReflectionTestUtils.invokeMethod(service, "getEdgeProfileWithRootRuleChain",
+                ctx, definition, root, user);
+
+        assertThat(result).isEqualTo(existing);
+        assertThat(ctx.getCreatedEntitiesList()).isEmpty();
+    }
+
+    @Test
+    void testUninstallDeletesTheEdgeProfileTheSolutionCreated() {
+        EdgeProfileId profileId = new EdgeProfileId(UUID.randomUUID());
+
+        ReflectionTestUtils.invokeMethod(service, "deleteEntity", tenantId, profileId, new User());
+
+        verify(edgeProfileService).deleteEdgeProfile(tenantId, profileId);
+    }
+
+    private SolutionInstallContext installContext(User user) {
+        return new SolutionInstallContext(tenantId, "solution", tempDir, user, null);
     }
 
     private EdgeProfile edgeProfile(String name, RuleChainId root) {

@@ -1708,8 +1708,8 @@ const menuFilters = new Map<MenuId, MenuFilter>([
           userPermissionsService.hasSharedReadGroupsPermission(EntityType.AGENT)
   ],
   [
-    MenuId.edge_profiles, (_authState, userPermissionsService) =>
-          userPermissionsService.hasReadGenericPermission(Resource.EDGE_PROFILE) ||
+    MenuId.edge_profiles, (authState, userPermissionsService) =>
+          (authState.authUser.authority === Authority.TENANT_ADMIN && userPermissionsService.hasReadGenericPermission(Resource.EDGE_PROFILE)) ||
           userPermissionsService.hasReadGenericPermission(Resource.AGENT_PROFILE) ||
           userPermissionsService.hasReadGenericPermission(Resource.AGENT_APP_PROFILE)
   ],

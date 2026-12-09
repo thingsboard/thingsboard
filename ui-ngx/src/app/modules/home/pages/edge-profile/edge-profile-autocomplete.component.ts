@@ -28,6 +28,8 @@ import { EdgeProfile } from '@shared/models/edge-profile.models';
 import { EdgeProfileService } from '@core/http/edge-profile.service';
 import { MatFormFieldAppearance, SubscriptSizing } from '@angular/material/form-field';
 import { Operation, Resource } from '@shared/models/security.models';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { Authority } from '@shared/models/authority.enum';
 import { getEntityDetailsPageURL } from '@core/utils';
 import { coerceBoolean } from '@shared/decorators/coercion';
 import {
@@ -100,6 +102,9 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
 
   searchText = '';
 
+  // every EdgeProfileController endpoint behind these links and buttons is tenant-admin only
+  readonly isTenantAdmin: boolean;
+
   private dirty = false;
 
   private propagateChange = (_: any) => { };
@@ -110,6 +115,7 @@ export class EdgeProfileAutocompleteComponent implements ControlValueAccessor, O
               private edgeProfileService: EdgeProfileService,
               private dialog: MatDialog,
               private fb: UntypedFormBuilder) {
+    this.isTenantAdmin = getCurrentAuthUser(this.store).authority === Authority.TENANT_ADMIN;
     this.selectEdgeProfileFormGroup = this.fb.group({
       edgeProfile: [null]
     });

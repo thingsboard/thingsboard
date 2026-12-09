@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { catchError, filter, map, take } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { selectIsUserLoaded } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser, selectIsUserLoaded } from '@core/auth/auth.selectors';
 import { EntitiesTableComponent } from '@home/components/entity/entities-table.component';
 import { Authority } from '@shared/models/authority.enum';
 import { Resource } from '@shared/models/security.models';
@@ -70,8 +70,8 @@ const agentGroupBreadcrumbLabelFunction: BreadCrumbLabelFunction<GroupEntitiesTa
   };
 
 // Lands on the first profiles tab the user can read, since a custom role may lack edge-profile access.
-const firstReadableProfilesTab = (userPermissionsService: UserPermissionsService): string => {
-  if (userPermissionsService.hasReadGenericPermission(Resource.EDGE_PROFILE)) {
+const firstReadableProfilesTab = (userPermissionsService: UserPermissionsService, authority: Authority): string => {
+  if (authority === Authority.TENANT_ADMIN && userPermissionsService.hasReadGenericPermission(Resource.EDGE_PROFILE)) {
     return 'edge';
   }
   if (userPermissionsService.hasReadGenericPermission(Resource.AGENT_PROFILE)) {
@@ -94,7 +94,7 @@ const profilesDefaultTabGuard: CanActivateFn = () => {
     select(selectIsUserLoaded),
     filter(isUserLoaded => isUserLoaded),
     take(1),
-    map(() => router.createUrlTree(['/edgeManagement/profiles', firstReadableProfilesTab(userPermissionsService)]))
+    map(() => router.createUrlTree(['/edgeManagement/profiles', firstReadableProfilesTab(userPermissionsService, getCurrentAuthUser(store).authority)]))
   );
 };
 
@@ -379,7 +379,7 @@ const routes: Routes = [
           {
             path: 'edge',
             data: {
-              auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+              auth: [Authority.TENANT_ADMIN],
               canActivate: (userPermissionsService: UserPermissionsService): boolean =>
                 userPermissionsService.hasReadGenericPermission(Resource.EDGE_PROFILE),
               breadcrumb: {
@@ -392,7 +392,7 @@ const routes: Routes = [
                 path: '',
                 component: EntitiesTableComponent,
                 data: {
-                  auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+                  auth: [Authority.TENANT_ADMIN],
                   title: 'edge-profile.edge-profiles'
                 },
                 resolve: {
@@ -408,7 +408,7 @@ const routes: Routes = [
                     labelFunction: entityDetailsPageBreadcrumbLabelFunction,
                     icon: 'list_alt'
                   } as BreadCrumbConfig<EntityDetailsPageComponent>,
-                  auth: [Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+                  auth: [Authority.TENANT_ADMIN],
                   title: 'edge-profile.edge-profiles'
                 },
                 resolve: {

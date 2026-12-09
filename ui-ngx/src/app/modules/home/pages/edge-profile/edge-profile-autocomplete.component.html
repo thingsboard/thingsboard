@@ -12,9 +12,9 @@
          (focusin)="onFocus()"
          [required]="required"
          [matAutocomplete]="edgeProfileAutocomplete"
-         [class.!hidden]="showDetailsPageLink && disabled && selectEdgeProfileFormGroup.get('edgeProfile').value &&
+         [class.!hidden]="isTenantAdmin && showDetailsPageLink && disabled && selectEdgeProfileFormGroup.get('edgeProfile').value &&
                           (resource.EDGE_PROFILE | hasGenericPermission: operation.READ)">
-  @if (showDetailsPageLink && disabled && selectEdgeProfileFormGroup.get('edgeProfile').value &&
+  @if (isTenantAdmin && showDetailsPageLink && disabled && selectEdgeProfileFormGroup.get('edgeProfile').value &&
        (resource.EDGE_PROFILE | hasGenericPermission: operation.READ)) {
     <a aria-label="Open edge profile" [routerLink]="edgeProfileURL">
       {{ displayEdgeProfileFn(selectEdgeProfileFormGroup.get('edgeProfile').value) }}
@@ -25,7 +25,7 @@
       <mat-icon class="material-icons">close</mat-icon>
     </button>
   }
-  @if (selectEdgeProfileFormGroup.get('edgeProfile').value?.id && !disabled && editProfileEnabled &&
+  @if (selectEdgeProfileFormGroup.get('edgeProfile').value?.id && !disabled && editProfileEnabled && isTenantAdmin &&
        (resource.EDGE_PROFILE | hasGenericPermission: operation.WRITE)) {
     <button type="button" matSuffix mat-icon-button aria-label="Edit"
             matTooltip="{{ 'edge-profile.edit' | translate }}" matTooltipPosition="above"
@@ -33,7 +33,7 @@
       <mat-icon class="material-icons">edit</mat-icon>
     </button>
   }
-  @if (!selectEdgeProfileFormGroup.get('edgeProfile').value && !disabled && addNewProfile &&
+  @if (!selectEdgeProfileFormGroup.get('edgeProfile').value && !disabled && addNewProfile && isTenantAdmin &&
        (resource.EDGE_PROFILE | hasGenericPermission: operation.CREATE)) {
     <button mat-button color="primary" matSuffix type="button" (click)="createEdgeProfile($event, '')">
       <span style="white-space: nowrap">{{ 'notification.create-new' | translate }}</span>
@@ -52,7 +52,7 @@
             <div><span translate>edge-profile.no-edge-profiles-found</span></div>
           } @else {
             <span>{{ translate.get('edge-profile.no-edge-profiles-matching', {entity: truncate.transform(searchText, true, 6, '...')}) | async }}</span>
-            @if (resource.EDGE_PROFILE | hasGenericPermission: operation.CREATE) {
+            @if (isTenantAdmin && (resource.EDGE_PROFILE | hasGenericPermission: operation.CREATE)) {
               <span>
                 <a translate (click)="createEdgeProfile($event, searchText)">edge-profile.create-new-edge-profile</a>
               </span>

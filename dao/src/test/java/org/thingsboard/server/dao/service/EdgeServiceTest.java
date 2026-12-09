@@ -21,6 +21,7 @@ import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.edge.EdgeProfile;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EdgeProfileId;
+import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.kv.AttributeKvEntry;
 import org.thingsboard.server.common.data.kv.BaseAttributeKvEntry;
@@ -145,6 +146,24 @@ public class EdgeServiceTest extends AbstractServiceTest {
 
         Assert.assertEquals(profileId, updated.getEdgeProfileId());
         Assert.assertEquals(saved.getRootRuleChainId(), updated.getRootRuleChainId());
+        edgeService.deleteEdge(tenantId, updated.getId());
+    }
+
+    @Test
+    public void testUpdateWithoutRootKeepsTheEdgeOwnRoot() throws Exception {
+        Edge saved = edgeService.saveEdge(constructEdge("Edge with an own root", "typeOwnRoot"));
+        RuleChain ruleChain = new RuleChain();
+        ruleChain.setTenantId(tenantId);
+        ruleChain.setName("Own root");
+        ruleChain.setType(RuleChainType.EDGE);
+        RuleChainId ownRoot = ruleChainService.saveRuleChain(ruleChain).getId();
+        saved = edgeService.setEdgeRootRuleChain(tenantId, saved, ownRoot);
+
+        saved.setRootRuleChainId(null);
+        saved.setName("Edge saved by a client that omits the root");
+        Edge updated = edgeService.saveEdge(saved);
+
+        Assert.assertEquals(ownRoot, updated.getRootRuleChainId());
         edgeService.deleteEdge(tenantId, updated.getId());
     }
 

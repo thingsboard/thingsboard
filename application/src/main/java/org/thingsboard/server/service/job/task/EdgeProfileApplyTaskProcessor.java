@@ -34,8 +34,8 @@ public class EdgeProfileApplyTaskProcessor extends TaskProcessor<EdgeProfileAppl
         EdgeId edgeId = new EdgeId(task.getEntityId().getId());
         List<EdgeAssignmentRowRef> rows = task.getRows() == null ? List.of() : task.getRows().stream().map(EdgeProfileRows::fromJobRow).toList();
         switch (task.getOp()) {
-            case ADD_ROWS -> edgeProfileApplier.addRows(tenantId, edgeId, task.getEdgeProfileId(), rows, false, null, null);
-            case SET_ROOT -> edgeProfileApplier.addRows(tenantId, edgeId, task.getEdgeProfileId(), rows, true, task.getRootRuleChainId(), task.getPreviousRootRuleChainId());
+            case ADD_ROWS -> edgeProfileApplier.addRows(tenantId, edgeId, task.getEdgeProfileId(), rows, false, null);
+            case SET_ROOT -> edgeProfileApplier.addRows(tenantId, edgeId, task.getEdgeProfileId(), rows, true, task.getPreviousRootRuleChainId());
             case REMOVE_ROW -> {
                 for (EdgeAssignmentRowRef row : rows) {
                     edgeProfileApplier.removeRow(tenantId, edgeId, task.getEdgeProfileId(), row);

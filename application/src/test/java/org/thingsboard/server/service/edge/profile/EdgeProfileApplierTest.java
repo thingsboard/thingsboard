@@ -152,11 +152,11 @@ class EdgeProfileApplierTest {
     }
 
     private boolean addRow(Edge edge, EdgeAssignmentRowRef row) throws Exception {
-        return applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(row), false, null, null);
+        return applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(row), false, null);
     }
 
-    private boolean moveRoot(Edge edge, RuleChainId root, RuleChainId previousRoot) throws Exception {
-        return applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(), true, root, previousRoot);
+    private boolean moveRoot(Edge edge, RuleChainId previousRoot) throws Exception {
+        return applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(), true, previousRoot);
     }
 
     private boolean removeRow(Edge edge, EdgeAssignmentRowRef row) {
@@ -210,7 +210,7 @@ class EdgeProfileApplierTest {
         when(edgeService.saveEdge(edge)).thenReturn(edge);
 
         applier.addRows(TENANT_ID, edge.getId(), profile.getId(),
-                List.of(EdgeAssignmentRowRef.ruleChain(rc1), EdgeAssignmentRowRef.ruleChain(rc2)), true, rc1, previousRoot);
+                List.of(EdgeAssignmentRowRef.ruleChain(rc1), EdgeAssignmentRowRef.ruleChain(rc2)), true, previousRoot);
 
         InOrder rowBeforeRoot = inOrder(ruleChainService, ruleChainEdgeProcessor);
         rowBeforeRoot.verify(ruleChainService).assignRuleChainToEdge(eq(TENANT_ID), eq(rc1), eq(edge.getId()), any(ObjectNode.class));
@@ -489,14 +489,43 @@ class EdgeProfileApplierTest {
         Edge overridden = edge(profile.getId(), rc2);
         when(edgeService.saveEdge(follower)).thenReturn(follower);
 
-        assertThat(moveRoot(follower, rc1, previousRoot)).isTrue();
-        assertThat(moveRoot(overridden, rc1, previousRoot)).isFalse();
-        assertThat(moveRoot(follower, previousRoot, previousRoot)).isFalse();
+        assertThat(moveRoot(follower, previousRoot)).isTrue();
+        assertThat(moveRoot(overridden, previousRoot)).isFalse();
+        assertThat(moveRoot(follower, rc1)).isFalse();
 
         verify(ruleChainEdgeProcessor).pushRootRuleChain(TENANT_ID, follower.getId(), rc1);
         verify(ruleChainEdgeProcessor, never()).pushRootRuleChain(eq(TENANT_ID), eq(overridden.getId()), any());
     }
 
+
+    @Test
+    void retriedRootChangeMovesTheEdgeToTheRootTheProfileHasNow() throws Exception {
+        RuleChainId r0 = new RuleChainId(UUID.randomUUID());
+        RuleChainId r1 = new RuleChainId(UUID.randomUUID());
+        // the profile went r0 -> r1 -> rc1 while this edge's r0 -> r1 task failed; the retry replays r0 -> r1
+        Edge edge = edge(profile.getId(), r0);
+        relation(edge, rc1, null);
+        when(edgeService.saveEdge(edge)).thenReturn(edge);
+
+        assertThat(applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(EdgeAssignmentRowRef.ruleChain(r1)), true, r0)).isTrue();
+
+        assertThat(edge.getRootRuleChainId()).isEqualTo(rc1);
+        InOrder rowBeforeRoot = inOrder(ruleChainService, ruleChainEdgeProcessor);
+        rowBeforeRoot.verify(ruleChainService).assignRuleChainToEdge(eq(TENANT_ID), eq(rc1), eq(edge.getId()), any(ObjectNode.class));
+        rowBeforeRoot.verify(ruleChainEdgeProcessor).pushRootRuleChain(TENANT_ID, edge.getId(), rc1);
+        verify(ruleChainService, never()).assignRuleChainToEdge(eq(TENANT_ID), eq(r1), any(), any());
+    }
+
+    @Test
+    void retriedRootChangeLeavesTheEdgeAloneWhenTheProfileWentBack() throws Exception {
+        // the profile went rc1 -> rc2 -> rc1; replaying rc1 -> rc2 must not move the edge off rc1
+        Edge edge = edge(profile.getId(), rc1);
+
+        assertThat(applier.addRows(TENANT_ID, edge.getId(), profile.getId(), List.of(), true, rc1)).isFalse();
+
+        assertThat(edge.getRootRuleChainId()).isEqualTo(rc1);
+        verifyNoInteractions(ruleChainService, ruleChainEdgeProcessor);
+    }
     @Test
     void applyToEdgeWithoutProfileIsANoop() throws Exception {
         Edge edge = edge(null, rc1);

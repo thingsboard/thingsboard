@@ -70,7 +70,9 @@ public class EdgeProfileApplyJobProcessor implements JobProcessor {
                 }
             }
             case REMOVE_ROW -> {
-                for (EdgeId edgeId : edgesCarryingRow(tenantId, EdgeProfileRows.fromJobRow(configuration.getRows().get(0)))) {
+                Set<EdgeId> edgeIds = new HashSet<>();
+                configuration.getRows().forEach(row -> edgeIds.addAll(edgesCarryingRow(tenantId, EdgeProfileRows.fromJobRow(row))));
+                for (EdgeId edgeId : edgeIds) {
                     acceptIfPresent(tenantId, edgeId, consumer);
                 }
             }

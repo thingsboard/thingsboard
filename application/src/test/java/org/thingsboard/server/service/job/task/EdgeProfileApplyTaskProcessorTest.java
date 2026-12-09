@@ -58,7 +58,7 @@ class EdgeProfileApplyTaskProcessorTest {
     void addRowsAppliesTheRowsWithoutMovingTheRoot() throws Exception {
         assertThat(processor().process(task(EdgeProfileApplyOp.ADD_ROWS, null, null)).isSuccess()).isTrue();
 
-        verify(edgeProfileApplier).addRows(TENANT_ID, edgeId, profileId, List.of(row), false, null, null);
+        verify(edgeProfileApplier).addRows(TENANT_ID, edgeId, profileId, List.of(row), false, null);
     }
 
     @Test
@@ -68,7 +68,7 @@ class EdgeProfileApplyTaskProcessorTest {
 
         processor().process(task(EdgeProfileApplyOp.SET_ROOT, root, previousRoot));
 
-        verify(edgeProfileApplier).addRows(TENANT_ID, edgeId, profileId, List.of(row), true, root, previousRoot);
+        verify(edgeProfileApplier).addRows(TENANT_ID, edgeId, profileId, List.of(row), true, previousRoot);
     }
 
     @Test

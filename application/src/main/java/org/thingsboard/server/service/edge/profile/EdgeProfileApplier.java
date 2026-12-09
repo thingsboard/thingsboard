@@ -109,6 +109,28 @@ public class EdgeProfileApplier {
         return applyToEdge(tenantId, edge, profile, created, forceRoot, previousProfileId);
     }
 
+    // one transaction, so a failed apply rolls the save back instead of leaving a half-switched edge that a retry won't see
+    @Transactional(rollbackFor = Exception.class)
+    public Edge saveAndApply(Edge edge) throws Exception {
+        TenantId tenantId = edge.getTenantId();
+        if (edge.getId() == null) {
+            Edge created = edgeService.saveEdge(edge);
+            // nobody else can see the new edge yet, so this lock is free
+            edgeProfileService.lockEdgeForApply(tenantId, created.getId(), lockTimeoutMs);
+            EdgeProfile profile = currentProfile(tenantId, created);
+            return profile != null ? applyToEdge(tenantId, created, profile, true, false, null) : created;
+        }
+        Edge current = lock(tenantId, edge.getId());
+        EdgeProfileId previousProfileId = current != null ? current.getEdgeProfileId() : null;
+        Edge saved = edgeService.saveEdge(edge);
+        if (previousProfileId == null || previousProfileId.equals(saved.getEdgeProfileId())) {
+            return saved;
+        }
+        EdgeProfile profile = currentProfile(tenantId, saved);
+        // saveEdge already wrote the new profile root onto the edge, so it has to be pushed
+        return profile != null ? applyToEdge(tenantId, saved, profile, false, true, previousProfileId) : saved;
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public boolean applyAfterOwnerChange(TenantId tenantId, EdgeId edgeId) throws Exception {
         return applyToEdge(tenantId, edgeId, false, false, null) != null;
@@ -116,7 +138,7 @@ public class EdgeProfileApplier {
 
     @Transactional(rollbackFor = Exception.class)
     public boolean addRows(TenantId tenantId, EdgeId edgeId, EdgeProfileId edgeProfileId, List<EdgeAssignmentRowRef> rows,
-                           boolean moveRoot, RuleChainId root, RuleChainId previousRoot) throws Exception {
+                           boolean moveRoot, RuleChainId previousRoot) throws Exception {
         Edge edge = lock(tenantId, edgeId);
         if (edge == null || !edgeProfileId.equals(edge.getEdgeProfileId())) {
             return false;
@@ -133,6 +155,14 @@ public class EdgeProfileApplier {
             }
         }
         if (moveRoot) {
+            // a retried task carries the rows and root of its own submission, so the edge goes to the root the profile has now
+            RuleChainId root = profile.getRootRuleChainId();
+            if (followsPreviousRoot(edge, root, previousRoot)) {
+                EdgeAssignmentRowRef rootRow = EdgeAssignmentRowRef.ruleChain(root);
+                if (!rows.contains(rootRow) && profileRows.contains(rootRow)) {
+                    changed |= applyRowToEdge(tenantId, profile, rootRow, edge);
+                }
+            }
             changed |= moveRoot(tenantId, edge, root, previousRoot);
         }
         return changed;
@@ -273,11 +303,15 @@ public class EdgeProfileApplier {
 
     // an edge follows the profile root only while it still runs the root the profile had; any other root is the edge's own
     private boolean moveRoot(TenantId tenantId, Edge edge, RuleChainId root, RuleChainId previousRoot) throws Exception {
-        if (root == null || root.equals(previousRoot) || !Objects.equals(edge.getRootRuleChainId(), previousRoot)) {
+        if (!followsPreviousRoot(edge, root, previousRoot)) {
             return false;
         }
         setEdgeRoot(tenantId, edge, root);
         return true;
+    }
+
+    private static boolean followsPreviousRoot(Edge edge, RuleChainId root, RuleChainId previousRoot) {
+        return root != null && !root.equals(previousRoot) && Objects.equals(edge.getRootRuleChainId(), previousRoot);
     }
 
     private void reapplyEdge(TenantId tenantId, EdgeProfile profile, Edge edge) throws Exception {

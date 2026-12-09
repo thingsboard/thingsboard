@@ -14,7 +14,6 @@ import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EdgeId;
-import org.thingsboard.server.common.data.id.EdgeProfileId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.relation.EntityRelation;
@@ -27,7 +26,6 @@ import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 @AllArgsConstructor
 @TbCoreComponent
@@ -60,11 +58,8 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
                     oldEdgeName = edgeById.getName();
                 }
             }
-            EdgeProfileId previousProfileId = edgeById != null ? edgeById.getEdgeProfileId() : null;
-            // saveEdge resolves the profile from the type or the default, so the change is only known afterward
-            Edge savedEdge = checkNotNull(edgeService.saveEdge(edge));
+            Edge savedEdge = checkNotNull(edgeProfileApplier.saveAndApply(edge));
             EdgeId edgeId = savedEdge.getId();
-            boolean profileChanged = !Objects.equals(savedEdge.getEdgeProfileId(), previousProfileId);
 
             if (!entityGroups.isEmpty() && ActionType.ADDED.equals(actionType)) {
                 for (EntityGroup entityGroup : entityGroups) {
@@ -73,15 +68,11 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
             }
 
             if (ActionType.ADDED.equals(actionType)) {
-                savedEdge = applied(edgeProfileApplier.applyToEdge(tenantId, edgeId, true, false, null), savedEdge);
                 edgeService.assignTenantAdministratorsAndUsersGroupToEdge(tenantId, savedEdge.getId());
                 if (EntityType.CUSTOMER.equals(edge.getOwnerId().getEntityType())) {
                     Customer customerById = customerService.findCustomerById(tenantId, new CustomerId(edge.getOwnerId().getId()));
                     edgeService.assignCustomerAdministratorsAndUsersGroupToEdge(tenantId, savedEdge.getId(), customerById.getId(), customerById.getParentCustomerId());
                 }
-            } else if (profileChanged) {
-                // doSaveEdge already wrote the new root onto savedEdge, so the applier must be told to push it
-                savedEdge = applied(edgeProfileApplier.applyToEdge(tenantId, edgeId, false, true, previousProfileId), savedEdge);
             }
 
             if (oldEdgeName != null && !oldEdgeName.equals(savedEdge.getName())) {
@@ -139,10 +130,6 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
             logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.EDGE), ActionType.UPDATED, user, e, edgeId.toString());
             throw e;
         }
-    }
-
-    private static Edge applied(Edge applied, Edge saved) {
-        return applied != null ? applied : saved;
     }
 
 }

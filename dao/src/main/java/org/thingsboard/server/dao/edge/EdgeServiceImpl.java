@@ -235,6 +235,9 @@ public class EdgeServiceImpl extends AbstractCachedEntityService<EdgeCacheKey, E
         Edge oldEdge = edgeValidator.validate(edge, Edge::getTenantId);
         if (oldEdge == null || !profile.getId().equals(oldEdge.getEdgeProfileId())) {
             edge.setRootRuleChainId(profile.getRootRuleChainId());
+        } else if (edge.getRootRuleChainId() == null) {
+            // the root is read-only in the API, so a body without it keeps the edge's own root rather than clearing it
+            edge.setRootRuleChainId(oldEdge.getRootRuleChainId());
         }
         EdgeCacheEvictEvent evictEvent = new EdgeCacheEvictEvent(edge.getTenantId(), edge.getName(), oldEdge != null ? oldEdge.getName() : null);
         try {

@@ -51,6 +51,7 @@ import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.data.id.EdgeId;
+import org.thingsboard.server.common.data.id.EdgeProfileId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.EntityIdFactory;
@@ -1552,7 +1553,9 @@ public class DefaultSolutionService implements SolutionService {
                     log.error("[{}][{}] Edge: {} references non existing rule chain.", ctx.getTenantId(), ctx.getSolutionId(), entityDef.getName());
                     throw solutionConfigurationError(EntityType.EDGE, entityDef.getName(), "non existing rule chain");
                 }
-                entity.setEdgeProfileId(getEdgeProfileWithRootRuleChain(ctx.getTenantId(), entityDef, new RuleChainId(UUID.fromString(newId)), user).getId());
+                entity.setEdgeProfileId(getEdgeProfileWithRootRuleChain(ctx, entityDef, new RuleChainId(UUID.fromString(newId)), user).getId());
+            } else if (StringUtils.isNotBlank(entityDef.getType())) {
+                entity.setEdgeProfileId(findOrCreateEdgeProfile(ctx, entityDef.getType()).getId());
             }
             entity.setCustomerId(ctx.getIdFromMap(EntityType.CUSTOMER, entityDef.getCustomer()));
             entity.setRoutingKey(UUID.randomUUID().toString());
@@ -1581,18 +1584,29 @@ public class DefaultSolutionService implements SolutionService {
         }
     }
 
-    private EdgeProfile getEdgeProfileWithRootRuleChain(TenantId tenantId, EdgeDefinition entityDef, RuleChainId rootRuleChainId, User user) {
+    private EdgeProfile getEdgeProfileWithRootRuleChain(SolutionInstallContext ctx, EdgeDefinition entityDef, RuleChainId rootRuleChainId, User user) {
+        TenantId tenantId = ctx.getTenantId();
         // never re-root the tenant default or a profile other edges may rely on; such an edge gets a profile of its own
         String name = entityDef.getType();
         if (StringUtils.isBlank(name) || hasAnotherRoot(tenantId, name, rootRuleChainId)) {
             name = freeProfileName(tenantId, entityDef.getName(), rootRuleChainId);
             log.info("[{}] Edge '{}': profile '{}' is rooted elsewhere or unnamed, using profile '{}'", tenantId, entityDef.getName(), entityDef.getType(), name);
         }
-        EdgeProfile profile = edgeProfileService.findOrCreateEdgeProfile(tenantId, name);
+        EdgeProfile profile = findOrCreateEdgeProfile(ctx, name);
         if (rootRuleChainId.equals(profile.getRootRuleChainId())) {
             return profile;
         }
         return tbEdgeProfileService.setRootRuleChain(profile, rootRuleChainId, user);
+    }
+
+    // a profile this install creates is removed on uninstall, before the root rule chain it may hold
+    private EdgeProfile findOrCreateEdgeProfile(SolutionInstallContext ctx, String name) {
+        boolean existed = edgeProfileService.findEdgeProfileByName(ctx.getTenantId(), name) != null;
+        EdgeProfile profile = edgeProfileService.findOrCreateEdgeProfile(ctx.getTenantId(), name);
+        if (!existed) {
+            ctx.register(profile.getId());
+        }
+        return profile;
     }
 
     // the edge's own name collides just as easily - with the tenant default profile above all, whose root must not move
@@ -2211,6 +2225,9 @@ public class DefaultSolutionService implements SolutionService {
                 if (edge != null) {
                     tbEdgeService.delete(edge, user);
                 }
+                break;
+            case EDGE_PROFILE:
+                edgeProfileService.deleteEdgeProfile(tenantId, new EdgeProfileId(entityId.getId()));
                 break;
             case DASHBOARD:
                 dashboardService.deleteDashboard(tenantId, new DashboardId(entityId.getId()));
