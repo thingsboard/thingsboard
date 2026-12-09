@@ -16,6 +16,8 @@ import java.util.function.BiConsumer;
 @Getter
 public abstract class AbstractNotificationSubscription<T> extends TbSubscription<T> {
 
+    public static final String INVALID_CMD_ID_ERROR = "cmdId must be positive";
+
     protected final AtomicInteger sequence = new AtomicInteger();
     protected final AtomicInteger totalUnreadCounter = new AtomicInteger();
     private final int cmdId;
@@ -29,8 +31,6 @@ public abstract class AbstractNotificationSubscription<T> extends TbSubscription
     public int getClientId() {
         return cmdId;
     }
-
-    public static final String INVALID_CMD_ID_ERROR = "cmdId must be positive";
 
     public static boolean isValidCmdId(int cmdId) {
         return cmdId > 0;
