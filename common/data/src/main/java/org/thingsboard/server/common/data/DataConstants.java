@@ -36,6 +36,7 @@ public class DataConstants {
     public static final String HTTP_TRANSPORT_NAME = "HTTP";
     public static final String SNMP_TRANSPORT_NAME = "SNMP";
     public static final String MAXIMUM_NUMBER_OF_DEVICES_REACHED = "Maximum number of devices reached!";
+    public static final String GATEWAY_DEVICE_ACCESS_DENIED = "Gateway is not allowed to access the device!";
 
     public static final String TB_IMAGE_PREFIX = "tb-image;";
     public static final String TB_RESOURCE_PREFIX = "tb-resource;";

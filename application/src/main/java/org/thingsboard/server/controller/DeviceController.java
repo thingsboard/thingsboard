@@ -48,6 +48,7 @@ import org.thingsboard.server.common.data.ota.OtaPackageType;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.page.TimePageLink;
+import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.sync.ie.importing.csv.BulkImportRequest;
 import org.thingsboard.server.common.data.sync.ie.importing.csv.BulkImportResult;
@@ -166,6 +167,9 @@ public class DeviceController extends BaseController {
                              @Parameter(description = "Optional value of the device credentials to be used during device creation. " +
                                      "If omitted, access token will be auto-generated.") @RequestParam(name = "accessToken", required = false) String accessToken) throws Exception {
         device.setTenantId(getCurrentUser().getTenantId());
+        if (Authority.CUSTOMER_USER.equals(getCurrentUser().getAuthority())) {
+            device.setCustomerId(getCurrentUser().getCustomerId());
+        }
         if (device.getId() != null) {
             checkDeviceId(device.getId(), Operation.WRITE);
         } else {
@@ -200,6 +204,9 @@ public class DeviceController extends BaseController {
         Device device = deviceAndCredentials.getDevice();
         DeviceCredentials credentials = deviceAndCredentials.getCredentials();
         device.setTenantId(getCurrentUser().getTenantId());
+        if (Authority.CUSTOMER_USER.equals(getCurrentUser().getAuthority())) {
+            device.setCustomerId(getCurrentUser().getCustomerId());
+        }
         checkEntity(device.getId(), device, Resource.DEVICE);
         return tbDeviceService.saveDeviceWithCredentials(device, credentials, getCurrentUser());
     }
