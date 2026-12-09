@@ -4,6 +4,7 @@ package org.thingsboard.server.service.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +20,9 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
+import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationListener;
+import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.ai.common.data.usage.Resource;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
@@ -29,6 +33,7 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
+import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableException;
@@ -36,9 +41,11 @@ import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
+import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 import java.time.Duration;
@@ -59,6 +66,7 @@ import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
@@ -76,6 +84,12 @@ class DefaultTbAiServiceTest {
     TbAiTokenProvider tbAiTokenProvider;
     @Mock
     TbAiService.TbAiCall<TbAiResponse> call;
+    @Mock
+    TbAiDictationClient dictationClient;
+    @Mock
+    DictationConnection dictationConnection;
+    @Mock
+    DictationListener dictationListener;
 
     final int sseInactivityTimeoutSeconds = 600;
     final int sseLogMaxDataLength = 150;
@@ -170,8 +184,9 @@ class DefaultTbAiServiceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"400, BAD_REQUEST_PARAMS", "413, BAD_REQUEST_PARAMS", "403, GENERAL", "404, ITEM_NOT_FOUND",
-            "409, VERSION_CONFLICT", "429, TOO_MANY_REQUESTS", "401, GENERAL", "500, GENERAL", "0, GENERAL"})
+    @CsvSource({"400, BAD_REQUEST_PARAMS", "413, BAD_REQUEST_PARAMS", "403, PERMISSION_DENIED", "404, ITEM_NOT_FOUND",
+            "409, VERSION_CONFLICT", "429, TOO_MANY_REQUESTS", "401, PERMISSION_DENIED", "500, GENERAL", "0, GENERAL",
+            "502, SERVICE_UNAVAILABLE", "503, SERVICE_UNAVAILABLE", "504, SERVICE_UNAVAILABLE"})
     void shouldKeepTheStatusOfTheAiService_whenProcessAndResponseIsFailure(int status, ThingsboardErrorCode errorCode) {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
@@ -189,7 +204,7 @@ class DefaultTbAiServiceTest {
     void shouldReportCreditsThenThrowGeneral_whenProcessAndResponseIsFailure() {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
-        given(call.apply(any())).willReturn(TbAiResponse.builder().success(false).error("Upstream rejected").creditsUsed(42).build());
+        given(call.apply(any())).willReturn(TbAiResponse.builder().success(false).status(500).error("Upstream rejected").creditsUsed(42).build());
 
         // WHEN
         Throwable thrown = catchThrowable(() -> service.process(call, user, true));
@@ -493,15 +508,51 @@ class DefaultTbAiServiceTest {
     static List<Arguments> upstreamErrors() {
         return List.of(
                 // PE-side inactivity timeout from the .timeout(...) operator
-                arguments(new TimeoutException("inactivity"), "Request timed out"),
+                arguments(new TimeoutException("inactivity"), TbAiOperations.TIMED_OUT_MESSAGE),
                 // the AI channel cannot be opened or closed before the turn started
-                arguments(new TbAiChannelUnavailableException("Connection refused", null), "Service unavailable"),
+                arguments(new TbAiChannelUnavailableException("Connection refused", null), TbAiOperations.UNAVAILABLE_MESSAGE),
                 // the channel handshake was refused: the reason phrase is shown
-                arguments(new TbAiChannelRejectedException("Unauthorized"), "Unauthorized"),
-                arguments(new TbAiChannelRejectedException("Forbidden"), "Forbidden"),
+                arguments(new TbAiChannelRejectedException(HttpStatus.UNAUTHORIZED), "Unauthorized"),
+                arguments(new TbAiChannelRejectedException(HttpStatus.FORBIDDEN), "Forbidden"),
                 // any other unexpected throwable
                 arguments(new RuntimeException("boom"), "Internal error")
         );
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // openDictation(user, acceptLanguage, listener)
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    void shouldReportCreditsOnlyFromEndedEvent_whenDictationRuns() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
+        given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        service.openDictation(user, "en-US", dictationListener).block();
+        ArgumentCaptor<DictationListener> relay = ArgumentCaptor.forClass(DictationListener.class);
+        then(dictationClient).should().connect(any(), relay.capture());
+
+        // WHEN
+        relay.getValue().onText("{\"type\":\"interim\",\"text\":\"hel\"}");
+        relay.getValue().onText("{\"type\":\"ended\",\"reason\":\"stopped\",\"credits\":1964}");
+
+        // THEN
+        then(apiUsageReportClient).should(times(1)).report(tenantId, customerId, ApiUsageRecordKey.AI_CREDITS_COUNT, 1964L);
+        then(dictationListener).should().onText("{\"type\":\"interim\",\"text\":\"hel\"}");
+        then(dictationListener).should().onText("{\"type\":\"ended\",\"reason\":\"stopped\",\"credits\":1964}");
+    }
+
+    @Test
+    void shouldRefuseDictation_whenTenantHasNoCreditsLeft() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(disabledApiUsageState());
+
+        // WHEN
+        Throwable thrown = catchThrowable(() -> service.openDictation(user, "en-US", dictationListener));
+
+        // THEN
+        assertThat(thrown).isInstanceOf(AiCreditsExceededException.class);
+        then(dictationClient).shouldHaveNoInteractions();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -510,7 +561,8 @@ class DefaultTbAiServiceTest {
 
     private DefaultTbAiService newService(boolean enabled, Optional<TbAiTokenProvider> tokenProvider) {
         return new DefaultTbAiService(apiUsageStateService, apiUsageReportClient, tokenProvider,
-                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations);
+                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations,
+                dictationClient, mock(ProjectInfo.class));
     }
 
     @Test

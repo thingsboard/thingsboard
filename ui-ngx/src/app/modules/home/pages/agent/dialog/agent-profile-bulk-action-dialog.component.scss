@@ -1,13 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-@use '../../../components/agent/agent-shared' as *;
+@use '../../../components/agent/wizard/agent-wizard' as *;
 
-:host {
-  display: block;
-  width: min(720px, 95vw);
-  min-width: 0;
-  max-width: 95vw;
-}
+@include wizard-dialog(720px);
 
 .tb-bulk-dialog-header {
   display: flex;
@@ -25,8 +20,6 @@
 
 .tb-bulk-dialog-body {
   padding: 16px 24px;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 
 .tb-bulk-summary {

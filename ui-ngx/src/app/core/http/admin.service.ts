@@ -11,7 +11,6 @@ import {
   FeaturesInfo,
   IpAllowlistSettings,
   JwtSettings,
-  LicenseUsageInfo,
   MailConfigTemplate,
   MailServerSettings,
   RepositorySettings,
@@ -141,10 +140,6 @@ export class AdminService {
 
   public getFeaturesInfo(config?: RequestConfig): Observable<FeaturesInfo> {
     return this.http.get<FeaturesInfo>('/api/admin/featuresInfo', defaultHttpOptionsFromConfig(config));
-  }
-
-  public getLicenseUsageInfo(config?: RequestConfig): Observable<LicenseUsageInfo> {
-    return this.http.get<LicenseUsageInfo>('/api/admin/licenseUsageInfo', defaultHttpOptionsFromConfig(config));
   }
 
   public getSubscriptionInfo(config?: RequestConfig): Observable<SubscriptionInfo> {

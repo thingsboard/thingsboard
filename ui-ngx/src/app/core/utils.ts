@@ -1288,9 +1288,9 @@ export const getFilenameFromHttpHeader = (headers: HttpHeaders): string  => {
     if (filenameStarMatch && filenameStarMatch[1]) {
       return decodeURIComponent(filenameStarMatch[1]);
     }
-    const filenameMatch = /filename="([^"]+)"/i.exec(header);
+    const filenameMatch = /filename="((?:[^"\\]|\\.)+)"/i.exec(header);
     if (filenameMatch && filenameMatch[1]) {
-      return filenameMatch[1];
+      return filenameMatch[1].replace(/\\(.)/g, '$1');
     }
   }
   return headers.get('x-filename') ?? '';
@@ -1330,4 +1330,20 @@ export const objectRequired = (): ValidatorFn => {
     }
     return null;
   };
+}
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>]/g, ch => ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : '&gt;');
+}
+
+export function escapeHtmlAttr(value: string): string {
+  return value.replace(/[&<>"']/g, ch => {
+    switch (ch) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      default: return '&#39;';
+    }
+  });
 }

@@ -9,6 +9,7 @@ import com.google.common.util.concurrent.Futures;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.awaitility.Awaitility;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,6 +18,8 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.rule.engine.kafka.TbKafkaNode;
+import org.thingsboard.rule.engine.kafka.TbKafkaNodeConfiguration;
 import org.thingsboard.rule.engine.metadata.TbGetAttributesNode;
 import org.thingsboard.rule.engine.mqtt.TbMqttNode;
 import org.thingsboard.rule.engine.mqtt.TbMqttNodeConfiguration;
@@ -32,6 +35,9 @@ import org.thingsboard.server.common.data.ai.dto.TbUserMessage;
 import org.thingsboard.server.common.data.ai.model.chat.GoogleAiGeminiChatModelConfig;
 import org.thingsboard.server.common.data.ai.model.chat.Langchain4jChatModelConfigurer;
 import org.thingsboard.server.common.data.ai.provider.GoogleAiGeminiProviderConfig;
+import org.thingsboard.server.common.data.audit.ActionStatus;
+import org.thingsboard.server.common.data.audit.ActionType;
+import org.thingsboard.server.common.data.audit.AuditLog;
 import org.thingsboard.server.common.data.converter.Converter;
 import org.thingsboard.server.common.data.converter.ConverterType;
 import org.thingsboard.server.common.data.id.ConverterId;
@@ -41,17 +47,21 @@ import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.data.secret.Secret;
 import org.thingsboard.server.common.data.secret.SecretInfo;
+import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.service.ai.AiRequestsExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -59,7 +69,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -80,6 +93,9 @@ public class SecretControllerTest extends AbstractControllerTest {
 
     @MockitoSpyBean
     private Langchain4jChatModelConfigurer chatModelConfigurer;
+
+    @MockitoSpyBean
+    private SecretConfigurationService secretConfigurationService;
 
     @Before
     public void setUp() throws Exception {
@@ -182,6 +198,87 @@ public class SecretControllerTest extends AbstractControllerTest {
         doDelete("/api/ruleChain/" + ruleChain.getId().toString()).andExpect(status().isOk());
         doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isOk());
         doGet("/api/secret/{id}/info", savedSecret.getId().getId()).andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testDeleteSecret_whenEmbeddedInKafkaNodeProperties_thenReceiveDeleteResultError() throws Exception {
+        String secretName = "KafkaNodeSecret";
+        SecretInfo savedSecret = doPost("/api/secret", constructSecret(secretName, "Password"), SecretInfo.class);
+
+        TbKafkaNodeConfiguration config = new TbKafkaNodeConfiguration().defaultConfiguration();
+        config.setOtherProperties(Map.of("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required " +
+                "username=\"user\" password=\"" + toSecretPlaceholder(secretName, SecretType.TEXT) + "\";"));
+        var ruleChain = createRuleChain("Rule Chain test kafka", TbKafkaNode.class.getName(), JacksonUtil.valueToTree(config));
+
+        String responseBody = doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString();
+        JsonNode references = JacksonUtil.toJsonNode(responseBody).get("references");
+        assertThat(references.get("RULE_CHAIN")).isNotEmpty();
+
+        doDelete("/api/ruleChain/" + ruleChain.getId().toString()).andExpect(status().isOk());
+        doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveSecret_whenValidationFails_thenAuditLogHasNoSecretValue() throws Exception {
+        // secret is not in the default audit-log mask, so only sysadmin actions on secrets are audited
+        loginSysAdmin();
+        String name = "Invalid {" + StringUtils.randomAlphanumeric(10) + "}";
+        String value = "SysAdminSecretValue";
+        doPost("/api/secret", constructSecret(name, value)).andExpect(status().isBadRequest());
+
+        Awaitility.await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
+            List<AuditLog> failedSaves = doGetTypedWithTimePageLink("/api/audit/logs?", new TypeReference<PageData<AuditLog>>() {}, new TimePageLink(100))
+                    .getData().stream()
+                    .filter(auditLog -> auditLog.getEntityId().getEntityType() == EntityType.SECRET && auditLog.getActionStatus() == ActionStatus.FAILURE
+                            && name.equals(auditLog.getEntityName()))
+                    .toList();
+            assertThat(failedSaves).hasSize(1);
+            assertThat(failedSaves.get(0).getActionData().toString()).doesNotContain(value);
+        });
+    }
+
+    @Test
+    public void testSaveRuleChainMetaData_whenKafkaNodeHasPlainCredentials_thenAuditLogMasksThem() throws Exception {
+        String password = "KafkaPlainPassword";
+        String placeholder = toSecretPlaceholder("KafkaTruststorePassword", SecretType.TEXT);
+        TbKafkaNodeConfiguration config = new TbKafkaNodeConfiguration().defaultConfiguration();
+        config.setOtherProperties(Map.of(
+                "sasl.jaas.config", "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"user\" password=\"" + password + "\";",
+                "ssl.truststore.password", placeholder));
+        RuleChainId ruleChainId = createRuleChain("Rule Chain kafka audit", TbKafkaNode.class.getName(), JacksonUtil.valueToTree(config));
+
+        Awaitility.await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
+            List<AuditLog> metaDataUpdates = doGetTypedWithTimePageLink("/api/audit/logs/entity/RULE_CHAIN/" + ruleChainId.getId() + "?",
+                    new TypeReference<PageData<AuditLog>>() {}, new TimePageLink(10))
+                    .getData().stream()
+                    .filter(auditLog -> auditLog.getActionType() == ActionType.UPDATED)
+                    .toList();
+            assertThat(metaDataUpdates).hasSize(1);
+            assertThat(metaDataUpdates.get(0).getActionData().toString()).doesNotContain(password);
+            JsonNode properties = metaDataUpdates.get(0).getActionData().get("metadata").get("nodes").get(0).get("configuration").get("otherProperties");
+            assertThat(properties.get("sasl.jaas.config").asText()).isEqualTo("******");
+            assertThat(properties.get("ssl.truststore.password").asText()).isEqualTo(placeholder);
+        });
+
+        doDelete("/api/ruleChain/" + ruleChainId.getId()).andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveRuleChainMetaData_whenKafkaNodeUsesSecretPlaceholder_thenNodeConfigurationResolved() throws Exception {
+        String secretName = "KafkaJaasPassword";
+        String value = "KafkaSecretValue";
+        SecretInfo savedSecret = doPost("/api/secret", constructSecret(secretName, value), SecretInfo.class);
+        TbKafkaNodeConfiguration config = new TbKafkaNodeConfiguration().defaultConfiguration();
+        config.setOtherProperties(Map.of("sasl.jaas.config", "org.apache.kafka.common.security.plain.PlainLoginModule required " +
+                "username=\"user\" password=\"" + toSecretPlaceholder(secretName, SecretType.TEXT) + "\";"));
+
+        RuleChainId ruleChainId = createRuleChain("Rule Chain kafka secret", TbKafkaNode.class.getName(), JacksonUtil.valueToTree(config));
+
+        verify(secretConfigurationService, timeout(TimeUnit.SECONDS.toMillis(TIMEOUT)).atLeastOnce()).replaceSecretUsages(eq(tenantId),
+                argThat((JsonNode configuration) -> configuration != null && configuration.path("otherProperties").path("sasl.jaas.config").asText().contains("password=\"" + value + "\"")));
+
+        doDelete("/api/ruleChain/" + ruleChainId.getId()).andExpect(status().isOk());
+        doDelete("/api/secret/" + savedSecret.getId().getId()).andExpect(status().isOk());
     }
 
     @Test
@@ -428,6 +525,12 @@ public class SecretControllerTest extends AbstractControllerTest {
     }
 
     private RuleChainId createRuleChain(String name, String clazz, String secretName) {
+        TbMqttNodeConfiguration config = new TbMqttNodeConfiguration();
+        config.setHost(toSecretPlaceholder(secretName, SecretType.TEXT));
+        return createRuleChain(name, clazz, JacksonUtil.valueToTree(config));
+    }
+
+    private RuleChainId createRuleChain(String name, String clazz, JsonNode configuration) {
         RuleChain ruleChain = new RuleChain();
         ruleChain.setName(name);
         var result = doPost("/api/ruleChain", ruleChain, RuleChain.class);
@@ -437,9 +540,7 @@ public class SecretControllerTest extends AbstractControllerTest {
         RuleNode ruleNode = new RuleNode();
         ruleNode.setName("Test");
         ruleNode.setType(clazz);
-        TbMqttNodeConfiguration config = new TbMqttNodeConfiguration();
-        config.setHost(toSecretPlaceholder(secretName, SecretType.TEXT));
-        ruleNode.setConfiguration(JacksonUtil.valueToTree(config));
+        ruleNode.setConfiguration(configuration);
         List<RuleNode> ruleNodes = new ArrayList<>();
         ruleNodes.add(ruleNode);
         ruleChainMetaData.setFirstNodeIndex(0);

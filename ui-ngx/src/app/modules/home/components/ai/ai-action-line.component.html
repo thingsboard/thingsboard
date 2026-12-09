@@ -1,0 +1,85 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+@switch (action().status) {
+  @case ('RUNNING') {
+    <tb-ai-work-line [words]="action().progress ? runWords() : running()" [kind]="words().kind" [since]="action().startedAt"></tb-ai-work-line>
+    @if (action().progress) {
+      <ul class="k-stages" role="list">
+        @for (stage of action().stages ?? []; track $index) {
+          <li class="k-stage"><mat-icon class="tb-mat-18" aria-hidden="true">check</mat-icon>{{ stage }}</li>
+        }
+        <li class="k-stage now"><span class="k-stage-ring" aria-hidden="true"></span>{{ action().progress }}</li>
+      </ul>
+    }
+  }
+  @case ('STOPPED') {
+    <tb-ai-work-line [words]="running()" kind="stop" [held]="true"></tb-ai-work-line>
+  }
+  @default {
+    <div class="k-out" [class.opens]="hasDetails()" (click)="lineClicked($event)">
+      @switch (mark()) {
+        @case ('fail') {
+          <mat-icon class="k-mark fail" aria-hidden="true">error_outline</mat-icon>
+        }
+        @case ('web') {
+          <mat-icon class="k-mark web" aria-hidden="true">language</mat-icon>
+        }
+        @case ('auto') {
+          <span class="k-mark auto" role="img" [attr.aria-label]="'ai-assistant.action.done-auto' | translate"><mat-icon>check</mat-icon><span class="k-mark-bolt" aria-hidden="true"><mat-icon>bolt</mat-icon></span></span>
+        }
+        @default {
+          <mat-icon class="k-mark" aria-hidden="true">check</mat-icon>
+        }
+      }
+      @let parts = lineParts();
+      <span class="k-say">{{ parts.head }}@if (parts.chip; as chip) {<ng-container *ngTemplateOutlet="chipTpl; context: {$implicit: chip}"></ng-container>}{{ parts.middle }}<span class="k-keep">{{ parts.tail }}@if (parts.chipLast; as chip) {<ng-container *ngTemplateOutlet="chipTpl; context: {$implicit: chip}"></ng-container>}@if (hasDetails()) {<button type="button" class="k-chev" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId" [attr.aria-label]="'ai-assistant.action.details' | translate" (click)="toggle($event)"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5.25 3.25 9 7l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>}</span></span>
+    </div>
+    <div class="k-stepcol" [class.open]="open()">
+      @if (failure() !== null || arrival()?.readings?.length || listing() || detail().under.length) {
+        <div class="k-under">
+          @if (failure(); as why) {
+            <div class="k-failgrp">
+              <div class="k-fail" role="status"><p>{{ why }}</p></div>
+              <ng-content select=".k-fix"></ng-content>
+            </div>
+          }
+          @if (arrival()?.readings?.length) {
+            <div class="k-arrived">
+              @for (reading of arrival().readings; track reading.key) {
+                <span class="k-reading"><code>{{ reading.key }}</code><b>{{ reading.value }}</b></span>
+              }
+            </div>
+          }
+          @if (listing(); as hub) {
+            <div class="k-recs k-out-recs">
+              <tb-ai-record [entityType]="hub.entityType" [alarmRule]="hub.alarmRule" [name]="hub.name" [url]="hub.url" [hub]="hub.hub"></tb-ai-record>
+            </div>
+          }
+          @if (detail().under.length) {
+            <tb-ai-action-detail class="k-under-detail" [view]="{blocks: detail().under}" [names]="names()"></tb-ai-action-detail>
+          }
+        </div>
+      }
+      @if (hasDetails() && open()) {
+        <div class="k-det" [id]="panelId">
+          @if (grouped()) {
+            @for (member of groupViews(); track member.id) {
+              <p class="k-group-h">{{ member.words }}</p>
+              <tb-ai-action-detail [view]="{hood: member.view.askedFor, blocks: member.view.blocks}" [names]="names()"></tb-ai-action-detail>
+            }
+          } @else {
+            <tb-ai-action-detail [view]="{hood: detail().askedFor, blocks: detail().blocks}" [names]="names()"></tb-ai-action-detail>
+          }
+          @if (took(); as time) {
+            <p class="k-took">{{ time }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+}
+<ng-template #chipTpl let-chip>@if (chip.link) {<a class="tb-chiplink" [routerLink]="chip.link" [title]="chip.name"><code class="k-ent" [attr.data-pal]="chip.palette"><tb-icon class="k-ent-ic" aria-hidden="true">{{ chip.icon }}</tb-icon><span class="k-ent-t">{{ chip.name }}</span><span class="mat-icon notranslate material-icons mat-ligature-font tb-chip-go" aria-hidden="true">chevron_right</span></code></a>} @else {<code class="k-ent" [attr.data-pal]="chip.palette" [title]="chip.name"><tb-icon class="k-ent-ic" aria-hidden="true">{{ chip.icon }}</tb-icon><span class="k-ent-t">{{ chip.name }}</span></code>}</ng-template>

@@ -12,13 +12,17 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { Observable, ReplaySubject, Subject, Subscription } from 'rxjs';
-import { MenuSection } from '@core/services/menu.models';
+import { MenuId, MenuSection } from '@core/services/menu.models';
 import { MenuService } from '@core/services/menu.service';
 import { TranslateService } from '@ngx-translate/core';
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { distinctUntilChanged, map, share, switchMap } from 'rxjs/operators';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AppState } from '@core/core.state';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { Authority } from '@shared/models/authority.enum';
 
 interface GotoMenuLink {
   name: string;
@@ -29,6 +33,23 @@ interface GotoMenuLink {
 }
 
 const CRUMB_CAP = 8;
+
+interface AccountPage {
+  name: string;
+  icon: string;
+  path: string;
+  auth: Authority[];
+  requiredMenuLink?: MenuId;
+}
+
+const ACCOUNT_AUTHORITIES = [Authority.SYS_ADMIN, Authority.TENANT_ADMIN, Authority.CUSTOMER_USER];
+
+const ACCOUNT_PAGES: AccountPage[] = [
+  {name: 'profile.profile', icon: 'mdi:account-circle-outline', path: '/account/profile', auth: ACCOUNT_AUTHORITIES},
+  {name: 'security.security', icon: 'mdi:lock-outline', path: '/account/security', auth: ACCOUNT_AUTHORITIES},
+  {name: 'account.notification-settings', icon: 'mdi:cog-outline', path: '/account/notificationSettings',
+    auth: ACCOUNT_AUTHORITIES, requiredMenuLink: MenuId.notification_inbox}
+];
 
 interface GotoMenuResult {
   hasMatches: boolean;
@@ -70,6 +91,7 @@ export class GotoMenuComponent implements OnInit, OnDestroy {
               private translate: TranslateService,
               private customTranslate: CustomTranslatePipe,
               private router: Router,
+              private store: Store<AppState>,
               public wl: WhiteLabelingService) {
   }
 
@@ -116,19 +138,17 @@ export class GotoMenuComponent implements OnInit, OnDestroy {
     this.router.navigate([link.path], { queryParams: link.queryParams }).then();
   }
 
-  private fetchLinks(searchText?: string): Observable<GotoMenuResult> {
-    this.searchText = searchText;
+  private fetchLinks(searchText: string): Observable<GotoMenuResult> {
+    const query = (searchText ?? '').trim().toLowerCase();
     return this.allLinks().pipe(
-      map((links) => this.filterLinks(links))
+      map((links) => this.filterLinks(links, query))
     );
   }
 
   private allLinks(): Observable<Array<GotoMenuLink>> {
     if (this.allLinksObservable$ === null) {
       this.allLinksObservable$ = this.menuService.menuSections().pipe(
-        map((links) => {
-          return this.toGotoMenus(links);
-        }),
+        map((sections) => [...this.toGotoMenus(sections), ...this.accountLinks(sections)]),
         share({
           connector: () => new ReplaySubject(1),
           resetOnError: false,
@@ -140,8 +160,7 @@ export class GotoMenuComponent implements OnInit, OnDestroy {
     return this.allLinksObservable$;
   }
 
-  private filterLinks(links: GotoMenuLink[]): GotoMenuResult {
-    const query = this.searchText.trim().toLowerCase();
+  private filterLinks(links: GotoMenuLink[], query: string): GotoMenuResult {
     const nameMatches: GotoMenuLink[] = [];
     let crumbMatches: GotoMenuLink[] = [];
     for (const link of links) {
@@ -162,6 +181,25 @@ export class GotoMenuComponent implements OnInit, OnDestroy {
       crumbMatches,
       crumbMore
     };
+  }
+
+  private accountLinks(sections: MenuSection[]): GotoMenuLink[] {
+    const authority = getCurrentAuthUser(this.store)?.authority;
+    const breadcrumb = this.translate.instant('account.account');
+    return ACCOUNT_PAGES
+      .filter(page => page.auth.includes(authority))
+      .filter(page => !page.requiredMenuLink || this.hasMenuLink(sections, page.requiredMenuLink))
+      .map(page => ({
+        name: this.translate.instant(page.name),
+        icon: page.icon,
+        path: page.path,
+        breadcrumb
+      }));
+  }
+
+  private hasMenuLink(sections: MenuSection[], id: MenuId): boolean {
+    return sections.some(section => (section.type === 'link' && section.id === id)
+      || (!!section.pages?.length && this.hasMenuLink(section.pages, id)));
   }
 
   private toGotoMenus(sections: MenuSection[], result: GotoMenuLink[] = [], parentNames: string[] = []): GotoMenuLink[] {
