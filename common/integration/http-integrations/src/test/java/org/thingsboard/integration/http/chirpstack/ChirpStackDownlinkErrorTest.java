@@ -107,7 +107,7 @@ class ChirpStackDownlinkErrorTest {
 
         integration.onDownlinkMsg(downlink());
 
-        assertThat(downlinkError()).isEqualTo("ChirpStack is not reachable: " + QUEUE_URL + " (ConnectException: Connection refused)");
+        assertThat(downlinkError()).isEqualTo("ChirpStack is not reachable: " + QUEUE_URL);
     }
 
     @ParameterizedTest(name = "{0}")

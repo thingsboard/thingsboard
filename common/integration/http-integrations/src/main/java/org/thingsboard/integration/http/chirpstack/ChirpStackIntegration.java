@@ -5,7 +5,6 @@ package org.thingsboard.integration.http.chirpstack;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -141,7 +140,7 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
                         throw new ThingsboardException(rejectedDownlinkMessage(e),
                                 e.getStatusCode().is4xxClientError() ? ThingsboardErrorCode.BAD_REQUEST_PARAMS : ThingsboardErrorCode.GENERAL);
                     } catch (ResourceAccessException e) {
-                        throw new ThingsboardException("ChirpStack is not reachable: " + queueUrl + " (" + ExceptionUtils.getRootCauseMessage(e) + ")",
+                        throw new ThingsboardException("ChirpStack is not reachable: " + queueUrl,
                                 e, ThingsboardErrorCode.GENERAL);
                     }
                     reportDownlinkOk(context, downlink);
