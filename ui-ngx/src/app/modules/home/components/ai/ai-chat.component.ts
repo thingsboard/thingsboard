@@ -87,6 +87,7 @@ import { AiChatTitleComponent } from '@home/components/ai/ai-chat-title.componen
 import { readStored, writeStored } from '@core/local-storage/stored';
 import { AiAnswerFeedback, aiRateAnswer, aiReportAnswer, aiTrackLogScroll } from '@home/components/ai/ai-chat-session';
 import { AiPromptInputComponent } from '@home/components/ai/ai-prompt-input.component';
+import { AiDictationService } from '@core/services/ai-dictation.service';
 
 const PROGRESS_TOOLS = new Set(['wait_agent_operation']);
 
@@ -407,6 +408,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       } else if (this.wasServiceDown) {
         this.wasServiceDown = false;
         this.setNotice('info', 'wifi', 'service-back', AiChatComponent.NOTICE_MS);
+        this.dictation.refresh();
       }
     });
   });
@@ -531,6 +533,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private router = inject(Router);
+  private dictation = inject(AiDictationService);
   private widgetCheck = inject(AiWidgetCheckService);
 
   readonly hostElement = this.host.nativeElement;

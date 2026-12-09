@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { catchError, map, shareReplay, tap } from 'rxjs/operators';
+import { catchError, map, shareReplay, take, tap } from 'rxjs/operators';
 import { defaultHttpOptions } from '@core/http/http-utils';
 import { AuthService } from '@core/auth/auth.service';
 import { AiDictationHandlers, AiDictationRun } from '@core/services/ai-dictation-run';
@@ -52,11 +52,21 @@ export class AiDictationService {
           this.info$ = null;
           return of({enabled: false});
         }),
-        tap(info => this.enabled.set(info.enabled)),
+        tap(info => {
+          this.enabled.set(info.enabled);
+          if (!info.enabled) {
+            this.info$ = null;
+          }
+        }),
         shareReplay(1)
       );
     }
     return this.info$;
+  }
+
+  refresh(): void {
+    this.info$ = null;
+    this.getInfo().pipe(take(1)).subscribe();
   }
 
   turnedOff(): void {
