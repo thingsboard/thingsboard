@@ -102,4 +102,54 @@ public class RpcLwm2mIntegrationBetweenReconnectTest extends AbstractRpcLwM2MInt
         LwM2mClient newLwM2mClient = clientContextTest.getClientByEndpoint(clientEndpoint);
         Assert.assertNotEquals(oldSession, newLwM2mClient.getSession());
     }
+
+    @Test
+    public void testSecurityStoreEvictedWhenDeviceDeletedAfterDeregister() throws Exception {
+        String oldDeviceIdStr = lwM2MTestClient.getDeviceIdStr();
+        sendObserveCancelAllWithAwait(oldDeviceIdStr);
+
+        DeviceCredentials deviceCredentials = doGet("/api/device/" + oldDeviceIdStr + "/credentials", DeviceCredentials.class);
+        LwM2MDeviceCredentials lwM2MDeviceCredentials = JacksonUtil.fromString(deviceCredentials.getCredentialsValue(), LwM2MDeviceCredentials.class);
+        String clientEndpoint = lwM2MDeviceCredentials.getClient().getEndpoint();
+        Device oldDevice = doGet("/api/tenant/devices?deviceName=" + clientEndpoint, Device.class);
+        DeviceId oldDeviceId = oldDevice.getId();
+
+        // Deregister client so registration is cleared while security entry remains in securityStore
+        lwM2MTestClient.getLeshanClient().stop(true);
+        await()
+                .atMost(30, TimeUnit.SECONDS)
+                .pollInterval(20, TimeUnit.MILLISECONDS)
+                .until(() -> {
+                    LwM2mClient client = clientContextTest.getClientByEndpoint(clientEndpoint);
+                    return client == null || client.getRegistration() == null;
+                });
+
+        // Delete device -> triggers securityStore.removeByDeviceId(oldDeviceId)
+        doDelete("/api/device/" + oldDeviceIdStr)
+                .andExpect(status().isOk());
+
+        // Create a new device with the same endpoint
+        LwM2MDeviceCredentials clientCredentials = getDeviceCredentialsNoSec(createNoSecClientCredentials(clientEndpoint));
+        createLwm2mDevice(clientCredentials, clientEndpoint, oldDevice.getDeviceProfileId());
+        Device newDevice = doGet("/api/tenant/devices?deviceName=" + clientEndpoint, Device.class);
+        DeviceId newDeviceId = newDevice.getId();
+        Assert.assertNotEquals(oldDeviceId, newDeviceId);
+
+        // Start client again -> must register to newDeviceId (would fail or bind to oldDeviceId if stale security entry was not evicted)
+        lwM2MTestClient.setDeviceIdStr(newDeviceId.getId().toString());
+        lwM2MTestClient.getClientStates().clear();
+        lwM2MTestClient.getLeshanClient().start();
+
+        await()
+                .atMost(30, TimeUnit.SECONDS)
+                .pollInterval(100, TimeUnit.MILLISECONDS)
+                .until(() -> {
+                    LwM2mClient currentClient = clientContextTest.getClientByEndpoint(clientEndpoint);
+                    return currentClient != null
+                            && newDeviceId.getId().equals(currentClient.getDeviceId())
+                            && transportServiceTest.hasSession(currentClient.getSession())
+                            && lwM2MTestClient.getClientStates().contains(ON_REGISTRATION_SUCCESS);
+                });
+    }
 }
+
