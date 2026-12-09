@@ -42,7 +42,8 @@ public class V4_4_2_1Migration implements Migration {
 
     public static final String VERSION = "4.4.2.1";
 
-    private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, additional_info FROM device WHERE id > ? ORDER BY id LIMIT ?";
+    private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, additional_info FROM device " +
+            "WHERE id > ? AND additional_info LIKE '%" + DataConstants.LAST_CONNECTED_GATEWAY + "%' ORDER BY id LIMIT ?";
     private static final UUID MIN_UUID = new UUID(0L, 0L);
 
     private final JdbcTemplate jdbcTemplate;
@@ -61,7 +62,7 @@ public class V4_4_2_1Migration implements Migration {
     public void applyAfterCommit() {
         Map<UUID, Optional<UUID>> tenantGatewayTenants = new HashMap<>();
         UUID cursor = MIN_UUID;
-        long scanned = 0;
+        long checked = 0;
         long created = 0;
         long skipped = 0;
         while (true) {
@@ -71,23 +72,27 @@ public class V4_4_2_1Migration implements Migration {
                 break;
             }
             for (DeviceRow row : batch) {
+                UUID gatewayUuid;
                 try {
-                    if (createRelation(row, tenantGatewayTenants)) {
-                        created++;
-                    }
-                } catch (Exception e) {
+                    gatewayUuid = getLastConnectedGateway(row.additionalInfo());
+                } catch (IllegalArgumentException e) {
                     skipped++;
-                    log.warn("[{}] Failed to create gateway relation for device: {}", row.id(), e.getMessage());
+                    log.warn("[{}] Skipping device with malformed lastConnectedGateway: {}", row.id(), e.getMessage());
+                    continue;
+                }
+                // Any other failure propagates, so the version is not recorded and the next start retries the migration.
+                if (createRelation(row, gatewayUuid, tenantGatewayTenants)) {
+                    created++;
                 }
             }
-            scanned += batch.size();
+            checked += batch.size();
             cursor = batch.get(batch.size() - 1).id();
         }
-        log.info("Gateway relations migration scanned {} device(s), created {} relation(s), skipped {} device(s)", scanned, created, skipped);
+        log.info("Gateway relations migration checked {} device(s) with lastConnectedGateway, created {} relation(s), skipped {} malformed",
+                checked, created, skipped);
     }
 
-    private boolean createRelation(DeviceRow row, Map<UUID, Optional<UUID>> tenantGatewayTenants) {
-        UUID gatewayUuid = getLastConnectedGateway(row.additionalInfo());
+    private boolean createRelation(DeviceRow row, UUID gatewayUuid, Map<UUID, Optional<UUID>> tenantGatewayTenants) {
         if (gatewayUuid == null || gatewayUuid.equals(row.id())) {
             return false;
         }
