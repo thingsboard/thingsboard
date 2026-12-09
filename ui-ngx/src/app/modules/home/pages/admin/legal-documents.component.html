@@ -63,7 +63,7 @@
                 {{ 'action.undo' | translate }}
               </button>
               <button mat-raised-button color="primary" type="button"
-                      [disabled]="(isLoading$ | async) || form.invalid || !form.dirty" (click)="save()">
+                      [disabled]="(isLoading$ | async) || (!usesInherited && form.invalid) || !form.dirty" (click)="save()">
                 {{ 'action.save' | translate }}
               </button>
             </div>

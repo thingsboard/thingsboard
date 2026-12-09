@@ -544,7 +544,7 @@ export class AuthService {
           };
           const refreshObservable = this.http.post<LoginResponse>('/api/auth/token', refreshTokenRequest, defaultHttpOptions());
           refreshObservable.subscribe((loginResponse: LoginResponse) => {
-            if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN && loadUserElseStoreJwtToken) {
+            if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
               this.requireLegalAcceptance(loginResponse);
             } else if (loadUserElseStoreJwtToken) {
               this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);

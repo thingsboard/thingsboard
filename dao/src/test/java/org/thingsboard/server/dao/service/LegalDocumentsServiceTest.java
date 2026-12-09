@@ -178,7 +178,7 @@ public class LegalDocumentsServiceTest extends AbstractServiceTest {
         assertThat(find(system, PRIVACY_POLICY).getTitle()).isNull();
 
         save(tenantId, null, main(TERMS_OF_USE, "<p>our tou</p>", false), main(PRIVACY_POLICY, "<p>pp</p>", false));
-        assertThat(find(legalDocumentsService.resolveForClientsOf(tenantId, null), TERMS_OF_USE).getTitle()).isEqualTo("Terms of Service");
+        assertThat(find(legalDocumentsService.resolveForClientsOf(tenantId, null), TERMS_OF_USE).getTitle()).isNull();
 
         LegalDocumentUpdate serviceAgreement = main(TERMS_OF_USE, "<p>our tou</p>", false);
         serviceAgreement.setTitle("Service Agreement");
@@ -314,6 +314,23 @@ public class LegalDocumentsServiceTest extends AbstractServiceTest {
                 .isInstanceOf(DataValidationException.class);
         assertThatThrownBy(() -> legalDocumentsService.saveSignUpDocuments(TenantId.SYS_TENANT_ID, List.of(signUp(TERMS_OF_USE, "<p>x</p>", false)), null))
                 .isInstanceOf(DataValidationException.class);
+    }
+
+    @Test
+    public void testSignUpVersionWithoutTitleTakesTitleOfLegalDocumentsVersion() {
+        saveSystem(true, main(TERMS_OF_USE, "<p>tou</p>", false), main(PRIVACY_POLICY, "<p>pp</p>", false));
+        LegalDocumentUpdate serviceAgreement = main(TERMS_OF_USE, "<p>tenant tou</p>", false);
+        serviceAgreement.setTitle("Service Agreement");
+        save(tenantId, null, serviceAgreement, main(PRIVACY_POLICY, "<p>tenant pp</p>", false));
+        SignUpLegalDocumentUpdate signUpTerms = signUp(TERMS_OF_USE, "<p>sign-up terms</p>", false);
+        signUpTerms.setTitle(" ");
+        saveSignUp(signUpTerms);
+        assertThat(signUpContent(TERMS_OF_USE).getTitle()).isNull();
+        assertThat(find(legalDocumentsService.resolveForSignUp(tenantId), TERMS_OF_USE).getTitle()).isEqualTo("Service Agreement");
+
+        serviceAgreement.setTitle("Customer Agreement");
+        save(tenantId, null, serviceAgreement, main(PRIVACY_POLICY, "<p>tenant pp</p>", false));
+        assertThat(find(legalDocumentsService.resolveForSignUp(tenantId), TERMS_OF_USE).getTitle()).isEqualTo("Customer Agreement");
     }
 
     @Test

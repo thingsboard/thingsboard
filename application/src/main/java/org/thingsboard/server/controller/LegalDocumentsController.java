@@ -96,7 +96,7 @@ public class LegalDocumentsController extends BaseController {
     }
 
     @ApiOperation(value = "Get inherited legal document text (getInheritedLegalDocument)",
-            notes = "Returns the text of a document inherited from the levels above, to start customizing it.")
+            notes = "Returns the text of a document inherited from the levels above, to view it or to copy it into the level's own documents.")
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping("/whiteLabel/legalDocuments/inherited/{key}")
     public LegalDocumentInfo getInheritedLegalDocument(@PathVariable String key,
@@ -228,9 +228,9 @@ public class LegalDocumentsController extends BaseController {
                                                     @RequestParam(required = false) String pkgName,
                                                     @Parameter(description = "Platform type", schema = @Schema(allowableValues = {"ANDROID", "IOS"}))
                                                     @RequestParam(required = false) PlatformType platform,
-                                                    HttpServletRequest request) {
+                                                    HttpServletRequest request) throws ThingsboardException {
         TenantId tenantId = findSelfRegistrationTenant(pkgName, platform, request);
-        return tenantId != null ? legalAcceptanceService.getSignUpDocumentText(tenantId, key, !StringUtils.isEmpty(pkgName)) : null;
+        return checkDocument(tenantId != null ? legalAcceptanceService.getSignUpDocumentText(tenantId, key, !StringUtils.isEmpty(pkgName)) : null, key);
     }
 
     @ApiOperation(value = "Get the legal documents of the sign-up page (getSignUpLegalDocumentsConfig)",

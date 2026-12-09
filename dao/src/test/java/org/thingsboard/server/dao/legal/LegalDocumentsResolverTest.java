@@ -164,11 +164,14 @@ class LegalDocumentsResolverTest {
     @Test
     void signUpVersionReplacesMainDocumentsOfTenantWithOwnDocuments() {
         Map<String, LegalDocumentEntry> signUp = Map.of(TERMS_OF_USE, entry(content(null, 3)));
+        LegalDocumentsSettings tenant = mainDocuments(true);
+        tenant.getDocuments().get(TERMS_OF_USE).setContent(content("Service agreement", 1));
 
-        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(true)), new Level(tenantId, null, own(mainDocuments(true)), signUp));
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(true)), new Level(tenantId, null, own(tenant), signUp));
 
         assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource)
                 .containsExactly(tuple(TERMS_OF_USE, "SIGN_UP_" + tenantId.getId()), tuple(PRIVACY_POLICY, tenantSource));
+        assertThat(find(resolved, TERMS_OF_USE).getTitle()).isEqualTo("Service agreement");
     }
 
     @Test

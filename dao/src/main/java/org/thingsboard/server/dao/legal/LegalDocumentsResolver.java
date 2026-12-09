@@ -56,15 +56,18 @@ public final class LegalDocumentsResolver {
             boolean required = Boolean.TRUE.equals(entry.getEnabled());
             LegalDocumentEntry signUpEntry = signUpLevel != null ? signUpLevel.signUpDocuments().get(key) : null;
             if (signUpEntry != null && signUpEntry.getContent() != null) {
-                result.add(toResolved(key, signUpSourceOf(signUpLevel.tenantId()), required, signUpEntry.getContent()));
+                LegalDocumentContentInfo signUp = signUpEntry.getContent();
+                String title = signUp.getTitle() != null ? signUp.getTitle() : entry.getContent().getTitle();
+                result.add(toResolved(key, signUpSourceOf(signUpLevel.tenantId()), required, signUp, title));
             } else {
-                result.add(toResolved(key, ownerLevel.source(), required, entry.getContent()));
+                result.add(toResolved(key, ownerLevel.source(), required, entry.getContent(), entry.getContent().getTitle()));
             }
         }
         entries.entrySet().stream()
                 .filter(e -> LegalDocumentsSettings.isAdditionalDocument(e.getKey()) && e.getValue() != null && e.getValue().getContent() != null)
                 .sorted(Comparator.comparing((Map.Entry<String, LegalDocumentEntry> e) -> orderOf(e.getValue())).thenComparing(Map.Entry::getKey))
-                .forEach(e -> result.add(toResolved(e.getKey(), ownerLevel.source(), Boolean.TRUE.equals(e.getValue().getEnabled()), e.getValue().getContent())));
+                .forEach(e -> result.add(toResolved(e.getKey(), ownerLevel.source(), Boolean.TRUE.equals(e.getValue().getEnabled()),
+                        e.getValue().getContent(), e.getValue().getContent().getTitle())));
         return new ResolvedLegalDocuments(result.stream().anyMatch(ResolvedLegalDocument::isRequired), result);
     }
 
@@ -86,10 +89,10 @@ public final class LegalDocumentsResolver {
         return entry.getOrder() != null ? entry.getOrder() : Integer.MAX_VALUE;
     }
 
-    private static ResolvedLegalDocument toResolved(String key, String source, boolean required, LegalDocumentContentInfo content) {
+    private static ResolvedLegalDocument toResolved(String key, String source, boolean required, LegalDocumentContentInfo content, String title) {
         return ResolvedLegalDocument.builder()
                 .key(key)
-                .title(content.getTitle())
+                .title(title)
                 .source(source)
                 .revision(content.getRevision())
                 .hash(content.getHash())

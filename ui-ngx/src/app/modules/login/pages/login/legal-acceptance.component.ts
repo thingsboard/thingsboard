@@ -82,6 +82,8 @@ export class LegalAcceptanceComponent extends PageComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         if (error.status === 409) {
           this.loadDocuments();
+        } else if (!this.loaded) {
+          this.authService.logout();
         }
       }
     });
@@ -95,15 +97,18 @@ export class LegalAcceptanceComponent extends PageComponent implements OnInit {
   }
 
   private loadDocuments() {
-    this.legalDocumentsService.getPendingLegalDocuments().subscribe(info => {
-      this.documents = info.documents ?? [];
-      this.appTitle = info.appTitle;
-      this.accepted = {};
-      if (!this.documents.length) {
-        this.accept();
-      } else {
-        this.loaded = true;
-      }
+    this.legalDocumentsService.getPendingLegalDocuments().subscribe({
+      next: info => {
+        this.documents = info.documents ?? [];
+        this.appTitle = info.appTitle;
+        this.accepted = {};
+        if (!this.documents.length) {
+          this.accept();
+        } else {
+          this.loaded = true;
+        }
+      },
+      error: () => this.authService.logout()
     });
   }
 

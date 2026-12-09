@@ -128,8 +128,7 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
             entry.setLastRevision(previous != null ? previous.getLastRevision() : 0);
             if (!StringUtils.isBlank(update.getText())) {
                 String text = sanitizeText(update.getText(), key);
-                ResolvedLegalDocument above = main ? resolvedAbove.get(key) : null;
-                String title = titleOf(update.getTitle(), above != null ? above.getTitle() : null, !main);
+                String title = titleOf(update.getTitle(), !main);
                 entry.setContent(nextContent(entry, previous, title, LegalDocumentsSanitizer.hash(text), update.isRequireAgain(), now, updatedBy));
                 texts.put(key, text);
             } else if (update.isRequireAgain()) {
@@ -286,8 +285,6 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         }
         LegalSignUpSettings settings = findSignUpSettings(tenantId);
         Map<String, String> texts = new LinkedHashMap<>(findSignUpTexts(tenantId));
-        Map<String, ResolvedLegalDocument> base = resolveForClientsOf(tenantId, null).getDocuments().stream()
-                .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
         Set<String> seenKeys = new HashSet<>();
         long now = System.currentTimeMillis();
         for (SignUpLegalDocumentUpdate update : updates != null ? updates : List.<SignUpLegalDocumentUpdate>of()) {
@@ -307,8 +304,7 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
                 throw new DataValidationException("Sign-up version text is required: " + key);
             } else {
                 String text = sanitizeText(update.getText(), key);
-                ResolvedLegalDocument above = base.get(key);
-                String title = titleOf(update.getTitle(), above != null ? above.getTitle() : null, false);
+                String title = titleOf(update.getTitle(), false);
                 entry.setContent(nextContent(entry, previous, title, LegalDocumentsSanitizer.hash(text), update.isRequireAgain(), now, updatedBy));
                 texts.put(key, text);
             }
@@ -449,14 +445,9 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         return new LegalDocumentContentInfo(title, revision, hash, now, updatedBy != null ? updatedBy.getId() : null);
     }
 
-    // without a title of their own, Terms of Use and Privacy Policy keep the title from above or the translated default
-    private static String titleOf(String title, String inheritedTitle, boolean required) {
-        if (StringUtils.isBlank(title)) {
-            if (inheritedTitle != null || !required) {
-                return inheritedTitle;
-            }
-        }
-        return LegalDocumentsSanitizer.validateTitle(title);
+    // a blank Terms of Use or Privacy Policy title is stored as null: the translated default, or the Legal documents title for a sign-up version
+    private static String titleOf(String title, boolean required) {
+        return StringUtils.isBlank(title) && !required ? null : LegalDocumentsSanitizer.validateTitle(title);
     }
 
     private static String sanitizeText(String rawText, String key) {

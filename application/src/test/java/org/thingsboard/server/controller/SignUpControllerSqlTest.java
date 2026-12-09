@@ -340,6 +340,7 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
         assertThat(documents.getDocuments()).extracting("source").containsOnlyNulls();
         LegalDocumentInfo terms = doGet("/api/noauth/selfRegistration/legalDocuments/" + TERMS_OF_USE, LegalDocumentInfo.class);
         assertThat(terms.getText()).contains("platform terms").doesNotContain("${appTitle}");
+        doGet("/api/noauth/selfRegistration/legalDocuments/d_unknown000000000").andExpect(status().isNotFound());
 
         SignUpRequest signUpRequest = createWebSignUpRequest(CUSTOMER_TEST_EMAIL);
         doPost("/api/noauth/signup", signUpRequest).andExpect(status().isBadRequest());

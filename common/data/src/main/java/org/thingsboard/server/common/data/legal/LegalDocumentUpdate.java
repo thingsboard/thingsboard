@@ -13,9 +13,10 @@ public class LegalDocumentUpdate {
 
     @Schema(description = "TERMS_OF_USE, PRIVACY_POLICY or the key of an additional agreement; empty for a new additional agreement")
     private String key;
-    @Schema(description = "Title of an additional agreement (plain text)")
+    @Schema(description = "Title (plain text). Required for an additional agreement; empty for the Terms of Use or Privacy Policy means the translated default title")
     private String title;
-    @Schema(description = "Document text (HTML, sanitized on save). Empty to inherit the text from the level above")
+    @Schema(description = "Document text (HTML, sanitized on save). Required for an enabled document and for an additional agreement; " +
+            "omitting it for a turned-off Terms of Use or Privacy Policy removes the stored text")
     private String text;
     @Schema(description = "true - users must accept the document (it needs text), false - turned off, users do not see it")
     private Boolean enabled;
