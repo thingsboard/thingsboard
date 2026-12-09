@@ -13,7 +13,10 @@ import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
+import org.thingsboard.ai.common.dictation.DictationCommand;
 import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationErrorCode;
+import org.thingsboard.ai.common.dictation.DictationEvent;
 import org.thingsboard.ai.common.dictation.DictationListener;
 import org.thingsboard.ai.common.dictation.DictationProtocol;
 import org.thingsboard.common.util.JacksonUtil;
@@ -148,13 +151,13 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
                 return;
             }
             if (message instanceof TextMessage text) {
-                String type = typeOf(text.getPayload());
-                started |= DictationProtocol.START.equals(type);
-                cancelled |= DictationProtocol.CANCEL.equals(type);
+                DictationCommand command = parse(text.getPayload(), DictationCommand.class, new DictationCommand.Unknown());
+                started |= command instanceof DictationCommand.Start;
+                cancelled |= command instanceof DictationCommand.Cancel;
             }
             if (ai == null) {
                 if (pending.size() >= MAX_PENDING_MESSAGES) {
-                    fail("UNAVAILABLE", "The AI service did not answer in time");
+                    fail(DictationErrorCode.UNAVAILABLE, "The AI service did not answer in time");
                     return;
                 }
                 pending.add(message);
@@ -164,25 +167,25 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
         }
 
         private void authenticate(WebSocketMessage<?> message) {
-            JsonNode auth = message instanceof TextMessage text ? parse(text.getPayload()) : null;
+            JsonNode auth = message instanceof TextMessage text ? parse(text.getPayload(), JsonNode.class, null) : null;
             if (auth == null || !"auth".equals(auth.path(DictationProtocol.TYPE).asText()) || !auth.path("token").isTextual()) {
-                fail("UNAUTHORIZED", "Authentication required");
+                fail(DictationErrorCode.UNAUTHORIZED, "Authentication required");
                 return;
             }
             SecurityUser authenticated;
             try {
                 authenticated = authenticationProvider.authenticate(auth.get("token").asText());
                 if (authenticated.getAuthority() != Authority.TENANT_ADMIN) {
-                    fail("FORBIDDEN", "Dictation is not available for this user");
+                    fail(DictationErrorCode.FORBIDDEN, "Dictation is not available for this user");
                     return;
                 }
                 accessControlService.checkPermission(authenticated, Resource.AI, Operation.WRITE);
             } catch (Exception e) {
-                fail("UNAUTHORIZED", "Authentication failed");
+                fail(DictationErrorCode.UNAUTHORIZED, "Authentication failed");
                 return;
             }
             if (!acquire(authenticated.getId())) {
-                fail(DictationProtocol.BUSY, "Another dictation is running");
+                fail(DictationErrorCode.BUSY, "Another dictation is running");
                 return;
             }
             user = authenticated;
@@ -210,11 +213,11 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
                 return;
             }
             if (error instanceof AiCreditsExceededException) {
-                fail(DictationProtocol.NO_CREDITS, "No AI credits left");
+                fail(DictationErrorCode.NO_CREDITS, "No AI credits left");
                 return;
             }
             log.debug("[{}][{}] Dictation could not reach the AI service: {}", user.getTenantId(), user.getId(), error.getMessage());
-            fail("UNAVAILABLE", "The AI service is not available");
+            fail(DictationErrorCode.UNAVAILABLE, "The AI service is not available");
         }
 
         private void forward(WebSocketMessage<?> message) {
@@ -228,7 +231,7 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
 
         @Override
         public void onText(String text) {
-            if (DictationProtocol.ENDED.equals(typeOf(text))) {
+            if (parse(text, DictationEvent.class, new DictationEvent.Unknown()) instanceof DictationEvent.Ended) {
                 synchronized (this) {
                     ended = true;
                     if (closed) {
@@ -274,13 +277,13 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
 
         synchronized void authTimeout() {
             if (user == null && !closed) {
-                fail("UNAUTHORIZED", "Authentication required");
+                fail(DictationErrorCode.UNAUTHORIZED, "Authentication required");
             }
         }
 
         synchronized void startTimeout() {
             if (!started && !closed) {
-                fail(DictationProtocol.BAD_REQUEST, "Dictation did not start in time");
+                fail(DictationErrorCode.BAD_REQUEST, "Dictation did not start in time");
             }
         }
 
@@ -297,9 +300,8 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
             }
         }
 
-        private void fail(String code, String message) {
-            send(JacksonUtil.toString(JacksonUtil.newObjectNode()
-                    .put(DictationProtocol.TYPE, DictationProtocol.ERROR).put("code", code).put("message", message)));
+        private void fail(DictationErrorCode code, String message) {
+            send(JacksonUtil.toString(new DictationEvent.Error(code, message)));
             closed = true;
             pending.clear();
             releaseSlot();
@@ -325,16 +327,12 @@ class AiDictationWebSocketHandler implements WebSocketHandler {
             }
         }
 
-        private static String typeOf(String json) {
-            JsonNode node = parse(json);
-            return node != null ? node.path(DictationProtocol.TYPE).asText("") : "";
-        }
-
-        private static JsonNode parse(String json) {
+        private static <T> T parse(String json, Class<T> type, T fallback) {
             try {
-                return JacksonUtil.toJsonNode(json);
+                T value = JacksonUtil.fromString(json, type);
+                return value != null ? value : fallback;
             } catch (RuntimeException e) {
-                return null;
+                return fallback;
             }
         }
 

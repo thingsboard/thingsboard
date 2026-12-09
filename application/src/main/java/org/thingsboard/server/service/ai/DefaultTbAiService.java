@@ -13,9 +13,9 @@ import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
 import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationEvent;
 import org.thingsboard.ai.common.dictation.DictationInfo;
 import org.thingsboard.ai.common.dictation.DictationListener;
-import org.thingsboard.ai.common.dictation.DictationProtocol;
 import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
@@ -131,7 +131,7 @@ class DefaultTbAiService implements TbAiService {
         }
         try {
             DictationInfo info = JacksonUtil.IGNORE_UNKNOWN_PROPERTIES_AND_ENUMS_JSON_MAPPER.treeToValue(
-                    process(provider -> operations.execute(new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null), user, provider), user, false),
+                    process(provider -> operations.execute(new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY), user, provider), user, false),
                     DictationInfo.class);
             return info != null ? info : DictationInfo.disabled();
         } catch (Exception e) {
@@ -149,9 +149,8 @@ class DefaultTbAiService implements TbAiService {
         return dictationClient.connect(handshake, new DictationListener() {
             @Override
             public void onText(String text) {
-                JsonNode event = JacksonUtil.toJsonNode(text);
-                if (event != null && DictationProtocol.ENDED.equals(event.path(DictationProtocol.TYPE).asText())) {
-                    reportCreditsUsed(user, event.path("credits").asInt(0));
+                if (dictationEvent(text) instanceof DictationEvent.Ended ended) {
+                    reportCreditsUsed(user, (int) ended.credits());
                 }
                 listener.onText(text);
             }
@@ -161,6 +160,14 @@ class DefaultTbAiService implements TbAiService {
                 listener.onClose(code, reason);
             }
         });
+    }
+
+    private static DictationEvent dictationEvent(String text) {
+        try {
+            return JacksonUtil.fromString(text, DictationEvent.class);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private void checkEnabled() {
