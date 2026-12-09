@@ -67,6 +67,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Lock;
@@ -343,6 +344,9 @@ public abstract class AbstractGatewaySessionHandler<T extends AbstractGatewayDev
         if (DataConstants.MAXIMUM_NUMBER_OF_DEVICES_REACHED.equals(t.getMessage())) {
             log.info("[{}][{}][{}] Failed to process device connect command: [{}] due to [{}]", gateway.getTenantId(), gateway.getDeviceId(), sessionId, deviceName,
                     DataConstants.MAXIMUM_NUMBER_OF_DEVICES_REACHED);
+        } else if (DataConstants.GATEWAY_DEVICE_ACCESS_DENIED.equals(t.getMessage())) {
+            log.debug("[{}][{}][{}] Failed to process device connect command: [{}] due to [{}]", gateway.getTenantId(), gateway.getDeviceId(), sessionId, deviceName,
+                    DataConstants.GATEWAY_DEVICE_ACCESS_DENIED);
         } else {
             log.warn("[{}][{}][{}] Failed to process device connect command: [{}]", gateway.getTenantId(), gateway.getDeviceId(), sessionId, deviceName, t);
         }
@@ -866,7 +870,14 @@ public abstract class AbstractGatewaySessionHandler<T extends AbstractGatewayDev
     @SneakyThrows
     protected <T> void process(ListenableFuture<T> deviceCtxFuture, Consumer<T> onSuccess, Consumer<Throwable> onFailure) {
         if (deviceCtxFuture.isDone()) {
-            onSuccess.accept(deviceCtxFuture.get());
+            T deviceCtx;
+            try {
+                deviceCtx = deviceCtxFuture.get();
+            } catch (ExecutionException e) {
+                onFailure.accept(e.getCause());
+                return;
+            }
+            onSuccess.accept(deviceCtx);
         } else {
             DonAsynchron.withCallback(deviceCtxFuture, onSuccess, onFailure, context.getExecutor());
         }
@@ -875,6 +886,8 @@ public abstract class AbstractGatewaySessionHandler<T extends AbstractGatewayDev
     protected void processFailure(int msgId, String deviceName, String msgType, AtomicBoolean ackSent, Throwable t) {
         if (DataConstants.MAXIMUM_NUMBER_OF_DEVICES_REACHED.equals(t.getMessage())) {
             processFailure(msgId, deviceName, msgType, ackSent, MqttReasonCodes.PubAck.QUOTA_EXCEEDED, t);
+        } else if (DataConstants.GATEWAY_DEVICE_ACCESS_DENIED.equals(t.getMessage())) {
+            processFailure(msgId, deviceName, msgType, ackSent, MqttReasonCodes.PubAck.NOT_AUTHORIZED, t);
         } else {
             processFailure(msgId, deviceName, msgType, ackSent, MqttReasonCodes.PubAck.UNSPECIFIED_ERROR, t);
         }
