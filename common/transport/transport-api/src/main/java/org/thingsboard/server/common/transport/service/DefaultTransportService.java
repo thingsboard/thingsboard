@@ -439,6 +439,8 @@ public class DefaultTransportService extends TransportActivityManager implements
                 } else if (TransportProtos.TransportApiRequestErrorCode.ENTITY_LIMIT.equals(msg.getError())) {
                     entityLimitsCache.put(key, true);
                     throw new RuntimeException(DataConstants.MAXIMUM_NUMBER_OF_DEVICES_REACHED);
+                } else if (TransportProtos.TransportApiRequestErrorCode.GATEWAY_DEVICE_ACCESS_DENIED.equals(msg.getError())) {
+                    throw new RuntimeException(DataConstants.GATEWAY_DEVICE_ACCESS_DENIED);
                 }
                 return result.build();
             }, MoreExecutors.directExecutor());
