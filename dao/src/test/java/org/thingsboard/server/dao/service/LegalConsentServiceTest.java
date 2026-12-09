@@ -129,11 +129,12 @@ public class LegalConsentServiceTest extends AbstractServiceTest {
         tou.setKey(TERMS_OF_USE);
         tou.setText(touText);
         tou.setRequireAgain(requireAgain);
+        tou.setEnabled(enabled);
         LegalDocumentUpdate pp = new LegalDocumentUpdate();
         pp.setKey(PRIVACY_POLICY);
         pp.setText("<p>pp</p>");
+        pp.setEnabled(enabled);
         LegalDocumentsUpdateRequest request = new LegalDocumentsUpdateRequest();
-        request.setEnabled(enabled);
         request.setDocuments(List.of(tou, pp));
         legalDocumentsService.saveSettings(TenantId.SYS_TENANT_ID, null, request, null);
     }

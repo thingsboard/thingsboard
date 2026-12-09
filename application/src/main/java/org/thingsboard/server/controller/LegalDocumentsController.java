@@ -28,7 +28,13 @@ import org.thingsboard.server.common.data.legal.AcceptedLegalDocument;
 import org.thingsboard.server.common.data.legal.LegalDocumentInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentsConfig;
 import org.thingsboard.server.common.data.legal.LegalDocumentsInfo;
+import org.thingsboard.server.common.data.legal.LegalDocumentContentInfo;
+import org.thingsboard.server.common.data.legal.LegalDocumentEntry;
 import org.thingsboard.server.common.data.legal.LegalDocumentsUpdateRequest;
+import org.thingsboard.server.common.data.legal.ResolvedLegalDocument;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocument;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentUpdate;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentsConfig;
 import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.common.data.mobile.bundle.MobileAppBundle;
 import org.thingsboard.server.common.data.oauth2.PlatformType;
@@ -40,6 +46,7 @@ import org.thingsboard.server.common.data.selfregistration.SelfRegistrationParam
 import org.thingsboard.server.common.data.selfregistration.WebSelfRegistrationParams;
 import org.thingsboard.server.common.data.wl.WhiteLabeling;
 import org.thingsboard.server.config.annotations.ApiOperation;
+import org.thingsboard.server.dao.legal.LegalDocumentsResolver;
 import org.thingsboard.server.dao.legal.LegalDocumentsService;
 import org.thingsboard.server.dao.legal.LegalDocumentsService.ProviderLevel;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -49,7 +56,12 @@ import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.PRIVACY_POLICY;
+import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.TERMS_OF_USE;
 import static org.thingsboard.server.common.data.wl.WhiteLabelingType.SELF_REGISTRATION;
 import static org.thingsboard.server.controller.ControllerConstants.CUSTOMER_ID_PARAM_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.NEW_LINE;
@@ -102,17 +114,14 @@ public class LegalDocumentsController extends BaseController {
     }
 
     @ApiOperation(value = "Count users affected by legal documents (countLegalDocumentsAffectedUsers)",
-            notes = "Returns how many users at most are asked to accept the documents of the level: " +
-                    "the direct clients of the level only, or all users below it. Used for warnings before enabling documents " +
-                    "or requiring users to accept them again.")
+            notes = "Returns how many users below the level at most are asked to accept its documents. " +
+                    "Used for warnings before enabling documents or requiring users to accept them again.")
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping("/whiteLabel/legalDocuments/affectedUsers")
-    public long countLegalDocumentsAffectedUsers(@Parameter(description = "Count only the direct clients of the level")
-                                                 @RequestParam(required = false, defaultValue = "false") boolean directOnly,
-                                                 @Parameter(description = CUSTOMER_ID_PARAM_DESCRIPTION)
+    public long countLegalDocumentsAffectedUsers(@Parameter(description = CUSTOMER_ID_PARAM_DESCRIPTION)
                                                  @RequestParam(required = false) String customerId) throws ThingsboardException {
         ProviderLevel level = getLevel(customerId, Operation.READ);
-        return legalDocumentsService.countAffectedUsers(level.tenantId(), level.customerId(), directOnly);
+        return legalDocumentsService.countAffectedUsers(level.tenantId(), level.customerId());
     }
 
     @ApiOperation(value = "Save legal documents configuration (saveLegalDocumentsConfig)",
@@ -209,7 +218,7 @@ public class LegalDocumentsController extends BaseController {
                                                       @RequestParam(required = false) PlatformType platform,
                                                       HttpServletRequest request) {
         TenantId tenantId = findSelfRegistrationTenant(pkgName, platform, request);
-        return tenantId != null ? legalAcceptanceService.getSignUpDocuments(tenantId) : LegalDocumentsInfo.inactive();
+        return tenantId != null ? legalAcceptanceService.getSignUpDocuments(tenantId, !StringUtils.isEmpty(pkgName)) : LegalDocumentsInfo.inactive();
     }
 
     @ApiOperation(value = "Get legal document text for the sign-up form (getSignUpLegalDocument)",
@@ -221,7 +230,49 @@ public class LegalDocumentsController extends BaseController {
                                                     @RequestParam(required = false) PlatformType platform,
                                                     HttpServletRequest request) {
         TenantId tenantId = findSelfRegistrationTenant(pkgName, platform, request);
-        return tenantId != null ? legalAcceptanceService.getSignUpDocumentText(tenantId, key) : null;
+        return tenantId != null ? legalAcceptanceService.getSignUpDocumentText(tenantId, key, !StringUtils.isEmpty(pkgName)) : null;
+    }
+
+    @ApiOperation(value = "Get the legal documents of the sign-up page (getSignUpLegalDocumentsConfig)",
+            notes = "Returns the Terms of Use and Privacy Policy of the tenant's web sign-up page: the Legal documents version and, " +
+                    "if the tenant customized it for the sign-up page, the sign-up version. Customers created by the web sign-up " +
+                    "accept the sign-up version, also when they sign in later.")
+    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @GetMapping("/whiteLabel/legalDocuments/signUp")
+    public SignUpLegalDocumentsConfig getSignUpLegalDocumentsConfig() throws ThingsboardException {
+        return getSignUpConfig(getSignUpTenant(Operation.READ));
+    }
+
+    @ApiOperation(value = "Get a legal document text of the sign-up page (getSignUpLegalDocumentText)",
+            notes = "Returns the raw text of the Legal documents version, or of the sign-up version when 'signUpVersion' is true.")
+    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @GetMapping("/whiteLabel/legalDocuments/signUp/{key}")
+    public LegalDocumentInfo getSignUpLegalDocumentText(@PathVariable String key,
+                                                        @Parameter(description = "Return the sign-up version instead of the Legal documents version")
+                                                        @RequestParam(required = false, defaultValue = "false") boolean signUpVersion) throws ThingsboardException {
+        TenantId tenantId = getSignUpTenant(Operation.READ);
+        if (signUpVersion) {
+            LegalDocumentEntry entry = legalDocumentsService.findSignUpSettings(tenantId).getDocuments().get(key);
+            LegalDocumentContentInfo content = checkNotNull(entry != null ? entry.getContent() : null, "Sign-up version of [" + key + "] is not found");
+            return LegalDocumentInfo.builder().key(key).title(content.getTitle()).source(LegalDocumentsResolver.signUpSourceOf(tenantId))
+                    .revision(content.getRevision()).hash(content.getHash()).text(legalDocumentsService.findSignUpTexts(tenantId).get(key)).build();
+        }
+        ResolvedLegalDocument document = checkNotNull(findSignUpBaseDocuments(tenantId).get(key), "Legal document [" + key + "] is not found");
+        LegalDocumentInfo info = LegalDocumentInfo.of(document);
+        info.setText(legalDocumentsService.findText(tenantId, document));
+        return info;
+    }
+
+    @ApiOperation(value = "Save the sign-up versions of legal documents (saveSignUpLegalDocuments)",
+            notes = "Customizes the Terms of Use or Privacy Policy for the web sign-up page only, without changing the Legal documents. " +
+                    "Only the documents in the request change; 'reset' removes the sign-up version.")
+    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @PostMapping("/whiteLabel/legalDocuments/signUp")
+    public SignUpLegalDocumentsConfig saveSignUpLegalDocuments(@RequestBody List<SignUpLegalDocumentUpdate> updates) throws ThingsboardException {
+        TenantId tenantId = getSignUpTenant(Operation.WRITE);
+        subscriptionService.whiteLabelingAllowed(tenantId);
+        legalDocumentsService.saveSignUpDocuments(tenantId, updates, getCurrentUser().getId());
+        return getSignUpConfig(tenantId);
     }
 
     private ProviderLevel getLevel(String strCustomerId, Operation operation) throws ThingsboardException {
@@ -239,6 +290,26 @@ public class LegalDocumentsController extends BaseController {
             return new ProviderLevel(currentUser.getTenantId(), customerId);
         }
         return new ProviderLevel(currentUser.getTenantId(), currentUser.getCustomerId());
+    }
+
+    private TenantId getSignUpTenant(Operation operation) throws ThingsboardException {
+        SecurityUser currentUser = getCurrentUser();
+        accessControlService.checkPermission(currentUser, Resource.WHITE_LABELING, operation);
+        return currentUser.getTenantId();
+    }
+
+    private SignUpLegalDocumentsConfig getSignUpConfig(TenantId tenantId) {
+        Map<String, ResolvedLegalDocument> base = findSignUpBaseDocuments(tenantId);
+        Map<String, LegalDocumentEntry> signUp = legalDocumentsService.findSignUpSettings(tenantId).getDocuments();
+        List<SignUpLegalDocument> documents = List.of(TERMS_OF_USE, PRIVACY_POLICY).stream()
+                .map(key -> new SignUpLegalDocument(key, base.get(key), signUp.get(key) != null ? signUp.get(key).getContent() : null))
+                .toList();
+        return new SignUpLegalDocumentsConfig(legalAcceptanceService.isSignUpActive(tenantId), documents);
+    }
+
+    private Map<String, ResolvedLegalDocument> findSignUpBaseDocuments(TenantId tenantId) {
+        return legalDocumentsService.resolveForClientsOf(tenantId, null).getRequiredDocuments().stream()
+                .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
     }
 
     private LegalDocumentsConfig getConfig(ProviderLevel level) {

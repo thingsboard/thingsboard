@@ -20,11 +20,16 @@ public class LegalDocumentsSettings implements Serializable {
     public static final String PRIVACY_POLICY = "PRIVACY_POLICY";
     public static final Pattern ADDITIONAL_KEY_PATTERN = Pattern.compile("d_[a-z0-9]{16}");
 
-    private Boolean enabled;
+    // lower levels only: null or true - the level's clients accept the documents from above, its own documents are kept unused
+    private Boolean useInherited;
     private Map<String, LegalDocumentEntry> documents = new LinkedHashMap<>();
 
     public static boolean isMainDocument(String key) {
         return TERMS_OF_USE.equals(key) || PRIVACY_POLICY.equals(key);
+    }
+
+    public boolean usesOwnDocuments() {
+        return Boolean.FALSE.equals(useInherited);
     }
 
     public static boolean isAdditionalDocument(String key) {

@@ -7,14 +7,15 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.legal.LegalDocumentContentInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentEntry;
-import org.thingsboard.server.common.data.legal.LegalDocumentScope;
 import org.thingsboard.server.common.data.legal.LegalDocumentsSettings;
 import org.thingsboard.server.common.data.legal.ResolvedLegalDocument;
 import org.thingsboard.server.common.data.legal.ResolvedLegalDocuments;
 import org.thingsboard.server.dao.legal.LegalDocumentsResolver.Level;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,13 +30,12 @@ class LegalDocumentsResolverTest {
 
     private final TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
     private final CustomerId customerId = new CustomerId(UUID.randomUUID());
-    private final CustomerId subCustomerId = new CustomerId(UUID.randomUUID());
     private final String tenantSource = "TENANT_" + tenantId.getId();
     private final String customerSource = "CUSTOMER_" + customerId.getId();
 
     @Test
-    void nothingIsRequiredWhileNoLevelIsEnabled() {
-        ResolvedLegalDocuments resolved = resolve(system(withMainDocuments(settings(false))));
+    void nothingIsRequiredWhileDocumentsAreOff() {
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(false)));
 
         assertThat(resolved.isEnabled()).isFalse();
         assertThat(resolved.getRequiredDocuments()).isEmpty();
@@ -44,175 +44,157 @@ class LegalDocumentsResolverTest {
 
     @Test
     void tenantAdminsAcceptSystemDocuments() {
-        ResolvedLegalDocuments resolved = resolve(system(withMainDocuments(settings(true))));
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(true)));
 
+        assertThat(resolved.isEnabled()).isTrue();
         assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource)
                 .containsExactly(tuple(TERMS_OF_USE, "SYSTEM"), tuple(PRIVACY_POLICY, "SYSTEM"));
     }
 
     @Test
-    void tenantTextReplacesSystemTextForItsCustomers() {
-        LegalDocumentsSettings tenant = settings(null);
-        tenant.getDocuments().put(TERMS_OF_USE, entry(content(null, 1)));
+    void tenantWithOwnDocumentsReplacesAllSystemDocumentsForItsCustomers() {
+        LegalDocumentsSettings system = mainDocuments(true);
+        system.getDocuments().put(AI, additional(true, 1, "AI"));
 
-        ResolvedLegalDocuments resolved = resolve(system(withMainDocuments(settings(true))), tenant(tenant));
+        ResolvedLegalDocuments resolved = resolve(system(system), tenant(own(mainDocuments(true))));
 
         assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource)
-                .containsExactly(tuple(TERMS_OF_USE, tenantSource), tuple(PRIVACY_POLICY, "SYSTEM"));
+                .containsExactly(tuple(TERMS_OF_USE, tenantSource), tuple(PRIVACY_POLICY, tenantSource));
+    }
+
+    @Test
+    void inheritingTenantKeepsItsOwnDocumentsUnused() {
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(false)), tenant(mainDocuments(true)));
+
+        assertThat(resolved.isEnabled()).isFalse();
+        assertThat(resolved.getDocuments()).extracting(ResolvedLegalDocument::getSource).containsOnly("SYSTEM");
     }
 
     @Test
     void tenantWithoutWhiteLabelingFallsBackToSystemDocuments() {
-        ResolvedLegalDocuments resolved = resolve(system(withMainDocuments(settings(true))), tenant(null));
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(true)), tenant(null));
 
         assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getSource).containsOnly("SYSTEM");
     }
 
     @Test
-    void lowerLevelCanEnableButNotDisable() {
-        LegalDocumentsSettings tenantEnabling = withMainDocuments(settings(true));
-        assertThat(resolve(system(settings(false)), tenant(tenantEnabling)).getRequiredDocuments()).hasSize(2);
+    void ownSetDecidesWhichDocumentsAreRequired() {
+        assertThat(resolve(system(mainDocuments(false)), tenant(own(mainDocuments(true)))).getRequiredDocuments())
+                .extracting(ResolvedLegalDocument::getSource).containsOnly(tenantSource);
 
-        LegalDocumentsSettings tenantSilent = settings(null);
-        assertThat(resolve(system(withMainDocuments(settings(true))), tenant(tenantSilent)).getRequiredDocuments()).hasSize(2);
+        LegalDocumentsSettings privacyOnly = own(mainDocuments(true));
+        privacyOnly.getDocuments().get(TERMS_OF_USE).setEnabled(false);
+        assertThat(keys(resolve(system(mainDocuments(true)), tenant(privacyOnly)).getRequiredDocuments())).containsExactly(PRIVACY_POLICY);
+
+        ResolvedLegalDocuments nothing = resolve(system(mainDocuments(true)), tenant(own(settings())));
+        assertThat(nothing.isEnabled()).isFalse();
+        assertThat(nothing.getDocuments()).isEmpty();
     }
 
     @Test
     void mainDocumentWithoutTextIsNotRequired() {
-        LegalDocumentsSettings system = settings(true);
-        system.getDocuments().put(TERMS_OF_USE, entry(content(null, 1)));
+        LegalDocumentsSettings system = settings();
+        system.getDocuments().put(TERMS_OF_USE, mainEntry(true));
+        LegalDocumentEntry privacyWithoutText = resetEntry(2);
+        privacyWithoutText.setEnabled(true);
+        system.getDocuments().put(PRIVACY_POLICY, privacyWithoutText);
 
-        ResolvedLegalDocuments resolved = resolve(system(system));
-
-        assertThat(keys(resolved.getRequiredDocuments())).containsExactly(TERMS_OF_USE);
+        assertThat(keys(resolve(system(system)).getRequiredDocuments())).containsExactly(TERMS_OF_USE);
     }
 
     @Test
-    void directSystemAgreementReachesTenantAdminsOnly() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put(DPA, additional(true, LegalDocumentScope.DIRECT, 1, "DPA"));
+    void agreementStopsAtLevelWithOwnDocuments() {
+        LegalDocumentsSettings system = mainDocuments(true);
+        system.getDocuments().put(AI, additional(true, 1, "AI"));
 
-        assertThat(keys(resolve(system(system)).getRequiredDocuments())).contains(DPA);
-        assertThat(keys(resolve(system(system), tenant(settings(null))).getDocuments())).doesNotContain(DPA);
-        assertThat(keys(resolve(system(system), tenant(null)).getDocuments())).doesNotContain(DPA);
-        assertThat(keys(resolve(system(system), tenant(null), customer(null)).getDocuments())).doesNotContain(DPA);
+        assertThat(keys(resolve(system(system), tenant(settings()), customer(settings())).getRequiredDocuments())).contains(AI);
+        assertThat(keys(resolve(system(system), tenant(null), customer(null)).getRequiredDocuments())).contains(AI);
+
+        LegalDocumentsSettings ownTenant = own(mainDocuments(true));
+        assertThat(keys(resolve(system(system), tenant(ownTenant)).getDocuments())).doesNotContain(AI);
+        assertThat(keys(resolve(system(system), tenant(ownTenant), customer(settings())).getDocuments())).doesNotContain(AI);
     }
 
     @Test
-    void allBelowAgreementReachesEveryLevelUntilSwitchedOff() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put(AI, additional(true, LegalDocumentScope.ALL_BELOW, 1, "AI"));
+    void disabledAgreementIsNotRequired() {
+        LegalDocumentsSettings system = mainDocuments(true);
+        system.getDocuments().put(AI, additional(false, 1, "AI"));
 
-        assertThat(keys(resolve(system(system), tenant(settings(null)), customer(settings(null))).getRequiredDocuments())).contains(AI);
-
-        LegalDocumentsSettings tenantOff = settings(null);
-        tenantOff.getDocuments().put(AI, switchedOff());
-        assertThat(keys(resolve(system(system), tenant(tenantOff)).getDocuments())).contains(AI);
-        assertThat(keys(resolve(system(system), tenant(tenantOff)).getRequiredDocuments())).doesNotContain(AI);
-        assertThat(keys(resolve(system(system), tenant(tenantOff), customer(settings(null))).getDocuments())).doesNotContain(AI);
-    }
-
-    @Test
-    void lowerLevelCannotEnableWhatIsDisabledAbove() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put(AI, additional(false, LegalDocumentScope.ALL_BELOW, 1, "AI"));
-        LegalDocumentsSettings tenant = settings(null);
-        LegalDocumentEntry enable = new LegalDocumentEntry();
-        enable.setEnabled(true);
-        tenant.getDocuments().put(AI, enable);
-
-        assertThat(keys(resolve(system(system), tenant(tenant)).getDocuments())).doesNotContain(AI);
-    }
-
-    @Test
-    void overrideWithTextBecomesOwnDocumentWhenParentDisablesIt() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put(AI, additional(false, LegalDocumentScope.ALL_BELOW, 1, "AI"));
-        LegalDocumentsSettings tenant = settings(null);
-        LegalDocumentEntry override = entry(content("Tenant AI", 1));
-        tenant.getDocuments().put(AI, override);
-
-        ResolvedLegalDocument doc = find(resolve(system(system), tenant(tenant)), AI);
-        assertThat(doc.getDefinedBy()).isEqualTo(tenantSource);
-        assertThat(doc.getScope()).isEqualTo(LegalDocumentScope.ALL_BELOW);
-        assertThat(doc.isRequired()).isFalse();
-
-        override.setEnabled(true);
-        assertThat(find(resolve(system(system), tenant(tenant)), AI).isRequired()).isTrue();
-    }
-
-    @Test
-    void overrideReplacesTextAndTitleOfInheritedAgreement() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put(AI, additional(true, LegalDocumentScope.ALL_BELOW, 1, "AI"));
-        LegalDocumentsSettings tenant = settings(null);
-        tenant.getDocuments().put(AI, entry(content("Our AI terms", 4)));
-
-        ResolvedLegalDocument doc = find(resolve(system(system), tenant(tenant)), AI);
-
-        assertThat(doc.getSource()).isEqualTo(tenantSource);
-        assertThat(doc.getDefinedBy()).isEqualTo("SYSTEM");
-        assertThat(doc.getTitle()).isEqualTo("Our AI terms");
-        assertThat(doc.getRevision()).isEqualTo(4);
-        assertThat(doc.isRequired()).isTrue();
-    }
-
-    @Test
-    void switchOffOfDirectParentDocumentIsDormant() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        LegalDocumentsSettings tenant = settings(null);
-        tenant.getDocuments().put(DPA, additional(true, LegalDocumentScope.DIRECT, 1, "Tenant DPA"));
-        LegalDocumentsSettings customer = settings(null);
-        customer.getDocuments().put(DPA, switchedOff());
-
-        assertThat(keys(resolve(system(system), tenant(tenant)).getRequiredDocuments())).contains(DPA);
-        assertThat(keys(resolve(system(system), tenant(tenant), customer(customer)).getDocuments())).doesNotContain(DPA);
-
-        tenant.getDocuments().get(DPA).setScope(LegalDocumentScope.ALL_BELOW);
-        assertThat(keys(resolve(system(system), tenant(tenant), customer(customer)).getRequiredDocuments())).doesNotContain(DPA);
-    }
-
-    @Test
-    void directTenantAgreementSkipsSubCustomersEvenWhenParentHasNoWhiteLabeling() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        LegalDocumentsSettings tenant = settings(null);
-        tenant.getDocuments().put(DPA, additional(true, LegalDocumentScope.DIRECT, 1, "Tenant DPA"));
-
-        assertThat(keys(resolve(system(system), tenant(tenant), customer(null)).getDocuments())).doesNotContain(DPA);
+        assertThat(keys(resolve(system(system)).getDocuments())).contains(AI);
+        assertThat(keys(resolve(system(system)).getRequiredDocuments())).doesNotContain(AI);
+        assertThat(find(resolve(system(system), tenant(settings())), AI).isRequired()).isFalse();
     }
 
     @Test
     void customerDocumentsApplyToItsSubCustomers() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        LegalDocumentsSettings customer = settings(null);
-        customer.getDocuments().put(PRIVACY_POLICY, entry(content(null, 2)));
+        LegalDocumentsSettings tenant = own(mainDocuments(true));
+        tenant.getDocuments().put(DPA, additional(true, 1, "Tenant DPA"));
 
-        ResolvedLegalDocuments resolved = resolve(system(system), tenant(settings(null)), customer(customer));
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(false)), tenant(tenant), customer(own(mainDocuments(true))));
 
-        assertThat(find(resolved, PRIVACY_POLICY).getSource()).isEqualTo(customerSource);
-        assertThat(find(resolved, TERMS_OF_USE).getSource()).isEqualTo("SYSTEM");
+        assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource)
+                .containsExactly(tuple(TERMS_OF_USE, customerSource), tuple(PRIVACY_POLICY, customerSource));
     }
 
     @Test
-    void documentsAreOrderedMainFirstThenTopDownByOrder() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        system.getDocuments().put("d_sys2000000000000", additional(true, LegalDocumentScope.ALL_BELOW, 2, "S2"));
-        system.getDocuments().put("d_sys1000000000000", additional(true, LegalDocumentScope.ALL_BELOW, 1, "S1"));
-        LegalDocumentsSettings tenant = settings(null);
-        tenant.getDocuments().put("d_ten1000000000000", additional(true, LegalDocumentScope.DIRECT, 0, "T1"));
+    void additionalAgreementsFollowMainDocumentsByOrder() {
+        LegalDocumentsSettings system = mainDocuments(true);
+        system.getDocuments().put("d_sys2000000000000", additional(true, 2, "S2"));
+        system.getDocuments().put("d_sys1000000000000", additional(true, 1, "S1"));
 
-        assertThat(keys(resolve(system(system), tenant(tenant)).getRequiredDocuments()))
-                .containsExactly(TERMS_OF_USE, PRIVACY_POLICY, "d_sys1000000000000", "d_sys2000000000000", "d_ten1000000000000");
+        assertThat(keys(resolve(system(system)).getRequiredDocuments()))
+                .containsExactly(TERMS_OF_USE, PRIVACY_POLICY, "d_sys1000000000000", "d_sys2000000000000");
     }
 
     @Test
-    void atMostTwentyAdditionalAgreementsAreResolved() {
-        LegalDocumentsSettings system = withMainDocuments(settings(true));
-        for (int i = 0; i < 25; i++) {
-            system.getDocuments().put(String.format("d_%016d", i), additional(true, LegalDocumentScope.DIRECT, i, "Doc " + i));
-        }
+    void signUpVersionReplacesMainDocumentsOfInheritingTenant() {
+        LegalDocumentsSettings system = mainDocuments(true);
+        system.getDocuments().put(DPA, additional(true, 0, "DPA"));
+        Map<String, LegalDocumentEntry> signUp = new LinkedHashMap<>();
+        signUp.put(TERMS_OF_USE, entry(content("Sign-up terms", 3)));
+        signUp.put(PRIVACY_POLICY, resetEntry(4));
 
-        assertThat(resolve(system(system)).getRequiredDocuments()).hasSize(2 + LegalDocumentsResolver.MAX_ADDITIONAL_DOCUMENTS);
+        ResolvedLegalDocuments resolved = resolve(system(system), new Level(tenantId, null, null, signUp));
+
+        assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource, ResolvedLegalDocument::getRevision)
+                .containsExactly(tuple(TERMS_OF_USE, "SIGN_UP_" + tenantId.getId(), 3), tuple(PRIVACY_POLICY, "SYSTEM", 1), tuple(DPA, "SYSTEM", 1));
+        assertThat(find(resolved, TERMS_OF_USE).getTitle()).isEqualTo("Sign-up terms");
+    }
+
+    @Test
+    void signUpVersionReplacesMainDocumentsOfTenantWithOwnDocuments() {
+        Map<String, LegalDocumentEntry> signUp = Map.of(TERMS_OF_USE, entry(content(null, 3)));
+
+        ResolvedLegalDocuments resolved = resolve(system(mainDocuments(true)), new Level(tenantId, null, own(mainDocuments(true)), signUp));
+
+        assertThat(resolved.getRequiredDocuments()).extracting(ResolvedLegalDocument::getKey, ResolvedLegalDocument::getSource)
+                .containsExactly(tuple(TERMS_OF_USE, "SIGN_UP_" + tenantId.getId()), tuple(PRIVACY_POLICY, tenantSource));
+    }
+
+    @Test
+    void signUpVersionIsIgnoredWhileItsDocumentIsOff() {
+        Map<String, LegalDocumentEntry> signUp = Map.of(TERMS_OF_USE, entry(content(null, 1)));
+
+        ResolvedLegalDocuments inheriting = resolve(system(mainDocuments(false)), new Level(tenantId, null, null, signUp));
+        assertThat(inheriting.isEnabled()).isFalse();
+        assertThat(inheriting.getRequiredDocuments()).isEmpty();
+
+        LegalDocumentsSettings privacyOnly = own(mainDocuments(true));
+        privacyOnly.getDocuments().get(TERMS_OF_USE).setEnabled(false);
+        ResolvedLegalDocuments own = resolve(system(mainDocuments(true)), new Level(tenantId, null, privacyOnly, signUp));
+        assertThat(keys(own.getRequiredDocuments())).containsExactly(PRIVACY_POLICY);
+    }
+
+    @Test
+    void signUpVersionReachesSubCustomersUnlessCustomerUsesOwnDocuments() {
+        Map<String, LegalDocumentEntry> signUp = Map.of(TERMS_OF_USE, entry(content(null, 5)), PRIVACY_POLICY, entry(content(null, 5)));
+        Level tenant = new Level(tenantId, null, null, signUp);
+        Level system = system(mainDocuments(true));
+
+        assertThat(resolve(system, tenant, customer(settings())).getRequiredDocuments())
+                .extracting(ResolvedLegalDocument::getSource).containsOnly("SIGN_UP_" + tenantId.getId());
+        assertThat(resolve(system, tenant, customer(own(mainDocuments(true)))).getRequiredDocuments())
+                .extracting(ResolvedLegalDocument::getSource).containsOnly(customerSource);
     }
 
     private ResolvedLegalDocuments resolve(Level... levels) {
@@ -231,16 +213,26 @@ class LegalDocumentsResolverTest {
         return new Level(tenantId, customerId, settings);
     }
 
-    private static LegalDocumentsSettings settings(Boolean enabled) {
-        LegalDocumentsSettings settings = new LegalDocumentsSettings();
-        settings.setEnabled(enabled);
+    private static LegalDocumentsSettings settings() {
+        return new LegalDocumentsSettings();
+    }
+
+    private static LegalDocumentsSettings own(LegalDocumentsSettings settings) {
+        settings.setUseInherited(false);
         return settings;
     }
 
-    private static LegalDocumentsSettings withMainDocuments(LegalDocumentsSettings settings) {
-        settings.getDocuments().put(TERMS_OF_USE, entry(content(null, 1)));
-        settings.getDocuments().put(PRIVACY_POLICY, entry(content(null, 1)));
+    private static LegalDocumentsSettings mainDocuments(boolean enabled) {
+        LegalDocumentsSettings settings = settings();
+        settings.getDocuments().put(TERMS_OF_USE, mainEntry(enabled));
+        settings.getDocuments().put(PRIVACY_POLICY, mainEntry(enabled));
         return settings;
+    }
+
+    private static LegalDocumentEntry mainEntry(boolean enabled) {
+        LegalDocumentEntry entry = entry(content(null, 1));
+        entry.setEnabled(enabled);
+        return entry;
     }
 
     private static LegalDocumentEntry entry(LegalDocumentContentInfo content) {
@@ -250,17 +242,16 @@ class LegalDocumentsResolverTest {
         return entry;
     }
 
-    private static LegalDocumentEntry additional(boolean enabled, LegalDocumentScope scope, int order, String title) {
+    private static LegalDocumentEntry additional(boolean enabled, int order, String title) {
         LegalDocumentEntry entry = entry(content(title, 1));
         entry.setEnabled(enabled);
-        entry.setScope(scope);
         entry.setOrder(order);
         return entry;
     }
 
-    private static LegalDocumentEntry switchedOff() {
+    private static LegalDocumentEntry resetEntry(int lastRevision) {
         LegalDocumentEntry entry = new LegalDocumentEntry();
-        entry.setEnabled(false);
+        entry.setLastRevision(lastRevision);
         return entry;
     }
 

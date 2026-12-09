@@ -17,12 +17,13 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.legal.LegalDocumentContentInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentEntry;
-import org.thingsboard.server.common.data.legal.LegalDocumentScope;
 import org.thingsboard.server.common.data.legal.LegalDocumentUpdate;
 import org.thingsboard.server.common.data.legal.LegalDocumentsSettings;
 import org.thingsboard.server.common.data.legal.LegalDocumentsUpdateRequest;
+import org.thingsboard.server.common.data.legal.LegalSignUpSettings;
 import org.thingsboard.server.common.data.legal.ResolvedLegalDocument;
 import org.thingsboard.server.common.data.legal.ResolvedLegalDocuments;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentUpdate;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.wl.WhiteLabeling;
 import org.thingsboard.server.common.data.wl.WhiteLabelingParams;
@@ -88,70 +89,61 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
     @Transactional
     public LegalDocumentsSettings saveSettings(TenantId tenantId, CustomerId customerId, LegalDocumentsUpdateRequest request, UserId updatedBy) {
         LegalDocumentsSettings current = findSettings(tenantId, customerId);
+        List<LegalDocumentUpdate> updates = request.getDocuments() != null ? request.getDocuments() : List.of();
+        boolean system = tenantId.isSysTenantId();
+        if (!system && !Boolean.FALSE.equals(request.getUseInherited())) {
+            if (!updates.isEmpty()) {
+                throw new DataValidationException("Documents can be changed only while the level uses its own legal documents");
+            }
+            // the own documents stay unused, so that their revisions continue if the level uses them again
+            current.setUseInherited(null);
+            persist(tenantId, customerId, current, findTexts(tenantId, customerId));
+            return current;
+        }
         Map<String, ResolvedLegalDocument> resolvedAbove = resolveInheritedFor(tenantId, customerId).getDocuments().stream()
-                .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
-        Map<String, ResolvedLegalDocument> inherited = resolvedAbove.values().stream()
-                .filter(doc -> isAdditionalDocument(doc.getKey()))
                 .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
         Map<String, LegalDocumentEntry> previousEntries = current.getDocuments() != null ? current.getDocuments() : Map.of();
 
         LegalDocumentsSettings result = new LegalDocumentsSettings();
-        result.setEnabled(request.isEnabled() ? Boolean.TRUE : null);
+        result.setUseInherited(system ? null : Boolean.FALSE);
         Map<String, String> texts = new LinkedHashMap<>();
         Set<String> seenKeys = new HashSet<>();
         int ownAdditional = 0;
         long now = System.currentTimeMillis();
-        List<LegalDocumentUpdate> updates = request.getDocuments() != null ? request.getDocuments() : List.of();
         for (LegalDocumentUpdate update : updates) {
-            String key = StringUtils.isEmpty(update.getKey()) ? generateKey(previousEntries.keySet(), inherited.keySet(), seenKeys) : update.getKey();
+            String key = StringUtils.isEmpty(update.getKey()) ? generateKey(previousEntries.keySet(), resolvedAbove.keySet(), seenKeys) : update.getKey();
             if (!seenKeys.add(key)) {
                 throw new DataValidationException("Duplicate legal document: " + key);
             }
             boolean main = isMainDocument(key);
-            boolean override = !main && inherited.containsKey(key);
             LegalDocumentEntry previous = previousEntries.get(key);
-            if (!main && !override && (!isAdditionalDocument(key) || (previous == null && !StringUtils.isEmpty(update.getKey())))) {
+            if (!main && (!isAdditionalDocument(key) || (previous == null && !StringUtils.isEmpty(update.getKey())))) {
                 throw new DataValidationException("Unknown legal document: " + key);
             }
-            if ((main || override) && (update.getScope() != null || update.getOrder() != null)) {
-                throw new DataValidationException("Scope and order can only be set for additional agreements defined on this level");
-            }
-            if (main && update.getEnabled() != null) {
-                throw new DataValidationException("Terms of Use and Privacy Policy are always required while legal documents are enabled");
+            if (main && update.getOrder() != null) {
+                throw new DataValidationException("Order can only be set for additional agreements");
             }
 
             LegalDocumentEntry entry = new LegalDocumentEntry();
             entry.setLastRevision(previous != null ? previous.getLastRevision() : 0);
             if (!StringUtils.isBlank(update.getText())) {
-                String text = LegalDocumentsSanitizer.sanitizeText(update.getText());
-                if (StringUtils.isBlank(text)) {
-                    throw new DataValidationException("Legal document text is empty after removing unsupported content: " + key);
-                }
-                if (text.length() > MAX_TEXT_LENGTH) {
-                    throw new DataValidationException("Legal document text is longer than " + MAX_TEXT_LENGTH + " characters: " + key);
-                }
-                ResolvedLegalDocument above = main || override ? resolvedAbove.get(key) : null;
-                String title = titleOf(update, above != null ? above.getTitle() : null, !main);
+                String text = sanitizeText(update.getText(), key);
+                ResolvedLegalDocument above = main ? resolvedAbove.get(key) : null;
+                String title = titleOf(update.getTitle(), above != null ? above.getTitle() : null, !main);
                 entry.setContent(nextContent(entry, previous, title, LegalDocumentsSanitizer.hash(text), update.isRequireAgain(), now, updatedBy));
                 texts.put(key, text);
             } else if (update.isRequireAgain()) {
-                throw new DataValidationException("Customize the document text before requiring users to accept it again: " + key);
-            } else if (!main && !override) {
+                throw new DataValidationException("Add the document text before requiring users to accept it again: " + key);
+            } else if (!main) {
                 throw new DataValidationException("Additional agreement text is required: " + key);
+            } else if (Boolean.TRUE.equals(update.getEnabled())) {
+                throw new DataValidationException("Add the document text before turning it on: " + key);
             }
 
+            entry.setEnabled(Boolean.TRUE.equals(update.getEnabled()) ? Boolean.TRUE : Boolean.FALSE);
             if (!main) {
-                if (override) {
-                    entry.setEnabled(Boolean.FALSE.equals(update.getEnabled()) ? Boolean.FALSE : null);
-                    if (entry.getContent() == null && entry.getEnabled() == null) {
-                        continue;
-                    }
-                } else {
-                    ownAdditional++;
-                    entry.setEnabled(Boolean.TRUE.equals(update.getEnabled()) ? Boolean.TRUE : Boolean.FALSE);
-                    entry.setScope(scopeOf(update, previous));
-                    entry.setOrder(update.getOrder());
-                }
+                ownAdditional++;
+                entry.setOrder(update.getOrder());
             }
             result.getDocuments().put(key, entry);
         }
@@ -163,22 +155,7 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
                 result.getDocuments().put(key, reset);
             }
         }
-
-        // a switch-off of an agreement the parent made DIRECT stays dormant until the parent shares it again
-        previousEntries.forEach((key, previous) -> {
-            if (!seenKeys.contains(key) && isAdditionalDocument(key) && !inherited.containsKey(key)
-                    && previous.getContent() == null && Boolean.FALSE.equals(previous.getEnabled())) {
-                result.getDocuments().put(key, previous);
-            }
-        });
-        validateLimits(ownAdditional, inherited.size(), texts);
-        if (request.isEnabled()) {
-            Set<String> available = LegalDocumentsResolver.resolve(buildChain(tenantId, customerId, result)).getDocuments().stream()
-                    .map(ResolvedLegalDocument::getKey).collect(Collectors.toSet());
-            if (!available.contains(TERMS_OF_USE) || !available.contains(PRIVACY_POLICY)) {
-                throw new DataValidationException("Add the Terms of Use and Privacy Policy text before enabling legal documents");
-            }
-        }
+        validateLimits(ownAdditional, texts);
         persist(tenantId, customerId, result, texts);
         return result;
     }
@@ -193,12 +170,18 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
     @Override
     public ResolvedLegalDocuments resolveForUser(User user) {
         ProviderLevel provider = findProviderLevel(user);
-        return provider != null ? resolveForClientsOf(provider.tenantId(), provider.customerId()) : ResolvedLegalDocuments.none();
+        return provider != null ? LegalDocumentsResolver.resolve(countedChain(provider.tenantId(), provider.customerId(), provider.signUp()))
+                : ResolvedLegalDocuments.none();
     }
 
     @Override
     public ResolvedLegalDocuments resolveForClientsOf(TenantId tenantId, CustomerId customerId) {
-        return LegalDocumentsResolver.resolve(buildChain(tenantId, customerId, null));
+        return LegalDocumentsResolver.resolve(countedChain(tenantId, customerId, false));
+    }
+
+    @Override
+    public ResolvedLegalDocuments resolveForSignUp(TenantId tenantId) {
+        return LegalDocumentsResolver.resolve(countedChain(tenantId, null, true));
     }
 
     @Override
@@ -206,10 +189,12 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         if (tenantId.isSysTenantId()) {
             return ResolvedLegalDocuments.none();
         }
-        List<Level> chain = buildChain(tenantId, customerId, null);
+        List<Level> chain = countedChain(tenantId, customerId, false);
         Level own = chain.get(chain.size() - 1);
         chain.set(chain.size() - 1, new Level(own.tenantId(), own.customerId(), null));
-        return LegalDocumentsResolver.resolve(chain);
+        // the documents turned off above are not shown to the levels below
+        List<ResolvedLegalDocument> required = LegalDocumentsResolver.resolve(chain).getRequiredDocuments();
+        return new ResolvedLegalDocuments(!required.isEmpty(), required);
     }
 
     @Override
@@ -227,7 +212,10 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         if (customer == null) {
             return null;
         }
-        return new ProviderLevel(user.getTenantId(), customer.isSubCustomer() ? customer.getParentCustomerId() : null);
+        if (customer.isSubCustomer()) {
+            return new ProviderLevel(user.getTenantId(), customer.getParentCustomerId());
+        }
+        return new ProviderLevel(user.getTenantId(), null, isSignUpCustomer(user.getTenantId(), customer.getId()));
     }
 
     @Override
@@ -265,6 +253,8 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
             texts = findTexts(TenantId.SYS_TENANT_ID, null);
         } else if (LegalDocumentsResolver.sourceOf(tenantId, null).equals(source)) {
             texts = findTexts(tenantId, null);
+        } else if (!tenantId.isSysTenantId() && LegalDocumentsResolver.signUpSourceOf(tenantId).equals(source)) {
+            texts = findSignUpTexts(tenantId);
         } else if (source != null && source.startsWith("CUSTOMER_")) {
             texts = findTexts(tenantId, new CustomerId(UUID.fromString(source.substring("CUSTOMER_".length()))));
         } else {
@@ -273,42 +263,119 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
         return texts.get(document.getKey());
     }
 
-    // upper bound for admin warnings: ignores lower providers that replace the documents
     @Override
-    public long countAffectedUsers(TenantId tenantId, CustomerId customerId, boolean directOnly) {
-        if (tenantId.isSysTenantId()) {
-            return directOnly ? userDao.countByAuthorities(List.of(Authority.TENANT_ADMIN))
-                    : userDao.countByAuthorities(List.of(Authority.TENANT_ADMIN, Authority.CUSTOMER_USER));
-        }
-        if (customerId == null || customerId.isNullUid()) {
-            return directOnly ? userDao.countTopLevelCustomerUsers(tenantId) : userDao.countByTenantIdAndAuthority(tenantId, Authority.CUSTOMER_USER);
-        }
-        return userDao.countSubCustomerUsers(tenantId, customerId, directOnly);
+    public LegalSignUpSettings findSignUpSettings(TenantId tenantId) {
+        JsonNode settings = findRow(tenantId, null, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP);
+        LegalSignUpSettings result = settings != null ? JacksonUtil.treeToValue(settings, LegalSignUpSettings.class) : null;
+        return result != null ? result : new LegalSignUpSettings();
     }
 
-    private List<Level> buildChain(TenantId tenantId, CustomerId customerId, LegalDocumentsSettings ownSettings) {
+    @Override
+    public Map<String, String> findSignUpTexts(TenantId tenantId) {
+        JsonNode texts = findRow(tenantId, null, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP_TEXT);
+        Map<String, String> result = texts != null ? JacksonUtil.convertValue(texts, new TypeReference<>() {}) : null;
+        return result != null ? result : Collections.emptyMap();
+    }
+
+    // touches only the documents in the request; a reset keeps the last revision so that a later version is accepted again
+    @Override
+    @Transactional
+    public LegalSignUpSettings saveSignUpDocuments(TenantId tenantId, List<SignUpLegalDocumentUpdate> updates, UserId updatedBy) {
+        if (tenantId.isSysTenantId()) {
+            throw new DataValidationException("Sign-up versions of legal documents are configured by tenants");
+        }
+        LegalSignUpSettings settings = findSignUpSettings(tenantId);
+        Map<String, String> texts = new LinkedHashMap<>(findSignUpTexts(tenantId));
+        Map<String, ResolvedLegalDocument> base = resolveForClientsOf(tenantId, null).getDocuments().stream()
+                .collect(Collectors.toMap(ResolvedLegalDocument::getKey, Function.identity()));
+        Set<String> seenKeys = new HashSet<>();
+        long now = System.currentTimeMillis();
+        for (SignUpLegalDocumentUpdate update : updates != null ? updates : List.<SignUpLegalDocumentUpdate>of()) {
+            String key = update.getKey();
+            if (!isMainDocument(key)) {
+                throw new DataValidationException("Only the Terms of Use and Privacy Policy have sign-up versions: " + key);
+            }
+            if (!seenKeys.add(key)) {
+                throw new DataValidationException("Duplicate legal document: " + key);
+            }
+            LegalDocumentEntry previous = settings.getDocuments().get(key);
+            LegalDocumentEntry entry = new LegalDocumentEntry();
+            entry.setLastRevision(previous != null ? previous.getLastRevision() : 0);
+            if (update.isReset()) {
+                texts.remove(key);
+            } else if (StringUtils.isBlank(update.getText())) {
+                throw new DataValidationException("Sign-up version text is required: " + key);
+            } else {
+                String text = sanitizeText(update.getText(), key);
+                ResolvedLegalDocument above = base.get(key);
+                String title = titleOf(update.getTitle(), above != null ? above.getTitle() : null, false);
+                entry.setContent(nextContent(entry, previous, title, LegalDocumentsSanitizer.hash(text), update.isRequireAgain(), now, updatedBy));
+                texts.put(key, text);
+            }
+            settings.getDocuments().put(key, entry);
+        }
+        saveRow(tenantId, null, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP, JacksonUtil.valueToTree(settings));
+        if (texts.isEmpty()) {
+            whiteLabelingService.deleteWhiteLabeling(tenantId, null, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP_TEXT);
+        } else {
+            saveRow(tenantId, null, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP_TEXT, JacksonUtil.valueToTree(texts));
+        }
+        return settings;
+    }
+
+    @Override
+    public void markSignUpCustomer(TenantId tenantId, CustomerId customerId) {
+        saveRow(tenantId, customerId, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP, JacksonUtil.valueToTree(LegalSignUpSettings.ofChannel(LegalSignUpSettings.WEB_CHANNEL)));
+    }
+
+    // upper bound for admin warnings: ignores lower providers that replace the documents
+    @Override
+    public long countAffectedUsers(TenantId tenantId, CustomerId customerId) {
+        if (tenantId.isSysTenantId()) {
+            return userDao.countByAuthorities(List.of(Authority.TENANT_ADMIN, Authority.CUSTOMER_USER));
+        }
+        if (customerId == null || customerId.isNullUid()) {
+            return userDao.countByTenantIdAndAuthority(tenantId, Authority.CUSTOMER_USER);
+        }
+        return userDao.countSubCustomerUsers(tenantId, customerId);
+    }
+
+    /**
+     * Levels without white labeling are present with null settings.
+     * The resolver decides which level's documents count.
+     *
+     * @param signUp for the tenant's own clients (customerId == null): use the tenant's sign-up versions of the main documents.
+     *               Below a customer it follows the sign-up mark of the top-level customer.
+     */
+    private List<Level> countedChain(TenantId tenantId, CustomerId customerId, boolean signUp) {
         List<Level> chain = new ArrayList<>();
-        boolean own = tenantId.isSysTenantId();
-        chain.add(new Level(TenantId.SYS_TENANT_ID, null, own && ownSettings != null ? ownSettings : findSettingsIfAny(TenantId.SYS_TENANT_ID, null)));
+        chain.add(new Level(TenantId.SYS_TENANT_ID, null, findSettingsIfAny(TenantId.SYS_TENANT_ID, null)));
         if (tenantId.isSysTenantId()) {
             return chain;
         }
         boolean licensed = isLicensed(tenantId);
-        chain.add(new Level(tenantId, null, countedSettings(licensed, tenantId, null, customerId == null ? ownSettings : null)));
-        if (customerId != null) {
-            List<CustomerId> customers = ancestorsAndSelf(tenantId, customerId);
-            for (CustomerId id : customers) {
-                chain.add(new Level(tenantId, id, countedSettings(licensed, tenantId, id, id.equals(customerId) ? ownSettings : null)));
-            }
+        List<CustomerId> customers = customerId != null ? ancestorsAndSelf(tenantId, customerId) : List.of();
+        boolean useSignUp = customerId != null ? !customers.isEmpty() && isSignUpCustomer(tenantId, customers.get(0)) : signUp;
+        boolean tenantCounts = counts(licensed, tenantId, null);
+        chain.add(new Level(tenantId, null, tenantCounts ? findSettingsIfAny(tenantId, null) : null,
+                tenantCounts && useSignUp ? findSignUpSettings(tenantId).getDocuments() : null));
+        for (CustomerId id : customers) {
+            chain.add(new Level(tenantId, id, countedSettings(licensed, tenantId, id)));
         }
         return chain;
     }
 
-    private LegalDocumentsSettings countedSettings(boolean licensed, TenantId tenantId, CustomerId customerId, LegalDocumentsSettings override) {
-        if (!licensed || !whiteLabelingService.isWhiteLabelingAllowed(tenantId, customerId)) {
-            return null;
-        }
-        return override != null ? override : findSettingsIfAny(tenantId, customerId);
+    private LegalDocumentsSettings countedSettings(boolean licensed, TenantId tenantId, CustomerId customerId) {
+        return counts(licensed, tenantId, customerId) ? findSettingsIfAny(tenantId, customerId) : null;
+    }
+
+    private boolean counts(boolean licensed, TenantId tenantId, CustomerId customerId) {
+        return licensed && whiteLabelingService.isWhiteLabelingAllowed(tenantId, customerId);
+    }
+
+    private boolean isSignUpCustomer(TenantId tenantId, CustomerId customerId) {
+        JsonNode marker = findRow(tenantId, customerId, WhiteLabelingType.LEGAL_DOCUMENTS_SIGN_UP);
+        return marker != null && LegalSignUpSettings.WEB_CHANNEL.equals(marker.path("channel").asText(null));
     }
 
     private List<CustomerId> ancestorsAndSelf(TenantId tenantId, CustomerId customerId) {
@@ -343,7 +410,8 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
     }
 
     private void persist(TenantId tenantId, CustomerId customerId, LegalDocumentsSettings settings, Map<String, String> texts) {
-        if (settings.getEnabled() == null && settings.getDocuments().isEmpty()) {
+        // an own set without documents is kept: the level still replaces the documents above
+        if (!settings.usesOwnDocuments() && settings.getDocuments().isEmpty()) {
             deleteSettings(tenantId, customerId);
             return;
         }
@@ -382,32 +450,29 @@ public class DefaultLegalDocumentsService implements LegalDocumentsService {
     }
 
     // without a title of their own, Terms of Use and Privacy Policy keep the title from above or the translated default
-    private static String titleOf(LegalDocumentUpdate update, String inheritedTitle, boolean required) {
-        if (StringUtils.isBlank(update.getTitle())) {
+    private static String titleOf(String title, String inheritedTitle, boolean required) {
+        if (StringUtils.isBlank(title)) {
             if (inheritedTitle != null || !required) {
                 return inheritedTitle;
             }
         }
-        return LegalDocumentsSanitizer.validateTitle(update.getTitle());
+        return LegalDocumentsSanitizer.validateTitle(title);
     }
 
-    private static LegalDocumentScope scopeOf(LegalDocumentUpdate update, LegalDocumentEntry previous) {
-        if (update.getScope() != null) {
-            return update.getScope();
+    private static String sanitizeText(String rawText, String key) {
+        String text = LegalDocumentsSanitizer.sanitizeText(rawText);
+        if (StringUtils.isBlank(text)) {
+            throw new DataValidationException("Legal document text is empty after removing unsupported content: " + key);
         }
-        if (previous != null) {
-            return previous.getScope() != null ? previous.getScope() : LegalDocumentScope.ALL_BELOW;
+        if (text.length() > MAX_TEXT_LENGTH) {
+            throw new DataValidationException("Legal document text is longer than " + MAX_TEXT_LENGTH + " characters: " + key);
         }
-        return LegalDocumentScope.DIRECT;
+        return text;
     }
 
-    private static void validateLimits(int ownAdditional, int inheritedAdditional, Map<String, String> texts) {
+    private static void validateLimits(int ownAdditional, Map<String, String> texts) {
         if (ownAdditional > MAX_OWN_ADDITIONAL_DOCUMENTS) {
             throw new DataValidationException("At most " + MAX_OWN_ADDITIONAL_DOCUMENTS + " additional agreements can be defined on one level");
-        }
-        if (ownAdditional + inheritedAdditional > LegalDocumentsResolver.MAX_ADDITIONAL_DOCUMENTS) {
-            throw new DataValidationException("Users can be asked to accept at most " + LegalDocumentsResolver.MAX_ADDITIONAL_DOCUMENTS
-                    + " additional agreements, including inherited ones");
         }
         int total = texts.values().stream().mapToInt(String::length).sum();
         if (total > MAX_TOTAL_TEXT_LENGTH) {

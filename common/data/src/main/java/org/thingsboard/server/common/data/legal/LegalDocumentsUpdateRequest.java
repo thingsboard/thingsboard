@@ -14,8 +14,10 @@ import java.util.List;
 @Schema
 public class LegalDocumentsUpdateRequest {
 
-    @Schema(description = "Require users of this level's clients to accept the Terms of Use and Privacy Policy")
-    private boolean enabled;
+    @Schema(description = "Tenant and customer levels: true or empty - the level's clients accept the documents from the level above " +
+            "and the documents of this level are kept unused; false - the level's clients accept the documents of this level only")
+    private Boolean useInherited;
+
     @Schema(description = "Documents configured on this level. Documents left out are reset (Terms of Use, Privacy Policy) or removed (additional agreements)")
     private List<LegalDocumentUpdate> documents = new ArrayList<>();
 

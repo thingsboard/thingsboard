@@ -30,20 +30,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LegalDocumentsService } from '@core/http/legal-documents.service';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import {
-  LegalDocumentsConfig,
   legalDocumentTitleTranslations,
+  MAIN_LEGAL_DOCUMENTS,
   PRIVACY_POLICY,
-  resolveSignUpLegalDocuments,
   SignUpLegalDocument,
-  signUpLegalDocumentsEnabled,
+  SignUpLegalDocumentsConfig,
+  SignUpLegalDocumentUpdate,
   TERMS_OF_USE
 } from '@shared/models/legal-documents.models';
 import {
   LegalDocumentDialogComponent,
   LegalDocumentDialogData
 } from '@shared/components/legal/legal-document-dialog.component';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, filter, map, mergeMap } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-self-registration',
@@ -81,9 +81,12 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
   readonly PRIVACY_POLICY = PRIVACY_POLICY;
 
   readonly whiteLabelingAllowed = getCurrentAuthState(this.store).whiteLabelingAllowed;
-  legalDocumentsConfig: LegalDocumentsConfig;
-  legalDocumentsEnabled = false;
-  signUpLegalDocuments = new Map<string, SignUpLegalDocument>();
+  signUpLegalConfig: SignUpLegalDocumentsConfig;
+  signUpLegalForm: UntypedFormGroup;
+  private pageForm: UntypedFormGroup;
+  private signUpEditorsPristine = new Map<string, boolean>();
+  private signUpEditingKeys = new Set<string>();
+  private savedSignUpTexts = new Map<string, string>();
 
   constructor(protected store: Store<AppState>,
               private dialog: MatDialog,
@@ -103,28 +106,172 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
         this.onSelfRegistrationParamsLoaded(selfRegistrationParams);
       }
     );
-    this.legalDocumentsService.getLegalDocumentsConfig(null, {ignoreErrors: true}).pipe(
+    this.legalDocumentsService.getSignUpLegalDocumentsConfig({ignoreErrors: true}).pipe(
       catchError(() => of(null))
-    ).subscribe(config => {
-      this.legalDocumentsConfig = config;
-      this.legalDocumentsEnabled = signUpLegalDocumentsEnabled(config, this.whiteLabelingAllowed);
-      this.signUpLegalDocuments = resolveSignUpLegalDocuments(config, this.whiteLabelingAllowed);
-    });
+    ).subscribe(config => this.setSignUpLegalConfig(config));
   }
 
-  legalDocumentTitle(document: SignUpLegalDocument): string {
-    return document.title || this.translate.instant(legalDocumentTitleTranslations.get(document.key));
+  signUpDocument(key: string): SignUpLegalDocument {
+    return this.signUpLegalConfig?.documents?.find(document => document.key === key);
   }
 
-  viewLegalDocument(document: SignUpLegalDocument) {
-    const text$: Observable<string> = document.customized
-      ? of(this.legalDocumentsConfig.texts?.[document.key] ?? '')
-      : this.legalDocumentsService.getInheritedLegalDocument(document.key).pipe(map(info => info.text ?? ''));
+  signUpForm(key: string): UntypedFormGroup {
+    return this.signUpLegalForm.get(key) as UntypedFormGroup;
+  }
+
+  // the sign-up page uses Legal documents for this document while it is turned on there, as it is or in a sign-up version
+  showSignUpLegalDocument(key: string): boolean {
+    return !!this.signUpLegalConfig?.active && !!this.signUpDocument(key)?.document;
+  }
+
+  signUpCustomized(key: string): boolean {
+    return this.signUpForm(key).get('customized').value;
+  }
+
+  signUpEditing(key: string): boolean {
+    return this.signUpEditingKeys.has(key);
+  }
+
+  baseTitle(key: string): string {
+    return this.signUpDocument(key)?.document?.title || this.translate.instant(legalDocumentTitleTranslations.get(key));
+  }
+
+  signUpTitle(key: string): string {
+    return (this.signUpCustomized(key) && this.signUpForm(key).get('title').value) || this.baseTitle(key);
+  }
+
+  signUpMeta(key: string): string {
+    const document = this.signUpDocument(key);
+    if (this.signUpCustomized(key)) {
+      const version = this.translate.instant('self-registration.sign-up-version');
+      return document?.signUp ? version : `${version} · ${this.translate.instant('self-registration.not-saved')}`;
+    }
+    return this.translate.instant(document?.document?.source === 'SYSTEM' ? 'self-registration.inherited-from-system'
+      : 'self-registration.your-legal-documents');
+  }
+
+  viewLegalDocument(key: string) {
+    const customized = this.signUpCustomized(key);
     this.dialog.open<LegalDocumentDialogComponent, LegalDocumentDialogData, boolean>(LegalDocumentDialogComponent, {
       disableClose: false,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
-      data: {title: this.legalDocumentTitle(document), text$}
+      data: {
+        title: this.signUpTitle(key),
+        text$: customized ? of(this.signUpForm(key).get('text').value ?? '')
+          : this.legalDocumentsService.getSignUpLegalDocumentText(key, false).pipe(map(info => info.text ?? ''))
+      }
     });
+  }
+
+  // a sign-up version starts as a copy of the Legal documents text or of the old self-registration text
+  editForSignUp(key: string, text?: string) {
+    if (this.signUpCustomized(key) && text == null) {
+      this.signUpEditingKeys.add(key);
+      return;
+    }
+    const text$: Observable<string> = text != null ? of(text)
+      : this.legalDocumentsService.getSignUpLegalDocumentText(key, false).pipe(map(info => info.text ?? ''));
+    text$.subscribe(value => {
+      this.signUpForm(key).patchValue({customized: true, title: '', text: value, requireAgain: false});
+      this.updateSignUpValidators(key);
+      this.signUpForm(key).markAsDirty();
+      this.signUpEditingKeys.add(key);
+    });
+  }
+
+  cancelSignUpEdit(key: string) {
+    const signUp = this.signUpDocument(key)?.signUp;
+    if (!signUp) {
+      this.resetToLegalDocuments(key);
+      return;
+    }
+    this.signUpEditingKeys.delete(key);
+    this.signUpForm(key).reset({customized: true, title: signUp.title ?? '', text: this.savedSignUpTexts.get(key) ?? '', requireAgain: false});
+    this.updateSignUpValidators(key);
+  }
+
+  resetToLegalDocuments(key: string) {
+    this.signUpEditingKeys.delete(key);
+    const form = this.signUpForm(key);
+    form.patchValue({customized: false, title: '', text: '', requireAgain: false});
+    this.updateSignUpValidators(key);
+    if (this.signUpDocument(key)?.signUp) {
+      form.markAsDirty();
+    } else {
+      form.markAsPristine();
+    }
+  }
+
+  signUpEditorStarting(key: string) {
+    this.signUpEditorsPristine.set(key, !this.signUpForm(key).dirty);
+  }
+
+  // the editor reformats the saved HTML when it starts, which is not a change made by the user
+  signUpEditorReady(key: string) {
+    if (this.signUpEditorsPristine.get(key)) {
+      this.signUpForm(key).markAsPristine();
+    }
+  }
+
+  canSave(): boolean {
+    const paramsDirty = this.selfRegistrationFormGroup.dirty;
+    const legalDirty = this.signUpLegalForm.dirty;
+    return (paramsDirty || legalDirty) && !(paramsDirty && this.selfRegistrationFormGroup.invalid)
+      && !(legalDirty && this.signUpLegalForm.invalid);
+  }
+
+  private setSignUpLegalConfig(config: SignUpLegalDocumentsConfig) {
+    const saved = (config?.documents ?? []).filter(document => document.signUp);
+    const texts$ = saved.length
+      ? forkJoin(saved.map(document => this.legalDocumentsService.getSignUpLegalDocumentText(document.key, true)))
+      : of([]);
+    texts$.subscribe(texts => {
+      this.signUpLegalConfig = config;
+      this.signUpEditingKeys.clear();
+      for (const key of MAIN_LEGAL_DOCUMENTS) {
+        const signUp = this.signUpDocument(key)?.signUp;
+        const text = texts.find(info => info.key === key)?.text ?? '';
+        this.savedSignUpTexts.set(key, text);
+        this.signUpForm(key).reset({customized: !!signUp, title: signUp?.title ?? '', text, requireAgain: false});
+        this.updateSignUpValidators(key);
+      }
+    });
+  }
+
+  private updateSignUpValidators(key: string) {
+    const text = this.signUpForm(key).get('text');
+    text.setValidators(this.signUpCustomized(key) ? [Validators.required] : []);
+    text.updateValueAndValidity({emitEvent: false});
+  }
+
+  private signUpLegalDocumentUpdates(): SignUpLegalDocumentUpdate[] {
+    const updates: SignUpLegalDocumentUpdate[] = [];
+    for (const key of MAIN_LEGAL_DOCUMENTS) {
+      const form = this.signUpForm(key);
+      const saved = !!this.signUpDocument(key)?.signUp;
+      if (form.get('customized').value) {
+        if (form.dirty || !saved) {
+          const value = form.value;
+          updates.push({key, title: value.title, text: value.text, requireAgain: value.requireAgain});
+        }
+      } else if (saved) {
+        updates.push({key, reset: true});
+      }
+    }
+    return updates;
+  }
+
+  // a new, reset or required-again version changes what the customers created by the sign-up accept
+  private confirmSignUpLegalDocuments(updates: SignUpLegalDocumentUpdate[]): Observable<boolean> {
+    if (!updates.some(update => update.reset || update.requireAgain || !this.signUpDocument(update.key)?.signUp)) {
+      return of(true);
+    }
+    return this.dialogService.confirm(
+      this.translate.instant('legal-documents.confirm-title'),
+      this.translate.instant('self-registration.sign-up-version-warning'),
+      this.translate.instant('action.cancel'),
+      this.translate.instant('action.save')
+    );
   }
 
   buildSelfRegistrationForm() {
@@ -148,6 +295,13 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
       termsOfUse: [null],
       showTermsOfUse: [true]
     });
+    this.signUpLegalForm = this.fb.group(Object.fromEntries(MAIN_LEGAL_DOCUMENTS.map(key => [key, this.fb.group({
+      customized: [false],
+      title: ['', [Validators.maxLength(255)]],
+      text: [''],
+      requireAgain: [false]
+    })])));
+    this.pageForm = this.fb.group({params: this.selfRegistrationFormGroup, signUpLegal: this.signUpLegalForm});
     this.selfRegistrationFormGroup.get('defaultDashboard.id').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(() => {
@@ -165,14 +319,28 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
   }
 
   save(): void {
-    this.selfRegistrationParams = {...this.selfRegistrationParams,
-      ...this.selfRegistrationParamsFromFormValue(this.selfRegistrationFormGroup.value)};
-    this.selfRegistrationParams.type = SelfRegistrationType.WEB;
-    this.selfRegistrationService.saveSelfRegistrationParams(this.selfRegistrationParams).subscribe(
-      (selfRegistrationParams) => {
-        this.onSelfRegistrationParamsLoaded(selfRegistrationParams);
+    const updates = this.signUpLegalDocumentUpdates();
+    const legal$: Observable<boolean> = updates.length ? this.confirmSignUpLegalDocuments(updates).pipe(
+      filter(confirmed => confirmed),
+      mergeMap(() => this.legalDocumentsService.saveSignUpLegalDocuments(updates)),
+      map(config => {
+        this.setSignUpLegalConfig(config);
+        return true;
+      })
+    ) : of(true);
+    legal$.subscribe(() => {
+      if (!this.selfRegistrationFormGroup.dirty) {
+        return;
       }
-    );
+      this.selfRegistrationParams = {...this.selfRegistrationParams,
+        ...this.selfRegistrationParamsFromFormValue(this.selfRegistrationFormGroup.value)};
+      this.selfRegistrationParams.type = SelfRegistrationType.WEB;
+      this.selfRegistrationService.saveSelfRegistrationParams(this.selfRegistrationParams).subscribe(
+        (selfRegistrationParams) => {
+          this.onSelfRegistrationParamsLoaded(selfRegistrationParams);
+        }
+      );
+    });
   }
 
   delete(form: FormGroupDirective): void {
@@ -191,7 +359,7 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
   }
 
   confirmForm(): UntypedFormGroup {
-    return this.selfRegistrationFormGroup;
+    return this.pageForm;
   }
 
   onActivationLinkCopied() {

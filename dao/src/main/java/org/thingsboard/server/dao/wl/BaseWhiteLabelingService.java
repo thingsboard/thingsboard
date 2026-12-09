@@ -651,7 +651,7 @@ public class BaseWhiteLabelingService extends AbstractCachedService<WhiteLabelin
                 Domain domain = domainService.findDomainById(tenantId, whiteLabeling.getDomainId());
                 publishEvictEvent(new WhiteLabelingEvictEvent(forTypeAndDomain(type, domain.getName())));
             }
-            if (type == WhiteLabelingType.LEGAL_DOCUMENTS || type == WhiteLabelingType.LEGAL_DOCUMENTS_TEXT) {
+            if (type.isLegalDocuments()) {
                 return;
             }
             EdgeEventType edgeEventType = type.equals(LOGIN) ? EdgeEventType.LOGIN_WHITE_LABELING : EdgeEventType.WHITE_LABELING;

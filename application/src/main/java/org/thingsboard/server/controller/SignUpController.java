@@ -71,6 +71,7 @@ import org.thingsboard.server.common.data.signup.SignUpResult;
 import org.thingsboard.server.common.data.wl.WhiteLabeling;
 import org.thingsboard.server.config.SignUpConfig;
 import org.thingsboard.server.config.annotations.ApiOperation;
+import org.thingsboard.server.dao.legal.LegalDocumentsService;
 import org.thingsboard.server.dao.service.DataValidator;
 import org.thingsboard.server.data.RecaptchaValidationResult;
 import org.thingsboard.server.exception.DataValidationException;
@@ -137,6 +138,9 @@ public class SignUpController extends BaseController {
 
     @Autowired
     private LegalAcceptanceService legalAcceptanceService;
+
+    @Autowired
+    private LegalDocumentsService legalDocumentsService;
 
     @Autowired
     private SystemSecurityService systemSecurityService;
@@ -208,6 +212,9 @@ public class SignUpController extends BaseController {
         systemSecurityService.validatePassword(password, null);
 
         Customer savedCustomer = createCustomer(signUpRequest, selfRegistrationParams, tenantId);
+        if (StringUtils.isEmpty(signUpRequest.getPkgName())) {
+            legalDocumentsService.markSignUpCustomer(tenantId, savedCustomer.getId());
+        }
         EntityGroup savedUsersGroup = createCustomerUserGroup(selfRegistrationParams, savedCustomer);
 
         User savedUser = createUser(signUpRequest, selfRegistrationParams, savedCustomer);

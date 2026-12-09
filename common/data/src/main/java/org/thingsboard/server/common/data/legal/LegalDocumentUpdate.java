@@ -17,10 +17,8 @@ public class LegalDocumentUpdate {
     private String title;
     @Schema(description = "Document text (HTML, sanitized on save). Empty to inherit the text from the level above")
     private String text;
-    @Schema(description = "Additional agreements only: true - users must accept it, false - hidden from users")
+    @Schema(description = "true - users must accept the document (it needs text), false - turned off, users do not see it")
     private Boolean enabled;
-    @Schema(description = "Additional agreements defined on this level only: who must accept it")
-    private LegalDocumentScope scope;
     @Schema(description = "Additional agreements defined on this level only: display order")
     private Integer order;
     @Schema(description = "Require all users to accept this document again")

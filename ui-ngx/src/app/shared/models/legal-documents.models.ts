@@ -11,11 +11,6 @@ export const legalDocumentTitleTranslations = new Map<string, string>([
   [PRIVACY_POLICY, 'legal-documents.privacy-policy']
 ]);
 
-export enum LegalDocumentScope {
-  DIRECT = 'DIRECT',
-  ALL_BELOW = 'ALL_BELOW'
-}
-
 export enum LegalConsentChannel {
   WEB = 'WEB',
   SIGNUP = 'SIGNUP'
@@ -31,14 +26,13 @@ export interface LegalDocumentContentInfo {
 
 export interface LegalDocumentEntry {
   enabled?: boolean;
-  scope?: LegalDocumentScope;
   order?: number;
   content?: LegalDocumentContentInfo;
   lastRevision: number;
 }
 
 export interface LegalDocumentsSettings {
-  enabled?: boolean;
+  useInherited?: boolean;
   documents: {[key: string]: LegalDocumentEntry};
 }
 
@@ -49,7 +43,6 @@ export interface ResolvedLegalDocument {
   revision: number;
   hash: string;
   required: boolean;
-  scope?: LegalDocumentScope;
   definedBy: string;
 }
 
@@ -69,13 +62,12 @@ export interface LegalDocumentUpdate {
   title?: string;
   text?: string;
   enabled?: boolean;
-  scope?: LegalDocumentScope;
   order?: number;
   requireAgain?: boolean;
 }
 
 export interface LegalDocumentsUpdateRequest {
-  enabled: boolean;
+  useInherited?: boolean;
   documents: LegalDocumentUpdate[];
 }
 
@@ -123,29 +115,19 @@ export const toAcceptedLegalDocument = (document: LegalDocumentInfo): AcceptedLe
 
 export interface SignUpLegalDocument {
   key: string;
-  title?: string;
-  revision: number;
-  customized: boolean;
+  document?: ResolvedLegalDocument;
+  signUp?: LegalDocumentContentInfo;
 }
 
-export const signUpLegalDocumentsEnabled = (config: LegalDocumentsConfig, ownAllowed: boolean): boolean =>
-  (ownAllowed && config?.settings?.enabled === true) || !!config?.inherited?.enabled;
+export interface SignUpLegalDocumentsConfig {
+  active: boolean;
+  documents: SignUpLegalDocument[];
+}
 
-// Mirrors LegalDocumentsResolver for the users of the tenant's customers
-export const resolveSignUpLegalDocuments = (config: LegalDocumentsConfig, ownAllowed: boolean): Map<string, SignUpLegalDocument> => {
-  const documents = new Map<string, SignUpLegalDocument>();
-  if (!signUpLegalDocumentsEnabled(config, ownAllowed)) {
-    return documents;
-  }
-  const entries = ownAllowed ? config.settings?.documents ?? {} : {};
-  for (const key of MAIN_LEGAL_DOCUMENTS) {
-    const content = entries[key]?.content;
-    const inherited = config.inherited?.documents?.find(doc => doc.key === key);
-    if (content) {
-      documents.set(key, {key, title: content.title ?? inherited?.title, revision: content.revision, customized: true});
-    } else if (inherited) {
-      documents.set(key, {key, title: inherited.title, revision: inherited.revision, customized: false});
-    }
-  }
-  return documents;
-};
+export interface SignUpLegalDocumentUpdate {
+  key: string;
+  title?: string;
+  text?: string;
+  requireAgain?: boolean;
+  reset?: boolean;
+}

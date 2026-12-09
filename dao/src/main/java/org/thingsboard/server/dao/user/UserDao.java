@@ -133,9 +133,7 @@ public interface UserDao extends Dao<User>, TenantEntityDao<User>, ExportableEnt
 
     long countByTenantIdAndAuthority(TenantId tenantId, Authority authority);
 
-    long countTopLevelCustomerUsers(TenantId tenantId);
-
-    long countSubCustomerUsers(TenantId tenantId, CustomerId customerId, boolean directOnly);
+    long countSubCustomerUsers(TenantId tenantId, CustomerId customerId);
 
     PageData<User> findAll(PageLink pageLink);
 

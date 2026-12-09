@@ -44,10 +44,9 @@ import { NotificationTarget } from '@shared/models/notification.models';
 import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 import { LegalDocumentsService } from '@core/http/legal-documents.service';
-import { resolveSignUpLegalDocuments } from '@shared/models/legal-documents.models';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 
@@ -132,11 +131,9 @@ export class MobileSelfRegistrationComponent implements ControlValueAccessor, Va
               private store: Store<AppState>,
               private legalDocumentsService: LegalDocumentsService) {
     if (getCurrentAuthUser(this.store)?.authority === Authority.TENANT_ADMIN) {
-      this.legalDocumentsService.getLegalDocumentsConfig(null, {ignoreErrors: true}).pipe(
+      this.legalDocumentsService.getSignUpLegalDocumentsConfig({ignoreErrors: true}).pipe(
         catchError(() => of(null))
-      ).subscribe(config => {
-        this.legalDocumentsEnabled = resolveSignUpLegalDocuments(config, getCurrentAuthState(this.store).whiteLabelingAllowed).size > 0;
-      });
+      ).subscribe(config => this.legalDocumentsEnabled = !!config?.active);
     }
     this.selfRegistrationForm.get('enabled').valueChanges.pipe(
       takeUntilDestroyed()

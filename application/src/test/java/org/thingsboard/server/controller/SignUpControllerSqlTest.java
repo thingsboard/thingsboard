@@ -53,6 +53,7 @@ import org.thingsboard.server.common.data.legal.LegalDocumentInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentUpdate;
 import org.thingsboard.server.common.data.legal.LegalDocumentsInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentsUpdateRequest;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentUpdate;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.UserCredentials;
@@ -365,15 +366,47 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testWebSignUpCustomerKeepsSignUpVersionWithoutAcceptingAgain() throws Exception {
+        createWebSelfRegistrationSettings();
+        enableSystemLegalDocuments();
+        legalDocumentsService.saveSignUpDocuments(tenantId, List.of(signUpTerms()), null);
+        String signUpSource = "SIGN_UP_" + tenantId.getId();
+
+        LegalDocumentsInfo documents = doGet("/api/noauth/selfRegistration/legalDocuments", LegalDocumentsInfo.class);
+        LegalDocumentInfo terms = doGet("/api/noauth/selfRegistration/legalDocuments/" + TERMS_OF_USE, LegalDocumentInfo.class);
+        assertThat(terms.getText()).contains("sign-up terms");
+
+        SignUpRequest signUpRequest = createWebSignUpRequest(CUSTOMER_TEST_EMAIL);
+        signUpRequest.setAcceptedLegalDocuments(documents.getDocuments().stream()
+                .map(document -> new AcceptedLegalDocument(document.getKey(), null, document.getRevision(), document.getHash())).toList());
+        doSignUp(signUpRequest);
+
+        User user = userService.findUserByEmail(tenantId, CUSTOMER_TEST_EMAIL);
+        Map<String, LegalConsentEntry> consent = legalConsentService.findConsent(tenantId, user.getId());
+        assertThat(consent.get(TERMS_OF_USE).getCurrent().getSource()).isEqualTo(signUpSource);
+        assertThat(consent.get(PRIVACY_POLICY).getCurrent().getSource()).isEqualTo("SYSTEM");
+
+        String activateToken = userService.findUserCredentialsByUserId(tenantId, user.getId()).getActivateToken();
+        JwtPair tokenPair = doPost("/api/noauth/activateByEmailCode", JwtPair.class, "emailCode", activateToken);
+        assertThat(tokenPair.getScope()).isNull();
+        assertThat(tokenPair.getRefreshToken()).isNotNull();
+
+        removeCreatedUser(userService.findUserById(tenantId, user.getId()));
+    }
+
+    @Test
     public void testMobileSignUpWithoutLegalDocumentsAcceptsThemOnActivation() throws Exception {
         String appSecret = StringUtils.randomAlphanumeric(24);
         String mobilePkgName = "my.test.android.legal." + RandomStringUtils.randomAlphabetic(6).toLowerCase();
         createMobileSelfRegistrationSettings(mobilePkgName, appSecret, PlatformType.ANDROID, createDashboard(), createDashboard());
         enableSystemLegalDocuments();
+        legalDocumentsService.saveSignUpDocuments(tenantId, List.of(signUpTerms()), null);
 
         doSignUp(createMobileSignUpRequest(CUSTOMER_TEST_EMAIL, mobilePkgName, appSecret, PlatformType.ANDROID));
         User user = userService.findUserByEmail(tenantId, CUSTOMER_TEST_EMAIL);
         assertThat(legalConsentService.findConsent(tenantId, user.getId())).isEmpty();
+        // the web sign-up version is not shown in the app, so its customers accept the tenant's Legal documents
+        assertThat(legalConsentService.findPendingDocuments(user)).extracting("source").containsOnly("SYSTEM");
 
         String activateToken = userService.findUserCredentialsByUserId(tenantId, user.getId()).getActivateToken();
         JwtPair tokenPair = doPost("/api/noauth/activateByEmailCode", JwtPair.class,
@@ -761,16 +794,23 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
 
     private void enableSystemLegalDocuments() {
         LegalDocumentsUpdateRequest request = new LegalDocumentsUpdateRequest();
-        request.setEnabled(true);
         request.setDocuments(List.of(legalDocument(TERMS_OF_USE, "<p>${appTitle} platform terms</p>"),
                 legalDocument(PRIVACY_POLICY, "<p>${appTitle} platform privacy</p>")));
         legalDocumentsService.saveSettings(TenantId.SYS_TENANT_ID, null, request, null);
+    }
+
+    private static SignUpLegalDocumentUpdate signUpTerms() {
+        SignUpLegalDocumentUpdate update = new SignUpLegalDocumentUpdate();
+        update.setKey(TERMS_OF_USE);
+        update.setText("<p>${appTitle} sign-up terms</p>");
+        return update;
     }
 
     private static LegalDocumentUpdate legalDocument(String key, String text) {
         LegalDocumentUpdate document = new LegalDocumentUpdate();
         document.setKey(key);
         document.setText(text);
+        document.setEnabled(true);
         return document;
     }
 

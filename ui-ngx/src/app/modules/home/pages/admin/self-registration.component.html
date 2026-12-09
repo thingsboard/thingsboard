@@ -135,16 +135,16 @@
           </fieldset>
           <fieldset class="fields-group">
             <legend class="group-title" translate>self-registration.privacy-policy-text</legend>
-            @if (signUpLegalDocuments.get(PRIVACY_POLICY); as document) {
-              <ng-container *ngTemplateOutlet="legalDocumentSummary;
-                context: {$implicit: document, legacyText: selfRegistrationFormGroup.get('privacyPolicy').value}">
+            @if (showSignUpLegalDocument(PRIVACY_POLICY)) {
+              <ng-container *ngTemplateOutlet="signUpLegalDocumentSection;
+                context: {$implicit: PRIVACY_POLICY, legacyText: selfRegistrationFormGroup.get('privacyPolicy').value}">
               </ng-container>
             } @else {
               <div class="flex flex-col gap-2">
                 <mat-slide-toggle class="pt-2" formControlName="showPrivacyPolicy">
                   {{ 'self-registration.show-privacy-policy' | translate }}
                 </mat-slide-toggle>
-                <ng-container *ngTemplateOutlet="legalDocumentsHint"></ng-container>
+                <ng-container *ngTemplateOutlet="legalDocumentsHint; context: {$implicit: PRIVACY_POLICY}"></ng-container>
                 <div class="tb-privacy-policy">
                   <editor [init]="hugeRteOptions" id="privacy-policy"
                     formControlName="privacyPolicy">
@@ -155,16 +155,16 @@
           </fieldset>
           <fieldset class="fields-group">
             <legend class="group-title" translate>self-registration.terms-of-use-text</legend>
-            @if (signUpLegalDocuments.get(TERMS_OF_USE); as document) {
-              <ng-container *ngTemplateOutlet="legalDocumentSummary;
-                context: {$implicit: document, legacyText: selfRegistrationFormGroup.get('termsOfUse').value}">
+            @if (showSignUpLegalDocument(TERMS_OF_USE)) {
+              <ng-container *ngTemplateOutlet="signUpLegalDocumentSection;
+                context: {$implicit: TERMS_OF_USE, legacyText: selfRegistrationFormGroup.get('termsOfUse').value}">
               </ng-container>
             } @else {
               <div class="flex flex-col gap-2">
                 <mat-slide-toggle class="pt-2" formControlName="showTermsOfUse">
                   {{ 'self-registration.show-terms-of-use' | translate }}
                 </mat-slide-toggle>
-                <ng-container *ngTemplateOutlet="legalDocumentsHint"></ng-container>
+                <ng-container *ngTemplateOutlet="legalDocumentsHint; context: {$implicit: TERMS_OF_USE}"></ng-container>
                 <div class="tb-terms-of-use">
                   <editor [init]="hugeRteOptions" id="terms-of-use"
                     formControlName="termsOfUse">
@@ -182,7 +182,7 @@
               <tb-icon matButtonIcon>mdi:broom</tb-icon>
               {{ 'action.reset-default' | translate }}
             </button>
-            <button mat-raised-button color="primary" [disabled]="(isLoading$ | async) || selfRegistrationFormGroup.invalid || !selfRegistrationFormGroup.dirty"
+            <button mat-raised-button color="primary" [disabled]="(isLoading$ | async) || !canSave()"
               (click)="save()">
               {{ 'action.save' | translate }}
             </button>
@@ -193,45 +193,85 @@
   </mat-card>
 </div>
 
-<ng-template #legalDocumentSummary let-document let-legacyText="legacyText">
-  <div class="tb-legal-document flex flex-col gap-2 pt-2">
+<ng-template #signUpLegalDocumentSection let-key let-legacyText="legacyText">
+  <div class="tb-legal-document flex flex-col gap-2 pt-2" [formGroup]="signUpForm(key)">
     <div class="flex flex-row flex-wrap items-center gap-2">
       <tb-icon class="tb-legal-document-icon">mdi:file-document-check-outline</tb-icon>
       <div class="flex min-w-0 flex-1 flex-col">
-        <span class="tb-legal-document-title">{{ legalDocumentTitle(document) }}</span>
-        <span class="tb-legal-document-meta">
-          {{ (document.customized ? 'legal-documents.customized' : 'self-registration.inherited-from-system') | translate }}
-          · {{ 'legal-documents.revision' | translate: {revision: document.revision} }}
-        </span>
+        <span class="tb-legal-document-title">{{ signUpTitle(key) }}</span>
+        <span class="tb-legal-document-meta">{{ signUpMeta(key) }}</span>
       </div>
-      <button mat-stroked-button type="button" (click)="viewLegalDocument(document)">
-        {{ 'action.view' | translate }}
-      </button>
-      @if (whiteLabelingAllowed) {
+      @if (signUpEditing(key)) {
+        <button mat-button type="button" (click)="cancelSignUpEdit(key)">{{ 'action.cancel' | translate }}</button>
+      } @else {
+        <button mat-stroked-button type="button" (click)="viewLegalDocument(key)">{{ 'action.view' | translate }}</button>
+        <button mat-stroked-button type="button" (click)="editForSignUp(key)">{{ 'action.edit' | translate }}</button>
+      }
+      @if (signUpCustomized(key)) {
+        @if (signUpDocument(key)?.signUp) {
+          <button mat-stroked-button type="button" (click)="resetToLegalDocuments(key)">
+            {{ 'self-registration.reset-to-legal-documents' | translate }}
+          </button>
+        }
+      } @else if (whiteLabelingAllowed) {
         <a mat-button routerLink="/white-labeling/legalDocuments">
           {{ 'self-registration.open-legal-documents' | translate }}
         </a>
       }
     </div>
-    <div class="tb-legal-hint">{{ 'self-registration.uses-legal-documents-hint' | translate }}</div>
-    @if (legacyText) {
-      <mat-expansion-panel class="tb-legacy-text mat-elevation-z0">
-        <mat-expansion-panel-header>
-          <mat-panel-title>{{ 'self-registration.legacy-text-not-used' | translate }}</mat-panel-title>
-        </mat-expansion-panel-header>
-        <ng-template matExpansionPanelContent>
-          <div class="tb-legal-hint">{{ 'self-registration.legacy-text-not-used-hint' | translate }}</div>
-          <div class="tb-legacy-text-content" [innerHTML]="legacyText"></div>
-        </ng-template>
-      </mat-expansion-panel>
+    @if (signUpCustomized(key)) {
+      <div class="tb-legal-hint">{{ 'self-registration.sign-up-version-hint' | translate }}</div>
+      @if (signUpEditing(key)) {
+        <mat-form-field class="mat-block" appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+          <mat-label translate>legal-documents.title</mat-label>
+          <input matInput formControlName="title" [placeholder]="baseTitle(key)">
+          <mat-hint>{{ 'self-registration.sign-up-title-hint' | translate }}</mat-hint>
+        </mat-form-field>
+        <div class="tb-sign-up-version-text">
+          <editor [init]="hugeRteOptions" formControlName="text"
+                  (onPreInit)="signUpEditorStarting(key)" (onInitNgModel)="signUpEditorReady(key)"></editor>
+        </div>
+        @if (signUpDocument(key)?.signUp) {
+          <mat-checkbox formControlName="requireAgain">{{ 'self-registration.sign-up-require-again' | translate }}</mat-checkbox>
+        }
+      }
+    } @else {
+      <div class="tb-legal-hint">{{ 'self-registration.uses-legal-documents-hint' | translate }}</div>
+      @if (legacyText) {
+        <mat-expansion-panel class="tb-legacy-text mat-elevation-z0">
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ 'self-registration.legacy-text-not-used' | translate }}</mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="tb-legal-hint">{{ 'self-registration.legacy-text-not-used-hint' | translate }}</div>
+            <div class="tb-legacy-text-content" [innerHTML]="legacyText"></div>
+            <div class="flex justify-end pt-2">
+              <button mat-stroked-button type="button" (click)="editForSignUp(key, legacyText)">
+                {{ 'self-registration.use-for-sign-up' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      }
     }
   </div>
 </ng-template>
-<ng-template #legalDocumentsHint>
-  @if (whiteLabelingAllowed && legalDocumentsConfig) {
-    <div class="tb-legal-hint">
-      {{ (legalDocumentsEnabled ? 'self-registration.legal-document-missing-hint' : 'self-registration.legal-documents-hint') | translate }}
-      <a routerLink="/white-labeling/legalDocuments">{{ 'self-registration.open-legal-documents' | translate }}</a>
-    </div>
+<ng-template #legalDocumentsHint let-key>
+  @if (signUpLegalConfig) {
+    @if (signUpLegalConfig.active) {
+      <div class="tb-legal-hint">
+        {{ 'self-registration.legal-document-missing-hint' | translate }}
+        @if (whiteLabelingAllowed) {
+          <a routerLink="/white-labeling/legalDocuments">{{ 'self-registration.open-legal-documents' | translate }}</a>
+        }
+      </div>
+    } @else if (signUpDocument(key)?.signUp) {
+      <div class="tb-legal-hint">{{ 'self-registration.sign-up-version-inactive-hint' | translate }}</div>
+    } @else if (whiteLabelingAllowed) {
+      <div class="tb-legal-hint">
+        {{ 'self-registration.legal-documents-hint' | translate }}
+        <a routerLink="/white-labeling/legalDocuments">{{ 'self-registration.open-legal-documents' | translate }}</a>
+      </div>
+    }
   }
 </ng-template>

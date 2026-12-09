@@ -81,8 +81,8 @@ public class LegalAcceptanceService {
                 ActionType.LEGAL_DOCUMENTS_DECLINED, null, pending);
     }
 
-    public LegalDocumentsInfo getSignUpDocuments(TenantId tenantId) {
-        List<ResolvedLegalDocument> required = findSignUpDocuments(tenantId);
+    public LegalDocumentsInfo getSignUpDocuments(TenantId tenantId, boolean mobile) {
+        List<ResolvedLegalDocument> required = findSignUpDocuments(tenantId, mobile);
         if (required.isEmpty()) {
             return LegalDocumentsInfo.inactive();
         }
@@ -94,8 +94,8 @@ public class LegalAcceptanceService {
         return new LegalDocumentsInfo(true, getSignUpAppTitle(tenantId), documents);
     }
 
-    public LegalDocumentInfo getSignUpDocumentText(TenantId tenantId, String key) {
-        return findSignUpDocuments(tenantId).stream()
+    public LegalDocumentInfo getSignUpDocumentText(TenantId tenantId, String key, boolean mobile) {
+        return findSignUpDocuments(tenantId, mobile).stream()
                 .filter(document -> document.getKey().equals(key))
                 .findFirst()
                 .map(document -> {
@@ -107,7 +107,7 @@ public class LegalAcceptanceService {
     }
 
     public List<ResolvedLegalDocument> validateSignUp(TenantId tenantId, List<AcceptedLegalDocument> accepted, boolean mobile) throws ThingsboardException {
-        List<ResolvedLegalDocument> required = findSignUpDocuments(tenantId);
+        List<ResolvedLegalDocument> required = findSignUpDocuments(tenantId, mobile);
         if (required.isEmpty()) {
             return List.of();
         }
@@ -139,12 +139,17 @@ public class LegalAcceptanceService {
                 ActionType.LEGAL_DOCUMENTS_ACCEPTED, null, accepted, channel);
     }
 
-    private List<ResolvedLegalDocument> findSignUpDocuments(TenantId tenantId) {
+    public boolean isSignUpActive(TenantId tenantId) {
+        return !findSignUpDocuments(tenantId, false).isEmpty();
+    }
+
+    // mobile sign-ups create customers without the sign-up mark, so they get the tenant's Legal documents
+    private List<ResolvedLegalDocument> findSignUpDocuments(TenantId tenantId, boolean mobile) {
         if (!legalAcceptanceGate.isEnforcementEnabled()) {
             return List.of();
         }
         try {
-            return legalDocumentsService.resolveForClientsOf(tenantId, null).getRequiredDocuments();
+            return (mobile ? legalDocumentsService.resolveForClientsOf(tenantId, null) : legalDocumentsService.resolveForSignUp(tenantId)).getRequiredDocuments();
         } catch (Exception e) {
             log.error("[{}] Failed to resolve legal documents for sign-up", tenantId, e);
             return List.of();

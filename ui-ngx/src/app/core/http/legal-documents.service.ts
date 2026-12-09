@@ -9,7 +9,9 @@ import {
   LegalDocumentInfo,
   LegalDocumentsConfig,
   LegalDocumentsInfo,
-  LegalDocumentsUpdateRequest
+  LegalDocumentsUpdateRequest,
+  SignUpLegalDocumentsConfig,
+  SignUpLegalDocumentUpdate
 } from '@shared/models/legal-documents.models';
 import { LoginResponse } from '@shared/models/login.models';
 
@@ -37,9 +39,8 @@ export class LegalDocumentsService {
       defaultHttpOptionsFromConfig(config));
   }
 
-  public countAffectedUsers(directOnly: boolean, customerId?: string, config?: RequestConfig): Observable<number> {
-    const customer = customerId ? `&customerId=${customerId}` : '';
-    return this.http.get<number>(`/api/whiteLabel/legalDocuments/affectedUsers?directOnly=${directOnly}${customer}`,
+  public countAffectedUsers(customerId?: string, config?: RequestConfig): Observable<number> {
+    return this.http.get<number>(`/api/whiteLabel/legalDocuments/affectedUsers${this.customerParam(customerId)}`,
       defaultHttpOptionsFromConfig(config));
   }
 
@@ -73,6 +74,19 @@ export class LegalDocumentsService {
 
   public getSignUpLegalDocument(key: string, config?: RequestConfig): Observable<LegalDocumentInfo> {
     return this.http.get<LegalDocumentInfo>(`/api/noauth/selfRegistration/legalDocuments/${key}`, defaultHttpOptionsFromConfig(config));
+  }
+
+  public getSignUpLegalDocumentsConfig(config?: RequestConfig): Observable<SignUpLegalDocumentsConfig> {
+    return this.http.get<SignUpLegalDocumentsConfig>('/api/whiteLabel/legalDocuments/signUp', defaultHttpOptionsFromConfig(config));
+  }
+
+  public getSignUpLegalDocumentText(key: string, signUpVersion: boolean, config?: RequestConfig): Observable<LegalDocumentInfo> {
+    return this.http.get<LegalDocumentInfo>(`/api/whiteLabel/legalDocuments/signUp/${key}?signUpVersion=${signUpVersion}`,
+      defaultHttpOptionsFromConfig(config));
+  }
+
+  public saveSignUpLegalDocuments(updates: SignUpLegalDocumentUpdate[], config?: RequestConfig): Observable<SignUpLegalDocumentsConfig> {
+    return this.http.post<SignUpLegalDocumentsConfig>('/api/whiteLabel/legalDocuments/signUp', updates, defaultHttpOptionsFromConfig(config));
   }
 
   private customerParam(customerId?: string): string {

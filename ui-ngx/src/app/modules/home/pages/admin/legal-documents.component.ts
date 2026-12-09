@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { PageComponent } from '@shared/components/page.component';
@@ -21,7 +22,7 @@ import {
   isMainLegalDocument,
   LegalDocumentContentInfo,
   LegalDocumentEntry,
-  LegalDocumentScope,
+  LegalDocumentInfo,
   LegalDocumentsConfig,
   LegalDocumentsUpdateRequest,
   LegalDocumentUpdate,
@@ -30,16 +31,18 @@ import {
   MAX_OWN_ADDITIONAL_AGREEMENTS,
   ResolvedLegalDocument
 } from '@shared/models/legal-documents.models';
-import { Observable, of } from 'rxjs';
+import {
+  LegalDocumentDialogComponent,
+  LegalDocumentDialogData
+} from '@shared/components/legal/legal-document-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { forkJoin, Observable, of } from 'rxjs';
 import { filter, map, mergeMap } from 'rxjs/operators';
 
 interface LegalDocumentModel {
   key: string;
   main: boolean;
-  own: boolean;
-  inherited?: ResolvedLegalDocument;
   content?: LegalDocumentContentInfo;
-  removedByParent: boolean;
   initiallyEnabled: boolean;
   pristineBeforeEditor?: boolean;
   form: UntypedFormGroup;
@@ -55,8 +58,6 @@ type LegalDocumentsLevel = 'system' | 'tenant' | 'customer';
 })
 export class LegalDocumentsComponent extends PageComponent implements OnInit, HasConfirmForm {
 
-  readonly LegalDocumentScope = LegalDocumentScope;
-  readonly scopes = [LegalDocumentScope.DIRECT, LegalDocumentScope.ALL_BELOW];
   readonly maxOwnAgreements = MAX_OWN_ADDITIONAL_AGREEMENTS;
   readonly = !this.userPermissionsService.hasGenericPermission(Resource.WHITE_LABELING, Operation.WRITE);
   readonly level: LegalDocumentsLevel = this.resolveLevel();
@@ -71,19 +72,21 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     resize: true
   });
 
-  form: UntypedFormGroup = this.fb.group({enabled: [false], documents: this.fb.array([])});
+  form: UntypedFormGroup = this.fb.group({useInherited: [false], documents: this.fb.array([])});
   models: LegalDocumentModel[] = [];
-  inheritedEnabled = false;
+  inheritedDocuments: ResolvedLegalDocument[] = [];
   loaded = false;
 
-  private savedEnabled = false;
+  private savedUseInherited = false;
 
   constructor(protected store: Store<AppState>,
               private legalDocumentsService: LegalDocumentsService,
               private userPermissionsService: UserPermissionsService,
               private dialogService: DialogService,
+              private dialog: MatDialog,
               private translate: TranslateService,
-              private fb: UntypedFormBuilder) {
+              private fb: UntypedFormBuilder,
+              private destroyRef: DestroyRef) {
     super(store);
   }
 
@@ -95,56 +98,28 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     return this.form;
   }
 
-  get mainDocuments(): LegalDocumentModel[] {
-    return this.models.filter(model => model.main);
+  get usesInherited(): boolean {
+    return this.level !== 'system' && this.form.get('useInherited').value;
   }
 
   get additionalDocuments(): LegalDocumentModel[] {
     return this.models.filter(model => !model.main);
   }
 
-  get ownAgreementsCount(): number {
-    return this.models.filter(model => model.own).length;
-  }
-
-  get effectiveEnabled(): boolean {
-    return this.inheritedEnabled || this.form.get('enabled').value;
-  }
-
   documentTitle(model: LegalDocumentModel): string {
-    const title = this.showEditor(model) ? model.form.get('title').value : null;
-    return title || this.defaultTitle(model) || this.translate.instant('legal-documents.new-policy');
+    return model.form.get('title').value || this.defaultTitle(model) || this.translate.instant('legal-documents.new-policy');
   }
 
   defaultTitle(model: LegalDocumentModel): string {
-    if (model.inherited?.title) {
-      return model.inherited.title;
-    }
     return model.main ? this.translate.instant(legalDocumentTitleTranslations.get(model.key)) : '';
   }
 
-  customizable(model: LegalDocumentModel): boolean {
-    return !!model.inherited;
-  }
-
-  customized(model: LegalDocumentModel): boolean {
-    return model.form.get('customized').value;
-  }
-
-  showEditor(model: LegalDocumentModel): boolean {
-    return model.own || !this.customizable(model) || this.customized(model);
+  inheritedTitle(document: ResolvedLegalDocument): string {
+    return document.title || (isMainLegalDocument(document.key) ? this.translate.instant(legalDocumentTitleTranslations.get(document.key)) : '');
   }
 
   canRequireAgain(model: LegalDocumentModel): boolean {
-    return !!model.content && this.showEditor(model);
-  }
-
-  isFirstOwn(model: LegalDocumentModel): boolean {
-    return this.models.find(m => m.own) === model;
-  }
-
-  isLastOwn(model: LegalDocumentModel): boolean {
-    return this.models[this.models.length - 1] === model;
+    return !!model.content && model.form.get('enabled').value;
   }
 
   editorStarting(model: LegalDocumentModel) {
@@ -158,27 +133,19 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     }
   }
 
-  customize(model: LegalDocumentModel) {
-    this.legalDocumentsService.getInheritedLegalDocument(model.key).subscribe(document => {
-      model.form.patchValue({customized: true, text: document.text ?? '', title: document.title ?? model.form.get('title').value});
-      this.updateValidators(model);
-      this.form.markAsDirty();
+  viewInherited(document: ResolvedLegalDocument) {
+    this.dialog.open<LegalDocumentDialogComponent, LegalDocumentDialogData, boolean>(LegalDocumentDialogComponent, {
+      disableClose: false,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {
+        title: this.inheritedTitle(document),
+        text$: this.legalDocumentsService.getInheritedLegalDocument(document.key).pipe(map(info => info.text ?? ''))
+      }
     });
   }
 
-  reset(model: LegalDocumentModel) {
-    model.form.patchValue({customized: false, text: '', requireAgain: false,
-      title: model.main ? '' : model.inherited?.title ?? ''});
-    this.updateValidators(model);
-    this.form.markAsDirty();
-  }
-
   addAgreement() {
-    const model = this.createModel(null, false, true, undefined, '', undefined);
-    model.form.patchValue({enabled: true, scope: LegalDocumentScope.DIRECT});
-    model.initiallyEnabled = false;
-    this.models.push(model);
-    this.documentsArray.push(model.form);
+    this.addModel(this.createModel(null, false, undefined, '', {title: '', enabled: true}));
     this.form.markAsDirty();
   }
 
@@ -197,6 +164,14 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     this.documentsArray.removeAt(index, {emitEvent: false});
     this.documentsArray.insert(target, control);
     this.form.markAsDirty();
+  }
+
+  isFirstAgreement(model: LegalDocumentModel): boolean {
+    return this.additionalDocuments[0] === model;
+  }
+
+  isLastAgreement(model: LegalDocumentModel): boolean {
+    return this.models[this.models.length - 1] === model;
   }
 
   save() {
@@ -227,24 +202,38 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
   private setConfig(config: LegalDocumentsConfig) {
     const entries = config.settings?.documents ?? {};
     const texts = config.texts ?? {};
-    const inheritedDocuments = config.inherited?.documents ?? [];
-    this.inheritedEnabled = !!config.inherited?.enabled;
-    this.savedEnabled = config.settings?.enabled === true;
+    this.inheritedDocuments = config.inherited?.documents ?? [];
+    this.savedUseInherited = this.level !== 'system' && config.settings?.useInherited !== false;
     const models: LegalDocumentModel[] = [];
-    for (const key of MAIN_LEGAL_DOCUMENTS) {
-      models.push(this.createModel(key, true, false, entries[key], texts[key], inheritedDocuments.find(doc => doc.key === key)));
+    // the own documents of a level that uses the documents from above are kept, and shown again when it stops using them
+    if (!this.savedUseInherited || Object.values(entries).some(entry => entry.content)) {
+      for (const key of MAIN_LEGAL_DOCUMENTS) {
+        const entry = entries[key];
+        models.push(this.createModel(key, true, entry, texts[key], {title: entry?.content?.title ?? '', enabled: entry?.enabled === true}));
+      }
+      Object.keys(entries)
+        .filter(key => !isMainLegalDocument(key) && entries[key].content)
+        .sort((a, b) => (entries[a].order ?? 0) - (entries[b].order ?? 0))
+        .forEach(key => models.push(this.createModel(key, false, entries[key], texts[key], {
+          title: entries[key].content.title ?? '',
+          enabled: entries[key].enabled === true
+        })));
     }
-    for (const inherited of inheritedDocuments.filter(doc => !isMainLegalDocument(doc.key))) {
-      models.push(this.createModel(inherited.key, false, false, entries[inherited.key], texts[inherited.key], inherited));
-    }
-    Object.keys(entries)
-      .filter(key => !isMainLegalDocument(key) && !inheritedDocuments.some(doc => doc.key === key) && entries[key].content)
-      .sort((a, b) => (entries[a].order ?? 0) - (entries[b].order ?? 0))
-      .forEach(key => models.push(this.createModel(key, false, true, entries[key], texts[key], undefined)));
     this.models = models;
     this.form = this.fb.group({
-      enabled: [this.savedEnabled],
+      useInherited: [this.savedUseInherited],
       documents: this.fb.array(models.map(model => model.form))
+    });
+    this.form.get('useInherited').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(useInherited => {
+      if (!useInherited && !this.models.length) {
+        this.copyInheritedDocuments();
+      }
+      // back to the saved inherited mode: own documents are not sent, so there is nothing to save
+      if (useInherited && this.savedUseInherited) {
+        this.form.markAsPristine();
+      }
     });
     if (this.readonly) {
       this.form.disable({emitEvent: false});
@@ -252,76 +241,90 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     this.loaded = true;
   }
 
-  private createModel(key: string, main: boolean, own: boolean, entry: LegalDocumentEntry, text: string,
-                      inherited: ResolvedLegalDocument): LegalDocumentModel {
-    const enabled = main ? true : (own ? entry?.enabled === true : entry?.enabled !== false);
-    const form = this.fb.group({
-      title: [entry?.content?.title ?? (main ? '' : inherited?.title ?? '')],
-      customized: [own || !!entry?.content],
-      text: [text ?? ''],
-      enabled: [enabled],
-      scope: [own ? (entry?.scope ?? LegalDocumentScope.ALL_BELOW) : null],
-      requireAgain: [false]
+  // a level starts its own documents from copies of the documents required above; the copies of other documents get new keys
+  private copyInheritedDocuments() {
+    const texts$: Observable<LegalDocumentInfo[]> = this.inheritedDocuments.length
+      ? forkJoin(this.inheritedDocuments.map(document => this.legalDocumentsService.getInheritedLegalDocument(document.key)))
+      : of([]);
+    texts$.subscribe(infos => {
+      for (const key of MAIN_LEGAL_DOCUMENTS) {
+        const info = infos.find(document => document.key === key);
+        this.addModel(this.createModel(key, true, undefined, info?.text ?? '', {title: info?.title ?? '', enabled: !!info}));
+      }
+      infos.filter(info => !isMainLegalDocument(info.key)).forEach(info =>
+        this.addModel(this.createModel(null, false, undefined, info.text ?? '', {
+          title: info.title ?? '',
+          enabled: true
+        })));
+      this.form.markAsDirty();
     });
-    const model: LegalDocumentModel = {
-      key, main, own, inherited,
-      content: entry?.content,
-      removedByParent: own && !!entry && !entry.scope,
-      initiallyEnabled: enabled,
-      form
-    };
-    this.updateValidators(model);
-    return model;
   }
 
-  private updateValidators(model: LegalDocumentModel) {
-    const textControl = model.form.get('text');
-    const titleControl = model.form.get('title');
-    textControl.setValidators(model.own || (this.customizable(model) && this.customized(model)) ? [Validators.required] : []);
-    titleControl.setValidators(model.own ? [Validators.required, Validators.maxLength(255)] : [Validators.maxLength(255)]);
-    textControl.updateValueAndValidity({emitEvent: false});
-    titleControl.updateValueAndValidity({emitEvent: false});
+  private addModel(model: LegalDocumentModel) {
+    this.models.push(model);
+    this.documentsArray.push(model.form);
+  }
+
+  private createModel(key: string, main: boolean, entry: LegalDocumentEntry, text: string,
+                      value: {title: string; enabled: boolean}): LegalDocumentModel {
+    const form = this.fb.group({
+      title: [value.title, main ? [Validators.maxLength(255)] : [Validators.required, Validators.maxLength(255)]],
+      text: [text ?? ''],
+      enabled: [value.enabled],
+      requireAgain: [false]
+    });
+    // Terms of Use and Privacy Policy need text only while they are turned on
+    const updateTextRequired = (enabled: boolean) => {
+      form.get('text').setValidators(!main || enabled ? [Validators.required] : []);
+      form.get('text').updateValueAndValidity({emitEvent: false});
+    };
+    updateTextRequired(value.enabled);
+    form.get('enabled').valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(updateTextRequired);
+    return {key, main, content: entry?.content, initiallyEnabled: !!entry?.content && value.enabled, form};
   }
 
   private buildRequest(): LegalDocumentsUpdateRequest {
+    if (this.usesInherited) {
+      return {useInherited: true, documents: []};
+    }
     const documents: LegalDocumentUpdate[] = [];
     let order = 0;
     for (const model of this.models) {
       const value = model.form.getRawValue();
       if (model.main) {
-        if (this.showEditor(model) && isNotEmptyStr(value.text)) {
-          documents.push({key: model.key, title: value.title || undefined, text: value.text, requireAgain: value.requireAgain});
+        if (isNotEmptyStr(value.text) || value.enabled) {
+          documents.push({key: model.key, title: value.title || undefined, text: value.text, enabled: value.enabled,
+            requireAgain: this.requiresAgain(model)});
         }
-      } else if (model.own) {
+      } else {
         documents.push({key: model.key ?? undefined, title: value.title, text: value.text, enabled: value.enabled,
-          scope: value.scope, order: order++, requireAgain: value.requireAgain});
-      } else if (value.customized || !value.enabled) {
-        documents.push({
-          key: model.key,
-          title: value.customized ? value.title : undefined,
-          text: value.customized ? value.text : undefined,
-          enabled: value.enabled ? undefined : false,
-          requireAgain: value.customized && value.requireAgain
-        });
+          order: order++, requireAgain: this.requiresAgain(model)});
       }
     }
-    return {enabled: this.form.get('enabled').value, documents};
+    return {useInherited: this.level === 'system' ? undefined : false, documents};
   }
 
   private confirmImpact(): Observable<boolean> {
-    if (!this.effectiveEnabled) {
+    let messageKey: string;
+    if (this.level !== 'system' && this.usesInherited !== this.savedUseInherited) {
+      const required = this.usesInherited ? this.inheritedDocuments.length > 0 : this.models.some(model => model.form.get('enabled').value);
+      if (!required) {
+        return of(true);
+      }
+      messageKey = 'legal-documents.mode-change-warning';
+    } else if (this.usesInherited) {
       return of(true);
+    } else {
+      const enabling = this.models.some(model => this.turnsOn(model));
+      if (!enabling && !this.models.some(model => this.requiresAgain(model))) {
+        return of(true);
+      }
+      messageKey = enabling ? 'legal-documents.enable-warning' : 'legal-documents.require-again-warning';
     }
-    const enabling = !this.inheritedEnabled && !this.savedEnabled;
-    const prompting = this.models.filter(model => this.promptsUsers(model));
-    if (!enabling && !prompting.length) {
-      return of(true);
-    }
-    const allBelow = enabling || prompting.some(model => !model.own || model.form.get('scope').value === LegalDocumentScope.ALL_BELOW);
-    return this.legalDocumentsService.countAffectedUsers(!allBelow).pipe(
+    return this.legalDocumentsService.countAffectedUsers().pipe(
       mergeMap(count => {
-        let message = this.translate.instant(enabling ? 'legal-documents.enable-warning' : 'legal-documents.require-again-warning', {count});
-        if (enabling && this.level === 'system') {
+        let message = this.translate.instant(messageKey, {count});
+        if (messageKey === 'legal-documents.enable-warning' && this.level === 'system') {
           message += ' ' + this.translate.instant('legal-documents.enable-system-warning');
         }
         return this.dialogService.confirm(
@@ -335,12 +338,12 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     );
   }
 
-  private promptsUsers(model: LegalDocumentModel): boolean {
-    const value = model.form.getRawValue();
-    if (value.requireAgain && this.canRequireAgain(model)) {
-      return true;
-    }
-    return !model.main && value.enabled && !model.initiallyEnabled;
+  private turnsOn(model: LegalDocumentModel): boolean {
+    return model.form.get('enabled').value && !model.initiallyEnabled;
+  }
+
+  private requiresAgain(model: LegalDocumentModel): boolean {
+    return model.form.get('requireAgain').value && this.canRequireAgain(model);
   }
 
   private resolveLevel(): LegalDocumentsLevel {

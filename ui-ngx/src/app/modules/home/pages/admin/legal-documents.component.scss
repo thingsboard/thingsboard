@@ -7,12 +7,6 @@
     color: rgba(0, 0, 0, 0.54);
   }
 
-  .tb-legal-section-title {
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-  }
-
   .tb-legal-document-panel {
     .mat-expansion-panel-header-description {
       flex-grow: 0;
@@ -28,29 +22,27 @@
     background-color: rgba(0, 0, 0, 0.06);
     color: rgba(0, 0, 0, 0.76);
 
-    &.tb-legal-chip-primary {
-      background-color: var(--tb-primary-50);
-      color: var(--tb-primary-500);
-    }
-
     &.tb-legal-chip-warn {
       background-color: rgba(209, 39, 48, 0.08);
       color: #d12730;
     }
   }
 
-  .tb-legal-meta {
-    font-size: 12px;
-    line-height: 16px;
-    white-space: nowrap;
-    color: rgba(0, 0, 0, 0.54);
-  }
-
-  .tb-legal-scope {
-    min-width: 280px;
-  }
-
   .tb-legal-editor {
     min-height: 360px;
+  }
+  .tb-legal-inherited-list {
+    border-radius: 4px;
+  }
+  .tb-legal-inherited-document {
+    min-height: 48px;
+    padding: 8px 16px 8px 24px;
+    // no border here: settings-card buttons inherit border-color from their parent
+    & + .tb-legal-inherited-document {
+      box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+  }
+  .tb-legal-inherited-icon {
+    color: rgba(0, 0, 0, 0.54);
   }
 }

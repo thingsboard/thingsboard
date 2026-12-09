@@ -16,7 +16,6 @@ import org.thingsboard.server.common.data.edqs.fields.UserFields;
 import org.thingsboard.server.common.data.id.CustomMenuId;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
-import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.TenantProfileId;
@@ -265,14 +264,8 @@ public class JpaUserDao extends JpaAbstractDao<UserEntity, User> implements User
     }
 
     @Override
-    public long countTopLevelCustomerUsers(TenantId tenantId) {
-        return userRepository.countTopLevelCustomerUsers(tenantId.getId(), EntityId.NULL_UUID);
-    }
-
-    @Override
-    public long countSubCustomerUsers(TenantId tenantId, CustomerId customerId, boolean directOnly) {
-        return directOnly ? userRepository.countChildCustomerUsers(tenantId.getId(), customerId.getId())
-                : userRepository.countSubCustomerUsers(tenantId.getId(), customerId.getId());
+    public long countSubCustomerUsers(TenantId tenantId, CustomerId customerId) {
+        return userRepository.countSubCustomerUsers(tenantId.getId(), customerId.getId());
     }
 
     @Override

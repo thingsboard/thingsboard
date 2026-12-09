@@ -19,7 +19,6 @@ public class ResolvedLegalDocument {
     private int revision;
     private String hash;
     private boolean required;
-    private LegalDocumentScope scope;
     private String definedBy;
 
 }

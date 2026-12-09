@@ -19,6 +19,9 @@ import org.thingsboard.server.common.data.legal.LegalDocumentUpdate;
 import org.thingsboard.server.common.data.legal.LegalDocumentsConfig;
 import org.thingsboard.server.common.data.legal.LegalDocumentsInfo;
 import org.thingsboard.server.common.data.legal.LegalDocumentsUpdateRequest;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocument;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentUpdate;
+import org.thingsboard.server.common.data.legal.SignUpLegalDocumentsConfig;
 import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.model.JwtPair;
@@ -74,7 +77,7 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
         loginSysAdmin();
         LegalDocumentsConfig config = doPost("/api/whiteLabel/legalDocuments", enabledRequest("platform"), LegalDocumentsConfig.class);
 
-        assertThat(config.getSettings().getEnabled()).isTrue();
+        assertThat(config.getSettings().getDocuments().get(TERMS_OF_USE).getEnabled()).isTrue();
         assertThat(config.getTexts()).containsKeys(TERMS_OF_USE, PRIVACY_POLICY);
         assertThat(config.getInherited().isEnabled()).isFalse();
 
@@ -190,8 +193,7 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
 
     @Test
     public void testCountAffectedUsers() throws Exception {
-        long tenantDirectClients = countAffectedUsers(true, null);
-        long tenantClients = countAffectedUsers(false, null);
+        long tenantClients = countAffectedUsers(null);
 
         CustomerId topCustomerId = createCustomer("Legal top customer", null);
         CustomerId subCustomerId = createCustomer("Legal sub-customer", topCustomerId);
@@ -200,16 +202,12 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
         createCustomerUser(subCustomerId, "legal-sub@thingsboard.org");
         createCustomerUser(subSubCustomerId, "legal-sub-sub@thingsboard.org");
 
-        assertThat(countAffectedUsers(true, null)).isEqualTo(tenantDirectClients + 1);
-        assertThat(countAffectedUsers(false, null)).isEqualTo(tenantClients + 3);
-        assertThat(countAffectedUsers(true, topCustomerId)).isEqualTo(1);
-        assertThat(countAffectedUsers(false, topCustomerId)).isEqualTo(2);
-        assertThat(countAffectedUsers(false, subSubCustomerId)).isZero();
+        assertThat(countAffectedUsers(null)).isEqualTo(tenantClients + 3);
+        assertThat(countAffectedUsers(topCustomerId)).isEqualTo(2);
+        assertThat(countAffectedUsers(subSubCustomerId)).isZero();
 
         loginSysAdmin();
-        long tenantAdmins = countAffectedUsers(true, null);
-        assertThat(tenantAdmins).isPositive();
-        assertThat(countAffectedUsers(false, null)).isGreaterThanOrEqualTo(tenantAdmins + tenantClients + 3);
+        assertThat(countAffectedUsers(null)).isGreaterThan(tenantClients + 3);
     }
 
     @Test
@@ -221,6 +219,45 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
 
         assertThat(documents.isActive()).isFalse();
         assertThat(documents.getDocuments()).isEmpty();
+    }
+
+    @Test
+    public void testTenantCustomizesSignUpVersion() throws Exception {
+        login(USER_EMAIL, USER_PASSWORD);
+        doGet("/api/whiteLabel/legalDocuments/signUp").andExpect(status().isForbidden());
+        token = tenantAdminToken;
+        enableSystemDocuments();
+
+        SignUpLegalDocumentsConfig config = doGet("/api/whiteLabel/legalDocuments/signUp", SignUpLegalDocumentsConfig.class);
+        assertThat(config.isActive()).isTrue();
+        assertThat(config.getDocuments()).extracting(SignUpLegalDocument::getKey).containsExactly(TERMS_OF_USE, PRIVACY_POLICY);
+        assertThat(config.getDocuments()).allSatisfy(document -> {
+            assertThat(document.getDocument().getSource()).isEqualTo("SYSTEM");
+            assertThat(document.getSignUp()).isNull();
+        });
+
+        SignUpLegalDocumentUpdate customize = new SignUpLegalDocumentUpdate();
+        customize.setKey(TERMS_OF_USE);
+        customize.setTitle("Service agreement");
+        customize.setText("<p>sign-up terms</p>");
+        config = doPost("/api/whiteLabel/legalDocuments/signUp", List.of(customize), SignUpLegalDocumentsConfig.class);
+        assertThat(config.getDocuments().get(0).getSignUp().getRevision()).isEqualTo(1);
+        assertThat(config.getDocuments().get(0).getSignUp().getTitle()).isEqualTo("Service agreement");
+        assertThat(config.getDocuments().get(1).getSignUp()).isNull();
+
+        LegalDocumentInfo signUpTerms = doGet("/api/whiteLabel/legalDocuments/signUp/" + TERMS_OF_USE + "?signUpVersion=true", LegalDocumentInfo.class);
+        assertThat(signUpTerms.getText()).isEqualTo("<p>sign-up terms</p>");
+        assertThat(signUpTerms.getSource()).isEqualTo("SIGN_UP_" + tenantId.getId());
+        LegalDocumentInfo baseTerms = doGet("/api/whiteLabel/legalDocuments/signUp/" + TERMS_OF_USE, LegalDocumentInfo.class);
+        assertThat(baseTerms.getText()).contains("platform terms");
+        assertThat(doGet("/api/whiteLabel/legalDocuments", LegalDocumentsConfig.class).getTexts()).isEmpty();
+
+        SignUpLegalDocumentUpdate reset = new SignUpLegalDocumentUpdate();
+        reset.setKey(TERMS_OF_USE);
+        reset.setReset(true);
+        config = doPost("/api/whiteLabel/legalDocuments/signUp", List.of(reset), SignUpLegalDocumentsConfig.class);
+        assertThat(config.getDocuments().get(0).getSignUp()).isNull();
+        doGet("/api/whiteLabel/legalDocuments/signUp/" + TERMS_OF_USE + "?signUpVersion=true").andExpect(status().isNotFound());
     }
 
     private CustomerId createCustomer(String title, CustomerId parentId) {
@@ -240,9 +277,9 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
         createUser(user, USER_PASSWORD);
     }
 
-    private long countAffectedUsers(boolean directOnly, CustomerId customerId) throws Exception {
-        String customer = customerId != null ? "&customerId=" + customerId.getId() : "";
-        return doGet("/api/whiteLabel/legalDocuments/affectedUsers?directOnly=" + directOnly + customer, Long.class);
+    private long countAffectedUsers(CustomerId customerId) throws Exception {
+        String customer = customerId != null ? "?customerId=" + customerId.getId() : "";
+        return doGet("/api/whiteLabel/legalDocuments/affectedUsers" + customer, Long.class);
     }
 
     private void enableSystemDocuments() {
@@ -259,7 +296,7 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
 
     private static LegalDocumentsUpdateRequest enabledRequest(String owner) {
         LegalDocumentsUpdateRequest request = new LegalDocumentsUpdateRequest();
-        request.setEnabled(true);
+        request.setUseInherited(false);
         request.setDocuments(List.of(document(TERMS_OF_USE, "<p>${appTitle} " + owner + " terms</p>"),
                 document(PRIVACY_POLICY, "<p>${appTitle} " + owner + " privacy</p>")));
         return request;
@@ -269,6 +306,7 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
         LegalDocumentUpdate document = new LegalDocumentUpdate();
         document.setKey(key);
         document.setText(text);
+        document.setEnabled(true);
         return document;
     }
 
