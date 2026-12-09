@@ -143,6 +143,7 @@ public class DefaultSystemSetupServiceTest {
 
         verify(setupDataService).createSysAdmin("sysadmin@thingsboard.org", "password");
         verify(setupDataService).loadDemoData();
+        verify(trendzSyncService).performSyncIfNeededAsync();
     }
 
     @Test
@@ -172,6 +173,7 @@ public class DefaultSystemSetupServiceTest {
                 .isEqualTo(ThingsboardErrorCode.BAD_REQUEST_PARAMS);
 
         verify(setupDataService, times(1)).createSysAdmin(anyString(), anyString());
+        verify(trendzSyncService, times(1)).performSyncIfNeededAsync();
     }
 
     /**
@@ -187,7 +189,7 @@ public class DefaultSystemSetupServiceTest {
                 .extracting(ThingsboardRuntimeException::getErrorCode)
                 .isEqualTo(ThingsboardErrorCode.BAD_REQUEST_PARAMS);
 
-        verifyNoInteractions(setupDataService);
+        verifyNoInteractions(setupDataService, trendzSyncService);
     }
 
     @Test
