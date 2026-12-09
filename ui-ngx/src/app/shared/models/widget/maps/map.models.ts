@@ -321,6 +321,9 @@ export interface MarkerClusteringSettings {
 }
 
 
+export const isMarkersCanvasRenderingSupported = (markerType: MarkerType): boolean =>
+  markerType === MarkerType.shape || markerType === MarkerType.image;
+
 export interface MarkersDataLayerSettings extends MapDataLayerSettings {
   xKey: DataKey;
   yKey: DataKey;
@@ -332,6 +335,7 @@ export interface MarkersDataLayerSettings extends MapDataLayerSettings {
   markerOffsetY: number;
   positionFunction?: TbFunction;
   markerClustering: MarkerClusteringSettings;
+  canvasRendering?: boolean;
 }
 
 const defaultMarkerLatitudeFunction = 'var value = prevValue || 15.833293;\n' +
@@ -382,7 +386,7 @@ const defaultMarkersDataSourceSettings = (mapType: MapType, timeSeries = false, 
 export const defaultMarkersDataLayerSettings = (mapType: MapType, functionsOnly = false): MarkersDataLayerSettings => mergeDeep(
   defaultMarkersDataSourceSettings(mapType, false, functionsOnly) as MarkersDataLayerSettings,
   defaultBaseMarkersDataLayerSettings(mapType) as MarkersDataLayerSettings,
-  {markerClustering: {chunkedLoad: true}} as MarkersDataLayerSettings);
+  {markerClustering: {chunkedLoad: true}, canvasRendering: false} as MarkersDataLayerSettings);
 
 export const defaultBaseMarkersDataLayerSettings = (mapType: MapType): Partial<MarkersDataLayerSettings> => mergeDeep({
   markerType: MarkerType.shape,

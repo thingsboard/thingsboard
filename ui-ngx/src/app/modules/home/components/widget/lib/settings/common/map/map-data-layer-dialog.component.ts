@@ -11,7 +11,9 @@ import {
   MapDataLayerSettings,
   MapDataLayerType,
   MapType,
+  MarkerClusteringSettings,
   MarkersDataLayerSettings,
+  isMarkersCanvasRenderingSupported,
   MarkerType,
   pathDecoratorSymbols,
   pathDecoratorSymbolTranslationMap,
@@ -64,6 +66,8 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
   widgetType = widgetType;
 
   MarkerType = MarkerType;
+
+  isCanvasRenderingSupported = isMarkersCanvasRenderingSupported;
 
   ShapeFillType = ShapeFillType;
 
@@ -122,6 +126,16 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
       default:
         return 'widget/lib/map/tooltip_fn';
     }
+  }
+
+  get canvasRenderingIgnored(): boolean {
+    if (this.dataLayerType !== 'markers' || !this.dataLayerFormGroup.get('canvasRendering')?.value) {
+      return false;
+    }
+    const clustering: MarkerClusteringSettings = this.dataLayerFormGroup.get('markerClustering')?.value;
+    const enabledActions: DataLayerEditAction[] = this.dataLayerFormGroup.get('edit')?.get('enabledActions')?.value || [];
+    return !!clustering?.enable || enabledActions.some(action =>
+      action === DataLayerEditAction.move || action === DataLayerEditAction.edit || action === DataLayerEditAction.remove);
   }
 
   get showEditAttributeScope(): boolean {
@@ -252,6 +266,7 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
           this.dataLayerFormGroup.addControl('positionFunction', this.fb.control(markersDataLayer.positionFunction));
         }
         this.dataLayerFormGroup.addControl('markerClustering', this.fb.control(markersDataLayer.markerClustering));
+        this.dataLayerFormGroup.addControl('canvasRendering', this.fb.control(markersDataLayer.canvasRendering ?? false));
         this.dataLayerFormGroup.get('markerType').valueChanges.pipe(
           takeUntilDestroyed(this.destroyRef)
         ).subscribe(() =>
