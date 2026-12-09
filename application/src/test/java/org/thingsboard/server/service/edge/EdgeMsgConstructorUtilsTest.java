@@ -530,12 +530,12 @@ public class EdgeMsgConstructorUtilsTest {
     }
 
     @Test
-    public void testConstructRoleProto_ruleEngineCallLeftOutForEdgeOlderThan442() {
+    public void testConstructRoleProto_ruleEngineCallLeftOutForEdgeOlderThan4421() {
         Role role = roleWithPermissions(RoleType.GENERIC, "{\"DEVICE\":[\"READ\",\"WRITE\",\"RULE_ENGINE_CALL\"],\"ALL\":[\"RULE_ENGINE_CALL\"]}");
         role.setExcludedPermissions(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"));
 
         JsonNode json = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
-                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_4_1).getEntity());
+                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_4_2).getEntity());
 
         Assertions.assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"READ\",\"WRITE\"],\"ALL\":[]}"), json.get("permissions"));
         Assertions.assertEquals(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\"]}"), json.get("excludedPermissions"));
@@ -555,10 +555,10 @@ public class EdgeMsgConstructorUtilsTest {
     }
 
     @Test
-    public void testConstructRoleProto_ruleEngineCallKeptForEdge442AndNewer() {
+    public void testConstructRoleProto_ruleEngineCallKeptForEdge4421AndNewer() {
         Role role = roleWithPermissions(RoleType.GROUP, "[\"READ\",\"RULE_ENGINE_CALL\"]");
 
-        for (EdgeVersion edgeVersion : List.of(EdgeVersion.V_4_4_2, EdgeVersion.V_LATEST)) {
+        for (EdgeVersion edgeVersion : List.of(EdgeVersion.V_4_4_2_1, EdgeVersion.V_LATEST)) {
             JsonNode json = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
                     UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, edgeVersion).getEntity());
             Assertions.assertEquals(JacksonUtil.toJsonNode("[\"READ\",\"RULE_ENGINE_CALL\"]"), json.get("permissions"));

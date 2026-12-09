@@ -9,7 +9,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.WidgetTypeId;
 import org.thingsboard.server.common.data.id.WidgetsBundleId;
@@ -57,9 +59,10 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     private static final String SCHEMA_UPDATE_SQL = "schema_update.sql";
 
     // Versions with a registered bean but no schema_update.sql, because their whole change is programmatic:
-    // 4.3.1.5 rewrites one JSON column through the DAO, 4.4.2.0 adds a notification template. Entries here opt out of the dir/bean check below,
+    // 4.3.1.5 rewrites one JSON column through the DAO, 4.4.2.0 adds a notification template, 4.4.2.1 updates the
+    // excluded permissions of some roles through the service. Entries here opt out of the dir/bean check below,
     // so add one only when the version genuinely ships no SQL.
-    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5", "4.4.2.0");
+    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5", "4.4.2.0", "4.4.2.1");
 
     @Autowired
     private MigrationService migrationService;
@@ -586,6 +589,55 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         // ...and the in-range older-family 4.3.1.x beans ran too.
         assertTrue(columnExists("calculated_field", "additional_info"));
         assertTrue(tableExists("iot_hub_installed_item"));
+    }
+
+    @Test
+    public void v4421ExcludesRuleEngineCallWhereWriteIsExcludedAcrossKeysetWindowsAndReRunIsNoOp() {
+        // Generic roles that grant ALL but exclude WRITE on an originator resource; one per window of 1
+        UUID excludesDeviceWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\"]}");
+        UUID excludesAllWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"ALL\":[\"WRITE\"],\"ASSET\":[\"DELETE\"]}");
+        // Not affected: WRITE excluded only on a resource that can't originate a call, or only WRITE_ATTRIBUTES excluded
+        UUID excludesDashboardWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DASHBOARD\":[\"WRITE\"]}");
+        UUID excludesWriteAttributes = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE_ATTRIBUTES\"]}");
+        V4_4_2_1Migration migration = migrations.stream().filter(V4_4_2_1Migration.class::isInstance)
+                .map(V4_4_2_1Migration.class::cast).findFirst().orElseThrow();
+        Object batchSize = ReflectionTestUtils.getField(migration, "batchSize");
+        try {
+            ReflectionTestUtils.setField(migration, "batchSize", 1);
+
+            migration.applyAfterCommit();
+
+            assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"), excludedPermissions(excludesDeviceWrite));
+            assertEquals(JacksonUtil.toJsonNode("{\"ALL\":[\"WRITE\",\"RULE_ENGINE_CALL\"],\"ASSET\":[\"DELETE\"]}"),
+                    excludedPermissions(excludesAllWrite));
+            assertEquals(JacksonUtil.toJsonNode("{\"DASHBOARD\":[\"WRITE\"]}"), excludedPermissions(excludesDashboardWrite));
+            assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"WRITE_ATTRIBUTES\"]}"), excludedPermissions(excludesWriteAttributes));
+
+            Long versionAfterFirstRun = roleVersion(excludesDeviceWrite);
+            migration.applyAfterCommit();
+            assertEquals("a re-run must not save the role again", versionAfterFirstRun, roleVersion(excludesDeviceWrite));
+        } finally {
+            ReflectionTestUtils.setField(migration, "batchSize", batchSize);
+            for (UUID roleId : List.of(excludesDeviceWrite, excludesAllWrite, excludesDashboardWrite, excludesWriteAttributes)) {
+                jdbcTemplate.update("DELETE FROM role WHERE id = ?", roleId);
+            }
+        }
+    }
+
+    private UUID insertRole(String permissions, String excludedPermissions) {
+        UUID roleId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO role (id, created_time, tenant_id, customer_id, name, type, permissions, excluded_permissions, version) " +
+                        "VALUES (?, ?, ?, ?, ?, 'GENERIC', ?, ?, 1)",
+                roleId, System.currentTimeMillis(), tenantId.getId(), EntityId.NULL_UUID, "Role " + roleId, permissions, excludedPermissions);
+        return roleId;
+    }
+
+    private JsonNode excludedPermissions(UUID roleId) {
+        return JacksonUtil.toJsonNode(jdbcTemplate.queryForObject("SELECT excluded_permissions FROM role WHERE id = ?", String.class, roleId));
+    }
+
+    private Long roleVersion(UUID roleId) {
+        return jdbcTemplate.queryForObject("SELECT version FROM role WHERE id = ?", Long.class, roleId);
     }
 
     @Test

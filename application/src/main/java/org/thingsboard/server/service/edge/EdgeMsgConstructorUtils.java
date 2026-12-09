@@ -951,10 +951,10 @@ public class EdgeMsgConstructorUtils {
                 .setIdLSB(role.getId().getId().getLeastSignificantBits()).build();
     }
 
-    // An edge parses a role's operations by name, and one older than 4.4.2 does not know RULE_ENGINE_CALL. Such an edge
+    // An edge parses a role's operations by name, and one older than 4.4.2.1 does not know RULE_ENGINE_CALL. Such an edge
     // still checks WRITE for rule engine REST API calls, so leaving the operation out costs it nothing it could use.
     private static String sanitizeRoleForLegacyEdgeVersion(Role role, EdgeVersion edgeVersion) {
-        if (EdgeVersionComparator.INSTANCE.compare(edgeVersion, EdgeVersion.V_4_4_2) >= 0) {
+        if (EdgeVersionComparator.INSTANCE.compare(edgeVersion, EdgeVersion.V_4_4_2_1) >= 0) {
             return JacksonUtil.toString(role);
         }
         JsonNode jsonNode = JacksonUtil.valueToTree(role);
