@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 
-export type AiDictationFailure = 'not-allowed' | 'audio-capture' | 'busy' | 'network' | 'no-credits' | 'unauthorized' | 'disabled'
-  | 'dismissed' | 'error';
+export type AiDictationFailure = 'not-allowed' | 'audio-capture' | 'busy' | 'network' | 'no-credits' | 'unauthorized' | 'running'
+  | 'disabled' | 'dismissed' | 'error';
 
 export interface AiDictationHandlers {
   ready(): void;
@@ -31,7 +31,8 @@ const SERVER_FAILURES: Record<string, AiDictationFailure> = {
   NO_CREDITS: 'no-credits',
   DISABLED: 'disabled',
   UNAVAILABLE: 'network',
-  UNAUTHORIZED: 'unauthorized'
+  UNAUTHORIZED: 'unauthorized',
+  BUSY: 'running'
 };
 
 const WORKLET = `

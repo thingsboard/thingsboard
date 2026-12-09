@@ -12,6 +12,7 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ai.TbAiService;
 import org.thingsboard.server.service.security.auth.jwt.JwtAuthenticationProvider;
 import org.thingsboard.server.service.security.permission.AccessControlService;
+import reactor.core.scheduler.Schedulers;
 
 @Configuration
 @TbCoreComponent
@@ -32,7 +33,7 @@ class AiDictationWebSocketConfiguration implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(new AiDictationWebSocketHandler(aiService, authenticationProvider, accessControlService, scheduler,
-                authTimeoutMs, sendTimeoutMs), AiDictationWebSocketHandler.PATH).setAllowedOriginPatterns("*");
+                Schedulers.boundedElastic(), authTimeoutMs, sendTimeoutMs), AiDictationWebSocketHandler.PATH).setAllowedOriginPatterns("*");
     }
 
 }

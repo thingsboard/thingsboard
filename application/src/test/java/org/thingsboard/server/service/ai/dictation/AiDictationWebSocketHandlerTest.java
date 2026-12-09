@@ -35,6 +35,7 @@ import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.permission.AccessControlService;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
+import reactor.core.scheduler.Schedulers;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -46,12 +47,16 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willAnswer;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
@@ -59,6 +64,9 @@ import static org.mockito.Mockito.never;
 class AiDictationWebSocketHandlerTest {
 
     static final String TOKEN = "jwt";
+    static final String START = "{\"type\":\"start\"}";
+    static final String CANCEL = "{\"type\":\"cancel\"}";
+    static final String ENDED = "{\"type\":\"ended\",\"reason\":\"cancelled\",\"seconds\":1.0,\"credits\":100}";
     static final long AUTH_TIMEOUT_MS = 10_000;
 
     @Mock
@@ -81,7 +89,8 @@ class AiDictationWebSocketHandlerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        handler = new AiDictationWebSocketHandler(aiService, authenticationProvider, accessControlService, scheduler, AUTH_TIMEOUT_MS, 5000);
+        handler = new AiDictationWebSocketHandler(aiService, authenticationProvider, accessControlService, scheduler,
+                Schedulers.immediate(), AUTH_TIMEOUT_MS, 5000);
         attributes = new HashMap<>();
         sent = new ArrayList<>();
         closed = new ArrayList<>();
@@ -314,10 +323,156 @@ class AiDictationWebSocketHandlerTest {
         then(connection).should(never()).sendText(anyString());
     }
 
+    @Test
+    void shouldFailBadRequest_whenNoStartArrivesInTime() {
+        // GIVEN
+        connect();
+        open();
+        Runnable startTimeout = scheduled(AUTH_TIMEOUT_MS, 2);
+
+        // WHEN
+        startTimeout.run();
+
+        // THEN
+        assertThat(sent).containsExactly(error("BAD_REQUEST", "Dictation did not start in time"));
+        assertThat(closed).containsExactly(CloseStatus.POLICY_VIOLATION);
+        then(connection).should().close(CloseStatus.NORMAL.getCode(), "");
+    }
+
+    @Test
+    void shouldIgnoreStartTimeout_whenDictationStarted() {
+        // GIVEN
+        connect();
+        open();
+        send(new TextMessage(START));
+        Runnable startTimeout = scheduled(AUTH_TIMEOUT_MS, 2);
+
+        // WHEN
+        startTimeout.run();
+
+        // THEN
+        assertThat(sent).isEmpty();
+        assertThat(closed).isEmpty();
+    }
+
+    @Test
+    void shouldFailBusy_whenUserAlreadyHoldsTheMostDictations() throws Exception {
+        // GIVEN
+        SecurityUser user = authenticateAs(Authority.TENANT_ADMIN);
+        given(aiService.openDictation(any(), any(), any())).willReturn(Mono.just(connection));
+        for (int i = 0; i < AiDictationWebSocketHandler.MAX_SESSIONS_PER_USER; i++) {
+            WebSocketSession other = otherSession(new ArrayList<>());
+            handler.afterConnectionEstablished(other);
+            handler.handleMessage(other, auth());
+        }
+        connect();
+
+        // WHEN
+        send(auth());
+
+        // THEN
+        assertThat(sent).containsExactly(error("BUSY", "Another dictation is running"));
+        assertThat(closed).containsExactly(CloseStatus.POLICY_VIOLATION);
+        then(aiService).should(times(AiDictationWebSocketHandler.MAX_SESSIONS_PER_USER)).openDictation(eq(user), any(), any());
+    }
+
+    @Test
+    void shouldFreeTheSlot_whenADictationCloses() throws Exception {
+        // GIVEN
+        authenticateAs(Authority.TENANT_ADMIN);
+        given(aiService.openDictation(any(), any(), any())).willReturn(Mono.just(connection));
+        List<WebSocketSession> others = new ArrayList<>();
+        for (int i = 0; i < AiDictationWebSocketHandler.MAX_SESSIONS_PER_USER; i++) {
+            WebSocketSession other = otherSession(new ArrayList<>());
+            handler.afterConnectionEstablished(other);
+            handler.handleMessage(other, auth());
+            others.add(other);
+        }
+        handler.afterConnectionClosed(others.get(0), CloseStatus.NORMAL);
+        connect();
+
+        // WHEN
+        send(auth());
+
+        // THEN
+        assertThat(sent).isEmpty();
+        assertThat(closed).isEmpty();
+    }
+
+    @Test
+    void shouldCancelAndCountTheEndedDictation_whenBrowserClosesWhileDictating() throws Exception {
+        // GIVEN
+        connect();
+        DictationListener listener = open();
+        send(new TextMessage(START));
+        send(new BinaryMessage(new byte[]{1, 2}));
+
+        // WHEN
+        handler.afterConnectionClosed(session, CloseStatus.GOING_AWAY);
+
+        // THEN
+        then(connection).should().sendText(CANCEL);
+        then(connection).should(never()).close(anyInt(), anyString());
+        listener.onText(ENDED);
+        then(connection).should().close(CloseStatus.NORMAL.getCode(), "");
+        assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void shouldNotCancelTwice_whenBrowserCancelledBeforeClosing() throws Exception {
+        // GIVEN
+        connect();
+        DictationListener listener = open();
+        send(new TextMessage(START));
+        send(new TextMessage(CANCEL));
+
+        // WHEN
+        handler.afterConnectionClosed(session, CloseStatus.NORMAL);
+        listener.onText(ENDED);
+
+        // THEN
+        then(connection).should(times(1)).sendText(CANCEL);
+        then(connection).should().close(CloseStatus.NORMAL.getCode(), "");
+    }
+
+    @Test
+    void shouldCloseAiConnection_whenEndedNeverArrivesAfterBrowserClosed() throws Exception {
+        // GIVEN
+        connect();
+        open();
+        send(new TextMessage(START));
+        handler.afterConnectionClosed(session, CloseStatus.GOING_AWAY);
+        Runnable drain = scheduled(AiDictationWebSocketHandler.DRAIN_MS, 1);
+
+        // WHEN
+        drain.run();
+
+        // THEN
+        then(connection).should().close(CloseStatus.NORMAL.getCode(), "");
+    }
+
+    private Runnable scheduled(long delayMs, int count) {
+        ArgumentCaptor<Runnable> tasks = ArgumentCaptor.forClass(Runnable.class);
+        then(scheduler).should(times(count)).schedule(tasks.capture(), eq(delayMs), eq(TimeUnit.MILLISECONDS));
+        return tasks.getAllValues().get(count - 1);
+    }
+
+    private WebSocketSession otherSession(List<String> events) throws Exception {
+        WebSocketSession other = mock(WebSocketSession.class);
+        Map<String, Object> otherAttributes = new HashMap<>();
+        given(other.getId()).willReturn(UUID.randomUUID().toString());
+        given(other.getAttributes()).willReturn(otherAttributes);
+        given(other.getHandshakeHeaders()).willReturn(new HttpHeaders());
+        given(other.isOpen()).willReturn(true);
+        willAnswer(invocation -> events.add(((TextMessage) invocation.getArgument(0)).getPayload()))
+                .given(other).sendMessage(any(TextMessage.class));
+        return other;
+    }
+
     private Runnable connect() {
         handler.afterConnectionEstablished(session);
         ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
-        then(scheduler).should().schedule(timeout.capture(), eq(AUTH_TIMEOUT_MS), eq(TimeUnit.MILLISECONDS));
+        then(scheduler).should(atLeastOnce()).schedule(timeout.capture(), eq(AUTH_TIMEOUT_MS), eq(TimeUnit.MILLISECONDS));
         return timeout.getValue();
     }
 

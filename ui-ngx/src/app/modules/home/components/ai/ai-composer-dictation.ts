@@ -50,7 +50,8 @@ const MIC_WHY: Partial<Record<AiDictationFailure, string>> = {
   'busy': 'ai-assistant.dictation.why-busy',
   'network': 'ai-assistant.dictation.why-network',
   'no-credits': 'ai-assistant.dictation.why-no-credits',
-  'unauthorized': 'ai-assistant.dictation.why-signed-out'
+  'unauthorized': 'ai-assistant.dictation.why-signed-out',
+  'running': 'ai-assistant.dictation.why-running'
 };
 
 @Injectable()

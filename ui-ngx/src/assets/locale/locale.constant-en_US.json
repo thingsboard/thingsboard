@@ -770,6 +770,7 @@
             "why-network": "Dictation needs a connection.",
             "why-no-credits": "No AI credits left for dictation.",
             "why-signed-out": "Your sign-in could not be confirmed. Reload the page to dictate.",
+            "why-running": "Dictation is already running in another tab or window.",
             "why-stopped": "Dictation stopped."
         },
         "back-to-panel": "Back to the panel",
