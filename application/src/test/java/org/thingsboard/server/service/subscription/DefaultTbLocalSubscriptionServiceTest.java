@@ -66,6 +66,7 @@ public class DefaultTbLocalSubscriptionServiceTest {
     private ListAppender<ILoggingEvent> testLogAppender;
     private TbLocalSubscriptionService subscriptionService;
     private ListeningExecutorService executorService;
+    private WebSocketService webSocketService;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -80,7 +81,9 @@ public class DefaultTbLocalSubscriptionServiceTest {
         when(rateLimitService.checkRateLimit(eq(LimitedApi.WS_SUBSCRIPTIONS), any(Object.class), nullable(String.class))).thenReturn(true);
         PartitionService partitionService = mock();
         when(partitionService.resolve(any(), any(), any())).thenReturn(TopicPartitionInfo.builder().build());
-        subscriptionService = new DefaultTbLocalSubscriptionService(mock(), mock(), mock(), partitionService, mock(), mock(), mock(), rateLimitService);
+        webSocketService = mock();
+        when(webSocketService.hasSession(anyString())).thenReturn(true);
+        subscriptionService = new DefaultTbLocalSubscriptionService(mock(), mock(), mock(), partitionService, mock(), mock(), webSocketService, rateLimitService);
 
         ReflectionTestUtils.setField(subscriptionService, "serviceId", "serviceId");
         ReflectionTestUtils.setField(subscriptionService, "subscriptionUpdateExecutor", executorService);
@@ -144,6 +147,19 @@ public class DefaultTbLocalSubscriptionServiceTest {
 
         subscriptionService.cancelAllSessionSubscriptions(tenantId, sessionId);
         assertNoEntitySubscriptionsLeft();
+    }
+
+    @Test
+    public void addSubscriptionForClosedSessionIsSkipped() {
+        WebSocketSessionRef sessionRef = mock();
+        String sessionId = "closed";
+        when(webSocketService.hasSession(sessionId)).thenReturn(false);
+
+        subscriptionService.addSubscription(timeSeriesSubscription(deviceId, 1, sessionId), sessionRef);
+        subscriptionService.addSubscription(notificationsCountSubscription(1, sessionId), sessionRef);
+
+        assertNoEntitySubscriptionsLeft();
+        assertTrue(((Map<?, ?>) ReflectionTestUtils.getField(subscriptionService, "subscriptionsBySessionId")).isEmpty());
     }
 
     @Test

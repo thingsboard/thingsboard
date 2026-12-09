@@ -214,6 +214,11 @@ public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionSer
         final Lock subsLock = getSubsLock(tenantId);
         subsLock.lock();
         try {
+            // Checked under the lock that cancelAllSessionSubscriptions takes after the session is unregistered.
+            if (!webSocketService.hasSession(subscription.getSessionId())) {
+                log.debug("[{}][{}] Skipping subscription for closed session: {}", tenantId, subscription.getSessionId(), subscription);
+                return;
+            }
             Map<Integer, TbSubscription<?>> sessionSubscriptions = subscriptionsBySessionId.computeIfAbsent(subscription.getSessionId(), k -> new ConcurrentHashMap<>());
             TbSubscription<?> replaced = sessionSubscriptions.put(subscription.getSubscriptionId(), subscription);
             if (replaced != null) {
