@@ -596,22 +596,25 @@ export const hasDatasourceLabelsVariables = (pattern: string): boolean => varsRe
 export function formattedDataFormDatasourceData<D extends Datasource = Datasource>(input: DatasourceData[], dataIndex?: number, ts?: number,
                                                 groupFunction: (el: DatasourceData) => any = (el) => el.datasource.entityName + el.datasource.entityType): FormattedData<D>[] {
   return _(input).groupBy(groupFunction)
-    .values().value().map((entityArray, i) => {
-      const datasource = entityArray[0].datasource as D;
-      const obj = formattedDataFromDatasource<D>(datasource, i);
-      entityArray.filter(el => el.data.length).forEach(el => {
-        const index = isDefined(dataIndex) ? dataIndex : el.data.length - 1;
-        const dataSet = isDefined(ts) ? el.data.find(data => data[0] === ts) : el.data[index];
-        if (dataSet !== undefined && (!obj.hasOwnProperty(el.dataKey.label) || dataSet[1] !== '')) {
-          obj[el.dataKey.label] = dataSet[1];
-          obj[el.dataKey.label + '|ts'] = dataSet[0];
-          if (el.dataKey.label.toLowerCase() === 'type') {
-            obj.deviceType = dataSet[1];
-          }
-        }
-      });
-      return obj;
-    });
+    .values().value().map((entityArray, i) => formattedDataFromDatasourceDataGroup<D>(entityArray, i, dataIndex, ts));
+}
+
+export function formattedDataFromDatasourceDataGroup<D extends Datasource = Datasource>(entityArray: DatasourceData[], dsIndex: number,
+                                                                                        dataIndex?: number, ts?: number): FormattedData<D> {
+  const datasource = entityArray[0].datasource as D;
+  const obj = formattedDataFromDatasource<D>(datasource, dsIndex);
+  entityArray.filter(el => el.data.length).forEach(el => {
+    const index = isDefined(dataIndex) ? dataIndex : el.data.length - 1;
+    const dataSet = isDefined(ts) ? el.data.find(data => data[0] === ts) : el.data[index];
+    if (dataSet !== undefined && (!obj.hasOwnProperty(el.dataKey.label) || dataSet[1] !== '')) {
+      obj[el.dataKey.label] = dataSet[1];
+      obj[el.dataKey.label + '|ts'] = dataSet[0];
+      if (el.dataKey.label.toLowerCase() === 'type') {
+        obj.deviceType = dataSet[1];
+      }
+    }
+  });
+  return obj;
 }
 
 export function formattedDataArrayFromDatasourceData<D extends Datasource = Datasource>(input: DatasourceData[],

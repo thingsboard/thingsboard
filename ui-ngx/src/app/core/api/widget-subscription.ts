@@ -8,6 +8,7 @@ import {
   WidgetDataGenerationOptions,
   WidgetSubscriptionCallbacks,
   WidgetSubscriptionContext,
+  WidgetSubscriptionDataChanges,
   WidgetSubscriptionOptions
 } from '@core/api/widget-api.models';
 import {
@@ -211,6 +212,9 @@ export class WidgetSubscription implements IWidgetSubscription {
   init$: Observable<IWidgetSubscription>;
 
   cafs: {[cafId: string]: CancelAnimationFrame} = {};
+
+  private changedDataIndexes = new Set<number>();
+  private allDataChanged = true;
   hasResolvedData = false;
 
   targetEntityId?: EntityId;
@@ -673,7 +677,15 @@ export class WidgetSubscription implements IWidgetSubscription {
     return false;
   }
 
-  private onDataUpdated(detectChanges?: boolean) {
+  private onDataUpdated(detectChanges?: boolean, dataIndex?: number) {
+    if (this.options.trackDataChanges && !this.allDataChanged) {
+      if (isDefined(dataIndex)) {
+        this.changedDataIndexes.add(dataIndex);
+      } else {
+        this.allDataChanged = true;
+        this.changedDataIndexes.clear();
+      }
+    }
     if (this.cafs.dataUpdated) {
       this.cafs.dataUpdated();
       this.cafs.dataUpdated = null;
@@ -1259,6 +1271,17 @@ export class WidgetSubscription implements IWidgetSubscription {
     return this.hasResolvedData;
   }
 
+  consumeDataChanges(): WidgetSubscriptionDataChanges {
+    const all = this.allDataChanged || !this.options.trackDataChanges;
+    const changes: WidgetSubscriptionDataChanges = {
+      all,
+      dataIndexes: all ? [] : Array.from(this.changedDataIndexes)
+    };
+    this.allDataChanged = false;
+    this.changedDataIndexes.clear();
+    return changes;
+  }
+
   exportData(): {[key: string]: any}[] {
     const timestampColumnTitle = this.ctx.translate.instant('widgets.table.timestamp-column-name');
     const exportedData: {[key: string]: any}[] = [];
@@ -1720,7 +1743,7 @@ export class WidgetSubscription implements IWidgetSubscription {
         this.updateLegend(index, data.data, detectChanges);
       }
       this.notifyDataLoaded();
-      this.onDataUpdated(detectChanges);
+      this.onDataUpdated(detectChanges, index);
     } else if (this.loadingData) {
       this.notifyDataLoaded();
     }

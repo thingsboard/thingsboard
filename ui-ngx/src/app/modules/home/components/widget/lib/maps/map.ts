@@ -23,6 +23,7 @@ import { WidgetContext } from '@home/models/widget-component.models';
 import {
   formattedDataArrayFromDatasourceData,
   formattedDataFormDatasourceData,
+  formattedDataFromDatasourceDataGroup,
   isDefined,
   isDefinedAndNotNull,
   isUndefined,
@@ -41,6 +42,8 @@ import {
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { IWidgetSubscription, PlaceMapItemActionData, WidgetSubscriptionOptions } from '@core/api/widget-api.models';
 import {
+  Datasource,
+  DatasourceData,
   FormattedData,
   mapItemTooltipsTranslation,
   MapItemType,
@@ -79,6 +82,8 @@ type TooltipInstancesData = { root: HTMLElement, instances: ITooltipsterInstance
 
 const GESTURE_HANDLING_DURATION = 2000;
 
+const mapDataGroupKey = (datasource: Datasource): string => datasource.entityId + datasource.mapDataIds[0];
+
 export abstract class TbMap<S extends BaseMapSettings> {
 
   protected settings: S;
@@ -95,6 +100,10 @@ export abstract class TbMap<S extends BaseMapSettings> {
   protected latestDataLayers: TbLatestMapDataLayer[];
   protected tripDataLayers: TbTripsDataLayer[];
   protected dsData: FormattedData<TbMapDatasource>[] = [];
+
+  private dsDataGroups: DatasourceData[][] = [];
+  private dsDataGroupIndexes: number[] = [];
+  private incrementalUpdateAllowed = false;
 
   protected timeline = false;
   protected minTime: number;
@@ -346,11 +355,13 @@ export abstract class TbMap<S extends BaseMapSettings> {
               hasDataPageLink: true,
               useDashboardTimewindow: this.ctx.widgetConfig.useDashboardTimewindow ?? true,
               type: widgetType.latest,
+              trackDataChanges: true,
               callbacks: {
                 onDataUpdated: (subscription) => {
                   try {
                     this.update(subscription);
                   } catch (e) {
+                    this.incrementalUpdateAllowed = false;
                     console.error(e);
                   }
                 }
@@ -962,9 +973,14 @@ export abstract class TbMap<S extends BaseMapSettings> {
   }
 
   private update(subscription: IWidgetSubscription) {
-    this.dsData = formattedDataFormDatasourceData<TbMapDatasource>(subscription.data,
-      undefined, undefined, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
-    this.latestDataLayers.forEach(dl => dl.updateData(this.dsData));
+    const changes = subscription.consumeDataChanges();
+    const changedData = changes.all ? null : this.updateChangedDsData(subscription, changes.dataIndexes);
+    if (changedData) {
+      this.latestDataLayers.forEach(dl => dl.updateDataChanges(changedData, this.dsData));
+    } else {
+      this.updateDsData(subscription);
+      this.latestDataLayers.forEach(dl => dl.updateData(this.dsData));
+    }
     this.updateTripsAppearance();
     if (this.locationSnapFilterUsesAdditionalData) {
       this.updateTripsAnchors();
@@ -974,10 +990,66 @@ export abstract class TbMap<S extends BaseMapSettings> {
     this.ctx.updateLabelPatterns();
   }
 
+  private updateDsData(subscription: IWidgetSubscription) {
+    const groupIndexByKey = new Map<string, number>();
+    this.dsDataGroups = [];
+    this.dsDataGroupIndexes = new Array(subscription.data.length);
+    subscription.data.forEach((el, index) => {
+      const key = mapDataGroupKey(el.datasource);
+      let groupIndex = groupIndexByKey.get(key);
+      if (groupIndex === undefined) {
+        groupIndex = this.dsDataGroups.length;
+        groupIndexByKey.set(key, groupIndex);
+        this.dsDataGroups.push([el]);
+      } else {
+        this.dsDataGroups[groupIndex].push(el);
+      }
+      this.dsDataGroupIndexes[index] = groupIndex;
+    });
+    this.dsData = this.dsDataGroups.map((group, i) => formattedDataFromDatasourceDataGroup<TbMapDatasource>(group, i));
+    this.incrementalUpdateAllowed = this.latestDataLayers.every(dl => dl.canSkipUnchangedItems()) && this.hasUniqueLayerEntities();
+  }
+
+  private hasUniqueLayerEntities(): boolean {
+    return this.latestDataLayers.every(dl => {
+      const entityIds = new Set<string>();
+      for (const data of this.dsData) {
+        if (dl.hasData(data)) {
+          if (entityIds.has(data.entityId)) {
+            return false;
+          }
+          entityIds.add(data.entityId);
+        }
+      }
+      return true;
+    });
+  }
+
+  private updateChangedDsData(subscription: IWidgetSubscription, dataIndexes: number[]): FormattedData<TbMapDatasource>[] {
+    if (!this.incrementalUpdateAllowed || subscription.data.length !== this.dsDataGroupIndexes.length) {
+      return null;
+    }
+    const groupIndexes = new Set<number>();
+    for (const dataIndex of dataIndexes) {
+      const groupIndex = this.dsDataGroupIndexes[dataIndex];
+      if (groupIndex === undefined || !this.dsDataGroups[groupIndex].includes(subscription.data[dataIndex])) {
+        return null;
+      }
+      groupIndexes.add(groupIndex);
+    }
+    const changedData: FormattedData<TbMapDatasource>[] = [];
+    groupIndexes.forEach((groupIndex) => {
+      const data = formattedDataFromDatasourceDataGroup<TbMapDatasource>(this.dsDataGroups[groupIndex], groupIndex);
+      this.dsData[groupIndex] = data;
+      changedData.push(data);
+    });
+    return changedData;
+  }
+
   private updateTrips(subscription: IWidgetSubscription) {
-    const tripsData = formattedDataArrayFromDatasourceData<TbMapDatasource>(subscription.data, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+    const tripsData = formattedDataArrayFromDatasourceData<TbMapDatasource>(subscription.data, el => mapDataGroupKey(el.datasource));
     const tripsLatestData = formattedDataFormDatasourceData<TbMapDatasource>(subscription.latestData,
-      undefined, undefined, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+      undefined, undefined, el => mapDataGroupKey(el.datasource));
 
     let minTime = Infinity;
     let maxTime = -Infinity;
@@ -1008,7 +1080,7 @@ export abstract class TbMap<S extends BaseMapSettings> {
 
   private updateTripsWithLatestData(subscription: IWidgetSubscription) {
     const tripsLatestData = formattedDataFormDatasourceData<TbMapDatasource>(subscription.latestData,
-      undefined, undefined, el => el.datasource.entityId + el.datasource.mapDataIds[0]);
+      undefined, undefined, el => mapDataGroupKey(el.datasource));
     this.tripDataLayers.forEach(dl => dl.updateTripsLatestData(tripsLatestData));
     this.updateTripsAnchors();
   }

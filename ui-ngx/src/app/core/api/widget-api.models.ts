@@ -281,6 +281,7 @@ export interface WidgetSubscriptionOptions {
   pageSize?: number;
   warnOnPageDataOverflow?: boolean;
   ignoreDataUpdateOnIntervalTick?: boolean;
+  trackDataChanges?: boolean;
   targetDeviceAliasIds?: Array<string>;
   targetDeviceIds?: Array<string>;
   targetDevice?: TargetDevice;
@@ -297,6 +298,11 @@ export interface WidgetSubscriptionOptions {
   units?: TbUnit;
   callbacks?: WidgetSubscriptionCallbacks;
   dataGenerationOptions?: WidgetDataGenerationOptions;
+}
+
+export interface WidgetSubscriptionDataChanges {
+  all: boolean;
+  dataIndexes: number[];
 }
 
 export interface SubscriptionEntityInfo {
@@ -385,6 +391,8 @@ export interface IWidgetSubscription {
   isDataResolved(): boolean;
 
   exportData(): {[key: string]: any}[];
+
+  consumeDataChanges(): WidgetSubscriptionDataChanges;
 
   destroy(): void;
 
