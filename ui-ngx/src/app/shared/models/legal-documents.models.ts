@@ -120,3 +120,32 @@ export const toAcceptedLegalDocument = (document: LegalDocumentInfo): AcceptedLe
   revision: document.revision,
   hash: document.hash
 });
+
+export interface SignUpLegalDocument {
+  key: string;
+  title?: string;
+  revision: number;
+  customized: boolean;
+}
+
+export const signUpLegalDocumentsEnabled = (config: LegalDocumentsConfig, ownAllowed: boolean): boolean =>
+  (ownAllowed && config?.settings?.enabled === true) || !!config?.inherited?.enabled;
+
+// Mirrors LegalDocumentsResolver for the users of the tenant's customers
+export const resolveSignUpLegalDocuments = (config: LegalDocumentsConfig, ownAllowed: boolean): Map<string, SignUpLegalDocument> => {
+  const documents = new Map<string, SignUpLegalDocument>();
+  if (!signUpLegalDocumentsEnabled(config, ownAllowed)) {
+    return documents;
+  }
+  const entries = ownAllowed ? config.settings?.documents ?? {} : {};
+  for (const key of MAIN_LEGAL_DOCUMENTS) {
+    const content = entries[key]?.content;
+    const inherited = config.inherited?.documents?.find(doc => doc.key === key);
+    if (content) {
+      documents.set(key, {key, title: content.title ?? inherited?.title, revision: content.revision, customized: true});
+    } else if (inherited) {
+      documents.set(key, {key, title: inherited.title, revision: inherited.revision, customized: false});
+    }
+  }
+  return documents;
+};

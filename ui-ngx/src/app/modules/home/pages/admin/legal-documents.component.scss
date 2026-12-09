@@ -20,13 +20,18 @@
   }
 
   .tb-legal-chip {
-    padding: 2px 8px;
-    border-radius: 12px;
+    padding: 2px 6px;
+    border-radius: 4px;
     font-size: 12px;
     line-height: 16px;
     white-space: nowrap;
     background-color: rgba(0, 0, 0, 0.06);
     color: rgba(0, 0, 0, 0.76);
+
+    &.tb-legal-chip-primary {
+      background-color: var(--tb-primary-50);
+      color: var(--tb-primary-500);
+    }
 
     &.tb-legal-chip-warn {
       background-color: rgba(209, 39, 48, 0.08);
@@ -34,9 +39,11 @@
     }
   }
 
-  .tb-legal-revision {
+  .tb-legal-meta {
     font-size: 12px;
+    line-height: 16px;
     white-space: nowrap;
+    color: rgba(0, 0, 0, 0.54);
   }
 
   .tb-legal-scope {

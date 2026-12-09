@@ -16,7 +16,6 @@ import { Authority } from '@shared/models/authority.enum';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { LegalDocumentsService } from '@core/http/legal-documents.service';
-import { SelfRegistrationService } from '@core/http/self-register.service';
 import { isNotEmptyStr } from '@core/utils';
 import {
   isMainLegalDocument,
@@ -29,9 +28,7 @@ import {
   legalDocumentTitleTranslations,
   MAIN_LEGAL_DOCUMENTS,
   MAX_OWN_ADDITIONAL_AGREEMENTS,
-  PRIVACY_POLICY,
-  ResolvedLegalDocument,
-  TERMS_OF_USE
+  ResolvedLegalDocument
 } from '@shared/models/legal-documents.models';
 import { Observable, of } from 'rxjs';
 import { filter, map, mergeMap } from 'rxjs/operators';
@@ -83,7 +80,6 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
 
   constructor(protected store: Store<AppState>,
               private legalDocumentsService: LegalDocumentsService,
-              private selfRegistrationService: SelfRegistrationService,
               private userPermissionsService: UserPermissionsService,
               private dialogService: DialogService,
               private translate: TranslateService,
@@ -201,31 +197,6 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     this.documentsArray.removeAt(index, {emitEvent: false});
     this.documentsArray.insert(target, control);
     this.form.markAsDirty();
-  }
-
-  importFromSelfRegistration() {
-    this.selfRegistrationService.getSelfRegistrationParams().subscribe(params => {
-      let imported = 0;
-      const legacyTexts: [string, string][] = [[TERMS_OF_USE, params?.termsOfUse], [PRIVACY_POLICY, params?.privacyPolicy]];
-      for (const [key, text] of legacyTexts) {
-        const model = this.models.find(m => m.key === key);
-        if (model && isNotEmptyStr(text)) {
-          model.form.patchValue({customized: true, text});
-          this.updateValidators(model);
-          imported++;
-        }
-      }
-      if (imported) {
-        this.form.markAsDirty();
-      }
-      this.store.dispatch(new ActionNotificationShow({
-        message: this.translate.instant(imported ? 'legal-documents.import-done' : 'legal-documents.import-nothing'),
-        type: imported ? 'success' : 'info',
-        duration: 3000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'right'
-      }));
-    });
   }
 
   save() {

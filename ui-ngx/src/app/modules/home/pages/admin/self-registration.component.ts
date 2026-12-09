@@ -27,6 +27,23 @@ import { EditorOptions } from 'hugerte';
 import { defaultHugeRteOptions } from '@shared/models/hugerte/hugerte.models';
 import { DialogService } from '@core/services/dialog.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LegalDocumentsService } from '@core/http/legal-documents.service';
+import { getCurrentAuthState } from '@core/auth/auth.selectors';
+import {
+  LegalDocumentsConfig,
+  legalDocumentTitleTranslations,
+  PRIVACY_POLICY,
+  resolveSignUpLegalDocuments,
+  SignUpLegalDocument,
+  signUpLegalDocumentsEnabled,
+  TERMS_OF_USE
+} from '@shared/models/legal-documents.models';
+import {
+  LegalDocumentDialogComponent,
+  LegalDocumentDialogData
+} from '@shared/components/legal/legal-document-dialog.component';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-self-registration',
@@ -60,11 +77,19 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
   readonly EntityType = EntityType;
   readonly operation = Operation;
   readonly resource = Resource;
+  readonly TERMS_OF_USE = TERMS_OF_USE;
+  readonly PRIVACY_POLICY = PRIVACY_POLICY;
+
+  readonly whiteLabelingAllowed = getCurrentAuthState(this.store).whiteLabelingAllowed;
+  legalDocumentsConfig: LegalDocumentsConfig;
+  legalDocumentsEnabled = false;
+  signUpLegalDocuments = new Map<string, SignUpLegalDocument>();
 
   constructor(protected store: Store<AppState>,
               private dialog: MatDialog,
               private dialogService: DialogService,
               private selfRegistrationService: SelfRegistrationService,
+              private legalDocumentsService: LegalDocumentsService,
               private translate: TranslateService,
               private fb: UntypedFormBuilder,
               private destroyRef: DestroyRef) {
@@ -78,6 +103,28 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
         this.onSelfRegistrationParamsLoaded(selfRegistrationParams);
       }
     );
+    this.legalDocumentsService.getLegalDocumentsConfig(null, {ignoreErrors: true}).pipe(
+      catchError(() => of(null))
+    ).subscribe(config => {
+      this.legalDocumentsConfig = config;
+      this.legalDocumentsEnabled = signUpLegalDocumentsEnabled(config, this.whiteLabelingAllowed);
+      this.signUpLegalDocuments = resolveSignUpLegalDocuments(config, this.whiteLabelingAllowed);
+    });
+  }
+
+  legalDocumentTitle(document: SignUpLegalDocument): string {
+    return document.title || this.translate.instant(legalDocumentTitleTranslations.get(document.key));
+  }
+
+  viewLegalDocument(document: SignUpLegalDocument) {
+    const text$: Observable<string> = document.customized
+      ? of(this.legalDocumentsConfig.texts?.[document.key] ?? '')
+      : this.legalDocumentsService.getInheritedLegalDocument(document.key).pipe(map(info => info.text ?? ''));
+    this.dialog.open<LegalDocumentDialogComponent, LegalDocumentDialogData, boolean>(LegalDocumentDialogComponent, {
+      disableClose: false,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {title: this.legalDocumentTitle(document), text$}
+    });
   }
 
   buildSelfRegistrationForm() {
