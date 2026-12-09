@@ -52,6 +52,7 @@ import org.thingsboard.server.exception.DataValidationException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.Map;
@@ -640,7 +641,7 @@ public class UserControllerTest extends AbstractControllerTest {
         sysAdmin2Draft.setEmail("sysadmin2@thingsboard.org");
         // activated (not just created via createSysAdmin) - re-enabling below requires a password on
         // the credentials, which an un-activated user doesn't have
-        User sysAdmin2 = createUserAndActivate(sysAdmin2Draft, "testPassword1");
+        User sysAdmin2 = createUser(sysAdmin2Draft, "testPassword1");
 
         // disable second sysadmin - ok, the original stays enabled
         doPost("/api/user/" + sysAdmin2.getId().getId().toString() + "/userCredentialsEnabled?userCredentialsEnabled=false")
