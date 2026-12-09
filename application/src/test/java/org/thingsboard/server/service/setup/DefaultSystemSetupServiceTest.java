@@ -52,6 +52,7 @@ import static org.assertj.core.api.InstanceOfAssertFactories.throwable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atMost;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -166,6 +167,8 @@ public class DefaultSystemSetupServiceTest {
     @Test
     public void aSecondCompleteSetupIsRefusedRatherThanCreatingASecondSysAdmin() {
         systemSetupService.completeSetup("sysadmin@thingsboard.org", "password", false);
+        verify(trendzSyncService).performSyncIfNeededAsync();
+        clearInvocations(trendzSyncService);
 
         assertThatThrownBy(() -> systemSetupService.completeSetup("other@thingsboard.org", "password", false))
                 .asInstanceOf(throwable(ThingsboardRuntimeException.class))
@@ -173,7 +176,7 @@ public class DefaultSystemSetupServiceTest {
                 .isEqualTo(ThingsboardErrorCode.BAD_REQUEST_PARAMS);
 
         verify(setupDataService, times(1)).createSysAdmin(anyString(), anyString());
-        verify(trendzSyncService, times(1)).performSyncIfNeededAsync();
+        verify(trendzSyncService, never()).performSyncIfNeededAsync();
     }
 
     /**
