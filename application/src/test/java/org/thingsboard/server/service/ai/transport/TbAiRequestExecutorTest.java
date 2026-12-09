@@ -58,7 +58,7 @@ class TbAiRequestExecutorTest {
                 .get("/api/large", (request, response) -> response.header("Content-Type", "application/json")
                         .sendString(Mono.just("{\"payload\":\"" + "x".repeat(200) + "\"}"))))
                 .bindNow();
-        executor = new TbAiRequestExecutor("http://127.0.0.1:" + tbServer.port(), null);
+        executor = new TbAiRequestExecutor("http://127.0.0.1:" + tbServer.port(), null, null);
     }
 
     @AfterEach

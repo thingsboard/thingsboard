@@ -1,0 +1,124 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+package org.thingsboard.server.service.ai.transport;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.thingsboard.server.common.data.User;
+import org.thingsboard.server.common.data.UserAuthDetails;
+import org.thingsboard.server.common.data.id.CustomerId;
+import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.security.Authority;
+import org.thingsboard.server.common.data.security.model.JwtSettings;
+import org.thingsboard.server.service.security.auth.TokenOutdatingService;
+import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
+import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.security.model.UserPrincipal;
+import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
+import org.thingsboard.server.service.security.permission.UserPermissionsService;
+import org.thingsboard.server.service.user.cache.UserAuthDetailsCache;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class TbAiCallbackTokensTest {
+
+    private final JwtSettings jwtSettings = new JwtSettings();
+    private final TokenOutdatingService outdating = mock(TokenOutdatingService.class);
+    private final UserAuthDetailsCache userAuthDetails = mock(UserAuthDetailsCache.class);
+    private JwtTokenFactory tokenFactory;
+    private TbAiCallbackTokens callbackTokens;
+    private SecurityUser user;
+
+    @BeforeEach
+    void setUp() {
+        jwtSettings.setTokenIssuer("tb");
+        jwtSettings.setTokenSigningKey(Base64.getEncoder().encodeToString("a-test-signing-key-that-is-long-enough-for-hs512-signatures-0123456789"
+                .getBytes(StandardCharsets.UTF_8)));
+        jwtSettings.setTokenExpirationTime(600);
+        jwtSettings.setRefreshTokenExpTime(3600);
+        JwtSettingsService settingsService = mock(JwtSettingsService.class);
+        when(settingsService.getJwtSettings()).thenReturn(jwtSettings);
+        tokenFactory = new JwtTokenFactory(settingsService, mock(UserPermissionsService.class));
+        callbackTokens = new TbAiCallbackTokens(tokenFactory, outdating, userAuthDetails);
+
+        user = new SecurityUser();
+        user.setId(new UserId(UUID.randomUUID()));
+        user.setEmail("tenant@thingsboard.org");
+        user.setAuthority(Authority.TENANT_ADMIN);
+        user.setTenantId(TenantId.fromUUID(UUID.randomUUID()));
+        user.setCustomerId(new CustomerId(CustomerId.NULL_UUID));
+        user.setEnabled(true);
+        user.setUserPrincipal(new UserPrincipal(UserPrincipal.Type.USER_NAME, user.getEmail()));
+        user.setSessionId(UUID.randomUUID().toString());
+        when(userAuthDetails.getUserAuthDetails(any(), any())).thenReturn(new UserAuthDetails(new User(user.getId()), true));
+    }
+
+    @Test
+    void shouldRenewTheTokenForTheSameUserAndSession_whenItExpiresDuringTheTurn() {
+        String original = tokenFactory.createAccessJwtToken(user).token();
+        jwtSettings.setTokenExpirationTime(7200);
+
+        String header = callbackTokens.header(context("Bearer " + original));
+
+        String renewed = header.substring("Bearer ".length());
+        assertThat(renewed).isNotEqualTo(original);
+        SecurityUser parsed = tokenFactory.parseAccessJwtToken(renewed);
+        assertThat(parsed.getId()).isEqualTo(user.getId());
+        assertThat(parsed.getSessionId()).isEqualTo(user.getSessionId());
+        assertThat(tokenFactory.parseTokenClaims(renewed).getPayload().getExpiration())
+                .isAfter(tokenFactory.parseTokenClaims(original).getPayload().getExpiration());
+    }
+
+    @Test
+    void shouldReuseTheRenewedToken_onTheNextCallOfTheTurn() {
+        String original = tokenFactory.createAccessJwtToken(user).token();
+        jwtSettings.setTokenExpirationTime(7200);
+
+        String first = callbackTokens.header(context("Bearer " + original));
+        String second = callbackTokens.header(context("Bearer " + original));
+
+        assertThat(second).isEqualTo(first);
+    }
+
+    @Test
+    void shouldKeepTheToken_whenItOutlivesTheTurn() {
+        jwtSettings.setTokenExpirationTime(7200);
+        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+    }
+
+    @Test
+    void shouldKeepTheToken_whenTheUserLoggedOutOrIsDisabled() {
+        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        when(outdating.isOutdated(anyString(), any())).thenReturn(true);
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+
+        when(outdating.isOutdated(anyString(), any())).thenReturn(false);
+        when(userAuthDetails.getUserAuthDetails(any(), any())).thenReturn(new UserAuthDetails(new User(user.getId()), false));
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+    }
+
+    @Test
+    void shouldKeepTheToken_whenItIsNotAValidToken() {
+        String original = "Bearer not-a-jwt";
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+    }
+
+    private TbAiTurnContext context(String header) {
+        return new TbAiTurnContext(user, header, "en-US", () -> "ai-token", "https://tb.example.com");
+    }
+
+}

@@ -28,6 +28,7 @@ import org.thingsboard.ai.common.channel.TbHttpResponse;
 import org.thingsboard.server.config.ThingsboardSecurityConfiguration;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import reactor.netty.http.client.HttpClient;
 
 import javax.net.ssl.SSLException;
@@ -66,16 +67,19 @@ public class TbAiRequestExecutor {
 
     private final String baseUrl;
     private final WebClient webClient;
+    private final TbAiCallbackTokens callbackTokens;
 
     @Autowired
     public TbAiRequestExecutor(@Value("${server.address:0.0.0.0}") String address,
                                @Value("${server.port:8080}") int port,
-                               @Value("${server.ssl.enabled:false}") boolean sslEnabled) {
-        this(loopbackUrl(address, port, sslEnabled), sslEnabled ? insecureLoopbackSslContext() : null);
+                               @Value("${server.ssl.enabled:false}") boolean sslEnabled,
+                               TbAiCallbackTokens callbackTokens) {
+        this(loopbackUrl(address, port, sslEnabled), sslEnabled ? insecureLoopbackSslContext() : null, callbackTokens);
     }
 
-    TbAiRequestExecutor(String baseUrl, SslContext sslContext) {
+    TbAiRequestExecutor(String baseUrl, SslContext sslContext, TbAiCallbackTokens callbackTokens) {
         this.baseUrl = baseUrl;
+        this.callbackTokens = callbackTokens;
         HttpClient httpClient = sslContext != null
                 ? HttpClient.create().secure(spec -> spec.sslContext(sslContext))
                 : HttpClient.create();
@@ -103,12 +107,23 @@ public class TbAiRequestExecutor {
         Duration timeout = request.timeoutMs() != null && request.timeoutMs() > 0 ? Duration.ofMillis(request.timeoutMs()) : DEFAULT_TIMEOUT;
         String query = StringUtils.isEmpty(request.query()) ? "" : "?" + request.query();
         byte[] body = ChannelBodies.decode(request.body(), request.bodyEncoding());
+        return Mono.fromCallable(() -> authorization(context))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(authorization -> send(frame, codec, request, context, authorization, query, body, maxBodyBytes, timeout));
+    }
+
+    private String authorization(TbAiTurnContext context) {
+        return callbackTokens != null ? callbackTokens.header(context) : context.tbAccessToken();
+    }
+
+    private Mono<ChannelFrame> send(ChannelFrame frame, ChannelFrameCodec codec, TbHttpRequest request, TbAiTurnContext context,
+                                    String authorization, String query, byte[] body, int maxBodyBytes, Duration timeout) {
         WebClient.RequestBodySpec spec = webClient.method(HttpMethod.valueOf(request.method().toUpperCase(Locale.ROOT)))
                 .uri(URI.create(baseUrl + request.path() + query))
                 .headers(headers -> {
                     copyRequestHeaders(request.headers(), headers);
                     forwardedHeaders(context).forEach(headers::set);
-                    headers.set(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, context.tbAccessToken());
+                    headers.set(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, authorization);
                 });
         WebClient.RequestHeadersSpec<?> withBody = body.length > 0 ? spec.bodyValue(body) : spec;
         return withBody.exchangeToMono(response -> response.bodyToMono(byte[].class)
