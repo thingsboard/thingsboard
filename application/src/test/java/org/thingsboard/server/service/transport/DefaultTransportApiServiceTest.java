@@ -223,8 +223,10 @@ public class DefaultTransportApiServiceTest {
 
     @Test
     public void customerGatewayIsDeniedDeviceOfAnotherCustomer() throws Exception {
+        CustomerId otherCustomerId = new CustomerId(UUID.randomUUID());
         Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
-        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        Device device = createSubDevice(otherCustomerId, gateway.getId());
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(otherCustomerId, TENANT_ID));
 
         assertAccessDenied(connectDevice(gateway, device));
     }
@@ -233,6 +235,7 @@ public class DefaultTransportApiServiceTest {
     public void customerGatewayIsDeniedTenantDevice() throws Exception {
         Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
         Device device = createSubDevice(null, null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(TENANT_ID));
 
         assertAccessDenied(connectDevice(gateway, device));
     }
