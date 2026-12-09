@@ -752,6 +752,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
 $mic-ease: cubic-bezier(.2, 0, 0, 1);
 $mic-ease-in: cubic-bezier(.3, 0, .8, .15);
+$mic-ease-out: cubic-bezier(.4, 0, 1, 1);
 
 .tb-ai-composer.has-mic {
   .composer-row {
@@ -805,7 +806,7 @@ $mic-ease-in: cubic-bezier(.3, 0, .8, .15);
     height: 32px;
     border-radius: 8px;
     touch-action: none;
-    transition: background-color .12s ease, color .12s ease, translate .2s cubic-bezier(.4, 0, 1, 1);
+    transition: background-color .12s ease, color .12s ease, translate .2s $mic-ease-out;
 
     > * {
       grid-area: 1 / 1;
@@ -1014,7 +1015,7 @@ $mic-ease-in: cubic-bezier(.3, 0, .8, .15);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity .12s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .12s;
+      transition: opacity .12s $mic-ease-out, visibility 0s linear .12s;
     }
 
     .composer-mic {
@@ -1104,9 +1105,12 @@ $mic-ease-in: cubic-bezier(.3, 0, .8, .15);
       animation: none;
     }
 
-    .composer-mic, .composer-mic .mic-glyph, .composer-mic-pick, .composer-chevron::before, .composer-chevron .eq-cell,
-    .composer-listen b, .composer-bloom, .composer-bloom i, .composer-foot, .composer-mic.on .mic-done polyline {
-      transition: none;
+    &, &.listening, &[data-mic="on"] {
+      .composer-mic, .composer-mic .mic-glyph, .composer-mic-pick, .composer-chevron::before, .composer-chevron .eq-cell,
+      .composer-listen b, .composer-bloom, .composer-bloom i, .composer-foot, .composer-mic.on .mic-done,
+      .composer-mic.on .mic-done polyline {
+        transition: none;
+      }
     }
   }
 

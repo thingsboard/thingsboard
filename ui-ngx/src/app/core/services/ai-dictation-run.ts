@@ -410,9 +410,12 @@ export class AiDictationRun {
     this.worklet?.port.close();
     this.worklet?.disconnect();
     this.worklet = null;
-    this.input?.close();
+    if (this.input) {
+      this.input.close();
+    } else {
+      this.context?.close().catch(() => {});
+    }
     this.input = null;
-    this.context?.close().catch(() => {});
     this.context = null;
     this.queued = [];
   }

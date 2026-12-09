@@ -451,6 +451,7 @@ export class AiComposerDictation implements OnDestroy {
       this.why.set(why);
       this.watchBack(failure);
     }
+    this.live.set(why);
     this.store.dispatch(new ActionNotificationShow(aiToast(why, 'error', this.host?.toastTarget())));
   }
 

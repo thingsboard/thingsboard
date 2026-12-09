@@ -564,8 +564,12 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   onMicMenuClosed(): void {
     this.micMenuOpen.set(false);
-    (this.menuOpener ?? this.micButton()?.nativeElement)?.focus({preventScroll: true});
+    const opener = this.menuOpener ?? this.micButton()?.nativeElement;
     this.menuOpener = null;
+    opener?.focus({preventScroll: true});
+    if (!opener || opener.ownerDocument.activeElement !== opener) {
+      this.focus();
+    }
   }
 
   pickDevice(device: AiMicDevice): void {
