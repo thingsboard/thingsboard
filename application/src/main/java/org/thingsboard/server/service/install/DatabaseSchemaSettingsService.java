@@ -30,4 +30,10 @@ public interface DatabaseSchemaSettingsService {
 
     String getDbSchemaVersion();
 
+    /**
+     * Reads the stored schema version on every call, unlike {@link #getDbSchemaVersion()}, so it sees a version
+     * recorded after startup by a background migration.
+     */
+    boolean isDbSchemaVersionAtLeast(String version);
+
 }

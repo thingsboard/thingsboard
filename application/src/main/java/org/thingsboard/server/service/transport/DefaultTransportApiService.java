@@ -141,6 +141,7 @@ public class DefaultTransportApiService implements TransportApiService {
     private final EntityGroupService entityGroupService;
     private final CustomerService customerService;
     private final OwnersCacheService ownersCacheService;
+    private final LastConnectedGatewayFallback lastConnectedGatewayFallback;
     public static final String GATEWAY_CREATED_RELATION = "Created";
 
     private final ConcurrentMap<String, ReentrantLock> deviceCreationLocks = new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
@@ -369,8 +370,8 @@ public class DefaultTransportApiService implements TransportApiService {
         if (!tenantGateway && ownersCacheService.getOwners(device.getTenantId(), device.getId(), device).contains(gatewayCustomerId)) {
             return true;
         }
-        // Keeps devices that tenant gateways served before this check, when no Created relation was required
-        if (tenantGateway && isLastConnectedGateway(gateway, device)) {
+        // Keeps devices that tenant gateways served before this check, until the 4.4.2.1 migration turns them into Created relations
+        if (tenantGateway && isLastConnectedGateway(gateway, device) && lastConnectedGatewayFallback.isEnabled()) {
             return true;
         }
         return relationService.checkRelation(gateway.getTenantId(), gateway.getId(), device.getId(), GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON);
