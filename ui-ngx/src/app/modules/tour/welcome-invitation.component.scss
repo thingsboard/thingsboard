@@ -398,3 +398,16 @@
   .tb-invite:not(.iv-static) .rq-hero { padding-top: calc(12px + env(safe-area-inset-top)); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .rq-cursor { display: none; } .rq-chart .plot, .rq-alarm, .rq-log, .rq-tile b, .rq-ft, .rq-code { transition: none; } }
+
+.rq-slot { flex: none; align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; }
+.rq-slot .rq-send { align-self: auto; }
+.rq-mic { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: var(--tb-ink-54); }
+.rq-mic .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.rq-mic-pick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 32px; margin-left: -6px; color: var(--tb-ink-38); }
+.rq-mic-pick .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.rq-term.compact .rq-slot { align-self: center; }
+.rq-term.compact .rq-mic { width: 28px; height: 28px; }
+.rq-hfield .rq-slot { display: none; align-self: center; }
+.rq-hrow.typing .rq-slot { display: inline-flex; }
+.rq-hfield .rq-slot .rq-send { display: inline-flex; }
+@media (max-width: 479px) { .rq-mic-pick { display: none; } }

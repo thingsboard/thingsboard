@@ -15,6 +15,8 @@ import {
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { buildScene, CoverWords, SceneContext, WELCOME_CARDS } from '@modules/tour/welcome-scenes';
+import { AiDictationService } from '@core/services/ai-dictation.service';
+import { take } from 'rxjs/operators';
 
 export type TourPerson = 'before' | 'new';
 
@@ -43,6 +45,7 @@ export class WelcomeInvitationComponent implements AfterViewInit {
   private dialogRef = inject<MatDialogRef<WelcomeInvitationComponent, WelcomeInvitationResult>>(MatDialogRef);
 
   private translate = inject(TranslateService);
+  private dictation = inject(AiDictationService);
 
   readonly cards = WELCOME_CARDS;
 
@@ -56,10 +59,11 @@ export class WelcomeInvitationComponent implements AfterViewInit {
 
   private frames: HTMLElement[] = [];
 
-  private readonly context: SceneContext = {
+  private context: SceneContext = {
     t: (key, params) => this.translate.instant(key, params),
     locale: (this.translate.currentLang || 'en-US').replace('_', '-'),
-    still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    still: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    mic: false
   };
 
   private readonly coverWords: CoverWords = {
@@ -69,6 +73,14 @@ export class WelcomeInvitationComponent implements AfterViewInit {
   };
 
   ngAfterViewInit(): void {
+    this.dictation.getInfo().pipe(take(1)).subscribe(info => {
+      if (info.enabled && !this.context.mic) {
+        this.context.mic = true;
+        const k = this.step();
+        this.frames[k]?.classList.remove('on');
+        this.show(k);
+      }
+    });
     const host = this.scenesRef.nativeElement;
     for (let n = 0; n <= WELCOME_CARDS; n++) {
       const frame = document.createElement('div');

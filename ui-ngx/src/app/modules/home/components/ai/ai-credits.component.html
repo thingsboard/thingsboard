@@ -9,7 +9,7 @@
     @if (near() || over()) {
       <span class="cred-line">{{ over() ? ('ai-assistant.credits.none-left' | translate) : ('ai-assistant.credits.left' | translate: {left: leftLabel(), count: left()}) }}</span>
     }
-    <span class="cred-ring" tabindex="0" role="img" tb-popover [tbAiTip]="credTip"
+    <span class="cred-ring" tabindex="0" role="img" tb-popover [tbAiTip]="credTip" [tbAiTipTap]="true"
           [attr.aria-label]="'ai-assistant.credits.aria' | translate: {used: usedLabel(), max: maxLabel()}">
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <circle class="track" cx="10" cy="10" r="8"/>

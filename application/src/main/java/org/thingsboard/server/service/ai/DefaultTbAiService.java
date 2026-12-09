@@ -12,6 +12,11 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
+import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationEvent;
+import org.thingsboard.ai.common.dictation.DictationInfo;
+import org.thingsboard.ai.common.dictation.DictationListener;
+import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
 import org.thingsboard.server.common.data.User;
@@ -23,11 +28,14 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableException;
 import org.thingsboard.server.service.ai.transport.TbAiOperation;
+import org.thingsboard.server.service.ai.transport.TbAiHandshakeTokenProvider;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
+import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 import java.time.Duration;
@@ -47,6 +55,8 @@ class DefaultTbAiService implements TbAiService {
     private final Optional<TbAiTokenProvider> tokenProvider;
     private final TbAiSettings aiSettings;
     private final TbAiOperations operations;
+    private final TbAiDictationClient dictationClient;
+    private final ProjectInfo projectInfo;
 
     @Override
     public JsonNode process(TbAiCall<TbAiResponse> call, SecurityUser user, boolean checkCredits) {
@@ -111,6 +121,52 @@ class DefaultTbAiService implements TbAiService {
         } catch (Exception e) {
             log.warn("[{}][{}] Couldn't get AI API usage info", user.getTenantId(), user.getId(), e);
             return new ApiUsageInfo(Map.of(), 0);
+        }
+    }
+
+    @Override
+    public DictationInfo getDictationInfo(SecurityUser user) {
+        if (!isEnabled() || tokenProvider.isEmpty()) {
+            return DictationInfo.disabled();
+        }
+        try {
+            DictationInfo info = JacksonUtil.IGNORE_UNKNOWN_PROPERTIES_AND_ENUMS_JSON_MAPPER.treeToValue(
+                    process(provider -> operations.execute(new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY), user, provider), user, false),
+                    DictationInfo.class);
+            return info != null ? info : DictationInfo.disabled();
+        } catch (Exception e) {
+            log.debug("[{}][{}] Dictation is not available: {}", user.getTenantId(), user.getId(), e.getMessage());
+            return DictationInfo.disabled();
+        }
+    }
+
+    @Override
+    public Mono<DictationConnection> openDictation(SecurityUser user, String acceptLanguage, DictationListener listener) {
+        checkEnabled();
+        checkApiUsage(user);
+        TbAiClient.TokenProvider handshake = new TbAiHandshakeTokenProvider(createCheckedTokenProvider(user), null,
+                projectInfo.getProjectVersion(), acceptLanguage);
+        return dictationClient.connect(handshake, new DictationListener() {
+            @Override
+            public void onText(String text) {
+                if (dictationEvent(text) instanceof DictationEvent.Ended ended) {
+                    reportCreditsUsed(user, (int) ended.credits());
+                }
+                listener.onText(text);
+            }
+
+            @Override
+            public void onClose(int code, String reason) {
+                listener.onClose(code, reason);
+            }
+        });
+    }
+
+    private static DictationEvent dictationEvent(String text) {
+        try {
+            return JacksonUtil.fromString(text, DictationEvent.class);
+        } catch (RuntimeException e) {
+            return null;
         }
     }
 
