@@ -17227,6 +17227,7 @@
                     "position-conversion-function": "Position conversion function, should return x,y coordinates as double from 0 to 1 each",
                     "clustering": {
                         "use-map-markers-clustering": "Use map markers clustering",
+                        "use-map-markers-clustering-hint": "Recommended for maps with about 1,000 markers or more. Clustering groups nearby markers so the map stays responsive. The load optimization options below, lazy load and chunked load, only work when clustering is on.",
                         "zoom-on-cluster-click": "Zoom when clicking on a cluster",
                         "max-zoom": "The maximum zoom level when a marker can be part of a cluster (0 - 18)",
                         "max-radius": "Maximum radius that a cluster will cover",
