@@ -10763,7 +10763,6 @@
         "whats-new-installed-note": "the version installed in your tenant",
         "latest": "Latest",
         "no-changelog-for-version": "No changelog provided for this version.",
-        "full-version-history": "Full version history in IoT Hub",
         "created-by": "Created by {{name}}",
         "install-confirm": "Install {{name}} v{{version}}?",
         "install-confirm-title": "Install '{{name}}'?",

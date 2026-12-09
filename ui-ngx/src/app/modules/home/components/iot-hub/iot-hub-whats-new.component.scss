@@ -64,22 +64,6 @@ $divider-color: rgba(0, 0, 0, 0.08);
   margin: 4px 0 0 -12px;
 }
 
-.tb-whats-new-history-link {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  line-height: 20px;
-  text-decoration: none;
-
-  .mat-icon {
-    width: 16px;
-    height: 16px;
-    font-size: 16px;
-  }
-}
-
 // list
 .tb-whats-new-heading {
   margin: 0;
@@ -181,10 +165,6 @@ $divider-color: rgba(0, 0, 0, 0.08);
 .tb-whats-new-sections {
   display: flex;
   flex-direction: column;
-
-  > .tb-whats-new-history-link {
-    margin-top: 20px;
-  }
 }
 
 .tb-whats-new-section-heading,

@@ -86,8 +86,6 @@ export interface MpItemVersionView {
   creatorId: string;
   name: string;
   type: ItemType;
-  // Its listing's slug: the item's page on the IoT Hub site
-  listingSlug?: string;
   peOnly: boolean;
   tags: string[];
   creatorDisplayName: string;

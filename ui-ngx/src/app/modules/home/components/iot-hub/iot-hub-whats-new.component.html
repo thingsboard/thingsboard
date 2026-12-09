@@ -45,7 +45,6 @@
               </li>
             }
           </ul>
-          <ng-container *ngTemplateOutlet="historyLink"></ng-container>
         </div>
       }
       @case ('sections') {
@@ -62,7 +61,6 @@
               <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }"></ng-container>
             </div>
           }
-          <ng-container *ngTemplateOutlet="historyLink"></ng-container>
         </div>
       }
     }
@@ -82,14 +80,5 @@
     }
   } @else {
     <span class="tb-whats-new-empty">{{ 'iot-hub.no-changelog-for-version' | translate }}</span>
-  }
-</ng-template>
-
-<ng-template #historyLink>
-  @if (historyUrl) {
-    <a class="tb-whats-new-history-link" [href]="historyUrl" target="_blank" rel="noopener">
-      {{ 'iot-hub.full-version-history' | translate }}
-      <mat-icon>open_in_new</mat-icon>
-    </a>
   }
 </ng-template>

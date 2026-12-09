@@ -4,7 +4,6 @@ import { Component, Input, OnChanges } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
-import { typeSegment } from '@home/pages/iot-hub/iot-hub-deep-link.utils';
 import { MpItemChangelogEntry, MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { compareVersions } from '@home/components/iot-hub/iot-hub-utils';
 
@@ -60,13 +59,6 @@ export class TbIotHubWhatsNewComponent implements OnChanges {
         : [])),
       map(entries => entries.map(e => ({ ...e, expanded: false })))
     );
-  }
-
-  get historyUrl(): string | null {
-    const category = this.item ? typeSegment(this.item.type) : undefined;
-    return category && this.item?.listingSlug
-      ? `https://thingsboard.io/iot-hub/${category}/${this.item.listingSlug}/#iot-hub-version-history`
-      : null;
   }
 
   // Longer changes fold under Show more: past about six lines in the list, three in the confirm dialog.
