@@ -379,7 +379,7 @@ public class NotificationController extends BaseController {
                         case PROFESSIONAL_UPGRADE -> "Add to license";
                         default -> "Add to plan";
                     };
-                    actionLink = "/license";
+                    actionLink = "/license?addon=" + addonType.name();
                 }
                 NotificationInfo info = AddonAccessRequestNotificationInfo.builder()
                         .addonType(addonType)
