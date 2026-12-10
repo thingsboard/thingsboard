@@ -8869,7 +8869,7 @@
     "login-here": "Logg inn her",
     "to-increase-limit": "for å øke grensen.",
     "increase-limit-request-sent-title": "Vi har sendt en automatisk forespørsel til systemadministratoren din om å øke grensen",
-    "increase-limit-request-sent-text": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene. Du må kanskje oppdatere denne siden for å se endringene."
+    "increase-limit-request-sent-text": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene."
   },
   "entity-group": {
     "entity-group": "Entitetsgruppe",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Oppgrader plan",
     "learn-more": "Les mer",
     "feature-request-sent-title": "Vi har sendt en automatisk forespørsel til systemadministratoren din om å aktivere {{addonName}}",
-    "feature-request-sent-text": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene. Du må kanskje oppdatere denne siden for å se endringene.",
+    "feature-request-sent-text": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene.",
     "request-trendz-title": "Gjør IoT-datasett om til innsikt og forenkle beslutningsprosessen med {{name}}",
     "request-trendz-text": "Lås opp kraftig IoT-analyse uten koding i et samlet, AI-drevet arbeidsområde som lar deg utforske telemetri, bygge logikk, oppdage avvik, lage prediksjoner og gjøre rådata om til tydelig, handlingsrettet innsikt",
     "request-trendz-action-text": "{{name}} er tilgjengelig som et tillegg. Kontakt systemadministratoren din for å aktivere det.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Aktive avviksdeteksjonsmodeller",
     "calculated-fields": "Beregnede felt",
     "calculated-fields-description": "Egendefinert forretningslogikk og beregninger",
-    "contact-admin-message": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene. Du må kanskje oppdatere denne siden for å se endringene.",
+    "contact-admin-message": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene.",
     "contact-admin-title": "Vi varslet systemadministratoren din om denne feilen",
     "contact-sys-admin": "Kontakt systemadministrator",
     "disabled": "Deaktivert",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "Årsaken er et konfigurasjons- eller tilkoblingsproblem mellom plattformen og Analytics-serverne. Rapporter dette problemet til systemadministratoren din.",
     "service-unavailable-report-issue": "Rapporter problem",
     "service-unavailable-request-sent-title": "Vi har sendt en automatisk forespørsel til systemadministratoren din om dette problemet",
-    "service-unavailable-request-sent-message": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene. Du må kanskje oppdatere denne siden for å se endringene.",
+    "service-unavailable-request-sent-message": "Gi dem litt tid til å vurdere forespørselen og oppdatere innstillingene.",
     "sync": {
       "sync-completed": "Synkronisering fullført",
       "sync-disabled": "Synkronisering er deaktivert av Trendz-konfigurasjonen",

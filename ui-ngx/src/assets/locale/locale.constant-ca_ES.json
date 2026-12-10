@@ -8869,7 +8869,7 @@
         "login-here": "Inicieu la sessió aquí",
         "to-increase-limit": "per augmentar el límit.",
         "increase-limit-request-sent-title": "Hem enviat una sol·licitud automàtica a l'administrador del sistema per augmentar el límit",
-        "increase-limit-request-sent-text": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració. És possible que hàgiu d'actualitzar aquesta pàgina per veure els canvis."
+        "increase-limit-request-sent-text": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració."
     },
     "entity-group": {
         "entity-group": "Grup d'entitats",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Millora el pla",
         "learn-more": "Més informació",
         "feature-request-sent-title": "Hem enviat una sol·licitud automàtica a l'administrador del sistema per activar {{addonName}}",
-        "feature-request-sent-text": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració. És possible que hàgiu d'actualitzar aquesta pàgina per veure els canvis.",
+        "feature-request-sent-text": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració.",
         "request-trendz-title": "Convertiu el conjunt de dades IoT en coneixement útil i simplifiqueu el procés de presa de decisions amb {{name}}",
         "request-trendz-text": "Desbloquegeu una potent analítica IoT sense codi amb un espai de treball unificat basat en IA que us permet explorar la telemetria, crear lògica, detectar anomalies, generar prediccions i convertir les dades en brut en coneixements clars i aplicables",
         "request-trendz-action-text": "{{name}} està disponible com a complement. Contacteu amb l'administrador del sistema per activar-lo.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Models actius de detecció d'anomalies",
         "calculated-fields": "Camps calculats",
         "calculated-fields-description": "Lògica de negoci i càlculs personalitzats",
-        "contact-admin-message": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració. És possible que hàgiu d'actualitzar aquesta pàgina per veure els canvis.",
+        "contact-admin-message": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració.",
         "contact-admin-title": "Hem avisat l'administrador del sistema d'aquest error",
         "contact-sys-admin": "Contacta amb l'administrador del sistema",
         "disabled": "Desactivat",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "La causa és un problema de configuració o de connectivitat entre la plataforma i els servidors d'analítica. Informeu d'aquest problema a l'administrador del sistema.",
         "service-unavailable-report-issue": "Informa del problema",
         "service-unavailable-request-sent-title": "Hem enviat una sol·licitud automàtica a l'administrador del sistema sobre aquest problema",
-        "service-unavailable-request-sent-message": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració. És possible que hàgiu d'actualitzar aquesta pàgina per veure els canvis.",
+        "service-unavailable-request-sent-message": "Doneu-li una mica de temps perquè revisi la sol·licitud i actualitzi la configuració.",
         "sync": {
             "sync-completed": "La sincronització s'ha completat correctament",
             "sync-disabled": "La sincronització està desactivada per la configuració de Trendz",

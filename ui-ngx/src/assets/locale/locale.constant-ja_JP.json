@@ -8869,7 +8869,7 @@
     "login-here": "ここでログイン",
     "to-increase-limit": "して上限を引き上げてください。",
     "increase-limit-request-sent-title": "上限を引き上げるための自動リクエストをシステム管理者に送信しました",
-    "increase-limit-request-sent-text": "リクエストの確認と設定更新まで少し時間がかかる場合があります。変更を確認するには、このページを更新する必要がある場合があります。"
+    "increase-limit-request-sent-text": "リクエストの確認と設定更新まで少し時間がかかる場合があります。"
   },
   "entity-group": {
     "entity-group": "エンティティグループ",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "プランをアップグレード",
     "learn-more": "詳細を見る",
     "feature-request-sent-title": "{{addonName}}を有効にするための自動リクエストをシステム管理者に送信しました",
-    "feature-request-sent-text": "システム管理者がリクエストを確認して設定を更新するまで、しばらくお待ちください。変更を反映するには、このページの更新が必要な場合があります。",
+    "feature-request-sent-text": "システム管理者がリクエストを確認して設定を更新するまで、しばらくお待ちください。",
     "request-trendz-title": "{{name}}でIoTデータセットをインサイトに変換し、意思決定プロセスを簡素化",
     "request-trendz-text": "AI駆動の統合ワークスペースで、強力なノーコードIoT分析を活用できます。テレメトリの探索、ロジックの構築、異常の検出、予測の生成を行い、生データを明確で実用的なインサイトに変換します",
     "request-trendz-action-text": "{{name}}はアドオンとして利用できます。有効にするには、システム管理者にお問い合わせください。",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "有効な異常検知モデル",
     "calculated-fields": "計算フィールド",
     "calculated-fields-description": "カスタムビジネスロジックと計算",
-    "contact-admin-message": "リクエストの確認と設定更新まで少し時間がかかる場合があります。変更を確認するには、このページを更新する必要がある場合があります。",
+    "contact-admin-message": "リクエストの確認と設定更新まで少し時間がかかる場合があります。",
     "contact-admin-title": "このエラーについてシステム管理者に通知しました",
     "contact-sys-admin": "システム管理者に連絡",
     "disabled": "無効",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "原因は、プラットフォームと Analytics サーバー間の設定または接続の問題です。この問題をシステム管理者に報告してください。",
     "service-unavailable-report-issue": "問題を報告",
     "service-unavailable-request-sent-title": "この問題についての自動リクエストをシステム管理者に送信しました",
-    "service-unavailable-request-sent-message": "リクエストの確認と設定更新まで少し時間がかかる場合があります。変更を確認するには、このページを更新する必要がある場合があります。",
+    "service-unavailable-request-sent-message": "リクエストの確認と設定更新まで少し時間がかかる場合があります。",
     "sync": {
       "sync-completed": "同期が正常に完了しました",
       "sync-disabled": "Trendz 設定により同期が無効になっています",

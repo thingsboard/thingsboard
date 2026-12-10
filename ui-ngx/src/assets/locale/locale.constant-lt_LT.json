@@ -8869,7 +8869,7 @@
     "login-here": "Prisijunkite čia",
     "to-increase-limit": "ir padidinkite limitą.",
     "increase-limit-request-sent-title": "Išsiuntėme jūsų sistemos administratoriui automatinę užklausą padidinti limitą",
-    "increase-limit-request-sent-text": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus. Kad pamatytumėte pakeitimus, gali tekti atnaujinti šį puslapį."
+    "increase-limit-request-sent-text": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus."
   },
   "entity-group": {
     "entity-group": "Subjektų grupė",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Pereiti į aukštesnį planą",
     "learn-more": "Sužinoti daugiau",
     "feature-request-sent-title": "Išsiuntėme automatinę užklausą jūsų sistemos administratoriui įjungti priedą „{{addonName}}“",
-    "feature-request-sent-text": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus. Kad pamatytumėte pakeitimus, gali tekti atnaujinti šį puslapį.",
+    "feature-request-sent-text": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus.",
     "request-trendz-title": "Paverskite IoT duomenų rinkinį įžvalgomis ir supaprastinkite sprendimų priėmimą su {{name}}",
     "request-trendz-text": "Atraskite galingą IoT analitiką be programavimo vienoje DI valdomoje darbo erdvėje, kurioje galite tyrinėti telemetriją, kurti logiką, aptikti anomalijas, generuoti prognozes ir paversti neapdorotus duomenis aiškiomis, praktiškai pritaikomomis įžvalgomis",
     "request-trendz-action-text": "{{name}} galima įsigyti kaip priedą. Susisiekite su savo sistemos administratoriumi, kad jį įjungtų.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Aktyvūs anomalijų aptikimo modeliai",
     "calculated-fields": "Apskaičiuotieji laukai",
     "calculated-fields-description": "Pasirinktinė verslo logika ir skaičiavimai",
-    "contact-admin-message": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus. Kad pamatytumėte pakeitimus, gali tekti atnaujinti šį puslapį.",
+    "contact-admin-message": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus.",
     "contact-admin-title": "Apie šią klaidą pranešėme jūsų sistemos administratoriui",
     "contact-sys-admin": "Susisiekti su sistemos administratoriumi",
     "disabled": "Išjungta",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "Priežastis – konfigūracijos arba ryšio problema tarp platformos ir analitikos serverių. Praneškite apie šią problemą sistemos administratoriui.",
     "service-unavailable-report-issue": "Pranešti apie problemą",
     "service-unavailable-request-sent-title": "Išsiuntėme automatinę užklausą dėl šios problemos jūsų sistemos administratoriui",
-    "service-unavailable-request-sent-message": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus. Kad pamatytumėte pakeitimus, gali tekti atnaujinti šį puslapį.",
+    "service-unavailable-request-sent-message": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus.",
     "sync": {
       "sync-completed": "Sinchronizavimas sėkmingai baigtas",
       "sync-disabled": "Sinchronizavimas išjungtas Trendz konfigūracijoje",

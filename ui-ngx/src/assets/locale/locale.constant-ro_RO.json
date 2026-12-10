@@ -8869,7 +8869,7 @@
         "login-here": "Conectați-vă aici",
         "to-increase-limit": "pentru a mări limita.",
         "increase-limit-request-sent-title": "Am trimis o solicitare automată administratorului de sistem pentru a mări limita",
-        "increase-limit-request-sent-text": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările. Este posibil să fie nevoie să reîmprospătați această pagină pentru a vedea modificările."
+        "increase-limit-request-sent-text": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările."
     },
     "entity-group": {
         "entity-group": "Grup de entități",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Treci la un plan superior",
         "learn-more": "Află mai multe",
         "feature-request-sent-title": "Am trimis o solicitare automată administratorului de sistem pentru a activa {{addonName}}",
-        "feature-request-sent-text": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările. Este posibil să fie nevoie să reîmprospătați această pagină pentru a vedea modificările.",
+        "feature-request-sent-text": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările.",
         "request-trendz-title": "Transformați setul de date IoT în informații utile și simplificați procesul decizional cu {{name}}",
         "request-trendz-text": "Deblocați analize IoT puternice, fără cod, cu un spațiu de lucru unificat bazat pe IA, care vă permite să explorați telemetria, să construiți logică, să detectați anomalii, să generați predicții și să transformați datele brute în informații clare și aplicabile",
         "request-trendz-action-text": "{{name}} este disponibil ca supliment. Contactați administratorul de sistem pentru a-l activa.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Modele active de detectare a anomaliilor",
         "calculated-fields": "Câmpuri calculate",
         "calculated-fields-description": "Logică de business și calcule personalizate",
-        "contact-admin-message": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările. Este posibil să fie nevoie să reîmprospătați această pagină pentru a vedea modificările.",
+        "contact-admin-message": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările.",
         "contact-admin-title": "Am anunțat administratorul de sistem despre această eroare",
         "contact-sys-admin": "Contactează administratorul de sistem",
         "disabled": "Dezactivat",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "Cauza este o problemă de configurare sau de conectivitate între platformă și serverele de analiză. Vă rugăm să raportați această problemă administratorului de sistem.",
         "service-unavailable-report-issue": "Raportează problema",
         "service-unavailable-request-sent-title": "Am trimis o solicitare automată administratorului de sistem cu privire la această problemă",
-        "service-unavailable-request-sent-message": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările. Este posibil să fie nevoie să reîmprospătați această pagină pentru a vedea modificările.",
+        "service-unavailable-request-sent-message": "Acordați-i puțin timp pentru a examina solicitarea și a actualiza setările.",
         "sync": {
             "sync-completed": "Sincronizare finalizată cu succes",
             "sync-disabled": "Sincronizarea este dezactivată de configurația Trendz",

@@ -8869,7 +8869,7 @@
     "login-here": "Hier anmelden",
     "to-increase-limit": "um das Limit zu erhöhen.",
     "increase-limit-request-sent-title": "Wir haben eine automatische Anfrage an Ihren Systemadministrator gesendet, um das Limit zu erhöhen",
-    "increase-limit-request-sent-text": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren. Möglicherweise müssen Sie diese Seite aktualisieren, um die Änderungen zu sehen."
+    "increase-limit-request-sent-text": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren."
   },
   "entity-group": {
     "entity-group": "Entitätsgruppe",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Tarif upgraden",
     "learn-more": "Mehr erfahren",
     "feature-request-sent-title": "Wir haben eine automatische Anfrage an Ihren Systemadministrator gesendet, um {{addonName}} zu aktivieren",
-    "feature-request-sent-text": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren. Möglicherweise müssen Sie diese Seite aktualisieren, um die Änderungen zu sehen.",
+    "feature-request-sent-text": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren.",
     "request-trendz-title": "Wandeln Sie IoT-Datensätze mit {{name}} in Erkenntnisse um und vereinfachen Sie die Entscheidungsfindung",
     "request-trendz-text": "Nutzen Sie leistungsstarke No-Code-IoT-Analytik in einem einheitlichen KI-gestützten Arbeitsbereich, in dem Sie Telemetrie erkunden, Logik erstellen, Anomalien erkennen, Prognosen generieren und Rohdaten in klare, umsetzbare Erkenntnisse verwandeln",
     "request-trendz-action-text": "{{name}} ist als Add-on verfügbar. Wenden Sie sich an Ihren Systemadministrator, um es zu aktivieren.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Aktive Anomalieerkennungsmodelle",
     "calculated-fields": "Berechnete Felder",
     "calculated-fields-description": "Benutzerdefinierte Geschäftslogik und Berechnungen",
-    "contact-admin-message": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren. Möglicherweise müssen Sie diese Seite aktualisieren, um die Änderungen zu sehen.",
+    "contact-admin-message": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren.",
     "contact-admin-title": "Wir haben Ihren Systemadministrator über diesen Fehler informiert",
     "contact-sys-admin": "Systemadministrator kontaktieren",
     "disabled": "Deaktiviert",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "Die Ursache ist ein Konfigurations- oder Verbindungsproblem zwischen der Plattform und den Analytics-Servern. Bitte melden Sie dieses Problem Ihrem Systemadministrator.",
     "service-unavailable-report-issue": "Problem melden",
     "service-unavailable-request-sent-title": "Wir haben eine automatische Anfrage an Ihren Systemadministrator zu diesem Problem gesendet",
-    "service-unavailable-request-sent-message": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren. Möglicherweise müssen Sie diese Seite aktualisieren, um die Änderungen zu sehen.",
+    "service-unavailable-request-sent-message": "Bitte geben Sie ihm etwas Zeit, die Anfrage zu prüfen und die Einstellungen zu aktualisieren.",
     "sync": {
       "sync-completed": "Synchronisierung erfolgreich abgeschlossen",
       "sync-disabled": "Synchronisierung ist durch die Trendz-Konfiguration deaktiviert",

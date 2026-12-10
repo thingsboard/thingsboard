@@ -8869,7 +8869,7 @@
         "login-here": "Zaloguj się tutaj",
         "to-increase-limit": "aby zwiększyć limit.",
         "increase-limit-request-sent-title": "Wysłaliśmy do administratora systemu automatyczną prośbę o zwiększenie limitu",
-        "increase-limit-request-sent-text": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień. Aby zobaczyć zmiany, może być konieczne odświeżenie tej strony."
+        "increase-limit-request-sent-text": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień."
     },
     "entity-group": {
         "entity-group": "Grupa obiektów",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Uaktualnij plan",
         "learn-more": "Dowiedz się więcej",
         "feature-request-sent-title": "Wysłaliśmy do administratora systemu automatyczną prośbę o włączenie dodatku {{addonName}}",
-        "feature-request-sent-text": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień. Aby zobaczyć zmiany, może być konieczne odświeżenie tej strony.",
+        "feature-request-sent-text": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień.",
         "request-trendz-title": "Przekształcaj dane IoT w cenne wnioski i upraszczaj proces podejmowania decyzji dzięki aplikacji {{name}}",
         "request-trendz-text": "Odblokuj zaawansowaną analitykę IoT bez kodowania w ujednoliconym obszarze roboczym opartym na AI, który pozwala Ci eksplorować telemetrię, budować logikę, wykrywać anomalie, generować prognozy i przekształcać surowe dane w zrozumiałe, praktyczne wnioski",
         "request-trendz-action-text": "Aplikacja {{name}} jest dostępna jako dodatek. Skontaktuj się z administratorem systemu, aby ją włączyć.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Aktywne modele wykrywania anomalii",
         "calculated-fields": "Pola obliczeniowe",
         "calculated-fields-description": "Niestandardowa logika biznesowa i obliczenia",
-        "contact-admin-message": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień. Aby zobaczyć zmiany, może być konieczne odświeżenie tej strony.",
+        "contact-admin-message": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień.",
         "contact-admin-title": "Powiadomiliśmy administratora systemu o tym błędzie",
         "contact-sys-admin": "Skontaktuj się z administratorem systemu",
         "disabled": "Wyłączony",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "Przyczyną jest problem z konfiguracją lub łącznością między platformą a serwerami analitycznymi. Zgłoś ten problem administratorowi systemu.",
         "service-unavailable-report-issue": "Zgłoś problem",
         "service-unavailable-request-sent-title": "Wysłano automatyczne zgłoszenie dotyczące tego problemu do Twojego administratora systemu",
-        "service-unavailable-request-sent-message": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień. Aby zobaczyć zmiany, może być konieczne odświeżenie tej strony.",
+        "service-unavailable-request-sent-message": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień.",
         "sync": {
             "sync-completed": "Synchronizacja zakończona pomyślnie",
             "sync-disabled": "Synchronizacja jest wyłączona w konfiguracji Trendz",

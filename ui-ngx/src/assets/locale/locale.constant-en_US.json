@@ -8513,7 +8513,7 @@
         "login-here": "Log in here",
         "to-increase-limit": "to increase the limit.",
         "increase-limit-request-sent-title": "We have sent an automated request to your System Administrator to increase the limit",
-        "increase-limit-request-sent-text": "Please allow some time for them to review the request and update the settings. You may need to refresh this page to see the changes."
+        "increase-limit-request-sent-text": "Please allow some time for them to review the request and update the settings."
     },
     "entity-group": {
         "entity-group": "Entity group",
@@ -18784,7 +18784,7 @@
         "upgrade-plan": "Upgrade plan",
         "learn-more": "Learn more",
         "feature-request-sent-title": "We have sent an automated request to your System Administrator to enable {{addonName}}",
-        "feature-request-sent-text": "Please allow some time for them to review the request and update the settings. You may need to refresh this page to see the changes.",
+        "feature-request-sent-text": "Please allow some time for them to review the request and update the settings.",
         "request-trendz-title": "Convert IoT dataset into insights and simplify decision-making process with {{name}}",
         "request-trendz-text": "Unlock powerful no-code IoT analytics with a unified AI-driven workspace that lets you explore telemetry, build logic, detect anomalies, generate predictions, and turn raw data into clear, actionable insights",
         "trendz-required-title": "{{name}} required",
@@ -18936,7 +18936,7 @@
         "anomaly-detection-description": "Active anomaly detection models",
         "calculated-fields": "Calculation fields",
         "calculated-fields-description": "Custom business logic and calculations",
-        "contact-admin-message": "Please allow some time for them to review the request and update the settings. You may need to refresh this page to see the changes.",
+        "contact-admin-message": "Please allow some time for them to review the request and update the settings.",
         "contact-admin-title": "We alerted your System Administrator about this error",
         "contact-sys-admin": "Contact System Administrator",
         "disabled": "Disabled",
@@ -18968,7 +18968,7 @@
         "service-unavailable-incident-reported": "The cause is a configuration or connectivity problem between the Platform and the Analytics servers. Please report this issue to your System Administrator.",
         "service-unavailable-report-issue": "Report issue",
         "service-unavailable-request-sent-title": "We have sent an automated request to your System Administrator about this issue",
-        "service-unavailable-request-sent-message": "Please allow some time for them to review the request and update the settings. You may need to refresh this page to see the changes.",
+        "service-unavailable-request-sent-message": "Please allow some time for them to review the request and update the settings.",
         "sync": {
             "sync-completed": "Synchronization completed successfully",
             "sync-disabled": "Synchronization is disabled by Trendz configuration",

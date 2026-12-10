@@ -8869,7 +8869,7 @@
         "login-here": "Hier inloggen",
         "to-increase-limit": "om de limiet te verhogen.",
         "increase-limit-request-sent-title": "We hebben een automatisch verzoek naar je systeembeheerder gestuurd om de limiet te verhogen",
-        "increase-limit-request-sent-text": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken. Mogelijk moet je deze pagina vernieuwen om de wijzigingen te zien."
+        "increase-limit-request-sent-text": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken."
     },
     "entity-group": {
         "entity-group": "Entiteitengroep",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Plan upgraden",
         "learn-more": "Meer informatie",
         "feature-request-sent-title": "We hebben een automatisch verzoek naar je systeembeheerder gestuurd om {{addonName}} in te schakelen",
-        "feature-request-sent-text": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken. Mogelijk moet je deze pagina vernieuwen om de wijzigingen te zien.",
+        "feature-request-sent-text": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken.",
         "request-trendz-title": "Zet IoT-datasets om in inzichten en vereenvoudig het besluitvormingsproces met {{name}}",
         "request-trendz-text": "Ontgrendel krachtige no-code IoT-analyses met een uniforme, AI-gestuurde werkruimte waarin je telemetrie verkent, logica bouwt, afwijkingen detecteert, voorspellingen genereert en ruwe data omzet in heldere, bruikbare inzichten",
         "request-trendz-action-text": "{{name}} is beschikbaar als add-on. Neem contact op met je systeembeheerder om het in te schakelen.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Actieve anomaliedetectiemodellen",
         "calculated-fields": "Berekende velden",
         "calculated-fields-description": "Aangepaste bedrijfslogica en berekeningen",
-        "contact-admin-message": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken. Mogelijk moet je deze pagina vernieuwen om de wijzigingen te zien.",
+        "contact-admin-message": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken.",
         "contact-admin-title": "We hebben je systeembeheerder op de hoogte gebracht van deze fout",
         "contact-sys-admin": "Systeembeheerder contacteren",
         "disabled": "Uitgeschakeld",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "De oorzaak is een configuratie- of connectiviteitsprobleem tussen het platform en de Analytics-servers. Meld dit probleem bij je systeembeheerder.",
         "service-unavailable-report-issue": "Probleem melden",
         "service-unavailable-request-sent-title": "We hebben een automatisch verzoek naar je systeembeheerder gestuurd over dit probleem",
-        "service-unavailable-request-sent-message": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken. Mogelijk moet je deze pagina vernieuwen om de wijzigingen te zien.",
+        "service-unavailable-request-sent-message": "Geef hen de tijd om het verzoek te beoordelen en de instellingen bij te werken.",
         "sync": {
             "sync-completed": "Synchronisatie succesvol voltooid",
             "sync-disabled": "Synchronisatie is uitgeschakeld door de Trendz-configuratie",

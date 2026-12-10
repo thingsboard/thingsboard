@@ -8869,7 +8869,7 @@
     "login-here": "Faça login aqui",
     "to-increase-limit": "para aumentar o limite.",
     "increase-limit-request-sent-title": "Enviamos uma solicitação automática ao Administrador do sistema para aumentar o limite",
-    "increase-limit-request-sent-text": "Aguarde enquanto a solicitação é revisada e as configurações são atualizadas. Pode ser necessário atualizar esta página para ver as alterações."
+    "increase-limit-request-sent-text": "Aguarde enquanto a solicitação é revisada e as configurações são atualizadas."
   },
   "entity-group": {
     "entity-group": "Grupo de entidades",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Fazer upgrade do plano",
     "learn-more": "Saiba mais",
     "feature-request-sent-title": "Enviamos uma solicitação automática ao administrador do sistema para habilitar {{addonName}}",
-    "feature-request-sent-text": "Aguarde um pouco enquanto a solicitação é analisada e as configurações são atualizadas. Talvez seja necessário atualizar esta página para ver as alterações.",
+    "feature-request-sent-text": "Aguarde um pouco enquanto a solicitação é analisada e as configurações são atualizadas.",
     "request-trendz-title": "Transforme conjuntos de dados de IoT em insights e simplifique o processo de tomada de decisão com {{name}}",
     "request-trendz-text": "Desbloqueie análises de IoT avançadas sem código com um espaço de trabalho unificado e orientado por IA que permite explorar a telemetria, criar lógica, detectar anomalias, gerar previsões e transformar dados brutos em insights claros e acionáveis",
     "request-trendz-action-text": "{{name}} está disponível como complemento. Entre em contato com o administrador do sistema para habilitá-lo.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Modelos de detecção ativa de anomalias",
     "calculated-fields": "Campos de cálculo",
     "calculated-fields-description": "Lógica de negócios e cálculos personalizados",
-    "contact-admin-message": "Aguarde algum tempo para que a solicitação seja analisada e as configurações sejam atualizadas. Pode ser necessário atualizar esta página para ver as alterações.",
+    "contact-admin-message": "Aguarde algum tempo para que a solicitação seja analisada e as configurações sejam atualizadas.",
     "contact-admin-title": "Seu Administrador do Sistema foi alertado sobre este erro",
     "contact-sys-admin": "Contatar o Administrador do Sistema",
     "disabled": "Desabilitado",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "A causa é um problema de configuração ou conectividade entre a Plataforma e os servidores de Analytics. Informe este problema ao seu Administrador do Sistema.",
     "service-unavailable-report-issue": "Reportar problema",
     "service-unavailable-request-sent-title": "Enviamos uma solicitação automatizada ao seu Administrador do Sistema sobre este problema",
-    "service-unavailable-request-sent-message": "Aguarde algum tempo para que a solicitação seja analisada e as configurações sejam atualizadas. Pode ser necessário atualizar esta página para ver as alterações.",
+    "service-unavailable-request-sent-message": "Aguarde algum tempo para que a solicitação seja analisada e as configurações sejam atualizadas.",
     "sync": {
       "sync-completed": "Sincronização concluída com sucesso",
       "sync-disabled": "A sincronização está desativada pela configuração do Trendz",

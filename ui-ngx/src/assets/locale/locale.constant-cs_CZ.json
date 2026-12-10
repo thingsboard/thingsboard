@@ -8869,7 +8869,7 @@
         "login-here": "Přihlaste se zde",
         "to-increase-limit": "pro zvýšení limitu.",
         "increase-limit-request-sent-title": "Odeslali jsme vašemu systémovému administrátorovi automatický požadavek na zvýšení limitu",
-        "increase-limit-request-sent-text": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení. Pro zobrazení změn může být nutné tuto stránku obnovit."
+        "increase-limit-request-sent-text": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení."
     },
     "entity-group": {
         "entity-group": "Skupina entit",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Upgradovat tarif",
         "learn-more": "Další informace",
         "feature-request-sent-title": "Vašemu systémovému administrátorovi jsme odeslali automatický požadavek na povolení {{addonName}}",
-        "feature-request-sent-text": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení. Pro zobrazení změn může být nutné tuto stránku obnovit.",
+        "feature-request-sent-text": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení.",
         "request-trendz-title": "Převeďte datovou sadu IoT na poznatky a zjednodušte rozhodovací proces pomocí {{name}}",
         "request-trendz-text": "Odemkněte výkonnou analytiku IoT bez psaní kódu v jednotném pracovním prostoru s podporou AI, kde můžete zkoumat telemetrii, vytvářet logiku, detekovat anomálie, generovat predikce a měnit nezpracovaná data na jasné a využitelné poznatky",
         "request-trendz-action-text": "{{name}} je k dispozici jako doplněk. Pro jeho povolení se obraťte na svého systémového administrátora.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Aktivní modely detekce anomálií",
         "calculated-fields": "Vypočítaná pole",
         "calculated-fields-description": "Vlastní obchodní logika a výpočty",
-        "contact-admin-message": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení. Pro zobrazení změn může být nutné tuto stránku obnovit.",
+        "contact-admin-message": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení.",
         "contact-admin-title": "Na tuto chybu jsme upozornili vašeho systémového administrátora",
         "contact-sys-admin": "Kontaktovat systémového administrátora",
         "disabled": "Zakázáno",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "Příčinou je problém s konfigurací nebo konektivitou mezi platformou a analytickými servery. Nahlaste prosím tento problém svému systémovému administrátorovi.",
         "service-unavailable-report-issue": "Nahlásit problém",
         "service-unavailable-request-sent-title": "Vašemu systémovému administrátorovi jsme o tomto problému odeslali automatický požadavek",
-        "service-unavailable-request-sent-message": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení. Pro zobrazení změn může být nutné tuto stránku obnovit.",
+        "service-unavailable-request-sent-message": "Dejte mu prosím nějaký čas na posouzení požadavku a aktualizaci nastavení.",
         "sync": {
             "sync-completed": "Synchronizace byla úspěšně dokončena",
             "sync-disabled": "Synchronizace je zakázána konfigurací Trendz",

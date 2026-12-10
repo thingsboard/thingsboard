@@ -8861,7 +8861,7 @@
         "login-here": "여기에 로그인",
         "to-increase-limit": "하여 한도를 늘리세요.",
         "increase-limit-request-sent-title": "시스템 관리자에게 한도 증가를 요청하는 자동 요청을 보냈습니다",
-        "increase-limit-request-sent-text": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요. 변경 사항을 보려면 이 페이지를 새로고침해야 할 수 있습니다."
+        "increase-limit-request-sent-text": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요."
     },
     "entity-group": {
         "entity-group": "엔티티 그룹",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "플랜 업그레이드",
         "learn-more": "자세한 정보",
         "feature-request-sent-title": "{{addonName}}을(를) 활성화하도록 시스템 관리자에게 자동 요청을 보냈습니다",
-        "feature-request-sent-text": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요. 변경 사항을 보려면 이 페이지를 새로고침해야 할 수 있습니다.",
+        "feature-request-sent-text": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요.",
         "request-trendz-title": "{{name}}(으)로 IoT 데이터 세트를 인사이트로 전환하고 의사 결정 프로세스를 간소화하세요",
         "request-trendz-text": "텔레메트리 탐색, 로직 구축, 이상 감지, 예측 생성은 물론 원시 데이터를 명확하고 실행 가능한 인사이트로 전환할 수 있는 통합 AI 기반 작업 공간으로 강력한 노코드 IoT 분석을 활용하세요",
         "request-trendz-action-text": "{{name}}은(는) 애드온으로 제공됩니다. 활성화하려면 시스템 관리자에게 문의하세요.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "활성 이상 감지 모델",
         "calculated-fields": "계산 필드",
         "calculated-fields-description": "사용자 지정 비즈니스 로직 및 계산",
-        "contact-admin-message": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요. 변경 사항을 보려면 이 페이지를 새로고침해야 할 수 있습니다.",
+        "contact-admin-message": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요.",
         "contact-admin-title": "이 오류에 대해 시스템 관리자에게 알렸습니다",
         "contact-sys-admin": "시스템 관리자에게 문의",
         "disabled": "비활성화됨",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "플랫폼과 분석 서버 간의 구성 또는 연결 문제가 원인입니다. 이 문제를 시스템 관리자에게 보고하세요.",
         "service-unavailable-report-issue": "문제 보고",
         "service-unavailable-request-sent-title": "이 문제에 대한 자동 요청을 시스템 관리자에게 보냈습니다",
-        "service-unavailable-request-sent-message": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요. 변경 사항을 보려면 이 페이지를 새로고침해야 할 수 있습니다.",
+        "service-unavailable-request-sent-message": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요.",
         "sync": {
             "sync-completed": "동기화가 성공적으로 완료되었습니다",
             "sync-disabled": "Trendz 구성에 의해 동기화가 비활성화되어 있습니다",

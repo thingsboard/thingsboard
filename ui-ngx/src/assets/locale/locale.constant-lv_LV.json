@@ -8869,7 +8869,7 @@
     "login-here": "Pierakstieties šeit",
     "to-increase-limit": "lai palielinātu ierobežojumu.",
     "increase-limit-request-sent-title": "Jūsu sistēmas administratoram ir nosūtīts automātisks pieprasījums palielināt ierobežojumu",
-    "increase-limit-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa."
+    "increase-limit-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti."
   },
   "entity-group": {
     "entity-group": "Entītiju grupa",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Jaunināt plānu",
     "learn-more": "Uzzināt vairāk",
     "feature-request-sent-title": "Esam nosūtījuši automatizētu pieprasījumu jūsu sistēmas administratoram, lai iespējotu {{addonName}}",
-    "feature-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa.",
+    "feature-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti.",
     "request-trendz-title": "Pārvērtiet IoT datu kopu atziņās un vienkāršojiet lēmumu pieņemšanas procesu ar {{name}}",
     "request-trendz-text": "Iegūstiet jaudīgu bezkoda IoT analītiku vienotā MI darbvietā, kas ļauj izpētīt telemetriju, veidot loģiku, atklāt anomālijas, ģenerēt prognozes un pārvērst neapstrādātus datus skaidrās, praktiski izmantojamās atziņās",
     "request-trendz-action-text": "{{name}} ir pieejams kā papildinājums. Sazinieties ar sistēmas administratoru, lai to iespējotu.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Aktīvie anomāliju noteikšanas modeļi",
     "calculated-fields": "Aprēķinātie lauki",
     "calculated-fields-description": "Pielāgota biznesa loģika un aprēķini",
-    "contact-admin-message": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa.",
+    "contact-admin-message": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti.",
     "contact-admin-title": "Mēs informējām jūsu sistēmas administratoru par šo kļūdu",
     "contact-sys-admin": "Sazināties ar sistēmas administratoru",
     "disabled": "Atspējots",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "Cēlonis ir konfigurācijas vai savienojuma problēma starp platformu un Analytics serveriem. Lūdzu, ziņojiet par šo problēmu savam sistēmas administratoram.",
     "service-unavailable-report-issue": "Ziņot par problēmu",
     "service-unavailable-request-sent-title": "Mēs esam nosūtījuši automātisku pieprasījumu jūsu sistēmas administratoram par šo problēmu",
-    "service-unavailable-request-sent-message": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa.",
+    "service-unavailable-request-sent-message": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti.",
     "sync": {
       "sync-completed": "Sinhronizācija veiksmīgi pabeigta",
       "sync-disabled": "Sinhronizācija ir atspējota Trendz konfigurācijā",

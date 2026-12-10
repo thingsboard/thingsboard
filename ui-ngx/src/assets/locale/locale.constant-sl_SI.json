@@ -8861,7 +8861,7 @@
         "login-here": "Prijavite se tukaj",
         "to-increase-limit": "za povečanje omejitve.",
         "increase-limit-request-sent-title": "Vašemu sistemskemu administratorju je bila poslana samodejna zahteva za povečanje omejitve",
-        "increase-limit-request-sent-text": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve. Morda boste morali osvežiti to stran, da bodo spremembe vidne."
+        "increase-limit-request-sent-text": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve."
     },
     "entity-group": {
         "entity-group": "Skupina entitet",
@@ -19131,7 +19131,7 @@
         "upgrade-plan": "Nadgradi paket",
         "learn-more": "Več o tem",
         "feature-request-sent-title": "Sistemskemu administratorju smo poslali samodejno zahtevo za omogočanje dodatka {{addonName}}",
-        "feature-request-sent-text": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve. Morda boste morali osvežiti to stran, da bodo spremembe vidne.",
+        "feature-request-sent-text": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve.",
         "request-trendz-title": "Pretvorite nabor podatkov IoT v vpoglede in poenostavite odločanje z rešitvijo {{name}}",
         "request-trendz-text": "Odklenite zmogljivo analitiko IoT brez kodiranja z enotnim delovnim prostorom, ki ga poganja umetna inteligenca in vam omogoča raziskovanje telemetrije, gradnjo logike, zaznavanje anomalij, ustvarjanje napovedi ter pretvorbo surovih podatkov v jasne, uporabne vpoglede",
         "request-trendz-action-text": "{{name}} je na voljo kot dodatek. Obrnite se na sistemskega administratorja, da ga omogoči.",
@@ -19281,7 +19281,7 @@
         "anomaly-detection-description": "Aktivni modeli za zaznavanje anomalij",
         "calculated-fields": "Izračunana polja",
         "calculated-fields-description": "Poslovna logika in izračuni po meri",
-        "contact-admin-message": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve. Morda boste morali osvežiti to stran, da bodo spremembe vidne.",
+        "contact-admin-message": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve.",
         "contact-admin-title": "O tej napaki smo obvestili vašega sistemskega administratorja",
         "contact-sys-admin": "Obrni se na sistemskega administratorja",
         "disabled": "Onemogočeno",
@@ -19313,7 +19313,7 @@
         "service-unavailable-incident-reported": "Vzrok je težava s konfiguracijo ali povezljivostjo med platformo in strežniki za analitiko. To težavo prijavite sistemskemu administratorju.",
         "service-unavailable-report-issue": "Prijavi težavo",
         "service-unavailable-request-sent-title": "Vašemu sistemskemu administratorju smo poslali samodejno zahtevo glede te težave",
-        "service-unavailable-request-sent-message": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve. Morda boste morali osvežiti to stran, da bodo spremembe vidne.",
+        "service-unavailable-request-sent-message": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve.",
         "sync": {
             "sync-completed": "Sinhronizacija je bila uspešno končana",
             "sync-disabled": "Sinhronizacija je onemogočena v konfiguraciji Trendza",

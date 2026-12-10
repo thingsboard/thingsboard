@@ -8869,7 +8869,7 @@
     "login-here": "在此登录",
     "to-increase-limit": "以增加上限。",
     "increase-limit-request-sent-title": "我们已向您的系统管理员发送了自动请求以增加上限",
-    "increase-limit-request-sent-text": "请等待他们审核请求并更新设置。您可能需要刷新此页面以查看更改。"
+    "increase-limit-request-sent-text": "请等待他们审核请求并更新设置。"
   },
   "entity-group": {
     "entity-group": "实体组",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "升级套餐",
     "learn-more": "了解更多",
     "feature-request-sent-title": "我们已向系统管理员发送自动请求，以启用 {{addonName}}",
-    "feature-request-sent-text": "请等待管理员审核请求并更新设置。您可能需要刷新此页面才能看到更改。",
+    "feature-request-sent-text": "请等待管理员审核请求并更新设置。",
     "request-trendz-title": "借助 {{name}} 将 IoT 数据集转化为洞察，简化决策流程",
     "request-trendz-text": "解锁强大的无代码 IoT 分析功能：统一的 AI 驱动工作区，可帮助您探索遥测数据、构建逻辑、检测异常、生成预测，并将原始数据转化为清晰、可执行的洞察",
     "request-trendz-action-text": "{{name}} 以附加功能形式提供。请联系系统管理员启用。",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "活跃的异常检测模型",
     "calculated-fields": "计算字段",
     "calculated-fields-description": "自定义业务逻辑与计算",
-    "contact-admin-message": "请等待管理员审核请求并更新设置。您可能需要刷新此页面以查看更改。",
+    "contact-admin-message": "请等待管理员审核请求并更新设置。",
     "contact-admin-title": "我们已就此错误通知您的系统管理员",
     "contact-sys-admin": "联系系统管理员",
     "disabled": "已禁用",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "原因是平台与分析服务器之间的配置或连接问题。请将此问题报告给您的系统管理员。",
     "service-unavailable-report-issue": "报告问题",
     "service-unavailable-request-sent-title": "我们已就此问题向您的系统管理员发送了自动请求",
-    "service-unavailable-request-sent-message": "请等待管理员审核请求并更新设置。您可能需要刷新此页面以查看更改。",
+    "service-unavailable-request-sent-message": "请等待管理员审核请求并更新设置。",
     "sync": {
       "sync-completed": "同步成功完成",
       "sync-disabled": "同步已被 Trendz 配置禁用",

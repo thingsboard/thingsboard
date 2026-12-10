@@ -8869,7 +8869,7 @@
     "login-here": "Se connecter ici",
     "to-increase-limit": "pour augmenter la limite.",
     "increase-limit-request-sent-title": "Nous avons envoyé une demande automatisée à votre administrateur système pour augmenter la limite",
-    "increase-limit-request-sent-text": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres. Vous devrez peut-être actualiser cette page pour voir les modifications."
+    "increase-limit-request-sent-text": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres."
   },
   "entity-group": {
     "entity-group": "Groupe d’entités",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Passer à un forfait supérieur",
     "learn-more": "En savoir plus",
     "feature-request-sent-title": "Nous avons envoyé une demande automatisée à votre administrateur système pour activer {{addonName}}",
-    "feature-request-sent-text": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres. Vous devrez peut-être actualiser cette page pour voir les modifications.",
+    "feature-request-sent-text": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres.",
     "request-trendz-title": "Transformez vos jeux de données IoT en informations exploitables et simplifiez la prise de décision avec {{name}}",
     "request-trendz-text": "Exploitez la puissance de l’analyse IoT sans code grâce à un espace de travail unifié piloté par l’IA, qui vous permet d’explorer la télémétrie, de créer de la logique, de détecter les anomalies, de générer des prédictions et de transformer des données brutes en informations claires et exploitables",
     "request-trendz-action-text": "{{name}} est disponible en tant qu’add-on. Contactez votre administrateur système pour l’activer.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Modèles actifs de détection d’anomalies",
     "calculated-fields": "Champs calculés",
     "calculated-fields-description": "Logique métier et calculs personnalisés",
-    "contact-admin-message": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres. Vous devrez peut-être actualiser cette page pour voir les modifications.",
+    "contact-admin-message": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres.",
     "contact-admin-title": "Nous avons alerté votre administrateur système de cette erreur",
     "contact-sys-admin": "Contacter l’administrateur système",
     "disabled": "Désactivé",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "La cause est un problème de configuration ou de connectivité entre la plateforme et les serveurs Analytics. Veuillez signaler ce problème à votre administrateur système.",
     "service-unavailable-report-issue": "Signaler le problème",
     "service-unavailable-request-sent-title": "Nous avons envoyé une demande automatisée à votre administrateur système concernant ce problème",
-    "service-unavailable-request-sent-message": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres. Vous devrez peut-être actualiser cette page pour voir les modifications.",
+    "service-unavailable-request-sent-message": "Veuillez leur laisser un peu de temps pour examiner la demande et mettre à jour les paramètres.",
     "sync": {
       "sync-completed": "Synchronisation terminée avec succès",
       "sync-disabled": "La synchronisation est désactivée par la configuration Trendz",

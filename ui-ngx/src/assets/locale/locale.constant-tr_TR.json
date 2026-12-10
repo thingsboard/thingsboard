@@ -8869,7 +8869,7 @@
     "login-here": "Buradan giriş yapın",
     "to-increase-limit": "ve sınırı artırın.",
     "increase-limit-request-sent-title": "Sistem Yöneticinize sınır artışı için otomatik bir talep gönderdik",
-    "increase-limit-request-sent-text": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın. Değişiklikleri görmek için bu sayfayı yenilemeniz gerekebilir."
+    "increase-limit-request-sent-text": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın."
   },
   "entity-group": {
     "entity-group": "Öğe grubu",
@@ -19131,7 +19131,7 @@
     "upgrade-plan": "Planı yükselt",
     "learn-more": "Daha fazla bilgi",
     "feature-request-sent-title": "{{addonName}} eklentisini etkinleştirmesi için sistem yöneticinize otomatik bir talep gönderdik",
-    "feature-request-sent-text": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın. Değişiklikleri görmek için bu sayfayı yenilemeniz gerekebilir.",
+    "feature-request-sent-text": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın.",
     "request-trendz-title": "{{name}} ile IoT veri kümesini içgörülere dönüştürün ve karar verme sürecini basitleştirin",
     "request-trendz-text": "Telemetriyi keşfetmenizi, mantık oluşturmanızı, anomalileri tespit etmenizi, tahminler üretmenizi ve ham verileri net, uygulanabilir içgörülere dönüştürmenizi sağlayan yapay zeka destekli birleşik bir çalışma alanıyla güçlü, kodsuz IoT analitiğinin kilidini açın",
     "request-trendz-action-text": "{{name}} bir eklenti olarak sunulmaktadır. Etkinleştirmek için sistem yöneticinize başvurun.",
@@ -19281,7 +19281,7 @@
     "anomaly-detection-description": "Aktif anomali tespiti modelleri",
     "calculated-fields": "Hesaplanmış alanlar",
     "calculated-fields-description": "Özel iş mantığı ve hesaplamalar",
-    "contact-admin-message": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın. Değişiklikleri görmek için bu sayfayı yenilemeniz gerekebilir.",
+    "contact-admin-message": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın.",
     "contact-admin-title": "Bu hata hakkında Sistem Yöneticinize bildirim gönderdik",
     "contact-sys-admin": "Sistem Yöneticisi ile iletişime geç",
     "disabled": "Devre dışı",
@@ -19313,7 +19313,7 @@
     "service-unavailable-incident-reported": "Sorunun nedeni, Platform ile Analytics sunucuları arasındaki bir yapılandırma veya bağlantı sorunudur. Lütfen bu sorunu Sistem Yöneticinize bildirin.",
     "service-unavailable-report-issue": "Sorunu bildir",
     "service-unavailable-request-sent-title": "Bu sorunla ilgili olarak Sistem Yöneticinize otomatik bir talep gönderdik",
-    "service-unavailable-request-sent-message": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın. Değişiklikleri görmek için bu sayfayı yenilemeniz gerekebilir.",
+    "service-unavailable-request-sent-message": "Lütfen talebi inceleyip ayarları güncellemeleri için biraz zaman tanıyın.",
     "sync": {
       "sync-completed": "Senkronizasyon başarıyla tamamlandı",
       "sync-disabled": "Senkronizasyon, Trendz yapılandırması tarafından devre dışı bırakıldı",
