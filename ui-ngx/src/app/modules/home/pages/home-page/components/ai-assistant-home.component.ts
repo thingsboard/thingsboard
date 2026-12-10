@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Renderer2,
@@ -16,7 +17,7 @@ import {
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentUserSettings } from '@core/auth/auth.selectors';
+import { getCurrentUserSettings, selectUserSettings } from '@core/auth/auth.selectors';
 import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { TourService } from '@core/services/tour.service';
@@ -78,6 +79,8 @@ export class AiAssistantHomeComponent implements AfterViewInit {
 
   private offer: TourPopupRef | null = null;
   private offerTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly viewReady = signal(false);
+  private readonly userSettings = this.store.selectSignal(selectUserSettings);
 
   constructor() {
     this.chats.ensureLoaded();
@@ -86,13 +89,25 @@ export class AiAssistantHomeComponent implements AfterViewInit {
       clearTimeout(this.offerTimer);
       this.offer?.close();
     });
+    // Offer Ask from Home once the welcome tour is over, also when it ends while Home is open.
+    effect(() => {
+      const aiTour = this.userSettings()?.aiTour;
+      if (this.viewReady() && !this.tourService.active() && aiTour?.[AiTourStep.WELCOME] && !aiTour?.[AiTourStep.HOME]) {
+        untracked(() => this.scheduleOffer());
+      }
+    });
   }
 
   ngAfterViewInit(): void {
-    if (this.tourService.aiAvailable() && this.seen(AiTourStep.WELCOME) && !this.seen(AiTourStep.HOME)) {
-      this.chats.watchStatus();
-      this.offerTimer = setTimeout(() => this.showOffer(), OFFER_DELAY_MS);
+    this.viewReady.set(true);
+  }
+
+  private scheduleOffer(): void {
+    if (this.offer || this.offerTimer || !this.tourService.aiAvailable()) {
+      return;
     }
+    this.chats.watchStatus();
+    this.offerTimer = setTimeout(() => this.showOffer(), OFFER_DELAY_MS);
   }
 
   private showOffer(): void {
