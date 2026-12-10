@@ -13,9 +13,13 @@ import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mvel2.ConversionException;
 import org.thingsboard.common.util.JacksonUtil;
 
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -52,18 +56,18 @@ class TbDateTest {
      * The value of this test is *never* to fail when isoDateFormat.format(this) is properly synchronized
      * If this test fails time-to-time -- it is a sign that isoDateFormat.format() called concurrently and have to be fixed (synchronized)
      * The expected exception example:
-     *   Caused by: java.lang.ArrayIndexOutOfBoundsException: Index 14 out of bounds for length 13
-     * 	     at java.base/sun.util.calendar.BaseCalendar.getCalendarDateFromFixedDate(BaseCalendar.java:457)
-     * 	     at java.base/java.util.GregorianCalendar.computeFields(GregorianCalendar.java:2394)
-     * 	     at java.base/java.util.GregorianCalendar.computeFields(GregorianCalendar.java:2309)
-     * 	     at java.base/java.util.Calendar.setTimeInMillis(Calendar.java:1834)
-     * 	     at java.base/java.util.Calendar.setTime(Calendar.java:1800)
-     * 	     at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:974)
+     * Caused by: java.lang.ArrayIndexOutOfBoundsException: Index 14 out of bounds for length 13
+     * at java.base/sun.util.calendar.BaseCalendar.getCalendarDateFromFixedDate(BaseCalendar.java:457)
+     * at java.base/java.util.GregorianCalendar.computeFields(GregorianCalendar.java:2394)
+     * at java.base/java.util.GregorianCalendar.computeFields(GregorianCalendar.java:2309)
+     * at java.base/java.util.Calendar.setTimeInMillis(Calendar.java:1834)
+     * at java.base/java.util.Calendar.setTime(Calendar.java:1800)
+     * at java.base/java.text.SimpleDateFormat.format(SimpleDateFormat.java:974)
      * Tests were checked with:
-     *      -timezone Etc/GMT-14
-     *      -timezone Etc/GMT+12
-     *      -timezone America/New_York
-     *      -timezone Europe/Kyiv
+     * -timezone Etc/GMT-14
+     * -timezone Etc/GMT+12
+     * -timezone America/New_York
+     * -timezone Europe/Kyiv
      */
     @Test
     void testToISOStringConcurrently() throws ExecutionException, InterruptedException, TimeoutException {
@@ -124,9 +128,9 @@ class TbDateTest {
         assertThat(executor.submit(tbDate::toISOString).get(30, TimeUnit.SECONDS))
                 .as("format in executor thread")
                 .startsWith(datePrefix);
-        TbDateTestEntity tbDateTest = new TbDateTestEntity(tbDate.getFullYear(), month, date,hrs + offsetLocalSecond/60/60);
+        TbDateTestEntity tbDateTest = new TbDateTestEntity(tbDate.getFullYear(), month, date, hrs + offsetLocalSecond / 60 / 60);
         String datePrefixLocal = String.format(pattern, tbDateTest.geMonthStr(), tbDateTest.geDateStr(), tbDateTest.geHoursStr());
-        long offsetLocalMilli = offsetLocalSecond*1000L;
+        long offsetLocalMilli = offsetLocalSecond * 1000L;
         assertThat(new TbDate(ts + offsetLocalMilli).toISOString())
                 .as("new instance format in main thread")
                 .startsWith(datePrefixLocal);
@@ -141,7 +145,7 @@ class TbDateTest {
         String pattern = "hh:mm:ss a, EEE M/d/uuuu";
         TbDate d = new TbDate(s, pattern, "en-US");
         // tz = local
-        int localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        int localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         int hrs = 14 - localOffsetHrs;
         String expected = "2022-10-09T" + hrs + ":15:30Z";
         Assertions.assertEquals(expected, d.toISOString());
@@ -154,9 +158,9 @@ class TbDateTest {
         s = "02:15:30 PM, Sun 10/09/2022";
         d = new TbDate(s, pattern, "en-US", "-04:00");
         Assertions.assertEquals("2022-10-09T18:15:30Z", d.toISOString());
-        d = new TbDate(s, pattern,"en-US", "America/New_York");
+        d = new TbDate(s, pattern, "en-US", "America/New_York");
         Assertions.assertEquals("2022-10-09T18:15:30Z", d.toISOString());
-            // tz = "+02:00"
+        // tz = "+02:00"
         /**
          * For Java 11:
          * String[2] { "vorm.", "nachm." }
@@ -164,14 +168,14 @@ class TbDateTest {
          * `{ "AM", "PM" }`
          */
         String s_ver = Runtime.version().feature() == 11 ? "09:15:30 nachm., So. 10/09/2022" :
-                                                           "09:15:30 PM, So. 10/09/2022";
-        d = new TbDate(s_ver, pattern, "de","Europe/Berlin");
+                "09:15:30 PM, So. 10/09/2022";
+        d = new TbDate(s_ver, pattern, "de", "Europe/Berlin");
         Assertions.assertEquals("2022-10-09T19:15:30Z", d.toISOString());
 
         s = "02:15:30 пп, середа, 4 жовтня 2023 р.";
         pattern = "hh:mm:ss a, EEEE, d MMMM y 'р.'";
         d = new TbDate(s, pattern, "uk-UA");
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         hrs = 14 - localOffsetHrs;
         expected = "2023-10-04T" + hrs + ":15:30Z";
         Assertions.assertEquals(expected, d.toISOString());
@@ -184,9 +188,9 @@ class TbDateTest {
         Assertions.assertNotNull(d.toLocaleDateString("en-US"));
 
         Assertions.assertEquals("9/5/23", d.toLocaleDateString("en-US", "America/New_York"));
-        Assertions.assertEquals("23. 9. 5.", d.toLocaleDateString("ko-KR",  "America/New_York"));
-        Assertions.assertEquals("06.09.23",  d.toLocaleDateString( "uk-UA", "Europe/Kiev"));
-        Assertions.assertEquals("5\u200F/9\u200F/2023",  d.toLocaleDateString( "ar-EG", "America/New_York"));
+        Assertions.assertEquals("23. 9. 5.", d.toLocaleDateString("ko-KR", "America/New_York"));
+        Assertions.assertEquals("06.09.23", d.toLocaleDateString("uk-UA", "Europe/Kiev"));
+        Assertions.assertEquals("5\u200F/9\u200F/2023", d.toLocaleDateString("ar-EG", "America/New_York"));
 
         Assertions.assertEquals("Tuesday, September 5, 2023", d.toLocaleDateString("en-US", JacksonUtil.newObjectNode()
                 .put("timeZone", "America/New_York")
@@ -236,9 +240,9 @@ class TbDateTest {
         // Java 21+ uses narrow no-break space (U+202F) before AM/PM per CLDR 42+
         String expectedTime_enUS = Runtime.version().feature() >= 21 ? "9:04:05\u202FPM" : "9:04:05 PM";
         Assertions.assertEquals(expectedTime_enUS, d.toLocaleTimeString("en-US", "America/New_York"));
-        Assertions.assertEquals("오후 9:04:05", d.toLocaleTimeString("ko-KR",  "America/New_York"));
-        Assertions.assertEquals("04:04:05",  d.toLocaleTimeString( "uk-UA", "Europe/Kiev"));
-        Assertions.assertEquals("9:04:05 م",  d.toLocaleTimeString( "ar-EG", "America/New_York"));
+        Assertions.assertEquals("오후 9:04:05", d.toLocaleTimeString("ko-KR", "America/New_York"));
+        Assertions.assertEquals("04:04:05", d.toLocaleTimeString("uk-UA", "Europe/Kiev"));
+        Assertions.assertEquals("9:04:05 م", d.toLocaleTimeString("ar-EG", "America/New_York"));
 
         // Java 21+ uses narrow no-break space (U+202F) before AM/PM per CLDR 42+
         String expectedFullTime_enUS = Runtime.version().feature() >= 21
@@ -290,8 +294,8 @@ class TbDateTest {
         // Java 21+ uses narrow no-break space (U+202F) before AM/PM per CLDR 42+
         String expectedLocale_enUS = Runtime.version().feature() >= 21 ? "9/5/23, 9:04:05\u202FPM" : "9/5/23, 9:04:05 PM";
         Assertions.assertEquals(expectedLocale_enUS, d.toLocaleString("en-US", "America/New_York"));
-        Assertions.assertEquals("23. 9. 5. 오후 9:04:05", d.toLocaleString("ko-KR",  "America/New_York"));
-        Assertions.assertEquals("06.09.23, 04:04:05",  d.toLocaleString( "uk-UA", "Europe/Kiev"));
+        Assertions.assertEquals("23. 9. 5. 오후 9:04:05", d.toLocaleString("ko-KR", "America/New_York"));
+        Assertions.assertEquals("06.09.23, 04:04:05", d.toLocaleString("uk-UA", "Europe/Kiev"));
         // Java 11 has no comma, Java 17 uses ASCII comma, Java 21+ uses Arabic comma (U+060C)
         String expected_ar;
         if (Runtime.version().feature() == 11) {
@@ -301,7 +305,7 @@ class TbDateTest {
         } else {
             expected_ar = "5\u200F/9\u200F/2023, 9:04:05 م";
         }
-        Assertions.assertEquals(expected_ar,  d.toLocaleString( "ar-EG", "America/New_York"));
+        Assertions.assertEquals(expected_ar, d.toLocaleString("ar-EG", "America/New_York"));
 
         // Java 21+ changed "at" to "," and uses NNBSP before AM/PM per CLDR 42+
         String expected_enUS_full = Runtime.version().feature() >= 21
@@ -361,7 +365,7 @@ class TbDateTest {
     }
 
     @Test
-    void TestFromString () {
+    void TestFromString() {
         String stringDateUTC = "2023-09-06T01:04:05.00Z";
         TbDate d = new TbDate(stringDateUTC);
         Assertions.assertEquals("2023-09-06T01:04:05Z", d.toISOString());
@@ -389,17 +393,17 @@ class TbDateTest {
         String stringDateRFC_1123 = "Sat, 3 Jun 2023 11:05:30 GMT";
         d = new TbDate(stringDateRFC_1123);
         Assertions.assertEquals("2023-06-03T11:05:30Z", d.toISOString());
-        stringDateRFC_1123  = "Sat, 3 Jun 2023 01:04:05 +043056";
+        stringDateRFC_1123 = "Sat, 3 Jun 2023 01:04:05 +043056";
         d = new TbDate(stringDateRFC_1123);
         Assertions.assertEquals("2023-06-02T20:33:09Z", d.toISOString());
-        stringDateRFC_1123  = "Sat, 3 Jun 2023 11:05:30 +0400";
+        stringDateRFC_1123 = "Sat, 3 Jun 2023 11:05:30 +0400";
         d = new TbDate(stringDateRFC_1123);
         Assertions.assertEquals("2023-06-03T07:05:30Z", d.toISOString());
-        stringDateRFC_1123  = "Thu, 29 Feb 2024 11:05:30 -03";
+        stringDateRFC_1123 = "Thu, 29 Feb 2024 11:05:30 -03";
         d = new TbDate(stringDateRFC_1123);
         Assertions.assertEquals("2024-02-29T14:05:30Z", d.toISOString());
         // Without TZ RFC_1123
-        stringDateRFC_1123  = "Sat, 3 Jun 2023 11:05:30";
+        stringDateRFC_1123 = "Sat, 3 Jun 2023 11:05:30";
         d = new TbDate(stringDateRFC_1123);
         Assertions.assertEquals("2023-06-03 11:05:30", d.toLocaleString());
 
@@ -407,7 +411,7 @@ class TbDateTest {
         String pattern = "hh:mm:ss a, EEE M/d/uuuu";
         String stringDate_ver_RFC_1123 = Runtime.version().feature() == 11 ? "09:15:30 nachm., So. 10/09/2022" :
                 "09:15:30 PM, So. 10/09/2022";
-        d = new TbDate(stringDate_ver_RFC_1123 , pattern, "de");
+        d = new TbDate(stringDate_ver_RFC_1123, pattern, "de");
         Assertions.assertEquals("2022-10-09 21:15:30", d.toLocaleString());
 
         // failed TZ
@@ -424,13 +428,13 @@ class TbDateTest {
         });
         assertTrue(actual.getMessage().contains(expectedMessage));
         // failed TZ
-        String finalStringDateZ_error2 ="2023-08-06T04:04:05.123+4";
+        String finalStringDateZ_error2 = "2023-08-06T04:04:05.123+4";
         actual = assertThrows(ConversionException.class, () -> {
             new TbDate(finalStringDateZ_error2);
         });
         assertTrue(actual.getMessage().contains(expectedMessage));
         // The locale does not match the pattern RFC_1123
-        String finalStringDateZ_error3= "02:15:30 PM, Sun 10/09/2022";
+        String finalStringDateZ_error3 = "02:15:30 PM, Sun 10/09/2022";
         pattern = "hh:mm:ss a, EEE M/d/uuuu";
         String finalPattern = pattern;
         actual = assertThrows(ConversionException.class, () -> {
@@ -439,7 +443,7 @@ class TbDateTest {
         assertTrue(actual.getMessage().contains(expectedMessage));
 
         // failed DayOfWeek RFC_1123
-        String stringDateRFC_1123_error  = "Tue, 3 Jun 2023 11:05:30 GMT";
+        String stringDateRFC_1123_error = "Tue, 3 Jun 2023 11:05:30 GMT";
         actual = assertThrows(ConversionException.class, () -> {
             new TbDate(stringDateRFC_1123_error);
         });
@@ -447,26 +451,26 @@ class TbDateTest {
     }
 
     @Test
-    void TestParse () {
+    void TestParse() {
         String stringDateStart = "1970-01-01T00:00:00Z";
         TbDate d = new TbDate(stringDateStart);
         long actualMillis = TbDate.parse("1970-01-01 T00:00:00");
         Assertions.assertEquals(-d.getLocaleZoneOffset().getTotalSeconds() * 1000L, actualMillis);
         String pattern = "yyyy-MM-dd HH:mm:ss.SSS";
         String stringDate = "1995-12-04 00:12:00.000";
-        Assertions.assertNotEquals(-1L,  TbDate.parse(stringDate, pattern));
+        Assertions.assertNotEquals(-1L, TbDate.parse(stringDate, pattern));
     }
 
     @Test
     void TestMethodGetAsDateTimeLocal() {
-        TbDate d = new TbDate(1975, 12, 31, 23,15,30, 560);
-        TbDate d0 = new TbDate(1975, 12, 31, 23,15,30, 560,"UTC");
-        TbDate d1 = new TbDate(1975, 12, 31, 23,15,30, 561,"+03:00");
-        TbDate d2 = new TbDate(1975, 12, 31, 23,15,30, 562,"-02:00");
-        TbDate dLocal = new TbDate(d.parseSecondMilli() + d.getLocaleZoneOffset().getTotalSeconds()*1000L);
-        TbDate dLocal0 = new TbDate(d0.parseSecondMilli() + d0.getLocaleZoneOffset().getTotalSeconds()*1000L);
-        TbDate dLocal1 = new TbDate(d1.parseSecondMilli() + d1.getLocaleZoneOffset().getTotalSeconds()*1000L);
-        TbDate dLocal2 = new TbDate(d2.parseSecondMilli() + d2.getLocaleZoneOffset().getTotalSeconds()*1000L);
+        TbDate d = new TbDate(1975, 12, 31, 23, 15, 30, 560);
+        TbDate d0 = new TbDate(1975, 12, 31, 23, 15, 30, 560, "UTC");
+        TbDate d1 = new TbDate(1975, 12, 31, 23, 15, 30, 561, "+03:00");
+        TbDate d2 = new TbDate(1975, 12, 31, 23, 15, 30, 562, "-02:00");
+        TbDate dLocal = new TbDate(d.parseSecondMilli() + d.getLocaleZoneOffset().getTotalSeconds() * 1000L);
+        TbDate dLocal0 = new TbDate(d0.parseSecondMilli() + d0.getLocaleZoneOffset().getTotalSeconds() * 1000L);
+        TbDate dLocal1 = new TbDate(d1.parseSecondMilli() + d1.getLocaleZoneOffset().getTotalSeconds() * 1000L);
+        TbDate dLocal2 = new TbDate(d2.parseSecondMilli() + d2.getLocaleZoneOffset().getTotalSeconds() * 1000L);
 
         Assertions.assertEquals(dLocal.getUTCFullYear(), d.getFullYear());
         Assertions.assertEquals(dLocal0.getUTCFullYear(), d0.getFullYear());
@@ -510,8 +514,10 @@ class TbDateTest {
     }
 
     @Test
-    void Test_Year_Moth_Date_Hours_Min_Sec_Without_TZ() {
+    void TestYearMothDateHoursMinSecWithoutTZ() {
         TbDate d = new TbDate(2023);
+        Assertions.assertEquals("1970-01-01 03:00:02", d.toLocaleString());
+        d = new TbDate(2023, 1);
         Assertions.assertEquals("2023-01-01 00:00:00", d.toLocaleString());
         d = new TbDate(2023, 8);
         Assertions.assertEquals("2023-08-01 00:00:00", d.toLocaleString());
@@ -528,13 +534,14 @@ class TbDateTest {
     }
 
     @Test
-    void Test_DateString_With_Pattern() {
+    void TestDateStringWithPattern() {
         String pattern = "yyyy-MM-dd HH:mm:ss.SSSXXX";
         TbDate d = new TbDate("2023-08-06 04:04:05.000-04:00", pattern);
         Assertions.assertEquals("2023-08-06T08:04:05Z", d.toISOString());
     }
+
     @Test
-    void Test_DateString_With_TZ() {
+    void TestDateStringWithTZ() {
         int date = 7;
         int tz = -4;
         int hrs = 8;
@@ -542,7 +549,7 @@ class TbDateTest {
         String tzStr = "-04:00:00";
         String dateStr = "2023-09-0" + date + "T0" + hrs + ":04:05.123" + tzStr;
         TbDate d = new TbDate(dateStr);
-        int localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        int localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         TbDateTestEntity tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         String expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
@@ -551,7 +558,7 @@ class TbDateTest {
         tzStr = "+05:00";
         dateStr = "2023-09-0" + date + "T0" + hrs + ":04:05.123" + tzStr;
         d = new TbDate(dateStr);
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
@@ -560,14 +567,14 @@ class TbDateTest {
         tzStr = "-02";
         dateStr = "2023-09-0" + date + "T0" + hrs + ":04:05.123" + tzStr;
         d = new TbDate(dateStr);
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
     }
 
     @Test
-    void Test_Get_LocalDateTime_With_TZ() {
+    void TestGetLocalDateTimeWithTZ() {
         int hrs = 8;
         int date = 7;
         int tz = 0;
@@ -580,7 +587,7 @@ class TbDateTest {
         Assertions.assertEquals(expected, d.toLocaleString());
 
         d = new TbDate(23, 9, date, hrs, 4, 5, tzStr);
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
@@ -588,7 +595,7 @@ class TbDateTest {
         tz = 3;
         tzStr = "+03:00";
         d = new TbDate(23, 9, date, hrs, 4, 5, tzStr);
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
@@ -596,21 +603,98 @@ class TbDateTest {
         tz = -4;
         tzStr = "-04:00";
         d = new TbDate(23, 9, date, hrs, 4, 5, tzStr);
-        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds()/60/60;
+        localOffsetHrs = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds() / 60 / 60;
         tbDateTest = new TbDateTestEntity(23, 9, date, hrs + localOffsetHrs - tz);
         expected = String.format(pattern, tbDateTest.geDateStr(), tbDateTest.geHoursStr());
         Assertions.assertEquals(expected, d.toLocaleString());
     }
 
+
+    /**
+     * Java
+     * year == 0 → 1970 (yearJavaDef)     *
+     * 1 <= year < 70 → 2000 + year (yearMileniumDef + year)
+     * 70 <= year <= 99 → 1900 + year (yearMdnUtcDef + year)
+     * year < 0 || year > 99) →  year
+     * MDN
+     * 0 (epochOffsetMaxDef) → 1900 (yearMdnUtcDef)
+     * 1...99 → 1900 + year (yearMdnUtcDef + year)
+     * year < 0 || year > 99) →  year
+     */
+    @ParameterizedTest(name = "input={0} -> java={1}, mdn={2}")
+    @CsvSource({
+            "0,     1970,  1900",
+            "1,     2001,  1901",
+            "2,     2002,  1902",
+            "23,    2023,  1923",
+            "69,    2069,  1969",
+            "70,    1970,  1970",
+            "77,    1977,  1977",
+            "85,    1985,  1985",
+            "99,    1999,  1999",
+            "-1,    -1,    -1",
+            "-100,  -100,  -100",
+            "-9999, -9999, -9999",
+            "100,   100,   100",
+            "2023,  2023,  2023",
+            "9999,  9999,  9999"
+    })
+    void shouldResolveYearsForBothJavaAndMdnRules(int input, int expectedJava, int expectedMdn) {
+        Assertions.assertAll(
+                () -> Assertions.assertEquals(expectedJava, TbDate.resolveYearJava(input)),
+                () -> Assertions.assertEquals(expectedMdn, TbDate.resolveYearMdn(input))
+        );
+    }
+
+    @ParameterizedTest(name = "invalid TbDate args ({0}, {1}, {2}) -> throws")
+    @CsvSource({
+            "2023,  0,  1",  // month below valid range
+            "2023, 13,  1",  // month above valid range
+            "2023,  1,  0",  // day below valid range
+            "2023,  1, 32",  // day above valid range
+            "2023,  2, 29",  // non-leap year Feb 29
+            "2024,  2, 30"   // non-existent Feb 30
+    })
+    void shouldThrowOnInvalidDateInTbDate(int year, int month, int day) {
+        assertThrows(DateTimeException.class, () ->
+                new TbDate(year, month, day, 0, 0, 0, 0, null)
+        );
+    }
+
+    @ParameterizedTest(name = "invalid TbDate time args ({0}, {1}, {2}, {3}) -> throws")
+    @CsvSource({
+            "-1,  0,  0,  0",           // negative hour
+            "24,  0,  0,  0",           // hour above 23
+            " 0, -1,  0,  0",           // negative minute
+            " 0, 60,  0,  0",           // minute above 59
+            " 0,  0, -1,  0",           // negative second
+            " 0,  0, 60,  0",           // second above 59
+            " 0,  0,  0, -1",          // negative nano
+            " 0,  0,  0, 1_000_000_000" // nano out of valid range
+    })
+    void shouldThrowOnInvalidTimeInTbDate(int hour, int minute, int second, int nano) {
+        assertThrows(DateTimeException.class, () ->
+                new TbDate(2023, 1, 1, hour, minute, second, nano, null)
+        );
+    }
+
+    @ParameterizedTest(name = "invalid tz '{0}' in TbDate -> throws")
+    @ValueSource(strings = {"Invalid/Zone", "UTC+99"}) // invalid time zone IDs
+    void shouldThrowOnInvalidTimeZoneInTbDate(String invalidTz) {
+        assertThrows(DateTimeException.class, () ->
+                new TbDate(2023, 1, 1, 0, 0, 0, 0, invalidTz)
+        );
+    }
+
     @Test
-    public void TestToUTC() {
-        Assertions.assertEquals(0L, TbDate.UTC(0));
-        Assertions.assertEquals("1970-01-01T00:00:00Z", new TbDate(TbDate.UTC(0)).toJSON());
-        Assertions.assertEquals("1970-01-01T00:00:00Z", new TbDate(TbDate.UTC(0, 1)).toJSON());
-        Assertions.assertEquals("1969-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0)).toJSON());
-        Assertions.assertEquals("1969-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0, 0, 0, 0)).toJSON());
-        Assertions.assertEquals("1970-02-02T08:01:05Z", new TbDate(TbDate.UTC(0, 1, 0, 800, 1, 5)).toJSON());
-        Assertions.assertEquals("2021-11-30T03:04:05.678Z", new TbDate(TbDate.UTC(22, 0, 0, 3, 4, 5, 678)).toJSON());
+    public void TestToUtcAsMDN() {
+        Assertions.assertEquals(-2208988800000L, TbDate.UTC(0));
+        Assertions.assertEquals("1900-01-01T00:00:00Z", new TbDate(TbDate.UTC(0)).toJSON());
+        Assertions.assertEquals("1900-01-01T00:00:00Z", new TbDate(TbDate.UTC(0, 1)).toJSON());
+        Assertions.assertEquals("1899-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0)).toJSON());
+        Assertions.assertEquals("1899-12-31T00:00:00Z", new TbDate(TbDate.UTC(0, 1, 0, 0, 0, 0)).toJSON());
+        Assertions.assertEquals("1900-02-02T08:01:05Z", new TbDate(TbDate.UTC(0, 1, 0, 800, 1, 5)).toJSON());
+        Assertions.assertEquals("1921-11-30T03:04:05.678Z", new TbDate(TbDate.UTC(22, 0, 0, 3, 4, 5, 678)).toJSON());
         Assertions.assertEquals("1996-02-02T03:04:05Z", new TbDate(TbDate.UTC(96, 2, 2, 3, 4, 5)).toJSON());
         Assertions.assertEquals("2024-01-01T00:00:00Z", new TbDate(TbDate.UTC(2024)).toJSON());
         Assertions.assertEquals("2024-02-01T00:00:00Z", new TbDate(TbDate.UTC(2024, 2)).toJSON());
@@ -620,10 +704,12 @@ class TbDateTest {
         Assertions.assertEquals("2024-02-29T03:04:05.678Z", new TbDate(TbDate.UTC(2024, 2, 29, 3, 4, 5, 678)).toJSON());
         Assertions.assertEquals("2023-03-01T03:04:05.678Z", new TbDate(TbDate.UTC(2023, 2, 29, 3, 4, 5, 678)).toJSON());
         // Octal integer '010' == decimal integer '8'
-        Assertions.assertEquals("2008-02-02T08:01:05Z", new TbDate(TbDate.UTC(010, 1, 0, 800, 1, 5)).toJSON());
-        Assertions.assertEquals("1969-10-30T00:01:05Z", new TbDate(TbDate.UTC(0, -1, -1, 0, 1, 5)).toJSON());
-        Assertions.assertEquals("1968-10-30T00:01:05Z", new TbDate(TbDate.UTC(-1, -1, -1, 0, 1, 5)).toJSON());
-        Assertions.assertEquals("1967-10-30T00:01:05Z", new TbDate(TbDate.UTC(-2, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("1908-02-02T08:01:05Z", new TbDate(TbDate.UTC(010, 1, 0, 800, 1, 5)).toJSON());
+        Assertions.assertEquals("1899-10-30T00:01:05Z", new TbDate(TbDate.UTC(0, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("1900-01-01T00:01:05Z", new TbDate(TbDate.UTC(0, 1, 1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("-0001-01-01T00:01:05Z", new TbDate(TbDate.UTC(-1, 1, 1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("-0002-10-30T00:01:05Z", new TbDate(TbDate.UTC(-1, -1, -1, 0, 1, 5)).toJSON());
+        Assertions.assertEquals("-0003-10-30T00:01:05Z", new TbDate(TbDate.UTC(-2, -1, -1, 0, 1, 5)).toJSON());
         Assertions.assertEquals("0101-01-01T00:01:05Z", new TbDate(TbDate.UTC(101, 1, 1, 0, 1, 5)).toJSON());
         Assertions.assertEquals("0096-12-01T00:01:05Z", new TbDate(TbDate.UTC(101, -48, 1, 0, 1, 5)).toJSON());
         Assertions.assertEquals("2023-12-31T23:00:00Z", new TbDate(TbDate.UTC(2024, 1, 1, -1, 0, 0)).toJSON());
@@ -636,20 +722,20 @@ class TbDateTest {
         TbDate ddUTC = new TbDate(TbDate.UTC(1996, 1, 2, 3, 4, 5));
         Assertions.assertEquals(820551845000L, ddUTC.valueOf());
         TbDate dd = new TbDate(1996, 1, 2, 3, 4, 5);
-        int localOffsetMilli = ZoneId.systemDefault().getRules().getOffset(dd.getInstant()).getTotalSeconds()*1000;
+        int localOffsetMilli = ZoneId.systemDefault().getRules().getOffset(dd.getInstant()).getTotalSeconds() * 1000;
         Assertions.assertEquals((dd.valueOf() + localOffsetMilli), ddUTC.valueOf());
 
         ddUTC = new TbDate(TbDate.UTC(1969, 7, 20, 20, 17, 40));
         Assertions.assertEquals(-14182940000L, ddUTC.valueOf());
         TbDate beforeStartUTC = new TbDate(1969, 7, 20, 20, 17, 40);
-        localOffsetMilli = ZoneId.systemDefault().getRules().getOffset(beforeStartUTC.getInstant()).getTotalSeconds()*1000;
+        localOffsetMilli = ZoneId.systemDefault().getRules().getOffset(beforeStartUTC.getInstant()).getTotalSeconds() * 1000;
         Assertions.assertEquals((beforeStartUTC.valueOf() + localOffsetMilli), ddUTC.valueOf());
     }
 
     @Test
     void TestMethodSetUTCFullYearMonthDate() {
-        TbDate d1 = new TbDate(1975, 12, 31, 23,15,30, 567,"-04:00");
-        TbDate d2 = new TbDate(1975, 12, 31, 23,15,30, 567,"+04:00");
+        TbDate d1 = new TbDate(1975, 12, 31, 23, 15, 30, 567, "-04:00");
+        TbDate d2 = new TbDate(1975, 12, 31, 23, 15, 30, 567, "+04:00");
         testResultChangeDateTime(d1);
         testResultChangeDateTime(d2);
 
@@ -742,6 +828,7 @@ class TbDateTest {
         testResultChangeDateTime(d1);
         testResultChangeDateTime(d2);
     }
+
     @Test
     void TestMethodSetTime() {
         TbDate d1 = new TbDate(1975, 12, 31, 23, 15, 30, 567, "-03:00");
@@ -762,6 +849,7 @@ class TbDateTest {
         Assertions.assertEquals(567, d1.getUTCMilliseconds());
         Assertions.assertEquals(3, d1.getUTCDay());
     }
+
     @Test
     void TestMethodSeFullYearMonthDate() {
         TbDate d = new TbDate(2024, 1, 1, 1, 15, 30, 567);
@@ -791,6 +879,7 @@ class TbDateTest {
         d.setDate(6);
         testResultChangeDateTime(d);
     }
+
     @Test
     void TestMethodSeHoursMinutesSecondsMilliSec() {
         TbDate d1 = new TbDate(1975, 12, 31, 23, 15, 30, 567, "+02:00");
@@ -856,9 +945,10 @@ class TbDateTest {
         Assertions.assertEquals(675, d1.getMilliseconds());
         Assertions.assertEquals(923, d2.getMilliseconds());
     }
+
     @Test
     public void toStringAsJs() {
-        TbDate d1 = new TbDate(1975, 12, 31, 23,15,30, 567,"-04:00");
+        TbDate d1 = new TbDate(1975, 12, 31, 23, 15, 30, 567, "-04:00");
         // Java 21+ changed Ukrainian locale: "о" (at) replaced with "," and NNBSP before "р." per CLDR 42+
         String expected_ukUA_full = Runtime.version().feature() >= 21
                 ? "четвер, 1 січня 1976\u202Fр., 06:15:30 за східноєвропейським стандартним часом"
@@ -951,7 +1041,7 @@ class TbDateTest {
 
     private void testResultChangeDateTime(TbDate d) {
         int localOffset = ZoneId.systemDefault().getRules().getOffset(d.getInstant()).getTotalSeconds();
-        TbDateTestEntity tbDateTestEntity = new TbDateTestEntity(d.getFullYear(), d.getMonth(), d.getDate(), (d.getHours() - (localOffset/60/60)));
+        TbDateTestEntity tbDateTestEntity = new TbDateTestEntity(d.getFullYear(), d.getMonth(), d.getDate(), (d.getHours() - (localOffset / 60 / 60)));
         Assertions.assertEquals(tbDateTestEntity.getYear(), d.getUTCFullYear());
         Assertions.assertEquals(tbDateTestEntity.getMonth(), d.getUTCMonth());
         Assertions.assertEquals(tbDateTestEntity.getDate(), d.getUTCDate());

@@ -31,12 +31,17 @@ public class TbDate implements Serializable, Cloneable {
 
     private Instant instant;
 
-    private static final ZoneId zoneIdUTC = ZoneId.of("UTC");
+    protected static final ZoneId zoneIdUTC = ZoneId.of("UTC");
     private static final Locale localeUTC = Locale.forLanguageTag("UTC");
-    private static final int yearDef = 1970;
-    private static final int monthDef = 1;
-    private static final int dayOfMonthDef = 1;
-    private static final int timeValueDef = 0;
+    private static final int yearJavaDef = 1970;
+    private static final int yearMdnUtcDef = 1900;
+    private static final int yearMileniumDef = 2000;
+    private static final int twoDigitCutoffDef = 70;
+    private static final int twoDigitYearMaxDef = 99;
+    private static final int epochOffsetMaxDef = 0;
+    protected static final int monthDef = 1;
+    protected static final int dayOfMonthDef = 1;
+    protected static final int timeValueDef = 0;
     private static final long oneDayInMs = 24 * 60 * 60 * 1000L;
 
     private static final DateTimeFormatter isoDateFormatter = DateTimeFormatter.ofPattern(
@@ -68,10 +73,6 @@ public class TbDate implements Serializable, Cloneable {
 
     public TbDate(long dateMilliSecond) {
         instant = Instant.ofEpochMilli(dateMilliSecond);
-    }
-
-    public TbDate(int year) {
-        this(year, monthDef, dayOfMonthDef, timeValueDef, timeValueDef, timeValueDef, timeValueDef, null);
     }
 
     public TbDate(int year, int month) {
@@ -271,7 +272,7 @@ public class TbDate implements Serializable, Cloneable {
         return UTC(year, month, date, hrs, min, sec, timeValueDef);
     }
     public static long UTC(int year, int month, int date, int hrs, int min, int sec, int ms) {
-        int resolveYear = resolveYear(year);
+        int resolveYear =  resolveYearMdn(year);
         // Start from January 1st 00:00:00.000 UTC (1-based month and date) and apply arithmetic rollover
         ZonedDateTime zdt = ZonedDateTime.of(resolveYear, monthDef, dayOfMonthDef, timeValueDef, timeValueDef, timeValueDef, timeValueDef, zoneIdUTC)
                 .plusMonths(month - 1L)
@@ -576,10 +577,11 @@ public class TbDate implements Serializable, Cloneable {
     }
 
     private static Instant parseInstant(int year, int month, int date, int hrs, int min, int second, int secondMilli, ZoneId zoneId) {
-        int resolveYear = resolveYear(year);
+        int resolveYear = resolveYearJava(year);
         ZonedDateTime zonedDateTime = ZonedDateTime.of(resolveYear, month, date, hrs, min, second, secondMilli*1000000, zoneId);
         return zonedDateTime.toInstant();
     }
+
     private static Instant parseInstant(String s, String pattern, String localeStr, String zoneIdStr) {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(pattern, Locale.forLanguageTag(localeStr));
         LocalDateTime localDateTime = LocalDateTime.parse(s, dateTimeFormatter);
@@ -639,7 +641,22 @@ public class TbDate implements Serializable, Cloneable {
         return zonedDateTime.toInstant();
     }
 
-    private static int resolveYear(int year) {
-        return year <= 0 ? yearDef + year :year < 70 ? 2000 + year : year <= 99 ? 1900 + year : year;
+    //   old     year = year < 70 ? 2000 + year : year <= 99 ? 1900 + year : year;
+    protected static int resolveYearJava(int year) {
+        return year == epochOffsetMaxDef
+                ? yearJavaDef
+                : year > epochOffsetMaxDef  && year < twoDigitCutoffDef
+                ? yearMileniumDef + year
+                : year > epochOffsetMaxDef  && year <= twoDigitYearMaxDef
+                ? yearMdnUtcDef + year
+                : year;
+    }
+
+    protected static int resolveYearMdn(int year) {
+        return year < epochOffsetMaxDef || year > twoDigitYearMaxDef
+                ? year
+                : year == epochOffsetMaxDef
+                ? yearMdnUtcDef
+                : yearMdnUtcDef + year;
     }
 }
