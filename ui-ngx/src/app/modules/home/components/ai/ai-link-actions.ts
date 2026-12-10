@@ -9,7 +9,8 @@ import { aiIconElement } from '@home/components/ai/ai-references';
  * Elsewhere, or when the user may not run it, the link stays a plain link to the page, which handles the parameter
  * itself.
  *
- * `available()` must answer synchronously; it is checked when the reply renders and again on click.
+ * `available()` must answer synchronously; it is checked when the reply renders and again on click. A `destructive`
+ * action (one that deletes something, even after a confirmation) shows in a warning style.
  *
  * Register each action as its own multi provider:
  * `{provide: AI_LINK_ACTIONS, multi: true, useFactory: (): AiLinkAction => ({path: '/billing', ...})}`
@@ -18,6 +19,7 @@ export interface AiLinkAction {
   path: string;
   param: string;
   icon: string;
+  destructive?: boolean;
   available(): boolean;
   run(): void;
 }
@@ -25,6 +27,7 @@ export interface AiLinkAction {
 export const AI_LINK_ACTIONS = new InjectionToken<AiLinkAction[]>('AI_LINK_ACTIONS');
 
 const ACTION_CLASS = 'k-link-act';
+const DESTRUCTIVE_CLASS = 'k-link-act-danger';
 
 export function aiLinkActionOf(link: HTMLAnchorElement, actions: readonly AiLinkAction[]): AiLinkAction | null {
   if (!actions.length || link.origin !== location.origin) {
@@ -44,6 +47,7 @@ export function decorateLinkActions(root: HTMLElement, actions: readonly AiLinkA
       return;
     }
     link.classList.add(ACTION_CLASS);
+    link.classList.toggle(DESTRUCTIVE_CLASS, !!action.destructive);
     link.setAttribute('role', 'button');
     link.prepend(aiIconElement(action.icon, 'k-link-act-ic'));
   });

@@ -515,6 +515,16 @@
           outline-offset: 1px;
         }
 
+        &.k-link-act-danger {
+          color: var(--tb-crit);
+
+          &:hover {
+            border-color: var(--tb-crit);
+            background: var(--tb-crit-tint);
+            color: var(--tb-crit);
+          }
+        }
+
         > .mat-icon {
           width: 18px;
           height: 18px;
