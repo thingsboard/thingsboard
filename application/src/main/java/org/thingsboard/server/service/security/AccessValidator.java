@@ -25,7 +25,6 @@ import org.thingsboard.server.common.data.EntityView;
 import org.thingsboard.server.common.data.OtaPackageInfo;
 import org.thingsboard.server.common.data.TbResourceInfo;
 import org.thingsboard.server.common.data.Tenant;
-import org.thingsboard.server.common.data.TenantEntity;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.agent.Agent;
 import org.thingsboard.server.common.data.agent.AgentAppUnit;
@@ -265,43 +264,34 @@ public class AccessValidator {
     /**
      * RULE_ENGINE_CALL is the permission for pushing messages to the rule engine through the originator. WRITE on the
      * originator is accepted as well, so that roles granting WRITE keep the access they had before RULE_ENGINE_CALL
-     * existed. A user denied both gets the RULE_ENGINE_CALL denial. The originator is loaded once and both operations
-     * are checked against it (see {@link #checkPermission}).
+     * existed. A user denied both gets the RULE_ENGINE_CALL denial.
      */
     public void validateRuleEngineCall(SecurityUser currentUser, EntityId originator, FutureCallback<ValidationResult> callback) {
-        validate(currentUser, Operation.RULE_ENGINE_CALL, originator, callback);
-    }
+        validate(currentUser, Operation.RULE_ENGINE_CALL, originator, new FutureCallback<>() {
+            @Override
+            public void onSuccess(ValidationResult ruleEngineCallResult) {
+                if (ruleEngineCallResult.getResultCode() != ValidationResultCode.ACCESS_DENIED) {
+                    callback.onSuccess(ruleEngineCallResult);
+                    return;
+                }
+                validate(currentUser, Operation.WRITE, originator, new FutureCallback<>() {
+                    @Override
+                    public void onSuccess(ValidationResult writeResult) {
+                        callback.onSuccess(writeResult.getResultCode() == ValidationResultCode.OK ? writeResult : ruleEngineCallResult);
+                    }
 
-    // Every entity check of this class goes through here, on the entity it has already loaded. RULE_ENGINE_CALL falls
-    // back to WRITE on that same entity (see validateRuleEngineCall); any other operation is checked as is.
-    private <I extends EntityId, T extends TenantEntity> void checkPermission(SecurityUser user, Resource resource, Operation operation,
-                                                                             I entityId, T entity) throws ThingsboardException {
-        if (operation != Operation.RULE_ENGINE_CALL) {
-            accessControlService.checkPermission(user, resource, operation, entityId, entity);
-            return;
-        }
-        try {
-            accessControlService.checkPermission(user, resource, Operation.RULE_ENGINE_CALL, entityId, entity);
-        } catch (ThingsboardException ruleEngineCallDenied) {
-            if (!accessControlService.hasPermission(user, resource, Operation.WRITE, entityId, entity)) {
-                throw ruleEngineCallDenied;
+                    @Override
+                    public void onFailure(Throwable t) {
+                        callback.onFailure(t);
+                    }
+                });
             }
-        }
-    }
 
-    // The entity group counterpart of checkPermission: RULE_ENGINE_CALL falls back to WRITE on the same group
-    private void checkEntityGroupInfoPermission(SecurityUser user, Operation operation, EntityGroupInfo entityGroup) throws ThingsboardException {
-        if (operation != Operation.RULE_ENGINE_CALL) {
-            accessControlService.checkEntityGroupInfoPermission(user, operation, entityGroup);
-            return;
-        }
-        try {
-            accessControlService.checkEntityGroupInfoPermission(user, Operation.RULE_ENGINE_CALL, entityGroup);
-        } catch (ThingsboardException ruleEngineCallDenied) {
-            if (!accessControlService.hasEntityGroupInfoPermission(user, Operation.WRITE, entityGroup)) {
-                throw ruleEngineCallDenied;
+            @Override
+            public void onFailure(Throwable t) {
+                callback.onFailure(t);
             }
-        }
+        });
     }
 
     public void validate(SecurityUser currentUser, Operation operation, EntityId entityId, FutureCallback<ValidationResult> callback) {
@@ -344,7 +334,7 @@ public class AccessValidator {
                 return ValidationResult.entityNotFound(USER_WITH_REQUESTED_ID_NOT_FOUND);
             } else {
                 try {
-                    checkPermission(currentUser, Resource.USER, operation, entityId, user);
+                    accessControlService.checkPermission(currentUser, Resource.USER, operation, entityId, user);
                 } catch (ThingsboardException e) {
                     return ValidationResult.accessDenied(e.getMessage());
                 }
@@ -362,7 +352,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound(DEVICE_WITH_REQUESTED_ID_NOT_FOUND);
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.DEVICE, operation, entityId, device);
+                        accessControlService.checkPermission(currentUser, Resource.DEVICE, operation, entityId, device);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -380,7 +370,7 @@ public class AccessValidator {
             } else {
                 try {
                     Device device = deviceService.findDeviceById(currentUser.getTenantId(), rpc.getDeviceId());
-                    checkPermission(currentUser, Resource.DEVICE, Operation.RPC_CALL, device.getId(), device);
+                    accessControlService.checkPermission(currentUser, Resource.DEVICE, Operation.RPC_CALL, device.getId(), device);
                 } catch (ThingsboardException e) {
                     return ValidationResult.accessDenied(e.getMessage());
                 }
@@ -398,7 +388,7 @@ public class AccessValidator {
                 callback.onSuccess(ValidationResult.entityNotFound("Device profile with requested id wasn't found!"));
             } else {
                 try {
-                    checkPermission(currentUser, Resource.DEVICE_PROFILE, operation, entityId, deviceProfile);
+                    accessControlService.checkPermission(currentUser, Resource.DEVICE_PROFILE, operation, entityId, deviceProfile);
                 } catch (ThingsboardException e) {
                     callback.onSuccess(ValidationResult.accessDenied(e.getMessage()));
                     return;
@@ -417,7 +407,7 @@ public class AccessValidator {
                 callback.onSuccess(ValidationResult.entityNotFound("Asset profile with requested id wasn't found!"));
             } else {
                 try {
-                    checkPermission(currentUser, Resource.ASSET_PROFILE, operation, entityId, assetProfile);
+                    accessControlService.checkPermission(currentUser, Resource.ASSET_PROFILE, operation, entityId, assetProfile);
                 } catch (ThingsboardException e) {
                     callback.onSuccess(ValidationResult.accessDenied(e.getMessage()));
                     return;
@@ -440,7 +430,7 @@ public class AccessValidator {
                 callback.onSuccess(ValidationResult.entityNotFound("Api Usage State with requested id wasn't found!"));
             } else {
                 try {
-                    checkPermission(currentUser, Resource.API_USAGE_STATE, operation, entityId, apiUsageState);
+                    accessControlService.checkPermission(currentUser, Resource.API_USAGE_STATE, operation, entityId, apiUsageState);
                 } catch (ThingsboardException e) {
                     callback.onSuccess(ValidationResult.accessDenied(e.getMessage()));
                     return;
@@ -459,7 +449,7 @@ public class AccessValidator {
                 callback.onSuccess(ValidationResult.entityNotFound("OtaPackage with requested id wasn't found!"));
             } else {
                 try {
-                    checkPermission(currentUser, Resource.OTA_PACKAGE, operation, entityId, otaPackage);
+                    accessControlService.checkPermission(currentUser, Resource.OTA_PACKAGE, operation, entityId, otaPackage);
                 } catch (ThingsboardException e) {
                     callback.onSuccess(ValidationResult.accessDenied(e.getMessage()));
                     return;
@@ -476,7 +466,7 @@ public class AccessValidator {
                 return ValidationResult.entityNotFound("Resource with requested id wasn't found!");
             } else {
                 try {
-                    checkPermission(currentUser, Resource.TB_RESOURCE, operation, entityId, resource);
+                    accessControlService.checkPermission(currentUser, Resource.TB_RESOURCE, operation, entityId, resource);
                 } catch (ThingsboardException e) {
                     return ValidationResult.accessDenied(e.getMessage());
                 }
@@ -495,7 +485,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Asset with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.ASSET, operation, entityId, asset);
+                        accessControlService.checkPermission(currentUser, Resource.ASSET, operation, entityId, asset);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -515,7 +505,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Rule chain with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.RULE_CHAIN, operation, entityId, ruleChain);
+                        accessControlService.checkPermission(currentUser, Resource.RULE_CHAIN, operation, entityId, ruleChain);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -540,7 +530,7 @@ public class AccessValidator {
                     //TODO: make async
                     RuleChain ruleChain = ruleChainService.findRuleChainById(currentUser.getTenantId(), ruleNode.getRuleChainId());
                     try {
-                        checkPermission(currentUser, Resource.RULE_CHAIN, operation, ruleNode.getRuleChainId(), ruleChain);
+                        accessControlService.checkPermission(currentUser, Resource.RULE_CHAIN, operation, ruleNode.getRuleChainId(), ruleChain);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -560,7 +550,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Customer with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.CUSTOMER, operation, entityId, customer);
+                        accessControlService.checkPermission(currentUser, Resource.CUSTOMER, operation, entityId, customer);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -582,7 +572,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Tenant with requested id wasn't found!");
                 }
                 try {
-                    checkPermission(currentUser, Resource.TENANT, operation, entityId, tenant);
+                    accessControlService.checkPermission(currentUser, Resource.TENANT, operation, entityId, tenant);
                 } catch (ThingsboardException e) {
                     return ValidationResult.accessDenied(e.getMessage());
                 }
@@ -604,7 +594,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Converter with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.CONVERTER, operation, entityId, converter);
+                        accessControlService.checkPermission(currentUser, Resource.CONVERTER, operation, entityId, converter);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -634,7 +624,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Integration with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.INTEGRATION, operation, entityId, integration);
+                        accessControlService.checkPermission(currentUser, Resource.INTEGRATION, operation, entityId, integration);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -655,7 +645,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Scheduler event with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.SCHEDULER_EVENT, operation, entityId, schedulerEventInfo);
+                        accessControlService.checkPermission(currentUser, Resource.SCHEDULER_EVENT, operation, entityId, schedulerEventInfo);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -676,7 +666,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Blob entity with requested id wasn't found!");
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.BLOB_ENTITY, operation, entityId, blobEntityInfo);
+                        accessControlService.checkPermission(currentUser, Resource.BLOB_ENTITY, operation, entityId, blobEntityInfo);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -696,7 +686,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound("Entity group with requested id wasn't found!");
                 } else {
                     try {
-                        checkEntityGroupInfoPermission(currentUser, operation, entityGroup);
+                        accessControlService.checkEntityGroupInfoPermission(currentUser, operation, entityGroup);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -716,7 +706,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound(ENTITY_VIEW_WITH_REQUESTED_ID_NOT_FOUND);
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.ENTITY_VIEW, operation, entityId, entityView);
+                        accessControlService.checkPermission(currentUser, Resource.ENTITY_VIEW, operation, entityId, entityView);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -737,7 +727,7 @@ public class AccessValidator {
                 } else {
 
                     try {
-                        checkPermission(currentUser, Resource.ROLE, operation, entityId, role);
+                        accessControlService.checkPermission(currentUser, Resource.ROLE, operation, entityId, role);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -757,7 +747,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound(EDGE_WITH_REQUESTED_ID_NOT_FOUND);
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.EDGE, operation, entityId, edge);
+                        accessControlService.checkPermission(currentUser, Resource.EDGE, operation, entityId, edge);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -777,7 +767,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound(DASHBOARD_WITH_REQUESTED_ID_NOT_FOUND);
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.DASHBOARD, operation, entityId, dashboard);
+                        accessControlService.checkPermission(currentUser, Resource.DASHBOARD, operation, entityId, dashboard);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
@@ -804,7 +794,7 @@ public class AccessValidator {
         }
         Futures.addCallback(Futures.immediateFuture(app), getCallback(callback, a -> {
             try {
-                checkPermission(currentUser, Resource.AGENT, operation, agent.getId(), agent);
+                accessControlService.checkPermission(currentUser, Resource.AGENT, operation, agent.getId(), agent);
             } catch (ThingsboardException e) {
                 return ValidationResult.accessDenied(e.getMessage());
             }
@@ -834,7 +824,7 @@ public class AccessValidator {
         }
         Futures.addCallback(Futures.immediateFuture(unit), getCallback(callback, u -> {
             try {
-                checkPermission(currentUser, Resource.AGENT, operation, agent.getId(), agent);
+                accessControlService.checkPermission(currentUser, Resource.AGENT, operation, agent.getId(), agent);
             } catch (ThingsboardException e) {
                 return ValidationResult.accessDenied(e.getMessage());
             }
@@ -852,7 +842,7 @@ public class AccessValidator {
                     return ValidationResult.entityNotFound(AGENT_WITH_REQUESTED_ID_NOT_FOUND);
                 } else {
                     try {
-                        checkPermission(currentUser, Resource.AGENT, operation, entityId, a);
+                        accessControlService.checkPermission(currentUser, Resource.AGENT, operation, entityId, a);
                     } catch (ThingsboardException e) {
                         return ValidationResult.accessDenied(e.getMessage());
                     }
