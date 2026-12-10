@@ -33,6 +33,7 @@ import org.thingsboard.server.service.install.DatabaseSchemaSettingsService;
 import org.thingsboard.server.service.install.DbUpgradeExecutorService;
 import org.thingsboard.server.service.install.SystemDataLoaderService;
 import org.thingsboard.server.service.install.lts.MigrationService;
+import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
@@ -89,6 +90,8 @@ class DefaultDataUpdateServiceTest {
     private DatabaseSchemaSettingsService schemaSettingsService;
     @Mock
     private MigrationService migrationService;
+    @Mock
+    private V4_4_2_1Migration v4_4_2_1Migration;
 
     @InjectMocks
     private DefaultDataUpdateService service;
@@ -99,7 +102,8 @@ class DefaultDataUpdateServiceTest {
 
         service.updateData(true);
 
-        InOrder inOrder = inOrder(tenantService, migrationService);
+        InOrder inOrder = inOrder(v4_4_2_1Migration, tenantService, migrationService);
+        inOrder.verify(v4_4_2_1Migration).resolveCustomerGatewayHistoryBeforeCeConversion();
         inOrder.verify(tenantService, atLeastOnce()).findTenants(any(PageLink.class));
         inOrder.verify(migrationService).runDataMigrations(DB_VERSION, PACKAGE_VERSION, false);
     }
@@ -111,6 +115,7 @@ class DefaultDataUpdateServiceTest {
         service.updateData(false);
 
         verify(tenantService, never()).findTenants(any(PageLink.class));
+        verify(v4_4_2_1Migration, never()).resolveCustomerGatewayHistoryBeforeCeConversion();
         verify(migrationService).runDataMigrations(DB_VERSION, PACKAGE_VERSION, false);
     }
 

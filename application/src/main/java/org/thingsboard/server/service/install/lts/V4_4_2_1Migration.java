@@ -13,6 +13,7 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.id.DeviceId;
+import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.relation.EntityRelation;
 import org.thingsboard.server.common.data.relation.RelationTypeGroup;
@@ -42,8 +43,10 @@ public class V4_4_2_1Migration implements Migration {
 
     public static final String VERSION = "4.4.2.1";
 
-    private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, additional_info FROM device " +
+    private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, customer_id, additional_info FROM device " +
             "WHERE id > ? AND additional_info LIKE '%" + DataConstants.LAST_CONNECTED_GATEWAY + "%' ORDER BY id LIMIT ?";
+    private static final String GATEWAY_SQL = "SELECT tenant_id, customer_id, additional_info FROM device WHERE id = ?";
+    private static final String DROP_HISTORY_SQL = "UPDATE device SET additional_info = ? WHERE id = ?";
     private static final UUID MIN_UUID = new UUID(0L, 0L);
 
     private final JdbcTemplate jdbcTemplate;
@@ -61,41 +64,77 @@ public class V4_4_2_1Migration implements Migration {
     @Override
     public void applyAfterCommit() {
         Map<UUID, Optional<UUID>> tenantGatewayTenants = new HashMap<>();
+        HistoryScan scan = scanHistory((row, gatewayUuid, counts) -> {
+            if (createRelation(row, gatewayUuid, tenantGatewayTenants)) {
+                counts.created++;
+            }
+        });
+        log.info("Gateway relations migration checked {} device(s) with lastConnectedGateway, created {} relation(s), skipped {} malformed",
+                scan.checked, scan.created, scan.skipped);
+    }
+
+    /**
+     * CE source only, before the CE to PE conversion makes every gateway tenant-owned: customer gateway history the fixed
+     * 4.3 check allowed (same customer) becomes a relation, the rest is dropped so {@link #applyAfterCommit()} cannot
+     * relate a denied pair. Kept off {@link Migration}, so the no-downtime and forced paths never run it.
+     */
+    public void resolveCustomerGatewayHistoryBeforeCeConversion() {
+        Map<UUID, Optional<GatewayRow>> gateways = new HashMap<>();
+        HistoryScan scan = scanHistory((row, gatewayUuid, counts) -> {
+            Optional<GatewayRow> gateway = gateways.computeIfAbsent(gatewayUuid, this::findGatewayRow);
+            // Tenant gateways are left to applyAfterCommit, as are missing gateways and devices that are not gateways
+            if (gateway.isEmpty() || !gateway.get().tenantId().equals(row.tenantId()) || isTenantOwned(gateway.get().customerId())) {
+                return;
+            }
+            TenantId tenantId = TenantId.fromUUID(row.tenantId());
+            DeviceId gatewayId = new DeviceId(gatewayUuid);
+            DeviceId deviceId = new DeviceId(row.id());
+            if (relationService.checkRelation(tenantId, gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON)) {
+                return;
+            }
+            if (gateway.get().customerId().equals(row.customerId())) {
+                saveHistoryRelation(tenantId, gatewayId, deviceId);
+                counts.created++;
+            } else {
+                dropHistory(row);
+                counts.dropped++;
+                log.warn("[{}] Dropped lastConnectedGateway of device [{}]: gateway [{}] belongs to another customer",
+                        row.tenantId(), row.id(), gatewayUuid);
+            }
+        });
+        log.info("Customer gateway history before the CE conversion: checked {} device(s), created {} relation(s), dropped {}, skipped {} malformed",
+                scan.checked, scan.created, scan.dropped, scan.skipped);
+    }
+
+    private HistoryScan scanHistory(HistoryHandler handler) {
+        HistoryScan scan = new HistoryScan();
         UUID cursor = MIN_UUID;
-        long checked = 0;
-        long created = 0;
-        long skipped = 0;
         while (true) {
-            List<DeviceRow> batch = jdbcTemplate.query(DEVICE_BATCH_SQL, (rs, rowNum) ->
-                    new DeviceRow((UUID) rs.getObject("id"), (UUID) rs.getObject("tenant_id"), rs.getString("additional_info")), cursor, batchSize);
+            List<DeviceRow> batch = jdbcTemplate.query(DEVICE_BATCH_SQL, (rs, rowNum) -> new DeviceRow((UUID) rs.getObject("id"),
+                    (UUID) rs.getObject("tenant_id"), (UUID) rs.getObject("customer_id"), rs.getString("additional_info")), cursor, batchSize);
             if (batch.isEmpty()) {
-                break;
+                return scan;
             }
             for (DeviceRow row : batch) {
                 UUID gatewayUuid;
                 try {
                     gatewayUuid = getLastConnectedGateway(row.additionalInfo());
                 } catch (IllegalArgumentException e) {
-                    skipped++;
+                    scan.skipped++;
                     log.warn("[{}] Skipping device with malformed lastConnectedGateway: {}", row.id(), e.getMessage());
                     continue;
                 }
-                // Any other failure propagates, so the version is not recorded and the next start retries the migration.
-                if (createRelation(row, gatewayUuid, tenantGatewayTenants)) {
-                    created++;
+                // Any other failure propagates, so nothing is recorded and the next run retries the whole step.
+                if (gatewayUuid != null && !gatewayUuid.equals(row.id())) {
+                    handler.handle(row, gatewayUuid, scan);
                 }
             }
-            checked += batch.size();
+            scan.checked += batch.size();
             cursor = batch.get(batch.size() - 1).id();
         }
-        log.info("Gateway relations migration checked {} device(s) with lastConnectedGateway, created {} relation(s), skipped {} malformed",
-                checked, created, skipped);
     }
 
     private boolean createRelation(DeviceRow row, UUID gatewayUuid, Map<UUID, Optional<UUID>> tenantGatewayTenants) {
-        if (gatewayUuid == null || gatewayUuid.equals(row.id())) {
-            return false;
-        }
         TenantId tenantId = TenantId.fromUUID(row.tenantId());
         Optional<UUID> gatewayTenant = tenantGatewayTenants.computeIfAbsent(gatewayUuid, id -> findTenantGatewayTenant(tenantId, new DeviceId(id)));
         if (gatewayTenant.isEmpty() || !gatewayTenant.get().equals(row.tenantId())) {
@@ -106,11 +145,30 @@ public class V4_4_2_1Migration implements Migration {
         if (relationService.checkRelation(tenantId, gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON)) {
             return false;
         }
-        EntityRelation relation = new EntityRelation(gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON);
-        ObjectNode additionalInfo = JacksonUtil.newObjectNode().put("source", DataConstants.LAST_CONNECTED_GATEWAY);
-        relation.setAdditionalInfo(additionalInfo);
-        relationService.saveRelation(tenantId, relation);
+        saveHistoryRelation(tenantId, gatewayId, deviceId);
         return true;
+    }
+
+    private void saveHistoryRelation(TenantId tenantId, DeviceId gatewayId, DeviceId deviceId) {
+        EntityRelation relation = new EntityRelation(gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON);
+        relation.setAdditionalInfo(JacksonUtil.newObjectNode().put("source", DataConstants.LAST_CONNECTED_GATEWAY));
+        relationService.saveRelation(tenantId, relation);
+    }
+
+    private Optional<GatewayRow> findGatewayRow(UUID gatewayUuid) {
+        return jdbcTemplate.query(GATEWAY_SQL, (rs, rowNum) -> new GatewayRow((UUID) rs.getObject("tenant_id"),
+                        (UUID) rs.getObject("customer_id"), rs.getString("additional_info")), gatewayUuid)
+                .stream().findFirst().filter(GatewayRow::isGateway);
+    }
+
+    private void dropHistory(DeviceRow row) {
+        ObjectNode info = (ObjectNode) JacksonUtil.toJsonNode(row.additionalInfo());
+        info.remove(DataConstants.LAST_CONNECTED_GATEWAY);
+        jdbcTemplate.update(DROP_HISTORY_SQL, JacksonUtil.toString(info), row.id());
+    }
+
+    private static boolean isTenantOwned(UUID customerId) {
+        return customerId == null || EntityId.NULL_UUID.equals(customerId);
     }
 
     private Optional<UUID> findTenantGatewayTenant(TenantId tenantId, DeviceId gatewayId) {
@@ -133,6 +191,31 @@ public class V4_4_2_1Migration implements Migration {
         return gateway != null && gateway.isTextual() ? UUID.fromString(gateway.asText()) : null;
     }
 
-    private record DeviceRow(UUID id, UUID tenantId, String additionalInfo) {}
+    private record DeviceRow(UUID id, UUID tenantId, UUID customerId, String additionalInfo) {}
+
+    private record GatewayRow(UUID tenantId, UUID customerId, String additionalInfo) {
+
+        boolean isGateway() {
+            try {
+                JsonNode info = JacksonUtil.toJsonNode(additionalInfo);
+                return info != null && info.has(DataConstants.GATEWAY_PARAMETER) && info.get(DataConstants.GATEWAY_PARAMETER).asBoolean();
+            } catch (IllegalArgumentException e) {
+                return false;
+            }
+        }
+
+    }
+
+    private static final class HistoryScan {
+        long checked;
+        long created;
+        long dropped;
+        long skipped;
+    }
+
+    @FunctionalInterface
+    private interface HistoryHandler {
+        void handle(DeviceRow row, UUID gatewayUuid, HistoryScan scan);
+    }
 
 }

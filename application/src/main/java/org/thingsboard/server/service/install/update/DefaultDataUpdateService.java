@@ -56,6 +56,7 @@ import org.thingsboard.server.service.install.DatabaseSchemaSettingsService;
 import org.thingsboard.server.service.install.DbUpgradeExecutorService;
 import org.thingsboard.server.service.install.SystemDataLoaderService;
 import org.thingsboard.server.service.install.lts.MigrationService;
+import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
 import org.thingsboard.server.utils.TbNodeUpgradeUtils;
 
 import java.lang.reflect.Field;
@@ -100,11 +101,14 @@ public class DefaultDataUpdateService implements DataUpdateService {
     private final DbUpgradeExecutorService executorService;
     private final DatabaseSchemaSettingsService schemaSettingsService;
     private final MigrationService migrationService;
+    private final V4_4_2_1Migration v4_4_2_1Migration;
 
     @Override
     public void updateData(boolean fromCe) throws Exception {
         log.info("Updating data ...");
         if (fromCe) {
+            // Must run before the conversion, which makes every device tenant-owned and erases the customer this check needs
+            v4_4_2_1Migration.resolveCustomerGatewayHistoryBeforeCeConversion();
             updateDataFromCe();
         }
         //TODO: should be cleaned after each release

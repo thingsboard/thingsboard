@@ -119,7 +119,7 @@
       "path": "application/src/test/java/org/thingsboard/server/service/install/update/DefaultDataUpdateServiceTest.java",
       "header": "busl",
       "reason": "CE deleted its DefaultDataUpdateServiceTest (version 3.3.0 device profile conversion tests) in ba440ba7c1f. PE recreated a test at the same path in cdae38adc6b with entirely new content covering the CE-to-PE upgrade chain; nothing of the CE file (last CE version 40527f3da02^1, blob abfab844917) remains beyond the class name.",
-      "contentHash": "sha256:29cb5b743744501fc34c8251e6cde379817ae7e7acb43f6e2a53df5f2dcbc96a"
+      "contentHash": "sha256:b778c3880f1880a8d069ba8e31e65159a22e37e2dd8ea98a6ea0120e6a1f7f34"
     },
     {
       "path": "application/src/test/java/org/thingsboard/server/service/integration/rpc/IntegrationRpcSslTest.java",
