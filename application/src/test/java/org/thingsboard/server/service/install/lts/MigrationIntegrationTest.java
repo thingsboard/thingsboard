@@ -9,7 +9,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -17,6 +16,11 @@ import org.thingsboard.server.common.data.id.WidgetTypeId;
 import org.thingsboard.server.common.data.id.WidgetsBundleId;
 import org.thingsboard.server.common.data.widget.WidgetTypeDetails;
 import org.thingsboard.server.common.data.widget.WidgetsBundle;
+import org.thingsboard.server.common.data.User;
+import org.thingsboard.server.common.data.permission.Operation;
+import org.thingsboard.server.common.data.permission.Resource;
+import org.thingsboard.server.dao.role.RoleService;
+import org.thingsboard.server.service.security.permission.UserPermissionsService;
 import org.thingsboard.server.controller.AbstractControllerTest;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.widget.WidgetTypeService;
@@ -48,6 +52,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @DaoSqlTest
 public class MigrationIntegrationTest extends AbstractControllerTest {
@@ -55,6 +60,8 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     private static final long V_4_2_2_2 = 4_002_002_002L;
     private static final long V_4_2_2_3 = 4_002_002_003L;
     private static final long V_4_3_1_4 = 4_003_001_004L;
+    private static final long V_4_4_2_0 = 4_004_002_000L;
+    private static final long V_4_4_2_1 = 4_004_002_001L;
     private static final String OBSOLETE_ALIAS = "air_quality";
     private static final String SCHEMA_UPDATE_SQL = "schema_update.sql";
 
@@ -66,6 +73,10 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
 
     @Autowired
     private MigrationService migrationService;
+    @Autowired
+    private RoleService roleService;
+    @Autowired
+    private UserPermissionsService userPermissionsService;
     @Autowired
     private WidgetsBundleService widgetsBundleService;
     @Autowired
@@ -593,18 +604,19 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
 
     @Test
     public void v4421ExcludesRuleEngineCallWhereWriteIsExcludedAcrossKeysetWindowsAndReRunIsNoOp() {
-        // Generic roles that grant ALL but exclude WRITE on an originator resource; one per window of 1
+        // Generic roles that grant ALL but exclude WRITE on an originator resource
         UUID excludesDeviceWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\"]}");
         UUID excludesAllWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"ALL\":[\"WRITE\"],\"ASSET\":[\"DELETE\"]}");
         // Not affected: WRITE excluded only on a resource that can't originate a call, or only WRITE_ATTRIBUTES excluded
         UUID excludesDashboardWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DASHBOARD\":[\"WRITE\"]}");
         UUID excludesWriteAttributes = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE_ATTRIBUTES\"]}");
-        V4_4_2_1Migration migration = migrations.stream().filter(V4_4_2_1Migration.class::isInstance)
-                .map(V4_4_2_1Migration.class::cast).findFirst().orElseThrow();
-        Object batchSize = ReflectionTestUtils.getField(migration, "batchSize");
+        // Not affected: a GROUP role (only generic roles expand ALL), and roles already excluding RULE_ENGINE_CALL or ALL
+        UUID groupRole = insertRole("GROUP", "[\"ALL\"]", "{\"DEVICE\":[\"WRITE\"]}");
+        UUID alreadyExcludesRuleEngineCall = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}");
+        UUID excludesAllOnDevice = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"ALL\",\"WRITE\"]}");
+        // A batch of one, so the keyset walk crosses several windows; a separate instance, so the shared bean is untouched
+        V4_4_2_1Migration migration = new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsService, 1);
         try {
-            ReflectionTestUtils.setField(migration, "batchSize", 1);
-
             migration.applyAfterCommit();
 
             assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"), excludedPermissions(excludesDeviceWrite));
@@ -612,23 +624,77 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
                     excludedPermissions(excludesAllWrite));
             assertEquals(JacksonUtil.toJsonNode("{\"DASHBOARD\":[\"WRITE\"]}"), excludedPermissions(excludesDashboardWrite));
             assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"WRITE_ATTRIBUTES\"]}"), excludedPermissions(excludesWriteAttributes));
+            for (UUID unchanged : List.of(groupRole, alreadyExcludesRuleEngineCall, excludesAllOnDevice)) {
+                assertEquals("role " + unchanged + " must not be saved", Long.valueOf(1L), roleVersion(unchanged));
+            }
+            assertEquals(JacksonUtil.toJsonNode("{\"DEVICE\":[\"WRITE\"]}"), excludedPermissions(groupRole));
 
             Long versionAfterFirstRun = roleVersion(excludesDeviceWrite);
             migration.applyAfterCommit();
             assertEquals("a re-run must not save the role again", versionAfterFirstRun, roleVersion(excludesDeviceWrite));
         } finally {
-            ReflectionTestUtils.setField(migration, "batchSize", batchSize);
-            for (UUID roleId : List.of(excludesDeviceWrite, excludesAllWrite, excludesDashboardWrite, excludesWriteAttributes)) {
-                jdbcTemplate.update("DELETE FROM role WHERE id = ?", roleId);
-            }
+            deleteRoles(excludesDeviceWrite, excludesAllWrite, excludesDashboardWrite, excludesWriteAttributes,
+                    groupRole, alreadyExcludesRuleEngineCall, excludesAllOnDevice);
+        }
+    }
+
+    @Test
+    public void v4421RunsThroughTheMigrationRunnerAndRecordsItsVersion() {
+        UUID excludesAssetWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"ASSET\":[\"WRITE\"]}");
+        jdbcTemplate.execute("UPDATE tb_schema_settings SET schema_version = " + V_4_4_2_0);
+        try {
+            migrationService.recordVersions(migrationService.applyMigrations("4.4.2.0", "4.4.2.1", false, () -> {}));
+
+            assertEquals(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"), excludedPermissions(excludesAssetWrite));
+            assertEquals(Long.valueOf(V_4_4_2_1),
+                    jdbcTemplate.queryForObject("SELECT schema_version FROM tb_schema_settings", Long.class));
+        } finally {
+            deleteRoles(excludesAssetWrite);
+        }
+    }
+
+    @Test
+    public void v4421RemovesTheGainedRuleEngineCallFromUsersCachedPermissions() throws Exception {
+        loginTenantAdmin();
+        // ALL operations on ALL resources except WRITE on devices: the ALL expansion grants RULE_ENGINE_CALL on devices
+        User user = loginAsRestrictedTenantAdmin(tenantId,
+                Map.of(Resource.ALL, List.of(Operation.ALL)), Map.of(Resource.DEVICE, List.of(Operation.WRITE)));
+        // loginAsRestrictedTenantAdmin names the user "restricted-admin-<suffix>@..." and the role "Restricted Role <suffix>"
+        String suffix = user.getEmail().substring("restricted-admin-".length(), user.getEmail().indexOf('@'));
+        UUID roleId = jdbcTemplate.queryForObject("SELECT id FROM role WHERE tenant_id = ? AND name = ?",
+                UUID.class, tenantId.getId(), "Restricted Role " + suffix);
+        try {
+            // Computed and cached before the migration: the user holds the gained operation
+            assertTrue(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));
+
+            new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsService, 1000).applyAfterCommit();
+
+            // Read again: the cached entry was evicted, so the new excluded permissions apply
+            assertFalse(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));
+            assertTrue(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.READ));
+        } finally {
+            loginTenantAdmin();
+            doDelete("/api/user/" + user.getUuidId()).andExpect(status().isOk());
+            deleteRoles(roleId);
+        }
+    }
+
+    private void deleteRoles(UUID... roleIds) {
+        for (UUID roleId : roleIds) {
+            jdbcTemplate.update("DELETE FROM group_permission WHERE role_id = ?", roleId);
+            jdbcTemplate.update("DELETE FROM role WHERE id = ?", roleId);
         }
     }
 
     private UUID insertRole(String permissions, String excludedPermissions) {
+        return insertRole("GENERIC", permissions, excludedPermissions);
+    }
+
+    private UUID insertRole(String type, String permissions, String excludedPermissions) {
         UUID roleId = UUID.randomUUID();
         jdbcTemplate.update("INSERT INTO role (id, created_time, tenant_id, customer_id, name, type, permissions, excluded_permissions, version) " +
-                        "VALUES (?, ?, ?, ?, ?, 'GENERIC', ?, ?, 1)",
-                roleId, System.currentTimeMillis(), tenantId.getId(), EntityId.NULL_UUID, "Role " + roleId, permissions, excludedPermissions);
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                roleId, System.currentTimeMillis(), tenantId.getId(), EntityId.NULL_UUID, "Role " + roleId, type, permissions, excludedPermissions);
         return roleId;
     }
 

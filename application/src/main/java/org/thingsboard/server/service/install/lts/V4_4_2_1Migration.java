@@ -5,12 +5,13 @@ package org.thingsboard.server.service.install.lts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
+import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.permission.Operation;
@@ -21,12 +22,12 @@ import org.thingsboard.server.dao.role.RoleService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.permission.UserPermissionsService;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Migration for version {@code 4.4.2.1}.
@@ -41,45 +42,63 @@ import java.util.stream.Collectors;
  * proportional to those roles and not to the number of tenants. Roles without excluded permissions need nothing:
  * one that grants ALL already had WRITE, and one that lists operations explicitly does not gain new ones.
  * <p>
- * Idempotent: a role that already excludes RULE_ENGINE_CALL wherever it excludes WRITE is left untouched.
+ * A role that can't be updated, even after one retry, fails the migration once all the other roles are done, so the
+ * version is not recorded and the next run retries. Idempotent: a role that already excludes RULE_ENGINE_CALL
+ * wherever it excludes WRITE is left untouched.
  */
 @Slf4j
 @Component
 @TbCoreComponent
-@RequiredArgsConstructor
 public class V4_4_2_1Migration implements Migration {
 
-    // Keyset-paginated: the next batch of generic roles whose excluded permissions name WRITE, after the cursor id.
-    // The quotes keep WRITE_ATTRIBUTES, WRITE_TELEMETRY and similar from matching.
+    // Keyset-paginated: the next batch of roles of a type whose excluded permissions match a pattern, after the cursor
+    // id. The type and the pattern are bound from the enums, so renaming a constant fails the build instead of matching
+    // nothing.
     static final String ROLES_EXCLUDING_WRITE_SQL = """
-            SELECT id, tenant_id FROM role
-            WHERE id > ? AND type = 'GENERIC' AND excluded_permissions LIKE '%"WRITE"%'
+            SELECT id, tenant_id, name, excluded_permissions FROM role
+            WHERE id > ? AND type = ? AND excluded_permissions LIKE ?
             ORDER BY id LIMIT ?
             """;
 
+    static final int BATCH_SIZE = 1000;
     private static final UUID MIN_UUID = new UUID(0L, 0L);
     private static final String WRITE = Operation.WRITE.name();
     private static final String ALL = Operation.ALL.name();
     private static final String RULE_ENGINE_CALL = Operation.RULE_ENGINE_CALL.name();
+    // The quotes keep WRITE_ATTRIBUTES, WRITE_TELEMETRY and similar from matching
+    static final String EXCLUDES_WRITE_PATTERN = "%\"" + WRITE + "\"%";
 
     /**
      * Permission keys under which excluding WRITE used to deny rule engine REST API calls: every resource that can be
-     * the originator of {@code /api/rule-engine/...} (those that list {@link Operation#RULE_ENGINE_CALL}), and ALL.
+     * the originator of {@code /api/rule-engine/...} as of 4.4.2.1, and ALL. Listed explicitly rather than derived from
+     * {@link Resource#operationsByResource}: a migration fixes the data of its own version, so a later release that
+     * gives RULE_ENGINE_CALL to another resource must not change what this one rewrites; it needs a migration of its own.
      */
-    static final Set<Resource> RULE_ENGINE_ORIGINATOR_RESOURCES = Resource.operationsByResource.entrySet().stream()
-            .filter(e -> e.getValue().contains(Operation.RULE_ENGINE_CALL))
-            .map(Map.Entry::getKey)
-            .collect(Collectors.toUnmodifiableSet());
+    static final Set<Resource> RULE_ENGINE_ORIGINATOR_RESOURCES = Set.of(Resource.ALL,
+            Resource.DEVICE, Resource.ASSET, Resource.ENTITY_VIEW, Resource.CUSTOMER, Resource.EDGE,
+            Resource.TENANT, Resource.USER, Resource.DEVICE_PROFILE, Resource.ASSET_PROFILE, Resource.AGENT);
 
-    private static final RowMapper<RoleRef> ROLE_REF_MAPPER = (rs, rowNum) ->
-            new RoleRef(TenantId.fromUUID((UUID) rs.getObject("tenant_id")), new RoleId((UUID) rs.getObject("id")));
+    private static final RowMapper<RoleRef> ROLE_REF_MAPPER = (rs, rowNum) -> new RoleRef(
+            TenantId.fromUUID((UUID) rs.getObject("tenant_id")), new RoleId((UUID) rs.getObject("id")),
+            rs.getString("name"), rs.getString("excluded_permissions"));
 
     private final JdbcTemplate jdbcTemplate;
     private final RoleService roleService;
     private final UserPermissionsService userPermissionsService;
+    private final int batchSize;
 
-    @Value("${install.role_rule_engine_call_batch_size:1000}")
-    private int batchSize;
+    @Autowired
+    public V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, UserPermissionsService userPermissionsService) {
+        this(jdbcTemplate, roleService, userPermissionsService, BATCH_SIZE);
+    }
+
+    // Tests use a smaller batch to walk several keyset windows
+    V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, UserPermissionsService userPermissionsService, int batchSize) {
+        this.jdbcTemplate = jdbcTemplate;
+        this.roleService = roleService;
+        this.userPermissionsService = userPermissionsService;
+        this.batchSize = batchSize;
+    }
 
     @Override
     public String getVersion() {
@@ -90,12 +109,20 @@ public class V4_4_2_1Migration implements Migration {
     public void applyAfterCommit() {
         int checked = 0;
         int updated = 0;
+        List<String> failed = new ArrayList<>();
         UUID cursor = MIN_UUID;
         while (true) {
-            List<RoleRef> batch = jdbcTemplate.query(ROLES_EXCLUDING_WRITE_SQL, ROLE_REF_MAPPER, cursor, batchSize);
+            List<RoleRef> batch = jdbcTemplate.query(ROLES_EXCLUDING_WRITE_SQL, ROLE_REF_MAPPER,
+                    cursor, RoleType.GENERIC.name(), EXCLUDES_WRITE_PATTERN, batchSize);
             for (RoleRef ref : batch) {
-                if (excludeRuleEngineCall(ref)) {
-                    updated++;
+                try {
+                    // Checked on the row first: only a role that needs the change is loaded and saved through the service
+                    if (needsRuleEngineCallExcluded(ref) && excludeRuleEngineCallWithRetry(ref)) {
+                        updated++;
+                    }
+                } catch (Exception e) {
+                    log.error("[{}] Failed to exclude {} from role [{}] ({})", ref.tenantId(), RULE_ENGINE_CALL, ref.name(), ref.roleId(), e);
+                    failed.add(ref.describe() + ": " + e.getMessage());
                 }
             }
             checked += batch.size();
@@ -104,28 +131,47 @@ public class V4_4_2_1Migration implements Migration {
             }
             cursor = batch.get(batch.size() - 1).roleId().getId();
         }
-        log.info("Excluded {} where {} is excluded: {} of {} role(s) with {} excluded updated",
-                RULE_ENGINE_CALL, WRITE, updated, checked, WRITE);
+        log.info("Added RULE_ENGINE_CALL to the excluded permissions of {} of {} role(s) that exclude WRITE, {} failed",
+                updated, checked, failed.size());
+        if (!failed.isEmpty()) {
+            throw new IllegalStateException("Failed to exclude " + RULE_ENGINE_CALL + " from " + failed.size() + " role(s) that exclude "
+                    + WRITE + ", so their users can still call the rule engine REST API through the entities they may not write: "
+                    + String.join("; ", failed) + ". Fix or delete these roles, then restart a ThingsBoard core node, or re-run "
+                    + "the upgrade for an offline upgrade. Roles that were already updated are skipped.");
+        }
     }
 
-    private boolean excludeRuleEngineCall(RoleRef ref) {
-        Role role = roleService.findRoleById(ref.tenantId(), ref.roleId());
-        if (role == null || role.getType() != RoleType.GENERIC
-                || !excludeRuleEngineCallWhereWriteIsExcluded(role.getExcludedPermissions())) {
-            return false;
-        }
+    private static boolean needsRuleEngineCallExcluded(RoleRef ref) {
+        return excludeRuleEngineCallWhereWriteIsExcluded(JacksonUtil.toJsonNode(ref.excludedPermissions()));
+    }
+
+    // One retry, on a freshly loaded role: covers the role being edited concurrently (optimistic lock on its version)
+    private boolean excludeRuleEngineCallWithRetry(RoleRef ref) throws ThingsboardException {
         try {
-            // Through the service, so the role cache is evicted and the role reaches edges
-            Role savedRole = roleService.saveRole(ref.tenantId(), role);
-            // saveRole does not evict the merged permissions cached per user; without this the users of the role keep
-            // the RULE_ENGINE_CALL they gained until their cache entries expire
-            userPermissionsService.onRoleUpdated(savedRole);
-            return true;
+            return excludeRuleEngineCall(ref);
         } catch (Exception e) {
-            log.error("[{}] Failed to exclude {} from role [{}] ({}): its users may be able to call the rule engine REST API",
-                    ref.tenantId(), RULE_ENGINE_CALL, role.getName(), role.getId(), e);
+            log.warn("[{}] Failed to exclude {} from role [{}] ({}), retrying once: {}",
+                    ref.tenantId(), RULE_ENGINE_CALL, ref.name(), ref.roleId(), e.getMessage());
+            return excludeRuleEngineCall(ref);
+        }
+    }
+
+    private boolean excludeRuleEngineCall(RoleRef ref) throws ThingsboardException {
+        Role found = roleService.findRoleById(ref.tenantId(), ref.roleId());
+        if (found == null || found.getType() != RoleType.GENERIC) {
             return false;
         }
+        // A copy: the role service may hand out its cached instance, which must not change if the save fails
+        Role role = JacksonUtil.clone(found);
+        if (!excludeRuleEngineCallWhereWriteIsExcluded(role.getExcludedPermissions())) {
+            return false;
+        }
+        // Through the service, so the role cache is evicted and the role reaches edges
+        Role savedRole = roleService.saveRole(ref.tenantId(), role);
+        // saveRole does not evict the merged permissions cached per user; without this the users of the role keep
+        // the RULE_ENGINE_CALL they gained until their cache entries expire
+        userPermissionsService.onRoleUpdated(savedRole);
+        return true;
     }
 
     /**
@@ -167,6 +213,11 @@ public class V4_4_2_1Migration implements Migration {
         return false;
     }
 
-    record RoleRef(TenantId tenantId, RoleId roleId) {
+    record RoleRef(TenantId tenantId, RoleId roleId, String name, String excludedPermissions) {
+
+        String describe() {
+            return "tenant [" + tenantId.getId() + "] role [" + name + "] (" + roleId.getId() + ")";
+        }
+
     }
 }
