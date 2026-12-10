@@ -14,7 +14,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class LegalDocumentContentInfo implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 958067017887672729L;
 
     private String title;
     private int revision;

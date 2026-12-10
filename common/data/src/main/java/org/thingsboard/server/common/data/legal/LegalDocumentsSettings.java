@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 @NoArgsConstructor
 public class LegalDocumentsSettings implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -4743396213233625796L;
 
     public static final String TERMS_OF_USE = "TERMS_OF_USE";
     public static final String PRIVACY_POLICY = "PRIVACY_POLICY";

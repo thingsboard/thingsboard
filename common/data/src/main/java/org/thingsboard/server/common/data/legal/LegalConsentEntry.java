@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 public class LegalConsentEntry implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 4013915951863952578L;
 
     private LegalAcceptance current;
     private List<LegalAcceptance> history = new ArrayList<>();

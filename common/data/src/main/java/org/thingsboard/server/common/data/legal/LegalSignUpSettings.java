@@ -17,7 +17,7 @@ import java.util.Map;
 @Schema
 public class LegalSignUpSettings implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -6202539193915718540L;
 
     public static final String WEB_CHANNEL = "WEB";
 

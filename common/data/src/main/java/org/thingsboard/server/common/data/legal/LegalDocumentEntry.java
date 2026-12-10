@@ -11,7 +11,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class LegalDocumentEntry implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 5663130643746410049L;
 
     private Boolean enabled;
     private Integer order;

@@ -15,7 +15,7 @@ import java.io.Serializable;
 @Schema(description = "A legal document the user accepted, as it was shown to the user")
 public class AcceptedLegalDocument implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 8768766778310322694L;
 
     @Schema(description = "Document key")
     private String key;
