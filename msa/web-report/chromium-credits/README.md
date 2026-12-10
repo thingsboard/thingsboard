@@ -8,7 +8,7 @@ take it as the license file of the chromium components, through `[license_files]
 - those of the Windows package get the Windows credits;
 - the combined CI check (`target/THIRD-PARTY-NOTICES`) gets the whole file.
 
-The Linux and Windows builds have nearly the same entries: in 156.0.8078.0, all but 9. Those of one build are in a
+The Linux and Windows builds have nearly the same entries: in 159.0.8154.0, all but 7. Those of one build are in a
 section at the end of the file, under a line `======== Only in the <platform> build ========`, which the notices of the
 other platform leave out.
 
@@ -30,6 +30,10 @@ both pages from the Chromium source at the exact commits of the snapshots: Chrom
 pages, byte for byte (494 entries for Linux, 489 for Windows). It is built a few commits later, on the release branch,
 so its page could differ only if a third-party directory was added or removed in those commits.
 
+The credits of 159.0.8154.0 are the pages of Chrome for Testing 159.0.8154.0 (479 entries for Linux, 476 for Windows).
+We did not generate them from the source again. That build is at position 1739869 of the main branch: 2 commits after
+the Linux snapshot (1739867) and 107 after the Windows one (1739762).
+
 Two other sources are not right for these builds. The Chromium package of Debian takes 37 libraries from other Debian
 packages, so its credits leave them out. `licenses.py license_file` lists the same components, but without merging the
 duplicate entries the page merges.
@@ -39,7 +43,7 @@ duplicate entries the page merges.
 The page is a template filled once per entry with three fields (the name, the homepage address and the license text),
 each passed through Python's `html.escape()`, which only replaces `&`, `<`, `>`, `"` and `'` with entities. Taking the
 fields back and undoing those replacements gives the texts exactly. As a check, the fields, escaped and filled into the
-template again, must give back the page byte for byte. For 156.0.8078.0 they do.
+template again, must give back the page byte for byte. For 159.0.8154.0 they do.
 
 ## Updating
 
