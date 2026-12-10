@@ -128,7 +128,11 @@ public interface UserService extends EntityDaoService {
 
     int countUsersByTenantIdAndRoleIdAndIdNotIn(TenantId tenantId, RoleId roleId, List<UserId> userIds);
 
+    // never disables the last enabled SYS_ADMIN
     void setUserCredentialsEnabled(TenantId tenantId, UserId userId, boolean enabled);
+
+    // automatic lockout: disables even the last enabled SYS_ADMIN
+    void lockUserCredentials(TenantId tenantId, UserId userId);
 
     void resetFailedLoginAttempts(TenantId tenantId, UserId userId);
 

@@ -8,13 +8,19 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.Cookie;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.security.model.IpAllowlistCallerInfo;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettingsInfo;
 import org.thingsboard.server.common.data.security.model.JwtSettings;
 import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.service.DaoSqlTest;
@@ -22,6 +28,7 @@ import org.thingsboard.server.dao.settings.AdminSettingsService;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +40,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,6 +49,7 @@ import static org.thingsboard.server.service.security.auth.oauth2.HttpCookieOAut
 
 @Slf4j
 @DaoSqlTest
+@TestPropertySource(properties = "security.sysadmin_ip_allowlist.provisioned=192.0.2.99")
 public class AdminControllerTest extends AbstractControllerTest {
     final JwtSettings defaultJwtSettings = new JwtSettings(9000, 604800, "thingsboard.io", "QmlicmJkZk9tSzZPVFozcWY0Sm94UVhybmtBWXZ5YmZMOUZSZzZvcUFiOVhsb3VHUThhUWJGaXp3UHhtcGZ6Tw==");
 
@@ -252,5 +261,136 @@ public class AdminControllerTest extends AbstractControllerTest {
 
         resetJwtSettingsToDefault();
     }
+
+    @Test
+    public void testGetIpAllowlistCallerInfo() throws Exception {
+        loginSysAdmin();
+        IpAllowlistCallerInfo direct = doGet("/api/admin/ipAllowlistSettings/callerInfo", IpAllowlistCallerInfo.class);
+        Assert.assertEquals(new IpAllowlistCallerInfo("127.0.0.1", false), direct);
+
+        withSysAdminIpAllowlist(() -> {
+            MockHttpServletRequestBuilder viaUntrustedProxy = authorizedFromIp(get("/api/admin/ipAllowlistSettings/callerInfo"), "198.51.100.7")
+                    .header("X-Forwarded-For", "203.0.113.9");
+            IpAllowlistCallerInfo proxied = readResponse(mockMvc.perform(viaUntrustedProxy).andExpect(status().isOk()), IpAllowlistCallerInfo.class);
+            Assert.assertEquals(new IpAllowlistCallerInfo("198.51.100.7", true), proxied);
+        });
+    }
+
+    @Test
+    public void testIpAllowlistSettingsInitiallyEmpty() throws Exception {
+        loginSysAdmin();
+        IpAllowlistSettings initial = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
+        Assert.assertTrue(initial.getIpAllowlist() == null || initial.getIpAllowlist().isEmpty());
+    }
+
+    @Test
+    public void testGetIpAllowlistSettingsExposesProvisionedListReadOnly() throws Exception {
+        loginSysAdmin();
+        IpAllowlistSettingsInfo settings = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettingsInfo.class);
+        Assert.assertEquals(List.of("192.0.2.99"), settings.getProvisionedIpAllowlist());
+
+        // a client-supplied value is ignored - it's never persisted or echoed back as saved
+        try {
+            IpAllowlistSettingsInfo attempt = new IpAllowlistSettingsInfo();
+            attempt.setIpAllowlist(List.of());
+            attempt.setProvisionedIpAllowlist(List.of("203.0.113.1"));
+            IpAllowlistSettingsInfo saved = doPost("/api/admin/ipAllowlistSettings", attempt, IpAllowlistSettingsInfo.class);
+            Assert.assertEquals(List.of("192.0.2.99"), saved.getProvisionedIpAllowlist());
+        } finally {
+            clearIpAllowlist();
+        }
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsRejectsMalformedEntry() throws Exception {
+        loginSysAdmin();
+        // malformed entry rejected at save time, before it ever reaches storage
+        IpAllowlistSettings malformed = new IpAllowlistSettings();
+        malformed.setIpAllowlist(List.of("not-an-ip-or-cidr"));
+        doPost("/api/admin/ipAllowlistSettings", malformed)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("Invalid IP address or CIDR block")));
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsRejectsListThatWouldLockOutCaller() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            String lockoutError = getErrorMessage(
+                    saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isBadRequest()));
+            assertThat(lockoutError).containsIgnoringCase("lock out");
+        });
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsSucceedsWhenCallerIpIncluded() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            saveIpAllowlist(List.of("198.51.100.0/24", "203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isOk());
+
+            IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
+            Assert.assertEquals(List.of("198.51.100.0/24", "203.0.113.0/24"), saved.getIpAllowlist());
+        });
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsRevalidatesEveryEditNotJustTheFirstRestriction() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            String lockoutError = getErrorMessage(
+                    saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isBadRequest()));
+            assertThat(lockoutError).containsIgnoringCase("lock out");
+
+            IpAllowlistSettings unchanged = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
+            Assert.assertEquals(List.of("198.51.100.0/24"), unchanged.getIpAllowlist());
+        });
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsForceOverridesLockoutGuard() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", true).andExpect(status().isOk());
+
+            IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
+            Assert.assertEquals(List.of("203.0.113.0/24"), saved.getIpAllowlist());
+        });
+    }
+
+    @Test
+    public void testSaveIpAllowlistSettingsProvisionedCallerBypassesLockoutGuard() throws Exception {
+        loginSysAdmin();
+        try {
+            // the caller is excluded from the new list but is in the provisioned one, so no force is needed
+            saveIpAllowlist(List.of("203.0.113.0/24"), "192.0.2.99", false).andExpect(status().isOk());
+
+            IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
+            Assert.assertEquals(List.of("203.0.113.0/24"), saved.getIpAllowlist());
+        } finally {
+            clearIpAllowlist();
+        }
+    }
+
+    @Test
+    public void testSaveEmptyIpAllowlistSettingsRejectedWhenProvisionedListWouldExcludeCaller() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            // the provisioned list restricts access on its own, so an empty list would still exclude this caller
+            String lockoutError = getErrorMessage(
+                    saveIpAllowlist(List.of(), "198.51.100.7", false).andExpect(status().isBadRequest()));
+            assertThat(lockoutError).containsIgnoringCase("lock out");
+        });
+    }
+
+    @Test
+    public void testSysAdminRequestFromBlockedIpRejected() throws Exception {
+        loginSysAdmin();
+        // the provisioned list alone restricts access, so a non-provisioned IP is rejected even with a valid token
+        mockMvc.perform(authorizedFromIp(get("/api/admin/ipAllowlistSettings"), "198.51.100.7")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void testSaveEmptyIpAllowlistSettingsSucceedsWhenCallerCoveredByProvisionedList() throws Exception {
+        loginSysAdmin();
+        // the caller is in the provisioned list, so no force is needed
+        saveIpAllowlist(List.of(), "192.0.2.99", false).andExpect(status().isOk());
+    }
+
+    // the provisioned list restricts access on its own, so a non-loopback caller must be allowed first
 
 }

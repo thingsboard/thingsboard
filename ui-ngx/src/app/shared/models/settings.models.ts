@@ -158,6 +158,19 @@ export interface JwtSettings {
   refreshTokenExpTime: number;
 }
 
+export interface IpAllowlistSettings {
+  ipAllowlist: string[];
+}
+
+export interface IpAllowlistSettingsInfo extends IpAllowlistSettings {
+  provisionedIpAllowlist: string[];
+}
+
+export interface IpAllowlistCallerInfo {
+  ip: string | null;
+  behindUntrustedProxy: boolean;
+}
+
 export interface UpdateMessage {
   updateAvailable: boolean;
   currentVersion: string;

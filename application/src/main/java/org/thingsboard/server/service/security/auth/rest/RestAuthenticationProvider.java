@@ -34,6 +34,8 @@ import org.thingsboard.server.service.security.exception.UserPasswordNotValidExc
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.permission.UserPermissionsService;
+import org.thingsboard.server.service.security.system.RequestSource;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
 @Component
@@ -43,6 +45,7 @@ public class RestAuthenticationProvider extends AbstractAuthenticationProvider {
 
     private final SystemSecurityService systemSecurityService;
     private final SecuritySettingsService securitySettingsService;
+    private final SysAdminIpAccessService sysAdminIpAccessService;
     private final UserService userService;
     private final UserPermissionsService userPermissionsService;
     private final TwoFactorAuthService twoFactorAuthService;
@@ -52,12 +55,14 @@ public class RestAuthenticationProvider extends AbstractAuthenticationProvider {
                                       final UserPermissionsService userPermissionsService,
                                       final SystemSecurityService systemSecurityService,
                                       SecuritySettingsService securitySettingsService,
+                                      SysAdminIpAccessService sysAdminIpAccessService,
                                       TwoFactorAuthService twoFactorAuthService) {
         super(customerService, null, userPermissionsService);
         this.userService = userService;
         this.userPermissionsService = userPermissionsService;
         this.systemSecurityService = systemSecurityService;
         this.securitySettingsService = securitySettingsService;
+        this.sysAdminIpAccessService = sysAdminIpAccessService;
         this.twoFactorAuthService = twoFactorAuthService;
     }
 
@@ -112,6 +117,10 @@ public class RestAuthenticationProvider extends AbstractAuthenticationProvider {
             if (userCredentials == null) {
                 throw new UsernameNotFoundException("User credentials not found");
             }
+
+            // before password verification, so a blocked network can neither probe passwords nor lock the account
+            RequestSource source = authentication.getDetails() instanceof RestAuthenticationDetails details ? details.getRequestSource() : null;
+            sysAdminIpAccessService.checkAccess(user, source, SysAdminIpAccessService.Denial.AS_BAD_CREDENTIALS);
 
             try {
                 systemSecurityService.validateUserCredentials(user.getTenantId(), userCredentials, username, password);

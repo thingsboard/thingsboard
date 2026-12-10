@@ -252,6 +252,13 @@ security:
       # If true, uses Content-Security-Policy-Report-Only header instead — the browser
       # reports violations but does not enforce them. Use for testing before enforcing.
       report-only: "${SECURITY_HEADERS_CONTENT_SECURITY_POLICY_REPORT_ONLY:false}"
+  sysadmin_ip_allowlist:
+    # Comma-separated IPs/CIDR blocks always allowed for system administrators, in addition to the list set in the UI
+    provisioned: "${SECURITY_SYSADMIN_IP_ALLOWLIST_PROVISIONED:}"
+    # Comma-separated IPs/CIDR blocks of reverse proxies whose X-Forwarded-For/Forwarded is trusted; loopback is always trusted.
+    # Behind a proxy missing from this list, the allowlist sees the proxy's IP instead of the client's.
+    # A trusted proxy must send exactly one of the two headers; with both, the client IP counts as unknown.
+    trusted_proxies: "${SECURITY_SYSADMIN_IP_ALLOWLIST_TRUSTED_PROXIES:}"
 
 # Mail settings parameters
 # Controls mail sending, OAuth2 token refresh interval, and per-tenant rate limiting for email delivery.
@@ -904,6 +911,9 @@ cache:
     securitySettings:
       timeToLiveInMinutes: "${CACHE_SPECS_SECURITY_SETTINGS_TTL:1440}" # Security settings cache TTL
       maxSize: "${CACHE_SPECS_SECURITY_SETTINGS_MAX_SIZE:10000}" # 0 means the cache is disabled
+    ipAllowlistSettings:
+      timeToLiveInMinutes: "${CACHE_SPECS_IP_ALLOWLIST_SETTINGS_TTL:1}" # Short so that with a local cache other nodes see a change soon
+      maxSize: "${CACHE_SPECS_IP_ALLOWLIST_SETTINGS_MAX_SIZE:1}" # 0 means the cache is disabled
     tenantProfiles:
       timeToLiveInMinutes: "${CACHE_SPECS_TENANT_PROFILES_TTL:1440}" # Tenant profiles cache TTL
       maxSize: "${CACHE_SPECS_TENANT_PROFILES_MAX_SIZE:10000}" # 0 means the cache is disabled

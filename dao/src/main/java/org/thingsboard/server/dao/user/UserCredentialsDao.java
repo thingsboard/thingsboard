@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.user;
 
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.dao.Dao;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -53,5 +56,8 @@ public interface UserCredentialsDao extends Dao<UserCredentials> {
     int incrementFailedLoginAttempts(TenantId tenantId, UserId userId);
 
     void setFailedLoginAttempts(TenantId tenantId, UserId userId, int failedLoginAttempts);
+
+    // locks the returned rows until the surrounding transaction ends
+    List<UserCredentials> findByAuthorityForUpdate(Authority authority);
 
 }

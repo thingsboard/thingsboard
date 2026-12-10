@@ -52,6 +52,7 @@ import org.thingsboard.server.service.security.auth.pat.ApiKeyTokenAuthenticatio
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationProvider;
 import org.thingsboard.server.service.security.auth.rest.RestLoginProcessingFilter;
 import org.thingsboard.server.service.security.auth.rest.RestPublicLoginProcessingFilter;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.transport.http.config.PayloadSizeFilter;
 
 import java.util.Arrays;
@@ -238,6 +239,9 @@ public class ThingsboardSecurityConfiguration {
     private AuthenticationManager authenticationManager;
 
     @Autowired
+    private SysAdminIpAccessService sysAdminIpAccessService;
+
+    @Autowired
     private RateLimitProcessingFilter rateLimitProcessingFilter;
 
     @Autowired
@@ -286,7 +290,7 @@ public class ThingsboardSecurityConfiguration {
     protected JwtTokenAuthenticationProcessingFilter buildJwtTokenAuthenticationProcessingFilter() {
         SkipPathRequestMatcher matcher = buildSkipPathRequestMatcher();
         JwtTokenAuthenticationProcessingFilter filter
-                = new JwtTokenAuthenticationProcessingFilter(failureHandler, jwtHeaderTokenExtractor, matcher);
+                = new JwtTokenAuthenticationProcessingFilter(failureHandler, jwtHeaderTokenExtractor, matcher, sysAdminIpAccessService);
         filter.setAuthenticationManager(this.authenticationManager);
         return filter;
     }
@@ -295,7 +299,7 @@ public class ThingsboardSecurityConfiguration {
     protected ApiKeyTokenAuthenticationProcessingFilter buildApiKeyTokenAuthenticationProcessingFilter() {
         SkipPathRequestMatcher matcher = buildSkipPathRequestMatcher();
         ApiKeyTokenAuthenticationProcessingFilter filter =
-                new ApiKeyTokenAuthenticationProcessingFilter(failureHandler, apiKeyHeaderTokenExtractor, matcher);
+                new ApiKeyTokenAuthenticationProcessingFilter(failureHandler, apiKeyHeaderTokenExtractor, matcher, sysAdminIpAccessService);
         filter.setAuthenticationManager(this.authenticationManager);
         return filter;
     }
@@ -321,7 +325,7 @@ public class ThingsboardSecurityConfiguration {
 
     @Bean
     protected RefreshTokenProcessingFilter buildRefreshTokenProcessingFilter() {
-        RefreshTokenProcessingFilter filter = new RefreshTokenProcessingFilter(TOKEN_REFRESH_ENTRY_POINT, successHandler, failureHandler);
+        RefreshTokenProcessingFilter filter = new RefreshTokenProcessingFilter(TOKEN_REFRESH_ENTRY_POINT, successHandler, failureHandler, sysAdminIpAccessService);
         filter.setAuthenticationManager(this.authenticationManager);
         return filter;
     }

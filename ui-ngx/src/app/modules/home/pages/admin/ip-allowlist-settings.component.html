@@ -1,0 +1,98 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<mat-card appearance="outlined" class="settings-card">
+  <mat-card-header>
+    <mat-card-title>
+      <span class="mat-headline-5" translate>admin.ip-allowlist.ip-allowlist</span>
+    </mat-card-title>
+    <span class="flex-1"></span>
+    <div tb-help="ipAllowlistSettings"></div>
+  </mat-card-header>
+  @if (isLoading$ | async) {
+    <mat-progress-bar color="warn" mode="indeterminate">
+    </mat-progress-bar>
+  } @else {
+    <div style="height: 4px;"></div>
+  }
+  <mat-card-content>
+    <form [formGroup]="ipAllowlistFormGroup" (ngSubmit)="save()" autocomplete="off">
+      <fieldset [disabled]="isLoading$ | async">
+        <div class="flex flex-col gap-3 tb-ip-allowlist-status">
+          @if (settingsLoaded) {
+            <div class="tb-form-hint tb-primary-fill" [class.tb-form-hint-warning]="!isRestricted" role="status">
+              <mat-icon>{{ isRestricted ? 'lock' : 'lock_open' }}</mat-icon>
+              @if (isRestricted) {
+                <span>{{ 'admin.ip-allowlist.restricted-info' | translate: {count: allowedNetworksCount} }}</span>
+              } @else {
+                <span>{{ 'admin.ip-allowlist.no-restriction-warning' | translate }}</span>
+              }
+            </div>
+            @if (callerInfo?.behindUntrustedProxy) {
+              <div class="tb-form-hint tb-primary-fill tb-form-hint-warning" role="alert">
+                <mat-icon>warning_amber</mat-icon>
+                <span>{{ 'admin.ip-allowlist.untrusted-proxy-warning' | translate: {ip: callerIp} }}</span>
+              </div>
+            }
+            @if (showCallerIpHint) {
+              <div class="tb-form-hint tb-primary-fill tb-caller-ip-hint">
+                <mat-icon>info_outline</mat-icon>
+                <span>{{ 'admin.ip-allowlist.your-ip' | translate: {ip: callerIp} }}</span>
+                <button mat-stroked-button color="primary" type="button" (click)="addCallerIp()">
+                  {{ 'admin.ip-allowlist.add-my-ip' | translate }}
+                </button>
+              </div>
+            }
+          }
+          @if (provisionedIpAllowlist.length) {
+            <div class="tb-form-panel stroked tb-provisioned-ip-allowlist">
+              <div class="flex flex-row items-center gap-1 tb-form-panel-hint">
+                <span>{{ 'admin.ip-allowlist.provisioned-info' | translate }}</span>
+                <mat-icon class="tb-mat-16" tabindex="0"
+                          [attr.aria-label]="'admin.ip-allowlist.provisioned-info-tooltip' | translate"
+                          [matTooltip]="'admin.ip-allowlist.provisioned-info-tooltip' | translate">
+                  help_outline
+                </mat-icon>
+              </div>
+              <mat-chip-set [attr.aria-label]="'admin.ip-allowlist.provisioned-info' | translate">
+                @for (ip of provisionedIpAllowlist; track ip) {
+                  <mat-chip>{{ ip }}</mat-chip>
+                }
+              </mat-chip-set>
+            </div>
+          }
+        </div>
+        <tb-string-items-list
+          appearance="outline"
+          formControlName="ipAllowlist"
+          label="{{ 'admin.ip-allowlist.ip-allowlist' | translate }}"
+          placeholder="{{ 'admin.ip-allowlist.entry-placeholder' | translate }}"
+          [allowUserValue]="true"
+          [itemValidator]="isValidIpOrCidr"
+          invalidItemText="{{ 'admin.ip-allowlist.invalid-entry' | translate }}">
+          <mat-icon matSuffix class="tb-ip-allowlist-hint-icon" tabindex="0"
+                    [attr.aria-label]="'admin.ip-allowlist.hint' | translate"
+                    [matTooltip]="'admin.ip-allowlist.hint' | translate"
+                    matTooltipClass="tb-tooltip-multiline"
+                    matTooltipPosition="above">
+            help_outline
+          </mat-icon>
+        </tb-string-items-list>
+        <div class="flex flex-row flex-wrap items-center justify-end gap-2 tb-ip-allowlist-actions">
+          <button mat-button color="primary"
+                  [disabled]="ipAllowlistFormGroup.pristine"
+                  (click)="discardSetting()"
+                  type="button">{{'action.undo' | translate}}
+          </button>
+          <button mat-button mat-raised-button color="primary"
+                  [disabled]="(isLoading$ | async) || ipAllowlistFormGroup.invalid || !ipAllowlistFormGroup.dirty"
+                  type="submit">{{'action.save' | translate}}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  </mat-card-content>
+</mat-card>

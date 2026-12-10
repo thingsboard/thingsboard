@@ -33,10 +33,17 @@ import { MediaBreakpoints } from '@shared/models/constants';
 import { StepperSelectionEvent } from '@angular/cdk/stepper';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { TenantId } from '@shared/models/id/tenant-id';
+import { NULL_UUID } from '@shared/models/id/has-uuid';
+
+interface UserTarget {
+  owner: Partial<User>;
+  groupIds: string[];
+}
 
 export interface AddUserDialogData {
   entitiesTableConfig: EntityTableConfig<User> | GroupEntityTableConfig<User>;
   tenantId?: string;
+  authority?: Authority;
 }
 
 @Component({
@@ -187,23 +194,9 @@ export class AddUserDialogComponent extends DialogComponent<AddUserDialogCompone
         delete this.user.additionalInfo.unitSystem;
       }
 
-      const targetOwnerAndGroups: OwnerAndGroupsData = this.ownerAndGroupsFormGroup.get('ownerAndGroups').value;
-      const targetOwner = targetOwnerAndGroups.owner;
-      let targetOwnerId: EntityId;
-      if ((targetOwner as EntityInfoData).name) {
-        targetOwnerId = (targetOwner as EntityInfoData).id;
-      } else {
-        targetOwnerId = targetOwner as EntityId;
-      }
-      if (targetOwnerId.entityType === EntityType.TENANT) {
-        this.user.authority = Authority.TENANT_ADMIN;
-        this.user.tenantId = targetOwnerId as TenantId;
-      } else if (targetOwnerId.entityType === EntityType.CUSTOMER) {
-        this.user.authority = Authority.CUSTOMER_USER;
-        this.user.customerId = targetOwnerId as CustomerId;
-      }
-      const entityGroupIds = targetOwnerAndGroups.groups.map(group => group.id.id);
-      this.userService.saveUser(this.user, sendActivationEmail, entityGroupIds).subscribe(
+      const target = this.data.authority === Authority.SYS_ADMIN ? this.sysAdminTarget() : this.ownerTarget();
+      this.user = {...this.user, ...target.owner};
+      this.userService.saveUser(this.user, sendActivationEmail, target.groupIds).subscribe(
         (user) => {
           if (this.activationMethod === ActivationMethod.DISPLAY_ACTIVATION_LINK) {
             this.userService.getActivationLinkInfo(user.id.id).subscribe(
@@ -221,6 +214,26 @@ export class AddUserDialogComponent extends DialogComponent<AddUserDialogCompone
         }
       );
     }
+  }
+
+  private sysAdminTarget(): UserTarget {
+    return {
+      owner: {authority: Authority.SYS_ADMIN, tenantId: new TenantId(NULL_UUID), customerId: new CustomerId(NULL_UUID)},
+      groupIds: []
+    };
+  }
+
+  private ownerTarget(): UserTarget {
+    const targetOwnerAndGroups: OwnerAndGroupsData = this.ownerAndGroupsFormGroup.get('ownerAndGroups').value;
+    const targetOwner = targetOwnerAndGroups.owner;
+    const targetOwnerId: EntityId = (targetOwner as EntityInfoData).name ? (targetOwner as EntityInfoData).id : targetOwner as EntityId;
+    let owner: Partial<User> = {};
+    if (targetOwnerId.entityType === EntityType.TENANT) {
+      owner = {authority: Authority.TENANT_ADMIN, tenantId: targetOwnerId as TenantId};
+    } else if (targetOwnerId.entityType === EntityType.CUSTOMER) {
+      owner = {authority: Authority.CUSTOMER_USER, customerId: targetOwnerId as CustomerId};
+    }
+    return {owner, groupIds: targetOwnerAndGroups.groups.map(group => group.id.id)};
   }
 
   allValid(): boolean {
