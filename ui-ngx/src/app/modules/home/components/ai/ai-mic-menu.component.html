@@ -1,0 +1,26 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<mat-menu #menu="matMenu" class="tb-ai-mic-menu" xPosition="before" yPosition="above" [overlapTrigger]="false"
+          [aria-label]="'ai-assistant.dictation.microphones' | translate"
+          [aria-describedby]="named() ? null : noteId">
+  <div class="mic-menu-head" aria-hidden="true" (click)="$event.stopPropagation()">
+    <mat-icon class="tb-mat-18">mic</mat-icon>
+    @if (named()) {
+      <span #meter class="mic-meter">@for (dot of dots; track $index) {<i></i>}</span>
+    }
+  </div>
+  @for (device of devices(); track device.deviceId) {
+    <button mat-menu-item role="menuitemradio" [attr.aria-checked]="isCurrent(device)" (click)="picked.emit(device)"
+            [attr.title]="device.label || null">
+      <mat-icon class="mic-check tb-mat-18">{{ isCurrent(device) ? 'check' : '' }}</mat-icon>
+      <span class="mic-name">{{ device.label || ('ai-assistant.dictation.default-microphone' | translate) }}</span>
+    </button>
+  }
+  @if (!named()) {
+    <p class="mic-menu-note" [id]="noteId">{{ 'ai-assistant.dictation.names-after-allowed' | translate }}</p>
+  }
+</mat-menu>

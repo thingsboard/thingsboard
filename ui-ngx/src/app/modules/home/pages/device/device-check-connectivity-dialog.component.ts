@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Component, DestroyRef, Inject, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { select, Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -87,7 +87,6 @@ export class DeviceCheckConnectivityDialogComponent extends
               private telemetryWsService: TelemetryWebsocketService,
               private wl: WhiteLabelingService,
               private zone: NgZone,
-              private destroyRef: DestroyRef,
               private aiDashboardGenerationService: AiDashboardGenerationService) {
     super(store, router, dialogRef);
 
@@ -215,17 +214,16 @@ export class DeviceCheckConnectivityDialogComponent extends
   generateDashboard($event: Event) {
     $event.stopPropagation();
 
-    if (!this.data.afterAdd) {
-      this.aiDashboardGenerationService.generateWithTelemetryCheck({
-        deviceId: this.data.deviceId.id,
-        destroyRef: this.destroyRef,
-        noTelemetry: { hideSendTelemetry: true }
-      });
-    } else if (!this.latestTelemetry.length) {
+    if (this.data.afterAdd && !this.latestTelemetry.length) {
       this.aiDashboardGenerationService.openNoTelemetryModal({ hideSendTelemetry: true });
-    } else {
-      this.aiDashboardGenerationService.generate(this.data.deviceId.id, this.destroyRef);
+      return;
     }
+    this.aiDashboardGenerationService.askInChat({
+      deviceId: this.data.deviceId.id,
+      checkTelemetry: !this.data.afterAdd,
+      noTelemetry: { hideSendTelemetry: true },
+      beforeCompose: () => this.dialogRef.close(null)
+    });
   }
 
   isAllowedDashboardGenerate(): boolean {

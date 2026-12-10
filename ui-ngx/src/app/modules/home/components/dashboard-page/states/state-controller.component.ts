@@ -79,6 +79,10 @@ export abstract class StateControllerComponent implements IStateControllerCompon
     return this.statesValue;
   }
 
+  public replaceStates(states: { [id: string]: DashboardState }) {
+    this.statesValue = states;
+  }
+
   currentState: string;
 
   syncStateWithQueryParam: boolean;
@@ -131,6 +135,14 @@ export abstract class StateControllerComponent implements IStateControllerCompon
       result.push({ id: this.dashboardUtils.getRootStateId(this.states), params: {} });
     }
     return result;
+  }
+
+  protected normalizeIncomingStateObject(stateObject: StateControllerState): StateControllerState {
+    const result = Array.isArray(stateObject) ? [...stateObject] : [];
+    if (result.length && (!result[0]?.id || !this.states[result[0].id])) {
+      result[0] = { ...result[0], id: this.dashboardUtils.getRootStateId(this.states) };
+    }
+    return this.normalizeStateObject(result);
   }
 
   protected updateStateParam(newState: string, replaceCurrentHistoryUrl = false) {

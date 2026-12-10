@@ -12,7 +12,7 @@ import {
 } from '@shared/models/custom-menu.models';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { MenuSection, menuSectionMap } from '@core/services/menu.models';
+import { defaultMenuSection, MenuSection } from '@core/services/menu.models';
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -73,7 +73,7 @@ export class DefaultMenuItemPanelComponent implements OnInit {
     if (isHomeMenuItem(this.menuItem)) {
       this.isHomeMenuItem = true;
     }
-    this.defaultMenuSection = menuSectionMap.get(this.menuItem.id);
+    this.defaultMenuSection = defaultMenuSection(this.menuItem.id, this.scope === CMScope.SYSTEM);
     this.defaultItemName = this.translate.instant(this.defaultMenuSection.name);
 
     this.menuItemFormGroup = this.fb.group({
