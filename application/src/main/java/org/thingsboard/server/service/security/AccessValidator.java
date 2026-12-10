@@ -104,7 +104,6 @@ import org.thingsboard.server.exception.ToErrorResponseEntity;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.permission.AccessControlService;
 
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
@@ -264,46 +263,43 @@ public class AccessValidator {
     }
 
     /**
-     * An operation that also passes when the user holds its fallback operation on the same entity or entity group.
-     * RULE_ENGINE_CALL falls back to WRITE, so that roles granting WRITE keep the rule engine calls they could make
-     * before RULE_ENGINE_CALL existed. A user denied both gets the denial of the requested operation.
-     */
-    static final Map<Operation, Operation> FALLBACK_OPERATIONS = Map.of(Operation.RULE_ENGINE_CALL, Operation.WRITE);
-
-    /**
-     * RULE_ENGINE_CALL, or its fallback WRITE (see {@link #FALLBACK_OPERATIONS}), on the originator. The originator is
-     * loaded once and both operations are checked against it.
+     * RULE_ENGINE_CALL is the permission for pushing messages to the rule engine through the originator. WRITE on the
+     * originator is accepted as well, so that roles granting WRITE keep the access they had before RULE_ENGINE_CALL
+     * existed. A user denied both gets the RULE_ENGINE_CALL denial. The originator is loaded once and both operations
+     * are checked against it (see {@link #checkPermission}).
      */
     public void validateRuleEngineCall(SecurityUser currentUser, EntityId originator, FutureCallback<ValidationResult> callback) {
         validate(currentUser, Operation.RULE_ENGINE_CALL, originator, callback);
     }
 
-    // Every entity check of this class goes through here, on the entity it has already loaded
+    // Every entity check of this class goes through here, on the entity it has already loaded. RULE_ENGINE_CALL falls
+    // back to WRITE on that same entity (see validateRuleEngineCall); any other operation is checked as is.
     private <I extends EntityId, T extends TenantEntity> void checkPermission(SecurityUser user, Resource resource, Operation operation,
                                                                              I entityId, T entity) throws ThingsboardException {
-        try {
+        if (operation != Operation.RULE_ENGINE_CALL) {
             accessControlService.checkPermission(user, resource, operation, entityId, entity);
-        } catch (ThingsboardException denied) {
-            Operation fallback = FALLBACK_OPERATIONS.get(operation);
-            if (fallback == null || !accessControlService.hasPermission(user, resource, fallback, entityId, entity)) {
-                throw denied;
+            return;
+        }
+        try {
+            accessControlService.checkPermission(user, resource, Operation.RULE_ENGINE_CALL, entityId, entity);
+        } catch (ThingsboardException ruleEngineCallDenied) {
+            if (!accessControlService.hasPermission(user, resource, Operation.WRITE, entityId, entity)) {
+                throw ruleEngineCallDenied;
             }
         }
     }
 
-    // The entity group counterpart of checkPermission, on the group it has already loaded
+    // The entity group counterpart of checkPermission: RULE_ENGINE_CALL falls back to WRITE on the same group
     private void checkEntityGroupInfoPermission(SecurityUser user, Operation operation, EntityGroupInfo entityGroup) throws ThingsboardException {
-        try {
+        if (operation != Operation.RULE_ENGINE_CALL) {
             accessControlService.checkEntityGroupInfoPermission(user, operation, entityGroup);
-        } catch (ThingsboardException denied) {
-            Operation fallback = FALLBACK_OPERATIONS.get(operation);
-            if (fallback == null) {
-                throw denied;
-            }
-            try {
-                accessControlService.checkEntityGroupInfoPermission(user, fallback, entityGroup);
-            } catch (ThingsboardException fallbackDenied) {
-                throw denied;
+            return;
+        }
+        try {
+            accessControlService.checkEntityGroupInfoPermission(user, Operation.RULE_ENGINE_CALL, entityGroup);
+        } catch (ThingsboardException ruleEngineCallDenied) {
+            if (!accessControlService.hasEntityGroupInfoPermission(user, Operation.WRITE, entityGroup)) {
+                throw ruleEngineCallDenied;
             }
         }
     }
