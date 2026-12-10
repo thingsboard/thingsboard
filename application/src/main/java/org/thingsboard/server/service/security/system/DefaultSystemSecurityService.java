@@ -330,11 +330,23 @@ public class DefaultSystemSecurityService implements SystemSecurityService {
 
     @Override
     public AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId) throws ThingsboardException {
+        return createUserAccessToken(tenantId, userId, null, false);
+    }
+
+    @Override
+    public AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId) throws ThingsboardException {
+        return createUserAccessToken(tenantId, userId, sessionId, true);
+    }
+
+    private AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId, boolean activeOnly) throws ThingsboardException {
         User user = userService.findUserById(tenantId, userId);
         if (user == null || !user.getTenantId().equals(tenantId)) {
             throw new ThingsboardException("Configured user [id: " + userId + "] was not found in system. Please use other user credentials.", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
         UserCredentials credentials = userService.findUserCredentialsByUserId(tenantId, userId);
+        if (activeOnly && (credentials == null || !credentials.isEnabled())) {
+            throw new DisabledException("User is not active");
+        }
         UserPrincipal principal = new UserPrincipal(UserPrincipal.Type.USER_NAME, user.getEmail());
         MergedUserPermissions mergedUserPermissions;
         try {
@@ -344,6 +356,9 @@ public class DefaultSystemSecurityService implements SystemSecurityService {
         }
 
         SecurityUser securityUser = new SecurityUser(user, credentials.isEnabled(), principal, mergedUserPermissions);
+        if (sessionId != null) {
+            securityUser.setSessionId(sessionId);
+        }
         return tokenFactory.createAccessJwtToken(securityUser);
     }
 
