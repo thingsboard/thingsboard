@@ -305,22 +305,53 @@ public abstract class AbstractControllerTest extends AbstractNotifyEntityTest {
         return new TbTestWebSocketClient(new URI(WS_URL + serverPort + path));
     }
 
-    // shared by AdminControllerTest and AuthControllerTest, which both exercise this endpoint -
-    // built directly rather than via doPost(url, content, String...), since that overload's
-    // trailing String... is wired as URI template variables, not query params
+    // not doPost(url, content, String...): its trailing params are URI template variables, not query params
     protected ResultActions saveIpAllowlist(List<String> ipAllowlist, String remoteAddr, boolean force) throws Exception {
         IpAllowlistSettings settings = new IpAllowlistSettings();
         settings.setIpAllowlist(ipAllowlist);
         MockHttpServletRequestBuilder request = post("/api/admin/ipAllowlistSettings").param("force", String.valueOf(force));
         setJwtToken(request);
         request.contentType(contentType).content(json(settings));
-        if (remoteAddr != null) {
-            request.with(req -> {
-                req.setRemoteAddr(remoteAddr);
-                return req;
-            });
+        return mockMvc.perform(remoteAddr != null ? fromIp(request, remoteAddr) : request);
+    }
+
+    protected void withSysAdminIpAllowlist(TestBody body) throws Exception {
+        loginSysAdmin();
+        saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
+        try {
+            body.run();
+        } finally {
+            clearIpAllowlist();
         }
-        return mockMvc.perform(request);
+    }
+
+    @FunctionalInterface
+    protected interface TestBody {
+        void run() throws Exception;
+    }
+
+    protected void clearIpAllowlist() throws Exception {
+        loginSysAdmin();
+        saveIpAllowlist(List.of(), "127.0.0.1", true).andExpect(status().isOk());
+    }
+
+    protected MockHttpServletRequestBuilder fromIp(MockHttpServletRequestBuilder request, String remoteAddr) {
+        return request.with(req -> {
+            req.setRemoteAddr(remoteAddr);
+            return req;
+        });
+    }
+
+    protected MockHttpServletRequestBuilder authorizedFromIp(MockHttpServletRequestBuilder request, String remoteAddr) {
+        setJwtToken(request);
+        return fromIp(request, remoteAddr);
+    }
+
+    protected MockHttpServletRequestBuilder fromIp(MockHttpServletRequestBuilder request, String remoteAddr, String forwardedFor) {
+        if (forwardedFor != null) {
+            request.header("X-Forwarded-For", forwardedFor);
+        }
+        return fromIp(request, remoteAddr);
     }
 
 }

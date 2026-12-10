@@ -428,6 +428,11 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
         UserId userId = user.getId();
         log.trace("[{}] Executing deleteUser [{}]", tenantId, userId);
         validateId(userId, id -> INCORRECT_USER_ID + id);
+        if (user.getAuthority() == Authority.SYS_ADMIN) {
+            List<UserCredentials> sysAdminCredentials = lockSysAdminCredentials();
+            // a sysadmin without credentials counts as disabled, so deleting it never breaks the guard
+            findCredentials(sysAdminCredentials, userId).ifPresent(target -> assertNotLastEnabledSysAdmin(sysAdminCredentials, target));
+        }
         userCredentialsDao.removeByUserId(tenantId, userId);
         userAuthSettingsDao.removeByUserId(userId);
         apiKeyService.deleteByUserId(tenantId, userId);
@@ -586,9 +591,28 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
     }
 
     @Override
+    @Transactional
     public void setUserCredentialsEnabled(TenantId tenantId, UserId userId, boolean enabled) {
         log.trace("Executing setUserCredentialsEnabled [{}], [{}]", userId, enabled);
         validateId(userId, id -> INCORRECT_USER_ID + id);
+        User user = enabled ? null : userDao.findById(tenantId, userId.getId());
+        if (user != null && user.getAuthority() == Authority.SYS_ADMIN) {
+            List<UserCredentials> sysAdminCredentials = lockSysAdminCredentials();
+            UserCredentials target = findCredentials(sysAdminCredentials, userId)
+                    .orElseThrow(() -> new IncorrectParameterException("User credentials not found"));
+            assertNotLastEnabledSysAdmin(sysAdminCredentials, target);
+        }
+        updateCredentialsEnabled(tenantId, userId, enabled);
+    }
+
+    @Override
+    public void lockUserCredentials(TenantId tenantId, UserId userId) {
+        log.trace("Executing lockUserCredentials [{}]", userId);
+        validateId(userId, id -> INCORRECT_USER_ID + id);
+        updateCredentialsEnabled(tenantId, userId, false);
+    }
+
+    private void updateCredentialsEnabled(TenantId tenantId, UserId userId, boolean enabled) {
         UserCredentials userCredentials = userCredentialsDao.findByUserId(tenantId, userId.getId());
         userCredentials.setEnabled(enabled);
         if (enabled) {
@@ -689,24 +713,20 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
         return userDao.existsInEntityGroup(id, entityGroupId);
     }
 
-    @Transactional
-    @Override
-    public void disableSysAdminCredentials(TenantId tenantId, UserId userId) {
-        log.trace("Executing disableSysAdminCredentials [{}]", userId);
-        validateId(userId, id -> INCORRECT_USER_ID + id);
-        // locks every SYS_ADMIN credentials row so that two concurrent "disable a different sysadmin"
-        // requests can't each read a stale enabled-count of 2 and both proceed, leaving zero enabled
-        List<UserCredentials> sysAdminCredentials = userCredentialsDao.findByAuthorityForUpdate(Authority.SYS_ADMIN);
-        UserCredentials target = sysAdminCredentials.stream()
-                .filter(c -> userId.equals(c.getUserId()))
-                .findFirst()
-                .orElseThrow(() -> new UsernameNotFoundException("User credentials not found"));
+    // locks all SYS_ADMIN credentials rows, so concurrent disables and deletes can't each see a stale enabled count
+    private List<UserCredentials> lockSysAdminCredentials() {
+        return userCredentialsDao.findByAuthorityForUpdate(Authority.SYS_ADMIN);
+    }
+
+    private static Optional<UserCredentials> findCredentials(List<UserCredentials> credentials, UserId userId) {
+        return credentials.stream().filter(c -> userId.equals(c.getUserId())).findFirst();
+    }
+
+    private static void assertNotLastEnabledSysAdmin(List<UserCredentials> sysAdminCredentials, UserCredentials target) {
         long enabledCount = sysAdminCredentials.stream().filter(UserCredentials::isEnabled).count();
         if (target.isEnabled() && enabledCount == 1) {
             throw new DataValidationException("At least one system administrator must remain enabled!");
         }
-        target.setEnabled(false);
-        saveUserCredentials(tenantId, target);
     }
 
     @Override

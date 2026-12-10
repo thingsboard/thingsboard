@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, ElementRef, forwardRef, Input, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   AbstractControl,
@@ -128,22 +129,19 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
   private onTouched = () => {};
   private propagateChange: (value: any) => void = () => {};
   private dirty = false;
+  private invalidItemEntered = false;
+
+  // a validator rather than setErrors, so the error survives the revalidation that blur triggers
+  private readonly invalidItemValidator = () => this.invalidItemEntered ? {invalidItem: true} : null;
 
   constructor(private fb: FormBuilder) {
     this.stringItemsForm = this.fb.group({
       item: [null],
-      items: [null]
+      items: [null, this.invalidItemValidator]
     });
   }
 
   ngOnInit() {
-    this.itemControl.valueChanges.subscribe(() => {
-      if (this.itemsControl.hasError('invalidItem')) {
-        const errors = {...this.itemsControl.errors};
-        delete errors.invalidItem;
-        this.itemsControl.setErrors(Object.keys(errors).length ? errors : null);
-      }
-    });
     if (this.predefinedValues || isDefined(this.fetchOptionsFn)) {
       this.filteredValues = this.itemControl.valueChanges
         .pipe(
@@ -161,7 +159,7 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
   }
 
   updateValidators() {
-    this.itemsControl.setValidators(this.required ? [Validators.required] : []);
+    this.itemsControl.setValidators(this.required ? [Validators.required, this.invalidItemValidator] : [this.invalidItemValidator]);
     this.itemsControl.updateValueAndValidity();
   }
 
@@ -184,6 +182,7 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
 
   writeValue(value: Array<string> | null): void {
     this.searchText = '';
+    this.invalidItemEntered = false;
     if (value != null && value.length > 0) {
       this.modelValue = [...value];
       this.itemList = [];
@@ -233,6 +232,13 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
     }
   }
 
+  clearInvalidItem() {
+    if (this.invalidItemEntered) {
+      this.invalidItemEntered = false;
+      this.itemsControl.updateValueAndValidity();
+    }
+  }
+
   onFocus() {
     if (this.dirty) {
       this.itemControl.updateValueAndValidity({onlySelf: true, emitEvent: true});
@@ -249,7 +255,8 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
     if (searchText) {
       if (this.allowUserValue || !this.predefinedValues && isUndefined(this.fetchOptionsFn)) {
         if (this.itemValidator && !this.itemValidator(searchText)) {
-          this.itemsControl.setErrors({...this.itemsControl.errors, invalidItem: true});
+          this.invalidItemEntered = true;
+          this.itemsControl.updateValueAndValidity();
           this.itemsControl.markAsTouched();
           return;
         }

@@ -14,6 +14,7 @@ import java.io.Serializable;
 @Data
 public class RestAuthenticationDetails implements Serializable {
 
+    // audit address, following the configured forwarded-headers strategy; the SYS_ADMIN allowlist resolves requestSource instead
     private final String clientAddress;
     private final Client userAgent;
     private final RequestSource requestSource;

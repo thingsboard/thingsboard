@@ -3,102 +3,115 @@
 package org.thingsboard.server.service.security.system;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.stereotype.Service;
-import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
-import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.dao.settings.IpAllowlistSettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.exception.IpNotAllowedException;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
-import java.util.Arrays;
 import java.util.List;
 
+@Slf4j
 @Service
 @TbCoreComponent
 public class SysAdminIpAccessService {
 
     private final IpAllowlistSettingsService ipAllowlistSettingsService;
-    private final List<String> provisionedIpAllowlist;
-    private final List<IpAddressMatcher> provisionedMatchers;
-    private final List<IpAddressMatcher> trustedProxyMatchers;
-    private volatile CompiledAllowlist ipAllowlist = new CompiledAllowlist(List.of(), List.of());
+    private final IpAllowlist provisioned;
+    private final IpAllowlist trustedProxies;
+    // the settings cache may be Redis and holds plain data, so the compiled form is kept here
+    private volatile IpAllowlist ipAllowlist = IpAllowlist.EMPTY;
 
     public SysAdminIpAccessService(IpAllowlistSettingsService ipAllowlistSettingsService,
-                                   ProvisionedIpAllowlist provisionedIpAllowlist,
+                                   @Value("${security.sysadmin_ip_allowlist.provisioned:}") String provisioned,
                                    @Value("${security.sysadmin_ip_allowlist.trusted_proxies:}") String trustedProxies) {
         this.ipAllowlistSettingsService = ipAllowlistSettingsService;
-        this.provisionedIpAllowlist = provisionedIpAllowlist.get();
-        this.provisionedMatchers = IpAllowlistUtils.compile(this.provisionedIpAllowlist);
-        List<String> trusted = Arrays.stream(trustedProxies.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
-        IpAllowlistUtils.validate(trusted);
-        this.trustedProxyMatchers = IpAllowlistUtils.compile(trusted);
+        this.provisioned = IpAllowlist.parse(provisioned);
+        this.trustedProxies = IpAllowlist.parse(trustedProxies);
+    }
+
+    public enum Denial {
+        // for a caller who already proved who they are (token, API key, OAuth2)
+        EXPLAINED,
+        // answers like a wrong password, so a login attempt can't tell which emails are system administrators
+        AS_BAD_CREDENTIALS
     }
 
     public void checkAccess(Authentication authentication, HttpServletRequest request) {
         if (authentication.getPrincipal() instanceof SecurityUser user && user.getAuthority() == Authority.SYS_ADMIN) {
-            checkAccess(user.getAuthority(), RequestSource.of(request));
+            checkAccess(user, RequestSource.of(request), Denial.EXPLAINED);
         }
     }
 
-    public void checkAccess(Authority authority, RequestSource source) {
-        if (authority != Authority.SYS_ADMIN) {
+    // a null source is an unknown client, denied whenever access is restricted
+    public void checkAccess(User user, RequestSource source, Denial denial) {
+        if (user.getAuthority() != Authority.SYS_ADMIN) {
             return;
         }
-        List<IpAddressMatcher> matchers = getIpAllowlistMatchers();
-        if (matchers.isEmpty() && provisionedMatchers.isEmpty()) {
+        IpAllowlist current = currentIpAllowlist();
+        if (current.isEmpty() && provisioned.isEmpty()) {
             return;
         }
         String clientIp = source != null ? resolveClientIp(source) : null;
-        if (!IpAllowlistUtils.isAllowed(matchers, provisionedMatchers, clientIp)) {
-            throw new IpNotAllowedException("Access for system administrators is not allowed from IP address " + clientIp);
+        if (!IpAllowlistUtils.isAllowed(current, provisioned, clientIp)) {
+            log.warn("Denied SYS_ADMIN access for {} from {}: the IP is not in the allowlist", user.getEmail(), clientIp != null ? clientIp
+                    : "an unknown client IP (a trusted proxy sent neither or both of X-Forwarded-For and Forwarded)");
+            throw new IpNotAllowedException(denial == Denial.EXPLAINED);
         }
+    }
+
+    // the address the allowlist judges for system administrators; other users keep the forwarded-header address
+    public String clientAddress(SecurityUser user, HttpServletRequest request) {
+        if (user.getAuthority() != Authority.SYS_ADMIN) {
+            return request.getRemoteAddr();
+        }
+        RequestSource source = RequestSource.of(request);
+        String resolved = resolveClientIp(source);
+        return resolved != null ? resolved : source.peerAddress();
     }
 
     public String resolveClientIp(RequestSource source) {
         return IpAllowlistUtils.resolveClientIp(source, this::isTrustedProxy);
     }
 
-    public void validateIpAllowlist(List<String> newIpAllowlist, RequestSource caller, boolean force) throws ThingsboardException {
-        try {
-            IpAllowlistUtils.validate(newIpAllowlist);
-        } catch (IllegalArgumentException e) {
-            throw new ThingsboardException(e.getMessage(), ThingsboardErrorCode.BAD_REQUEST_PARAMS);
-        }
-        if (force) {
-            return;
-        }
-        String callerIp = resolveClientIp(caller);
-        if (!IpAllowlistUtils.isAllowed(IpAllowlistUtils.compile(newIpAllowlist), provisionedMatchers, callerIp)) {
-            throw new ThingsboardException("Saving this list would lock out your own current IP (" + (callerIp != null ? callerIp : "unknown") + ").",
-                    ThingsboardErrorCode.IP_ALLOWLIST_LOCKOUT);
-        }
+    public boolean isBehindUntrustedProxy(RequestSource source) {
+        return source.forwarded() && !isTrustedProxy(source.peerAddress());
     }
 
     public List<String> getProvisionedIpAllowlist() {
-        return provisionedIpAllowlist;
+        return provisioned.entries();
     }
 
-    private List<IpAddressMatcher> getIpAllowlistMatchers() {
-        List<String> current = ipAllowlistSettingsService.getIpAllowlistSettings().getIpAllowlist();
-        List<String> source = current != null ? current : List.of();
-        CompiledAllowlist compiled = ipAllowlist;
-        if (!compiled.source().equals(source)) {
-            compiled = new CompiledAllowlist(List.copyOf(source), IpAllowlistUtils.compile(source));
+    // whether a candidate list, together with loopback and the provisioned list, would admit this client
+    boolean admits(IpAllowlist candidate, String clientIp) {
+        return IpAllowlistUtils.isAllowed(candidate, provisioned, clientIp);
+    }
+
+    private IpAllowlist currentIpAllowlist() {
+        List<String> entries = ipAllowlistSettingsService.getIpAllowlistSettings().getIpAllowlist();
+        List<String> source = entries != null ? entries : List.of();
+        IpAllowlist compiled = ipAllowlist;
+        if (!compiled.entries().equals(source)) {
+            try {
+                compiled = IpAllowlist.of(source);
+            } catch (IllegalArgumentException e) {
+                // loopback and the provisioned list still work, so the list can be fixed without touching the database
+                log.error("The stored SYS_ADMIN IP allowlist is invalid, only loopback and the provisioned list are allowed until it is fixed", e);
+                compiled = IpAllowlist.denyAll(source);
+            }
             ipAllowlist = compiled;
         }
-        return compiled.matchers();
+        return compiled;
     }
 
     // loopback is the server itself, e.g. a local reverse proxy or ThingsBoard's own AI requests
     private boolean isTrustedProxy(String address) {
-        return IpAllowlistUtils.isLoopback(address) || IpAllowlistUtils.matchesAny(trustedProxyMatchers, address);
+        return IpAllowlistUtils.isLoopback(address) || trustedProxies.matches(address);
     }
-
-    private record CompiledAllowlist(List<String> source, List<IpAddressMatcher> matchers) {}
 
 }

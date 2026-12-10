@@ -59,7 +59,7 @@ public class JwtTokenAuthenticationProcessingFilter extends AbstractAuthenticati
         context.setAuthentication(authResult);
         SecurityContextHolder.setContext(context);
         if (authResult.getPrincipal() instanceof SecurityUser user) {
-            user.setClientAddress(request.getRemoteAddr());
+            user.setClientAddress(sysAdminIpAccessService.clientAddress(user, request));
         }
         chain.doFilter(request, response);
     }

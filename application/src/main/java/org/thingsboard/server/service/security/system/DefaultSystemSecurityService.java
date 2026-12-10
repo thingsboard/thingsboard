@@ -139,7 +139,7 @@ public class DefaultSystemSecurityService implements SystemSecurityService {
     }
 
     private void lockAccount(TenantId tenantId, UserId userId, String username, String userLockoutNotificationEmail, Integer maxFailedLoginAttempts) {
-        userService.setUserCredentialsEnabled(TenantId.SYS_TENANT_ID, userId, false);
+        userService.lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
         if (StringUtils.isNotBlank(userLockoutNotificationEmail)) {
             try {
                 mailService.sendAccountLockoutEmail(tenantId, username, userLockoutNotificationEmail, maxFailedLoginAttempts);

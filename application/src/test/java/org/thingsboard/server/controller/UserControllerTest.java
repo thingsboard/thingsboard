@@ -38,6 +38,7 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.page.SortOrder;
 import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.common.data.permission.GroupPermission;
 import org.thingsboard.server.common.data.role.Role;
@@ -591,26 +592,26 @@ public class UserControllerTest extends AbstractControllerTest {
         loginSysAdmin();
 
         User sysAdmin2 = createSysAdmin("sysadmin2@thingsboard.org");
+        try {
+            List<User> loadedSysAdmins = new ArrayList<>();
+            PageLink pageLink = new PageLink(10);
+            PageData<User> pageData;
+            do {
+                pageData = doGetTypedWithPageLink("/api/sysadmins?",
+                        new TypeReference<PageData<User>>() {
+                        }, pageLink);
+                loadedSysAdmins.addAll(pageData.getData());
+                if (pageData.hasNext()) {
+                    pageLink = pageLink.nextPageLink();
+                }
+            } while (pageData.hasNext());
 
-        List<User> loadedSysAdmins = new ArrayList<>();
-        PageLink pageLink = new PageLink(10);
-        PageData<User> pageData;
-        do {
-            pageData = doGetTypedWithPageLink("/api/sysadmins?",
-                    new TypeReference<PageData<User>>() {
-                    }, pageLink);
-            loadedSysAdmins.addAll(pageData.getData());
-            if (pageData.hasNext()) {
-                pageLink = pageLink.nextPageLink();
-            }
-        } while (pageData.hasNext());
-
-        List<String> emails = loadedSysAdmins.stream().map(User::getEmail).collect(Collectors.toList());
-        Assert.assertTrue(emails.contains(SYS_ADMIN_EMAIL));
-        Assert.assertTrue(emails.contains(sysAdmin2.getEmail()));
-
-        doDelete("/api/user/" + sysAdmin2.getId().getId().toString())
-                .andExpect(status().isOk());
+            List<String> emails = loadedSysAdmins.stream().map(User::getEmail).collect(Collectors.toList());
+            Assert.assertTrue(emails.contains(SYS_ADMIN_EMAIL));
+            Assert.assertTrue(emails.contains(sysAdmin2.getEmail()));
+        } finally {
+            doDelete("/api/user/" + sysAdmin2.getId().getId()).andExpect(status().isOk());
+        }
     }
 
     @Test
@@ -618,17 +619,17 @@ public class UserControllerTest extends AbstractControllerTest {
         loginSysAdmin();
 
         User sysAdmin2 = createSysAdmin("findmeplease@thingsboard.org");
+        try {
+            PageData<User> pageData = doGetTypedWithPageLink("/api/sysadmins?",
+                    new TypeReference<PageData<User>>() {
+                    }, new PageLink(10, 0, "findmeplease"));
 
-        PageData<User> pageData = doGetTypedWithPageLink("/api/sysadmins?",
-                new TypeReference<PageData<User>>() {
-                }, new PageLink(10, 0, "findmeplease"));
-
-        List<String> emails = pageData.getData().stream().map(User::getEmail).collect(Collectors.toList());
-        Assert.assertEquals(Collections.singletonList(sysAdmin2.getEmail()), emails);
-        Assert.assertFalse(emails.contains(SYS_ADMIN_EMAIL));
-
-        doDelete("/api/user/" + sysAdmin2.getId().getId().toString())
-                .andExpect(status().isOk());
+            List<String> emails = pageData.getData().stream().map(User::getEmail).collect(Collectors.toList());
+            Assert.assertEquals(Collections.singletonList(sysAdmin2.getEmail()), emails);
+            Assert.assertFalse(emails.contains(SYS_ADMIN_EMAIL));
+        } finally {
+            doDelete("/api/user/" + sysAdmin2.getId().getId()).andExpect(status().isOk());
+        }
     }
 
     @Test
@@ -636,36 +637,61 @@ public class UserControllerTest extends AbstractControllerTest {
         loginSysAdmin();
         User currentSysAdmin = doGet("/api/auth/user", User.class);
 
-        User sysAdmin2Draft = new User();
-        sysAdmin2Draft.setAuthority(Authority.SYS_ADMIN);
-        sysAdmin2Draft.setEmail("sysadmin2@thingsboard.org");
-        // activated (not just created via createSysAdmin) - re-enabling below requires a password on
-        // the credentials, which an un-activated user doesn't have
-        User sysAdmin2 = createUser(sysAdmin2Draft, "testPassword1");
+        // activated, since re-enabling below needs a password on the credentials
+        User sysAdmin2 = createSysAdmin("sysadmin2@thingsboard.org", "testPassword1");
+        try {
+            // disable second sysadmin - ok, the original stays enabled
+            doPost("/api/user/" + sysAdmin2.getId().getId() + "/userCredentialsEnabled?userCredentialsEnabled=false")
+                    .andExpect(status().isOk());
 
-        // disable second sysadmin - ok, the original stays enabled
-        doPost("/api/user/" + sysAdmin2.getId().getId().toString() + "/userCredentialsEnabled?userCredentialsEnabled=false")
-                .andExpect(status().isOk());
+            // disable the last enabled sysadmin - forbidden
+            doPost("/api/user/" + currentSysAdmin.getId().getId() + "/userCredentialsEnabled?userCredentialsEnabled=false")
+                    .andExpect(status().isBadRequest())
+                    .andExpect(statusReason(containsString("At least one system administrator must remain enabled!")));
 
-        // disable the last enabled sysadmin - forbidden
-        doPost("/api/user/" + currentSysAdmin.getId().getId().toString() + "/userCredentialsEnabled?userCredentialsEnabled=false")
-                .andExpect(status().isBadRequest())
-                .andExpect(statusReason(containsString("At least one system administrator must remain enabled!")));
+            // enabling is never gated by the guard
+            doPost("/api/user/" + sysAdmin2.getId().getId() + "/userCredentialsEnabled?userCredentialsEnabled=true")
+                    .andExpect(status().isOk());
+        } finally {
+            doDelete("/api/user/" + sysAdmin2.getId().getId()).andExpect(status().isOk());
+        }
+    }
 
-        // the guard only ever inspects the disable path (userCredentialsEnabled=false) - enabling
-        // is never gated by it, regardless of who's left enabled
-        doPost("/api/user/" + sysAdmin2.getId().getId().toString() + "/userCredentialsEnabled?userCredentialsEnabled=true")
-                .andExpect(status().isOk());
+    @Test
+    public void testGetSysAdminsSortedByEmail() throws Exception {
+        loginSysAdmin();
+        User first = createSysAdmin("aaa-sorted@thingsboard.org");
+        User last = createSysAdmin("zzz-sorted@thingsboard.org");
+        try {
+            PageData<User> pageData = doGetTypedWithPageLink("/api/sysadmins?",
+                    new TypeReference<PageData<User>>() {
+                    }, new PageLink(10, 0, "-sorted@", new SortOrder("email", SortOrder.Direction.DESC)));
+            Assert.assertEquals(List.of(last.getEmail(), first.getEmail()), pageData.getData().stream().map(User::getEmail).toList());
+        } finally {
+            doDelete("/api/user/" + first.getId().getId()).andExpect(status().isOk());
+            doDelete("/api/user/" + last.getId().getId()).andExpect(status().isOk());
+        }
+    }
 
-        doDelete("/api/user/" + sysAdmin2.getId().getId().toString())
-                .andExpect(status().isOk());
+    @Test
+    public void testGetSysAdminsForbiddenForTenantAdmin() throws Exception {
+        loginTenantAdmin();
+        doGet("/api/sysadmins?pageSize=10&page=0").andExpect(status().isForbidden());
     }
 
     private User createSysAdmin(String email) throws Exception {
+        return doPost("/api/user", sysAdminDraft(email), User.class);
+    }
+
+    private User createSysAdmin(String email, String password) throws Exception {
+        return createUser(sysAdminDraft(email), password);
+    }
+
+    private static User sysAdminDraft(String email) {
         User sysAdmin = new User();
         sysAdmin.setAuthority(Authority.SYS_ADMIN);
         sysAdmin.setEmail(email);
-        return doPost("/api/user", sysAdmin, User.class);
+        return sysAdmin;
     }
 
     @Test

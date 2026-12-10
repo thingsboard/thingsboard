@@ -23,21 +23,31 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.oauth2.MapperType;
 import org.thingsboard.server.common.data.oauth2.OAuth2Client;
 import org.thingsboard.server.common.data.oauth2.OAuth2MapperConfig;
+import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.security.Authority;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.dao.oauth2.OAuth2ClientService;
+import org.thingsboard.server.dao.settings.IpAllowlistSettingsService;
+import org.thingsboard.server.service.security.exception.IpNotAllowedException;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.thingsboard.server.service.security.auth.oauth2.HttpCookieOAuth2AuthorizationRequestRepository.PREV_URI_COOKIE_NAME;
@@ -53,10 +63,11 @@ public class Oauth2AuthenticationSuccessHandlerTest {
     private final OAuth2ClientService oAuth2ClientService = mock(OAuth2ClientService.class);
     private final OAuth2AuthorizedClientService oAuth2AuthorizedClientService = mock(OAuth2AuthorizedClientService.class);
     private final SystemSecurityService systemSecurityService = mock(SystemSecurityService.class);
+    private final SysAdminIpAccessService sysAdminIpAccessService = mock(SysAdminIpAccessService.class);
     private final Oauth2AuthenticationSuccessHandler successHandler = new Oauth2AuthenticationSuccessHandler(
             tokenFactory, oauth2ClientMapperProvider, oAuth2ClientService, oAuth2AuthorizedClientService,
             mock(HttpCookieOAuth2AuthorizationRequestRepository.class), systemSecurityService,
-            mock(SysAdminIpAccessService.class));
+            sysAdminIpAccessService);
 
     private HttpServletRequest request;
     private HttpServletResponse response;
@@ -134,6 +145,51 @@ public class Oauth2AuthenticationSuccessHandlerTest {
         assertThat(captureRedirect()).isEqualTo(BASE_URL + "/login?loginError=someError");
     }
 
+    @Test
+    public void testLoginFromBlockedIpRedirectsWithErrorAndNoTokens() throws Exception {
+        givenSuccessfulLogin();
+        doThrow(new IpNotAllowedException(true))
+                .when(sysAdminIpAccessService).checkAccess(any(User.class), any(), any());
+
+        successHandler.onAuthenticationSuccess(request, response, givenAuthentication());
+
+        assertThat(captureRedirect()).startsWith(BASE_URL + "/login?loginError=").contains(URLEncoder.encode(IpNotAllowedException.MESSAGE, StandardCharsets.UTF_8));
+        verify(tokenFactory, never()).createTokenPair(any());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "198.51.100.7, , true",
+            "10.0.0.5, 198.51.100.7, true",
+            "203.0.113.9, , false",
+            "203.0.113.9, 198.51.100.7, false"
+    })
+    public void testSysAdminLoginWithRealAllowlist(String peer, String forwardedFor, boolean allowed) throws Exception {
+        IpAllowlistSettingsService settingsService = mock(IpAllowlistSettingsService.class);
+        IpAllowlistSettings settings = new IpAllowlistSettings();
+        settings.setIpAllowlist(List.of("198.51.100.0/24"));
+        when(settingsService.getIpAllowlistSettings()).thenReturn(settings);
+        Oauth2AuthenticationSuccessHandler handler = new Oauth2AuthenticationSuccessHandler(
+                tokenFactory, oauth2ClientMapperProvider, oAuth2ClientService, oAuth2AuthorizedClientService,
+                mock(HttpCookieOAuth2AuthorizationRequestRepository.class), systemSecurityService,
+                new SysAdminIpAccessService(settingsService, "", "10.0.0.0/8"));
+        SecurityUser sysAdmin = givenSuccessfulLogin();
+        when(sysAdmin.getAuthority()).thenReturn(Authority.SYS_ADMIN);
+        when(request.getRemoteAddr()).thenReturn(peer);
+        if (forwardedFor != null) {
+            when(request.getHeaders("X-Forwarded-For")).thenReturn(Collections.enumeration(List.of(forwardedFor)));
+        }
+
+        handler.onAuthenticationSuccess(request, response, givenAuthentication());
+
+        if (allowed) {
+            assertThat(captureRedirect()).contains("accessToken=testAccessToken");
+        } else {
+            assertThat(captureRedirect()).startsWith(BASE_URL + "/login?loginError=");
+            verify(tokenFactory, never()).createTokenPair(any());
+        }
+    }
+
     @ParameterizedTest
     @CsvSource({
             "https://thingsboard.example.com/dashboards/3fa13530-6597-11ed-bd76-8bd591f0ec3e, https://thingsboard.example.com/dashboards/3fa13530-6597-11ed-bd76-8bd591f0ec3e/?",
@@ -158,7 +214,7 @@ public class Oauth2AuthenticationSuccessHandlerTest {
         return token;
     }
 
-    private void givenSuccessfulLogin() {
+    private SecurityUser givenSuccessfulLogin() {
         OAuth2Client oauth2Client = new OAuth2Client();
         oauth2Client.setMapperConfig(OAuth2MapperConfig.builder().type(MapperType.BASIC).build());
         when(oAuth2ClientService.findOAuth2ClientById(any(), any())).thenReturn(oauth2Client);
@@ -176,6 +232,7 @@ public class Oauth2AuthenticationSuccessHandlerTest {
         when(mapper.getOrCreateUserByClientPrincipal(any(), any(), anyString(), any())).thenReturn(securityUser);
         when(oauth2ClientMapperProvider.getOAuth2ClientMapperByType(any())).thenReturn(mapper);
         when(tokenFactory.createTokenPair(securityUser)).thenReturn(TOKEN_PAIR);
+        return securityUser;
     }
 
     private String captureRedirect() throws Exception {

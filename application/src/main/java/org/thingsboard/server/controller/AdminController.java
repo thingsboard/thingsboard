@@ -5,9 +5,7 @@ package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
 import com.google.api.client.auth.oauth2.AuthorizationCodeRequestUrl;
 import com.google.api.client.auth.oauth2.AuthorizationCodeTokenRequest;
 import com.google.api.client.auth.oauth2.ClientParametersAuthentication;
@@ -54,7 +52,9 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
+import org.thingsboard.server.common.data.security.model.IpAllowlistCallerInfo;
 import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettingsInfo;
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.JwtSettings;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
@@ -68,7 +68,6 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.audit.AuditLogService;
 import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
-import org.thingsboard.server.dao.settings.IpAllowlistSettingsService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -78,7 +77,7 @@ import org.thingsboard.server.service.security.auth.oauth2.PrevUriValidator;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.RequestSource;
-import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
+import org.thingsboard.server.service.security.system.SysAdminIpAllowlistManager;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 import org.thingsboard.server.service.sync.vc.EntitiesVersionControlService;
 import org.thingsboard.server.service.sync.vc.autocommit.DefaultTbAutoCommitSettingsService;
@@ -88,7 +87,6 @@ import org.thingsboard.server.service.system.SystemInfoService;
 import org.thingsboard.server.service.update.UpdateService;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -110,8 +108,7 @@ public class AdminController extends BaseController {
     private final AdminSettingsService adminSettingsService;
     private final SystemSecurityService systemSecurityService;
     private final SecuritySettingsService securitySettingsService;
-    private final IpAllowlistSettingsService ipAllowlistSettingsService;
-    private final SysAdminIpAccessService sysAdminIpAccessService;
+    private final SysAdminIpAllowlistManager sysAdminIpAllowlistManager;
     private final JwtSettingsService jwtSettingsService;
     private final JwtTokenFactory tokenFactory;
     private final EntitiesVersionControlService versionControlService;
@@ -215,20 +212,19 @@ public class AdminController extends BaseController {
                     "server-provisioned allowlist (read-only, configured outside this API)." + SYSTEM_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @GetMapping(value = "/ipAllowlistSettings")
-    public IpAllowlistSettings getIpAllowlistSettings() throws ThingsboardException {
+    public IpAllowlistSettingsInfo getIpAllowlistSettings() throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.ADMIN_SETTINGS, Operation.READ);
-        return withProvisionedIpAllowlist(checkNotNull(ipAllowlistSettingsService.getIpAllowlistSettings()));
+        return sysAdminIpAllowlistManager.getIpAllowlistSettings();
     }
 
-    @ApiOperation(value = "Get the caller's IP address (getIpAllowlistCallerIp)",
-            notes = "Returns the caller's IP address as a JSON string (null when a trusted proxy did not report it), " +
-                    "as the SYS_ADMIN IP allowlist sees it." + SYSTEM_AUTHORITY_PARAGRAPH)
+    @ApiOperation(value = "Get the caller's IP address (getIpAllowlistCallerInfo)",
+            notes = "Returns the caller's IP address as the SYS_ADMIN IP allowlist sees it, and whether the request came " +
+                    "through a proxy that is not trusted." + SYSTEM_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
-    @GetMapping(value = "/ipAllowlistSettings/callerIp")
-    public JsonNode getIpAllowlistCallerIp(HttpServletRequest request) throws ThingsboardException {
+    @GetMapping(value = "/ipAllowlistSettings/callerInfo")
+    public IpAllowlistCallerInfo getIpAllowlistCallerInfo(HttpServletRequest request) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.ADMIN_SETTINGS, Operation.READ);
-        String callerIp = sysAdminIpAccessService.resolveClientIp(RequestSource.of(request));
-        return callerIp != null ? TextNode.valueOf(callerIp) : NullNode.getInstance();
+        return sysAdminIpAllowlistManager.getCallerInfo(RequestSource.of(request));
     }
 
     @ApiOperation(value = "Update IP Allowlist Settings (saveIpAllowlistSettings)",
@@ -238,7 +234,7 @@ public class AdminController extends BaseController {
                     "empty - unless 'force=true' is passed." + SYSTEM_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @PostMapping(value = "/ipAllowlistSettings")
-    public IpAllowlistSettings saveIpAllowlistSettings(
+    public IpAllowlistSettingsInfo saveIpAllowlistSettings(
             @Parameter(description = "A JSON value representing the IP Allowlist Settings.")
             @RequestBody IpAllowlistSettings ipAllowlistSettings,
             @Parameter(description = "Confirms saving a non-empty list even if it would exclude the caller's own current IP.")
@@ -246,21 +242,9 @@ public class AdminController extends BaseController {
             HttpServletRequest request) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.ADMIN_SETTINGS, Operation.WRITE);
 
-        List<String> newAllowlist = ipAllowlistSettings.getIpAllowlist() != null
-                ? ipAllowlistSettings.getIpAllowlist() : Collections.emptyList();
-        sysAdminIpAccessService.validateIpAllowlist(newAllowlist, RequestSource.of(request), force);
-
-        IpAllowlistSettings toSave = new IpAllowlistSettings();
-        toSave.setIpAllowlist(newAllowlist);
-        return withProvisionedIpAllowlist(checkNotNull(ipAllowlistSettingsService.saveIpAllowlistSettings(toSave)));
-    }
-
-    // a copy, so the cached settings object is never modified
-    private IpAllowlistSettings withProvisionedIpAllowlist(IpAllowlistSettings settings) {
-        IpAllowlistSettings result = new IpAllowlistSettings();
-        result.setIpAllowlist(settings.getIpAllowlist());
-        result.setProvisionedIpAllowlist(sysAdminIpAccessService.getProvisionedIpAllowlist());
-        return result;
+        return force
+                ? sysAdminIpAllowlistManager.forceSaveIpAllowlist(ipAllowlistSettings.getIpAllowlist())
+                : sysAdminIpAllowlistManager.saveIpAllowlist(ipAllowlistSettings.getIpAllowlist(), RequestSource.of(request));
     }
 
     @ApiOperation(value = "Get the JWT Settings object (getJwtSettings)",

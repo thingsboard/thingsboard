@@ -9,104 +9,85 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class IpAllowlistUtilsTest {
 
-    @Test
-    public void validate_wellFormedList_doesNotThrow() {
-        assertThatCode(() -> IpAllowlistUtils.validate(List.of("203.0.113.0/24", "8.8.8.8", "::1")))
-                .doesNotThrowAnyException();
-    }
-
-    @Test
-    public void validate_malformedEntry_throwsNamingIt() {
-        assertThatThrownBy(() -> IpAllowlistUtils.validate(List.of("203.0.113.0/24", "not-an-ip")))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("not-an-ip");
-    }
-
-    @Test
-    public void validate_cidrWithOutOfRangePrefix_throws() {
-        assertThatThrownBy(() -> IpAllowlistUtils.validate(List.of("203.0.113.0/33")))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
+    private static final Predicate<String> TRUSTED = Set.of("10.0.0.1", "10.0.0.2")::contains;
 
     @Test
     public void loopbackIsAlwaysAllowed_evenWithARestrictiveList() {
         List<String> restrictive = List.of("203.0.113.0/24");
-        assertThat(IpAllowlistUtils.isIpAllowed(restrictive, List.of(), "127.0.0.1")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(restrictive, List.of(), "::1")).isTrue();
+        assertThat(allowed(restrictive, List.of(), "127.0.0.1")).isTrue();
+        assertThat(allowed(restrictive, List.of(), "::1")).isTrue();
     }
 
     @Test
     public void nullOrEmptyAllowlist_allowsAnyIp() {
-        assertThat(IpAllowlistUtils.isIpAllowed(null, List.of(), "8.8.8.8")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of(), List.of(), "8.8.8.8")).isTrue();
+        assertThat(allowed(null, List.of(), "8.8.8.8")).isTrue();
+        assertThat(allowed(List.of(), List.of(), "8.8.8.8")).isTrue();
     }
 
     @Test
     public void matchingCidrEntry_isAllowed() {
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of("203.0.113.0/24"), List.of(), "203.0.113.42")).isTrue();
+        assertThat(allowed(List.of("203.0.113.0/24"), List.of(), "203.0.113.42")).isTrue();
     }
 
     @Test
     public void matchingSingleIpEntry_isAllowed() {
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of("203.0.113.42"), List.of(), "203.0.113.42")).isTrue();
+        assertThat(allowed(List.of("203.0.113.42"), List.of(), "203.0.113.42")).isTrue();
     }
 
     @Test
     public void nonMatchingEntry_isDenied() {
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of("203.0.113.0/24"), List.of(), "198.51.100.7")).isFalse();
+        assertThat(allowed(List.of("203.0.113.0/24"), List.of(), "198.51.100.7")).isFalse();
     }
 
     @Test
     public void matchesAnyOfMultipleEntries() {
         List<String> allowlist = List.of("198.51.100.0/24", "203.0.113.42");
-        assertThat(IpAllowlistUtils.isIpAllowed(allowlist, List.of(), "203.0.113.42")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(allowlist, List.of(), "198.51.100.5")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(allowlist, List.of(), "192.0.2.1")).isFalse();
+        assertThat(allowed(allowlist, List.of(), "203.0.113.42")).isTrue();
+        assertThat(allowed(allowlist, List.of(), "198.51.100.5")).isTrue();
+        assertThat(allowed(allowlist, List.of(), "192.0.2.1")).isFalse();
     }
 
     @Test
     public void nullClientIp_failsClosedAgainstARestrictiveList() {
         // InetAddress.getByName(null) resolves to loopback, which would bypass the allowlist
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of("203.0.113.0/24"), List.of(), null)).isFalse();
+        assertThat(allowed(List.of("203.0.113.0/24"), List.of(), null)).isFalse();
     }
 
     @Test
     public void provisionedEntry_isAllowed_evenWhenExcludedFromTheDbManagedList() {
         List<String> restrictive = List.of("203.0.113.0/24");
         List<String> provisioned = List.of("192.0.2.99");
-        assertThat(IpAllowlistUtils.isIpAllowed(restrictive, provisioned, "192.0.2.99")).isTrue();
+        assertThat(allowed(restrictive, provisioned, "192.0.2.99")).isTrue();
     }
 
     @Test
     public void provisionedEntry_doesNotWidenAccessForOtherIps() {
         List<String> restrictive = List.of("203.0.113.0/24");
         List<String> provisioned = List.of("192.0.2.99");
-        assertThat(IpAllowlistUtils.isIpAllowed(restrictive, provisioned, "198.51.100.7")).isFalse();
+        assertThat(allowed(restrictive, provisioned, "198.51.100.7")).isFalse();
     }
 
     @Test
     public void nonEmptyProvisionedList_restrictsLoginOnItsOwn_evenWithAnEmptyDbManagedList() {
         List<String> provisioned = List.of("192.0.2.99");
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of(), provisioned, "192.0.2.99")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(null, provisioned, "192.0.2.99")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of(), provisioned, "8.8.8.8")).isFalse();
-        assertThat(IpAllowlistUtils.isIpAllowed(null, provisioned, "8.8.8.8")).isFalse();
+        assertThat(allowed(List.of(), provisioned, "192.0.2.99")).isTrue();
+        assertThat(allowed(null, provisioned, "192.0.2.99")).isTrue();
+        assertThat(allowed(List.of(), provisioned, "8.8.8.8")).isFalse();
+        assertThat(allowed(null, provisioned, "8.8.8.8")).isFalse();
     }
 
     @Test
     public void bothListsEmpty_allowsAnyIp() {
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of(), List.of(), "8.8.8.8")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(null, null, "8.8.8.8")).isTrue();
+        assertThat(allowed(List.of(), List.of(), "8.8.8.8")).isTrue();
+        assertThat(allowed(null, null, "8.8.8.8")).isTrue();
     }
 
     @Test
     public void hostnameClientIp_isNeverResolved() {
-        assertThat(IpAllowlistUtils.isIpAllowed(List.of("203.0.113.0/24"), List.of(), "localhost")).isFalse();
+        assertThat(allowed(List.of("203.0.113.0/24"), List.of(), "localhost")).isFalse();
     }
 
     @Test
@@ -131,15 +112,17 @@ public class IpAllowlistUtilsTest {
         assertThat(IpAllowlistUtils.resolveClientIp(new RequestSource("10.0.0.1", List.of(), true), TRUSTED)).isNull();
     }
 
-    private static final Predicate<String> TRUSTED = Set.of("10.0.0.1", "10.0.0.2")::contains;
-
     @Test
     public void bothListsNonEmpty_matchesEitherOne() {
         List<String> db = List.of("203.0.113.0/24");
         List<String> provisioned = List.of("192.0.2.99");
-        assertThat(IpAllowlistUtils.isIpAllowed(db, provisioned, "203.0.113.42")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(db, provisioned, "192.0.2.99")).isTrue();
-        assertThat(IpAllowlistUtils.isIpAllowed(db, provisioned, "198.51.100.7")).isFalse();
+        assertThat(allowed(db, provisioned, "203.0.113.42")).isTrue();
+        assertThat(allowed(db, provisioned, "192.0.2.99")).isTrue();
+        assertThat(allowed(db, provisioned, "198.51.100.7")).isFalse();
+    }
+
+    private static boolean allowed(List<String> ipAllowlist, List<String> provisioned, String clientIp) {
+        return IpAllowlistUtils.isAllowed(IpAllowlist.of(ipAllowlist), IpAllowlist.of(provisioned), clientIp);
     }
 
 }

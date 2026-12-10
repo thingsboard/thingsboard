@@ -82,7 +82,8 @@ public class ThingsboardErrorResponse {
             "\n\n* `40` - Subscription violation (HTTP: 403 - Forbidden)" +
             "\n\n* `41` - Entities limit exceeded (HTTP: 403 - Forbidden)" +
             "\n\n* `47` - Setup incomplete (HTTP: 423 - Locked)" +
-            "\n\n* `48` - Saving this IP allowlist would lock the caller out (HTTP: 400 - Bad Request)",
+            "\n\n* `48` - Service unavailable (HTTP: 503 - Service Unavailable)" +
+            "\n\n* `49` - Saving this IP allowlist would lock the caller out (HTTP: 400 - Bad Request)",
             example = "10", type = "integer",
             accessMode = Schema.AccessMode.READ_ONLY)
     public ThingsboardErrorCode getErrorCode() {

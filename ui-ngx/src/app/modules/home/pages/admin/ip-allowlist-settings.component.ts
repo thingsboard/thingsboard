@@ -1,33 +1,22 @@
-///
-/// Copyright © 2016-2026 The Thingsboard Authors
-///
-/// Licensed under the Apache License, Version 2.0 (the "License");
-/// you may not use this file except in compliance with the License.
-/// You may obtain a copy of the License at
-///
-///     http://www.apache.org/licenses/LICENSE-2.0
-///
-/// Unless required by applicable law or agreed to in writing, software
-/// distributed under the License is distributed on an "AS IS" BASIS,
-/// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-/// See the License for the specific language governing permissions and
-/// limitations under the License.
-///
-
-import { Component } from '@angular/core';
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { PageComponent } from '@shared/components/page.component';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { IpAllowlistSettings } from '@shared/models/settings.models';
+import { IpAllowlistCallerInfo, IpAllowlistSettings, IpAllowlistSettingsInfo } from '@shared/models/settings.models';
 import { AdminService } from '@core/http/admin.service';
 import { HasConfirmForm } from '@core/guards/confirm-on-exit.guard';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { isValidIpOrCidr, parseHttpErrorMessage } from '@core/utils';
+import { parseHttpErrorMessage } from '@core/utils';
+import { isIpInAllowlist, isValidIpOrCidr } from '@core/ip-address.utils';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { Constants } from '@shared/models/constants';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-ip-allowlist-settings',
@@ -35,7 +24,7 @@ import { Constants } from '@shared/models/constants';
     styleUrls: ['./settings-card.scss', './ip-allowlist-settings.component.scss'],
     standalone: false
 })
-export class IpAllowlistSettingsComponent extends PageComponent implements HasConfirmForm {
+export class IpAllowlistSettingsComponent extends PageComponent implements OnInit, HasConfirmForm {
 
   ipAllowlistFormGroup: UntypedFormGroup;
 
@@ -43,11 +32,11 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
 
   readonly isValidIpOrCidr = isValidIpOrCidr;
 
-  callerIp: string;
+  callerInfo: IpAllowlistCallerInfo = null;
 
   settingsLoaded = false;
 
-  private ipAllowlistSettings: IpAllowlistSettings;
+  private ipAllowlistSettings: IpAllowlistSettingsInfo;
 
   constructor(protected store: Store<AppState>,
               private adminService: AdminService,
@@ -58,23 +47,29 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
     this.ipAllowlistFormGroup = this.fb.group({
       ipAllowlist: [null]
     });
-    this.adminService.getIpAllowlistSettings().subscribe(
-      settings => {
-        this.processIpAllowlistSettings(settings);
-        this.settingsLoaded = true;
-      }
-    );
-    // fetched in parallel with the settings above so the page doesn't wait on a second round trip
-    this.adminService.getIpAllowlistCallerIp({ignoreLoading: true, ignoreErrors: true}).subscribe(ip => this.callerIp = ip);
+  }
+
+  ngOnInit(): void {
+    forkJoin([
+      this.adminService.getIpAllowlistSettings(),
+      this.adminService.getIpAllowlistCallerInfo({ignoreLoading: true, ignoreErrors: true}).pipe(catchError(() => of(null)))
+    ]).subscribe(([settings, callerInfo]) => {
+      this.callerInfo = callerInfo;
+      this.processIpAllowlistSettings(settings);
+      this.settingsLoaded = true;
+    });
+  }
+
+  get callerIp(): string {
+    return this.callerInfo?.ip;
   }
 
   get currentAllowlist(): string[] {
     return this.ipAllowlistFormGroup.get('ipAllowlist').value;
   }
 
+  // mirrors the backend: a provisioned-only list restricts access on its own
   get isRestricted(): boolean {
-    // restricted as soon as EITHER list is non-empty - a provisioned-only list (editable list still
-    // empty) restricts login on its own, it doesn't fall back to "no restriction"
     return !!this.currentAllowlist?.length || !!this.provisionedIpAllowlist.length;
   }
 
@@ -83,18 +78,14 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
   }
 
   get allowedNetworksCount(): number {
-    // dedupe in case the same entry appears in both lists, so it isn't counted twice
     return new Set([...(this.currentAllowlist ?? []), ...this.provisionedIpAllowlist]).size;
   }
 
   get showCallerIpHint(): boolean {
-    // shown regardless of isRestricted (not just when the list is empty) - editing an already-restricted
-    // list can lock the caller out just as easily as configuring one for the first time. But once the
-    // caller's own IP is actually in the editable list, or already covered by the provisioned list
-    // (always allowed, server-configured), there's no lockout risk left to flag
     return !!this.callerIp
-      && !this.currentAllowlist?.includes(this.callerIp)
-      && !this.provisionedIpAllowlist.includes(this.callerIp);
+      && !this.callerInfo.behindUntrustedProxy
+      && !isIpInAllowlist(this.callerIp, this.currentAllowlist ?? [])
+      && !isIpInAllowlist(this.callerIp, this.provisionedIpAllowlist);
   }
 
   addCallerIp(): void {
@@ -107,15 +98,12 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
   }
 
   save(): void {
-    const settings: IpAllowlistSettings = {
-      ...this.ipAllowlistSettings,
-      ...this.ipAllowlistFormGroup.value
-    };
+    const settings: IpAllowlistSettings = {ipAllowlist: this.ipAllowlistFormGroup.value.ipAllowlist};
     this.saveSettings(settings, false);
   }
 
   discardSetting() {
-    this.ipAllowlistFormGroup.reset(this.ipAllowlistSettings);
+    this.resetForm();
   }
 
   confirmForm(): UntypedFormGroup {
@@ -129,8 +117,6 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
     });
   }
 
-  // the backend rejects a save that would exclude the requester's own current IP with a dedicated
-  // error code - everything else (e.g. a malformed CIDR entry) is shown as a plain error
   private handleSaveError(settings: IpAllowlistSettings, error: HttpErrorResponse) {
     const message = parseHttpErrorMessage(error, this.translate).message;
     if (error.error?.errorCode === Constants.serverErrorCode.ipAllowlistLockout) {
@@ -149,8 +135,12 @@ export class IpAllowlistSettingsComponent extends PageComponent implements HasCo
     }
   }
 
-  private processIpAllowlistSettings(settings: IpAllowlistSettings) {
+  private processIpAllowlistSettings(settings: IpAllowlistSettingsInfo) {
     this.ipAllowlistSettings = settings;
-    this.ipAllowlistFormGroup.reset(this.ipAllowlistSettings);
+    this.resetForm();
+  }
+
+  private resetForm() {
+    this.ipAllowlistFormGroup.reset({ipAllowlist: this.ipAllowlistSettings?.ipAllowlist ?? []});
   }
 }

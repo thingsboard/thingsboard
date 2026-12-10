@@ -160,7 +160,15 @@ export interface JwtSettings {
 
 export interface IpAllowlistSettings {
   ipAllowlist: string[];
-  provisionedIpAllowlist?: string[];
+}
+
+export interface IpAllowlistSettingsInfo extends IpAllowlistSettings {
+  provisionedIpAllowlist: string[];
+}
+
+export interface IpAllowlistCallerInfo {
+  ip: string | null;
+  behindUntrustedProxy: boolean;
 }
 
 export interface UpdateMessage {

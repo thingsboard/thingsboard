@@ -1,18 +1,7 @@
 <!--
 
-    Copyright © 2016-2026 The Thingsboard Authors
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
 
 -->
 <mat-card appearance="outlined" class="settings-card">
@@ -42,6 +31,12 @@
                 <span>{{ 'admin.ip-allowlist.no-restriction-warning' | translate }}</span>
               }
             </div>
+            @if (callerInfo?.behindUntrustedProxy) {
+              <div class="tb-form-hint tb-primary-fill tb-form-hint-warning" role="alert">
+                <mat-icon>warning_amber</mat-icon>
+                <span>{{ 'admin.ip-allowlist.untrusted-proxy-warning' | translate: {ip: callerIp} }}</span>
+              </div>
+            }
             @if (showCallerIpHint) {
               <div class="tb-form-hint tb-primary-fill tb-caller-ip-hint">
                 <mat-icon>info_outline</mat-icon>

@@ -128,19 +128,11 @@ public interface UserService extends EntityDaoService {
 
     int countUsersByTenantIdAndRoleIdAndIdNotIn(TenantId tenantId, RoleId roleId, List<UserId> userIds);
 
-    /**
-     * Does NOT guard against disabling the last enabled SYS_ADMIN - passing enabled=false for a
-     * SYS_ADMIN bypasses that check. Callers that explicitly disable a SYS_ADMIN account (as opposed
-     * to the automatic failed-login/2FA lockout path, which intentionally bypasses the guard) should
-     * use {@link #disableSysAdminCredentials} instead.
-     */
+    // never disables the last enabled SYS_ADMIN
     void setUserCredentialsEnabled(TenantId tenantId, UserId userId, boolean enabled);
 
-    /**
-     * Disables a SYS_ADMIN's credentials, atomically guarding against disabling the last enabled one.
-     * @throws org.thingsboard.server.exception.DataValidationException if this would leave zero enabled system administrators
-     */
-    void disableSysAdminCredentials(TenantId tenantId, UserId userId);
+    // automatic lockout: disables even the last enabled SYS_ADMIN
+    void lockUserCredentials(TenantId tenantId, UserId userId);
 
     void resetFailedLoginAttempts(TenantId tenantId, UserId userId);
 

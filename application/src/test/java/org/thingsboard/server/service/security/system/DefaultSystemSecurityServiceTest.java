@@ -25,6 +25,7 @@ import org.thingsboard.server.common.data.permission.MergedUserPermissions;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
 import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
+import org.thingsboard.server.common.data.security.model.mfa.PlatformTwoFaSettings;
 import org.thingsboard.server.dao.audit.AuditLogService;
 import org.thingsboard.server.dao.customer.CustomerService;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
@@ -44,6 +45,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -125,7 +127,7 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("Authentication Failed");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).setUserCredentialsEnabled(any(), any(), eq(false));
+        verify(userService, never()).lockUserCredentials(any(), any());
     }
 
     @Test
@@ -139,7 +141,24 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("locked due to security policy");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService).setUserCredentialsEnabled(TenantId.SYS_TENANT_ID, userId, false);
+        verify(userService).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
+    }
+
+    @Test
+    public void testValidateTwoFaVerification_exceededAttempts_disablesAccountOnce() {
+        SecurityUser securityUser = mock(SecurityUser.class);
+        when(securityUser.getTenantId()).thenReturn(tenantId);
+        when(securityUser.getId()).thenReturn(userId);
+        when(securityUser.getEmail()).thenReturn(username);
+        PlatformTwoFaSettings twoFaSettings = new PlatformTwoFaSettings();
+        twoFaSettings.setMaxVerificationFailuresBeforeUserLockout(3);
+        when(userService.increaseFailedLoginAttempts(tenantId, userId)).thenReturn(3);
+        when(securitySettingsService.getSecuritySettings()).thenReturn(securitySettings);
+
+        assertThatThrownBy(() -> systemSecurityService.validateTwoFaVerification(securityUser, false, twoFaSettings))
+                .isInstanceOf(LockedException.class);
+
+        verify(userService, times(1)).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
     }
 
     @Test
@@ -153,7 +172,7 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("Authentication Failed");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).setUserCredentialsEnabled(any(), any(), eq(false));
+        verify(userService, never()).lockUserCredentials(any(), any());
     }
 
     @Test
@@ -179,7 +198,7 @@ public class DefaultSystemSecurityServiceTest {
                 .isInstanceOf(BadCredentialsException.class);
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).setUserCredentialsEnabled(any(), any(), eq(false));
+        verify(userService, never()).lockUserCredentials(any(), any());
     }
 
     @Test
@@ -193,7 +212,7 @@ public class DefaultSystemSecurityServiceTest {
                 .isInstanceOf(BadCredentialsException.class);
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).setUserCredentialsEnabled(any(), any(), eq(false));
+        verify(userService, never()).lockUserCredentials(any(), any());
     }
 
     @Test
@@ -207,7 +226,7 @@ public class DefaultSystemSecurityServiceTest {
         assertThatThrownBy(() -> systemSecurityService.validateUserCredentials(tenantId, userCredentials, username, password))
                 .isInstanceOf(LockedException.class);
 
-        verify(userService).setUserCredentialsEnabled(TenantId.SYS_TENANT_ID, userId, false);
+        verify(userService).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
         verify(mailService).sendAccountLockoutEmail(eq(tenantId), eq(username), eq(notificationEmail), eq(5));
     }
 

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.sql.user;
 
 import jakarta.persistence.LockModeType;
@@ -49,10 +50,8 @@ public interface UserCredentialsRepository extends JpaRepository<UserCredentials
     @Query("SELECT c FROM UserCredentialsEntity c WHERE c.userId IN (SELECT u.id FROM UserEntity u WHERE u.tenantId = :tenantId)")
     Page<UserCredentialsEntity> findByTenantId(@Param("tenantId") UUID tenantId, Pageable pageable);
 
-    // locks every credentials row for the given authority so concurrent "disable" calls serialize on the
-    // same set of rows, instead of each racing an independent count-then-act check against a stale count
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT c FROM UserCredentialsEntity c WHERE c.userId IN (SELECT u.id FROM UserEntity u WHERE u.authority = :authority)")
+    @Query("SELECT c FROM UserCredentialsEntity c WHERE c.userId IN (SELECT u.id FROM UserEntity u WHERE u.authority = :authority) ORDER BY c.id")
     List<UserCredentialsEntity> findByAuthorityForUpdate(@Param("authority") Authority authority);
 
 }

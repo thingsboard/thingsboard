@@ -4,13 +4,14 @@
 package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.assertj.core.data.Offset;
 import org.junit.After;
 import org.junit.Test;
 import org.mockito.Mockito;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.thingsboard.common.util.JacksonUtil;
@@ -21,13 +22,17 @@ import org.thingsboard.server.common.data.UserInfo;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.pat.ApiKey;
+import org.thingsboard.server.common.data.pat.ApiKeyInfo;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
 import org.thingsboard.server.config.ThingsboardSecurityConfiguration;
 import org.thingsboard.server.dao.service.DaoSqlTest;
+import org.thingsboard.server.dao.settings.IpAllowlistSettingsService;
 import org.thingsboard.server.dao.user.UserCredentialsDao;
 import org.thingsboard.server.service.security.auth.jwt.RefreshTokenRequest;
 import org.thingsboard.server.service.security.auth.rest.LoginRequest;
@@ -41,6 +46,7 @@ import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -54,6 +60,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @DaoSqlTest
 public class AuthControllerTest extends AbstractControllerTest {
+
+    private static final String ALLOWED_IP = "198.51.100.42";
+    private static final String BLOCKED_IP = "203.0.113.9";
+
+    @Autowired
+    private IpAllowlistSettingsService ipAllowlistSettingsService;
 
     @MockitoSpyBean
     private UserCredentialsDao userCredentialsDao;
@@ -332,75 +344,150 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testSysAdminAccessRestrictedByIpAllowlist() throws Exception {
+    public void testSysAdminPasswordLoginRestrictedByIpAllowlist() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            // same answer as a wrong password, so a blocked network can't tell which emails are system administrators
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, BLOCKED_IP, null));
+            assertInvalidCredentials(login("WrongPassword", BLOCKED_IP, null));
+            login(SYS_ADMIN_PASSWORD, ALLOWED_IP, null).andExpect(status().isOk());
+            login(SYS_ADMIN_PASSWORD, "127.0.0.1", null).andExpect(status().isOk());
+        });
+    }
+
+    @Test
+    public void testSysAdminForwardedForCountsOnlyFromTrustedProxy() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            // loopback is the trusted proxy here
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, BLOCKED_IP, "127.0.0.1"));
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, BLOCKED_IP, ALLOWED_IP));
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "127.0.0.1", BLOCKED_IP));
+            login(SYS_ADMIN_PASSWORD, "127.0.0.1", BLOCKED_IP + ", " + ALLOWED_IP).andExpect(status().isOk());
+        });
+    }
+
+    @Test
+    public void testSysAdminForwardedHeaderCountsFromTrustedProxy() throws Exception {
+        withSysAdminIpAllowlist(() -> {
+            assertInvalidCredentials(mockMvc.perform(fromIp(loginRequest(SYS_ADMIN_PASSWORD).header("Forwarded", "for=" + BLOCKED_IP), "127.0.0.1")));
+            mockMvc.perform(fromIp(loginRequest(SYS_ADMIN_PASSWORD).header("Forwarded", "for=\"" + ALLOWED_IP + ":4711\";proto=https"), "127.0.0.1"))
+                    .andExpect(status().isOk());
+            // with both headers the proxy's own one can't be told apart, so the client is unknown
+            assertInvalidCredentials(mockMvc.perform(fromIp(loginRequest(SYS_ADMIN_PASSWORD).header("Forwarded", "for=" + ALLOWED_IP), "127.0.0.1", ALLOWED_IP)));
+        });
+    }
+
+    @Test
+    public void testSysAdminAccessTokenRestrictedByIpAllowlist() throws Exception {
         loginSysAdmin();
         String sysAdminToken = token;
+        withSysAdminIpAllowlist(() -> {
+            assertExplainedDenial(mockMvc.perform(fromIp(withAuthorization("Bearer " + sysAdminToken), BLOCKED_IP, null)));
+            mockMvc.perform(fromIp(withAuthorization("Bearer " + sysAdminToken), ALLOWED_IP, null)).andExpect(status().isOk());
+        });
+    }
+
+    @Test
+    public void testSysAdminRefreshTokenRestrictedByIpAllowlist() throws Exception {
+        loginSysAdmin();
         String sysAdminRefreshToken = refreshToken;
-        saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
-        try {
-            // same answer as a wrong password, so a blocked network can't tell which emails are system administrators
-            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", null));
-            assertInvalidCredentials(login("WrongPassword", "203.0.113.9", null));
-            login(SYS_ADMIN_PASSWORD, "198.51.100.42", null).andExpect(status().isOk());
-            login(SYS_ADMIN_PASSWORD, "127.0.0.1", null).andExpect(status().isOk());
+        withSysAdminIpAllowlist(() -> {
+            assertExplainedDenial(mockMvc.perform(fromIp(refreshRequest(sysAdminRefreshToken), BLOCKED_IP, null)));
+            mockMvc.perform(fromIp(refreshRequest(sysAdminRefreshToken), ALLOWED_IP, null)).andExpect(status().isOk());
+        });
+    }
 
-            // X-Forwarded-For counts only when a trusted proxy (here loopback) sent it
-            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", "127.0.0.1"));
-            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", "198.51.100.42"));
-            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "127.0.0.1", "203.0.113.9"));
-            login(SYS_ADMIN_PASSWORD, "127.0.0.1", "203.0.113.9, 198.51.100.42").andExpect(status().isOk());
+    @Test
+    public void testSysAdminApiKeyRestrictedByIpAllowlist() throws Exception {
+        loginSysAdmin();
+        String apiKey = ThingsboardSecurityConfiguration.API_KEY_HEADER_PREFIX + createSysAdminApiKey();
+        withSysAdminIpAllowlist(() -> {
+            assertExplainedDenial(mockMvc.perform(fromIp(withAuthorization(apiKey), BLOCKED_IP, null)));
+            mockMvc.perform(fromIp(withAuthorization(apiKey), ALLOWED_IP, null)).andExpect(status().isOk());
+        });
+    }
 
-            // tokens issued earlier don't work from a blocked network either
-            MockHttpServletRequestBuilder withToken = get("/api/auth/user").header(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, "Bearer " + sysAdminToken);
-            mockMvc.perform(fromIp(withToken, "203.0.113.9", null)).andExpect(status().isUnauthorized());
-            mockMvc.perform(fromIp(get("/api/auth/user").header(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, "Bearer " + sysAdminToken), "198.51.100.42", null))
-                    .andExpect(status().isOk());
-            MockHttpServletRequestBuilder refresh = post("/api/auth/token").contentType(contentType).content(json(new RefreshTokenRequest(sysAdminRefreshToken)));
-            mockMvc.perform(fromIp(refresh, "203.0.113.9", null)).andExpect(status().isUnauthorized());
-
-            // other authorities are not restricted
+    @Test
+    public void testOtherAuthoritiesNotRestrictedByIpAllowlist() throws Exception {
+        withSysAdminIpAllowlist(() -> {
             MockHttpServletRequestBuilder tenantLogin = post("/api/auth/login").contentType(contentType).content(json(new LoginRequest(TENANT_ADMIN_EMAIL, TENANT_ADMIN_PASSWORD)));
-            mockMvc.perform(fromIp(tenantLogin, "203.0.113.9", null)).andExpect(status().isOk());
+            mockMvc.perform(fromIp(tenantLogin, BLOCKED_IP, null)).andExpect(status().isOk());
+        });
+    }
+
+    @Test
+    public void testInvalidStoredIpAllowlistKeepsLoopbackAccess() throws Exception {
+        loginSysAdmin();
+        IpAllowlistSettings invalid = new IpAllowlistSettings();
+        invalid.setIpAllowlist(List.of("not-an-ip"));
+        ipAllowlistSettingsService.saveIpAllowlistSettings(invalid);
+        try {
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, ALLOWED_IP, null));
+            login(SYS_ADMIN_PASSWORD, "127.0.0.1", null).andExpect(status().isOk());
         } finally {
-            loginSysAdmin();
-            saveIpAllowlist(List.of(), null, true).andExpect(status().isOk());
+            clearIpAllowlist();
         }
     }
 
     @Test
     public void testSysAdminWebSocketRestrictedByIpAllowlist() throws Exception {
         loginSysAdmin();
-        saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
-        try {
+        String sysAdminApiKey = createSysAdminApiKey();
+        withSysAdminIpAllowlist(() -> {
             // the test client connects over loopback, which is a trusted proxy, so its X-Forwarded-For decides
-            TbTestWebSocketClient authCmdClient = new TbTestWebSocketClient(new URI(WS_URL + serverPort + "/api/ws"));
-            authCmdClient.addHeader("X-Forwarded-For", "203.0.113.9");
-            assertThat(authCmdClient.connectBlocking(TIMEOUT, TimeUnit.SECONDS)).isTrue();
+            TbTestWebSocketClient authCmdClient = wsClient("/api/ws", BLOCKED_IP);
             authCmdClient.authenticate(token);
             assertThat(authCmdClient.waitForClose()).isTrue();
 
+            TbTestWebSocketClient apiKeyClient = wsClient("/api/ws", BLOCKED_IP);
+            apiKeyClient.authenticateWithApiKey(sysAdminApiKey);
+            assertThat(apiKeyClient.waitForClose()).isTrue();
+
             TbTestWebSocketClient queryTokenClient = new TbTestWebSocketClient(new URI(WS_URL + serverPort + "/api/ws?token=" + token));
-            queryTokenClient.addHeader("X-Forwarded-For", "203.0.113.9");
+            queryTokenClient.addHeader("X-Forwarded-For", BLOCKED_IP);
             queryTokenClient.connectBlocking(TIMEOUT, TimeUnit.SECONDS);
             assertThat(queryTokenClient.waitForClose()).isTrue();
-        } finally {
-            saveIpAllowlist(List.of(), null, true).andExpect(status().isOk());
-        }
+
+            TbTestWebSocketClient allowedClient = wsClient("/api/ws", ALLOWED_IP);
+            allowedClient.authenticate(token);
+            await().during(1, TimeUnit.SECONDS).atMost(TIMEOUT, TimeUnit.SECONDS).until(allowedClient::isOpen);
+            allowedClient.closeBlocking();
+        });
+    }
+
+    private TbTestWebSocketClient wsClient(String path, String forwardedFor) throws Exception {
+        TbTestWebSocketClient client = new TbTestWebSocketClient(new URI(WS_URL + serverPort + path));
+        client.addHeader("X-Forwarded-For", forwardedFor);
+        assertThat(client.connectBlocking(TIMEOUT, TimeUnit.SECONDS)).isTrue();
+        return client;
+    }
+
+    private String createSysAdminApiKey() throws Exception {
+        ApiKeyInfo apiKeyInfo = new ApiKeyInfo();
+        apiKeyInfo.setDescription("IP allowlist test");
+        apiKeyInfo.setEnabled(true);
+        apiKeyInfo.setUserId(currentUserId);
+        return doPost("/api/apiKey", apiKeyInfo, ApiKey.class).getValue();
     }
 
     private ResultActions login(String password, String remoteAddr, String forwardedFor) throws Exception {
-        MockHttpServletRequestBuilder request = post("/api/auth/login").contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, password)));
-        return mockMvc.perform(fromIp(request, remoteAddr, forwardedFor));
+        return mockMvc.perform(fromIp(loginRequest(password), remoteAddr, forwardedFor));
     }
 
-    private MockHttpServletRequestBuilder fromIp(MockHttpServletRequestBuilder request, String remoteAddr, String forwardedFor) {
-        if (forwardedFor != null) {
-            request.header("X-Forwarded-For", forwardedFor);
-        }
-        return request.with(req -> {
-            req.setRemoteAddr(remoteAddr);
-            return req;
-        });
+    private MockHttpServletRequestBuilder loginRequest(String password) throws Exception {
+        return post("/api/auth/login").contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, password)));
+    }
+
+    // a token or key holder already proved who they are, so they're told why
+    private void assertExplainedDenial(ResultActions result) throws Exception {
+        assertThat(getErrorMessage(result.andExpect(status().isUnauthorized()))).contains("not allowed from your IP address");
+    }
+
+    private MockHttpServletRequestBuilder withAuthorization(String value) {
+        return get("/api/auth/user").header(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, value);
+    }
+
+    private MockHttpServletRequestBuilder refreshRequest(String refreshToken) throws Exception {
+        return post("/api/auth/token").contentType(contentType).content(json(new RefreshTokenRequest(refreshToken)));
     }
 
     private void assertInvalidCredentials(ResultActions result) throws Exception {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.user;
 
 import org.thingsboard.server.common.data.id.TenantId;
@@ -56,10 +57,7 @@ public interface UserCredentialsDao extends Dao<UserCredentials> {
 
     void setFailedLoginAttempts(TenantId tenantId, UserId userId, int failedLoginAttempts);
 
-    /**
-     * Locks and returns all credentials for users of the given authority, for use inside a transaction
-     * that needs a consistent, race-free view of how many of them are currently enabled.
-     */
+    // locks the returned rows until the surrounding transaction ends
     List<UserCredentials> findByAuthorityForUpdate(Authority authority);
 
 }

@@ -367,8 +367,10 @@ public class TbWebSocketHandler extends TextWebSocketHandler implements WebSocke
         return securityUser;
     }
 
+    // a missing source (no handshake interceptor ran) resolves to no client IP, which a restricted allowlist rejects
     private void checkIpAccess(SecurityUser securityUser, WebSocketSession session) {
-        sysAdminIpAccessService.checkAccess(securityUser.getAuthority(), (RequestSource) session.getAttributes().get(RequestSource.ATTRIBUTE));
+        RequestSource source = session.getAttributes().get(RequestSource.ATTRIBUTE) instanceof RequestSource s ? s : null;
+        sysAdminIpAccessService.checkAccess(securityUser, source, SysAdminIpAccessService.Denial.EXPLAINED);
     }
 
     private SessionMetaData getSessionMd(String internalSessionId) {

@@ -668,6 +668,7 @@
             "provisioned-info-tooltip": "Provisioned via the SECURITY_SYSADMIN_IP_ALLOWLIST_PROVISIONED configuration variable. Cannot be modified through this interface. Ensures administrator access is retained even if the allowlist below would otherwise exclude it.",
             "your-ip": "Your current IP address is {{ip}}.",
             "add-my-ip": "Add my IP",
+            "untrusted-proxy-warning": "Your request came through a proxy ({{ip}}) that is not in the trusted proxies list, so the allowlist can't see your real IP. Add the proxy to SECURITY_SYSADMIN_IP_ALLOWLIST_TRUSTED_PROXIES — allowing {{ip}} itself would let in everyone behind it.",
             "lockout-title": "This may lock you out",
             "save-anyway": "Save anyway"
         },

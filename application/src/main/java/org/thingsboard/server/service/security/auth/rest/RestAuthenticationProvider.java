@@ -34,6 +34,7 @@ import org.thingsboard.server.service.security.exception.UserPasswordNotValidExc
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.permission.UserPermissionsService;
+import org.thingsboard.server.service.security.system.RequestSource;
 import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
@@ -118,7 +119,8 @@ public class RestAuthenticationProvider extends AbstractAuthenticationProvider {
             }
 
             // before password verification, so a blocked network can neither probe passwords nor lock the account
-            sysAdminIpAccessService.checkAccess(user.getAuthority(), ((RestAuthenticationDetails) authentication.getDetails()).getRequestSource());
+            RequestSource source = authentication.getDetails() instanceof RestAuthenticationDetails details ? details.getRequestSource() : null;
+            sysAdminIpAccessService.checkAccess(user, source, SysAdminIpAccessService.Denial.AS_BAD_CREDENTIALS);
 
             try {
                 systemSecurityService.validateUserCredentials(user.getTenantId(), userCredentials, username, password);

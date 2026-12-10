@@ -462,7 +462,7 @@ public class UserController extends BaseController {
     }
 
     @ApiOperation(value = "Get System Administrators (getSysAdmins)",
-            notes = "Returns a page of users with 'SYS_ADMIN' authority. " + PAGE_DATA_PARAMETERS + SYSTEM_AUTHORITY_PARAGRAPH)
+            notes = "Returns a page of users with 'SYS_ADMIN' authority. Text search matches the email only. " + PAGE_DATA_PARAMETERS + SYSTEM_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @GetMapping(value = "/sysadmins")
     public PageData<User> getSysAdmins(
@@ -476,6 +476,7 @@ public class UserController extends BaseController {
             @RequestParam(required = false) String sortProperty,
             @Parameter(description = SORT_ORDER_DESCRIPTION, schema = @Schema(allowableValues = {"ASC", "DESC"}))
             @RequestParam(required = false) String sortOrder) throws ThingsboardException {
+        accessControlService.checkPermission(getCurrentUser(), Resource.USER, Operation.READ);
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         return checkNotNull(userService.findSysAdmins(pageLink));
     }
@@ -614,12 +615,7 @@ public class UserController extends BaseController {
         checkParameter(USER_ID, strUserId);
         UserId userId = new UserId(toUUID(strUserId));
         User user = checkUserId(userId, Operation.WRITE);
-        TenantId tenantId = getCurrentUser().getTenantId();
-        if (!userCredentialsEnabled && user.getAuthority() == Authority.SYS_ADMIN) {
-            userService.disableSysAdminCredentials(tenantId, userId);
-        } else {
-            userService.setUserCredentialsEnabled(tenantId, userId, userCredentialsEnabled);
-        }
+        userService.setUserCredentialsEnabled(getCurrentUser().getTenantId(), user.getId(), userCredentialsEnabled);
 
         if (!userCredentialsEnabled) {
             eventPublisher.publishEvent(new UserCredentialsInvalidationEvent(userId));

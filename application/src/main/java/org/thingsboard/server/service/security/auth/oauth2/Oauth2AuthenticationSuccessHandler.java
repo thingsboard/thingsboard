@@ -89,7 +89,7 @@ public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             OAuth2ClientMapper mapper = oauth2ClientMapperProvider.getOAuth2ClientMapperByType(oauth2Client.getMapperConfig().getType());
             SecurityUser securityUser = mapper.getOrCreateUserByClientPrincipal(request, token, oAuth2AuthorizedClient.getAccessToken().getTokenValue(),
                     oauth2Client);
-            sysAdminIpAccessService.checkAccess(securityUser.getAuthority(), RequestSource.of(request));
+            sysAdminIpAccessService.checkAccess(securityUser, RequestSource.of(request), SysAdminIpAccessService.Denial.EXPLAINED);
             baseUrl = getBaseUrl(request, callbackUrlScheme, securityUser);
 
             clearAuthenticationAttributes(request, response);

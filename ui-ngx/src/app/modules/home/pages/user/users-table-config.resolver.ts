@@ -118,19 +118,24 @@ export class UsersTableConfigResolver  {
       map((title) => {
         config.tableTitle = title;
         config.columns = this.configureColumns(authUser, config);
-        this.configureEntityFunctions(authUser, config, tenantId);
         if (sysAdmin) {
-          config.entitiesFetchFunction = pageLink => this.userService.getSysAdmins(pageLink) as Observable<PageData<UserInfo>>;
-          config.addEnabled = false;
+          this.configureSysAdmins(config);
+        } else {
+          this.configureEntityFunctions(authUser, config, tenantId);
+          config.cellActionDescriptors = this.configureCellActions(authState, config);
         }
-        // logging in as a sysadmin isn't supported
-        config.cellActionDescriptors = sysAdmin ? [] : this.configureCellActions(authState, config);
         config.groupActionDescriptors = this.configureGroupActions(config);
         config.addActionDescriptors = this.configureAddActions(config);
         config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.USER_LIST, AiAssistantViewType.USER);
         return this.allEntitiesTableConfigService.prepareConfiguration(config);
       })
     );
+  }
+
+  private configureSysAdmins(config: EntityTableConfig<UserInfo>) {
+    config.entitiesFetchFunction = pageLink => this.userService.getSysAdmins(pageLink) as Observable<PageData<UserInfo>>;
+    // no cell actions: logging in as a sysadmin isn't supported
+    config.addEntity = () => this.addUser(config, undefined, Authority.SYS_ADMIN);
   }
 
   configDefaults(config: EntityTableConfig<UserInfo>, authUser: AuthUser, tenantId?: string) {
@@ -251,14 +256,15 @@ export class UsersTableConfigResolver  {
     );
   }
 
-  private addUser(config: EntityTableConfig<UserInfo>, tenantId?: string): Observable<UserInfo> {
+  private addUser(config: EntityTableConfig<UserInfo>, tenantId?: string, authority?: Authority): Observable<UserInfo> {
     return this.dialog.open<AddUserDialogComponent, AddUserDialogData,
       UserInfo>(AddUserDialogComponent, {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
       data: {
         entitiesTableConfig: config,
-        tenantId
+        tenantId,
+        authority
       }
     }).afterClosed();
   }

@@ -3,7 +3,6 @@
 package org.thingsboard.server.service.security.system;
 
 import com.google.common.net.InetAddresses;
-import org.springframework.security.web.util.matcher.IpAddressMatcher;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -13,34 +12,12 @@ public final class IpAllowlistUtils {
     private IpAllowlistUtils() {
     }
 
-    // throws IllegalArgumentException naming the first invalid entry
-    public static void validate(List<String> ipAllowlist) {
-        for (String entry : ipAllowlist) {
-            try {
-                if (entry == null || !isIpLiteral(entry.split("/", 2)[0])) {
-                    throw new IllegalArgumentException("not an IP address");
-                }
-                new IpAddressMatcher(entry);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid IP address or CIDR block: " + entry, e);
-            }
-        }
-    }
-
-    public static List<IpAddressMatcher> compile(List<String> ipAllowlist) {
-        return ipAllowlist == null ? List.of() : ipAllowlist.stream().map(IpAddressMatcher::new).toList();
-    }
-
-    public static boolean isIpAllowed(List<String> ipAllowlist, List<String> provisionedAllowlist, String clientIp) {
-        return isAllowed(compile(ipAllowlist), compile(provisionedAllowlist), clientIp);
-    }
-
     // a non-empty provisioned list restricts access on its own, even when the DB-managed list is empty
-    public static boolean isAllowed(List<IpAddressMatcher> ipAllowlist, List<IpAddressMatcher> provisionedAllowlist, String clientIp) {
-        if (ipAllowlist.isEmpty() && provisionedAllowlist.isEmpty()) {
+    public static boolean isAllowed(IpAllowlist ipAllowlist, IpAllowlist provisioned, String clientIp) {
+        if (ipAllowlist.isEmpty() && provisioned.isEmpty()) {
             return true;
         }
-        return isLoopback(clientIp) || matchesAny(provisionedAllowlist, clientIp) || matchesAny(ipAllowlist, clientIp);
+        return isLoopback(clientIp) || provisioned.matches(clientIp) || ipAllowlist.matches(clientIp);
     }
 
     // X-Forwarded-For is followed right to left only while each hop is trusted; null when a trusted proxy hides the client
@@ -69,10 +46,6 @@ public final class IpAllowlistUtils {
 
     public static boolean isLoopback(String ip) {
         return isIpLiteral(ip) && InetAddresses.forString(ip).isLoopbackAddress();
-    }
-
-    public static boolean matchesAny(List<IpAddressMatcher> matchers, String ip) {
-        return isIpLiteral(ip) && matchers.stream().anyMatch(matcher -> matcher.matches(ip));
     }
 
 }

@@ -9,7 +9,9 @@ import {
   AdminSettings,
   AutoCommitSettings,
   FeaturesInfo,
+  IpAllowlistCallerInfo,
   IpAllowlistSettings,
+  IpAllowlistSettingsInfo,
   JwtSettings,
   MailConfigTemplate,
   MailServerSettings,
@@ -64,18 +66,18 @@ export class AdminService {
       defaultHttpOptionsFromConfig(config));
   }
 
-  public getIpAllowlistSettings(config?: RequestConfig): Observable<IpAllowlistSettings> {
-    return this.http.get<IpAllowlistSettings>('/api/admin/ipAllowlistSettings', defaultHttpOptionsFromConfig(config));
+  public getIpAllowlistSettings(config?: RequestConfig): Observable<IpAllowlistSettingsInfo> {
+    return this.http.get<IpAllowlistSettingsInfo>('/api/admin/ipAllowlistSettings', defaultHttpOptionsFromConfig(config));
   }
 
   public saveIpAllowlistSettings(ipAllowlistSettings: IpAllowlistSettings, force = false,
-                                 config?: RequestConfig): Observable<IpAllowlistSettings> {
-    return this.http.post<IpAllowlistSettings>(`/api/admin/ipAllowlistSettings?force=${force}`, ipAllowlistSettings,
+                                 config?: RequestConfig): Observable<IpAllowlistSettingsInfo> {
+    return this.http.post<IpAllowlistSettingsInfo>(`/api/admin/ipAllowlistSettings?force=${force}`, ipAllowlistSettings,
       defaultHttpOptionsFromConfig(config));
   }
 
-  public getIpAllowlistCallerIp(config?: RequestConfig): Observable<string> {
-    return this.http.get<string>('/api/admin/ipAllowlistSettings/callerIp', defaultHttpOptionsFromConfig(config));
+  public getIpAllowlistCallerInfo(config?: RequestConfig): Observable<IpAllowlistCallerInfo> {
+    return this.http.get<IpAllowlistCallerInfo>('/api/admin/ipAllowlistSettings/callerInfo', defaultHttpOptionsFromConfig(config));
   }
 
   public getJwtSettings(config?: RequestConfig): Observable<JwtSettings> {

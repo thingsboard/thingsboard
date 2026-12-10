@@ -21,12 +21,18 @@ import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.settings.UserSettings;
 import org.thingsboard.server.dao.customer.CustomerService;
+import org.thingsboard.server.dao.user.UserCredentialsDao;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.exception.DataValidationException;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 @DaoSqlTest
 public class UserServiceTest extends AbstractServiceTest {
@@ -35,6 +41,8 @@ public class UserServiceTest extends AbstractServiceTest {
     CustomerService customerService;
     @Autowired
     UserService userService;
+    @Autowired
+    UserCredentialsDao userCredentialsDao;
 
     private IdComparator<User> idComparator = new IdComparator<>();
 
@@ -467,4 +475,99 @@ public class UserServiceTest extends AbstractServiceTest {
         userSettings.setSettings(JacksonUtil.newObjectNode().put("text", StringUtils.randomAlphanumeric(10)));
         return userSettings;
     }
+
+    @Test
+    public void testShouldNotDeleteLastEnabledSysAdmin() {
+        User sysAdmin = userService.findUserByEmail(SYSTEM_TENANT_ID, "sysadmin@thingsboard.org");
+        User disabledSysAdmin = saveSysAdmin("disabled-sysadmin@thingsboard.org");
+        try {
+            Assertions.assertThatThrownBy(() -> userService.deleteUser(SYSTEM_TENANT_ID, sysAdmin))
+                    .isInstanceOf(DataValidationException.class)
+                    .hasMessageContaining("At least one system administrator must remain enabled");
+            Assert.assertNotNull(userService.findUserById(SYSTEM_TENANT_ID, sysAdmin.getId()));
+        } finally {
+            userService.deleteUser(SYSTEM_TENANT_ID, disabledSysAdmin);
+        }
+    }
+
+    @Test
+    public void testDeleteSysAdminWithoutCredentials() {
+        User orphan = saveSysAdmin("orphan-sysadmin@thingsboard.org");
+        userCredentialsDao.removeByUserId(SYSTEM_TENANT_ID, orphan.getId());
+
+        userService.deleteUser(SYSTEM_TENANT_ID, orphan);
+
+        Assert.assertNull(userService.findUserById(SYSTEM_TENANT_ID, orphan.getId()));
+    }
+
+    @Test
+    public void testConcurrentSysAdminDisablesKeepOneEnabled() throws Exception {
+        User sysAdmin = userService.findUserByEmail(SYSTEM_TENANT_ID, "sysadmin@thingsboard.org");
+        User first = saveEnabledSysAdmin("first-sysadmin@thingsboard.org");
+        User second = saveEnabledSysAdmin("second-sysadmin@thingsboard.org");
+        userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), false);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            CountDownLatch start = new CountDownLatch(1);
+            List<Future<Boolean>> results = new ArrayList<>();
+            for (User user : List.of(first, second)) {
+                results.add(executor.submit(() -> {
+                    start.await();
+                    try {
+                        userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, user.getId(), false);
+                        return true;
+                    } catch (DataValidationException e) {
+                        return false;
+                    }
+                }));
+            }
+            start.countDown();
+            int disabled = 0;
+            for (Future<Boolean> result : results) {
+                disabled += result.get(30, TimeUnit.SECONDS) ? 1 : 0;
+            }
+            Assert.assertEquals(1, disabled);
+            long enabled = List.of(first, second).stream()
+                    .filter(u -> userService.findUserCredentialsByUserId(SYSTEM_TENANT_ID, u.getId()).isEnabled())
+                    .count();
+            Assert.assertEquals(1, enabled);
+        } finally {
+            executor.shutdownNow();
+            userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), true);
+            userService.deleteUser(SYSTEM_TENANT_ID, first);
+            userService.deleteUser(SYSTEM_TENANT_ID, second);
+        }
+    }
+
+    @Test
+    public void testLockoutDisablesEvenTheLastEnabledSysAdmin() {
+        User sysAdmin = userService.findUserByEmail(SYSTEM_TENANT_ID, "sysadmin@thingsboard.org");
+        try {
+            Assert.assertThrows(DataValidationException.class, () -> userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), false));
+            userService.lockUserCredentials(SYSTEM_TENANT_ID, sysAdmin.getId());
+            Assert.assertFalse(userService.findUserCredentialsByUserId(SYSTEM_TENANT_ID, sysAdmin.getId()).isEnabled());
+        } finally {
+            userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), true);
+        }
+    }
+
+    private User saveEnabledSysAdmin(String email) {
+        User user = saveSysAdmin(email);
+        UserCredentials credentials = userService.findUserCredentialsByUserId(SYSTEM_TENANT_ID, user.getId());
+        credentials.setPassword("$2a$10$encodedPasswordHash");
+        credentials.setEnabled(true);
+        credentials.setActivateToken(null);
+        credentials.setActivateTokenExpTime(null);
+        userService.saveUserCredentials(SYSTEM_TENANT_ID, credentials);
+        return user;
+    }
+
+    private User saveSysAdmin(String email) {
+        User user = new User();
+        user.setAuthority(Authority.SYS_ADMIN);
+        user.setTenantId(TenantId.SYS_TENANT_ID);
+        user.setEmail(email);
+        return userService.saveUser(SYSTEM_TENANT_ID, user);
+    }
+
 }
