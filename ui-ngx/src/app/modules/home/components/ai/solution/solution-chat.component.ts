@@ -63,6 +63,7 @@ import {
   tap
 } from 'rxjs/operators';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiToast } from '@home/components/ai/ai-toast.models';
 import { ClipboardService } from 'ngx-clipboard';
 import { downloadAiFile } from '@home/components/ai/ai-file.models';
 import { EMPTY, forkJoin, Observable, of, Subject, timer } from 'rxjs';
@@ -291,13 +292,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   }
 
   onJsonDiscarded(): void {
-    this.store.dispatch(new ActionNotificationShow({
-      message: this.translate.instant('solution-creator.pane.json-discarded'),
-      type: 'success',
-      modern: true,
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    }));
+    this.store.dispatch(new ActionNotificationShow(aiToast(this.translate.instant('solution-creator.pane.json-discarded'), 'success')));
   }
 
   private static stored(key: string): string | null {
@@ -1170,10 +1165,8 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   onReport(event: AnswerReportEvent): void {
     const target = this.answerAt(event.index);
     if (target) {
-      aiReportAnswer(event, this.answerFeedback(event.index, target), () => this.store.dispatch(new ActionNotificationShow({
-        message: this.translate.instant('ai-assistant.feedback.thanks'), type: 'success', modern: true,
-        target: 'solution-creator-chat', verticalPosition: 'bottom', horizontalPosition: 'center'
-      })));
+      aiReportAnswer(event, this.answerFeedback(event.index, target), () => this.store.dispatch(new ActionNotificationShow(
+        aiToast(this.translate.instant('ai-assistant.feedback.thanks'), 'success', 'solution-creator-chat'))));
     }
   }
 
@@ -1467,15 +1460,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     const responseType = isNotEmptyStr(error?.error) ? 'text' : undefined;
     const message = parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message;
     const showOnTop = this.creatorStep() === 'result' || this.isInitialEmpty();
-    this.store.dispatch(new ActionNotificationShow({
-      message,
-      modern: true,
-      type: 'error',
-      target: showOnTop ? 'solution-creator' : 'solution-creator-chat',
-      verticalPosition: showOnTop ? 'top' : 'bottom',
-      horizontalPosition: 'center',
-      panelClass: showOnTop ? ( this.isInitialEmpty() ? 'mt-4' : 'mt-12') : ''
-    }));
+    this.store.dispatch(new ActionNotificationShow(aiToast(message, 'error', showOnTop ? 'solution-creator' : 'solution-creator-chat')));
   }
 
   private keepRunningListed(): void {

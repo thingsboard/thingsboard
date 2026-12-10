@@ -10,14 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.TbAiChannelClient;
 import org.thingsboard.ai.common.client.TbAiClaims;
 import org.thingsboard.ai.common.client.TbAiClient;
-import org.thingsboard.ai.common.client.TbAiHeaders;
 import org.thingsboard.common.util.ThingsBoardThreadFactory;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
@@ -27,7 +25,6 @@ import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -329,24 +326,7 @@ class TbAiChannelPool {
     }
 
     private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context, String token) {
-        TbAiClient.TokenProvider delegate = context.tokenProvider();
-        String acceptLanguage = context.acceptLanguage();
-        return new TbAiClient.TokenProvider() {
-            @Override
-            public String getToken() {
-                return token != null ? token : delegate.getToken();
-            }
-
-            @Override
-            public Map<String, String> getAdditionalInfo() {
-                var headers = new HashMap<>(delegate.getAdditionalInfo());
-                headers.put(TbAiHeaders.TB_VERSION, tbVersion);
-                if (acceptLanguage != null && !acceptLanguage.isBlank()) {
-                    headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
-                }
-                return headers;
-            }
-        };
+        return new TbAiHandshakeTokenProvider(context.tokenProvider(), token, tbVersion, context.acceptLanguage());
     }
 
     private static Throwable toConnectError(Throwable error) {
