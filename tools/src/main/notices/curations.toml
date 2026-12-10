@@ -38,9 +38,24 @@ metadata_only = true
 comment = "The jar holds only the license texts and notice of Californium, and no code."
 
 [[curations]]
-id = "pkg:maven/org.thingsboard/springdoc-swagger-ui@2.8.8TB"
-vcs = { type = "Git", url = "https://github.com/thingsboard/springdoc-openapi.git", revision = "97f8eb7d785b2371f3d1b1326448694c66b5b514", path = "springdoc-swagger-ui" }
-comment = "Our fork. The pom gives an SSH address and tag v2.8.8TB does not exist; last commit of 2025-07-25."
+id = "pkg:maven/org.thingsboard/springdoc-swagger-ui@3.1.1TB"
+vcs = { type = "Git", url = "https://github.com/thingsboard/springdoc-openapi.git", revision = "543c8efd838ff567e52e383a35349dd34355d932", path = "springdoc-swagger-ui" }
+comment = "Our fork. No sources jar, and tag v3.1.1TB does not exist. The artifacts were deployed on 2026-10-19: this is the last commit before that (2026-10-15), the head of pull request 5, which main merged without a change."
+
+[[curations]]
+id = "pkg:maven/org.thingsboard/springdoc-openapi-starter-common@3.1.1TB"
+vcs = { type = "Git", url = "https://github.com/thingsboard/springdoc-openapi.git", revision = "543c8efd838ff567e52e383a35349dd34355d932", path = "springdoc-openapi-starter-common" }
+comment = "Our fork. No sources jar, and tag v3.1.1TB does not exist. The artifacts were deployed on 2026-10-19: this is the last commit before that (2026-10-15), the head of pull request 5, which main merged without a change."
+
+[[curations]]
+id = "pkg:maven/org.thingsboard/springdoc-openapi-starter-webmvc-api@3.1.1TB"
+vcs = { type = "Git", url = "https://github.com/thingsboard/springdoc-openapi.git", revision = "543c8efd838ff567e52e383a35349dd34355d932", path = "springdoc-openapi-starter-webmvc-api" }
+comment = "Our fork. No sources jar, and tag v3.1.1TB does not exist. The artifacts were deployed on 2026-10-19: this is the last commit before that (2026-10-15), the head of pull request 5, which main merged without a change."
+
+[[curations]]
+id = "pkg:maven/org.thingsboard/springdoc-openapi-starter-webmvc-ui@3.1.1TB"
+vcs = { type = "Git", url = "https://github.com/thingsboard/springdoc-openapi.git", revision = "543c8efd838ff567e52e383a35349dd34355d932", path = "springdoc-openapi-starter-webmvc-ui" }
+comment = "Our fork. No sources jar, and tag v3.1.1TB does not exist. The artifacts were deployed on 2026-10-19: this is the last commit before that (2026-10-15), the head of pull request 5, which main merged without a change."
 
 [[curations]]
 id = "pkg:maven/xml-apis/xml-apis-ext@1.3.04"
@@ -48,14 +63,14 @@ vcs = { type = "Subversion", url = "https://svn.apache.org/repos/asf/xerces/xml-
 comment = "The Subversion address in the pom moved; the jar is built from java/external only."
 
 [[curations]]
-id = "pkg:maven/io.jsonwebtoken/jjwt@0.12.5"
-vcs = { type = "Git", url = "https://github.com/jwtk/jjwt.git", revision = "2399e2fdc5e20fad9d71d6bcbfd126cce6521638", path = "" }
-comment = "No sources jar: aggregator artifact. Tag 0.12.5 of the repository named in the pom."
+id = "pkg:maven/io.jsonwebtoken/jjwt@0.13.0"
+vcs = { type = "Git", url = "https://github.com/jwtk/jjwt.git", revision = "a757addce04f6b6d8086beeee8dafcf670550a5b", path = "" }
+comment = "No sources jar: aggregator artifact. Tag 0.13.0 of the repository named in the pom."
 
 [[curations]]
-id = "pkg:maven/io.netty/netty-all@4.1.138.Final"
-vcs = { type = "Git", url = "https://github.com/netty/netty.git", revision = "26e68a2c3935e459b374891c87760f6d6c5e2550", path = "all" }
-comment = "No sources jar: aggregator artifact. Tag netty-4.1.138.Final of the repository named in the pom."
+id = "pkg:maven/io.netty/netty-all@4.2.20.Final"
+vcs = { type = "Git", url = "https://github.com/netty/netty.git", revision = "4fb6a5f308382b4bee1bff3ef80b45ea8b35166d", path = "all" }
+comment = "No sources jar: aggregator artifact. Tag netty-4.2.20.Final of the repository named in the pom."
 
 [[curations]]
 id = "pkg:maven/com.sun.winsw/winsw@2.0.1"
@@ -65,11 +80,6 @@ comment = "Windows service wrapper executable; no sources jar. Tag v2.0.1 of win
 # ---------------------------------------------------------------------------
 # Declared license fixes (ambiguous or incorrect POM declarations)
 # ---------------------------------------------------------------------------
-
-[[curations]]
-id = "pkg:maven/org.hibernate.orm/hibernate-core@[6.0,7.0["
-declared_license_map = { "LGPL-2.1-only" = "LGPL-2.1-or-later" }
-comment = "The pom says 'GNU Library General Public License v2.1 or later'; the SBOM gives LGPL-2.1-only."
 
 [[curations]]
 ids = [
@@ -109,11 +119,6 @@ comment = "Three parts under three licenses that all apply, not a choice: org.w3
 # ---------------------------------------------------------------------------
 
 [[curations]]
-id = "pkg:maven/com.sun.mail/jakarta.mail@[2.0,3.0["
-concluded_license = "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0"
-comment = "The pom also declares EDL 1.0 (BSD-3-Clause), but 260 of 262 source files have only 'EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0'."
-
-[[curations]]
 id = "pkg:npm/leaflet.gridlayer.googlemutant@[0.15,0.16["
 concluded_license = "MIT AND LicenseRef-thingsboard-beerware-googlemutant"
 comment = "Beerware notice names its author (Ivan Sanchez Ortega); custom text above. MIT is for code copied from js-lru."
@@ -132,6 +137,31 @@ ignore_findings = [
 id = "pkg:maven/jakarta.activation/jakarta.activation-api"
 ignore_findings = [
   { path = "META-INF/NOTICE.md", licenses = ["GPL-2.0-only", "GPL-2.0-only WITH Classpath-exception-2.0", "NOASSERTION WITH Classpath-exception-2.0", "EPL-2.0", "EPL-1.0", "Apache-2.0", "MIT", "OFL-1.1", "W3C"], comment = "Eclipse legal NOTICE.md (already included verbatim in NOTICE files); jar code is BSD-3-Clause." },
+]
+
+[[curations]]
+id = "pkg:maven/jakarta.mail/jakarta.mail-api"
+ignore_findings = [
+  { path = "META-INF/LICENSE.md", licenses = ["GPL-2.0-only"], comment = "License document: the GPL-2.0 text is followed by the Classpath exception in a section of its own, so the scan reads the GPL text alone. The 114 source files say 'EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0'." },
+  { path = "META-INF/NOTICE.md", licenses = ["GPL-2.0-only", "GPL-2.0-only WITH Classpath-exception-2.0", "Classpath-exception-2.0", "EPL-2.0", "Apache-2.0", "W3C", "OFL-1.1", "MIT", "LicenseRef-scancode-public-domain", "LicenseRef-scancode-generic-export-compliance"], comment = "Eclipse legal NOTICE.md (already included verbatim in NOTICE files). Its other licenses are those of the project's build and test tools (Ant, JTHarness, SigTest and others), which are not in the jar." },
+]
+
+[[curations]]
+id = "pkg:maven/org.hibernate.orm/hibernate-core"
+ignore_findings = [
+  { path = "org/hibernate/mapping/RootClass.java", licenses = ["LicenseRef-scancode-generic-exception"], comment = "The Javadoc sentence 'As a special exception to this, if a joined inheritance hierarchy ...' is about mapping, not a license. The file has an Apache-2.0 SPDX header." },
+]
+
+[[curations]]
+id = "pkg:maven/org.postgresql/postgresql"
+ignore_findings = [
+  { path = "org/postgresql/translation/*", licenses = ["LicenseRef-scancode-free-unknown"], comment = "Translation catalogs that say 'This file is distributed under the same license as the package': the pom gives BSD-2-Clause." },
+]
+
+[[curations]]
+id = "pkg:npm/playwright-core"
+ignore_findings = [
+  { path = "lib/webp_codec.LICENSE", licenses = ["LicenseRef-scancode-unknown"], comment = "The last lines of the Emscripten license say its third_party/ subdirectory has code under other licenses, none of it used by default. The file names the licenses of the bundled WebP codec itself: BSD-3-Clause, MIT, NCSA." },
 ]
 
 [[curations]]
@@ -234,9 +264,9 @@ ignore_findings = [
 ]
 
 [[curations]]
-id = "pkg:maven/org.springframework.boot/spring-boot-autoconfigure"
+id = "pkg:maven/org.springframework/spring-core"
 ignore_findings = [
-  { path = "**/TomcatReactiveWebServerFactoryCustomizer.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
+  { path = "**/LogDelegateFactory.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
 ]
 
 [[curations]]
@@ -246,15 +276,9 @@ ignore_findings = [
 ]
 
 [[curations]]
-id = "pkg:maven/org.springframework/spring-web"
-ignore_findings = [
-  { path = "**/ReactorNetty2HttpHandlerAdapter.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
-]
-
-[[curations]]
 id = "pkg:maven/org.springframework/spring-webflux"
 ignore_findings = [
-  { path = "**/ReactorNetty2WebSocketClient.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
+  { path = "**/ReactorNettyWebSocketClient.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
 ]
 
 [[curations]]
