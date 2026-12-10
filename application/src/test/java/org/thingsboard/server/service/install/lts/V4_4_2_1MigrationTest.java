@@ -53,7 +53,8 @@ public class V4_4_2_1MigrationTest {
         when(row.getObject("tenant_id")).thenReturn(tenantId.getId());
         when(row.getString("additional_info")).thenReturn("{\"" + DataConstants.LAST_CONNECTED_GATEWAY + "\":\"" + gateway.getId().getId() + "\"}");
         when(jdbcTemplate.query(anyString(), any(RowMapper.class), any(), any()))
-                .thenAnswer(invocation -> List.of(invocation.<RowMapper<?>>getArgument(1).mapRow(row, 0)));
+                .thenAnswer(invocation -> List.of(invocation.<RowMapper<?>>getArgument(1).mapRow(row, 0)))
+                .thenReturn(List.of());
         when(deviceService.findDeviceById(tenantId, gateway.getId())).thenReturn(gateway);
         doThrow(new RuntimeException("Connection refused")).when(relationService).saveRelation(eq(tenantId), any());
 

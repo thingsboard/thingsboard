@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.install;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.util.concurrent.Futures;
 import org.junit.After;
 import org.junit.Test;
@@ -9,15 +11,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Dashboard;
+import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.asset.Asset;
 import org.thingsboard.server.common.data.id.CustomerId;
+import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.relation.RelationTypeGroup;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.controller.AbstractControllerTest;
 import org.thingsboard.server.dao.agent.AgentProfileService;
@@ -36,6 +42,7 @@ import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
 import org.thingsboard.server.service.install.lts.MigrationService;
+import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
 import org.thingsboard.server.service.install.update.DefaultDataUpdateService;
 
 import java.util.ArrayList;
@@ -51,6 +58,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.thingsboard.server.service.transport.DefaultTransportApiService.GATEWAY_CREATED_RELATION;
 
 /**
  * Two parts of the offline upgrade driven against a real database: the CE-to-PE data conversion
@@ -105,6 +113,8 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
     private InstallScripts installScripts;
     @Autowired
     private MigrationService migrationService;
+    @Autowired
+    private V4_4_2_1Migration gatewayRelationsMigration;
     @Autowired
     private PlatformTransactionManager transactionManager;
 
@@ -176,6 +186,46 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
         // The per-tenant backfill now runs outside the CE branch, so this is the only place that pins it
         // reaching a converted tenant at all.
         verify(agentProfileService, atLeastOnce()).findOrCreateAgentProfile(eq(convertedTenantId), any());
+    }
+
+    /**
+     * The conversion makes every device tenant-owned, so a customer gateway's trace on another customer's device would
+     * look like tenant gateway history to the backfill that runs after it.
+     */
+    @Test
+    public void theCeConversionKeepsOnlyTheGatewayHistoryTheFixedCheckAllowed() throws Exception {
+        givenATenantInTheCeShape();
+        CustomerId customerA = saveCustomer("Gateway customer A");
+        CustomerId customerB = saveCustomer("Gateway customer B");
+        Device customerGateway = saveCeDevice("Customer gateway", customerA, true, null);
+        Device tenantGateway = saveCeDevice("Tenant gateway", null, true, null);
+        Device sameCustomer = saveCeDevice("Same customer", customerA, false, customerGateway);
+        Device otherCustomer = saveCeDevice("Other customer", customerB, false, customerGateway);
+        Device tenantDevice = saveCeDevice("Tenant device", null, false, customerGateway);
+        Device servedByTenantGateway = saveCeDevice("Served by tenant gateway", customerB, false, tenantGateway);
+        entityGroupService.deleteAllEntityGroups(convertedTenantId, customerA);
+        entityGroupService.deleteAllEntityGroups(convertedTenantId, customerB);
+        entityGroupService.deleteAllEntityGroups(convertedTenantId, convertedTenantId);
+
+        DefaultDataUpdateService dataUpdateService = ceDataUpdateService();
+        dataUpdateService.updateData(true);
+        gatewayRelationsMigration.applyAfterCommit();
+
+        assertThat(jdbcTemplate.queryForObject("SELECT customer_id FROM device WHERE id = ?", UUID.class, customerGateway.getId().getId()))
+                .as("the conversion must have made the customer gateway tenant-owned").isEqualTo(EntityId.NULL_UUID);
+        assertThat(createdRelationTargets(customerGateway)).containsExactly(sameCustomer.getId().getId());
+        assertThat(createdRelationTargets(tenantGateway)).containsExactly(servedByTenantGateway.getId().getId());
+        assertThat(lastConnectedGatewayOf(sameCustomer)).isEqualTo(customerGateway.getId().toString());
+        assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
+        assertThat(lastConnectedGatewayOf(tenantDevice)).isNull();
+
+        dataUpdateService.updateData(true);
+        gatewayRelationsMigration.applyAfterCommit();
+        gatewayRelationsMigration.applyAfterCommit();
+
+        assertThat(createdRelationTargets(customerGateway)).containsExactly(sameCustomer.getId().getId());
+        assertThat(createdRelationTargets(tenantGateway)).containsExactly(servedByTenantGateway.getId().getId());
+        assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
     }
 
     /**
@@ -290,7 +340,7 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
                 dashboardService, entityViewService, edgeService, agentProfileService,
                 mock(SystemDataLoaderService.class), mock(ComponentDiscoveryService.class),
                 inlineUpgradeExecutor(), schemaSettingsStubbedAt("4.3.1.4"),
-                mock(MigrationService.class));
+                mock(MigrationService.class), gatewayRelationsMigration);
     }
 
     /**
@@ -318,6 +368,41 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
         when(schemaSettingsService.getDbSchemaVersion()).thenReturn(dbVersion);
         when(schemaSettingsService.getPackageSchemaVersion()).thenReturn(PACKAGE_VERSION);
         return schemaSettingsService;
+    }
+
+    private CustomerId saveCustomer(String title) {
+        Customer customer = new Customer();
+        customer.setTenantId(convertedTenantId);
+        customer.setTitle(title);
+        return customerService.saveCustomer(customer).getId();
+    }
+
+    private Device saveCeDevice(String name, CustomerId customerId, boolean gateway, Device lastConnectedGateway) {
+        Device device = new Device();
+        device.setTenantId(convertedTenantId);
+        device.setCustomerId(customerId);
+        device.setName(name);
+        device.setType("default");
+        ObjectNode additionalInfo = JacksonUtil.newObjectNode();
+        if (gateway) {
+            additionalInfo.put(DataConstants.GATEWAY_PARAMETER, true);
+        }
+        if (lastConnectedGateway != null) {
+            additionalInfo.put(DataConstants.LAST_CONNECTED_GATEWAY, lastConnectedGateway.getId().toString());
+        }
+        device.setAdditionalInfo(additionalInfo);
+        return deviceService.saveDevice(device);
+    }
+
+    private List<UUID> createdRelationTargets(Device gateway) {
+        return jdbcTemplate.queryForList("SELECT to_id FROM relation WHERE from_id = ? AND relation_type = ? AND relation_type_group = ?",
+                UUID.class, gateway.getId().getId(), GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON.name());
+    }
+
+    private String lastConnectedGatewayOf(Device device) {
+        JsonNode info = JacksonUtil.toJsonNode(jdbcTemplate.queryForObject("SELECT additional_info FROM device WHERE id = ?",
+                String.class, device.getId().getId()));
+        return info != null && info.has(DataConstants.LAST_CONNECTED_GATEWAY) ? info.get(DataConstants.LAST_CONNECTED_GATEWAY).asText() : null;
     }
 
     private List<UUID> entityGroupIdsOf(TenantId tenantId) {
