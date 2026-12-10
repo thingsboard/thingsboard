@@ -490,8 +490,8 @@
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/permission/Resource.java",
       "header": "ce-modified",
-      "reason": "Reviewed relocation from application/src/main/java/org/thingsboard/server/service/security/permission/Resource.java in PE commit d97b2f71224e96c27fbdf287f592a08b6fa0407b. The source exists in shared CE ancestry 4c2aa4a60368318eafc2dea155b93721668654c4. The relocated CE permission enum has PE permission/group extensions. Compared with CE fa82445a7078506defbaadc5bea07227dc1b016d (blob d8b4dd8f4ef95df06ba22fd584813f437a8b453a); a move alone does not imply PE authorship. Re-reviewed 2026-09-15: PE added the EDGE_PROFILE resource and its permission wiring; origin unchanged.",
-      "contentHash": "sha256:0f4157c5bea567a4fc31dfd45e793fe111a26e520a27442bf9f72b18348beb7d"
+      "reason": "Reviewed relocation from application/src/main/java/org/thingsboard/server/service/security/permission/Resource.java in PE commit d97b2f71224e96c27fbdf287f592a08b6fa0407b. The source exists in shared CE ancestry 4c2aa4a60368318eafc2dea155b93721668654c4. The relocated CE permission enum has PE permission/group extensions. Compared with CE fa82445a7078506defbaadc5bea07227dc1b016d (blob d8b4dd8f4ef95df06ba22fd584813f437a8b453a); a move alone does not imply PE authorship. Re-reviewed 2026-09-15: PE added the EDGE_PROFILE resource and its permission wiring; origin unchanged. Re-reviewed 2026-12-10: merged with master's resource changes on top of EDGE_PROFILE; origin unchanged.",
+      "contentHash": "sha256:fb89faede138a80269b3f843a5880ec6e3d3ea993f2cc2c1877b930a44f875b5"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/query/EntityGroupNameFilter.java",
@@ -1438,8 +1438,8 @@
     {
       "path": "ui-ngx/src/app/modules/home/pages/edge-profile/edge-profile-dialog.component.html",
       "header": "busl",
-      "reason": "PE-only edge profile feature: the Edge Profiles entity does not exist in CE, so this dialog template has no CE counterpart. It follows the standard ThingsBoard entity-dialog shape (toolbar, progress bar, mat-dialog-content wrapping the entity component, cancel/save actions), which is why it resembles the CE asset profile dialog at 67%, but it hosts tb-edge-profile and is new PE code rather than a relocation. Per the maintainer rule of 2026-09-09, a file that does not exist in CE and implements a PE feature is PE-only however closely it resembles a CE file. Reviewed candidate ui-ngx/src/app/modules/home/components/profile/asset-profile-dialog.component.html at ced7d9bd5e7dd9759a0fe912b142b1f4dd4361b8 (blob 105fca72b666ec9a1873297ca0cc46c6ebd014ec).",
-      "contentHash": "sha256:629209c2b8dd66a3f0acd199a1818ffca70d27549ce8daf2f699cd3bca3ee6a9"
+      "reason": "PE-only edge profile feature: the Edge Profiles entity does not exist in CE, so this dialog template has no CE counterpart. It follows the standard ThingsBoard entity-dialog shape (toolbar, progress bar, mat-dialog-content wrapping the entity component, cancel/save actions), which is why it resembles the CE asset profile dialog at 67%, but it hosts tb-edge-profile and is new PE code rather than a relocation. Per the maintainer rule of 2026-09-09, a file that does not exist in CE and implements a PE feature is PE-only however closely it resembles a CE file. Reviewed candidate ui-ngx/src/app/modules/home/components/profile/asset-profile-dialog.component.html at ced7d9bd5e7dd9759a0fe912b142b1f4dd4361b8 (blob 105fca72b666ec9a1873297ca0cc46c6ebd014ec). Re-reviewed 2026-12-10 after the UI review cleanup (Tailwind classes instead of inline styles); still the PE-only edge profile dialog.",
+      "contentHash": "sha256:f9ddbece0a72add5e321638ed769247efa416e04b141c29373a29eed2fa7b34d"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/home-page/home-page.component.html",
