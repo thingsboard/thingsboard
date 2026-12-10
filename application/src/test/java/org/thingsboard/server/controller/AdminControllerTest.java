@@ -22,6 +22,7 @@ import org.thingsboard.server.common.data.security.model.JwtSettings;
 import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
 
 import java.nio.charset.StandardCharsets;
@@ -38,6 +39,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -307,21 +309,25 @@ public class AdminControllerTest extends AbstractControllerTest {
     @Test
     public void testSaveIpAllowlistSettingsRejectsListThatWouldLockOutCaller() throws Exception {
         loginSysAdmin();
-        // transitioning from empty to non-empty from a non-loopback client IP that the new list
-        // would exclude - rejected without force=true
-        String lockoutError = getErrorMessage(
-                saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isBadRequest()));
-        assertThat(lockoutError).containsIgnoringCase("lock out");
+        try {
+            allowCaller();
+            String lockoutError = getErrorMessage(
+                    saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isBadRequest()));
+            assertThat(lockoutError).containsIgnoringCase("lock out");
+        } finally {
+            clearIpAllowlist();
+        }
     }
 
     @Test
     public void testSaveIpAllowlistSettingsSucceedsWhenCallerIpIncluded() throws Exception {
         loginSysAdmin();
         try {
-            saveIpAllowlist(List.of("198.51.100.0/24"), "198.51.100.7", false).andExpect(status().isOk());
+            allowCaller();
+            saveIpAllowlist(List.of("198.51.100.0/24", "203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isOk());
 
             IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
-            Assert.assertEquals(List.of("198.51.100.0/24"), saved.getIpAllowlist());
+            Assert.assertEquals(List.of("198.51.100.0/24", "203.0.113.0/24"), saved.getIpAllowlist());
         } finally {
             clearIpAllowlist();
         }
@@ -331,11 +337,7 @@ public class AdminControllerTest extends AbstractControllerTest {
     public void testSaveIpAllowlistSettingsRevalidatesEveryEditNotJustTheFirstRestriction() throws Exception {
         loginSysAdmin();
         try {
-            // start from a non-empty, caller-inclusive list
-            saveIpAllowlist(List.of("198.51.100.0/24"), "198.51.100.7", false).andExpect(status().isOk());
-
-            // editing an already-restricted list to one that would now exclude the caller is rejected too,
-            // not just the first empty-to-non-empty transition
+            allowCaller();
             String lockoutError = getErrorMessage(
                     saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", false).andExpect(status().isBadRequest()));
             assertThat(lockoutError).containsIgnoringCase("lock out");
@@ -351,7 +353,7 @@ public class AdminControllerTest extends AbstractControllerTest {
     public void testSaveIpAllowlistSettingsForceOverridesLockoutGuard() throws Exception {
         loginSysAdmin();
         try {
-            // same excluded-IP transition as the rejection test above, but with force=true
+            allowCaller();
             saveIpAllowlist(List.of("203.0.113.0/24"), "198.51.100.7", true).andExpect(status().isOk());
 
             IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
@@ -365,8 +367,7 @@ public class AdminControllerTest extends AbstractControllerTest {
     public void testSaveIpAllowlistSettingsProvisionedCallerBypassesLockoutGuard() throws Exception {
         loginSysAdmin();
         try {
-            // caller's IP is excluded from the new list, but it's in the provisioned allowlist
-            // (configured via security.sysadmin_ip_allowlist.provisioned above) - no force needed
+            // the caller is excluded from the new list but is in the provisioned one, so no force is needed
             saveIpAllowlist(List.of("203.0.113.0/24"), "192.0.2.99", false).andExpect(status().isOk());
 
             IpAllowlistSettings saved = doGet("/api/admin/ipAllowlistSettings", IpAllowlistSettings.class);
@@ -379,25 +380,44 @@ public class AdminControllerTest extends AbstractControllerTest {
     @Test
     public void testSaveEmptyIpAllowlistSettingsRejectedWhenProvisionedListWouldExcludeCaller() throws Exception {
         loginSysAdmin();
-        // saving an EMPTY list is normally a no-op for access (open to everyone) - but since a
-        // non-empty provisioned list (configured via security.sysadmin_ip_allowlist.provisioned
-        // above) restricts login on its own, going to an empty list here would leave login
-        // restricted to provisioned entries only, excluding this non-provisioned, non-loopback caller
-        String lockoutError = getErrorMessage(
-                saveIpAllowlist(List.of(), "198.51.100.7", false).andExpect(status().isBadRequest()));
-        assertThat(lockoutError).containsIgnoringCase("lock out");
+        try {
+            allowCaller();
+            // the provisioned list restricts access on its own, so an empty list would still exclude this caller
+            String lockoutError = getErrorMessage(
+                    saveIpAllowlist(List.of(), "198.51.100.7", false).andExpect(status().isBadRequest()));
+            assertThat(lockoutError).containsIgnoringCase("lock out");
+        } finally {
+            clearIpAllowlist();
+        }
+    }
+
+    @Test
+    public void testSysAdminRequestFromBlockedIpRejected() throws Exception {
+        loginSysAdmin();
+        // the provisioned list alone restricts access, so a non-provisioned IP is rejected even with a valid token
+        mockMvc.perform(withRemoteAddr(get("/api/admin/ipAllowlistSettings"), "198.51.100.7")).andExpect(status().isUnauthorized());
     }
 
     @Test
     public void testSaveEmptyIpAllowlistSettingsSucceedsWhenCallerCoveredByProvisionedList() throws Exception {
         loginSysAdmin();
-        // caller's IP is in the provisioned list, so an empty DB-managed list still leaves them able
-        // to log in - no force needed
+        // the caller is in the provisioned list, so no force is needed
         saveIpAllowlist(List.of(), "192.0.2.99", false).andExpect(status().isOk());
     }
 
-    // only the tests above that actually leave the allowlist non-empty need this - not an @After,
-    // so the ~20 unrelated tests in this class don't each pay for an extra login + POST round trip
+    // the provisioned list restricts access on its own, so a non-loopback caller must be allowed first
+    private void allowCaller() throws Exception {
+        saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
+    }
+
+    private MockHttpServletRequestBuilder withRemoteAddr(MockHttpServletRequestBuilder request, String remoteAddr) {
+        setJwtToken(request);
+        return request.with(req -> {
+            req.setRemoteAddr(remoteAddr);
+            return req;
+        });
+    }
+
     private void clearIpAllowlist() throws Exception {
         loginSysAdmin();
         saveIpAllowlist(List.of(), "127.0.0.1", true).andExpect(status().isOk());

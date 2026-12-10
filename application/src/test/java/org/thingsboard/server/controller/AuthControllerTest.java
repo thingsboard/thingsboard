@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.http.HttpHeaders;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.StringUtils;
@@ -25,12 +26,15 @@ import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
+import org.thingsboard.server.config.ThingsboardSecurityConfiguration;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.user.UserCredentialsDao;
+import org.thingsboard.server.service.security.auth.jwt.RefreshTokenRequest;
 import org.thingsboard.server.service.security.auth.rest.LoginRequest;
 import org.thingsboard.server.service.security.model.ChangePasswordRequest;
 import org.thingsboard.server.service.security.permission.AccessControlService;
 
+import java.net.URI;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -42,6 +46,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -327,49 +332,79 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testSysAdminLoginBlockedByIpAllowlist() throws Exception {
+    public void testSysAdminAccessRestrictedByIpAllowlist() throws Exception {
         loginSysAdmin();
+        String sysAdminToken = token;
+        String sysAdminRefreshToken = refreshToken;
         saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
-
         try {
-            // login from an IP outside the configured list - rejected before password verification
-            MockHttpServletRequestBuilder blockedLogin = post("/api/auth/login");
-            blockedLogin.contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, SYS_ADMIN_PASSWORD)));
-            blockedLogin.with(request -> {
-                request.setRemoteAddr("203.0.113.9");
-                return request;
-            });
-            String error = getErrorMessage(mockMvc.perform(blockedLogin).andExpect(status().isForbidden()));
-            assertThat(error).containsIgnoringCase("not allowed");
+            // same answer as a wrong password, so a blocked network can't tell which emails are system administrators
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", null));
+            assertInvalidCredentials(login("WrongPassword", "203.0.113.9", null));
+            login(SYS_ADMIN_PASSWORD, "198.51.100.42", null).andExpect(status().isOk());
+            login(SYS_ADMIN_PASSWORD, "127.0.0.1", null).andExpect(status().isOk());
 
-            // a wrong password from the SAME blocked IP still gets the IP rejection, not "invalid
-            // username or password" - proves the check runs before password verification
-            MockHttpServletRequestBuilder blockedWrongPassword = post("/api/auth/login");
-            blockedWrongPassword.contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, "WrongPassword")));
-            blockedWrongPassword.with(request -> {
-                request.setRemoteAddr("203.0.113.9");
-                return request;
-            });
-            String wrongPasswordError = getErrorMessage(mockMvc.perform(blockedWrongPassword).andExpect(status().isForbidden()));
-            assertThat(wrongPasswordError).containsIgnoringCase("not allowed");
+            // X-Forwarded-For counts only when a trusted proxy (here loopback) sent it
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", "127.0.0.1"));
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "203.0.113.9", "198.51.100.42"));
+            assertInvalidCredentials(login(SYS_ADMIN_PASSWORD, "127.0.0.1", "203.0.113.9"));
+            login(SYS_ADMIN_PASSWORD, "127.0.0.1", "203.0.113.9, 198.51.100.42").andExpect(status().isOk());
 
-            // login from an IP inside the list still works
-            MockHttpServletRequestBuilder allowedLogin = post("/api/auth/login");
-            allowedLogin.contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, SYS_ADMIN_PASSWORD)));
-            allowedLogin.with(request -> {
-                request.setRemoteAddr("198.51.100.42");
-                return request;
-            });
-            mockMvc.perform(allowedLogin).andExpect(status().isOk());
-
-            // loopback is always allowed regardless of list contents (MockMvc's own default
-            // remote address is 127.0.0.1, so a plain doPost proves this without any postprocessor)
-            doPost("/api/auth/login", new LoginRequest(SYS_ADMIN_EMAIL, SYS_ADMIN_PASSWORD))
+            // tokens issued earlier don't work from a blocked network either
+            MockHttpServletRequestBuilder withToken = get("/api/auth/user").header(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, "Bearer " + sysAdminToken);
+            mockMvc.perform(fromIp(withToken, "203.0.113.9", null)).andExpect(status().isUnauthorized());
+            mockMvc.perform(fromIp(get("/api/auth/user").header(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, "Bearer " + sysAdminToken), "198.51.100.42", null))
                     .andExpect(status().isOk());
+            MockHttpServletRequestBuilder refresh = post("/api/auth/token").contentType(contentType).content(json(new RefreshTokenRequest(sysAdminRefreshToken)));
+            mockMvc.perform(fromIp(refresh, "203.0.113.9", null)).andExpect(status().isUnauthorized());
+
+            // other authorities are not restricted
+            MockHttpServletRequestBuilder tenantLogin = post("/api/auth/login").contentType(contentType).content(json(new LoginRequest(TENANT_ADMIN_EMAIL, TENANT_ADMIN_PASSWORD)));
+            mockMvc.perform(fromIp(tenantLogin, "203.0.113.9", null)).andExpect(status().isOk());
         } finally {
             loginSysAdmin();
             saveIpAllowlist(List.of(), null, true).andExpect(status().isOk());
         }
+    }
+
+    @Test
+    public void testSysAdminWebSocketRestrictedByIpAllowlist() throws Exception {
+        loginSysAdmin();
+        saveIpAllowlist(List.of("198.51.100.0/24"), null, true).andExpect(status().isOk());
+        try {
+            // the test client connects over loopback, which is a trusted proxy, so its X-Forwarded-For decides
+            TbTestWebSocketClient authCmdClient = new TbTestWebSocketClient(new URI(WS_URL + serverPort + "/api/ws"));
+            authCmdClient.addHeader("X-Forwarded-For", "203.0.113.9");
+            assertThat(authCmdClient.connectBlocking(TIMEOUT, TimeUnit.SECONDS)).isTrue();
+            authCmdClient.authenticate(token);
+            assertThat(authCmdClient.waitForClose()).isTrue();
+
+            TbTestWebSocketClient queryTokenClient = new TbTestWebSocketClient(new URI(WS_URL + serverPort + "/api/ws?token=" + token));
+            queryTokenClient.addHeader("X-Forwarded-For", "203.0.113.9");
+            queryTokenClient.connectBlocking(TIMEOUT, TimeUnit.SECONDS);
+            assertThat(queryTokenClient.waitForClose()).isTrue();
+        } finally {
+            saveIpAllowlist(List.of(), null, true).andExpect(status().isOk());
+        }
+    }
+
+    private ResultActions login(String password, String remoteAddr, String forwardedFor) throws Exception {
+        MockHttpServletRequestBuilder request = post("/api/auth/login").contentType(contentType).content(json(new LoginRequest(SYS_ADMIN_EMAIL, password)));
+        return mockMvc.perform(fromIp(request, remoteAddr, forwardedFor));
+    }
+
+    private MockHttpServletRequestBuilder fromIp(MockHttpServletRequestBuilder request, String remoteAddr, String forwardedFor) {
+        if (forwardedFor != null) {
+            request.header("X-Forwarded-For", forwardedFor);
+        }
+        return request.with(req -> {
+            req.setRemoteAddr(remoteAddr);
+            return req;
+        });
+    }
+
+    private void assertInvalidCredentials(ResultActions result) throws Exception {
+        result.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message", is("Invalid username or password")));
     }
 
     private void updateSecuritySettings(Consumer<SecuritySettings> updater) throws Exception {

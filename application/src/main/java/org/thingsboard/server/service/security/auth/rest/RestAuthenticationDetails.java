@@ -5,6 +5,7 @@ package org.thingsboard.server.service.security.auth.rest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Data;
+import org.thingsboard.server.service.security.system.RequestSource;
 import ua_parser.Client;
 import ua_parser.Parser;
 
@@ -15,10 +16,12 @@ public class RestAuthenticationDetails implements Serializable {
 
     private final String clientAddress;
     private final Client userAgent;
+    private final RequestSource requestSource;
 
     public RestAuthenticationDetails(HttpServletRequest request) {
         this.clientAddress = request.getRemoteAddr();
         this.userAgent = getUserAgent(request);
+        this.requestSource = RequestSource.of(request);
     }
 
     private static Client getUserAgent(HttpServletRequest request) {

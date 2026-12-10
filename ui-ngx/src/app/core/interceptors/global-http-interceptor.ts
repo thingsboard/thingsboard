@@ -129,10 +129,7 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
         unhandled = true;
       }
     } else if (errorResponse.status === 403) {
-      if (req.url === Constants.entryPoints.login) {
-        // e.g. SYS_ADMIN IP allowlist rejection - show the server's specific message, not the generic dialog
-        unhandled = true;
-      } else if (!ignoreErrors) {
+      if (!ignoreErrors) {
         this.dialogService.permissionDenied();
       }
     } else if (errorResponse.status === 423) {

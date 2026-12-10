@@ -22,6 +22,7 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.service.security.auth.extractor.TokenExtractor;
 import org.thingsboard.server.service.security.model.token.ApiKeyAuthRequest;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -37,13 +38,16 @@ public class ApiKeyTokenAuthenticationProcessingFilter extends AbstractAuthentic
 
     private final AuthenticationFailureHandler failureHandler;
     private final TokenExtractor tokenExtractor;
+    private final SysAdminIpAccessService sysAdminIpAccessService;
 
     @Autowired
     public ApiKeyTokenAuthenticationProcessingFilter(AuthenticationFailureHandler failureHandler,
-                                                     @Qualifier("apiKeyHeaderTokenExtractor") TokenExtractor tokenExtractor, RequestMatcher matcher) {
+                                                     @Qualifier("apiKeyHeaderTokenExtractor") TokenExtractor tokenExtractor, RequestMatcher matcher,
+                                                     SysAdminIpAccessService sysAdminIpAccessService) {
         super(matcher);
         this.failureHandler = failureHandler;
         this.tokenExtractor = tokenExtractor;
+        this.sysAdminIpAccessService = sysAdminIpAccessService;
     }
 
     @Override
@@ -52,7 +56,9 @@ public class ApiKeyTokenAuthenticationProcessingFilter extends AbstractAuthentic
         UserId userId = getUserId(request);
         CustomerId customerId = getCustomerId(request);
         ApiKeyAuthRequest apiKeyAuthRequest = new ApiKeyAuthRequest(apiKeyValue, userId, customerId);
-        return getAuthenticationManager().authenticate(new ApiKeyAuthenticationToken(apiKeyAuthRequest));
+        Authentication authentication = getAuthenticationManager().authenticate(new ApiKeyAuthenticationToken(apiKeyAuthRequest));
+        sysAdminIpAccessService.checkAccess(authentication, request);
+        return authentication;
     }
 
     @Override

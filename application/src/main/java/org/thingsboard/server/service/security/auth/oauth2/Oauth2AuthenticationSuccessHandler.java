@@ -29,6 +29,8 @@ import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationDetails;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
+import org.thingsboard.server.service.security.system.RequestSource;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
 import java.io.IOException;
@@ -50,6 +52,7 @@ public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final OAuth2AuthorizedClientService oAuth2AuthorizedClientService;
     private final HttpCookieOAuth2AuthorizationRequestRepository httpCookieOAuth2AuthorizationRequestRepository;
     private final SystemSecurityService systemSecurityService;
+    private final SysAdminIpAccessService sysAdminIpAccessService;
 
     @Autowired
     public Oauth2AuthenticationSuccessHandler(final JwtTokenFactory tokenFactory,
@@ -57,13 +60,15 @@ public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
                                               final OAuth2ClientService oAuth2ClientService,
                                               final OAuth2AuthorizedClientService oAuth2AuthorizedClientService,
                                               final HttpCookieOAuth2AuthorizationRequestRepository httpCookieOAuth2AuthorizationRequestRepository,
-                                              final SystemSecurityService systemSecurityService) {
+                                              final SystemSecurityService systemSecurityService,
+                                              final SysAdminIpAccessService sysAdminIpAccessService) {
         this.tokenFactory = tokenFactory;
         this.oauth2ClientMapperProvider = oauth2ClientMapperProvider;
         this.oAuth2ClientService = oAuth2ClientService;
         this.oAuth2AuthorizedClientService = oAuth2AuthorizedClientService;
         this.httpCookieOAuth2AuthorizationRequestRepository = httpCookieOAuth2AuthorizationRequestRepository;
         this.systemSecurityService = systemSecurityService;
+        this.sysAdminIpAccessService = sysAdminIpAccessService;
     }
 
     @Override
@@ -84,6 +89,7 @@ public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             OAuth2ClientMapper mapper = oauth2ClientMapperProvider.getOAuth2ClientMapperByType(oauth2Client.getMapperConfig().getType());
             SecurityUser securityUser = mapper.getOrCreateUserByClientPrincipal(request, token, oAuth2AuthorizedClient.getAccessToken().getTokenValue(),
                     oauth2Client);
+            sysAdminIpAccessService.checkAccess(securityUser.getAuthority(), RequestSource.of(request));
             baseUrl = getBaseUrl(request, callbackUrlScheme, securityUser);
 
             clearAuthenticationAttributes(request, response);

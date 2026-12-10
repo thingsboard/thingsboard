@@ -20,6 +20,7 @@ import org.thingsboard.server.service.security.auth.extractor.TokenExtractor;
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationDetails;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.RawAccessJwtToken;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 
 import java.io.IOException;
 
@@ -31,19 +32,24 @@ public class JwtTokenAuthenticationProcessingFilter extends AbstractAuthenticati
 
     private final AuthenticationFailureHandler failureHandler;
     private final TokenExtractor tokenExtractor;
+    private final SysAdminIpAccessService sysAdminIpAccessService;
 
     @Autowired
     public JwtTokenAuthenticationProcessingFilter(AuthenticationFailureHandler failureHandler,
-                                                  TokenExtractor tokenExtractor, RequestMatcher matcher) {
+                                                  TokenExtractor tokenExtractor, RequestMatcher matcher,
+                                                  SysAdminIpAccessService sysAdminIpAccessService) {
         super(matcher);
         this.failureHandler = failureHandler;
         this.tokenExtractor = tokenExtractor;
+        this.sysAdminIpAccessService = sysAdminIpAccessService;
     }
 
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException {
         RawAccessJwtToken token = new RawAccessJwtToken(tokenExtractor.extract(request));
-        return getAuthenticationManager().authenticate(new JwtAuthenticationToken(token));
+        Authentication authentication = getAuthenticationManager().authenticate(new JwtAuthenticationToken(token));
+        sysAdminIpAccessService.checkAccess(authentication, request);
+        return authentication;
     }
 
     @Override

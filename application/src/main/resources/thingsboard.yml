@@ -252,13 +252,11 @@ security:
       # If true, uses Content-Security-Policy-Report-Only header instead — the browser
       # reports violations but does not enforce them. Use for testing before enforcing.
       report-only: "${SECURITY_HEADERS_CONTENT_SECURITY_POLICY_REPORT_ONLY:false}"
-  # SYS_ADMIN IP allowlist: comma-separated IPs/CIDR blocks always allowed to log in as a system
-  # administrator, in addition to loopback and the DB-managed allowlist configured via the UI.
-  # Not editable via the UI/API - an ops-only escape hatch so admins are never locked out by their
-  # own allowlist changes, e.g. in Docker deployments where the caller's real address never reaches
-  # the app as 127.0.0.1 (Docker's port publishing NATs it to the bridge gateway address instead).
   sysadmin_ip_allowlist:
+    # Comma-separated IPs/CIDR blocks always allowed for system administrators, in addition to the list set in the UI
     provisioned: "${SECURITY_SYSADMIN_IP_ALLOWLIST_PROVISIONED:}"
+    # Comma-separated IPs/CIDR blocks of reverse proxies whose X-Forwarded-For is trusted; loopback is always trusted
+    trusted_proxies: "${SECURITY_SYSADMIN_IP_ALLOWLIST_TRUSTED_PROXIES:}"
 
 # Mail settings parameters
 # Controls mail sending, OAuth2 token refresh interval, and per-tenant rate limiting for email delivery.
@@ -912,7 +910,7 @@ cache:
       timeToLiveInMinutes: "${CACHE_SPECS_SECURITY_SETTINGS_TTL:1440}" # Security settings cache TTL
       maxSize: "${CACHE_SPECS_SECURITY_SETTINGS_MAX_SIZE:10000}" # 0 means the cache is disabled
     ipAllowlistSettings:
-      timeToLiveInMinutes: "${CACHE_SPECS_IP_ALLOWLIST_SETTINGS_TTL:1440}" # IP allowlist settings cache TTL
+      timeToLiveInMinutes: "${CACHE_SPECS_IP_ALLOWLIST_SETTINGS_TTL:1}" # Short so that with a local cache other nodes see a change soon
       maxSize: "${CACHE_SPECS_IP_ALLOWLIST_SETTINGS_MAX_SIZE:10000}" # 0 means the cache is disabled
     tenantProfiles:
       timeToLiveInMinutes: "${CACHE_SPECS_TENANT_PROFILES_TTL:1440}" # Tenant profiles cache TTL

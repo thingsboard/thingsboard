@@ -28,6 +28,7 @@ import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.dao.oauth2.OAuth2ClientService;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
 import java.time.Instant;
@@ -54,7 +55,8 @@ public class Oauth2AuthenticationSuccessHandlerTest {
     private final SystemSecurityService systemSecurityService = mock(SystemSecurityService.class);
     private final Oauth2AuthenticationSuccessHandler successHandler = new Oauth2AuthenticationSuccessHandler(
             tokenFactory, oauth2ClientMapperProvider, oAuth2ClientService, oAuth2AuthorizedClientService,
-            mock(HttpCookieOAuth2AuthorizationRequestRepository.class), systemSecurityService);
+            mock(HttpCookieOAuth2AuthorizationRequestRepository.class), systemSecurityService,
+            mock(SysAdminIpAccessService.class));
 
     private HttpServletRequest request;
     private HttpServletResponse response;

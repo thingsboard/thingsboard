@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.security.auth.jwt;
 
 import jakarta.servlet.FilterChain;
@@ -20,6 +21,7 @@ import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.service.security.auth.RefreshAuthenticationToken;
 import org.thingsboard.server.service.security.exception.AuthMethodNotSupportedException;
 import org.thingsboard.server.service.security.model.token.RawAccessJwtToken;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 
 import java.io.IOException;
 
@@ -28,13 +30,14 @@ public class RefreshTokenProcessingFilter extends AbstractAuthenticationProcessi
 
     private final AuthenticationSuccessHandler successHandler;
     private final AuthenticationFailureHandler failureHandler;
-
+    private final SysAdminIpAccessService sysAdminIpAccessService;
 
     public RefreshTokenProcessingFilter(String defaultProcessUrl, AuthenticationSuccessHandler successHandler,
-                                        AuthenticationFailureHandler failureHandler) {
+                                        AuthenticationFailureHandler failureHandler, SysAdminIpAccessService sysAdminIpAccessService) {
         super(defaultProcessUrl);
         this.successHandler = successHandler;
         this.failureHandler = failureHandler;
+        this.sysAdminIpAccessService = sysAdminIpAccessService;
     }
 
     @Override
@@ -59,7 +62,9 @@ public class RefreshTokenProcessingFilter extends AbstractAuthenticationProcessi
 
         RawAccessJwtToken token = new RawAccessJwtToken(refreshTokenRequest.refreshToken());
 
-        return this.getAuthenticationManager().authenticate(new RefreshAuthenticationToken(token));
+        Authentication authentication = this.getAuthenticationManager().authenticate(new RefreshAuthenticationToken(token));
+        sysAdminIpAccessService.checkAccess(authentication, request);
+        return authentication;
     }
 
     @Override
