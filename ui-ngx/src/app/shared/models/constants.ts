@@ -20,7 +20,7 @@ export const Constants = {
     subscriptionViolation: 40,
     entitiesLimitExceeded: 41,
     passwordViolation: 45,
-    ipAllowlistLockout: 48
+    ipAllowlistLockout: 49
   },
   entryPoints: {
     login: '/api/auth/login',

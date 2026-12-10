@@ -660,7 +660,7 @@
         "ip-allowlist": {
             "ip-allowlist": "IP Allowlist",
             "entry-placeholder": "IP address or CIDR block",
-            "hint": "CIDR blocks or single IP addresses allowed to log in as a system administrator. Empty means no restriction. Loopback is always allowed.",
+            "hint": "Who can log in as a system administrator:\n• a single IP address, e.g. 203.0.113.7\n• a CIDR block, e.g. 203.0.113.0/24\n\nEmpty list — no restriction.\nLogins from the server itself (localhost) are always allowed.",
             "invalid-entry": "Enter a valid IP address or CIDR block, e.g. 203.0.113.0/24",
             "no-restriction-warning": "No restriction configured — any IP address can log in as a system administrator.",
             "restricted-info": "Login restricted to { count, plural, =1 {1 network} other {# networks} }.",

@@ -250,6 +250,7 @@ export class StringItemsListComponent implements ControlValueAccessor, OnInit {
       if (this.allowUserValue || !this.predefinedValues && isUndefined(this.fetchOptionsFn)) {
         if (this.itemValidator && !this.itemValidator(searchText)) {
           this.itemsControl.setErrors({...this.itemsControl.errors, invalidItem: true});
+          this.itemsControl.markAsTouched();
           return;
         }
         this.add({value: searchText, name: searchText});
