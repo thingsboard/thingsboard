@@ -114,14 +114,6 @@ concluded_license = "EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0"
 comment = "The pom also declares EDL 1.0 (BSD-3-Clause), but 260 of 262 source files have only 'EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0'."
 
 [[curations]]
-ids = [
-  "pkg:npm/typeface-roboto@[1.0,2.0[",
-  "pkg:npm/typeface-roboto-mono@[1.0,2.0[",
-]
-concluded_license = "MIT AND Apache-2.0"
-comment = "Stylesheet is MIT; Google Roboto font binaries carry Apache-2.0 in font metadata (ScanCode does not read font files)."
-
-[[curations]]
 id = "pkg:npm/leaflet.gridlayer.googlemutant@[0.15,0.16["
 concluded_license = "MIT AND LicenseRef-thingsboard-beerware-googlemutant"
 comment = "Beerware notice names its author (Ivan Sanchez Ortega); custom text above. MIT is for code copied from js-lru."
