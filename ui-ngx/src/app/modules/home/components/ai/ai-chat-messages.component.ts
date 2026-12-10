@@ -87,6 +87,8 @@ interface AiDockRow {
   canTest?: boolean;
 }
 
+const INTENT_EVENTS = ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'pointerdown'];
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-chat-messages',
@@ -198,6 +200,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private dayTimer: ReturnType<typeof setTimeout>;
 
   private static readonly PIN_TO_BOTTOM_MS = 1500;
+  private static readonly USER_SCROLL_MS = 1000;
+  private static readonly TURN_END_FOLLOW_MS = 10000;
   private static readonly COPIED_MS = 1500;
   private static readonly FOLD_LINES = 6;
   private static readonly FOLD_CHARS = 600;
@@ -439,7 +443,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.loading && !changes.loading.firstChange && changes.loading.previousValue && !changes.loading.currentValue
-      && !changes.messages?.firstChange && this.isNearBottom()) {
+      && !changes.messages?.firstChange && this.shouldFollow()) {
       setTimeout(() => this.followTurnEnd(), 0);
     }
     if (changes.slotTaken && !changes.slotTaken.firstChange) {
@@ -518,11 +522,14 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
         }
         return;
       }
-      const wasNearBottom = this.isNearBottom();
       const prevMsgs = changes.messages.previousValue as ChatMessage[];
       const prevLastMsg = prevMsgs?.[prevMsgs.length - 1];
       const msgs = changes.messages.currentValue as ChatMessage[];
       const lastMsg = msgs[msgs.length - 1];
+      if (lastMsg?.from === 'USER') {
+        this.following = true;
+      }
+      const wasNearBottom = this.shouldFollow();
       if (this.autoApprove) {
         if (wasNearBottom) {
           setTimeout(() => this.scrollToBottom('auto'), 0);
@@ -1132,7 +1139,32 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       scroller.addEventListener('scroll', this.placeDockOnScroll, {passive: true});
       this.dockScroller = scroller;
     }
+    this.watchIntent(scroller);
     setTimeout(() => this.placeDock());
+  }
+
+  private watchIntent(scroller: HTMLElement): void {
+    if (scroller === this.intentScroller) {
+      return;
+    }
+    this.unwatchIntent();
+    INTENT_EVENTS.forEach(type => scroller.addEventListener(type, this.markUserInput, {passive: true}));
+    scroller.addEventListener('scroll', this.trackIntent, {passive: true});
+    this.intentScroller = scroller;
+  }
+
+  private unwatchIntent(): void {
+    const scroller = this.intentScroller;
+    if (!scroller) {
+      return;
+    }
+    INTENT_EVENTS.forEach(type => scroller.removeEventListener(type, this.markUserInput));
+    scroller.removeEventListener('scroll', this.trackIntent);
+    this.intentScroller = undefined;
+  }
+
+  private shouldFollow(): boolean {
+    return this.following || this.isNearBottom();
   }
 
   private placeDock(): void {
@@ -1160,13 +1192,14 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.dockScroller?.removeEventListener('scroll', this.placeDockOnScroll);
+    this.unwatchIntent();
     clearTimeout(this.copiedTimeout);
     clearTimeout(this.dayTimer);
     this.releaseBottom?.();
     this.releaseAsk?.();
   }
 
-  private pinToBottom(place?: () => void): void {
+  private pinToBottom(place?: () => void, duration = AiChatMessagesComponent.PIN_TO_BOTTOM_MS): void {
     this.releaseBottom?.();
     const scroller = this.scroller;
     const stick = place ?? (() => scroller.scrollTop = scroller.scrollHeight);
@@ -1181,7 +1214,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       scroller.removeEventListener('pointerdown', release);
       this.releaseBottom = undefined;
     };
-    const timeout = setTimeout(release, AiChatMessagesComponent.PIN_TO_BOTTOM_MS);
+    const timeout = setTimeout(release, duration);
     scroller.addEventListener('wheel', release, {passive: true});
     scroller.addEventListener('touchstart', release, {passive: true});
     scroller.addEventListener('keydown', release);
@@ -1203,7 +1236,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       if (target > scroller.scrollTop) {
         scroller.scrollTop = target;
       }
-    });
+    }, AiChatMessagesComponent.TURN_END_FOLLOW_MS);
   }
 
   scrollToBottom(behavior: ScrollBehavior = 'smooth'): void {
@@ -1270,6 +1303,18 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private motion(behavior: ScrollBehavior): ScrollBehavior {
     return behavior === 'smooth' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : behavior;
   }
+
+  private following = true;
+  private userInputAt = 0;
+  private intentScroller: HTMLElement | undefined;
+  private readonly markUserInput = () => this.userInputAt = performance.now();
+  private readonly trackIntent = () => {
+    if (this.isNearBottom()) {
+      this.following = true;
+    } else if (performance.now() - this.userInputAt < AiChatMessagesComponent.USER_SCROLL_MS) {
+      this.following = false;
+    }
+  };
 
   private get scroller(): HTMLElement {
     return this.scrollContainer ?? this.elementRef.nativeElement;
