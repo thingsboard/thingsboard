@@ -59,11 +59,12 @@ export const AGENT_APP_UPGRADE_STEP_LABELS: Record<AgentAppUpgradeStepKey, strin
   summary: 'agent.app-install-step4'
 };
 
-export type AgentAppProfileStepKey = 'type' | 'config' | 'save';
+export type AgentAppProfileStepKey = 'type' | 'config' | 'edge' | 'save';
 
 export const AGENT_APP_PROFILE_STEP_LABELS: Record<AgentAppProfileStepKey, string> = {
   type: 'agent.app-install-step1',
   config: 'agent.app-install-step3',
+  edge: 'agent.app-profile-step-edge',
   save: 'agent.app-profile-step-save'
 };
 

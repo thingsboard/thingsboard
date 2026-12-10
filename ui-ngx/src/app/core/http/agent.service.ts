@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { Injectable } from '@angular/core';
-import { defaultHttpOptionsFromConfig, RequestConfig } from './http-utils';
+import { createDefaultHttpOptions, defaultHttpOptionsFromConfig, RequestConfig } from './http-utils';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
@@ -353,8 +353,12 @@ export class AgentService {
     return this.http.get<AgentAppProfileInfo>(`/api/agent/app/profile/info/${profileId}`, defaultHttpOptionsFromConfig(config));
   }
 
-  public saveAgentAppProfile(profile: AgentAppProfile, config?: RequestConfig): Observable<AgentAppProfile> {
-    return this.http.post<AgentAppProfile>('/api/agent/app/profile', profile, defaultHttpOptionsFromConfig(config));
+  public saveAgentAppProfile(profile: AgentAppProfile, config?: RequestConfig, edgeProfileId?: string): Observable<AgentAppProfile> {
+    return this.http.post<AgentAppProfile>('/api/agent/app/profile', profile, createDefaultHttpOptions({edgeProfileId}, config));
+  }
+
+  public getAgentAppProfileEdgeProfileId(profileId: string, config?: RequestConfig): Observable<EntityId> {
+    return this.http.get<EntityId>(`/api/agent/app/profile/${profileId}/edgeProfile`, defaultHttpOptionsFromConfig(config));
   }
 
   public deleteAgentAppProfile(profileId: string, config?: RequestConfig): Observable<void> {

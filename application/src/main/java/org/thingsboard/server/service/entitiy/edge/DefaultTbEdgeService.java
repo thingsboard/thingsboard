@@ -16,9 +16,12 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EdgeId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
-import org.thingsboard.server.common.data.rule.RuleChain;
+import org.thingsboard.server.common.data.relation.EntityRelation;
+import org.thingsboard.server.common.data.relation.RelationTypeGroup;
+import org.thingsboard.server.dao.relation.RelationService;
 import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.edge.profile.EdgeProfileApplier;
 import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
 
 import java.util.Collections;
@@ -30,15 +33,17 @@ import java.util.List;
 @Slf4j
 public class DefaultTbEdgeService extends AbstractTbEntityService implements TbEdgeService {
 
+    private final EdgeProfileApplier edgeProfileApplier;
     private final RuleChainService ruleChainService;
+    private final RelationService relationService;
 
     @Override
-    public Edge save(Edge edge, RuleChain edgeTemplateRootRuleChain, EntityGroup entityGroup, User user) throws Exception {
-        return save(edge, edgeTemplateRootRuleChain, entityGroup != null ? Collections.singletonList(entityGroup) : Collections.emptyList(), user);
+    public Edge save(Edge edge, EntityGroup entityGroup, User user) throws Exception {
+        return save(edge, entityGroup != null ? Collections.singletonList(entityGroup) : Collections.emptyList(), user);
     }
 
     @Override
-    public Edge save(Edge edge, RuleChain edgeTemplateRootRuleChain, List<EntityGroup> entityGroups, User user) throws Exception {
+    public Edge save(Edge edge, List<EntityGroup> entityGroups, User user) throws Exception {
         if (entityGroups == null) {
             entityGroups = Collections.emptyList();
         }
@@ -46,16 +51,14 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
         TenantId tenantId = edge.getTenantId();
         try {
             String oldEdgeName = null;
+            Edge edgeById = null;
             if (ActionType.UPDATED.equals(actionType)) {
-                Edge edgeById = edgeService.findEdgeById(tenantId, edge.getId());
+                edgeById = edgeService.findEdgeById(tenantId, edge.getId());
                 if (edgeById != null) {
                     oldEdgeName = edgeById.getName();
                 }
             }
-            if (ActionType.ADDED.equals(actionType) && edge.getRootRuleChainId() == null) {
-                edge.setRootRuleChainId(edgeTemplateRootRuleChain.getId());
-            }
-            Edge savedEdge = checkNotNull(edgeService.saveEdge(edge));
+            Edge savedEdge = checkNotNull(edgeProfileApplier.saveAndApply(edge));
             EdgeId edgeId = savedEdge.getId();
 
             if (!entityGroups.isEmpty() && ActionType.ADDED.equals(actionType)) {
@@ -65,9 +68,6 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
             }
 
             if (ActionType.ADDED.equals(actionType)) {
-                ruleChainService.assignRuleChainToEdge(tenantId, edgeTemplateRootRuleChain.getId(), edgeId);
-                savedEdge = edgeService.setEdgeRootRuleChain(tenantId, savedEdge, edgeTemplateRootRuleChain.getId());
-                edgeService.assignDefaultRuleChainsToEdge(tenantId, savedEdge.getId());
                 edgeService.assignTenantAdministratorsAndUsersGroupToEdge(tenantId, savedEdge.getId());
                 if (EntityType.CUSTOMER.equals(edge.getOwnerId().getEntityType())) {
                     Customer customerById = customerService.findCustomerById(tenantId, new CustomerId(edge.getOwnerId().getId()));
@@ -119,12 +119,15 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
         TenantId tenantId = edge.getTenantId();
         EdgeId edgeId = edge.getId();
         try {
-            Edge updatedEdge = edgeService.setEdgeRootRuleChain(tenantId, edge, ruleChainId);
-            logEntityActionService.logEntityAction(tenantId, edgeId, edge, null, ActionType.UPDATED, user);
-            return updatedEdge;
+            // a root without its relation never reaches the edge; assigning first also rejects a non-edge rule chain
+            if (!relationService.checkRelation(tenantId, edgeId, ruleChainId, EntityRelation.CONTAINS_TYPE, RelationTypeGroup.EDGE)) {
+                ruleChainService.assignRuleChainToEdge(tenantId, ruleChainId, edgeId);
+            }
+            Edge updated = edgeService.setEdgeRootRuleChain(tenantId, edge, ruleChainId);
+            logEntityActionService.logEntityAction(tenantId, edgeId, updated, updated.getCustomerId(), ActionType.UPDATED, user);
+            return updated;
         } catch (Exception e) {
-            logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.EDGE),
-                    ActionType.UPDATED, user, e, edgeId.toString());
+            logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.EDGE), ActionType.UPDATED, user, e, edgeId.toString());
             throw e;
         }
     }

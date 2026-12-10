@@ -143,6 +143,9 @@ import { EmbedDashboardDialogComponent } from '@home/components/widget/dialog/em
 import { EMBED_DASHBOARD_DIALOG_TOKEN } from '@home/components/widget/dialog/embed-dashboard-dialog-token';
 import { EdgeDownlinkTableComponent } from '@home/components/edge/edge-downlink-table.component';
 import { EdgeDownlinkTableHeaderComponent } from '@home/components/edge/edge-downlink-table-header.component';
+import { EdgeAssignmentsComponent } from '@home/components/edge/edge-assignments.component';
+import { EdgeProfileJobStatusComponent } from '@home/components/edge/edge-profile-job-status.component';
+import { AddEdgeProfileAssignmentDialogComponent } from '@home/components/edge/add-edge-profile-assignment-dialog.component';
 import { EntityGroupWizardDialogComponent } from '@home/components/wizard/entity-group-wizard-dialog.component';
 import { GroupConfigTableConfigService } from '@home/components/group/group-config-table-config.service';
 import { EntityGroupsTableConfigResolver } from '@home/components/group/entity-groups-table-config.resolver';
@@ -295,6 +298,9 @@ import { LicenseHandOffDialogComponent } from '@home/components/license/license-
       EventFilterPanelComponent,
       EdgeDownlinkTableHeaderComponent,
       EdgeDownlinkTableComponent,
+      EdgeAssignmentsComponent,
+      EdgeProfileJobStatusComponent,
+      AddEdgeProfileAssignmentDialogComponent,
       RelationTableComponent,
       RelationDialogComponent,
       RelationFiltersComponent,
@@ -504,6 +510,9 @@ import { LicenseHandOffDialogComponent } from '@home/components/license/license-
     EventTableComponent,
     EdgeDownlinkTableHeaderComponent,
     EdgeDownlinkTableComponent,
+    EdgeAssignmentsComponent,
+    EdgeProfileJobStatusComponent,
+    AddEdgeProfileAssignmentDialogComponent,
     RelationTableComponent,
     RelationFiltersComponent,
     AlarmTableComponent,

@@ -13,6 +13,8 @@ import { MenuSection, menuSectionMap } from '@core/services/menu.models';
 import { ActiveComponentService } from '@core/services/active-component.service';
 import { TbAnchorComponent } from '@shared/components/tb-anchor.component';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { isDefined } from '@core/utils';
 
 @Component({
     selector: 'tb-router-tabs',
@@ -42,6 +44,7 @@ export class RouterTabsComponent extends PageComponent implements OnInit {
               public activatedRoute: ActivatedRoute,
               public router: Router,
               private menuService: MenuService,
+              private userPermissionsService: UserPermissionsService,
               private activeComponentService: ActiveComponentService) {
     super(store);
   }
@@ -129,6 +132,10 @@ export class RouterTabsComponent extends PageComponent implements OnInit {
         return false;
       }
       if (page.data?.auth && !page.data.auth.includes(authority)) {
+        return false;
+      }
+      // same contract as AuthGuard's data.canActivate: a tab the user may not open is not shown
+      if (isDefined(page.data?.canActivate) && !page.data.canActivate(this.userPermissionsService)) {
         return false;
       }
       return !page.data?.requiredMenuLink || menuLinks.some(link => link.id === page.data.requiredMenuLink);

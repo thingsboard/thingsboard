@@ -1,0 +1,200 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="flex flex-col gap-3">
+  @if (assignments(); as assignments) {
+    @if (isProfile()) {
+      <div class="tb-banner info flex flex-row items-center gap-2 rounded px-3 py-2.5 text-[13px]">
+        <mat-icon class="shrink-0">info</mat-icon>
+        <span>{{ 'edge-profile.applied-to-edges' | translate: {count: assignments.edgesCount} }}</span>
+      </div>
+      <tb-edge-profile-job-status #jobStatus [edgeProfileId]="entityId()?.id"></tb-edge-profile-job-status>
+    } @else if (assignments.edgeProfileName) {
+      <div class="tb-banner locked flex flex-row items-center gap-2 rounded px-3 py-2.5 text-[13px]">
+        <mat-icon class="shrink-0">lock_outline</mat-icon>
+        <span class="min-w-0 flex-1">
+          @if (rootOverridden() && assignments.profileRootRuleChainId) {
+            {{ 'edge.root-overridden' | translate: {ruleChainName: rootRuleChainName(), profileName: assignments.edgeProfileName, profileRootName: profileRootRuleChainName()} }}
+          } @else if (rootOverridden()) {
+            {{ 'edge.root-set-on-edge' | translate: {ruleChainName: rootRuleChainName(), profileName: assignments.edgeProfileName} }}
+          } @else if (rootRuleChainName()) {
+            {{ 'edge-profile.root-from-profile' | translate: {ruleChainName: rootRuleChainName(), profileName: assignments.edgeProfileName} }}
+          } @else {
+            <!-- a caller without rule chain read gets an empty ruleChains list, so naming the chain here would render a blank -->
+            {{ 'edge-profile.assignments-from-profile' | translate: {profileName: assignments.edgeProfileName} }}
+          }
+        </span>
+        @if (canOpenProfile()) {
+          <a mat-button color="primary" class="shrink-0" [routerLink]="profileUrl()">
+            <mat-icon>open_in_new</mat-icon>{{ 'edge-profile.open-profile' | translate }}
+          </a>
+        }
+      </div>
+    }
+    <div class="flex min-h-12 flex-row items-center gap-2">
+      @if (textSearchMode()) {
+        <mat-icon class="tb-search-icon">search</mat-icon>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
+          <input #searchInput matInput [formControl]="searchControl" [placeholder]="'common.enter-search' | translate">
+        </mat-form-field>
+        <button mat-icon-button type="button" (click)="exitFilterMode()"
+                [attr.aria-label]="'action.close' | translate"
+                [matTooltip]="'action.close' | translate" matTooltipPosition="above">
+          <mat-icon>close</mat-icon>
+        </button>
+      } @else {
+        @if (!isProfile()) {
+          <div class="tb-source-toggle">
+            <tb-toggle-header [value]="sourceFilter()" name="assignmentSource" appearance="fill" useSelectOnMdLg="false" ignoreMdLgSize="true"
+                              (valueChange)="setSourceFilter($event)">
+              <tb-toggle-option value="all">{{ 'edge.all-sources' | translate }}</tb-toggle-option>
+              <tb-toggle-option [value]="sourceValues.PROFILE">{{ 'edge.from-profile' | translate }}</tb-toggle-option>
+              <tb-toggle-option [value]="sourceValues.EDGE">{{ 'edge.this-edge' | translate }}</tb-toggle-option>
+            </tb-toggle-header>
+          </div>
+        }
+        <span class="flex-1"></span>
+        <button mat-icon-button type="button" (click)="enterFilterMode()"
+                [attr.aria-label]="'action.search' | translate"
+                [matTooltip]="'action.search' | translate" matTooltipPosition="above">
+          <mat-icon>search</mat-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="toggleAll()"
+                [attr.aria-label]="(allOpen() ? 'edge-profile.collapse-all' : 'edge-profile.expand-all') | translate"
+                [matTooltip]="(allOpen() ? 'edge-profile.collapse-all' : 'edge-profile.expand-all') | translate"
+                matTooltipPosition="above">
+          <mat-icon>{{ allOpen() ? 'unfold_less' : 'unfold_more' }}</mat-icon>
+        </button>
+      }
+    </div>
+
+    @for (group of sectionGroups(); track group.label) {
+      <div class="tb-group-label">{{ group.label | translate }}</div>
+      <mat-accordion multi displayMode="flat">
+        @for (view of group.sections; track view.section.key) {
+          <mat-expansion-panel [expanded]="view.open" (opened)="setOpen(view.section, true)" (closed)="setOpen(view.section, false)">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="flex flex-row items-center gap-2">
+                <mat-icon>{{ view.section.icon }}</mat-icon>
+                <span>{{ view.section.name | translate }}</span>
+              </mat-panel-title>
+              <mat-panel-description class="flex flex-row items-center justify-end gap-2">
+                @if (!view.matched) {
+                  <span class="tb-none">{{ (view.total ? 'edge-profile.no-matches' : 'edge-profile.none') | translate }}</span>
+                } @else if (isProfile()) {
+                  <span class="tb-count">{{ view.matched }}</span>
+                } @else {
+                  @if (view.profileCount) {
+                    <span class="tb-chip profile">{{ 'edge.from-profile-count' | translate: {count: view.profileCount} }}</span>
+                  }
+                  @if (view.edgeCount) {
+                    <span class="tb-chip local">{{ 'edge.this-edge-count' | translate: {count: view.edgeCount} }}</span>
+                  }
+                }
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <table class="tb-rows">
+              <thead>
+              <tr>
+                <th class="tb-col-name">{{ 'edge-profile.name' | translate }}</th>
+                @if (!isProfile()) {
+                  <th class="tb-col-source">{{ 'edge-profile.source' | translate }}</th>
+                }
+                @if (view.isRuleChains) {
+                  <th class="tb-col-root">{{ 'edge-profile.root' | translate }}</th>
+                } @else {
+                  <th class="tb-col-owner">{{ 'edge-profile.owner' | translate }}</th>
+                }
+                <th class="tb-actions" [attr.aria-label]="'edge-profile.actions' | translate"></th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (item of view.rows; track item.row.id.id) {
+                  <tr>
+                    <td class="tb-col-name">
+                      <span class="flex min-w-0 flex-row items-center gap-2">
+                        <mat-icon class="tb-row-icon">{{ view.section.icon }}</mat-icon>
+                        <span class="truncate" [matTooltip]="item.row.name">{{ item.row.name }}</span>
+                      </span>
+                    </td>
+                    @if (!isProfile()) {
+                      <td class="tb-col-source">
+                        @if (item.row.source === sourceValues.PROFILE) {
+                          @if (canOpenProfile()) {
+                            <a class="tb-chip profile" [routerLink]="profileUrl()" [matTooltip]="assignments.edgeProfileName">{{ assignments.edgeProfileName }}</a>
+                          } @else {
+                            <span class="tb-chip profile" [matTooltip]="assignments.edgeProfileName">{{ assignments.edgeProfileName }}</span>
+                          }
+                        } @else {
+                          <span class="tb-chip local">{{ 'edge.this-edge' | translate }}</span>
+                        }
+                      </td>
+                    }
+                    @if (view.isRuleChains) {
+                      <td class="tb-col-root">
+                        <mat-icon aria-hidden="false" [class.tb-root-on]="item.row.root"
+                                  [attr.aria-label]="(item.row.root ? 'edge-profile.root-rule-chain' : 'edge-profile.not-root') | translate">
+                          {{ item.row.root ? 'check_box' : 'check_box_outline_blank' }}
+                        </mat-icon>
+                      </td>
+                    } @else {
+                      <td class="tb-col-owner"><span class="block truncate" [matTooltip]="item.ownerLabel">{{ item.ownerLabel }}</span></td>
+                    }
+                    <td class="tb-actions">
+                      @if (view.isRuleChains) {
+                        <button mat-icon-button type="button" disabledInteractive [disabled]="!item.canSetRoot"
+                                [attr.aria-label]="item.setRootLabel"
+                                [matTooltip]="item.setRootLabel" matTooltipPosition="above"
+                                (click)="setRoot(item.row, $event)">
+                          <mat-icon>flag</mat-icon>
+                        </button>
+                      }
+                      <button mat-icon-button type="button" disabledInteractive [disabled]="!item.canRemove"
+                              [attr.aria-label]="item.removeLabel"
+                              [matTooltip]="item.removeLabel" matTooltipPosition="above"
+                              (click)="remove(view.section, item.row, $event)">
+                        <mat-icon>{{ item.removeIcon }}</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td class="tb-empty" [attr.colspan]="isProfile() ? 3 : 4">
+                      {{ (view.total ? 'edge-profile.no-matches' : 'edge-profile.no-rows') | translate }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            <div class="flex flex-row items-center gap-2 pt-2">
+              @if (view.canEdit) {
+                <button mat-button color="primary" type="button" (click)="add(view.section, $event)">
+                  <mat-icon>add</mat-icon>{{ (isProfile() ? view.section.addLabel : view.section.assignLabel) | translate }}
+                </button>
+              }
+              <span class="flex-1"></span>
+              <span class="tb-range">{{ view.range }}</span>
+              <button mat-icon-button type="button" [disabled]="!view.hasPrev"
+                      [attr.aria-label]="'edge-profile.previous-page' | translate"
+                      (click)="changePage(view.section, -1, $event)">
+                <mat-icon>chevron_left</mat-icon>
+              </button>
+              <button mat-icon-button type="button" [disabled]="!view.hasNext"
+                      [attr.aria-label]="'edge-profile.next-page' | translate"
+                      (click)="changePage(view.section, 1, $event)">
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+            </div>
+          </mat-expansion-panel>
+        }
+      </mat-accordion>
+    }
+  } @else if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+</div>

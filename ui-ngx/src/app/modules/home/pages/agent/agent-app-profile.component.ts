@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, Inject, inject, OnDestroy, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { EntityComponent } from '@home/components/entity/entity.component';
@@ -17,6 +17,7 @@ import {
 import { TranslateService } from '@ngx-translate/core';
 import { EntityTableConfig } from '@home/models/entity/entities-table-config.models';
 import { AgentService } from '@core/http/agent.service';
+import { EdgeProfileService } from '@core/http/edge-profile.service';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from '@core/services/dialog.service';
@@ -33,6 +34,13 @@ import {
   AgentAppProfileUpgradeDialogComponent,
   AgentAppProfileUpgradeDialogData
 } from '@home/pages/agent/dialog/agent-app-profile-upgrade-dialog.component';
+import { AgentAppProfileEdgeProfileLink } from '@home/pages/agent/util/agent-app-profile-edge-profile-link';
+
+// the table config strips both before saving: the link goes as a request parameter, the flag only picks the message
+export interface AgentAppProfileFormValue extends AgentAppProfile {
+  edgeProfileId?: string;
+  edgeProfileOnlyChange?: boolean;
+}
 
 @Component({
   selector: 'tb-agent-app-profile',
@@ -49,6 +57,7 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
 
   templateVersion = '';
   nextVersion: string | null = null;
+  private readonly edgeProfileLink: AgentAppProfileEdgeProfileLink;
   private fullscreenHost: HTMLElement | null = null;
 
   private composeEditor: Ace.Editor | null = null;
@@ -68,10 +77,13 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
               public fb: UntypedFormBuilder,
               protected cd: ChangeDetectorRef,
               private agentService: AgentService,
+              private edgeProfileService: EdgeProfileService,
               private dialog: MatDialog,
               private dialogService: DialogService,
               private hostElementRef: ElementRef<HTMLElement>) {
     super(store, fb, entityValue, entitiesTableConfigValue, cd);
+    this.edgeProfileLink = new AgentAppProfileEdgeProfileLink(this.entityForm.get('edgeProfileId'), agentService,
+      edgeProfileService.getDefaultEdgeProfileInfo({ignoreErrors: true}), inject(DestroyRef), () => this.cd.markForCheck());
   }
 
   ngAfterViewInit() {
@@ -98,9 +110,14 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
       name: [entity ? entity.name : '', [Validators.required, Validators.maxLength(255)]],
       description: [entity ? entity.description : ''],
       appType: [entity ? entity.appType : AgentApplicationType.EDGE, Validators.required],
+      edgeProfileId: [null],
       composeYaml: [this.dumpCompose(entity)],
       arguments: [this.extractArguments(entity)]
     });
+  }
+
+  get isEdgeAppType(): boolean {
+    return this.entityForm?.get('appType').value === AgentApplicationType.EDGE;
   }
 
   updateForm(entity: AgentAppProfile) {
@@ -120,9 +137,10 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
     }
     this.pushComposeToEditor(yaml);
     this.loadTemplateVersion();
+    this.edgeProfileLink.load(entity);
   }
 
-  prepareFormValue(formValue: any): any {
+  prepareFormValue(formValue: any): AgentAppProfileFormValue {
     const prepared = super.prepareFormValue(formValue);
     const yaml = prepared.composeYaml;
     const argumentsValue: AgentAppArgument[] = prepared.arguments ?? [];
@@ -156,7 +174,18 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
     if (prepared.appType == null && this.entity?.appType) {
       prepared.appType = this.entity.appType;
     }
+    prepared.edgeProfileId = this.isEdgeAppType ? this.edgeProfileLink.requestParam() : undefined;
+    prepared.edgeProfileOnlyChange = this.isEdgeProfileOnlyChange();
     return prepared;
+  }
+
+  // a bulk update/upgrade cannot carry the edge profile, so that save deserves a different message
+  private isEdgeProfileOnlyChange(): boolean {
+    const controls = this.entityForm.controls;
+    if (!controls.edgeProfileId.dirty) {
+      return false;
+    }
+    return !Object.keys(controls).some(name => name !== 'edgeProfileId' && controls[name].dirty);
   }
 
   updateFormState() {
