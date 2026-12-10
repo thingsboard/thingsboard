@@ -367,6 +367,86 @@ public class RuleEngineControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testRuleEngineCallIsCheckedForEveryOriginatorType() throws Exception {
+        loginTenantAdmin();
+        Device device = createDevice("Originator device", "123");
+        Asset asset = new Asset();
+        asset.setName("Originator asset");
+        asset = doPost("/api/asset", asset, Asset.class);
+        Map<Resource, EntityId> originators = Map.of(
+                Resource.DEVICE, device.getId(),
+                Resource.ASSET, asset.getId(),
+                Resource.CUSTOMER, customerId,
+                Resource.TENANT, tenantId,
+                Resource.USER, tenantAdminUserId,
+                Resource.DEVICE_PROFILE, device.getDeviceProfileId(),
+                Resource.ASSET_PROFILE, asset.getAssetProfileId());
+        mockRestApiCallToRuleEngine(replyMsg(device.getId()));
+
+        for (Map.Entry<Resource, EntityId> originator : originators.entrySet()) {
+            String url = "/api/rule-engine/" + originator.getValue().getEntityType() + "/" + originator.getValue().getId();
+            loginAsTenantAdminWith(Map.of(originator.getKey(), List.of(Operation.READ, Operation.RULE_ENGINE_CALL)));
+            doPostAsyncWithTypedResponse(url, REQUEST_BODY, new TypeReference<JsonNode>() {
+            }, status().isOk());
+
+            loginAsTenantAdminWith(Map.of(originator.getKey(), List.of(Operation.READ)));
+            doPostAsync(url, (Object) REQUEST_BODY, -1L).andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    public void testRuleEngineCallGrantedOnAllResources() throws Exception {
+        loginTenantAdmin();
+        Device device = createDevice("All resources target", "123");
+        mockRestApiCallToRuleEngine(replyMsg(device.getId()));
+        loginAsTenantAdminWith(Map.of(Resource.ALL, List.of(Operation.READ, Operation.RULE_ENGINE_CALL)));
+
+        doPostAsyncWithTypedResponse("/api/rule-engine/DEVICE/" + device.getId().getId(), REQUEST_BODY, new TypeReference<JsonNode>() {
+        }, status().isOk());
+    }
+
+    @Test
+    public void testRuleEngineCallWithTheCallingUserAsOriginator() throws Exception {
+        loginTenantAdmin();
+        mockRestApiCallToRuleEngine(replyMsg(tenantAdminUserId));
+        loginAsTenantAdminWith(Map.of(Resource.USER, List.of(Operation.READ, Operation.RULE_ENGINE_CALL)));
+        doPostAsyncWithTypedResponse("/api/rule-engine/", REQUEST_BODY, new TypeReference<JsonNode>() {
+        }, status().isOk());
+
+        loginAsTenantAdminWith(Map.of(Resource.USER, List.of(Operation.READ)));
+        doPostAsync("/api/rule-engine/", (Object) REQUEST_BODY, -1L).andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testRuleEngineCallWithTimeoutAndQueueVariants() throws Exception {
+        loginTenantAdmin();
+        Device device = createDevice("Variants target", "123");
+        mockRestApiCallToRuleEngine(replyMsg(device.getId()));
+        loginAsTenantAdminWith(Map.of(Resource.DEVICE, List.of(Operation.READ, Operation.RULE_ENGINE_CALL)));
+
+        String url = "/api/rule-engine/DEVICE/" + device.getId().getId();
+        doPostAsyncWithTypedResponse(url + "/15000", REQUEST_BODY, new TypeReference<JsonNode>() {
+        }, status().isOk());
+        doPostAsyncWithTypedResponse(url + "/HighPriority/15000", REQUEST_BODY, new TypeReference<JsonNode>() {
+        }, status().isOk());
+    }
+
+    // Logs in as a fresh tenant admin whose permissions are exactly the given ones (created by the tenant admin)
+    private void loginAsTenantAdminWith(Map<Resource, List<Operation>> permissions) throws Exception {
+        loginTenantAdmin();
+        loginAsRestrictedTenantAdmin(tenantId, permissions);
+    }
+
+    private TbMsg replyMsg(EntityId originator) {
+        return TbMsg.newMsg()
+                .type(TbMsgType.REST_API_REQUEST)
+                .originator(originator)
+                .copyMetaData(TbMsgMetaData.EMPTY)
+                .data(RESPONSE_BODY)
+                .build();
+    }
+
+    @Test
     public void testHandleRuleEngineRequestRequiresPermissionOverReportUser() throws Exception {
         loginCustomerAdminUser();
 

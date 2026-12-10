@@ -85,13 +85,15 @@ public enum Operation {
      * Operations of an entity that can be the originator of a rule engine REST API call
      * ({@code /api/rule-engine/...}): the default entity operations plus {@link #RULE_ENGINE_CALL}.
      */
-    public static Set<Operation> ruleEngineOriginatorOperations = new HashSet<>(defaultEntityOperations);
+    public static final Set<Operation> ruleEngineOriginatorOperations = withRuleEngineCall(defaultEntityOperations);
 
-    public static Set<Operation> ruleEngineOriginatorCFOperations = new HashSet<>(defaultCFEntityOperations);
+    public static final Set<Operation> ruleEngineOriginatorCFOperations = withRuleEngineCall(defaultCFEntityOperations);
 
-    static {
-        ruleEngineOriginatorOperations.add(RULE_ENGINE_CALL);
-        ruleEngineOriginatorCFOperations.add(RULE_ENGINE_CALL);
+    // Immutable: these sets are shared by several resources, so a stray add must not change all of them
+    private static Set<Operation> withRuleEngineCall(Set<Operation> operations) {
+        Set<Operation> withRuleEngineCall = new HashSet<>(operations);
+        withRuleEngineCall.add(RULE_ENGINE_CALL);
+        return Set.copyOf(withRuleEngineCall);
     }
 
     @Getter

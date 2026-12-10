@@ -164,6 +164,7 @@ import org.thingsboard.server.gen.edge.v1.WhiteLabelingProto;
 import org.thingsboard.server.gen.edge.v1.WidgetTypeUpdateMsg;
 import org.thingsboard.server.gen.edge.v1.WidgetsBundleUpdateMsg;
 import org.thingsboard.server.gen.transport.TransportProtos;
+import org.thingsboard.server.service.edge.rpc.utils.EdgeVersionUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -951,26 +952,36 @@ public class EdgeMsgConstructorUtils {
                 .setIdLSB(role.getId().getId().getLeastSignificantBits()).build();
     }
 
-    // An edge parses a role's operations by name, and one older than 4.4.2.1 does not know RULE_ENGINE_CALL. Such an edge
-    // still checks WRITE for rule engine REST API calls, so leaving the operation out costs it nothing it could use.
+    // An edge parses a role's operations by name, so an operation is left out of the roles sent to an edge older than the
+    // version that introduced it. Such an edge still checks the operations it knows (e.g. WRITE for rule engine REST API
+    // calls), so it loses nothing it could use.
+    static final Map<Operation, EdgeVersion> EDGE_VERSION_BY_OPERATION = Map.of(
+            Operation.RULE_ENGINE_CALL, EdgeVersion.V_4_4_2_1
+    );
+
     private static String sanitizeRoleForLegacyEdgeVersion(Role role, EdgeVersion edgeVersion) {
-        if (EdgeVersionComparator.INSTANCE.compare(edgeVersion, EdgeVersion.V_4_4_2_1) >= 0) {
+        Set<String> unknownOperations = EDGE_VERSION_BY_OPERATION.entrySet().stream()
+                .filter(e -> EdgeVersionUtils.isEdgeVersionOlderThan(edgeVersion, e.getValue()))
+                .map(e -> e.getKey().name())
+                .collect(Collectors.toSet());
+        if (unknownOperations.isEmpty()) {
             return JacksonUtil.toString(role);
         }
         JsonNode jsonNode = JacksonUtil.valueToTree(role);
-        removeOperation(jsonNode.get("permissions"), Operation.RULE_ENGINE_CALL);
-        removeOperation(jsonNode.get("excludedPermissions"), Operation.RULE_ENGINE_CALL);
+        removeOperations(jsonNode.get("permissions"), unknownOperations);
+        removeOperations(jsonNode.get("excludedPermissions"), unknownOperations);
         return JacksonUtil.toString(jsonNode);
     }
 
     // Handles both a GENERIC role's {"RESOURCE": ["OP", ...]} and a GROUP role's ["OP", ...]
-    private static void removeOperation(JsonNode permissions, Operation operation) {
+    private static void removeOperations(JsonNode permissions, Set<String> operations) {
         if (permissions instanceof ObjectNode byResource) {
-            byResource.forEach(operations -> removeOperation(operations, operation));
-        } else if (permissions instanceof ArrayNode operations) {
-            for (int i = operations.size() - 1; i >= 0; i--) {
-                if (operation.name().equals(operations.get(i).asText())) {
-                    operations.remove(i);
+            byResource.forEach(resourceOperations -> removeOperations(resourceOperations, operations));
+        } else if (permissions instanceof ArrayNode) {
+            Iterator<JsonNode> iterator = permissions.iterator();
+            while (iterator.hasNext()) {
+                if (operations.contains(iterator.next().asText())) {
+                    iterator.remove();
                 }
             }
         }
