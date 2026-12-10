@@ -22,7 +22,6 @@ import org.thingsboard.server.dao.role.RoleService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.security.permission.UserPermissionsService;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -42,9 +41,9 @@ import java.util.UUID;
  * proportional to those roles and not to the number of tenants. Roles without excluded permissions need nothing:
  * one that grants ALL already had WRITE, and one that lists operations explicitly does not gain new ones.
  * <p>
- * A role that can't be updated, even after one retry, fails the migration once all the other roles are done, so the
- * version is not recorded and the next run retries. Idempotent: a role that already excludes RULE_ENGINE_CALL
- * wherever it excludes WRITE is left untouched.
+ * A role that can't be updated, even after one retry, is logged with what an admin can do and skipped: the upgrade is
+ * not failed for it, since that would hold back every later patch step on each start. Idempotent: a role that already
+ * excludes RULE_ENGINE_CALL wherever it excludes WRITE is left untouched.
  */
 @Slf4j
 @Component
@@ -109,7 +108,7 @@ public class V4_4_2_1Migration implements Migration {
     public void applyAfterCommit() {
         int checked = 0;
         int updated = 0;
-        List<String> failed = new ArrayList<>();
+        int failed = 0;
         UUID cursor = MIN_UUID;
         while (true) {
             List<RoleRef> batch = jdbcTemplate.query(ROLES_EXCLUDING_WRITE_SQL, ROLE_REF_MAPPER,
@@ -121,8 +120,11 @@ public class V4_4_2_1Migration implements Migration {
                         updated++;
                     }
                 } catch (Exception e) {
-                    log.error("[{}] Failed to exclude {} from role [{}] ({})", ref.tenantId(), RULE_ENGINE_CALL, ref.name(), ref.roleId(), e);
-                    failed.add(ref.describe() + ": " + e.getMessage());
+                    // Not fatal: the upgrade goes on, and only this role keeps RULE_ENGINE_CALL where it excludes WRITE
+                    log.error("[{}] Failed to exclude {} from role [{}] ({}). Its users can call the rule engine REST API "
+                                    + "through entities where the role excludes {}; to stop that, add {} to the role's denied operations.",
+                            ref.tenantId(), RULE_ENGINE_CALL, ref.name(), ref.roleId(), WRITE, RULE_ENGINE_CALL, e);
+                    failed++;
                 }
             }
             checked += batch.size();
@@ -132,13 +134,7 @@ public class V4_4_2_1Migration implements Migration {
             cursor = batch.get(batch.size() - 1).roleId().getId();
         }
         log.info("Added RULE_ENGINE_CALL to the excluded permissions of {} of {} role(s) that exclude WRITE, {} failed",
-                updated, checked, failed.size());
-        if (!failed.isEmpty()) {
-            throw new IllegalStateException("Failed to exclude " + RULE_ENGINE_CALL + " from " + failed.size() + " role(s) that exclude "
-                    + WRITE + ", so their users can still call the rule engine REST API through the entities they may not write: "
-                    + String.join("; ", failed) + ". Fix or delete these roles, then restart a ThingsBoard core node, or re-run "
-                    + "the upgrade for an offline upgrade. Roles that were already updated are skipped.");
-        }
+                updated, checked, failed);
     }
 
     private static boolean needsRuleEngineCallExcluded(RoleRef ref) {
@@ -214,10 +210,5 @@ public class V4_4_2_1Migration implements Migration {
     }
 
     record RoleRef(TenantId tenantId, RoleId roleId, String name, String excludedPermissions) {
-
-        String describe() {
-            return "tenant [" + tenantId.getId() + "] role [" + name + "] (" + roleId.getId() + ")";
-        }
-
     }
 }

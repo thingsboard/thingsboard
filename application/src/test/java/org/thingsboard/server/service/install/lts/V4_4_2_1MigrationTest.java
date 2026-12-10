@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -84,7 +83,7 @@ class V4_4_2_1MigrationTest {
     }
 
     @Test
-    void failsAfterUpdatingTheOtherRolesWhenARoleKeepsFailing() throws Exception {
+    void skipsARoleThatKeepsFailingAndUpdatesTheOthers() throws Exception {
         List<Role> roles = givenRoles(role("Broken role", "{\"DEVICE\":[\"WRITE\"]}"), role("Good role", "{\"ASSET\":[\"WRITE\"]}"));
         Role broken = roles.get(0);
         Role good = roles.get(1);
@@ -93,12 +92,8 @@ class V4_4_2_1MigrationTest {
                 .thenThrow(new IllegalArgumentException("invalid role"));
         when(roleService.saveRole(eq(TENANT_ID), argThat(r -> r != null && r.getId().equals(good.getId())))).thenReturn(savedGood);
 
-        assertThatThrownBy(() -> migration.applyAfterCommit())
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Broken role")
-                .hasMessageContaining(broken.getId().getId().toString())
-                .hasMessageContaining("invalid role")
-                .hasMessageNotContaining("Good role");
+        // not fatal: the upgrade goes on
+        migration.applyAfterCommit();
 
         verify(roleService, times(2)).saveRole(eq(TENANT_ID), argThat(r -> r != null && r.getId().equals(broken.getId())));
         verify(userPermissionsService).onRoleUpdated(savedGood);
