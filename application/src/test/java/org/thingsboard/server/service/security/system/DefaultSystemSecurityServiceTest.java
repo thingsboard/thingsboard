@@ -287,6 +287,19 @@ public class DefaultSystemSecurityServiceTest {
     }
 
     @Test
+    public void testCreateUserAccessTokenForASessionRefusesADisabledUser() {
+        User user = createUser(tenantId);
+        when(userService.findUserById(tenantId, userId)).thenReturn(user);
+        when(userService.findUserCredentialsByUserId(tenantId, userId)).thenReturn(userCredentials);
+        userCredentials.setEnabled(false);
+
+        assertThatThrownBy(() -> systemSecurityService.createUserAccessToken(tenantId, userId, "session-1"))
+                .isInstanceOf(DisabledException.class);
+
+        verify(tokenFactory, never()).createAccessJwtToken(any());
+    }
+
+    @Test
     public void testCreateUserAccessTokenForUserOfOtherTenantFails() {
         when(userService.findUserById(tenantId, userId)).thenReturn(createUser(TenantId.fromUUID(UUID.randomUUID())));
 

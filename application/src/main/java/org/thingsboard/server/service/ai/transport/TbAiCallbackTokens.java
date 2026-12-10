@@ -33,8 +33,10 @@ import static org.thingsboard.server.config.ThingsboardSecurityConfiguration.BEA
 public class TbAiCallbackTokens {
 
     // Every callback checks the token, so the margin only has to outlast the longest gap between two callbacks of a
-    // turn: a tool waiting for the user's approval, up to 25 minutes on TB AI's side.
-    static final Duration MAX_RENEW_BEFORE = Duration.ofMinutes(35);
+    // turn: a tool waiting for the user's approval, up to 25 minutes on TB AI's side. A shorter token lifetime caps it
+    // just below the lifetime, so a fresh token is not minted again on every call.
+    private static final Duration MAX_RENEW_BEFORE = Duration.ofMinutes(35);
+    private static final Duration FRESH_TOKEN_SLACK = Duration.ofMinutes(1);
 
     private final SystemSecurityService systemSecurityService;
     private final JwtTokenFactory tokenFactory;
@@ -55,22 +57,25 @@ public class TbAiCallbackTokens {
         }
         String original = header.substring(BEARER_HEADER_PREFIX.length());
         Renewal current = renewals.getIfPresent(original);
-        String token = current != null ? current.token() : original;
-        Instant expiresAt = current != null ? current.expiresAt() : expirationOf(token);
-        if (expiresAt == null || expiresAt.isAfter(Instant.now().plus(renewBefore()))) {
-            return BEARER_HEADER_PREFIX + token;
+        if (current == null) {
+            current = new Renewal(original, expirationOf(original));
         }
-        Renewal renewal = renew(user, token);
+        Instant now = Instant.now();
+        if (current.expiresAt() == null || !current.expiresAt().isAfter(now) || current.expiresAt().isAfter(now.plus(renewBefore()))) {
+            return BEARER_HEADER_PREFIX + current.token();
+        }
+        Renewal renewal = renew(user, current.token());
         if (renewal == null) {
-            return BEARER_HEADER_PREFIX + token;
+            return BEARER_HEADER_PREFIX + current.token();
         }
         renewals.put(original, renewal);
         return BEARER_HEADER_PREFIX + renewal.token();
     }
 
     private Duration renewBefore() {
-        Duration half = Duration.ofSeconds(jwtSettingsService.getJwtSettings().getTokenExpirationTime()).dividedBy(2);
-        return half.compareTo(MAX_RENEW_BEFORE) < 0 ? half : MAX_RENEW_BEFORE;
+        Duration lifetime = Duration.ofSeconds(jwtSettingsService.getJwtSettings().getTokenExpirationTime());
+        Duration belowLifetime = lifetime.compareTo(FRESH_TOKEN_SLACK.multipliedBy(2)) > 0 ? lifetime.minus(FRESH_TOKEN_SLACK) : lifetime.dividedBy(2);
+        return belowLifetime.compareTo(MAX_RENEW_BEFORE) < 0 ? belowLifetime : MAX_RENEW_BEFORE;
     }
 
     private Instant expirationOf(String token) {

@@ -106,7 +106,8 @@ public class TbAiRequestExecutor {
         }
         return Mono.fromCallable(() -> callbackTokens.header(context))
                 .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(authorization -> send(frame, codec, request, context, authorization, maxBodyBytes));
+                .flatMap(authorization -> send(frame, codec, request, context, authorization, maxBodyBytes))
+                .onErrorResume(e -> Mono.just(failure(frame, codec, request, e)));
     }
 
     private Mono<ChannelFrame> send(ChannelFrame frame, ChannelFrameCodec codec, TbHttpRequest request, TbAiTurnContext context,
@@ -134,8 +135,7 @@ public class TbAiRequestExecutor {
                                     ChannelBodies.encode(responseBody, encoding), encoding);
                             return ChannelFrame.reply(ChannelProtocol.TB_RESPONSE, frame, codec.toPayload(reply));
                         }))
-                .timeout(timeout)
-                .onErrorResume(e -> Mono.just(failure(frame, codec, request, e)));
+                .timeout(timeout);
     }
 
     public void serve(ChannelSession session, ChannelFrame frame, ChannelFrameCodec codec, TbAiTurnContext context, int maxBodyBytes) {

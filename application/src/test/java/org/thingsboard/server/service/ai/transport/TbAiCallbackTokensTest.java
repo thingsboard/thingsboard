@@ -4,6 +4,7 @@ package org.thingsboard.server.service.ai.transport;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.DisabledException;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.CustomerId;
@@ -33,6 +34,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
 class TbAiCallbackTokensTest {
+
+    private static final String BEARER = "Bearer ";
 
     private final JwtSettings jwtSettings = new JwtSettings();
     private final TokenOutdatingService outdating = mock(TokenOutdatingService.class);
@@ -68,12 +71,10 @@ class TbAiCallbackTokensTest {
 
     @Test
     void shouldRenewTheTokenForTheSameUserAndSession_whenItExpiresDuringTheTurn() {
-        String original = tokenFactory.createAccessJwtToken(user).token();
-        jwtSettings.setTokenExpirationTime(7200);
+        String original = expiringToken();
 
-        String header = callbackTokens.header(context("Bearer " + original));
+        String renewed = unbearer(callbackTokens.header(context(original)));
 
-        String renewed = header.substring("Bearer ".length());
         assertThat(renewed).isNotEqualTo(original);
         SecurityUser parsed = tokenFactory.parseAccessJwtToken(renewed);
         assertThat(parsed.getId()).isEqualTo(user.getId());
@@ -86,11 +87,10 @@ class TbAiCallbackTokensTest {
 
     @Test
     void shouldReuseTheRenewedTokenWithoutMintingAgain_onTheNextCallOfTheTurn() throws Exception {
-        String original = tokenFactory.createAccessJwtToken(user).token();
-        jwtSettings.setTokenExpirationTime(7200);
+        String original = expiringToken();
 
-        String first = callbackTokens.header(context("Bearer " + original));
-        String second = callbackTokens.header(context("Bearer " + original));
+        String first = callbackTokens.header(context(original));
+        String second = callbackTokens.header(context(original));
 
         assertThat(second).isEqualTo(first);
         then(systemSecurityService).should(times(1)).createUserAccessToken(any(), any(), anyString());
@@ -98,81 +98,141 @@ class TbAiCallbackTokensTest {
 
     @Test
     void shouldKeepUsingTheRenewedToken_whenTheOriginalHasExpiredSince() throws Exception {
-        jwtSettings.setTokenExpirationTime(1);
-        String original = tokenFactory.createAccessJwtToken(user).token();
+        jwtSettings.setTokenExpirationTime(3);
+        String original = token();
         jwtSettings.setTokenExpirationTime(7200);
-        String renewed = callbackTokens.header(context("Bearer " + original));
+        String renewed = callbackTokens.header(context(original));
+        assertThat(renewed).isNotEqualTo(BEARER + original);
 
-        Thread.sleep(2100);
-        String later = callbackTokens.header(context("Bearer " + original));
+        Thread.sleep(3100);
+        String later = callbackTokens.header(context(original));
 
         assertThat(later).isEqualTo(renewed);
-        assertThat(tokenFactory.parseAccessJwtToken(later.substring("Bearer ".length())).getId()).isEqualTo(user.getId());
+        assertThat(tokenFactory.parseAccessJwtToken(unbearer(later)).getId()).isEqualTo(user.getId());
+        then(systemSecurityService).should(times(1)).createUserAccessToken(any(), any(), anyString());
+    }
+
+    @Test
+    void shouldRenewATokenWithMoreThanHalfItsLifetimeLeft_whenItCouldExpireDuringAnApprovalWait() {
+        jwtSettings.setTokenExpirationTime(22 * 60);
+        String original = token();
+        jwtSettings.setTokenExpirationTime(40 * 60);
+
+        assertThat(callbackTokens.header(context(original))).isNotEqualTo(BEARER + original);
     }
 
     @Test
     void shouldKeepTheToken_whenItOutlivesTheTurn() throws Exception {
         jwtSettings.setTokenExpirationTime(7200);
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        String original = token();
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
         then(systemSecurityService).should(never()).createUserAccessToken(any(), any(), any());
     }
 
     @Test
-    void shouldNotRenewAFreshToken_whenTheConfiguredLifetimeIsShorterThanTheMargin() throws Exception {
+    void shouldNotRenewAFreshToken_whenTheConfiguredLifetimeIsShort() throws Exception {
         jwtSettings.setTokenExpirationTime(60);
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        String original = token();
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
         then(systemSecurityService).should(never()).createUserAccessToken(any(), any(), any());
     }
 
     @Test
-    void shouldKeepTheToken_whenTheUserLoggedOutOrWasDisabled() throws Exception {
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
-        given(outdating.isOutdated(anyString(), any())).willReturn(true);
+    void shouldNotTryToRenew_whenTheRenewedTokenHasAlreadyExpired() throws Exception {
+        jwtSettings.setTokenExpirationTime(30);
+        String original = token();
+        jwtSettings.setTokenExpirationTime(100);
+        given(systemSecurityService.createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId()))
+                .willAnswer(invocation -> {
+                    jwtSettings.setTokenExpirationTime(2);
+                    var shortLived = tokenFactory.createAccessJwtToken(user);
+                    jwtSettings.setTokenExpirationTime(100);
+                    return shortLived;
+                });
+        String renewed = callbackTokens.header(context(original));
+        assertThat(renewed).isNotEqualTo(BEARER + original);
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        Thread.sleep(2100);
+        String later = callbackTokens.header(context(original));
+
+        assertThat(later).isEqualTo(renewed);
+        then(systemSecurityService).should(times(1)).createUserAccessToken(any(), any(), anyString());
+        then(outdating).should(times(1)).isOutdated(anyString(), any());
+    }
+
+    @Test
+    void shouldKeepTheToken_whenTheUserLoggedOutOrWasDisabledFromTheUserPage() throws Exception {
+        String original = expiringToken();
+        given(outdating.isOutdated(original, user.getId())).willReturn(true);
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
+        then(outdating).should().isOutdated(original, user.getId());
         then(systemSecurityService).should(never()).createUserAccessToken(any(), any(), any());
+    }
+
+    @Test
+    void shouldKeepTheToken_whenTheAccountWasLockedOut() throws Exception {
+        String original = expiringToken();
+        given(systemSecurityService.createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId()))
+                .willThrow(new DisabledException("User is not active"));
+
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
+        then(systemSecurityService).should().createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId());
     }
 
     @Test
     void shouldKeepTheToken_whenTheUserWasDeleted() throws Exception {
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        String original = expiringToken();
         given(systemSecurityService.createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId()))
                 .willThrow(new ThingsboardException("Configured user was not found", ThingsboardErrorCode.BAD_REQUEST_PARAMS));
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
+        then(systemSecurityService).should().createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId());
     }
 
     @Test
     void shouldKeepTheToken_whenMintingFails() throws Exception {
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        String original = expiringToken();
         given(systemSecurityService.createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId()))
                 .willThrow(new IllegalStateException("signing key is not available"));
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
+        then(systemSecurityService).should().createUserAccessToken(user.getTenantId(), user.getId(), user.getSessionId());
     }
 
     @Test
     void shouldNotRenew_whenTheUserIsAPublicUser() throws Exception {
         user.setUserPrincipal(new UserPrincipal(UserPrincipal.Type.PUBLIC_ID, UUID.randomUUID().toString()));
-        String original = "Bearer " + tokenFactory.createAccessJwtToken(user).token();
+        String original = expiringToken();
 
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context(original))).isEqualTo(BEARER + original);
+        then(outdating).should(never()).isOutdated(anyString(), any());
         then(systemSecurityService).should(never()).createUserAccessToken(any(), any(), any());
     }
 
     @Test
     void shouldKeepTheToken_whenItIsNotAValidToken() {
-        String original = "Bearer not-a-jwt";
-
-        assertThat(callbackTokens.header(context(original))).isEqualTo(original);
+        assertThat(callbackTokens.header(context("not-a-jwt"))).isEqualTo(BEARER + "not-a-jwt");
     }
 
-    private TbAiTurnContext context(String header) {
-        return new TbAiTurnContext(user, header, "en-US", () -> "ai-token", "https://tb.example.com");
+    private String token() {
+        return tokenFactory.createAccessJwtToken(user).token();
+    }
+
+    private String expiringToken() {
+        String token = token();
+        jwtSettings.setTokenExpirationTime(7200);
+        return token;
+    }
+
+    private static String unbearer(String header) {
+        return header.substring(BEARER.length());
+    }
+
+    private TbAiTurnContext context(String token) {
+        return new TbAiTurnContext(user, BEARER + token, "en-US", () -> "ai-token", "https://tb.example.com");
     }
 
 }

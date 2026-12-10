@@ -110,6 +110,21 @@ class TbAiRequestExecutorTest {
     }
 
     @Test
+    void shouldReplyWithAFailure_whenTheTurnsTokenCannotBeProvided() {
+        // GIVEN
+        given(callbackTokens.header(context)).willThrow(new IllegalStateException("token store is unavailable"));
+        var request = new TbHttpRequest("GET", "/api/tenant/devices", null, Map.of(), null, "base64", 5000L);
+
+        // WHEN
+        ChannelFrame reply = execute(request, 10_000);
+
+        // THEN
+        assertThat(reply.type()).isEqualTo(ChannelProtocol.ERROR);
+        assertThat(codec.fromPayload(reply.payload(), ChannelError.class)).isEqualTo(new ChannelError("request_failed", "ThingsBoard request failed"));
+        assertThat(receivedUri.get()).isNull();
+    }
+
+    @Test
     void shouldForwardBodyAndStatus_whenRequestHasBody() {
         // GIVEN
         var request = new TbHttpRequest("POST", "/api/device", null,
