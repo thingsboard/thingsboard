@@ -431,6 +431,29 @@ public class RuleEngineControllerTest extends AbstractControllerTest {
         }, status().isOk());
     }
 
+    // An entity group as originator: its resource doesn't offer RULE_ENGINE_CALL, so WRITE on the group (the fallback)
+    // is what allows the call, as before RULE_ENGINE_CALL existed
+    @Test
+    public void testRuleEngineCallWithEntityGroupOriginatorFallsBackToWrite() throws Exception {
+        loginTenantAdmin();
+        EntityGroup deviceGroup = new EntityGroup();
+        deviceGroup.setName("Rule engine originator group");
+        deviceGroup.setType(EntityType.DEVICE);
+        deviceGroup.setOwnerId(tenantId);
+        deviceGroup = doPost("/api/entityGroup", deviceGroup, EntityGroup.class);
+        mockRestApiCallToRuleEngine(replyMsg(deviceGroup.getId()));
+        String url = "/api/rule-engine/ENTITY_GROUP/" + deviceGroup.getId().getId();
+
+        loginAsTenantAdminWith(Map.of(Resource.DEVICE_GROUP, List.of(Operation.READ, Operation.WRITE)));
+        doPostAsyncWithTypedResponse(url, REQUEST_BODY, new TypeReference<JsonNode>() {
+        }, status().isOk());
+
+        loginAsTenantAdminWith(Map.of(Resource.DEVICE_GROUP, List.of(Operation.READ)));
+        doPostAsync(url, (Object) REQUEST_BODY, -1L)
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("RULE_ENGINE_CALL")));
+    }
+
     // Logs in as a fresh tenant admin whose permissions are exactly the given ones (created by the tenant admin)
     private void loginAsTenantAdminWith(Map<Resource, List<Operation>> permissions) throws Exception {
         loginTenantAdmin();
