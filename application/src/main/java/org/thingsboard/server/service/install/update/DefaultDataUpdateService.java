@@ -115,7 +115,7 @@ public class DefaultDataUpdateService implements DataUpdateService {
                 this::backfillAgentGroupAllForTenant,
                 this::ensureDefaultAgentProfile
         ), false);
-        // the edge profile backfill for 4.4.0 -> 4.4.1 runs as part of the 4.4.1.0 migration (V4_4_1_0Migration)
+        // the edge profile backfill runs as part of the 4.4.2.1 migration (V4_4_2_1Migration)
         migrationService.runDataMigrations(schemaSettingsService.getDbSchemaVersion(), schemaSettingsService.getPackageSchemaVersion(),
                 schemaSettingsService.isForcedReUpgrade());
         log.info("Data updated.");

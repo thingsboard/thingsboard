@@ -19,24 +19,24 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Drives {@link V4_4_1_0Migration#applyAfterCommit()} against a real Postgres instance with a tenant left in the
- * 4.4.0 state: edges without a profile and an auto-assign rule chain kept as a tenant relation.
+ * Drives {@link V4_4_2_1Migration#applyAfterCommit()} against a real Postgres instance with a tenant left in the
+ * 4.4.2 state: edges without a profile and an auto-assign rule chain kept as a tenant relation.
  */
 @DaoSqlTest
-public class V4_4_1_0MigrationIntegrationTest extends AbstractControllerTest {
+public class V4_4_2_1MigrationIntegrationTest extends AbstractControllerTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
     @Autowired
-    private V4_4_1_0Migration migration;
+    private V4_4_2_1Migration migration;
     @Autowired
     private EdgeProfileService edgeProfileService;
 
     @Test
     public void edgesWithoutProfileGetTheDefaultProfileWithTheAutoAssignRuleChain() throws Exception {
         loginTenantAdmin();
-        RuleChain autoAssign = saveEdgeRuleChain("Auto assigned before 4.4.1");
-        Edge edge = doPost("/api/edge", constructEdge("Edge before 4.4.1", null), Edge.class);
+        RuleChain autoAssign = saveEdgeRuleChain("Auto assigned before 4.4.2.1");
+        Edge edge = doPost("/api/edge", constructEdge("Edge before 4.4.2.1", null), Edge.class);
 
         jdbcTemplate.update("UPDATE edge SET edge_profile_id = NULL, type = 'default' WHERE tenant_id = ?", tenantId.getId());
         edgeProfileService.deleteEdgeProfilesByTenantId(tenantId);

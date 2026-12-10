@@ -231,8 +231,8 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     }
 
     @Test
-    public void appliesSchemaForV4410CreatesEdgeProfileAndLinksEdgeToIt() throws Exception {
-        // Reconstruct the 4.4.0 state: no edge_profile table, no edge.edge_profile_id; two views select that column.
+    public void appliesSchemaForV4421CreatesEdgeProfileAndLinksEdgeToIt() throws Exception {
+        // Reconstruct the 4.4.2 state: no edge_profile table, no edge.edge_profile_id; two views select that column.
         jdbcTemplate.execute("DROP VIEW IF EXISTS edge_info_view CASCADE");
         jdbcTemplate.execute("DROP VIEW IF EXISTS edge_active_attribute_view CASCADE");
         jdbcTemplate.execute("ALTER TABLE edge DROP COLUMN IF EXISTS edge_profile_id");
@@ -245,7 +245,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
 
         try {
             // The offline PE upgrade runs exactly this: the schema SQL of every version in (db, package].
-            migrationService.runSchemaMigrations("4.4.0.0", "4.4.1.0", false);
+            migrationService.runSchemaMigrations("4.4.2.0", "4.4.2.1", false);
 
             assertTrue(tableExists("edge_profile"));
             assertTrue(columnExists("edge", "edge_profile_id"));
@@ -268,7 +268,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         // has the table, so every statement there is a no-op. Comparing the two blocks is what actually catches a
         // column or constraint added to one script and forgotten in the other.
         assertThat(edgeProfileDdlBlock("upgrade/pe/schema_update.sql"))
-                .isEqualTo(edgeProfileDdlBlock("upgrade/lts/4.4.1.0/schema_update.sql"));
+                .isEqualTo(edgeProfileDdlBlock("upgrade/lts/4.4.2.1/schema_update.sql"));
     }
 
     // the columns a fresh install ends up with, read from the schema the JPA entities are mapped against
