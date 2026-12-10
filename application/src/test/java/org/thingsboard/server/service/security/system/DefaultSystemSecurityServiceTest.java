@@ -6,6 +6,7 @@ package org.thingsboard.server.service.security.system;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -268,6 +269,21 @@ public class DefaultSystemSecurityServiceTest {
         when(tokenFactory.createAccessJwtToken(any(SecurityUser.class))).thenReturn(token);
 
         assertThat(systemSecurityService.createUserAccessToken(tenantId, userId)).isSameAs(token);
+    }
+
+    @Test
+    public void testCreateUserAccessTokenKeepsTheGivenSession() throws Exception {
+        User user = createUser(tenantId);
+        when(userService.findUserById(tenantId, userId)).thenReturn(user);
+        when(userService.findUserCredentialsByUserId(tenantId, userId)).thenReturn(userCredentials);
+        when(userPermissionsService.getMergedPermissions(user, false)).thenReturn(mock(MergedUserPermissions.class));
+        AccessJwtToken token = mock(AccessJwtToken.class);
+        ArgumentCaptor<SecurityUser> minted = ArgumentCaptor.forClass(SecurityUser.class);
+        when(tokenFactory.createAccessJwtToken(minted.capture())).thenReturn(token);
+
+        assertThat(systemSecurityService.createUserAccessToken(tenantId, userId, "session-1")).isSameAs(token);
+        assertThat(minted.getValue().getSessionId()).isEqualTo("session-1");
+        assertThat(minted.getValue().getId()).isEqualTo(userId);
     }
 
     @Test

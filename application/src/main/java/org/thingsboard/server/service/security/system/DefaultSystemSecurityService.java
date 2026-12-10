@@ -331,6 +331,11 @@ public class DefaultSystemSecurityService implements SystemSecurityService {
 
     @Override
     public AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId) throws ThingsboardException {
+        return createUserAccessToken(tenantId, userId, null);
+    }
+
+    @Override
+    public AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId) throws ThingsboardException {
         User user = userService.findUserById(tenantId, userId);
         if (user == null || !user.getTenantId().equals(tenantId)) {
             throw new ThingsboardException("Configured user [id: " + userId + "] was not found in system. Please use other user credentials.", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
@@ -345,6 +350,9 @@ public class DefaultSystemSecurityService implements SystemSecurityService {
         }
 
         SecurityUser securityUser = new SecurityUser(user, credentials.isEnabled(), principal, mergedUserPermissions);
+        if (sessionId != null) {
+            securityUser.setSessionId(sessionId);
+        }
         return tokenFactory.createAccessJwtToken(securityUser);
     }
 

@@ -104,20 +104,16 @@ public class TbAiRequestExecutor {
                     request.method(), request.path(), invalidReason);
             return Mono.just(error(frame, codec, INVALID_REQUEST, invalidReason));
         }
-        Duration timeout = request.timeoutMs() != null && request.timeoutMs() > 0 ? Duration.ofMillis(request.timeoutMs()) : DEFAULT_TIMEOUT;
-        String query = StringUtils.isEmpty(request.query()) ? "" : "?" + request.query();
-        byte[] body = ChannelBodies.decode(request.body(), request.bodyEncoding());
-        return Mono.fromCallable(() -> authorization(context))
+        return Mono.fromCallable(() -> callbackTokens.header(context))
                 .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(authorization -> send(frame, codec, request, context, authorization, query, body, maxBodyBytes, timeout));
-    }
-
-    private String authorization(TbAiTurnContext context) {
-        return callbackTokens != null ? callbackTokens.header(context) : context.tbAccessToken();
+                .flatMap(authorization -> send(frame, codec, request, context, authorization, maxBodyBytes));
     }
 
     private Mono<ChannelFrame> send(ChannelFrame frame, ChannelFrameCodec codec, TbHttpRequest request, TbAiTurnContext context,
-                                    String authorization, String query, byte[] body, int maxBodyBytes, Duration timeout) {
+                                    String authorization, int maxBodyBytes) {
+        Duration timeout = request.timeoutMs() != null && request.timeoutMs() > 0 ? Duration.ofMillis(request.timeoutMs()) : DEFAULT_TIMEOUT;
+        String query = StringUtils.isEmpty(request.query()) ? "" : "?" + request.query();
+        byte[] body = ChannelBodies.decode(request.body(), request.bodyEncoding());
         WebClient.RequestBodySpec spec = webClient.method(HttpMethod.valueOf(request.method().toUpperCase(Locale.ROOT)))
                 .uri(URI.create(baseUrl + request.path() + query))
                 .headers(headers -> {

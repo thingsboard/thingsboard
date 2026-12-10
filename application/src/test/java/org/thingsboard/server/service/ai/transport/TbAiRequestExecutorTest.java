@@ -27,6 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
@@ -38,6 +39,7 @@ class TbAiRequestExecutorTest {
     AtomicReference<String> receivedBody = new AtomicReference<>();
     DisposableServer tbServer;
     TbAiRequestExecutor executor;
+    TbAiCallbackTokens callbackTokens = mock(TbAiCallbackTokens.class);
     TbAiTurnContext context = new TbAiTurnContext(user("203.0.113.7"), "Bearer user-jwt", "en-US", () -> "ai-token",
             "https://tb.example.com");
 
@@ -58,7 +60,8 @@ class TbAiRequestExecutorTest {
                 .get("/api/large", (request, response) -> response.header("Content-Type", "application/json")
                         .sendString(Mono.just("{\"payload\":\"" + "x".repeat(200) + "\"}"))))
                 .bindNow();
-        executor = new TbAiRequestExecutor("http://127.0.0.1:" + tbServer.port(), null, null);
+        given(callbackTokens.header(any())).willAnswer(invocation -> invocation.<TbAiTurnContext>getArgument(0).tbAccessToken());
+        executor = new TbAiRequestExecutor("http://127.0.0.1:" + tbServer.port(), null, callbackTokens);
     }
 
     @AfterEach
@@ -90,6 +93,20 @@ class TbAiRequestExecutorTest {
         assertThat(headers.get("X-Forwarded-For")).isEqualTo("203.0.113.7");
         assertThat(headers.get("Accept")).isEqualTo("application/json");
         assertThat(headers.contains("Authorization")).isFalse();
+    }
+
+    @Test
+    void shouldCallThingsBoardWithTheRenewedToken_whenTheTurnsTokenWasRenewed() {
+        // GIVEN
+        given(callbackTokens.header(context)).willReturn("Bearer renewed-jwt");
+        var request = new TbHttpRequest("GET", "/api/tenant/devices", null, Map.of(), null, "base64", 5000L);
+
+        // WHEN
+        ChannelFrame reply = execute(request, 10_000);
+
+        // THEN
+        assertThat(codec.fromPayload(reply.payload(), TbHttpResponse.class).status()).isEqualTo(200);
+        assertThat(receivedHeaders.get().get("X-Authorization")).isEqualTo("Bearer renewed-jwt");
     }
 
     @Test

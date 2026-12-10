@@ -41,6 +41,8 @@ public interface SystemSecurityService {
 
     AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId) throws ThingsboardException;
 
+    AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId) throws ThingsboardException;
+
     AccessJwtToken createUserAccessTokenFromPublicId(TenantId tenantId, String publicId) throws ThingsboardException;
 
 }
