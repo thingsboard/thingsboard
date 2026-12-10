@@ -75,6 +75,7 @@ import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-deta
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
 import { AlarmSeverity, alarmSeverityTranslations } from '@shared/models/alarm.models';
 import { Router } from '@angular/router';
+import { AI_LINK_ACTIONS, aiLinkActionOf, decorateLinkActions } from '@home/components/ai/ai-link-actions';
 
 const SOLUTION_STEP_TOOLS = ['create_solution', 'install_solution'];
 
@@ -220,6 +221,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   copiedIndex = -1;
 
   private cd = inject(ChangeDetectorRef);
+  private linkActions = inject(AI_LINK_ACTIONS, {optional: true}) ?? [];
 
   private copiedTimeout: ReturnType<typeof setTimeout>;
 
@@ -292,6 +294,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     decorateSections(answer, this.sectionScope(message));
     decorateReferences(answer, (message as GeneralChatMessage)?.references);
     decorateLinks(answer, this.translate.instant('ai-assistant.opens-new-tab'));
+    decorateLinkActions(answer, this.linkActions);
     decorateHints(answer);
     decorateValues(answer, (message as GeneralChatMessage)?.readings);
     decorateFileChips(answer, this.latestFiles, this.shownFileName());
@@ -321,6 +324,11 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       return;
     }
     event.preventDefault();
+    const action = aiLinkActionOf(link, this.linkActions);
+    if (action?.available()) {
+      action.run();
+      return;
+    }
     this.router.navigateByUrl(link.pathname + link.search + link.hash);
   }
 
