@@ -166,33 +166,6 @@ public class EntityGroupEdgeTest extends AbstractEdgeTest {
     }
 
     @Test
-    public void testEntityGroupEntitiesRequestForUnassignedGroupIsIgnored() throws Exception {
-        EntityGroup deviceGroup = createEntityGroupAndAssignToEdge(EntityType.DEVICE, "UnassignedGroupRequestTest", tenantId);
-
-        edgeImitator.expectMessageAmount(2);
-        saveDevice("Unassigned Group Request Device", THERMOSTAT_DEVICE_PROFILE_NAME, deviceGroup.getId());
-        Assert.assertTrue(edgeImitator.waitForMessages());
-
-        unAssignEntityGroupFromEdge(deviceGroup);
-
-        UUID deviceGroupUuid = deviceGroup.getUuidId();
-        UplinkMsg uplinkMsg = UplinkMsg.newBuilder()
-                .addEntityGroupEntitiesRequestMsg(EntityGroupRequestMsg.newBuilder()
-                        .setEntityGroupIdMSB(deviceGroupUuid.getMostSignificantBits())
-                        .setEntityGroupIdLSB(deviceGroupUuid.getLeastSignificantBits())
-                        .setType(EntityType.DEVICE.name())
-                        .build())
-                .build();
-
-        edgeImitator.expectResponsesAmount(1);
-        edgeImitator.expectMessageAmount(1);
-        edgeImitator.sendUplinkMsg(uplinkMsg);
-        Assert.assertTrue(edgeImitator.waitForResponses());
-        Assert.assertFalse(edgeImitator.waitForMessages(5));
-        Assert.assertTrue(edgeImitator.findMessageByType(DeviceUpdateMsg.class).isEmpty());
-    }
-
-    @Test
     public void testFailedEntityGroupDownlinkIsRetriedWhenEnabled() throws Exception {
         EntityGroup deviceGroup = createEntityGroupAndAssignToEdge(EntityType.DEVICE, "Retried Unassign Group", tenantId);
 

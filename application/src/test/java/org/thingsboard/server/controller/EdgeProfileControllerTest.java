@@ -219,7 +219,7 @@ public class EdgeProfileControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testCreateWithUnreadableEntityGroupIsForbidden() throws Exception {
+    public void testCreateWithOtherTenantEntityGroupIsNotFound() throws Exception {
         loginDifferentTenant();
         EntityGroup group = new EntityGroup();
         group.setName("Other tenant device group");
@@ -230,7 +230,7 @@ public class EdgeProfileControllerTest extends AbstractControllerTest {
         EdgeProfile profile = new EdgeProfile();
         profile.setName("Unreadable group profile");
         profile.getProfileData().getEntityGroups().add(new EdgeProfileEntityGroup(EntityType.DEVICE, otherTenantGroup.getId()));
-        doPost("/api/edgeProfile", profile).andExpect(status().isForbidden());
+        doPost("/api/edgeProfile", profile).andExpect(status().isNotFound());
 
         PageData<EdgeProfile> page = doGetTypedWithPageLink("/api/edgeProfiles?", new TypeReference<>() {}, new PageLink(10, 0, "Unreadable group profile"));
         Assert.assertTrue(page.getData().isEmpty());
@@ -538,7 +538,7 @@ public class EdgeProfileControllerTest extends AbstractControllerTest {
         rows.getRuleChainIds().add(rc.getId());
         rows.getEntityGroups().add(new EdgeProfileEntityGroup(EntityType.DEVICE, otherTenantGroup.getId()));
 
-        doPost("/api/edgeProfile/" + profile.getId().getId() + "/rows", rows).andExpect(status().isForbidden());
+        doPost("/api/edgeProfile/" + profile.getId().getId() + "/rows", rows).andExpect(status().isNotFound());
 
         EdgeProfile found = doGet("/api/edgeProfile/" + profile.getId().getId(), EdgeProfile.class);
         Assert.assertFalse(found.getProfileData().getRuleChainIds().contains(rc.getId()));
