@@ -32,7 +32,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
 
     // Protocol version 1 is the baseline. A later feature that this ThingsBoard handles goes here, so TB AI can tell
     // before using it that this ThingsBoard understands it.
-    static final List<String> CLIENT_CAPABILITIES = List.of();
+    static final List<String> CLIENT_CAPABILITIES = List.of(ChannelProtocol.CHAT_KIT_CAPABILITY);
 
     private final TbAiChannelPool.PoolKey key;
     private final String origin;
@@ -54,6 +54,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
     private volatile ChannelSession session;
     private volatile int maxFrameBytes = TbAiChannelClient.DEFAULT_MAX_FRAME_BYTES;
     private volatile List<String> serverCapabilities = List.of();
+    private volatile String handshakeLimits;
 
     /**
      * Created with one reservation for the caller that opens it, so callers waiting on the same handshake cannot
@@ -196,6 +197,20 @@ final class TbAiPooledConnection implements ChannelFrameListener {
         if (close) {
             close(ChannelProtocol.CLOSE_NORMAL, "Done");
         }
+    }
+
+    void handshakeLimits(String limits) {
+        this.handshakeLimits = limits;
+    }
+
+    /**
+     * True when the channel shook hands with other limits than the caller's current token carries (the tenant
+     * profile's rate limits among them): its view of the user is out of date, so it should take no new work. Claims
+     * that change on every signing, such as the client address or the issue time, do not count.
+     */
+    boolean isStaleFor(String currentLimits) {
+        String limits = handshakeLimits;
+        return currentLimits != null && limits != null && !limits.equals(currentLimits);
     }
 
     void retire() {

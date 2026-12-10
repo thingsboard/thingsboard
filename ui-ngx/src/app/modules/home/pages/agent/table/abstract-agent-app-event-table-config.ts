@@ -30,10 +30,7 @@ import {
   isAgentScopedAppEventActionType,
   processingStartStatusTranslationMap
 } from '@shared/models/agent.models';
-import {
-  AgentAppEventProgressDialogComponent,
-  AgentAppEventProgressDialogData
-} from '@home/pages/agent/dialog/agent-app-event-progress-dialog.component';
+import { openAgentAppEventProgress } from '@home/pages/agent/util/agent-app-event-progress';
 import {
   AGENT_APP_EVENT_FILTER_PANEL_DATA,
   AgentAppEventFilterPanelComponent,
@@ -196,13 +193,7 @@ export abstract class AbstractAgentAppEventTableConfig<E extends AgentAppEvent> 
   }
 
   private openProgress(application: AgentApplication | null, event: E): void {
-    this.dialog.open<AgentAppEventProgressDialogComponent, AgentAppEventProgressDialogData, boolean>(
-      AgentAppEventProgressDialogComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog'],
-        data: { application, event }
-      }
-    ).afterClosed().subscribe(() => this.updateData());
+    openAgentAppEventProgress(this.dialog, application, event).subscribe(() => this.updateData());
   }
 
   private cancelEvent($event: Event, e: E): void {

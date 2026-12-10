@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.edge.EdgeProfile;
+import org.thingsboard.server.common.data.id.EdgeId;
 import org.thingsboard.server.common.data.id.EdgeProfileId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.dao.customer.CustomerDao;
@@ -21,6 +22,7 @@ import org.thingsboard.server.exception.DataValidationException;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.willReturn;
 import static org.mockito.Mockito.verify;
@@ -92,6 +94,19 @@ class EdgeDataValidatorTest {
         Edge edge = validEdge();
 
         assertThrows(DataValidationException.class, () -> validator.validateDataImpl(tenantId, edge));
+    }
+
+    @Test
+    void testValidateUpdateWithDifferentTenant() {
+        Edge old = new Edge(new EdgeId(UUID.randomUUID()));
+        old.setTenantId(TenantId.fromUUID(UUID.randomUUID()));
+        Edge edge = new Edge(old.getId());
+        edge.setTenantId(tenantId);
+        willReturn(old).given(edgeDao).findById(tenantId, edge.getId().getId());
+
+        assertThatThrownBy(() -> validator.validateUpdate(tenantId, edge))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessage("Can't update edge tenant id!");
     }
 
 }

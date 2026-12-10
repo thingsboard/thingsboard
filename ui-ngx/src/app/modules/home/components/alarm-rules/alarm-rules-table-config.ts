@@ -124,7 +124,7 @@ export class AlarmRulesTableConfig extends EntityTableConfig<AlarmRuleTableEntit
       selectedEntities: 'alarm-rule.selected-fields'
     };
 
-    if (this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL)) {
+    if (this.userPermissionsService.isAiAvailable()) {
       this.aiAssistantConfig = {
         view: {
           entityView: AiAssistantViewType.ALARM_RULE,

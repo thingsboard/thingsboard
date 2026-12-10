@@ -17,7 +17,7 @@ import { entityDetailsPageBreadcrumbLabelFunction } from '@home/pages/home-pages
 import { BreadCrumbConfig, BreadCrumbLabelFunction } from '@shared/components/breadcrumb';
 import { AgentService } from '@core/http/agent.service';
 import { AgentInfo } from '@shared/models/agent.models';
-import { resolveAgentIdParam } from '@home/pages/agent/util/agent-route-params';
+import { isAgentsSectionPath, resolveAgentIdParam } from '@home/pages/agent/util/agent-route-params';
 import { MenuId } from '@core/services/menu.models';
 import { AgentsTableConfigResolver } from '@home/pages/agent/agents-table-config.resolver';
 import { AgentProfilesTableConfigResolver } from '@home/pages/agent/agent-profiles-table-config.resolver';
@@ -51,6 +51,17 @@ const agentInfoBreadcrumbResolver: ResolveFn<AgentInfo | null> = (route) => {
   return agentId
     ? inject(AgentService).getAgentInfoById(agentId).pipe(catchError(() => of(null)))
     : of(null);
+};
+
+const agentTabsBackUrlResolver: ResolveFn<string | null> = () => {
+  const router = inject(Router);
+  const previousUrl = router.currentNavigation()?.previousNavigation?.finalUrl;
+  if (!previousUrl) {
+    return null;
+  }
+  const url = router.serializeUrl(previousUrl);
+  const path = url.split(/[?#]/)[0];
+  return isAgentsSectionPath(path) ? url : null;
 };
 
 const agentTabsBreadcrumbLabelFunction: BreadCrumbLabelFunction<RouterTabsComponent> =
@@ -113,7 +124,8 @@ const agentTabsChildren = (entitiesTableConfig: any): Route => ({
     } as BreadCrumbConfig<RouterTabsComponent>
   },
   resolve: {
-    agent: agentInfoBreadcrumbResolver
+    agent: agentInfoBreadcrumbResolver,
+    agentTabsBackUrl: agentTabsBackUrlResolver
   },
   children: [
     {

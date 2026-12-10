@@ -4,6 +4,7 @@ package org.thingsboard.server.service.ai.transport;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
@@ -16,6 +17,9 @@ import org.thingsboard.server.service.security.system.SystemSecurityService;
 @TbCoreComponent
 @RequiredArgsConstructor
 public class TbAiOperations {
+
+    public static final String UNAVAILABLE_MESSAGE = "The AI service is unavailable. Try again.";
+    public static final String TIMED_OUT_MESSAGE = "The AI service did not answer in time. Try again.";
 
     private final ChannelTbAiOperations channelOperations;
     private final SystemSecurityService systemSecurityService;
@@ -33,9 +37,9 @@ public class TbAiOperations {
             return channelOperations.execute(operation, context);
         } catch (TbAiChannelUnavailableException e) {
             log.warn("[{}][{}] AI channel unavailable for '{}': {}", context.tenantId(), context.userId(), operation.type(), e.getMessage());
-            return ChannelTbAiOperations.failure("Service unavailable");
+            return ChannelTbAiOperations.failure(HttpStatus.SERVICE_UNAVAILABLE, UNAVAILABLE_MESSAGE);
         } catch (TbAiChannelRejectedException e) {
-            return ChannelTbAiOperations.failure(e.getMessage());
+            return ChannelTbAiOperations.failure(e.getStatus(), e.getMessage());
         }
     }
 

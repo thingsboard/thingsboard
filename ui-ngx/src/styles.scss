@@ -2,8 +2,7 @@
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 /* You can add global styles to this file, and also import other style files */
-@import 'typeface-roboto/index.css';
-@import 'typeface-roboto-mono/index.css';
+@import './scss/roboto';
 @import 'font-awesome/css/font-awesome.min.css';
 @import './scss/constants';
 @import './scss/animations';
@@ -258,11 +257,8 @@ pre.tb-highlight {
   }
 }
 
-.tb-notice {
-  padding: 15px;
-  font-size: 16px;
-  background-color: #f7f7f7;
-  border: 1px solid #ccc;
+tb-entities-table.white-background {
+  --mat-sidenav-content-background-color: white;
 }
 
 .ace_editor {
@@ -582,10 +578,14 @@ pre.tb-highlight {
   }
 
   .mat-padding {
-    padding: 8px;
+    padding: $tb-content-spacing;
     @media #{$mat-gt-sm} {
-      padding: 16px;
+      padding: $tb-content-spacing-gt-sm;
     }
+  }
+
+  .tb-content-card {
+    @include tb-content-card;
   }
 
   .mat-content {
@@ -1124,16 +1124,6 @@ pre.tb-highlight {
     &.tb-wide-dialog {
       --mat-dialog-container-max-width: 95vw;
       --mat-dialog-container-small-max-width: 95vw;
-    }
-  }
-
-  // The agent wizards are opened under the 'tb-agent-wizard-dialog' panelClass and size
-  // themselves, so the surface must not impose its own min-width floor on small displays.
-  .tb-agent-wizard-dialog {
-    .mat-mdc-dialog-surface,
-    .mdc-dialog__surface {
-      min-width: 0 !important;
-      max-width: 95vw !important;
     }
   }
 

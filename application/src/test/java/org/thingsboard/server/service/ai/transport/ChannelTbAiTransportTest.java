@@ -72,7 +72,7 @@ class ChannelTbAiTransportTest {
         assertThat(second).hasSize(3);
         assertThat(server.connections.get()).isEqualTo(1);
         ChannelHello hello = server.codec.fromPayload(server.received(ChannelProtocol.HELLO).getFirst().payload(), ChannelHello.class);
-        assertThat(hello).isEqualTo(new ChannelHello(1, TbAiPooledConnection.CLIENT_CAPABILITIES, "https://tb.example.com", null));
+        assertThat(hello).isEqualTo(new ChannelHello(1, List.of("chat.kit"), "https://tb.example.com", null));
         ChannelFrame send = server.received(ChannelProtocol.CHAT_SEND).getFirst();
         ChatTurnRequest turnRequest = server.codec.fromPayload(send.payload(), ChatTurnRequest.class);
         assertThat(turnRequest.request()).isEqualTo(request);
@@ -256,7 +256,7 @@ class ChannelTbAiTransportTest {
     }
 
     TbAiChannelPool pool() {
-        return new TbAiChannelPool(server.client(), 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
+        return new TbAiChannelPool(server.client(), "4.4.0", 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
     }
 
     void stubExecutor() {

@@ -87,6 +87,36 @@ class ChannelTbAiOperationsTest {
     }
 
     @Test
+    void shouldNotSendTheOperation_whenTheServerDoesNotListItsCapability() {
+        // GIVEN
+        server = FakeTbAiServer.start((connection, frame) -> connection.result(frame, new OperationResult(200, JacksonUtil.newObjectNode(), 0)));
+        TbAiOperation config = new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY);
+
+        // WHEN
+        TbAiResponse response = operations().execute(config, context);
+
+        // THEN
+        assertThat(response.isSuccess()).isFalse();
+        assertThat(response.getStatus()).isEqualTo(501);
+        assertThat(server.received(ChannelProtocol.DICTATION_CONFIG)).isEmpty();
+    }
+
+    @Test
+    void shouldRunTheOperation_whenTheServerListsItsCapability() {
+        // GIVEN
+        server = FakeTbAiServer.start(List.of(ChannelProtocol.DICTATION_CAPABILITY),
+                (connection, frame) -> connection.result(frame, new OperationResult(200, JacksonUtil.newObjectNode().put("enabled", true), 0)));
+        TbAiOperation config = new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY);
+
+        // WHEN
+        TbAiResponse response = operations().execute(config, context);
+
+        // THEN
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getValue()).isEqualTo(JacksonUtil.newObjectNode().put("enabled", true));
+    }
+
+    @Test
     void shouldRunConcurrentOperationsOnOneChannel() throws Exception {
         // GIVEN
         CountDownLatch bothStarted = new CountDownLatch(2);
@@ -189,7 +219,8 @@ class ChannelTbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getError()).isEqualTo(TbAiOperations.UNAVAILABLE_MESSAGE);
         assertThat(server.received(ChannelProtocol.SOLUTION_INSTALL)).hasSize(1);
     }
 
@@ -224,6 +255,7 @@ class ChannelTbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
+        assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.getError()).isEqualTo("Solution not found");
     }
 
@@ -238,7 +270,8 @@ class ChannelTbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getError()).isEqualTo(TbAiOperations.UNAVAILABLE_MESSAGE);
         assertThat(server.received(ChannelProtocol.SOLUTION_INSTALL)).hasSize(1);
         assertThat(server.connections.get()).isEqualTo(1);
     }
@@ -247,7 +280,7 @@ class ChannelTbAiOperationsTest {
     void shouldSendCallOrigin_whenChannelWasOpenedWithAnother() {
         // GIVEN
         server = FakeTbAiServer.start((connection, frame) -> connection.result(frame, new OperationResult(200, null, 0)));
-        TbAiChannelPool sharedPool = new TbAiChannelPool(server.client(), 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
+        TbAiChannelPool sharedPool = new TbAiChannelPool(server.client(), "4.4.0", 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
         SecurityUser user = TbAiChannelPoolTest.user();
         var channelOperations = new ChannelTbAiOperations(sharedPool, requestExecutor);
 
@@ -294,7 +327,7 @@ class ChannelTbAiOperationsTest {
 
     ChannelTbAiOperations operations() {
         if (pool == null) {
-            pool = new TbAiChannelPool(server.client(), maxConnections, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
+            pool = new TbAiChannelPool(server.client(), "4.4.0", maxConnections, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), System::nanoTime, false);
         }
         return new ChannelTbAiOperations(pool, requestExecutor);
     }

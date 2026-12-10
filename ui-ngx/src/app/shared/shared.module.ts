@@ -50,12 +50,17 @@ import { RouterModule } from '@angular/router';
 import { ShareButtonDirective } from 'ngx-sharebuttons';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { ColorPickerModule } from '@iplab/ngx-color-picker';
-import { NgxHmCarouselComponent, NgxHmCarouselDynamicDirective, NgxHmCarouselItemDirective } from 'ngx-hm-carousel';
+import {
+  NgxHmCarouselComponent,
+  NgxHmCarouselDynamicDirective,
+  NgxHmCarouselItemDirective
+} from '@shared/components/carousel/carousel.component';
 import { EditorModule, HUGERTE_SCRIPT_SRC } from '@hugerte/hugerte-angular';
 import { HUGERTE_ASSETS_PATH } from '@shared/models/hugerte/hugerte.models';
 import { UserMenuComponent } from '@shared/components/user-menu.component';
 import { AutofocusDirective } from '@shared/directives/auto-focus.directive';
 import { TruncateWithTooltipDirective } from '@shared/directives/truncate-with-tooltip.directive';
+import { PopoverContentResizeDirective } from '@shared/directives/popover-content-resize.directive';
 import { ContextMenuDirective } from '@shared/directives/context-menu.directive';
 import { ChipOverflowDirective } from '@shared/directives/chip-overflow.directive';
 import { NospacePipe } from '@shared/pipe/nospace.pipe';
@@ -66,6 +71,7 @@ import { TbAnchorComponent } from '@shared/components/tb-anchor.component';
 import { MillisecondsToTimeStringPipe } from '@shared/pipe/milliseconds-to-time-string.pipe';
 import { TimewindowComponent } from '@shared/components/time/timewindow.component';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { A11yModule } from '@angular/cdk/a11y';
 import { TimewindowPanelComponent } from '@shared/components/time/timewindow-panel.component';
 import { TimeintervalComponent } from '@shared/components/time/timeinterval.component';
 import { DatetimePeriodComponent } from '@shared/components/time/datetime-period.component';
@@ -159,6 +165,7 @@ import { EdgeEntityGroupListComponent } from '@shared/components/group/edge-enti
 import { OtaPackageAutocompleteComponent } from '@shared/components/ota-package/ota-package-autocomplete.component';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { CopyButtonComponent } from '@shared/components/button/copy-button.component';
+import { FilterButtonComponent } from '@shared/components/button/filter-button.component';
 import { TogglePasswordComponent } from '@shared/components/button/toggle-password.component';
 import { WidgetButtonToggleComponent } from '@shared/components/button/widget-button-toggle.component';
 import { HelpPopupComponent } from '@shared/components/help-popup.component';
@@ -168,6 +175,8 @@ import { TbComponentOutletDirective } from '@shared/components/directives/compon
 import { HelpMarkdownComponent } from '@shared/components/help-markdown.component';
 import { MarkedOptionsService } from '@shared/components/marked-options.service';
 import { TbPopoverService } from '@shared/components/popover.service';
+import { TourPopupComponent } from '@shared/components/tour/tour-popup.component';
+import { TourPopupService } from '@shared/components/tour/tour-popup.service';
 import { HELP_MARKDOWN_COMPONENT_TOKEN, SHARED_MODULE_TOKEN } from '@shared/components/tokens';
 import { TbMarkdownComponent } from '@shared/components/markdown.component';
 import { ProtobufContentComponent } from '@shared/components/protobuf-content.component';
@@ -320,6 +329,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     { provide: SHARED_MODULE_TOKEN, useValue: SharedModule },
     { provide: MatPaginatorIntl, useClass: CustomPaginatorIntl },
     TbPopoverService,
+    TourPopupService,
     ImportExportService,
     {
       provide: MAT_SELECT_CONFIG,
@@ -350,6 +360,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     CountryData
   ],
   declarations: [
+    TourPopupComponent,
     FooterComponent,
     LogoComponent,
     FooterFabButtonsComponent,
@@ -457,6 +468,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ChipOverflowDirective,
     PhotoSwipeGalleryDirective,
     AutocompleteAutoScrollRepositionDirective,
+    PopoverContentResizeDirective,
     NospacePipe,
     MillisecondsToTimeStringPipe,
     EnumToArrayPipe,
@@ -489,6 +501,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ShareEntityGroupComponent,
     OtaPackageAutocompleteComponent,
     CopyButtonComponent,
+    FilterButtonComponent,
     TogglePasswordComponent,
     WidgetButtonToggleComponent,
     ProtobufContentComponent,
@@ -592,6 +605,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     FormsModule,
     ReactiveFormsModule,
     OverlayModule,
+    A11yModule,
     ShareButtonDirective,
     HotkeyModule,
     ColorPickerModule,
@@ -614,6 +628,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     DynamicMatDialogModule
   ],
   exports: [
+    TourPopupComponent,
     FooterComponent,
     LogoComponent,
     FooterFabButtonsComponent,
@@ -727,6 +742,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     FormsModule,
     ReactiveFormsModule,
     OverlayModule,
+    A11yModule,
     HotkeyModule,
     ColorPickerModule,
     NgxHmCarouselComponent,
@@ -769,6 +785,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ChipOverflowDirective,
     PhotoSwipeGalleryDirective,
     AutocompleteAutoScrollRepositionDirective,
+    PopoverContentResizeDirective,
     NospacePipe,
     MillisecondsToTimeStringPipe,
     EnumToArrayPipe,
@@ -802,6 +819,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ShareEntityGroupComponent,
     OtaPackageAutocompleteComponent,
     CopyButtonComponent,
+    FilterButtonComponent,
     TogglePasswordComponent,
     WidgetButtonToggleComponent,
     ProtobufContentComponent,

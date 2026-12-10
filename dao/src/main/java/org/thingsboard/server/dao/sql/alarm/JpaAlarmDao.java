@@ -12,6 +12,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -145,6 +147,25 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
         return findByIdAsync(tenantId, key);
     }
 
+    private static final String SEVERITY_PROPERTY = "severity";
+
+    private static final String SEVERITY_RANK = "(case a.severity"
+            + Arrays.stream(AlarmSeverity.values())
+            .map(severity -> " when " + AlarmSeverity.class.getName() + "." + severity.name() + " then " + severity.ordinal())
+            .collect(Collectors.joining())
+            + " else " + AlarmSeverity.values().length + " end)";
+
+    private static Pageable toAlarmPageable(PageLink pageLink) {
+        Pageable pageable = DaoUtil.toPageable(pageLink);
+        if (pageable.getSort().getOrderFor(SEVERITY_PROPERTY) == null) {
+            return pageable;
+        }
+        List<Sort.Order> orders = pageable.getSort().stream()
+                .map(order -> SEVERITY_PROPERTY.equals(order.getProperty()) ? JpaSort.unsafe(order.getDirection(), SEVERITY_RANK).iterator().next() : order)
+                .toList();
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(orders));
+    }
+
     @Override
     public PageData<AlarmInfo> findAlarms(TenantId tenantId, AlarmQuery query) {
         log.trace("Try to find alarms by entity [{}], status [{}] and pageLink [{}]", query.getAffectedEntityId(), query.getStatus(), query.getPageLink());
@@ -164,7 +185,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                             asf.hasAckFilter() && asf.getAckFilter(),
                             DaoUtil.getId(query.getAssigneeId()),
                             query.getPageLink().getTextSearch(),
-                            DaoUtil.toPageable(query.getPageLink())
+                            toAlarmPageable(query.getPageLink())
                     )
             );
         } else {
@@ -179,7 +200,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                             asf.hasAckFilter() && asf.getAckFilter(),
                             DaoUtil.getId(query.getAssigneeId()),
                             query.getPageLink().getTextSearch(),
-                            DaoUtil.toPageable(query.getPageLink())
+                            toAlarmPageable(query.getPageLink())
                     )
             );
         }
@@ -201,7 +222,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                         asf.hasAckFilter() && asf.getAckFilter(),
                         DaoUtil.getId(query.getAssigneeId()),
                         query.getPageLink().getTextSearch(),
-                        DaoUtil.toPageable(query.getPageLink())
+                        toAlarmPageable(query.getPageLink())
                 )
         );
     }
@@ -230,7 +251,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                             asf.hasAckFilter() && asf.getAckFilter(),
                             DaoUtil.getId(query.getAssigneeId()),
                             query.getPageLink().getTextSearch(),
-                            DaoUtil.toPageable(query.getPageLink())
+                            toAlarmPageable(query.getPageLink())
                     )
             );
         } else {
@@ -247,7 +268,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                             asf.hasAckFilter() && asf.getAckFilter(),
                             DaoUtil.getId(query.getAssigneeId()),
                             query.getPageLink().getTextSearch(),
-                            DaoUtil.toPageable(query.getPageLink())
+                            toAlarmPageable(query.getPageLink())
                     )
             );
         }
@@ -273,7 +294,7 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
                         asf.hasAckFilter() && asf.getAckFilter(),
                         DaoUtil.getId(query.getAssigneeId()),
                         query.getPageLink().getTextSearch(),
-                        DaoUtil.toPageable(query.getPageLink())
+                        toAlarmPageable(query.getPageLink())
                 )
         );
     }
@@ -307,6 +328,11 @@ public class JpaAlarmDao extends JpaAbstractDao<AlarmEntity, Alarm> implements A
 
     public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
         return alarmQueryRepository.findAlarmDataByQueryForEntities(tenantId, mergedUserPermissions, query, orderedEntityIds);
+    }
+
+    @Override
+    public PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query) {
+        return alarmQueryRepository.findAlarmDataByQuery(tenantId, customerId, mergedUserPermissions, query);
     }
 
     @Override
