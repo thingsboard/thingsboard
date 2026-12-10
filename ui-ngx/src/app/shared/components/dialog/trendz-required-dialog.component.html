@@ -17,9 +17,6 @@
     <button mat-flat-button color="primary" (click)="requestAccess($event)">
       {{ 'subscription.request-access' | translate }}
     </button>
-    <button mat-button (click)="cancel()">
-      {{ 'action.cancel' | translate }}
-    </button>
   </div>
   @if (!isCustomerUser) {
     <div class="request-entity-limit-increase-sysadmin-prompt">
