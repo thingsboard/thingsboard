@@ -332,6 +332,18 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     this.router.navigateByUrl(link.pathname + link.search + link.hash);
   }
 
+  @HostListener('keydown', ['$event'])
+  pressLinkAction(event: KeyboardEvent): void {
+    if (event.key !== ' ' || event.defaultPrevented || event.repeat) {
+      return;
+    }
+    const link = (event.target as HTMLElement)?.closest<HTMLAnchorElement>('.agent a.k-link-act');
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  }
+
   isFolded(index: number, content: string): boolean {
     return !this.unfolded.has(index) && (content.split('\n').length > AiChatMessagesComponent.FOLD_LINES || content.length > AiChatMessagesComponent.FOLD_CHARS);
   }

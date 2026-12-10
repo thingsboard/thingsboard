@@ -1,11 +1,18 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { InjectionToken } from '@angular/core';
+import { aiIconElement } from '@home/components/ai/ai-references';
 
 /**
  * An action a reply can offer as a button: a link in the reply to `path?param=true` (for example
- * `/billing?cancelSubscription=true`) shows as a button that runs the action in place, or as plain text when the user
- * may not run it. Without the chat the same link still opens the page, which handles the parameter itself.
+ * `/billing?cancelSubscription=true`), alone in its paragraph, shows as a button that runs the action in place.
+ * Elsewhere, or when the user may not run it, the link stays a plain link to the page, which handles the parameter
+ * itself.
+ *
+ * `available()` must answer synchronously; it is checked when the reply renders and again on click.
+ *
+ * Register each action as its own multi provider:
+ * `{provide: AI_LINK_ACTIONS, multi: true, useFactory: (): AiLinkAction => ({path: '/billing', ...})}`
  */
 export interface AiLinkAction {
   path: string;
@@ -31,24 +38,19 @@ export function decorateLinkActions(root: HTMLElement, actions: readonly AiLinkA
   if (!actions.length) {
     return;
   }
-  root.querySelectorAll<HTMLAnchorElement>('a[href]:not(.tb-chiplink)').forEach(link => {
+  root.querySelectorAll<HTMLAnchorElement>('a[href]:not(.tb-chiplink):not(.' + ACTION_CLASS + ')').forEach(link => {
     const action = link.closest('pre, code') ? null : aiLinkActionOf(link, actions);
-    if (!action) {
-      return;
-    }
-    if (!action.available()) {
-      link.replaceWith(...Array.from(link.childNodes));
-      return;
-    }
-    if (link.classList.contains(ACTION_CLASS)) {
+    if (!action || !action.available() || !standsAlone(link)) {
       return;
     }
     link.classList.add(ACTION_CLASS);
     link.setAttribute('role', 'button');
-    const icon = document.createElement('span');
-    icon.className = 'mat-icon notranslate material-icons mat-ligature-font';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = action.icon;
-    link.prepend(icon);
+    link.prepend(aiIconElement(action.icon, 'k-link-act-ic'));
   });
+}
+
+function standsAlone(link: HTMLAnchorElement): boolean {
+  const paragraph = link.parentElement;
+  return paragraph?.tagName === 'P' && Array.from(paragraph.childNodes)
+    .every(node => node === link || (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()));
 }

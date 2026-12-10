@@ -488,7 +488,6 @@
       }
 
       p:has(> a.k-link-act) {
-        margin-top: 12px;
         margin-bottom: 16px;
       }
 
@@ -503,15 +502,12 @@
         border-radius: 16px;
         background: var(--tb-surface);
         font-weight: 500;
-        color: var(--ai-link);
         word-break: normal;
-        cursor: pointer;
         transition: background-color .15s, border-color .15s;
 
         &:hover {
           border-color: var(--ai-link);
           background: var(--ai-selected-wash);
-          color: var(--ai-link-strong);
         }
 
         &:focus-visible {
