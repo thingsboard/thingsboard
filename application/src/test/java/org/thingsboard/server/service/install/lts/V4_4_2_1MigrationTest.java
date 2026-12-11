@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -52,7 +54,7 @@ class V4_4_2_1MigrationTest {
 
     @BeforeEach
     void setUp() {
-        migration = new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsService, 1000);
+        migration = new V4_4_2_1Migration(jdbcTemplate, roleService, provider(userPermissionsService), 1000);
     }
 
     @Test
@@ -112,6 +114,26 @@ class V4_4_2_1MigrationTest {
         verify(roleService, never()).findRoleById(any(), any());
         verify(roleService, never()).saveRole(any(), any());
         verify(userPermissionsService, never()).onRoleUpdated(any());
+    }
+
+    @Test
+    void savesRolesWithoutUserPermissionsServiceInInstallMode() throws Exception {
+        V4_4_2_1Migration installMode = new V4_4_2_1Migration(jdbcTemplate, roleService, provider(null), 1000);
+        givenRoles(role("Install mode", "{\"DEVICE\":[\"WRITE\"]}"));
+        when(roleService.saveRole(eq(TENANT_ID), any(Role.class))).thenReturn(role("saved", "{}"));
+
+        installMode.applyAfterCommit();
+
+        verify(roleService).saveRole(eq(TENANT_ID), any(Role.class));
+        verify(userPermissionsService, never()).onRoleUpdated(any());
+    }
+
+    private static ObjectProvider<UserPermissionsService> provider(UserPermissionsService service) {
+        StaticListableBeanFactory beanFactory = new StaticListableBeanFactory();
+        if (service != null) {
+            beanFactory.addBean("userPermissionsService", service);
+        }
+        return beanFactory.getBeanProvider(UserPermissionsService.class);
     }
 
     private List<Role> givenRoles(Role... roles) {

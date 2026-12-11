@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.thingsboard.common.util.JacksonUtil;
@@ -77,6 +78,8 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     private RoleService roleService;
     @Autowired
     private UserPermissionsService userPermissionsService;
+    @Autowired
+    private ObjectProvider<UserPermissionsService> userPermissionsServiceProvider;
     @Autowired
     private WidgetsBundleService widgetsBundleService;
     @Autowired
@@ -615,7 +618,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         UUID alreadyExcludesRuleEngineCall = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}");
         UUID excludesAllOnDevice = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"ALL\",\"WRITE\"]}");
         // A batch of one, so the keyset walk crosses several windows; a separate instance, so the shared bean is untouched
-        V4_4_2_1Migration migration = new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsService, 1);
+        V4_4_2_1Migration migration = new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1);
         try {
             migration.applyAfterCommit();
 
@@ -667,7 +670,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
             // Computed and cached before the migration: the user holds the gained operation
             assertTrue(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));
 
-            new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsService, 1000).applyAfterCommit();
+            new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1000).applyAfterCommit();
 
             // Read again: the cached entry was evicted, so the new excluded permissions apply
             assertFalse(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));

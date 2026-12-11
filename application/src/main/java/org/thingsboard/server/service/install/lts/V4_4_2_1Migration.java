@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -83,16 +84,17 @@ public class V4_4_2_1Migration implements Migration {
 
     private final JdbcTemplate jdbcTemplate;
     private final RoleService roleService;
-    private final UserPermissionsService userPermissionsService;
+    // Absent in install mode (ThingsboardInstallApplication doesn't scan it); the offline upgrade clears all caches anyway
+    private final ObjectProvider<UserPermissionsService> userPermissionsService;
     private final int batchSize;
 
     @Autowired
-    public V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, UserPermissionsService userPermissionsService) {
+    public V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService) {
         this(jdbcTemplate, roleService, userPermissionsService, BATCH_SIZE);
     }
 
     // Tests use a smaller batch to walk several keyset windows
-    V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, UserPermissionsService userPermissionsService, int batchSize) {
+    V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService, int batchSize) {
         this.jdbcTemplate = jdbcTemplate;
         this.roleService = roleService;
         this.userPermissionsService = userPermissionsService;
@@ -166,7 +168,11 @@ public class V4_4_2_1Migration implements Migration {
         Role savedRole = roleService.saveRole(ref.tenantId(), role);
         // saveRole does not evict the merged permissions cached per user; without this the users of the role keep
         // the RULE_ENGINE_CALL they gained until their cache entries expire
-        userPermissionsService.onRoleUpdated(savedRole);
+        // Only on a running node (no-downtime patch); the offline upgrade flushes every cache (CacheCleanupService)
+        UserPermissionsService permissions = userPermissionsService.getIfAvailable();
+        if (permissions != null) {
+            permissions.onRoleUpdated(savedRole);
+        }
         return true;
     }
 
