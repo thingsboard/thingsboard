@@ -336,27 +336,60 @@ export const withCurrentMenuIds = (config: CustomMenuConfig): CustomMenuConfig =
   return {...config, items: migrate(config.items)};
 };
 
-const mergeFromDefaultMenu = (items: MenuItem[], defaultItems: MenuItem[]): MenuItem[] => {
-  const menuItems: MenuItem[] = [];
-  const defaultItemsMap = new Map<string, MenuItem>(defaultItems.map(item => [item.id, item]));
+const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
   for (const item of items) {
-    if (item.type !== MenuItemType.CUSTOM) {
-      if (defaultItemsMap.has(item.id)) {
+    fn(item);
+    if (item.pages?.length) {
+      forEachMenuItem(item.pages, fn);
+    }
+  }
+};
+
+export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
+  const kept = new Map<string, MenuItem>();
+  forEachMenuItem(items, item => {
+    if (isDefaultMenuItem(item)) {
+      const current = kept.get(item.id);
+      if (!current || (!current.visible && item.visible)) {
+        kept.set(item.id, item);
+      }
+    }
+  });
+  const filter = (list: MenuItem[]): MenuItem[] => list
+    .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
+    .map(item => item.pages ? {...item, pages: filter(item.pages)} : item);
+  return filter(items);
+};
+
+const withoutPresentItems = (item: MenuItem, presentIds: Set<string>): MenuItem => {
+  if (item.pages) {
+    item.pages = item.pages.filter(page => !presentIds.has(page.id)).map(page => withoutPresentItems(page, presentIds));
+  }
+  return item;
+};
+
+const mergeFromDefaultMenu = (items: MenuItem[], defaultItems: MenuItem[], presentIds: Set<string>,
+                              defaultItemsById: Map<string, MenuItem>): MenuItem[] => {
+  const menuItems: MenuItem[] = [];
+  const defaultItemsMap = new Map<string, MenuItem>((defaultItems || []).map(item => [item.id, item]));
+  for (const item of items) {
+    if (item.type !== MenuItemType.CUSTOM && isNotEmptyStr(item.id)) {
+      if (defaultItemsMap.has(item.id) || menuSectionMap.has(item.id)) {
         if (item.pages) {
-          item.pages = mergeFromDefaultMenu(item.pages, defaultItemsMap.get(item.id).pages);
+          item.pages = mergeFromDefaultMenu(item.pages, defaultItemsById.get(item.id)?.pages, presentIds, defaultItemsById);
         }
         menuItems.push(item);
         defaultItemsMap.delete(item.id);
-      } else if (menuSectionMap.has(item.id)) {
-        menuItems.push(item);
       }
     } else {
       menuItems.push(item);
     }
   }
   for (const item of defaultItemsMap.values()) {
-    item.visible = false;
-    menuItems.push(item);
+    if (!presentIds.has(item.id)) {
+      item.visible = false;
+      menuItems.push(withoutPresentItems(item, presentIds));
+    }
   }
   return menuItems;
 };
@@ -375,7 +408,12 @@ export const afterLoadCustomMenuConfig = (config: CustomMenuConfig, scope: CMSco
     return defaultMenuConfig;
   } else {
     config = withCurrentMenuIds(config);
-    config.items = afterLoadMenuItems(mergeFromDefaultMenu(config.items, defaultMenuConfig.items));
+    const items = dedupeMenuItems(config.items);
+    const presentIds = new Set<string>();
+    forEachMenuItem(items, item => isNotEmptyStr(item.id) && presentIds.add(item.id));
+    const defaultItemsById = new Map<string, MenuItem>();
+    forEachMenuItem(defaultMenuConfig.items, item => defaultItemsById.set(item.id, item));
+    config.items = afterLoadMenuItems(mergeFromDefaultMenu(items, defaultMenuConfig.items, presentIds, defaultItemsById));
     return config;
   }
 };
