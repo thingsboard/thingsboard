@@ -183,9 +183,9 @@ public class BaseConverterService extends AbstractEntityService implements Conve
     }
 
     @Override
-    public Map<IntegrationType, Set<ConverterType>> getExistingConverterTypes(TenantId tenantId) {
-        log.trace("Executing getExistingConverterTypes, tenantId [{}]", tenantId);
-        return converterDao.findExistingConverterTypes(tenantId.getId());
+    public Map<IntegrationType, Set<ConverterType>> getExistingConverterTypes(TenantId tenantId, boolean isEdgeTemplate) {
+        log.trace("Executing getExistingConverterTypes, tenantId [{}], isEdgeTemplate [{}]", tenantId, isEdgeTemplate);
+        return converterDao.findExistingConverterTypes(tenantId.getId(), isEdgeTemplate);
     }
 
     @Override

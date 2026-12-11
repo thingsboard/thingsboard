@@ -30,8 +30,9 @@ export class IntegrationService {
     return this.getIntegrationsByEdgeTemplate(pageLink, false, config);
   }
 
-  public getIntegrationsConvertersInfo(config?: RequestConfig): Observable<IntegrationsConvertersInfo> {
-    return this.http.get<IntegrationsConvertersInfo>(`/api/integrations/converters/info`, defaultHttpOptionsFromConfig(config));
+  public getIntegrationsConvertersInfo(isEdgeTemplate: boolean, config?: RequestConfig): Observable<IntegrationsConvertersInfo> {
+    return this.http.get<IntegrationsConvertersInfo>(`/api/integrations/converters/info?isEdgeTemplate=${isEdgeTemplate}`,
+      defaultHttpOptionsFromConfig(config));
   }
 
   public getIntegrationsConvertersInfoCached(config?: RequestConfig): Observable<IntegrationsConvertersInfo> {
