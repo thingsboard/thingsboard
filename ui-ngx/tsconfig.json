@@ -58,6 +58,10 @@
       ],
       "jstree": [
         "node_modules/jstree/dist/jstree.min.js"
+      ],
+      "leaflet.markercluster": [
+        "src/typings/leaflet-markercluster",
+        "node_modules/leaflet.markercluster/src/index.js"
       ]
     },
     "lib": [

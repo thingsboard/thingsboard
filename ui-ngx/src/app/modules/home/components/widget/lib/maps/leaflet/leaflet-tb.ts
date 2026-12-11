@@ -7,14 +7,17 @@ import 'leaflet-providers';
 import { GestureHandling } from 'leaflet-gesture-handling';
 import { LngLat, Map as MapLibreGLMap, setWorkerUrl } from 'maplibre-gl';
 import '@geoman-io/leaflet-geoman-free';
-import 'leaflet.markercluster';
+import { MarkerCluster, MarkerClusterGroup } from 'leaflet.markercluster';
 import { MatIconRegistry } from '@angular/material/icon';
 import { isSvgIcon, splitIconName } from '@shared/models/icon.models';
 import { catchError, take } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { WEBGL_ERROR_EVENT } from '@shared/models/widget/maps/map.models';
 
-L.MarkerCluster = L.MarkerCluster.mergeOptions({ pmIgnore: true });
+MarkerCluster.mergeOptions({ pmIgnore: true });
+L.MarkerCluster = MarkerCluster;
+L.MarkerClusterGroup = MarkerClusterGroup;
+L.markerClusterGroup = (options?: L.MarkerClusterGroupOptions) => new MarkerClusterGroup(options);
 
 const gestureProto = GestureHandling.prototype as any;
 const originalHandleScroll = gestureProto._handleScroll;

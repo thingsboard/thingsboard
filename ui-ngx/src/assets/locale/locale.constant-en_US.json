@@ -17238,7 +17238,8 @@
                         "chunked-load": "Use chunks for adding markers so that the page does not freeze",
                         "lazy-load": "Use lazy load for adding markers",
                         "use-cluster-marker-color-function": "Use cluster markers color function",
-                        "marker-color-function": "Marker color function"
+                        "marker-color-function": "Marker color function",
+                        "cluster-label": "{ count, plural, =1 {1 marker} other {# markers} }"
                     },
                     "edit": "Edit marker",
                     "remove-marker-for": "Remove marker for '{{entityName}}'",
