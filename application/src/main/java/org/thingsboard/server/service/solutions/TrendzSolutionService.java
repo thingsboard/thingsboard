@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.solutions;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +16,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
+import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -41,6 +44,7 @@ public class TrendzSolutionService {
     private static final String MIN_TRENDZ_VERSION = "1.16.2";
     private static final Pattern VERSION_PATTERN = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){0,3}");
     private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
+    private static final String REQUIRES_TRENDZ_FIELD = "requiresTrendz";
     static final String TRENDZ_NOT_REACHABLE_MESSAGE =
             "Trendz Analytics is not reachable right now. Ask your System Administrator to check the Trendz connection, then try again.";
     static final String TRENDZ_NOT_SYNCED_MESSAGE =
@@ -49,12 +53,17 @@ public class TrendzSolutionService {
             "Trendz Analytics couldn't complete the installation, so nothing was installed. Try again; if it keeps failing, ask your System Administrator.";
 
     private final TrendzClient trendzClient;
+    private final SubscriptionService subscriptionService;
 
     @Getter
     @Value("${trendz.release_notes_url:}")
     private String releaseNotesUrl;
 
     public void validateTrendz(Path solutionDir, User user) {
+        if (!requiresTrendz(solutionDir)) {
+            return;
+        }
+        subscriptionService.checkTrendzAllowed(user.getTenantId());
         String requiredVersion = findRequiredVersion(solutionDir);
         TrendzAccess access = trendzClient.checkTrendzAccess(user);
         if (access == TrendzAccess.NOT_SYNCED) {
@@ -77,7 +86,7 @@ public class TrendzSolutionService {
         return "This solution template needs Trendz Analytics " + requiredVersion + " or newer. Ask your System Administrator to upgrade Trendz.";
     }
 
-    public boolean hasTemplate(Path solutionDir) {
+    private boolean hasTemplate(Path solutionDir) {
         return Files.exists(solutionDir.resolve(TEMPLATE_FILE));
     }
 
@@ -130,23 +139,29 @@ public class TrendzSolutionService {
         }
     }
 
+    boolean requiresTrendz(Path solutionDir) {
+        return hasTemplate(solutionDir) || readSolutionFile(solutionDir).path(REQUIRES_TRENDZ_FIELD).asBoolean(false);
+    }
+
     private String findRequiredVersion(Path solutionDir) {
-        Path solutionFile = solutionDir.resolve(SOLUTION_FILE);
-        if (!Files.exists(solutionFile)) {
-            return MIN_TRENDZ_VERSION;
-        }
-        String templateVersion = JacksonUtil.toJsonNode(solutionFile).path(MIN_TRENDZ_VERSION_FIELD).asText(null);
+        String templateVersion = readSolutionFile(solutionDir).path(MIN_TRENDZ_VERSION_FIELD).asText(null);
         if (templateVersion == null) {
             return MIN_TRENDZ_VERSION;
         }
         if (!isValidVersion(templateVersion)) {
-            log.warn("Ignoring invalid {} in {}", MIN_TRENDZ_VERSION_FIELD, solutionFile);
+            log.warn("Ignoring invalid {} in {}", MIN_TRENDZ_VERSION_FIELD, solutionDir.resolve(SOLUTION_FILE));
             return MIN_TRENDZ_VERSION;
         }
         if (TbVersionUtils.compare(templateVersion, MIN_TRENDZ_VERSION) < 0) {
             return MIN_TRENDZ_VERSION;
         }
         return templateVersion;
+    }
+
+    private static JsonNode readSolutionFile(Path solutionDir) {
+        Path solutionFile = solutionDir.resolve(SOLUTION_FILE);
+        JsonNode solution = Files.exists(solutionFile) ? JacksonUtil.toJsonNode(solutionFile) : null;
+        return solution != null ? solution : MissingNode.getInstance();
     }
 
     public static boolean isValidVersion(String version) {

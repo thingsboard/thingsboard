@@ -73,10 +73,7 @@ import org.thingsboard.server.common.data.rule.RuleChainType;
 import org.thingsboard.server.common.data.scheduler.SchedulerEvent;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
-import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
-import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
-import org.thingsboard.server.dao.alarm.AlarmService;
 import org.thingsboard.server.dao.asset.AssetProfileService;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.attributes.AttributesService;
@@ -340,7 +337,7 @@ public class DefaultSolutionService implements SolutionService {
             // and entity limits still fail only after deleteSolution has removed the installed version. Entity limits
             // need a count check before the delete or a rollback to the old version.
             //TODO: extract the ZIP and query Trendz once per upgrade; installSolution repeats both.
-            validateTrendz(user, tenantId, tempDir);
+            trendzSolutionService.validateTrendz(tempDir, user);
         } finally {
             deleteDirectory(tempDir);
         }
@@ -350,7 +347,7 @@ public class DefaultSolutionService implements SolutionService {
 
     SolutionValidationResult validateSolution(User user, TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
-        validateTrendz(user, tenantId, tempDir);
+        trendzSolutionService.validateTrendz(tempDir, user);
 
         //TODO: validate entity counts before install.
         //TODO: pre-validate what still only fails at provision time: customer users (unique by email),
@@ -2076,25 +2073,6 @@ public class DefaultSolutionService implements SolutionService {
             }
         }
         return null;
-    }
-
-    private void validateTrendz(User user, TenantId tenantId, Path tempDir) {
-        if (!loadRequiresTrendz(tempDir) && !trendzSolutionService.hasTemplate(tempDir)) {
-            return;
-        }
-        if (!subscriptionService.trendzEnabled(tenantId)) {
-            throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
-        }
-        trendzSolutionService.validateTrendz(tempDir, user);
-    }
-
-    private boolean loadRequiresTrendz(Path tempDir) {
-        Path solutionJson = tempDir.resolve("solution.json");
-        if (Files.exists(solutionJson)) {
-            JsonNode node = JacksonUtil.toJsonNode(solutionJson);
-            return node != null && node.path("requiresTrendz").asBoolean(false);
-        }
-        return false;
     }
 
     private long loadInstallTimeoutMs(Path tempDir) {

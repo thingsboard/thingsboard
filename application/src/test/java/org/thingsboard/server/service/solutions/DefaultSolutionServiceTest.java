@@ -33,9 +33,6 @@ import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemD
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainType;
-import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
-import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
-import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.dao.asset.AssetProfileService;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.customer.CustomerService;
@@ -379,34 +376,11 @@ class DefaultSolutionServiceTest {
     }
 
     @Test
-    void testValidateSolutionRefusesASolutionRequiringTrendzWhenTrendzIsNotAvailable() throws IOException {
+    void testValidateSolutionRefusesWhenTrendzSolutionServiceRefuses() throws IOException {
         writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
-        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
         doThrow(TRENDZ_PROBLEM).when(trendzSolutionService).validateTrendz(eq(tempDir), any());
 
         assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir)).isSameAs(TRENDZ_PROBLEM);
-    }
-
-    @Test
-    void testValidateSolutionRefusesASolutionWithTrendzTemplateWhenTrendzIsNotAvailable() throws IOException {
-        writeFile("solution.json", "{\"title\": \"Smart Office\"}");
-        when(trendzSolutionService.hasTemplate(tempDir)).thenReturn(true);
-        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
-        doThrow(TRENDZ_PROBLEM).when(trendzSolutionService).validateTrendz(eq(tempDir), any());
-
-        assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir)).isSameAs(TRENDZ_PROBLEM);
-    }
-
-    @Test
-    void testValidateSolutionRequiringTrendzFailsWithSubscriptionViolationWhenThePlanHasNoTrendz() throws IOException {
-        writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
-        when(subscriptionService.trendzEnabled(tenantId)).thenReturn(false);
-
-        assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir))
-                .isInstanceOfSatisfying(SubscriptionException.class, e -> {
-                    assertThat(e.getErrorCode()).isEqualTo(SubscriptionErrorCode.FEATURE_DISABLED);
-                    assertThat(e.getEntry()).isEqualTo(SubscriptionEntry.TRENDZ);
-                });
     }
 
     @Test

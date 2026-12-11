@@ -18,8 +18,12 @@ import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
+import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
@@ -56,6 +60,8 @@ class TrendzSolutionServiceTest {
 
     @Mock
     private TrendzClient trendzClient;
+    @Mock
+    private SubscriptionService subscriptionService;
 
     @InjectMocks
     private TrendzSolutionService service;
@@ -153,6 +159,7 @@ class TrendzSolutionServiceTest {
             "1.17.0,  latest, "
     })
     void testValidateTrendzComparesTheTrendzVersion(String version, String templateMinVersion, String requiredVersion) throws IOException {
+        writeTemplate();
         if (templateMinVersion != null) {
             Files.writeString(tempDir.resolve("solution.json"), "{\"minTrendzVersion\": \"" + templateMinVersion + "\"}");
         }
@@ -167,7 +174,8 @@ class TrendzSolutionServiceTest {
     }
 
     @Test
-    void testValidateTrendzReportsATrendzThatIsNotSynced() {
+    void testValidateTrendzReportsATrendzThatIsNotSynced() throws IOException {
+        writeTemplate();
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.NOT_SYNCED);
 
         assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.TRENDZ_NOT_SYNCED_MESSAGE, "1.16.2");
@@ -175,7 +183,8 @@ class TrendzSolutionServiceTest {
     }
 
     @Test
-    void testValidateTrendzReportsAnUnreachableTrendz() {
+    void testValidateTrendzReportsAnUnreachableTrendz() throws IOException {
+        writeTemplate();
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.empty());
 
@@ -183,7 +192,8 @@ class TrendzSolutionServiceTest {
     }
 
     @Test
-    void testValidateTrendzReportsATrendzThatAnswersItsVersionButFailsAuthenticatedRequests() {
+    void testValidateTrendzReportsATrendzThatAnswersItsVersionButFailsAuthenticatedRequests() throws IOException {
+        writeTemplate();
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.17.0"));
 
@@ -191,11 +201,40 @@ class TrendzSolutionServiceTest {
     }
 
     @Test
-    void testValidateTrendzReportsAnOutdatedTrendzBeforeAFailedAuthenticatedRequest() {
+    void testValidateTrendzReportsAnOutdatedTrendzBeforeAFailedAuthenticatedRequest() throws IOException {
+        writeTemplate();
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.16.1"));
 
         assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage("1.16.2"), "1.16.2");
+    }
+
+    @Test
+    void testValidateTrendzSkipsASolutionWithoutTrendz() throws IOException {
+        Files.writeString(tempDir.resolve("solution.json"), "{\"title\": \"Smart Office\"}");
+
+        assertThatCode(() -> service.validateTrendz(tempDir, user)).doesNotThrowAnyException();
+        verifyNoInteractions(subscriptionService, trendzClient);
+    }
+
+    @Test
+    void testValidateTrendzChecksASolutionFlaggedAsRequiringTrendz() throws IOException {
+        Files.writeString(tempDir.resolve("solution.json"), "{\"requiresTrendz\": true}");
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.NOT_SYNCED);
+
+        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.TRENDZ_NOT_SYNCED_MESSAGE, "1.16.2");
+        verify(subscriptionService).checkTrendzAllowed(tenantId);
+    }
+
+    @Test
+    void testValidateTrendzRefusesWhenThePlanHasNoTrendz() throws IOException {
+        writeTemplate();
+        SubscriptionException planRefusal = new SubscriptionException("Trendz feature is disabled!",
+                SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+        doThrow(planRefusal).when(subscriptionService).checkTrendzAllowed(tenantId);
+
+        assertThatThrownBy(() -> service.validateTrendz(tempDir, user)).isSameAs(planRefusal);
+        verifyNoInteractions(trendzClient);
     }
 
     private void assertTrendzProblem(TrendzUnavailableReason reason, String message, String requiredVersion) {

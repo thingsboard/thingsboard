@@ -12,6 +12,7 @@ import org.thingsboard.license.shared.SubscriptionData;
 import org.thingsboard.license.shared.exception.LicenseErrorCode;
 import org.thingsboard.license.shared.exception.LicenseException;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
 import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.subscription.SubscriptionInfo;
@@ -72,6 +73,12 @@ public class BasicSubscriptionServiceTest {
         assertThat(subscriptionService.whiteLabelingEnabled(TenantId.SYS_TENANT_ID)).isFalse();
         assertThat(subscriptionService.edgeEnabled(TenantId.SYS_TENANT_ID)).isFalse();
         assertThat(subscriptionService.trendzEnabled(TenantId.SYS_TENANT_ID)).isFalse();
+        assertThatExceptionOfType(SubscriptionException.class)
+                .isThrownBy(() -> subscriptionService.checkTrendzAllowed(TenantId.SYS_TENANT_ID))
+                .satisfies(e -> {
+                    assertThat(e.getErrorCode()).isEqualTo(SubscriptionErrorCode.FEATURE_DISABLED);
+                    assertThat(e.getEntry()).isEqualTo(SubscriptionEntry.TRENDZ);
+                });
         // An instance with no licence client cannot know it is licensed for production, and answers the
         // conservative way round rather than dropping the non-production notice.
         assertThat(subscriptionService.isDevelopment(TenantId.SYS_TENANT_ID)).isTrue();
