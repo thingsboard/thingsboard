@@ -119,7 +119,7 @@
       "path": "application/src/test/java/org/thingsboard/server/service/install/update/DefaultDataUpdateServiceTest.java",
       "header": "busl",
       "reason": "CE deleted its DefaultDataUpdateServiceTest (version 3.3.0 device profile conversion tests) in ba440ba7c1f. PE recreated a test at the same path in cdae38adc6b with entirely new content covering the CE-to-PE upgrade chain; nothing of the CE file (last CE version 40527f3da02^1, blob abfab844917) remains beyond the class name.",
-      "contentHash": "sha256:29cb5b743744501fc34c8251e6cde379817ae7e7acb43f6e2a53df5f2dcbc96a"
+      "contentHash": "sha256:b778c3880f1880a8d069ba8e31e65159a22e37e2dd8ea98a6ea0120e6a1f7f34"
     },
     {
       "path": "application/src/test/java/org/thingsboard/server/service/integration/rpc/IntegrationRpcSslTest.java",
@@ -1163,7 +1163,7 @@
       "path": "msa/web-report/pom.xml",
       "header": "busl",
       "reason": "Build descriptor of the PE-only web-report module; CE has no web-report module. The only CE version is an empty file (blob e69de29bb2d) added by stray commit 2b1c5d92f3a, pushed to fix/maven-node-lts-4.3 after #16417 merged and carried into lts-4.4 via #16419; it never reached CE lts-4.3 and is not the origin of this file.",
-      "contentHash": "sha256:620ece3810c834e5823c845cd98b56c67bf1c6bb39bd8e0c67c075bc0c7b1b53"
+      "contentHash": "sha256:fe344c56de7fa974367ffae9c23e9b69b59b07c526335dd85dc0d85a6760ef5d"
     },
     {
       "path": "report/src/main/conf/logback.xml",

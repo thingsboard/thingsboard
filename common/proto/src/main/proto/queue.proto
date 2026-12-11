@@ -552,6 +552,7 @@ message GatewayDisconnectDeviceMsg {
 enum TransportApiRequestErrorCode {
   UNKNOWN_TRANSPORT_API_ERROR = 0;
   ENTITY_LIMIT = 1;
+  GATEWAY_DEVICE_ACCESS_DENIED = 2;
 }
 
 message GetEntityProfileRequestMsg {

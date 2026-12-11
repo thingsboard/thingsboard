@@ -4,10 +4,12 @@
 package org.thingsboard.server.service.transport;
 
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.thingsboard.common.util.JacksonUtil;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -16,15 +18,25 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.thingsboard.server.cache.ota.OtaPackageDataCache;
 import org.thingsboard.server.cluster.TbClusterService;
+import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.DeviceProfileProvisionType;
+import org.thingsboard.server.common.data.device.data.DefaultDeviceConfiguration;
+import org.thingsboard.server.common.data.device.data.DefaultDeviceTransportConfiguration;
+import org.thingsboard.server.common.data.device.data.DeviceData;
 import org.thingsboard.server.common.data.device.profile.DeviceProfileData;
 import org.thingsboard.server.common.data.device.profile.X509CertificateChainProvisionConfiguration;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceId;
+import org.thingsboard.server.common.data.id.DeviceProfileId;
+import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.relation.EntityRelation;
+import org.thingsboard.server.common.data.relation.RelationTypeGroup;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.security.DeviceCredentialsType;
 import org.thingsboard.server.common.msg.EncryptionUtil;
+import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.dao.customer.CustomerService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
 import org.thingsboard.server.dao.device.DeviceProfileService;
@@ -39,22 +51,29 @@ import org.thingsboard.server.dao.relation.RelationService;
 import org.thingsboard.server.dao.resource.ResourceService;
 import org.thingsboard.server.dao.tenant.TbTenantProfileCache;
 import org.thingsboard.server.gen.transport.TransportProtos;
+import org.thingsboard.server.queue.common.TbProtoQueueMsg;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
 import org.thingsboard.server.service.executors.DbCallbackExecutorService;
 import org.thingsboard.server.service.profile.TbDeviceProfileCache;
+import org.thingsboard.server.service.security.permission.OwnersCacheService;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.willReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -81,11 +100,13 @@ public class DefaultTransportApiServiceTest {
                                                                      OtaPackageDataCache otaPackageDataCache,
                                                                      QueueService queueService,
                                                                      EntityGroupService entityGroupService,
-                                                                     CustomerService customerService) {
+                                                                     CustomerService customerService,
+                                                                     OwnersCacheService ownersCacheService,
+                                                                     LastConnectedGatewayFallback lastConnectedGatewayFallback) {
             return new DefaultTransportApiService(deviceProfileCache, tenantProfileCache, apiUsageStateService,
                     deviceService, deviceProfileService, relationService, deviceCredentialsService, tbClusterService,
                     deviceProvisionService, resourceService, otaPackageService, otaPackageDataCache, queueService,
-                    entityGroupService, customerService);
+                    entityGroupService, customerService, ownersCacheService, lastConnectedGatewayFallback);
         }
     }
 
@@ -121,8 +142,14 @@ public class DefaultTransportApiServiceTest {
     protected EntityGroupService groupService;
     @MockitoBean
     protected CustomerService customerService;
+    @MockitoBean
+    protected OwnersCacheService ownersCacheService;
+    @MockitoBean
+    protected LastConnectedGatewayFallback lastConnectedGatewayFallback;
     @MockitoSpyBean
     DefaultTransportApiService service;
+
+    private static final TenantId TENANT_ID = TenantId.fromUUID(UUID.randomUUID());
 
     private String certificateChain;
     private String[] chain;
@@ -177,6 +204,187 @@ public class DefaultTransportApiServiceTest {
         verify(service, times(1)).getDeviceInfo(any());
         verify(deviceCredentialsService, times(1)).findDeviceCredentialsByCredentialsId(any());
         verify(deviceProvisionService, times(1)).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void customerGatewayConnectsDeviceOfSameCustomer() throws Exception {
+        CustomerId customerId = new CustomerId(UUID.randomUUID());
+        Device gateway = createGateway(customerId);
+        Device device = createSubDevice(customerId, null);
+        device.setAdditionalInfo(null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(customerId, TENANT_ID));
+
+        TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response = connectDevice(gateway, device);
+
+        assertThat(response.hasDeviceInfo()).isTrue();
+        assertThat(device.getAdditionalInfo().get(DataConstants.LAST_CONNECTED_GATEWAY).asText()).isEqualTo(gateway.getId().toString());
+        verify(deviceService).saveDevice(device);
+    }
+
+    @Test
+    public void customerGatewayIsDeniedDeviceOfAnotherCustomer() throws Exception {
+        CustomerId otherCustomerId = new CustomerId(UUID.randomUUID());
+        Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
+        Device device = createSubDevice(otherCustomerId, gateway.getId());
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(otherCustomerId, TENANT_ID));
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
+    public void customerGatewayIsDeniedTenantDevice() throws Exception {
+        Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
+        Device device = createSubDevice(null, null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(TENANT_ID));
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
+    public void parentCustomerGatewayConnectsDeviceOfSubCustomer() throws Exception {
+        CustomerId parentCustomerId = new CustomerId(UUID.randomUUID());
+        CustomerId subCustomerId = new CustomerId(UUID.randomUUID());
+        Device gateway = createGateway(parentCustomerId);
+        Device device = createSubDevice(subCustomerId, null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(subCustomerId, parentCustomerId, TENANT_ID));
+
+        assertThat(connectDevice(gateway, device).hasDeviceInfo()).isTrue();
+    }
+
+    @Test
+    public void subCustomerGatewayIsDeniedDeviceOfParentCustomer() throws Exception {
+        CustomerId parentCustomerId = new CustomerId(UUID.randomUUID());
+        CustomerId subCustomerId = new CustomerId(UUID.randomUUID());
+        Device gateway = createGateway(subCustomerId);
+        Device device = createSubDevice(parentCustomerId, null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(parentCustomerId, TENANT_ID));
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
+    public void tenantGatewayIsDeniedDeviceItConnectedBeforeOnceMigrationIsDone() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        when(lastConnectedGatewayFallback.isEnabled()).thenReturn(false);
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
+    public void tenantGatewayConnectsDeviceItConnectedBefore() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        when(lastConnectedGatewayFallback.isEnabled()).thenReturn(true);
+
+        TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response = connectDevice(gateway, device);
+
+        assertThat(response.hasDeviceInfo()).isTrue();
+        verify(relationService, never()).checkRelation(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void tenantGatewayIsDeniedDeviceConnectedByAnotherGateway() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(null, new DeviceId(UUID.randomUUID()));
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
+    public void gatewayConnectsDeviceWithCreatedRelation() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), null);
+        when(relationService.checkRelation(TENANT_ID, gateway.getId(), device.getId(), "Created", RelationTypeGroup.COMMON)).thenReturn(true);
+
+        TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response = connectDevice(gateway, device);
+
+        assertThat(response.hasDeviceInfo()).isTrue();
+        verify(deviceService).saveDevice(device);
+    }
+
+    @Test
+    public void gatewayConnectsItself() throws Exception {
+        Device gateway = createGateway(null);
+
+        assertThat(connectDevice(gateway, gateway).hasDeviceInfo()).isTrue();
+    }
+
+    @Test
+    public void unknownGatewayIsDenied() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(null, gateway.getId());
+        when(deviceService.findDeviceByTenantIdAndName(TENANT_ID, device.getName())).thenReturn(device);
+
+        assertAccessDenied(requestDevice(gateway.getId(), device.getName()));
+    }
+
+    @Test
+    public void gatewayCreatesNewDeviceWithCreatedRelation() throws Exception {
+        CustomerId customerId = new CustomerId(UUID.randomUUID());
+        Device gateway = createGateway(customerId);
+        when(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, gateway.getId())).thenReturn(gateway);
+        DeviceProfile deviceProfile = new DeviceProfile();
+        deviceProfile.setId(new DeviceProfileId(UUID.randomUUID()));
+        when(deviceProfileCache.findOrCreateDeviceProfile(TENANT_ID, "default")).thenReturn(deviceProfile);
+        Device created = createSubDevice(customerId, gateway.getId());
+        when(deviceService.saveDevice(any(Device.class))).thenReturn(created);
+
+        TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response = requestDevice(gateway.getId(), created.getName());
+
+        assertThat(response.hasDeviceInfo()).isTrue();
+        verify(relationService).saveRelation(TENANT_ID, new EntityRelation(gateway.getId(), created.getId(), "Created"));
+    }
+
+    private void assertAccessDenied(TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response) {
+        assertThat(response.hasDeviceInfo()).isFalse();
+        assertThat(response.getError()).isEqualTo(TransportProtos.TransportApiRequestErrorCode.GATEWAY_DEVICE_ACCESS_DENIED);
+        verify(deviceService, never()).saveDevice(any(Device.class));
+        verify(relationService, never()).saveRelation(any(), any());
+        verify(tbClusterService, never()).pushMsgToRuleEngine(any(TenantId.class), any(), any(TbMsg.class), any());
+    }
+
+    private TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg connectDevice(Device gateway, Device device) throws Exception {
+        when(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, gateway.getId())).thenReturn(gateway);
+        when(deviceService.findDeviceByTenantIdAndName(TENANT_ID, device.getName())).thenReturn(device);
+        return requestDevice(gateway.getId(), device.getName());
+    }
+
+    private TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg requestDevice(DeviceId gatewayId, String deviceName) throws Exception {
+        TransportProtos.TransportApiRequestMsg request = TransportProtos.TransportApiRequestMsg.newBuilder()
+                .setGetOrCreateDeviceRequestMsg(TransportProtos.GetOrCreateDeviceFromGatewayRequestMsg.newBuilder()
+                        .setGatewayIdMSB(gatewayId.getId().getMostSignificantBits())
+                        .setGatewayIdLSB(gatewayId.getId().getLeastSignificantBits())
+                        .setDeviceName(deviceName)
+                        .setDeviceType("default"))
+                .build();
+        return service.handle(new TbProtoQueueMsg<>(UUID.randomUUID(), request)).get(10, TimeUnit.SECONDS)
+                .getValue().getGetOrCreateDeviceResponseMsg();
+    }
+
+    private Device createGateway(CustomerId customerId) {
+        Device gateway = createSubDevice(customerId, null);
+        ((ObjectNode) gateway.getAdditionalInfo()).put(DataConstants.GATEWAY_PARAMETER, true);
+        return gateway;
+    }
+
+    private Device createSubDevice(CustomerId customerId, DeviceId lastConnectedGateway) {
+        Device device = new Device(new DeviceId(UUID.randomUUID()));
+        device.setTenantId(TENANT_ID);
+        device.setCustomerId(customerId);
+        device.setName("device-" + device.getId());
+        device.setType("default");
+        device.setDeviceProfileId(new DeviceProfileId(UUID.randomUUID()));
+        DeviceData deviceData = new DeviceData();
+        deviceData.setConfiguration(new DefaultDeviceConfiguration());
+        deviceData.setTransportConfiguration(new DefaultDeviceTransportConfiguration());
+        device.setDeviceData(deviceData);
+        var additionalInfo = JacksonUtil.newObjectNode();
+        if (lastConnectedGateway != null) {
+            additionalInfo.put(DataConstants.LAST_CONNECTED_GATEWAY, lastConnectedGateway.toString());
+        }
+        device.setAdditionalInfo(additionalInfo);
+        return device;
     }
 
     private DeviceProfile createDeviceProfile(String certificateValue) {
