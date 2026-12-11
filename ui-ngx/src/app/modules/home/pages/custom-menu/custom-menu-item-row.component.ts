@@ -498,6 +498,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       let width = this.maxIconNameBlockWidth;
       if (this.childDrag) {
         width -= 24;
+      } else {
+        width += 12;
       }
       width -= this.level * 16;
       this.iconNameBlockWidth = width + 'px';

@@ -176,33 +176,10 @@ tb-custom-menu-config {
   padding-left: 12px;
   white-space: nowrap;
 }
-.tb-custom-menu-button.mdc-button {
-  min-width: 120px;
-  tb-icon {
-    min-width: 18px;
-  }
-  .mdc-button__label {
-    overflow: hidden;
-  }
-}
 
-.tb-cm-drop-marker {
-  position: relative;
-  height: 4px;
-  margin: 6px 0 6px 8px;
-  border-radius: 2px;
-  background: var(--tb-primary-500);
-  &::before {
-    content: '';
-    position: absolute;
-    left: -8px;
-    top: -4px;
-    width: 8px;
-    height: 8px;
-    border: 2px solid var(--tb-primary-500);
-    border-radius: 50%;
-    background: #fff;
-  }
+.tb-cm-drop-slot {
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 10%, transparent);
 }
 
 .tb-cm-can-drop {
@@ -213,7 +190,7 @@ tb-custom-menu-config {
 }
 
 .tb-custom-menu-item-row-component {
-  .tb-cm-drop-marker {
+  .tb-cm-drop-slot {
     display: none;
   }
   &.tb-cm-can-drop.cdk-drop-list-dragging {
@@ -224,10 +201,10 @@ tb-custom-menu-config {
 }
 
 @media (forced-colors: active) {
-  .tb-cm-drop-marker,
-  .tb-cm-drop-marker::before {
-    background: Highlight;
-    border-color: Highlight;
+  // Forced colors drop the background, so the slot needs an outline to stay visible.
+  .tb-cm-drop-slot {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
   .tb-cm-can-drop {
     outline-color: Highlight;

@@ -6162,7 +6162,6 @@
         "collapse-all": "Collapse all",
         "pages-count": "{ count, plural, =1 {1 page} other {# pages} }",
         "item-kind-section": "Section",
-        "item-kind-tab": "Tab",
         "empty-section-hint": "Empty sections are hidden in the menu",
         "drop-items-here": "Drop items here",
         "reorder-item": "Reorder {{name}}",

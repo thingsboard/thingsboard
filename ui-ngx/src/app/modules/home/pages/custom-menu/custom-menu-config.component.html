@@ -45,37 +45,15 @@
             <tb-icon color="primary" matButtonIcon>unfold_less</tb-icon>
           </button>
           @if (!readonly) {
-            <button class="tb-custom-menu-button xs:!hidden"
-                    mat-stroked-button
-                    color="primary"
-                    (click)="hideAll()">
-              <tb-icon matButtonIcon>visibility_off</tb-icon>
-              <div tbTruncateWithTooltip>{{'custom-menu.hide-all-menu-items' | translate}}</div>
-            </button>
-            <button class="tb-custom-menu-button xs:!hidden"
-                    mat-stroked-button
-                    color="primary"
-                    (click)="resetToDefault()">
-              <tb-icon matButtonIcon>mdi:broom</tb-icon>
-              <div tbTruncateWithTooltip>{{'custom-menu.reset-to-default-menu' | translate}}</div>
-            </button>
             <button
               type="button"
               mat-stroked-button
-              class="tb-box-button gt-xs:!hidden"
+              class="tb-box-button"
+              [attr.aria-label]="'custom-menu.hide-all-menu-items' | translate"
               matTooltip="{{ 'custom-menu.hide-all-menu-items' | translate }}"
               matTooltipPosition="above"
               (click)="hideAll()">
               <tb-icon color="primary" matButtonIcon>visibility_off</tb-icon>
-            </button>
-            <button
-              type="button"
-              mat-stroked-button
-              class="tb-box-button gt-xs:!hidden"
-              matTooltip="{{ 'custom-menu.reset-to-default-menu' | translate }}"
-              matTooltipPosition="above"
-              (click)="resetToDefault()">
-              <tb-icon color="primary" matButtonIcon>mdi:broom</tb-icon>
             </button>
           }
         </div>
@@ -106,10 +84,11 @@
         <div class="tb-custom-menu-item-row-container">
           <div cdkDrag [cdkDragDisabled]="!dragEnabled"
             [cdkDragData]="menuItemControl"
+            (pointerdown)="editor.measureDrag($event)"
             (cdkDragStarted)="editor.dragging.set({control: menuItemControl, source: editor.rootContainer()})"
             (cdkDragEnded)="editor.dragging.set(null)"
             class="tb-draggable tb-custom-menu-item-row">
-            <div class="tb-cm-drop-marker" *cdkDragPlaceholder></div>
+            <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>
             @if (isCustom(menuItemControl)) {
               <div class="tb-custom-menu-item-label">
                 {{ 'custom-menu.custom-item' | translate }}
@@ -121,7 +100,7 @@
                 [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: editor.itemName(menuItemControl.value)}"
                 matTooltip="{{ 'action.drag' | translate }}"
                 matTooltipPosition="above"
-                class="tb-mat-40 tb-drag-handle">
+                class="tb-mat-40 tb-drag-handle mt-2 self-start">
                 <tb-icon>drag_indicator</tb-icon>
               </button>
             }
@@ -163,6 +142,14 @@
   </mat-card-content>
   <mat-card-actions>
     @if (!readonly) {
+      <button mat-button color="primary"
+        [attr.aria-label]="'custom-menu.reset-to-default-menu' | translate"
+        (click)="resetToDefault()">
+        <tb-icon matButtonIcon>mdi:broom</tb-icon>
+        <span class="xs:!hidden">{{ 'custom-menu.reset-to-default-menu' | translate }}</span>
+        <span class="gt-xs:!hidden">{{ 'action.reset' | translate }}</span>
+      </button>
+      <span class="min-w-4 flex-1"></span>
       <button mat-button color="primary"
         [disabled]="(isLoading$ | async) || !customMenuFormGroup.dirty"
         (click)="cancel()">
