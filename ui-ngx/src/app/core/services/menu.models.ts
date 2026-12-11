@@ -12,7 +12,6 @@ import {
   CMItemType,
   CustomMenuConfig,
   CustomMenuItem,
-  DefaultMenuItem,
   HomeMenuItemType,
   isCustomMenuItem,
   isDefaultMenuItem,
@@ -2422,8 +2421,7 @@ export const menuItemToMenuSection = (authState: AuthState,
     }
     return result;
   } else if (isCustomMenuItem(item)) {
-    return buildCustomMenuSection(customStateIds, item, child =>
-      menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, child));
+    return buildCustomMenuSection(customStateIds, item);
   }
 };
 
@@ -2483,8 +2481,7 @@ const filterMenuReference = (authState: AuthState, userPermissionsService: UserP
   return true;
 };
 
-const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMenuItem: CustomMenuItem,
-                                buildDefault: (child: DefaultMenuItem) => MenuSection | undefined): MenuSection | undefined => {
+const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMenuItem: CustomMenuItem): MenuSection | undefined => {
   if (isDefinedAndNotNull(customMenuItem.visible) && !customMenuItem.visible) {
     return undefined;
   }
@@ -2508,13 +2505,6 @@ const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMe
     const childStateIds: {[stateId: string]: boolean} = {};
     for (const customMenuChildItem of customMenuItem.pages) {
       if (isDefinedAndNotNull(customMenuChildItem.visible) && !customMenuChildItem.visible) {
-        continue;
-      }
-      if (isDefaultMenuItem(customMenuChildItem)) {
-        const defaultSection = buildDefault(customMenuChildItem);
-        if (defaultSection) {
-          pages.push(defaultSection);
-        }
         continue;
       }
       const childStateId = getCustomMenuStateId(customMenuChildItem.name, stateIds);
