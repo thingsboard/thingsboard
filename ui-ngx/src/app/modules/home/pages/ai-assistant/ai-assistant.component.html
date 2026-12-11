@@ -154,7 +154,7 @@
   }
 </tb-ai-cli-guide>
 } @else {
-<tb-ai-chat class="ai-canvas" variant="page" [toastTarget]="toastTarget" [(chatId)]="chatId"
+<tb-ai-chat class="ai-canvas" variant="page" [toastTarget]="toastTarget" [serviceDown]="serviceDown()" [(chatId)]="chatId"
             [getStarted]="getStarted()" (click)="onChatClick($event)" (newSolution)="newSolution()" (openCli)="openCli()" (takeTour)="takeTour()">
   @if (!railOpen()) {
     <button aiChatLead type="button" class="ai-ib ai-bar-chats" (click)="toggleRail()"

@@ -9,10 +9,12 @@ import { AiCreditsComponent } from '@home/components/ai/ai-credits.component';
 import { AiAttachmentsComponent } from '@home/components/ai/ai-attachments.component';
 import { AiAttachmentPreviewDialogComponent } from '@home/components/ai/ai-attachment-preview-dialog.component';
 import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dialog.component';
+import { AiMicMenuComponent } from '@home/components/ai/ai-mic-menu.component';
 
 @NgModule({
   declarations: [
     AiPromptInputComponent,
+    AiMicMenuComponent,
     AiCreditsComponent,
     AiAttachmentsComponent,
     AiAttachmentPreviewDialogComponent,
