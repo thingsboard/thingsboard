@@ -35,6 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -117,6 +118,48 @@ class JsModuleSolutionServiceTest {
     }
 
     @Test
+    void testProvisionJsModulesDoesNothingWithoutAJsModulesDirectory() throws IOException {
+        Files.delete(tempDir.resolve("js_modules/vib50.js"));
+        Files.delete(tempDir.resolve("js_modules"));
+
+        service.provisionJsModules(ctx);
+
+        verifyNoInteractions(resourceService);
+        assertThat(ctx.getRealIds()).isEmpty();
+    }
+
+    @Test
+    void testProvisionEmbeddedJsModulesReusesAnIdenticalModuleWithoutRegisteringIt() {
+        TbResource existing = module(new TbResourceId(UUID.randomUUID()), "shared.js");
+        when(resourceService.toResource(eq(tenantId), any())).thenReturn(existing);
+        ResourceExportData embedded = embedded("/api/resource/js_module/system/utils.js");
+
+        service.provisionEmbeddedJsModules(ctx, List.of(embedded));
+
+        verify(resourceService, never()).saveResource(any());
+        assertThat(ctx.getCreatedEntitiesList()).isEmpty();
+        assertThat(embedded.getNewLink()).isEqualTo("/api/resource/js_module/tenant/shared.js");
+        assertThat(ctx.getRealIds()).containsEntry("tb-resource;/api/resource/js_module/system/utils.js", "tb-resource;/api/resource/js_module/tenant/shared.js");
+    }
+
+    @Test
+    void testProvisionEmbeddedJsModulesSkipsWhatIsNotAnEmbeddedJsModule() {
+        ResourceExportData image = embedded("/api/images/tenant/logo.png");
+        image.setType(ResourceType.IMAGE);
+        ResourceExportData alreadyImported = embedded("/api/resource/js_module/system/imported.js");
+        alreadyImported.setNewLink("/api/resource/js_module/tenant/imported.js");
+        ResourceExportData withoutData = embedded("/api/resource/js_module/system/referenced.js");
+        withoutData.setData(null);
+
+        service.provisionEmbeddedJsModules(ctx, null);
+        service.provisionEmbeddedJsModules(ctx, List.of(image, alreadyImported, withoutData));
+
+        verifyNoInteractions(resourceService);
+        assertThat(ctx.getCreatedEntitiesList()).isEmpty();
+        assertThat(ctx.getRealIds()).isEmpty();
+    }
+
+    @Test
     void testDeleteJsModuleDoesNotForceTheDelete() {
         TbResourceId resourceId = new TbResourceId(UUID.randomUUID());
         when(resourceService.deleteResource(tenantId, resourceId, false)).thenReturn(TbResourceDeleteResult.builder().success(false).build());
@@ -124,6 +167,14 @@ class JsModuleSolutionServiceTest {
         service.deleteJsModule(tenantId, resourceId);
 
         verify(resourceService).deleteResource(tenantId, resourceId, false);
+    }
+
+    private static ResourceExportData embedded(String link) {
+        return ResourceExportData.builder()
+                .type(ResourceType.JS_MODULE)
+                .link(link)
+                .data(Base64.getEncoder().encodeToString(MODULE.getBytes(StandardCharsets.UTF_8)))
+                .build();
     }
 
     private TbResource module(TbResourceId id, String key) {

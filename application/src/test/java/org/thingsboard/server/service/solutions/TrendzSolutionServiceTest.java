@@ -256,6 +256,29 @@ class TrendzSolutionServiceTest {
         verifyNoInteractions(trendzClient);
     }
 
+    @Test
+    void testRollbackDeletesTheTrendzContentOfAnInstalledSolution() throws ThingsboardException {
+        ctx.setTrendzInstalled(true);
+
+        service.rollback(ctx);
+
+        verify(trendzClient).deleteTrendzSolution(ITEM_ID, user);
+    }
+
+    @Test
+    void testRollbackLeavesTrendzAloneWhenNothingWasInstalledThere() {
+        service.rollback(ctx);
+
+        verifyNoInteractions(trendzClient);
+    }
+
+    @Test
+    void testDeleteSwallowsTrendzFailures() throws ThingsboardException {
+        doThrow(new ThingsboardException("Trendz is down", ThingsboardErrorCode.GENERAL)).when(trendzClient).deleteTrendzSolution(ITEM_ID, user);
+
+        assertThatCode(() -> service.delete(user, ITEM_ID)).doesNotThrowAnyException();
+    }
+
     private void assertTrendzProblem(TrendzUnavailableReason reason, String message, String requiredVersion) {
         assertThatThrownBy(() -> service.validateTrendz(tempDir, user))
                 .isInstanceOfSatisfying(TrendzUnavailableException.class, e -> {

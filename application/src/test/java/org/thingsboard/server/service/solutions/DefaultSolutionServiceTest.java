@@ -27,12 +27,16 @@ import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
+import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemDescriptor;
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainType;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.dao.asset.AssetProfileService;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.customer.CustomerService;
@@ -447,6 +451,79 @@ class DefaultSolutionServiceTest {
         service.deleteSolution(tenantId, ITEM_ID, descriptor, user);
 
         verify(trendzSolutionService).delete(user, ITEM_ID);
+    }
+
+    @Test
+    void testDeleteSolutionLeavesTrendzAloneWhenNothingWasInstalledThere() throws Exception {
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+
+        service.deleteSolution(tenantId, ITEM_ID, descriptor, installingUser());
+
+        verify(trendzSolutionService, never()).delete(any(), any());
+    }
+
+    @Test
+    void testDeleteSolutionDeletesItsJsModules() throws Exception {
+        TbResourceId moduleId = new TbResourceId(UUID.randomUUID());
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setCreatedEntityIds(List.of(moduleId));
+
+        service.deleteSolution(tenantId, ITEM_ID, descriptor, installingUser());
+
+        verify(jsModuleSolutionService).deleteJsModule(tenantId, moduleId);
+    }
+
+    @Test
+    void testUpgradeSolutionRefusedByTrendzDeletesNothing() throws Exception {
+        assertUpgradeRefusedBeforeAnythingIsDeleted(
+                new TrendzUnavailableException("Trendz is down", TrendzUnavailableReason.UNREACHABLE, "1.16.2"));
+    }
+
+    @Test
+    void testUpgradeSolutionRefusedByThePlanDeletesNothing() throws Exception {
+        assertUpgradeRefusedBeforeAnythingIsDeleted(
+                new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0));
+    }
+
+    @Test
+    void testUpgradeSolutionDeletesTheInstalledVersionAndThenInstallsTheNewOne() throws Exception {
+        SecurityUser user = installingUser();
+        TbResourceId oldModuleId = new TbResourceId(UUID.randomUUID());
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setTrendzInstalled(true);
+        descriptor.setCreatedEntityIds(List.of(oldModuleId));
+        when(dashboardService.saveDashboard(any(Dashboard.class))).thenAnswer(invocation -> {
+            Dashboard dashboard = invocation.getArgument(0);
+            dashboard.setId(new DashboardId(UUID.randomUUID()));
+            return dashboard;
+        });
+        when(entityGroupService.findEntityGroupByTypeAndName(eq(tenantId), any(), eq(EntityType.DASHBOARD), eq(EntityGroup.GROUP_ALL_NAME)))
+                .thenReturn(Optional.of(entityGroup(EntityGroup.GROUP_ALL_NAME, EntityType.DASHBOARD)));
+
+        SolutionInstallResponse response = service.upgradeSolution(user, tenantId, ITEM_ID, descriptor, zip(dashboardSolutionFiles(UUID.randomUUID())), null);
+
+        assertThat(response.isSuccess()).isTrue();
+        InOrder inOrder = inOrder(trendzSolutionService, jsModuleSolutionService, dashboardService);
+        inOrder.verify(trendzSolutionService).validateTrendz(any(), eq(user));
+        inOrder.verify(trendzSolutionService).delete(user, ITEM_ID);
+        inOrder.verify(jsModuleSolutionService).deleteJsModule(tenantId, oldModuleId);
+        inOrder.verify(trendzSolutionService).provisionTrendz(any());
+        inOrder.verify(dashboardService).saveDashboard(any(Dashboard.class));
+    }
+
+    private void assertUpgradeRefusedBeforeAnythingIsDeleted(RuntimeException refusal) throws Exception {
+        SecurityUser user = installingUser();
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setTrendzInstalled(true);
+        descriptor.setCreatedEntityIds(List.of(new TbResourceId(UUID.randomUUID())));
+        doThrow(refusal).when(trendzSolutionService).validateTrendz(any(), eq(user));
+        byte[] zip = zip(dashboardSolutionFiles(UUID.randomUUID()));
+
+        assertThatThrownBy(() -> service.upgradeSolution(user, tenantId, ITEM_ID, descriptor, zip, null)).isSameAs(refusal);
+
+        verify(trendzSolutionService, never()).delete(any(), any());
+        verify(trendzSolutionService, never()).provisionTrendz(any());
+        verifyNoInteractions(jsModuleSolutionService, dashboardService);
     }
 
     private Map<String, String> dashboardSolutionFiles(UUID trendzViewId) {

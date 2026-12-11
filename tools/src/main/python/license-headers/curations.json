@@ -446,6 +446,12 @@
       "contentHash": "sha256:8eeb130cc283f525cf47d693e61fbdec0c29b32c2912e51473a909042c7ab812"
     },
     {
+      "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/TrendzUpgradeRequestNotificationInfo.java",
+      "header": "busl",
+      "reason": "New notification info for Trendz upgrade requests; the path never existed in CE. The 50% similarity to CE common/data/src/main/java/org/thingsboard/server/common/data/notification/info/EntitiesLimitIncreaseRequestNotificationInfo.java at 1c2741812f353f96857962a1942151962d14fe90 (blob 9595b4414fd87b3740479c730c8c39928d003e7b) is the Lombok and getTemplateData() boilerplate every NotificationInfo shares; the fields and template data are new.",
+      "contentHash": "sha256:09d53a04bd1ae4deadd404c75345b838e089b5b0b3f6dbc23594ebe8d0e341a4"
+    },
+    {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/rule/trigger/IntegrationLifecycleEventTrigger.java",
       "header": "busl",
       "reason": "PE-specific data/configuration type IntegrationLifecycleEventTrigger.java. Reviewed fields, type discriminators and serialization hooks describe PE entities or PE behavior; matching CE types supply only the common DTO/interface pattern. Resolved as PE-authored consistently with the maintainer decision for PE entity wrappers. Reviewed candidate common/data/src/main/java/org/thingsboard/server/common/data/notification/rule/trigger/RuleEngineComponentLifecycleEventTrigger.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob e4c967c19792ecf5fa6409973459efe5ce73cb8d).",

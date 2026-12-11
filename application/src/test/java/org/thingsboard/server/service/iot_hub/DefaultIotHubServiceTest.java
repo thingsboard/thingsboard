@@ -44,6 +44,9 @@ import org.thingsboard.server.common.data.id.IntegrationId;
 import org.thingsboard.server.common.data.id.IotHubInstalledItemId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.rule.RuleChain;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.integration.Integration;
@@ -1393,6 +1396,47 @@ class DefaultIotHubServiceTest {
         assertThat(result.isSuccess()).isTrue();
         verify(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
         assertThat(descriptor.isTrendzInstalled()).isFalse();
+    }
+
+    @Test
+    void updateItemVersion_solutionTemplate_rethrowsAPlanRefusal() throws Exception {
+        mockTenant();
+        String versionId = UUID.randomUUID().toString();
+        byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
+        IotHubInstalledItem item = solutionTemplateItem(new SolutionTemplateInstalledItemDescriptor());
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
+        when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
+        SubscriptionException refusal = new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+        when(solutionService.upgradeSolution(user, tenantId, item.getItemId(), (SolutionTemplateInstalledItemDescriptor) item.getDescriptor(), fileData, null))
+                .thenThrow(refusal);
+
+        assertThatThrownBy(() -> service.updateItemVersion(user, item.getId(), versionId, true, null)).isSameAs(refusal);
+
+        verify(iotHubInstalledItemService, never()).save(any(), any());
+    }
+
+    @Test
+    void deleteInstalledItem_solutionTemplate_deletesTheSolutionByItemId() throws Exception {
+        mockTenant();
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        IotHubInstalledItem item = solutionTemplateItem(descriptor);
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+
+        service.deleteInstalledItem(user, item.getId());
+
+        verify(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
+        verify(iotHubInstalledItemService).deleteById(tenantId, item.getId());
+    }
+
+    private IotHubInstalledItem solutionTemplateItem(SolutionTemplateInstalledItemDescriptor descriptor) {
+        IotHubInstalledItem item = installedItem(UUID.randomUUID());
+        item.setItemId(UUID.randomUUID());
+        item.setItemType("SOLUTION_TEMPLATE");
+        item.setItemVersionId(UUID.randomUUID());
+        item.setDescriptor(descriptor);
+        return item;
     }
 
     private SolutionInstallResponse solutionInstallResponse(boolean trendzInstalled) {
