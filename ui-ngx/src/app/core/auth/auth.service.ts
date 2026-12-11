@@ -120,6 +120,9 @@ export class AuthService {
           if (loginResponse.scope === Authority.MFA_CONFIGURATION_TOKEN) {
             this.router.navigateByUrl(`login/force-mfa`);
           }
+          if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
+            this.router.navigateByUrl(`login/legal`);
+          }
         }
       ));
   }
@@ -162,7 +165,11 @@ export class AuthService {
   public changePassword(currentPassword: string, newPassword: string, config?: RequestConfig) {
     return this.http.post('/api/auth/changePassword', {currentPassword, newPassword}, defaultHttpOptionsFromConfig(config)).pipe(
       tap((loginResponse: LoginResponse) => {
-          this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);
+          if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
+            this.requireLegalAcceptance(loginResponse);
+          } else {
+            this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);
+          }
         }
       ));
   }
@@ -280,6 +287,8 @@ export class AuthService {
         result = this.router.parseUrl('login/mfa');
       } else if (authState.authUser.authority === Authority.MFA_CONFIGURATION_TOKEN) {
         result = this.router.parseUrl('login/force-mfa');
+      } else if (authState.authUser.authority === Authority.LEGAL_ACCEPTANCE_TOKEN) {
+        result = this.router.parseUrl('login/legal');
       } else if (!path || path === 'login' || this.forceDefaultPlace(authState, path, params)) {
         const redirectUrl = this.redirectUrl;
         this.redirectUrl = null;
@@ -450,7 +459,7 @@ export class AuthService {
               loadUserSubject.error(err);
             }
           );
-        } else if (authPayload.authUser?.authority === Authority.PRE_VERIFICATION_TOKEN || authPayload.authUser?.authority === Authority.MFA_CONFIGURATION_TOKEN) {
+        } else if (this.isRestrictedAuthority(authPayload.authUser?.authority)) {
           updateUserLang(this.translate, this.translateStore, this.document, authPayload.userDetails?.additionalInfo?.lang ?? null, authPayload.availableLocales, true);
           loadUserSubject.next(authPayload);
           loadUserSubject.complete();
@@ -535,7 +544,9 @@ export class AuthService {
           };
           const refreshObservable = this.http.post<LoginResponse>('/api/auth/token', refreshTokenRequest, defaultHttpOptions());
           refreshObservable.subscribe((loginResponse: LoginResponse) => {
-            if (loadUserElseStoreJwtToken) {
+            if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
+              this.requireLegalAcceptance(loginResponse);
+            } else if (loadUserElseStoreJwtToken) {
               this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);
             } else {
               this.updateAndValidateTokens(loginResponse.token, loginResponse.refreshToken, true);
@@ -639,7 +650,30 @@ export class AuthService {
 
   private updateAndValidateTokens(jwtToken, refreshToken, notify: boolean) {
     this.updateAndValidateToken(jwtToken, 'jwt_token', notify);
-    this.updateAndValidateToken(refreshToken, 'refresh_token', notify);
+    if (refreshToken) {
+      this.updateAndValidateToken(refreshToken, 'refresh_token', notify);
+    } else {
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('refresh_token_expiration');
+    }
+  }
+
+  public isLegalAcceptanceRequired(): boolean {
+    const tokenData = this.jwtHelper.decodeToken(AuthService.getJwtToken());
+    return tokenData?.scopes?.[0] === Authority.LEGAL_ACCEPTANCE_TOKEN;
+  }
+
+  // a token minted mid-session (refresh, password change) may require accepting the legal documents first
+  private requireLegalAcceptance(loginResponse: LoginResponse) {
+    if (!this.redirectUrl) {
+      this.redirectUrl = this.router.url;
+    }
+    this.setUserFromJwtToken(loginResponse.token, null, true);
+  }
+
+  private isRestrictedAuthority(authority: Authority): boolean {
+    return authority === Authority.PRE_VERIFICATION_TOKEN || authority === Authority.MFA_CONFIGURATION_TOKEN ||
+      authority === Authority.LEGAL_ACCEPTANCE_TOKEN;
   }
 
   public parsePublicId(): string {

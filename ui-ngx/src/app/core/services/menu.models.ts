@@ -139,6 +139,7 @@ export enum MenuId {
   white_labeling = 'white_labeling',
   white_labeling_general = 'white_labeling_general',
   login_white_labeling = 'login_white_labeling',
+  legal_documents = 'legal_documents',
   mail_templates = 'mail_templates',
   custom_translation = 'custom_translation',
   custom_menu = 'custom_menu',
@@ -1048,6 +1049,17 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.legal_documents,
+    {
+      id: MenuId.legal_documents,
+      name: 'legal-documents.legal-documents',
+      type: 'link',
+      path: '/white-labeling/legalDocuments',
+      icon: 'gavel',
+      outlinedIcon: 'gavel'
+    }
+  ],
+  [
     MenuId.mail_templates,
     {
       id: MenuId.mail_templates,
@@ -1797,6 +1809,10 @@ const menuFilters = new Map<MenuId, MenuFilter>([
             authState.whiteLabelingAllowed && userPermissionsService.hasReadGenericPermission(Resource.WHITE_LABELING)
   ],
   [
+    MenuId.legal_documents, (authState, userPermissionsService) =>
+            authState.whiteLabelingAllowed && userPermissionsService.hasReadGenericPermission(Resource.WHITE_LABELING)
+  ],
+  [
     MenuId.mail_templates, (authState, userPermissionsService) =>
             authState.authUser.authority === Authority.TENANT_ADMIN &&
             authState.whiteLabelingAllowed && userPermissionsService.hasReadGenericPermission(Resource.WHITE_LABELING)
@@ -1937,6 +1953,7 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         pages: [
           {id: MenuId.white_labeling_general},
           {id: MenuId.login_white_labeling},
+          {id: MenuId.legal_documents},
           {id: MenuId.mail_templates},
           {id: MenuId.custom_translation},
           {id: MenuId.custom_menu}
@@ -2118,6 +2135,7 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         pages: [
           {id: MenuId.white_labeling_general},
           {id: MenuId.login_white_labeling},
+          {id: MenuId.legal_documents},
           {id: MenuId.mail_templates},
           {id: MenuId.custom_translation},
           {id: MenuId.custom_menu}
@@ -2300,6 +2318,7 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         pages: [
           {id: MenuId.white_labeling_general},
           {id: MenuId.login_white_labeling},
+          {id: MenuId.legal_documents},
           {id: MenuId.custom_translation},
           {id: MenuId.custom_menu}
         ]

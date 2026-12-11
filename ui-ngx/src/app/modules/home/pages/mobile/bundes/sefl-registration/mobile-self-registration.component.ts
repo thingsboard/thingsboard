@@ -42,6 +42,13 @@ import {
 } from '@home/pages/notification/recipient/recipient-notification-dialog.component';
 import { NotificationTarget } from '@shared/models/notification.models';
 import { MatDialog } from '@angular/material/dialog';
+import { Store } from '@ngrx/store';
+import { AppState } from '@core/core.state';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { Authority } from '@shared/models/authority.enum';
+import { LegalDocumentsService } from '@core/http/legal-documents.service';
+import { catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Component({
     selector: 'tb-mobile-self-registration',
@@ -111,6 +118,8 @@ export class MobileSelfRegistrationComponent implements ControlValueAccessor, Va
   CMScope = CMScope;
   CMAssigneeType = CMAssigneeType;
 
+  legalDocumentsEnabled = false;
+
   private propagateChange = (_val: any) => {};
 
   constructor(private fb: FormBuilder,
@@ -118,7 +127,14 @@ export class MobileSelfRegistrationComponent implements ControlValueAccessor, Va
               private renderer: Renderer2,
               private viewContainerRef: ViewContainerRef,
               private translate: TranslateService,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private store: Store<AppState>,
+              private legalDocumentsService: LegalDocumentsService) {
+    if (getCurrentAuthUser(this.store)?.authority === Authority.TENANT_ADMIN) {
+      this.legalDocumentsService.getSignUpLegalDocumentsConfig({ignoreErrors: true}).pipe(
+        catchError(() => of(null))
+      ).subscribe(config => this.legalDocumentsEnabled = !!config?.active);
+    }
     this.selfRegistrationForm.get('enabled').valueChanges.pipe(
       takeUntilDestroyed()
     ).subscribe(value => {

@@ -63,6 +63,7 @@ export interface AuthUser {
   tenantId: string;
   customerId: string;
   isPublic: boolean;
+  impersonatedBy?: string;
   authority: Authority;
 }
 

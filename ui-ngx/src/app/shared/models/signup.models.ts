@@ -3,10 +3,12 @@
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { validateEmail } from "@app/core/utils";
 import { passwordsMatchValidator } from '@shared/models/password.models';
+import { AcceptedLegalDocument } from '@shared/models/legal-documents.models';
 
 export interface SignupRequestValues {
   fields: SignupFieldsValues;
   recaptchaResponse: string;
+  acceptedLegalDocuments?: AcceptedLegalDocument[];
 }
 
 interface SignupFieldsValues {

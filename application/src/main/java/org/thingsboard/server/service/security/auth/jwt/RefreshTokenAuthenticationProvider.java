@@ -48,6 +48,7 @@ public class RefreshTokenAuthenticationProvider extends AbstractAuthenticationPr
             securityUser = authenticateByPublicId(principal.getValue());
         }
         securityUser.setSessionId(unsafeUser.getSessionId());
+        securityUser.setImpersonatedBy(unsafeUser.getImpersonatedBy());
         if (tokenOutdatingService.isOutdated(rawAccessToken.token(), securityUser.getId())) {
             throw new CredentialsExpiredException("Token is outdated");
         }

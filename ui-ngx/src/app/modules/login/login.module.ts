@@ -13,6 +13,7 @@ import { CreatePasswordComponent } from '@modules/login/pages/login/create-passw
 import { TwoFactorAuthLoginComponent } from '@modules/login/pages/login/two-factor-auth-login.component';
 import { LinkExpiredComponent } from '@modules/login/pages/login/link-expired.component';
 import { ForceTwoFactorAuthLoginComponent } from '@modules/login/pages/login/force-two-factor-auth-login.component';
+import { LegalAcceptanceComponent } from '@modules/login/pages/login/legal-acceptance.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { ForceTwoFactorAuthLoginComponent } from '@modules/login/pages/login/for
     CreatePasswordComponent,
     TwoFactorAuthLoginComponent,
     LinkExpiredComponent,
-    ForceTwoFactorAuthLoginComponent
+    ForceTwoFactorAuthLoginComponent,
+    LegalAcceptanceComponent
   ],
   imports: [
     CommonModule,

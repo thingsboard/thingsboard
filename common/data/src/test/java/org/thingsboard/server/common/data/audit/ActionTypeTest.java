@@ -22,6 +22,8 @@ import static org.thingsboard.server.common.data.audit.ActionType.COMMUNITY_GRAN
 import static org.thingsboard.server.common.data.audit.ActionType.CREDENTIALS_READ;
 import static org.thingsboard.server.common.data.audit.ActionType.CREDENTIALS_UPDATED;
 import static org.thingsboard.server.common.data.audit.ActionType.DELETED_COMMENT;
+import static org.thingsboard.server.common.data.audit.ActionType.LEGAL_DOCUMENTS_ACCEPTED;
+import static org.thingsboard.server.common.data.audit.ActionType.LEGAL_DOCUMENTS_DECLINED;
 import static org.thingsboard.server.common.data.audit.ActionType.LOCKOUT;
 import static org.thingsboard.server.common.data.audit.ActionType.LOGIN;
 import static org.thingsboard.server.common.data.audit.ActionType.LOGOUT;
@@ -45,6 +47,8 @@ class ActionTypeTest {
             LOGIN,
             LOGOUT,
             LOCKOUT,
+            LEGAL_DOCUMENTS_ACCEPTED,
+            LEGAL_DOCUMENTS_DECLINED,
             DELETED_COMMENT,
             SMS_SENT,
             REST_API_RULE_ENGINE_CALL,

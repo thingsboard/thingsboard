@@ -116,6 +116,7 @@ public class DefaultTranslationService implements TranslationService {
         loginPageTranslation.set("action", fullTranslation.get("action"));
         loginPageTranslation.set("security", securityNode);
         loginPageTranslation.set("access", fullTranslation.get("access"));
+        loginPageTranslation.set("legal-documents", fullTranslation.get("legal-documents"));
         loginPageTranslation.set("user", newObjectNode().set("invalid-email-format", fullTranslation.get("user").get("invalid-email-format")));
         return loginPageTranslation;
     }

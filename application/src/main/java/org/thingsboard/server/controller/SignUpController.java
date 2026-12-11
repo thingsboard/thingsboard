@@ -46,6 +46,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.id.NotificationTargetId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.legal.ResolvedLegalDocument;
 import org.thingsboard.server.common.data.mobile.app.MobileApp;
 import org.thingsboard.server.common.data.mobile.bundle.MobileAppBundle;
 import org.thingsboard.server.common.data.notification.NotificationType;
@@ -70,10 +71,12 @@ import org.thingsboard.server.common.data.signup.SignUpResult;
 import org.thingsboard.server.common.data.wl.WhiteLabeling;
 import org.thingsboard.server.config.SignUpConfig;
 import org.thingsboard.server.config.annotations.ApiOperation;
+import org.thingsboard.server.dao.legal.LegalDocumentsService;
 import org.thingsboard.server.dao.service.DataValidator;
 import org.thingsboard.server.data.RecaptchaValidationResult;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.security.auth.legal.LegalAcceptanceService;
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationDetails;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
@@ -134,6 +137,12 @@ public class SignUpController extends BaseController {
     private JwtTokenFactory tokenFactory;
 
     @Autowired
+    private LegalAcceptanceService legalAcceptanceService;
+
+    @Autowired
+    private LegalDocumentsService legalDocumentsService;
+
+    @Autowired
     private SystemSecurityService systemSecurityService;
 
     @PostConstruct
@@ -169,6 +178,8 @@ public class SignUpController extends BaseController {
 
         //validate required fields
         validateRequiredFields(signUpRequest, selfRegistrationParams);
+        List<ResolvedLegalDocument> acceptedLegalDocuments = legalAcceptanceService.validateSignUp(tenantId,
+                signUpRequest.getAcceptedLegalDocuments(), !StringUtils.isEmpty(signUpRequest.getPkgName()));
         String email = signUpRequest.getFields().get(EMAIL);
         String firstName = signUpRequest.getFields().get(FIRST_NAME);
         String lastName = signUpRequest.getFields().get(LAST_NAME);
@@ -201,6 +212,9 @@ public class SignUpController extends BaseController {
         systemSecurityService.validatePassword(password, null);
 
         Customer savedCustomer = createCustomer(signUpRequest, selfRegistrationParams, tenantId);
+        if (StringUtils.isEmpty(signUpRequest.getPkgName())) {
+            legalDocumentsService.markSignUpCustomer(tenantId, savedCustomer.getId());
+        }
         EntityGroup savedUsersGroup = createCustomerUserGroup(selfRegistrationParams, savedCustomer);
 
         User savedUser = createUser(signUpRequest, selfRegistrationParams, savedCustomer);
@@ -213,6 +227,7 @@ public class SignUpController extends BaseController {
             customerService.deleteCustomer(tenantId, savedCustomer.getId());
             throw e;
         }
+        legalAcceptanceService.recordSignUp(savedUser, acceptedLegalDocuments);
         sendUserActivityNotification(tenantId, NotificationType.USER_REGISTERED, Optional.ofNullable(firstName).orElse("") + " " + Optional.ofNullable(lastName).orElse(""),
                 email, selfRegistrationParams.getNotificationRecipient());
 
@@ -444,6 +459,7 @@ public class SignUpController extends BaseController {
     @PostMapping(value = "/signup/acceptPrivacyPolicy")
     public JwtPair acceptPrivacyPolicy() throws ThingsboardException {
         SecurityUser securityUser = getCurrentUser();
+        checkNotImpersonated(securityUser);
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         user.setPrivacyPolicyAccepted();
         user = userService.saveUser(securityUser.getTenantId(), user);
@@ -471,12 +487,19 @@ public class SignUpController extends BaseController {
     @PostMapping(value = "/signup/acceptTermsOfUse")
     public JwtPair acceptTermsOfUse() throws ThingsboardException {
         SecurityUser securityUser = getCurrentUser();
+        checkNotImpersonated(securityUser);
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         user.setTermsOfUseAccepted();
         user = userService.saveUser(securityUser.getTenantId(), user);
         UserPrincipal principal = new UserPrincipal(UserPrincipal.Type.USER_NAME, user.getEmail());
         securityUser = new SecurityUser(user, true, principal, getMergedUserPermissions(user, false));
         return tokenFactory.createTokenPair(securityUser);
+    }
+
+    private void checkNotImpersonated(SecurityUser securityUser) throws ThingsboardException {
+        if (securityUser.getImpersonatedBy() != null) {
+            throw new ThingsboardException("Legal documents can't be accepted on behalf of another user", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
     }
 
     private void validateReCaptcha(String userResponse, String ipAddress, String recaptchaSecretKey) throws ThingsboardException {

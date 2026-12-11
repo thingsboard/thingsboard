@@ -106,6 +106,8 @@ server:
     rate_limits:
       # Limit that prohibits resetting the password for the user too often. The value of the rate limit. By default, no more than 5 requests per hour
       reset_password_per_user: "${RESET_PASSWORD_PER_USER_RATE_LIMIT_CONFIGURATION:5:3600}"
+      # Limit for accepting or declining the legal documents by one user. By default, no more than 10 requests per minute
+      legal_documents_acceptance_per_user: "${LEGAL_DOCUMENTS_ACCEPTANCE_PER_USER_RATE_LIMIT_CONFIGURATION:10:60}"
     rule_engine:
       # Default timeout for waiting response of REST API request to Rule Engine in milliseconds
       response_timeout: "${DEFAULT_RULE_ENGINE_RESPONSE_TIMEOUT:10000}"
@@ -179,6 +181,10 @@ security:
     value_bytes_size: "${SECURITY_API_KEY_VALUE_BYTES_SIZE:64}"
   # Enable/disable case-sensitive username login
   user_login_case_sensitive: "${SECURITY_USER_LOGIN_CASE_SENSITIVE:true}"
+  legal_documents:
+    # Enable/disable the requirement to accept the legal documents (Terms of Use, Privacy Policy, additional agreements) before a user gets a full JWT token.
+    # When disabled, users are not asked to accept the documents, even if they are enabled in the white labeling settings
+    enforcement_enabled: "${SECURITY_LEGAL_DOCUMENTS_ENFORCEMENT_ENABLED:true}"
   claim:
     # Enable/disable claiming devices; if false -> the device's [claimingAllowed] SERVER_SCOPE attribute must be set to [true] to allow claiming the specific device
     allowClaimingByDefault: "${SECURITY_CLAIM_ALLOW_CLAIMING_BY_DEFAULT:true}"

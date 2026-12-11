@@ -189,6 +189,9 @@
       </ng-template>
     </mat-expansion-panel>
   </section>
+  @if (legalDocumentsEnabled) {
+    <div class="tb-form-hint tb-primary-fill mb-5.5">{{ 'self-registration.mobile-legal-documents-hint' | translate }}</div>
+  }
   <div class="tb-form-row space-between mb-5.5">
     <mat-slide-toggle class="mat-slide" formControlName="showPrivacyPolicy">
       {{ 'self-registration.show-privacy-policy' | translate }}
