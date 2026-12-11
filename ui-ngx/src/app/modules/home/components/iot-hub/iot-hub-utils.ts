@@ -5,6 +5,7 @@ import { FilterParamInfo, ItemType } from '@shared/models/iot-hub/iot-hub-item.m
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
+import { compareVersions } from '@core/utils';
 
 export const IOT_HUB_FILTER_GROUPING_THRESHOLD = 11;
 export const IOT_HUB_FILTER_POPULAR_LIMIT = 10;
@@ -29,23 +30,15 @@ export const isBuiltInItem = (item?: MpItemVersionView | null): boolean => item?
 export const requiresTrendz = (item?: MpItemVersionView | null): boolean =>
   item?.type === ItemType.SOLUTION_TEMPLATE && item?.dataDescriptor?.requiresTrendz === true;
 
+// Keep in sync with MIN_TRENDZ_VERSION and VERSION_PATTERN in TrendzSolutionService.
 const MIN_TRENDZ_VERSION = '1.16.2';
-
-const compareVersions = (a: string, b: string): number => {
-  const left = a.split('.').map(Number);
-  const right = b.split('.').map(Number);
-  for (let i = 0; i < Math.max(left.length, right.length); i++) {
-    const diff = (left[i] || 0) - (right[i] || 0);
-    if (diff) {
-      return diff;
-    }
-  }
-  return 0;
-};
+const TRENDZ_VERSION_PATTERN = /^\d{1,4}(\.\d{1,4}){0,3}$/;
 
 export const requiredTrendzVersion = (item?: MpItemVersionView | null): string => {
   const templateVersion = item?.dataDescriptor?.minTrendzVersion;
-  return templateVersion && compareVersions(templateVersion, MIN_TRENDZ_VERSION) > 0 ? templateVersion : MIN_TRENDZ_VERSION;
+  return TRENDZ_VERSION_PATTERN.test(templateVersion ?? '') && compareVersions(templateVersion, MIN_TRENDZ_VERSION) > 0
+    ? templateVersion
+    : MIN_TRENDZ_VERSION;
 };
 
 export const iotHubItemActionMode = (item?: MpItemVersionView | null): IotHubItemActionMode => {

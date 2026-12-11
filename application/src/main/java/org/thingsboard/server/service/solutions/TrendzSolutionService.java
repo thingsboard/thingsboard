@@ -37,9 +37,10 @@ public class TrendzSolutionService {
 
     private static final String TEMPLATE_FILE = "trendz/template.json";
     private static final String SOLUTION_FILE = "solution.json";
+    // Keep in sync with MIN_TRENDZ_VERSION and TRENDZ_VERSION_PATTERN in ui-ngx iot-hub-utils.ts
     private static final String MIN_TRENDZ_VERSION = "1.16.2";
-    private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
     private static final Pattern VERSION_PATTERN = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){0,3}");
+    private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
     static final String TRENDZ_NOT_REACHABLE_MESSAGE =
             "Trendz Analytics is not reachable right now. Ask your System Administrator to check the Trendz connection, then try again.";
     static final String TRENDZ_NOT_SYNCED_MESSAGE =
