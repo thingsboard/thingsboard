@@ -4196,6 +4196,37 @@ cursor: pointer;
   }
 }
 
+.k-arrived {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: var(--chat-line, 14px);
+  line-height: 22px;
+
+  .k-reading {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  code {
+    padding: 0 6px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.06);
+    font: 13px/18px var(--tb-mono);
+    color: var(--tb-ink);
+  }
+
+  b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font: 600 13px/18px var(--tb-mono);
+    color: var(--tb-ink);
+  }
+}
+
 .composer-ghost {
   position: absolute;
   top: 12px;
@@ -4277,6 +4308,11 @@ cursor: pointer;
     > kbd {
       flex: none;
     }
+  }
+
+  &.clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
   }
 }
 
@@ -7428,6 +7464,17 @@ tb-ai-action-detail.k-detail .tb-codeblock pre.tb-code {
 
     &.warn > .mat-icon {
       color: var(--tb-caution);
+    }
+  }
+
+  .k-test-sent {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    outline: none;
+
+    .k-test-values {
+      padding-left: 26px;
     }
   }
 

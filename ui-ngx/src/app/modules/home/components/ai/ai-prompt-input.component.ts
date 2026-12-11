@@ -205,7 +205,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       this.listenForDrops(this.dropZone ?? this.host.nativeElement);
     }
     if (changes.suggestion) {
-      setTimeout(() => this.fitGhost());
+      setTimeout(() => this.resize());
     }
   }
 
@@ -239,7 +239,14 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (field) {
       ['keyup', 'pointerup', 'select'].forEach(type => this.unlistenField.push(this.renderer.listen(field, type, () => this.dictation.caretMoved())));
       if ('ResizeObserver' in window) {
-        const observer = new ResizeObserver(() => this.dictation.placeMirror());
+        let width = field.clientWidth;
+        const observer = new ResizeObserver(() => {
+          this.dictation.placeMirror();
+          if (field.clientWidth !== width) {
+            width = field.clientWidth;
+            this.resize();
+          }
+        });
         observer.observe(field);
         this.unlistenField.push(() => observer.disconnect());
       }
@@ -520,17 +527,54 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (!field) {
       return;
     }
+    const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
+    field.style.maxHeight = '';
     if (!field.value) {
       field.style.height = '';
-      this.edge();
       this.fitGhost();
+      this.fitFieldToGhost(field, cap);
+      this.edge();
       return;
     }
-    const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
     this.edge();
     this.fitGhost();
+  }
+
+  private alignGhost(ghost: HTMLElement): void {
+    const field = this.textarea?.nativeElement;
+    const row = ghost.offsetParent as HTMLElement | null;
+    if (!field || !row) {
+      return;
+    }
+    const style = getComputedStyle(field);
+    const left = field.offsetLeft + parseFloat(style.paddingLeft || '0');
+    const right = row.clientWidth - (field.offsetLeft + field.offsetWidth - parseFloat(style.paddingRight || '0'));
+    ghost.style.left = left + 'px';
+    ghost.style.right = Math.max(0, right) + 'px';
+  }
+
+  private fitFieldToGhost(field: HTMLTextAreaElement, cap: number): void {
+    const ghost = this.showGhost ? this.ghost()?.nativeElement : null;
+    if (!ghost) {
+      return;
+    }
+    ghost.style.removeProperty('-webkit-line-clamp');
+    ghost.classList.remove('clamped');
+    const style = getComputedStyle(field);
+    const padding = parseFloat(style.paddingTop || '0') + parseFloat(style.paddingBottom || '0');
+    const room = Math.max(cap, Math.round(innerHeight * 0.5)) - padding;
+    if (ghost.offsetHeight > room) {
+      const lineHeight = parseFloat(getComputedStyle(ghost).lineHeight) || 24;
+      ghost.style.setProperty('-webkit-line-clamp', String(Math.max(1, Math.floor(room / lineHeight))));
+      ghost.classList.add('clamped');
+    }
+    const needed = ghost.offsetHeight + padding;
+    if (needed > field.clientHeight) {
+      field.style.maxHeight = needed + 'px';
+      field.style.height = needed + 'px';
+    }
   }
 
   private edge(): void {
@@ -595,6 +639,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       this.ghostTight.set(false);
       return;
     }
+    this.alignGhost(ghost);
     ghost.classList.remove('tight');
     const wrap = ghost.style.whiteSpace;
     ghost.style.whiteSpace = 'nowrap';

@@ -20,6 +20,11 @@ export interface AiCustomizationSaved {
   deleted?: boolean;
 }
 
+export interface AiComposedPrompt {
+  text: string;
+  send: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiAssistantPanelService implements OnDestroy {
 
@@ -401,11 +406,11 @@ export class AiAssistantPanelService implements OnDestroy {
     this._open.set(true);
   }
 
-  private _composed = signal<string | null>(null);
+  private _composed = signal<AiComposedPrompt | null>(null);
   readonly composed = this._composed.asReadonly();
 
-  compose(text: string): void {
-    this._composed.set(text);
+  compose(text: string, send = false): void {
+    this._composed.set({text, send});
     if (!this._suppressed()) {
       this.openPanel();
     } else if (!AiAssistantPanelService.onAiPage(this.router.url)) {
@@ -413,7 +418,11 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  takeComposed(): string | null {
+  ask(text: string): void {
+    this.compose(text, true);
+  }
+
+  takeComposed(): AiComposedPrompt | null {
     const composed = this._composed();
     this._composed.set(null);
     return composed;

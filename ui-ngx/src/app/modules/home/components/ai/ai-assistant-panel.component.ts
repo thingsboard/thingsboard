@@ -3,7 +3,7 @@
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { Component, computed, effect, ElementRef, inject, NgZone, signal, untracked, ViewChild } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { AiAssistantPanelService, AiComposedPrompt } from '@core/services/ai-assistant-panel.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiChatComponent } from '@home/components/ai/ai-chat.component';
 import { readStored, writeStored } from '@core/local-storage/stored';
@@ -118,7 +118,14 @@ export class AiAssistantPanelComponent {
     });
   });
 
-  private startComposed(text: string, opened: boolean): void {
+  private startComposed({text, send}: AiComposedPrompt, opened: boolean): void {
+    if (send) {
+      this.chat?.keepDraftForCompose();
+      this.chatId.set(undefined);
+      this.chats.load().subscribe();
+      setTimeout(() => this.chat?.sendComposed(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+      return;
+    }
     if (!opened && this.chat) {
       this.chat.composeText(text);
       return;
