@@ -17,11 +17,14 @@ import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 
+import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Slf4j
@@ -113,6 +116,32 @@ public class DomainControllerTest extends AbstractControllerTest {
 
         DomainInfo retrievedDomainInfo = doGet("/api/domain/info/{id}", DomainInfo.class, savedDomain.getId().getId());
         assertThat(retrievedDomainInfo).isEqualTo(new DomainInfo(savedDomain, List.of(new OAuth2ClientInfo(savedOAuth2Client))));
+    }
+
+    @Test
+    public void testDiscoverOauth2ClientsByExactDomainAndPort() throws Exception {
+        String host = "iot.example.test";
+        OAuth2Client defaultClient = doPost("/api/oauth2/client",
+                createOauth2Client(TenantId.SYS_TENANT_ID, "Default port client"), OAuth2Client.class);
+        OAuth2Client portClient = doPost("/api/oauth2/client",
+                createOauth2Client(TenantId.SYS_TENANT_ID, "8080 client"), OAuth2Client.class);
+
+        doPost("/api/domain?oauth2ClientIds=" + defaultClient.getUuidId(), constructDomain(host), Domain.class);
+        Domain portDomain = doPost("/api/domain?oauth2ClientIds=" + portClient.getUuidId(),
+                constructDomain(host + ":8080"), Domain.class);
+        assertThat(portDomain.getName()).isEqualTo(host + ":8080");
+
+        mockMvc.perform(post(URI.create("http://" + host + ":80/api/noauth/oauth2Clients?platform=WEB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].url").value("/oauth2/authorization/" + defaultClient.getUuidId()));
+        mockMvc.perform(post(URI.create("http://" + host + ":8080/api/noauth/oauth2Clients?platform=WEB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].url").value("/oauth2/authorization/" + portClient.getUuidId()));
+        mockMvc.perform(post(URI.create("http://" + host + ":8081/api/noauth/oauth2Clients?platform=WEB")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     private Domain constructDomain( String domainName) {
