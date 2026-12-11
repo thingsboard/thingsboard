@@ -15,6 +15,7 @@ import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { Authority } from '@shared/models/authority.enum';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { TrendzUnavailableReason } from '@shared/models/trendz-analytics.models';
+import { escapeHtml } from '@core/utils';
 
 export interface TrendzRequiredDialogData {
   reason?: TrendzUnavailableReason;
@@ -40,6 +41,7 @@ export class TrendzRequiredDialogComponent extends DialogComponent<TrendzRequire
   name = this.translate.instant(this.wl.getTrendzName());
   reason = this.data?.reason;
   requiredVersion = this.data?.requiredVersion;
+  requiredVersionHtml = escapeHtml(this.requiredVersion ?? '');
   translationKey = reasonTranslationKeys.get(this.reason) ?? 'trendz-required';
   canRequestAccess = !this.reason;
   canReportIssue = this.reason === TrendzUnavailableReason.NOT_SYNCED || this.reason === TrendzUnavailableReason.UNREACHABLE;

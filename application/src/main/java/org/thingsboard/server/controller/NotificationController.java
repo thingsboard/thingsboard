@@ -520,6 +520,9 @@ public class NotificationController extends BaseController {
                                          @RequestParam String requiredVersion,
                                          @AuthenticationPrincipal SecurityUser user) throws Exception {
         checkParameter("requiredVersion", requiredVersion);
+        if (!TrendzSolutionService.isValidVersion(requiredVersion)) {
+            throw new IllegalArgumentException("Invalid Trendz version: expected digits separated by dots, e.g. 1.17.0");
+        }
         NotificationTarget sysAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(TenantId.SYS_TENANT_ID, UsersFilterType.SYSTEM_ADMINISTRATORS)
                 .stream().findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Notification target for 'System administrators' not found"));

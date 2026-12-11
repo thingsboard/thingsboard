@@ -148,7 +148,9 @@ class TrendzSolutionServiceTest {
             "1.16.2,  1.16.0, ",
             "1.15.10, 1.16.0, 1.16.2",
             "1.17.0,  1.17.0, ",
-            "1.16.2,  1.17.0, 1.17.0"
+            "1.16.2,  1.17.0, 1.17.0",
+            "1.16.1,  '99.0.0<img src=x>', 1.16.2",
+            "1.17.0,  latest, "
     })
     void testValidateTrendzComparesTheTrendzVersion(String version, String templateMinVersion, String requiredVersion) throws IOException {
         if (templateMinVersion != null) {

@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @TbCoreComponent
 @Service
@@ -38,6 +39,7 @@ public class TrendzSolutionService {
     private static final String SOLUTION_FILE = "solution.json";
     private static final String MIN_TRENDZ_VERSION = "1.16.2";
     private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
+    private static final Pattern VERSION_PATTERN = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){0,3}");
     static final String TRENDZ_NOT_REACHABLE_MESSAGE =
             "Trendz Analytics is not reachable right now. Ask your System Administrator to check the Trendz connection, then try again.";
     static final String TRENDZ_NOT_SYNCED_MESSAGE =
@@ -133,10 +135,21 @@ public class TrendzSolutionService {
             return MIN_TRENDZ_VERSION;
         }
         String templateVersion = JacksonUtil.toJsonNode(solutionFile).path(MIN_TRENDZ_VERSION_FIELD).asText(null);
-        if (templateVersion == null || TbVersionUtils.compare(templateVersion, MIN_TRENDZ_VERSION) < 0) {
+        if (templateVersion == null) {
+            return MIN_TRENDZ_VERSION;
+        }
+        if (!isValidVersion(templateVersion)) {
+            log.warn("Ignoring invalid {} in {}", MIN_TRENDZ_VERSION_FIELD, solutionFile);
+            return MIN_TRENDZ_VERSION;
+        }
+        if (TbVersionUtils.compare(templateVersion, MIN_TRENDZ_VERSION) < 0) {
             return MIN_TRENDZ_VERSION;
         }
         return templateVersion;
+    }
+
+    public static boolean isValidVersion(String version) {
+        return version != null && VERSION_PATTERN.matcher(version).matches();
     }
 
     private Map<UUID, UUID> toTbIdMap(Map<String, String> realIds) {
