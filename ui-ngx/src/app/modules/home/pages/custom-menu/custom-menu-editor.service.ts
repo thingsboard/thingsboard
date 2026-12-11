@@ -41,6 +41,8 @@ export class CustomMenuEditorService {
     .map(c => this.listId(c))
     .filter((id): id is string => !!id));
   readonly dragging = signal<{control: AbstractControl; source: CMContainer} | null>(null);
+  /** Control whose row should take focus once it is rendered at its new place. */
+  readonly pendingFocus = signal<AbstractControl | null>(null);
 
   init(root: UntypedFormArray, rootVisible: () => AbstractControl[]): void {
     this.root = {id: CM_ROOT_CONTAINER_ID, parentControl: null, depth: 0, array: () => root, visible: rootVisible};

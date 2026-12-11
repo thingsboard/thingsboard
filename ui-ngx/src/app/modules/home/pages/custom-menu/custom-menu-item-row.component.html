@@ -21,7 +21,7 @@
           @if (hasPagesContainer) {
             <button type="button"
                     mat-icon-button
-                    class="tb-mat-32 tb-custom-menu-item-expand"
+                    class="tb-mat-24 tb-custom-menu-item-expand"
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
                     [attr.aria-label]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
@@ -86,6 +86,30 @@
         }
       </div>
     </div>
+    @if (canMove) {
+      <button
+        type="button"
+        mat-icon-button
+        #moveButton
+        [matMenuTriggerFor]="moveMenu"
+        (menuOpened)="prepareMoveTargets()"
+        (click)="prepareMoveTargets()"
+        [attr.aria-label]="'custom-menu.move-to' | translate"
+        matTooltip="{{ 'custom-menu.move-to' | translate }}"
+        matTooltipPosition="above">
+        <mat-icon>drive_file_move</mat-icon>
+      </button>
+      <mat-menu #moveMenu="matMenu" xPosition="before">
+        @for (target of moveTargets; track target.container.id) {
+          <button mat-menu-item type="button" [disabled]="target.current" (click)="moveTo(target)">
+            <tb-icon matMenuItemIcon>{{ moveTargetIcon(target) }}</tb-icon>
+            <span>{{ moveTargetName(target) }}</span>
+          </button>
+        }
+      </mat-menu>
+    } @else if (!disabled) {
+      <div class="tb-custom-menu-item-action-spacer"></div>
+    }
     @if (!disabled) {
       <button
         type="button"
@@ -142,6 +166,7 @@
                 style="flex: 1; min-width: 0;"
                 [formControl]="pageControl"
                 [control]="pageControl"
+                [container]="pagesContainer"
                 [parentKind]="kind"
                 [scope]="scope"
                 [showHidden]="showHidden"

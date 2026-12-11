@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import {
+  afterNextRender,
   ChangeDetectorRef,
   Component,
+  ElementRef,
+  Injector,
   DestroyRef,
   EventEmitter,
   forwardRef,
@@ -13,6 +16,7 @@ import {
   Output,
   Renderer2,
   SimpleChanges,
+  ViewChild,
   ViewContainerRef,
   ViewEncapsulation
 } from '@angular/core';
@@ -62,7 +66,7 @@ import { CustomMenuItemPanelComponent } from '@home/pages/custom-menu/custom-men
 import { Observable, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DisplayPopoverConfig } from '@shared/components/popover.models';
-import { CMContainer, CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
+import { CMContainer, CMMoveTarget, CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
 
 @Component({
     selector: 'tb-custom-menu-item-row',
@@ -116,6 +120,14 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   @Input()
   parentKind: CMItemKind | null = null;
 
+  @Input()
+  container: CMContainer;
+
+  @ViewChild('moveButton', {read: ElementRef})
+  moveButton: ElementRef<HTMLElement>;
+
+  moveTargets: CMMoveTarget[] = [];
+
   @Output()
   menuItemRemoved = new EventEmitter();
 
@@ -165,6 +177,39 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return this.visiblePagesControls().length;
   }
 
+  get canMove(): boolean {
+    if (this.disabled || !this.container || this.parentKind === 'tabbed') {
+      return false;
+    }
+    return this.kind === 'item' || this.kind === 'tabbed' || this.container.depth > 0;
+  }
+
+  prepareMoveTargets() {
+    this.moveTargets = this.control && this.container ? this.editor.moveTargets(this.control, this.container) : [];
+  }
+
+  moveTargetName(target: CMMoveTarget): string {
+    return target.container.parentControl
+      ? this.editor.itemName(target.container.parentControl.value)
+      : this.translate.instant('custom-menu.move-to-top-level');
+  }
+
+  moveTargetIcon(target: CMMoveTarget): string {
+    const parent = target.container.parentControl?.value;
+    if (!parent) {
+      return 'vertical_align_top';
+    }
+    return parent.icon || defaultMenuSection(parent.id, this.scope === CMScope.SYSTEM)?.icon || 'folder';
+  }
+
+  moveTo(target: CMMoveTarget) {
+    if (target.current) {
+      return;
+    }
+    this.editor.pendingFocus.set(this.control);
+    this.editor.moveToEnd(this.control, this.container, target.container);
+  }
+
   get hasExpandSlot(): boolean {
     return this.parentKind !== 'tabbed';
   }
@@ -198,7 +243,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
               private renderer: Renderer2,
               private viewContainerRef: ViewContainerRef,
               private destroyRef: DestroyRef,
-              readonly editor: CustomMenuEditorService) {
+              readonly editor: CustomMenuEditorService,
+              private injector: Injector,
+              private elementRef: ElementRef<HTMLElement>) {
   }
 
   ngOnInit() {
@@ -214,6 +261,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       () => this.updateModel()
     );
     this.updateIconNameBlockWidth();
+    this.focusIfPending();
     if (this.hideItems) {
       this.hideItemsSubscription = this.hideItems.subscribe(() => {
         if (!this.isHomeMenuItem && !this.disabled && this.modelValue.visible) {
@@ -231,6 +279,19 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     }
     if (this.pagesContainer) {
       this.editor.unregister(this.pagesContainer.id);
+    }
+  }
+
+  private focusIfPending() {
+    if (this.control && this.editor.pendingFocus() === this.control) {
+      afterNextRender(() => {
+        if (this.editor.pendingFocus() !== this.control) {
+          return;
+        }
+        this.editor.pendingFocus.set(null);
+        this.elementRef.nativeElement.scrollIntoView({block: 'nearest'});
+        this.moveButton?.nativeElement.focus({preventScroll: true});
+      }, {injector: this.injector});
     }
   }
 
@@ -468,9 +529,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         width -= 24;
       }
       width -= this.level * 16;
-      if (this.hasExpandSlot) {
-        width += 44;
-      }
       this.iconNameBlockWidth = width + 'px';
     } else {
       this.iconNameBlockWidth = '100%';

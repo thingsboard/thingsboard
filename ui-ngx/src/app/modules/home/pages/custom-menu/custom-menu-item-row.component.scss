@@ -123,7 +123,14 @@
 
 .tb-custom-menu-item-expand-spacer {
   flex: none;
-  width: 32px;
+  width: 24px;
+}
+
+.tb-custom-menu-item-icon-name-block {
+  .tb-custom-menu-item-expand,
+  .tb-custom-menu-item-expand-spacer {
+    margin-right: -8px;
+  }
 }
 
 .tb-custom-menu-item-kind,
@@ -148,4 +155,15 @@
   border-radius: 8px;
   font-size: 14px;
   color: rgba(0, 0, 0, 0.54);
+}
+
+.tb-custom-menu-item-action-spacer {
+  flex: none;
+  width: 48px;
+  @media #{$mat-sm} {
+    width: 32px;
+  }
+  @media #{$mat-xs} {
+    width: 24px;
+  }
 }
