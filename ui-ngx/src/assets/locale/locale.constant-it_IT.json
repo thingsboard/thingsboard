@@ -11113,6 +11113,7 @@
     "install-desc": "L'installazione creerà e configurerà automaticamente le risorse necessarie nel tuo tenant",
     "requires-trendz-notice": "Questa soluzione installa anche contenuti di {{name}}.",
     "requires-trendz-tooltip": "Richiede {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' è stato installato correttamente",
     "remove": "Rimuovi",
     "remove-confirm-title": "Rimuovere '{{name}}'?",

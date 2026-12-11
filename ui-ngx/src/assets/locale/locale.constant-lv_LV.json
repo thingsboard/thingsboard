@@ -11113,6 +11113,7 @@
     "install-desc": "Instalēšana automātiski izveidos un konfigurēs nepieciešamos resursus jūsu nomnieka ietvaros",
     "requires-trendz-notice": "Šis risinājums instalē arī {{name}} saturu.",
     "requires-trendz-tooltip": "Nepieciešams {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' ir veiksmīgi instalēts",
     "remove": "Noņemt",
     "remove-confirm-title": "Noņemt '{{name}}'?",

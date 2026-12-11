@@ -11113,6 +11113,7 @@
         "install-desc": "Instalacja spowoduje automatyczne utworzenie i skonfigurowanie niezbędnych elementów w Twoim tenancie",
         "requires-trendz-notice": "To rozwiązanie instaluje również zawartość {{name}}.",
         "requires-trendz-tooltip": "Wymaga {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "Pomyślnie zainstalowano „{{name}}”",
         "remove": "Usuń",
         "remove-confirm-title": "Czy chcesz usunąć „{{name}}”?",

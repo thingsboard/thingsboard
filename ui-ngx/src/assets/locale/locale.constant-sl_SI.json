@@ -11105,6 +11105,7 @@
         "install-desc": "Namestitev bo samodejno ustvarila in konfigurirala potrebne vire v vašem najemniku",
         "requires-trendz-notice": "Ta rešitev namesti tudi vsebino {{name}}.",
         "requires-trendz-tooltip": "Zahteva {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "Element »{{name}}« je uspešno nameščen",
         "remove": "Odstrani",
         "remove-confirm-title": "Želite odstraniti »{{name}}«?",

@@ -11113,6 +11113,7 @@
     "install-desc": "L’installation créera et configurera automatiquement les ressources nécessaires au sein de votre locataire",
     "requires-trendz-notice": "Cette solution installe également du contenu {{name}}.",
     "requires-trendz-tooltip": "Nécessite {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "« {{name}} » a été installé avec succès",
     "remove": "Retirer",
     "remove-confirm-title": "Supprimer « {{name}} » ?",

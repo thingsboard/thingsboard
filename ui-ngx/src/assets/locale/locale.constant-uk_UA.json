@@ -11113,6 +11113,7 @@
     "install-desc": "Встановлення автоматично створить і налаштує необхідні ресурси в межах вашого орендаря",
     "requires-trendz-notice": "Це рішення також встановлює вміст {{name}}.",
     "requires-trendz-tooltip": "Потребує {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' успішно встановлено",
     "remove": "Вилучити",
     "remove-confirm-title": "Видалити '{{name}}'?",

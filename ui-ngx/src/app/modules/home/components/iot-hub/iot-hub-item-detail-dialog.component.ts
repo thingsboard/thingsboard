@@ -78,7 +78,12 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     this.showCreator = data.showCreator !== false;
     this.preview = data.preview === true;
     this.requiresTrendz = requiresTrendz(this.item);
-    this.trendzLabel = `${this.translate.instant(this.wl.getTrendzName())} ${requiredTrendzVersion(this.item)}+`;
+    if (this.requiresTrendz) {
+      this.trendzLabel = this.translate.instant('iot-hub.requires-trendz-version', {
+        name: this.translate.instant(this.wl.getTrendzName()),
+        version: requiredTrendzVersion(this.item)
+      });
+    }
     this.installedItem = data.installedItem;
     this.installedItemsCount = data.installedItemsCount || 0;
     this.versionLabel = isBuiltInItem(this.item)

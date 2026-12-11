@@ -11113,6 +11113,7 @@
     "install-desc": "Ved installasjon opprettes og konfigureres de nødvendige ressursene automatisk i leietakeren din",
     "requires-trendz-notice": "Denne løsningen installerer også innhold for {{name}}.",
     "requires-trendz-tooltip": "Krever {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' er installert",
     "remove": "Fjern",
     "remove-confirm-title": "Fjerne '{{name}}'?",

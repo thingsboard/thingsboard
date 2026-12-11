@@ -11113,6 +11113,7 @@
     "install-desc": "Bei der Installation werden die erforderlichen Ressourcen in Ihrem Mandanten automatisch erstellt und konfiguriert",
     "requires-trendz-notice": "Diese Lösung installiert auch Inhalte für {{name}}.",
     "requires-trendz-tooltip": "Erfordert {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' wurde erfolgreich installiert",
     "remove": "Entfernen",
     "remove-confirm-title": "'{{name}}' entfernen?",

@@ -10798,6 +10798,7 @@
         "install-desc": "Installing this will automatically create and configure the necessary resources within your tenant",
         "requires-trendz-notice": "This solution also installs {{name}} content.",
         "requires-trendz-tooltip": "Requires {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "'{{name}}' has been installed successfully",
         "remove": "Remove",
         "remove-confirm-title": "Remove '{{name}}'?",

@@ -11113,6 +11113,7 @@
     "install-desc": "Tai įdiegus, jūsų nuomininko aplinkoje bus automatiškai sukurti ir sukonfigūruoti reikalingi ištekliai",
     "requires-trendz-notice": "Šis sprendimas taip pat įdiegia {{name}} turinį.",
     "requires-trendz-tooltip": "Reikalinga {{name}} {{version}}+",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "Elementas „{{name}}“ sėkmingai įdiegtas",
     "remove": "Pašalinti",
     "remove-confirm-title": "Pašalinti „{{name}}“?",

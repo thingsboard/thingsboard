@@ -11113,6 +11113,7 @@
         "install-desc": "Bij de installatie worden de benodigde resources automatisch aangemaakt en geconfigureerd binnen je tenant",
         "requires-trendz-notice": "Deze oplossing installeert ook inhoud voor {{name}}.",
         "requires-trendz-tooltip": "Vereist {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "'{{name}}' is geïnstalleerd",
         "remove": "Verwijderen",
         "remove-confirm-title": "'{{name}}' verwijderen?",

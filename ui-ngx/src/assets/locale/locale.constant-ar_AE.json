@@ -11113,6 +11113,7 @@
         "install-desc": "سيؤدي تثبيت هذا إلى إنشاء الموارد اللازمة وتكوينها تلقائيًا ضمن المستأجر الخاص بك",
         "requires-trendz-notice": "يقوم هذا الحل أيضًا بتثبيت محتوى {{name}}.",
         "requires-trendz-tooltip": "يتطلب {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "تم تثبيت '{{name}}' بنجاح",
         "remove": "إزالة",
         "remove-confirm-title": "هل تريد إزالة '{{name}}'؟",

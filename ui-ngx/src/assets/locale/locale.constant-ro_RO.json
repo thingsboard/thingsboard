@@ -11113,6 +11113,7 @@
         "install-desc": "Instalarea va crea și configura automat resursele necesare în cadrul chiriașului dumneavoastră",
         "requires-trendz-notice": "Această soluție instalează și conținut {{name}}.",
         "requires-trendz-tooltip": "Necesită {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "'{{name}}' a fost instalat cu succes",
         "remove": "Elimină",
         "remove-confirm-title": "Eliminați '{{name}}'?",

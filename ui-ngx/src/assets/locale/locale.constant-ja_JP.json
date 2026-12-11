@@ -11113,6 +11113,7 @@
     "install-desc": "インストールすると、テナント内に必要なリソースが自動的に作成され、設定されます",
     "requires-trendz-notice": "このソリューションは {{name}} のコンテンツもインストールします。",
     "requires-trendz-tooltip": "{{name}} {{version}}以降が必要です",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}'が正常にインストールされました",
     "remove": "削除",
     "remove-confirm-title": "'{{name}}'を削除しますか？",

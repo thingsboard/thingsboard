@@ -11113,6 +11113,7 @@
         "install-desc": "Instalace automaticky vytvoří a nakonfiguruje potřebné zdroje ve vašem tenantovi",
         "requires-trendz-notice": "Toto řešení také nainstaluje obsah {{name}}.",
         "requires-trendz-tooltip": "Vyžaduje {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "Položka '{{name}}' byla úspěšně nainstalována",
         "remove": "Odstranit",
         "remove-confirm-title": "Odstranit '{{name}}'?",

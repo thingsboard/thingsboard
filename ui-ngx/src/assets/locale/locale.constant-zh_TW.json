@@ -9681,6 +9681,7 @@
         "install-desc": "安裝時會自動在您的租戶中建立並設定必要的資源",
         "requires-trendz-notice": "此解決方案也會安裝 {{name}} 內容。",
         "requires-trendz-tooltip": "需要 {{name}} {{version}}+",
+        "requires-trendz-version": "{{name}} {{version}}+",
         "install-success-desc": "已成功安裝「{{name}}」",
         "remove": "移除",
         "remove-confirm-title": "要移除「{{name}}」嗎？",

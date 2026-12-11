@@ -11113,6 +11113,7 @@
     "install-desc": "इसे इंस्टॉल करने से आपके टेनेंट में आवश्यक संसाधन स्वचालित रूप से बनाए और कॉन्फ़िगर किए जाएँगे",
     "requires-trendz-notice": "यह समाधान {{name}} की सामग्री भी इंस्टॉल करता है।",
     "requires-trendz-tooltip": "{{name}} {{version}}+ आवश्यक है",
+    "requires-trendz-version": "{{name}} {{version}}+",
     "install-success-desc": "'{{name}}' सफलतापूर्वक इंस्टॉल हो गया है",
     "remove": "निकालें",
     "remove-confirm-title": "'{{name}}' निकालें?",
