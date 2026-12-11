@@ -64,6 +64,8 @@ public class JsModuleSolutionService {
         if (resources == null) {
             return;
         }
+        // Setting newLink makes BaseResourceService.importResources skip these entries when the dashboard is saved,
+        // so each module is created once, here, and registered for rollback (pinned by JsModuleSolutionServiceSqlTest).
         for (ResourceExportData resource : resources) {
             if (isEmbeddedJsModule(resource)) {
                 resource.setNewLink(provision(ctx, resource).getLink());
