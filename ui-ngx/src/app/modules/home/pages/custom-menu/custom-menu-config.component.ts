@@ -33,12 +33,14 @@ import {
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
 import { Subject, Subscription } from 'rxjs';
+import { CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
 
 @Component({
     selector: 'tb-custom-menu-config',
     templateUrl: './custom-menu-config.component.html',
     styleUrls: ['./custom-menu-config.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    providers: [CustomMenuEditorService],
     standalone: false
 })
 export class CustomMenuConfigComponent extends PageComponent implements OnInit, OnDestroy, HasDirtyFlag {
@@ -79,6 +81,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
 
   private aiAssistantPanelService = inject(AiAssistantPanelService);
   private destroyRef = inject(DestroyRef);
+  readonly editor = inject(CustomMenuEditorService);
 
   constructor(protected store: Store<AppState>,
               private fb: UntypedFormBuilder,
@@ -97,6 +100,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     this.customMenuFormGroup = this.fb.group({
       items: this.prepareMenuItemsFormArray(this.customMenuConfig.items)
     });
+    this.initEditor();
     this.readonly = !this.userPermissionsService.hasGenericPermission(Resource.WHITE_LABELING, Operation.WRITE);
     if (this.readonly) {
       this.customMenuFormGroup.disable({emitEvent: false});
@@ -134,6 +138,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
 
   cancel() {
     this.customMenuFormGroup.setControl('items', this.prepareMenuItemsFormArray(this.customMenuConfig.items), {emitEvent: false});
+    this.initEditor();
     this.customMenuFormGroup.markAsPristine();
   }
 
@@ -141,6 +146,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     if (!isDefaultMenuConfig(this.customMenuFormGroup.value, this.customMenu.scope)) {
       const config = defaultCustomMenuConfig(this.customMenu.scope);
       this.customMenuFormGroup.setControl('items', this.prepareMenuItemsFormArray(config.items), {emitEvent: false});
+      this.initEditor();
       this.customMenuFormGroup.markAsDirty();
     }
   }
@@ -210,6 +216,10 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
         this.customMenuFormGroup.markAsDirty();
       }
     });
+  }
+
+  private initEditor() {
+    this.editor.init(this.menuItemsFormArray(), () => this.visibleMenuItemsControls());
   }
 
   private menuItemsFormArray(): UntypedFormArray {

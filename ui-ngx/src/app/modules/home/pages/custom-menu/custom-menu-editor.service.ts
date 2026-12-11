@@ -1,0 +1,183 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { AbstractControl, UntypedFormArray } from '@angular/forms';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { TranslateService } from '@ngx-translate/core';
+import { canPlaceMenuItem, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
+import { menuSectionMap } from '@core/services/menu.models';
+
+export interface CMContainer {
+  id: string;
+  parentControl: AbstractControl | null;
+  depth: number;
+  array: () => UntypedFormArray;
+  visible: () => AbstractControl[];
+}
+
+export interface CMMoveTarget {
+  container: CMContainer;
+  current: boolean;
+}
+
+export const CM_ROOT_CONTAINER_ID = 'cm-root';
+
+@Injectable()
+export class CustomMenuEditorService {
+
+  private translate = inject(TranslateService);
+  private announcer = inject(LiveAnnouncer);
+
+  private root: CMContainer;
+  private registry = signal<ReadonlyMap<string, CMContainer>>(new Map());
+  private collapseMode = signal<'collapsed' | 'expanded'>('collapsed');
+  private collapseExceptions = signal<ReadonlySet<AbstractControl>>(new Set());
+  private nextId = 0;
+
+  readonly containers = computed(() => [...this.registry().values()]);
+  readonly dropListIds = computed(() => [...this.containers()].sort((a, b) => b.depth - a.depth).map(c => c.id));
+  readonly dragging = signal<{control: AbstractControl; source: CMContainer} | null>(null);
+
+  init(root: UntypedFormArray, rootVisible: () => AbstractControl[]): void {
+    this.root = {id: CM_ROOT_CONTAINER_ID, parentControl: null, depth: 0, array: () => root, visible: rootVisible};
+    this.registry.set(new Map([[CM_ROOT_CONTAINER_ID, this.root]]));
+  }
+
+  newContainerId(): string {
+    return `cm-${++this.nextId}`;
+  }
+
+  register(container: CMContainer): void {
+    this.registry.update(map => new Map(map).set(container.id, container));
+  }
+
+  unregister(id: string): void {
+    this.registry.update(map => {
+      const result = new Map(map);
+      result.delete(id);
+      return result;
+    });
+  }
+
+  isCollapsed(control: AbstractControl): boolean {
+    const exception = this.collapseExceptions().has(control);
+    return this.collapseMode() === 'collapsed' ? !exception : exception;
+  }
+
+  toggle(control: AbstractControl): void {
+    this.collapseExceptions.update(set => {
+      const result = new Set(set);
+      if (!result.delete(control)) {
+        result.add(control);
+      }
+      return result;
+    });
+  }
+
+  expand(control: AbstractControl): void {
+    if (this.isCollapsed(control)) {
+      this.toggle(control);
+    }
+  }
+
+  expandAll(): void {
+    this.collapseMode.set('expanded');
+    this.collapseExceptions.set(new Set());
+  }
+
+  collapseAll(): void {
+    this.collapseMode.set('collapsed');
+    this.collapseExceptions.set(new Set());
+  }
+
+  canEnter(control: AbstractControl, source: CMContainer, target: CMContainer): boolean {
+    return canPlaceMenuItem(control.value, this.parentOf(source), this.parentOf(target), source === target);
+  }
+
+  move(control: AbstractControl, source: CMContainer, _fromVisibleIndex: number,
+       target: CMContainer, toVisibleIndex: number): boolean {
+    const sourceArray = source.array();
+    const fromIndex = sourceArray.controls.indexOf(control);
+    if (fromIndex < 0) {
+      return false;
+    }
+    const targetArray = target.array();
+    const neighbours = target.visible().filter(c => c !== control);
+    const anchor = neighbours[toVisibleIndex];
+    const withoutItem = targetArray.controls.filter(c => c !== control);
+    let toIndex: number;
+    if (anchor) {
+      toIndex = withoutItem.indexOf(anchor);
+    } else if (neighbours.length) {
+      toIndex = withoutItem.indexOf(neighbours[neighbours.length - 1]) + 1;
+    } else {
+      toIndex = withoutItem.length;
+    }
+    if (source === target && toIndex === fromIndex) {
+      return false;
+    }
+    this.applyMove(control, source, fromIndex, target, toIndex);
+    return true;
+  }
+
+  moveToEnd(control: AbstractControl, source: CMContainer, target: CMContainer): void {
+    const fromIndex = source.array().controls.indexOf(control);
+    if (fromIndex < 0 || source === target) {
+      return;
+    }
+    this.applyMove(control, source, fromIndex, target, target.array().length);
+  }
+
+  moveTargets(control: AbstractControl, source: CMContainer): CMMoveTarget[] {
+    const result: CMMoveTarget[] = [];
+    const visit = (container: CMContainer) => {
+      if (container === source || this.canEnter(control, source, container)) {
+        result.push({container, current: container === source});
+      }
+      for (const child of container.array().controls) {
+        const childContainer = this.containerOf(child);
+        if (childContainer && child !== control) {
+          visit(childContainer);
+        }
+      }
+    };
+    if (this.root) {
+      visit(this.root);
+    }
+    return result;
+  }
+
+  itemName(item: MenuItem | null): string {
+    if (!item) {
+      return '';
+    }
+    if (item.name) {
+      return item.name;
+    }
+    const section = isDefaultMenuItem(item) ? menuSectionMap.get(item.id) : null;
+    return section ? this.translate.instant(section.name) : '';
+  }
+
+  private applyMove(control: AbstractControl, source: CMContainer, fromIndex: number, target: CMContainer, toIndex: number) {
+    source.array().removeAt(fromIndex);
+    target.array().insert(toIndex, control);
+    this.root.array().markAsDirty();
+    if (target.parentControl) {
+      this.expand(target.parentControl);
+    }
+    const name = this.itemName(control.value);
+    const parent = this.parentOf(target);
+    const message = parent
+      ? this.translate.instant('custom-menu.moved-to', {name, target: this.itemName(parent)})
+      : this.translate.instant('custom-menu.moved-to-top-level', {name});
+    this.announcer.announce(message, 'polite');
+  }
+
+  private containerOf(control: AbstractControl): CMContainer | undefined {
+    return this.containers().find(c => c.parentControl === control);
+  }
+
+  private parentOf(container: CMContainer): MenuItem | null {
+    return container.parentControl ? container.parentControl.value : null;
+  }
+}
