@@ -30,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -118,15 +119,16 @@ class DefaultTbEntityDataSubscriptionServiceTest {
     void contextCreatedAfterSessionCleanupIsStopped() {
         willReturn(true).given(wsService).hasSession(SESSION_ID);
         service.handleCmd(sessionRef, new EntityCountCmd(1, new EntityCountQuery()));
-        TbAbstractSubCtx existing = getSubscriptionsBySessionId().get(SESSION_ID).get(1);
+        AtomicReference<Map<Integer, TbAbstractSubCtx>> detached = new AtomicReference<>();
         willAnswer(invocation -> {
-            service.cancelAllSessionSubscriptions(SESSION_ID);
+            detached.set(getSubscriptionsBySessionId().remove(SESSION_ID));
             return false;
         }).given(wsService).hasSession(SESSION_ID);
 
         service.handleCmd(sessionRef, new EntityCountCmd(2, new EntityCountQuery()));
 
-        assertThat(existing.isStopped()).isTrue();
+        assertThat(detached.get()).containsKey(2);
+        assertThat(detached.get().get(2).isStopped()).isTrue();
         assertThat(getSubscriptionsBySessionId()).isEmpty();
     }
 

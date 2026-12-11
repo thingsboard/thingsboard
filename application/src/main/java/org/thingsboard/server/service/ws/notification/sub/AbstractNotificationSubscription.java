@@ -23,13 +23,8 @@ public abstract class AbstractNotificationSubscription<T> extends TbSubscription
     private final int cmdId;
 
     public AbstractNotificationSubscription(String serviceId, String sessionId, int cmdId, TenantId tenantId, EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
-        super(serviceId, sessionId, toSubscriptionId(cmdId), tenantId, entityId, type, updateProcessor);
+        super(serviceId, sessionId, toSubscriptionId(cmdId), cmdId, tenantId, entityId, type, updateProcessor);
         this.cmdId = cmdId;
-    }
-
-    @Override
-    public int getClientId() {
-        return cmdId;
     }
 
     public static boolean isValidCmdId(int cmdId) {

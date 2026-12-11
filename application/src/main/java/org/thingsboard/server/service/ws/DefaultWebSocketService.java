@@ -311,6 +311,7 @@ public class DefaultWebSocketService implements WebSocketService {
                 .serviceId(serviceId)
                 .sessionId(sessionId)
                 .subscriptionId(subscriptionId.getAsInt())
+                .clientId(cmd.getCmdId())
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .updateProcessor((_, subUpdate) ->
@@ -536,6 +537,7 @@ public class DefaultWebSocketService implements WebSocketService {
                         .serviceId(serviceId)
                         .sessionId(sessionId)
                         .subscriptionId(subscriptionId.getAsInt())
+                        .clientId(cmd.getCmdId())
                         .tenantId(sessionRef.getSecurityCtx().getTenantId())
                         .entityId(entityId)
                         .queryTs(queryTs)
@@ -668,6 +670,7 @@ public class DefaultWebSocketService implements WebSocketService {
                         .serviceId(serviceId)
                         .sessionId(sessionId)
                         .subscriptionId(subscriptionId.getAsInt())
+                        .clientId(cmd.getCmdId())
                         .tenantId(sessionRef.getSecurityCtx().getTenantId())
                         .entityId(entityId)
                         .queryTs(queryTs)
@@ -800,6 +803,7 @@ public class DefaultWebSocketService implements WebSocketService {
                 .serviceId(serviceId)
                 .sessionId(sessionId)
                 .subscriptionId(subscriptionId)
+                .clientId(cmd.getCmdId())
                 .tenantId(sessionRef.getSecurityCtx().getTenantId())
                 .entityId(entityId)
                 .updateProcessor((subscription, update) -> {

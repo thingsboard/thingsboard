@@ -118,11 +118,11 @@ public class DefaultNotificationCommandsHandlerTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, -3})
-    public void unsubscribeWithNonPositiveCmdIdIsRejected(int cmdId) {
+    public void unsubscribeWithNonPositiveCmdIdIsIgnored(int cmdId) {
         handler.handleUnsubCmd(sessionRef, new NotificationsUnsubCmd(cmdId));
 
         verify(localSubscriptionService, never()).cancelSubscription(any(), anyString(), anyInt());
-        verify(wsService).sendError(eq(sessionRef), eq(cmdId), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        verifyNoInteractions(wsService);
     }
 
     @ParameterizedTest

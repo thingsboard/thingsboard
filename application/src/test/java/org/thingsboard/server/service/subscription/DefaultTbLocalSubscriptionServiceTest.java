@@ -234,11 +234,21 @@ public class DefaultTbLocalSubscriptionServiceTest {
         assertThrows(TbRateLimitsException.class, () -> subscriptionService.addSubscription(
                 notificationsCountSubscription(5, notificationsSessionRef.getSessionId()), notificationsSessionRef));
         assertThrows(TbRateLimitsException.class, () -> subscriptionService.addSubscription(
-                timeSeriesSubscription(deviceId, 7, dataSessionRef.getSessionId()), dataSessionRef));
+                timeSeriesSubscription(deviceId, 7, 3, dataSessionRef.getSessionId()), dataSessionRef));
 
         verify(webSocketService).sendError(eq(notificationsSessionRef), eq(5), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
-        verify(webSocketService).sendError(eq(dataSessionRef), eq(7), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
+        verify(webSocketService).sendError(eq(dataSessionRef), eq(3), eq(SubscriptionErrorCode.BAD_REQUEST), anyString());
         assertNoSubscriptionsLeft();
+    }
+
+    @Test
+    public void subscriptionWithoutClientIdIsRejected() {
+        assertThrows(NullPointerException.class, () -> TbTimeSeriesSubscription.builder()
+                .tenantId(tenantId)
+                .entityId(deviceId)
+                .subscriptionId(1)
+                .sessionId("session")
+                .build());
     }
 
     @Test
@@ -265,10 +275,15 @@ public class DefaultTbLocalSubscriptionServiceTest {
     }
 
     private TbTimeSeriesSubscription timeSeriesSubscription(EntityId entityId, int subscriptionId, String sessionId) {
+        return timeSeriesSubscription(entityId, subscriptionId, subscriptionId, sessionId);
+    }
+
+    private TbTimeSeriesSubscription timeSeriesSubscription(EntityId entityId, int subscriptionId, int clientId, String sessionId) {
         return TbTimeSeriesSubscription.builder()
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .subscriptionId(subscriptionId)
+                .clientId(clientId)
                 .sessionId(sessionId)
                 .keyStates(Map.of("temperature", 0L))
                 .build();
@@ -312,6 +327,7 @@ public class DefaultTbLocalSubscriptionServiceTest {
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .subscriptionId(1)
+                .clientId(1)
                 .sessionId(RandomStringUtils.secure().nextAlphanumeric(5))
                 .keyStates(keys)
                 .build();
@@ -332,6 +348,7 @@ public class DefaultTbLocalSubscriptionServiceTest {
                 .tenantId(tenantId)
                 .entityId(deviceId)
                 .subscriptionId(2)
+                .clientId(2)
                 .sessionId(RandomStringUtils.secure().nextAlphanumeric(5))
                 .keyStates(keyStates)
                 .allKeys(true)

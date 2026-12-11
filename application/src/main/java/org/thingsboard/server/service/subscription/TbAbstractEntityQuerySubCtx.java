@@ -129,6 +129,7 @@ public abstract class TbAbstractEntityQuerySubCtx<T extends EntityCountQuery> ex
                         .serviceId(serviceId)
                         .sessionId(sessionRef.getSessionId())
                         .subscriptionId(subIdx)
+                        .clientId(cmdId)
                         .tenantId(sessionRef.getSecurityCtx().getTenantId())
                         .entityId(entityId)
                         .updateProcessor((subscription, subscriptionUpdate) -> dynamicValueSubUpdate(subscription.getSessionId(), subscriptionUpdate, dynamicValueKeySubMap))

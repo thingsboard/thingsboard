@@ -140,6 +140,7 @@ public class TbAlarmCountSubCtx extends TbAbstractEntityQuerySubCtx<AlarmCountQu
                 .serviceId(serviceId)
                 .sessionId(sessionRef.getSessionId())
                 .subscriptionId(subIdx)
+                .clientId(cmdId)
                 .tenantId(sessionRef.getSecurityCtx().getTenantId())
                 .entityId(entityId)
                 .updateProcessor((sub, update) -> fetchAlarmCount())

@@ -31,6 +31,7 @@ public class TbEntityLocalSubsInfoTest {
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
         TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -46,6 +47,7 @@ public class TbEntityLocalSubsInfoTest {
         assertNull(subsInfo.add(attrSubscription1));
 
         TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -66,6 +68,7 @@ public class TbEntityLocalSubsInfoTest {
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
         TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -73,6 +76,7 @@ public class TbEntityLocalSubsInfoTest {
                 .build();
 
         TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -108,6 +112,7 @@ public class TbEntityLocalSubsInfoTest {
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
         TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -115,6 +120,7 @@ public class TbEntityLocalSubsInfoTest {
                 .build();
 
         TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -122,6 +128,7 @@ public class TbEntityLocalSubsInfoTest {
                 .build();
 
         TbAttributeSubscription attrSubscription3 = TbAttributeSubscription.builder()
+                .clientId(1)
                 .sessionId("session3")
                 .tenantId(tenantId)
                 .entityId(entityId)

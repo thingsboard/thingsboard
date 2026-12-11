@@ -20,14 +20,12 @@ public abstract class TbSubscription<T> {
     private final String sessionId;
     // Unique within the session; negative values are reserved for notification subscriptions.
     private final int subscriptionId;
+    // The cmdId the client addressed the command with; errors must be reported under it.
+    private final int clientId;
     private final TenantId tenantId;
     private final EntityId entityId;
     private final TbSubscriptionType type;
     private final BiConsumer<TbSubscription<T>, T> updateProcessor;
-
-    public int getClientId() {
-        return subscriptionId;
-    }
 
     @Override
     public boolean equals(Object o) {

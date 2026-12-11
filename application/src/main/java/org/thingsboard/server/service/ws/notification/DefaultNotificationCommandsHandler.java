@@ -257,7 +257,7 @@ public class DefaultNotificationCommandsHandler implements NotificationCommandsH
 
     @Override
     public void handleUnsubCmd(WebSocketSessionRef sessionRef, UnsubscribeCmd cmd) {
-        if (!validateCmdId(sessionRef, cmd.getCmdId())) {
+        if (!AbstractNotificationSubscription.isValidCmdId(cmd.getCmdId())) {
             return;
         }
         localSubscriptionService.cancelSubscription(sessionRef.getTenantId(), sessionRef.getSessionId(), AbstractNotificationSubscription.toSubscriptionId(cmd.getCmdId()));

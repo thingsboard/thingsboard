@@ -54,6 +54,7 @@ public class TbAlarmStatusSubCtx extends TbAbstractSubCtx {
                 .serviceId(serviceId)
                 .sessionId(sessionRef.getSessionId())
                 .subscriptionId(sessionRef.nextSubscriptionId())
+                .clientId(cmd.getCmdId())
                 .tenantId(securityCtx.getTenantId())
                 .entityId(cmd.getOriginatorId())
                 .typeList(cmd.getTypeList())
