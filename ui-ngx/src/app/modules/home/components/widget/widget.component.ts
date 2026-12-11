@@ -26,6 +26,7 @@ import {
 import { DashboardWidget } from '@home/models/dashboard-component.models';
 import {
   ExportRow,
+  MobileNavigationTargetType,
   Widget,
   WidgetAction,
   WidgetActionDescriptor,
@@ -1245,6 +1246,9 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
         break;
       case WidgetMobileActionType.deviceProvision:
         argsObservable = of([mobileAction.provisionType]);
+        break;
+      case WidgetMobileActionType.navigateTo:
+        argsObservable = of([mobileAction.navigationTarget ?? {type: MobileNavigationTargetType.HOME}]);
         break;
       case WidgetMobileActionType.mapDirection:
       case WidgetMobileActionType.mapLocation:

@@ -633,6 +633,37 @@ export enum WidgetMobileActionType {
   stopLiveLocation = 'stopLiveLocation',
   takeScreenshot = 'takeScreenshot',
   deviceProvision = 'deviceProvision',
+  navigateTo = 'navigateTo',
+}
+
+export enum MobileNavigationTargetType {
+  HOME = 'HOME',
+  DEFAULT = 'DEFAULT',
+  DASHBOARD = 'DASHBOARD',
+  CUSTOM = 'CUSTOM',
+  WEB_VIEW = 'WEB_VIEW'
+}
+
+export const mobileNavigationTargetTypeTranslationMap = new Map<MobileNavigationTargetType, string>(
+  [
+    [ MobileNavigationTargetType.HOME, 'widget-action.mobile.navigation-target-home' ],
+    [ MobileNavigationTargetType.DEFAULT, 'widget-action.mobile.navigation-target-app-page' ],
+    [ MobileNavigationTargetType.DASHBOARD, 'widget-action.mobile.navigation-target-dashboard' ],
+    [ MobileNavigationTargetType.CUSTOM, 'widget-action.mobile.navigation-target-custom' ],
+    [ MobileNavigationTargetType.WEB_VIEW, 'widget-action.mobile.navigation-target-web-view' ],
+  ]
+);
+
+/**
+ * The page the mobile app opens. Apart from HOME (the app's first page), it has the shape of a
+ * mobile bundle layout page.
+ */
+export interface MobileNavigationTarget {
+  type: MobileNavigationTargetType;
+  id?: string;
+  dashboardId?: string;
+  path?: string;
+  url?: string;
 }
 
 export interface ActionConfig {
@@ -697,7 +728,8 @@ export const widgetMobileActionTypeTranslationMap = new Map<WidgetMobileActionTy
     [ WidgetMobileActionType.startLiveLocation, 'widget-action.mobile.start-live-location' ],
     [ WidgetMobileActionType.stopLiveLocation, 'widget-action.mobile.stop-live-location' ],
     [ WidgetMobileActionType.takeScreenshot, 'widget-action.mobile.take-screenshot' ],
-    [ WidgetMobileActionType.deviceProvision, 'widget-action.mobile.device-provision' ]
+    [ WidgetMobileActionType.deviceProvision, 'widget-action.mobile.device-provision' ],
+    [ WidgetMobileActionType.navigateTo, 'widget-action.mobile.navigate-to-page' ]
   ]
 );
 
@@ -784,13 +816,18 @@ export interface MakePhoneCallDescriptor extends ProcessLaunchResultDescriptor {
   getPhoneNumberFunction: TbFunction;
 }
 
+export interface NavigateToDescriptor {
+  navigationTarget?: MobileNavigationTarget;
+}
+
 export type WidgetMobileActionDescriptors = ProcessImageDescriptor &
                                             LaunchMapDescriptor &
                                             ScanQrCodeDescriptor &
                                             MakePhoneCallDescriptor &
                                             GetLocationDescriptor &
                                             StartLiveLocationDescriptor &
-                                            ProvisionSuccessDescriptor;
+                                            ProvisionSuccessDescriptor &
+                                            NavigateToDescriptor;
 
 export interface WidgetMobileActionDescriptor extends WidgetMobileActionDescriptors {
   type: WidgetMobileActionType;

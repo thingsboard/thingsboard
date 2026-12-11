@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { booleanAttribute, Component, forwardRef, Input } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -14,7 +15,8 @@ import {
   CustomMobilePage,
   MobilePageType,
   mobilePageTypeTranslations,
-  WEB_URL_REGEX
+  WEB_URL_REGEX,
+  withDefaultWebScheme
 } from '@shared/models/mobile-app.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
@@ -89,7 +91,9 @@ export class CustomMobilePageComponent implements ControlValueAccessor, Validato
 
     this.customMobilePageForm.valueChanges.pipe(
       takeUntilDestroyed()
-    ).subscribe((value) => this.propagateChange(value))
+    ).subscribe((value: CustomMobilePage) =>
+      this.propagateChange(value?.url ? {...value, url: withDefaultWebScheme(value.url)} : value)
+    );
   }
 
   registerOnChange(fn: any) {
