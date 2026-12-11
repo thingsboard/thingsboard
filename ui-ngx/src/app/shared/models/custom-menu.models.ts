@@ -350,15 +350,32 @@ const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
 };
 
 export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
-  const kept = new Map<string, MenuItem>();
-  forEachMenuItem(items, item => {
-    if (isDefaultMenuItem(item)) {
-      const current = kept.get(item.id);
-      if (!current || (!current.visible && item.visible)) {
-        kept.set(item.id, item);
+  // Only items under kept ancestors compete, so tabs of a dropped duplicate never displace the tabs of the copy
+  // that stays. Dropping a copy can change who wins below it, hence the repeat until the winners settle.
+  let kept = new Map<string, MenuItem>();
+  let previous: Map<string, MenuItem>;
+  let passes = 0;
+  do {
+    previous = kept;
+    kept = new Map<string, MenuItem>();
+    const pick = (list: MenuItem[]) => {
+      for (const item of list) {
+        if (isDefaultMenuItem(item)) {
+          const current = kept.get(item.id);
+          if (!current || (!current.visible && item.visible)) {
+            kept.set(item.id, item);
+          }
+        }
       }
-    }
-  });
+      for (const item of list) {
+        const dropped = isDefaultMenuItem(item) && previous.size && previous.get(item.id) !== item;
+        if (item.pages && !dropped) {
+          pick(item.pages);
+        }
+      }
+    };
+    pick(items);
+  } while (++passes < 10 && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
   const filter = (list: MenuItem[]): MenuItem[] => list
     .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
     .map(item => item.pages ? {...item, pages: filter(item.pages)} : item);
