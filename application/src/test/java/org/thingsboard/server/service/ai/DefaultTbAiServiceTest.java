@@ -20,6 +20,9 @@ import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.client.TbAiClient.TbAiResponse;
 import org.thingsboard.ai.common.data.usage.ApiUsageInfo;
+import org.thingsboard.ai.common.dictation.DictationConnection;
+import org.thingsboard.ai.common.dictation.DictationListener;
+import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.ai.common.data.usage.Resource;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
@@ -30,6 +33,7 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
+import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableException;
@@ -37,9 +41,11 @@ import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
+import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 import java.time.Duration;
@@ -60,6 +66,7 @@ import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
@@ -77,6 +84,12 @@ class DefaultTbAiServiceTest {
     TbAiTokenProvider tbAiTokenProvider;
     @Mock
     TbAiService.TbAiCall<TbAiResponse> call;
+    @Mock
+    TbAiDictationClient dictationClient;
+    @Mock
+    DictationConnection dictationConnection;
+    @Mock
+    DictationListener dictationListener;
 
     final int sseInactivityTimeoutSeconds = 600;
     final int sseLogMaxDataLength = 150;
@@ -507,12 +520,49 @@ class DefaultTbAiServiceTest {
     }
 
     // ---------------------------------------------------------------------------------------------
+    // openDictation(user, acceptLanguage, listener)
+    // ---------------------------------------------------------------------------------------------
+
+    @Test
+    void shouldReportCreditsOnlyFromEndedEvent_whenDictationRuns() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
+        given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        service.openDictation(user, "en-US", dictationListener).block();
+        ArgumentCaptor<DictationListener> relay = ArgumentCaptor.forClass(DictationListener.class);
+        then(dictationClient).should().connect(any(), relay.capture());
+
+        // WHEN
+        relay.getValue().onText("{\"type\":\"interim\",\"text\":\"hel\"}");
+        relay.getValue().onText("{\"type\":\"ended\",\"reason\":\"stopped\",\"credits\":1964}");
+
+        // THEN
+        then(apiUsageReportClient).should(times(1)).report(tenantId, customerId, ApiUsageRecordKey.AI_CREDITS_COUNT, 1964L);
+        then(dictationListener).should().onText("{\"type\":\"interim\",\"text\":\"hel\"}");
+        then(dictationListener).should().onText("{\"type\":\"ended\",\"reason\":\"stopped\",\"credits\":1964}");
+    }
+
+    @Test
+    void shouldRefuseDictation_whenTenantHasNoCreditsLeft() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(disabledApiUsageState());
+
+        // WHEN
+        Throwable thrown = catchThrowable(() -> service.openDictation(user, "en-US", dictationListener));
+
+        // THEN
+        assertThat(thrown).isInstanceOf(AiCreditsExceededException.class);
+        then(dictationClient).shouldHaveNoInteractions();
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // helpers
     // ---------------------------------------------------------------------------------------------
 
     private DefaultTbAiService newService(boolean enabled, Optional<TbAiTokenProvider> tokenProvider) {
         return new DefaultTbAiService(apiUsageStateService, apiUsageReportClient, tokenProvider,
-                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations);
+                new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations,
+                dictationClient, mock(ProjectInfo.class));
     }
 
     @Test

@@ -11,6 +11,7 @@ import { catchError, map } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiToast } from '@home/components/ai/ai-toast.models';
 
 import { aiServerMessage } from '@home/components/ai/ai-attachment.models';
 import { AiResourceService } from '@core/http/ai-resource.service';
@@ -62,26 +63,13 @@ export class AiAttachmentPreviewDialogComponent extends DialogComponent<AiAttach
       return;
     }
     this.aiResourceService.download(this.data.resource).subscribe({
-      error: error => this.store.dispatch(new ActionNotificationShow({
-        message: this.errorMessage(error),
-        target: 'aiAttachmentPreview',
-        modern: true,
-        type: 'error',
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center'
-      }))
+      error: error => this.store.dispatch(new ActionNotificationShow(aiToast(this.errorMessage(error), 'error', 'aiAttachmentPreview')))
     });
   }
 
   downloadPng(): void {
-    this.data.downloadPng().catch(() => this.store.dispatch(new ActionNotificationShow({
-      message: this.translate.instant('ai-assistant.file.png-failed'),
-      target: 'aiAttachmentPreview',
-      modern: true,
-      type: 'error',
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    })));
+    this.data.downloadPng().catch(() => this.store.dispatch(new ActionNotificationShow(
+      aiToast(this.translate.instant('ai-assistant.file.png-failed'), 'error', 'aiAttachmentPreview'))));
   }
 
   close(): void {
