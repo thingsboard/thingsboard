@@ -276,18 +276,6 @@
                   </mat-form-field>
                 </div>
               </div>
-              @if (dataLayerType === 'markers' && isCanvasRenderingSupported(dataLayerFormGroup.get('markerType').value)) {
-                <div class="tb-form-row">
-                  <mat-slide-toggle class="mat-slide" formControlName="canvasRendering">
-                    <span tb-hint-tooltip-icon="{{ 'widgets.maps.data-layer.marker.canvas-rendering-hint' | translate }}">
-                      {{ 'widgets.maps.data-layer.marker.canvas-rendering' | translate }}
-                    </span>
-                  </mat-slide-toggle>
-                </div>
-                @if (canvasRenderingIgnored) {
-                  <div class="tb-form-hint tb-primary-fill">{{ 'widgets.maps.data-layer.marker.canvas-rendering-ignored' | translate }}</div>
-                }
-              }
               @if (dataLayerType === 'trips') {
                 <div class="tb-form-row space-between column-xs">
                   <mat-slide-toggle class="mat-slide" formControlName="rotateMarker">
