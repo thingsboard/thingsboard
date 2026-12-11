@@ -13,7 +13,6 @@ import org.thingsboard.server.service.ws.telemetry.sub.AlarmSubscriptionUpdate;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -35,7 +34,7 @@ public class TbAlarmStatusSubscription extends TbSubscription<AlarmSubscriptionU
     public TbAlarmStatusSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId, EntityId entityId,
                                      BiConsumer<TbSubscription<AlarmSubscriptionUpdate>, AlarmSubscriptionUpdate> updateProcessor,
                                      List<String> typeList, List<AlarmSeverity> severityList) {
-        super(serviceId, sessionId, subscriptionId, Objects.requireNonNull(clientId, "clientId"), tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
+        super(serviceId, sessionId, subscriptionId, clientId, tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
         this.typeList = typeList;
         this.severityList = severityList;
     }

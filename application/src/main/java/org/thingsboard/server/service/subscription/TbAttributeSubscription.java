@@ -9,7 +9,6 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.service.ws.telemetry.sub.TelemetrySubscriptionUpdate;
 
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.BiConsumer;
 
 public class TbAttributeSubscription extends TbSubscription<TelemetrySubscriptionUpdate> {
@@ -23,7 +22,7 @@ public class TbAttributeSubscription extends TbSubscription<TelemetrySubscriptio
     public TbAttributeSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId, EntityId entityId,
                                    BiConsumer<TbSubscription<TelemetrySubscriptionUpdate>, TelemetrySubscriptionUpdate> updateProcessor,
                                    long queryTs, boolean allKeys, Map<String, Long> keyStates, TbAttributeSubscriptionScope scope) {
-        super(serviceId, sessionId, subscriptionId, Objects.requireNonNull(clientId, "clientId"), tenantId, entityId, TbSubscriptionType.ATTRIBUTES, updateProcessor);
+        super(serviceId, sessionId, subscriptionId, clientId, tenantId, entityId, TbSubscriptionType.ATTRIBUTES, updateProcessor);
         this.queryTs = queryTs;
         this.allKeys = allKeys;
         this.keyStates = keyStates;

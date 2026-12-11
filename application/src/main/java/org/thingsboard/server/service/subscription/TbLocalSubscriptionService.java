@@ -22,9 +22,10 @@ public interface TbLocalSubscriptionService {
     /**
      * Registers the subscription, replacing one with the same id in the same session.
      *
-     * @return false if the session is already closed and nothing was registered; callers that do nothing else
-     * after registering may ignore it
-     * @throws org.thingsboard.server.common.msg.tools.TbRateLimitsException if a rate limit is exceeded; the client is notified first
+     * @return false if the session is already closed and nothing was registered: the client is gone, so there is
+     * nobody to notify and callers that do nothing else after registering may ignore it
+     * @throws org.thingsboard.server.common.msg.tools.TbRateLimitsException if a rate limit is exceeded; the client is
+     * notified first and callers must abort their own follow-up work
      */
     boolean addSubscription(TbSubscription<?> subscription, WebSocketSessionRef sessionRef);
 

@@ -176,7 +176,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         } else {
             log.debug("[{}][{}] Creating new subscription using: {}", session.getSessionId(), cmd.getCmdId(), cmd);
             ctx = createSubCtx(session, cmd);
-            if (ctx.isStopped()) {
+            if (ctx == null) {
                 return;
             }
         }
@@ -385,7 +385,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         TbEntityCountSubCtx ctx = getSubCtx(session.getSessionId(), cmd.getCmdId());
         if (ctx == null) {
             ctx = createSubCtx(session, cmd);
-            if (ctx.isStopped()) {
+            if (ctx == null) {
                 return;
             }
             long start = System.currentTimeMillis();
@@ -413,7 +413,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         if (ctx == null) {
             log.debug("[{}][{}] Creating new alarm subscription using: {}", session.getSessionId(), cmd.getCmdId(), cmd);
             ctx = createSubCtx(session, cmd);
-            if (ctx.isStopped()) {
+            if (ctx == null) {
                 return;
             }
         }
@@ -457,7 +457,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         TbAlarmCountSubCtx ctx = getSubCtx(session.getSessionId(), cmd.getCmdId());
         if (ctx == null) {
             ctx = createSubCtx(session, cmd);
-            if (ctx.isStopped()) {
+            if (ctx == null) {
                 return;
             }
             long start = System.currentTimeMillis();
@@ -493,7 +493,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         TbAlarmStatusSubCtx ctx = getSubCtx(session.getSessionId(), cmd.getCmdId());
         if (ctx == null) {
             ctx = createSubCtx(session, cmd);
-            if (ctx.isStopped()) {
+            if (ctx == null) {
                 return;
             }
             long start = System.currentTimeMillis();
@@ -573,8 +573,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         if (cmd.getQuery() != null) {
             ctx.setAndResolveQuery(cmd.getQuery());
         }
-        registerSubCtx(ctx);
-        return ctx;
+        return registerSubCtx(ctx) ? ctx : null;
     }
 
     private TbEntityCountSubCtx createSubCtx(WebSocketSessionRef sessionRef, EntityCountCmd cmd) {
@@ -583,8 +582,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         if (cmd.getQuery() != null) {
             ctx.setAndResolveQuery(cmd.getQuery());
         }
-        registerSubCtx(ctx);
-        return ctx;
+        return registerSubCtx(ctx) ? ctx : null;
     }
 
 
@@ -592,8 +590,7 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         TbAlarmDataSubCtx ctx = new TbAlarmDataSubCtx(serviceId, wsService, entityService, localSubscriptionService, attributesService,
                 stats, alarmService, sessionRef, cmd.getCmdId(), maxEntitiesPerAlarmSubscription, maxAlarmQueriesPerRefreshInterval);
         ctx.setAndResolveQuery(cmd.getQuery());
-        registerSubCtx(ctx);
-        return ctx;
+        return registerSubCtx(ctx) ? ctx : null;
     }
 
     private TbAlarmCountSubCtx createSubCtx(WebSocketSessionRef sessionRef, AlarmCountCmd cmd) {
@@ -602,20 +599,18 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
         if (cmd.getQuery() != null) {
             ctx.setAndResolveQuery(cmd.getQuery());
         }
-        registerSubCtx(ctx);
-        return ctx;
+        return registerSubCtx(ctx) ? ctx : null;
     }
 
     private TbAlarmStatusSubCtx createSubCtx(WebSocketSessionRef sessionRef, AlarmStatusCmd cmd) {
         TbAlarmStatusSubCtx ctx = new TbAlarmStatusSubCtx(serviceId, wsService, localSubscriptionService,
                 stats, alarmService, alarmsPerAlarmStatusSubscriptionCacheSize, sessionRef, cmd.getCmdId());
         ctx.createSubscription(cmd);
-        registerSubCtx(ctx);
-        return ctx;
+        return registerSubCtx(ctx) ? ctx : null;
     }
 
-    // Stops the context instead when the session is already closed; callers check isStopped().
-    private void registerSubCtx(TbAbstractSubCtx ctx) {
+    // Stops the context and returns false when the session is already closed.
+    private boolean registerSubCtx(TbAbstractSubCtx ctx) {
         String sessionId = ctx.getSessionId();
         subscriptionsBySessionId.computeIfAbsent(sessionId, k -> new ConcurrentHashMap<>()).put(ctx.getCmdId(), ctx);
         // Checked after the put: cleanup unregisters the session before cancelAllSessionSubscriptions removes its contexts.
@@ -624,7 +619,9 @@ public class DefaultTbEntityDataSubscriptionService implements TbEntityDataSubsc
             // The ctx may sit in a map that a concurrent cancelAllSessionSubscriptions already detached.
             cleanupAndCancel(ctx);
             cancelAllSessionSubscriptions(sessionId);
+            return false;
         }
+        return true;
     }
 
     @SuppressWarnings("unchecked")

@@ -243,12 +243,13 @@ public class DefaultTbLocalSubscriptionServiceTest {
 
     @Test
     public void subscriptionWithoutClientIdIsRejected() {
-        assertThrows(NullPointerException.class, () -> TbTimeSeriesSubscription.builder()
+        NullPointerException e = assertThrows(NullPointerException.class, () -> TbTimeSeriesSubscription.builder()
                 .tenantId(tenantId)
                 .entityId(deviceId)
                 .subscriptionId(1)
                 .sessionId("session")
                 .build());
+        assertEquals("clientId", e.getMessage());
     }
 
     @Test

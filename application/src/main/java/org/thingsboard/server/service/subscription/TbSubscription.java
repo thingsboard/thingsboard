@@ -27,6 +27,19 @@ public abstract class TbSubscription<T> {
     private final TbSubscriptionType type;
     private final BiConsumer<TbSubscription<T>, T> updateProcessor;
 
+    // Boxed so that a builder call that forgets the client id fails here instead of defaulting to 0.
+    protected TbSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId,
+                             EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
+        this.serviceId = serviceId;
+        this.sessionId = sessionId;
+        this.subscriptionId = subscriptionId;
+        this.clientId = Objects.requireNonNull(clientId, "clientId");
+        this.tenantId = tenantId;
+        this.entityId = entityId;
+        this.type = type;
+        this.updateProcessor = updateProcessor;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
