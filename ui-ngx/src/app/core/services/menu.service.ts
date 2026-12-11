@@ -160,8 +160,7 @@ export class MenuService {
   private detectCurrentCustomSection(queryParams: Params): MenuSection {
     if (queryParams && queryParams.stateId) {
       const stateId: string = queryParams.stateId;
-      const found =
-        this.currentMenuSections.find((section) => section.isCustom && section.stateId === stateId);
+      const found = this.findSection(this.currentMenuSections, section => section.isCustom && section.stateId === stateId);
       if (found) {
         return found;
       }
@@ -172,17 +171,28 @@ export class MenuService {
   private detectCurrentCustomChildSection(queryParams: Params): MenuSection {
     if (queryParams && queryParams.childStateId) {
       const stateId = queryParams.childStateId;
-      for (const section of this.currentMenuSections) {
-        if (section.isCustom && section.pages && section.pages.length) {
-          const found =
-            section.pages.find((childSection) => childSection.stateId === stateId);
-          if (found) {
-            return found;
-          }
-        }
+      const found = this.findSection(this.currentMenuSections, section => section.isCustom && !!section.pages?.length &&
+        section.pages.some(childSection => childSection.stateId === stateId));
+      if (found) {
+        return found.pages.find(childSection => childSection.stateId === stateId);
       }
     }
     return null;
+  }
+
+  private findSection(sections: MenuSection[], predicate: (section: MenuSection) => boolean): MenuSection | undefined {
+    for (const section of sections) {
+      if (predicate(section)) {
+        return section;
+      }
+      if (section.pages?.length) {
+        const found = this.findSection(section.pages, predicate);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return undefined;
   }
 
   private extractQueryParams(): Params {
