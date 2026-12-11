@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.ws;
 
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
@@ -25,7 +28,13 @@ public class WebSocketSessionRef {
     private final InetSocketAddress localAddress;
     private final InetSocketAddress remoteAddress;
     private final WebSocketSessionType sessionType;
+    @Getter(AccessLevel.NONE)
     private final AtomicInteger sessionSubIdSeq = new AtomicInteger();
+
+    // Never non-positive: notification subscriptions use negative ids derived from their cmdId.
+    public int nextSubscriptionId() {
+        return sessionSubIdSeq.updateAndGet(id -> id == Integer.MAX_VALUE ? 1 : id + 1);
+    }
 
     public TenantId getTenantId() {
         return securityCtx != null ? securityCtx.getTenantId() : TenantId.SYS_TENANT_ID;

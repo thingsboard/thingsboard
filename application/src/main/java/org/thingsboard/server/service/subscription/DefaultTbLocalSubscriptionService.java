@@ -74,6 +74,9 @@ import java.util.stream.Collectors;
 @Service
 public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionService {
 
+    private static final String TENANT_RATE_LIMIT_ERROR = "Exceeded rate limit for WS subscriptions per tenant";
+    private static final String USER_RATE_LIMIT_ERROR = "Exceeded rate limit for WS subscriptions per user";
+
     private final ConcurrentMap<String, ConcurrentMap<Integer, TbSubscription<?>>> subscriptionsBySessionId = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, TbEntityLocalSubsInfo> subscriptionsByEntityId = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, TbEntityUpdatesInfo> entityUpdates = new ConcurrentHashMap<>();
@@ -195,32 +198,56 @@ public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionSer
     }
 
     @Override
-    public void addSubscription(TbSubscription<?> subscription, WebSocketSessionRef sessionRef) {
+    public boolean addSubscription(TbSubscription<?> subscription, WebSocketSessionRef sessionRef) {
         TenantId tenantId = subscription.getTenantId();
         EntityId entityId = subscription.getEntityId();
+        if (isSessionClosed(subscription)) {
+            return false;
+        }
         if (!rateLimitService.checkRateLimit(LimitedApi.WS_SUBSCRIPTIONS, (Object) tenantId, subscriptionsPerTenantRateLimit)) {
-            handleRateLimitError(subscription, sessionRef, "Exceeded rate limit for WS subscriptions per tenant");
-            return;
+            sendRateLimitError(subscription, sessionRef, TENANT_RATE_LIMIT_ERROR);
+            throw new TbRateLimitsException(TENANT_RATE_LIMIT_ERROR);
         }
         if (sessionRef.getSecurityCtx() != null && !rateLimitService.checkRateLimit(LimitedApi.WS_SUBSCRIPTIONS, sessionRef.getSecurityCtx().getId(), subscriptionsPerUserRateLimit)) {
-            handleRateLimitError(subscription, sessionRef, "Exceeded rate limit for WS subscriptions per user");
-            return;
+            sendRateLimitError(subscription, sessionRef, USER_RATE_LIMIT_ERROR);
+            throw new TbRateLimitsException(USER_RATE_LIMIT_ERROR);
         }
 
         log.debug("[{}][{}] Register subscription: {}", tenantId, entityId, subscription);
+        SubscriptionModificationResult replacedResult = null;
         SubscriptionModificationResult result;
         final Lock subsLock = getSubsLock(tenantId);
         subsLock.lock();
         try {
+            // Rechecked under the lock that cancelAllSessionSubscriptions takes after the session is unregistered.
+            if (isSessionClosed(subscription)) {
+                return false;
+            }
             Map<Integer, TbSubscription<?>> sessionSubscriptions = subscriptionsBySessionId.computeIfAbsent(subscription.getSessionId(), k -> new ConcurrentHashMap<>());
-            sessionSubscriptions.put(subscription.getSubscriptionId(), subscription);
+            TbSubscription<?> replaced = sessionSubscriptions.put(subscription.getSubscriptionId(), subscription);
+            if (replaced != null) {
+                // Otherwise the replaced subscription stays in the per-entity map with no way to cancel it.
+                replacedResult = modifySubscription(replaced.getTenantId(), replaced.getEntityId(), replaced, false);
+            }
             result = modifySubscription(tenantId, entityId, subscription, true);
         } finally {
             subsLock.unlock();
         }
+        if (replacedResult != null && replacedResult.hasEvent()) {
+            pushSubscriptionEvent(replacedResult);
+        }
         if (result.hasEvent()) {
             pushSubscriptionEvent(result);
         }
+        return true;
+    }
+
+    private boolean isSessionClosed(TbSubscription<?> subscription) {
+        if (webSocketService.hasSession(subscription.getSessionId())) {
+            return false;
+        }
+        log.debug("[{}][{}] Skipping subscription for closed session: {}", subscription.getTenantId(), subscription.getSessionId(), subscription);
+        return true;
     }
 
     @Override
@@ -677,13 +704,12 @@ public class DefaultTbLocalSubscriptionService implements TbLocalSubscriptionSer
         );
     }
 
-    private void handleRateLimitError(TbSubscription<?> subscription, WebSocketSessionRef sessionRef, String message) {
+    private void sendRateLimitError(TbSubscription<?> subscription, WebSocketSessionRef sessionRef, String message) {
         String deduplicationKey = sessionRef.getSessionId() + message;
         if (!DeduplicationUtil.alreadyProcessed(deduplicationKey, TimeUnit.SECONDS.toMillis(15))) {
             log.info("{} {}", sessionRef, message);
-            webSocketService.sendError(sessionRef, subscription.getSubscriptionId(), SubscriptionErrorCode.BAD_REQUEST, message);
+            webSocketService.sendError(sessionRef, subscription.getClientId(), SubscriptionErrorCode.BAD_REQUEST, message);
         }
-        throw new TbRateLimitsException(message);
     }
 
     private TbEntityUpdatesInfo getEntityUpdatesInfo(UUID entityId) {

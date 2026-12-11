@@ -16,9 +16,9 @@ public class TbAlarmsSubscription extends TbSubscription<AlarmSubscriptionUpdate
     private final long ts;
 
     @Builder
-    public TbAlarmsSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId,
+    public TbAlarmsSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId, EntityId entityId,
                                 BiConsumer<TbSubscription<AlarmSubscriptionUpdate>, AlarmSubscriptionUpdate> updateProcessor, long ts) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
+        super(serviceId, sessionId, subscriptionId, clientId, tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
         this.ts = ts;
     }
 

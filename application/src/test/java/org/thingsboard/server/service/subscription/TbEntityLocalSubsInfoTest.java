@@ -30,7 +30,7 @@ public class TbEntityLocalSubsInfoTest {
         TbEntityLocalSubsInfo subsInfo = createSubsInfo();
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
-        TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription1 = attributeSubscriptionBuilder()
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -45,7 +45,7 @@ public class TbEntityLocalSubsInfoTest {
 
         assertNull(subsInfo.add(attrSubscription1));
 
-        TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription2 = attributeSubscriptionBuilder()
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -65,14 +65,14 @@ public class TbEntityLocalSubsInfoTest {
         TbEntityLocalSubsInfo subsInfo = createSubsInfo();
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
-        TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription1 = attributeSubscriptionBuilder()
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .keyStates(Map.of("key1", 1L, "key2", 2L))
                 .build();
 
-        TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription2 = attributeSubscriptionBuilder()
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -107,21 +107,21 @@ public class TbEntityLocalSubsInfoTest {
         TbEntityLocalSubsInfo subsInfo = createSubsInfo();
         TenantId tenantId = subsInfo.getTenantId();
         EntityId entityId = subsInfo.getEntityId();
-        TbAttributeSubscription attrSubscription1 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription1 = attributeSubscriptionBuilder()
                 .sessionId("session1")
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .keyStates(Map.of("key1", 1L, "key2", 2L))
                 .build();
 
-        TbAttributeSubscription attrSubscription2 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription2 = attributeSubscriptionBuilder()
                 .sessionId("session2")
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .keyStates(Map.of("key3", 3L, "key4", 4L))
                 .build();
 
-        TbAttributeSubscription attrSubscription3 = TbAttributeSubscription.builder()
+        TbAttributeSubscription attrSubscription3 = attributeSubscriptionBuilder()
                 .sessionId("session3")
                 .tenantId(tenantId)
                 .entityId(entityId)
@@ -170,4 +170,9 @@ public class TbEntityLocalSubsInfoTest {
     private Set<String> getAttrKeys(Set<TbAttributeSubscription> attributeSubscriptions) {
         return attributeSubscriptions.stream().map(s -> s.getKeyStates().keySet()).flatMap(Collection::stream).collect(Collectors.toSet());
     }
+
+    private static TbAttributeSubscription.TbAttributeSubscriptionBuilder attributeSubscriptionBuilder() {
+        return TbAttributeSubscription.builder().clientId(1);
+    }
+
 }
