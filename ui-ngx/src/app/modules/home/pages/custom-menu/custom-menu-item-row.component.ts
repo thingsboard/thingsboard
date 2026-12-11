@@ -53,7 +53,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { defaultMenuSection, MenuSection } from '@core/services/menu.models';
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { coerceBoolean } from '@shared/decorators/coercion';
-import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { deepClone } from '@core/utils';
 import { DefaultMenuItemPanelComponent } from '@home/pages/custom-menu/default-menu-item-panel.component';
@@ -165,16 +164,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return this.isDefaultMenuItem ? this.defaultItemName : this.translate.instant('custom-menu.menu-item-name');
   }
 
-  get hasPagesContainer(): boolean {
-    return !!this.pagesContainer;
-  }
-
   get collapsed(): boolean {
     return !!this.control && this.editor.isCollapsed(this.control);
-  }
-
-  get pagesCount(): number {
-    return this.visiblePagesControls().length;
   }
 
   get canMove(): boolean {
@@ -203,27 +194,13 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   }
 
   moveTo(target: CMMoveTarget) {
-    if (target.current) {
-      return;
-    }
     this.editor.pendingFocus.set(this.control);
     this.editor.moveToEnd(this.control, this.container, target.container);
-  }
-
-  get hasExpandSlot(): boolean {
-    return this.parentKind !== 'tabbed';
-  }
-
-  get headerDropListId(): string {
-    return this.pagesContainer ? this.pagesContainer.id + '-collapsed' : null;
   }
 
   get acceptsDropOnHeader(): boolean {
     return !this.disabled && this.kind === 'section' && !!this.pagesContainer && this.collapsed;
   }
-
-  readonly enterPredicate = (drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean =>
-    !!drop.data && !!drag.dropContainer.data && this.editor.canEnter(drag.data, drag.dropContainer.data, drop.data);
 
   get pagesDragEnabled(): boolean {
     const count = this.visiblePagesControls().length;
@@ -295,17 +272,11 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     }
   }
 
-  toggleCollapsed() {
-    if (this.control) {
-      this.editor.toggle(this.control);
-    }
-  }
-
   ngOnChanges(changes: SimpleChanges): void {
     for (const propName of Object.keys(changes)) {
       const change = changes[propName];
       if (!change.firstChange && change.currentValue !== change.previousValue) {
-        if (['level', 'childDrag', 'maxIconNameBlockWidth', 'parentKind'].includes(propName)) {
+        if (['level', 'childDrag', 'maxIconNameBlockWidth'].includes(propName)) {
           this.updateIconNameBlockWidth();
         }
       }

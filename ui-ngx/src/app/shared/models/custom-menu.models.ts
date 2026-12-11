@@ -249,7 +249,7 @@ export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, 
   return cmItemKind(targetParent) === 'section' && isDefaultMenuItem(item) === isDefaultMenuItem(targetParent);
 };
 
-export const referenceToMenuItem =(reference: MenuReference): DefaultMenuItem => {
+export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem => {
   const menuItem: DefaultMenuItem = {
     id: MenuId[reference.id],
     visible: true

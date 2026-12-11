@@ -24,7 +24,6 @@ import { CustomMenuService } from '@core/http/custom-menu.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
-import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { deepClone, isDefined } from '@core/utils';
 import {
   AddCustomMenuItemDialogComponent,
@@ -33,7 +32,7 @@ import {
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
 import { Subject, Subscription } from 'rxjs';
-import { CMContainer, CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
+import { CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
 
 @Component({
     selector: 'tb-custom-menu-config',
@@ -167,9 +166,6 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
       }
     );
   }
-
-  readonly enterPredicate = (drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean =>
-    this.editor.canEnter(drag.data, drag.dropContainer.data, drop.data);
 
   visibleMenuItemsControls(): Array<AbstractControl> {
     return this.menuItemsFormArray().controls.filter(c => this.showHiddenItems.value || c.value.visible);

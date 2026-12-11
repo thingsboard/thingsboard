@@ -8,30 +8,30 @@
   <div class="tb-custom-menu-item-row-component"
        cdkDropList
        cdkDropListSortingDisabled
-       [id]="headerDropListId"
+       [id]="pagesContainer ? editor.collapsedListId(pagesContainer) : null"
        [cdkDropListData]="pagesContainer"
        [cdkDropListDisabled]="!acceptsDropOnHeader"
-       [cdkDropListEnterPredicate]="enterPredicate"
+       [cdkDropListEnterPredicate]="editor.enterPredicate"
        [class.tb-cm-can-drop]="acceptsDropOnHeader && editor.canDropInto(pagesContainer)"
        (cdkDropListDropped)="editor.dropToEnd($event)">
     <div class="tb-form-row" [class.tb-no-padding-left]="childDrag" [formGroup]="menuItemRowFormGroup">
       <div class="tb-custom-menu-item-start-block">
         <ng-content select=".tb-custom-menu-item-row-prefix"></ng-content>
         <div class="tb-custom-menu-item-icon-name-block" [style.width]="iconNameBlockWidth">
-          @if (hasPagesContainer) {
+          @if (pagesContainer) {
             <button type="button"
                     mat-icon-button
-                    class="tb-mat-24 tb-custom-menu-item-expand"
+                    class="tb-mat-24 -mr-2"
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
                     [attr.aria-label]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
                     [matTooltip]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
                     matTooltipPosition="above"
-                    (click)="toggleCollapsed()">
+                    (click)="editor.toggle(control)">
               <mat-icon>{{ collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
             </button>
-          } @else if (hasExpandSlot) {
-            <div class="tb-custom-menu-item-expand-spacer"></div>
+          } @else if (parentKind !== 'tabbed') {
+            <div class="-mr-2 w-6 flex-none"></div>
           }
           @if (!isHomeMenuItem) {
             <mat-slide-toggle
@@ -49,16 +49,16 @@
           </tb-material-icon-select>
           <div class="flex min-w-0 flex-col">
             <div tbTruncateWithTooltip> {{ itemName }} </div>
-            @if (kind === 'section' || parentKind === 'tabbed' || (hasPagesContainer && collapsed)) {
+            @if (kind === 'section' || parentKind === 'tabbed' || (pagesContainer && collapsed)) {
               <div class="tb-custom-menu-item-kind" tbTruncateWithTooltip>
                 @if (kind === 'section') {
                   {{ 'custom-menu.item-kind-section' | translate }}
                 } @else if (parentKind === 'tabbed') {
                   {{ 'custom-menu.item-kind-tab' | translate }}
                 }
-                @if (hasPagesContainer && collapsed) {
+                @if (pagesContainer && collapsed) {
                   @if (kind === 'section') { · }
-                  {{ 'custom-menu.pages-count' | translate: {count: pagesCount} }}
+                  {{ 'custom-menu.pages-count' | translate: {count: visiblePagesControls().length} }}
                 }
               </div>
             }
@@ -108,7 +108,7 @@
         }
       </mat-menu>
     } @else if (!disabled) {
-      <div class="tb-custom-menu-item-action-spacer"></div>
+      <div class="w-12 flex-none xs:w-6 sm:w-8"></div>
     }
     @if (!disabled) {
       <button
@@ -139,7 +139,7 @@
       </button>
     }
   </div>
-  @if (hasPagesContainer ? !collapsed : visiblePagesControls().length) {
+  @if (pagesContainer ? !collapsed : visiblePagesControls().length) {
     <div class="tb-custom-menu-item-pages-container">
       <div class="tb-custom-menu-item-pages-left"></div>
       <div class="tb-custom-menu-item-pages-right">
@@ -148,7 +148,7 @@
           [id]="pagesContainer?.id"
           [cdkDropListData]="pagesContainer"
           [cdkDropListConnectedTo]="editor.dropListIds()"
-          [cdkDropListEnterPredicate]="enterPredicate"
+          [cdkDropListEnterPredicate]="editor.enterPredicate"
           [class.tb-cm-can-drop]="editor.canDropInto(pagesContainer)"
           cdkDropListOrientation="vertical"
           cdkDropListAutoScrollStep="20"

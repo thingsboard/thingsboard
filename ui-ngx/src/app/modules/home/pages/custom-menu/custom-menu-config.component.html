@@ -96,7 +96,7 @@
       [id]="editor.rootContainer().id"
       [cdkDropListData]="editor.rootContainer()"
       [cdkDropListConnectedTo]="editor.dropListIds()"
-      [cdkDropListEnterPredicate]="enterPredicate"
+      [cdkDropListEnterPredicate]="editor.enterPredicate"
       [class.tb-cm-can-drop]="editor.canDropInto(editor.rootContainer())"
       cdkDropListOrientation="vertical"
       cdkDropListAutoScrollStep="20"

@@ -233,10 +233,3 @@ tb-custom-menu-config {
     outline-color: Highlight;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .tb-draggable.cdk-drag-animating,
-  .tb-drop-list.cdk-drop-list-dragging .tb-draggable {
-    transition: none;
-  }
-}
