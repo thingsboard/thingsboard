@@ -214,6 +214,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   loading = signal<boolean>(false);
 
+  private arrivedPending = signal(false);
+
+  private arrivedEffect = effect(() => {
+    if (this.arrivedPending() && !this.loading() && !this.waitingApproval()) {
+      untracked(() => {
+        if (this.runAgain('arrived')) {
+          this.arrivedPending.set(false);
+        }
+      });
+    }
+  });
+
   historyLoading = signal(false);
 
   completedExecutions = signal<Record<string, ToolExecutionResult>>({});
@@ -1018,6 +1030,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   resume(): void {
     this.runAgain('resume');
+  }
+
+  deviceArrived(): void {
+    if (!this.runAgain('arrived')) {
+      this.arrivedPending.set(true);
+    }
   }
 
   runAgain(again: AiRunAgain, executionId?: string, reason?: string): boolean {

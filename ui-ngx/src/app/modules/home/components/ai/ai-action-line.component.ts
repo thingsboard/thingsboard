@@ -148,7 +148,7 @@ export class AiActionLineComponent {
     if (!check?.dataArriving) {
       return null;
     }
-    const time = new Date(action.startedAt + (action.durationMs ?? 0)).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+    const time = new Date(check.arrivedAt ?? action.startedAt + (action.durationMs ?? 0)).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
     if (check.gateway) {
       return {text: this.translate.instant('ai-assistant.hand-over.gateway-connected', {name: check.name, time}), readings: []};
     }

@@ -119,6 +119,9 @@
               </span>
             }
           </div>
+          @if (sentTest(); as test) {
+            <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
+          }
         </div>
       } @else if (quiet()) {
         <div class="k-quiet">
@@ -127,15 +130,18 @@
             <span>{{ (undecoded() ? 'ai-assistant.hand-over.not-decoded' : 'ai-assistant.hand-over.nothing-heard') | translate: {minutes: quietMinutes()} }}</span>
             <span class="clock">{{ clock() }}</span>
             <span class="k-wait-tools">
-              <button type="button" class="k-wait-tool" (click)="stop.emit()"
+              <button type="button" class="k-wait-tool" (click)="stopListening()"
                       [matTooltip]="'ai-assistant.hand-over.stop-listening' | translate" matTooltipPosition="above"
                       [attr.aria-label]="'ai-assistant.hand-over.stop-listening' | translate">
                 <mat-icon class="tb-mat-16" aria-hidden="true">stop</mat-icon>
               </button>
             </span>
           </div>
+          @if (sentTest(); as test) {
+            <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
+          }
           <div class="k-chips">
-            @if (canSendTest()) {
+            @if (canSendTest() && !sentTest()) {
               <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()">
                 <mat-icon>science</mat-icon>{{ 'ai-assistant.hand-over.send-test' | translate }}
               </button>
@@ -169,14 +175,16 @@
           <span class="k-wait-t">{{ waitLabel() }}</span>
           <span class="clock">{{ clock() }}</span>
           <span class="k-wait-tools">
-            <button type="button" class="k-wait-tool" (click)="stop.emit()"
+            <button type="button" class="k-wait-tool" (click)="stopListening()"
                     [matTooltip]="'ai-assistant.hand-over.stop-listening' | translate" matTooltipPosition="above"
                     [attr.aria-label]="'ai-assistant.hand-over.stop-listening' | translate">
               <mat-icon class="tb-mat-16" aria-hidden="true">stop</mat-icon>
             </button>
           </span>
         </div>
-        @if (canSendTest()) {
+        @if (sentTest(); as test) {
+          <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
+        } @else if (canSendTest()) {
           <div class="k-chips">
             <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()"
                     [matTooltip]="'ai-assistant.hand-over.send-test-tip' | translate" matTooltipPosition="above">
@@ -195,3 +203,18 @@
     </div>
   }
 </section>
+<ng-template #testSentNote let-test>
+  <div class="k-test-sent" role="status">
+    <div class="k-test-sent-h">
+      <mat-icon class="tb-mat-18" aria-hidden="true">science</mat-icon>
+      <span>{{ sentTestTitle() }}</span>
+    </div>
+    @if (test.readings.length) {
+      <div class="k-test-values">
+        @for (reading of test.readings; track reading.key) {
+          <span class="k-test-value"><span class="k-test-key">{{ reading.key }}</span><span class="k-test-val">{{ reading.value }}</span></span>
+        }
+      </div>
+    }
+  </div>
+</ng-template>

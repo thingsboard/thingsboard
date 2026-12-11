@@ -4203,6 +4203,11 @@ cursor: pointer;
   right: 58px;
   overflow: hidden;
   overflow-wrap: break-word;
+
+  &.clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+  }
   pointer-events: none;
   font-family: var(--tb-font);
   font-size: var(--chat-text);
@@ -7428,6 +7433,61 @@ tb-ai-action-detail.k-detail .tb-codeblock pre.tb-code {
 
     &.warn > .mat-icon {
       color: var(--tb-caution);
+    }
+  }
+
+  .k-test-sent {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--chat-line);
+    line-height: var(--chat-line-lh);
+    color: var(--tb-ink-76);
+
+    .k-test-sent-h {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+
+      > .mat-icon {
+        flex: none;
+        margin-top: 1px;
+        color: var(--ai-teal-500);
+      }
+    }
+
+    .k-test-values {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-left: 26px;
+    }
+
+    .k-test-value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      max-width: 100%;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--tb-line-soft);
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    .k-test-key {
+      font-family: var(--tb-mono);
+      font-size: 12px;
+      color: var(--tb-ink-54);
+    }
+
+    .k-test-val {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+      color: var(--tb-ink);
     }
   }
 

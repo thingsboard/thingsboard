@@ -312,8 +312,7 @@ export class DeviceGroupConfigFactory implements EntityGroupStateConfigFactory<D
     $event.stopPropagation();
     this.aiDashboardGenerationService.askInChat({
       deviceId: device.id.id,
-      deviceName: device.name,
-      noTelemetry: { checkConnectivity: () => this.checkConnectivity($event, device.id) }
+      deviceName: device.name
     });
   }
 }

@@ -94,6 +94,7 @@ export class AiAssistantPanelService implements OnDestroy {
       this._suppressed.set(suppressed);
       if (suppressed && !AiAssistantPanelService.onAiPage(event.urlAfterRedirects)) {
         this._composed.set(null);
+        this._composedSends = false;
       }
       const openHere = this._openOnArrival && !suppressed;
       if (!suppressed) {
@@ -404,7 +405,10 @@ export class AiAssistantPanelService implements OnDestroy {
   private _composed = signal<string | null>(null);
   readonly composed = this._composed.asReadonly();
 
-  compose(text: string): void {
+  private _composedSends = false;
+
+  compose(text: string, send = false): void {
+    this._composedSends = send;
     this._composed.set(text);
     if (!this._suppressed()) {
       this.openPanel();
@@ -413,10 +417,20 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
+  ask(text: string): void {
+    this.compose(text, true);
+  }
+
   takeComposed(): string | null {
     const composed = this._composed();
     this._composed.set(null);
     return composed;
+  }
+
+  takeComposedSends(): boolean {
+    const sends = this._composedSends;
+    this._composedSends = false;
+    return sends;
   }
 
   setEnabled(enabled: boolean): void {

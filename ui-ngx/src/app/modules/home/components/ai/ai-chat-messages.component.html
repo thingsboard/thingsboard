@@ -96,10 +96,16 @@
                   (run)="runPlan.emit({run: $event, steps: plan.steps})" (changeRequested)="changePlan.emit()"></tb-ai-plan>
     </div>
   } @else if (msg.from === 'ACTION' && handOvers[$index]; as card) {
+    @if (sources[$index]; as cited) {
+      <div class="ai">
+        <ng-container *ngTemplateOutlet="sourceCards; context: {$implicit: cited}"></ng-container>
+      </div>
+    }
     <div class="ai hand" [attr.data-dock]="$index">
       <tb-ai-hand-over [handOver]="card.handOver" [wait]="card.wait" [time]="msg.data.startedAt" (prompt)="prompt.emit($event)" (stop)="stopRun.emit()" (compose)="compose.emit($event)"
                        [files]="latestFiles" (openFile)="openFile.emit($event)" [cardId]="msg.data.executionId"
-                       [canListenAgain]="!loading" (listenAgain)="listenAgain()" [testRequest]="testRequests[msg.data.executionId] ?? 0"></tb-ai-hand-over>
+                       [canListenAgain]="!loading" (listenAgain)="listenAgain()" [testRequest]="testRequests[msg.data.executionId] ?? 0"
+                       (testSent)="testSent(msg.data.executionId)" (watchEnded)="watchEnded($event)"></tb-ai-hand-over>
     </div>
     @if (waitAfterCard[$index] !== undefined && messages[waitAfterCard[$index]]; as moved) {
       @if (moved.from === 'ACTION' && !waitsInCards.has(waitAfterCard[$index])) {
@@ -201,23 +207,7 @@
           <p class="agent-note">{{ msg.note }}</p>
         }
         @if (sources[$index]; as cited) {
-          <div class="k-docs agent-docs">
-          @for (source of cited; track source.url) {
-            <div class="tb-rec card source" [class.ext]="source.external">
-              <div class="tb-rec-row">
-                <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ source.icon }}</mat-icon></span>
-                <div class="tb-rec-body">
-                  <a class="tb-rec-title" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}<span class="tb-ai-sr-only"> {{ 'ai-assistant.opens-new-tab' | translate }}</span></a>
-                  <span class="tb-rec-meta">{{ source.from }}</span>
-                </div>
-                <span class="tb-rec-side"><span class="tb-open" aria-hidden="true"><mat-icon class="tb-mat-18">open_in_new</mat-icon></span></span>
-              </div>
-              @if (source.quote) {
-                <div class="tb-rec-det"><q class="tb-rec-note">{{ source.quote }}</q></div>
-              }
-            </div>
-          }
-          </div>
+          <ng-container *ngTemplateOutlet="sourceCards; context: {$implicit: cited}"></ng-container>
         }
         @if (!msg.streaming) {
         <div class="msg-foot agent-foot">
@@ -340,4 +330,23 @@
   <button mat-stroked-button type="button" (click)="retry.emit()">
     <mat-icon>refresh</mat-icon>{{ 'ai-assistant.action.try-again' | translate }}
   </button>
+</ng-template>
+<ng-template #sourceCards let-cited>
+  <div class="k-docs agent-docs">
+  @for (source of cited; track source.url) {
+    <div class="tb-rec card source" [class.ext]="source.external">
+      <div class="tb-rec-row">
+        <span class="tb-rec-tile"><mat-icon aria-hidden="true">{{ source.icon }}</mat-icon></span>
+        <div class="tb-rec-body">
+          <a class="tb-rec-title" [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}<span class="tb-ai-sr-only"> {{ 'ai-assistant.opens-new-tab' | translate }}</span></a>
+          <span class="tb-rec-meta">{{ source.from }}</span>
+        </div>
+        <span class="tb-rec-side"><span class="tb-open" aria-hidden="true"><mat-icon class="tb-mat-18">open_in_new</mat-icon></span></span>
+      </div>
+      @if (source.quote) {
+        <div class="tb-rec-det"><q class="tb-rec-note">{{ source.quote }}</q></div>
+      }
+    </div>
+  }
+  </div>
 </ng-template>

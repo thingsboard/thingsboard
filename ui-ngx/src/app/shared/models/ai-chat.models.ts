@@ -492,7 +492,7 @@ export interface SendChatMessageRequest {
   reason?: string;
 }
 
-export type AiRunAgain = 'retry' | 'resume' | 'listen' | 'approve' | 'deny';
+export type AiRunAgain = 'retry' | 'resume' | 'listen' | 'arrived' | 'approve' | 'deny';
 
 export interface AiResourceFacts {
   pages?: number;

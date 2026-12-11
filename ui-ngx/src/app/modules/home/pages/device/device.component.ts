@@ -190,8 +190,7 @@ export class DeviceComponent extends GroupEntityComponent<DeviceInfo> {
     $event.stopPropagation();
     this.aiDashboardGenerationService.askInChat({
       deviceId: this.entity.id.id,
-      deviceName: this.entity.name,
-      noTelemetry: { checkConnectivity: () => this.onEntityAction($event, 'checkConnectivity') }
+      deviceName: this.entity.name
     });
   }
 

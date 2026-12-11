@@ -111,14 +111,20 @@ export class AiAssistantPanelComponent {
         return;
       }
       if (composed) {
-        this.startComposed(this.panelService.takeComposed(), opened);
+        this.startComposed(this.panelService.takeComposed(), opened, this.panelService.takeComposedSends());
       } else if (opened) {
         this.restoreChat();
       }
     });
   });
 
-  private startComposed(text: string, opened: boolean): void {
+  private startComposed(text: string, opened: boolean, send: boolean): void {
+    if (send) {
+      this.chatId.set(undefined);
+      this.chats.load().subscribe();
+      setTimeout(() => this.chat?.sendMsgFromUser({message: text, resources: []}), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+      return;
+    }
     if (!opened && this.chat) {
       this.chat.composeText(text);
       return;

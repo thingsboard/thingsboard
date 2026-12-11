@@ -6,7 +6,9 @@ import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.mode
 import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslateService } from '@ngx-translate/core';
-import { AiConnectionCheck, AiHandOver } from '@home/components/ai/ai-action.models';
+import { AI_TEST_MARKER, AiConnectionCheck, aiFreshReadings, AiHandOver, aiTestReadings, AiTestValue } from '@home/components/ai/ai-action.models';
+import { AttributeService } from '@core/http/attribute.service';
+import { EntityType } from '@shared/models/entity-type.models';
 import { aiFenceMeta, announceCopied, codeTabGroup, codeTabsBlock, decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 
 export interface AiHandOverWait {
@@ -15,11 +17,28 @@ export interface AiHandOverWait {
   progress?: string;
   endedAt?: number;
   check?: AiConnectionCheck | null;
+  test?: AiTestValue;
+  watch?: AiHandOverWatch;
 }
+
+export interface AiHandOverWatch {
+  key: string;
+  deviceId: string;
+  since: number;
+  until: number;
+}
+
+export interface AiHandOverWatchEnd {
+  key: string;
+  kind: 'arrived' | 'ended' | 'stopped';
+  at: number;
+  readings?: {key: string; value: string}[];
+}
+
+const WATCH_POLL_MS = 5000;
 
 const MIN_SILENCE_MS = 120000;
 const MAX_SILENCE_MS = 300000;
-const TEST_MARKER = 'aiTestValue';
 const OS_LABELS: Record<string, string> = {macos: 'macOS', windows: 'Windows', linux: 'Linux'};
 
 function localOs(): string {
@@ -98,6 +117,8 @@ export class AiHandOverComponent implements AfterViewChecked {
   @Output() compose = new EventEmitter<string>();
   @Output() openFile = new EventEmitter<AiFile>();
   @Output() listenAgain = new EventEmitter<void>();
+  @Output() testSent = new EventEmitter<void>();
+  @Output() watchEnded = new EventEmitter<AiHandOverWatchEnd>();
 
   readonly fileMark = aiFileMark;
   readonly fileName = aiFileName;
@@ -105,6 +126,15 @@ export class AiHandOverComponent implements AfterViewChecked {
   private host = inject(ElementRef<HTMLElement>);
   private translate = inject(TranslateService);
   private clipboard = inject(Clipboard);
+  private attributeService = inject(AttributeService);
+  private watched: string | null = null;
+  private watchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private watching = effect(() => {
+    const wait = this.wait();
+    const watch = wait?.running ? wait.watch ?? null : null;
+    untracked(() => this.watch(watch));
+  });
 
   readonly picked = signal<string | null>(null);
   readonly ticked = signal<ReadonlySet<number>>(new Set());
@@ -130,23 +160,26 @@ export class AiHandOverComponent implements AfterViewChecked {
   readonly folded = computed(() => this.arrived() && !this.open());
   readonly arrivedLine = computed(() => {
     const wait = this.wait();
-    const at = wait?.endedAt ? new Date(wait.endedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
+    const arrivedAt = wait?.check?.arrivedAt ?? wait?.endedAt;
+    const at = arrivedAt ? new Date(arrivedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
     return this.translate.instant('ai-assistant.hand-over.arrived-' + (this.handOver().waitFor ?? 'message'), {time: at});
   });
 
   readonly waiting = computed(() => !!this.wait()?.running);
   readonly canSendTest = computed(() => !!this.handOver().test?.sample && this.handOver().waitFor === 'message');
-  readonly testNote = computed(() => {
-    const time = new Date(this.testAt()).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
-    switch (this.testState()) {
-      case 'sent':
-        return this.translate.instant('ai-assistant.hand-over.test-sent', {time});
-      case 'failed':
-        return this.translate.instant('ai-assistant.hand-over.test-failed', {error: this.testError()});
-      default:
-        return '';
+  readonly sentTest = computed<AiTestValue | null>(() => {
+    if (this.testState() === 'sent') {
+      return {at: this.testAt(), readings: aiTestReadings(this.handOver().test?.sample)};
     }
+    return this.wait()?.test ?? null;
   });
+  readonly sentTestTitle = computed(() => {
+    const test = this.sentTest();
+    const time = test ? new Date(test.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
+    return this.translate.instant(this.stopped() ? 'ai-assistant.hand-over.test-sent-stopped' : 'ai-assistant.hand-over.test-sent', {time});
+  });
+  readonly testNote = computed(() => this.testState() === 'failed'
+    ? this.translate.instant('ai-assistant.hand-over.test-failed', {error: this.testError()}) : '');
   readonly elapsed = computed(() => Math.max(0, this.now() - (this.wait()?.startedAt ?? this.now())));
   readonly clock = computed(() => {
     const seconds = Math.floor(this.elapsed() / 1000);
@@ -186,7 +219,10 @@ export class AiHandOverComponent implements AfterViewChecked {
         stopTimer();
       }
     });
-    inject(DestroyRef).onDestroy(stopTimer);
+    inject(DestroyRef).onDestroy(() => {
+      stopTimer();
+      this.clearWatch();
+    });
     effect(() => {
       const saved = aiHandOverProgress(this.cardId());
       untracked(() => {
@@ -291,6 +327,67 @@ export class AiHandOverComponent implements AfterViewChecked {
     }
   }
 
+  stopListening(): void {
+    const watch = this.wait()?.watch;
+    if (watch) {
+      this.endWatch({key: watch.key, kind: 'stopped', at: Date.now()});
+    } else {
+      this.stop.emit();
+    }
+  }
+
+  private watch(watch: AiHandOverWatch | null): void {
+    if (watch?.key === this.watched) {
+      return;
+    }
+    this.clearWatch();
+    if (watch) {
+      this.watched = watch.key;
+      this.poll(watch);
+    }
+  }
+
+  private poll(watch: AiHandOverWatch): void {
+    if (this.watched !== watch.key) {
+      return;
+    }
+    if (Date.now() >= watch.until) {
+      this.endWatch({key: watch.key, kind: 'ended', at: watch.until});
+      return;
+    }
+    this.attributeService.getEntityTimeseriesLatest({entityType: EntityType.DEVICE, id: watch.deviceId}, undefined, true,
+      {ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: data => {
+        const fresh = aiFreshReadings(data, watch.since);
+        if (fresh.readings.length && this.watched === watch.key) {
+          this.endWatch({key: watch.key, kind: 'arrived', at: fresh.at || Date.now(), readings: fresh.readings});
+        } else {
+          this.schedule(watch);
+        }
+      },
+      error: () => this.schedule(watch)
+    });
+  }
+
+  private schedule(watch: AiHandOverWatch): void {
+    if (this.watched === watch.key) {
+      this.watchTimer = setTimeout(() => this.poll(watch), Math.max(0, Math.min(WATCH_POLL_MS, watch.until - Date.now())));
+    }
+  }
+
+  private endWatch(end: AiHandOverWatchEnd): void {
+    this.clearWatch();
+    this.watchEnded.emit(end);
+  }
+
+  private clearWatch(): void {
+    if (this.watchTimer) {
+      clearTimeout(this.watchTimer);
+      this.watchTimer = null;
+    }
+    this.watched = null;
+  }
+
   async sendTest(): Promise<void> {
     const test = this.handOver().test;
     if (!test?.sample || !test.accessToken || this.testState() === 'sending') {
@@ -302,13 +399,14 @@ export class AiHandOverComponent implements AfterViewChecked {
       const response = await fetch(`/api/v1/${encodeURIComponent(test.accessToken)}/telemetry`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ts, values: {...test.sample, [TEST_MARKER]: true}})
+        body: JSON.stringify({ts, values: {...test.sample, [AI_TEST_MARKER]: true}})
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       this.testAt.set(ts);
       this.testState.set('sent');
+      this.testSent.emit();
     } catch (error) {
       this.testError.set(error instanceof Error ? error.message : String(error));
       this.testState.set('failed');
