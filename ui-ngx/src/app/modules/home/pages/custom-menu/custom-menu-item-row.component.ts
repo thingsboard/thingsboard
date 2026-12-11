@@ -448,9 +448,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         const pagesArray = this.pagesFormArray();
         const pageControl = this.fb.control(page, []);
         pagesArray.push(pageControl);
-        setTimeout(() => {
+        afterNextRender(() => {
           button._elementRef.nativeElement.scrollIntoView({block: 'nearest'});
-        }, 0);
+        }, {injector: this.injector});
       }
     });
   }

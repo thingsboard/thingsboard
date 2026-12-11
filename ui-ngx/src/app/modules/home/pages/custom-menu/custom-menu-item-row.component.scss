@@ -3,6 +3,10 @@
 @import "../../../../../scss/constants";
 @import '../../../../../scss/mixins';
 
+tb-custom-menu-item-row {
+  scroll-margin-block: 8px;
+}
+
 .tb-custom-menu-item-row-component-container {
   display: flex;
   flex-direction: column;

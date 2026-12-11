@@ -1,6 +1,17 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, DestroyRef, ElementRef, inject, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
@@ -81,6 +92,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   private aiAssistantPanelService = inject(AiAssistantPanelService);
   private destroyRef = inject(DestroyRef);
   readonly editor = inject(CustomMenuEditorService);
+  private injector = inject(Injector);
 
   constructor(protected store: Store<AppState>,
               private fb: UntypedFormBuilder,
@@ -198,9 +210,9 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
           menuItemsArray.insert(insertIndex, menuItemControl);
         } else {
           menuItemsArray.push(menuItemControl);
-          setTimeout(() => {
+          afterNextRender(() => {
             this.menuItemsContainer.nativeElement.scrollTop = this.menuItemsContainer.nativeElement.scrollHeight;
-          }, 0);
+          }, {injector: this.injector});
         }
         this.customMenuFormGroup.markAsDirty();
       }
