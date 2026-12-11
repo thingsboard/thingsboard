@@ -391,7 +391,7 @@ class DefaultSolutionServiceTest {
         doAnswer(invocation -> {
             SolutionInstallContext ctx = invocation.getArgument(0);
             ctx.getRealIds().put(viewOldId.toString(), viewNewId.toString());
-            ctx.setHasTrendzEntities(true);
+            ctx.setTrendzInstalled(true);
             return null;
         }).when(trendzSolutionService).provisionTrendz(any());
         when(dashboardService.saveDashboard(any(Dashboard.class))).thenAnswer(invocation -> {
@@ -405,7 +405,7 @@ class DefaultSolutionServiceTest {
         SolutionInstallResponse response = service.installSolution(installingUser(), tenantId, ITEM_ID, zip, null);
 
         assertThat(response.isSuccess()).isTrue();
-        assertThat(response.isHasTrendzEntities()).isTrue();
+        assertThat(response.isTrendzInstalled()).isTrue();
         ArgumentCaptor<Dashboard> dashboardCaptor = ArgumentCaptor.forClass(Dashboard.class);
         InOrder inOrder = inOrder(trendzSolutionService, dashboardService);
         inOrder.verify(trendzSolutionService).provisionTrendz(any());
@@ -420,7 +420,7 @@ class DefaultSolutionServiceTest {
         byte[] zip = zip(dashboardSolutionFiles(UUID.randomUUID()));
         doAnswer(invocation -> {
             SolutionInstallContext ctx = invocation.getArgument(0);
-            ctx.setHasTrendzEntities(true);
+            ctx.setTrendzInstalled(true);
             return null;
         }).when(trendzSolutionService).provisionTrendz(any());
         when(dashboardService.saveDashboard(any(Dashboard.class))).thenThrow(new IllegalStateException("Dashboard save failed"));
@@ -434,7 +434,7 @@ class DefaultSolutionServiceTest {
         inOrder.verify(trendzSolutionService).provisionTrendz(any());
         inOrder.verify(trendzSolutionService).rollback(ctxCaptor.capture());
         assertThat(ctxCaptor.getValue().getItemId()).isEqualTo(ITEM_ID);
-        assertThat(ctxCaptor.getValue().isHasTrendzEntities()).isTrue();
+        assertThat(ctxCaptor.getValue().isTrendzInstalled()).isTrue();
         verify(trendzSolutionService, never()).runTasks(any());
     }
 
@@ -442,7 +442,7 @@ class DefaultSolutionServiceTest {
     void testDeleteSolutionDeletesTrendzEntities() throws Exception {
         SecurityUser user = installingUser();
         SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
-        descriptor.setHasTrendzEntities(true);
+        descriptor.setTrendzInstalled(true);
 
         service.deleteSolution(tenantId, ITEM_ID, descriptor, user);
 

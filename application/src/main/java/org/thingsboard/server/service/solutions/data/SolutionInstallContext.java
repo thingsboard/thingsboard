@@ -74,7 +74,7 @@ public class SolutionInstallContext {
     private Map<String, EmulatorDefinition> deviceEmulators;
     private Map<String, EmulatorDefinition> assetEmulators;
 
-    private boolean hasTrendzEntities;
+    private boolean trendzInstalled;
 
     public SolutionInstallContext(TenantId tenantId, String solutionId, UUID itemId, Path tempDir, User user, TenantSolutionTemplateInstructions solutionInstructions) {
         this.tenantId = tenantId;

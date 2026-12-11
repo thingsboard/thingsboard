@@ -1372,7 +1372,7 @@ class DefaultIotHubServiceTest {
         String versionId = UUID.randomUUID().toString();
         byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
         SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
-        descriptor.setHasTrendzEntities(true);
+        descriptor.setTrendzInstalled(true);
         IotHubInstalledItem item = installedItem(UUID.randomUUID());
         item.setItemId(UUID.randomUUID());
         item.setItemType("SOLUTION_TEMPLATE");
@@ -1384,7 +1384,7 @@ class DefaultIotHubServiceTest {
         when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
         doAnswer(invocation -> {
             SolutionTemplateInstalledItemDescriptor upgraded = invocation.getArgument(3);
-            assertThat(upgraded.isHasTrendzEntities()).isTrue();
+            assertThat(upgraded.isTrendzInstalled()).isTrue();
             return solutionInstallResponse(false);
         }).when(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
 
@@ -1392,12 +1392,12 @@ class DefaultIotHubServiceTest {
 
         assertThat(result.isSuccess()).isTrue();
         verify(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
-        assertThat(descriptor.isHasTrendzEntities()).isFalse();
+        assertThat(descriptor.isTrendzInstalled()).isFalse();
     }
 
-    private SolutionInstallResponse solutionInstallResponse(boolean hasTrendzEntities) {
+    private SolutionInstallResponse solutionInstallResponse(boolean trendzInstalled) {
         return new SolutionInstallResponse(new TenantSolutionTemplateInstructions(), true, List.of(), List.of(), List.of(),
-                hasTrendzEntities);
+                trendzInstalled);
     }
 
 }

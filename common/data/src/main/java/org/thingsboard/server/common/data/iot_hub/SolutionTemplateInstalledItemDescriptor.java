@@ -22,6 +22,6 @@ public class SolutionTemplateInstalledItemDescriptor implements IotHubInstalledI
     private CustomerId publicId;
     private boolean mainDashboardPublic;
     private String details;
-    private boolean hasTrendzEntities;
+    private boolean trendzInstalled;
 
 }

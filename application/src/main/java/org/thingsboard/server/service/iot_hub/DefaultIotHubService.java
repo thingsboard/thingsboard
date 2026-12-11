@@ -415,7 +415,7 @@ public class DefaultIotHubService implements IotHubService {
         descriptor.setPublicId(response.getPublicId());
         descriptor.setMainDashboardPublic(response.isMainDashboardPublic());
         descriptor.setDetails(response.getDetails());
-        descriptor.setHasTrendzEntities(response.isHasTrendzEntities());
+        descriptor.setTrendzInstalled(response.isTrendzInstalled());
         return descriptor;
     }
 
@@ -493,7 +493,7 @@ public class DefaultIotHubService implements IotHubService {
                     stDescriptor.setPublicId(response.getPublicId());
                     stDescriptor.setMainDashboardPublic(response.isMainDashboardPublic());
                     stDescriptor.setDetails(response.getDetails());
-                    stDescriptor.setHasTrendzEntities(response.isHasTrendzEntities());
+                    stDescriptor.setTrendzInstalled(response.isTrendzInstalled());
                 }
                 default -> throw new IllegalArgumentException("Unsupported IoT Hub item type: " + itemType);
             }

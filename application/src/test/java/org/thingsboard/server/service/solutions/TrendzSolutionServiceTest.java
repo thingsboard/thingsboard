@@ -81,7 +81,7 @@ class TrendzSolutionServiceTest {
     void testProvisionTrendzWithoutTemplateDoesNothing() throws ThingsboardException {
         service.provisionTrendz(ctx);
 
-        assertThat(ctx.isHasTrendzEntities()).isFalse();
+        assertThat(ctx.isTrendzInstalled()).isFalse();
         verifyNoInteractions(trendzClient);
     }
 
@@ -108,7 +108,7 @@ class TrendzSolutionServiceTest {
         assertThat(request.minTrendzVersion()).isEqualTo("1.16.2");
         assertThat(request.tbIdMap()).containsExactly(Map.entry(deviceOldId, deviceNewId));
         assertThat(request.template()).isEqualTo(JacksonUtil.toJsonNode(TEMPLATE));
-        assertThat(ctx.isHasTrendzEntities()).isTrue();
+        assertThat(ctx.isTrendzInstalled()).isTrue();
         assertThat(ctx.getRealIds()).containsEntry(viewOldId.toString(), viewNewId.toString());
     }
 
@@ -123,7 +123,7 @@ class TrendzSolutionServiceTest {
                 .hasMessage(TrendzSolutionService.TRENDZ_INSTALL_FAILED_MESSAGE)
                 .hasCause(failure);
 
-        assertThat(ctx.isHasTrendzEntities()).isTrue();
+        assertThat(ctx.isTrendzInstalled()).isTrue();
     }
 
     @Test
@@ -138,7 +138,7 @@ class TrendzSolutionServiceTest {
 
     @Test
     void testRunTasksSwallowsTrendzFailures() throws ThingsboardException {
-        ctx.setHasTrendzEntities(true);
+        ctx.setTrendzInstalled(true);
         doThrow(new ThingsboardException("Run Trendz solution tasks. Unexpected error during Trendz request.", ThingsboardErrorCode.GENERAL))
                 .when(trendzClient).runTrendzSolution(ITEM_ID, user);
 

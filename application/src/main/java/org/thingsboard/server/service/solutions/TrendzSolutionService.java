@@ -94,7 +94,7 @@ public class TrendzSolutionService {
         if (!hasTemplate(ctx.getTempDir())) {
             return;
         }
-        ctx.setHasTrendzEntities(true);
+        ctx.setTrendzInstalled(true);
 
         TrendzSolutionInstallRequest request = new TrendzSolutionInstallRequest(
                 ctx.getItemId(), findRequiredVersion(ctx.getTempDir()), toTbIdMap(ctx.getRealIds()),
@@ -113,7 +113,7 @@ public class TrendzSolutionService {
     }
 
     public void runTasks(SolutionInstallContext ctx) {
-        if (!ctx.isHasTrendzEntities()) {
+        if (!ctx.isTrendzInstalled()) {
             return;
         }
         User user = ctx.getUser();
@@ -126,7 +126,7 @@ public class TrendzSolutionService {
     }
 
     public void rollback(SolutionInstallContext ctx) {
-        if (ctx.isHasTrendzEntities()) {
+        if (ctx.isTrendzInstalled()) {
             delete(ctx.getUser(), ctx.getItemId());
         }
     }

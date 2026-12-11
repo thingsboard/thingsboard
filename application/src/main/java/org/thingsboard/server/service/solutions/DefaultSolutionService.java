@@ -295,7 +295,7 @@ public class DefaultSolutionService implements SolutionService {
     @Override
     public void deleteSolution(TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
         try {
-            if (descriptor.isHasTrendzEntities()) {
+            if (descriptor.isTrendzInstalled()) {
                 trendzSolutionService.delete(user, itemId);
             }
             if (descriptor.getCreatedEntityIds() != null && !descriptor.getCreatedEntityIds().isEmpty()) {
@@ -635,7 +635,7 @@ public class DefaultSolutionService implements SolutionService {
                     ctx.getCreatedEntitiesList(),
                     loadTenantTelemetryKeys(ctx.getTempDir()),
                     loadTenantAttributeKeys(ctx.getTempDir()),
-                    ctx.isHasTrendzEntities()
+                    ctx.isTrendzInstalled()
             );
         } catch (Throwable e) {
             log.error("[{}][{}] Failed to install solution template", tenantId, solutionId, e);
