@@ -43,6 +43,7 @@ import org.thingsboard.server.common.data.notification.info.AiCreditsLimitIncrea
 import org.thingsboard.server.common.data.notification.info.EntitiesLimitIncreaseRequestNotificationInfo;
 import org.thingsboard.server.common.data.notification.info.NotificationInfo;
 import org.thingsboard.server.common.data.notification.info.PlanUpgradeRequestNotificationInfo;
+import org.thingsboard.server.common.data.notification.info.TrendzUpgradeRequestNotificationInfo;
 import org.thingsboard.server.common.data.notification.settings.NotificationSettings;
 import org.thingsboard.server.common.data.notification.settings.UserNotificationSettings;
 import org.thingsboard.server.common.data.notification.targets.MicrosoftTeamsNotificationTargetConfig;
@@ -71,6 +72,7 @@ import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.notification.NotificationProcessingContext;
 import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.solutions.TrendzSolutionService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 import org.thingsboard.server.service.translation.TranslationService;
 
@@ -117,6 +119,7 @@ public class NotificationController extends BaseController {
     private final NotificationTargetService notificationTargetService;
     private final NotificationCenter notificationCenter;
     private final NotificationSettingsService notificationSettingsService;
+    private final TrendzSolutionService trendzSolutionService;
     private final TranslationService translationService;
     private final SystemSecurityService systemSecurityService;
     private final SubscriptionService subscriptionService;
@@ -506,6 +509,26 @@ public class NotificationController extends BaseController {
         } else {
             throw new IllegalArgumentException("Notification target for 'System administrators' not found");
         }
+    }
+
+    @ApiOperation(value = "Send Trendz upgrade request notification to System administrators (sendTrendzUpgradeRequest)",
+            notes = "Send a request to upgrade Trendz Analytics to the given version or newer by Tenant Administrator to System administrators." +
+                    TENANT_AUTHORITY_PARAGRAPH)
+    @PostMapping("/notification/sendTrendzUpgradeRequest")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN')")
+    public void sendTrendzUpgradeRequest(@Parameter(description = "Minimum Trendz version required", required = true, example = "1.17.0")
+                                         @RequestParam String requiredVersion,
+                                         @AuthenticationPrincipal SecurityUser user) throws Exception {
+        checkParameter("requiredVersion", requiredVersion);
+        NotificationTarget sysAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(TenantId.SYS_TENANT_ID, UsersFilterType.SYSTEM_ADMINISTRATORS)
+                .stream().findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Notification target for 'System administrators' not found"));
+        NotificationInfo info = TrendzUpgradeRequestNotificationInfo.builder()
+                .userEmail(user.getEmail())
+                .requiredVersion(requiredVersion)
+                .releaseNotesUrl(trendzSolutionService.getReleaseNotesUrl())
+                .build();
+        notificationCenter.sendSystemNotification(TenantId.SYS_TENANT_ID, sysAdmins.getId(), NotificationType.TRENDZ_UPGRADE_REQUEST, info);
     }
 
     @ApiOperation(value = "Send AI credits limit increase request notification to System administrators (sendAiCreditsLimitIncreaseRequest)",

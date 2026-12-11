@@ -107,7 +107,7 @@ export class TbIotHubUpdateDialogComponent extends DialogComponent<TbIotHubUpdat
         }
       },
       error: (err) => {
-        if (err?.error?.errorCode === Constants.serverErrorCode.subscriptionViolation) {
+        if (err?.error?.errorCode === Constants.serverErrorCode.subscriptionViolation || err?.error?.trendzUnavailableReason) {
           this.dialogRef.close(false);
           return;
         }

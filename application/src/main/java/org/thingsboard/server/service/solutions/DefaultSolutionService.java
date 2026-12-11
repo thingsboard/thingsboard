@@ -285,7 +285,7 @@ public class DefaultSolutionService implements SolutionService {
                 throw new IllegalArgumentException("Solution template is missing solution.json or its 'title' field");
             }
 
-            SolutionValidationResult validation = validateSolution(tenantId, tempDir);
+            SolutionValidationResult validation = validateSolution(user, tenantId, tempDir);
             if (!validation.isPassed()) {
                 return conflictResponse(validation.getConflictReport());
             }
@@ -336,10 +336,7 @@ public class DefaultSolutionService implements SolutionService {
         Path tempDir = Files.createTempDirectory("iot-hub-solution-");
         try {
             extractZip(zipData, tempDir);
-            Optional<String> trendzProblem = validateTrendz(tenantId, tempDir);
-            if (trendzProblem.isPresent()) {
-                return conflictResponse(trendzProblem.get());
-            }
+            validateTrendz(user, tenantId, tempDir);
         } finally {
             deleteDirectory(tempDir);
         }
@@ -347,12 +344,9 @@ public class DefaultSolutionService implements SolutionService {
         return installSolution(user, tenantId, itemId, zipData, request);
     }
 
-    SolutionValidationResult validateSolution(TenantId tenantId, Path tempDir) {
+    SolutionValidationResult validateSolution(User user, TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
-        Optional<String> trendzProblem = validateTrendz(tenantId, tempDir);
-        if (trendzProblem.isPresent()) {
-            return SolutionValidationResult.failed(trendzProblem.get());
-        }
+        validateTrendz(user, tenantId, tempDir);
 
         //TODO: validate entity counts before install.
         //TODO: pre-validate what still only fails at provision time: customer users (unique by email),
@@ -2080,14 +2074,14 @@ public class DefaultSolutionService implements SolutionService {
         return null;
     }
 
-    private Optional<String> validateTrendz(TenantId tenantId, Path tempDir) {
+    private void validateTrendz(User user, TenantId tenantId, Path tempDir) {
         if (!loadRequiresTrendz(tempDir) && !trendzSolutionService.hasTemplate(tempDir)) {
-            return Optional.empty();
+            return;
         }
         if (!subscriptionService.trendzEnabled(tenantId)) {
             throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
         }
-        return trendzSolutionService.validateTrendz(tempDir);
+        trendzSolutionService.validateTrendz(tempDir, user);
     }
 
     private boolean loadRequiresTrendz(Path tempDir) {

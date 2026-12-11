@@ -195,6 +195,27 @@ public class TrendzClient {
                 }, user, "Run Trendz solution tasks");
     }
 
+    public TrendzAccess checkTrendzAccess(User user) {
+        if (!isSynced() || findTrendzApiKey().isEmpty()) {
+            return TrendzAccess.NOT_SYNCED;
+        }
+        try {
+            getAllTrendzViews(new PageLink(1), user);
+            return TrendzAccess.ACCESSIBLE;
+        } catch (ThingsboardException e) {
+            log.debug("Trendz is not accessible for user {}: {}", user.getId(), e.getMessage());
+            Throwable cause = e.getCause();
+            if (cause instanceof HttpClientErrorException.Unauthorized || cause instanceof HttpClientErrorException.Forbidden) {
+                return TrendzAccess.NOT_SYNCED;
+            }
+            return TrendzAccess.UNREACHABLE;
+        }
+    }
+
+    public enum TrendzAccess {
+        ACCESSIBLE, NOT_SYNCED, UNREACHABLE
+    }
+
     public Optional<String> findTrendzVersion() {
         if (!isSynced() || findTrendzApiKey().isEmpty()) {
             return Optional.empty();
@@ -303,7 +324,7 @@ public class TrendzClient {
             throw new ThingsboardException("%s. Bad request.".formatted(operationName), ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         } catch (Exception e) {
             log.warn("{} failed at {} [{}]: {}", operationName, trendzUrl, uriPath, e.getMessage(), e);
-            throw new ThingsboardException("%s. Unexpected error during Trendz request.".formatted(operationName), ThingsboardErrorCode.GENERAL);
+            throw new ThingsboardException("%s. Unexpected error during Trendz request.".formatted(operationName), e, ThingsboardErrorCode.GENERAL);
         }
     }
 

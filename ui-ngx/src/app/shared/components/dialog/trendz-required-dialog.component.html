@@ -9,20 +9,33 @@
     <tb-icon>close</tb-icon>
   </button>
   <div class="trendz-required-bg"></div>
-  <div class="entity-limit-exceeded-title">{{ 'subscription.trendz-required-title' | translate : {name: name} }}</div>
+  <div class="entity-limit-exceeded-title">{{ 'subscription.' + translationKey + '-title' | translate : {name: name} }}</div>
   <div class="entity-limit-exceeded-container">
-    <div class="entity-limit-exceeded-text" [innerHTML]="'subscription.trendz-required-text' | translate : {name: name} | safe: 'html'"></div>
+    <div class="entity-limit-exceeded-text"
+         [innerHTML]="'subscription.' + translationKey + '-text' | translate : {name: name, version: requiredVersion} | safe: 'html'"></div>
   </div>
-  <div class="flex flex-row justify-center gap-2">
-    <button mat-flat-button color="primary" (click)="requestAccess($event)">
-      {{ 'subscription.request-access' | translate }}
-    </button>
-  </div>
-  @if (!isCustomerUser) {
+  @if (canRequestAccess || canReportIssue || canRequestUpgrade) {
+    <div class="flex flex-row justify-center gap-2">
+      @if (canRequestAccess) {
+        <button mat-flat-button color="primary" (click)="requestAccess($event)">
+          {{ 'subscription.request-access' | translate }}
+        </button>
+      } @else if (canRequestUpgrade) {
+        <button mat-flat-button color="primary" (click)="requestUpgrade($event)">
+          {{ 'subscription.request-upgrade' | translate }}
+        </button>
+      } @else {
+        <button mat-flat-button color="primary" (click)="reportIssue($event)">
+          {{ 'trendz-analytics.service-unavailable-report-issue' | translate }}
+        </button>
+      }
+    </div>
+  }
+  @if (showSysAdminPrompt) {
     <div class="request-entity-limit-increase-sysadmin-prompt">
       {{ 'subscription.request-feature-sysadmin-text' | translate }}
       <a href="" (click)="loginAsSysAdmin($event)"> {{ 'subscription.login-here' | translate }} </a>
-      {{ 'subscription.to-enable-it' | translate }}
+      {{ sysAdminActionKey | translate }}
     </div>
   }
 </div>

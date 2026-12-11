@@ -47,6 +47,8 @@ import org.thingsboard.server.dao.group.EntityGroupService;
 import org.thingsboard.server.dao.role.RoleService;
 import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
+import org.thingsboard.server.exception.TrendzUnavailableException;
+import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
 import org.thingsboard.server.service.solutions.data.SolutionValidationResult;
@@ -73,6 +75,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -90,7 +93,8 @@ class DefaultSolutionServiceTest {
     private static final int LISTED_NAMES_PER_TYPE = 10;
     private static final String TRUNCATION_NOTE = "Only the first " + LISTED_NAMES_PER_TYPE
             + " names of each type are listed. The rest are reported the next time the template is installed.";
-    private static final String TRENDZ_PROBLEM = "Trendz Analytics is not reachable right now.";
+    private static final TrendzUnavailableException TRENDZ_PROBLEM = new TrendzUnavailableException(
+            "Trendz Analytics is not reachable right now.", TrendzUnavailableReason.UNREACHABLE, "1.16.2");
 
     private final TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
 
@@ -149,7 +153,7 @@ class DefaultSolutionServiceTest {
                 .thenReturn(existingDevice("Existing device"));
         when(deviceService.findDeviceByTenantIdAndName(tenantId, "New device")).thenReturn(null);
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
@@ -174,7 +178,7 @@ class DefaultSolutionServiceTest {
         dashboard.setTitle("Overview");
         when(dashboardService.findFirstDashboardInfoByTenantIdAndName(tenantId, "Overview")).thenReturn(dashboard);
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
@@ -191,7 +195,7 @@ class DefaultSolutionServiceTest {
         when(ruleChainService.findTenantRuleChainsByTypeAndName(tenantId, RuleChainType.CORE, "Name the install creates"))
                 .thenReturn(List.of(ruleChain));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
@@ -214,7 +218,7 @@ class DefaultSolutionServiceTest {
         when(assetProfileService.findAssetProfileByName(tenantId, "building")).thenReturn(assetProfile);
         when(edgeService.findEdgeByTenantIdAndName(tenantId, "Main edge")).thenReturn(edge);
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList()).containsSubsequence(
@@ -229,7 +233,7 @@ class DefaultSolutionServiceTest {
 
         when(deviceService.findDeviceByTenantIdAndName(tenantId, "Sensor")).thenReturn(existingDevice("Sensor"));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.getConflictReport().lines().toList()).contains("- **Device**: 'Sensor'");
         verify(deviceService, times(1)).findDeviceByTenantIdAndName(tenantId, "Sensor");
@@ -241,7 +245,7 @@ class DefaultSolutionServiceTest {
                 "{\"name\": \"No name inside\", \"file\": \"nameless.json\"}]");
         writeFile("rule_chains/nameless.json", "{\"ruleChain\": {}}");
 
-        assertThat(service.validateSolution(tenantId, tempDir).isPassed()).isTrue();
+        assertThat(service.validateSolution(installingUser(), tenantId, tempDir).isPassed()).isTrue();
         verifyNoInteractions(ruleChainService);
     }
 
@@ -255,7 +259,7 @@ class DefaultSolutionServiceTest {
         when(ruleChainService.findTenantRuleChainsByTypeAndName(tenantId, RuleChainType.EDGE, "Edge chain"))
                 .thenReturn(List.of(ruleChain));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.getConflictReport().lines().toList()).contains("- **Rule chain**: 'Edge chain'");
     }
@@ -264,7 +268,7 @@ class DefaultSolutionServiceTest {
     void testValidateSolutionTreatsAJsonNullFileAsEmpty() throws IOException {
         writeEntitiesFile("devices.json", "null");
 
-        assertThat(service.validateSolution(tenantId, tempDir).isPassed()).isTrue();
+        assertThat(service.validateSolution(installingUser(), tenantId, tempDir).isPassed()).isTrue();
         verifyNoInteractions(deviceService);
     }
 
@@ -278,7 +282,7 @@ class DefaultSolutionServiceTest {
         names.forEach(name -> when(deviceService.findDeviceByTenantIdAndName(tenantId, name))
                 .thenReturn(existingDevice(name)));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         int hidden = conflictCount - LISTED_NAMES_PER_TYPE;
         String listed = names.stream().limit(LISTED_NAMES_PER_TYPE)
@@ -305,7 +309,7 @@ class DefaultSolutionServiceTest {
         profile.setName("Sensor profile");
         when(deviceProfileService.findDeviceProfileByName(tenantId, "Sensor profile")).thenReturn(profile);
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.getConflictReport().lines().toList()).contains("- **Device profile**: 'Sensor profile'");
         verify(deviceProfileService, times(1)).findDeviceProfileByName(tenantId, "Sensor profile");
@@ -316,12 +320,12 @@ class DefaultSolutionServiceTest {
         writeEntitiesFile("devices.json", "[{\"name\": \"New device\"}]");
         when(deviceService.findDeviceByTenantIdAndName(tenantId, "New device")).thenReturn(null);
 
-        assertThat(service.validateSolution(tenantId, tempDir).isPassed()).isTrue();
+        assertThat(service.validateSolution(installingUser(), tenantId, tempDir).isPassed()).isTrue();
     }
 
     @Test
     void testValidateSolutionWithoutEntityFiles() {
-        assertThat(service.validateSolution(tenantId, tempDir).isPassed()).isTrue();
+        assertThat(service.validateSolution(installingUser(), tenantId, tempDir).isPassed()).isTrue();
         verifyNoInteractions(customerService, deviceService, assetService, dashboardService, entityGroupService,
                 roleService, ruleChainService, deviceProfileService, assetProfileService, edgeService);
     }
@@ -342,7 +346,7 @@ class DefaultSolutionServiceTest {
         when(entityGroupService.findEntityGroupByTypeAndName(tenantId, tenantId, EntityType.DASHBOARD, "Tenant dashboards", false))
                 .thenReturn(Optional.of(entityGroup("Tenant dashboards", EntityType.DASHBOARD)));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
@@ -367,7 +371,7 @@ class DefaultSolutionServiceTest {
         when(entityGroupService.findEntityGroupByTypeAndName(tenantId, tenantId, groupType, "Tenant group", false))
                 .thenReturn(Optional.of(entityGroup("Tenant group", groupType)));
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
+        SolutionValidationResult result = service.validateSolution(installingUser(), tenantId, tempDir);
 
         assertThat(result.isPassed()).isFalse();
         assertThat(result.getConflictReport().lines().toList())
@@ -378,12 +382,9 @@ class DefaultSolutionServiceTest {
     void testValidateSolutionRefusesASolutionRequiringTrendzWhenTrendzIsNotAvailable() throws IOException {
         writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
         when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
-        when(trendzSolutionService.validateTrendz(any())).thenReturn(Optional.of(TRENDZ_PROBLEM));
+        doThrow(TRENDZ_PROBLEM).when(trendzSolutionService).validateTrendz(eq(tempDir), any());
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
-
-        assertThat(result.isPassed()).isFalse();
-        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_PROBLEM);
+        assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir)).isSameAs(TRENDZ_PROBLEM);
     }
 
     @Test
@@ -391,12 +392,9 @@ class DefaultSolutionServiceTest {
         writeFile("solution.json", "{\"title\": \"Smart Office\"}");
         when(trendzSolutionService.hasTemplate(tempDir)).thenReturn(true);
         when(subscriptionService.trendzEnabled(tenantId)).thenReturn(true);
-        when(trendzSolutionService.validateTrendz(any())).thenReturn(Optional.of(TRENDZ_PROBLEM));
+        doThrow(TRENDZ_PROBLEM).when(trendzSolutionService).validateTrendz(eq(tempDir), any());
 
-        SolutionValidationResult result = service.validateSolution(tenantId, tempDir);
-
-        assertThat(result.isPassed()).isFalse();
-        assertThat(result.getConflictReport()).isEqualTo(TRENDZ_PROBLEM);
+        assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir)).isSameAs(TRENDZ_PROBLEM);
     }
 
     @Test
@@ -404,7 +402,7 @@ class DefaultSolutionServiceTest {
         writeFile("solution.json", "{\"title\": \"Smart Office\", \"requiresTrendz\": true}");
         when(subscriptionService.trendzEnabled(tenantId)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.validateSolution(tenantId, tempDir))
+        assertThatThrownBy(() -> service.validateSolution(installingUser(), tenantId, tempDir))
                 .isInstanceOfSatisfying(SubscriptionException.class, e -> {
                     assertThat(e.getErrorCode()).isEqualTo(SubscriptionErrorCode.FEATURE_DISABLED);
                     assertThat(e.getEntry()).isEqualTo(SubscriptionEntry.TRENDZ);

@@ -20,9 +20,12 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
+import org.thingsboard.server.exception.TrendzUnavailableException;
+import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
 import org.thingsboard.server.service.solutions.data.solution.TenantSolutionTemplateInstructions;
 import org.thingsboard.server.service.trendz.TrendzClient;
+import org.thingsboard.server.service.trendz.TrendzClient.TrendzAccess;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -37,6 +40,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -103,12 +107,15 @@ class TrendzSolutionServiceTest {
     }
 
     @Test
-    void testProvisionTrendzFailureKeepsTheContextMarkedForRollback() throws Exception {
+    void testProvisionTrendzFailureReportsOneMessageAndKeepsTheContextMarkedForRollback() throws Exception {
         writeTemplate();
         ThingsboardException failure = new ThingsboardException("Install Trendz solution. Bad request.", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         when(trendzClient.installTrendzSolution(any(), eq(user))).thenThrow(failure);
 
-        assertThatThrownBy(() -> service.provisionTrendz(ctx)).isSameAs(failure);
+        assertThatThrownBy(() -> service.provisionTrendz(ctx))
+                .isInstanceOf(ThingsboardException.class)
+                .hasMessage(TrendzSolutionService.TRENDZ_INSTALL_FAILED_MESSAGE)
+                .hasCause(failure);
 
         assertThat(ctx.isHasTrendzEntities()).isTrue();
     }
@@ -120,7 +127,7 @@ class TrendzSolutionServiceTest {
 
         assertThatThrownBy(() -> service.provisionTrendz(ctx))
                 .isInstanceOf(ThingsboardException.class)
-                .hasMessage("Trendz returned no install result");
+                .hasMessage(TrendzSolutionService.TRENDZ_INSTALL_FAILED_MESSAGE);
     }
 
     @Test
@@ -147,17 +154,55 @@ class TrendzSolutionServiceTest {
         if (templateMinVersion != null) {
             Files.writeString(tempDir.resolve("solution.json"), "{\"minTrendzVersion\": \"" + templateMinVersion + "\"}");
         }
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.ACCESSIBLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of(version));
 
-        assertThat(service.validateTrendz(tempDir))
-                .isEqualTo(Optional.ofNullable(requiredVersion).map(TrendzSolutionService::outdatedMessage));
+        if (requiredVersion == null) {
+            assertThatCode(() -> service.validateTrendz(tempDir, user)).doesNotThrowAnyException();
+        } else {
+            assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage(requiredVersion), requiredVersion);
+        }
+    }
+
+    @Test
+    void testValidateTrendzReportsATrendzThatIsNotSynced() {
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.NOT_SYNCED);
+
+        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.TRENDZ_NOT_SYNCED_MESSAGE, "1.16.2");
+        verify(trendzClient, never()).findTrendzVersion();
     }
 
     @Test
     void testValidateTrendzReportsAnUnreachableTrendz() {
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.empty());
 
-        assertThat(service.validateTrendz(tempDir)).contains(TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE);
+        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE, "1.16.2");
+    }
+
+    @Test
+    void testValidateTrendzReportsATrendzThatAnswersItsVersionButFailsAuthenticatedRequests() {
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
+        when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.17.0"));
+
+        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE, "1.16.2");
+    }
+
+    @Test
+    void testValidateTrendzReportsAnOutdatedTrendzBeforeAFailedAuthenticatedRequest() {
+        when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
+        when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.16.1"));
+
+        assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage("1.16.2"), "1.16.2");
+    }
+
+    private void assertTrendzProblem(TrendzUnavailableReason reason, String message, String requiredVersion) {
+        assertThatThrownBy(() -> service.validateTrendz(tempDir, user))
+                .isInstanceOfSatisfying(TrendzUnavailableException.class, e -> {
+                    assertThat(e.getReason()).isEqualTo(reason);
+                    assertThat(e.getMessage()).isEqualTo(message);
+                    assertThat(e.getRequiredVersion()).isEqualTo(requiredVersion);
+                });
     }
 
     private void writeTemplate() throws IOException {

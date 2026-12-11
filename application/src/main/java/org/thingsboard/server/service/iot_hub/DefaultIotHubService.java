@@ -52,6 +52,7 @@ import org.thingsboard.server.common.data.iot_hub.WidgetInstalledItemDescriptor;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.exception.EntitiesLimitExceededException;
+import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.service.solutions.SolutionService;
@@ -177,6 +178,8 @@ public class DefaultIotHubService implements IotHubService {
                 throw el;
             } else if (e instanceof SubscriptionException se) {
                 throw se;
+            } else if (e instanceof TrendzUnavailableException te) {
+                throw te;
             }
             return InstallItemVersionResult.error(e.getMessage());
         }
@@ -513,6 +516,8 @@ public class DefaultIotHubService implements IotHubService {
             log.error("[{}] Failed to update IoT Hub installed item {} to version: {}", tenantId, installedItemId, versionId, e);
             if (e instanceof SubscriptionException se) {
                 throw se;
+            } else if (e instanceof TrendzUnavailableException te) {
+                throw te;
             }
             return UpdateItemVersionResult.error(e.getMessage());
         }
@@ -1274,6 +1279,8 @@ public class DefaultIotHubService implements IotHubService {
                             throw el;
                         } else if (e instanceof SubscriptionException se) {
                             throw se;
+                        } else if (e instanceof TrendzUnavailableException te) {
+                            throw te;
                         }
                         String failureMessage = ExceptionUtil.getMessage(e);
                         resultEntry.setErrorMessage(failureMessage);

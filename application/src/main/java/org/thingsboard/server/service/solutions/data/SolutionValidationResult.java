@@ -24,10 +24,6 @@ public class SolutionValidationResult {
         return PASSED;
     }
 
-    public static SolutionValidationResult failed(String report) {
-        return new SolutionValidationResult(false, report);
-    }
-
     public static SolutionValidationResult conflictsFound(String conflictReport) {
         return new SolutionValidationResult(false, conflictReport);
     }

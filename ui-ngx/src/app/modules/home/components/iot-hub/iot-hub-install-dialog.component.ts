@@ -328,7 +328,8 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
 
   private handleApiError(err: any): void {
     const errorCode = err?.error?.errorCode;
-    if (errorCode === Constants.serverErrorCode.subscriptionViolation || errorCode === Constants.serverErrorCode.entitiesLimitExceeded) {
+    if (errorCode === Constants.serverErrorCode.subscriptionViolation || errorCode === Constants.serverErrorCode.entitiesLimitExceeded
+      || err?.error?.trendzUnavailableReason) {
       this.dialogRef.close(false);
       return;
     }
