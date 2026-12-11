@@ -242,7 +242,11 @@ export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, 
   if (kind === 'home' || kind === 'section') {
     return targetParent === null;
   }
-  return targetParent === null || cmItemKind(targetParent) === 'section';
+  if (targetParent === null) {
+    return true;
+  }
+  // The server keeps built-in pages and custom pages in differently typed lists, so a section only takes its own kind.
+  return cmItemKind(targetParent) === 'section' && isDefaultMenuItem(item) === isDefaultMenuItem(targetParent);
 };
 
 export const referenceToMenuItem =(reference: MenuReference): DefaultMenuItem => {
