@@ -198,7 +198,54 @@ export const isCustomMenuItem = (item: MenuItem): item is CustomMenuItem => {
     && isNotEmptyStr(customItem.menuItemType) && !!CMItemType[customItem.menuItemType];
 };
 
-export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem => {
+export type CMItemKind = 'home' | 'section' | 'tabbed' | 'item';
+
+let menuIdsWithDefaultPages: Set<string>;
+
+const hasDefaultPages = (id: string): boolean => {
+  if (!menuIdsWithDefaultPages) {
+    menuIdsWithDefaultPages = new Set<string>();
+    const collect = (references: MenuReference[]) => references.forEach(reference => {
+      if (reference.pages?.length) {
+        menuIdsWithDefaultPages.add(reference.id);
+        collect(reference.pages);
+      }
+    });
+    defaultUserMenuMap.forEach(references => collect(references));
+  }
+  return menuIdsWithDefaultPages.has(id);
+};
+
+export const cmItemKind = (item: MenuItem): CMItemKind => {
+  if (isHomeMenuItem(item)) {
+    return 'home';
+  }
+  if (isDefaultMenuItem(item)) {
+    const type = menuSectionMap.get(item.id)?.type;
+    if (type === 'toggle') {
+      return 'section';
+    }
+    if (type === 'link' && (hasDefaultPages(item.id) || !!item.pages?.length)) {
+      return 'tabbed';
+    }
+    return 'item';
+  }
+  return isCustomMenuItem(item) && item.menuItemType === CMItemType.SECTION ? 'section' : 'item';
+};
+
+export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, targetParent: MenuItem | null,
+                                 sameContainer: boolean): boolean => {
+  if (sourceParent && cmItemKind(sourceParent) === 'tabbed') {
+    return sameContainer;
+  }
+  const kind = cmItemKind(item);
+  if (kind === 'home' || kind === 'section') {
+    return targetParent === null;
+  }
+  return targetParent === null || cmItemKind(targetParent) === 'section';
+};
+
+export const referenceToMenuItem =(reference: MenuReference): DefaultMenuItem => {
   const menuItem: DefaultMenuItem = {
     id: MenuId[reference.id],
     visible: true
