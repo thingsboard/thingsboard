@@ -185,3 +185,58 @@ tb-custom-menu-config {
     overflow: hidden;
   }
 }
+
+.tb-cm-drop-marker {
+  position: relative;
+  height: 4px;
+  margin: 6px 0 6px 8px;
+  border-radius: 2px;
+  background: var(--tb-primary-500);
+  &::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--tb-primary-500);
+    border-radius: 50%;
+    background: #fff;
+  }
+}
+
+.tb-cm-can-drop {
+  border-radius: 8px;
+  outline: 1px dashed var(--tb-primary-500);
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 4%, transparent);
+}
+
+.tb-custom-menu-item-row-component {
+  .tb-cm-drop-marker {
+    display: none;
+  }
+  &.tb-cm-can-drop.cdk-drop-list-dragging {
+    outline-style: solid;
+    outline-width: 2px;
+    background-color: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .tb-cm-drop-marker,
+  .tb-cm-drop-marker::before {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .tb-cm-can-drop {
+    outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-draggable.cdk-drag-animating,
+  .tb-drop-list.cdk-drop-list-dragging .tb-draggable {
+    transition: none;
+  }
+}

@@ -5,7 +5,15 @@
 
 -->
 <div class="tb-custom-menu-item-row-component-container">
-  <div class="tb-custom-menu-item-row-component">
+  <div class="tb-custom-menu-item-row-component"
+       cdkDropList
+       cdkDropListSortingDisabled
+       [id]="headerDropListId"
+       [cdkDropListData]="pagesContainer"
+       [cdkDropListDisabled]="!acceptsDropOnHeader"
+       [cdkDropListEnterPredicate]="enterPredicate"
+       [class.tb-cm-can-drop]="acceptsDropOnHeader && editor.canDropInto(pagesContainer)"
+       (cdkDropListDropped)="editor.dropToEnd($event)">
     <div class="tb-form-row" [class.tb-no-padding-left]="childDrag" [formGroup]="menuItemRowFormGroup">
       <div class="tb-custom-menu-item-start-block">
         <ng-content select=".tb-custom-menu-item-row-prefix"></ng-content>
@@ -22,7 +30,7 @@
                     (click)="toggleCollapsed()">
               <mat-icon>{{ collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
             </button>
-          } @else {
+          } @else if (hasExpandSlot) {
             <div class="tb-custom-menu-item-expand-spacer"></div>
           }
           @if (!isHomeMenuItem) {
@@ -113,15 +121,23 @@
       <div class="tb-custom-menu-item-pages-right">
         <div class="tb-drop-list tb-custom-menu-item-pages-list"
           cdkDropList
+          [id]="pagesContainer?.id"
+          [cdkDropListData]="pagesContainer"
+          [cdkDropListConnectedTo]="editor.dropListIds()"
+          [cdkDropListEnterPredicate]="enterPredicate"
+          [class.tb-cm-can-drop]="editor.canDropInto(pagesContainer)"
           cdkDropListOrientation="vertical"
           cdkDropListAutoScrollStep="20"
-          (cdkDropListDropped)="pageDrop($event)"
-          [cdkDropListDisabled]="!pagesDragEnabled">
+          (cdkDropListDropped)="editor.drop($event)"
+          [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
             <div class="tb-custom-menu-item-page-item">
               <div class="tb-custom-menu-item-page-line"></div>
               <tb-custom-menu-item-row cdkDrag #pageRow
                 [cdkDragDisabled]="!pagesDragEnabled"
+                [cdkDragData]="pageControl"
+                (cdkDragStarted)="editor.dragging.set({control: pageControl, source: pagesContainer})"
+                (cdkDragEnded)="editor.dragging.set(null)"
                 class="tb-draggable tb-custom-menu-item-page"
                 style="flex: 1; min-width: 0;"
                 [formControl]="pageControl"
@@ -134,6 +150,7 @@
                 [maxIconNameBlockWidth]="maxIconNameBlockWidth"
                 [hideItems]="hideItems"
                 (menuItemRemoved)="removeCustomPage($index)">
+                <div class="tb-cm-drop-marker" *cdkDragPlaceholder></div>
                 @if (pagesDragEnabled) {
                   <button cdkDragHandle
                     class="tb-mat-40 tb-drag-handle tb-custom-menu-item-row-prefix"

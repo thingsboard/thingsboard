@@ -49,7 +49,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { defaultMenuSection, MenuSection } from '@core/services/menu.models';
 import { CustomTranslatePipe } from '@shared/pipe/custom-translate.pipe';
 import { coerceBoolean } from '@shared/decorators/coercion';
-import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { deepClone } from '@core/utils';
 import { DefaultMenuItemPanelComponent } from '@home/pages/custom-menu/default-menu-item-panel.component';
@@ -165,8 +165,24 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return this.visiblePagesControls().length;
   }
 
+  get hasExpandSlot(): boolean {
+    return this.parentKind !== 'tabbed';
+  }
+
+  get headerDropListId(): string {
+    return this.pagesContainer ? this.pagesContainer.id + '-collapsed' : null;
+  }
+
+  get acceptsDropOnHeader(): boolean {
+    return !this.disabled && this.kind === 'section' && !!this.pagesContainer && this.collapsed;
+  }
+
+  readonly enterPredicate = (drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean =>
+    !!drop.data && !!drag.dropContainer.data && this.editor.canEnter(drag.data, drag.dropContainer.data, drop.data);
+
   get pagesDragEnabled(): boolean {
-    return !this.disabled && this.visiblePagesControls().length > 1;
+    const count = this.visiblePagesControls().length;
+    return !this.disabled && (count > 1 || (count === 1 && this.kind === 'section'));
   }
 
   private propagateChange = (_val: any) => {};
@@ -182,7 +198,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
               private renderer: Renderer2,
               private viewContainerRef: ViewContainerRef,
               private destroyRef: DestroyRef,
-              private editor: CustomMenuEditorService) {
+              readonly editor: CustomMenuEditorService) {
   }
 
   ngOnInit() {
@@ -228,7 +244,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     for (const propName of Object.keys(changes)) {
       const change = changes[propName];
       if (!change.firstChange && change.currentValue !== change.previousValue) {
-        if (['level', 'childDrag', 'maxIconNameBlockWidth'].includes(propName)) {
+        if (['level', 'childDrag', 'maxIconNameBlockWidth', 'parentKind'].includes(propName)) {
           this.updateIconNameBlockWidth();
         }
       }
@@ -378,21 +394,12 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     this.menuItemRemoved.emit();
   }
 
-  pageDrop(event: CdkDragDrop<string[]>) {
-    const pagesArray = this.pagesFormArray();
-    const page = this.visiblePagesControls()[event.previousIndex];
-    const previousIndex = this.actualPageIndex(event.previousIndex);
-    const currentIndex = this.actualPageIndex(event.currentIndex);
-    pagesArray.removeAt(previousIndex);
-    pagesArray.insert(currentIndex, page);
-  }
-
   visiblePagesControls(): Array<AbstractControl> {
     return this.pagesFormArray().controls.filter(c => this.showHidden || c.value.visible);
   }
 
   removeCustomPage(index: number) {
-    this.pagesFormArray().removeAt(this.actualPageIndex(index));
+    this.pagesFormArray().removeAt(this.pagesFormArray().controls.indexOf(this.visiblePagesControls()[index]));
   }
 
   addCustomPage(button: MatButton) {
@@ -461,6 +468,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         width -= 24;
       }
       width -= this.level * 16;
+      if (this.hasExpandSlot) {
+        width += 44;
+      }
       this.iconNameBlockWidth = width + 'px';
     } else {
       this.iconNameBlockWidth = '100%';
@@ -523,11 +533,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   private pagesFormArray(): UntypedFormArray {
     return this.menuItemRowFormGroup.get('pages') as UntypedFormArray;
-  }
-
-  private actualPageIndex(index: number): number {
-    const page = this.visiblePagesControls()[index];
-    return this.pagesFormArray().controls.indexOf(page);
   }
 
   private preparePagesFormArray(pages: MenuItem[]): UntypedFormArray {

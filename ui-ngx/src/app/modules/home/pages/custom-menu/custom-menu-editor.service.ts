@@ -4,7 +4,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
-import { canPlaceMenuItem, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { canPlaceMenuItem, cmItemKind, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
 
 export interface CMContainer {
@@ -35,12 +36,35 @@ export class CustomMenuEditorService {
   private nextId = 0;
 
   readonly containers = computed(() => [...this.registry().values()]);
-  readonly dropListIds = computed(() => [...this.containers()].sort((a, b) => b.depth - a.depth).map(c => c.id));
+  readonly dropListIds = computed(() => [...this.containers()]
+    .sort((a, b) => b.depth - a.depth)
+    .map(c => this.listId(c))
+    .filter((id): id is string => !!id));
   readonly dragging = signal<{control: AbstractControl; source: CMContainer} | null>(null);
 
   init(root: UntypedFormArray, rootVisible: () => AbstractControl[]): void {
     this.root = {id: CM_ROOT_CONTAINER_ID, parentControl: null, depth: 0, array: () => root, visible: rootVisible};
     this.registry.set(new Map([[CM_ROOT_CONTAINER_ID, this.root]]));
+  }
+
+  rootContainer(): CMContainer {
+    return this.root;
+  }
+
+  /** Id of the drop list currently rendered for the container, or null when none is rendered. */
+  listId(container: CMContainer): string | null {
+    if (!container.parentControl || !this.isCollapsed(container.parentControl)) {
+      return container.id;
+    }
+    return cmItemKind(container.parentControl.value) === 'section' ? container.id + '-collapsed' : null;
+  }
+
+  drop(event: CdkDragDrop<CMContainer, CMContainer, AbstractControl>): void {
+    this.move(event.item.data, event.previousContainer.data, event.previousIndex, event.container.data, event.currentIndex);
+  }
+
+  dropToEnd(event: CdkDragDrop<CMContainer, CMContainer, AbstractControl>): void {
+    this.moveToEnd(event.item.data, event.previousContainer.data, event.container.data);
   }
 
   newContainerId(): string {
@@ -92,6 +116,11 @@ export class CustomMenuEditorService {
 
   canEnter(control: AbstractControl, source: CMContainer, target: CMContainer): boolean {
     return canPlaceMenuItem(control.value, this.parentOf(source), this.parentOf(target), source === target);
+  }
+
+  canDropInto(container: CMContainer | null): boolean {
+    const dragging = this.dragging();
+    return !!container && !!dragging && container !== dragging.source && this.canEnter(dragging.control, dragging.source, container);
   }
 
   move(control: AbstractControl, source: CMContainer, _fromVisibleIndex: number,

@@ -93,14 +93,23 @@
     <div #menuItemsContainer class="tb-drop-list tb-custom-menu-items-container"
       cdkScrollable
       cdkDropList
+      [id]="editor.rootContainer().id"
+      [cdkDropListData]="editor.rootContainer()"
+      [cdkDropListConnectedTo]="editor.dropListIds()"
+      [cdkDropListEnterPredicate]="enterPredicate"
+      [class.tb-cm-can-drop]="editor.canDropInto(editor.rootContainer())"
       cdkDropListOrientation="vertical"
       cdkDropListAutoScrollStep="20"
-      (cdkDropListDropped)="menuItemDrop($event)"
+      (cdkDropListDropped)="editor.drop($event)"
       [cdkDropListDisabled]="!dragEnabled">
       @for (menuItemControl of visibleMenuItemsControls(); track menuItemControl; let isLast = $last) {
         <div class="tb-custom-menu-item-row-container">
           <div cdkDrag [cdkDragDisabled]="!dragEnabled"
+            [cdkDragData]="menuItemControl"
+            (cdkDragStarted)="editor.dragging.set({control: menuItemControl, source: editor.rootContainer()})"
+            (cdkDragEnded)="editor.dragging.set(null)"
             class="tb-draggable tb-custom-menu-item-row">
+            <div class="tb-cm-drop-marker" *cdkDragPlaceholder></div>
             @if (isCustom(menuItemControl)) {
               <div class="tb-custom-menu-item-label">
                 {{ 'custom-menu.custom-item' | translate }}
