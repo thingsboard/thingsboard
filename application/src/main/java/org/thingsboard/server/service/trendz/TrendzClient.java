@@ -217,16 +217,14 @@ public class TrendzClient {
     }
 
     public Optional<String> findTrendzVersion() {
-        if (!isSynced() || findTrendzApiKey().isEmpty()) {
-            return Optional.empty();
-        }
+        String trendzUrl;
         try {
-            JsonNode info = sendTrendzRequest(getBaseTrendzUrl(), TRENDZ_INFO_URI, HttpMethod.GET, null, JsonNode.class, "Get Trendz version");
-            return Optional.ofNullable(info).map(found -> found.path("version").asText(null));
+            trendzUrl = getBaseTrendzUrl();
         } catch (ThingsboardException e) {
             log.debug("Trendz version is not available: {}", e.getMessage());
             return Optional.empty();
         }
+        return Optional.ofNullable(checkTrendzReachability(trendzUrl)).map(info -> info.path("version").asText(null));
     }
 
     public ResponseEntity<byte[]> sendTrendzProxyRequest(String uriPath, Map<String, String[]> params, HttpMethod method, byte[] body, HttpHeaders headers) throws ThingsboardException {
@@ -370,13 +368,11 @@ public class TrendzClient {
         if (!trendzEnabled) {
             throw new ThingsboardException("Trendz is disabled.", ThingsboardErrorCode.GENERAL);
         }
-        Optional<TrendzSettings> trendzSettings = Optional.ofNullable(trendzSettingsService.findTrendzSettings());
-        trendzSettings.map(TrendzSettings::synchronizationResult)
-                .map(TrendzSynchronizationResult::status)
-                .orElseThrow(() -> new ThingsboardException(
-                        "Trendz is not synced. Please sync before using it.", ThingsboardErrorCode.GENERAL
-                ));
-        return trendzSettings.map(TrendzSettings::configuration)
+        if (!isSynced()) {
+            throw new ThingsboardException("Trendz is not synced. Please sync before using it.", ThingsboardErrorCode.GENERAL);
+        }
+        return Optional.ofNullable(trendzSettingsService.findTrendzSettings())
+                .map(TrendzSettings::configuration)
                 .map(TrendzConfiguration::trendzUrl)
                 .map(this::normalizeUrl)
                 .orElseThrow(() -> new ThingsboardException(
