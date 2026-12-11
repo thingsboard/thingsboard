@@ -174,13 +174,7 @@ public class DefaultIotHubService implements IotHubService {
             return InstallItemVersionResult.success(installedItem.getDescriptor());
         } catch (Exception e) {
             log.error("[{}] Failed to install IoT Hub item version: {}", tenantId, versionId, e);
-            if (e instanceof EntitiesLimitExceededException el) {
-                throw el;
-            } else if (e instanceof SubscriptionException se) {
-                throw se;
-            } else if (e instanceof TrendzUnavailableException te) {
-                throw te;
-            }
+            rethrowIfShownAsDialog(e);
             return InstallItemVersionResult.error(e.getMessage());
         }
     }
@@ -514,12 +508,15 @@ public class DefaultIotHubService implements IotHubService {
             return UpdateItemVersionResult.success(installedItem.getDescriptor());
         } catch (Exception e) {
             log.error("[{}] Failed to update IoT Hub installed item {} to version: {}", tenantId, installedItemId, versionId, e);
-            if (e instanceof SubscriptionException se) {
-                throw se;
-            } else if (e instanceof TrendzUnavailableException te) {
-                throw te;
-            }
+            rethrowIfShownAsDialog(e);
             return UpdateItemVersionResult.error(e.getMessage());
+        }
+    }
+
+    // The UI shows these errors as dedicated dialogs, so they must reach it as HTTP errors rather than a failed result.
+    private static void rethrowIfShownAsDialog(Exception e) {
+        if (e instanceof EntitiesLimitExceededException || e instanceof SubscriptionException || e instanceof TrendzUnavailableException) {
+            throw (RuntimeException) e;
         }
     }
 
@@ -1275,13 +1272,7 @@ public class DefaultIotHubService implements IotHubService {
                         log.error("[{}] Cascade install failed at entry {} ({}): {}", tenantId,
                                 entry.getName(), entry.getVersionId(), e.getMessage(), e);
                         boolean rolledBack = rollbackInstalledItems(user, rollbackIds);
-                        if (e instanceof EntitiesLimitExceededException el) {
-                            throw el;
-                        } else if (e instanceof SubscriptionException se) {
-                            throw se;
-                        } else if (e instanceof TrendzUnavailableException te) {
-                            throw te;
-                        }
+                        rethrowIfShownAsDialog(e);
                         String failureMessage = ExceptionUtil.getMessage(e);
                         resultEntry.setErrorMessage(failureMessage);
                         resultEntries.add(resultEntry);

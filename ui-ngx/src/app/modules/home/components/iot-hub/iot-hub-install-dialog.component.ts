@@ -31,7 +31,7 @@ import { DeviceProfileService } from '@core/http/device-profile.service';
 import { AssetProfileService } from '@core/http/asset-profile.service';
 import { RuleChainService } from '@core/http/rule-chain.service';
 import { RuleChainId } from '@shared/models/id/rule-chain-id';
-import { Constants } from '@shared/models/constants';
+import { isHandledByGlobalInterceptor } from '@core/interceptors/interceptor.util';
 import { requiresTrendz } from '@home/components/iot-hub/iot-hub-utils';
 
 interface SelectEntityConfig {
@@ -327,9 +327,7 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
   }
 
   private handleApiError(err: any): void {
-    const errorCode = err?.error?.errorCode;
-    if (errorCode === Constants.serverErrorCode.subscriptionViolation || errorCode === Constants.serverErrorCode.entitiesLimitExceeded
-      || err?.error?.trendzUnavailableReason) {
+    if (isHandledByGlobalInterceptor(err)) {
       this.dialogRef.close(false);
       return;
     }

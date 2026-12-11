@@ -16,7 +16,7 @@ import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
-import { Constants } from '@shared/models/constants';
+import { isHandledByGlobalInterceptor } from '@core/interceptors/interceptor.util';
 
 export interface IotHubUpdateDialogData {
   installedItemId: string;
@@ -107,7 +107,7 @@ export class TbIotHubUpdateDialogComponent extends DialogComponent<TbIotHubUpdat
         }
       },
       error: (err) => {
-        if (err?.error?.errorCode === Constants.serverErrorCode.subscriptionViolation || err?.error?.trendzUnavailableReason) {
+        if (isHandledByGlobalInterceptor(err)) {
           this.dialogRef.close(false);
           return;
         }
