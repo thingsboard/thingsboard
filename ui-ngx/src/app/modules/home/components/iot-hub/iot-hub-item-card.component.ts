@@ -6,7 +6,13 @@ import { getItemTypeIcon, isCompactItemType, ItemType } from '@shared/models/iot
 import { IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { TranslateService } from '@ngx-translate/core';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
-import { iotHubItemActionLabel, isBuiltInItem } from '@home/components/iot-hub/iot-hub-utils';
+import {
+  iotHubItemActionLabel,
+  isBuiltInItem,
+  requiredTrendzVersion,
+  requiresTrendz
+} from '@home/components/iot-hub/iot-hub-utils';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
 
 @Component({
   selector: 'tb-iot-hub-item-card',
@@ -38,8 +44,24 @@ export class TbIotHubItemCardComponent {
 
   constructor(
     private translate: TranslateService,
-    private iotHubApiService: IotHubApiService
+    private iotHubApiService: IotHubApiService,
+    private wl: WhiteLabelingService
   ) {}
+
+  get requiresTrendz(): boolean {
+    return requiresTrendz(this.item);
+  }
+
+  get trendzName(): string {
+    return this.translate.instant(this.wl.getTrendzName());
+  }
+
+  get trendzTooltip(): string {
+    return this.translate.instant('iot-hub.requires-trendz-tooltip', {
+      name: this.trendzName,
+      version: requiredTrendzVersion(this.item)
+    });
+  }
 
   // Install counters mean nothing for content the tenant already has, so the counter and the
   // separator that would dangle next to it are both derived from this one boolean.
