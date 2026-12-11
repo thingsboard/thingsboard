@@ -29,6 +29,8 @@ import {
   Validators
 } from '@angular/forms';
 import {
+  CMItemKind,
+  cmItemKind,
   CMItemLinkType,
   CMItemType,
   cmLinkTypeTranslations,
@@ -60,6 +62,7 @@ import { CustomMenuItemPanelComponent } from '@home/pages/custom-menu/custom-men
 import { Observable, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DisplayPopoverConfig } from '@shared/components/popover.models';
+import { CMContainer, CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
 
 @Component({
     selector: 'tb-custom-menu-item-row',
@@ -107,6 +110,12 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   @Input()
   hideItems: Observable<void>;
 
+  @Input()
+  control: AbstractControl;
+
+  @Input()
+  parentKind: CMItemKind | null = null;
+
   @Output()
   menuItemRemoved = new EventEmitter();
 
@@ -126,6 +135,10 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   iconNameBlockWidth = '256px';
 
+  kind: CMItemKind = 'item';
+
+  pagesContainer: CMContainer | null = null;
+
   itemInfo: string;
 
   private defaultItemName: string;
@@ -138,6 +151,18 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   get itemNamePlaceholder(): string {
     return this.isDefaultMenuItem ? this.defaultItemName : this.translate.instant('custom-menu.menu-item-name');
+  }
+
+  get hasPagesContainer(): boolean {
+    return !!this.pagesContainer;
+  }
+
+  get collapsed(): boolean {
+    return !!this.control && this.editor.isCollapsed(this.control);
+  }
+
+  get pagesCount(): number {
+    return this.visiblePagesControls().length;
   }
 
   get pagesDragEnabled(): boolean {
@@ -156,7 +181,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
               private popoverService: TbPopoverService,
               private renderer: Renderer2,
               private viewContainerRef: ViewContainerRef,
-              private destroyRef: DestroyRef) {
+              private destroyRef: DestroyRef,
+              private editor: CustomMenuEditorService) {
   }
 
   ngOnInit() {
@@ -186,6 +212,15 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   ngOnDestroy() {
     if (this.hideItemsSubscription) {
       this.hideItemsSubscription.unsubscribe();
+    }
+    if (this.pagesContainer) {
+      this.editor.unregister(this.pagesContainer.id);
+    }
+  }
+
+  toggleCollapsed() {
+    if (this.control) {
+      this.editor.toggle(this.control);
     }
   }
 
@@ -247,9 +282,24 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         this.isCustomSection = true;
       }
     }
+    this.kind = cmItemKind(value);
+    this.updatePagesContainer();
     this.updateCleanupState();
     this.updateItemInfo();
     this.cd.markForCheck();
+  }
+
+  private updatePagesContainer() {
+    if (this.control && (this.kind === 'section' || this.kind === 'tabbed')) {
+      this.pagesContainer = {
+        id: this.pagesContainer?.id ?? this.editor.newContainerId(),
+        parentControl: this.control,
+        depth: this.level + 1,
+        array: () => this.pagesFormArray(),
+        visible: () => this.visiblePagesControls()
+      };
+      this.editor.register(this.pagesContainer);
+    }
   }
 
   public validate(_c: UntypedFormControl) {

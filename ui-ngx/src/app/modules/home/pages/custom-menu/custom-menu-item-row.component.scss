@@ -120,3 +120,32 @@
     }
   }
 }
+
+.tb-custom-menu-item-expand-spacer {
+  flex: none;
+  width: 32px;
+}
+
+.tb-custom-menu-item-kind,
+.tb-custom-menu-item-empty-hint {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.tb-custom-menu-item-empty-hint {
+  padding-left: 16px;
+}
+
+.tb-custom-menu-item-drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-left: 8px;
+  border: 1px dashed rgba(0, 0, 0, 0.24);
+  border-radius: 8px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.54);
+}

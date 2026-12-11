@@ -24,6 +24,26 @@
         <div class="title-row min-h-10">
           <mat-slide-toggle class="tb-custom-menu-show-hidden-items" [formControl]="showHiddenItems">{{ 'custom-menu.show-hidden-items' | translate }}</mat-slide-toggle>
           <span class="flex-1"></span>
+          <button
+            type="button"
+            mat-stroked-button
+            class="tb-box-button"
+            [attr.aria-label]="'custom-menu.expand-all' | translate"
+            matTooltip="{{ 'custom-menu.expand-all' | translate }}"
+            matTooltipPosition="above"
+            (click)="editor.expandAll()">
+            <tb-icon color="primary" matButtonIcon>unfold_more</tb-icon>
+          </button>
+          <button
+            type="button"
+            mat-stroked-button
+            class="tb-box-button"
+            [attr.aria-label]="'custom-menu.collapse-all' | translate"
+            matTooltip="{{ 'custom-menu.collapse-all' | translate }}"
+            matTooltipPosition="above"
+            (click)="editor.collapseAll()">
+            <tb-icon color="primary" matButtonIcon>unfold_less</tb-icon>
+          </button>
           @if (!readonly) {
             <button class="tb-custom-menu-button xs:!hidden"
                     mat-stroked-button
@@ -89,6 +109,7 @@
             @if (dragEnabled) {
               <button cdkDragHandle
                 mat-icon-button
+                [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: editor.itemName(menuItemControl.value)}"
                 matTooltip="{{ 'action.drag' | translate }}"
                 matTooltipPosition="above"
                 class="tb-mat-40 tb-drag-handle">
@@ -97,6 +118,7 @@
             }
             <tb-custom-menu-item-row style="flex: 1; min-width: 0;"
               [formControl]="menuItemControl"
+              [control]="menuItemControl"
               [scope]="customMenu.scope"
               [showHidden]="showHiddenItems.value"
               [maxIconNameBlockWidth]="maxIconNameBlockWidth"
