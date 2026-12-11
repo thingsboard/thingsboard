@@ -214,13 +214,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   loading = signal<boolean>(false);
 
-  private arrivedPending = signal(false);
+  private arrivedPending = signal<string | null>(null);
 
   private arrivedEffect = effect(() => {
-    if (this.arrivedPending() && !this.loading() && !this.waitingApproval()) {
+    const pending = this.arrivedPending();
+    if (pending && !this.loading() && !this.waitingApproval()) {
       untracked(() => {
-        if (this.runAgain('arrived')) {
-          this.arrivedPending.set(false);
+        if (pending !== this.chatId()) {
+          this.arrivedPending.set(null);
+        } else if (this.runAgain('arrived')) {
+          this.arrivedPending.set(null);
         }
       });
     }
@@ -580,6 +583,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
         this.fileOpen.set(false);
       }
       this.unlisting.set(null);
+      if (this.arrivedPending() !== chatId) {
+        this.arrivedPending.set(null);
+      }
       this.newChatAutoApprove.set(false);
       this.unlisted.set(new Set(AiChatComponent.storedList(chatId ? AiChatComponent.UNLISTED_KEY + chatId : null)));
       this.show(chatId);
@@ -692,6 +698,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.composing = false;
     this.promptInput?.setValue(text);
     setTimeout(() => this.focus());
+  }
+
+  sendComposed(text: string): void {
+    this.composing = false;
+    this.sendMsgFromUser({message: text, resources: []});
   }
 
   ask(message: string, secrets?: Record<string, string>): void {
@@ -1033,9 +1044,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   deviceArrived(): void {
-    if (!this.runAgain('arrived')) {
-      this.arrivedPending.set(true);
-    }
+    this.arrivedPending.set(this.chatId() ?? null);
   }
 
   runAgain(again: AiRunAgain, executionId?: string, reason?: string): boolean {
@@ -1121,6 +1130,10 @@ export class AiChatComponent implements OnInit, OnDestroy {
       return;
     }
     this.messages.update(list => list.filter(message => message !== userMessage));
+    const content = (userMessage as GeneralChatMessage).content;
+    if (content && !this.promptInput?.message.value?.trim()) {
+      setTimeout(() => this.promptInput?.setValue(content));
+    }
     setTimeout(() => this.showErrorMessage(err), 0);
   }
 

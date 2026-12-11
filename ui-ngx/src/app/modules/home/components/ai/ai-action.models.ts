@@ -457,12 +457,17 @@ function handOverStepsOf(list: unknown): AiHandOverStep[] {
     }));
 }
 
+export interface AiReading {
+  key: string;
+  value: string;
+}
+
 export interface AiConnectionCheck {
   dataArriving: boolean;
   failedStep?: string;
   name?: string;
   note?: string;
-  readings: {key: string; value: string}[];
+  readings: AiReading[];
   keyCount: number;
   gateway: boolean;
   test?: AiTestValue;
@@ -472,25 +477,29 @@ export interface AiConnectionCheck {
 
 export interface AiTestValue {
   at: number;
-  readings: {key: string; value: string}[];
+  readings: AiReading[];
+}
+
+function readingValue(value: unknown): string {
+  return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
 }
 
 export const AI_TEST_MARKER = 'aiTestValue';
 
 export function aiFreshReadings(data: Record<string, Array<{ts: number; value: unknown}>> | null | undefined,
-                                since: number): {at: number; readings: {key: string; value: string}[]} {
+                                since: number): AiTestValue {
   const latest = Object.entries(data ?? {}).map(([key, values]) => ({key, ts: values?.[0]?.ts ?? 0, value: values?.[0]?.value}));
   const tests = new Set(latest.filter(entry => entry.key === AI_TEST_MARKER).map(entry => entry.ts));
   const fresh = latest.filter(entry => entry.key !== AI_TEST_MARKER && entry.ts >= since && !tests.has(entry.ts));
   return {
     at: fresh.reduce((max, entry) => Math.max(max, entry.ts), 0),
-    readings: fresh.map(entry => ({key: entry.key, value: typeof entry.value === 'object' && entry.value !== null ? JSON.stringify(entry.value) : String(entry.value)}))
+    readings: fresh.map(entry => ({key: entry.key, value: readingValue(entry.value)}))
   };
 }
 
-export function aiTestReadings(values: unknown): {key: string; value: string}[] {
+export function aiTestReadings(values: unknown): AiReading[] {
   return Object.entries(values && typeof values === 'object' && !Array.isArray(values) ? values : {})
-    .map(([key, value]) => ({key, value: typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value)}));
+    .map(([key, value]) => ({key, value: readingValue(value)}));
 }
 
 export function aiConnectionCheckOf(result: unknown): AiConnectionCheck | null {
@@ -505,14 +514,13 @@ export function aiConnectionCheckOf(result: unknown): AiConnectionCheck | null {
   if (!values || typeof values !== 'object' || !values.steps) {
     return null;
   }
-  const readings: {key: string; value: string}[] = [];
+  const readings: AiReading[] = [];
   let arrivedAt = 0;
   const add = (telemetry: unknown) => Object.entries(telemetry && typeof telemetry === 'object' ? telemetry : {})
     .map(([key, item]) => {
       arrivedAt = Math.max(arrivedAt, Number((item as any)?.ts) || 0);
-      return [key, item] as const;
+      return {key, value: String((item as any)?.value ?? '')};
     })
-    .map(([key, item]) => ({key, value: String((item as any)?.value ?? '')}))
     .filter(reading => !/^\s*[{[]/.test(reading.value))
     .forEach(reading => readings.push(reading));
   const gateway = values.gateway === true;

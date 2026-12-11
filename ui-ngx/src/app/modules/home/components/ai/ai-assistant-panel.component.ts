@@ -3,7 +3,7 @@
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { Component, computed, effect, ElementRef, inject, NgZone, signal, untracked, ViewChild } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { AiAssistantPanelService, AiComposedPrompt } from '@core/services/ai-assistant-panel.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiChatComponent } from '@home/components/ai/ai-chat.component';
 import { readStored, writeStored } from '@core/local-storage/stored';
@@ -111,18 +111,19 @@ export class AiAssistantPanelComponent {
         return;
       }
       if (composed) {
-        this.startComposed(this.panelService.takeComposed(), opened, this.panelService.takeComposedSends());
+        this.startComposed(this.panelService.takeComposed(), opened);
       } else if (opened) {
         this.restoreChat();
       }
     });
   });
 
-  private startComposed(text: string, opened: boolean, send: boolean): void {
+  private startComposed({text, send}: AiComposedPrompt, opened: boolean): void {
     if (send) {
+      this.chat?.keepDraftForCompose();
       this.chatId.set(undefined);
       this.chats.load().subscribe();
-      setTimeout(() => this.chat?.sendMsgFromUser({message: text, resources: []}), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+      setTimeout(() => this.chat?.sendComposed(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
       return;
     }
     if (!opened && this.chat) {

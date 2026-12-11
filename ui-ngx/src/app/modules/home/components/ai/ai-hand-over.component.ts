@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { readStored, writeStored } from '@core/local-storage/stored';
-import { AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, input, NgZone, Output, signal, untracked } from '@angular/core';
+import { afterNextRender, AfterViewChecked, Component, computed, DestroyRef, effect, ElementRef, EventEmitter, inject, Injector, input, NgZone, Output, signal, untracked, viewChild } from '@angular/core';
+import { of, Subscription, timer } from 'rxjs';
+import { catchError, concatMap, filter, map, take } from 'rxjs/operators';
 import { AiFile, aiFileMark, aiFileName } from '@home/components/ai/ai-file.models';
 import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslateService } from '@ngx-translate/core';
-import { AI_TEST_MARKER, AiConnectionCheck, aiFreshReadings, AiHandOver, aiTestReadings, AiTestValue } from '@home/components/ai/ai-action.models';
+import { AI_TEST_MARKER, AiConnectionCheck, aiFreshReadings, AiHandOver, AiReading, aiTestReadings, AiTestValue } from '@home/components/ai/ai-action.models';
+import { aiClockText } from '@home/components/ai/ai-text';
 import { AttributeService } from '@core/http/attribute.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { aiFenceMeta, announceCopied, codeTabGroup, codeTabsBlock, decorateCodeBlocks } from '@home/components/ai/ai-code-block';
@@ -32,7 +35,7 @@ export interface AiHandOverWatchEnd {
   key: string;
   kind: 'arrived' | 'ended' | 'stopped';
   at: number;
-  readings?: {key: string; value: string}[];
+  readings?: AiReading[];
 }
 
 const WATCH_POLL_MS = 5000;
@@ -49,6 +52,8 @@ const COPIED_MS = 1500;
 const PROGRESS_KEY = 'tb.ai.handOver.';
 const PROGRESS_INDEX = 'tb.ai.handOvers';
 const MAX_SAVED_PROGRESS = 50;
+const WATCH_KEY = 'tb.ai.handOverWatch.';
+const WATCH_INDEX = 'tb.ai.handOverWatches';
 
 export interface AiHandOverProgress {
   title: string;
@@ -70,20 +75,38 @@ export function aiHandOverProgress(cardId: string): AiHandOverProgress | null {
   }
 }
 
-function aiSaveHandOverProgress(cardId: string, progress: AiHandOverProgress): void {
-  if (!cardId) {
-    return;
-  }
-  writeStored(PROGRESS_KEY + cardId, JSON.stringify(progress));
+function saveIndexed(prefix: string, index: string, id: string, value: string): void {
+  writeStored(prefix + id, value);
   let saved: string[] = [];
   try {
-    saved = JSON.parse(readStored(PROGRESS_INDEX) ?? '[]');
+    saved = JSON.parse(readStored(index) ?? '[]');
   } catch {
     saved = [];
   }
-  const kept = [...saved.filter(id => id !== cardId), cardId];
-  kept.slice(0, Math.max(0, kept.length - MAX_SAVED_PROGRESS)).forEach(id => writeStored(PROGRESS_KEY + id, null));
-  writeStored(PROGRESS_INDEX, JSON.stringify(kept.slice(-MAX_SAVED_PROGRESS)));
+  const kept = [...saved.filter(other => other !== id), id];
+  kept.slice(0, Math.max(0, kept.length - MAX_SAVED_PROGRESS)).forEach(other => writeStored(prefix + other, null));
+  writeStored(index, JSON.stringify(kept.slice(-MAX_SAVED_PROGRESS)));
+}
+
+function aiSaveHandOverProgress(cardId: string, progress: AiHandOverProgress): void {
+  if (cardId) {
+    saveIndexed(PROGRESS_KEY, PROGRESS_INDEX, cardId, JSON.stringify(progress));
+  }
+}
+
+export function aiHandOverWatchEnd(key: string): AiHandOverWatchEnd | undefined {
+  try {
+    const saved = key ? readStored(WATCH_KEY + key) : null;
+    return saved ? JSON.parse(saved) as AiHandOverWatchEnd : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function aiSaveHandOverWatchEnd(end: AiHandOverWatchEnd): void {
+  if (end.key) {
+    saveIndexed(WATCH_KEY, WATCH_INDEX, end.key, JSON.stringify(end));
+  }
 }
 
 @Component({
@@ -127,8 +150,12 @@ export class AiHandOverComponent implements AfterViewChecked {
   private translate = inject(TranslateService);
   private clipboard = inject(Clipboard);
   private attributeService = inject(AttributeService);
+  private injector = inject(Injector);
   private watched: string | null = null;
-  private watchTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchSub: Subscription | null = null;
+  private sentNote = viewChild<ElementRef<HTMLElement>>('sentNote');
+  private listenAgainButton = viewChild('listenAgainButton', {read: ElementRef});
+  private stoppedRow = viewChild<ElementRef<HTMLElement>>('stoppedRow');
 
   private watching = effect(() => {
     const wait = this.wait();
@@ -161,7 +188,7 @@ export class AiHandOverComponent implements AfterViewChecked {
   readonly arrivedLine = computed(() => {
     const wait = this.wait();
     const arrivedAt = wait?.check?.arrivedAt ?? wait?.endedAt;
-    const at = arrivedAt ? new Date(arrivedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
+    const at = arrivedAt ? aiClockText(arrivedAt, this.translate.currentLang) : '';
     return this.translate.instant('ai-assistant.hand-over.arrived-' + (this.handOver().waitFor ?? 'message'), {time: at});
   });
 
@@ -175,7 +202,7 @@ export class AiHandOverComponent implements AfterViewChecked {
   });
   readonly sentTestTitle = computed(() => {
     const test = this.sentTest();
-    const time = test ? new Date(test.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
+    const time = test ? aiClockText(test.at, this.translate.currentLang) : '';
     return this.translate.instant(this.stopped() ? 'ai-assistant.hand-over.test-sent-stopped' : 'ai-assistant.hand-over.test-sent', {time});
   });
   readonly testNote = computed(() => this.testState() === 'failed'
@@ -197,7 +224,7 @@ export class AiHandOverComponent implements AfterViewChecked {
   });
   readonly stoppedAt = computed(() => {
     const at = this.wait()?.endedAt;
-    return at ? new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
+    return at ? aiClockText(at, this.translate.currentLang) : '';
   });
 
   constructor() {
@@ -331,6 +358,7 @@ export class AiHandOverComponent implements AfterViewChecked {
     const watch = this.wait()?.watch;
     if (watch) {
       this.endWatch({key: watch.key, kind: 'stopped', at: Date.now()});
+      afterNextRender(() => (this.listenAgainButton()?.nativeElement ?? this.stoppedRow()?.nativeElement)?.focus(), {injector: this.injector});
     } else {
       this.stop.emit();
     }
@@ -341,38 +369,23 @@ export class AiHandOverComponent implements AfterViewChecked {
       return;
     }
     this.clearWatch();
-    if (watch) {
-      this.watched = watch.key;
-      this.poll(watch);
-    }
-  }
-
-  private poll(watch: AiHandOverWatch): void {
-    if (this.watched !== watch.key) {
+    if (!watch) {
       return;
     }
-    if (Date.now() >= watch.until) {
-      this.endWatch({key: watch.key, kind: 'ended', at: watch.until});
-      return;
-    }
-    this.attributeService.getEntityTimeseriesLatest({entityType: EntityType.DEVICE, id: watch.deviceId}, undefined, true,
-      {ignoreLoading: true, ignoreErrors: true}).subscribe({
-      next: data => {
-        const fresh = aiFreshReadings(data, watch.since);
-        if (fresh.readings.length && this.watched === watch.key) {
-          this.endWatch({key: watch.key, kind: 'arrived', at: fresh.at || Date.now(), readings: fresh.readings});
-        } else {
-          this.schedule(watch);
-        }
-      },
-      error: () => this.schedule(watch)
-    });
-  }
-
-  private schedule(watch: AiHandOverWatch): void {
-    if (this.watched === watch.key) {
-      this.watchTimer = setTimeout(() => this.poll(watch), Math.max(0, Math.min(WATCH_POLL_MS, watch.until - Date.now())));
-    }
+    this.watched = watch.key;
+    this.watchSub = timer(0, WATCH_POLL_MS).pipe(
+      filter(() => Date.now() >= watch.until || !document.hidden),
+      concatMap(() => Date.now() >= watch.until
+        ? of<AiHandOverWatchEnd>({key: watch.key, kind: 'ended', at: watch.until})
+        : this.attributeService.getEntityTimeseriesLatest({entityType: EntityType.DEVICE, id: watch.deviceId}, undefined, true,
+          {ignoreLoading: true, ignoreErrors: true}).pipe(
+          map(data => aiFreshReadings(data, watch.since)),
+          map((fresh): AiHandOverWatchEnd | null => fresh.readings.length
+            ? {key: watch.key, kind: 'arrived', at: fresh.at || Date.now(), readings: fresh.readings} : null),
+          catchError(() => of(null)))),
+      filter((end): end is AiHandOverWatchEnd => !!end),
+      take(1)
+    ).subscribe(end => this.endWatch(end));
   }
 
   private endWatch(end: AiHandOverWatchEnd): void {
@@ -381,10 +394,8 @@ export class AiHandOverComponent implements AfterViewChecked {
   }
 
   private clearWatch(): void {
-    if (this.watchTimer) {
-      clearTimeout(this.watchTimer);
-      this.watchTimer = null;
-    }
+    this.watchSub?.unsubscribe();
+    this.watchSub = null;
     this.watched = null;
   }
 
@@ -407,6 +418,8 @@ export class AiHandOverComponent implements AfterViewChecked {
       this.testAt.set(ts);
       this.testState.set('sent');
       this.testSent.emit();
+      announceCopied(this.sentTestTitle());
+      afterNextRender(() => this.sentNote()?.nativeElement.focus(), {injector: this.injector});
     } catch (error) {
       this.testError.set(error instanceof Error ? error.message : String(error));
       this.testState.set('failed');

@@ -70,7 +70,7 @@ export interface AnswerReportEvent {
   comment?: string;
 }
 import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
-import { AiHandOverWait, AiHandOverWatchEnd } from '@home/components/ai/ai-hand-over.component';
+import { aiHandOverWatchEnd, AiHandOverWait, AiHandOverWatchEnd, aiSaveHandOverWatchEnd } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
 import { AlarmSeverity, alarmSeverityTranslations } from '@shared/models/alarm.models';
@@ -137,7 +137,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() deviceArrived = new EventEmitter<void>();
   @Input() slotTaken = false;
   testRequests: Record<string, number> = {};
-  sentTests: Record<string, boolean> = {};
+  private sentTests: Record<string, boolean> = {};
   private watchEnds: Record<string, AiHandOverWatchEnd> = {};
 
   private readonly severityWord = (severity: string): string => this.translate.instant('alarm.severity-' + severity.toLowerCase());
@@ -929,7 +929,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       } else if (message.from === 'ACTION' && message.data.tool === CITE_SOURCES_TOOL && message.data.status !== 'FAILURE') {
         pending.push(...aiSourcesOf(message.data.arguments));
         place();
-      } else if (message.from === 'ACTION' && message.data.tool === HAND_OVER_TOOL && answer < 0 && pending.length) {
+      } else if (message.from === 'ACTION' && message.data.tool === HAND_OVER_TOOL && answer < 0 && pending.length
+        && aiHandOverOf(message.data.arguments)) {
         answer = index;
         place();
       }
@@ -1008,7 +1009,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       const tested = !!check?.test && !check.dataArriving;
       const startedAt = before?.check?.test && !before.check.dataArriving ? before.startedAt : message.data.startedAt;
       const key = message.data.executionId;
-      const end = tested ? this.watchEnds[key] : undefined;
+      const end = tested ? this.watchEnds[key] ?? aiHandOverWatchEnd(key) : undefined;
       const args = message.data.arguments as {deviceId?: unknown; waitSeconds?: unknown};
       const watch = tested && !end && typeof args?.deviceId === 'string'
         ? {key, deviceId: args.deviceId, since: check.since ?? startedAt, until: startedAt + Number(args.waitSeconds) * 1000} : undefined;
@@ -1157,6 +1158,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   }
 
   watchEnded(end: AiHandOverWatchEnd): void {
+    aiSaveHandOverWatchEnd(end);
     this.watchEnds = {...this.watchEnds, [end.key]: end};
     this.handOvers = this.findHandOvers();
     this.dock = this.findDock();

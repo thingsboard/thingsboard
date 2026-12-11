@@ -8,6 +8,7 @@ import { AiRecordLoaderService } from '@home/components/ai/ai-record-loader.serv
 import { AiRecordView } from '@home/components/ai/ai-record.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { TranslateService } from '@ngx-translate/core';
+import { aiClockText } from '@home/components/ai/ai-text';
 import { baseDetailsPageByEntityType, EntityType } from '@shared/models/entity-type.models';
 import { AiDetailFact, AiDetailNames, aiParse, aiStepView } from '@home/components/ai/ai-action-detail.models';
 import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
@@ -148,7 +149,7 @@ export class AiActionLineComponent {
     if (!check?.dataArriving) {
       return null;
     }
-    const time = new Date(check.arrivedAt ?? action.startedAt + (action.durationMs ?? 0)).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+    const time = aiClockText(check.arrivedAt ?? action.startedAt + (action.durationMs ?? 0), this.translate.currentLang);
     if (check.gateway) {
       return {text: this.translate.instant('ai-assistant.hand-over.gateway-connected', {name: check.name, time}), readings: []};
     }

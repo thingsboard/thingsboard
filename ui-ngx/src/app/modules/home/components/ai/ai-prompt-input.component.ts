@@ -555,7 +555,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     ghost.style.right = Math.max(0, right) + 'px';
   }
 
-    private fitFieldToGhost(field: HTMLTextAreaElement, cap: number): void {
+  private fitFieldToGhost(field: HTMLTextAreaElement, cap: number): void {
     const ghost = this.showGhost ? this.ghost()?.nativeElement : null;
     if (!ghost) {
       return;
