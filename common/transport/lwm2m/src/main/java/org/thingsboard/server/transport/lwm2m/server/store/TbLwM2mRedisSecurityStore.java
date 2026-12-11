@@ -9,20 +9,27 @@ import org.eclipse.leshan.core.SecurityMode;
 import org.eclipse.leshan.core.peer.OscoreIdentity;
 import org.eclipse.leshan.server.security.NonUniqueSecurityInfoException;
 import org.eclipse.leshan.server.security.SecurityInfo;
+import org.springframework.data.redis.connection.RedisClusterConnection;
+import org.springframework.data.redis.connection.RedisClusterNode;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.integration.redis.util.RedisLockRegistry;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.JavaSerDesUtil;
 import org.thingsboard.server.transport.lwm2m.secure.TbLwM2MSecurityInfo;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.locks.Lock;
 
 import static org.thingsboard.server.transport.lwm2m.server.store.TbLwM2mRedisRegistrationStore.REG_EP;
 
 @Slf4j
 public class TbLwM2mRedisSecurityStore implements TbEditableSecurityStore {
-    private static final String SEC_EP = "SEC#EP#";
+    protected static final String SEC_EP = "SEC#EP#";
     private static final String LOCK_EP = "LOCK#EP#";
     private static final String PSKID_SEC = "PSKID#SEC";
 
@@ -177,6 +184,52 @@ public class TbLwM2mRedisSecurityStore implements TbEditableSecurityStore {
         } finally {
             if (lock != null) {
                 lock.unlock();
+            }
+        }
+    }
+
+    @Override
+    public void removeByDeviceId(UUID deviceId) {
+        if (deviceId == null) {
+            return;
+        }
+        // Use a Set because Redis SCAN can occasionally return duplicate keys across iterations
+        Set<String> endpointsToRemove = new HashSet<>();
+        try (var connection = connectionFactory.getConnection()) {
+            ScanOptions options = ScanOptions.scanOptions().match(SEC_EP + "*").count(1000).build();
+            if (connection instanceof RedisClusterConnection clusterConnection) {
+                for (RedisClusterNode node : clusterConnection.clusterGetNodes()) {
+                    // Scan only master nodes to avoid duplicate key lookups on replicas
+                    if (!node.isReplica()) {
+                        try (Cursor<byte[]> cursor = clusterConnection.scan(node, options)) {
+                            collectEndpointsByDeviceId(connection, cursor, deviceId, endpointsToRemove);
+                        }
+                    }
+                }
+            } else {
+                try (Cursor<byte[]> cursor = connection.keyCommands().scan(options)) {
+                    collectEndpointsByDeviceId(connection, cursor, deviceId, endpointsToRemove);
+                }
+            }
+        }
+        for (String endpoint : endpointsToRemove) {
+            remove(endpoint);
+        }
+    }
+
+    private void collectEndpointsByDeviceId(RedisConnection connection, Cursor<byte[]> cursor, UUID deviceId, Set<String> endpointsToRemove) {
+        while (cursor.hasNext()) {
+            byte[] key = cursor.next();
+            byte[] data = connection.stringCommands().get(key);
+            if (data != null && data.length > 0) {
+                TbLwM2MSecurityInfo info = JavaSerDesUtil.decode(data);
+                // Check getDeviceId() for null to prevent NPE when device info is incomplete
+                if (info != null && info.getMsg() != null
+                        && info.getMsg().getDeviceInfo() != null
+                        && info.getMsg().getDeviceInfo().getDeviceId() != null
+                        && deviceId.equals(info.getMsg().getDeviceInfo().getDeviceId().getId())) {
+                    endpointsToRemove.add(info.getEndpoint());
+                }
             }
         }
     }
