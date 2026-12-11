@@ -447,6 +447,11 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (!field) {
       return;
     }
+    if (!field.value) {
+      field.style.height = '';
+      this.fitGhost();
+      return;
+    }
     const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
