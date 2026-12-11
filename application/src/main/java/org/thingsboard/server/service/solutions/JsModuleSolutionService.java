@@ -11,6 +11,7 @@ import org.thingsboard.server.common.data.ResourceSubType;
 import org.thingsboard.server.common.data.ResourceType;
 import org.thingsboard.server.common.data.TbResource;
 import org.thingsboard.server.common.data.TbResourceDeleteResult;
+import org.thingsboard.server.common.data.TbResourceInfo;
 import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.dao.resource.ResourceService;
@@ -32,7 +33,6 @@ public class JsModuleSolutionService {
 
     private static final String MODULES_DIR = "js_modules";
     private static final String MODULE_EXTENSION = ".js";
-    private static final String TEMPLATE_LINK_PREFIX = "/api/resource/js_module/tenant/";
 
     private final ResourceService resourceService;
 
@@ -56,7 +56,8 @@ public class JsModuleSolutionService {
                     .data(Base64.getEncoder().encodeToString(Files.readAllBytes(file)))
                     .build();
             TbResource resource = provision(ctx, exportData);
-            putLink(ctx, TEMPLATE_LINK_PREFIX + fileName, resource.getLink());
+            // Dashboards in a template reference js_modules/<file> by the tenant link it would get under its file name.
+            putLink(ctx, TbResourceInfo.buildLink(ResourceType.JS_MODULE, false, fileName), resource.getLink());
         }
     }
 
