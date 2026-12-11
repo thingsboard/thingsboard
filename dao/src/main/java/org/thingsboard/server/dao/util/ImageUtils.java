@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.util;
 
 import com.drew.imaging.ImageMetadataReader;
@@ -31,7 +32,10 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -66,7 +70,7 @@ public class ImageUtils {
         if (mediaTypeToFileExtension(mediaType).equals("svg")) {
             try {
                 return processSvgImage(data, mediaType, thumbnailMaxDimension);
-            } catch (Exception e) {
+            } catch (Exception | LinkageError e) {
                 if (log.isDebugEnabled()) { // printing stacktrace
                     log.warn("Couldn't process SVG image, leaving preview as original image", e);
                 } else {

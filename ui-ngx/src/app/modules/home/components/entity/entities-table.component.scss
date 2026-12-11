@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 @import '../../../../../scss/constants';
 
 :host {
@@ -31,6 +32,18 @@
       .title-container{
         overflow: hidden;
         height: 100%;
+        min-width: 0;
+        .tb-entity-table-title {
+          flex: 0 1 auto;
+          min-width: 64px;
+        }
+        ::ng-deep > :not(.tb-entity-table-title, button) {
+          min-width: 0;
+          flex-shrink: 10000;
+          .mat-mdc-slide-toggle .mdc-label {
+            white-space: normal;
+          }
+        }
       }
 
       .tb-entity-table-title {
@@ -79,6 +92,14 @@
   }
 }
 
-:host ::ng-deep .mat-sort-header-sorted .mat-sort-header-arrow {
-  opacity: 1 !important;
+:host ::ng-deep {
+  .mat-sort-header-sorted .mat-sort-header-arrow {
+    opacity: 1 !important;
+  }
+  .button-label-ellipsis {
+    .mdc-button__label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }

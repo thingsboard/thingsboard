@@ -1,12 +1,17 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewEncapsulation } from '@angular/core';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  cartoLayerTranslationMap,
+  cartoLayerTypes,
   defaultLayerTitle,
   defaultMapLayerSettings,
+  esriLayerTranslationMap,
+  esriLayerTypes,
   googleMapLayerTranslationMap,
   googleMapLayerTypes,
   hereLayerTranslationMap,
@@ -17,6 +22,9 @@ import {
   mapProviderTranslationMap,
   openFreeMapStyleTranslationMap,
   openFreeMapStyleTypes,
+  mapLayerHasReferenceLayerApiKey,
+  mapProviderHasApiKey,
+  mapProviderApiKeyMissingWarningMap,
   openStreetLayerTypes,
   openStreetMapLayerTranslationMap, referenceLayerTypes, referenceLayerTypeTranslationMap,
   tencentLayerTranslationMap,
@@ -47,6 +55,14 @@ export class MapLayerSettingsPanelComponent implements OnInit {
   openStreetLayerTypes = openStreetLayerTypes;
 
   openStreetMapLayerTranslationMap = openStreetMapLayerTranslationMap;
+
+  cartoLayerTypes = cartoLayerTypes;
+
+  cartoLayerTranslationMap = cartoLayerTranslationMap;
+
+  esriLayerTypes = esriLayerTypes;
+
+  esriLayerTranslationMap = esriLayerTranslationMap;
 
   googleMapLayerTypes = googleMapLayerTypes;
 
@@ -89,8 +105,9 @@ export class MapLayerSettingsPanelComponent implements OnInit {
         tileUrl: [null, [Validators.required]],
         vectorTiles: [false, []],
         customAttribution: [null, []],
-        apiKey: [null, [Validators.required]],
-        referenceLayer: [null, []]
+        apiKey: [null, []],
+        referenceLayer: [null, []],
+        referenceLayerApiKey: [null, []]
       }
     );
     this.layerFormGroup.patchValue(
@@ -100,6 +117,11 @@ export class MapLayerSettingsPanelComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe((newProvider: MapProvider) => {
       this.onProviderChanged(newProvider);
+    });
+    this.layerFormGroup.get('referenceLayer').valueChanges.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.updateValidators();
     });
     this.layerFormGroup.get('vectorTiles').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef)
@@ -119,6 +141,23 @@ export class MapLayerSettingsPanelComponent implements OnInit {
       translationKey = 'widget-config.set';
     }
     return this.translate.instant(translationKey);
+  }
+
+  hasApiKey(): boolean {
+    return mapProviderHasApiKey(this.layerFormGroup.get('provider').value);
+  }
+
+  referenceLayerHasOwnApiKey(): boolean {
+    return mapLayerHasReferenceLayerApiKey(this.layerFormGroup.get('provider').value, this.layerFormGroup.get('referenceLayer').value);
+  }
+
+  apiKeyMissingWarning(): string {
+    return this.layerFormGroup.get('apiKey').value ? null :
+      mapProviderApiKeyMissingWarningMap.get(this.layerFormGroup.get('provider').value);
+  }
+
+  referenceLayerApiKeyMissing(): boolean {
+    return !this.layerFormGroup.get('referenceLayerApiKey').value;
   }
 
   applyLayerSettings() {
@@ -148,10 +187,15 @@ export class MapLayerSettingsPanelComponent implements OnInit {
       this.layerFormGroup.get('customAttribution').disable({emitEvent: false});
       this.layerFormGroup.get('layerType').enable({emitEvent: false});
     }
-    if ([MapProvider.google, MapProvider.here].includes(provider)) {
+    if (mapProviderHasApiKey(provider)) {
       this.layerFormGroup.get('apiKey').enable({emitEvent: false});
     } else {
       this.layerFormGroup.get('apiKey').disable({emitEvent: false});
+    }
+    if (mapLayerHasReferenceLayerApiKey(provider, this.layerFormGroup.get('referenceLayer').value)) {
+      this.layerFormGroup.get('referenceLayerApiKey').enable({emitEvent: false});
+    } else {
+      this.layerFormGroup.get('referenceLayerApiKey').disable({emitEvent: false});
     }
   }
 }

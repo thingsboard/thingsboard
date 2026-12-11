@@ -1,0 +1,278 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div #composer class="tb-ai-composer" [class.docked]="docked" [class.slim]="slim" [class.drop]="dragging()" [class.has-text]="hasText()"
+     [class.scrolls]="scrolls()" [attr.data-at]="scrollAt() || null"
+     [class.has-mic]="dictation.enabled()" [class.listening]="dictation.listening()" [class.mic-heard]="dictation.hears()"
+     [class.saying]="dictation.saying()"
+     [attr.data-mic]="dictation.enabled() && dictation.state() !== 'idle' ? dictation.state() : null">
+  @if (attachEnabled()) {
+    <input #fileInput type="file" hidden multiple [accept]="accept()" (change)="onFilesPicked($event)">
+  }
+  <div #fieldBox class="composer-field">
+    @if (attachments().length || quote) {
+      <div class="composer-files">
+        @if (quote) {
+          <span class="composer-file ref">
+            <mat-icon class="tb-mat-18">{{ quote.icon }}</mat-icon>
+            <span class="file-text">
+              <b><span class="art-name">{{ fileName(quote.name).base }}<span class="art-ext">{{ fileName(quote.name).ext }}</span></span></b>
+              <small>{{ (quote.from === quote.to ? 'ai-assistant.file.line' : 'ai-assistant.file.lines-range') | translate: {from: quote.from, to: quote.to} }}</small>
+            </span>
+            <button type="button" class="file-remove"
+                    [attr.aria-label]="'ai-assistant.remove-file' | translate: {name: quote.name}"
+                    (click)="quoteRemoved.emit()">
+              <mat-icon class="tb-mat-16">close</mat-icon>
+            </button>
+          </span>
+        }
+        @for (attachment of attachments(); track attachment.key) {
+          <span class="composer-file"
+                [class.up]="attachment.status === 'uploading'"
+                [class.bad]="attachment.status === 'error'">
+            @if (attachment.previewUrl && attachment.status !== 'error') {
+              <span class="file-pic" aria-hidden="true" [style.background-image]="'url(' + attachment.previewUrl + ')'"></span>
+            } @else {
+              <mat-icon class="tb-mat-18">{{ attachment.status === 'error' ? 'error_outline' : attachment.icon }}</mat-icon>
+            }
+            <span class="file-text">
+              <b><span class="art-name">{{ fileName(attachment.name).base }}<span class="art-ext">{{ fileName(attachment.name).ext }}</span></span></b>
+              <small>{{ meta(attachment) }}</small>
+            </span>
+            @if (attachment.status === 'uploading') {
+              <i class="file-bar" [style.width.%]="attachment.progress"></i>
+            }
+            <button type="button" class="file-remove"
+                    [attr.aria-label]="'ai-assistant.remove-file' | translate: {name: attachment.name}"
+                    (click)="removeAttachment(attachment)">
+              <mat-icon class="tb-mat-16">close</mat-icon>
+            </button>
+          </span>
+        }
+      </div>
+    }
+    <div class="composer-row">
+      @if (dictation.enabled()) {
+        <span class="composer-listen" aria-hidden="true"><span class="composer-bloom"><i></i></span><b><i></i></b></span>
+      }
+      <span class="composer-chevron" aria-hidden="true">
+        @if (dictation.enabled()) {
+          <span #eq class="eq-cell"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        }
+      </span>
+      @if (showGhost) {
+        <div #ghost class="composer-ghost" [class.tight]="ghostTight()" aria-hidden="true">@if (ghostTight()) {<span>{{ suggestion }}</span><ng-container *ngTemplateOutlet="ghostKey"></ng-container>} @else {<span>{{ ghostHead() }}<span class="composer-ghost-end">{{ ghostLast() }}<ng-container *ngTemplateOutlet="ghostKey"></ng-container></span></span>}</div>
+        <ng-template #ghostKey><kbd class="composer-ghost-key" aria-hidden="true" (mousedown)="$event.preventDefault()" (click)="takeSuggestion()"><span class="key-tab">Tab</span><mat-icon class="key-touch">north_west</mat-icon></kbd></ng-template>
+        <span id="composer-suggestion" class="tb-ai-sr-only">{{ 'ai-assistant.suggestion-sr' | translate: {text: suggestion} }}</span>
+      }
+      <textarea #textarea
+                [rows]="slim ? 1 : 2"
+                spellcheck="false"
+                [attr.aria-label]="'ai-assistant.ask-the-assistant' | translate"
+                [attr.aria-describedby]="showGhost ? 'composer-suggestion' : null"
+                [placeholder]="dictation.placeholder() ?? (suggestion ? '' : placeholder)"
+                [formControl]="message"
+                (input)="onInput()"
+                (paste)="onPaste($event)"
+                (keydown)="onKeydown($event)"></textarea>
+      @if (dictation.enabled()) {
+        <div #said class="composer-said" aria-hidden="true"></div>
+        <span class="tb-ai-sr-only" role="status">{{ dictation.live() }}</span>
+      }
+      @if (slim) {
+        <kbd class="composer-slash" aria-hidden="true">/</kbd>
+      }
+      <span class="composer-send-slot">
+        @if (dictation.enabled()) {
+          <span class="composer-mic-wrap">
+            <button #mic type="button" class="composer-mic"
+                    [class.on]="dictation.listening()" [class.off]="dictation.state() === 'blocked'"
+                    [attr.aria-pressed]="dictation.listening()"
+                    [attr.aria-label]="(dictation.state() === 'blocked' ? 'ai-assistant.dictation.dictate-blocked' : 'ai-assistant.dictation.dictate') | translate"
+                    tb-popover [tbAiTip]="micTip"
+                    (mousedown)="$event.button === 0 && $event.preventDefault()"
+                    (keydown)="dictation.onMicKeydown($event)"
+                    (touchstart)="dictation.onMicTouchStart($event)"
+                    (pointerdown)="dictation.onMicPointerDown($event)"
+                    (pointerup)="dictation.onMicPointerUp($event)"
+                    (pointercancel)="dictation.onMicPointerCancel($event)"
+                    (lostpointercapture)="dictation.onMicPointerCancel($event)"
+                    (touchend)="dictation.onMicTouchEnd()"
+                    (touchcancel)="dictation.onMicTouchCancel()"
+                    (contextmenu)="onMicContextMenu($event)"
+                    (click)="dictation.onMicClick($event)">
+              <mat-icon class="tb-mat-20 mic-glyph" aria-hidden="true">{{ dictation.state() === 'blocked' ? 'mic_off' : 'mic' }}</mat-icon>
+              <span class="mic-done" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7" pathLength="1"/></svg>
+              </span>
+            </button>
+            <button type="button" class="composer-mic-pick"
+                    [attr.aria-label]="'ai-assistant.dictation.microphone' | translate"
+                    aria-haspopup="menu" [attr.aria-expanded]="micMenuOpen()"
+                    tb-popover [tbAiTip]="pickTip"
+                    (keydown)="dictation.onMicKeydown($event)"
+                    (click)="openMicMenu($any($event.currentTarget))">
+              <mat-icon class="tb-mat-18">expand_more</mat-icon>
+            </button>
+            <span class="composer-mic-anchor" #micMenuTrigger="matMenuTrigger" [matMenuTriggerFor]="micMenu.menu()"
+                  (menuOpened)="micMenuOpen.set(true); micMenu.opened()" (menuClosed)="micMenu.closed(); onMicMenuClosed()"></span>
+            <tb-ai-mic-menu #micMenu [deviceId]="dictation.deviceId" [live]="dictation.liveLevel()"
+                            (picked)="pickDevice($event)" (labelled)="dictation.deviceName.set($event)"></tb-ai-mic-menu>
+          </span>
+        }
+        @if (canStop) {
+          <button type="button" class="composer-send composer-stop"
+                  [disabled]="stopping"
+                  [attr.aria-label]="'ai-assistant.stop' | translate"
+                  tb-popover [tbAiTip]="stopTip"
+                  (click)="stop()">
+            <mat-icon aria-hidden="true">stop</mat-icon>
+          </button>
+        } @else {
+          <button type="button" class="composer-send"
+                  [class.fly]="flying()"
+                  [disabled]="!canSend"
+                  [attr.aria-label]="'ai-assistant.send' | translate"
+                  tb-popover [tbAiTip]="sendTip"
+                  (click)="send()">
+            <span class="return-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4" pathLength="1"/><polyline points="9 10 4 15 9 20" pathLength="1"/></svg>
+            </span>
+          </button>
+        }
+      </span>
+    </div>
+    <div class="composer-foot">
+      @if (attachEnabled()) {
+        <button type="button" class="composer-tool composer-add"
+                [attr.aria-label]="'ai-assistant.add-files' | translate"
+                tb-popover [tbAiTip]="addTip"
+                (click)="openFilePicker()">
+          <mat-icon class="tb-mat-18">attach_file</mat-icon>
+        </button>
+      }
+      @if (showAutoApprove) {
+        <label class="composer-auto" [class.on]="autoApprove" tb-popover [tbAiTip]="autoTip">
+          <input type="checkbox" [checked]="autoApprove" (change)="toggleAutoApprove($event)">
+          <span class="track" aria-hidden="true"><span class="knob"><mat-icon>bolt</mat-icon></span></span>
+          <span class="label">{{ 'ai-assistant.auto-approve' | translate }}</span>
+        </label>
+      }
+      <span class="composer-spacer"></span>
+      <tb-ai-credits></tb-ai-credits>
+      <button type="button" class="composer-tool composer-keys" aria-haspopup="dialog"
+              [attr.aria-label]="'ai-assistant.keys.title' | translate"
+              tb-popover [tbAiTip]="keysTip"
+              (click)="openShortcuts($event)">
+        <mat-icon class="tb-mat-18">keyboard</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #stopTip>
+  <div class="tb-ai-tip-body tip-mini">
+    <div class="tip-keyrow">
+      <span>{{ 'ai-assistant.stop' | translate }}</span>
+      @if (!dictation.listening()) {
+        <span class="tip-caps"><kbd>Esc</kbd></span>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #micTip>
+  @if (dictation.state() === 'blocked') {
+    <div class="tb-ai-tip-body tip-mic">
+      <div class="tip-head"><b>{{ 'ai-assistant.dictation.dictate' | translate }}</b><span class="tip-value">{{ 'ai-assistant.dictation.blocked' | translate }}</span></div>
+      <p>{{ dictation.why() }}</p>
+      <p class="tip-sub">{{ 'ai-assistant.dictation.blocked-hint' | translate }}</p>
+    </div>
+  } @else if (dictation.listening()) {
+    <div class="tb-ai-tip-body tip-mini">
+      <div class="tip-keyrow">
+        <span>{{ 'ai-assistant.dictation.done' | translate }}</span>
+        <span class="tip-caps"><kbd>Esc</kbd></span>
+      </div>
+      <ng-container *ngTemplateOutlet="micLine"></ng-container>
+    </div>
+  } @else {
+    <div class="tb-ai-tip-body tip-mini">
+      <div class="tip-keyrow">
+        <span>{{ 'ai-assistant.dictation.dictate' | translate }}</span>
+        <span class="tip-caps">@for (key of dictation.key; track $index) {<kbd>{{ key }}</kbd>}</span>
+      </div>
+      <div class="tip-sub tip-mic-hold">{{ 'ai-assistant.dictation.hold-to-talk' | translate }}</div>
+      <ng-container *ngTemplateOutlet="micLine"></ng-container>
+    </div>
+  }
+</ng-template>
+
+<ng-template #micLine>
+  <div class="tip-mic-device">
+    <div class="tip-mic-name">
+      <mat-icon class="tb-mat-16">mic</mat-icon>
+      <span>{{ dictation.deviceName() || ('ai-assistant.dictation.default-microphone' | translate) }}</span>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #pickTip>
+  <div class="tb-ai-tip-body tip-mini">
+    <span>{{ dictation.deviceName() ? ('ai-assistant.dictation.microphone-is' | translate: {name: dictation.deviceName()}) : ('ai-assistant.dictation.microphone' | translate) }}</span>
+  </div>
+</ng-template>
+
+<ng-template #sendTip>
+  <div class="tb-ai-tip-body tip-mini">
+    <div class="tip-keyrow">
+      <span>{{ 'ai-assistant.send' | translate }}</span>
+      <span class="tip-caps"><kbd>Enter</kbd></span>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #addTip>
+  <div class="tb-ai-tip-body">
+    <div class="tip-head"><b>{{ 'ai-assistant.add-files' | translate }}</b></div>
+    <p>{{ 'ai-assistant.add-files-text' | translate }}</p>
+    <p class="tip-sub">{{ 'ai-assistant.add-files-hint' | translate: {count: maxPerMessage(), size: maxSize()} }}</p>
+  </div>
+</ng-template>
+
+<ng-template #autoTip>
+  <div class="tb-ai-tip-body">
+    <div class="tip-head">
+      <b>{{ 'ai-assistant.auto-approve' | translate }}</b>
+      <span class="tip-value" [class.on]="autoApprove">{{ (autoApprove ? 'ai-assistant.auto-approve-on' : 'ai-assistant.auto-approve-off') | translate }}</span>
+    </div>
+    <p>{{ (autoApproveInChat ? 'ai-assistant.auto-approve-text' : 'ai-assistant.auto-approve-new-chat-text') | translate }}</p>
+  </div>
+</ng-template>
+
+<ng-template #keysTip>
+  <div class="tb-ai-tip-body tip-keys">
+    <div class="tip-head"><b>{{ 'ai-assistant.shortcuts' | translate }}</b></div>
+    <div class="tip-keyrow">
+      <span>{{ 'ai-assistant.send' | translate }}</span>
+      <span class="tip-caps"><kbd>Enter</kbd></span>
+    </div>
+    <div class="tip-keyrow">
+      <span>{{ 'ai-assistant.new-line' | translate }}</span>
+      <span class="tip-caps"><kbd>Shift</kbd><kbd>Enter</kbd></span>
+    </div>
+    @if (suggestion && !hasText()) {
+      <div class="tip-keyrow">
+        <span>{{ 'ai-assistant.accept-suggestion' | translate }}</span>
+        <span class="tip-caps"><kbd>Tab</kbd></span>
+      </div>
+    }
+    <div class="tip-keyrow">
+      <span>{{ 'ai-assistant.focus-composer' | translate }}</span>
+      <span class="tip-caps"><kbd>/</kbd></span>
+    </div>
+  </div>
+</ng-template>

@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -14,7 +15,12 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.UserActivationLink;
+import org.thingsboard.server.common.data.UserInfo;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
+import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.permission.Operation;
+import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
@@ -22,6 +28,7 @@ import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.user.UserCredentialsDao;
 import org.thingsboard.server.service.security.auth.rest.LoginRequest;
 import org.thingsboard.server.service.security.model.ChangePasswordRequest;
+import org.thingsboard.server.service.security.permission.AccessControlService;
 
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -29,7 +36,10 @@ import java.util.function.Consumer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.is;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -39,6 +49,9 @@ public class AuthControllerTest extends AbstractControllerTest {
 
     @MockitoSpyBean
     private UserCredentialsDao userCredentialsDao;
+
+    @MockitoSpyBean
+    private AccessControlService accessControlService;
 
     @After
     public void tearDown() throws Exception {
@@ -72,6 +85,9 @@ public class AuthControllerTest extends AbstractControllerTest {
         assertThat(user.getAdditionalInfo().get("userCredentialsEnabled").asBoolean()).isTrue();
         assertThat(user.getAdditionalInfo().get("userActivated").asBoolean()).isTrue();
         assertThat(user.getAdditionalInfo().get("lastLoginTs").asLong()).isCloseTo(System.currentTimeMillis(), within(10000L));
+        UserInfo userInfo = getUserInfo(customerUserId);
+        assertThat(userInfo.getAdditionalInfo().get("lastLoginTs").asLong()).isCloseTo(System.currentTimeMillis(), within(10000L));
+        assertThat(userInfo.getOwnerName()).isEqualTo("Customer");
     }
 
     @Test
@@ -81,7 +97,7 @@ public class AuthControllerTest extends AbstractControllerTest {
         assertThat(user.getAuthority()).isEqualTo(Authority.SYS_ADMIN);
         assertThat(user.getEmail()).isEqualTo(SYS_ADMIN_EMAIL);
 
-        TimeUnit.SECONDS.sleep(1); //We need to make sure that event for invalidating token was successfully processed
+        TimeUnit.SECONDS.sleep(1); //We need to make sure that event for invalidating token was successfully processed;
 
         logout();
         doGet("/api/auth/user")
@@ -186,7 +202,7 @@ public class AuthControllerTest extends AbstractControllerTest {
                 .put("resetToken", this.currentResetPasswordToken)
                 .put("password", newPassword);
 
-        Mockito.doNothing().when(mailService).sendPasswordWasResetEmail(anyString(), anyString());
+        Mockito.doNothing().when(mailService).sendPasswordWasResetEmail(any(), anyString(), anyString());
         doPost("/api/noauth/resetPassword", resetPasswordRequest)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message",
@@ -282,6 +298,26 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testActivationLinkRequiresWritePermissionOnUser() throws Exception {
+        loginTenantAdmin();
+        User user = new User();
+        user.setAuthority(Authority.TENANT_ADMIN);
+        user.setEmail("pending-user@thingsboard.org");
+        user = doPost("/api/user", user, User.class);
+
+        doThrow(new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED))
+                .when(accessControlService).checkPermission(any(), eq(Resource.USER), eq(Operation.WRITE), eq(user.getId()), any());
+
+        doGet("/api/user/" + user.getId() + "/activationLinkInfo").andExpect(status().isForbidden());
+        doGet("/api/user/" + user.getId() + "/activationLink").andExpect(status().isForbidden());
+        doPost("/api/user/sendActivationMail?email=" + user.getEmail()).andExpect(status().isForbidden());
+
+        Mockito.reset(accessControlService);
+        assertThat(getActivationLinkInfo(user).value()).isNotBlank();
+        doPost("/api/user/sendActivationMail?email=" + user.getEmail()).andExpect(status().isOk());
+    }
+
+    @Test
     public void testGetPageWithoutRedirect() throws Exception {
         doGet("/login").andExpect(status().isOk());
         doGet("/home").andExpect(status().isOk());
@@ -299,6 +335,10 @@ public class AuthControllerTest extends AbstractControllerTest {
 
     private User getUser(UserId id) throws Exception {
         return doGet("/api/user/" + id, User.class);
+    }
+
+    private UserInfo getUserInfo(UserId id) throws Exception {
+        return doGet("/api/user/info/" + id, UserInfo.class);
     }
 
     private String getActivationLink(User user) throws Exception {

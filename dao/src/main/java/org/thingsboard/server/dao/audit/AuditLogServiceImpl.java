@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.audit;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -107,7 +108,7 @@ public class AuditLogServiceImpl implements AuditLogService {
     public <E extends HasName, I extends EntityId> ListenableFuture<Void>
     logEntityAction(TenantId tenantId, CustomerId customerId, UserId userId, String userName, @NotNull I entityId, E entity,
                     ActionType actionType, Exception e, Object... additionalInfo) {
-        if (canLog(entityId.getEntityType(), actionType) || (tenantId != null && tenantId.isSysTenantId())) {
+        if (canLog(entityId.getEntityType(), actionType) || (tenantId != null && tenantId.isSysTenantId() && !actionType.isRead())) {
             JsonNode actionData = constructActionData(entityId, entity, actionType, additionalInfo);
             ActionStatus actionStatus = ActionStatus.SUCCESS;
             String failureDetails = "";
@@ -176,6 +177,8 @@ public class AuditLogServiceImpl implements AuditLogService {
                     ObjectNode entityNode = (ObjectNode) JacksonUtil.valueToTree(entity);
                     if (entityId.getEntityType() == EntityType.DASHBOARD) {
                         entityNode.put("configuration", "");
+                    } else if (entityId.getEntityType() == EntityType.INTEGRATION) {
+                        AuditLogCredentialsMasker.maskIntegration(entityNode);
                     }
                     actionData.set("entity", entityNode);
                 }
@@ -183,6 +186,7 @@ public class AuditLogServiceImpl implements AuditLogService {
                     RuleChainMetaData ruleChainMetaData = extractParameter(RuleChainMetaData.class, additionalInfo);
                     if (ruleChainMetaData != null) {
                         ObjectNode ruleChainMetaDataNode = (ObjectNode) JacksonUtil.valueToTree(ruleChainMetaData);
+                        AuditLogCredentialsMasker.maskRuleChainMetaData(ruleChainMetaDataNode);
                         actionData.set("metadata", ruleChainMetaDataNode);
                     }
                 }
@@ -223,7 +227,7 @@ public class AuditLogServiceImpl implements AuditLogService {
             case ATTRIBUTES_READ:
                 actionData.put("entityId", entityId.toString());
                 scope = extractParameter(AttributeScope.class, 0, additionalInfo);
-                actionData.put("scope", scope.name());
+                actionData.put("scope", scope != null ? scope.name() : null);
                 @SuppressWarnings("unchecked")
                 List<String> keys = extractParameter(List.class, 1, additionalInfo);
                 ArrayNode attrsArrayNode = actionData.putArray("attributes");
@@ -261,11 +265,36 @@ public class AuditLogServiceImpl implements AuditLogService {
                 actionData.put("unassignedCustomerId", strCustomerId);
                 actionData.put("unassignedCustomerName", strCustomerName);
                 break;
+            case CHANGE_OWNER:
+                EntityId targetOwnerId = extractParameter(EntityId.class, additionalInfo);
+                actionData.set("targetOwnerId", JacksonUtil.valueToTree(targetOwnerId));
+                break;
+            case ADDED_TO_ENTITY_GROUP:
+                strEntityId = extractParameter(String.class, 0, additionalInfo);
+                String strEntityGroupId = extractParameter(String.class, 1, additionalInfo);
+                String strEntityGroupName = extractParameter(String.class, 2, additionalInfo);
+                actionData.put("entityId", strEntityId);
+                actionData.put("addedToEntityGroupId", strEntityGroupId);
+                actionData.put("addedToEntityGroupName", strEntityGroupName);
+                break;
+            case REMOVED_FROM_ENTITY_GROUP:
+                strEntityId = extractParameter(String.class, 0, additionalInfo);
+                strEntityGroupId = extractParameter(String.class, 1, additionalInfo);
+                strEntityGroupName = extractParameter(String.class, 2, additionalInfo);
+                actionData.put("entityId", strEntityId);
+                actionData.put("removedFromEntityGroupId", strEntityGroupId);
+                actionData.put("removedFromEntityGroupName", strEntityGroupName);
             case RELATION_ADD_OR_UPDATE:
             case RELATION_DELETED:
                 EntityRelation relation = extractParameter(EntityRelation.class, 0, additionalInfo);
                 actionData.set("relation", JacksonUtil.valueToTree(relation));
                 break;
+            case MADE_PUBLIC:
+            case MADE_PRIVATE:
+                strEntityGroupId = extractParameter(String.class, 0, additionalInfo);
+                strEntityGroupName = extractParameter(String.class, 1, additionalInfo);
+                actionData.put("entityGroupId", strEntityGroupId);
+                actionData.put("entityGroupName", strEntityGroupName);
             case LOGIN:
             case LOGOUT:
             case LOCKOUT:
@@ -332,6 +361,11 @@ public class AuditLogServiceImpl implements AuditLogService {
                 actionData.put("entityId", strEntityId);
                 actionData.put("unassignedEdgeId", strEdgeId);
                 actionData.put("unassignedEdgeName", strEdgeName);
+                break;
+            case REST_API_RULE_ENGINE_CALL:
+                actionData.put("entityId", entityId.toString());
+                String msgBody = extractParameter(String.class, 0, additionalInfo);
+                actionData.set("body", JacksonUtil.toJsonNode(msgBody));
                 break;
             case SMS_SENT:
                 String number = extractParameter(String.class, 0, additionalInfo);

@@ -1,14 +1,19 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import { DashboardSelectComponent } from '@shared/components/dashboard-select.component';
+import { AiSlashService } from '@core/services/ai-slash.service';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DOCUMENT,
   ElementRef,
   EventEmitter,
   HostBinding,
   Inject,
+  inject,
   Injector,
   Input,
   NgZone,
@@ -18,8 +23,7 @@ import {
   Renderer2,
   ViewChild,
   ViewContainerRef,
-  ViewEncapsulation,
-  DOCUMENT
+  ViewEncapsulation
 } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
@@ -51,7 +55,6 @@ import {
   DashboardPageLayout,
   DashboardPageLayoutContext,
   DashboardPageLayouts,
-  DashboardPageScope,
   IDashboardController,
   LayoutWidgetsArray
 } from './dashboard-page.models';
@@ -59,13 +62,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
 import { AuthUser } from '@shared/models/user.model';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
-import {
-  Widget,
-  WidgetConfig,
-  WidgetInfo,
-  WidgetPosition,
-  widgetTypesData
-} from '@shared/models/widget.models';
+import { Widget, WidgetConfig, WidgetInfo, WidgetPosition, widgetTypesData } from '@shared/models/widget.models';
 import { environment as env } from '@env/environment';
 import { Authority } from '@shared/models/authority.enum';
 import { DialogService } from '@core/services/dialog.service';
@@ -73,6 +70,7 @@ import { EntityService } from '@core/http/entity.service';
 import { AliasController } from '@core/api/alias-controller';
 import { BehaviorSubject, Observable, of, Subject, Subscription, throwError } from 'rxjs';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
+import { HtmlContainerWidgetSettings } from '@shared/models/html-container.models';
 import { DashboardService } from '@core/http/dashboard.service';
 import {
   DashboardContextMenuItem,
@@ -109,9 +107,17 @@ import {
 } from '@home/components/dashboard-page/states/manage-dashboard-states-dialog.component';
 import { ImportExportService } from '@shared/import-export/import-export.service';
 import { AuthState } from '@app/core/auth/auth.models';
+import { IStateControllerComponent } from '@home/components/dashboard-page/states/state-controller.models';
+import { DashboardReportService } from '@core/http/dashboard-report.service';
+import { EntityGroupInfo, resolveGroupParams } from '@shared/models/entity-group.models';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { Operation, Resource } from '@shared/models/security.models';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { DashboardReportType } from '@shared/models/dashboard-report.models';
 import { FiltersDialogComponent, FiltersDialogData } from '@home/components/filter/filters-dialog.component';
 import { Filters } from '@shared/models/query/query.models';
 import { DashboardWidgetSelectComponent } from '@home/components/dashboard-page/dashboard-widget-select.component';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { MobileService } from '@core/services/mobile.service';
 
 import {
@@ -126,9 +132,11 @@ import { IAliasController } from '@core/api/widget-api.models';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { VersionControlComponent } from '@home/components/vc/version-control.component';
 import { TbPopoverService } from '@shared/components/popover.service';
-import { catchError, distinctUntilChanged, map, skip, tap } from 'rxjs/operators';
+import { buffer, catchError, distinctUntilChanged, map, skip, tap, share } from 'rxjs/operators';
 import { LayoutFixedSize, LayoutWidthType } from '@home/components/dashboard-page/layout/layout.models';
 import { TbPopoverComponent } from '@shared/components/popover.component';
+import { EntityType } from '@shared/models/entity-type.models';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
 import {
   MoveWidgetsDialogComponent,
@@ -138,6 +146,7 @@ import { HttpStatusCode } from '@angular/common/http';
 import { HomeService } from '@core/services/home.service';
 
 // @dynamic
+
 @Component({
     selector: 'tb-dashboard-page',
     templateUrl: './dashboard-page.component.html',
@@ -166,6 +175,12 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   authUser: AuthUser = this.authState.authUser;
 
+  readonly aiAssistantAvailable = this.userPermissionsService.isAiAvailable();
+
+  entityGroup: EntityGroupInfo;
+  entityGroupId: string;
+  customerId: string;
+
   @HostBinding('class')
   dashboardPageClass: string;
 
@@ -184,6 +199,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   get hideToolbar(): boolean {
     return ((this.hideToolbarValue || this.hideToolbarSetting()) && !this.isEdit) || (this.isEditingWidget || this.isAddingWidget);
+  }
+
+  get isHtml(): boolean {
+    return this.layouts.main?.layoutCtx?.gridSettings?.layoutType === LayoutType.html;
   }
 
   @Input()
@@ -212,14 +231,22 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   prevDashboard: Dashboard;
 
   iframeMode = this.utils.iframeMode;
+  reportView = this.reportService.reportView;
+  stateSelectView = this.utils.stateSelectView;
   widgetEditMode: boolean;
   singlePageMode: boolean;
+  openAiAssistant = false;
   forceFullscreen = this.authState.forceFullscreen;
 
   readonly = false;
   isMobileApp = this.mobileService.isMobileApp();
   isFullscreen = false;
   isEdit = false;
+
+  private aiSlash = inject(AiSlashService);
+  private releaseSlash: (() => void) | null = null;
+
+  private editedWhileEmpty = false;
   isEditingWidget = false;
   isEditingWidgetClosed = true;
   isMobile = !this.breakpointObserver.isMatched(MediaBreakpoints['gt-sm']);
@@ -239,12 +266,14 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   editingLayoutCtx: DashboardPageLayoutContext = null;
 
   thingsboardVersion: string = env.tbVersion;
+  displayPoweredBy$ = this.wl.whiteLabelingEnabled$.pipe(
+    map((enabled) => !enabled && !this.embedded),
+    share()
+  );
 
   translatedDashboardTitle: string;
 
   currentDashboardId: string;
-  currentCustomerId: string;
-  currentDashboardScope: DashboardPageScope;
 
   setStateDashboardId = false;
 
@@ -257,7 +286,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   dashboardLogoLink = this.getDashboardLogoLink();
 
   private dashboardLogoCache: SafeUrl;
-  private defaultDashboardLogo = 'assets/logo_title_black.svg';
+  private defaultDashboardLogo = this.wl.logoImageUrl();
 
   private dashboardResize$: ResizeObserver;
 
@@ -314,7 +343,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   private rxSubscriptions = new Array<Subscription>();
 
   get toolbarOpened(): boolean {
-    return !this.widgetEditMode && !this.hideToolbar &&
+    return !this.widgetEditMode && !this.hideToolbar && !this.reportView &&
       (this.toolbarAlwaysOpen() || this.isToolbarOpened || this.isEdit || this.showRightLayoutSwitch());
   }
 
@@ -338,6 +367,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   @ViewChild('dashboardWidgetSelect') dashboardWidgetSelectComponent: DashboardWidgetSelectComponent;
 
+  @ViewChild(DashboardSelectComponent) dashboardSelect: DashboardSelectComponent;
+
   private changeMobileSize = new Subject<boolean>();
 
   constructor(protected store: Store<AppState>,
@@ -347,11 +378,15 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
               private route: ActivatedRoute,
               private router: Router,
               private utils: UtilsService,
+              private reportService: DashboardReportService,
               private dashboardUtils: DashboardUtilsService,
               private entityService: EntityService,
               private dialogService: DialogService,
               private widgetComponentService: WidgetComponentService,
               private dashboardService: DashboardService,
+              private userPermissionsService: UserPermissionsService,
+              private panelService: AiAssistantPanelService,
+              private wl: WhiteLabelingService,
               private itembuffer: ItemBufferService,
               private importExport: ImportExportService,
               private mobileService: MobileService,
@@ -384,20 +419,47 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
             dashboard: this.dashboardUtils.validateAndUpdateDashboard(this.dashboard),
             currentDashboardId: this.dashboard.id ? this.dashboard.id.id : null,
             widgetEditMode: false,
-            singlePageMode: false
+            singlePageMode: false,
+            entityGroup: null,
+            customerId: null
           };
         } else {
+          const groupParams = resolveGroupParams(this.route.snapshot);
           dashboardPageInitData = {
             dashboard: data.dashboard,
             currentDashboardId: this.route.snapshot.params.dashboardId,
             widgetEditMode: data.widgetEditMode,
-            singlePageMode: data.singlePageMode
+            singlePageMode: data.singlePageMode,
+            entityGroup: data.entityGroup,
+            customerId: groupParams.customerId
           };
         }
         this.init(dashboardPageInitData);
         this.runChangeDetection();
       }
     ));
+    if (this.aiAssistantPanelEnabled) {
+      this.rxSubscriptions.push(
+        this.panelService.updatedDataBatches$.subscribe(affected => {
+          const dashboards = affected.filter(entityId => entityId.entityType === EntityType.DASHBOARD);
+          if (dashboards.length) {
+            this.dashboardSelect?.reload();
+            if (dashboards.some(dashboard => dashboard.id === this.currentDashboardId)) {
+              if (this.isEdit && !(this.editedWhileEmpty && this.dashboardUtils.isEmptyDashboard(this.dashboard))) {
+                this.panelService.keepEdits('dashboard', () => {
+                  this.setEditMode(false, true);
+                  this.reloadDashboard();
+                });
+              } else {
+                this.reloadDashboard();
+              }
+            } else if (!this.isEdit) {
+              this.currentDashboardIdChanged(dashboards[0].id);
+            }
+          }
+        })
+      );
+    }
     if (this.syncStateWithQueryParam) {
       this.rxSubscriptions.push(this.route.queryParamMap.subscribe(
         (paramMap) => {
@@ -464,8 +526,13 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       });
     });
     this.dashboardResize$.observe(this.dashboardContainer.nativeElement);
-    if (!this.widgetEditMode && !this.readonly && this.dashboardUtils.isEmptyDashboard(this.dashboard)) {
+    const aiAtWork = this.openAiAssistant || (this.aiAssistantPanelEnabled && (this.panelService.open() || this.panelService.hasCarriedChat()));
+    if (!this.widgetEditMode && !this.readonly && !aiAtWork && this.dashboardUtils.isEmptyDashboard(this.dashboard)) {
       this.setEditMode(true, false);
+      this.editedWhileEmpty = true;
+    }
+    if (this.openAiAssistant && this.aiAssistantPanelEnabled) {
+      this.panelService.openPanel();
     }
   }
 
@@ -475,6 +542,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
     this.dashboard = data.dashboard;
     this.translatedDashboardTitle = this.getTranslatedDashboardTitle();
+    if (data.entityGroup && data.entityGroup.type === EntityType.DASHBOARD) {
+      this.entityGroup = data.entityGroup;
+    }
+    this.customerId = data.customerId;
     if (!this.embedded && this.dashboard.id) {
       this.setStateDashboardId = true;
     }
@@ -487,26 +558,32 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       this.embedded = this.route.snapshot.queryParamMap.get('embedded') === 'true';
     }
 
+    this.openAiAssistant = this.route.snapshot.queryParamMap.get('action') === 'aiAssistant';
+
     this.currentDashboardId = data.currentDashboardId;
 
-    if (this.route.snapshot.params.customerId) {
-      this.currentCustomerId = this.route.snapshot.params.customerId;
-      this.currentDashboardScope = 'customer';
-    } else {
-      this.currentDashboardScope = this.authUser.authority === Authority.TENANT_ADMIN ? 'tenant' : 'customer';
-      this.currentCustomerId = this.authUser.customerId;
-    }
-
     this.dashboardConfiguration = this.dashboard.configuration;
-    this.dashboardCtx.dashboardTimewindow = this.dashboardConfiguration.timewindow;
+    if (this.reportService.reportTimewindow) {
+      this.dashboardCtx.dashboardTimewindow = this.reportService.reportTimewindow;
+    } else {
+      this.dashboardCtx.dashboardTimewindow = this.dashboardConfiguration.timewindow;
+    }
     this.layouts.main.layoutCtx.widgets = new LayoutWidgetsArray(this.dashboardCtx);
     this.layouts.right.layoutCtx.widgets = new LayoutWidgetsArray(this.dashboardCtx);
     this.widgetEditMode = data.widgetEditMode;
     this.singlePageMode = data.singlePageMode;
-
-    this.readonly = this.embedded || (this.singlePageMode && !this.widgetEditMode && !this.route.snapshot.queryParamMap.get('edit'))
-                    || this.forceFullscreen || this.isMobileApp || this.authUser.authority === Authority.CUSTOMER_USER ||
-                    this.route.snapshot.queryParamMap.get('readonly') === 'true';
+    if (this.entityGroup) {
+      this.readonly = !this.userPermissionsService.hasGroupEntityPermission(Operation.WRITE, this.entityGroup);
+      this.entityGroupId = this.entityGroup.id.id;
+    } else if (this.embedded || (this.singlePageMode && !this.widgetEditMode && !this.route.snapshot.queryParamMap.get('edit'))
+               || this.forceFullscreen || this.isMobileApp || this.reportView || this.stateSelectView ||
+               this.route.snapshot.queryParamMap.get('readonly') === 'true') {
+      this.readonly = true;
+    } else if (this.widgetEditMode) {
+      this.readonly = !this.userPermissionsService.hasGenericPermission(Resource.WIDGET_TYPE, Operation.WRITE);
+    } else {
+      this.readonly = !this.userPermissionsService.hasGenericPermission(Resource.DASHBOARD, Operation.WRITE);
+    }
 
     this.dashboardCtx.aliasController = this.parentAliasController ? this.parentAliasController : new AliasController(this.utils,
       this.entityService,
@@ -524,6 +601,85 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       };
       this.window.parent.postMessage(JSON.stringify(message), '*');
     }
+
+    this.setupAiAssistant();
+  }
+
+  private setupAiAssistant() {
+    if (this.aiAssistantPanelEnabled) {
+      this.panelService.setEnabled(true);
+      this.panelService.setConfig({
+        title: this.translate.instant('dashboard.ai-assistant-title'),
+        initialPromptPlaceholder: this.translate.instant('dashboard.ai-assistant-initial-prompt-placeholder'),
+        suggestion: this.translate.instant('dashboard.ai-assistant-suggestion'),
+        fill: true,
+        promptExamples: [
+          {
+            label: this.translate.instant('dashboard.ai-assistant-example-monitor-device-label'),
+            message: this.translate.instant('dashboard.ai-assistant-example-monitor-device-message')
+          },
+          {
+            label: this.translate.instant('dashboard.ai-assistant-example-monitor-fleet-label'),
+            message: this.translate.instant('dashboard.ai-assistant-example-monitor-fleet-message')
+          }
+        ]
+      });
+      this.updateAiClientContext();
+    }
+  }
+
+  private updateAiClientContext(): void {
+    if (!this.aiAssistantPanelEnabled) {
+      return;
+    }
+    this.panelService.setClientContextForView({
+      type: AiAssistantViewType.DASHBOARD,
+      entityId: { entityType: EntityType.DASHBOARD, id: this.currentDashboardId },
+      dashboardState: this.dashboardCtx.state ?? undefined
+    });
+    this.panelService.setViewName(this.dashboard?.title ? this.utils.customTranslation(this.dashboard.title, this.dashboard.title) : null);
+  }
+
+  private reloadDashboard(): void {
+    const emptyEdit = this.isEdit && this.editedWhileEmpty && this.dashboardUtils.isEmptyDashboard(this.dashboard);
+    if (emptyEdit) {
+      this.setEditMode(false, false);
+    }
+    if (!this.currentDashboardId || this.isEdit) {
+      return;
+    }
+    const currentDashboardId = this.currentDashboardId;
+    const widgetEditMode = this.widgetEditMode;
+    const singlePageMode = this.singlePageMode;
+    const entityGroup = this.entityGroup;
+    const customerId = this.customerId;
+    this.dashboardService.getDashboard(currentDashboardId).subscribe({
+      next: (dashboard) => {
+        if (this.isEdit || this.currentDashboardId !== currentDashboardId) {
+          return;
+        }
+        this.init({
+          dashboard: this.dashboardUtils.validateAndUpdateDashboard(dashboard),
+          currentDashboardId,
+          widgetEditMode,
+          singlePageMode,
+          entityGroup,
+          customerId
+        });
+        this.dashboardCtx.stateController.reInit();
+        this.updateBreadcrumbs.emit();
+        if (emptyEdit && !this.readonly && this.dashboardUtils.isEmptyDashboard(this.dashboard)) {
+          this.setEditMode(true, false);
+          this.editedWhileEmpty = true;
+        }
+        this.runChangeDetection();
+      },
+      error: (err) => {
+        if (err?.status === HttpStatusCode.NotFound && this.currentDashboardId === currentDashboardId && !this.isEdit) {
+          this.router.navigate(['../'], {relativeTo: this.route});
+        }
+      }
+    });
   }
 
   private updateDashboardCss() {
@@ -557,9 +713,15 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
     this.widgetEditMode = false;
     this.singlePageMode = false;
+    this.openAiAssistant = false;
 
     this.isFullscreen = false;
+    if (this.isEdit) {
+      this.panelService.clearKeptEdits('dashboard');
+    }
     this.isEdit = false;
+    this.releaseSlash?.();
+    this.releaseSlash = null;
     this.isEditingWidget = false;
     this.isEditingWidgetClosed = true;
     this.forceDashboardMobileMode = false;
@@ -578,8 +740,6 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.editingLayoutCtx = null;
 
     this.currentDashboardId = null;
-    this.currentCustomerId = null;
-    this.currentDashboardScope = null;
 
     this.setStateDashboardId = false;
 
@@ -588,6 +748,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.releaseSlash?.();
+    if (this.aiAssistantPanelEnabled) {
+      this.panelService.teardown();
+    }
     this.cleanupDashboardCss();
     if (this.isMobileApp && this.syncStateWithQueryParam) {
       this.mobileService.unregisterToggleLayoutFunction();
@@ -624,7 +788,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   }
 
   public hideFullscreenButton(): boolean {
-    return (this.widgetEditMode || this.iframeMode || this.forceFullscreen || this.singlePageMode);
+    if (this.router.url.startsWith('/dashboards')) {
+      return this.widgetEditMode || this.iframeMode || this.forceFullscreen;
+    }
+    return this.widgetEditMode || this.iframeMode || this.forceFullscreen || this.singlePageMode;
   }
 
   public toolbarAlwaysOpen(): boolean {
@@ -853,6 +1020,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     return this.authUser.isPublic;
   }
 
+  public isCustomerUser(): boolean {
+    return this.authUser.authority === Authority.CUSTOMER_USER;
+  }
+
   public isTenantAdmin(): boolean {
     return this.authUser.authority === Authority.TENANT_ADMIN;
   }
@@ -862,7 +1033,26 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   }
 
   public canEdit(): boolean {
-    return this.isTenantAdmin() || (this.isSystemAdmin() && this.widgetEditMode);
+    return this.isTenantAdmin() || this.isCustomerUser() || (this.isSystemAdmin() && this.widgetEditMode);
+  }
+
+  get aiAssistantPanelEnabled(): boolean {
+    return this.aiAssistantAvailable && !this.embedded && !this.widgetEditMode && !this.reportView;
+  }
+
+  get aiAssistantPanelOpen(): boolean {
+    return this.panelService.open();
+  }
+
+  get aiConfigurableForDashboard(): boolean {
+    return this.aiAssistantPanelEnabled
+      && !this.readonly
+      && this.dashboard?.configuration?.settings?.showConfigureWithAi !== false;
+  }
+
+  public configureWithAi($event: Event) {
+    $event?.stopPropagation();
+    this.saveDashboard(() => this.panelService.openPanel());
   }
 
   public exportDashboard($event: Event) {
@@ -870,6 +1060,13 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       $event.preventDefault();
     }
     this.importExport.exportDashboard(this.currentDashboardId);
+  }
+
+  public generateDashboardReport($event: Event, reportType: DashboardReportType) {
+    const state = this.route.snapshot.queryParamMap.get('state');
+    const progressText = this.translate.instant('dashboard.download-dashboard-progress', {reportType});
+    this.dialogService.progress(this.reportService.downloadDashboardReport(this.currentDashboardId, reportType, state,
+      this.dashboardCtx.dashboardTimewindow), progressText).subscribe();
   }
 
   public openEntityAliases($event: Event) {
@@ -920,7 +1117,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     }
     let gridSettings: GridSettings = null;
     const layoutKeys = this.dashboardUtils.isSingleLayoutDashboard(this.dashboard);
-    if (layoutKeys) {
+    // An HTML page has no widget grid, so the dialog shows only the dashboard settings.
+    if (layoutKeys && !this.isHtml) {
       const layouts = this.dashboardUtils.getDashboardLayoutConfig(
         this.dashboard.configuration.states[layoutKeys.state].layouts[layoutKeys.layout],
         this.layouts[layoutKeys.layout].layoutCtx.breakpoint);
@@ -948,6 +1146,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
           this.dashboardUtils.updateLayoutSettings(layoutConfig, newGridSettings);
           this.updateDashboardLayouts(layouts);
        }
+       this.cd.markForCheck();
       }
     });
   }
@@ -1025,11 +1224,10 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   private updateStates(states: {[id: string]: DashboardState }) {
     this.dashboard.configuration.states = states;
     this.dashboardUtils.removeUnusedWidgets(this.dashboard);
-    let targetState = this.dashboardCtx.state;
-    if (!this.dashboard.configuration.states[targetState]) {
-      targetState = this.dashboardUtils.getRootStateId(this.dashboardConfiguration.states);
+    if (states[this.dashboardCtx.state]) {
+      this.openDashboardState(this.dashboardCtx.state);
     }
-    this.openDashboardState(targetState);
+    (this.dashboardCtx.stateController as IStateControllerComponent).states = states;
   }
 
   public importWidget($event: Event) {
@@ -1081,15 +1279,8 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   public currentDashboardIdChanged(dashboardId: string) {
     if (!this.widgetEditMode) {
       this.dashboardCtx.stateController.cleanupPreservedStates();
-      if (this.currentDashboardScope === 'customer' && this.authUser.authority === Authority.TENANT_ADMIN) {
-        this.router.navigateByUrl(`customers/${this.currentCustomerId}/dashboards/${dashboardId}`);
-      } else {
-        if (this.singlePageMode) {
-          this.router.navigateByUrl(`dashboard/${dashboardId}`);
-        } else {
-          this.router.navigateByUrl(`dashboards/${dashboardId}`);
-        }
-      }
+      const url = this.router.createUrlTree([`../${dashboardId}`], {relativeTo: this.route});
+      this.router.navigateByUrl(url);
     }
   }
 
@@ -1098,42 +1289,55 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     this.notifyDashboardToggleEditMode();
   }
 
-  public saveDashboard() {
+  public saveDashboard(onSaved?: () => void) {
     this.translatedDashboardTitle = this.getTranslatedDashboardTitle();
-    this.notifyDashboardUpdated();
+    this.notifyDashboardUpdated(onSaved);
   }
 
   public openDashboardState(state: string, openRightLayout?: boolean) {
     if (!this.destroyed) {
-      const layoutsData = this.dashboardUtils.getStateLayoutsData(this.dashboard, state);
+      let targetState = state;
+      let layoutsData = this.dashboardUtils.getStateLayoutsData(this.dashboard, targetState);
+      if (!layoutsData && this.dashboard) {
+        targetState = this.dashboardUtils.getRootStateId(this.dashboard.configuration.states);
+        layoutsData = this.dashboardUtils.getStateLayoutsData(this.dashboard, targetState);
+      }
+      let widgetsCount = 0;
       if (layoutsData) {
-        this.dashboardCtx.state = state;
+        this.dashboardCtx.state = targetState;
         this.dashboardCtx.aliasController.dashboardStateChanged();
         this.isRightLayoutOpened = openRightLayout ? true : false;
-        this.updateLayouts(layoutsData);
+        widgetsCount = this.updateLayouts(layoutsData);
+        this.updateAiClientContext();
         this.cd.markForCheck();
       }
       setTimeout(() => {
         this.mobileService.onDashboardLoaded(this.layouts.right.show, this.isRightLayoutOpened);
+        if (this.reportView) {
+          this.reportService.onDashboardLoaded(widgetsCount);
+        }
       });
     }
   }
 
-  private updateLayouts(layoutsData?: DashboardLayoutsInfo) {
+  private updateLayouts(layoutsData?: DashboardLayoutsInfo): number {
     if (!layoutsData) {
       layoutsData = this.dashboardUtils.getStateLayoutsData(this.dashboard, this.dashboardCtx.state);
     }
+    let widgetsCount = 0;
     for (const l of Object.keys(this.layouts)) {
       const layout: DashboardPageLayout = this.layouts[l];
       if (layoutsData[l]) {
         layout.show = true;
         const layoutInfo: DashboardLayoutInfo = layoutsData[l];
         this.updateLayout(layout, layoutInfo);
+        widgetsCount += layoutInfo.widgetLayouts ? Object.values(layoutInfo.widgetLayouts).filter(item => !item.desktopHide).length : 0;
       } else {
         layout.show = false;
         this.updateLayout(layout, {default: {widgetIds: [], widgetLayouts: {}, gridSettings: null}});
       }
     }
+    return widgetsCount;
   }
 
   private updateLayout(layout: DashboardPageLayout, layoutInfo: DashboardLayoutInfo) {
@@ -1144,7 +1348,13 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   }
 
   private setEditMode(isEdit: boolean, revert: boolean) {
+    if (!isEdit) {
+      this.panelService.clearKeptEdits('dashboard');
+    }
     this.isEdit = isEdit;
+    this.releaseSlash?.();
+    this.releaseSlash = isEdit ? this.aiSlash.block() : null;
+    this.editedWhileEmpty = false;
     if (this.isEdit) {
       this.dashboardCtx.stateController.preserveState();
       this.prevDashboard = deepClone(this.dashboard);
@@ -1201,7 +1411,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     }
   }
 
-  private notifyDashboardUpdated() {
+  private notifyDashboardUpdated(onSaved?: () => void) {
     if (this.widgetEditMode) {
       const widget = this.layouts.main.layoutCtx.widgets.widgetByIndex(0);
       const layout = this.layouts.main.layoutCtx.widgetLayouts[widget.id];
@@ -1213,6 +1423,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
       };
       this.window.parent.postMessage(JSON.stringify(message), '*');
       this.setEditMode(false, false);
+      onSaved?.();
     } else {
       let reInitDashboard = false;
       this.dashboard.configuration.timewindow = this.dashboardCtx.dashboardTimewindow;
@@ -1243,6 +1454,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
           this.dashboard.version = dashboard.version;
           this.setEditMode(false, false);
         }
+        onSaved?.();
       });
     }
   }
@@ -1410,13 +1622,22 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     const widget = this.dashboardUtils.prepareWidgetForSaving(deepClone(this.editingWidget));
     const widgetLayout = deepClone(this.editingWidgetLayout);
     const id = this.editingWidgetOriginal.id;
-    this.dashboardConfiguration.widgets[id] = widget;
     this.editingWidgetOriginal = widget;
     this.editingWidgetLayoutOriginal = widgetLayout;
-    this.editingLayoutCtx.widgetLayouts[widget.id] = widgetLayout;
-    setTimeout(() => {
-      this.editingLayoutCtx.ctrl.highlightWidget(widget.id, 0);
-    }, 0);
+    if (this.isHtml) {
+      const state = this.dashboardConfiguration.states[this.dashboardCtx.state];
+      state.layouts.main.gridSettings.htmlPageConfig = {
+        settings: widget.config.settings as HtmlContainerWidgetSettings,
+        actions: widget.config.actions
+      };
+      this.updateLayouts();
+    } else {
+      this.dashboardConfiguration.widgets[id] = widget;
+      this.editingLayoutCtx.widgetLayouts[widget.id] = widgetLayout;
+      setTimeout(() => {
+        this.editingLayoutCtx.ctrl.highlightWidget(widget.id, 0);
+      }, 0);
+    }
   }
 
   onEditWidgetClosed() {
@@ -1444,31 +1665,22 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
     if (this.editingWidgetOriginal === widget) {
       this.onEditWidgetClosed();
     } else {
-      const transition = !this.forceDashboardMobileMode;
-      this.editingWidgetOriginal = widget;
-      this.editingWidgetLayoutOriginal = layoutCtx.widgetLayouts[widget.id];
-      this.editingWidget = deepClone(this.editingWidgetOriginal);
-      this.editingWidgetLayout = deepClone(this.editingWidgetLayoutOriginal);
-      this.editingLayoutCtx = layoutCtx;
-      this.editingWidgetSubtitle = this.widgetComponentService.getInstantWidgetInfo(this.editingWidget).widgetName;
-      this.forceDashboardMobileMode = true;
-      this.isEditingWidget = true;
-      this.updateLayoutSizes();
-      if (layoutCtx) {
-        const delayOffset = transition ? 350 : 0;
-        const delay = transition ? 400 : 300;
-        setTimeout(() => {
-          layoutCtx.ctrl.highlightWidget(widget.id, delay);
-        }, delayOffset);
-      }
+      this.prepareWidgetEdit(widget, layoutCtx);
     }
   }
 
+  editHtmlPage($event: Event) {
+    $event.stopPropagation();
+    const layoutCtx = this.layouts.main?.layoutCtx;
+    const widget = layoutCtx.widgets.widgetByIndex(0);
+    this.prepareWidgetEdit(widget, layoutCtx, '');
+  }
+
   showLayoutConfigInEdit(layoutCtx: DashboardPageLayoutContext): boolean {
-    return layoutCtx?.gridSettings?.layoutType === LayoutType.divider ||
+    return layoutCtx?.gridSettings?.layoutType !== LayoutType.html && (layoutCtx?.gridSettings?.layoutType === LayoutType.divider ||
       layoutCtx?.gridSettings?.layoutType === LayoutType.default &&
       (layoutCtx?.breakpoint === 'default' ||
-        layoutCtx?.breakpoint !== 'default' && layoutCtx?.gridSettings?.viewFormat === ViewFormatType.list);
+        layoutCtx?.breakpoint !== 'default' && layoutCtx?.gridSettings?.viewFormat === ViewFormatType.list));
   }
 
   replaceReferenceWithWidgetCopy($event: Event, layoutCtx: DashboardPageLayoutContext, widget: Widget) {
@@ -1552,14 +1764,14 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
   }
 
   widgetMouseDown($event: Event, layoutCtx: DashboardPageLayoutContext, widget: Widget) {
-    if (this.isEdit && !this.isEditingWidget) {
+    if (this.isEdit && !this.isEditingWidget && !this.isHtml) {
       layoutCtx.ctrl.selectWidget(widget.id, 0);
     }
   }
 
   prepareDashboardContextMenu(layoutCtx: DashboardPageLayoutContext): Array<DashboardContextMenuItem> {
     const dashboardContextActions: Array<DashboardContextMenuItem> = [];
-    if (this.isEdit && !this.isEditingWidget && !this.widgetEditMode) {
+    if (this.isEdit && !this.isEditingWidget && !this.widgetEditMode && !this.isHtml) {
       dashboardContextActions.push(
         {
           action: this.openDashboardSettings.bind(this),
@@ -1614,7 +1826,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   prepareWidgetContextMenu(layoutCtx: DashboardPageLayoutContext, widget: Widget, isReference: boolean): Array<WidgetContextMenuItem> {
     const widgetContextActions: Array<WidgetContextMenuItem> = [];
-    if (this.isEdit && !this.isEditingWidget) {
+    if (this.isEdit && !this.isEditingWidget && !this.isHtml) {
       widgetContextActions.push(
         {
           action: (event, currentWidget) => {
@@ -1726,6 +1938,7 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
           dashboard = this.dashboardUtils.validateAndUpdateDashboard(dashboard);
           const data: DashboardPageInitData = {
             dashboard,
+            entityGroup: this.entityGroup,
             currentDashboardId: this.currentDashboardId,
             widgetEditMode: this.widgetEditMode,
             singlePageMode: this.singlePageMode
@@ -1776,5 +1989,29 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
 
   private getDashboardLogoLink(): UrlTree {
     return this.forceFullscreen ? null : this.router.createUrlTree([], {relativeTo: this.route});
+  }
+
+  private prepareWidgetEdit(widget: Widget, layoutCtx: DashboardPageLayoutContext, subtitle?: string) {
+    const transition = !this.forceDashboardMobileMode;
+    this.editingWidgetOriginal = widget;
+    this.editingWidgetLayoutOriginal = layoutCtx.widgetLayouts[widget.id];
+    this.editingWidget = deepClone(this.editingWidgetOriginal);
+    this.editingWidgetLayout = deepClone(this.editingWidgetLayoutOriginal);
+    this.editingLayoutCtx = layoutCtx;
+    if (isDefinedAndNotNull(subtitle)) {
+      this.editingWidgetSubtitle = subtitle;
+    } else {
+      this.editingWidgetSubtitle = this.widgetComponentService.getInstantWidgetInfo(this.editingWidget).widgetName;
+    }
+    this.forceDashboardMobileMode = true;
+    this.isEditingWidget = true;
+    this.updateLayoutSizes();
+    if (layoutCtx) {
+      const delayOffset = transition ? 350 : 0;
+      const delay = transition ? 400 : 300;
+      setTimeout(() => {
+        layoutCtx.ctrl.highlightWidget(widget.id, delay);
+      }, delayOffset);
+    }
   }
 }

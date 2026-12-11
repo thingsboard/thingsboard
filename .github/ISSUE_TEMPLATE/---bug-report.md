@@ -3,7 +3,7 @@ name: "\U0001F41E Bug report"
 about: Create a report to help us improve
 title: "Your title here"
 labels: ['bug', 'unconfirmed']
-assignees: Ultrazombie
+assignees: mykhailokornieiev
 
 ---
 
@@ -18,7 +18,6 @@ A clear and concise description of what the bug is.
   * Deployment: monolith or microservices
   * Deployment type: deb, rpm, exe, docker-compose, k8s, ami
   * ThingsBoard Version
-  * Community or Professional Edition
   * OS Name and Version
 
 **Your Client Environment**

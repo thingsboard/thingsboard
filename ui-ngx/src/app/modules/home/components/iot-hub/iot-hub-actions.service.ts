@@ -1,21 +1,23 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, of, EMPTY } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import { DialogService } from '@core/services/dialog.service';
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { ItemType } from '@shared/models/iot-hub/iot-hub-item.models';
-import { DeviceInstalledItemDescriptor, IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
+import { DeviceInstalledItemDescriptor, IotHubInstalledItem, IotHubInstalledItemKeptEntities } from '@shared/models/iot-hub/iot-hub-installed-item.models';
+import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { EntityId } from '@shared/models/id/entity-id';
 import { TbIotHubAddItemDialogComponent, IotHubAddItemDialogData, IotHubAddItemDialogResult } from './iot-hub-add-item-dialog.component';
 import { TbIotHubItemDetailDialogComponent, IotHubItemDetailDialogData, IotHubItemDetailDialogMode } from './iot-hub-item-detail-dialog.component';
 import { TbIotHubInstallDialogComponent, IotHubInstallDialogData } from './iot-hub-install-dialog.component';
 import { TbIotHubUpdateDialogComponent, IotHubUpdateDialogData } from './iot-hub-update-dialog.component';
 import { TbIotHubDeleteDialogComponent, IotHubDeleteDialogData } from './iot-hub-delete-dialog.component';
-import { TbDeviceInstallDialogComponent, DeviceInstallDialogData } from './device-install-dialog/device-install-dialog.component';
+import { TbDeviceInstallDialogComponent, DeviceInstallDialogData, DeviceInstallUpdate } from './device-install-dialog/device-install-dialog.component';
 import { TbIotHubInstalledItemsDialogComponent, IotHubInstalledItemsDialogData } from './iot-hub-installed-items-dialog.component';
 import { IotHubBuiltInService } from './iot-hub-built-in.service';
 import { isBuiltInItem } from './iot-hub-utils';
@@ -27,14 +29,17 @@ import { isBuiltInItem } from './iot-hub-utils';
  */
 export type IotHubBuiltInAction = 'handled' | 'install-requested';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class IotHubActionsService {
 
   constructor(
     private dialog: MatDialog,
     private dialogService: DialogService,
     private translate: TranslateService,
-    private builtInService: IotHubBuiltInService
+    private builtInService: IotHubBuiltInService,
+    private iotHubApiService: IotHubApiService
   ) {}
 
   openItemDetail(item: MpItemVersionView, installedItem?: IotHubInstalledItem, installedItemsCount?: number,
@@ -56,7 +61,7 @@ export class IotHubActionsService {
     }).afterClosed();
   }
 
-  addItem(itemType: ItemType, options?: { itemSubType?: string; entityId?: EntityId }): Observable<IotHubAddItemDialogResult> {
+  addItem(itemType: ItemType, options?: { itemSubType?: string; entityId?: EntityId; entityGroupId?: string; customerId?: string }): Observable<IotHubAddItemDialogResult> {
     return this.dialog.open(TbIotHubAddItemDialogComponent, {
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog-lt-md'],
       disableClose: true,
@@ -64,7 +69,9 @@ export class IotHubActionsService {
       data: {
         itemType,
         itemSubType: options?.itemSubType,
-        entityId: options?.entityId
+        entityId: options?.entityId,
+        entityGroupId: options?.entityGroupId,
+        customerId: options?.customerId
       } as IotHubAddItemDialogData
     }).afterClosed();
   }
@@ -130,13 +137,6 @@ export class IotHubActionsService {
   }
 
   private runInstall(item: MpItemVersionView, skipConfirm = false): Observable<string> {
-    if (item.type === ItemType.ALARM_RULE) {
-      this.dialogService.alert(
-        this.translate.instant('iot-hub.alarm-rule-install-update-required'),
-        this.translate.instant('iot-hub.alarm-rule-install-update-required-text')
-      );
-      return EMPTY;
-    }
     if (item.type === ItemType.DEVICE) {
       return this.openDeviceInstallDialog(item);
     }
@@ -151,6 +151,9 @@ export class IotHubActionsService {
   updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string): Observable<string | boolean> {
     if (!installedItem) {
       return of(false);
+    }
+    if (installedItem.itemType === ItemType.DEVICE) {
+      return this.updateDevice(installedItem, versionId);
     }
     return this.dialog.open<TbIotHubUpdateDialogComponent, IotHubUpdateDialogData, string | boolean>(TbIotHubUpdateDialogComponent, {
       panelClass: ['tb-dialog'],
@@ -170,30 +173,61 @@ export class IotHubActionsService {
     if (!installedItem) {
       return of(false);
     }
-    return this.dialog.open<TbIotHubDeleteDialogComponent, IotHubDeleteDialogData, boolean>(TbIotHubDeleteDialogComponent, {
-      panelClass: ['tb-dialog'],
-      disableClose: true,
-      autoFocus: false,
-      data: { installedItemId: installedItem.id.id, itemName: installedItem.itemName, itemType: installedItem.itemType }
-    }).afterClosed();
+    // A device package keeps some entities: the dialog opens with them already known
+    const keptEntities$: Observable<IotHubInstalledItemKeptEntities | null> = installedItem.itemType === 'DEVICE' ?
+      this.iotHubApiService.getInstalledItemKeptEntities(installedItem.id.id, {ignoreErrors: true}).pipe(catchError(() => of(null))) :
+      of(null);
+    return keptEntities$.pipe(
+      switchMap(keptEntities => this.dialog.open<TbIotHubDeleteDialogComponent, IotHubDeleteDialogData, boolean>(TbIotHubDeleteDialogComponent, {
+        panelClass: ['tb-dialog'],
+        disableClose: true,
+        autoFocus: false,
+        data: { installedItemId: installedItem.id.id, itemName: installedItem.itemName, itemType: installedItem.itemType, keptEntities }
+      }).afterClosed())
+    );
   }
 
   // Reached only for items whose action mode is 'connect', i.e. never for built-in content:
   // that decision is made once, at the public entry points above.
-  installDevice(item: MpItemVersionView): Observable<string> {
-    return this.openDeviceInstallDialog(item);
+  installDevice(item: MpItemVersionView, options?: { entityGroupId?: string; customerId?: string }): Observable<string> {
+    return this.openDeviceInstallDialog(item, {
+      entityGroupId: options?.entityGroupId,
+      customerId: options?.customerId
+    });
   }
 
   reviewDevice(item: MpItemVersionView, deviceDescriptor: DeviceInstalledItemDescriptor): Observable<any> {
     return this.openDeviceInstallDialog(item, {
         reviewMode: true,
         selectedInstallMethod: deviceDescriptor.selectedInstallMethod,
-        installState: deviceDescriptor.installState
+        reviewed: deviceDescriptor
       });
   }
 
+  /**
+   * A device package is updated by the install wizard of the new version: its steps change what
+   * the package created in place, so the device and its history stay. When only texts changed,
+   * the wizard records the new version without opening.
+   */
+  private updateDevice(installedItem: IotHubInstalledItem, versionId: string): Observable<string | boolean> {
+    return this.iotHubApiService.getVersionInfo(versionId).pipe(
+      switchMap(item => this.openDeviceInstallDialog(item, {
+        update: {
+          installedItemId: installedItem.id.id,
+          descriptor: installedItem.descriptor as DeviceInstalledItemDescriptor,
+          fromVersionId: installedItem.itemVersionId,
+          fromVersion: installedItem.version
+        }
+      })),
+      map(result => result === 'installed' ? 'updated' : result),
+      // The request has already shown the error
+      catchError(() => of(false))
+    );
+  }
+
   private openDeviceInstallDialog(item: MpItemVersionView,
-                                  options?: { reviewMode?: boolean; selectedInstallMethod?: string; installState?: any }): Observable<any> {
+                                  options?: { reviewMode?: boolean; selectedInstallMethod?: string; reviewed?: DeviceInstalledItemDescriptor;
+                                  entityGroupId?: string; customerId?: string; update?: DeviceInstallUpdate}): Observable<any> {
     return this.dialog.open<TbDeviceInstallDialogComponent, DeviceInstallDialogData>(TbDeviceInstallDialogComponent, {
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog-lt-md'],
       disableClose: true,

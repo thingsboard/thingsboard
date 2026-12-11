@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.sql.device;
 
 import lombok.extern.slf4j.Slf4j;
@@ -32,17 +33,19 @@ public class DefaultNativeDeviceRepository extends AbstractNativeRepository impl
     @Override
     public PageData<DeviceIdInfo> findDeviceIdInfos(Pageable pageable) {
         String DEVICE_ID_INFO_QUERY = "SELECT tenant_id as tenantId, customer_id as customerId, id as id, device_profile_id as deviceProfileId FROM device ORDER BY created_time ASC LIMIT %s OFFSET %s";
-        return find(COUNT_QUERY, DEVICE_ID_INFO_QUERY, pageable, row -> {
-            UUID id = (UUID) row.get("id");
-            var tenantIdObj = row.get("tenantId");
-            var customerIdObj = row.get("customerId");
-            var deviceProfileIdObj = row.get("deviceProfileId");
-            return new DeviceIdInfo(
-                    tenantIdObj != null ? (UUID) tenantIdObj : TenantId.SYS_TENANT_ID.getId(),
-                    customerIdObj != null ? (UUID) customerIdObj : null,
-                    id,
-                    deviceProfileIdObj != null ? (UUID) deviceProfileIdObj : null);
-        });
+        return find(COUNT_QUERY, DEVICE_ID_INFO_QUERY, pageable, this::mapDeviceIdInfo);
+    }
+
+    private DeviceIdInfo mapDeviceIdInfo(Map<String, Object> row) {
+        UUID id = (UUID) row.get("id");
+        var tenantIdObj = row.get("tenantId");
+        var customerIdObj = row.get("customerId");
+        var deviceProfileIdObj = row.get("deviceProfileId");
+        return new DeviceIdInfo(
+                tenantIdObj != null ? (UUID) tenantIdObj : TenantId.SYS_TENANT_ID.getId(),
+                customerIdObj != null ? (UUID) customerIdObj : null,
+                id,
+                deviceProfileIdObj != null ? (UUID) deviceProfileIdObj : null);
     }
 
     @Override

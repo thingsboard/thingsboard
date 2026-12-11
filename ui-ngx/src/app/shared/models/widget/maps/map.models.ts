@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import {
   DataKey,
   Datasource,
@@ -30,6 +31,12 @@ import { ImagePipe } from '@shared/pipe/image.pipe';
 import { MarkerIconContainer, MarkerShape } from '@shared/models/widget/maps/marker-shape.models';
 import { ColorRange, DateFormatSettings, simpleDateFormat } from '@shared/models/widget-settings.models';
 import _ from 'lodash';
+
+const LEAFLET_SHADOW_PANE_Z_INDEX = 500;
+const LEAFLET_MARKER_PANE_Z_INDEX = 600;
+
+export const markersPaneZIndex = (markersLayerIndex: number): number =>
+  Math.max(LEAFLET_SHADOW_PANE_Z_INDEX + 1, LEAFLET_MARKER_PANE_Z_INDEX - 1 - markersLayerIndex);
 
 export enum MapType {
   geoMap = 'geoMap',
@@ -862,6 +869,7 @@ export interface BaseMapSettings {
   additionalDataSources: AdditionalMapDataSourceSettings[];
   controlsPosition: MapControlsPosition;
   zoomActions: MapZoomAction[];
+  useGestureHandling: boolean;
   scales: MapScale[];
   dragModeButton: boolean;
   fitMapBounds: boolean;
@@ -887,6 +895,7 @@ export const defaultBaseMapSettings: BaseMapSettings = {
   additionalDataSources: [],
   controlsPosition: MapControlsPosition.topleft,
   zoomActions: [MapZoomAction.scroll, MapZoomAction.doubleClick, MapZoomAction.controlButtons],
+  useGestureHandling: false,
   scales: [],
   dragModeButton: false,
   fitMapBounds: true,
@@ -919,6 +928,8 @@ export const defaultMapActionButtonSettings: MapActionButtonSettings = {
 export enum MapProvider {
   openfreemap = 'openfreemap',
   openstreet = 'openstreet',
+  carto = 'carto',
+  esri = 'esri',
   google = 'google',
   here = 'here',
   tencent = 'tencent',
@@ -931,6 +942,8 @@ export const mapProviderTranslationMap = new Map<MapProvider, string>(
   [
     [MapProvider.openfreemap, 'widgets.maps.layer.provider.openfreemap.title'],
     [MapProvider.openstreet, 'widgets.maps.layer.provider.openstreet.title'],
+    [MapProvider.carto, 'widgets.maps.layer.provider.carto.title'],
+    [MapProvider.esri, 'widgets.maps.layer.provider.esri.title'],
     [MapProvider.google, 'widgets.maps.layer.provider.google.title'],
     [MapProvider.here, 'widgets.maps.layer.provider.here.title'],
     [MapProvider.tencent, 'widgets.maps.layer.provider.tencent.title'],
@@ -958,6 +971,7 @@ export interface MapLayerSettings {
   label?: string;
   provider: MapProvider;
   referenceLayer?: ReferenceLayerType;
+  referenceLayerApiKey?: string;
 }
 
 export const mapLayerValid = (layer: MapLayerSettings): boolean => {
@@ -971,6 +985,12 @@ export const mapLayerValid = (layer: MapLayerSettings): boolean => {
     case MapProvider.openstreet:
       const openStreetLayer = layer as OpenStreetMapLayerSettings;
       return !!openStreetLayer.layerType;
+    case MapProvider.carto:
+      const cartoLayer = layer as CartoMapLayerSettings;
+      return !!cartoLayer.layerType;
+    case MapProvider.esri:
+      const esriLayer = layer as EsriMapLayerSettings;
+      return !!esriLayer.layerType;
     case MapProvider.google:
       const googleLayer = layer as GoogleMapLayerSettings;
       return !!googleLayer.layerType;
@@ -1007,6 +1027,12 @@ export const defaultLayerTitle = (layer: MapLayerSettings): string => {
     case MapProvider.openstreet:
       const openStreetLayer = layer as OpenStreetMapLayerSettings;
       return openStreetMapLayerTranslationMap.get(openStreetLayer.layerType);
+    case MapProvider.carto:
+      const cartoLayer = layer as CartoMapLayerSettings;
+      return cartoLayerTranslationMap.get(cartoLayer.layerType);
+    case MapProvider.esri:
+      const esriLayer = layer as EsriMapLayerSettings;
+      return esriLayerTranslationMap.get(esriLayer.layerType);
     case MapProvider.google:
       const googleLayer = layer as GoogleMapLayerSettings;
       return googleMapLayerTranslationMap.get(googleLayer.layerType);
@@ -1023,12 +1049,7 @@ export const defaultLayerTitle = (layer: MapLayerSettings): string => {
 
 export enum OpenStreetLayerType {
   openStreetMapnik = 'OpenStreetMap.Mapnik',
-  openStreetHot = 'OpenStreetMap.HOT',
-  esriWorldStreetMap = 'Esri.WorldStreetMap',
-  esriWorldTopoMap = 'Esri.WorldTopoMap',
-  esriWorldImagery = 'Esri.WorldImagery',
-  cartoDbPositron = 'CartoDB.Positron',
-  cartoDbDarkMatter = 'CartoDB.DarkMatter'
+  openStreetHot = 'OpenStreetMap.HOT'
 }
 
 export const openStreetLayerTypes = Object.values(OpenStreetLayerType) as OpenStreetLayerType[];
@@ -1036,12 +1057,7 @@ export const openStreetLayerTypes = Object.values(OpenStreetLayerType) as OpenSt
 export const openStreetMapLayerTranslationMap = new Map<OpenStreetLayerType, string>(
   [
     [OpenStreetLayerType.openStreetMapnik, 'widgets.maps.layer.provider.openstreet.mapnik'],
-    [OpenStreetLayerType.openStreetHot, 'widgets.maps.layer.provider.openstreet.hot'],
-    [OpenStreetLayerType.esriWorldStreetMap, 'widgets.maps.layer.provider.openstreet.esri-street'],
-    [OpenStreetLayerType.esriWorldTopoMap, 'widgets.maps.layer.provider.openstreet.esri-topo'],
-    [OpenStreetLayerType.esriWorldImagery, 'widgets.maps.layer.provider.openstreet.esri-imagery'],
-    [OpenStreetLayerType.cartoDbPositron, 'widgets.maps.layer.provider.openstreet.cartodb-positron'],
-    [OpenStreetLayerType.cartoDbDarkMatter, 'widgets.maps.layer.provider.openstreet.cartodb-dark-matter']
+    [OpenStreetLayerType.openStreetHot, 'widgets.maps.layer.provider.openstreet.hot']
   ]
 );
 
@@ -1081,6 +1097,60 @@ export const defaultOpenFreeMapLayerSettings: OpenFreeMapLayerSettings = {
   layerType: OpenFreeMapStyleType.bright
 }
 
+export enum CartoLayerType {
+  cartoPositron = 'CartoDB.Positron',
+  cartoDarkMatter = 'CartoDB.DarkMatter'
+}
+
+export const cartoLayerTypes = Object.values(CartoLayerType) as CartoLayerType[];
+
+export const cartoLayerTranslationMap = new Map<CartoLayerType, string>(
+  [
+    [CartoLayerType.cartoPositron, 'widgets.maps.layer.provider.carto.positron'],
+    [CartoLayerType.cartoDarkMatter, 'widgets.maps.layer.provider.carto.dark-matter']
+  ]
+);
+
+export interface CartoMapLayerSettings extends MapLayerSettings {
+  provider: MapProvider.carto;
+  layerType: CartoLayerType;
+  apiKey?: string;
+}
+
+export const defaultCartoMapLayerSettings: CartoMapLayerSettings = {
+  provider: MapProvider.carto,
+  layerType: CartoLayerType.cartoPositron,
+  apiKey: null
+}
+
+export enum EsriLayerType {
+  esriWorldImagery = 'Esri.WorldImagery',
+  esriWorldStreetMap = 'Esri.WorldStreetMap',
+  esriWorldTopoMap = 'Esri.WorldTopoMap'
+}
+
+export const esriLayerTypes = Object.values(EsriLayerType) as EsriLayerType[];
+
+export const esriLayerTranslationMap = new Map<EsriLayerType, string>(
+  [
+    [EsriLayerType.esriWorldImagery, 'widgets.maps.layer.provider.openstreet.esri-imagery'],
+    [EsriLayerType.esriWorldStreetMap, 'widgets.maps.layer.provider.openstreet.esri-street'],
+    [EsriLayerType.esriWorldTopoMap, 'widgets.maps.layer.provider.openstreet.esri-topo']
+  ]
+);
+
+export interface EsriMapLayerSettings extends MapLayerSettings {
+  provider: MapProvider.esri;
+  layerType: EsriLayerType;
+  apiKey?: string;
+}
+
+export const defaultEsriMapLayerSettings: EsriMapLayerSettings = {
+  provider: MapProvider.esri,
+  layerType: EsriLayerType.esriWorldImagery,
+  apiKey: null
+};
+
 export enum GoogleLayerType {
   roadmap = 'roadmap',
   satellite = 'satellite',
@@ -1108,7 +1178,7 @@ export interface GoogleMapLayerSettings extends MapLayerSettings {
 export const defaultGoogleMapLayerSettings: GoogleMapLayerSettings = {
   provider: MapProvider.google,
   layerType: GoogleLayerType.roadmap,
-  apiKey: 'AIzaSyDoEx2kaGz3PxwbI9T7ccTSg5xjdw8Nw8Q'
+  apiKey: null
 };
 
 export enum HereLayerType {
@@ -1138,8 +1208,18 @@ export interface HereMapLayerSettings extends MapLayerSettings {
 export const defaultHereMapLayerSettings: HereMapLayerSettings = {
   provider: MapProvider.here,
   layerType: HereLayerType.hereNormalDay,
-  apiKey: 'kVXykxAfZ6LS4EbCTO02soFVfjA7HoBzNVVH9u7nzoE'
+  apiKey: null
 }
+
+const hereV3Variants: {[v2Variant: string]: string} = {
+  normalDay: 'exploreDay',
+  normalNight: 'exploreNight',
+  hybridDay: 'exploreSatelliteDay',
+  terrainDay: 'topoDay'
+};
+
+export const hereV3Provider = (layerType: string): string =>
+  `HERE.${hereV3Variants[layerType?.split('.')[1]] || hereV3Variants.normalDay}`;
 
 export enum TencentLayerType {
   tencentNormal = 'Tencent.Normal',
@@ -1179,12 +1259,49 @@ export const defaultCustomMapLayerSettings: CustomMapLayerSettings = {
   tileUrl: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 }
 
+export const mapProviderHasApiKey = (provider: MapProvider): boolean =>
+  [MapProvider.carto, MapProvider.esri, MapProvider.google, MapProvider.here].includes(provider);
+
+// An Esri layer uses its own ArcGIS API key for the reference layer too
+export const mapLayerHasReferenceLayerApiKey = (provider: MapProvider, referenceLayer: ReferenceLayerType): boolean =>
+  !!referenceLayer && provider !== MapProvider.esri;
+
+// The API key is optional; without it these providers may limit the layer or its use
+export const mapProviderApiKeyMissingWarningMap = new Map<MapProvider, string>(
+  [
+    [MapProvider.esri, 'widgets.maps.layer.credentials.arcgis-api-key-missing'],
+    [MapProvider.google, 'widgets.maps.layer.credentials.api-key-missing'],
+    [MapProvider.here, 'widgets.maps.layer.credentials.api-key-missing']
+  ]
+);
+
+const legacyOpenStreetCartoLayerTypes = new Set<string>(cartoLayerTypes);
+const legacyOpenStreetEsriLayerTypes = new Set<string>(esriLayerTypes);
+
+// CARTO and Esri layers used to be stored under the OpenStreetMap provider, keep reading them as CARTO and Esri layers
+export const normalizeMapLayerSettings = (layer: MapLayerSettings): MapLayerSettings => {
+  if (layer?.provider === MapProvider.openstreet) {
+    const layerType = (layer as OpenStreetMapLayerSettings).layerType;
+    if (legacyOpenStreetCartoLayerTypes.has(layerType)) {
+      return {...layer, provider: MapProvider.carto};
+    }
+    if (legacyOpenStreetEsriLayerTypes.has(layerType)) {
+      return {...layer, provider: MapProvider.esri};
+    }
+  }
+  return layer;
+};
+
 export const defaultMapLayerSettings = (provider: MapProvider): MapLayerSettings => {
   switch (provider) {
     case MapProvider.openfreemap:
       return defaultOpenFreeMapLayerSettings;
     case MapProvider.openstreet:
       return defaultOpenStreetMapLayerSettings;
+    case MapProvider.carto:
+      return defaultCartoMapLayerSettings;
+    case MapProvider.esri:
+      return defaultEsriMapLayerSettings;
     case MapProvider.google:
       return defaultGoogleMapLayerSettings;
     case MapProvider.here:
@@ -1201,18 +1318,7 @@ export const defaultMapLayers: MapLayerSettings[] = [
     label: '{i18n:widgets.maps.layer.roadmap}',
     provider: MapProvider.openfreemap,
     layerType: OpenFreeMapStyleType.bright,
-  } as OpenFreeMapLayerSettings,
-  {
-    label: '{i18n:widgets.maps.layer.satellite}',
-    provider: MapProvider.openstreet,
-    layerType: OpenStreetLayerType.esriWorldImagery,
-  } as OpenStreetMapLayerSettings,
-  {
-    label: '{i18n:widgets.maps.layer.hybrid}',
-    provider: MapProvider.openstreet,
-    layerType: OpenStreetLayerType.esriWorldImagery,
-    referenceLayer: ReferenceLayerType.openstreetmap_hybrid
-  } as OpenStreetMapLayerSettings
+  } as OpenFreeMapLayerSettings
 ];
 
 export interface GeoMapSettings extends BaseMapSettings {
@@ -1475,7 +1581,7 @@ const imageLoader = (imageUrl: string): Observable<HTMLImageElement> => new Obse
   image.src = imageUrl;
 });
 
-const loadImageSize = (imageUrl: string): Observable<[number, number]> =>
+export const loadImageSize = (imageUrl: string): Observable<[number, number]> =>
   imageLoader(imageUrl).pipe(map(image => [image.width, image.height]));
 
 export interface ImageWithAspect {

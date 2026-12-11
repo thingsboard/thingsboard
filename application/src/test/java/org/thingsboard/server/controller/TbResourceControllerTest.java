@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -17,10 +18,11 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockPart;
 import org.springframework.test.web.servlet.ResultActions;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Dashboard;
-import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.EntityInfo;
 import org.thingsboard.server.common.data.EntityType;
+import org.thingsboard.server.common.data.ResourceSubType;
 import org.thingsboard.server.common.data.ResourceType;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.TbResource;
@@ -28,16 +30,21 @@ import org.thingsboard.server.common.data.TbResourceInfo;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.audit.ActionType;
+import org.thingsboard.server.common.data.group.EntityGroup;
+import org.thingsboard.server.common.data.group.EntityGroupInfo;
 import org.thingsboard.server.common.data.id.TbResourceId;
+import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.lwm2m.LwM2mObject;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.page.SortOrder;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.widget.WidgetType;
 import org.thingsboard.server.common.data.widget.WidgetTypeDetails;
-import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.dao.service.DaoSqlTest;
+import org.thingsboard.server.exception.DataValidationException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -158,13 +165,13 @@ public class TbResourceControllerTest extends AbstractControllerTest {
 
         doPost("/api/resource", savedResource)
                 .andExpect(status().isForbidden())
-                .andExpect(statusReason(containsString(msgErrorPermission)));
+                .andExpect(statusReason(containsString(msgErrorPermissionWrite + "TB_RESOURCE" + " '" + resource.getTitle() + "'!")));
 
         testNotifyEntityNever(savedResource.getId(), savedResource);
 
         doDelete("/api/resource/" + savedResource.getId().getId().toString())
                 .andExpect(status().isForbidden())
-                .andExpect(statusReason(containsString(msgErrorPermission)));
+                .andExpect(statusReason(containsString(msgErrorPermissionDelete + "TB_RESOURCE" + " '" + resource.getTitle() + "'!")));
 
         testNotifyEntityNever(savedResource.getId(), savedResource);
 
@@ -540,6 +547,54 @@ public class TbResourceControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testFindTenantTbResourcesByMultipleTypes() throws Exception {
+        TbResourceInfo jksA = saveResource("Multi type A", ResourceType.JKS, "a" + DEFAULT_FILE_NAME);
+        TbResourceInfo jsModuleB = saveResource("Multi type B", ResourceType.JS_MODULE, "b" + JS_TEST_FILE_NAME);
+        TbResourceInfo jksC = saveResource("Multi type C", ResourceType.JKS, "c" + DEFAULT_FILE_NAME);
+        saveResource("Multi type D", ResourceType.PKCS_12, "d" + DEFAULT_FILE_NAME_2);
+
+        String url = "/api/resource?resourceType=" + ResourceType.JKS + "," + ResourceType.JS_MODULE + "&";
+        PageLink pageLink = new PageLink(2, 0, "Multi type", new SortOrder("title", SortOrder.Direction.ASC));
+
+        PageData<TbResourceInfo> firstPage = doGetTypedWithPageLink(url, new TypeReference<>() {
+        }, pageLink);
+
+        Assert.assertEquals(3, firstPage.getTotalElements());
+        Assert.assertTrue(firstPage.hasNext());
+        assertThat(firstPage.getData()).containsExactly(jksA, jsModuleB);
+
+        PageData<TbResourceInfo> secondPage = doGetTypedWithPageLink(url, new TypeReference<>() {
+        }, pageLink.nextPageLink());
+
+        Assert.assertFalse(secondPage.hasNext());
+        assertThat(secondPage.getData()).containsExactly(jksC);
+    }
+
+    @Test
+    public void testFindTenantTbResourcesWithoutTypeExcludesJsModules() throws Exception {
+        TbResourceInfo jks = saveResource("No type A", ResourceType.JKS, "a" + DEFAULT_FILE_NAME);
+        TbResourceInfo pkcs12 = saveResource("No type B", ResourceType.PKCS_12, "b" + DEFAULT_FILE_NAME_2);
+        saveResource("No type C", ResourceType.JS_MODULE, "c" + JS_TEST_FILE_NAME);
+
+        PageData<TbResourceInfo> pageData = doGetTypedWithPageLink("/api/resource?", new TypeReference<>() {
+        }, new PageLink(10, 0, "No type", new SortOrder("title", SortOrder.Direction.ASC)));
+
+        assertThat(pageData.getData()).containsExactly(jks, pkcs12);
+    }
+
+    @Test
+    public void testFindTenantTbResourcesByUnknownTypeReturnsBadRequest() throws Exception {
+        doGet("/api/resource?resourceType=UNKNOWN_TYPE&pageSize=10&page=0")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testFindTenantTbResourcesByBlankTypeReturnsBadRequest() throws Exception {
+        doGet("/api/resource?resourceType=JKS,&pageSize=10&page=0")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     public void testFindSystemTbResources() throws Exception {
         loginSysAdmin();
 
@@ -776,15 +831,12 @@ public class TbResourceControllerTest extends AbstractControllerTest {
 
         TbResourceInfo savedResource = save(resource);
 
-        //download as public customer
-        Device device = new Device();
-        device.setName("Test Public Device");
-        device.setLabel("Label");
-        device.setCustomerId(customerId);
-        device = doPost("/api/device", device, Device.class);
-        device = doPost("/api/customer/public/device/" + device.getUuidId(), Device.class);
-
-        String publicId = device.getCustomerId().toString();
+        EntityGroupInfo deviceGroup = createSharedPublicEntityGroup(
+                "Device Test Entity Group",
+                EntityType.DEVICE,
+                customerId
+        );
+        String publicId = deviceGroup.getAdditionalInfo().get("publicCustomerId").asText();
 
         Mockito.reset(tbClusterService, auditLogService);
         resetTokens();
@@ -877,6 +929,160 @@ public class TbResourceControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testUpdateResourceInfoKeepsStoredTenant() throws Exception {
+        TbResourceInfo savedResource = saveJsModule();
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setTenantId(null);
+        resourceInfo.setTitle("Updated title");
+        Mockito.reset(tbClusterService, auditLogService);
+        TbResourceInfo updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(updatedResource.getTenantId()).isEqualTo(savedTenant.getId());
+        assertThat(updatedResource.getTitle()).isEqualTo("Updated title");
+        testNotifyEntityAllOneTimeLogEntityActionEntityEqClass(updatedResource, updatedResource.getId(), updatedResource.getId(),
+                savedTenant.getId(), tenantAdmin.getCustomerId(), tenantAdmin.getId(), tenantAdmin.getEmail(),
+                ActionType.UPDATED, ActionType.UPDATED);
+        resourceInfo = findResourceInfo(savedResource.getId());
+        assertThat(resourceInfo.getTenantId()).isEqualTo(savedTenant.getId());
+        assertThat(resourceInfo.getTitle()).isEqualTo("Updated title");
+
+        resourceInfo.setTenantId(TenantId.SYS_TENANT_ID);
+        doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(findResourceInfo(savedResource.getId()).getTenantId()).isEqualTo(savedTenant.getId());
+
+        loginDifferentTenant();
+        login(tenantAdmin.getEmail(), "testPassword1");
+        resourceInfo.setTenantId(savedDifferentTenant.getId());
+        doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(findResourceInfo(savedResource.getId()).getTenantId()).isEqualTo(savedTenant.getId());
+
+        deleteDifferentTenant();
+    }
+
+    @Test
+    public void testUpdateResourceInfoKeepsStoredKeyAndEtag() throws Exception {
+        TbResourceInfo savedResource = saveJsModule();
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setTitle("Updated title");
+        resourceInfo.setResourceKey("other-key");
+        resourceInfo.setEtag("0");
+        resourceInfo.setCreatedTime(1);
+        TbResourceInfo updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(updatedResource.getTitle()).isEqualTo("Updated title");
+        assertThat(updatedResource.getResourceKey()).isEqualTo(savedResource.getResourceKey());
+        assertThat(updatedResource.getEtag()).isEqualTo(savedResource.getEtag());
+        assertThat(updatedResource.getCreatedTime()).isEqualTo(savedResource.getCreatedTime());
+
+        resourceInfo = findResourceInfo(savedResource.getId());
+        assertThat(resourceInfo.getResourceKey()).isEqualTo(savedResource.getResourceKey());
+        assertThat(resourceInfo.getEtag()).isEqualTo(savedResource.getEtag());
+    }
+
+    @Test
+    public void testUpdateResourceInfoRefusesTypeChange() throws Exception {
+        TbResourceInfo savedResource = saveJsModule();
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setResourceType(ResourceType.GENERAL);
+        doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("can't be changed")));
+
+        resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setResourceSubType(ResourceSubType.MODULE);
+        doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("can't be changed")));
+
+        resourceInfo = findResourceInfo(savedResource.getId());
+        assertThat(resourceInfo.getResourceType()).isEqualTo(ResourceType.JS_MODULE);
+        assertThat(resourceInfo.getResourceSubType()).isEqualTo(ResourceSubType.EXTENSION);
+
+        resourceInfo.setTitle("Updated title");
+        ObjectNode request = (ObjectNode) JacksonUtil.valueToTree(resourceInfo);
+        request.putNull("resourceType");
+        request.putNull("resourceSubType");
+        TbResourceInfo updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", request, TbResourceInfo.class);
+        assertThat(updatedResource.getTitle()).isEqualTo("Updated title");
+        resourceInfo = findResourceInfo(savedResource.getId());
+        assertThat(resourceInfo.getResourceType()).isEqualTo(ResourceType.JS_MODULE);
+        assertThat(resourceInfo.getResourceSubType()).isEqualTo(ResourceSubType.EXTENSION);
+    }
+
+    @Test
+    public void testSaveResourceWithIdKeepsStoredTypeKeyAndEtag() throws Exception {
+        TbResourceInfo savedResource = saveJsModule();
+
+        TbResource resource = new TbResource(findResourceInfo(savedResource.getId()));
+        resource.setResourceType(ResourceType.GENERAL);
+        doPost("/api/resource", resource)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("can't be changed")));
+
+        resource.setResourceType(ResourceType.JS_MODULE);
+        resource.setTitle("Updated title");
+        resource.setResourceKey("other-key");
+        resource.setEtag("0");
+        TbResourceInfo updatedResource = doPost("/api/resource", resource, TbResourceInfo.class);
+        assertThat(updatedResource.getTitle()).isEqualTo("Updated title");
+        assertThat(updatedResource.getResourceKey()).isEqualTo(savedResource.getResourceKey());
+        assertThat(updatedResource.getEtag()).isEqualTo(savedResource.getEtag());
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        assertThat(resourceInfo.getResourceType()).isEqualTo(ResourceType.JS_MODULE);
+        assertThat(resourceInfo.getResourceKey()).isEqualTo(savedResource.getResourceKey());
+        assertThat(resourceInfo.getEtag()).isEqualTo(savedResource.getEtag());
+    }
+
+    @Test
+    public void testSysAdminUpdateResourceInfoKeepsSystemTenant() throws Exception {
+        loginSysAdmin();
+        TbResourceInfo savedResource = saveJsModule();
+        assertThat(savedResource.getTenantId()).isEqualTo(TenantId.SYS_TENANT_ID);
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setTenantId(savedTenant.getId());
+        TbResourceInfo updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(updatedResource.getTenantId()).isEqualTo(TenantId.SYS_TENANT_ID);
+        assertThat(findResourceInfo(savedResource.getId()).getTenantId()).isEqualTo(TenantId.SYS_TENANT_ID);
+
+        doDelete("/api/resource/" + savedResource.getUuidId()).andExpect(status().isOk());
+    }
+
+    @Test
+    public void testUpdateResourceInfoKeepsStoredCustomer() throws Exception {
+        Customer storedCustomer = saveCustomer("Stored resource customer");
+        Customer otherCustomer = saveCustomer("Other resource customer");
+
+        TbResource resource = new TbResource();
+        resource.setResourceType(ResourceType.JS_MODULE);
+        resource.setResourceSubType(ResourceSubType.EXTENSION);
+        resource.setTitle("Js resource");
+        resource.setFileName(JS_TEST_FILE_NAME);
+        resource.setEncodedData(TEST_DATA);
+        resource.setCustomerId(storedCustomer.getId());
+        TbResourceInfo savedResource = doPost("/api/resource", resource, TbResourceInfo.class);
+        assertThat(savedResource.getCustomerId()).isEqualTo(storedCustomer.getId());
+
+        TbResourceInfo resourceInfo = findResourceInfo(savedResource.getId());
+        resourceInfo.setCustomerId(otherCustomer.getId());
+        TbResourceInfo updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(updatedResource.getCustomerId()).isEqualTo(storedCustomer.getId());
+
+        resourceInfo.setCustomerId(null);
+        updatedResource = doPut("/api/resource/" + savedResource.getUuidId() + "/info", resourceInfo, TbResourceInfo.class);
+        assertThat(updatedResource.getCustomerId()).isEqualTo(storedCustomer.getId());
+        assertThat(findResourceInfo(savedResource.getId()).getCustomerId()).isEqualTo(storedCustomer.getId());
+    }
+
+    private Customer saveCustomer(String title) throws Exception {
+        Customer customer = new Customer();
+        customer.setTitle(title);
+        return doPost("/api/customer", customer, Customer.class);
+    }
+
+    @Test
     public void testGetLwm2mListObjectsPage() throws Exception {
         loginTenantAdmin();
 
@@ -906,6 +1112,120 @@ public class TbResourceControllerTest extends AbstractControllerTest {
         removeLoadResources(resources);
     }
 
+    @Test
+    public void testFindAllResource_customerUserWithoutPermission() throws Exception {
+        String apiResources = loginTenantAdminAndCreateResources();
+
+        loginNewCustomerUserWithoutPermissions();
+
+        returnResourcesWithoutPermissionForbidden(apiResources,
+                "You don't have permission to perform this operation!");
+    }
+
+    @Test
+    public void testFindJsModules_customerUser() throws Exception {
+        loginSysAdmin();
+        TbResourceInfo systemJsModule = saveResource("System js module", ResourceType.JS_MODULE, "system_" + JS_TEST_FILE_NAME);
+
+        loginTenantAdmin();
+        TbResourceInfo tenantJsModule = saveResource("Tenant js module", ResourceType.JS_MODULE, JS_TEST_FILE_NAME);
+        saveResource("Jks resource", ResourceType.JKS, DEFAULT_FILE_NAME);
+
+        loginNewCustomerUserWithoutPermissions();
+        PageData<TbResourceInfo> pageData = doGetTypedWithPageLink("/api/resource?resourceType=JS_MODULE&",
+                new TypeReference<>() {
+                }, new PageLink(100));
+        Assert.assertTrue(pageData.getData().contains(tenantJsModule));
+        Assert.assertTrue(pageData.getData().contains(systemJsModule));
+
+        String msg = "You don't have permission to perform this operation!";
+        doGet("/api/resource?resourceType=JKS&pageSize=10&page=0")
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString(msg)));
+        doGet("/api/resource?resourceType=JS_MODULE,JKS&pageSize=10&page=0")
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString(msg)));
+        doGet("/api/resource?resourceType=IMAGE&pageSize=10&page=0")
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString(msg)));
+        doGet("/api/resource?pageSize=10&page=0")
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString(msg)));
+
+        loginDifferentTenant();
+        loginDifferentTenantCustomer();
+        pageData = doGetTypedWithPageLink("/api/resource?resourceType=JS_MODULE&",
+                new TypeReference<>() {
+                }, new PageLink(100));
+        Assert.assertFalse(pageData.getData().contains(tenantJsModule));
+        Assert.assertTrue(pageData.getData().contains(systemJsModule));
+
+        loginTenantAdmin();
+        EntityGroupInfo deviceGroup = createSharedPublicEntityGroup("Public device group", EntityType.DEVICE, customerId);
+        String publicId = deviceGroup.getAdditionalInfo().get("publicCustomerId").asText();
+        resetTokens();
+        JsonNode tokens = doPost("/api/auth/login/public", JacksonUtil.toJsonNode("{\"publicId\": \"" + publicId + "\"}"), JsonNode.class);
+        this.token = tokens.get("token").asText();
+        doGet("/api/resource?resourceType=JS_MODULE&pageSize=10&page=0")
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString("You don't have permission to perform 'READ' operation with 'TB_RESOURCE' resource!")));
+
+        loginSysAdmin();
+        doDelete("/api/resource/" + systemJsModule.getId().getId().toString())
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testGetResourceInfo_customerUser() throws Exception {
+        loginTenantAdmin();
+        TbResourceInfo jsModule = saveResource("Tenant js module", ResourceType.JS_MODULE, JS_TEST_FILE_NAME);
+        TbResourceInfo jks = saveResource("Jks resource", ResourceType.JKS, DEFAULT_FILE_NAME);
+
+        loginCustomerUser();
+        TbResourceInfo foundJsModule = doGet("/api/resource/js_module/tenant/" + jsModule.getResourceKey() + "/info", TbResourceInfo.class);
+        Assert.assertEquals(jsModule, foundJsModule);
+        doGet("/api/resource/jks/tenant/" + jks.getResourceKey() + "/info")
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testFindAllResource_tenantUserWithoutPermission() throws Exception {
+        String apiResources = loginTenantAdminAndCreateResources();
+        String msgError = "You don't have permission to perform 'READ' operation with 'TB_RESOURCE' resource!";
+
+        loginNewTenantUserWithoutPermissions();
+
+        returnResourcesWithoutPermissionForbidden(apiResources, msgError);
+
+        apiResources = "/api/resource/tenant?";
+        returnResourcesWithoutPermissionForbidden(apiResources, msgError);
+    }
+
+    private TbResourceInfo saveResource(String title, ResourceType resourceType, String fileName) throws Exception {
+        TbResource resource = new TbResource();
+        resource.setTitle(title);
+        resource.setResourceType(resourceType);
+        resource.setFileName(fileName);
+        resource.setEncodedData(TEST_DATA);
+        return new TbResourceInfo(save(resource));
+    }
+
+    @Test
+    public void testUploadResourceWithEncodedQuotesInFileName() throws Exception {
+        TbResource resource = new TbResource();
+        resource.setResourceType(ResourceType.JS_MODULE);
+        resource.setFileName("%22Baker Street%22, 221B.js");
+        resource.setData("export const value = 1;".getBytes(StandardCharsets.UTF_8));
+
+        TbResourceInfo savedResource = save(resource);
+
+        assertThat(savedResource.getFileName()).isEqualTo("\"Baker Street\", 221B.js");
+        assertThat(savedResource.getTitle()).isEqualTo("\"Baker Street\", 221B.js");
+        assertThat(savedResource.getResourceKey()).isEqualTo("\"Baker Street\", 221B.js");
+
+        doGet("/api/resource/js_module/tenant/{key}/info", savedResource.getResourceKey()).andExpect(status().isOk());
+    }
+
     private TbResourceInfo save(TbResource tbResource) throws Exception {
         byte[] data = tbResource.getData() != null ? tbResource.getData() : tbResource.getEncodedData() != null ? Base64.getDecoder().decode(tbResource.getEncodedData()) : null;
         List<MockPart> parts = new ArrayList<>();
@@ -921,6 +1241,16 @@ public class TbResourceControllerTest extends AbstractControllerTest {
         }
 
         return uploadResource(HttpMethod.POST, "/api/resource/upload", tbResource.getFileName(), tbResource.getResourceType().getMediaType(), data, parts);
+    }
+
+    private TbResourceInfo saveJsModule() throws Exception {
+        TbResource resource = new TbResource();
+        resource.setResourceType(ResourceType.JS_MODULE);
+        resource.setResourceSubType(ResourceSubType.EXTENSION);
+        resource.setTitle("Js resource");
+        resource.setFileName(JS_TEST_FILE_NAME);
+        resource.setEncodedData(TEST_DATA);
+        return save(resource);
     }
 
     private TbResourceInfo findResourceInfo(TbResourceId id) throws Exception {
@@ -962,6 +1292,105 @@ public class TbResourceControllerTest extends AbstractControllerTest {
             doDelete("/api/resource/" + resource.getId().getId().toString())
                     .andExpect(status().isOk());
         }
+    }
+
+    private String loginTenantAdminAndCreateResources() throws Exception {
+        String apiResources = "/api/resource?";
+        loginTenantAdmin();
+        createResources(apiResources);
+        return apiResources;
+    }
+
+    private void returnResourcesWithoutPermissionForbidden(String apiResources, String msg) throws Exception {
+        PageLink pageLink = new PageLink(24);
+        Object[] vars = {pageLink.getPageSize(), pageLink.getPage()};
+        String urlTemplate = apiResources + "pageSize={pageSize}&page={page}";
+        doGet(urlTemplate, vars)
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(containsString(msg)));
+
+    }
+
+    private void loginNewCustomerUserWithoutPermissions() throws Exception {
+        EntityGroupInfo savedUserGroupInfo = createUserGroupWithoutRole();
+        String pwd = "customerUserWithoutRole";
+        User savedCustomerUser = createCustomerUser(savedUserGroupInfo, "customerUserWithoutRole@thingsboard.org", pwd);
+        Assert.assertNotNull(savedCustomerUser);
+        loginUser(savedCustomerUser.getName(), pwd);
+    }
+
+    private void loginNewTenantUserWithoutPermissions() throws Exception {
+        EntityGroupInfo savedUserGroupInfo = createUserGroupWithoutRole();
+        String pwd = "tenantUserWithoutRole";
+        User savedTenantUser = createTenantUser(savedUserGroupInfo, "tenantUserWithoutRole@thingsboard.org", pwd);
+        Assert.assertNotNull(savedTenantUser);
+        loginUser(savedTenantUser.getName(), pwd);
+    }
+
+    private EntityGroupInfo createUserGroupWithoutRole() throws Exception {
+        EntityGroup customerUserGroup = new EntityGroup();
+        customerUserGroup.setType(EntityType.USER);
+        customerUserGroup.setName("Customer User Group");
+        EntityGroup userGroup = doPost("/api/entityGroup", customerUserGroup, EntityGroup.class);
+        Assert.assertNotNull(userGroup);
+        EntityGroupInfo savedUserGroupInfo =
+                doPostWithResponse("/api/entityGroup", userGroup, EntityGroupInfo.class);
+        Assert.assertNotNull(savedUserGroupInfo);
+        return savedUserGroupInfo;
+    }
+
+    private User createCustomerUser(EntityGroupInfo savedUserGroupInfo, String email, String pwd) throws Exception {
+        Customer customer = new Customer();
+        customer.setOwnerId(tenantAdminUserId);
+        customer.setTenantId(tenantId);
+        customer.setParentCustomerId(null);
+        customer.setTitle("Customer without Role");
+        Customer savedCustomer = doPost("/api/customer", customer, Customer.class);
+        Assert.assertNotNull(savedCustomer);
+
+        User user = new User();
+        user.setAuthority(Authority.CUSTOMER_USER);
+        user.setTenantId(tenantId);
+        user.setCustomerId(savedCustomer.getId());
+        user.setEmail(email);
+        return createUser(user, pwd, savedUserGroupInfo.getId());
+    }
+
+    private User createTenantUser(EntityGroupInfo savedUserGroupInfo, String email, String pwd) throws Exception {
+        User user = new User();
+        user.setAuthority(Authority.TENANT_ADMIN);
+        user.setTenantId(tenantId);
+        user.setEmail(email);
+        return createUser(user, pwd, savedUserGroupInfo.getId());
+    }
+
+    private void createResources(String apiResources) throws Exception {
+        List<TbResourceInfo> resources = new ArrayList<>();
+        int cntEntity = 10;
+        for (int i = 0; i < cntEntity; i++) {
+            TbResource resource = new TbResource();
+            resource.setTitle("Resource" + i);
+            resource.setResourceType(ResourceType.JKS);
+            resource.setFileName(i + DEFAULT_FILE_NAME);
+            resource.setEncodedData(TEST_DATA);
+            resources.add(new TbResourceInfo(save(resource)));
+        }
+        List<TbResourceInfo> loadedResources = new ArrayList<>();
+        PageLink pageLink = new PageLink(24);
+        PageData<TbResourceInfo> pageData;
+        do {
+            pageData = doGetTypedWithPageLink(apiResources,
+                    new TypeReference<>() {
+                    }, pageLink);
+            loadedResources.addAll(pageData.getData());
+            if (pageData.hasNext()) {
+                pageLink = pageLink.nextPageLink();
+            }
+        } while (pageData.hasNext());
+
+        resources.sort(idComparator);
+        loadedResources.sort(idComparator);
+        Assert.assertEquals(resources, loadedResources);
     }
 
 }

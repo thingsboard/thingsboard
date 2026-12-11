@@ -1,26 +1,38 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, OnInit } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { AbstractControl, UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { HasConfirmForm } from '@core/guards/confirm-on-exit.guard';
 import { TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
 import { deepClone, isDefinedAndNotNull } from '@core/utils';
 import {
+  isNotificationTypeReceivable,
   NotificationDeliveryMethod,
   NotificationDeliveryMethodInfoMap,
+  NotificationType,
+  NotificationUserSetting,
   NotificationUserSettings
 } from '@shared/models/notification.models';
 import { NotificationService } from '@core/http/notification.service';
 import { DialogService } from '@core/services/dialog.service';
+import { Operation, Resource } from '@shared/models/security.models';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { switchMap } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getCurrentAuthState } from '@core/auth/auth.selectors';
+
+type NotificationSettingRow = NotificationUserSetting & { name: string };
 
 @Component({
     selector: 'tb-notification-settings',
     templateUrl: './notification-settings.component.html',
-    styleUrls: ['./notification-settings.component.scss'],
+    styleUrls: ['./../../admin/settings-card.scss', './notification-settings.component.scss'],
     standalone: false
 })
 export class NotificationSettingsComponent extends PageComponent implements OnInit, HasConfirmForm {
@@ -30,18 +42,29 @@ export class NotificationSettingsComponent extends PageComponent implements OnIn
   notificationDeliveryMethods: NotificationDeliveryMethod[];
   notificationDeliveryMethodInfoMap = NotificationDeliveryMethodInfoMap;
 
+  readonly = !this.userPermissionsService.hasGenericPermission(Resource.PROFILE, Operation.WRITE);
+
   private deliveryMethods = new Set([
     NotificationDeliveryMethod.SLACK,
     NotificationDeliveryMethod.MICROSOFT_TEAMS
   ]);
+
+  private userPrefs: {[key: string]: NotificationUserSetting} = {};
 
   constructor(protected store: Store<AppState>,
               private route: ActivatedRoute,
               private translate: TranslateService,
               private dialogService: DialogService,
               private notificationService: NotificationService,
-              private fb: UntypedFormBuilder,) {
+              private fb: UntypedFormBuilder,
+              private userPermissionsService: UserPermissionsService,
+              private aiAssistantPanelService: AiAssistantPanelService,
+              ) {
     super(store);
+    this.aiAssistantPanelService.customizationReload$('ACCOUNT_NOTIFICATIONS', () => !this.notificationSettings?.dirty && !!this.notificationDeliveryMethods).pipe(
+      switchMap(() => this.notificationService.getNotificationUserSettings({ignoreLoading: true})),
+      takeUntilDestroyed()
+    ).subscribe(settings => this.patchNotificationSettings(settings));
     this.notificationService.getAvailableDeliveryMethods({ignoreLoading: true}).subscribe(
       allowMethods => {
         this.notificationDeliveryMethods = allowMethods.filter(value => !this.deliveryMethods.has(value));
@@ -57,34 +80,49 @@ export class NotificationSettingsComponent extends PageComponent implements OnIn
     this.notificationSettings = this.fb.group({
       prefs: this.fb.array([])
     });
+    if (this.readonly) {
+      this.notificationSettings.disable();
+    }
   }
 
   private patchNotificationSettings(settings: NotificationUserSettings) {
-    const notificationSettingsControls: Array<AbstractControl> = [];
-    if (settings.prefs) {
-      this.prepareNotificationSettings(settings.prefs).forEach(setting =>
-        notificationSettingsControls.push(this.fb.control(setting, [Validators.required]))
-      );
-    }
-    this.notificationSettings.setControl('prefs', this.fb.array(notificationSettingsControls), {emitEvent: false});
+    this.userPrefs = settings.prefs ?? {};
+    this.setPrefsValue(this.prepareNotificationSettings(this.userPrefs));
   }
 
-  private prepareNotificationSettings(prefs: any) {
-    return Object.entries(prefs).map((value: any) => {
-      value[1].name = value[0];
-      if (!value[1].enabled && Object.values(value[1].enabledDeliveryMethods).some(deliveryMethod => deliveryMethod === true)) {
-        const enabledDeliveryMethod = deepClone(value[1].enabledDeliveryMethods);
-        Object.keys(enabledDeliveryMethod).forEach(key => {
-          enabledDeliveryMethod[key] = false;
-        });
-        value[1].enabledDeliveryMethods = enabledDeliveryMethod;
-      }
-      value[1].enabledDeliveryMethods = Object.assign(
-        this.notificationDeliveryMethods.reduce((a, v) => ({ ...a, [v]: true}), {}),
-        value[1].enabledDeliveryMethods
-      );
-      return value[1];
-    });
+  private setPrefsValue(prefs: NotificationSettingRow[]) {
+    const prefsArray = this.notificationSettingsFormArray;
+    const sameRows = prefsArray.length === prefs.length &&
+      prefs.every((pref, index) => prefsArray.at(index).value?.name === pref.name);
+    if (sameRows) {
+      prefsArray.patchValue(prefs, {emitEvent: false});
+    } else {
+      this.notificationSettings.setControl('prefs', this.fb.array(
+        prefs.map(pref => this.fb.control({value: pref, disabled: this.readonly}, [Validators.required]))
+      ), {emitEvent: false});
+    }
+  }
+
+  private prepareNotificationSettings(prefs: {[key: string]: NotificationUserSetting}): NotificationSettingRow[] {
+    const authState = getCurrentAuthState(this.store);
+    return Object.entries(deepClone(prefs))
+      .filter(([type]) =>
+        isNotificationTypeReceivable(type as NotificationType, authState.authUser.authority, authState.edgesSupportEnabled))
+      .map((value: any) => {
+        value[1].name = value[0];
+        if (!value[1].enabled && Object.values(value[1].enabledDeliveryMethods).some(deliveryMethod => deliveryMethod === true)) {
+          const enabledDeliveryMethod = deepClone(value[1].enabledDeliveryMethods);
+          Object.keys(enabledDeliveryMethod).forEach(key => {
+            enabledDeliveryMethod[key] = false;
+          });
+          value[1].enabledDeliveryMethods = enabledDeliveryMethod;
+        }
+        value[1].enabledDeliveryMethods = Object.assign(
+          this.notificationDeliveryMethods.reduce((a, v) => ({ ...a, [v]: true}), {}),
+          value[1].enabledDeliveryMethods
+        );
+        return value[1];
+      });
   }
 
   resetSettings() {
@@ -97,18 +135,11 @@ export class NotificationSettingsComponent extends PageComponent implements OnIn
     ).subscribe(
       result => {
         if (result) {
-          const settings = this.prepareNotificationSettings(this.route.snapshot.data.userSettings.prefs);
-          const notificationSettingsControls: Array<AbstractControl> = [];
-          this.notificationSettings.reset({});
-          if (settings) {
-            settings.forEach((setting) => {
-              setting.enabled = true;
-              setting.enabledDeliveryMethods = this.notificationDeliveryMethods.reduce((a, v) => ({ ...a, [v]: true}), {});
-              notificationSettingsControls.push(this.fb.control(setting, [Validators.required]));
-            });
-          }
-          this.notificationSettings.setControl('prefs', this.fb.array(notificationSettingsControls), {emitEvent: false});
-          this.save();
+          const allMethodsEnabled = this.notificationDeliveryMethods.reduce((a, v) => ({ ...a, [v]: true}), {});
+          this.setPrefsValue(this.prepareNotificationSettings(this.userPrefs).map(setting =>
+            ({...setting, enabled: true, enabledDeliveryMethods: allMethodsEnabled})
+          ));
+          this.save({});
         }
       }
     );
@@ -153,21 +184,19 @@ export class NotificationSettingsComponent extends PageComponent implements OnIn
     this.notificationSettings.markAsDirty();
   };
 
-  get notificationSettingsFormArray(): UntypedFormArray {
-    return this.notificationSettings.get('prefs') as UntypedFormArray;
+  get notificationSettingsFormArray(): FormArray<FormControl> {
+    return this.notificationSettings.get('prefs') as FormArray<FormControl>;
   }
 
-  save(): void {
-    const settings = {prefs: {}};
-    this.notificationSettings.getRawValue().prefs.forEach(value => {
-      const key = value.name;
-      delete value.name;
-      settings.prefs[key] = value;
+  save(basePrefs = this.userPrefs): void {
+    const settings = {prefs: deepClone(basePrefs)};
+    (this.notificationSettings.getRawValue().prefs as NotificationSettingRow[]).forEach(({name, ...pref}) => {
+      settings.prefs[name] = pref;
     });
     this.notificationService.saveNotificationUserSettings(settings).subscribe(
       (userSettings) => {
-        this.notificationSettings.get('prefs').reset({});
         this.patchNotificationSettings(userSettings);
+        this.notificationSettings.markAsPristine();
       }
     );
   }

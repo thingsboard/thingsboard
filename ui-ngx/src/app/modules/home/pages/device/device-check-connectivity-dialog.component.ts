@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Inject, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { select, Store } from '@ngrx/store';
@@ -29,6 +30,8 @@ import {
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { getOS } from '@core/utils';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
+import { AiDashboardGenerationService } from '@home/components/ai/ai-dashboard-generation.service';
 
 export interface DeviceCheckConnectivityDialogData {
   deviceId: EntityId;
@@ -64,6 +67,8 @@ export class DeviceCheckConnectivityDialogComponent extends
 
   notShowAgain = false;
 
+  docsLink = this.wl.getDocsUrl();
+
   httpTabIndex = 0;
   mqttTabIndex = 0;
   coapTabIndex = 0;
@@ -80,7 +85,9 @@ export class DeviceCheckConnectivityDialogComponent extends
               public dialogRef: MatDialogRef<DeviceCheckConnectivityDialogComponent>,
               private deviceService: DeviceService,
               private telemetryWsService: TelemetryWebsocketService,
-              private zone: NgZone) {
+              private wl: WhiteLabelingService,
+              private zone: NgZone,
+              private aiDashboardGenerationService: AiDashboardGenerationService) {
     super(store, router, dialogRef);
 
     if (this.data.afterAdd) {
@@ -204,4 +211,22 @@ export class DeviceCheckConnectivityDialogComponent extends
     }
   }
 
+  generateDashboard($event: Event) {
+    $event.stopPropagation();
+
+    if (this.data.afterAdd && !this.latestTelemetry.length) {
+      this.aiDashboardGenerationService.openNoTelemetryModal({ hideSendTelemetry: true });
+      return;
+    }
+    this.aiDashboardGenerationService.askInChat({
+      deviceId: this.data.deviceId.id,
+      checkTelemetry: !this.data.afterAdd,
+      noTelemetry: { hideSendTelemetry: true },
+      beforeCompose: () => this.dialogRef.close(null)
+    });
+  }
+
+  isAllowedDashboardGenerate(): boolean {
+    return this.aiDashboardGenerationService.isAllowedDashboardGenerate({ requireTelemetry: true });
+  }
 }

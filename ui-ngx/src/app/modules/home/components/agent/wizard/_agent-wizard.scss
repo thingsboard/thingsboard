@@ -1,0 +1,303 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+@use '../../../../../../scss/constants' as *;
+@forward '../agent-shared';
+@use '../agent-shared' as *;
+
+@mixin wizard-dialog($width) {
+  :host {
+    height: 100%;
+    width: $width;
+    max-width: 100%;
+    display: grid;
+    grid-template-rows: min-content minmax(0, 1fr) min-content;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :host-context(.mat-mdc-dialog-container) {
+    @media #{$mat-gt-xs} {
+      max-height: calc(100vh - 32px);
+    }
+
+    .mat-mdc-dialog-content {
+      overscroll-behavior: contain;
+
+      @media #{$mat-gt-xs} {
+        max-height: 75vh;
+      }
+    }
+  }
+}
+
+@mixin wizard-stepper-dialog($width) {
+  @include wizard-dialog($width);
+
+  :host {
+    .dialog-actions-row {
+      padding: 8px;
+    }
+  }
+
+  :host-context(.mat-mdc-dialog-container) {
+    .mat-mdc-dialog-content {
+      padding: 0;
+      scrollbar-gutter: stable;
+    }
+
+    .mat-mdc-dialog-actions {
+      padding: 0;
+    }
+  }
+
+  :host ::ng-deep {
+    .mat-horizontal-stepper-header-container {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #fff;
+    }
+
+    .mat-horizontal-content-container,
+    .mat-vertical-content {
+      padding-top: 4px;
+    }
+
+    .mat-step-header {
+      &:hover,
+      &.cdk-program-focused,
+      &.cdk-mouse-focused,
+      &.cdk-focused {
+        background-color: transparent !important;
+      }
+    }
+  }
+}
+
+@mixin wizard-steps-locked {
+  :host ::ng-deep .tb-steps-locked .mat-step-header[aria-selected="false"] {
+    pointer-events: none;
+    cursor: default;
+
+    .mat-step-icon {
+      background-color: rgba(0, 0, 0, 0.26) !important;
+      color: #fff !important;
+    }
+
+    .mat-step-label {
+      color: $agent-text-hint !important;
+    }
+  }
+}
+
+@mixin wizard-step-basics {
+  .hint { font-size: 13px; color: $agent-text-secondary; margin: 0 0 16px; }
+
+  .loading-state, .error-state {
+    display: flex; align-items: center; gap: 12px; padding: 12px; color: $agent-text-secondary;
+  }
+
+  .error-state mat-icon { color: $agent-color-error-accent; }
+
+  // Step-input sections (backup volumes, pull images, etc.).
+  .tb-compare-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin: 8px 0;
+  }
+
+  .config-toggle {
+    display: flex; justify-content: center; margin-bottom: 16px;
+  }
+}
+
+@mixin wizard-type-cards {
+  .type-cards {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    @media #{$mat-lt-md} {
+      flex-direction: column;
+    }
+  }
+
+  .type-card {
+    @include agent-button-reset;
+    display: block;
+    flex: 1; border: 2px solid $agent-divider; border-radius: 8px;
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    &:hover { border-color: var(--tb-primary-400); background: color-mix(in srgb, var(--tb-primary-500) 4%, transparent); }
+    &.selected { border-color: var(--tb-primary-500); background: color-mix(in srgb, var(--tb-primary-500) 8%, transparent); }
+    &.locked-out, &:disabled {
+      cursor: not-allowed; pointer-events: none;
+      mat-icon, h4 { opacity: 0.35; }
+    }
+    mat-icon { font-size: 36px; width: 36px; height: 36px; color: var(--tb-primary-500); margin-bottom: 8px; }
+    h4 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
+    p { font-size: 13px; color: $agent-text-secondary; margin: 0; }
+
+    @media #{$mat-lt-sm} {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      text-align: left;
+      mat-icon { grid-row: span 2; font-size: 32px; width: 32px; height: 32px; margin: 0; }
+    }
+  }
+}
+
+@mixin wizard-yaml-editor {
+  .tb-compose-panel {
+    box-shadow: none !important;
+    border: 1px solid $agent-divider;
+    border-radius: 4px;
+    ::ng-deep .mat-expansion-panel-body {
+      padding: 0 16px 16px;
+    }
+  }
+
+  .pull-images { display: block; margin-top: 12px; }
+
+  // Compact, content-width toggle (Material defaults the group to full width).
+  .pull-policy-toggle {
+    display: inline-block;
+    ::ng-deep tb-toggle-header { width: fit-content; }
+    ::ng-deep .mat-button-toggle-group { width: auto !important; }
+  }
+}
+
+@mixin wizard-config-section {
+  .config-section {
+    margin: 16px 0; padding: 16px;
+    background: $agent-surface-muted;
+    border: 1px solid $agent-divider-light; border-radius: 4px;
+    .config-section-header {
+      font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .hint {
+      font-size: 12px; color: $agent-text-secondary;
+      margin: 0 0 12px; line-height: 1.5;
+    }
+    .volume-list { display: flex; flex-direction: column; gap: 4px; }
+    .volume-row {
+      display: flex; align-items: center; padding: 4px 0;
+      // Match the surrounding UI (hints, labels, section headers): default
+      // system font, 13px, dark text. The previous monospace treatment read
+      // like inline code, out of place next to "Backup specified volumes".
+      .volume-name {
+        font-size: 13px;
+        color: $agent-text-primary;
+        margin-left: 4px;
+      }
+    }
+    .volume-empty {
+      font-size: 12px; color: $agent-text-hint; font-style: italic;
+    }
+  }
+
+  .step-type-label {
+    font-weight: 500; color: var(--tb-accent-contrast-500, #fff);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    background: var(--tb-accent-500); padding: 2px 6px; border-radius: 3px;
+  }
+}
+
+@mixin wizard-diff {
+  .diff-header-row {
+    position: relative;
+    display: flex; margin-top: 8px;
+    border: 1px solid $agent-divider; border-bottom: none;
+    border-top-left-radius: 4px; border-top-right-radius: 4px;
+    overflow: hidden;
+    .diff-header {
+      flex: 1 1 50%; box-sizing: border-box; padding: 8px 12px; font-size: 12px; font-weight: 500;
+      letter-spacing: 0.3px;
+      min-width: 0; overflow-wrap: anywhere;
+      @media #{$mat-lt-sm} { padding: 6px 8px; font-size: 11px; }
+      & + .diff-header { border-left: 1px solid $agent-divider; padding-right: 36px; }
+      &.added { background: $agent-success-surface; color: $agent-color-success-dark; }
+      &.removed { background: #fce4ec; color: $agent-color-error-dark; }
+      &.compare { background: #eceff1; color: #37474f; }
+    }
+    .diff-readonly-chip {
+      position: absolute;
+      right: 36px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid $agent-ink-24;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: $agent-ink-60;
+      mat-icon {
+        font-size: 13px;
+        width: 13px;
+        height: 13px;
+        line-height: 13px;
+      }
+    }
+    .diff-sync-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      margin: 0;
+      border: 1px solid $agent-ink-24;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      color: $agent-ink-60;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+      &:hover {
+        background: #fff;
+        box-shadow: 0 1px 4px $agent-divider;
+      }
+      &.active {
+        color: var(--tb-primary-500);
+        border-color: var(--tb-primary-500);
+        background: #fff;
+      }
+      mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        line-height: 14px;
+      }
+    }
+  }
+
+  .diff-hint {
+    font-size: 12px; color: $agent-text-secondary; margin: 6px 0 0;
+  }
+}
+
+@mixin wizard-summary {
+  .summary-card {
+    @include agent-summary-card;
+    margin-bottom: 16px;
+  }
+
+  .tb-type-badge {
+    @include agent-type-badge;
+  }
+}

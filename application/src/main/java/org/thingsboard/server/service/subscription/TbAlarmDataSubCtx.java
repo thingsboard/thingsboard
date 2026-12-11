@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import lombok.Getter;
@@ -96,10 +97,17 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
     }
 
     private void doFetchAlarms() {
+        if (stopped) {
+            return;
+        }
         AlarmDataUpdate update;
-        if (!entitiesMap.isEmpty()) {
+        if (isOwnerScoped()) {
+            setAndMergeAlarmsData(findOwnerAlarms());
+            update = new AlarmDataUpdate(cmdId, alarms, null, maxEntitiesPerAlarmSubscription, 0);
+        } else if (!entitiesMap.isEmpty()) {
             long start = System.currentTimeMillis();
-            PageData<AlarmData> alarms = alarmService.findAlarmDataByQueryForEntities(getTenantId(), query, getOrderedEntityIds());
+            PageData<AlarmData> alarms = alarmService.findAlarmDataByQueryForEntities(getTenantId(),
+                    getMergedUserPermissions(), query, getOrderedEntityIds());
             long end = System.currentTimeMillis();
             stats.getAlarmQueryInvocationCnt().incrementAndGet();
             stats.getAlarmQueryTimeSpent().addAndGet(end - start);
@@ -111,9 +119,39 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
         sendWsMsg(update);
     }
 
+    public boolean isOwnerScoped() {
+        return query != null && query.getEntityFilter() == null;
+    }
+
+    private PageData<AlarmData> findOwnerAlarms() {
+        long start = System.currentTimeMillis();
+        PageData<AlarmData> result = alarmService.findAlarmDataByQuery(getTenantId(), getCustomerId(), getMergedUserPermissions(), query);
+        stats.getAlarmQueryInvocationCnt().incrementAndGet();
+        stats.getAlarmQueryTimeSpent().addAndGet(System.currentTimeMillis() - start);
+        return result;
+    }
+
+    private void refreshOwnerAlarms() {
+        if (stopped) {
+            return;
+        }
+        PageData<AlarmData> fresh = findOwnerAlarms();
+        if (alarms != null && alarms.getTotalElements() == fresh.getTotalElements() && alarms.getData().equals(fresh.getData())) {
+            return;
+        }
+        setAndMergeAlarmsData(fresh);
+        sendWsMsg(new AlarmDataUpdate(cmdId, alarms, null, maxEntitiesPerAlarmSubscription, 0));
+    }
+
     public void fetchData() {
         resetInvocationCounter();
         log.trace("[{}] Fetching data: {}", cmdId, alarmInvocationAttempts);
+        if (isOwnerScoped()) {
+            data = PageData.emptyPageData();
+            entitiesMap.clear();
+            tooManyEntities = false;
+            return;
+        }
         super.fetchData();
         entitiesMap.clear();
         tooManyEntities = data.hasNext();
@@ -169,7 +207,7 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
                 .updateProcessor((sub, update) -> sendWsMsg(sub.getSessionId(), update))
                 .ts(startTs)
                 .build();
-        localSubscriptionService.addSubscription(subscription, sessionRef);
+        registerSubscription(subscription);
     }
 
     @Override
@@ -227,6 +265,9 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
     }
 
     public void cleanupOldAlarms() {
+        if (query.getPageLink().getTimeWindow() <= 0) {
+            return;
+        }
         long expTime = System.currentTimeMillis() - query.getPageLink().getTimeWindow();
         boolean shouldRefresh = false;
         for (AlarmData alarmData : alarms.getData()) {
@@ -243,7 +284,7 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
     private boolean filter(Alarm alarm) {
         AlarmDataPageLink filter = query.getPageLink();
         long startTs = System.currentTimeMillis() - filter.getTimeWindow();
-        if (alarm.getCreatedTime() < startTs) {
+        if (filter.getTimeWindow() > 0 && alarm.getCreatedTime() < startTs) {
             //Skip update that does not match time window.
             return false;
         }
@@ -287,6 +328,11 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
     }
 
     public synchronized void checkAndResetInvocationCounter() {
+        if (isOwnerScoped()) {
+            resetInvocationCounter();
+            refreshOwnerAlarms();
+            return;
+        }
         boolean fetchNeeded = this.alarmInvocationAttempts > maxAlarmQueriesPerRefreshInterval;
         resetInvocationCounter();
         if (fetchNeeded) {
@@ -333,7 +379,7 @@ public class TbAlarmDataSubCtx extends TbAbstractDataSubCtx<AlarmDataQuery> {
             newSubsList.forEach(entity -> createAlarmSubscriptionForEntity(query.getPageLink(), startTs, entity));
         }
         subIdsToCancel.forEach(subId -> localSubscriptionService.cancelSubscription(getTenantId(), getSessionId(), subId));
-        subsToAdd.forEach(subscription -> localSubscriptionService.addSubscription(subscription, sessionRef));
+        subsToAdd.forEach(this::registerSubscription);
     }
 
     private void resetInvocationCounter() {

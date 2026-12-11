@@ -1,0 +1,42 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<mat-toolbar color="tb-primary" class="tb-bottom-border">
+  <h2>{{ 'agent.app-assign-compare-title' | translate }}: {{ data.profileName }}</h2>
+  <span class="flex-1"></span>
+  <div tb-help="agentAppProfileUse"></div>
+  <button mat-icon-button (click)="cancel()" type="button">
+    <mat-icon class="material-icons">close</mat-icon>
+  </button>
+</mat-toolbar>
+<div mat-dialog-content>
+  <div class="diff-header-row">
+    <div class="diff-header compare">{{ 'agent.app-update-current-config' | translate }}</div>
+    <div class="diff-header compare">{{ 'agent.app-update-future-config' | translate }}</div>
+    <div class="diff-readonly-chip" [matTooltip]="'agent.app-diff-read-only' | translate">
+      <mat-icon>lock</mat-icon>
+      <span translate>agent.app-diff-read-only</span>
+    </div>
+    <button type="button" class="diff-sync-toggle"
+            [class.active]="diffSyncScroll"
+            [matTooltip]="'agent.app-diff-sync-scroll' | translate"
+            (click)="diffSyncScroll = !diffSyncScroll">
+      <mat-icon>{{ diffSyncScroll ? 'link' : 'link_off' }}</mat-icon>
+    </button>
+  </div>
+  <tb-agent-compose-diff [left]="data.currentYaml" [right]="data.futureYaml" [readOnly]="true" [syncScroll]="diffSyncScroll"></tb-agent-compose-diff>
+  <p class="diff-hint">
+    {{ 'agent.app-assign-compare-hint' | translate: { profileName: data.profileName, appName: data.appName } }}
+  </p>
+
+</div>
+<div mat-dialog-actions class="flex items-center justify-end">
+  <button mat-button
+          (click)="cancel()">{{ 'action.cancel' | translate }}</button>
+  <button mat-raised-button
+          color="primary"
+          (click)="confirm()">{{ 'agent.app-assign-compare-cta' | translate }}</button>
+</div>

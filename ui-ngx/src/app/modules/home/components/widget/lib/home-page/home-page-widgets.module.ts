@@ -1,11 +1,9 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '@app/shared/shared.module';
-import { ClusterInfoTableComponent } from '@home/components/widget/lib/home-page/cluster-info-table.component';
-import { ConfiguredFeaturesComponent } from '@home/components/widget/lib/home-page/configured-features.component';
-import { VersionInfoComponent } from '@home/components/widget/lib/home-page/version-info.component';
 import { DocLinksWidgetComponent } from '@home/components/widget/lib/home-page/doc-links-widget.component';
 import { DocLinkComponent } from '@home/components/widget/lib/home-page/doc-link.component';
 import { AddDocLinkDialogComponent } from '@home/components/widget/lib/home-page/add-doc-link-dialog.component';
@@ -27,9 +25,6 @@ import { IotHubComponentsModule } from '@home/components/iot-hub/iot-hub-compone
 @NgModule({
   declarations:
     [
-      ClusterInfoTableComponent,
-      ConfiguredFeaturesComponent,
-      VersionInfoComponent,
       DocLinksWidgetComponent,
       DocLinkComponent,
       AddDocLinkDialogComponent,
@@ -49,9 +44,6 @@ import { IotHubComponentsModule } from '@home/components/iot-hub/iot-hub-compone
     IotHubComponentsModule
   ],
   exports: [
-    ClusterInfoTableComponent,
-    ConfiguredFeaturesComponent,
-    VersionInfoComponent,
     DocLinksWidgetComponent,
     DocLinkComponent,
     AddDocLinkDialogComponent,

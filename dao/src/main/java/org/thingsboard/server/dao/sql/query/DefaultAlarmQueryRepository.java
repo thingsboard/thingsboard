@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.sql.query;
 
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +16,10 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.page.PageData;
+import org.thingsboard.server.common.data.permission.MergedUserPermissions;
+import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.QueryContext;
+import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.query.AlarmCountQuery;
 import org.thingsboard.server.common.data.query.AlarmData;
 import org.thingsboard.server.common.data.query.AlarmDataPageLink;
@@ -24,14 +28,17 @@ import org.thingsboard.server.common.data.query.EntityDataSortOrder;
 import org.thingsboard.server.common.data.query.EntityKey;
 import org.thingsboard.server.common.data.query.EntityKeyType;
 import org.thingsboard.server.dao.model.ModelConstants;
+import org.thingsboard.server.dao.sql.citus.CitusSettings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Repository
@@ -39,6 +46,18 @@ import java.util.stream.Collectors;
 public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
 
     private static final Map<String, String> alarmFieldColumnMap = new HashMap<>();
+
+    private static final String SEVERITY_RANK = "case a." + ModelConstants.ALARM_SEVERITY_PROPERTY
+            + Arrays.stream(AlarmSeverity.values())
+            .map(severity -> " when '" + severity.name() + "' then " + severity.ordinal())
+            .collect(Collectors.joining())
+            + " else " + AlarmSeverity.values().length + " end";
+
+    private static final Set<String> ALARM_TABLE_SORT_COLUMNS = Set.of(ModelConstants.CREATED_TIME_PROPERTY, ModelConstants.ALARM_ACK_TS_PROPERTY,
+            ModelConstants.ALARM_CLEAR_TS_PROPERTY, ModelConstants.ALARM_ASSIGN_TS_PROPERTY, ModelConstants.ALARM_END_TS_PROPERTY,
+            ModelConstants.ALARM_START_TS_PROPERTY, ModelConstants.ALARM_ACKNOWLEDGED_PROPERTY, ModelConstants.ALARM_CLEARED_PROPERTY,
+            ModelConstants.ALARM_TYPE_PROPERTY, ModelConstants.ALARM_SEVERITY_PROPERTY, ModelConstants.ALARM_ORIGINATOR_ID_PROPERTY,
+            ModelConstants.ALARM_ORIGINATOR_TYPE_PROPERTY, ModelConstants.ALARM_ASSIGNEE_ID_PROPERTY);
 
     private static final String ASSIGNEE_EMAIL_KEY = "assigneeEmail";
     private static final String ASSIGNEE_LAST_NAME_KEY = "assigneeLastName";
@@ -85,6 +104,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
             " a.originator_type as originator_type," +
             " a.propagate as propagate," +
             " a.propagate_to_owner as propagate_to_owner," +
+            " a.propagate_to_owner_hierarchy as propagate_to_owner_hierarchy," +
             " a.propagate_to_tenant as propagate_to_tenant," +
             " a.severity as severity," +
             " a.start_ts as start_ts," +
@@ -101,40 +121,80 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
             " a.cleared as cleared, " +
             " a.acknowledged as acknowledged, ";
 
-    private static final String JOIN_ENTITY_ALARMS = "inner join entity_alarm ea on a.id = ea.alarm_id ";
+    // Strict equality on originator_id (in addition to alarm_id) is required in both plain-PostgreSQL and Citus
+    // modes: on Citus it co-locates the join so it prunes to a single shard, and on plain PostgreSQL it keeps the
+    // predicate identical. The trade-off is that an entity_alarm row with a NULL originator_id -- written by a
+    // pre-4.3.1.4 node during a rolling upgrade -- is dropped by this inner join: entity-scoped
+    // (searchPropagatedAlarms) reads UNDER-REPORT such rows (missing from results, not merely returned slower)
+    // until they are repaired. The 4.3.1.4 migration (see V4_3_1_4Migration) backfills pre-existing rows once and
+    // logs detection/repair guidance for the sysadmin to run manually after the whole cluster is upgraded.
+    private static final String JOIN_ENTITY_ALARMS = "inner join entity_alarm ea on a.id = ea.alarm_id and a.originator_id = ea.originator_id ";
 
     protected final NamedParameterJdbcTemplate jdbcTemplate;
     private final TransactionTemplate transactionTemplate;
 
     private final DefaultQueryLogComponent queryLog;
+    private final CitusSettings citusSettings;
 
-    public DefaultAlarmQueryRepository(NamedParameterJdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate, DefaultQueryLogComponent queryLog) {
+    public DefaultAlarmQueryRepository(NamedParameterJdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate,
+                                       DefaultQueryLogComponent queryLog, CitusSettings citusSettings) {
         this.jdbcTemplate = jdbcTemplate;
         this.transactionTemplate = transactionTemplate;
         this.queryLog = queryLog;
+        this.citusSettings = citusSettings;
     }
 
     @Override
-    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
+    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
+                                                               AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
+        return findAlarmData(tenantId, null, mergedUserPermissions, query, orderedEntityIds);
+    }
+
+    @Override
+    public PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query) {
+        return findAlarmData(tenantId, customerId, mergedUserPermissions, query, null);
+    }
+
+    private PageData<AlarmData> findAlarmData(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                              AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
+        if (!mergedUserPermissions.hasGenericPermission(Resource.ALARM, Operation.READ)) {
+            return PageData.emptyPageData();
+        }
+        boolean ownerScoped = orderedEntityIds == null;
         return transactionTemplate.execute(trStatus -> {
             AlarmDataPageLink pageLink = query.getPageLink();
-            SqlQueryContext ctx = new SqlQueryContext(new QueryContext(tenantId, null, EntityType.ALARM));
-            ctx.addUuidListParameter("entity_ids", orderedEntityIds.stream().map(EntityId::getId).collect(Collectors.toList()));
+            boolean searchPropagatedAlarms = !ownerScoped && pageLink.isSearchPropagatedAlarms();
+            SqlQueryContext ctx = new SqlQueryContext(new QueryContext(tenantId, null, EntityType.ALARM, mergedUserPermissions, null), citusSettings.isEnabled());
             StringBuilder selectPart = new StringBuilder(FIELDS_SELECTION);
             StringBuilder fromPart = new StringBuilder(" from alarm_info a ");
             StringBuilder wherePart = new StringBuilder(" where ");
             StringBuilder sortPart = new StringBuilder(" order by ");
             StringBuilder joinPart = new StringBuilder();
             boolean addAnd = false;
-            if (pageLink.isSearchPropagatedAlarms()) {
+            if (ownerScoped) {
+                selectPart.append(" a.originator_id as entity_id ");
+                ctx.addUuidParameter("owner_tenant_id", tenantId.getId());
+                wherePart.append(" a.tenant_id = :owner_tenant_id");
+                if (customerId != null && !customerId.isNullUid()) {
+                    ctx.addUuidParameter("owner_customer_id", customerId.getId());
+                    wherePart.append(" and a.customer_id = :owner_customer_id");
+                }
+                addAnd = true;
+            } else if (searchPropagatedAlarms) {
                 selectPart.append(" ea.entity_id as entity_id ");
                 fromPart.append(JOIN_ENTITY_ALARMS);
-                wherePart.append(buildPermissionsQuery(tenantId, ctx));
+                wherePart.append(buildPermissionsQuery(tenantId, ctx, mergedUserPermissions));
                 addAnd = true;
             } else {
                 selectPart.append(" a.originator_id as entity_id ");
             }
+            if (!ownerScoped) {
+                ctx.addUuidListParameter("entity_ids", orderedEntityIds.stream().map(EntityId::getId).collect(Collectors.toList()));
+            }
             EntityDataSortOrder sortOrder = pageLink.getSortOrder();
+            if (ownerScoped && (sortOrder == null || !EntityKeyType.ALARM_FIELD.equals(sortOrder.getKey().getType()))) {
+                sortOrder = new EntityDataSortOrder(new EntityKey(EntityKeyType.ALARM_FIELD, "createdTime"), EntityDataSortOrder.Direction.DESC);
+            }
 
             if (sortOrder != null && EntityKeyType.ALARM_FIELD.equals(sortOrder.getKey().getType()) && ASSIGNEE_KEY.equalsIgnoreCase(sortOrder.getKey().getKey())) {
                 sortOrder = new EntityDataSortOrder(new EntityKey(EntityKeyType.ALARM_FIELD, ASSIGNEE_EMAIL_KEY), sortOrder.getDirection());
@@ -158,9 +218,12 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 if ("status".equalsIgnoreCase(sortOrderKey)) {
                     selectPart.append(", a.status as status ");
                 }
-                sortPart.append(alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey))
+                String sortColumn = alarmFieldColumnMap.getOrDefault(sortOrderKey, sortOrderKey);
+                sortPart.append(ModelConstants.ALARM_SEVERITY_PROPERTY.equals(sortColumn) ? SEVERITY_RANK : sortColumn)
                         .append(" ").append(sortOrder.getDirection().name());
-                if (pageLink.isSearchPropagatedAlarms()) {
+                if (ownerScoped) {
+                    sortPart.append(", a.created_time desc, a.id desc");
+                } else if (searchPropagatedAlarms) {
                     wherePart.append(" and ea.entity_id in (:entity_ids)");
                 } else {
                     addAndIfNeeded(wherePart, addAnd);
@@ -181,7 +244,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                     entityIdIdx++;
                 }
                 joinPart.append(" as e(id, priority)) e ");
-                if (pageLink.isSearchPropagatedAlarms()) {
+                if (searchPropagatedAlarms) {
                     if (textSearchQuery.isEmpty()) {
                         joinPart.append("on ea.entity_id = e.id");
                     } else {
@@ -213,7 +276,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 addAnd = true;
                 ctx.addLongParameter("startTime", startTs);
                 wherePart.append("a.created_time >= :startTime");
-                if (pageLink.isSearchPropagatedAlarms()) {
+                if (searchPropagatedAlarms) {
                     wherePart.append(" and ea.created_time >= :startTime");
                 }
             }
@@ -223,7 +286,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 addAnd = true;
                 ctx.addLongParameter("endTime", endTs);
                 wherePart.append("a.created_time <= :endTime");
-                if (pageLink.isSearchPropagatedAlarms()) {
+                if (searchPropagatedAlarms) {
                     wherePart.append(" and ea.created_time <= :endTime");
                 }
             }
@@ -233,7 +296,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 addAnd = true;
                 ctx.addStringListParameter("alarmTypes", pageLink.getTypeList());
                 wherePart.append("a.type in (:alarmTypes)");
-                if (pageLink.isSearchPropagatedAlarms()) {
+                if (searchPropagatedAlarms) {
                     wherePart.append(" and ea.alarm_type in (:alarmTypes)");
                 }
             }
@@ -274,7 +337,9 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
             } else {
                 mainQuery = String.format("select * from (%s%s) a %s WHERE %s", mainQuery, wherePart, joinPart, textSearchQuery);
             }
-            String countQuery = String.format("select count(*) from (%s) result", mainQuery);
+            String countQuery = ownerScoped && textSearchQuery.isEmpty()
+                    ? String.format("select count(*) from alarm a %s", wherePart)
+                    : String.format("select count(*) from (%s) result", mainQuery);
             long queryTs = System.currentTimeMillis();
             int totalElements;
             try {
@@ -289,8 +354,11 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
             String dataQuery = mainQuery + sortPart;
 
             int startIndex = pageLink.getPageSize() * pageLink.getPage();
-            if (pageLink.getPageSize() > 0) {
-                dataQuery = String.format("%s limit %s offset %s", dataQuery, pageLink.getPageSize(), startIndex);
+            String limitPart = pageLink.getPageSize() > 0 ? String.format(" limit %s offset %s", pageLink.getPageSize(), startIndex) : "";
+            if (ownerScoped && textSearchQuery.isEmpty() && ALARM_TABLE_SORT_COLUMNS.contains(alarmFieldColumnMap.getOrDefault(sortOrder.getKey().getKey(), sortOrder.getKey().getKey()))) {
+                dataQuery = String.format("%s%s where a.id in (select a.id from alarm a %s%s%s)%s", selectPart, fromPart, wherePart, sortPart, limitPart, sortPart);
+            } else {
+                dataQuery = dataQuery + limitPart;
             }
             queryTs = System.currentTimeMillis();
             List<Map<String, Object>> rows;
@@ -304,8 +372,8 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
     }
 
     @Override
-    public long countAlarmsByQuery(TenantId tenantId, CustomerId customerId, AlarmCountQuery query, Collection<EntityId> orderedEntityIds) {
-        SqlQueryContext ctx = new SqlQueryContext(new QueryContext(tenantId, null, EntityType.ALARM));
+    public long countAlarmsByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmCountQuery query, Collection<EntityId> orderedEntityIds) {
+        SqlQueryContext ctx = new SqlQueryContext(new QueryContext(tenantId, customerId, EntityType.ALARM, mergedUserPermissions, null), citusSettings.isEnabled());
 
         if (query.isSearchPropagatedAlarms()) {
             if (query.getEntityFilter() == null) {
@@ -430,7 +498,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
         }
     }
 
-    private String buildPermissionsQuery(TenantId tenantId, SqlQueryContext ctx) {
+    private String buildPermissionsQuery(TenantId tenantId, SqlQueryContext ctx, MergedUserPermissions mergedUserPermissions) {
         StringBuilder permissionsQuery = new StringBuilder();
         ctx.addUuidParameter("permissions_tenant_id", tenantId.getId());
         permissionsQuery.append(" a.tenant_id = :permissions_tenant_id and ea.tenant_id = :permissions_tenant_id ");

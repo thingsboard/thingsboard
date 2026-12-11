@@ -1,7 +1,8 @@
 <!--
 
-    SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 @if (panelMode) {
@@ -12,6 +13,7 @@
             matTooltip="{{buttonDisplayValue}}"
             matTooltipPosition="above"
             mat-stroked-button
+            type="button"
             (click)="toggleAlarmFilterPanel($event)">
       <mat-icon>filter_list</mat-icon>{{buttonDisplayValue}}
     </button>
@@ -121,7 +123,8 @@
       <div class="fixed-title-width" translate>alarm.assignee</div>
       <tb-alarm-assignee-select class="flex-1" inline="true"
                                 [userMode]="userMode"
-                                formControlName="assigneeId">
+                                [disableAssignedToCurrentUserOption]="disableAssignedToCurrentUserOption"
+        formControlName="assigneeId">
       </tb-alarm-assignee-select>
     </div>
     @if (propagatedFilter) {

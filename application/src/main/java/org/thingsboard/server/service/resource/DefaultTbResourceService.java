@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.resource;
 
 import lombok.RequiredArgsConstructor;
@@ -20,15 +21,16 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.lwm2m.LwM2mObject;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.permission.Operation;
+import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.widget.WidgetTypeDetails;
 import org.thingsboard.server.dao.resource.ImageService;
 import org.thingsboard.server.dao.resource.ResourceService;
+import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.permission.AccessControlService;
-import org.thingsboard.server.service.security.permission.Operation;
-import org.thingsboard.server.service.security.permission.Resource;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,6 +58,22 @@ public class DefaultTbResourceService extends AbstractTbEntityService implements
 
     @Override
     public TbResourceInfo save(TbResource resource, SecurityUser user) throws ThingsboardException {
+        if (resource.getId() != null) {
+            TbResourceInfo existing = checkNotNull(resourceService.findResourceInfoById(resource.getTenantId(), resource.getId()));
+            if ((resource.getResourceType() != null && resource.getResourceType() != existing.getResourceType()) ||
+                    (resource.getResourceSubType() != null && resource.getResourceSubType() != existing.getResourceSubType())) {
+                throw new DataValidationException("Resource type can't be changed");
+            }
+            resource.setTenantId(existing.getTenantId());
+            resource.setCustomerId(existing.getCustomerId());
+            resource.setResourceType(existing.getResourceType());
+            resource.setResourceSubType(existing.getResourceSubType());
+            resource.setResourceKey(existing.getResourceKey());
+            resource.setCreatedTime(existing.getCreatedTime());
+            if (resource.getData() == null) {
+                resource.setEtag(existing.getEtag());
+            }
+        }
         if (resource.getResourceType() == ResourceType.IMAGE) {
             throw new IllegalArgumentException("Image resource type is not supported");
         }

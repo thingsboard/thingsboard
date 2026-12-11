@@ -1,0 +1,73 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<mat-toolbar color="tb-primary" class="tb-bottom-border">
+  <h2>{{ 'agent.app-upgrade-title' | translate }}: {{ profile.name }}</h2>
+  <span class="flex-1"></span>
+  <div tb-help="agentAppProfileVersions"></div>
+  <button mat-icon-button (click)="cancel()" type="button">
+    <mat-icon class="material-icons">close</mat-icon>
+  </button>
+</mat-toolbar>
+<div mat-dialog-content>
+
+  @if (loadingTemplate) {
+    <div class="loading-state">
+      <mat-spinner diameter="24"></mat-spinner>
+      <span translate>agent.app-upgrade-loading</span>
+    </div>
+  }
+  @if (!loadingTemplate && loadError) {
+    <div class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ loadError }}</span>
+    </div>
+  }
+
+  @if (!loadingTemplate && !loadError) {
+    <div class="summary-card" style="margin-bottom: 16px;">
+      <div class="summary-row">
+        <span class="label" translate>agent.app-upgrade-summary-versions</span>
+        <span class="value">{{ fromVersion || '—' }} → {{ toVersion || '—' }}</span>
+      </div>
+    </div>
+    <div class="diff-header-row">
+      <div class="diff-header added">
+        {{ 'agent.app-upgrade-template-new' | translate: { version: toVersion || '—' } }}
+      </div>
+      <div class="diff-header removed" translate>agent.app-upgrade-current</div>
+      <button type="button" class="diff-sync-toggle"
+        [class.active]="diffSyncScroll"
+        [matTooltip]="'agent.app-diff-sync-scroll' | translate"
+        (click)="diffSyncScroll = !diffSyncScroll">
+        <mat-icon>{{ diffSyncScroll ? 'link' : 'link_off' }}</mat-icon>
+      </button>
+    </div>
+    <tb-agent-compose-diff [left]="proposedYaml" [right]="currentYaml"
+      [syncScroll]="diffSyncScroll" (rightChange)="composeYaml = $event"></tb-agent-compose-diff>
+    <p class="diff-hint" translate>agent.app-upgrade-diff-hint</p>
+    @if (isComposeYamlInvalid()) {
+      <div class="tb-form-hint tb-primary-fill tb-form-hint-error mt-2">
+        <mat-icon>error_outline</mat-icon>
+        <span translate>agent.app-compose-invalid-yaml</span>
+      </div>
+    }
+  }
+</div>
+<div mat-dialog-actions class="flex items-center justify-end">
+  <button mat-button
+          [disabled]="submitting"
+          (click)="cancel()">{{ (loadError ? 'action.close' : 'action.cancel') | translate }}</button>
+  @if (!loadingTemplate && !loadError) {
+    <button mat-raised-button
+            color="primary"
+            [disabled]="!canSubmit()"
+            (click)="submit()">
+      <mat-icon>upgrade</mat-icon>
+      <span>{{ 'agent.app-upgrade-cta' | translate }}</span>
+    </button>
+  }
+</div>

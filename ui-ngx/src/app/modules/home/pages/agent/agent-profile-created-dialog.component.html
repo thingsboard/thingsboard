@@ -1,0 +1,77 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<mat-toolbar color="tb-primary" class="tb-bottom-border">
+  <mat-icon class="material-icons mr-2">check_circle</mat-icon>
+  <h2 translate>agent.agent-profile-created</h2>
+  <span class="flex-1"></span>
+  <div tb-help="agentProfileProvisionCommand"></div>
+  <button mat-icon-button
+          (click)="close()"
+          type="button">
+    <mat-icon class="material-icons">close</mat-icon>
+  </button>
+</mat-toolbar>
+<div mat-dialog-content>
+
+  <section class="instructions-section">
+    <h3>
+      <mat-icon class="section-icon">terminal</mat-icon>
+      <span translate>agent.docker-run-command</span>
+    </h3>
+
+    <div class="command-block">
+      <button mat-flat-button class="copy-command-btn"
+        ngxClipboard
+        [cbContent]="dockerCommand"
+        (cbOnSuccess)="onCopied()">
+        <mat-icon>content_copy</mat-icon>
+        <span translate>action.copy</span>
+      </button>
+      <pre>{{ dockerCommand }}</pre>
+    </div>
+
+    <div class="tb-form-hint tb-primary-fill mt-3">
+      <mat-icon>info_outline</mat-icon>
+      <div>
+        <div translate>agent.agent-profile-created-hint</div>
+        <ol class="mb-0 mt-1.5 pl-5">
+          <li translate>agent.agent-profile-created-step-1</li>
+          <li translate>agent.agent-profile-created-step-2</li>
+          @if (autoInstallEnabled) {
+            <li translate>agent.agent-profile-created-step-3</li>
+          }
+        </ol>
+      </div>
+    </div>
+
+    <div class="tb-form-hint tb-primary-fill mt-3">
+      <mat-icon>info_outline</mat-icon>
+      <div>
+        <div class="font-medium">
+          {{ 'agent.provisioning-strategy-label' | translate: {
+          strategy: agentProvisionTypeTranslationMap.get(agentProfile?.provisionType) | translate
+          } }}
+        </div>
+        <div>{{ agentProvisionTypeDescriptionMap.get(agentProfile?.provisionType) | translate }}</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div mat-dialog-actions class="flex items-center justify-end">
+  <button mat-button
+          (click)="close()">{{ 'action.close' | translate }}</button>
+  @if (agentProfile?.id?.id) {
+    <button mat-raised-button
+            color="primary"
+            (click)="goToProfile()">
+      <mat-icon>open_in_new</mat-icon>
+      <span translate>agent.go-to-profile</span>
+    </button>
+  }
+</div>

@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { AfterViewInit, Component, DestroyRef, forwardRef, Input, OnDestroy, OnInit } from '@angular/core';
 import { ControlValueAccessor, UntypedFormBuilder, UntypedFormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Observable, Subject, Subscription, throwError } from 'rxjs';
@@ -11,6 +12,7 @@ import { EntityType } from '@app/shared/models/entity-type.models';
 import { BroadcastService } from '@app/core/services/broadcast.service';
 import { SubscriptSizing } from '@angular/material/form-field';
 import { isNotEmptyStr } from '@core/utils';
+import { coerceBoolean } from '@shared/decorators/coercion';
 import { EntityService } from '@core/http/entity.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -48,6 +50,10 @@ export class EntitySubTypeSelectComponent implements ControlValueAccessor, OnIni
 
   @Input()
   typeTranslatePrefix: string;
+
+  @Input()
+  @coerceBoolean()
+  inlineField: boolean;
 
   entitySubtypeTitle: string;
   entitySubtypeRequiredText: string;
@@ -101,18 +107,18 @@ export class EntitySubTypeSelectComponent implements ControlValueAccessor, OnIni
           this.subTypesOptionsSubject.next('');
         });
         break;
-      case EntityType.EDGE:
-        this.entitySubtypeTitle = 'edge.edge-type';
-        this.entitySubtypeRequiredText = 'edge.edge-type-required';
-        this.broadcastSubscription = this.broadcast.on('edgeSaved',() => {
-          this.subTypes = null;
-          this.subTypesOptionsSubject.next('');
-        });
-        break;
       case EntityType.ENTITY_VIEW:
         this.entitySubtypeTitle = 'entity-view.entity-view-type';
         this.entitySubtypeRequiredText = 'entity-view.entity-view-type-required';
         this.broadcastSubscription = this.broadcast.on('entityViewSaved', () => {
+          this.subTypes = null;
+          this.subTypesOptionsSubject.next('');
+        });
+        break;
+      case EntityType.EDGE:
+        this.entitySubtypeTitle = 'edge.edge-type';
+        this.entitySubtypeRequiredText = 'edge.edge-type-required';
+        this.broadcastSubscription = this.broadcast.on('edgeSaved', () => {
           this.subTypes = null;
           this.subTypesOptionsSubject.next('');
         });
@@ -151,9 +157,9 @@ export class EntitySubTypeSelectComponent implements ControlValueAccessor, OnIni
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
     if (this.disabled) {
-      this.subTypeFormGroup.disable();
+      this.subTypeFormGroup.disable({emitEvent: false});
     } else {
-      this.subTypeFormGroup.enable();
+      this.subTypeFormGroup.enable({emitEvent: false});
     }
   }
 

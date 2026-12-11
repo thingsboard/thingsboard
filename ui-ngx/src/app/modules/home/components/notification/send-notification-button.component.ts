@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component } from '@angular/core';
 import {
   RequestNotificationDialogData,
@@ -12,7 +13,10 @@ import { EntitiesTableComponent } from '@home/components/entity/entities-table.c
 import { EntityType } from '@shared/models/entity-type.models';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { Operation, Resource } from '@shared/models/security.models';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { AuthUser } from '@shared/models/user.model';
 import { Authority } from '@shared/models/authority.enum';
 
 @Component({
@@ -22,11 +26,12 @@ import { Authority } from '@shared/models/authority.enum';
 })
 export class SendNotificationButtonComponent {
 
-  authUser = getCurrentAuthUser(this.store);
+  private authUser: AuthUser = getCurrentAuthUser(this.store);
 
   constructor(private dialog: MatDialog,
               private store: Store<AppState>,
-              private activeComponentService: ActiveComponentService) {
+              private activeComponentService: ActiveComponentService,
+              private userPermissionsService: UserPermissionsService) {
   }
 
   sendNotification($event: Event) {
@@ -54,7 +59,11 @@ export class SendNotificationButtonComponent {
   }
 
   public show(): boolean {
-    return this.authUser.authority !== Authority.CUSTOMER_USER;
+    return !this.isCustomer() && this.userPermissionsService.hasGenericPermission(Resource.NOTIFICATION, Operation.WRITE);
+  }
+
+  private isCustomer(): boolean {
+    return this.authUser.authority === Authority.CUSTOMER_USER;
   }
 
 }

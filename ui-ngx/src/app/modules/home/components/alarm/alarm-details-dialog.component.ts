@@ -1,5 +1,6 @@
-// SPDX-FileCopyrightText: Copyright The Thingsboard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Inject, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
@@ -30,6 +31,7 @@ export interface AlarmDetailsDialogData {
   allowClear: boolean;
   displayDetails: boolean;
   allowAssign: boolean;
+  displayOriginatorName?: boolean;
 }
 
 @Component({
@@ -107,8 +109,10 @@ export class AlarmDetailsDialogComponent extends DialogComponent<AlarmDetailsDia
   }
 
   loadAlarmFields(alarm: AlarmInfo) {
-    this.alarmFormGroup.get('originatorName')
-      .patchValue(alarm.originatorLabel ? alarm.originatorLabel : alarm.originatorName);
+    const originatorName = this.data.displayOriginatorName
+      ? this.utils.customTranslation(alarm.originatorName, alarm.originatorName)
+      : (alarm.originatorLabel ? alarm.originatorLabel : alarm.originatorName);
+    this.alarmFormGroup.get('originatorName').patchValue(originatorName);
     this.alarmFormGroup.get('alarmSeverity')
       .patchValue(this.translate.instant(alarmSeverityTranslations.get(alarm.severity)));
     if (alarm.startTs) {
@@ -127,7 +131,14 @@ export class AlarmDetailsDialogComponent extends DialogComponent<AlarmDetailsDia
     this.alarmFormGroup.get('type').patchValue(this.utils.customTranslation(alarm.type, alarm.type));
     this.alarmFormGroup.get('alarmStatus')
       .patchValue(this.translate.instant(alarmStatusTranslations.get(alarm.status)));
-    this.alarmFormGroup.get('alarmDetails').patchValue(alarm.details);
+    if (alarm.details) {
+      let stringDetails = JSON.stringify(alarm.details, undefined, 2);
+      stringDetails = this.utils.customTranslation(stringDetails, stringDetails);
+      const details = JSON.parse(stringDetails);
+      this.alarmFormGroup.get('alarmDetails').patchValue(details);
+    } else {
+      this.alarmFormGroup.get('alarmDetails').patchValue(null);
+    }
   }
 
   close(): void {
