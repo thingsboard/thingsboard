@@ -336,6 +336,10 @@ public class DefaultSolutionService implements SolutionService {
         Path tempDir = Files.createTempDirectory("iot-hub-solution-");
         try {
             extractZip(zipData, tempDir);
+            //TODO: run the full validateSolution here, not only the Trendz check: the scheduler/reporting plan check
+            // and entity limits still fail only after deleteSolution has removed the installed version. Entity limits
+            // need a count check before the delete or a rollback to the old version.
+            //TODO: extract the ZIP and query Trendz once per upgrade; installSolution repeats both.
             validateTrendz(user, tenantId, tempDir);
         } finally {
             deleteDirectory(tempDir);
