@@ -11111,7 +11111,7 @@
     "install-confirm": "Εγκατάσταση του {{name}} v{{version}};",
     "install-confirm-title": "Εγκατάσταση του '{{name}}';",
     "install-desc": "Η εγκατάσταση θα δημιουργήσει και θα διαμορφώσει αυτόματα τους απαραίτητους πόρους στον ενοικιαστή σας",
-    "requires-trendz-notice": "Αυτή η λύση εγκαθιστά επίσης περιεχόμενο του Trendz Analytics.",
+    "requires-trendz-notice": "Αυτή η λύση εγκαθιστά επίσης περιεχόμενο του {{name}}.",
     "requires-trendz-tooltip": "Απαιτεί {{name}} {{version}}+",
     "install-success-desc": "Το '{{name}}' εγκαταστάθηκε με επιτυχία",
     "remove": "Αφαίρεση",

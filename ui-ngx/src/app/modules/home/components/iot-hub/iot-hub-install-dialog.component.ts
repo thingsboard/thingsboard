@@ -22,6 +22,7 @@ import {
 } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
@@ -119,6 +120,10 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
     }
   };
 
+  get trendzName(): string {
+    return this.translate.instant(this.wl.getTrendzName());
+  }
+
   get activeSelectEntityConfig(): SelectEntityConfig | null {
     return this.selectEntityConfig[this.item.type] ?? null;
   }
@@ -135,7 +140,8 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
     private assetProfileService: AssetProfileService,
     private ruleChainService: RuleChainService,
     private fb: FormBuilder,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private wl: WhiteLabelingService
   ) {
     super(store, router, dialogRef);
     this.item = data.item;

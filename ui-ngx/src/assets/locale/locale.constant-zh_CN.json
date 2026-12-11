@@ -11111,7 +11111,7 @@
     "install-confirm": "安装 {{name}} v{{version}}？",
     "install-confirm-title": "安装“{{name}}”？",
     "install-desc": "安装后将在您的租户内自动创建并配置所需资源",
-    "requires-trendz-notice": "此解决方案还会安装 Trendz Analytics 内容。",
+    "requires-trendz-notice": "此解决方案还会安装 {{name}} 内容。",
     "requires-trendz-tooltip": "需要 {{name}} {{version}}+",
     "install-success-desc": "“{{name}}”已成功安装",
     "remove": "移除",

@@ -11111,7 +11111,7 @@
     "install-confirm": "დავაინსტალიროთ {{name}} v{{version}}?",
     "install-confirm-title": "დავაინსტალიროთ '{{name}}'?",
     "install-desc": "ინსტალაციისას თქვენს ტენანტში ავტომატურად შეიქმნება და დაკონფიგურირდება საჭირო რესურსები",
-    "requires-trendz-notice": "ეს გადაწყვეტა ასევე აინსტალირებს Trendz Analytics-ის კონტენტს.",
+    "requires-trendz-notice": "ეს გადაწყვეტა ასევე აინსტალირებს {{name}}-ის კონტენტს.",
     "requires-trendz-tooltip": "საჭიროა {{name}} {{version}}+",
     "install-success-desc": "'{{name}}' წარმატებით დაინსტალირდა",
     "remove": "ამოღება",

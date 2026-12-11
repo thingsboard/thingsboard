@@ -11111,7 +11111,7 @@
     "install-confirm": "{{name}} v{{version}} kurulsun mu?",
     "install-confirm-title": "'{{name}}' kurulsun mu?",
     "install-desc": "Bunu kurmak, kiracınızda gerekli kaynakları otomatik olarak oluşturur ve yapılandırır",
-    "requires-trendz-notice": "Bu çözüm Trendz Analytics içeriğini de yükler.",
+    "requires-trendz-notice": "Bu çözüm {{name}} içeriğini de yükler.",
     "requires-trendz-tooltip": "{{name}} {{version}}+ gerektirir",
     "install-success-desc": "'{{name}}' başarıyla kuruldu",
     "remove": "Kaldır",

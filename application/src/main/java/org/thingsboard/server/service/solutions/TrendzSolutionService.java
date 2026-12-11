@@ -14,9 +14,12 @@ import org.thingsboard.common.util.TbVersionUtils;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
+import org.thingsboard.server.common.data.wl.WhiteLabelingParams;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
+import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -45,15 +48,13 @@ public class TrendzSolutionService {
     private static final Pattern VERSION_PATTERN = Pattern.compile("\\d{1,4}(\\.\\d{1,4}){0,3}");
     private static final String MIN_TRENDZ_VERSION_FIELD = "minTrendzVersion";
     private static final String REQUIRES_TRENDZ_FIELD = "requiresTrendz";
-    static final String TRENDZ_NOT_REACHABLE_MESSAGE =
-            "Trendz Analytics is not reachable right now. Ask your System Administrator to check the Trendz connection, then try again.";
-    static final String TRENDZ_NOT_SYNCED_MESSAGE =
-            "Trendz Analytics is not connected to this platform. Ask your System Administrator to connect it in the Trendz settings, then try again.";
-    static final String TRENDZ_INSTALL_FAILED_MESSAGE =
-            "Trendz Analytics couldn't complete the installation, so nothing was installed. Try again; if it keeps failing, ask your System Administrator.";
+    static final String TRENDZ_NAME = "Trendz Analytics";
+    // Same name the add-on notifications use when the tenant overrides the Trendz name.
+    static final String ADVANCED_ANALYTICS_NAME = "Advanced Analytics";
 
     private final TrendzClient trendzClient;
     private final SubscriptionService subscriptionService;
+    private final WhiteLabelingService whiteLabelingService;
 
     @Getter
     @Value("${trendz.release_notes_url:}")
@@ -65,25 +66,52 @@ public class TrendzSolutionService {
         }
         subscriptionService.checkTrendzAllowed(user.getTenantId());
         String requiredVersion = findRequiredVersion(solutionDir);
+        String name = trendzName(user.getTenantId());
         TrendzAccess access = trendzClient.checkTrendzAccess(user);
         if (access == TrendzAccess.NOT_SYNCED) {
-            throw new TrendzUnavailableException(TRENDZ_NOT_SYNCED_MESSAGE, TrendzUnavailableReason.NOT_SYNCED, requiredVersion);
+            throw new TrendzUnavailableException(notSyncedMessage(name), TrendzUnavailableReason.NOT_SYNCED, requiredVersion);
         }
         Optional<String> version = trendzClient.findTrendzVersion();
         if (version.isEmpty()) {
-            throw new TrendzUnavailableException(TRENDZ_NOT_REACHABLE_MESSAGE, TrendzUnavailableReason.UNREACHABLE, requiredVersion);
+            throw new TrendzUnavailableException(notReachableMessage(name), TrendzUnavailableReason.UNREACHABLE, requiredVersion);
         }
         if (TbVersionUtils.compare(version.get(), requiredVersion) < 0) {
             log.warn("Trendz {} is older than {}, required by the solution template", version.get(), requiredVersion);
-            throw new TrendzUnavailableException(outdatedMessage(requiredVersion), TrendzUnavailableReason.OUTDATED, requiredVersion);
+            throw new TrendzUnavailableException(outdatedMessage(name, requiredVersion), TrendzUnavailableReason.OUTDATED, requiredVersion);
         }
         if (access == TrendzAccess.UNREACHABLE) {
-            throw new TrendzUnavailableException(TRENDZ_NOT_REACHABLE_MESSAGE, TrendzUnavailableReason.UNREACHABLE, requiredVersion);
+            throw new TrendzUnavailableException(notReachableMessage(name), TrendzUnavailableReason.UNREACHABLE, requiredVersion);
         }
     }
 
-    static String outdatedMessage(String requiredVersion) {
-        return "This solution template needs Trendz Analytics " + requiredVersion + " or newer. Ask your System Administrator to upgrade Trendz.";
+    static String notSyncedMessage(String name) {
+        return name + " is not connected to this platform. Ask your System Administrator to connect it in the " + name + " settings, then try again.";
+    }
+
+    static String notReachableMessage(String name) {
+        return name + " is not reachable right now. Ask your System Administrator to check the " + name + " connection, then try again.";
+    }
+
+    static String outdatedMessage(String name, String requiredVersion) {
+        return "This solution template needs " + name + " " + requiredVersion + " or newer. Ask your System Administrator to upgrade " + name + ".";
+    }
+
+    static String installFailedMessage(String name) {
+        return name + " couldn't complete the installation, so nothing was installed. Try again; if it keeps failing, ask your System Administrator.";
+    }
+
+    private String trendzName(TenantId tenantId) {
+        try {
+            if (subscriptionService.whiteLabelingEnabled(tenantId)) {
+                WhiteLabelingParams params = whiteLabelingService.getMergedTenantWhiteLabelingParams(tenantId);
+                if (params != null && Boolean.TRUE.equals(params.getOverrideTrendzName())) {
+                    return ADVANCED_ANALYTICS_NAME;
+                }
+            }
+        } catch (Exception e) {
+            log.debug("[{}] Failed to resolve the white-labeled Trendz name", tenantId, e);
+        }
+        return TRENDZ_NAME;
     }
 
     private boolean hasTemplate(Path solutionDir) {
@@ -103,11 +131,11 @@ public class TrendzSolutionService {
         try {
             install = trendzClient.installTrendzSolution(request, ctx.getUser());
         } catch (ThingsboardException e) {
-            throw new ThingsboardException(TRENDZ_INSTALL_FAILED_MESSAGE, e, ThingsboardErrorCode.GENERAL);
+            throw new ThingsboardException(installFailedMessage(trendzName(ctx.getTenantId())), e, ThingsboardErrorCode.GENERAL);
         }
         if (install == null || install.idMap() == null) {
             log.warn("[{}] Trendz returned no install result for solution {}", ctx.getTenantId(), ctx.getItemId());
-            throw new ThingsboardException(TRENDZ_INSTALL_FAILED_MESSAGE, ThingsboardErrorCode.GENERAL);
+            throw new ThingsboardException(installFailedMessage(trendzName(ctx.getTenantId())), ThingsboardErrorCode.GENERAL);
         }
         ctx.getRealIds().putAll(install.idMap());
     }

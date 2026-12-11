@@ -11111,7 +11111,7 @@
         "install-confirm": "Voleu instal·lar {{name}} v{{version}}?",
         "install-confirm-title": "Voleu instal·lar '{{name}}'?",
         "install-desc": "En instal·lar-ho, es crearan i es configuraran automàticament els recursos necessaris dins del vostre inquilí",
-        "requires-trendz-notice": "Aquesta solució també instal·la contingut de Trendz Analytics.",
+        "requires-trendz-notice": "Aquesta solució també instal·la contingut de {{name}}.",
         "requires-trendz-tooltip": "Requereix {{name}} {{version}}+",
         "install-success-desc": "'{{name}}' s'ha instal·lat correctament",
         "remove": "Elimina",

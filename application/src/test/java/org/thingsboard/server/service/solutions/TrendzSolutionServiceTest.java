@@ -23,7 +23,9 @@ import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
 import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
+import org.thingsboard.server.common.data.wl.WhiteLabelingParams;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
+import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.exception.TrendzUnavailableReason;
 import org.thingsboard.server.service.solutions.data.SolutionInstallContext;
@@ -62,6 +64,8 @@ class TrendzSolutionServiceTest {
     private TrendzClient trendzClient;
     @Mock
     private SubscriptionService subscriptionService;
+    @Mock
+    private WhiteLabelingService whiteLabelingService;
 
     @InjectMocks
     private TrendzSolutionService service;
@@ -120,10 +124,25 @@ class TrendzSolutionServiceTest {
 
         assertThatThrownBy(() -> service.provisionTrendz(ctx))
                 .isInstanceOf(ThingsboardException.class)
-                .hasMessage(TrendzSolutionService.TRENDZ_INSTALL_FAILED_MESSAGE)
+                .hasMessage(TrendzSolutionService.installFailedMessage(TrendzSolutionService.TRENDZ_NAME))
                 .hasCause(failure);
 
         assertThat(ctx.isTrendzInstalled()).isTrue();
+    }
+
+    @Test
+    void testProvisionTrendzFailureNamesTheWhiteLabeledTrendz() throws Exception {
+        writeTemplate();
+        WhiteLabelingParams params = new WhiteLabelingParams();
+        params.setOverrideTrendzName(true);
+        when(subscriptionService.whiteLabelingEnabled(tenantId)).thenReturn(true);
+        when(whiteLabelingService.getMergedTenantWhiteLabelingParams(tenantId)).thenReturn(params);
+        when(trendzClient.installTrendzSolution(any(), eq(user))).thenReturn(null);
+
+        assertThatThrownBy(() -> service.provisionTrendz(ctx))
+                .isInstanceOf(ThingsboardException.class)
+                .hasMessage(TrendzSolutionService.installFailedMessage(TrendzSolutionService.ADVANCED_ANALYTICS_NAME))
+                .message().doesNotContain(TrendzSolutionService.TRENDZ_NAME);
     }
 
     @Test
@@ -133,7 +152,7 @@ class TrendzSolutionServiceTest {
 
         assertThatThrownBy(() -> service.provisionTrendz(ctx))
                 .isInstanceOf(ThingsboardException.class)
-                .hasMessage(TrendzSolutionService.TRENDZ_INSTALL_FAILED_MESSAGE);
+                .hasMessage(TrendzSolutionService.installFailedMessage(TrendzSolutionService.TRENDZ_NAME));
     }
 
     @Test
@@ -169,7 +188,7 @@ class TrendzSolutionServiceTest {
         if (requiredVersion == null) {
             assertThatCode(() -> service.validateTrendz(tempDir, user)).doesNotThrowAnyException();
         } else {
-            assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage(requiredVersion), requiredVersion);
+            assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage(TrendzSolutionService.TRENDZ_NAME, requiredVersion), requiredVersion);
         }
     }
 
@@ -178,7 +197,7 @@ class TrendzSolutionServiceTest {
         writeTemplate();
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.NOT_SYNCED);
 
-        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.TRENDZ_NOT_SYNCED_MESSAGE, "1.16.2");
+        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.notSyncedMessage(TrendzSolutionService.TRENDZ_NAME), "1.16.2");
         verify(trendzClient, never()).findTrendzVersion();
     }
 
@@ -188,7 +207,7 @@ class TrendzSolutionServiceTest {
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.empty());
 
-        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE, "1.16.2");
+        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.notReachableMessage(TrendzSolutionService.TRENDZ_NAME), "1.16.2");
     }
 
     @Test
@@ -197,7 +216,7 @@ class TrendzSolutionServiceTest {
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.17.0"));
 
-        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.TRENDZ_NOT_REACHABLE_MESSAGE, "1.16.2");
+        assertTrendzProblem(TrendzUnavailableReason.UNREACHABLE, TrendzSolutionService.notReachableMessage(TrendzSolutionService.TRENDZ_NAME), "1.16.2");
     }
 
     @Test
@@ -206,7 +225,7 @@ class TrendzSolutionServiceTest {
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.UNREACHABLE);
         when(trendzClient.findTrendzVersion()).thenReturn(Optional.of("1.16.1"));
 
-        assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage("1.16.2"), "1.16.2");
+        assertTrendzProblem(TrendzUnavailableReason.OUTDATED, TrendzSolutionService.outdatedMessage(TrendzSolutionService.TRENDZ_NAME, "1.16.2"), "1.16.2");
     }
 
     @Test
@@ -222,7 +241,7 @@ class TrendzSolutionServiceTest {
         Files.writeString(tempDir.resolve("solution.json"), "{\"requiresTrendz\": true}");
         when(trendzClient.checkTrendzAccess(user)).thenReturn(TrendzAccess.NOT_SYNCED);
 
-        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.TRENDZ_NOT_SYNCED_MESSAGE, "1.16.2");
+        assertTrendzProblem(TrendzUnavailableReason.NOT_SYNCED, TrendzSolutionService.notSyncedMessage(TrendzSolutionService.TRENDZ_NAME), "1.16.2");
         verify(subscriptionService).checkTrendzAllowed(tenantId);
     }
 

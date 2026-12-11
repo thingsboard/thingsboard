@@ -11111,7 +11111,7 @@
     "install-confirm": "Installere {{name}} v{{version}}?",
     "install-confirm-title": "Installere '{{name}}'?",
     "install-desc": "Ved installasjon opprettes og konfigureres de nødvendige ressursene automatisk i leietakeren din",
-    "requires-trendz-notice": "Denne løsningen installerer også innhold for Trendz Analytics.",
+    "requires-trendz-notice": "Denne løsningen installerer også innhold for {{name}}.",
     "requires-trendz-tooltip": "Krever {{name}} {{version}}+",
     "install-success-desc": "'{{name}}' er installert",
     "remove": "Fjern",

@@ -11103,7 +11103,7 @@
         "install-confirm": "Želite namestiti {{name}} v{{version}}?",
         "install-confirm-title": "Želite namestiti »{{name}}«?",
         "install-desc": "Namestitev bo samodejno ustvarila in konfigurirala potrebne vire v vašem najemniku",
-        "requires-trendz-notice": "Ta rešitev namesti tudi vsebino Trendz Analytics.",
+        "requires-trendz-notice": "Ta rešitev namesti tudi vsebino {{name}}.",
         "requires-trendz-tooltip": "Zahteva {{name}} {{version}}+",
         "install-success-desc": "Element »{{name}}« je uspešno nameščen",
         "remove": "Odstrani",

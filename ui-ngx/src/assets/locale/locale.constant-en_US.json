@@ -10796,7 +10796,7 @@
         "install-confirm": "Install {{name}} v{{version}}?",
         "install-confirm-title": "Install '{{name}}'?",
         "install-desc": "Installing this will automatically create and configure the necessary resources within your tenant",
-        "requires-trendz-notice": "This solution also installs Trendz Analytics content.",
+        "requires-trendz-notice": "This solution also installs {{name}} content.",
         "requires-trendz-tooltip": "Requires {{name}} {{version}}+",
         "install-success-desc": "'{{name}}' has been installed successfully",
         "remove": "Remove",

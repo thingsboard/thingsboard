@@ -11111,7 +11111,7 @@
         "install-confirm": "Nainstalovat {{name}} v{{version}}?",
         "install-confirm-title": "Nainstalovat '{{name}}'?",
         "install-desc": "Instalace automaticky vytvoří a nakonfiguruje potřebné zdroje ve vašem tenantovi",
-        "requires-trendz-notice": "Toto řešení také nainstaluje obsah Trendz Analytics.",
+        "requires-trendz-notice": "Toto řešení také nainstaluje obsah {{name}}.",
         "requires-trendz-tooltip": "Vyžaduje {{name}} {{version}}+",
         "install-success-desc": "Položka '{{name}}' byla úspěšně nainstalována",
         "remove": "Odstranit",
