@@ -84,20 +84,52 @@
         }
       </div>
     </div>
-    @if (canMove) {
+    @if (!disabled) {
       <button
         type="button"
         mat-icon-button
-        #moveButton
-        [matMenuTriggerFor]="moveMenu"
-        (menuOpened)="prepareMoveTargets()"
-        (click)="prepareMoveTargets()"
-        [attr.aria-label]="'custom-menu.move-to' | translate"
-        matTooltip="{{ 'custom-menu.move-to' | translate }}"
+        #editButton
+        (click)="edit($event, editButton)"
+        [attr.aria-label]="'custom-menu.edit-menu-item' | translate"
+        matTooltip="{{ 'custom-menu.edit-menu-item' | translate }}"
         matTooltipPosition="above">
-        <mat-icon>drive_file_move</mat-icon>
+        <mat-icon>edit</mat-icon>
       </button>
-      <mat-menu #moveMenu="matMenu" xPosition="before">
+      <button
+        type="button"
+        mat-icon-button
+        #actionsButton
+        [matMenuTriggerFor]="actionsMenu"
+        (menuOpened)="prepareMoveTargets()"
+        [attr.aria-label]="'action.more' | translate"
+        matTooltip="{{ 'action.more' | translate }}"
+        matTooltipPosition="above">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #actionsMenu="matMenu" xPosition="before">
+        @if (canMove) {
+          <button mat-menu-item type="button" [matMenuTriggerFor]="moveMenu">
+            <tb-icon matMenuItemIcon>mdi:folder-move-outline</tb-icon>
+            <span>{{ 'custom-menu.move-to' | translate }}</span>
+          </button>
+        }
+        @if (isDefaultMenuItem) {
+          <button mat-menu-item type="button" [disabled]="!isCleanupEnabled" (click)="cleanup()">
+            <tb-icon matMenuItemIcon>mdi:broom</tb-icon>
+            <span>{{ 'custom-menu.reset-to-default' | translate }}</span>
+          </button>
+        }
+        @if (isCustomMenuItem) {
+          @if (canMove) {
+            <mat-divider></mat-divider>
+          }
+          <button mat-menu-item type="button" (click)="delete()">
+            <mat-icon matMenuItemIcon>delete</mat-icon>
+            <span>{{ 'custom-menu.delete-menu-item' | translate }}</span>
+          </button>
+        }
+      </mat-menu>
+      <mat-menu #moveMenu="matMenu">
         @for (target of moveTargets; track target.container.id) {
           <button mat-menu-item type="button" [disabled]="target.current" (click)="moveTo(target)">
             <tb-icon matMenuItemIcon>{{ moveTargetIcon(target) }}</tb-icon>
@@ -105,36 +137,6 @@
           </button>
         }
       </mat-menu>
-    } @else if (!disabled) {
-      <div class="w-12 flex-none xs:w-6 sm:w-8"></div>
-    }
-    @if (!disabled) {
-      <button
-        type="button"
-        mat-icon-button
-        #editButton
-        (click)="edit($event, editButton)"
-        matTooltip="{{ 'custom-menu.edit-menu-item' | translate }}"
-        matTooltipPosition="above">
-        <mat-icon>edit</mat-icon>
-      </button>
-    }
-    @if (!disabled && isDefaultMenuItem) {
-      <button mat-icon-button
-        [disabled]="!isCleanupEnabled"
-        matTooltip="{{ 'custom-menu.reset-to-menu-item-defaults' | translate }}"
-        matTooltipPosition="above"
-        (click)="cleanup()">
-        <tb-icon>mdi:broom</tb-icon>
-      </button>
-    }
-    @if (!disabled && isCustomMenuItem) {
-      <button mat-icon-button
-        matTooltip="{{ 'custom-menu.delete-menu-item' | translate }}"
-        matTooltipPosition="above"
-        (click)="delete()">
-        <mat-icon>delete</mat-icon>
-      </button>
     }
   </div>
   @if (pagesContainer ? !collapsed : visiblePagesControls().length) {

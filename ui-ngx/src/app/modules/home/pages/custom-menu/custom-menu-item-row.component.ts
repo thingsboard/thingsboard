@@ -122,8 +122,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   @Input()
   container: CMContainer;
 
-  @ViewChild('moveButton', {read: ElementRef})
-  moveButton: ElementRef<HTMLElement>;
+  @ViewChild('actionsButton', {read: ElementRef})
+  actionsButton: ElementRef<HTMLElement>;
 
   moveTargets: CMMoveTarget[] = [];
 
@@ -267,7 +267,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         }
         this.editor.pendingFocus.set(null);
         this.elementRef.nativeElement.scrollIntoView({block: 'nearest'});
-        this.moveButton?.nativeElement.focus({preventScroll: true});
+        this.actionsButton?.nativeElement.focus({preventScroll: true});
       }, {injector: this.injector});
     }
   }

@@ -6206,6 +6206,7 @@
         "custom-item": "Custom item",
         "menu-item-name": "Menu item name",
         "menu-item-name-is-required": "Menu item name is required",
+        "reset-to-default": "Reset to default",
         "reset-to-menu-item-defaults": "Reset menu item back to default",
         "delete-menu-item": "Delete menu item",
         "add-subitem": "Add subitem",
