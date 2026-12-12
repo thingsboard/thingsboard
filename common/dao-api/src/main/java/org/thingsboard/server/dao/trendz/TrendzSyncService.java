@@ -14,6 +14,8 @@ public interface TrendzSyncService {
 
     void performSyncIfNeeded();
 
+    void performSyncIfNeededAsync();
+
     TrendzHealthcheckResult performHealthcheck();
 
     void performApiKeyRotationSync(ApiKey newApiKey, ApiKey oldApiKey);
