@@ -1,0 +1,84 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+@if (entries$ | async; as entries) {
+  @if (!entries.length && layout === 'sections') {
+    <!-- The wizard step has nothing else on it: an empty step would look broken -->
+    <div class="tb-whats-new-sections">
+      <h3 class="tb-whats-new-section-heading">{{ 'iot-hub.whats-new' | translate }}</h3>
+      <span class="tb-whats-new-empty tb-whats-new-section-text">{{ 'iot-hub.no-changelog-for-version' | translate }}</span>
+    </div>
+  }
+  @if (entries.length) {
+    @switch (layout) {
+      @case ('list') {
+        <div class="tb-whats-new-list">
+          <h3 class="tb-whats-new-heading">
+            {{ 'iot-hub.whats-new-since' | translate:{ version: 'v' + installedVersion } }}
+            <span class="tb-whats-new-heading-note">· {{ 'iot-hub.whats-new-installed-note' | translate }}</span>
+          </h3>
+          <div class="tb-whats-new-rows">
+            @for (entry of entries; track entry.version) {
+              <div class="tb-whats-new-row">
+                <span class="tb-whats-new-version">{{ entry.version }}</span>
+                <div class="tb-whats-new-text">
+                  <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }"></ng-container>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+      @case ('box') {
+        <div class="tb-whats-new-box">
+          <span class="tb-whats-new-caption">{{ 'iot-hub.whats-new-since' | translate:{ version: installedVersion } }}</span>
+          <ul class="tb-whats-new-box-list">
+            @for (entry of entries; track entry.version) {
+              <li class="tb-whats-new-box-row">
+                <span class="tb-whats-new-box-version">{{ entry.version }}</span>
+                <div class="tb-whats-new-box-text">
+                  <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }"></ng-container>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      @case ('sections') {
+        <div class="tb-whats-new-sections">
+          <h3 class="tb-whats-new-section-heading">{{ 'iot-hub.whats-new' | translate }}</h3>
+          @for (entry of entries; track entry.version; let first = $first) {
+            <div class="tb-whats-new-section-title">
+              <h3>{{ entry.version }}</h3>
+              @if (first) {
+                <span class="tb-whats-new-section-note">{{ 'iot-hub.latest' | translate }}</span>
+              }
+            </div>
+            <div class="tb-whats-new-section-text">
+              <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }"></ng-container>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+}
+
+<ng-template #changes let-entry>
+  @if (hasChanges(entry)) {
+    <div class="tb-whats-new-changes" [class.tb-whats-new-clamped]="isLong(entry) && !entry.expanded">
+      <tb-iot-hub-markdown [data]="entry.changes" [item]="item"></tb-iot-hub-markdown>
+    </div>
+    @if (isLong(entry) && !entry.expanded) {
+      <button mat-button color="primary" type="button" class="tb-whats-new-toggle" (click)="entry.expanded = true">
+        {{ 'action.show-more' | translate }}
+        <mat-icon iconPositionEnd>expand_more</mat-icon>
+      </button>
+    }
+  } @else {
+    <span class="tb-whats-new-empty">{{ 'iot-hub.no-changelog-for-version' | translate }}</span>
+  }
+</ng-template>

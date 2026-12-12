@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -351,7 +352,7 @@ export class TbIotHubSearchComponent implements OnInit, OnDestroy {
 
   updateItem(item: MpItemVersionView): void {
     const installedItem = this.getInstalledItem(item);
-    this.iotHubActions.updateItem(installedItem, item.version, item.id as string).subscribe(result => {
+    this.iotHubActions.updateItem(installedItem, item.version, item.id as string, item).subscribe(result => {
       if (result === 'updated') {
         this.reloadInstalledItems();
       }
