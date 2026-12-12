@@ -27,6 +27,7 @@ import {
 import { TenantId } from '@shared/models/id/tenant-id';
 import { CalculatedFieldFormService } from '@core/services/calculated-field-form.service';
 import { AssetInfo } from '@shared/models/asset.models';
+import { Customer } from '@shared/models/customer.model';
 import { DeviceInfo } from '@shared/models/device.models';
 import { EntityService } from '@core/http/entity.service';
 
@@ -139,9 +140,9 @@ export class CalculatedFieldComponent extends EntityComponent<CalculatedFieldsTa
   }
 
   getOwnerId(entityId: EntityId) {
-    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET) {
+    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET || entityId?.entityType === EntityType.CUSTOMER) {
       this.entityService.getEntity(entityId.entityType, entityId.id, { ignoreLoading: true, ignoreErrors: true }).subscribe(
-        (entity: AssetInfo | DeviceInfo) => {
+        (entity: AssetInfo | DeviceInfo | Customer) => {
           if (entity.ownerId) {
             this.ownerId = entity.ownerId;
           }

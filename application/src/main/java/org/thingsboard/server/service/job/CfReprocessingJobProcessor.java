@@ -4,10 +4,12 @@ package org.thingsboard.server.service.job;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.EntityInfo;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.id.AssetId;
 import org.thingsboard.server.common.data.id.AssetProfileId;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.data.id.EntityId;
@@ -23,6 +25,7 @@ import org.thingsboard.server.common.data.job.task.TaskResult;
 import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.cf.CalculatedFieldService;
+import org.thingsboard.server.dao.customer.CustomerService;
 import org.thingsboard.server.dao.device.DeviceService;
 
 import java.util.List;
@@ -35,6 +38,7 @@ public class CfReprocessingJobProcessor implements JobProcessor {
     private final CalculatedFieldService calculatedFieldService;
     private final DeviceService deviceService;
     private final AssetService assetService;
+    private final CustomerService customerService;
 
     @Override
     public int process(Job job, Consumer<Task<?>> taskConsumer) throws Exception {
@@ -52,6 +56,10 @@ public class CfReprocessingJobProcessor implements JobProcessor {
             }
             case ASSET -> {
                 entities = List.of(assetService.findAssetEntityInfoById(tenantId, (AssetId) cfEntityId));
+            }
+            case CUSTOMER -> {
+                Customer customer = customerService.findCustomerById(tenantId, (CustomerId) cfEntityId);
+                entities = List.of(new EntityInfo(customer.getId(), customer.getTitle()));
             }
             case DEVICE_PROFILE -> {
                 entities = new PageDataIterable<>(pageLink -> deviceService.findDeviceEntityInfosByTenantIdAndDeviceProfileId(tenantId, (DeviceProfileId) cfEntityId, pageLink), 512);

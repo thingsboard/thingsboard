@@ -42,7 +42,7 @@ public class CalculatedField extends BaseData<CalculatedFieldId> implements HasN
             EntityType.ASSET, CalculatedFieldType.all,
             EntityType.DEVICE_PROFILE, CalculatedFieldType.all,
             EntityType.ASSET_PROFILE, CalculatedFieldType.all,
-            EntityType.CUSTOMER, Set.of(CalculatedFieldType.ALARM)
+            EntityType.CUSTOMER, CalculatedFieldType.all
     );
 
     public static final Set<EntityType> SUPPORTED_REFERENCED_ENTITIES = Collections.unmodifiableSet(EnumSet.of(

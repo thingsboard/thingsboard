@@ -78,7 +78,7 @@ import static org.thingsboard.server.utils.CalculatedFieldArgumentUtils.transfor
 public class DefaultCalculatedFieldReprocessingService extends AbstractCalculatedFieldProcessingService implements CalculatedFieldReprocessingService {
 
     private static final Set<EntityType> supportedReprocessingEntities = EnumSet.of(
-            EntityType.DEVICE, EntityType.ASSET
+            EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER
     );
 
     @Value("${actors.calculated_fields.calculation_timeout:5}")

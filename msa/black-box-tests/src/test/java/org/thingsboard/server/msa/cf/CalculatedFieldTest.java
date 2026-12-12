@@ -44,6 +44,7 @@ import org.thingsboard.server.common.data.device.data.DefaultDeviceTransportConf
 import org.thingsboard.server.common.data.device.data.DeviceData;
 import org.thingsboard.server.common.data.event.EventType;
 import org.thingsboard.server.common.data.id.AssetProfileId;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -70,6 +71,7 @@ import static org.thingsboard.server.common.data.AttributeScope.SERVER_SCOPE;
 import static org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingReportStrategy.REPORT_TRANSITION_EVENTS_AND_PRESENCE_STATUS;
 import static org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingReportStrategy.REPORT_TRANSITION_EVENTS_ONLY;
 import static org.thingsboard.server.msa.ui.utils.EntityPrototypes.defaultAssetProfile;
+import static org.thingsboard.server.msa.ui.utils.EntityPrototypes.defaultCustomer;
 import static org.thingsboard.server.msa.ui.utils.EntityPrototypes.defaultDeviceProfile;
 import static org.thingsboard.server.msa.ui.utils.EntityPrototypes.defaultTenantAdmin;
 
@@ -1073,6 +1075,129 @@ public class CalculatedFieldTest extends AbstractContainerTest {
         testRestClient.deleteDeviceIfExists(device_2_1.getId());
         testRestClient.deleteDeviceIfExists(device_2_2.getId());
         testRestClient.deleteAsset(asset2.getId());
+    }
+
+    @Test
+    public void testRelatedEntitiesAggregationCalculatedFieldOnCustomer() {
+        CustomerId customerId = testRestClient.postCustomer(defaultCustomer(tenantId, "Aggregation Customer")).getId();
+
+        String device_c1_token = "000000031";
+        Device device_c1 = testRestClient.postDevice(device_c1_token, createDevice("Customer Device 1", deviceProfileId));
+        String device_c2_token = "000000032";
+        Device device_c2 = testRestClient.postDevice(device_c2_token, createDevice("Customer Device 2", deviceProfileId));
+
+        testRestClient.postEntityRelation(new EntityRelation(customerId, device_c1.getId(), EntityRelation.CONTAINS_TYPE));
+        testRestClient.postEntityRelation(new EntityRelation(customerId, device_c2.getId(), EntityRelation.CONTAINS_TYPE));
+
+        testRestClient.postTelemetry(device_c1_token, JacksonUtil.toJsonNode("{\"occupied\":true}"));
+        testRestClient.postTelemetry(device_c2_token, JacksonUtil.toJsonNode("{\"occupied\":false}"));
+
+        CalculatedField calculatedField = createOccupancyCF(customerId);
+
+        await().alias("create cf on customer -> check aggregation")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertOccupancy(customerId, "1", "1", "2"));
+
+        // telemetry from a related device crosses from the device's partition to the customer's
+        testRestClient.postTelemetry(device_c2_token, JacksonUtil.toJsonNode("{\"occupied\":true}"));
+
+        await().alias("update related device telemetry -> check aggregation on customer")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertOccupancy(customerId, "0", "2", "2"));
+
+        String device_c3_token = "000000033";
+        Device device_c3 = testRestClient.postDevice(device_c3_token, createDevice("Customer Device 3", deviceProfileId));
+        testRestClient.postTelemetry(device_c3_token, JacksonUtil.toJsonNode("{\"occupied\":false}"));
+        waitInitialTelemetry(device_c3.getId(), "occupied");
+
+        testRestClient.postEntityRelation(new EntityRelation(customerId, device_c3.getId(), EntityRelation.CONTAINS_TYPE));
+
+        await().alias("create relation from customer -> check aggregation")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertOccupancy(customerId, "1", "2", "3"));
+
+        testRestClient.deleteEntityRelation(customerId, EntityRelation.CONTAINS_TYPE, device_c1.getId());
+
+        await().alias("delete relation from customer -> check aggregation")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertOccupancy(customerId, "1", "1", "2"));
+
+        testRestClient.deleteCalculatedFieldIfExists(calculatedField.getId());
+        testRestClient.deleteDeviceIfExists(device_c1.getId());
+        testRestClient.deleteDeviceIfExists(device_c2.getId());
+        testRestClient.deleteDeviceIfExists(device_c3.getId());
+        testRestClient.deleteCustomer(customerId);
+    }
+
+    @Test
+    public void testSimpleCalculatedFieldOnCustomerWithDeviceArgument() {
+        CustomerId customerId = testRestClient.postCustomer(defaultCustomer(tenantId, "Simple CF Customer")).getId();
+
+        testRestClient.postTelemetry(customerId, JacksonUtil.toJsonNode("{\"a\":5}"));
+        testRestClient.postTelemetry(deviceToken, JacksonUtil.toJsonNode("{\"b\":10}"));
+        waitInitialTelemetry(customerId, "a");
+        waitInitialTelemetry(device.getId(), "b");
+
+        CalculatedField calculatedField = new CalculatedField();
+        calculatedField.setEntityId(customerId);
+        calculatedField.setType(CalculatedFieldType.SIMPLE);
+        calculatedField.setName("Customer a + device b");
+        calculatedField.setDebugSettings(DebugSettings.all());
+
+        SimpleCalculatedFieldConfiguration config = new SimpleCalculatedFieldConfiguration();
+        Argument a = new Argument();
+        a.setRefEntityKey(new ReferencedEntityKey("a", ArgumentType.TS_LATEST, null));
+        Argument b = new Argument();
+        b.setRefEntityId(device.getId());
+        b.setRefEntityKey(new ReferencedEntityKey("b", ArgumentType.TS_LATEST, null));
+        config.setArguments(Map.of("a", a, "b", b));
+        config.setExpression("a + b");
+        TimeSeriesOutput output = new TimeSeriesOutput();
+        output.setName("result");
+        config.setOutput(output);
+        calculatedField.setConfiguration(config);
+
+        CalculatedField savedCalculatedField = testRestClient.postCalculatedField(calculatedField);
+
+        await().alias("create cf on customer -> perform initial calculation")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertLatestValue(customerId, "result", "15.0"));
+
+        // the device is a linked entity: its telemetry is routed to the customer's CF
+        testRestClient.postTelemetry(deviceToken, JacksonUtil.toJsonNode("{\"b\":20}"));
+
+        await().alias("update referenced device telemetry -> recalculate customer cf")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertLatestValue(customerId, "result", "25.0"));
+
+        testRestClient.postTelemetry(customerId, JacksonUtil.toJsonNode("{\"a\":7}"));
+
+        await().alias("update customer telemetry -> recalculate customer cf")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertLatestValue(customerId, "result", "27.0"));
+
+        testRestClient.deleteCalculatedFieldIfExists(savedCalculatedField.getId());
+        testRestClient.deleteCustomer(customerId);
+    }
+
+    private void assertOccupancy(EntityId entityId, String freeSpaces, String occupiedSpaces, String totalSpaces) {
+        assertLatestValue(entityId, "freeSpaces", freeSpaces);
+        assertLatestValue(entityId, "occupiedSpaces", occupiedSpaces);
+        assertLatestValue(entityId, "totalSpaces", totalSpaces);
+    }
+
+    private void assertLatestValue(EntityId entityId, String key, String expectedValue) {
+        JsonNode telemetry = testRestClient.getLatestTelemetry(entityId);
+        assertThat(telemetry).isNotNull();
+        assertThat(telemetry.get(key)).isNotNull();
+        assertThat(telemetry.get(key).get(0).get("value").asText()).isEqualTo(expectedValue);
     }
 
     @Test

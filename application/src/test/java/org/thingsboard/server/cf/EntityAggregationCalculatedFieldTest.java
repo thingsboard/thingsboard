@@ -9,6 +9,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.test.annotation.DirtiesContext;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
@@ -28,6 +29,7 @@ import org.thingsboard.server.common.data.cf.configuration.aggregation.single.in
 import org.thingsboard.server.common.data.cf.configuration.aggregation.single.interval.HourInterval;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.single.interval.Watermark;
 import org.thingsboard.server.common.data.debug.DebugSettings;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.job.Job;
 import org.thingsboard.server.common.data.job.JobStatus;
@@ -149,6 +151,34 @@ public class EntityAggregationCalculatedFieldTest extends AbstractControllerTest
                 .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
                 .untilAsserted(() -> {
                     ObjectNode result = getLatestTelemetry(device.getId(), "consumption", "avgConsumption");
+                    assertThat(result).isNotNull();
+                    assertNumericValue(result, "consumption", 400);
+                    assertNumericValue(result, "avgConsumption", 133);
+                });
+    }
+
+    @Test
+    public void testCreateCfOnCustomer_checkAggregation() throws Exception {
+        Customer customer = new Customer();
+        customer.setTitle("Energy customer");
+        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+
+        CustomInterval customInterval = new CustomInterval(TZ, 0L, 5L);
+        createConsumptionCF(customerId, customInterval, null);
+
+        long currentIntervalStartTs = customInterval.getCurrentIntervalStartTs();
+        postTelemetry(customerId, String.format("{\"ts\": \"%s\", \"values\": {\"energy\":120}}", currentIntervalStartTs - 1000));
+        postTelemetry(customerId, String.format("{\"ts\": \"%s\", \"values\": {\"energy\":100}}", currentIntervalStartTs + 1000));
+        postTelemetry(customerId, String.format("{\"ts\": \"%s\", \"values\": {\"energy\":180}}", currentIntervalStartTs + 500));
+        postTelemetry(customerId, String.format("{\"ts\": \"%s\", \"values\": {\"energy\":120}}", currentIntervalStartTs + 200));
+
+        long interval = customInterval.getCurrentIntervalDurationMillis();
+
+        await().alias("create CF on customer -> perform aggregation after interval end")
+                .atMost(2 * interval, TimeUnit.MILLISECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    ObjectNode result = getLatestTelemetry(customerId, "consumption", "avgConsumption");
                     assertThat(result).isNotNull();
                     assertNumericValue(result, "consumption", 400);
                     assertNumericValue(result, "avgConsumption", 133);
