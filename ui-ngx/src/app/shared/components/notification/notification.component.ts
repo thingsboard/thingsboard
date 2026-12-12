@@ -153,6 +153,7 @@ export class NotificationComponent implements OnInit {
                this.notification.type === NotificationType.ADDON_ACCESS_REQUEST ||
                this.notification.type === NotificationType.ADDON_ACCESS_ERROR ||
                this.notification.type === NotificationType.PLAN_UPGRADE_REQUEST ||
+               this.notification.type === NotificationType.TRENDZ_UPGRADE_REQUEST ||
                this.notification.type === NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST) {
       return {color: 'var(--tb-primary-500)'};
     }

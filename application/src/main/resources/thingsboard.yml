@@ -2094,6 +2094,8 @@ trendz:
   request_timeout_ms: "${TRENDZ_REQUEST_TIMEOUT_MS:15000}"
   # Usage request timeout in ms
   usage_request_timeout_ms: "${TRENDZ_USAGE_REQUEST_TIMEOUT_MS:3000}"
+  # Trendz release notes URL used in upgrade request notifications
+  release_notes_url: "${TRENDZ_RELEASE_NOTES_URL:https://thingsboard.io/docs/trendz/releases/}"
 
 # Spring doc common parameters
 # Controls SpringDoc/OpenAPI documentation availability and the default response media type.

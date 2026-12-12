@@ -44,6 +44,9 @@ import org.thingsboard.server.common.data.id.IntegrationId;
 import org.thingsboard.server.common.data.id.IotHubInstalledItemId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.rule.RuleChain;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
+import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.integration.Integration;
@@ -52,6 +55,7 @@ import org.thingsboard.server.common.data.iot_hub.CalculatedFieldInstalledItemDe
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
 import org.thingsboard.server.common.data.iot_hub.IotHubInstalledItem;
 import org.thingsboard.server.common.data.iot_hub.RuleChainInstalledItemDescriptor;
+import org.thingsboard.server.common.data.iot_hub.SolutionTemplateInstalledItemDescriptor;
 import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.converter.Converter;
@@ -73,6 +77,9 @@ import org.thingsboard.server.service.entitiy.device.TbDeviceService;
 import org.thingsboard.server.service.entitiy.device.profile.TbDeviceProfileService;
 import org.thingsboard.server.service.rule.TbRuleChainService;
 import org.thingsboard.server.service.security.model.SecurityUser;
+import org.thingsboard.server.service.solutions.SolutionService;
+import org.thingsboard.server.service.solutions.data.solution.SolutionInstallResponse;
+import org.thingsboard.server.service.solutions.data.solution.TenantSolutionTemplateInstructions;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -86,6 +93,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -136,6 +144,8 @@ class DefaultIotHubServiceTest {
     private RuleChainService ruleChainService;
     @Mock
     private TbRuleChainService tbRuleChainService;
+    @Mock
+    private SolutionService solutionService;
 
     @Spy
     @InjectMocks
@@ -1357,6 +1367,81 @@ class DefaultIotHubServiceTest {
 
         assertThat(kept.getEntities()).containsExactly(new InstalledItemKeptEntities.KeptEntity(otherTenantDashboardId, null));
         verify(entityService, never()).fetchEntityName(any(), any());
+    }
+
+    @Test
+    void updateItemVersion_solutionTemplate_upgradesSolutionByItemIdAndStoresNewTrendzFlag() throws Exception {
+        mockTenant();
+        String versionId = UUID.randomUUID().toString();
+        byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        descriptor.setTrendzInstalled(true);
+        IotHubInstalledItem item = installedItem(UUID.randomUUID());
+        item.setItemId(UUID.randomUUID());
+        item.setItemType("SOLUTION_TEMPLATE");
+        item.setItemVersionId(UUID.randomUUID());
+        item.setDescriptor(descriptor);
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
+        when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
+        doAnswer(invocation -> {
+            SolutionTemplateInstalledItemDescriptor upgraded = invocation.getArgument(3);
+            assertThat(upgraded.isTrendzInstalled()).isTrue();
+            return solutionInstallResponse(false);
+        }).when(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
+
+        UpdateItemVersionResult result = service.updateItemVersion(user, item.getId(), versionId, true, null);
+
+        assertThat(result.isSuccess()).isTrue();
+        verify(solutionService).upgradeSolution(user, tenantId, item.getItemId(), descriptor, fileData, null);
+        assertThat(descriptor.isTrendzInstalled()).isFalse();
+    }
+
+    @Test
+    void updateItemVersion_solutionTemplate_rethrowsAPlanRefusal() throws Exception {
+        mockTenant();
+        String versionId = UUID.randomUUID().toString();
+        byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
+        IotHubInstalledItem item = solutionTemplateItem(new SolutionTemplateInstalledItemDescriptor());
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "2.0"));
+        when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
+        SubscriptionException refusal = new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+        when(solutionService.upgradeSolution(user, tenantId, item.getItemId(), (SolutionTemplateInstalledItemDescriptor) item.getDescriptor(), fileData, null))
+                .thenThrow(refusal);
+
+        assertThatThrownBy(() -> service.updateItemVersion(user, item.getId(), versionId, true, null)).isSameAs(refusal);
+
+        verify(iotHubInstalledItemService, never()).save(any(), any());
+    }
+
+    @Test
+    void deleteInstalledItem_solutionTemplate_deletesTheSolutionByItemId() throws Exception {
+        mockTenant();
+        SolutionTemplateInstalledItemDescriptor descriptor = new SolutionTemplateInstalledItemDescriptor();
+        IotHubInstalledItem item = solutionTemplateItem(descriptor);
+        when(iotHubInstalledItemService.findById(tenantId, item.getId())).thenReturn(item);
+
+        service.deleteInstalledItem(user, item.getId());
+
+        verify(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
+        verify(iotHubInstalledItemService).deleteById(tenantId, item.getId());
+    }
+
+    private IotHubInstalledItem solutionTemplateItem(SolutionTemplateInstalledItemDescriptor descriptor) {
+        IotHubInstalledItem item = installedItem(UUID.randomUUID());
+        item.setItemId(UUID.randomUUID());
+        item.setItemType("SOLUTION_TEMPLATE");
+        item.setItemVersionId(UUID.randomUUID());
+        item.setDescriptor(descriptor);
+        return item;
+    }
+
+    private SolutionInstallResponse solutionInstallResponse(boolean trendzInstalled) {
+        return new SolutionInstallResponse(new TenantSolutionTemplateInstructions(), true, List.of(), List.of(), List.of(),
+                trendzInstalled);
     }
 
 }

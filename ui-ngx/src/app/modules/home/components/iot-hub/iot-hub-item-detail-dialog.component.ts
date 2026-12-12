@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Inject, Type } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -11,13 +12,16 @@ import { getItemTypeIcon, isCompactItemType, ItemType, itemTypeTranslations } fr
 import { getInstalledItemUrl, IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
 import { SolutionTemplateInstalledItemDescriptor } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
 import {
   iotHubItemActionLabel,
   iotHubItemActionMode,
-  isBuiltInItem
+  isBuiltInItem,
+  requiredTrendzVersion,
+  requiresTrendz
 } from '@home/components/iot-hub/iot-hub-utils';
 
 export type IotHubItemDetailDialogMode = 'default' | 'add';
@@ -44,6 +48,8 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   mode: IotHubItemDetailDialogMode;
   showCreator: boolean;
   preview: boolean;
+  requiresTrendz: boolean;
+  trendzLabel: string;
   typeTranslations = itemTypeTranslations;
   readmeContent: string = '';
   installedItem?: IotHubInstalledItem;
@@ -63,13 +69,21 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     private dialog: MatDialog,
     private translate: TranslateService,
     private iotHubApiService: IotHubApiService,
-    private iotHubActions: IotHubActionsService
+    private iotHubActions: IotHubActionsService,
+    private wl: WhiteLabelingService
   ) {
     super(store, router, dialogRef);
     this.item = data.item;
     this.mode = data.mode || 'default';
     this.showCreator = data.showCreator !== false;
     this.preview = data.preview === true;
+    this.requiresTrendz = requiresTrendz(this.item);
+    if (this.requiresTrendz) {
+      this.trendzLabel = this.translate.instant('iot-hub.requires-trendz-version', {
+        name: this.translate.instant(this.wl.getTrendzName()),
+        version: requiredTrendzVersion(this.item)
+      });
+    }
     this.installedItem = data.installedItem;
     this.installedItemsCount = data.installedItemsCount || 0;
     this.versionLabel = isBuiltInItem(this.item)

@@ -269,6 +269,7 @@ import { DynamicMatDialogModule } from '@shared/components/dialog/dynamic/dynami
 import { RequestEdgeDialogComponent } from '@shared/components/dialog/request-edge-dialog.component';
 import { RequestWhiteLabelingDialogComponent } from '@shared/components/dialog/request-white-labeling-dialog.component';
 import { RequestTrendzDialogComponent } from '@shared/components/dialog/request-trendz-dialog.component';
+import { TrendzRequiredDialogComponent } from '@shared/components/dialog/trendz-required-dialog.component';
 import { MAT_BUTTON_TOGGLE_DEFAULT_OPTIONS } from '@angular/material/button-toggle';
 import { RgbaInputComponent } from '@shared/components/color-picker/rgba-input.component';
 import { HslaInputComponent } from '@shared/components/color-picker/hsla-input.component';
@@ -450,6 +451,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     RequestPackWhiteLabelingDialogComponent,
     PePackOfferCardsComponent,
     RequestTrendzDialogComponent,
+    TrendzRequiredDialogComponent,
     ColorInputComponent,
     MaterialIconSelectComponent,
     NodeScriptTestDialogComponent,
@@ -767,6 +769,7 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     RequestPackWhiteLabelingDialogComponent,
     PePackOfferCardsComponent,
     RequestTrendzDialogComponent,
+    TrendzRequiredDialogComponent,
     ColorInputComponent,
     MaterialIconSelectComponent,
     NodeScriptTestDialogComponent,

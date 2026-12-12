@@ -13,7 +13,7 @@ import {
   UsageItemType,
   usageItemTypeTranslationMap
 } from '@shared/models/subscription.models';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from '@core/http/admin.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ActionUpdateLicenseParams } from '@core/auth/auth.actions';
@@ -117,8 +117,10 @@ export class LicenseManagementComponent extends PageComponent implements OnInit,
   newLicenseApplied = false;
 
   private updatedAgoTimer?: Subscription;
+  private addonQueryParamSubscription?: Subscription;
 
   constructor(private route: ActivatedRoute,
+              private router: Router,
               private adminService: AdminService,
               private systemSetupService: SystemSetupService,
               private translate: TranslateService,
@@ -130,9 +132,17 @@ export class LicenseManagementComponent extends PageComponent implements OnInit,
   ngOnInit() {
     this.subscriptionInfo = this.route.snapshot.data.subscriptionInfo;
     this.refreshAgoTextIfNeeded();
+    this.addonQueryParamSubscription = this.route.queryParamMap.subscribe(params => {
+      const addonType = params.get('addon') as AddonType;
+      if (addonType) {
+        this.router.navigate([], {relativeTo: this.route, queryParams: {addon: null}, queryParamsHandling: 'merge', replaceUrl: true});
+        this.openAddonAction(addonType);
+      }
+    });
   }
 
   ngOnDestroy(): void {
+    this.addonQueryParamSubscription?.unsubscribe();
     this.stopAgoTextTimer();
     super.ngOnDestroy();
   }
@@ -221,6 +231,39 @@ export class LicenseManagementComponent extends PageComponent implements OnInit,
       $event.stopPropagation();
     }
     this.licenseActions.addAddOn(this.subscriptionInfo, addonType);
+  }
+
+  private openAddonAction(addonType: AddonType): void {
+    const info = this.subscriptionInfo;
+    if (!info || info.offline) {
+      return;
+    }
+    let enabled: boolean;
+    let addEnabled: boolean;
+    switch (addonType) {
+      case AddonType.TRENDZ:
+        enabled = info.trendzEnabled;
+        addEnabled = info.planTrendzEnabled;
+        break;
+      case AddonType.EDGE:
+        enabled = info.edgeEnabled;
+        addEnabled = info.planEdgeEnabled;
+        break;
+      case AddonType.WHITE_LABELING:
+        enabled = info.whiteLabelingEnabled;
+        addEnabled = false;
+        break;
+      default:
+        return;
+    }
+    if (enabled) {
+      return;
+    }
+    if (addEnabled) {
+      this.licenseActions.addAddOn(info, addonType);
+    } else if (!info.perpetual) {
+      this.licenseActions.upgradePlanForAddon(info, addonType);
+    }
   }
 
   upgradePlanForAddon($event: Event, addonType: AddonType): void {

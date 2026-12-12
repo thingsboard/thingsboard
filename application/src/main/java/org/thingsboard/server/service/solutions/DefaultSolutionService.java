@@ -30,6 +30,7 @@ import org.thingsboard.server.common.data.kv.BaseDeleteTsKvQuery;
 import org.thingsboard.server.common.data.kv.DeleteTsKvQuery;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.HasName;
+import org.thingsboard.server.common.data.ResourceExportData;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.asset.Asset;
@@ -56,6 +57,7 @@ import org.thingsboard.server.common.data.id.EntityIdFactory;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.SchedulerEventId;
+import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.job.task.CfReprocessingTask;
@@ -72,7 +74,6 @@ import org.thingsboard.server.common.data.scheduler.SchedulerEvent;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
-import org.thingsboard.server.dao.alarm.AlarmService;
 import org.thingsboard.server.dao.asset.AssetProfileService;
 import org.thingsboard.server.dao.asset.AssetService;
 import org.thingsboard.server.dao.attributes.AttributesService;
@@ -254,6 +255,8 @@ public class DefaultSolutionService implements SolutionService {
     private final ExecutorService emulatorExecutor = ThingsBoardExecutors.newWorkStealingPool(10, getClass());
     private final ExecutorService cfsReprocessingExecutor = ThingsBoardExecutors.newWorkStealingPool(Math.max(4, Runtime.getRuntime().availableProcessors()), "solution-cfs-reprocessing-executor");
     private final SubscriptionService subscriptionService;
+    private final TrendzSolutionService trendzSolutionService;
+    private final JsModuleSolutionService jsModuleSolutionService;
 
     @PreDestroy
     private void destroy() {
@@ -262,7 +265,7 @@ public class DefaultSolutionService implements SolutionService {
     }
 
     @Override
-    public SolutionInstallResponse installSolution(SecurityUser user, TenantId tenantId, byte[] zipData, HttpServletRequest request) throws Exception {
+    public SolutionInstallResponse installSolution(SecurityUser user, TenantId tenantId, UUID itemId, byte[] zipData, HttpServletRequest request) throws Exception {
         Path tempDir = Files.createTempDirectory("iot-hub-solution-");
         try {
             try {
@@ -279,19 +282,22 @@ public class DefaultSolutionService implements SolutionService {
                 throw new IllegalArgumentException("Solution template is missing solution.json or its 'title' field");
             }
 
-            SolutionValidationResult validation = validateSolution(tenantId, tempDir);
+            SolutionValidationResult validation = validateSolution(user, tenantId, tempDir);
             if (!validation.isPassed()) {
                 return conflictResponse(validation.getConflictReport());
             }
-            return doInstallSolution(user, tenantId, solutionId, tempDir, request);
+            return doInstallSolution(user, tenantId, solutionId, itemId, tempDir, request);
         } finally {
             deleteDirectory(tempDir);
         }
     }
 
     @Override
-    public void deleteSolution(TenantId tenantId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
+    public void deleteSolution(TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException {
         try {
+            if (descriptor.isTrendzInstalled()) {
+                trendzSolutionService.delete(user, itemId);
+            }
             if (descriptor.getCreatedEntityIds() != null && !descriptor.getCreatedEntityIds().isEmpty()) {
                 List<EntityId> entityIds = new ArrayList<>(descriptor.getCreatedEntityIds());
                 // Delete in the descending order of creation to avoid dependency issues.
@@ -322,8 +328,26 @@ public class DefaultSolutionService implements SolutionService {
         }
     }
 
-    SolutionValidationResult validateSolution(TenantId tenantId, Path tempDir) {
+    @Override
+    public SolutionInstallResponse upgradeSolution(SecurityUser user, TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, byte[] zipData, HttpServletRequest request) throws Exception {
+        Path tempDir = Files.createTempDirectory("iot-hub-solution-");
+        try {
+            extractZip(zipData, tempDir);
+            //TODO: run the full validateSolution here, not only the Trendz check: the scheduler/reporting plan check
+            // and entity limits still fail only after deleteSolution has removed the installed version. Entity limits
+            // need a count check before the delete or a rollback to the old version.
+            //TODO: extract the ZIP and query Trendz once per upgrade; installSolution repeats both.
+            trendzSolutionService.validateTrendz(tempDir, user);
+        } finally {
+            deleteDirectory(tempDir);
+        }
+        deleteSolution(tenantId, itemId, descriptor, user);
+        return installSolution(user, tenantId, itemId, zipData, request);
+    }
+
+    SolutionValidationResult validateSolution(User user, TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
+        trendzSolutionService.validateTrendz(tempDir, user);
 
         //TODO: validate entity counts before install.
         //TODO: pre-validate what still only fails at provision time: customer users (unique by email),
@@ -542,8 +566,8 @@ public class DefaultSolutionService implements SolutionService {
                 + " \"" + entityName + "\" references " + missingReference + "!", ThingsboardErrorCode.GENERAL);
     }
 
-    private SolutionInstallResponse doInstallSolution(User user, TenantId tenantId, String solutionId, Path tempDir, HttpServletRequest request) {
-        SolutionInstallContext ctx = new SolutionInstallContext(tenantId, solutionId, tempDir, user, new TenantSolutionTemplateInstructions());
+    private SolutionInstallResponse doInstallSolution(User user, TenantId tenantId, String solutionId, UUID itemId, Path tempDir, HttpServletRequest request) {
+        SolutionInstallContext ctx = new SolutionInstallContext(tenantId, solutionId, itemId, tempDir, user, new TenantSolutionTemplateInstructions());
         try {
 
             registerEmulatorsAndComputeOldestTelemetryTs(ctx);
@@ -565,6 +589,10 @@ public class DefaultSolutionService implements SolutionService {
             var assets = provisionAssets(ctx);
 
             var devices = provisionDevices(user, ctx);
+
+            trendzSolutionService.provisionTrendz(ctx);
+
+            jsModuleSolutionService.provisionJsModules(ctx);
 
             provisionDashboards(ctx);
 
@@ -597,6 +625,8 @@ public class DefaultSolutionService implements SolutionService {
                 finalUpdateRuleChains(ctx);
             }
 
+            trendzSolutionService.runTasks(ctx);
+
             log.info("[{}] Solution template installed, created {} entities", tenantId, ctx.getCreatedEntitiesList().size());
 
             return new SolutionInstallResponse(
@@ -604,7 +634,8 @@ public class DefaultSolutionService implements SolutionService {
                     true,
                     ctx.getCreatedEntitiesList(),
                     loadTenantTelemetryKeys(ctx.getTempDir()),
-                    loadTenantAttributeKeys(ctx.getTempDir())
+                    loadTenantAttributeKeys(ctx.getTempDir()),
+                    ctx.isTrendzInstalled()
             );
         } catch (Throwable e) {
             log.error("[{}][{}] Failed to install solution template", tenantId, solutionId, e);
@@ -634,6 +665,7 @@ public class DefaultSolutionService implements SolutionService {
     }
 
     private void rollback(TenantId tenantId, String solutionId, SolutionInstallContext ctx, Throwable e) {
+        trendzSolutionService.rollback(ctx);
         List<EntityId> createdEntities = new ArrayList<>(ctx.getCreatedEntitiesList());
         Collections.reverse(createdEntities);
         for (EntityId entityId : createdEntities) {
@@ -1136,7 +1168,10 @@ public class DefaultSolutionService implements SolutionService {
         for (DashboardDefinition entityDef : dashboards) {
             CustomerId customerId = ctx.getIdFromMap(EntityType.CUSTOMER, entityDef.getCustomer());
             Path dashboardsPath = ctx.getTempDir().resolve("dashboards").resolve(entityDef.getFile());
-            JsonNode dashboardJson = replaceIds(ctx, JacksonUtil.toJsonNode(dashboardsPath));
+            JsonNode templateJson = JacksonUtil.toJsonNode(dashboardsPath);
+            List<ResourceExportData> resources = JacksonUtil.treeToValue(templateJson, Dashboard.class).getResources();
+            jsModuleSolutionService.provisionEmbeddedJsModules(ctx, resources);
+            JsonNode dashboardJson = replaceIds(ctx, templateJson);
             Dashboard dashboardTemplate = JacksonUtil.treeToValue(dashboardJson, Dashboard.class);
 
             Dashboard dashboard = new Dashboard();
@@ -1145,7 +1180,7 @@ public class DefaultSolutionService implements SolutionService {
             dashboard.setConfiguration(dashboardTemplate.getConfiguration());
             dashboard.setCustomerId(customerId);
             dashboard.setImage(dashboardTemplate.getImage());
-            dashboard.setResources(dashboardTemplate.getResources());
+            dashboard.setResources(resources);
             dashboard = dashboardService.saveDashboard(dashboard);
 
             ctx.register(entityDef, dashboard);
@@ -2195,6 +2230,9 @@ public class DefaultSolutionService implements SolutionService {
                 break;
             case SCHEDULER_EVENT:
                 schedulerEventService.deleteSchedulerEvent(tenantId, new SchedulerEventId(entityId.getId()));
+                break;
+            case TB_RESOURCE:
+                jsModuleSolutionService.deleteJsModule(tenantId, new TbResourceId(entityId.getId()));
                 break;
             default:
                 log.warn("[{}] Unsupported entity type for deletion: {}", tenantId, entityId.getEntityType());
