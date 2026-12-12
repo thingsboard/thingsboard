@@ -4,6 +4,7 @@
 package org.thingsboard.server.service.edge;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -95,6 +96,7 @@ import org.thingsboard.server.common.data.notification.template.NotificationTemp
 import org.thingsboard.server.common.data.oauth2.OAuth2Client;
 import org.thingsboard.server.common.data.ota.DeviceGroupOtaPackage;
 import org.thingsboard.server.common.data.permission.GroupPermission;
+import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.queue.Queue;
 import org.thingsboard.server.common.data.relation.EntityRelation;
 import org.thingsboard.server.common.data.report.ReportTemplate;
@@ -162,6 +164,7 @@ import org.thingsboard.server.gen.edge.v1.WhiteLabelingProto;
 import org.thingsboard.server.gen.edge.v1.WidgetTypeUpdateMsg;
 import org.thingsboard.server.gen.edge.v1.WidgetsBundleUpdateMsg;
 import org.thingsboard.server.gen.transport.TransportProtos;
+import org.thingsboard.server.service.edge.rpc.utils.EdgeVersionUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -942,11 +945,46 @@ public class EdgeMsgConstructorUtils {
                 .setIdLSB(integrationId.getId().getLeastSignificantBits()).build();
     }
 
-    public static RoleProto constructRoleProto(UpdateMsgType msgType, Role role) {
+    public static RoleProto constructRoleProto(UpdateMsgType msgType, Role role, EdgeVersion edgeVersion) {
         resetVersion(role);
-        return RoleProto.newBuilder().setMsgType(msgType).setEntity(JacksonUtil.toString(role))
+        return RoleProto.newBuilder().setMsgType(msgType).setEntity(sanitizeRoleForLegacyEdgeVersion(role, edgeVersion))
                 .setIdMSB(role.getId().getId().getMostSignificantBits())
                 .setIdLSB(role.getId().getId().getLeastSignificantBits()).build();
+    }
+
+    // An edge parses a role's operations by name, so an operation is left out of the roles sent to an edge older than the
+    // version that introduced it. Such an edge still checks the operations it knows (e.g. WRITE for rule engine REST API
+    // calls), so it loses nothing it could use.
+    static final Map<Operation, EdgeVersion> EDGE_VERSION_BY_OPERATION = Map.of(
+            Operation.RULE_ENGINE_CALL, EdgeVersion.V_4_4_2_1
+    );
+
+    private static String sanitizeRoleForLegacyEdgeVersion(Role role, EdgeVersion edgeVersion) {
+        Set<String> unknownOperations = EDGE_VERSION_BY_OPERATION.entrySet().stream()
+                .filter(e -> EdgeVersionUtils.isEdgeVersionOlderThan(edgeVersion, e.getValue()))
+                .map(e -> e.getKey().name())
+                .collect(Collectors.toSet());
+        if (unknownOperations.isEmpty()) {
+            return JacksonUtil.toString(role);
+        }
+        JsonNode jsonNode = JacksonUtil.valueToTree(role);
+        removeOperations(jsonNode.get("permissions"), unknownOperations);
+        removeOperations(jsonNode.get("excludedPermissions"), unknownOperations);
+        return JacksonUtil.toString(jsonNode);
+    }
+
+    // Handles both a GENERIC role's {"RESOURCE": ["OP", ...]} and a GROUP role's ["OP", ...]
+    private static void removeOperations(JsonNode permissions, Set<String> operations) {
+        if (permissions instanceof ObjectNode byResource) {
+            byResource.forEach(resourceOperations -> removeOperations(resourceOperations, operations));
+        } else if (permissions instanceof ArrayNode) {
+            Iterator<JsonNode> iterator = permissions.iterator();
+            while (iterator.hasNext()) {
+                if (operations.contains(iterator.next().asText())) {
+                    iterator.remove();
+                }
+            }
+        }
     }
 
     public static RoleProto constructRoleDeleteMsg(RoleId roleId) {
