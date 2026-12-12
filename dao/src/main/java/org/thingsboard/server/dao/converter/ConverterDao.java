@@ -86,9 +86,10 @@ public interface ConverterDao extends Dao<Converter>, TenantEntityDao<Converter>
      * Find existing converter types grouped by integration type.
      *
      * @param tenantId the tenantId
+     * @param isEdgeTemplate whether to count edge template converters or regular ones
      * @return map of integration type to set of converter types
      */
-    Map<IntegrationType, Set<ConverterType>> findExistingConverterTypes(UUID tenantId);
+    Map<IntegrationType, Set<ConverterType>> findExistingConverterTypes(UUID tenantId, boolean isEdgeTemplate);
 
     boolean existsByTenantIdAndNameAndType(UUID tenantId, String name, ConverterType type, UUID skippedId);
 
