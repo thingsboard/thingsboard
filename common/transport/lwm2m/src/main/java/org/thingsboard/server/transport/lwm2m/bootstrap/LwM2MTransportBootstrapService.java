@@ -38,6 +38,7 @@ import static org.thingsboard.server.transport.lwm2m.server.DefaultLwM2mTranspor
 import static org.thingsboard.server.transport.lwm2m.server.DefaultLwM2mTransportService.RPK_OR_X509_CIPHER_SUITES;
 import static org.thingsboard.server.transport.lwm2m.server.LwM2MNetworkConfig.getCoapConfig;
 import static org.thingsboard.server.transport.lwm2m.utils.LwM2MTransportUtil.setDtlsConnectorConfigCidLength;
+import static org.thingsboard.server.transport.lwm2m.utils.LwM2MTransportUtil.setDtlsConnectorConfigMtu;
 
 @Slf4j
 @Component
@@ -141,6 +142,7 @@ public class LwM2MTransportBootstrapService implements SmartInitializingSingleto
         if (serverConfig.getDtlsCidLength() != null) {
             setDtlsConnectorConfigCidLength(serverCoapConfig, serverConfig.getDtlsCidLength());
         }
+        setDtlsConnectorConfigMtu(serverCoapConfig, serverConfig.getDtlsMaxTransmissionUnit(), serverConfig.getDtlsMaxFragmentLength());
 
         /* Create DTLS Config */
         this.setServerWithCredentials(builder);

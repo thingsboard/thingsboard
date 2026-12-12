@@ -185,6 +185,34 @@ transport:
       # <li> A value between 0 and <= 4: SingleNodeConnectionIdGenerator is used </li>
       # <li> A value that are > 4: MultiNodeConnectionIdGenerator is used </li> </ul>
       connection_id_length: "${LWM2M_DTLS_CONNECTION_ID_LENGTH:8}"
+      # Specify the MTU (Maximum Transmission Unit) of the LwM2M DTLS server and bootstrap server.
+      # Should be used if LAN MTU is not used, e.g. if IP tunnels are used or if the client uses a smaller value than the LAN MTU.
+      # Large handshake messages (e.g. the server certificate flight) are fragmented to fit into this MTU.
+      # Default = 0 - LAN MTU is used (same behaviour as before this setting was introduced).
+      # Minimum value = 64
+      # 1024 matches the CoAP transport default (COAP_DTLS_MAX_TRANSMISSION_UNIT).
+      max_transmission_unit: "${LWM2M_DTLS_MAX_TRANSMISSION_UNIT:0}"
+      # DTLS maximum fragment length (RFC 6066, Section 4).
+      # Default = 0 - not set (same behaviour as before this setting was introduced).
+      # Possible values: 512, 1024, 2048, 4096. Other values are ignored.
+      # 1024 matches the CoAP transport default (COAP_DTLS_MAX_FRAGMENT_LENGTH).
+      # If set to 0, the default maximum fragment size of 2^14 bytes (16,384 bytes) is used.
+      # Without this extension, TLS specifies a fixed maximum plaintext fragment length of 2^14 bytes.
+      # It may be desirable for constrained clients to negotiate a smaller maximum fragment length due to memory limitations or bandwidth limitations.
+      # In order to negotiate smaller maximum fragment lengths,
+      # clients MAY include an extension of type "max_fragment_length" in the (extended) client hello.
+      # The "extension_data" field of this extension SHALL contain:
+      # enum {
+      #   2^9(1) == 512,
+      #   2^10(2) == 1024,
+      #   2^11(3) == 2048,
+      #   2^12(4) == 4096,
+      #   (255)
+      # } MaxFragmentLength;
+      # TLS already requires clients and servers to support fragmentation of handshake messages.
+      # Note: on the server side this value also limits the inbound datagram buffer (fragment length plus DTLS record overhead),
+      # so incoming datagrams larger than that are discarded.
+      max_fragment_length: "${LWM2M_DTLS_MAX_FRAGMENT_LENGTH:0}"
     server:
       # LwM2M Server Short Server ID. Valid range [1 - 65534]; 0 and 65535 are reserved. Default: 123.
       id: "${LWM2M_SERVER_ID:123}"

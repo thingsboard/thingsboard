@@ -49,6 +49,14 @@ public class LwM2MTransportServerConfig implements LwM2MSecureServerConfig {
     private Integer dtlsCidLength;
 
     @Getter
+    @Value("${transport.lwm2m.dtls.max_transmission_unit:0}")
+    private int dtlsMaxTransmissionUnit;
+
+    @Getter
+    @Value("${transport.lwm2m.dtls.max_fragment_length:0}")
+    private int dtlsMaxFragmentLength;
+
+    @Getter
     @Value("${transport.lwm2m.timeout:}")
     private Long timeout;
 
