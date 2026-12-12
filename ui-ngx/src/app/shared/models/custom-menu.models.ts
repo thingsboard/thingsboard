@@ -198,6 +198,57 @@ export const isCustomMenuItem = (item: MenuItem): item is CustomMenuItem => {
     && isNotEmptyStr(customItem.menuItemType) && !!CMItemType[customItem.menuItemType];
 };
 
+export type CMItemKind = 'home' | 'section' | 'tabbed' | 'item';
+
+let menuIdsWithDefaultPages: Set<string>;
+
+const hasDefaultPages = (id: string): boolean => {
+  if (!menuIdsWithDefaultPages) {
+    menuIdsWithDefaultPages = new Set<string>();
+    const collect = (references: MenuReference[]) => references.forEach(reference => {
+      if (reference.pages?.length) {
+        menuIdsWithDefaultPages.add(reference.id);
+        collect(reference.pages);
+      }
+    });
+    defaultUserMenuMap.forEach(references => collect(references));
+  }
+  return menuIdsWithDefaultPages.has(id);
+};
+
+export const cmItemKind = (item: MenuItem): CMItemKind => {
+  if (isHomeMenuItem(item)) {
+    return 'home';
+  }
+  if (isDefaultMenuItem(item)) {
+    const type = menuSectionMap.get(item.id)?.type;
+    if (type === 'toggle') {
+      return 'section';
+    }
+    if (type === 'link' && (hasDefaultPages(item.id) || !!item.pages?.length)) {
+      return 'tabbed';
+    }
+    return 'item';
+  }
+  return isCustomMenuItem(item) && item.menuItemType === CMItemType.SECTION ? 'section' : 'item';
+};
+
+export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, targetParent: MenuItem | null,
+                                 sameContainer: boolean): boolean => {
+  if (sourceParent && cmItemKind(sourceParent) === 'tabbed') {
+    return sameContainer;
+  }
+  const kind = cmItemKind(item);
+  if (kind === 'home' || kind === 'section') {
+    return targetParent === null;
+  }
+  if (targetParent === null) {
+    return true;
+  }
+  // The server keeps built-in pages and custom pages in differently typed lists, so a section only takes its own kind.
+  return cmItemKind(targetParent) === 'section' && isDefaultMenuItem(item) === isDefaultMenuItem(targetParent);
+};
+
 export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem => {
   const menuItem: DefaultMenuItem = {
     id: MenuId[reference.id],
@@ -289,27 +340,77 @@ export const withCurrentMenuIds = (config: CustomMenuConfig): CustomMenuConfig =
   return {...config, items: migrate(config.items)};
 };
 
-const mergeFromDefaultMenu = (items: MenuItem[], defaultItems: MenuItem[]): MenuItem[] => {
-  const menuItems: MenuItem[] = [];
-  const defaultItemsMap = new Map<string, MenuItem>(defaultItems.map(item => [item.id, item]));
+const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
   for (const item of items) {
-    if (item.type !== MenuItemType.CUSTOM) {
-      if (defaultItemsMap.has(item.id)) {
+    fn(item);
+    if (item.pages?.length) {
+      forEachMenuItem(item.pages, fn);
+    }
+  }
+};
+
+export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
+  // Only items under kept ancestors compete, so tabs of a dropped duplicate never displace the tabs of the copy
+  // that stays. Dropping a copy can change who wins below it, hence the repeat until the winners settle.
+  let kept = new Map<string, MenuItem>();
+  let previous: Map<string, MenuItem>;
+  let passes = 0;
+  do {
+    previous = kept;
+    kept = new Map<string, MenuItem>();
+    const pick = (list: MenuItem[]) => {
+      for (const item of list) {
+        if (isDefaultMenuItem(item)) {
+          const current = kept.get(item.id);
+          if (!current || (!current.visible && item.visible)) {
+            kept.set(item.id, item);
+          }
+        }
+      }
+      for (const item of list) {
+        const dropped = isDefaultMenuItem(item) && previous.size && previous.get(item.id) !== item;
+        if (item.pages && !dropped) {
+          pick(item.pages);
+        }
+      }
+    };
+    pick(items);
+  } while (++passes < 10 && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
+  const filter = (list: MenuItem[]): MenuItem[] => list
+    .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
+    .map(item => item.pages ? {...item, pages: filter(item.pages)} : item);
+  return filter(items);
+};
+
+const withoutPresentItems = (item: MenuItem, presentIds: Set<string>): MenuItem => {
+  if (item.pages) {
+    item.pages = item.pages.filter(page => !presentIds.has(page.id)).map(page => withoutPresentItems(page, presentIds));
+  }
+  return item;
+};
+
+const mergeFromDefaultMenu = (items: MenuItem[], defaultItems: MenuItem[], presentIds: Set<string>,
+                              defaultItemsById: Map<string, MenuItem>): MenuItem[] => {
+  const menuItems: MenuItem[] = [];
+  const defaultItemsMap = new Map<string, MenuItem>((defaultItems || []).map(item => [item.id, item]));
+  for (const item of items) {
+    if (item.type !== MenuItemType.CUSTOM && isNotEmptyStr(item.id)) {
+      if (defaultItemsMap.has(item.id) || menuSectionMap.has(item.id)) {
         if (item.pages) {
-          item.pages = mergeFromDefaultMenu(item.pages, defaultItemsMap.get(item.id).pages);
+          item.pages = mergeFromDefaultMenu(item.pages, defaultItemsById.get(item.id)?.pages, presentIds, defaultItemsById);
         }
         menuItems.push(item);
         defaultItemsMap.delete(item.id);
-      } else if (menuSectionMap.has(item.id)) {
-        menuItems.push(item);
       }
     } else {
       menuItems.push(item);
     }
   }
   for (const item of defaultItemsMap.values()) {
-    item.visible = false;
-    menuItems.push(item);
+    if (!presentIds.has(item.id)) {
+      item.visible = false;
+      menuItems.push(withoutPresentItems(item, presentIds));
+    }
   }
   return menuItems;
 };
@@ -328,7 +429,12 @@ export const afterLoadCustomMenuConfig = (config: CustomMenuConfig, scope: CMSco
     return defaultMenuConfig;
   } else {
     config = withCurrentMenuIds(config);
-    config.items = afterLoadMenuItems(mergeFromDefaultMenu(config.items, defaultMenuConfig.items));
+    const items = dedupeMenuItems(config.items);
+    const presentIds = new Set<string>();
+    forEachMenuItem(items, item => isNotEmptyStr(item.id) && presentIds.add(item.id));
+    const defaultItemsById = new Map<string, MenuItem>();
+    forEachMenuItem(defaultMenuConfig.items, item => defaultItemsById.set(item.id, item));
+    config.items = afterLoadMenuItems(mergeFromDefaultMenu(items, defaultMenuConfig.items, presentIds, defaultItemsById));
     return config;
   }
 };

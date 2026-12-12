@@ -5,11 +5,34 @@
 
 -->
 <div class="tb-custom-menu-item-row-component-container">
-  <div class="tb-custom-menu-item-row-component">
-    <div class="tb-form-row" [class.tb-no-padding-left]="childDrag" [formGroup]="menuItemRowFormGroup">
+  <div class="tb-custom-menu-item-row-component"
+       cdkDropList
+       cdkDropListSortingDisabled
+       [id]="pagesContainer ? editor.collapsedListId(pagesContainer) : null"
+       [cdkDropListData]="pagesContainer"
+       [cdkDropListDisabled]="!acceptsDropOnHeader"
+       [cdkDropListEnterPredicate]="editor.enterPredicate"
+       [class.tb-cm-can-drop]="acceptsDropOnHeader && editor.canDropInto(pagesContainer)"
+       (cdkDropListDropped)="editor.dropToEnd($event)">
+    <div class="tb-form-row" [class.tb-no-padding-left]="childDrag" [class.!pl-1]="!childDrag" [formGroup]="menuItemRowFormGroup">
       <div class="tb-custom-menu-item-start-block">
         <ng-content select=".tb-custom-menu-item-row-prefix"></ng-content>
         <div class="tb-custom-menu-item-icon-name-block" [style.width]="iconNameBlockWidth">
+          @if (pagesContainer) {
+            <button type="button"
+                    mat-icon-button
+                    class="tb-mat-24 -mr-2"
+                    [attr.aria-expanded]="!collapsed"
+                    [attr.aria-controls]="collapsed ? null : pagesContainer.id"
+                    [attr.aria-label]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
+                    [matTooltip]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
+                    matTooltipPosition="above"
+                    (click)="editor.toggle(control)">
+              <mat-icon>{{ collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
+            </button>
+          } @else if (parentKind !== 'tabbed') {
+            <div class="-mr-2 w-6 flex-none"></div>
+          }
           @if (!isHomeMenuItem) {
             <mat-slide-toggle
               matTooltip="{{ (menuItemRowFormGroup.get('visible').value ? 'custom-menu.visible' : 'custom-menu.hidden') | translate }}"
@@ -24,7 +47,20 @@
             color="var(--tb-primary-500)"
             formControlName="icon">
           </tb-material-icon-select>
-          <div tbTruncateWithTooltip> {{ itemName }} </div>
+          <div class="flex min-w-0 flex-col">
+            <div tbTruncateWithTooltip> {{ itemName }} </div>
+            @if (kind === 'section' || (pagesContainer && collapsed)) {
+              <div class="tb-custom-menu-item-kind" tbTruncateWithTooltip>
+                @if (kind === 'section') {
+                  {{ 'custom-menu.item-kind-section' | translate }}
+                }
+                @if (pagesContainer && collapsed) {
+                  @if (kind === 'section') { · }
+                  {{ 'custom-menu.pages-count' | translate: {count: visiblePagesControls().length} }}
+                }
+              </div>
+            }
+          </div>
         </div>
       </div>
       <div class="tb-custom-menu-item-input-block xs:!hidden">
@@ -54,47 +90,85 @@
         mat-icon-button
         #editButton
         (click)="edit($event, editButton)"
+        [attr.aria-label]="'custom-menu.edit-menu-item' | translate"
         matTooltip="{{ 'custom-menu.edit-menu-item' | translate }}"
         matTooltipPosition="above">
         <mat-icon>edit</mat-icon>
       </button>
-    }
-    @if (!disabled && isDefaultMenuItem) {
-      <button mat-icon-button
-        [disabled]="!isCleanupEnabled"
-        matTooltip="{{ 'custom-menu.reset-to-menu-item-defaults' | translate }}"
-        matTooltipPosition="above"
-        (click)="cleanup()">
-        <tb-icon>mdi:broom</tb-icon>
+      <button
+        type="button"
+        mat-icon-button
+        #actionsButton
+        [matMenuTriggerFor]="actionsMenu"
+        (menuOpened)="prepareMoveTargets()"
+        [attr.aria-label]="'action.more' | translate"
+        matTooltip="{{ 'action.more' | translate }}"
+        matTooltipPosition="above">
+        <mat-icon>more_vert</mat-icon>
       </button>
-    }
-    @if (!disabled && isCustomMenuItem) {
-      <button mat-icon-button
-        matTooltip="{{ 'custom-menu.delete-menu-item' | translate }}"
-        matTooltipPosition="above"
-        (click)="delete()">
-        <mat-icon>delete</mat-icon>
-      </button>
+      <mat-menu #actionsMenu="matMenu" xPosition="before">
+        @if (canMove) {
+          <button mat-menu-item type="button" [matMenuTriggerFor]="moveMenu">
+            <tb-icon matMenuItemIcon>mdi:folder-move-outline</tb-icon>
+            <span>{{ 'custom-menu.move-to' | translate }}</span>
+          </button>
+        }
+        @if (isDefaultMenuItem) {
+          <button mat-menu-item type="button" [disabled]="!isCleanupEnabled" (click)="cleanup()">
+            <tb-icon matMenuItemIcon>mdi:broom</tb-icon>
+            <span>{{ 'custom-menu.reset-to-default' | translate }}</span>
+          </button>
+        }
+        @if (isCustomMenuItem) {
+          @if (canMove) {
+            <mat-divider></mat-divider>
+          }
+          <button mat-menu-item type="button" (click)="delete()">
+            <mat-icon matMenuItemIcon>delete</mat-icon>
+            <span>{{ 'custom-menu.delete-menu-item' | translate }}</span>
+          </button>
+        }
+      </mat-menu>
+      <mat-menu #moveMenu="matMenu">
+        @for (target of moveTargets; track target.container.id) {
+          <button mat-menu-item type="button" [disabled]="target.current" (click)="moveTo(target)">
+            <tb-icon matMenuItemIcon>{{ moveTargetIcon(target) }}</tb-icon>
+            <span>{{ moveTargetName(target) }}</span>
+          </button>
+        }
+      </mat-menu>
     }
   </div>
-  @if (visiblePagesControls().length) {
+  @if (pagesContainer ? !collapsed : visiblePagesControls().length) {
     <div class="tb-custom-menu-item-pages-container">
       <div class="tb-custom-menu-item-pages-left"></div>
       <div class="tb-custom-menu-item-pages-right">
         <div class="tb-drop-list tb-custom-menu-item-pages-list"
           cdkDropList
+          [id]="pagesContainer?.id"
+          [cdkDropListData]="pagesContainer"
+          [cdkDropListConnectedTo]="editor.dropListIds()"
+          [cdkDropListEnterPredicate]="editor.enterPredicate"
+          [class.tb-cm-can-drop]="editor.canDropInto(pagesContainer)"
           cdkDropListOrientation="vertical"
           cdkDropListAutoScrollStep="20"
-          (cdkDropListDropped)="pageDrop($event)"
-          [cdkDropListDisabled]="!pagesDragEnabled">
+          (cdkDropListDropped)="editor.drop($event)"
+          [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
             <div class="tb-custom-menu-item-page-item">
               <div class="tb-custom-menu-item-page-line"></div>
-              <tb-custom-menu-item-row cdkDrag
+              <tb-custom-menu-item-row cdkDrag #pageRow
                 [cdkDragDisabled]="!pagesDragEnabled"
+                [cdkDragData]="pageControl"
+                (pointerdown)="editor.measureDrag($event)"
+                (cdkDragStarted)="editor.dragging.set({control: pageControl, source: pagesContainer})"
+                (cdkDragEnded)="editor.dragging.set(null)"
                 class="tb-draggable tb-custom-menu-item-page"
                 style="flex: 1; min-width: 0;"
                 [formControl]="pageControl"
+                [control]="pageControl"
+                [container]="pagesContainer"
+                [parentKind]="kind"
                 [scope]="scope"
                 [showHidden]="showHidden"
                 [childDrag]="pagesDragEnabled"
@@ -102,10 +176,12 @@
                 [maxIconNameBlockWidth]="maxIconNameBlockWidth"
                 [hideItems]="hideItems"
                 (menuItemRemoved)="removeCustomPage($index)">
+                <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>
                 @if (pagesDragEnabled) {
                   <button cdkDragHandle
                     class="tb-mat-40 tb-drag-handle tb-custom-menu-item-row-prefix"
                     mat-icon-button
+                    [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: pageRow.itemName}"
                     matTooltip="{{ 'action.drag' | translate }}"
                     matTooltipPosition="above">
                     <tb-icon>drag_indicator</tb-icon>
@@ -114,11 +190,15 @@
               </tb-custom-menu-item-row>
             </div>
           }
+          @if (kind === 'section' && !visiblePagesControls().length) {
+            <div class="tb-custom-menu-item-drop-zone">{{ 'custom-menu.drop-items-here' | translate }}</div>
+            <div class="tb-custom-menu-item-empty-hint">{{ 'custom-menu.empty-section-hint' | translate }}</div>
+          }
         </div>
       </div>
     </div>
   }
-  @if (isCustomSection && !disabled) {
+  @if (isCustomSection && !disabled && !collapsed) {
     <button
       (click)="addCustomPage(addSubitem)" #addSubitem
       mat-button color="primary" class="tb-add-custom-menu-subitem-button tb-primary-fill">

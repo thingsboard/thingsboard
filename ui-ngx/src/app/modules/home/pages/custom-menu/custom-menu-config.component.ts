@@ -1,6 +1,17 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, DestroyRef, ElementRef, inject, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
@@ -24,7 +35,6 @@ import { CustomMenuService } from '@core/http/custom-menu.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
-import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { deepClone, isDefined } from '@core/utils';
 import {
   AddCustomMenuItemDialogComponent,
@@ -33,12 +43,14 @@ import {
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
 import { Subject, Subscription } from 'rxjs';
+import { CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
 
 @Component({
     selector: 'tb-custom-menu-config',
     templateUrl: './custom-menu-config.component.html',
     styleUrls: ['./custom-menu-config.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    providers: [CustomMenuEditorService],
     standalone: false
 })
 export class CustomMenuConfigComponent extends PageComponent implements OnInit, OnDestroy, HasDirtyFlag {
@@ -79,6 +91,8 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
 
   private aiAssistantPanelService = inject(AiAssistantPanelService);
   private destroyRef = inject(DestroyRef);
+  readonly editor = inject(CustomMenuEditorService);
+  private injector = inject(Injector);
 
   constructor(protected store: Store<AppState>,
               private fb: UntypedFormBuilder,
@@ -97,6 +111,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     this.customMenuFormGroup = this.fb.group({
       items: this.prepareMenuItemsFormArray(this.customMenuConfig.items)
     });
+    this.initEditor();
     this.readonly = !this.userPermissionsService.hasGenericPermission(Resource.WHITE_LABELING, Operation.WRITE);
     if (this.readonly) {
       this.customMenuFormGroup.disable({emitEvent: false});
@@ -134,6 +149,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
 
   cancel() {
     this.customMenuFormGroup.setControl('items', this.prepareMenuItemsFormArray(this.customMenuConfig.items), {emitEvent: false});
+    this.initEditor();
     this.customMenuFormGroup.markAsPristine();
   }
 
@@ -141,6 +157,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     if (!isDefaultMenuConfig(this.customMenuFormGroup.value, this.customMenu.scope)) {
       const config = defaultCustomMenuConfig(this.customMenu.scope);
       this.customMenuFormGroup.setControl('items', this.prepareMenuItemsFormArray(config.items), {emitEvent: false});
+      this.initEditor();
       this.customMenuFormGroup.markAsDirty();
     }
   }
@@ -160,16 +177,6 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
         this.customMenuFormGroup.markAsPristine();
       }
     );
-  }
-
-  menuItemDrop(event: CdkDragDrop<string[]>) {
-    const menuItemsArray = this.menuItemsFormArray();
-    const menuItem = this.visibleMenuItemsControls()[event.previousIndex];
-    const previousIndex = this.actualItemIndex(event.previousIndex);
-    const currentIndex = this.actualItemIndex(event.currentIndex);
-    menuItemsArray.removeAt(previousIndex);
-    menuItemsArray.insert(currentIndex, menuItem);
-    this.customMenuFormGroup.markAsDirty();
   }
 
   visibleMenuItemsControls(): Array<AbstractControl> {
@@ -203,13 +210,17 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
           menuItemsArray.insert(insertIndex, menuItemControl);
         } else {
           menuItemsArray.push(menuItemControl);
-          setTimeout(() => {
+          afterNextRender(() => {
             this.menuItemsContainer.nativeElement.scrollTop = this.menuItemsContainer.nativeElement.scrollHeight;
-          }, 0);
+          }, {injector: this.injector});
         }
         this.customMenuFormGroup.markAsDirty();
       }
     });
+  }
+
+  private initEditor() {
+    this.editor.init(this.menuItemsFormArray(), () => this.visibleMenuItemsControls());
   }
 
   private menuItemsFormArray(): UntypedFormArray {

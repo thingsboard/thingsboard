@@ -176,12 +176,37 @@ tb-custom-menu-config {
   padding-left: 12px;
   white-space: nowrap;
 }
-.tb-custom-menu-button.mdc-button {
-  min-width: 120px;
-  tb-icon {
-    min-width: 18px;
+
+.tb-cm-drop-slot {
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 10%, transparent);
+}
+
+.tb-cm-can-drop {
+  border-radius: 8px;
+  outline: 1px dashed var(--tb-primary-500);
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 4%, transparent);
+}
+
+.tb-custom-menu-item-row-component {
+  .tb-cm-drop-slot {
+    display: none;
   }
-  .mdc-button__label {
-    overflow: hidden;
+  &.tb-cm-can-drop.cdk-drop-list-dragging {
+    outline-style: solid;
+    outline-width: 2px;
+    background-color: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  // Forced colors drop the background, so the slot needs an outline to stay visible.
+  .tb-cm-drop-slot {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .tb-cm-can-drop {
+    outline-color: Highlight;
   }
 }
