@@ -279,7 +279,12 @@ public abstract class DataValidator<D extends BaseData<?>> {
         if (LOCALHOST_PATTERN.matcher(domainName).matches()) {
             return true;
         }
-        return DOMAIN_PATTERN.matcher(domainName).matches();
+        if (!DOMAIN_PATTERN.matcher(domainName).matches()) {
+            return false;
+        }
+        int portSeparator = domainName.lastIndexOf(':');
+        return portSeparator == -1
+                || Integer.parseInt(domainName.substring(portSeparator + 1)) <= 65535;
     }
 
     public static boolean isValidUrl(String url) {

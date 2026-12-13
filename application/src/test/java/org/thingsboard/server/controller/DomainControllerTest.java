@@ -85,6 +85,14 @@ public class DomainControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testSaveDomainWithOutOfRangePort() throws Exception {
+        Domain domain = constructDomain("iot.example.test:65536");
+        doPost("/api/domain", domain)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("Domain name iot.example.test:65536 is invalid")));
+    }
+
+    @Test
     public void testUpdateDomainOauth2Clients() throws Exception {
         Domain domain = constructDomain("my.test.domain");
         Domain savedDomain = doPost("/api/domain", domain, Domain.class);
