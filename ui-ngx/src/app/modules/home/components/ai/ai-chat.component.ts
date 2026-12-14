@@ -640,10 +640,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private chatIdEffect = effect(() => {
     const chatId = this.chatId() ?? null;
     untracked(() => {
-      const draft = this.keptDrafts.get(chatId);
-      if (draft !== undefined && !(chatId === null && this.composing)) {
-        this.keptDrafts.delete(chatId);
-        setTimeout(() => this.promptInput?.setValue(draft));
+      if (!(chatId === null && this.composing)) {
+        this.restoreDraftOf(chatId);
       }
       if (this.fileChat !== chatId) {
         this.shownFile.set(null);
@@ -814,14 +812,29 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   keepDraftForCompose(): void {
-    const chatId = this.chatId() ?? null;
-    const draft = this.promptInput?.message.value ?? '';
+    this.keepDraftOf(this.chatId() ?? null);
+    this.composing = true;
+  }
+
+  private restoreDraftOf(chatId: string | null): void {
+    const draft = this.keptDrafts.get(chatId);
+    if (draft !== undefined) {
+      this.keptDrafts.delete(chatId);
+      setTimeout(() => this.promptInput?.setValue(draft));
+    }
+  }
+
+  private keepDraftOf(chatId: string | null): void {
+    if (!this.promptInput) {
+      return;
+    }
+    this.promptInput.dictation.abort();
+    const draft = this.promptInput.message.value ?? '';
     if (draft.trim()) {
       this.keptDrafts.set(chatId, draft);
     } else {
       this.keptDrafts.delete(chatId);
     }
-    this.composing = true;
   }
 
   composeText(text: string): void {
@@ -1169,13 +1182,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (!chatId || this.loading()) {
       return;
     }
+    this.keepDraftOf(chatId);
     this.shownChatId = undefined;
-    this.show(chatId);
+    this.show(chatId, false);
+    this.restoreDraftOf(chatId);
   }
 
-  private show(chatId: string | undefined): void {
+  private show(chatId: string | undefined, keepDraft = true): void {
     if (chatId === this.shownChatId) {
       return;
+    }
+    if (keepDraft) {
+      this.keepDraftOf(this.shownChatId ?? null);
     }
     this.cancelActiveMessage();
     this.titleRef?.cancelRename();
