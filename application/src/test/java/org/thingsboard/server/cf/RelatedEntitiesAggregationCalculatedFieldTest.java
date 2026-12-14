@@ -11,7 +11,6 @@ import org.junit.Test;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.thingsboard.server.common.data.AttributeScope;
-import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.Tenant;
@@ -279,9 +278,7 @@ public class RelatedEntitiesAggregationCalculatedFieldTest extends AbstractContr
 
     @Test
     public void testCreateCfOnCustomer_checkAggregation() throws Exception {
-        Customer customer = new Customer();
-        customer.setTitle("Parking operator");
-        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+        CustomerId customerId = createCustomer("Parking operator").getId();
 
         createEntityRelation(customerId, device1.getId(), "Contains");
         createEntityRelation(customerId, device2.getId(), "Contains");

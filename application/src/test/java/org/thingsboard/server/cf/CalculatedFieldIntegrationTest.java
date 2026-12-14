@@ -2528,12 +2528,6 @@ public class CalculatedFieldIntegrationTest extends CalculatedFieldControllerTes
         return doGetAsync("/api/plugins/telemetry/" + entityId.getEntityType() + "/" + entityId.getId() + "/values/attributes/SERVER_SCOPE?keys=" + String.join(",", keys), ArrayNode.class);
     }
 
-    private Customer createCustomer(String title) {
-        Customer customer = new Customer();
-        customer.setTitle(title);
-        return doPost("/api/customer", customer, Customer.class);
-    }
-
     private Asset createAsset(String name, AssetProfileId assetProfileId) {
         Asset asset = new Asset();
         asset.setName(name);

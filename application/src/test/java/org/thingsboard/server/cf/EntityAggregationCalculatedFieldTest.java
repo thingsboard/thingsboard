@@ -9,7 +9,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.test.annotation.DirtiesContext;
-import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
@@ -159,9 +158,7 @@ public class EntityAggregationCalculatedFieldTest extends AbstractControllerTest
 
     @Test
     public void testCreateCfOnCustomer_checkAggregation() throws Exception {
-        Customer customer = new Customer();
-        customer.setTitle("Energy customer");
-        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+        CustomerId customerId = createCustomer("Energy customer").getId();
 
         CustomInterval customInterval = new CustomInterval(TZ, 0L, 5L);
         createConsumptionCF(customerId, customInterval, null);

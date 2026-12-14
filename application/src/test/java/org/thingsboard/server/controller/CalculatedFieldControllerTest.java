@@ -8,7 +8,6 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.thingsboard.common.util.JacksonUtil;
-import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.EntityType;
@@ -247,9 +246,7 @@ public class CalculatedFieldControllerTest extends AbstractControllerTest {
 
     @Test
     public void testSaveCalculatedFieldsOnCustomer_allTypesSupported() throws Exception {
-        Customer customer = new Customer();
-        customer.setTitle("CF customer");
-        CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
+        CustomerId customerId = createCustomer("CF customer").getId();
 
         for (CalculatedFieldType type : CalculatedFieldType.all) {
             CalculatedField saved = doPost("/api/calculatedField", getCalculatedField(customerId, type), CalculatedField.class);
