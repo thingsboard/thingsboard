@@ -96,6 +96,7 @@
       (report)="onReport($event)"
       (resume)="resume()"
       (listen)="runAgain('listen')"
+      (deviceArrived)="deviceArrived()"
       (retry)="runAgain('retry')"
       (autoApproveRest)="setAutoApprove(true)"
       (runPlan)="runPlan($event)"
@@ -176,6 +177,7 @@
       </div>
     }
     <tb-ai-prompt-input
+      [toastTarget]="toastTarget()"
       [blocked]="notice()?.kind === 'block' || !!creditsOut()"
       [docked]="docked()"
       [placeholder]="placeholder()"

@@ -214,14 +214,8 @@ export class DeviceCheckConnectivityDialogComponent extends
   generateDashboard($event: Event) {
     $event.stopPropagation();
 
-    if (this.data.afterAdd && !this.latestTelemetry.length) {
-      this.aiDashboardGenerationService.openNoTelemetryModal({ hideSendTelemetry: true });
-      return;
-    }
     this.aiDashboardGenerationService.askInChat({
       deviceId: this.data.deviceId.id,
-      checkTelemetry: !this.data.afterAdd,
-      noTelemetry: { hideSendTelemetry: true },
       beforeCompose: () => this.dialogRef.close(null)
     });
   }

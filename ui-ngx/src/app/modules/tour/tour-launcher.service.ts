@@ -117,10 +117,15 @@ export class TourLauncher implements TourLauncherApi {
         target: () => this.composer(),
         side: 'above', radius: 20, interactive: true,
         title: t('start-title'),
-        text: () => t('start-text'),
+        text: () => t(this.composerHasMic() ? 'start-text-voice' : 'start-text'),
         enter: async () => this.openGetStarted()
       }
     ]);
+  }
+
+  private composerHasMic(): boolean {
+    const mic = this.composer()?.querySelector<HTMLElement>('.composer-mic');
+    return !!mic?.offsetParent;
   }
 
   private play(stops: TourStop[]): void {

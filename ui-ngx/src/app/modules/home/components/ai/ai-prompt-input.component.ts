@@ -18,6 +18,7 @@ import {
   signal,
   SimpleChanges,
   untracked,
+  viewChild,
   ViewChild
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
@@ -30,6 +31,8 @@ import { AiShortcutsDialogComponent } from '@home/components/ai/ai-shortcuts-dia
 import { DomSanitizer } from '@angular/platform-browser';
 import { guid } from '@core/utils';
 import { AiSlashService } from '@core/services/ai-slash.service';
+import { MatMenuTrigger } from '@angular/material/menu';
+import { AiComposerDictation, AiMicDevice } from '@home/components/ai/ai-composer-dictation';
 import { AiResourceService } from '@core/http/ai-resource.service';
 import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
 import {
@@ -58,13 +61,15 @@ interface PendingAttachment {
 }
 
 const FLY_DURATION = 520;
+const ESC_GAP = 500;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'tb-ai-prompt-input',
   templateUrl: './ai-prompt-input.component.html',
   styleUrls: ['./ai-prompt-input.component.scss'],
-  standalone: false
+  standalone: false,
+  providers: [AiComposerDictation]
 })
 export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestroy {
 
@@ -76,6 +81,20 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly dictation = inject(AiComposerDictation);
+
+  readonly micMenuTrigger = viewChild<MatMenuTrigger>('micMenuTrigger');
+  readonly micMenuOpen = signal(false);
+  private micButton = viewChild<ElementRef<HTMLButtonElement>>('mic');
+  private composerBox = viewChild<ElementRef<HTMLElement>>('composer');
+  private fieldBox = viewChild<ElementRef<HTMLElement>>('fieldBox');
+  private eqCell = viewChild<ElementRef<HTMLElement>>('eq');
+  private said = viewChild<ElementRef<HTMLElement>>('said');
+  private ghost = viewChild<ElementRef<HTMLElement>>('ghost');
+  private menuOpener: HTMLElement | null = null;
+
+  scrolls = signal(false);
+  scrollAt = signal('');
 
   @Input() placeholder = '';
 
@@ -116,6 +135,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   @Input() blocked = false;
 
   @Output() stopped = new EventEmitter<void>();
+
+  @Input() toastTarget: string | undefined;
 
   get working(): boolean {
     return this.loading && this.stoppable;
@@ -166,6 +187,10 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   private flyTimer: ReturnType<typeof setTimeout>;
   private destroyed = false;
 
+  get showGhost(): boolean {
+    return !!this.suggestion && !this.hasText() && !this.dictation.listening() && this.dictation.state() !== 'quiet';
+  }
+
   get canSend(): boolean {
     const ready = this.attachments().some(attachment => attachment.status === 'ready');
     return !this.blocked && (!this.loading || this.sendWhileWorking) && !this.uploading() && (!!this.message.value?.trim() || ready || !!this.quote);
@@ -180,7 +205,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       this.listenForDrops(this.dropZone ?? this.host.nativeElement);
     }
     if (changes.suggestion) {
-      setTimeout(() => this.fitGhost());
+      setTimeout(() => this.resize());
     }
   }
 
@@ -196,11 +221,48 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     if (!this.dropTarget) {
       this.listenForDrops(this.host.nativeElement);
     }
+    this.dictation.attach({
+      field: () => this.textarea?.nativeElement,
+      area: () => this.fieldBox()?.nativeElement,
+      composer: () => this.composerBox()?.nativeElement,
+      eqCells: () => Array.from(this.eqCell()?.nativeElement.children ?? []) as HTMLElement[],
+      mirror: () => this.said()?.nativeElement,
+      hasFocus: () => this.host.nativeElement.contains(document.activeElement),
+      written: value => {
+        this.message.setValue(value, {emitEvent: false});
+        this.hasText.set(!!value);
+      },
+      resize: () => this.resize(),
+      toastTarget: () => this.toastTarget
+    });
+    const field = this.textarea?.nativeElement;
+    if (field) {
+      ['keyup', 'pointerup', 'select'].forEach(type => this.unlistenField.push(this.renderer.listen(field, type, () => this.dictation.caretMoved())));
+      if ('ResizeObserver' in window) {
+        let width = field.clientWidth;
+        const observer = new ResizeObserver(() => {
+          this.dictation.placeMirror();
+          if (field.clientWidth !== width) {
+            width = field.clientWidth;
+            this.resize();
+          }
+        });
+        observer.observe(field);
+        this.unlistenField.push(() => observer.disconnect());
+      }
+      this.unlistenField.push(this.renderer.listen(field, 'scroll', () => {
+        this.edge();
+        this.dictation.syncMirrorScroll();
+      }));
+    }
     setTimeout(() => this.resize());
   }
 
+  private unlistenField: Array<() => void> = [];
+
   ngOnDestroy(): void {
     this.removeSlash?.();
+    this.unlistenField.forEach(unlisten => unlisten());
     this.destroyed = true;
     clearTimeout(this.flyTimer);
     this.stopListening();
@@ -217,14 +279,28 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Tab' && !event.shiftKey && this.suggestion && !this.message.value) {
+    if (this.dictation.state() === 'quiet') {
+      this.dictation.clearQuiet();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === 'Tab' && !event.shiftKey && this.suggestion && !this.message.value && !this.dictation.listening()) {
       event.preventDefault();
       this.setValue(this.suggestion);
       return;
     }
+    if (event.key === 'Escape' && this.dictation.listening()) {
+      event.preventDefault();
+      this.dictation.stop();
+      return;
+    }
     if (event.key === 'Escape' && this.working) {
       event.preventDefault();
-      this.stop();
+      if (!event.repeat && performance.now() - this.dictation.stoppedAt > ESC_GAP) {
+        this.stop();
+      }
       return;
     }
     if (event.key === 'Escape' && this.slim) {
@@ -240,10 +316,12 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   onInput(): void {
     this.hasText.set(!!this.message.value);
+    this.dictation.edited();
     this.resize();
   }
 
   send(): void {
+    this.dictation.abort();
     const msg = this.message.value?.trim() ?? '';
     const ready = this.attachments().filter(attachment => attachment.status === 'ready');
     if ((this.loading && !this.sendWhileWorking) || this.uploading() || (!msg && !ready.length && !this.quote)) {
@@ -287,6 +365,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   setValue(value: string, showStart = false): void {
+    this.dictation.abort();
+    this.dictation.clearSaid();
     this.message.setValue(value);
     this.hasText.set(!!value);
     setTimeout(() => {
@@ -448,9 +528,96 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       return;
     }
     const cap = this.docked ? Math.min(160, Math.round(innerHeight * 0.3)) : Math.min(this.pinned ? 240 : 220, Math.round(innerHeight * 0.4));
+    field.style.maxHeight = '';
+    if (!field.value) {
+      field.style.height = '';
+      this.fitGhost();
+      this.fitFieldToGhost(field, cap);
+      this.edge();
+      return;
+    }
     field.style.height = 'auto';
     field.style.height = Math.min(field.scrollHeight, cap) + 'px';
+    this.edge();
     this.fitGhost();
+  }
+
+  private alignGhost(ghost: HTMLElement): void {
+    const field = this.textarea?.nativeElement;
+    const row = ghost.offsetParent as HTMLElement | null;
+    if (!field || !row) {
+      return;
+    }
+    const style = getComputedStyle(field);
+    const left = field.offsetLeft + parseFloat(style.paddingLeft || '0');
+    const right = row.clientWidth - (field.offsetLeft + field.offsetWidth - parseFloat(style.paddingRight || '0'));
+    ghost.style.left = left + 'px';
+    ghost.style.right = Math.max(0, right) + 'px';
+  }
+
+  private fitFieldToGhost(field: HTMLTextAreaElement, cap: number): void {
+    const ghost = this.showGhost ? this.ghost()?.nativeElement : null;
+    if (!ghost) {
+      return;
+    }
+    ghost.style.removeProperty('-webkit-line-clamp');
+    ghost.classList.remove('clamped');
+    const style = getComputedStyle(field);
+    const padding = parseFloat(style.paddingTop || '0') + parseFloat(style.paddingBottom || '0');
+    const room = Math.max(cap, Math.round(innerHeight * 0.5)) - padding;
+    if (ghost.offsetHeight > room) {
+      const lineHeight = parseFloat(getComputedStyle(ghost).lineHeight) || 24;
+      ghost.style.setProperty('-webkit-line-clamp', String(Math.max(1, Math.floor(room / lineHeight))));
+      ghost.classList.add('clamped');
+    }
+    const needed = ghost.offsetHeight + padding;
+    if (needed > field.clientHeight) {
+      field.style.maxHeight = needed + 'px';
+      field.style.height = needed + 'px';
+    }
+  }
+
+  private edge(): void {
+    const field = this.textarea?.nativeElement;
+    if (!field) {
+      return;
+    }
+    const more = field.scrollHeight > field.clientHeight + 1;
+    this.scrolls.set(more);
+    this.scrollAt.set(!more ? '' : field.scrollTop <= 1 ? 'top'
+      : field.scrollTop + field.clientHeight >= field.scrollHeight - 1 ? 'bottom' : 'mid');
+  }
+
+  takeSuggestion(): void {
+    if (this.suggestion && !this.message.value && !this.dictation.listening()) {
+      this.setValue(this.suggestion);
+    }
+  }
+
+  onMicContextMenu(event: MouseEvent): void {
+    event.preventDefault();
+    if ((event as PointerEvent).pointerType !== 'touch') {
+      this.openMicMenu(event.currentTarget as HTMLElement);
+    }
+  }
+
+  openMicMenu(opener: HTMLElement): void {
+    this.menuOpener = opener;
+    this.micMenuTrigger()?.openMenu();
+  }
+
+  onMicMenuClosed(): void {
+    this.micMenuOpen.set(false);
+    const opener = this.menuOpener ?? this.micButton()?.nativeElement;
+    this.menuOpener = null;
+    opener?.focus({preventScroll: true});
+    if (!opener || opener.ownerDocument.activeElement !== opener) {
+      this.focus();
+    }
+  }
+
+  pickDevice(device: AiMicDevice): void {
+    this.dictation.pickDevice(device);
   }
 
   ghostHead(): string {
@@ -465,13 +632,14 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   private fitGhost(): void {
-    const ghost = this.host.nativeElement.querySelector<HTMLElement>('.composer-ghost');
+    const ghost = this.ghost()?.nativeElement;
     const words = ghost?.firstElementChild as HTMLElement | null;
     const key = ghost?.querySelector<HTMLElement>('kbd');
     if (!ghost || !words || !key) {
       this.ghostTight.set(false);
       return;
     }
+    this.alignGhost(ghost);
     ghost.classList.remove('tight');
     const wrap = ghost.style.whiteSpace;
     ghost.style.whiteSpace = 'nowrap';
@@ -484,6 +652,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   private clearText(): void {
+    this.dictation.clearSaid();
     this.message.reset('');
     this.hasText.set(false);
     setTimeout(() => this.resize());

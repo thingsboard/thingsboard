@@ -70,11 +70,12 @@ export interface AnswerReportEvent {
   comment?: string;
 }
 import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
-import { AiHandOverWait } from '@home/components/ai/ai-hand-over.component';
+import { aiHandOverWatchEnd, AiHandOverWait, AiHandOverWatchEnd, aiSaveHandOverWatchEnd } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
 import { AlarmSeverity, alarmSeverityTranslations } from '@shared/models/alarm.models';
 import { Router } from '@angular/router';
+import { AI_LINK_ACTIONS, aiLinkActionOf, decorateLinkActions } from '@home/components/ai/ai-link-actions';
 
 const SOLUTION_STEP_TOOLS = ['create_solution', 'install_solution'];
 
@@ -86,6 +87,8 @@ interface AiDockRow {
   count?: string;
   canTest?: boolean;
 }
+
+const INTENT_EVENTS = ['wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'pointerdown'];
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,8 +134,11 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() resume = new EventEmitter<void>();
   @Output() dockShown = new EventEmitter<boolean>();
   @Output() listen = new EventEmitter<void>();
+  @Output() deviceArrived = new EventEmitter<void>();
   @Input() slotTaken = false;
   testRequests: Record<string, number> = {};
+  private sentTests: Record<string, boolean> = {};
+  private watchEnds: Record<string, AiHandOverWatchEnd> = {};
 
   private readonly severityWord = (severity: string): string => this.translate.instant('alarm.severity-' + severity.toLowerCase());
   dock: AiDockRow | null = null;
@@ -198,6 +204,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private dayTimer: ReturnType<typeof setTimeout>;
 
   private static readonly PIN_TO_BOTTOM_MS = 1500;
+  private static readonly USER_SCROLL_MS = 1000;
+  private static readonly TURN_END_FOLLOW_MS = 10000;
   private static readonly COPIED_MS = 1500;
   private static readonly FOLD_LINES = 6;
   private static readonly FOLD_CHARS = 600;
@@ -216,6 +224,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   copiedIndex = -1;
 
   private cd = inject(ChangeDetectorRef);
+  private linkActions = inject(AI_LINK_ACTIONS, {optional: true}) ?? [];
 
   private copiedTimeout: ReturnType<typeof setTimeout>;
 
@@ -288,6 +297,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     decorateSections(answer, this.sectionScope(message));
     decorateReferences(answer, (message as GeneralChatMessage)?.references);
     decorateLinks(answer, this.translate.instant('ai-assistant.opens-new-tab'));
+    decorateLinkActions(answer, this.linkActions);
     decorateHints(answer);
     decorateValues(answer, (message as GeneralChatMessage)?.readings);
     decorateFileChips(answer, this.latestFiles, this.shownFileName());
@@ -317,7 +327,24 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       return;
     }
     event.preventDefault();
+    const action = aiLinkActionOf(link, this.linkActions);
+    if (action?.available()) {
+      action.run();
+      return;
+    }
     this.router.navigateByUrl(link.pathname + link.search + link.hash);
+  }
+
+  @HostListener('keydown', ['$event'])
+  pressLinkAction(event: KeyboardEvent): void {
+    if (event.key !== ' ' || event.defaultPrevented || event.repeat) {
+      return;
+    }
+    const link = (event.target as HTMLElement)?.closest<HTMLAnchorElement>('.agent a.k-link-act');
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
   }
 
   isFolded(index: number, content: string): boolean {
@@ -439,7 +466,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.loading && !changes.loading.firstChange && changes.loading.previousValue && !changes.loading.currentValue
-      && !changes.messages?.firstChange && this.isNearBottom()) {
+      && !changes.messages?.firstChange && this.shouldFollow()) {
       setTimeout(() => this.followTurnEnd(), 0);
     }
     if (changes.slotTaken && !changes.slotTaken.firstChange) {
@@ -518,11 +545,14 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
         }
         return;
       }
-      const wasNearBottom = this.isNearBottom();
       const prevMsgs = changes.messages.previousValue as ChatMessage[];
       const prevLastMsg = prevMsgs?.[prevMsgs.length - 1];
       const msgs = changes.messages.currentValue as ChatMessage[];
       const lastMsg = msgs[msgs.length - 1];
+      if (lastMsg?.from === 'USER') {
+        this.following = true;
+      }
+      const wasNearBottom = this.shouldFollow();
       if (this.autoApprove) {
         if (wasNearBottom) {
           setTimeout(() => this.scrollToBottom('auto'), 0);
@@ -662,15 +692,24 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
         entities.push(id);
       }
     });
+    let tested = false;
     this.messages.forEach((message, index) => {
       switch (message.from) {
         case 'USER':
           close(true);
+          tested = false;
           break;
         case 'APPROVAL':
           add((this.completedExecutions[message.data.executionId] ?? message.result)?.affectedEntities);
           break;
         case 'ACTION':
+          if (message.data.tool === CHECK_CONNECTION_TOOL) {
+            if (tested) {
+              close(true);
+            }
+            const check = message.data.status === 'RUNNING' ? null : aiConnectionCheckOf(message.data.result);
+            tested = !!check?.test && !check.dataArriving;
+          }
           if (!SOLUTION_STEP_TOOLS.includes(message.data.tool)) {
             add(message.data.affectedEntities);
           }
@@ -890,6 +929,10 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       } else if (message.from === 'ACTION' && message.data.tool === CITE_SOURCES_TOOL && message.data.status !== 'FAILURE') {
         pending.push(...aiSourcesOf(message.data.arguments));
         place();
+      } else if (message.from === 'ACTION' && message.data.tool === HAND_OVER_TOOL && answer < 0 && pending.length
+        && aiHandOverOf(message.data.arguments)) {
+        answer = index;
+        place();
       }
     });
     return sources;
@@ -961,14 +1004,29 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     let early = -1;
     const moved = new Set<number>();
     const after: Record<number, number> = {};
-    const waitOf = (message: ActionChatMessage, index: number): AiHandOverWait => {
-      const running = message.data.status === 'RUNNING' && this.loading;
-      if (running) {
+    const waitOf = (message: ActionChatMessage, index: number, before?: AiHandOverWait | null): AiHandOverWait => {
+      let check = message.data.status === 'RUNNING' ? null : aiConnectionCheckOf(message.data.result);
+      const tested = !!check?.test && !check.dataArriving;
+      const startedAt = before?.check?.test && !before.check.dataArriving ? before.startedAt : message.data.startedAt;
+      const key = message.data.executionId;
+      const end = tested ? this.watchEnds[key] ?? aiHandOverWatchEnd(key) : undefined;
+      const args = message.data.arguments as {deviceId?: unknown; waitSeconds?: unknown};
+      const watch = tested && !end && typeof args?.deviceId === 'string'
+        ? {key, deviceId: args.deviceId, since: check.since ?? startedAt, until: startedAt + Number(args.waitSeconds) * 1000} : undefined;
+      const running = message.data.status === 'RUNNING' && this.loading || !!watch;
+      if (running || tested) {
         waits.add(index);
       }
-      return {running, startedAt: message.data.startedAt, progress: message.data.progress,
-        endedAt: message.data.durationMs != null ? message.data.startedAt + message.data.durationMs : undefined,
-        check: running ? null : aiConnectionCheckOf(message.data.result)};
+      let endedAt = message.data.durationMs != null ? message.data.startedAt + message.data.durationMs : undefined;
+      if (end) {
+        endedAt = end.at;
+        if (end.kind === 'arrived' && check) {
+          const readings = end.readings ?? [];
+          check = {...check, dataArriving: true, failedStep: undefined, readings: readings.slice(0, 6), keyCount: readings.length, arrivedAt: end.at};
+        }
+      }
+      return {running, startedAt, progress: message.data.progress, endedAt,
+        check: message.data.status === 'RUNNING' && this.loading ? null : check, test: check?.test ?? before?.test, watch};
     };
     this.messages.forEach((message, index) => {
       if (message.from === 'USER') {
@@ -996,7 +1054,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       } else if (message.data.tool === CHECK_CONNECTION_TOOL
         && Number((message.data.arguments as {waitSeconds?: unknown})?.waitSeconds) > 0) {
         if (current >= 0 && cards[current].handOver.waitFor) {
-          cards[current].wait = waitOf(message, index);
+          cards[current].wait = waitOf(message, index, cards[current].wait);
         } else if (current < 0) {
           early = index;
         }
@@ -1099,6 +1157,21 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }
 
+  watchEnded(end: AiHandOverWatchEnd): void {
+    aiSaveHandOverWatchEnd(end);
+    this.watchEnds = {...this.watchEnds, [end.key]: end};
+    this.handOvers = this.findHandOvers();
+    this.dock = this.findDock();
+    if (end.kind === 'arrived') {
+      this.deviceArrived.emit();
+    }
+  }
+
+  testSent(executionId: string): void {
+    this.sentTests = {...this.sentTests, [executionId]: true};
+    this.dock = this.findDock();
+  }
+
   dockTest(): void {
     const id = this.dock ? (this.messages[this.dock.index] as ActionChatMessage)?.data.executionId : null;
     if (id) {
@@ -1112,7 +1185,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     const card = handIndex !== undefined ? this.handOvers[handIndex] : undefined;
     if (card?.handOver.waitFor && card.wait && !card.wait.check?.dataArriving && (card.wait.running || handIndex > lastUser)) {
       return {kind: 'hand', index: handIndex, text: card.handOver.title, state: card.wait.running ? 'listen' : 'stopped',
-        canTest: !!card.handOver.test?.sample && card.handOver.waitFor === 'message'};
+        canTest: !!card.handOver.test?.sample && card.handOver.waitFor === 'message' && !card.wait.test
+          && !this.sentTests[(this.messages[handIndex] as ActionChatMessage)?.data.executionId]};
     }
     const planIndex = Object.keys(this.plans).map(Number).pop();
     const plan = planIndex !== undefined ? this.plans[planIndex] : undefined;
@@ -1132,7 +1206,32 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       scroller.addEventListener('scroll', this.placeDockOnScroll, {passive: true});
       this.dockScroller = scroller;
     }
+    this.watchIntent(scroller);
     setTimeout(() => this.placeDock());
+  }
+
+  private watchIntent(scroller: HTMLElement): void {
+    if (scroller === this.intentScroller) {
+      return;
+    }
+    this.unwatchIntent();
+    INTENT_EVENTS.forEach(type => scroller.addEventListener(type, this.markUserInput, {passive: true}));
+    scroller.addEventListener('scroll', this.trackIntent, {passive: true});
+    this.intentScroller = scroller;
+  }
+
+  private unwatchIntent(): void {
+    const scroller = this.intentScroller;
+    if (!scroller) {
+      return;
+    }
+    INTENT_EVENTS.forEach(type => scroller.removeEventListener(type, this.markUserInput));
+    scroller.removeEventListener('scroll', this.trackIntent);
+    this.intentScroller = undefined;
+  }
+
+  private shouldFollow(): boolean {
+    return this.following || this.isNearBottom();
   }
 
   private placeDock(): void {
@@ -1160,13 +1259,14 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.dockScroller?.removeEventListener('scroll', this.placeDockOnScroll);
+    this.unwatchIntent();
     clearTimeout(this.copiedTimeout);
     clearTimeout(this.dayTimer);
     this.releaseBottom?.();
     this.releaseAsk?.();
   }
 
-  private pinToBottom(place?: () => void): void {
+  private pinToBottom(place?: () => void, duration = AiChatMessagesComponent.PIN_TO_BOTTOM_MS): void {
     this.releaseBottom?.();
     const scroller = this.scroller;
     const stick = place ?? (() => scroller.scrollTop = scroller.scrollHeight);
@@ -1181,7 +1281,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       scroller.removeEventListener('pointerdown', release);
       this.releaseBottom = undefined;
     };
-    const timeout = setTimeout(release, AiChatMessagesComponent.PIN_TO_BOTTOM_MS);
+    const timeout = setTimeout(release, duration);
     scroller.addEventListener('wheel', release, {passive: true});
     scroller.addEventListener('touchstart', release, {passive: true});
     scroller.addEventListener('keydown', release);
@@ -1203,7 +1303,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       if (target > scroller.scrollTop) {
         scroller.scrollTop = target;
       }
-    });
+    }, AiChatMessagesComponent.TURN_END_FOLLOW_MS);
   }
 
   scrollToBottom(behavior: ScrollBehavior = 'smooth'): void {
@@ -1270,6 +1370,18 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private motion(behavior: ScrollBehavior): ScrollBehavior {
     return behavior === 'smooth' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : behavior;
   }
+
+  private following = true;
+  private userInputAt = 0;
+  private intentScroller: HTMLElement | undefined;
+  private readonly markUserInput = () => this.userInputAt = performance.now();
+  private readonly trackIntent = () => {
+    if (this.isNearBottom()) {
+      this.following = true;
+    } else if (performance.now() - this.userInputAt < AiChatMessagesComponent.USER_SCROLL_MS) {
+      this.following = false;
+    }
+  };
 
   private get scroller(): HTMLElement {
     return this.scrollContainer ?? this.elementRef.nativeElement;

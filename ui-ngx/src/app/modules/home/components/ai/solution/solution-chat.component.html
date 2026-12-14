@@ -44,7 +44,7 @@
           <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
         </div>
       }
-      <tb-ai-prompt-input class="sol-hero-input"
+      <tb-ai-prompt-input class="sol-hero-input" toastTarget="solution-creator"
                           [placeholder]="activePlaceholder() | translate"
                           [loading]="loading()"
                           [blocked]="!!creditsOut()"
@@ -184,7 +184,7 @@
             <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
           </div>
         }
-        <tb-ai-prompt-input
+        <tb-ai-prompt-input toastTarget="solution-creator-chat"
           [placeholder]="activePlaceholder() | translate"
           [loading]="loading() || isGenerating() || making() === 'solution'"
           [stoppable]="!!info()?.id"

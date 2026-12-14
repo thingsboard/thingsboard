@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import {
-  AfterViewInit,
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   Renderer2,
@@ -16,9 +17,9 @@ import {
 } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentUserSettings } from '@core/auth/auth.selectors';
+import { selectUserSettingsProperty } from '@core/auth/auth.selectors';
 import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
-import { AiTourStep } from '@shared/models/user-settings.models';
+import { AiTourSettings, AiTourStep } from '@shared/models/user-settings.models';
 import { TourService } from '@core/services/tour.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiSolutionsService } from '@core/services/ai-solutions.service';
@@ -53,7 +54,7 @@ const OFFER_DELAY_MS = 900;
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AiAssistantHomeComponent implements AfterViewInit {
+export class AiAssistantHomeComponent {
 
   @ViewChild(AiPromptInputComponent) composer: AiPromptInputComponent;
 
@@ -78,6 +79,13 @@ export class AiAssistantHomeComponent implements AfterViewInit {
 
   private offer: TourPopupRef | null = null;
   private offerTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly viewReady = signal(false);
+  private readonly aiTour = this.store.selectSignal(selectUserSettingsProperty('aiTour'));
+  private readonly offerDue = computed(() => {
+    const aiTour = this.aiTour() as AiTourSettings | undefined;
+    return this.viewReady() && this.tourService.aiAvailable() && !this.tourService.active()
+      && !!aiTour?.[AiTourStep.WELCOME] && !aiTour?.[AiTourStep.HOME];
+  });
 
   constructor() {
     this.chats.ensureLoaded();
@@ -86,13 +94,22 @@ export class AiAssistantHomeComponent implements AfterViewInit {
       clearTimeout(this.offerTimer);
       this.offer?.close();
     });
+    afterNextRender(() => this.viewReady.set(true));
+    // Offer Ask from Home once the welcome tour is over, also when it ends while Home is open. offerDue only notifies
+    // when it turns true, so a hint skipped for an open dialog or a running chat waits for the next visit to Home.
+    effect(() => {
+      if (this.offerDue()) {
+        untracked(() => this.scheduleOffer());
+      }
+    });
   }
 
-  ngAfterViewInit(): void {
-    if (this.tourService.aiAvailable() && this.seen(AiTourStep.WELCOME) && !this.seen(AiTourStep.HOME)) {
-      this.chats.watchStatus();
-      this.offerTimer = setTimeout(() => this.showOffer(), OFFER_DELAY_MS);
+  private scheduleOffer(): void {
+    if (this.offer || this.offerTimer) {
+      return;
     }
+    this.chats.watchStatus();
+    this.offerTimer = setTimeout(() => this.showOffer(), OFFER_DELAY_MS);
   }
 
   private showOffer(): void {
@@ -134,7 +151,7 @@ export class AiAssistantHomeComponent implements AfterViewInit {
   }
 
   private seen(step: AiTourStep): boolean {
-    return !!getCurrentUserSettings(this.store)?.aiTour?.[step];
+    return !!(untracked(this.aiTour) as AiTourSettings | undefined)?.[step];
   }
 
   send(prompt: AiPromptMessage): void {

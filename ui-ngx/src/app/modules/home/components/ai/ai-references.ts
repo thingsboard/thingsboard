@@ -81,7 +81,7 @@ function svgIcon(name: string): Promise<SVGElement | null> {
   return icon;
 }
 
-function aiIconElement(name: string, className: string): HTMLElement {
+export function aiIconElement(name: string, className: string): HTMLElement {
   const icon = document.createElement('span');
   icon.setAttribute('aria-hidden', 'true');
   if (!name.includes(':')) {
