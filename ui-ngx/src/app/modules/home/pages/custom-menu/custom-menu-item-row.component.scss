@@ -148,3 +148,15 @@ tb-custom-menu-item-row {
   font-size: 14px;
   color: rgba(0, 0, 0, 0.54);
 }
+
+// A collapsed section's header is a drop list with sorting disabled: it adds to the end, so no slot is shown there.
+.tb-custom-menu-item-row-component {
+  .tb-cm-drop-slot {
+    display: none;
+  }
+  &.tb-cm-can-drop.cdk-drop-list-dragging {
+    outline-style: solid;
+    outline-width: 2px;
+    background-color: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
+  }
+}

@@ -251,18 +251,7 @@ export class MenuService {
   }
 
   private findSectionByPath(sections: MenuSection[], sectionPath: string): MenuSection {
-    for (const section of sections) {
-      if (sectionPath === section.path) {
-        return section;
-      }
-      if (section.pages?.length) {
-        const found = this.findSectionByPath(section.pages, sectionPath);
-        if (found) {
-          return found;
-        }
-      }
-    }
-    return null;
+    return this.findSection(sections, section => section.path === sectionPath) ?? null;
   }
 
   public availableMenuLinks(): Observable<Array<MenuSection>> {

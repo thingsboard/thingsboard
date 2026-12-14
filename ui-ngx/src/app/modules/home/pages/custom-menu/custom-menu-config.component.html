@@ -75,17 +75,18 @@
       [cdkDropListData]="editor.rootContainer()"
       [cdkDropListConnectedTo]="editor.dropListIds()"
       [cdkDropListEnterPredicate]="editor.enterPredicate"
+      [cdkDropListSortPredicate]="editor.sortPredicate"
       [class.tb-cm-can-drop]="editor.canDropInto(editor.rootContainer())"
       cdkDropListOrientation="vertical"
       cdkDropListAutoScrollStep="20"
       (cdkDropListDropped)="editor.drop($event)"
       [cdkDropListDisabled]="!dragEnabled">
       @for (menuItemControl of visibleMenuItemsControls(); track menuItemControl; let isLast = $last) {
-        <div class="tb-custom-menu-item-row-container">
+        <div class="tb-custom-menu-item-row-container" [style.min-height.px]="editor.reservedHeight(menuItemControl)">
           <div cdkDrag [cdkDragDisabled]="!dragEnabled"
             [cdkDragData]="menuItemControl"
             (pointerdown)="editor.measureDrag($event)"
-            (cdkDragStarted)="editor.dragging.set({control: menuItemControl, source: editor.rootContainer()})"
+            (cdkDragStarted)="editor.startDrag(menuItemControl, editor.rootContainer())"
             (cdkDragEnded)="editor.dragging.set(null)"
             class="tb-draggable tb-custom-menu-item-row">
             <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>

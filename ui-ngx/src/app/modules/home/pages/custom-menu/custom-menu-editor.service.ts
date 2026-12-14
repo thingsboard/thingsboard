@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { computed, DestroyRef, DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, DOCUMENT, inject, Injectable, NgZone, signal } from '@angular/core';
 import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { canPlaceMenuItem, cmItemKind, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
+import { UtilsService } from '@core/services/utils.service';
 
 export interface CMContainer {
   id: string;
@@ -27,6 +28,7 @@ export const CM_ROOT_CONTAINER_ID = 'cm-root';
 export class CustomMenuEditorService {
 
   private translate = inject(TranslateService);
+  private utils = inject(UtilsService);
   private announcer = inject(LiveAnnouncer);
   private document = inject(DOCUMENT);
 
@@ -36,6 +38,9 @@ export class CustomMenuEditorService {
   private collapseExceptions = signal<ReadonlySet<AbstractControl>>(new Set());
   private nextId = 0;
   private pointer = {x: 0, y: 0};
+  private dragStarting = false;
+  private announceTimer: ReturnType<typeof setTimeout> | undefined;
+  private sourceRowHeight: number | null = null;
 
   readonly containers = computed(() => [...this.registry().values()]);
   // CDK takes the first connected list under the pointer in this order, so nested lists go first.
@@ -49,9 +54,16 @@ export class CustomMenuEditorService {
 
   constructor() {
     // Captured before CDK's own move handler, so enterPredicate sees the current pointer.
-    const track = (event: PointerEvent) => this.pointer = {x: event.clientX, y: event.clientY};
-    this.document.addEventListener('pointermove', track, true);
-    inject(DestroyRef).onDestroy(() => this.document.removeEventListener('pointermove', track, true));
+    const track = (event: PointerEvent) => {
+      this.pointer = {x: event.clientX, y: event.clientY};
+      this.dragStarting = false;
+    };
+    // Only plain fields change, so moves don't need to run change detection.
+    inject(NgZone).runOutsideAngular(() => this.document.addEventListener('pointermove', track, true));
+    inject(DestroyRef).onDestroy(() => {
+      this.document.removeEventListener('pointermove', track, true);
+      clearTimeout(this.announceTimer);
+    });
   }
 
   init(root: UntypedFormArray, rootVisible: () => AbstractControl[]): void {
@@ -103,6 +115,7 @@ export class CustomMenuEditorService {
     const dragged = (event.target as HTMLElement).closest<HTMLElement>('.cdk-drag');
     if (dragged) {
       this.dragHeight.set(dragged.offsetHeight);
+      this.sourceRowHeight = dragged.parentElement?.offsetHeight ?? null;
     }
   }
 
@@ -141,24 +154,35 @@ export class CustomMenuEditorService {
     return canPlaceMenuItem(control.value, this.parentOf(source), this.parentOf(target), source === target);
   }
 
+  startDrag(control: AbstractControl, source: CMContainer): void {
+    this.dragging.set({control, source});
+    this.dragStarting = true;
+  }
+
   // An outer list also lies under the pointer, so it refuses while a nested list there would take the item.
-  // Lists not under the pointer (CDK asks all of them at drag start) stay eligible.
+  // At drag start CDK asks every list once and later measures only those that accepted, so all accept then.
   readonly enterPredicate = (drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean => {
     const source = drag.dropContainer.data;
     if (!drop.data || !source || !this.canEnter(drag.data, source, drop.data)) {
       return false;
     }
-    const dropElement = drop.element.nativeElement;
-    let list = this.document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest('.cdk-drop-list');
-    while (list && list !== dropElement && dropElement.contains(list)) {
-      const container = this.containers().find(c => this.listId(c) === list.id);
-      if (container && this.canEnter(drag.data, source, container)) {
-        return false;
-      }
-      list = list.parentElement?.closest('.cdk-drop-list');
-    }
-    return true;
+    return this.dragStarting || !this.nestedListTakes(drag, drop);
   };
+
+  // A collapsed section that takes the item stays in place, so its header can be dropped on.
+  // The row is found by the pointer: CDK's index follows the on-screen order, not the DOM.
+  readonly sortPredicate = (_index: number, drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean => {
+    const row = this.document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest('.cdk-drag');
+    const sibling = drop.getSortedItems().find(item => item.element.nativeElement === row)?.data;
+    const pages = sibling && sibling !== drag.data && this.isCollapsed(sibling) ? this.containerOf(sibling) : undefined;
+    const source = drag.dropContainer.data;
+    return !pages || !this.listId(pages) || !source || !this.canEnter(drag.data, source, pages);
+  };
+
+  // The source row keeps its height while the item is in another list, so the rows below don't shift under the pointer.
+  reservedHeight(control: AbstractControl): number | null {
+    return this.dragging()?.control === control ? this.sourceRowHeight : null;
+  }
 
   canDropInto(container: CMContainer | null): boolean {
     const dragging = this.dragging();
@@ -188,6 +212,19 @@ export class CustomMenuEditorService {
     }
     this.applyMove(control, source, fromIndex, target, toIndex);
     return true;
+  }
+
+  canMoveBy(control: AbstractControl, container: CMContainer, step: -1 | 1): boolean {
+    const visible = container.visible();
+    const toVisibleIndex = visible.indexOf(control) + step;
+    return toVisibleIndex >= 0 && toVisibleIndex < visible.length;
+  }
+
+  // Keyboard alternative to dragging within a list.
+  moveBy(control: AbstractControl, container: CMContainer, step: -1 | 1): void {
+    if (this.canMoveBy(control, container, step)) {
+      this.move(control, container, container, container.visible().indexOf(control) + step);
+    }
   }
 
   moveToEnd(control: AbstractControl, source: CMContainer, target: CMContainer): void {
@@ -222,7 +259,7 @@ export class CustomMenuEditorService {
       return '';
     }
     if (item.name) {
-      return item.name;
+      return this.utils.customTranslation(item.name);
     }
     const section = isDefaultMenuItem(item) ? menuSectionMap.get(item.id) : null;
     return section ? this.translate.instant(section.name) : '';
@@ -237,10 +274,34 @@ export class CustomMenuEditorService {
     }
     const name = this.itemName(control.value);
     const parent = this.parentOf(target);
-    const message = parent
-      ? this.translate.instant('custom-menu.moved-to', {name, target: this.itemName(parent)})
-      : this.translate.instant('custom-menu.moved-to-top-level', {name});
-    this.announcer.announce(message, 'polite');
+    let message: string;
+    if (source === target) {
+      const visible = target.visible();
+      message = this.translate.instant('custom-menu.moved-to-position',
+        {name, position: visible.indexOf(control) + 1, count: visible.length});
+    } else if (parent) {
+      message = this.translate.instant('custom-menu.moved-to', {name, target: this.itemName(parent)});
+    } else {
+      message = this.translate.instant('custom-menu.moved-to-top-level', {name});
+    }
+    // Focus goes back to the row's menu button and its name is read first, so the message waits for it.
+    this.announcer.clear();
+    clearTimeout(this.announceTimer);
+    this.announceTimer = setTimeout(() => this.announcer.announce(message, 'polite'), 500);
+  }
+
+  private nestedListTakes(drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean {
+    const source = drag.dropContainer.data;
+    const dropElement = drop.element.nativeElement;
+    let list = this.document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest('.cdk-drop-list');
+    while (list && list !== dropElement && dropElement.contains(list)) {
+      const container = this.containers().find(c => this.listId(c) === list.id);
+      if (container && source && this.canEnter(drag.data, source, container)) {
+        return true;
+      }
+      list = list.parentElement?.closest('.cdk-drop-list');
+    }
+    return false;
   }
 
   private containerOf(control: AbstractControl): CMContainer | undefined {

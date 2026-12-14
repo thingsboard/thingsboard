@@ -89,6 +89,28 @@ public class CustomMenuEdgeCompatibilityTest {
         assertThat(CustomMenuEdgeCompatibility.supportsMixedSections(EdgeVersion.V_4_4_1)).isFalse();
         assertThat(CustomMenuEdgeCompatibility.supportsMixedSections(EdgeVersion.V_4_4_2)).isFalse();
         assertThat(CustomMenuEdgeCompatibility.supportsMixedSections(EdgeVersion.V_3_8_0)).isFalse();
+        assertThat(CustomMenuEdgeCompatibility.supportsMixedSections(EdgeVersion.V_4_4_2_1)).isTrue();
+        assertThat(CustomMenuEdgeCompatibility.supportsMixedSections(EdgeVersion.V_LATEST)).isTrue();
+    }
+
+    @Test
+    public void doesNotLiftPagesOutOfHiddenSections() {
+        String menu = """
+                {"items": [
+                  {"type": "CUSTOM", "name": "My section", "menuItemType": "SECTION", "visible": false, "pages": [
+                    {"type": "DEFAULT", "id": "dashboards", "visible": true}
+                  ]},
+                  {"type": "DEFAULT", "id": "monitor", "visible": false, "pages": [
+                    {"type": "CUSTOM", "name": "Grafana", "menuItemType": "LINK", "visible": true}
+                  ]}
+                ]}""";
+        CustomMenuConfig config = JacksonUtil.fromString(menu, CustomMenuConfig.class);
+
+        CustomMenuEdgeCompatibility.splitMixedSections(config);
+
+        assertThat(config.getItems()).extracting(CustomMenuEdgeCompatibilityTest::label)
+                .containsExactly("My section", "monitor");
+        assertThat(config.getItems()).allSatisfy(item -> assertThat(item.getPages()).isEmpty());
     }
 
     private static String label(MenuItem item) {

@@ -25,7 +25,8 @@ final class CustomMenuEdgeCompatibility {
 
     /**
      * Moves every page whose kind differs from its section's (a built-in page in a custom section or a custom link
-     * in a built-in section) to the top level, right after that section, and drops empty items.
+     * in a built-in section) to the top level, right after that section, and drops empty items. Such pages of a hidden
+     * section are dropped too: lifted to the top level they would become visible.
      */
     static void splitMixedSections(CustomMenuConfig config) {
         if (config == null || config.getItems() == null) {
@@ -48,7 +49,7 @@ final class CustomMenuEdgeCompatibility {
                 }
                 if (isCustom(page) == isCustom(item)) {
                     kept.add(page);
-                } else {
+                } else if (item.isVisible()) {
                     items.add(page);
                 }
             }

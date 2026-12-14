@@ -195,7 +195,11 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     const builtInPages = pages.filter(page => isDefaultMenuItem(page));
     menuItemsArray.removeAt(actualIndex);
     // Built-in pages can't be deleted, so they stay in the menu in place of their section.
-    builtInPages.forEach((page, i) => menuItemsArray.insert(actualIndex + i, this.fb.control(page, [])));
+    const keptControls = builtInPages.map(page => this.fb.control(page, []));
+    keptControls.forEach((control, i) => menuItemsArray.insert(actualIndex + i, control));
+    if (keptControls.length) {
+      this.editor.pendingFocus.set(keptControls[0]);
+    }
     this.customMenuFormGroup.markAsDirty();
     if (pages.length) {
       this.notifySectionDeleted(section, builtInPages, pages.filter(page => !isDefaultMenuItem(page)));

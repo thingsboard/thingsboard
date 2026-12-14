@@ -180,6 +180,8 @@ tb-custom-menu-config {
 
 .tb-cm-drop-slot {
   border-radius: 10px;
+  outline: 1px dashed var(--tb-primary-500);
+  outline-offset: -1px;
   background-color: color-mix(in srgb, var(--tb-primary-500) 10%, transparent);
 }
 
@@ -190,19 +192,8 @@ tb-custom-menu-config {
   background-color: color-mix(in srgb, var(--tb-primary-500) 4%, transparent);
 }
 
-.tb-custom-menu-item-row-component {
-  .tb-cm-drop-slot {
-    display: none;
-  }
-  &.tb-cm-can-drop.cdk-drop-list-dragging {
-    outline-style: solid;
-    outline-width: 2px;
-    background-color: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
-  }
-}
-
 @media (forced-colors: active) {
-  // Forced colors drop the background, so the slot needs an outline to stay visible.
+  // Forced colors drop the background, so the slot gets a stronger system-colour outline.
   .tb-cm-drop-slot {
     outline: 2px solid Highlight;
     outline-offset: -2px;

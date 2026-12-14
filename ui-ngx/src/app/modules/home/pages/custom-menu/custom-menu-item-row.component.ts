@@ -7,6 +7,7 @@ import {
   ElementRef,
   Injector,
   DestroyRef,
+  effect,
   EventEmitter,
   forwardRef,
   Input,
@@ -166,6 +167,10 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return !!this.control && this.editor.isCollapsed(this.control);
   }
 
+  get canReorder(): boolean {
+    return !this.disabled && !!this.control && !!this.container && this.container.visible().length > 1;
+  }
+
   get canMove(): boolean {
     if (this.disabled || !this.container || this.parentKind === 'tabbed') {
       return false;
@@ -189,6 +194,11 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       return 'vertical_align_top';
     }
     return parent.icon || defaultMenuSection(parent.id, this.scope === CMScope.SYSTEM)?.icon || 'folder';
+  }
+
+  moveBy(step: -1 | 1) {
+    this.editor.pendingFocus.set(this.control);
+    this.editor.moveBy(this.control, this.container, step);
   }
 
   moveTo(target: CMMoveTarget) {
@@ -236,7 +246,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       () => this.updateModel()
     );
     this.updateIconNameBlockWidth();
-    this.focusIfPending();
     if (this.hideItems) {
       this.hideItemsSubscription = this.hideItems.subscribe(() => {
         if (!this.isHomeMenuItem && !this.disabled && this.modelValue.visible) {
@@ -257,7 +266,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     }
   }
 
-  private focusIfPending() {
+  // Rows can be reused after a move, so focus follows the signal rather than the row's creation.
+  private focusIfPending = effect(() => {
     if (this.control && this.editor.pendingFocus() === this.control) {
       afterNextRender(() => {
         if (this.editor.pendingFocus() !== this.control) {
@@ -268,7 +278,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         this.actionsButton?.nativeElement.focus({preventScroll: true});
       }, {injector: this.injector});
     }
-  }
+  });
 
   ngOnChanges(changes: SimpleChanges): void {
     for (const propName of Object.keys(changes)) {
@@ -418,6 +428,13 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
   }
 
   delete() {
+    // The row and its menu trigger go away, so focus moves to a neighbouring row, or to the section when none is left.
+    const visible = this.container?.visible() ?? [];
+    const index = visible.indexOf(this.control);
+    const neighbour = visible[index + 1] ?? visible[index - 1] ?? this.container?.parentControl;
+    if (neighbour) {
+      this.editor.pendingFocus.set(neighbour);
+    }
     this.menuItemRemoved.emit();
   }
 

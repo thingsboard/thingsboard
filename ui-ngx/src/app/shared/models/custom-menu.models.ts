@@ -349,6 +349,12 @@ const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
   }
 };
 
+// Real menus settle in two or three passes. The cap stops a menu whose winners keep changing, keeping the last pass.
+const MAX_DEDUPE_PASSES = 10;
+
+// A visible copy wins over a hidden one, then a copy with its tabs over one without.
+const dedupeRank = (item: MenuItem): number => (item.visible ? 2 : 0) + (item.pages?.length ? 1 : 0);
+
 export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   // Only items under kept ancestors compete, so tabs of a dropped duplicate never displace the tabs of the copy
   // that stays. Dropping a copy can change who wins below it, hence the repeat until the winners settle.
@@ -362,7 +368,7 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
       for (const item of list) {
         if (isDefaultMenuItem(item)) {
           const current = kept.get(item.id);
-          if (!current || (!current.visible && item.visible)) {
+          if (!current || dedupeRank(item) > dedupeRank(current)) {
             kept.set(item.id, item);
           }
         }
@@ -375,7 +381,7 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
       }
     };
     pick(items);
-  } while (++passes < 10 && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
+  } while (++passes < MAX_DEDUPE_PASSES && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
   const filter = (list: MenuItem[]): MenuItem[] => list
     .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
     .map(item => item.pages ? {...item, pages: filter(item.pages)} : item);

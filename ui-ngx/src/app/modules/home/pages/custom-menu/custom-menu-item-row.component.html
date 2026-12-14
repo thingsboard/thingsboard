@@ -24,7 +24,7 @@
                     class="tb-mat-24 -mr-2"
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
-                    [attr.aria-label]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
+                    [attr.aria-label]="'custom-menu.pages-of' | translate: {name: itemName}"
                     [matTooltip]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
                     matTooltipPosition="above"
                     (click)="editor.toggle(control)">
@@ -90,8 +90,8 @@
         mat-icon-button
         #editButton
         (click)="edit($event, editButton)"
-        [attr.aria-label]="'custom-menu.edit-menu-item' | translate"
-        matTooltip="{{ 'custom-menu.edit-menu-item' | translate }}"
+        [attr.aria-label]="'custom-menu.edit-item' | translate: {name: itemName}"
+        matTooltip="{{ 'custom-menu.edit-item' | translate: {name: itemName} }}"
         matTooltipPosition="above">
         <mat-icon>edit</mat-icon>
       </button>
@@ -101,26 +101,36 @@
         #actionsButton
         [matMenuTriggerFor]="actionsMenu"
         (menuOpened)="prepareMoveTargets()"
-        [attr.aria-label]="'action.more' | translate"
+        [attr.aria-label]="'custom-menu.more-actions-for' | translate: {name: itemName}"
         matTooltip="{{ 'action.more' | translate }}"
         matTooltipPosition="above">
         <mat-icon>more_vert</mat-icon>
       </button>
       <mat-menu #actionsMenu="matMenu" xPosition="before">
+        @if (canReorder) {
+          <button mat-menu-item type="button" [disabled]="!editor.canMoveBy(control, container, -1)" (click)="moveBy(-1)">
+            <mat-icon matMenuItemIcon>arrow_upward</mat-icon>
+            <span>{{ 'custom-menu.move-up' | translate }}</span>
+          </button>
+          <button mat-menu-item type="button" [disabled]="!editor.canMoveBy(control, container, 1)" (click)="moveBy(1)">
+            <mat-icon matMenuItemIcon>arrow_downward</mat-icon>
+            <span>{{ 'custom-menu.move-down' | translate }}</span>
+          </button>
+        }
         @if (canMove) {
           <button mat-menu-item type="button" [matMenuTriggerFor]="moveMenu">
-            <tb-icon matMenuItemIcon>mdi:folder-move-outline</tb-icon>
+            <tb-icon matMenuItemIcon aria-hidden="true">mdi:folder-move-outline</tb-icon>
             <span>{{ 'custom-menu.move-to' | translate }}</span>
           </button>
         }
         @if (isDefaultMenuItem) {
           <button mat-menu-item type="button" [disabled]="!isCleanupEnabled" (click)="cleanup()">
-            <tb-icon matMenuItemIcon>mdi:broom</tb-icon>
-            <span>{{ 'custom-menu.reset-to-default' | translate }}</span>
+            <tb-icon matMenuItemIcon aria-hidden="true">mdi:broom</tb-icon>
+            <span>{{ 'action.reset-default' | translate }}</span>
           </button>
         }
         @if (isCustomMenuItem) {
-          @if (canMove) {
+          @if (canReorder || canMove) {
             <mat-divider></mat-divider>
           }
           <button mat-menu-item type="button" (click)="delete()">
@@ -132,7 +142,7 @@
       <mat-menu #moveMenu="matMenu">
         @for (target of moveTargets; track target.container.id) {
           <button mat-menu-item type="button" [disabled]="target.current" (click)="moveTo(target)">
-            <tb-icon matMenuItemIcon>{{ moveTargetIcon(target) }}</tb-icon>
+            <tb-icon matMenuItemIcon aria-hidden="true">{{ moveTargetIcon(target) }}</tb-icon>
             <span>{{ moveTargetName(target) }}</span>
           </button>
         }
@@ -155,13 +165,13 @@
           (cdkDropListDropped)="editor.drop($event)"
           [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
-            <div class="tb-custom-menu-item-page-item">
+            <div class="tb-custom-menu-item-page-item" [style.min-height.px]="editor.reservedHeight(pageControl)">
               <div class="tb-custom-menu-item-page-line"></div>
               <tb-custom-menu-item-row cdkDrag #pageRow
                 [cdkDragDisabled]="!pagesDragEnabled"
                 [cdkDragData]="pageControl"
                 (pointerdown)="editor.measureDrag($event)"
-                (cdkDragStarted)="editor.dragging.set({control: pageControl, source: pagesContainer})"
+                (cdkDragStarted)="editor.startDrag(pageControl, pagesContainer)"
                 (cdkDragEnded)="editor.dragging.set(null)"
                 class="tb-draggable tb-custom-menu-item-page"
                 style="flex: 1; min-width: 0;"
