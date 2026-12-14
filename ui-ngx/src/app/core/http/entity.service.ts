@@ -1521,15 +1521,32 @@ export class EntityService {
 
   public checkEntityAlias(entityAlias: EntityAlias): Observable<boolean> {
     return this.resolveAliasFilter(entityAlias.filter, null).pipe(
-      map((result) => {
+      mergeMap((result) => {
         if (result.stateEntity) {
-          return true;
-        } else {
-          return isDefinedAndNotNull(result.entityFilter);
+          return of(true);
+        } else if (!isDefinedAndNotNull(result.entityFilter)) {
+          return of(false);
         }
+        return this.checkAliasFilterEntitiesExist(result.entityFilter);
       }),
       catchError(() => of(false))
     );
+  }
+
+  private checkAliasFilterEntitiesExist(filter: EntityAliasFilter): Observable<boolean> {
+    const config: RequestConfig = {ignoreLoading: true, ignoreErrors: true};
+    if (filter.type === AliasFilterType.singleEntity && filter.singleEntity?.id) {
+      const entityObservable = this.getEntityObservable(filter.singleEntity.entityType as EntityType, filter.singleEntity.id, config);
+      if (entityObservable) {
+        return entityObservable.pipe(map((entity) => isDefinedAndNotNull(entity)));
+      }
+    } else if (filter.type === AliasFilterType.entityList && filter.entityType && filter.entityList?.length) {
+      const entitiesObservable = this.getEntitiesObservable(filter.entityType, filter.entityList, config);
+      if (entitiesObservable) {
+        return entitiesObservable.pipe(map((entities) => !!entities?.length));
+      }
+    }
+    return of(true);
   }
 
   public resolveAlarmFilter(alarmFilterConfig?: AlarmFilterConfig, searchPropagatedByDefault = true): AlarmFilter {
