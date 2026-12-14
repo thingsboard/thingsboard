@@ -198,7 +198,7 @@
       </div>
     </div>
   }
-  @if (isCustomSection && !disabled && !collapsed) {
+  @if (kind === 'section' && !disabled && !collapsed) {
     <button
       (click)="addCustomPage(addSubitem)" #addSubitem
       mat-button color="primary" class="tb-add-custom-menu-subitem-button tb-primary-fill">

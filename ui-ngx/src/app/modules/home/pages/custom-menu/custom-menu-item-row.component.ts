@@ -140,8 +140,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   isCustomMenuItem = false;
 
-  isCustomSection = false;
-
   isCleanupEnabled = false;
 
   iconNameBlockWidth = '256px';
@@ -326,9 +324,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     } else if (isCustomMenuItem(this.modelValue)) {
       this.isCustomMenuItem = true;
       this.menuItemRowFormGroup.get('name').setValidators([Validators.required]);
-      if (this.modelValue.menuItemType === CMItemType.SECTION) {
-        this.isCustomSection = true;
-      }
     }
     this.kind = cmItemKind(value);
     this.updatePagesContainer();
