@@ -494,9 +494,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
       .find(message => !completed[message.data.executionId] && !answered.has(message.data.executionId) && message.data.needsApproval);
   });
 
-  private awaitingAnswer = computed(() => {
+  private awaitingAnswer = computed(() => this.awaitedReply() !== null);
+
+  private awaitedReply = computed<ChatWait | null>(() => {
     if (this.loading()) {
-      return false;
+      return null;
     }
     const messages = this.messages();
     const completed = this.completedExecutions();
@@ -504,17 +506,17 @@ export class AiChatComponent implements OnInit, OnDestroy {
     for (let i = messages.length - 1; i >= 0; i--) {
       const message = messages[i];
       if (message.from === 'USER') {
-        return false;
+        return null;
       }
       if (message.from === 'ACTION' && message.data.tool === ASK_USER_TOOL) {
-        return aiQuestionsOf(message.data.arguments).length > 0;
+        return aiQuestionsOf(message.data.arguments).length > 0 ? 'ANSWER' : null;
       }
       if (message.from === 'APPROVAL' && completed[message.data.executionId]?.approvalStatus === ToolApprovalResult.TIMEOUT
         && !answered.has(message.data.executionId)) {
-        return true;
+        return 'APPROVAL';
       }
     }
-    return false;
+    return null;
   });
 
   private waitingHandOver = computed(() => {
@@ -671,7 +673,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private waitingEffect = effect(onCleanup => {
     const chatId = this.chatId();
-    const wait: ChatWait | null = this.waitingApproval() ? 'APPROVAL' : this.awaitingAnswer() ? 'ANSWER' : null;
+    const wait: ChatWait | null = this.waitingApproval() ? 'APPROVAL' : this.awaitedReply();
     untracked(() => this.chats.setWaiting(chatId, wait));
     onCleanup(() => untracked(() => this.chats.setWaiting(chatId, null)));
   });
