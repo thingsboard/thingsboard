@@ -93,16 +93,23 @@ tb-custom-menu-config {
 }
 
 .tb-custom-menu-item-row-container {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  // The add button lies in the gap and takes no space, so a drop slot here or after the row is spaced like a row.
+  gap: 32px;
+  &:has(> .tb-add-custom-menu-item-button) {
+    padding-bottom: 28px;
+  }
+  > .tb-add-custom-menu-item-button {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
   // Left with only its add button while the item is in another list; CDK's anchor holds the space instead.
   &:not(:has(> .cdk-drag, > .cdk-drag-placeholder)) {
     display: none;
-  }
-  // The anchor stands in for the whole container: the row, the add button (24px) and the gap between them.
-  > .cdk-drag-anchor {
-    margin-bottom: 28px;
   }
 }
 
@@ -187,6 +194,8 @@ tb-custom-menu-config {
 }
 
 .tb-cm-drop-slot {
+  // A slot at the end of a scrolling flex list would otherwise shrink to nothing.
+  flex-shrink: 0;
   border-radius: 10px;
   outline: 1px dashed var(--tb-primary-500);
   outline-offset: -1px;

@@ -86,29 +86,17 @@ tb-custom-menu-item-row {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    // A slot with no row after it goes straight into the list, so it gets the tree line's column as a margin.
-    > .tb-cm-drop-slot {
+    // The tree tick belongs to the row and the slot, so it moves with them when CDK sorts with transforms.
+    > .tb-custom-menu-item-page, > .tb-cm-drop-slot {
+      position: relative;
       margin-left: 8px;
-    }
-    // A grid, so a drop slot CDK puts in here takes the row's column, above the row when there is one.
-    .tb-custom-menu-item-page-item {
-      display: grid;
-      grid-template-columns: 8px minmax(0, 1fr);
-      row-gap: 8px;
-      > :not(.tb-custom-menu-item-page-line) {
-        grid-column: 2;
-      }
-      // Left with only its line while the page is dragged out, so CDK's anchor holds the space instead.
-      &:has(> .tb-custom-menu-item-page-line:only-child) {
-        display: none;
-      }
-      // Auto-placement would put the line next to a slot above the row, so it is pinned to the row.
-      &:has(> .tb-cm-drop-slot + tb-custom-menu-item-row) > .tb-custom-menu-item-page-line {
-        grid-row: 2;
-      }
-      .tb-custom-menu-item-page-line {
+      &::before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 28px;
+        width: 8px;
         border-top: 1px solid rgba(0, 0, 0, 0.12);
-        margin-top: 28px;
       }
     }
   }

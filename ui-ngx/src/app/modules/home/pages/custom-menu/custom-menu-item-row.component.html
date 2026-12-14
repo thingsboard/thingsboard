@@ -166,39 +166,36 @@
           (cdkDropListDropped)="editor.drop($event)"
           [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
-            <div class="tb-custom-menu-item-page-item">
-              <div class="tb-custom-menu-item-page-line"></div>
-              <tb-custom-menu-item-row cdkDrag #pageRow
-                [cdkDragDisabled]="!pagesDragEnabled"
-                [cdkDragData]="pageControl"
-                (pointerdown)="editor.measureDrag($event)"
-                (cdkDragStarted)="editor.startDrag(pageControl, pagesContainer)"
-                (cdkDragEnded)="editor.dragging.set(null)"
-                class="tb-draggable tb-custom-menu-item-page"
-                [formControl]="pageControl"
-                [control]="pageControl"
-                [container]="pagesContainer"
-                [parentKind]="kind"
-                [scope]="scope"
-                [showHidden]="showHidden"
-                [childDrag]="pagesDragEnabled"
-                [level]="level + 1"
-                [maxIconNameBlockWidth]="maxIconNameBlockWidth"
-                [hideItems]="hideItems"
-                (menuItemRemoved)="removeCustomPage($index)">
-                <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>
-                @if (pagesDragEnabled) {
-                  <button cdkDragHandle
-                    class="tb-mat-40 tb-drag-handle tb-custom-menu-item-row-prefix"
-                    mat-icon-button
-                    [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: pageRow.itemName}"
-                    matTooltip="{{ 'action.drag' | translate }}"
-                    matTooltipPosition="above">
-                    <tb-icon>drag_indicator</tb-icon>
-                  </button>
-                }
-              </tb-custom-menu-item-row>
-            </div>
+            <tb-custom-menu-item-row cdkDrag #pageRow
+              [cdkDragDisabled]="!pagesDragEnabled"
+              [cdkDragData]="pageControl"
+              (pointerdown)="editor.measureDrag($event)"
+              (cdkDragStarted)="editor.startDrag(pageControl, pagesContainer)"
+              (cdkDragEnded)="editor.dragging.set(null)"
+              class="tb-draggable tb-custom-menu-item-page"
+              [formControl]="pageControl"
+              [control]="pageControl"
+              [container]="pagesContainer"
+              [parentKind]="kind"
+              [scope]="scope"
+              [showHidden]="showHidden"
+              [childDrag]="pagesDragEnabled"
+              [level]="level + 1"
+              [maxIconNameBlockWidth]="maxIconNameBlockWidth"
+              [hideItems]="hideItems"
+              (menuItemRemoved)="removeCustomPage($index)">
+              <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>
+              @if (pagesDragEnabled) {
+                <button cdkDragHandle
+                  class="tb-mat-40 tb-drag-handle tb-custom-menu-item-row-prefix"
+                  mat-icon-button
+                  [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: pageRow.itemName}"
+                  matTooltip="{{ 'action.drag' | translate }}"
+                  matTooltipPosition="above">
+                  <tb-icon>drag_indicator</tb-icon>
+                </button>
+              }
+            </tb-custom-menu-item-row>
           }
           @if (kind === 'section' && !visiblePagesControls().length) {
             <div class="tb-custom-menu-item-drop-zone">{{ 'custom-menu.drop-items-here' | translate }}</div>
