@@ -9,18 +9,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.EdgeUtils;
-import org.thingsboard.server.common.data.EntityType;
-import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.edge.EdgeEvent;
 import org.thingsboard.server.common.data.edge.EdgeEventActionType;
 import org.thingsboard.server.common.data.edge.EdgeEventType;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EdgeId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
-import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.EntityIdFactory;
 import org.thingsboard.server.common.data.id.TenantId;
-import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.gen.edge.v1.CustomerUpdateMsg;
 import org.thingsboard.server.gen.edge.v1.DownlinkMsg;
 import org.thingsboard.server.gen.edge.v1.EdgeVersion;
@@ -77,24 +73,11 @@ public class CustomerEdgeProcessor extends BaseEdgeProcessor {
             case ADDED:
                 Customer customerById = edgeCtx.getCustomerService().findCustomerById(tenantId, customerId);
                 if (customerById != null && customerById.isPublic()) {
-                    EntityId ownerId = customerById.getOwnerId();
-                    if (EntityType.TENANT.equals(ownerId.getEntityType())) {
-                        List<ListenableFuture<Void>> futures = new ArrayList<>();
-                        PageDataIterable<Edge> edges = new PageDataIterable<>(link -> edgeCtx.getEdgeService().findEdgesByTenantId(tenantId, link), 1024);
-                        for (Edge edge : edges) {
-                            futures.add(saveEdgeEvent(tenantId, edge.getId(), type, actionType, customerId, null));
-                        }
-                        return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
-                    } else {
-                        List<EdgeId> edgesByCustomerId = edgeCtx.getCustomersHierarchyEdgeService().findAllEdgesInHierarchyByCustomerId(tenantId, new CustomerId(ownerId.getId()));
-                        List<ListenableFuture<Void>> futures = new ArrayList<>();
-                        if (edgesByCustomerId != null) {
-                            for (EdgeId edgeId : edgesByCustomerId) {
-                                futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, customerId, null));
-                            }
-                        }
-                        return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
+                    List<ListenableFuture<Void>> futures = new ArrayList<>();
+                    for (EdgeId edgeId : findEdgeIdsHoldingCustomer(tenantId, customerById)) {
+                        futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, customerId, null));
                     }
+                    return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
                 }
                 return Futures.immediateFuture(null);
             case UPDATED:

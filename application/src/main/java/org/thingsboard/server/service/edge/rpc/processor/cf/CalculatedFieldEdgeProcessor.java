@@ -148,32 +148,16 @@ public class CalculatedFieldEdgeProcessor extends BaseCalculatedFieldProcessor i
         }
     }
 
-    /**
-     * Sends a customer's CF to the same edges that hold the customer (see CustomerEdgeProcessor):
-     * a public customer goes to every edge of its owner (all tenant edges when the tenant owns it),
-     * any other customer to the edges of that customer and its sub-customers.
-     */
     private ListenableFuture<Void> pushNotificationToCustomerEdges(TenantId tenantId, CustomerId customerId, EntityId entityId,
                                                                   EdgeEventType type, EdgeEventActionType actionType, EdgeId originatorEdgeId) {
         Customer customer = edgeCtx.getCustomerService().findCustomerById(tenantId, customerId);
         if (customer == null) {
             return Futures.immediateFuture(null);
         }
-        CustomerId edgesOwnerId = customerId;
-        if (customer.isPublic()) {
-            EntityId ownerId = customer.getOwnerId();
-            if (EntityType.TENANT.equals(ownerId.getEntityType())) {
-                return processActionForAllEdges(tenantId, type, actionType, entityId, null, originatorEdgeId);
-            }
-            edgesOwnerId = new CustomerId(ownerId.getId());
-        }
-        List<EdgeId> edgeIds = edgeCtx.getCustomersHierarchyEdgeService().findAllEdgesInHierarchyByCustomerId(tenantId, edgesOwnerId);
         List<ListenableFuture<Void>> futures = new ArrayList<>();
-        if (edgeIds != null) {
-            for (EdgeId edgeId : edgeIds) {
-                if (!edgeId.equals(originatorEdgeId)) {
-                    futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, entityId, null));
-                }
+        for (EdgeId edgeId : findEdgeIdsHoldingCustomer(tenantId, customer)) {
+            if (!edgeId.equals(originatorEdgeId)) {
+                futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, entityId, null));
             }
         }
         return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);

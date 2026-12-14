@@ -4,6 +4,7 @@
 package org.thingsboard.server.service.edge.rpc.processor;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.google.common.collect.Iterables;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import lombok.extern.slf4j.Slf4j;
@@ -76,6 +77,7 @@ import org.thingsboard.server.service.state.DefaultDeviceStateService;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -335,6 +337,20 @@ public abstract class BaseEdgeProcessor implements EdgeProcessor {
         } else {
             return null;
         }
+    }
+
+    /**
+     * Edges that hold the given customer: a public customer is held by every edge of its owner
+     * (all tenant edges when the tenant owns it), any other customer by the edges of that customer and its sub-customers.
+     */
+    protected Iterable<EdgeId> findEdgeIdsHoldingCustomer(TenantId tenantId, Customer customer) {
+        EntityId ownerId = customer.getOwnerId();
+        if (customer.isPublic() && EntityType.TENANT.equals(ownerId.getEntityType())) {
+            return Iterables.transform(new PageDataIterable<>(link -> edgeCtx.getEdgeService().findEdgesByTenantId(tenantId, link), 1024), Edge::getId);
+        }
+        CustomerId hierarchyCustomerId = customer.isPublic() ? new CustomerId(ownerId.getId()) : customer.getId();
+        List<EdgeId> edgeIds = edgeCtx.getCustomersHierarchyEdgeService().findAllEdgesInHierarchyByCustomerId(tenantId, hierarchyCustomerId);
+        return edgeIds != null ? edgeIds : Collections.emptyList();
     }
 
     protected ListenableFuture<Void> pushNotificationToAllRelatedEdges(TenantId tenantId, EntityId ownerEntityId, EntityId entityId, EdgeEventType type,
