@@ -31,25 +31,23 @@ export class TruncateWithTooltipDirective implements OnInit {
     merge(toObservable(this.text), this.contentObserver.observe(this.elementRef)).pipe(
       takeUntilDestroyed()
     ).subscribe(() => {
-      this.tooltip.message = this.text() || this.elementRef.nativeElement.innerText
+      this.tooltip.message = this.text() || this.elementRef.nativeElement.textContent.trim()
     })
   }
 
   ngOnInit(): void {
     this.applyTruncationStyles();
     this.tooltip.position = this.position();
-    this.showTooltipOnOverflow(this);
+    this.showTooltipOnOverflow();
   }
 
-  private showTooltipOnOverflow(ctx: TruncateWithTooltipDirective) {
-    ctx.tooltip.show = (function(old) {
-      function extendsFunction() {
-        if (ctx.tooltipEnabled() && ctx.isOverflown()) {
-          old.apply(ctx.tooltip, arguments);
-        }
+  private showTooltipOnOverflow() {
+    const show = this.tooltip.show.bind(this.tooltip);
+    this.tooltip.show = (...args: Parameters<MatTooltip['show']>) => {
+      if (this.tooltipEnabled() && this.isOverflown()) {
+        show(...args);
       }
-      return extendsFunction;
-    })(ctx.tooltip.show);
+    };
   }
 
   private applyTruncationStyles(): void {
@@ -59,6 +57,13 @@ export class TruncateWithTooltipDirective implements OnInit {
   }
 
   private isOverflown(): boolean {
-    return this.elementRef.nativeElement.clientWidth < this.elementRef.nativeElement.scrollWidth;
+    const element = this.elementRef.nativeElement;
+    if (element.clientWidth < element.scrollWidth) {
+      return true;
+    }
+    // scrollWidth is rounded, so text that overflows by a fraction of a pixel is measured directly.
+    const range = element.ownerDocument.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().width > element.getBoundingClientRect().width;
   }
 }
