@@ -8,6 +8,7 @@ import path from 'path';
 import http, { ServerResponse } from 'http';
 import httpProxy from 'http-proxy';
 import fs from 'fs';
+import crypto from 'crypto';
 import historyApiFallback from 'connect-history-api-fallback';
 import { Socket } from 'net';
 import Negotiator from 'negotiator';
@@ -131,6 +132,21 @@ interface PrecompressedVariant {
         app.use(historyApiFallback());
 
         const root = path.join(webDir, 'public');
+        const indexHtmlETag = fileContentETag(path.join(root, 'index.html'));
+
+        const setIndexHtmlCacheHeaders = (res: express.Response) => {
+            res.setHeader('Cache-Control', 'no-cache');
+            if (indexHtmlETag) {
+                res.setHeader('ETag', indexHtmlETag);
+            }
+        };
+
+        app.use((req, res, next) => {
+            if (req.path === '/' || req.path === '/index.html') {
+                setIndexHtmlCacheHeaders(res);
+            }
+            next();
+        });
 
         // No per-request compression: zlib/brotli fragment native memory that glibc never returns, until OOM
         if (compressionEnabled) {
@@ -146,6 +162,7 @@ interface PrecompressedVariant {
         const staticServe = express.static(root);
 
         const indexHtmlFallback: RequestHandler = (req, res, next) => {
+          setIndexHtmlCacheHeaders(res);
           res.sendFile(path.join(root, 'index.html'));
         };
 
@@ -188,6 +205,13 @@ interface PrecompressedVariant {
 process.on('exit', async (code: number) => {
     logger.info(`ThingsBoard Web UI Microservice has been stopped. Exit code: ${code}.`);
 });
+
+function fileContentETag(file: string): string | undefined {
+    if (!fs.existsSync(file)) {
+        return undefined;
+    }
+    return `W/"${crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64url')}"`;
+}
 
 function listPrecompressedFiles(root: string): PrecompressedVariant[] {
     const variants = precompressedEncodings.map(encoding => ({...encoding, files: new Set<string>()}));
