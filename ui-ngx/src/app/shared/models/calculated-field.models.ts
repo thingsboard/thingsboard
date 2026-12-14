@@ -579,10 +579,10 @@ export type CalculatedFieldArgumentEventValue<ValueType = unknown> = CalculatedF
 
 export type CalculatedFieldEventArguments<ValueType = unknown> = Record<string, CalculatedFieldArgumentEventValue<ValueType>>;
 
-export const calculatedFieldsEntityTypeList = [EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER, EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE];
-
 // Entity types whose calculated fields apply to the entity itself, as opposed to profiles (see CalculatedField.SINGLE_ENTITY_OWNER_TYPES)
 export const calculatedFieldSingleEntityOwnerTypes = [EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER];
+
+export const calculatedFieldsEntityTypeList = [...calculatedFieldSingleEntityOwnerTypes, EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE];
 
 export const defaultCalculatedFieldOutput: CalculatedFieldOutputTimeSeries = {
   type: OutputType.Timeseries,
