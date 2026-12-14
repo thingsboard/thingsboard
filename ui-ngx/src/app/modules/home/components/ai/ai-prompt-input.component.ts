@@ -355,7 +355,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.dictation.abort();
     const msg = this.message.value?.trim() ?? '';
     const ready = this.attachments().filter(attachment => attachment.status === 'ready');
-    if ((this.loading && !this.sendWhileWorking) || this.uploading() || this.tooLong || (!msg && !ready.length && !this.quote)) {
+    if (this.blocked || (this.loading && !this.sendWhileWorking) || this.uploading() || this.tooLong || (!msg && !ready.length && !this.quote)) {
       return;
     }
     this.fly();
