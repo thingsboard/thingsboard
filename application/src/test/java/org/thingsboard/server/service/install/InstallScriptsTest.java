@@ -33,10 +33,18 @@ import org.thingsboard.server.dao.widget.WidgetsBundleService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.install.update.ResourcesUpdater;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,6 +53,9 @@ import static org.mockito.BDDMockito.willReturn;
 @Slf4j
 @SpringBootTest(classes = {InstallScripts.class, RuleChainDataValidator.class})
 class InstallScriptsTest {
+
+    private static final String SYSTEM_IMAGE_LINK_PREFIX = "/api/images/system/";
+    private static final Pattern SYSTEM_IMAGE_REF_PATTERN = Pattern.compile("tb-image;" + Pattern.quote(SYSTEM_IMAGE_LINK_PREFIX) + "([^\"\\\\]+)");
 
     @MockitoBean
     RuleChainService ruleChainService;
@@ -113,6 +124,64 @@ class InstallScriptsTest {
     @Test
     void testDeviceProfileDefaultRuleChainTemplate() {
         validateRuleChainTemplate(installScripts.getDeviceProfileDefaultRuleChainTemplateFilePath());
+    }
+
+    @Test
+    void testSystemWidgetImageReferencesHaveResources() throws IOException {
+        List<Path> files = Stream.concat(listJsonFiles(installScripts.getWidgetTypesDir()), listJsonFiles(installScripts.getWidgetBundlesDir())).toList();
+        assertThat(files).isNotEmpty();
+
+        Set<String> shippedKeys = new HashSet<>();
+        for (Path file : files) {
+            collectImageResourceKeys(JacksonUtil.toJsonNode(file.toFile()), shippedKeys);
+        }
+        Path dataDir = Path.of(installScripts.getDataDir());
+        shippedKeys.addAll(listFileNames(dataDir.resolve(InstallScripts.RESOURCES_DIR).resolve("images")));
+        shippedKeys.addAll(listFileNames(dataDir.resolve(InstallScripts.JSON_DIR).resolve(InstallScripts.SYSTEM_DIR).resolve(InstallScripts.SCADA_SYMBOLS_DIR)));
+
+        Set<String> missing = new TreeSet<>();
+        for (Path file : files) {
+            Matcher matcher = SYSTEM_IMAGE_REF_PATTERN.matcher(Files.readString(file));
+            while (matcher.find()) {
+                if (!shippedKeys.contains(matcher.group(1))) {
+                    missing.add(file.getFileName() + ": " + SYSTEM_IMAGE_LINK_PREFIX + matcher.group(1));
+                }
+            }
+        }
+        assertThat(missing).as("system image references without a shipped image resource").isEmpty();
+    }
+
+    private static Stream<Path> listJsonFiles(Path dir) throws IOException {
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.filter(path -> path.toString().endsWith(InstallScripts.JSON_EXT)).toList().stream();
+        }
+    }
+
+    private static Set<String> listFileNames(Path dir) throws IOException {
+        Set<String> names = new HashSet<>();
+        if (Files.isDirectory(dir)) {
+            try (Stream<Path> files = Files.list(dir)) {
+                files.forEach(path -> names.add(path.getFileName().toString()));
+            }
+        }
+        return names;
+    }
+
+    private static void collectImageResourceKeys(JsonNode node, Set<String> keys) {
+        if (node.isObject()) {
+            JsonNode resources = node.get("resources");
+            if (resources != null && resources.isArray()) {
+                for (JsonNode resource : resources) {
+                    String link = resource.path("link").asText("");
+                    if ("IMAGE".equals(resource.path("type").asText()) && link.startsWith(SYSTEM_IMAGE_LINK_PREFIX)) {
+                        keys.add(link.substring(SYSTEM_IMAGE_LINK_PREFIX.length()));
+                    }
+                }
+            }
+        }
+        if (node.isContainerNode()) {
+            node.forEach(child -> collectImageResourceKeys(child, keys));
+        }
     }
 
     private void validateRuleChainTemplate(Path templateFilePath) {

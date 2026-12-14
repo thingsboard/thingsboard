@@ -2,7 +2,7 @@
   "fqn": "gateway_widgets.gateway_status",
   "name": "Gateway status",
   "deprecated": false,
-  "image": "tb-image;/api/images/system/gateway_status_system_widget_image.png",
+  "image": null,
   "description": "Indicator of Gateway connection status.",
   "descriptor": {
     "type": "latest",
