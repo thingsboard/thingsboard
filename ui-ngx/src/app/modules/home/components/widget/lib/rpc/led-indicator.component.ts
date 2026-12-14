@@ -15,6 +15,7 @@ import { EntityType } from '@shared/models/entity-type.models';
 import Timeout = NodeJS.Timeout;
 
 const checkStatusPollingInterval = 10000;
+const checkStatusMaxPollingInterval = 300000;
 
 type RetrieveValueMethod = 'attribute' | 'timeseries';
 
@@ -73,6 +74,7 @@ export class LedIndicatorComponent extends PageComponent implements OnInit, OnDe
 
   private destroyed = false;
   private checkStatusTimeoutHandle: Timeout;
+  private checkStatusFailures = 0;
   private subscription: IWidgetSubscription;
 
   private led: JQuery<HTMLElement>;
@@ -121,9 +123,7 @@ export class LedIndicatorComponent extends PageComponent implements OnInit, OnDe
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    if (this.checkStatusTimeoutHandle) {
-      clearTimeout(this.checkStatusTimeoutHandle);
-    }
+    this.clearCheckStatusTimeout();
     if (this.subscription) {
       this.ctx.subscriptionApi.removeSubscription(this.subscription.id);
     }
@@ -260,31 +260,43 @@ export class LedIndicatorComponent extends PageComponent implements OnInit, OnDe
     this.ctx.controlApi.sendTwoWayCommand(this.checkStatusMethod, null, this.requestTimeout,
       this.requestPersistent, this.persistentPollingInterval).subscribe(
       (responseBody) => {
+        this.checkStatusFailures = 0;
         const status = !!responseBody;
         if (status) {
-          if (this.checkStatusTimeoutHandle) {
-            clearTimeout(this.checkStatusTimeoutHandle);
-            this.checkStatusTimeoutHandle = null;
-          }
+          this.clearCheckStatusTimeout();
           this.subscribeForValue();
         } else {
           const errorText = 'Unknown device status!';
           this.onError(errorText);
-          if (this.checkStatusTimeoutHandle) {
-            clearTimeout(this.checkStatusTimeoutHandle);
-          }
-          this.checkStatusTimeoutHandle = setTimeout(this.rpcCheckStatus.bind(this), checkStatusPollingInterval);
+          this.scheduleCheckStatus(checkStatusPollingInterval);
         }
       },
       () => {
         const errorText = this.ctx.defaultSubscription.rpcErrorText;
         this.onError(errorText);
-        if (this.checkStatusTimeoutHandle) {
-          clearTimeout(this.checkStatusTimeoutHandle);
-        }
-        this.checkStatusTimeoutHandle = setTimeout(this.rpcCheckStatus.bind(this), checkStatusPollingInterval);
+        this.checkStatusFailures++;
+        const delay = Math.min(checkStatusPollingInterval * Math.pow(2, this.checkStatusFailures - 1), checkStatusMaxPollingInterval);
+        this.scheduleCheckStatus(delay);
       }
     );
+  }
+
+  private scheduleCheckStatus(delay: number) {
+    this.clearCheckStatusTimeout();
+    if (this.destroyed) {
+      return;
+    }
+    this.checkStatusTimeoutHandle = setTimeout(() => {
+      this.checkStatusTimeoutHandle = null;
+      this.rpcCheckStatus();
+    }, delay);
+  }
+
+  private clearCheckStatusTimeout() {
+    if (this.checkStatusTimeoutHandle) {
+      clearTimeout(this.checkStatusTimeoutHandle);
+      this.checkStatusTimeoutHandle = null;
+    }
   }
 
   private subscribeForValue() {
