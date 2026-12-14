@@ -129,7 +129,7 @@ public class CalculatedFieldEdgeProcessor extends BaseCalculatedFieldProcessor i
             case ADDED:
                 EntityId calculatedFieldOwnerId = JacksonUtil.fromString(edgeNotificationMsg.getBody(), EntityId.class);
                 if (calculatedFieldOwnerId != null &&
-                        calculatedFieldOwnerId.getEntityType().isOneOf(EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER)) {
+                        CalculatedField.SINGLE_ENTITY_OWNER_TYPES.contains(calculatedFieldOwnerId.getEntityType())) {
                     JsonNode body = JacksonUtil.toJsonNode(edgeNotificationMsg.getBody());
                     EdgeId edgeId = safeGetEdgeId(edgeNotificationMsg.getEdgeIdMSB(), edgeNotificationMsg.getEdgeIdLSB());
 

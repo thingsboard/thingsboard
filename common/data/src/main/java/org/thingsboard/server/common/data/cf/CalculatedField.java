@@ -45,6 +45,14 @@ public class CalculatedField extends BaseData<CalculatedFieldId> implements HasN
             EntityType.CUSTOMER, CalculatedFieldType.all
     );
 
+    /**
+     * Entity types whose calculated fields apply to the entity itself,
+     * as opposed to profiles, whose calculated fields apply to every entity of the profile.
+     */
+    public static final Set<EntityType> SINGLE_ENTITY_OWNER_TYPES = Collections.unmodifiableSet(EnumSet.of(
+            EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER
+    ));
+
     public static final Set<EntityType> SUPPORTED_REFERENCED_ENTITIES = Collections.unmodifiableSet(EnumSet.of(
             EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER, EntityType.TENANT
     ));

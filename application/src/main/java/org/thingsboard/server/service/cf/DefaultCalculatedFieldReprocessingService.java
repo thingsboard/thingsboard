@@ -14,7 +14,6 @@ import org.thingsboard.rule.engine.api.TimeseriesSaveRequest.Strategy;
 import org.thingsboard.server.actors.ActorSystemContext;
 import org.thingsboard.server.cluster.TbClusterService;
 import org.thingsboard.server.common.data.AttributeScope;
-import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
 import org.thingsboard.server.common.data.cf.configuration.Argument;
@@ -54,7 +53,6 @@ import org.thingsboard.server.service.telemetry.TelemetrySubscriptionService;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -76,10 +74,6 @@ import static org.thingsboard.server.utils.CalculatedFieldArgumentUtils.transfor
 @Service
 @Slf4j
 public class DefaultCalculatedFieldReprocessingService extends AbstractCalculatedFieldProcessingService implements CalculatedFieldReprocessingService {
-
-    private static final Set<EntityType> supportedReprocessingEntities = EnumSet.of(
-            EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER
-    );
 
     @Value("${actors.calculated_fields.calculation_timeout:5}")
     private long cfCalculationResultTimeout;
@@ -111,7 +105,7 @@ public class DefaultCalculatedFieldReprocessingService extends AbstractCalculate
         TenantId tenantId = task.getTenantId();
         EntityId entityId = task.getEntityId();
         log.debug("[{}] Received reprocessing request: {}", tenantId, task);
-        if (!supportedReprocessingEntities.contains(entityId.getEntityType())) {
+        if (!CalculatedField.SINGLE_ENTITY_OWNER_TYPES.contains(entityId.getEntityType())) {
             throw new IllegalArgumentException("EntityType '" + entityId.getEntityType() + "' is not supported for reprocessing");
         }
         CalculatedField calculatedField = task.getCalculatedField();
