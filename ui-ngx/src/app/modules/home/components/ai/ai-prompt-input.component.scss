@@ -9,6 +9,7 @@ $chevron: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox=
 
 .tb-ai-composer {
   width: 100%;
+  container: k-composer / inline-size;
   font-family: var(--tb-font);
   letter-spacing: var(--chat-text-ls);
   text-align: left;
@@ -1232,5 +1233,17 @@ $fade-both: linear-gradient(to bottom, transparent, #000 18px, #000 calc(100% - 
 @media (hover: none) and (pointer: coarse) {
   .tb-ai-composer .composer-keys {
     display: none;
+  }
+}
+
+@container k-composer (max-width: 380px) {
+  .tb-ai-composer:not(.docked) {
+    .composer-row {
+      padding-bottom: 56px;
+    }
+
+    textarea, &.has-mic textarea {
+      padding-right: 12px;
+    }
   }
 }
