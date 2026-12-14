@@ -309,7 +309,7 @@ public class CustomMenuServiceImpl extends AbstractCachedEntityService<CustomMen
     }
 
     private static <T extends MenuItem> List<T> filterVisibleMenuItems(List<T> menuItems) {
-        return menuItems.stream().filter(MenuItem::isVisible).map(CustomMenuServiceImpl::filterVisiblePages).collect(Collectors.toList());
+        return menuItems.stream().filter(item -> item != null && item.isVisible()).map(CustomMenuServiceImpl::filterVisiblePages).collect(Collectors.toList());
     }
 
     private static <T extends MenuItem> T filterVisiblePages(T item) {

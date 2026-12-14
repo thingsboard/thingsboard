@@ -28,6 +28,7 @@ import {
   CustomMenuItem,
   defaultCustomMenuConfig,
   isDefaultMenuConfig,
+  isDefaultMenuItem,
   MenuItem
 } from '@shared/models/custom-menu.models';
 import { AbstractControl, FormControl, UntypedFormArray, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
@@ -44,6 +45,8 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { MediaBreakpoints } from '@shared/models/constants';
 import { Subject, Subscription } from 'rxjs';
 import { CustomMenuEditorService } from '@home/pages/custom-menu/custom-menu-editor.service';
+import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'tb-custom-menu-config',
@@ -93,6 +96,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   private destroyRef = inject(DestroyRef);
   readonly editor = inject(CustomMenuEditorService);
   private injector = inject(Injector);
+  private translate = inject(TranslateService);
 
   constructor(protected store: Store<AppState>,
               private fb: UntypedFormBuilder,
@@ -184,8 +188,36 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   }
 
   removeCustomMenuItem(index: number) {
-    this.menuItemsFormArray().removeAt(this.actualItemIndex(index));
+    const menuItemsArray = this.menuItemsFormArray();
+    const actualIndex = this.actualItemIndex(index);
+    const section: MenuItem = menuItemsArray.at(actualIndex).value;
+    const pages = section.pages ?? [];
+    const builtInPages = pages.filter(page => isDefaultMenuItem(page));
+    menuItemsArray.removeAt(actualIndex);
+    // Built-in pages can't be deleted, so they stay in the menu in place of their section.
+    builtInPages.forEach((page, i) => menuItemsArray.insert(actualIndex + i, this.fb.control(page, [])));
     this.customMenuFormGroup.markAsDirty();
+    if (pages.length) {
+      this.notifySectionDeleted(section, builtInPages, pages.filter(page => !isDefaultMenuItem(page)));
+    }
+  }
+
+  private notifySectionDeleted(section: MenuItem, keptPages: MenuItem[], deletedPages: MenuItem[]) {
+    const names = (items: MenuItem[]) => items.map(item => this.editor.itemName(item)).join(', ');
+    const message = [
+      this.translate.instant('custom-menu.section-deleted', {name: this.editor.itemName(section)}),
+      keptPages.length ? this.translate.instant('custom-menu.built-in-pages-moved-to-top-level', {pages: names(keptPages)}) : '',
+      deletedPages.length ? this.translate.instant('custom-menu.custom-items-deleted-with-section', {items: names(deletedPages)}) : ''
+    ].filter(part => !!part).join(' ');
+    this.store.dispatch(new ActionNotificationShow({
+      message,
+      type: 'info',
+      modern: true,
+      target: 'customMenuConfig',
+      duration: 6000,
+      verticalPosition: 'bottom',
+      horizontalPosition: 'center'
+    }));
   }
 
   isCustom(menuItemControl: AbstractControl): boolean {

@@ -12,6 +12,7 @@ import {
   CMItemType,
   CustomMenuConfig,
   CustomMenuItem,
+  DefaultMenuItem,
   HomeMenuItemType,
   isCustomMenuItem,
   isDefaultMenuItem,
@@ -2412,16 +2413,24 @@ export const menuItemToMenuSection = (authState: AuthState,
           break;
       }
     }
-    if (item.pages?.length) {
-      result.pages = item.pages.map(page =>
-        menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, page)).filter(page => !!page);
+    let pages = item.pages;
+    if (result.type !== 'toggle' && pages?.length) {
+      // Only a section takes custom links: a page whose children are all custom is a plain link.
+      pages = pages.filter(page => isDefaultMenuItem(page));
+      pages = pages.length ? pages : undefined;
     }
-    if ((result.type === 'toggle' || result.type === 'link' && Array.isArray(item.pages)) && !result.pages?.length) {
+    if (pages?.length) {
+      result.pages = pages.map(page =>
+        menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, page))
+        .filter(page => !!page && page.type !== 'toggle');
+    }
+    if ((result.type === 'toggle' || result.type === 'link' && Array.isArray(pages)) && !result.pages?.length) {
       return undefined;
     }
     return result;
   } else if (isCustomMenuItem(item)) {
-    return buildCustomMenuSection(customStateIds, item);
+    return buildCustomMenuSection(customStateIds, item, child =>
+      menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, child));
   }
 };
 
@@ -2460,7 +2469,7 @@ const referenceToMenuSection = (authState: AuthState, userPermissionsService: Us
 
 const filterMenuReference = (authState: AuthState, userPermissionsService: UserPermissionsService,
                              allowedMenuIds: Array<MenuId | string>,
-                             reference: MenuReference): boolean => {
+                             reference: MenuReference | DefaultMenuItem): boolean => {
   if (allowedMenuIds?.length && !allowedMenuIds.includes(reference.id)) {
     return false;
   }
@@ -2473,15 +2482,17 @@ const filterMenuReference = (authState: AuthState, userPermissionsService: UserP
       return false;
     }
   }
-  if (reference.pages?.length) {
-    if (reference.pages.every(page => !filterMenuReference(authState, userPermissionsService, allowedMenuIds, page))) {
-      return false;
-    }
+  // A section with a custom link stays: custom links are shown to everyone the menu is assigned to.
+  const pages: Array<MenuReference | MenuItem> = reference.pages ?? [];
+  if (pages.length && !pages.some(page => isCustomMenuItem(page as MenuItem)) &&
+      pages.every(page => !filterMenuReference(authState, userPermissionsService, allowedMenuIds, page as MenuReference))) {
+    return false;
   }
   return true;
 };
 
-const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMenuItem: CustomMenuItem): MenuSection | undefined => {
+const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMenuItem: CustomMenuItem,
+                                buildDefault: (child: DefaultMenuItem) => MenuSection | undefined): MenuSection | undefined => {
   if (isDefinedAndNotNull(customMenuItem.visible) && !customMenuItem.visible) {
     return undefined;
   }
@@ -2505,6 +2516,17 @@ const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMe
     const childStateIds: {[stateId: string]: boolean} = {};
     for (const customMenuChildItem of customMenuItem.pages) {
       if (isDefinedAndNotNull(customMenuChildItem.visible) && !customMenuChildItem.visible) {
+        continue;
+      }
+      if (isDefaultMenuItem(customMenuChildItem)) {
+        const defaultSection = buildDefault(customMenuChildItem);
+        if (defaultSection && defaultSection.type !== 'toggle') {
+          pages.push(defaultSection);
+        }
+        continue;
+      }
+      // The side menu has no sections inside sections.
+      if (!isCustomMenuItem(customMenuChildItem) || customMenuChildItem.menuItemType === CMItemType.SECTION) {
         continue;
       }
       const childStateId = getCustomMenuStateId(customMenuChildItem.name, stateIds);
