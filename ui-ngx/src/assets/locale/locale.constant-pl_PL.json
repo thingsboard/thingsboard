@@ -3651,8 +3651,6 @@
         "waiting-one": "Otwórz czat „{{ title }}”, który na Ciebie czeka",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, =1 {1 czat czeka na Ciebie} one {# czat czeka na Ciebie} few {# czaty czekają na Ciebie} other {# czatów czeka na Ciebie} }",
-        "running-one-tip": "Czat „{{ title }}” jest w toku",
-        "running-many": "{ count, plural, =1 {1 czat jest w toku} one {# czat jest w toku} few {# czaty są w toku} other {# czatów jest w toku} }",
         "stop": "Zatrzymaj",
         "stopped": "Zatrzymano tę odpowiedź. Nie wykonano żadnych dalszych działań.",
         "auto-approve": "Automatyczne zatwierdzanie",

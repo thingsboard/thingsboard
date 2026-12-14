@@ -12308,8 +12308,6 @@
         "waiting-one": "開啟正在等待您的「{{ title }}」",
         "waiting-one-tip": "{{ title }}：{{ status }}",
         "waiting-many": "{ count, plural, =1 {1 個對話需要您處理} other {# 個對話需要您處理} }",
-        "running-one-tip": "「{{ title }}」執行中",
-        "running-many": "{ count, plural, =1 {1 個對話正在執行} other {# 個對話正在執行} }",
         "stop": "停止",
         "stopped": "您已停止此回覆。未執行任何後續動作。",
         "auto-approve": "自動核准",

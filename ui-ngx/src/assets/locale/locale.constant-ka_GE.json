@@ -3651,8 +3651,6 @@
     "waiting-one": "ჩატის გახსნა, რომელიც გელოდებათ: {{ title }}",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{count, plural, other {# ჩატი გელოდებათ} }",
-    "running-one-tip": "{{ title }}: მიმდინარეობს შესრულება",
-    "running-many": "{count, plural, other {# ჩატში მიმდინარეობს შესრულება} }",
     "stop": "გაჩერება",
     "stopped": "თქვენ შეაჩერეთ ეს პასუხი. სხვა არაფერი შესრულებულა.",
     "auto-approve": "ავტომატური დამტკიცება",

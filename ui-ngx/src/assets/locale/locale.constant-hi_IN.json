@@ -3651,8 +3651,6 @@
     "waiting-one": "{{ title }} खोलें, जो आपकी प्रतीक्षा में है",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 चैट को आपकी ज़रूरत है} other {# चैट को आपकी ज़रूरत है} }",
-    "running-one-tip": "{{ title }} चल रहा है",
-    "running-many": "{ count, plural, =1 {1 चैट चल रही है} other {# चैट चल रही हैं} }",
     "stop": "रोकें",
     "stopped": "आपने यह उत्तर रोक दिया। इसके बाद कुछ नहीं किया गया।",
     "auto-approve": "स्वतः स्वीकृति",

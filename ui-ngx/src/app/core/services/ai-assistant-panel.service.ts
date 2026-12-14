@@ -62,7 +62,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private _sentClientContextByChat = new Map<string, AiChatClientContext>();
 
 
-  private _lastChatIdByContext = AiAssistantPanelService.readChats();
+  private _lastChatIdByContext = signal<ReadonlyMap<string, string>>(AiAssistantPanelService.readChats());
 
   private static readonly AUTO_APPROVE_STORAGE_KEY = 'aiAssistantAutoApproveChats';
 
@@ -142,9 +142,10 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  private storeChats(): void {
+  private storeChats(chats: ReadonlyMap<string, string>): void {
+    this._lastChatIdByContext.set(chats);
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
-      this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
+      chats.size ? JSON.stringify(Object.fromEntries(chats)) : null);
   }
 
   private static onAiPage(url: string): boolean {
@@ -173,10 +174,9 @@ export class AiAssistantPanelService implements OnDestroy {
   private resetUserState(): void {
     this._open.set(false);
     this._sentClientContextByChat.clear();
-    this._lastChatIdByContext.clear();
     this._carried = null;
     this._handOff = null;
-    this.storeChats();
+    this.storeChats(new Map());
   }
 
   private _updatedData$ = new Subject<Array<EntityId>>();
@@ -232,8 +232,7 @@ export class AiAssistantPanelService implements OnDestroy {
       return undefined;
     }
     if (key !== null) {
-      this._lastChatIdByContext.set(key, carried.chatId);
-      this.storeChats();
+      this.storeChats(new Map(this._lastChatIdByContext()).set(key, carried.chatId));
     }
     return carried.chatId;
   }
@@ -248,12 +247,7 @@ export class AiAssistantPanelService implements OnDestroy {
 
   forgetChat(chatId: string): void {
     this._sentClientContextByChat.delete(chatId);
-    for (const [key, id] of this._lastChatIdByContext) {
-      if (id === chatId) {
-        this._lastChatIdByContext.delete(key);
-      }
-    }
-    this.storeChats();
+    this.storeChats(new Map([...this._lastChatIdByContext()].filter(([, id]) => id !== chatId)));
   }
 
   takeStoredAutoApproveChats(): string[] {
@@ -380,17 +374,22 @@ export class AiAssistantPanelService implements OnDestroy {
     if (!key) {
       return;
     }
+    const chats = new Map(this._lastChatIdByContext());
     if (id) {
-      this._lastChatIdByContext.set(key, id);
+      chats.set(key, id);
     } else {
-      this._lastChatIdByContext.delete(key);
+      chats.delete(key);
     }
-    this.storeChats();
+    this.storeChats(chats);
   }
 
-  lastChatIdForContext(): string | undefined {
+  readonly pageChatId = computed<string | undefined>(() => {
     const key = this.contextKey();
-    return key ? this._lastChatIdByContext.get(key) : undefined;
+    return key ? this._lastChatIdByContext().get(key) : undefined;
+  });
+
+  lastChatIdForContext(): string | undefined {
+    return this.pageChatId();
   }
 
   close(): void {

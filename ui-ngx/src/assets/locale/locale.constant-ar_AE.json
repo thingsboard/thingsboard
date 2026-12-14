@@ -3651,8 +3651,6 @@
         "waiting-one": "فتح {{ title }}، بانتظارك",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{count, plural, one {محادثة واحدة بحاجة إليك} two {محادثتان بحاجة إليك} few {# محادثات بحاجة إليك} other {# محادثة بحاجة إليك} }",
-        "running-one-tip": "{{ title }} قيد التشغيل",
-        "running-many": "{count, plural, one {محادثة واحدة قيد التشغيل} two {محادثتان قيد التشغيل} few {# محادثات قيد التشغيل} other {# محادثة قيد التشغيل} }",
         "stop": "إيقاف",
         "stopped": "لقد أوقفت هذا الرد. لم يتم تنفيذ أي إجراء آخر.",
         "auto-approve": "الموافقة التلقائية",

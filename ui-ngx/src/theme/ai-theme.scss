@@ -543,11 +543,36 @@
   flex: none;
 }
 
+.cdk-overlay-pane.tb-ai-tip-pane {
+  transition: opacity var(--motion-fast) ease-in;
+
+  // The !important rules override the inline transform and opacity of the popover's popoverMotion animation:
+  // the tip fades in and out without scaling.
+  > div {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  &.tb-ai-tip-leaving {
+    opacity: 0;
+  }
+}
+
+@keyframes tb-ai-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .tb-popover.tb-ai-tip {
+  animation: tb-ai-tip-in var(--motion-fast) ease-out;
+
   .tb-popover-inner {
-    border-radius: 8px;
     background-color: var(--ai-dark-tip);
-    box-shadow: 0 6px 20px rgba(16, 24, 40, 0.22);
+    box-shadow: none;
   }
 
   .tb-popover-inner-content {
@@ -555,23 +580,15 @@
     overflow: visible;
   }
 
-  &[class*='tb-popover-placement-top'] > .tb-popover-content > .tb-popover-arrow {
-    border-right-color: var(--ai-dark-tip);
-    border-bottom-color: var(--ai-dark-tip);
-    box-shadow: none;
-  }
-
-  &[class*='tb-popover-placement-bottom'] > .tb-popover-content > .tb-popover-arrow {
-    border-top-color: var(--ai-dark-tip);
-    border-left-color: var(--ai-dark-tip);
-    box-shadow: none;
+  > .tb-popover-content > .tb-popover-arrow {
+    display: none;
   }
 
   .tb-ai-tip-body {
     box-sizing: border-box;
     width: max-content;
     max-width: min(248px, calc(100vw - 16px));
-    padding: 9px 12px 10px;
+    padding: 8px 10px 9px;
     color: #d5dde2;
     font: 400 12px/17px var(--tb-font);
     letter-spacing: .1px;

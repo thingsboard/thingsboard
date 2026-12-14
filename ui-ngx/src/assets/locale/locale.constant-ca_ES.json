@@ -3651,8 +3651,6 @@
         "waiting-one": "Obre {{ title }}, que us espera",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# xat requereix la vostra atenció} other {# xats requereixen la vostra atenció} }",
-        "running-one-tip": "{{ title }} s'està executant",
-        "running-many": "{ count, plural, one {# xat s'està executant} other {# xats s'estan executant} }",
         "stop": "Atura",
         "stopped": "Heu aturat aquesta resposta. No s'ha fet res més.",
         "auto-approve": "Aprova automàticament",

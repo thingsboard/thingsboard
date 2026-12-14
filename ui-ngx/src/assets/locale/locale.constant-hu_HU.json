@@ -3393,8 +3393,6 @@
         "waiting-one": "Az Önre váró „{{ title }}” csevegés megnyitása",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{count, plural, one {# csevegés vár Önre} other {# csevegés vár Önre} }",
-        "running-one-tip": "A(z) „{{ title }}” csevegés fut",
-        "running-many": "{count, plural, one {# csevegés fut} other {# csevegés fut} }",
         "stop": "Leállítás",
         "stopped": "Ön leállította ezt a választ. Semmi más nem történt.",
         "auto-approve": "Automatikus jóváhagyás",

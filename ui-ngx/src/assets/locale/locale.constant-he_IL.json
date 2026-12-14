@@ -3393,8 +3393,6 @@
         "waiting-one": "פתיחת הצ׳אט {{ title }}, שממתין לך",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {צ׳אט אחד ממתין לך} two {# צ׳אטים ממתינים לך} other {# צ׳אטים ממתינים לך} }",
-        "running-one-tip": "{{ title }} בהרצה",
-        "running-many": "{ count, plural, one {צ׳אט אחד בהרצה} two {# צ׳אטים בהרצה} other {# צ׳אטים בהרצה} }",
         "stop": "עצירה",
         "stopped": "התשובה הזו הופסקה. לא בוצע דבר נוסף.",
         "auto-approve": "אישור אוטומטי",

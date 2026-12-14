@@ -3651,8 +3651,6 @@
     "waiting-one": "Wartenden Chat {{ title }} öffnen",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, one {# Chat wartet auf Sie} other {# Chats warten auf Sie} }",
-    "running-one-tip": "{{ title }} läuft",
-    "running-many": "{ count, plural, one {# Chat läuft} other {# Chats laufen} }",
     "stop": "Stoppen",
     "stopped": "Sie haben diese Antwort gestoppt. Es wurde nichts weiter ausgeführt.",
     "auto-approve": "Automatisch genehmigen",

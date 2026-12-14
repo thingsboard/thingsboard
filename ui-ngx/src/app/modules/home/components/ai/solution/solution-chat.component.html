@@ -235,10 +235,12 @@
                   <mat-icon class="tb-mat-18" aria-hidden="true">wrap_text</mat-icon>
                 </button>
                 <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="jsonOptions" #jsonMore="matMenuTrigger" [class.on]="jsonMore.menuOpen"
+                        [class.copied]="jsonCopied() && pane?.narrow()"
                         [matTooltip]="'ai-assistant.file.more' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.more' | translate">
-                  <mat-icon class="tb-mat-18" aria-hidden="true">more_vert</mat-icon>
+                  <mat-icon class="tb-mat-18" aria-hidden="true">{{ jsonCopied() && pane?.narrow() ? 'check' : 'more_vert' }}</mat-icon>
                 </button>
               </div>
+              <span class="tb-ai-sr-only" aria-live="polite">{{ jsonCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
               @if (!pane?.narrow()) {
               <div class="art-tools">
                 <button type="button" class="art-tool icon-only art-copy" [class.copied]="jsonCopied()" (click)="copyJson()"
@@ -246,7 +248,6 @@
                         [attr.aria-label]="'ai-assistant.file.copy' | translate">
                   <mat-icon class="tb-mat-18" aria-hidden="true">{{ jsonCopied() ? 'check' : 'content_copy' }}</mat-icon>
                 </button>
-                <span class="tb-ai-sr-only" aria-live="polite">{{ jsonCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
                 <button type="button" class="art-tool icon-only" (click)="downloadJson()"
                         [matTooltip]="'ai-assistant.file.download' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.download' | translate">
                   <mat-icon class="tb-mat-18" aria-hidden="true">download</mat-icon>
