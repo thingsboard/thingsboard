@@ -134,6 +134,35 @@ public class CalculatedFieldEdgeTest extends AbstractEdgeTest {
     }
 
     @Test
+    public void testCustomerCalculatedField_sentToEdgesOfSubCustomers() throws Exception {
+        edgeImitator.expectMessageAmount(1);
+        Customer parentCustomer = saveCustomer("Edge CF Parent Customer", null);
+        Customer subCustomer = saveCustomer("Edge CF Sub Customer", parentCustomer.getId());
+        Assert.assertFalse(edgeImitator.waitForMessages(1));
+
+        // the edge belongs to the sub-customer and already holds the parent customer
+        changeEdgeOwnerFromTenantToSubCustomer(parentCustomer, subCustomer, 2);
+
+        // a CF on the parent customer reaches the sub-customer's edge
+        edgeImitator.expectMessageAmount(1);
+        CalculatedField savedCalculatedField = doPost("/api/calculatedField",
+                createSimpleCalculatedField(parentCustomer.getId(), new SimpleCalculatedFieldConfiguration()), CalculatedField.class);
+        Assert.assertTrue(edgeImitator.waitForMessages());
+
+        List<CalculatedFieldUpdateMsg> calculatedFieldUpdateMsgs = edgeImitator.findAllMessagesByType(CalculatedFieldUpdateMsg.class);
+        Assert.assertEquals(1, calculatedFieldUpdateMsgs.size());
+        CalculatedFieldUpdateMsg calculatedFieldUpdateMsg = calculatedFieldUpdateMsgs.get(0);
+        Assert.assertEquals(UpdateMsgType.ENTITY_CREATED_RPC_MESSAGE, calculatedFieldUpdateMsg.getMsgType());
+        Assert.assertEquals(savedCalculatedField.getUuidId().getMostSignificantBits(), calculatedFieldUpdateMsg.getIdMSB());
+        Assert.assertEquals(savedCalculatedField.getUuidId().getLeastSignificantBits(), calculatedFieldUpdateMsg.getIdLSB());
+        CalculatedField calculatedFieldFromMsg = JacksonUtil.fromString(calculatedFieldUpdateMsg.getEntity(), CalculatedField.class, true);
+        Assert.assertNotNull(calculatedFieldFromMsg);
+        Assert.assertEquals(parentCustomer.getId(), calculatedFieldFromMsg.getEntityId());
+
+        changeEdgeOwnerFromSubCustomerToTenant(parentCustomer, subCustomer, 4);
+    }
+
+    @Test
     public void testSendCalculatedFieldToCloud() throws Exception {
         Device savedDevice = saveDeviceOnCloudAndVerifyDeliveryToEdge();
 
