@@ -84,7 +84,7 @@ import { ClipboardService } from 'ngx-clipboard';
 import { AiChatMessagesComponent, AnswerRatingEvent, AnswerReportEvent } from '@home/components/ai/ai-chat-messages.component';
 import { EntityId } from '@shared/models/id/entity-id';
 import { EntityType } from '@shared/models/entity-type.models';
-import { AiAssistantViewType, AiRunAgain } from '@shared/models/ai-chat.models';
+import { AiAssistantViewType, AiRunAgain, ChatWait } from '@shared/models/ai-chat.models';
 import { aiReviewHead } from '@home/components/ai/ai-approval-card.component';
 import { AiChatTitleComponent } from '@home/components/ai/ai-chat-title.component';
 import { readStored, writeStored } from '@core/local-storage/stored';
@@ -671,9 +671,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private waitingEffect = effect(onCleanup => {
     const chatId = this.chatId();
-    const waiting = !!this.waitingApproval() || this.awaitingAnswer();
-    untracked(() => this.chats.setWaiting(chatId, waiting));
-    onCleanup(() => untracked(() => this.chats.setWaiting(chatId, false)));
+    const wait: ChatWait | null = this.waitingApproval() ? 'APPROVAL' : this.awaitingAnswer() ? 'ANSWER' : null;
+    untracked(() => this.chats.setWaiting(chatId, wait));
+    onCleanup(() => untracked(() => this.chats.setWaiting(chatId, null)));
   });
 
   private deletedChatEffect = effect(() => {

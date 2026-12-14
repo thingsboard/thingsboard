@@ -44,7 +44,10 @@ export interface ChatInfo extends ChatConfiguration {
   status?: ChatStatus;
   statusReason?: string;
   updatedTime?: number;
+  waitingFor?: ChatWait;
 }
+
+export type ChatWait = 'ANSWER' | 'APPROVAL';
 
 export type ChatStatus = 'RUNNING' | 'NEEDS_YOU' | 'NO_DATA' | 'FAILED';
 

@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AiChatService } from '@core/http/ai-chat.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { DialogService } from '@core/services/dialog.service';
-import { AnswerFeedback, ChatConfiguration, ChatInfo, ChatLevel } from '@shared/models/ai-chat.models';
+import { AnswerFeedback, ChatConfiguration, ChatInfo, ChatLevel, ChatWait } from '@shared/models/ai-chat.models';
 
 @Injectable({ providedIn: 'root' })
 export class AiChatsService {
@@ -35,7 +35,7 @@ export class AiChatsService {
   private _replying = signal<ReadonlySet<string>>(new Set());
   readonly replying = this._replying.asReadonly();
 
-  private _waiting = signal<ReadonlySet<string>>(new Set());
+  private _waiting = signal<ReadonlyMap<string, ChatWait>>(new Map());
 
   private _open = signal<ReadonlySet<string>>(new Set());
 
@@ -75,7 +75,7 @@ export class AiChatsService {
     this._chats.set([]);
     this._loaded.set(false);
     this._replying.set(new Set());
-    this._waiting.set(new Set());
+    this._waiting.set(new Map());
     this._open.set(new Set());
     this._failed.set(new Map());
     this._listFailed.set(false);
@@ -173,6 +173,10 @@ export class AiChatsService {
     if (!level) {
       return '';
     }
+    if (level === 'needs') {
+      const wait = this._waiting().get(chat.id) ?? chat.waitingFor;
+      return this.translate.instant(wait ? 'ai-assistant.status-tip-needs-' + wait.toLowerCase() : 'ai-assistant.status-tip-needs');
+    }
     const reason = level === 'error' ? this._failed().get(chat.id) ?? chat.statusReason : undefined;
     return reason || this.translate.instant('ai-assistant.status-tip-' + level);
   }
@@ -200,8 +204,19 @@ export class AiChatsService {
     }
   }
 
-  setWaiting(chatId: string | undefined, waiting: boolean): void {
-    this.toggle(this._waiting, chatId, waiting);
+  setWaiting(chatId: string | undefined, wait: ChatWait | null): void {
+    if (!chatId || untracked(this._waiting).get(chatId) === (wait ?? undefined)) {
+      return;
+    }
+    this._waiting.update(map => {
+      const next = new Map(map);
+      if (wait) {
+        next.set(chatId, wait);
+      } else {
+        next.delete(chatId);
+      }
+      return next;
+    });
   }
 
   setOpen(chatId: string | undefined, open: boolean): void {

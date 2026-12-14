@@ -197,6 +197,9 @@ export class AiSolutionsService {
     if (!level) {
       return '';
     }
+    if (level === 'needs') {
+      return this.translate.instant('ai-assistant.status-tip-needs-solution');
+    }
     const reason = level === 'error' ? this._failed().get(solution.id) ?? solution.statusReason : undefined;
     return reason || this.translate.instant('ai-assistant.status-tip-' + level);
   }

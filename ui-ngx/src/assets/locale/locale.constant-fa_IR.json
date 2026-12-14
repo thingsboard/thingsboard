@@ -925,7 +925,10 @@
             "open-chat": "باز کردن گفت‌وگو"
         },
         "attachment-unsupported": "پشتیبانی نمی‌شود: فقط PDF، فایل Office، تصویر یا متن",
-        "resize-panel-hint": "برای تغییر اندازه بکشید؛ برای جابه‌جایی بین پنل و نمای دوبخشی دوبار کلیک کنید"
+        "resize-panel-hint": "برای تغییر اندازه بکشید؛ برای جابه‌جایی بین پنل و نمای دوبخشی دوبار کلیک کنید",
+        "status-tip-needs-answer": "پرسش‌ها منتظر پاسخ شما هستند",
+        "status-tip-needs-approval": "یک تغییر منتظر تأیید شماست",
+        "status-tip-needs-solution": "راهکار منتظر تأیید شماست"
     },
     "alarm-rule": {
         "ai-assistant-example-suggest-rules-label": "پیشنهاد قوانین هشدار",
