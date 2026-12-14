@@ -5,7 +5,7 @@ import { Ace } from 'ace-builds';
 import type { LanguageProvider } from 'ace-linters';
 import { Observable } from 'rxjs/internal/Observable';
 import { forkJoin, from, of } from 'rxjs';
-import { map, mergeMap, tap } from 'rxjs/operators';
+import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { unwrapModule } from '@core/utils';
 import { Renderer2 } from '@angular/core';
 
@@ -139,6 +139,20 @@ export function getCssLanguageProvider(): Observable<LanguageProvider> {
       })
     );
   }
+}
+
+export function registerCssLanguageProvider(editor: Ace.Editor): Observable<LanguageProvider | null> {
+  return getCssLanguageProvider().pipe(
+    catchError(() => of(null)),
+    map((languageProvider: LanguageProvider | null) => {
+      if (languageProvider) {
+        const completersEditor = editor as Ace.Editor & { completers: Ace.Completer[] };
+        completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
+        languageProvider.registerEditor(editor);
+      }
+      return languageProvider;
+    })
+  );
 }
 
 export function updateEditorSize(editorElement: any, content: string, editor: Ace.Editor, renderer: Renderer2, options?: {

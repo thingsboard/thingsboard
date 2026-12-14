@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, UntypedFormControl, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
 import { Ace } from 'ace-builds';
-import { getAce, getCssLanguageProvider } from '@shared/models/ace/ace.models';
+import { getAce, registerCssLanguageProvider } from '@shared/models/ace/ace.models';
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -23,8 +23,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
 import { beautifyCss } from '@shared/models/beautify.models';
 import type { LanguageProvider } from 'ace-linters';
-import { of, Subscription } from 'rxjs';
-import { catchError, mergeMap } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-css',
@@ -110,18 +110,11 @@ export class CssComponent implements OnInit, OnDestroy, ControlValueAccessor, Va
     this.aceSubscription = getAce().pipe(
       mergeMap((ace) => {
         this.cssEditor = ace.edit(editorElement, editorOptions);
-        // keep the editor usable when the linter chunk or its worker fails to load
-        return getCssLanguageProvider().pipe(catchError(() => of(null)));
+        return registerCssLanguageProvider(this.cssEditor);
       })
     ).subscribe(
       (languageProvider) => {
-        if (languageProvider) {
-          this.languageProvider = languageProvider;
-          // own copy of ace's shared completers (registerEditor() pushes onto it), minus keywordCompleter that shadows LSP items
-          const editor = this.cssEditor as Ace.Editor & { completers: Ace.Completer[] };
-          editor.completers = editor.completers.filter(completer => completer.id !== 'keywordCompleter');
-          this.languageProvider.registerEditor(this.cssEditor);
-        }
+        this.languageProvider = languageProvider;
         this.cssEditor.session.setUseWrapMode(true);
         this.cssEditor.setValue(this.modelValue ? this.modelValue : '', -1);
         this.cssEditor.setReadOnly(this.disabled);
