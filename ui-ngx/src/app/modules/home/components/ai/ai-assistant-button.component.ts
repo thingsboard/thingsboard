@@ -107,12 +107,27 @@ export class AiAssistantButtonComponent {
   private introTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly cue = computed<{level: ChatLevel; tip: string} | null>(() => {
+    const chats = this.chats.statusChats();
     const chatId = this.panelService.pageChatId();
-    const chat = chatId ? this.chats.statusChats().find(item => item.id === chatId) : undefined;
+    const chat = chatId ? chats.find(item => item.id === chatId) : undefined;
     const level = chat ? this.chats.levelOf(chat) : null;
-    return level === 'needs' || level === 'error' || level === 'running'
-      ? {level, tip: this.translate.instant('ai-assistant.status-' + level)}
-      : null;
+    if (level === 'needs' || level === 'error' || level === 'running') {
+      return {level, tip: this.translate.instant('ai-assistant.status-' + level)};
+    }
+    if (this.chats.menuCountInView()) {
+      return null;
+    }
+    const attention = chats.filter(item => this.chats.needsAttention(item));
+    if (!attention.length) {
+      return null;
+    }
+    return {
+      level: attention.some(item => this.chats.levelOf(item) === 'needs') ? 'needs' : 'error',
+      tip: attention.length === 1
+        ? this.translate.instant('ai-assistant.waiting-one-tip',
+          {title: attention[0].title || this.translate.instant('ai-assistant.new-chat'), status: this.chats.tipOf(attention[0])})
+        : this.translate.instant('ai-assistant.waiting-many', {count: attention.length})
+    };
   });
 
   readonly markCue = computed<AiMarkCue | null>(() => {

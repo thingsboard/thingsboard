@@ -543,9 +543,11 @@
   flex: none;
 }
 
-.cdk-overlay-pane:has(> div > .tb-popover.tb-ai-tip) {
-  transition: opacity 60ms ease-in;
+.cdk-overlay-pane.tb-ai-tip-pane {
+  transition: opacity var(--motion-fast) ease-in;
 
+  // The !important rules override the inline transform and opacity of the popover's popoverMotion animation:
+  // the tip fades in and out without scaling.
   > div {
     transform: none !important;
     opacity: 1 !important;
@@ -566,10 +568,9 @@
 }
 
 .tb-popover.tb-ai-tip {
-  animation: tb-ai-tip-in 100ms ease-out;
+  animation: tb-ai-tip-in var(--motion-fast) ease-out;
 
   .tb-popover-inner {
-    border-radius: 6px;
     background-color: var(--ai-dark-tip);
     box-shadow: none;
   }

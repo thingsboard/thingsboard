@@ -320,11 +320,13 @@
               <mat-icon class="tb-mat-18" aria-hidden="true">wrap_text</mat-icon>
             </button>
             <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="fileOptions" #fileMore="matMenuTrigger" [class.on]="fileMore.menuOpen"
+                    [class.copied]="fileCopied() && filePane.narrow()"
                     [matTooltip]="'ai-assistant.file.more' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.more' | translate">
-              <mat-icon class="tb-mat-18" aria-hidden="true">more_vert</mat-icon>
+              <mat-icon class="tb-mat-18" aria-hidden="true">{{ fileCopied() && filePane.narrow() ? 'check' : 'more_vert' }}</mat-icon>
             </button>
           </div>
         }
+        <span class="tb-ai-sr-only" aria-live="polite">{{ fileCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
         @if (file.previewed || !filePane.narrow()) {
         <div class="art-tools">
           <button type="button" class="art-tool icon-only" [class.copied]="fileCopied()" (click)="copyFile(file)"
@@ -332,7 +334,6 @@
                   [attr.aria-label]="'ai-assistant.file.copy' | translate">
             <mat-icon class="tb-mat-18" aria-hidden="true">{{ fileCopied() ? 'check' : 'content_copy' }}</mat-icon>
           </button>
-          <span class="tb-ai-sr-only" aria-live="polite">{{ fileCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
           @if (file.image) {
             <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="imageDownloads"
                     [matTooltip]="'ai-assistant.file.download' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.download' | translate">
@@ -418,26 +419,15 @@
       </button>
     </mat-menu>
     <mat-menu #fileOptions="matMenu" xPosition="before" class="tb-ai-chat-menu art-opts">
-      @if (filePane?.narrow()) {
+      @if (filePane.narrow()) {
         <button mat-menu-item (click)="copyFile(file)">
           <mat-icon fontSet="material-icons-round">content_copy</mat-icon>
           <span>{{ 'ai-assistant.file.copy' | translate }}</span>
         </button>
-        @if (file.image) {
-          <button mat-menu-item (click)="downloadFile(file)">
-            <mat-icon fontSet="material-icons-round">image</mat-icon>
-            <span>{{ 'ai-assistant.file.download-svg' | translate }}</span>
-          </button>
-          <button mat-menu-item (click)="downloadFileAsPng(file)">
-            <mat-icon fontSet="material-icons-round">photo</mat-icon>
-            <span>{{ 'ai-assistant.file.download-png' | translate }}</span>
-          </button>
-        } @else {
-          <button mat-menu-item (click)="downloadFile(file)">
-            <mat-icon fontSet="material-icons-round">download</mat-icon>
-            <span>{{ 'ai-assistant.file.download' | translate }}</span>
-          </button>
-        }
+        <button mat-menu-item (click)="downloadFile(file)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>
+          <span>{{ 'ai-assistant.file.download' | translate }}</span>
+        </button>
       }
       @if (!fileBody()?.editing()) {
         <button mat-menu-item role="menuitemcheckbox" [attr.aria-checked]="fileWhitespace()" (click)="$event.stopPropagation(); toggleFileWhitespace()">
