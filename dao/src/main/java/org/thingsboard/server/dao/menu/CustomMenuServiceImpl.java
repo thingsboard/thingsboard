@@ -303,7 +303,9 @@ public class CustomMenuServiceImpl extends AbstractCachedEntityService<CustomMen
         if (customMenu == null || customMenu.getConfig() == null) {
             return null;
         }
-        return new CustomMenuConfig(filterVisibleMenuItems(customMenu.getConfig().getItems()));
+        // customMenu may be the cached instance: filter a copy, so hidden pages stay in the stored menu
+        CustomMenuConfig config = JacksonUtil.clone(customMenu.getConfig());
+        return new CustomMenuConfig(filterVisibleMenuItems(config.getItems()));
     }
 
     private static List<MenuItem> filterVisibleMenuItems(List<MenuItem> menuItems) {
