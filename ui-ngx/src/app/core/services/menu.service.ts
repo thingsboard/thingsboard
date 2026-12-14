@@ -195,6 +195,25 @@ export class MenuService {
     return undefined;
   }
 
+  // Section of the built-in page open at the url: null at the top level, undefined if the menu lacks the page.
+  public pageSection(url: string): MenuSection | null | undefined {
+    const path = url.split('?')[0];
+    let result: MenuSection | null | undefined;
+    let matchedPath = '';
+    const visit = (sections: MenuSection[], parent: MenuSection | null) => sections.forEach(section => {
+      if (section.type !== 'toggle' && !section.isCustom && section.path.length > matchedPath.length &&
+        (path === section.path || path.startsWith(section.path + '/'))) {
+        matchedPath = section.path;
+        result = parent;
+      }
+      if (section.pages?.length) {
+        visit(section.pages, section.type === 'toggle' ? section : parent);
+      }
+    });
+    visit(this.currentMenuSections ?? [], null);
+    return result;
+  }
+
   private extractQueryParams(): Params {
     const state = this.router.routerState;
     const snapshot =  state.snapshot;
@@ -219,7 +238,8 @@ export class MenuService {
             if (childPages && childPages.length) {
               const redirectPage = childPages.filter((page) => page.path === redirectPath);
               if (!redirectPage || !redirectPage.length) {
-                return childPages[0].path;
+                const firstPage = childPages[0];
+                return this.router.serializeUrl(this.router.createUrlTree([firstPage.path], {queryParams: firstPage.queryParams}));
               }
             }
             return redirectPath;
