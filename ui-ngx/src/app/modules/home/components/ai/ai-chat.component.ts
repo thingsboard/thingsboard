@@ -640,10 +640,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private chatIdEffect = effect(() => {
     const chatId = this.chatId() ?? null;
     untracked(() => {
-      const draft = this.keptDrafts.get(chatId);
-      if (draft !== undefined && !(chatId === null && this.composing)) {
-        this.keptDrafts.delete(chatId);
-        setTimeout(() => this.promptInput?.setValue(draft));
+      if (!(chatId === null && this.composing)) {
+        this.restoreDraftOf(chatId);
       }
       if (this.fileChat !== chatId) {
         this.shownFile.set(null);
@@ -687,6 +685,20 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (chatId && this.chats.loaded() && !this.chats.listFailed() && !this.chats.find(chatId)) {
       untracked(() => this.chatId.set(undefined));
     }
+  });
+
+  private deletedDraftsEffect = effect(() => {
+    if (!this.chats.loaded() || this.chats.listFailed()) {
+      return;
+    }
+    const ids = new Set(this.chats.chats().map(chat => chat.id));
+    untracked(() => {
+      for (const chatId of [...this.keptDrafts.keys()]) {
+        if (chatId !== null && !ids.has(chatId)) {
+          this.keptDrafts.delete(chatId);
+        }
+      }
+    });
   });
 
   ngOnInit(): void {
@@ -814,14 +826,40 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   keepDraftForCompose(): void {
-    const chatId = this.chatId() ?? null;
-    const draft = this.promptInput?.message.value ?? '';
+    this.promptInput?.dictation.abort();
+    this.keepDraftOf(this.chatId() ?? null);
+    this.composing = true;
+  }
+
+  private restoreDraftOf(chatId: string | null): void {
+    const draft = this.keptDrafts.get(chatId);
+    if (draft !== undefined) {
+      this.keptDrafts.delete(chatId);
+      setTimeout(() => {
+        if (!this.promptInput) {
+          return;
+        }
+        if ((this.promptInput.message.value ?? '').trim()) {
+          if (!this.keptDrafts.has(chatId)) {
+            this.keptDrafts.set(chatId, draft);
+          }
+        } else {
+          this.promptInput.setValue(draft);
+        }
+      });
+    }
+  }
+
+  private keepDraftOf(chatId: string | null): void {
+    if (!this.promptInput) {
+      return;
+    }
+    const draft = this.promptInput.message.value ?? '';
     if (draft.trim()) {
       this.keptDrafts.set(chatId, draft);
     } else {
       this.keptDrafts.delete(chatId);
     }
-    this.composing = true;
   }
 
   composeText(text: string): void {
@@ -1169,14 +1207,20 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (!chatId || this.loading()) {
       return;
     }
-    this.shownChatId = undefined;
-    this.show(chatId);
+    this.keepDraftOf(chatId);
+    this.open(chatId);
+    this.restoreDraftOf(chatId);
   }
 
   private show(chatId: string | undefined): void {
     if (chatId === this.shownChatId) {
       return;
     }
+    this.keepDraftOf(this.shownChatId ?? null);
+    this.open(chatId);
+  }
+
+  private open(chatId: string | undefined): void {
     this.cancelActiveMessage();
     this.titleRef?.cancelRename();
     this.shownChatId = chatId;

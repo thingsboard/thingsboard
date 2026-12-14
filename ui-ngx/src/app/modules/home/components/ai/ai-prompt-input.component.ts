@@ -378,6 +378,8 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
   }
 
   reset(): void {
+    this.dictation.abort();
+    this.dictation.clearQuiet();
     this.clearText();
     this.clearAttachments(true);
   }
