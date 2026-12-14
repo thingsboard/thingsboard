@@ -84,8 +84,8 @@
         <thingsboard.ai.version>2.1.11-SNAPSHOT</thingsboard.ai.version>
         <thingsboard.client.version>4.4.0</thingsboard.client.version>
         <spring-boot.version>4.1.3</spring-boot.version>
-        <netty.version>4.2.20.Final</netty.version> <!-- must match spring-boot-dependencies -->
-        <netty-tcnative.version>2.0.85.Final</netty-tcnative.version> <!-- must match netty-bom -->
+        <netty.version>4.2.22.Final</netty.version> <!-- to fix CVE-2026-147403, CVE-2026-147406, CVE-2026-147407, CVE-2026-147409, CVE-2026-147410, CVE-2026-147411, CVE-2026-147420, CVE-2026-147423, CVE-2026-147430 and CVE-2026-147431. Pinned via the netty-bom override below: spring-boot-dependencies imports netty-bom as a BOM with its own netty.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <netty-tcnative.version>2.0.86.Final</netty-tcnative.version> <!-- must match netty-bom -->
         <lz4-java.version>1.11.4</lz4-java.version> <!-- to fix CVE-2026-59949, CVE-2026-106450 and CVE-2026-106451. Transitive dependency of amazon-kinesis-producer 0.15.12 and kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer and kafka-clients pull lz4-java >= 1.11.4 -->
         <zstd-jni.version>1.5.7-14</zstd-jni.version> <!-- to fix CVE-2026-87795, CVE-2026-87823, CVE-2026-87824, CVE-2026-87825, CVE-2026-87877, CVE-2026-90560 and CVE-2026-90852. Transitive dependency of kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once kafka-clients pulls zstd-jni >= 1.5.7-14 -->
         <conscrypt.version>2.10.0</conscrypt.version> <!-- to fix CVE-2026-132784. Transitive dependency of google-cloud-pubsub; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once google-cloud-pubsub pulls conscrypt-openjdk-uber >= 2.10.0 -->
@@ -1523,6 +1523,15 @@
                 <scope>import</scope>
             </dependency>
             <!-- End of jaxb-bom version override -->
+            <!-- Temporary netty-bom version override -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of netty-bom version override -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
