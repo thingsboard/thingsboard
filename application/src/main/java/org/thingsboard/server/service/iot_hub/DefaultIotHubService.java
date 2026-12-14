@@ -179,6 +179,17 @@ public class DefaultIotHubService implements IotHubService {
         }
     }
 
+    @Override
+    public void checkInstallAllowed(SecurityUser user, String versionId) throws Exception {
+        JsonNode versionInfo = iotHubRestClient.getVersionInfo(versionId);
+        if (versionInfo == null) {
+            throw new IllegalArgumentException("Failed to get version info from IoT Hub");
+        }
+        if ("SOLUTION_TEMPLATE".equals(optText(versionInfo, FIELD_TYPE))) {
+            solutionService.checkInstallAllowed(user, user.getTenantId(), iotHubRestClient.getVersionFileData(versionId));
+        }
+    }
+
     /**
      * Fetch + apply a single marketplace version, persist the installed-item record, and ping
      * the marketplace install counter. Throws on failure so callers (cascade install) can roll back.

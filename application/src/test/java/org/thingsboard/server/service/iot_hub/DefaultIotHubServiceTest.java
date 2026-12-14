@@ -102,6 +102,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -1428,6 +1429,32 @@ class DefaultIotHubServiceTest {
 
         verify(solutionService).deleteSolution(tenantId, item.getItemId(), descriptor, user);
         verify(iotHubInstalledItemService).deleteById(tenantId, item.getId());
+    }
+
+    @Test
+    void checkInstallAllowed_solutionTemplate_checksTheTemplateFile() throws Exception {
+        mockTenant();
+        String versionId = UUID.randomUUID().toString();
+        byte[] fileData = "solution".getBytes(StandardCharsets.UTF_8);
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "SOLUTION_TEMPLATE", "Smart Office", "1.0"));
+        when(iotHubRestClient.getVersionFileData(versionId)).thenReturn(fileData);
+
+        service.checkInstallAllowed(user, versionId);
+
+        verify(solutionService).checkInstallAllowed(user, tenantId, fileData);
+    }
+
+    @Test
+    void checkInstallAllowed_otherItem_downloadsNothing() throws Exception {
+        String versionId = UUID.randomUUID().toString();
+        when(iotHubRestClient.getVersionInfo(versionId))
+                .thenReturn(version(versionId, UUID.randomUUID().toString(), "WIDGET", "Gauge", "1.0"));
+
+        service.checkInstallAllowed(user, versionId);
+
+        verify(iotHubRestClient, never()).getVersionFileData(any());
+        verifyNoInteractions(solutionService);
     }
 
     private IotHubInstalledItem solutionTemplateItem(SolutionTemplateInstalledItemDescriptor descriptor) {

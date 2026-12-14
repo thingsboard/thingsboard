@@ -526,6 +526,16 @@ class DefaultSolutionServiceTest {
         verifyNoInteractions(jsModuleSolutionService, dashboardService);
     }
 
+    @Test
+    void testCheckInstallAllowedRefusesWhenTrendzSolutionServiceRefuses() throws Exception {
+        SecurityUser user = installingUser();
+        doThrow(TRENDZ_PROBLEM).when(trendzSolutionService).validateTrendz(any(), eq(user));
+        byte[] zip = zip(dashboardSolutionFiles(UUID.randomUUID()));
+
+        assertThatThrownBy(() -> service.checkInstallAllowed(user, tenantId, zip)).isSameAs(TRENDZ_PROBLEM);
+        verifyNoInteractions(dashboardService, jsModuleSolutionService);
+    }
+
     private Map<String, String> dashboardSolutionFiles(UUID trendzViewId) {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("solution.json", "{\"title\": \"Smart Office\"}");

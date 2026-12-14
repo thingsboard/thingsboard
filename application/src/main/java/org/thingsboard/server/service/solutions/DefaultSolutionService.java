@@ -345,6 +345,20 @@ public class DefaultSolutionService implements SolutionService {
         return installSolution(user, tenantId, itemId, zipData, request);
     }
 
+    @Override
+    public void checkInstallAllowed(SecurityUser user, TenantId tenantId, byte[] zipData) throws Exception {
+        Path tempDir = Files.createTempDirectory("iot-hub-solution-");
+        try {
+            extractZip(zipData, tempDir);
+            //TODO: run every check validateSolution runs before the install confirmation, not only Trendz: plan
+            // features (scheduler, reporting), entity limits of the tenant profile and of the licence plan
+            // (devices, assets), and name conflicts.
+            trendzSolutionService.validateTrendz(tempDir, user);
+        } finally {
+            deleteDirectory(tempDir);
+        }
+    }
+
     SolutionValidationResult validateSolution(User user, TenantId tenantId, Path tempDir) {
         checkSchedulerEventsAllowed(tenantId, tempDir);
         trendzSolutionService.validateTrendz(tempDir, user);

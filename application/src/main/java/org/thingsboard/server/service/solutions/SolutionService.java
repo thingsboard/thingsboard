@@ -14,6 +14,11 @@ import java.util.UUID;
 
 public interface SolutionService {
 
+    /**
+     * Throws what would stop the install before anything is created. Checks Trendz only.
+     */
+    void checkInstallAllowed(SecurityUser user, TenantId tenantId, byte[] zipData) throws Exception;
+
     SolutionInstallResponse installSolution(SecurityUser user, TenantId tenantId, UUID itemId, byte[] zipData, HttpServletRequest request) throws Exception;
 
     void deleteSolution(TenantId tenantId, UUID itemId, SolutionTemplateInstalledItemDescriptor descriptor, SecurityUser user) throws ThingsboardException;
