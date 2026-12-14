@@ -401,7 +401,10 @@
 
       code:not([class*=language-]):not(.k-ent):not(pre code) {
         display: inline-block;
-        white-space: nowrap;
+        max-width: 100%;
+        box-sizing: border-box;
+        white-space: normal;
+        overflow-wrap: anywhere;
         padding: var(--chat-chip-pad, 1px) 7px;
         border-radius: 5px;
         background: rgba(0, 0, 0, 0.06);
@@ -426,7 +429,8 @@
         box-shadow: inset 0 0 0 1px var(--tb-line);
         font: 400 var(--chat-chip, 14px)/var(--chat-chip-lh, 18px) var(--tb-font);
         color: var(--tb-ink);
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
 
       a.tb-chiplink > code.k-ent {
@@ -587,6 +591,11 @@
           text-align: center;
         }
 
+        td code:not([class*=language-]):not(pre code) {
+          white-space: nowrap;
+          overflow-wrap: normal;
+        }
+
         td code.k-ent {
           padding: 0;
           background: none;
@@ -641,6 +650,11 @@
             width: max-content;
             max-width: 172px;
             vertical-align: top;
+          }
+
+          td:first-child code.k-ent {
+            white-space: normal;
+            overflow-wrap: anywhere;
           }
 
           &.k-alarms {
