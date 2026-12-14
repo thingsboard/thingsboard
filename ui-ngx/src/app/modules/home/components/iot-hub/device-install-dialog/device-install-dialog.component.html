@@ -215,7 +215,7 @@
   }
   @if (primaryEntityAction; as action) {
     <button mat-flat-button color="primary" (click)="openEntity(action.url)">
-      {{ action.label }}
+      {{ 'iot-hub.open-item-type' | translate:{ type: (action.typeKey | translate) } }}
     </button>
   }
 </ng-template>
@@ -280,6 +280,14 @@
       </mat-stepper>
     </div>
 
+    <ng-template #nextLabel>
+      @if (nextWizardStepLabel) {
+        {{ 'action.next-with-label' | translate:{ label: nextWizardStepLabel } }}
+      } @else {
+        {{ 'action.next' | translate }}
+      }
+    </ng-template>
+
     <ng-template #closeOrCancel>
       @if (allProgressDone) {
         <button mat-button (click)="done()">{{ 'action.close' | translate }}</button>
@@ -315,7 +323,7 @@
             <button mat-stroked-button color="primary"
                     [disabled]="!selectedInstallMethod"
                     (click)="confirmConnectivity()">
-              {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+              <ng-container *ngTemplateOutlet="nextLabel"></ng-container>
             </button>
           }
           @case ('instruction') {
@@ -324,7 +332,7 @@
             } @else {
               <ng-container *ngTemplateOutlet="closeOrCancel"></ng-container>
               <button mat-stroked-button color="primary" (click)="nextStep()">
-                {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+                <ng-container *ngTemplateOutlet="nextLabel"></ng-container>
               </button>
             }
           }
@@ -337,7 +345,7 @@
                   {{ 'iot-hub.checking-connection' | translate }}
                 </span>
               } @else {
-                {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+                <ng-container *ngTemplateOutlet="nextLabel"></ng-container>
               }
             </button>
           }
@@ -351,7 +359,7 @@
               } @else if (step.applying) {
                 <button mat-button disabled>{{ 'action.cancel' | translate }}</button>
                 <button mat-stroked-button color="primary" disabled>
-                  {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+                  <ng-container *ngTemplateOutlet="nextLabel"></ng-container>
                 </button>
               } @else {
                 <button mat-button (click)="cancel()">{{ 'action.cancel' | translate }}</button>
@@ -366,7 +374,7 @@
             } @else {
               <ng-container *ngTemplateOutlet="closeOrCancel"></ng-container>
               <button mat-stroked-button color="primary" [disabled]="!step.progressDone" (click)="nextStep()">
-                {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+                <ng-container *ngTemplateOutlet="nextLabel"></ng-container>
               </button>
             }
           }
