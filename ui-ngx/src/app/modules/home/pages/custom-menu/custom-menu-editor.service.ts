@@ -167,14 +167,25 @@ export class CustomMenuEditorService {
     return this.dragStarting || !this.nestedListTakes(drag, drop);
   };
 
-  // A collapsed section that takes the item stays in place, so its header can be dropped on.
-  // The row is found by the pointer: CDK's index follows the on-screen order, not the DOM.
+  // A collapsed section that takes the item stays in place next to the slot, so its header can be dropped on;
+  // a slot further away, e.g. at the end where CDK puts an item that comes back, still comes to it.
+  // Rows are found on screen: CDK sorts with transforms, so the DOM order is stale.
   readonly sortPredicate = (_index: number, drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean => {
     const row = this.document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest('.cdk-drag');
-    const sibling = drop.getSortedItems().find(item => item.element.nativeElement === row)?.data;
-    const pages = sibling && sibling !== drag.data && this.isCollapsed(sibling) ? this.containerOf(sibling) : undefined;
+    const items = drop.getSortedItems();
+    const header = items.find(item => item.element.nativeElement === row);
+    const pages = header && header !== drag && this.isCollapsed(header.data) ? this.containerOf(header.data) : undefined;
     const source = drag.dropContainer.data;
-    return !pages || !this.listId(pages) || !source || !this.canEnter(drag.data, source, pages);
+    if (!pages || !this.listId(pages) || !source || !this.canEnter(drag.data, source, pages)) {
+      return true;
+    }
+    const slot = drag.getPlaceholderElement().getBoundingClientRect();
+    const headerRect = header.element.nativeElement.getBoundingClientRect();
+    const [from, to] = slot.top < headerRect.top ? [slot.bottom, headerRect.top] : [headerRect.bottom, slot.top];
+    return items.some(item => {
+      const rect = item.element.nativeElement.getBoundingClientRect();
+      return item !== drag && item !== header && rect.height > 0 && rect.top >= from && rect.bottom <= to;
+    });
   };
 
   canDropInto(container: CMContainer | null): boolean {
