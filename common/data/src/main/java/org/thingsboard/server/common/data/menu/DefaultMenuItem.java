@@ -31,9 +31,9 @@ public class DefaultMenuItem implements MenuItem {
     @Schema(description = "Mark if menu item is visible for user")
     @JsonView(Views.Private.class)
     private boolean visible;
-    @Schema(description = "List of child menu items")
+    @Schema(description = "List of child menu items: built-in and custom pages may be mixed")
     @JsonView(Views.Public.class)
-    private List<DefaultMenuItem> pages;
+    private List<MenuItem> pages;
 
     @Override
     @JsonView(Views.Private.class)

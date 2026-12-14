@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AiChatService } from '@core/http/ai-chat.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { DialogService } from '@core/services/dialog.service';
-import { AnswerFeedback, ChatConfiguration, ChatInfo, ChatLevel } from '@shared/models/ai-chat.models';
+import { AnswerFeedback, ChatConfiguration, ChatInfo, CHAT_WAITS, ChatLevel, ChatWait } from '@shared/models/ai-chat.models';
 
 @Injectable({ providedIn: 'root' })
 export class AiChatsService {
@@ -29,11 +29,13 @@ export class AiChatsService {
 
   private _loaded = signal(false);
   readonly loaded = this._loaded.asReadonly();
+  private _listFailed = signal(false);
+  readonly listFailed = this._listFailed.asReadonly();
 
   private _replying = signal<ReadonlySet<string>>(new Set());
   readonly replying = this._replying.asReadonly();
 
-  private _waiting = signal<ReadonlySet<string>>(new Set());
+  private _waiting = signal<ReadonlyMap<string, ChatWait>>(new Map());
 
   private _open = signal<ReadonlySet<string>>(new Set());
 
@@ -73,9 +75,10 @@ export class AiChatsService {
     this._chats.set([]);
     this._loaded.set(false);
     this._replying.set(new Set());
-    this._waiting.set(new Set());
+    this._waiting.set(new Map());
     this._open.set(new Set());
     this._failed.set(new Map());
+    this._listFailed.set(false);
     this._statuses.set([]);
     this._statusResolved.set(false);
     if (userId && this.watching) {
@@ -170,6 +173,10 @@ export class AiChatsService {
     if (!level) {
       return '';
     }
+    if (level === 'needs') {
+      const wait = this._waiting().get(chat.id) ?? chat.waitingFor;
+      return this.translate.instant(CHAT_WAITS.includes(wait) ? 'ai-assistant.status-tip-needs-' + wait.toLowerCase() : 'ai-assistant.status-tip-needs');
+    }
     const reason = level === 'error' ? this._failed().get(chat.id) ?? chat.statusReason : undefined;
     return reason || this.translate.instant('ai-assistant.status-tip-' + level);
   }
@@ -197,8 +204,19 @@ export class AiChatsService {
     }
   }
 
-  setWaiting(chatId: string | undefined, waiting: boolean): void {
-    this.toggle(this._waiting, chatId, waiting);
+  setWaiting(chatId: string | undefined, wait: ChatWait | null): void {
+    if (!chatId || untracked(this._waiting).get(chatId) === (wait ?? undefined)) {
+      return;
+    }
+    this._waiting.update(map => {
+      const next = new Map(map);
+      if (wait) {
+        next.set(chatId, wait);
+      } else {
+        next.delete(chatId);
+      }
+      return next;
+    });
   }
 
   setOpen(chatId: string | undefined, open: boolean): void {
@@ -211,6 +229,7 @@ export class AiChatsService {
       tap(chats => {
         if (generation === this.generation) {
           this._chats.set(chats);
+          this._listFailed.set(false);
         }
       })
     );
@@ -240,9 +259,13 @@ export class AiChatsService {
         next: chats => {
           this._chats.set(chats);
           this._loaded.set(true);
+          this._listFailed.set(false);
           this.moveStoredAutoApprove(chats);
         },
-        error: () => this._loaded.set(true)
+        error: () => {
+          this._loaded.set(true);
+          this._listFailed.set(true);
+        }
       })
     );
   }
@@ -327,8 +350,8 @@ export class AiChatsService {
     return this.dialog.confirm(
       this.translate.instant('ai-assistant.delete-chat-title', {name: title}),
       this.translate.instant('ai-assistant.delete-chat-text'),
-      this.translate.instant('action.no'),
-      this.translate.instant('ai-assistant.delete-chat-confirm')
+      this.translate.instant('action.cancel'),
+      this.translate.instant('action.delete')
     ).pipe(
       switchMap(confirmed => confirmed
         ? this.aiChat.deleteChat(chat.id, {ignoreLoading: true, ignoreErrors: true}).pipe(

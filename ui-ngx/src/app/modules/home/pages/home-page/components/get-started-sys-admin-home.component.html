@@ -40,6 +40,11 @@
                     @case ('skipped') {
                       <span class="tb-sgs-state">{{ 'home.get-started-sys-admin.skipped' | translate }}</span>
                     }
+                    @default {
+                      @if (outOfLicense(step)) {
+                        <span class="tb-sgs-state">{{ 'home.get-started-sys-admin.not-in-license-' + licenseWord() | translate }}</span>
+                      }
+                    }
                   }
                 </button>
               </div>
@@ -49,14 +54,14 @@
                     <span class="tb-sgs-head-n">{{ 'home.get-started.step-of' | translate: {step: number(step), total: total} }}</span>
                     <span class="tb-sgs-head-t">{{ 'home.get-started-sys-admin.' + step.key + '.title' | translate }}</span>
                   </div>
-                  <p>{{ 'home.get-started-sys-admin.' + step.key + '.text' | translate }}
+                  <p>{{ (outOfLicense(step) ? 'home.get-started-sys-admin.wl.not-in-license-' + licenseWord() : 'home.get-started-sys-admin.' + step.key + '.text') | translate }}
                     <a class="tb-sgs-guide" [href]="docUrl(step)" target="_blank" rel="noopener">{{ 'home.get-started.guide' | translate }}<mat-icon aria-hidden="true">north_east</mat-icon><span class="tb-ai-sr-only">{{ 'home.dashboards.opens-new-tab' | translate }}</span></a>
                   </p>
                   <div class="tb-sgs-actions">
                     @if (stepState === 'done') {
                       <a mat-stroked-button class="tb-sgs-action" [routerLink]="step.link" [queryParams]="step.queryParams">
                         {{ 'home.get-started-sys-admin.' + step.key + '.action' | translate }}</a>
-                    } @else {
+                    } @else if (!outOfLicense(step)) {
                       <a mat-flat-button color="primary" class="tb-sgs-action" [routerLink]="step.link" [queryParams]="step.queryParams">
                         {{ 'home.get-started-sys-admin.' + step.key + '.action' | translate }}</a>
                     }

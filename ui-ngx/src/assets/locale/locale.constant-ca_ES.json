@@ -706,6 +706,8 @@
             "done": "Fet",
             "skip": "Omet",
             "you-said": "Heu dit",
+            "you-skipped": "Heu omès",
+            "the-defaults": "els valors predeterminats",
             "none": "Cap",
             "no-answer": "Sense resposta",
             "your-answer": "La vostra resposta",
@@ -728,8 +730,14 @@
         "ai-assistant": "Assistent d'IA",
         "configure-with-ai": "Configura amb IA",
         "follow-up-prompt-placeholder": "Afegiu alguna cosa o pregunteu què ha passat…",
-        "split-view": "Vista dividida",
         "loading-chat": "S'està obrint el xat…",
+        "history-failed": "Aquest xat no s'ha carregat.",
+        "not-sent": {
+            "message": "El missatge no s'ha enviat.",
+            "answer": "La resposta no s'ha enviat.",
+            "again": "L'execució no s'ha tornat a iniciar.",
+            "stop": "L'execució no s'ha aturat. Torneu a prémer Atura."
+        },
         "ai-assistant-cue": "Assistent d'IA · {{ cue }}",
         "keys": {
             "title": "Dreceres de teclat",
@@ -741,20 +749,17 @@
             "find": "Cerca en un fitxer obert",
             "close-panel": "Tanca la subfinestra del costat del xat"
         },
-        "back-to-panel": "Torna al plafó",
         "new-chat": "Nou xat",
         "today": "Avui",
         "yesterday": "Ahir",
         "last-7-days": "Últims 7 dies",
         "older": "Més antics",
-        "delete-chat-title": "Esteu segur que voleu suprimir '{{name}}'?",
-        "delete-chat-text": "Es perdran tots els missatges del xat",
-        "delete-chat-confirm": "Sí, suprimeix",
+        "delete-chat-title": "Voleu suprimir «{{name}}»?",
+        "delete-chat-text": "Només se suprimeix la transcripció. Els dispositius, taulers i regles que ha creat el xat es queden a l'inquilí.",
         "approve": "Aprova",
         "deny": "Denega",
         "approved": "Fet",
         "error": "Ha fallat",
-        "thinking": "Pensant...",
         "stopped-after": "Heu aturat aquesta resposta. Els passos anteriors s'han completat; no s'ha executat res després.",
         "stopped-before": "Heu aturat aquesta resposta abans de cap pas. No s'ha fet res.",
         "notice": {
@@ -763,10 +768,22 @@
             "connected-again": "S'ha restablert la connexió. L'execució continua des d'on s'havia aturat.",
             "reconnect-failed": "No s'ha pogut tornar a connectar. Torneu a enviar el missatge per tornar-ho a provar.",
             "rate-limited": "Massa sol·licituds en aquest moment. Torneu a enviar el missatge d'aquí a un minut.",
-            "credits-used-up": "S'han esgotat els crèdits d'IA. L'enviament es reprendrà quan es restableixi el límit."
+            "credits-used-up": "S'han esgotat els crèdits d'IA. L'enviament es reprendrà quan es restableixi el límit.",
+            "send-unavailable": "El servei d'IA no està disponible. Torneu a enviar el missatge.",
+            "send-timed-out": "El servei d'IA no ha respost a temps. Torneu a enviar el missatge.",
+            "answer-connection": "S'ha perdut la connexió amb el servei d'IA. Torneu a respondre la targeta.",
+            "answer-unavailable": "El servei d'IA no està disponible. Torneu a respondre la targeta.",
+            "answer-timed-out": "El servei d'IA no ha respost a temps. Torneu a respondre la targeta.",
+            "again-connection": "S'ha perdut la connexió amb el servei d'IA. Torneu-ho a provar d'aquí a un moment.",
+            "again-unavailable": "El servei d'IA no està disponible. Torneu-ho a provar d'aquí a un moment.",
+            "again-timed-out": "El servei d'IA no ha respost a temps. Torneu-ho a provar d'aquí a un moment.",
+            "stop-failed": "L'execució no s'ha aturat. Torneu a prémer Atura.",
+            "card-answered": "Aquesta targeta ja s'ha respost."
         },
         "ask-the-assistant": "Pregunteu a l'assistent d'IA",
         "send": "Envia",
+        "message-length": "Un missatge pot tenir fins a {{max}} caràcters.",
+        "message-too-long": "Aquest missatge té més de {{max}} caràcters. Escurceu-lo per enviar-lo.",
         "new-line": "Línia nova",
         "focus-composer": "Enfoca el camp de redacció",
         "shortcuts": "Dreceres",
@@ -777,7 +794,7 @@
         "attachment-failed": "No s'ha pogut pujar",
         "attachment-load-failed": "No s'ha pogut carregar el fitxer",
         "attachment-uploading": "S'està pujant · {{progress}} %",
-        "attachment-unsupported": "No compatible: ha de ser un PDF, un full de càlcul, una imatge o un text",
+        "attachment-unsupported": "No compatible: ha de ser un PDF, un fitxer d'Office, una imatge o un text",
         "attachment-larger-than": "Més gran que {{size}}",
         "attachment-svg-failed": "Aquest SVG no es pot convertir en una imatge",
         "attachment-over-limit": "Més de {{count}} fitxers",
@@ -1158,6 +1175,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} a {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# giny} other {# ginys} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# giny} other {# ginys} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} a {{col}}, {{row}}",
             "set-html-page": "S'ha escrit l'estat '{{state}}' de {{entity}} com a pàgina HTML",
             "read-html-page": "S'ha llegit la pàgina HTML de l'estat '{{state}}' de {{entity}}",
@@ -1327,306 +1346,382 @@
         "action": {
             "search-devices": {
                 "run": "S'estan cercant dispositius",
+                "mid": "cercant dispositius",
                 "done": "S'han cercat dispositius"
             },
             "search-assets": {
                 "run": "S'estan cercant actius",
+                "mid": "cercant actius",
                 "done": "S'han cercat actius"
             },
             "search-dashboards": {
                 "run": "S'estan cercant taulers",
+                "mid": "cercant taulers",
                 "done": "S'han cercat taulers"
             },
             "search-customers": {
                 "run": "S'estan cercant clients",
+                "mid": "cercant clients",
                 "done": "S'han cercat clients"
             },
             "search-users": {
                 "run": "S'estan cercant usuaris",
+                "mid": "cercant usuaris",
                 "done": "S'han cercat usuaris"
             },
             "search-entity-views": {
                 "run": "S'estan cercant vistes d'entitat",
+                "mid": "cercant vistes d'entitat",
                 "done": "S'han cercat vistes d'entitat"
             },
             "search-edges": {
                 "run": "S'estan cercant instàncies d'Edge",
+                "mid": "cercant instàncies d'Edge",
                 "done": "S'han cercat instàncies d'Edge"
             },
             "search-tenants": {
                 "run": "S'estan cercant inquilins",
+                "mid": "cercant inquilins",
                 "done": "S'han cercat inquilins"
             },
             "search-device-profiles": {
                 "run": "S'estan cercant perfils de dispositiu",
+                "mid": "cercant perfils de dispositiu",
                 "done": "S'han cercat perfils de dispositiu"
             },
             "search-asset-profiles": {
                 "run": "S'estan cercant perfils d'actiu",
+                "mid": "cercant perfils d'actiu",
                 "done": "S'han cercat perfils d'actiu"
             },
             "search-groups": {
                 "run": "S'estan cercant grups",
+                "mid": "cercant grups",
                 "done": "S'han cercat grups"
             },
             "search-gateways": {
                 "run": "S'estan cercant Gateways",
+                "mid": "cercant Gateways",
                 "done": "S'han cercat Gateways"
             },
             "search-alarms": {
                 "run": "S'estan cercant alarmes",
+                "mid": "cercant alarmes",
                 "done": "S'han cercat alarmes"
             },
             "search-alarm-rules": {
                 "run": "S'estan cercant regles d'alarma",
+                "mid": "cercant regles d'alarma",
                 "done": "S'han cercat regles d'alarma"
             },
             "search-calculated-fields": {
                 "run": "S'estan cercant camps calculats",
+                "mid": "cercant camps calculats",
                 "done": "S'han cercat camps calculats"
             },
             "search-notification-targets": {
                 "run": "S'estan cercant els destinataris de notificació",
+                "mid": "cercant els destinataris de notificació",
                 "done": "S'han cercat els destinataris de notificació"
             },
             "search-notification-templates": {
                 "run": "S'estan cercant les plantilles de notificació",
+                "mid": "cercant les plantilles de notificació",
                 "done": "S'han cercat les plantilles de notificació"
             },
             "search-notification-rules": {
                 "run": "S'estan cercant les regles de notificació",
+                "mid": "cercant les regles de notificació",
                 "done": "S'han cercat les regles de notificació"
             },
             "search-images": {
                 "run": "S'estan cercant les imatges",
+                "mid": "cercant les imatges",
                 "done": "S'han cercat les imatges"
             },
             "discover-attribute-keys": {
                 "run": "S'estan cercant les claus d'atribut",
+                "mid": "cercant les claus d'atribut",
                 "done": "S'han trobat les claus d'atribut"
             },
             "read-connect-commands": {
                 "run": "S'estan preparant les ordres de connexió del dispositiu",
+                "mid": "preparant les ordres de connexió del dispositiu",
                 "done": "S'han preparat les ordres de connexió del dispositiu"
             },
             "read-billing": {
                 "run": "S'estan llegint el pla i la facturació",
+                "mid": "llegint el pla i la facturació",
                 "done": "S'han llegit el pla i la facturació"
             },
             "search-tenant": {
                 "run": "S'està cercant a l'inquilí",
+                "mid": "cercant a l'inquilí",
                 "done": "S'ha cercat a l'inquilí"
             },
             "read-entity": {
                 "run": "S'està llegint el registre",
+                "mid": "llegint el registre",
                 "done": "S'ha llegit el registre"
             },
             "read-latest-values": {
                 "run": "S'estan llegint els últims valors",
+                "mid": "llegint els últims valors",
                 "done": "S'han llegit els últims valors"
             },
             "read-history": {
                 "run": "S'està llegint l'historial",
+                "mid": "llegint l'historial",
                 "done": "S'ha llegit l'historial"
             },
             "read-telemetry-keys": {
                 "run": "S'estan llegint les claus de telemetria",
+                "mid": "llegint les claus de telemetria",
                 "done": "S'han llegit les claus de telemetria"
             },
             "read-attributes": {
                 "run": "S'estan llegint els atributs",
+                "mid": "llegint els atributs",
                 "done": "S'han llegit els atributs"
             },
             "save-attributes": {
                 "run": "S'estan actualitzant els atributs",
+                "mid": "actualitzant els atributs",
                 "done": "S'han actualitzat els atributs"
             },
             "delete-attributes": {
                 "run": "S'estan suprimint els atributs",
+                "mid": "suprimint els atributs",
                 "done": "S'han suprimit els atributs"
             },
             "read-relations": {
                 "run": "S'estan seguint les relacions",
+                "mid": "seguint les relacions",
                 "done": "S'han seguit les relacions"
             },
             "read-credentials": {
                 "run": "S'estan llegint les credencials del dispositiu",
+                "mid": "llegint les credencials del dispositiu",
                 "done": "S'han llegit les credencials del dispositiu"
             },
             "recalculate-history": {
                 "run": "S'està recalculant l'historial",
+                "mid": "recalculant l'historial",
                 "done": "S'ha recalculat l'historial"
             },
             "create-dashboard": {
                 "run": "S'està creant el tauler",
+                "mid": "creant el tauler",
                 "done": "S'ha creat el tauler"
             },
             "generate-device-dashboard": {
                 "run": "S'està dissenyant el tauler",
+                "mid": "dissenyant el tauler",
                 "done": "S'ha creat el tauler"
             },
             "update-dashboard": {
                 "run": "S'està actualitzant el tauler",
+                "mid": "actualitzant el tauler",
                 "done": "S'ha actualitzat el tauler"
             },
             "add-dashboard-state": {
                 "run": "S'està afegint un estat del tauler",
+                "mid": "afegint un estat del tauler",
                 "done": "S'ha afegit un estat del tauler"
             },
             "update-dashboard-state": {
                 "run": "S'està actualitzant l'estat del tauler",
+                "mid": "actualitzant l'estat del tauler",
                 "done": "S'ha actualitzat l'estat del tauler"
             },
             "add-entity-alias": {
                 "run": "S'està afegint un àlies d'entitat",
+                "mid": "afegint un àlies d'entitat",
                 "done": "S'ha afegit un àlies d'entitat"
             },
             "update-entity-alias": {
                 "run": "S'està actualitzant l'àlies d'entitat",
+                "mid": "actualitzant l'àlies d'entitat",
                 "done": "S'ha actualitzat l'àlies d'entitat"
             },
             "read-entity-alias": {
                 "run": "S'està llegint l'àlies d'entitat",
+                "mid": "llegint l'àlies d'entitat",
                 "done": "S'ha llegit l'àlies d'entitat"
             },
             "add-dashboard-filter": {
                 "run": "S'està afegint un filtre del tauler",
+                "mid": "afegint un filtre del tauler",
                 "done": "S'ha afegit un filtre del tauler"
             },
             "update-dashboard-filter": {
                 "run": "S'està actualitzant el filtre del tauler",
+                "mid": "actualitzant el filtre del tauler",
                 "done": "S'ha actualitzat el filtre del tauler"
             },
             "read-dashboard-filter": {
                 "run": "S'està llegint el filtre del tauler",
+                "mid": "llegint el filtre del tauler",
                 "done": "S'ha llegit el filtre del tauler"
             },
             "read-dashboard": {
                 "run": "S'està llegint el tauler",
+                "mid": "llegint el tauler",
                 "done": "S'ha llegit el tauler"
             },
             "create-device": {
                 "run": "S'està creant el dispositiu",
+                "mid": "creant el dispositiu",
                 "done": "S'ha creat el dispositiu"
             },
             "update-device": {
                 "run": "S'està actualitzant el dispositiu",
+                "mid": "actualitzant el dispositiu",
                 "done": "S'ha actualitzat el dispositiu"
             },
             "create-calculated-field": {
                 "run": "S'està creant el camp calculat",
+                "mid": "creant el camp calculat",
                 "done": "S'ha creat el camp calculat"
             },
             "update-calculated-field": {
                 "run": "S'està actualitzant el camp calculat",
+                "mid": "actualitzant el camp calculat",
                 "done": "S'ha actualitzat el camp calculat"
             },
             "create-alarm-rule": {
                 "run": "S'està creant la regla d'alarma",
+                "mid": "creant la regla d'alarma",
                 "done": "S'ha creat la regla d'alarma"
             },
             "update-alarm-rule": {
                 "run": "S'està actualitzant la regla d'alarma",
+                "mid": "actualitzant la regla d'alarma",
                 "done": "S'ha actualitzat la regla d'alarma"
             },
             "create-notification-target": {
                 "run": "S'estan creant els destinataris de la notificació",
+                "mid": "creant els destinataris de la notificació",
                 "done": "S'han creat els destinataris de la notificació"
             },
             "update-notification-target": {
                 "run": "S'estan actualitzant els destinataris de la notificació",
+                "mid": "actualitzant els destinataris de la notificació",
                 "done": "S'han actualitzat els destinataris de la notificació"
             },
             "create-notification-template": {
                 "run": "S'està creant la plantilla de notificació",
+                "mid": "creant la plantilla de notificació",
                 "done": "S'ha creat la plantilla de notificació"
             },
             "update-notification-template": {
                 "run": "S'està actualitzant la plantilla de notificació",
+                "mid": "actualitzant la plantilla de notificació",
                 "done": "S'ha actualitzat la plantilla de notificació"
             },
             "create-notification-rule": {
                 "run": "S'està creant la regla de notificació",
+                "mid": "creant la regla de notificació",
                 "done": "S'ha creat la regla de notificació"
             },
             "update-notification-rule": {
                 "run": "S'està actualitzant la regla de notificació",
+                "mid": "actualitzant la regla de notificació",
                 "done": "S'ha actualitzat la regla de notificació"
             },
             "add-widget": {
                 "run": "S'està afegint un giny",
+                "mid": "afegint un giny",
                 "done": "S'ha afegit un giny"
             },
             "add-widgets": {
                 "run": "S'estan afegint ginys",
+                "mid": "afegint ginys",
                 "done": "S'han afegit ginys"
             },
             "add-scada-connectors": {
                 "run": "S'estan dibuixant canonades",
+                "mid": "dibuixant canonades",
                 "done": "S'han dibuixat canonades"
             },
             "update-widget": {
                 "run": "S'està actualitzant el giny",
+                "mid": "actualitzant el giny",
                 "done": "S'ha actualitzat el giny"
             },
             "place-widgets": {
                 "run": "S'estan col·locant els ginys",
+                "mid": "col·locant els ginys",
                 "done": "S'han col·locat els ginys"
             },
             "read-widget": {
                 "run": "S'està llegint el giny",
+                "mid": "llegint el giny",
                 "done": "S'ha llegit el giny"
             },
             "lay-out-dashboard": {
                 "run": "S'està definint la disposició del tauler",
+                "mid": "definint la disposició del tauler",
                 "done": "S'ha definit la disposició del tauler"
             },
             "read-dashboard-page": {
                 "run": "S'està llegint la pàgina del tauler",
+                "mid": "llegint la pàgina del tauler",
                 "done": "S'ha llegit la pàgina del tauler"
             },
             "search-iot-hub": {
                 "run": "S'està cercant a l'IoT Hub",
+                "mid": "cercant a l'IoT Hub",
                 "done": "S'ha cercat a l'IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "S'està llegint l'element de l'IoT Hub",
+                "mid": "llegint l'element de l'IoT Hub",
                 "done": "S'ha llegit l'element de l'IoT Hub"
             },
             "read-iot-hub-device": {
                 "run": "S'està llegint el paquet de l'IoT Hub del dispositiu",
+                "mid": "llegint el paquet de l'IoT Hub del dispositiu",
                 "done": "S'ha llegit el paquet de l'IoT Hub del dispositiu"
             },
             "list-installed-iot-hub-items": {
                 "run": "S'està comprovant què s'ha instal·lat des de l'IoT Hub",
+                "mid": "comprovant què s'ha instal·lat des de l'IoT Hub",
                 "done": "S'ha comprovat què s'ha instal·lat des de l'IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "S'està instal·lant des de l'IoT Hub",
+                "mid": "instal·lant des de l'IoT Hub",
                 "done": "S'ha instal·lat des de l'IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "S'està instal·lant el dispositiu des de l'IoT Hub",
+                "mid": "instal·lant el dispositiu des de l'IoT Hub",
                 "done": "S'ha instal·lat el dispositiu des de l'IoT Hub"
             },
             "read-connection-settings": {
                 "run": "S'està consultant la configuració de connexió",
+                "mid": "consultant la configuració de connexió",
                 "done": "S'ha consultat la configuració de connexió"
             },
             "read-api-usage": {
                 "run": "S'està comprovant l'ús de l'API",
+                "mid": "comprovant l'ús de l'API",
                 "done": "S'ha comprovat l'ús de l'API"
             },
             "read-audit-logs": {
                 "run": "S'està llegint el registre d'auditoria",
+                "mid": "llegint el registre d'auditoria",
                 "done": "S'ha llegit el registre d'auditoria"
             },
             "read-tasks": {
                 "run": "S'està comprovant el gestor de tasques",
+                "mid": "comprovant el gestor de tasques",
                 "done": "S'ha comprovat el gestor de tasques"
             },
             "save-image": {
                 "run": "S'està afegint la imatge",
+                "mid": "afegint la imatge",
                 "done": "S'ha afegit la imatge"
             },
             "update-alarms": {
@@ -1657,706 +1752,882 @@
             },
             "delete-alarm": {
                 "run": "S'està suprimint l'alarma",
+                "mid": "suprimint l'alarma",
                 "done": "S'ha suprimit l'alarma"
             },
             "create-asset": {
                 "run": "S'està creant l'actiu",
+                "mid": "creant l'actiu",
                 "done": "S'ha creat l'actiu"
             },
             "update-asset": {
                 "run": "S'està actualitzant l'actiu",
+                "mid": "actualitzant l'actiu",
                 "done": "S'ha actualitzat l'actiu"
             },
             "delete-asset": {
                 "run": "S'està suprimint l'actiu",
+                "mid": "suprimint l'actiu",
                 "done": "S'ha suprimit l'actiu"
             },
             "save-relations": {
                 "run": "S'estan canviant les relacions",
+                "mid": "canviant les relacions",
                 "done": "S'han canviat les relacions"
             },
             "read-versions": {
                 "run": "S'estan llegint les versions",
+                "mid": "llegint les versions",
                 "done": "S'han llegit les versions"
             },
             "read-gateway-status": {
                 "run": "S'està comprovant el Gateway",
+                "mid": "comprovant el Gateway",
                 "done": "S'ha comprovat el Gateway"
             },
             "read-ota": {
                 "run": "S'estan comprovant les actualitzacions OTA",
+                "mid": "comprovant les actualitzacions OTA",
                 "done": "S'han comprovat les actualitzacions OTA"
             },
             "read-edges": {
                 "run": "S'estan comprovant les instàncies d'Edge",
+                "mid": "comprovant les instàncies d'Edge",
                 "done": "S'han comprovat les instàncies d'Edge"
             },
             "read-edge-events": {
                 "run": "S'estan llegint els enllaços descendents de l'Edge",
+                "mid": "llegint els enllaços descendents de l'Edge",
                 "done": "S'han llegit els enllaços descendents de l'Edge"
             },
             "read-edge-instructions": {
                 "run": "S'estan obtenint les instruccions de l'Edge",
+                "mid": "obtenint les instruccions de l'Edge",
                 "done": "S'han obtingut les instruccions de l'Edge"
             },
             "save-edge": {
                 "run": "S'està desant l'Edge",
+                "mid": "desant l'Edge",
                 "done": "S'ha desat l'Edge"
             },
             "assign-to-edge": {
                 "run": "S'està canviant el que rep l'Edge",
+                "mid": "canviant el que rep l'Edge",
                 "done": "S'ha canviat el que rep l'Edge"
             },
             "sync-edge": {
                 "run": "S'està sincronitzant l'Edge",
+                "mid": "sincronitzant l'Edge",
                 "done": "S'ha iniciat la sincronització de l'Edge"
             },
             "delete-edge": {
                 "run": "S'està suprimint l'Edge",
+                "mid": "suprimint l'Edge",
                 "done": "S'ha suprimit l'Edge"
             },
             "read-rule-chain-templates": {
                 "run": "S'estan llegint les cadenes de regles de l'Edge",
+                "mid": "llegint les cadenes de regles de l'Edge",
                 "done": "S'han llegit les cadenes de regles de l'Edge"
             },
             "set-rule-chain-template": {
                 "run": "S'està actualitzant la cadena de regles de l'Edge",
+                "mid": "actualitzant la cadena de regles de l'Edge",
                 "done": "S'ha actualitzat la cadena de regles de l'Edge"
             },
             "read-agents": {
                 "run": "S'estan comprovant els Agents",
+                "mid": "comprovant els Agents",
                 "done": "S'han comprovat els Agents"
             },
             "read-agent-instructions": {
                 "run": "S'està obtenint l'ordre de l'Agent",
+                "mid": "obtenint l'ordre de l'Agent",
                 "done": "S'ha obtingut l'ordre de l'Agent"
             },
             "save-agent": {
                 "run": "S'està desant l'Agent",
+                "mid": "desant l'Agent",
                 "done": "S'ha desat l'Agent"
             },
             "install-agent-application": {
                 "run": "S'està instal·lant l'aplicació",
+                "mid": "instal·lant l'aplicació",
                 "done": "S'ha iniciat la instal·lació"
             },
             "run-agent-operation": {
                 "run": "S'està iniciant l'operació",
+                "mid": "iniciant l'operació",
                 "done": "S'ha iniciat l'operació"
             },
             "read-agent-profiles": {
                 "run": "S'estan llegint els perfils d'Agent",
+                "mid": "llegint els perfils d'Agent",
                 "done": "S'han llegit els perfils d'Agent"
             },
             "save-agent-profile": {
                 "run": "S'està desant el perfil d'Agent",
+                "mid": "desant el perfil d'Agent",
                 "done": "S'ha desat el perfil d'Agent"
             },
             "save-agent-app-profile": {
                 "run": "S'està desant el perfil d'aplicació",
+                "mid": "desant el perfil d'aplicació",
                 "done": "S'ha desat el perfil d'aplicació"
             },
             "run-agent-bulk-action": {
                 "run": "S'està iniciant l'acció massiva",
+                "mid": "iniciant l'acció massiva",
                 "done": "S'ha iniciat l'acció massiva"
             },
             "wait-agent-operation": {
                 "run": "S'està esperant l'Agent",
+                "mid": "esperant l'Agent",
                 "done": "L'Agent ha acabat"
             },
             "delete-agent": {
                 "run": "S'està suprimint l'Agent",
+                "mid": "suprimint l'Agent",
                 "done": "S'ha suprimit l'Agent"
             },
             "delete-agent-profile": {
                 "run": "S'està suprimint el perfil d'Agent",
+                "mid": "suprimint el perfil d'Agent",
                 "done": "S'ha suprimit el perfil d'Agent"
             },
             "delete-agent-app-profile": {
                 "run": "S'està suprimint el perfil d'aplicació",
+                "mid": "suprimint el perfil d'aplicació",
                 "done": "S'ha suprimit el perfil d'aplicació"
             },
             "read-white-labeling": {
                 "run": "S'està llegint la marca blanca",
+                "mid": "llegint la marca blanca",
                 "done": "S'ha llegit la marca blanca"
             },
             "read-website-brand": {
                 "run": "S'està llegint la marca del lloc web",
+                "mid": "llegint la marca del lloc web",
                 "done": "S'ha llegit la marca del lloc web"
             },
             "save-white-labeling": {
                 "run": "S'està desant la marca blanca",
+                "mid": "desant la marca blanca",
                 "done": "S'ha desat la marca blanca"
             },
             "read-mail-templates": {
                 "run": "S'estan llegint les plantilles de correu",
+                "mid": "llegint les plantilles de correu",
                 "done": "S'han llegit les plantilles de correu"
             },
             "save-mail-template": {
                 "run": "S'estan canviant els correus electrònics",
+                "mid": "canviant els correus electrònics",
                 "done": "S'han canviat els correus electrònics"
             },
             "read-custom-translation": {
                 "run": "S'està llegint la traducció personalitzada",
+                "mid": "llegint la traducció personalitzada",
                 "done": "S'ha llegit la traducció personalitzada"
             },
             "save-custom-translation": {
                 "run": "S'estan canviant els textos",
+                "mid": "canviant els textos",
                 "done": "S'han canviat els textos"
             },
             "read-custom-menus": {
                 "run": "S'estan llegint els menús personalitzats",
+                "mid": "llegint els menús personalitzats",
                 "done": "S'han llegit els menús personalitzats"
             },
             "read-security-settings": {
                 "run": "S'està llegint la configuració de seguretat",
+                "mid": "llegint la configuració de seguretat",
                 "done": "S'ha llegit la configuració de seguretat"
             },
             "read-mobile-center": {
                 "run": "S'està llegint el Centre mòbil",
+                "mid": "llegint el Centre mòbil",
                 "done": "S'ha llegit el Centre mòbil"
             },
             "save-mobile-app": {
                 "run": "S'està desant l'aplicació mòbil",
+                "mid": "desant l'aplicació mòbil",
                 "done": "S'ha desat l'aplicació mòbil"
             },
             "save-mobile-bundle": {
                 "run": "S'està desant el paquet mòbil",
+                "mid": "desant el paquet mòbil",
                 "done": "S'ha desat el paquet mòbil"
             },
             "save-mobile-qr-code": {
                 "run": "S'està desant el codi QR",
+                "mid": "desant el codi QR",
                 "done": "S'ha desat el codi QR"
             },
             "read-scheduler-events": {
                 "run": "S'està llegint el planificador",
+                "mid": "llegint el planificador",
                 "done": "S'ha llegit el planificador"
             },
             "save-scheduler-event": {
                 "run": "S'està desant l'esdeveniment del planificador",
+                "mid": "desant l'esdeveniment del planificador",
                 "done": "S'ha desat l'esdeveniment del planificador"
             },
             "save-two-factor-settings": {
                 "run": "S'està desant la configuració de l'autenticació de dos factors",
+                "mid": "desant la configuració de l'autenticació de dos factors",
                 "done": "S'ha desat la configuració de l'autenticació de dos factors"
             },
             "save-oauth2-domain": {
                 "run": "S'està desant l'inici de sessió del domini",
+                "mid": "desant l'inici de sessió del domini",
                 "done": "S'ha desat l'inici de sessió del domini"
             },
             "read-my-account": {
                 "run": "S'està llegint el vostre compte",
+                "mid": "llegint el vostre compte",
                 "done": "S'ha llegit el vostre compte"
             },
             "read-mail-server": {
                 "run": "S'està llegint el servidor de correu",
+                "mid": "llegint el servidor de correu",
                 "done": "S'ha llegit el servidor de correu"
             },
             "save-mail-server": {
                 "run": "S'està desant el servidor de correu",
+                "mid": "desant el servidor de correu",
                 "done": "S'ha desat el servidor de correu"
             },
             "save-my-profile": {
                 "run": "S'està desant el vostre perfil",
+                "mid": "desant el vostre perfil",
                 "done": "S'ha desat el vostre perfil"
             },
             "save-my-two-factor": {
                 "run": "S'estan desant els vostres mètodes d'autenticació de dos factors",
+                "mid": "desant els vostres mètodes d'autenticació de dos factors",
                 "done": "S'han desat els vostres mètodes d'autenticació de dos factors"
             },
             "update-api-key": {
                 "run": "S'està desant la clau de l'API",
+                "mid": "desant la clau de l'API",
                 "done": "S'ha desat la clau de l'API"
             },
             "save-custom-menu": {
                 "run": "S'està desant el menú personalitzat",
+                "mid": "desant el menú personalitzat",
                 "done": "S'ha desat el menú personalitzat"
             },
             "save-ota-package": {
                 "run": "S'està creant el paquet OTA",
+                "mid": "creant el paquet OTA",
                 "done": "S'ha creat el paquet OTA"
             },
             "assign-ota-package": {
                 "run": "S'està assignant el paquet OTA",
+                "mid": "assignant el paquet OTA",
                 "done": "S'ha assignat el paquet OTA"
             },
             "delete-ota-package": {
                 "run": "S'està suprimint el paquet OTA",
+                "mid": "suprimint el paquet OTA",
                 "done": "S'ha suprimit el paquet OTA"
             },
             "delete-mobile-app": {
                 "run": "S'està suprimint l'aplicació mòbil",
+                "mid": "suprimint l'aplicació mòbil",
                 "done": "S'ha suprimit l'aplicació mòbil"
             },
             "delete-mobile-bundle": {
                 "run": "S'està suprimint el paquet mòbil",
+                "mid": "suprimint el paquet mòbil",
                 "done": "S'ha suprimit el paquet mòbil"
             },
             "delete-scheduler-event": {
                 "run": "S'està suprimint l'esdeveniment del planificador",
+                "mid": "suprimint l'esdeveniment del planificador",
                 "done": "S'ha suprimit l'esdeveniment del planificador"
             },
             "create-report-template": {
                 "run": "S'està creant la plantilla d'informe",
+                "mid": "creant la plantilla d'informe",
                 "done": "S'ha creat la plantilla d'informe"
             },
             "update-report-template": {
                 "run": "S'està desant la plantilla d'informe",
+                "mid": "desant la plantilla d'informe",
                 "done": "S'ha desat la plantilla d'informe"
             },
             "read-report-template": {
                 "run": "S'està llegint la plantilla d'informe",
+                "mid": "llegint la plantilla d'informe",
                 "done": "S'ha llegit la plantilla d'informe"
             },
             "read-report-component": {
                 "run": "S'està llegint el component",
+                "mid": "llegint el component",
                 "done": "S'ha llegit el component"
             },
             "add-report-components": {
                 "run": "S'estan afegint components d'informe",
+                "mid": "afegint components d'informe",
                 "done": "S'han afegit components d'informe"
             },
             "update-report-component": {
                 "run": "S'està canviant un component d'informe",
+                "mid": "canviant un component d'informe",
                 "done": "S'ha canviat un component d'informe"
             },
             "move-report-component": {
                 "run": "S'està movent un component d'informe",
+                "mid": "movent un component d'informe",
                 "done": "S'ha mogut un component d'informe"
             },
             "save-report-alias": {
                 "run": "S'està desant l'àlies d'entitat",
+                "mid": "desant l'àlies d'entitat",
                 "done": "S'ha desat l'àlies d'entitat"
             },
             "save-report-filter": {
                 "run": "S'està desant el filtre",
+                "mid": "desant el filtre",
                 "done": "S'ha desat el filtre"
             },
             "test-report-template": {
                 "run": "S'està generant un informe de prova",
+                "mid": "generant un informe de prova",
                 "done": "S'ha comprovat l'informe"
             },
             "read-reports": {
                 "run": "S'estan llegint els informes",
+                "mid": "llegint els informes",
                 "done": "S'han llegit els informes"
             },
             "save-scheduled-report": {
                 "run": "S'està desant l'informe programat",
+                "mid": "desant l'informe programat",
                 "done": "S'ha desat l'informe programat"
             },
             "generate-report": {
                 "run": "S'està generant l'informe",
+                "mid": "generant l'informe",
                 "done": "S'ha generat l'informe"
             },
             "delete-report": {
                 "run": "S'està suprimint l'informe",
+                "mid": "suprimint l'informe",
                 "done": "S'ha suprimit l'informe"
             },
             "read-widgets": {
                 "run": "S'està llegint la biblioteca de ginys",
+                "mid": "llegint la biblioteca de ginys",
                 "done": "S'ha llegit la biblioteca de ginys"
             },
             "read-scada-symbols": {
                 "run": "S'estan llegint els símbols SCADA",
+                "mid": "llegint els símbols SCADA",
                 "done": "S'han llegit els símbols SCADA"
             },
             "read-scada-symbol": {
                 "run": "S'està llegint el símbol SCADA",
+                "mid": "llegint el símbol SCADA",
                 "done": "S'ha llegit el símbol SCADA"
             },
             "read-scada-symbol-parts": {
                 "run": "S'estan llegint les parts del símbol: {{parts}}",
+                "mid": "llegint les parts del símbol: {{parts}}",
                 "done": "S'han llegit les parts del símbol: {{parts}}"
             },
             "build-widget": {
                 "run": "S'està escrivint el giny",
+                "mid": "escrivint el giny",
                 "done": "S'ha escrit el giny"
             },
             "build-scada-symbol": {
                 "run": "S'està dibuixant el símbol SCADA",
+                "mid": "dibuixant el símbol SCADA",
                 "done": "S'ha dibuixat el símbol SCADA"
             },
             "copy-scada-symbol": {
                 "run": "S'està copiant el símbol SCADA",
+                "mid": "copiant el símbol SCADA",
                 "done": "S'ha copiat el símbol SCADA"
             },
             "update-scada-symbol": {
                 "run": "S'està canviant el símbol SCADA",
+                "mid": "canviant el símbol SCADA",
                 "done": "S'ha canviat el símbol SCADA"
             },
             "check-scada-symbol": {
                 "run": "S'està executant el símbol SCADA",
+                "mid": "executant el símbol SCADA",
                 "done": "S'ha executat el símbol SCADA"
             },
             "create-scada-symbol-widget": {
                 "run": "S'està afegint el símbol a la biblioteca de ginys",
+                "mid": "afegint el símbol a la biblioteca de ginys",
                 "done": "S'ha afegit el símbol a la biblioteca de ginys"
             },
             "read-widget-parts": {
                 "run": "S'estan llegint les parts del giny: {{parts}}",
+                "mid": "llegint les parts del giny: {{parts}}",
                 "done": "S'han llegit les parts del giny: {{parts}}"
             },
             "read-widget-type": {
                 "run": "S'està llegint el giny",
+                "mid": "llegint el giny",
                 "done": "S'ha llegit el giny"
             },
             "create-widget": {
                 "run": "S'està creant el giny",
+                "mid": "creant el giny",
                 "done": "S'ha creat el giny"
             },
             "update-widget-type": {
                 "run": "S'està canviant el giny",
+                "mid": "canviant el giny",
                 "done": "S'ha canviat el giny"
             },
             "check-widget": {
                 "run": "S'està executant el giny a la vista prèvia",
+                "mid": "executant el giny a la vista prèvia",
                 "done": "S'ha executat el giny a la vista prèvia"
             },
             "save-widgets-bundle": {
                 "run": "S'està desant el paquet de ginys",
+                "mid": "desant el paquet de ginys",
                 "done": "S'ha desat el paquet de ginys"
             },
             "delete-widget-type": {
                 "run": "S'està suprimint el giny",
+                "mid": "suprimint el giny",
                 "done": "S'ha suprimit el giny"
             },
             "delete-widgets-bundle": {
                 "run": "S'està suprimint el paquet de ginys",
+                "mid": "suprimint el paquet de ginys",
                 "done": "S'ha suprimit el paquet de ginys"
             },
             "delete-report-template": {
                 "run": "S'està suprimint la plantilla d'informe",
+                "mid": "suprimint la plantilla d'informe",
                 "done": "S'ha suprimit la plantilla d'informe"
             },
             "delete-report-component": {
                 "run": "S'està suprimint el component d'informe",
+                "mid": "suprimint el component d'informe",
                 "done": "S'ha suprimit el component d'informe"
             },
             "delete-report-alias": {
                 "run": "S'està suprimint l'àlies d'entitat",
+                "mid": "suprimint l'àlies d'entitat",
                 "done": "S'ha suprimit l'àlies d'entitat"
             },
             "delete-report-filter": {
                 "run": "S'està suprimint el filtre",
+                "mid": "suprimint el filtre",
                 "done": "S'ha suprimit el filtre"
             },
             "delete-custom-menu": {
                 "run": "S'està suprimint el menú personalitzat",
+                "mid": "suprimint el menú personalitzat",
                 "done": "S'ha suprimit el menú personalitzat"
             },
             "commit-version": {
                 "run": "S'està desant una versió",
+                "mid": "desant una versió",
                 "done": "S'ha desat una versió"
             },
             "restore-version": {
                 "run": "S'està restaurant des de la versió",
+                "mid": "restaurant des de la versió",
                 "done": "S'ha restaurat des de la versió"
             },
             "create-entity-view": {
                 "run": "S'està creant la vista d'entitat",
+                "mid": "creant la vista d'entitat",
                 "done": "S'ha creat la vista d'entitat"
             },
             "update-entity-view": {
                 "run": "S'està actualitzant la vista d'entitat",
+                "mid": "actualitzant la vista d'entitat",
                 "done": "S'ha actualitzat la vista d'entitat"
             },
             "create-asset-profile": {
                 "run": "S'està creant el perfil d'actiu",
+                "mid": "creant el perfil d'actiu",
                 "done": "S'ha creat el perfil d'actiu"
             },
             "update-asset-profile": {
                 "run": "S'està actualitzant el perfil d'actiu",
+                "mid": "actualitzant el perfil d'actiu",
                 "done": "S'ha actualitzat el perfil d'actiu"
             },
             "create-secret": {
                 "run": "S'està creant el secret",
+                "mid": "creant el secret",
                 "done": "S'ha creat el secret"
             },
             "update-secret": {
                 "run": "S'està actualitzant el secret",
+                "mid": "actualitzant el secret",
                 "done": "S'ha actualitzat el secret"
             },
             "create-ai-model": {
                 "run": "S'està provant i afegint el model d'IA",
+                "mid": "provant i afegint el model d'IA",
                 "done": "S'ha afegit el model d'IA"
             },
             "update-ai-model": {
                 "run": "S'està actualitzant el model d'IA",
+                "mid": "actualitzant el model d'IA",
                 "done": "S'ha actualitzat el model d'IA"
             },
             "create-resource": {
                 "run": "S'està afegint el recurs",
+                "mid": "afegint el recurs",
                 "done": "S'ha afegit el recurs"
             },
             "update-resource": {
                 "run": "S'està actualitzant el recurs",
+                "mid": "actualitzant el recurs",
                 "done": "S'ha actualitzat el recurs"
             },
             "read-platform-settings": {
                 "run": "S'està llegint la configuració de la plataforma",
+                "mid": "llegint la configuració de la plataforma",
                 "done": "S'ha llegit la configuració de la plataforma"
             },
             "save-platform-settings": {
                 "run": "S'està desant la configuració de la plataforma",
+                "mid": "desant la configuració de la plataforma",
                 "done": "S'ha desat la configuració de la plataforma"
             },
             "delete-image": {
                 "run": "S'està suprimint la imatge",
+                "mid": "suprimint la imatge",
                 "done": "S'ha suprimit la imatge"
             },
             "delete-entity-view": {
                 "run": "S'està suprimint la vista d'entitat",
+                "mid": "suprimint la vista d'entitat",
                 "done": "S'ha suprimit la vista d'entitat"
             },
             "delete-asset-profile": {
                 "run": "S'està suprimint el perfil d'actiu",
+                "mid": "suprimint el perfil d'actiu",
                 "done": "S'ha suprimit el perfil d'actiu"
             },
             "save-credentials": {
                 "run": "S'estan canviant les credencials del dispositiu",
+                "mid": "canviant les credencials del dispositiu",
                 "done": "S'han canviat les credencials del dispositiu"
             },
             "test-converter": {
                 "run": "S'està provant el convertidor",
+                "mid": "provant el convertidor",
                 "done": "S'ha provat el convertidor"
             },
             "read-converter-library": {
                 "run": "S'està llegint la biblioteca de convertidors",
+                "mid": "llegint la biblioteca de convertidors",
                 "done": "S'ha llegit la biblioteca de convertidors"
             },
             "create-device-profile": {
                 "run": "S'està creant el perfil de dispositiu",
+                "mid": "creant el perfil de dispositiu",
                 "done": "S'ha creat el perfil de dispositiu"
             },
             "update-device-profile": {
                 "run": "S'està actualitzant el perfil de dispositiu",
+                "mid": "actualitzant el perfil de dispositiu",
                 "done": "S'ha actualitzat el perfil de dispositiu"
             },
             "create-converter": {
                 "run": "S'està creant el convertidor",
+                "mid": "creant el convertidor",
                 "done": "S'ha creat el convertidor"
             },
             "update-converter": {
                 "run": "S'està actualitzant el convertidor",
+                "mid": "actualitzant el convertidor",
                 "done": "S'ha actualitzat el convertidor"
             },
             "create-integration": {
                 "run": "S'està creant la integració",
+                "mid": "creant la integració",
                 "done": "S'ha creat la integració"
             },
             "update-integration": {
                 "run": "S'està actualitzant la integració",
+                "mid": "actualitzant la integració",
                 "done": "S'ha actualitzat la integració"
             },
             "delete-device-profile": {
                 "run": "S'està suprimint el perfil de dispositiu",
+                "mid": "suprimint el perfil de dispositiu",
                 "done": "S'ha suprimit el perfil de dispositiu"
             },
             "delete-integration": {
                 "run": "S'està suprimint la integració",
+                "mid": "suprimint la integració",
                 "done": "S'ha suprimit la integració"
             },
             "delete-converter": {
                 "run": "S'està suprimint el convertidor",
+                "mid": "suprimint el convertidor",
                 "done": "S'ha suprimit el convertidor"
             },
             "check-connection": {
                 "run": "S'està comprovant la connexió",
+                "mid": "comprovant la connexió",
                 "done": "S'ha comprovat la connexió"
             },
             "wait-for-data": {
                 "run": "S'estan esperant les dades",
+                "mid": "esperant les dades",
                 "done": "S'han esperat les dades"
             },
             "delete-secret": {
                 "run": "S'està suprimint el secret",
+                "mid": "suprimint el secret",
                 "done": "S'ha suprimit el secret"
             },
             "delete-ai-model": {
                 "run": "S'està suprimint el model d'IA",
+                "mid": "suprimint el model d'IA",
                 "done": "S'ha suprimit el model d'IA"
             },
             "delete-resource": {
                 "run": "S'està suprimint el recurs",
+                "mid": "suprimint el recurs",
                 "done": "S'ha suprimit el recurs"
             },
             "research-device": {
                 "run": "S'està investigant el dispositiu",
+                "mid": "investigant el dispositiu",
                 "done": "S'ha investigat el dispositiu"
             },
             "search-web": {
                 "run": "S'està cercant al web",
+                "mid": "cercant al web",
                 "done": "S'ha cercat al web"
             },
             "read-page": {
                 "run": "S'està llegint la pàgina",
+                "mid": "llegint la pàgina",
                 "done": "S'ha llegit la pàgina"
             },
             "read-site": {
                 "run": "S'està llegint {{site}}",
+                "mid": "llegint {{site}}",
                 "done": "S'ha llegit {{site}}"
             },
             "delete-calculated-field": {
                 "run": "S'està suprimint el camp calculat",
+                "mid": "suprimint el camp calculat",
                 "done": "S'ha suprimit el camp calculat"
             },
             "delete-alarm-rule": {
                 "run": "S'està suprimint la regla d'alarma",
+                "mid": "suprimint la regla d'alarma",
                 "done": "S'ha suprimit la regla d'alarma"
             },
             "delete-notification-rule": {
                 "run": "S'està suprimint la regla de notificació",
+                "mid": "suprimint la regla de notificació",
                 "done": "S'ha suprimit la regla de notificació"
             },
             "delete-notification-target": {
                 "run": "S'estan suprimint els destinataris de la notificació",
+                "mid": "suprimint els destinataris de la notificació",
                 "done": "S'han suprimit els destinataris de la notificació"
             },
             "delete-notification-template": {
                 "run": "S'està suprimint la plantilla de notificació",
+                "mid": "suprimint la plantilla de notificació",
                 "done": "S'ha suprimit la plantilla de notificació"
             },
             "delete-dashboard": {
                 "run": "S'està suprimint el tauler",
+                "mid": "suprimint el tauler",
                 "done": "S'ha suprimit el tauler"
             },
             "delete-widget": {
                 "run": "S'està suprimint el giny",
+                "mid": "suprimint el giny",
                 "done": "S'ha suprimit el giny"
             },
             "delete-dashboard-state": {
                 "run": "S'està suprimint l'estat del tauler",
+                "mid": "suprimint l'estat del tauler",
                 "done": "S'ha suprimit l'estat del tauler"
             },
             "delete-entity-alias": {
                 "run": "S'està suprimint l'àlies d'entitat",
+                "mid": "suprimint l'àlies d'entitat",
                 "done": "S'ha suprimit l'àlies d'entitat"
             },
             "delete-dashboard-filter": {
                 "run": "S'està suprimint el filtre del tauler",
+                "mid": "suprimint el filtre del tauler",
                 "done": "S'ha suprimit el filtre del tauler"
             },
             "delete-device": {
                 "run": "S'està suprimint el dispositiu",
+                "mid": "suprimint el dispositiu",
                 "done": "S'ha suprimit el dispositiu"
             },
             "create-customer": {
                 "run": "S'està creant el client",
+                "mid": "creant el client",
                 "done": "S'ha creat el client"
             },
             "update-customer": {
                 "run": "S'està actualitzant el client",
+                "mid": "actualitzant el client",
                 "done": "S'ha actualitzat el client"
             },
             "create-user": {
                 "run": "S'està creant l'usuari",
+                "mid": "creant l'usuari",
                 "done": "S'ha creat l'usuari"
             },
             "update-user": {
                 "run": "S'està actualitzant l'usuari",
+                "mid": "actualitzant l'usuari",
                 "done": "S'ha actualitzat l'usuari"
             },
             "create-entity-group": {
                 "run": "S'està creant el grup",
+                "mid": "creant el grup",
                 "done": "S'ha creat el grup"
             },
             "update-entity-group": {
                 "run": "S'està canviant el nom del grup",
+                "mid": "canviant el nom del grup",
                 "done": "S'ha canviat el nom del grup"
             },
             "create-role": {
                 "run": "S'està creant el rol",
+                "mid": "creant el rol",
                 "done": "S'ha creat el rol"
             },
             "update-role": {
                 "run": "S'està actualitzant el rol",
+                "mid": "actualitzant el rol",
                 "done": "S'ha actualitzat el rol"
             },
             "update-group-members": {
                 "run": "S'estan canviant els membres del grup",
+                "mid": "canviant els membres del grup",
                 "done": "S'han canviat els membres del grup"
             },
             "change-owner": {
                 "run": "S'està canviant el propietari",
+                "mid": "canviant el propietari",
                 "done": "S'ha canviat el propietari"
             },
             "share-group": {
                 "run": "S'està compartint el grup",
+                "mid": "compartint el grup",
                 "done": "S'ha compartit el grup"
             },
             "grant-role": {
                 "run": "S'està atorgant el rol",
+                "mid": "atorgant el rol",
                 "done": "S'ha atorgat el rol"
             },
             "read-access": {
                 "run": "S'està llegint qui pot fer què",
+                "mid": "llegint qui pot fer què",
                 "done": "S'ha llegit qui pot fer què"
             },
             "check-dashboard-access": {
                 "run": "S'està comprovant què pot veure el client",
+                "mid": "comprovant què pot veure el client",
                 "done": "S'ha comprovat què pot veure el client"
             },
             "delete-customer": {
                 "run": "S'està suprimint el client",
+                "mid": "suprimint el client",
                 "done": "S'ha suprimit el client"
             },
             "delete-user": {
                 "run": "S'està suprimint l'usuari",
+                "mid": "suprimint l'usuari",
                 "done": "S'ha suprimit l'usuari"
             },
             "delete-entity-group": {
                 "run": "S'està suprimint el grup",
+                "mid": "suprimint el grup",
                 "done": "S'ha suprimit el grup"
             },
             "delete-role": {
                 "run": "S'està suprimint el rol",
+                "mid": "suprimint el rol",
                 "done": "S'ha suprimit el rol"
             },
             "delete-grant": {
                 "run": "S'està retirant el rol",
+                "mid": "retirant el rol",
                 "done": "S'ha retirat el rol"
             },
             "send-notification": {
                 "run": "S'està enviant la notificació",
+                "mid": "enviant la notificació",
                 "done": "S'ha enviat la notificació"
             },
             "read-notifications": {
                 "run": "S'estan llegint les notificacions",
+                "mid": "llegint les notificacions",
                 "done": "S'han llegit les notificacions"
             },
             "mark-notifications-read": {
                 "run": "S'estan marcant les notificacions com a llegides",
+                "mid": "marcant les notificacions com a llegides",
                 "done": "S'han marcat les notificacions com a llegides"
             },
             "save-notification-settings": {
                 "run": "S'està canviant el lliurament de notificacions",
+                "mid": "canviant el lliurament de notificacions",
                 "done": "S'ha canviat el lliurament de notificacions"
             },
             "save-notification-preferences": {
                 "run": "S'estan canviant les preferències de notificació",
+                "mid": "canviant les preferències de notificació",
                 "done": "S'han canviat les preferències de notificació"
             },
             "delete-sent-notification": {
                 "run": "S'està suprimint la notificació enviada",
+                "mid": "suprimint la notificació enviada",
                 "done": "S'ha suprimit la notificació enviada"
             },
             "delete-inbox-notification": {
                 "run": "S'està suprimint la notificació",
+                "mid": "suprimint la notificació",
                 "done": "S'ha suprimit la notificació"
             },
             "delete-other": {
                 "run": "S'està suprimint",
+                "mid": "suprimint",
                 "done": "S'ha suprimit"
             },
             "other": {
                 "run": "S'està treballant en un pas",
+                "mid": "treballant en un pas",
                 "done": "S'ha completat un pas"
             },
             "create-solution": {
                 "run": "S'està creant la solució",
+                "mid": "creant la solució",
                 "done": "S'ha creat la solució"
             },
             "install-solution": {
                 "run": "S'està instal·lant la solució",
+                "mid": "instal·lant la solució",
                 "done": "S'ha instal·lat la solució"
             },
             "failed": "Error mentre {{words}}",
@@ -2510,6 +2781,7 @@
         "create-solution-hint": "Dispositius, taulers i alarmes, configurats com un tot",
         "create-solution-start": "Comença",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Connecta amb els Agents de programació",
@@ -3240,7 +3512,13 @@
             "taking-longer": "està trigant més del normal",
             "more": "{{words}} i {{count}} més",
             "still": "Encara {{words}}",
-            "stopped": "Aturat mentre {{words}}"
+            "stopped": "Aturat mentre {{words}}",
+            "mid": {
+                "reading-request": "llegint la sol·licitud",
+                "going-through-results": "revisant els resultats",
+                "applying-change": "aplicant el canvi",
+                "reading-what-to-change": "llegint què cal canviar"
+            }
         },
         "file-kind": {
             "image": "Imatge",
@@ -3260,6 +3538,26 @@
         "chats-found": "{count, plural, one {# xat} other {# xats} }",
         "no-chat-matches": "Cap xat no coincideix amb “{{query}}”.",
         "chats-show-here": "Els vostres xats es mostren aquí.",
+        "chats-failed": "Els xats no s'han carregat.",
+        "action-failed": {
+            "rename-chat": "No s'ha canviat el nom del xat.",
+            "pin-chat": "El xat no s'ha fixat ni s'ha deixat de fixar.",
+            "delete-chat": "El xat no s'ha suprimit.",
+            "run-again": "El xat no s'ha tornat a executar.",
+            "rename-solution": "No s'ha canviat el nom de la solució.",
+            "pin-solution": "La solució no s'ha fixat ni s'ha deixat de fixar.",
+            "delete-solution": "La solució no s'ha suprimit.",
+            "uninstall-solution": "La solució no s'ha desinstal·lat."
+        },
+        "no-chats-title": "Encara no hi ha xats",
+        "no-chats-text": "Els xats que inicieu apareixen aquí.",
+        "tour-rows": {
+            "cold-room": "Sensors de la cambra frigorífica",
+            "meter-jump": "Per què ha saltat el comptador a les 02:00?",
+            "store-freezers": "Congeladors de la botiga 12",
+            "modbus": "Controladors de congeladors amb Modbus",
+            "door-open": "Alarma quan una porta es queda oberta"
+        },
         "chat-actions": "Accions del xat",
         "chat-title": "Títol del xat",
         "prompt-placeholder": "Pregunteu sobre els vostres dispositius, taulers i alarmes, o connecteu alguna cosa nova…",
@@ -3270,8 +3568,10 @@
         "new-solution": "Solució nova",
         "edit-design": "Edita el disseny",
         "resize-panel": "Canvia la mida del plafó de l'Assistent d'IA",
-        "resize-panel-hint": "Arrossegueu per canviar la mida; feu doble clic per restablir-la",
+        "resize-panel-hint": "Arrossegueu per canviar la mida; feu doble clic per alternar entre el panell i la vista dividida",
+        "release-to-close": "Deixeu anar per tancar",
         "open-full-screen": "Obre a pantalla completa",
+        "exit-full-screen": "Surt de la pantalla completa",
         "recent-chats": "Xats recents",
         "on-this-page": "En aquesta pàgina",
         "all-chats": "Tots els xats",
@@ -3279,13 +3579,9 @@
         "panel-line": "Què hi ha, què cal canviar o alguna cosa nova.",
         "intro": {
             "lead-dashboard": "El xat s'obre al costat del tauler i veu el que hi ha.",
-            "lead-dashboard-example": "El xat s'obre al costat del tauler i veu el que hi ha. Proveu “{{example}}”.",
             "lead-list": "El xat s'obre al costat de la llista i veu el que hi ha.",
-            "lead-list-example": "El xat s'obre al costat de la llista i veu el que hi ha. Proveu “{{example}}”.",
             "lead-page": "El xat s'obre al costat de la pàgina i veu el que hi ha.",
-            "lead-page-example": "El xat s'obre al costat de la pàgina i veu el que hi ha. Proveu “{{example}}”.",
-            "keys": "Premeu <kbd>/</kbd> a qualsevol pàgina per obrir el xat.",
-            "got-it": "Entesos",
+            "key-to-ask": "{{key}} per preguntar",
             "open-chat": "Obre el xat"
         },
         "started-from": "Iniciat des de",
@@ -3346,6 +3642,9 @@
         "status-running": "En execució",
         "status-error": "Fallada",
         "status-tip-needs": "Espera la vostra resposta o aprovació",
+        "status-tip-needs-answer": "Hi ha preguntes que esperen les teves respostes",
+        "status-tip-needs-approval": "Un canvi espera la teva aprovació",
+        "status-tip-needs-solution": "La solució espera la teva confirmació",
         "status-tip-nodata": "Encara no ha arribat res del dispositiu",
         "status-tip-running": "En curs",
         "status-tip-error": "L'execució s'ha aturat",
@@ -3369,7 +3668,6 @@
             "lines": "{count, plural, one {# línia} other {# línies} }"
         },
         "accept-suggestion": "Accepta la proposta",
-        "start-suggestion": "Connecteu un sensor de temperatura i representeu-ne les lectures en un gràfic d'un tauler",
         "suggestion-sr": "Proposta: {{text}}. Premeu Tab per acceptar-la.",
         "file": {
             "lines": "{count, plural, one {# línia} other {# línies} }",
@@ -6647,6 +6945,12 @@
         "ai-assistant-example-monitor-device-message": "El dispositiu és ... Vull configurar aquest tauler com una vista d'estat únic d'aquest dispositiu, mostrant la seva telemetria més recent com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
         "ai-assistant-example-monitor-fleet-label": "Supervisa una flota de dispositius",
         "ai-assistant-example-monitor-fleet-message": "El tipus de dispositiu és ... Vull configurar aquest tauler amb dos estats per a aquest tipus. L'estat de resum ha de llistar tots els dispositius d'aquest tipus en una taula d'entitats, amb una taula de les alarmes actives d'aquests dispositius a sota. En seleccionar un dispositiu s'obre un estat de detall que mostra la telemetria més recent d'aquest dispositiu com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
+        "ai-assistant-example-explain-label": "Què mostra aquest tauler?",
+        "ai-assistant-example-explain-message": "Què mostra aquest tauler? Explica'm els seus estats, els ginys i les dades que hi ha al darrere.",
+        "ai-assistant-example-change-widget-label": "Canvia un giny",
+        "ai-assistant-example-change-widget-message": "Ajuda'm a canviar un dels ginys d'aquest tauler.",
+        "ai-assistant-example-share-label": "Comparteix amb un client",
+        "ai-assistant-example-share-message": "Comparteix aquest tauler amb un dels meus clients.",
         "dashboard": "Tauler",
         "dashboards": "Taulers",
         "management": "Gestió de taulers",
@@ -9852,6 +10156,9 @@
             "tenants": "{count, plural, one {# inquilí} other {# inquilins} }",
             "configured": "Configurat",
             "skipped": "Omès",
+            "not-in-license-license": "No inclòs a la vostra llicència",
+            "not-in-license-development": "No disponible en mode de desenvolupament",
+            "not-in-license-grant": "Amb el Professional Pack",
             "skip": "Omet",
             "undo-skip": "Desfés l'omissió",
             "finished": "S'han completat tots els passos. La targeta Instal·lació ocupa aquest lloc.",
@@ -9874,6 +10181,9 @@
             "wl": {
                 "title": "Marca blanca",
                 "text": "Personalitzeu el logotip i l'esquema de colors de la vostra empresa o producte sense programar i sense reiniciar el servei.",
+                "not-in-license-license": "La vostra llicència no inclou la marca blanca. Tots els plans de pagament la inclouen.",
+                "not-in-license-development": "La marca blanca no està disponible en mode de desenvolupament. Una llicència de producció la inclou.",
+                "not-in-license-grant": "El Professional Pack afegeix la marca blanca al vostre Community Grant.",
                 "action": "Obre la marca blanca"
             },
             "2fa": {
@@ -9974,11 +10284,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Primers passos amb la IA",
             "start-device": "Connecta un dispositiu",
-            "start-device-tip": "L'Assistent d'IA et guia pas a pas per connectar el teu dispositiu",
             "start-solution": "Crea una solució",
-            "start-solution-tip": "Nova solució de l'Assistent d'IA: descriviu-la o comenceu a partir d'un exemple",
             "start-cli": "Utilitza la CLI",
-            "start-cli-tip": "Obre la guia de ThingsBoard CLI per al vostre Agent de programació",
+            "start-cli-tip": "Per al vostre Agent de programació",
             "offer-title": "Pregunteu des de l'Inici",
             "offer-text": "Feu una pregunta o demaneu-li que connecti un dispositiu, creï un tauler o afegeixi una regla d'alarma.",
             "offer-action": "Pregunta",
@@ -14720,7 +15028,8 @@
             "show-around": "Fes-me una visita guiada",
             "card-1": {
                 "title": "Comenceu aquí",
-                "lead": "La nova pàgina d'Inici s'obre amb el que requereix una decisió: alarmes crítiques, dispositius que han deixat de comunicar, xats que us esperen. Pregunteu sobre qualsevol d'aquests elements des de la mateixa pàgina."
+                "lead": "La nova pàgina d'Inici s'obre amb el que requereix una decisió: alarmes crítiques, dispositius que han deixat de comunicar, xats que us esperen. Pregunteu sobre qualsevol d'aquests elements des de la mateixa pàgina.",
+                "lead-new": "La pàgina d'Inici s'obre amb el que requereix una decisió: alarmes crítiques, dispositius que han deixat de comunicar, xats que us esperen. Pregunteu sobre qualsevol d'aquests elements des de la mateixa pàgina."
             },
             "card-2": {
                 "title": "Pregunteu des de qualsevol pàgina",
@@ -16188,11 +16497,23 @@
     },
     "solution-creator": {
         "opening": "S'està obrint la solució…",
+        "open-failed": "Aquesta solució no s'ha carregat.",
         "stopped": "Heu aturat aquest pas. No s'ha canviat res.",
         "stopped-build": "Heu aturat la creació de la solució. No s'ha instal·lat res.",
         "stopped-install": "Heu aturat la instal·lació. S'ha revertit: no queda res de la solució.",
         "change-design": "Canvia el disseny",
+        "issues-count": {
+            "errors": "{ errors, plural, one {# error} other {# errors} }",
+            "warnings": "{ warnings, plural, one {# avís} other {# avisos} }",
+            "errors-warnings": "{ errors, plural, one {# error} other {# errors} }, { warnings, plural, one {# avís} other {# avisos} }"
+        },
         "pane": {
+            "dismiss": "Tanca",
+            "json-wait": "JSON quan acabi aquest pas",
+            "json-view": "Mostra com a JSON",
+            "json-back": "Torna a la vista",
+            "tray-installed": "Instal·lada",
+            "unnamed-profile": "Perfil {{type}} {{number}}",
             "alarms": "Alarmes",
             "attribute": "atribut",
             "calculated-fields": "Camps calculats",
@@ -16234,7 +16555,6 @@
             "op-update": "Actualitza",
             "op-delete": "Suprimeix",
             "open": "Obre",
-            "opens-section": "Obre {{section}} a ThingsBoard",
             "operations": "Operacions",
             "profiles": "Perfils",
             "relations": "{ count, plural, one {# relació} other {# relacions} }",
@@ -16270,7 +16590,6 @@
             "view-solution": "Solució",
             "view-as": "Visualitza com a"
         },
-        "view-as-name": "Visualitza com a {{name}}",
         "connect-devices": "Connecta dispositius reals",
         "uninstalled-at": "Desinstal·lada a les {{time}}.",
         "uninstalled-note": "Les entitats s'han eliminat; el disseny es conserva. Si creeu la solució, es torna a instal·lar.",
@@ -16281,11 +16600,11 @@
         "limits": "No es crea res al vostre inquilí fins que no aproveu el disseny i l'instal·leu.",
         "what-is-solution": "Què és una solució?",
         "about-title": "Solucions de ThingsBoard",
-        "about-design-title": "Una descripció es converteix en un disseny",
+        "about-design-title": "Dissenyat a partir de les vostres paraules",
         "about-design": "La IA redacta l'arquitectura: perfils de dispositiu i d'actiu, relacions, rols, camps calculats i regles d'alarma.",
         "about-approve-title": "Aproveu cada pas",
         "about-approve": "Canvieu el que vulgueu al xat, torneu a generar i després continueu. No es crea res fins que no ho digueu.",
-        "about-dashboards-title": "Taulers inclosos",
+        "about-dashboards-title": "Un tauler per a cada rol",
         "about-dashboards": "Cada rol té el seu tauler; els dispositius simulats els alimenten fins que es connectin els vostres.",
         "about-installed-title": "Instal·lada al vostre inquilí",
         "about-installed": "Entitats reals que us podeu quedar: editeu el disseny o desinstal·leu la solució des del seu xat.",
@@ -16331,22 +16650,19 @@
         "delete-alarm-title": "Voleu suprimir aquesta alarma suggerida?",
         "delete-alarm-text": "Aquesta alarma, suggerida a partir de la vostra descripció, no s'afegirà a la construcció de la solució proposada.<br/>Sempre podeu editar o tornar a crear les alarmes manualment més endavant. Aquesta acció no es pot desfer.",
         "create-solution": "Crea una solució",
-        "go-dashboard-manager": "Següent: disseny del tauler",
         "new-solution": "Solució nova",
         "uninstall-solution": "Desinstal·la",
         "uninstall-solution-dialog-title": "Esteu segur que voleu desinstal·lar ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Totes les entitats i els taulers relacionats se suprimiran del vostre compte",
         "uninstall-solution-dialog-confirm": "Sí, desinstal·la",
-        "delete-solution-title": "Esteu segur que voleu suprimir ‘{{ name }}’?",
-        "delete-solution-text": "Es perdran totes les vostres dades",
-        "delete-solution-confirm": "Sí, suprimeix",
+        "delete-solution-title": "Voleu suprimir «{{ name }}»?",
+        "delete-solution-text": "Només se suprimeix el xat.",
+        "delete-installed-solution-text": "Només se suprimeix el xat. Els perfils, dispositius, taulers, regles, rols i usuaris que ha instal·lat la solució es queden a l'inquilí; Desinstal·la els elimina.",
         "copy-solution": "Copia la solució",
         "solution-id": "ID de la solució",
         "solution-id-required": "L'ID de la solució és obligatori",
         "regenerate": "Torna a generar",
         "skip-interview": "Omet l'entrevista",
-        "update-solution": "Actualitza la solució",
-        "finish-edit": "Finalitza l'edició",
         "lorawan-tracking": "Seguiment LoRaWAN",
         "smart-parking": "Aparcament intel·ligent",
         "weather-monitoring": "Monitoratge meteorològic",

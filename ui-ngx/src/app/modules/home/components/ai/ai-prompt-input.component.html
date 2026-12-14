@@ -4,7 +4,7 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<div #composer class="tb-ai-composer" [class.docked]="docked" [class.slim]="slim" [class.drop]="dragging()" [class.has-text]="hasText()"
+<div #composer class="tb-ai-composer" (mousedown)="keepFieldFocused($event)" [class.docked]="docked" [class.slim]="slim" [class.drop]="dragging()" [class.has-text]="hasText()"
      [class.scrolls]="scrolls()" [attr.data-at]="scrollAt() || null"
      [class.has-mic]="dictation.enabled()" [class.listening]="dictation.listening()" [class.mic-heard]="dictation.hears()"
      [class.saying]="dictation.saying()"
@@ -72,7 +72,8 @@
                 [rows]="slim ? 1 : 2"
                 spellcheck="false"
                 [attr.aria-label]="'ai-assistant.ask-the-assistant' | translate"
-                [attr.aria-describedby]="showGhost ? 'composer-suggestion' : null"
+                [attr.aria-describedby]="describedBy"
+                [attr.aria-invalid]="tooLong || null"
                 [placeholder]="dictation.placeholder() ?? (suggestion ? '' : placeholder)"
                 [formControl]="message"
                 (input)="onInput()"
@@ -129,7 +130,7 @@
                   [attr.aria-label]="'ai-assistant.stop' | translate"
                   tb-popover [tbAiTip]="stopTip"
                   (click)="stop()">
-            <mat-icon aria-hidden="true">stop</mat-icon>
+            <span class="stop-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.75"/></svg></span>
           </button>
         } @else {
           <button type="button" class="composer-send"
@@ -162,6 +163,11 @@
         </label>
       }
       <span class="composer-spacer"></span>
+      @if (showsLength) {
+        <span class="composer-length" [class.over]="tooLong" [id]="lengthId"
+              tb-popover [tbAiTip]="lengthTip">{{ sentLength | number }} / {{ maxMessageLength() | number }}<span class="tb-ai-sr-only"> {{ (tooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxMessageLength() | number)} }}</span></span>
+      }
+      <span class="tb-ai-sr-only" aria-live="polite">{{ tooLong ? ('ai-assistant.message-too-long' | translate: {max: (maxMessageLength() | number)}) : '' }}</span>
       <tb-ai-credits></tb-ai-credits>
       <button type="button" class="composer-tool composer-keys" aria-haspopup="dialog"
               [attr.aria-label]="'ai-assistant.keys.title' | translate"
@@ -227,11 +233,23 @@
 </ng-template>
 
 <ng-template #sendTip>
-  <div class="tb-ai-tip-body tip-mini">
-    <div class="tip-keyrow">
-      <span>{{ 'ai-assistant.send' | translate }}</span>
-      <span class="tip-caps"><kbd>Enter</kbd></span>
+  @if (tooLong) {
+    <div class="tb-ai-tip-body">
+      <p>{{ 'ai-assistant.message-too-long' | translate: {max: (maxMessageLength() | number)} }}</p>
     </div>
+  } @else {
+    <div class="tb-ai-tip-body tip-mini">
+      <div class="tip-keyrow">
+        <span>{{ 'ai-assistant.send' | translate }}</span>
+        <span class="tip-caps"><kbd>Enter</kbd></span>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<ng-template #lengthTip>
+  <div class="tb-ai-tip-body">
+    <p>{{ (tooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxMessageLength() | number)} }}</p>
   </div>
 </ng-template>
 
@@ -268,6 +286,12 @@
       <div class="tip-keyrow">
         <span>{{ 'ai-assistant.accept-suggestion' | translate }}</span>
         <span class="tip-caps"><kbd>Tab</kbd></span>
+      </div>
+    }
+    @if (canStop) {
+      <div class="tip-keyrow">
+        <span>{{ 'ai-assistant.stop' | translate }}</span>
+        <span class="tip-caps"><kbd>Esc</kbd></span>
       </div>
     }
     <div class="tip-keyrow">
