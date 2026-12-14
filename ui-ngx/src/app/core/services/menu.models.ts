@@ -1547,8 +1547,8 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       name: 'ai-assistant.ai-assistant',
       type: 'link',
       path: '/ai-assistant',
-      icon: 'auto_awesome',
-      outlinedIcon: 'mdi:creation-outline',
+      icon: 'mdi:creation',
+      outlinedIcon: 'mdi:creation',
       isNew: true
     }
   ]

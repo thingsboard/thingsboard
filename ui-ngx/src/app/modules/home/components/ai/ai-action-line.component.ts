@@ -17,6 +17,7 @@ import {
   aiConnectionCheckOf,
   aiEntityKind,
   aiActionDuration,
+  aiActionMidText,
   aiActionText,
   aiActionWords,
   HUB_INSTALL_TOOLS
@@ -123,6 +124,13 @@ export class AiActionLineComponent {
 
   readonly runWords = computed(() => aiActionText(this.translate, this.words(), 'run'));
 
+  readonly midWords = computed(() => aiActionMidText(this.translate, this.words()));
+
+  readonly stoppedWords = computed(() => {
+    const mid = this.midWords();
+    return mid ? this.translate.instant('ai-assistant.work.stopped', {words: mid}) : this.running();
+  });
+
   running = computed(() => this.more() > 0
     ? this.translate.instant('ai-assistant.work.more', {words: this.runWords(), count: this.more()})
     : this.action().progress ? `${this.runWords()} · ${this.action().progress}` : this.runWords());
@@ -169,7 +177,7 @@ export class AiActionLineComponent {
       return this.arrival().text;
     }
     if (action.status === 'FAILURE') {
-      return this.translate.instant('ai-assistant.action.failed', {words: this.lowerFirst(this.runWords())});
+      return this.translate.instant('ai-assistant.action.failed', {words: this.midWords() ?? this.runWords()});
     }
     const words = this.words();
     return aiActionText(this.translate, words, 'done');
@@ -208,9 +216,6 @@ export class AiActionLineComponent {
     const ms = group.length > 1
       ? Math.max(...group.map(action => action.startedAt + (action.durationMs ?? 0))) - Math.min(...group.map(action => action.startedAt))
       : this.action().durationMs;
-    if (this.action().status === 'FAILURE') {
-      return '';
-    }
     if (ms == null) {
       return this.autoApproved() ? this.translate.instant('ai-assistant.action.done-auto') : '';
     }
@@ -280,9 +285,5 @@ export class AiActionLineComponent {
     }
     const line = text.split('\n')[0].trim();
     return line.length > 300 ? line.slice(0, 300) + '…' : line;
-  }
-
-  private lowerFirst(words: string): string {
-    return words ? words.charAt(0).toLocaleLowerCase() + words.slice(1) : words;
   }
 }

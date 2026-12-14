@@ -472,6 +472,7 @@ export interface AiChatClientContext {
   timeZone?: string;
   os?: string;
   handOver?: {title: string; ticked: string[]; steps: number};
+  skippedQuestions?: boolean;
 }
 
 export function aiClientOs(): string | undefined {
@@ -514,6 +515,13 @@ export interface AiResourceConfig {
   maxPerMessage: number;
   mediaTypes: string[];
   extensions: string[];
+  maxMessageLength?: number;
+}
+
+const AI_EARLIER_MAX_REASON_LENGTH = 2000;
+
+export function aiMaxReasonLength(config: AiResourceConfig | null): number {
+  return config?.maxMessageLength ?? AI_EARLIER_MAX_REASON_LENGTH;
 }
 
 export interface AiLinesQuote {
@@ -530,6 +538,7 @@ export interface AiPromptMessage {
   resources: AiResourceInfo[];
   quote?: AiLinesQuote;
   secrets?: Record<string, string>;
+  skippedQuestions?: boolean;
 }
 
 const QUOTE_PATTERN = /^About lines? (\d+)(?:–(\d+))? of (.+?):\n```([\w+-]*)\n([\s\S]*?)\n```\n*/;

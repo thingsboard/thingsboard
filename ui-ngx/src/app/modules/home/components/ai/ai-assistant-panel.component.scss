@@ -12,8 +12,10 @@
   display: flex;
   flex-direction: column;
   background: var(--tb-surface, #fff);
-  transform: translateX(100%);
-  transition: transform 400ms cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 400ms ease;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(24px);
+  transition: transform 160ms cubic-bezier(.3, 0, .8, .15), opacity 160ms cubic-bezier(.3, 0, .8, .15), box-shadow 160ms ease, visibility 0s linear 160ms;
 
   &.suppressed {
     visibility: hidden;
@@ -29,8 +31,18 @@
   }
 
   &.open {
+    opacity: 1;
+    visibility: visible;
     transform: translateX(0);
     box-shadow: -1px 0 0 rgba(16, 24, 40, 0.06), -12px 0 32px rgba(16, 24, 40, 0.06);
+    transition: transform 280ms cubic-bezier(.05, .7, .1, 1), opacity 280ms cubic-bezier(.05, .7, .1, 1), box-shadow 280ms ease, visibility 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &, &.open {
+      transition-duration: 1ms;
+      transition-delay: 0s;
+    }
   }
 
   .tb-ai-grip {
@@ -43,22 +55,48 @@
     cursor: ew-resize;
     touch-action: none;
 
-    &::after {
+    &::before {
       content: '';
       position: absolute;
-      top: 50%;
-      left: 2px;
-      width: 4px;
-      height: 36px;
-      margin-top: -18px;
-      border-radius: 2px;
-      background: var(--tb-ink-38);
-      opacity: 0;
-      transition: opacity .12s ease;
+      top: 0;
+      bottom: 0;
+      left: 3px;
+      width: 2px;
+      border-radius: 1px;
+      background: transparent;
+      transition: background-color 150ms ease;
     }
 
-    &:hover::after, &:focus-visible::after {
+    &:hover::before, &:focus-visible::before, &.dragging::before {
+      background: var(--ai-action);
+    }
+
+    &::after {
+      content: attr(data-release);
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--tb-ink);
+      color: var(--tb-surface);
+      font: 500 var(--chat-caption, 12px)/var(--chat-caption-lh, 16px) var(--tb-font);
+      letter-spacing: .2px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+
+    &.closing::after {
       opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::before, &::after {
+        transition: none;
+      }
     }
 
     &:focus-visible {
@@ -88,7 +126,7 @@
     left: 0;
     width: auto;
     height: clamp(min(340px, 70vh), 50vh, 600px);
-    transform: translateY(100%);
+    transform: translateY(32px);
 
     &.open {
       transform: translateY(0);

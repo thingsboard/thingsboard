@@ -29,6 +29,8 @@ export class AiChatsService {
 
   private _loaded = signal(false);
   readonly loaded = this._loaded.asReadonly();
+  private _listFailed = signal(false);
+  readonly listFailed = this._listFailed.asReadonly();
 
   private _replying = signal<ReadonlySet<string>>(new Set());
   readonly replying = this._replying.asReadonly();
@@ -76,6 +78,7 @@ export class AiChatsService {
     this._waiting.set(new Set());
     this._open.set(new Set());
     this._failed.set(new Map());
+    this._listFailed.set(false);
     this._statuses.set([]);
     this._statusResolved.set(false);
     if (userId && this.watching) {
@@ -211,6 +214,7 @@ export class AiChatsService {
       tap(chats => {
         if (generation === this.generation) {
           this._chats.set(chats);
+          this._listFailed.set(false);
         }
       })
     );
@@ -240,9 +244,13 @@ export class AiChatsService {
         next: chats => {
           this._chats.set(chats);
           this._loaded.set(true);
+          this._listFailed.set(false);
           this.moveStoredAutoApprove(chats);
         },
-        error: () => this._loaded.set(true)
+        error: () => {
+          this._loaded.set(true);
+          this._listFailed.set(true);
+        }
       })
     );
   }
@@ -327,8 +335,8 @@ export class AiChatsService {
     return this.dialog.confirm(
       this.translate.instant('ai-assistant.delete-chat-title', {name: title}),
       this.translate.instant('ai-assistant.delete-chat-text'),
-      this.translate.instant('action.no'),
-      this.translate.instant('ai-assistant.delete-chat-confirm')
+      this.translate.instant('action.cancel'),
+      this.translate.instant('action.delete')
     ).pipe(
       switchMap(confirmed => confirmed
         ? this.aiChat.deleteChat(chat.id, {ignoreLoading: true, ignoreErrors: true}).pipe(

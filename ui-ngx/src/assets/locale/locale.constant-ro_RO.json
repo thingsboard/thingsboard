@@ -706,6 +706,8 @@
             "done": "Gata",
             "skip": "Omite",
             "you-said": "Ați spus",
+            "you-skipped": "Ați omis",
+            "the-defaults": "valorile implicite",
             "none": "Niciuna",
             "no-answer": "Fără răspuns",
             "your-answer": "Răspunsul dumneavoastră",
@@ -730,6 +732,13 @@
         "follow-up-prompt-placeholder": "Adăugați ceva sau întrebați ce s-a întâmplat…",
         "split-view": "Vizualizare divizată",
         "loading-chat": "Se deschide conversația…",
+        "history-failed": "Această conversație nu s-a încărcat.",
+        "not-sent": {
+            "message": "Mesajul dumneavoastră nu a fost trimis.",
+            "answer": "Răspunsul dumneavoastră nu a fost trimis.",
+            "again": "Rularea nu a pornit din nou.",
+            "stop": "Rularea nu s-a oprit. Apăsați din nou Oprește."
+        },
         "ai-assistant-cue": "Asistent IA · {{ cue }}",
         "keys": {
             "title": "Comenzi rapide de la tastatură",
@@ -747,14 +756,13 @@
         "yesterday": "Ieri",
         "last-7-days": "Ultimele 7 zile",
         "older": "Mai vechi",
-        "delete-chat-title": "Sigur doriți să ștergeți '{{name}}'?",
-        "delete-chat-text": "Toate mesajele din conversație vor fi pierdute",
+        "delete-chat-title": "Ștergeți „{{name}}”?",
+        "delete-chat-text": "Se șterge doar transcrierea. Dispozitivele, tablourile de bord și regulile create de conversație rămân în chiriaș.",
         "delete-chat-confirm": "Da, șterge",
         "approve": "Aprobă",
         "deny": "Refuză",
         "approved": "Terminat",
         "error": "Eșuat",
-        "thinking": "Mă gândesc...",
         "stopped-after": "Ați oprit acest răspuns. Pașii de mai sus au fost executați; nimic din ce urma nu a mai rulat.",
         "stopped-before": "Ați oprit acest răspuns înainte de orice pas. Nu s-a efectuat nimic.",
         "notice": {
@@ -763,10 +771,22 @@
             "connected-again": "Conexiunea a fost restabilită. Rularea continuă de unde s-a oprit.",
             "reconnect-failed": "Reconectarea nu a reușit. Trimiteți din nou mesajul pentru a reîncerca.",
             "rate-limited": "Prea multe solicitări momentan. Trimiteți din nou mesajul peste un minut.",
-            "credits-used-up": "Creditele IA au fost epuizate. Trimiterea se reia când limita se resetează."
+            "credits-used-up": "Creditele IA au fost epuizate. Trimiterea se reia când limita se resetează.",
+            "send-unavailable": "Serviciul IA nu este disponibil. Trimiteți din nou mesajul.",
+            "send-timed-out": "Serviciul IA nu a răspuns la timp. Trimiteți din nou mesajul.",
+            "answer-connection": "Conexiunea la serviciul IA s-a pierdut. Răspundeți din nou la card.",
+            "answer-unavailable": "Serviciul IA nu este disponibil. Răspundeți din nou la card.",
+            "answer-timed-out": "Serviciul IA nu a răspuns la timp. Răspundeți din nou la card.",
+            "again-connection": "Conexiunea la serviciul IA s-a pierdut. Încercați din nou peste câteva momente.",
+            "again-unavailable": "Serviciul IA nu este disponibil. Încercați din nou peste câteva momente.",
+            "again-timed-out": "Serviciul IA nu a răspuns la timp. Încercați din nou peste câteva momente.",
+            "stop-failed": "Rularea nu s-a oprit. Apăsați din nou Oprește.",
+            "card-answered": "S-a răspuns deja la acest card."
         },
         "ask-the-assistant": "Întrebați Asistentul IA",
         "send": "Trimite",
+        "message-length": "Un mesaj poate avea cel mult {{max}} caractere.",
+        "message-too-long": "Acest mesaj depășește {{max}} caractere. Scurtați-l pentru a-l putea trimite.",
         "new-line": "Rând nou",
         "focus-composer": "Focalizează câmpul de mesaj",
         "shortcuts": "Comenzi rapide",
@@ -777,7 +797,7 @@
         "attachment-failed": "Încărcarea a eșuat",
         "attachment-load-failed": "Fișierul nu a putut fi încărcat",
         "attachment-uploading": "Se încarcă · {{progress}} %",
-        "attachment-unsupported": "Neacceptat: PDF, foaie de calcul, imagine sau text",
+        "attachment-unsupported": "Neacceptat: PDF, fișier Office, imagine sau text",
         "attachment-larger-than": "Mai mare de {{size}}",
         "attachment-svg-failed": "Acest fișier SVG nu poate fi convertit într-o imagine",
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
@@ -1158,6 +1178,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} la {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# widget} few {# widgeturi} other {# de widgeturi} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# widget} few {# widgeturi} other {# de widgeturi} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} la {{col}}, {{row}}",
             "set-html-page": "S-a scris starea '{{state}}' pentru {{entity}} ca pagină HTML",
             "read-html-page": "S-a citit pagina HTML a stării '{{state}}' pentru {{entity}}",
@@ -1327,306 +1349,382 @@
         "action": {
             "search-devices": {
                 "run": "Se caută dispozitive",
+                "mid": "se caută dispozitive",
                 "done": "S-au căutat dispozitive"
             },
             "search-assets": {
                 "run": "Se caută active",
+                "mid": "se caută active",
                 "done": "S-au căutat active"
             },
             "search-dashboards": {
                 "run": "Se caută tablouri de bord",
+                "mid": "se caută tablouri de bord",
                 "done": "S-au căutat tablouri de bord"
             },
             "search-customers": {
                 "run": "Se caută clienți",
+                "mid": "se caută clienți",
                 "done": "S-au căutat clienții"
             },
             "search-users": {
                 "run": "Se caută utilizatori",
+                "mid": "se caută utilizatori",
                 "done": "S-au căutat utilizatorii"
             },
             "search-entity-views": {
                 "run": "Se caută vizualizări de entitate",
+                "mid": "se caută vizualizări de entitate",
                 "done": "S-au căutat vizualizările de entitate"
             },
             "search-edges": {
                 "run": "Se caută instanțe Edge",
+                "mid": "se caută instanțe Edge",
                 "done": "S-au căutat instanțele Edge"
             },
             "search-tenants": {
                 "run": "Se caută chiriași",
+                "mid": "se caută chiriași",
                 "done": "S-au căutat chiriașii"
             },
             "search-device-profiles": {
                 "run": "Se caută profiluri de dispozitiv",
+                "mid": "se caută profiluri de dispozitiv",
                 "done": "S-au căutat profilurile de dispozitiv"
             },
             "search-asset-profiles": {
                 "run": "Se caută profiluri de activ",
+                "mid": "se caută profiluri de activ",
                 "done": "S-au căutat profilurile de activ"
             },
             "search-groups": {
                 "run": "Se caută grupuri",
+                "mid": "se caută grupuri",
                 "done": "S-au căutat grupurile"
             },
             "search-gateways": {
                 "run": "Se caută dispozitive Gateway",
+                "mid": "se caută dispozitive Gateway",
                 "done": "S-au căutat dispozitivele Gateway"
             },
             "search-alarms": {
                 "run": "Se caută alarmele",
+                "mid": "se caută alarmele",
                 "done": "S-au căutat alarmele"
             },
             "search-alarm-rules": {
                 "run": "Se caută reguli de alarmă",
+                "mid": "se caută reguli de alarmă",
                 "done": "S-au căutat regulile de alarmă"
             },
             "search-calculated-fields": {
                 "run": "Se caută câmpuri calculate",
+                "mid": "se caută câmpuri calculate",
                 "done": "S-au căutat câmpurile calculate"
             },
             "search-notification-targets": {
                 "run": "Se caută destinatarii notificărilor",
+                "mid": "se caută destinatarii notificărilor",
                 "done": "S-au căutat destinatarii notificărilor"
             },
             "search-notification-templates": {
                 "run": "Se caută șabloanele de notificare",
+                "mid": "se caută șabloanele de notificare",
                 "done": "S-au căutat șabloanele de notificare"
             },
             "search-notification-rules": {
                 "run": "Se caută regulile de notificare",
+                "mid": "se caută regulile de notificare",
                 "done": "S-au căutat regulile de notificare"
             },
             "search-images": {
                 "run": "Se caută imaginile",
+                "mid": "se caută imaginile",
                 "done": "S-au căutat imaginile"
             },
             "discover-attribute-keys": {
                 "run": "Se caută cheile atributelor",
+                "mid": "se caută cheile atributelor",
                 "done": "S-au găsit cheile atributelor"
             },
             "read-connect-commands": {
                 "run": "Se pregătesc comenzile de conectare ale dispozitivului",
+                "mid": "se pregătesc comenzile de conectare ale dispozitivului",
                 "done": "S-au pregătit comenzile de conectare ale dispozitivului"
             },
             "read-billing": {
                 "run": "Se citesc planul și datele de facturare",
+                "mid": "se citesc planul și datele de facturare",
                 "done": "S-au citit planul și datele de facturare"
             },
             "search-tenant": {
                 "run": "Se caută în datele chiriașului",
+                "mid": "se caută în datele chiriașului",
                 "done": "S-a căutat în datele chiriașului"
             },
             "read-entity": {
                 "run": "Se citește înregistrarea",
+                "mid": "se citește înregistrarea",
                 "done": "S-a citit înregistrarea"
             },
             "read-latest-values": {
                 "run": "Se citesc ultimele valori",
+                "mid": "se citesc ultimele valori",
                 "done": "S-au citit ultimele valori"
             },
             "read-history": {
                 "run": "Se citește istoricul",
+                "mid": "se citește istoricul",
                 "done": "S-a citit istoricul"
             },
             "read-telemetry-keys": {
                 "run": "Se citesc cheile de telemetrie",
+                "mid": "se citesc cheile de telemetrie",
                 "done": "S-au citit cheile de telemetrie"
             },
             "read-attributes": {
                 "run": "Se citesc atributele",
+                "mid": "se citesc atributele",
                 "done": "S-au citit atributele"
             },
             "save-attributes": {
                 "run": "Se actualizează atributele",
+                "mid": "se actualizează atributele",
                 "done": "S-au actualizat atributele"
             },
             "delete-attributes": {
                 "run": "Se șterg atributele",
+                "mid": "se șterg atributele",
                 "done": "S-au șters atributele"
             },
             "read-relations": {
                 "run": "Se urmăresc relațiile",
+                "mid": "se urmăresc relațiile",
                 "done": "S-au urmărit relațiile"
             },
             "read-credentials": {
                 "run": "Se citesc acreditările dispozitivului",
+                "mid": "se citesc acreditările dispozitivului",
                 "done": "S-au citit acreditările dispozitivului"
             },
             "recalculate-history": {
                 "run": "Se recalculează istoricul",
+                "mid": "se recalculează istoricul",
                 "done": "S-a recalculat istoricul"
             },
             "create-dashboard": {
                 "run": "Se creează tabloul de bord",
+                "mid": "se creează tabloul de bord",
                 "done": "S-a creat tabloul de bord"
             },
             "generate-device-dashboard": {
                 "run": "Se proiectează tabloul de bord",
+                "mid": "se proiectează tabloul de bord",
                 "done": "S-a creat tabloul de bord"
             },
             "update-dashboard": {
                 "run": "Se actualizează tabloul de bord",
+                "mid": "se actualizează tabloul de bord",
                 "done": "S-a actualizat tabloul de bord"
             },
             "add-dashboard-state": {
                 "run": "Se adaugă o stare a tabloului de bord",
+                "mid": "se adaugă o stare a tabloului de bord",
                 "done": "S-a adăugat o stare a tabloului de bord"
             },
             "update-dashboard-state": {
                 "run": "Se actualizează starea tabloului de bord",
+                "mid": "se actualizează starea tabloului de bord",
                 "done": "S-a actualizat starea tabloului de bord"
             },
             "add-entity-alias": {
                 "run": "Se adaugă un pseudonim de entitate",
+                "mid": "se adaugă un pseudonim de entitate",
                 "done": "S-a adăugat un pseudonim de entitate"
             },
             "update-entity-alias": {
                 "run": "Se actualizează pseudonimul entității",
+                "mid": "se actualizează pseudonimul entității",
                 "done": "S-a actualizat pseudonimul de entitate"
             },
             "read-entity-alias": {
                 "run": "Se citește pseudonimul entității",
+                "mid": "se citește pseudonimul entității",
                 "done": "S-a citit pseudonimul entității"
             },
             "add-dashboard-filter": {
                 "run": "Se adaugă un filtru al tabloului de bord",
+                "mid": "se adaugă un filtru al tabloului de bord",
                 "done": "S-a adăugat un filtru al tabloului de bord"
             },
             "update-dashboard-filter": {
                 "run": "Se actualizează filtrul tabloului de bord",
+                "mid": "se actualizează filtrul tabloului de bord",
                 "done": "S-a actualizat filtrul tabloului de bord"
             },
             "read-dashboard-filter": {
                 "run": "Se citește filtrul tabloului de bord",
+                "mid": "se citește filtrul tabloului de bord",
                 "done": "S-a citit filtrul tabloului de bord"
             },
             "read-dashboard": {
                 "run": "Se citește tabloul de bord",
+                "mid": "se citește tabloul de bord",
                 "done": "S-a citit tabloul de bord"
             },
             "create-device": {
                 "run": "Se creează dispozitivul",
+                "mid": "se creează dispozitivul",
                 "done": "S-a creat dispozitivul"
             },
             "update-device": {
                 "run": "Se actualizează dispozitivul",
+                "mid": "se actualizează dispozitivul",
                 "done": "S-a actualizat dispozitivul"
             },
             "create-calculated-field": {
                 "run": "Se creează câmpul calculat",
+                "mid": "se creează câmpul calculat",
                 "done": "S-a creat câmpul calculat"
             },
             "update-calculated-field": {
                 "run": "Se actualizează câmpul calculat",
+                "mid": "se actualizează câmpul calculat",
                 "done": "S-a actualizat câmpul calculat"
             },
             "create-alarm-rule": {
                 "run": "Se creează regula de alarmă",
+                "mid": "se creează regula de alarmă",
                 "done": "S-a creat regula de alarmă"
             },
             "update-alarm-rule": {
                 "run": "Se actualizează regula de alarmă",
+                "mid": "se actualizează regula de alarmă",
                 "done": "S-a actualizat regula de alarmă"
             },
             "create-notification-target": {
                 "run": "Se creează destinatarii notificării",
+                "mid": "se creează destinatarii notificării",
                 "done": "S-au creat destinatarii notificării"
             },
             "update-notification-target": {
                 "run": "Se actualizează destinatarii notificării",
+                "mid": "se actualizează destinatarii notificării",
                 "done": "S-au actualizat destinatarii notificării"
             },
             "create-notification-template": {
                 "run": "Se creează șablonul de notificare",
+                "mid": "se creează șablonul de notificare",
                 "done": "S-a creat șablonul de notificare"
             },
             "update-notification-template": {
                 "run": "Se actualizează șablonul de notificare",
+                "mid": "se actualizează șablonul de notificare",
                 "done": "S-a actualizat șablonul de notificare"
             },
             "create-notification-rule": {
                 "run": "Se creează regula de notificare",
+                "mid": "se creează regula de notificare",
                 "done": "S-a creat regula de notificare"
             },
             "update-notification-rule": {
                 "run": "Se actualizează regula de notificare",
+                "mid": "se actualizează regula de notificare",
                 "done": "S-a actualizat regula de notificare"
             },
             "add-widget": {
                 "run": "Se adaugă un widget",
+                "mid": "se adaugă un widget",
                 "done": "S-a adăugat un widget"
             },
             "add-widgets": {
                 "run": "Se adaugă widgeturi",
+                "mid": "se adaugă widgeturi",
                 "done": "S-au adăugat widgeturi"
             },
             "add-scada-connectors": {
                 "run": "Se desenează conducte",
+                "mid": "se desenează conducte",
                 "done": "S-au desenat conducte"
             },
             "update-widget": {
                 "run": "Se actualizează widgetul",
+                "mid": "se actualizează widgetul",
                 "done": "S-a actualizat widgetul"
             },
             "place-widgets": {
                 "run": "Se plasează widgeturile",
+                "mid": "se plasează widgeturile",
                 "done": "S-au plasat widgeturile"
             },
             "read-widget": {
                 "run": "Se citește widgetul",
+                "mid": "se citește widgetul",
                 "done": "S-a citit widgetul"
             },
             "lay-out-dashboard": {
                 "run": "Se aranjează tabloul de bord",
+                "mid": "se aranjează tabloul de bord",
                 "done": "S-a aranjat tabloul de bord"
             },
             "read-dashboard-page": {
                 "run": "Se citește pagina tabloului de bord",
+                "mid": "se citește pagina tabloului de bord",
                 "done": "S-a citit pagina tabloului de bord"
             },
             "search-iot-hub": {
                 "run": "Se caută în IoT Hub",
+                "mid": "se caută în IoT Hub",
                 "done": "S-a căutat în IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "Se citește elementul IoT Hub",
+                "mid": "se citește elementul IoT Hub",
                 "done": "S-a citit elementul IoT Hub"
             },
             "read-iot-hub-device": {
                 "run": "Se citește pachetul IoT Hub al dispozitivului",
+                "mid": "se citește pachetul IoT Hub al dispozitivului",
                 "done": "S-a citit pachetul IoT Hub al dispozitivului"
             },
             "list-installed-iot-hub-items": {
                 "run": "Se verifică ce este instalat din IoT Hub",
+                "mid": "se verifică ce este instalat din IoT Hub",
                 "done": "S-a verificat ce este instalat din IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "Se instalează din IoT Hub",
+                "mid": "se instalează din IoT Hub",
                 "done": "S-a instalat din IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Se instalează dispozitivul din IoT Hub",
+                "mid": "se instalează dispozitivul din IoT Hub",
                 "done": "S-a instalat dispozitivul din IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Se consultă setările de conexiune",
+                "mid": "se consultă setările de conexiune",
                 "done": "S-au consultat setările de conexiune"
             },
             "read-api-usage": {
                 "run": "Se verifică utilizarea API",
+                "mid": "se verifică utilizarea API",
                 "done": "S-a verificat utilizarea API"
             },
             "read-audit-logs": {
                 "run": "Se citește jurnalul de audit",
+                "mid": "se citește jurnalul de audit",
                 "done": "S-a citit jurnalul de audit"
             },
             "read-tasks": {
                 "run": "Se verifică managerul de sarcini",
+                "mid": "se verifică managerul de sarcini",
                 "done": "S-a verificat managerul de sarcini"
             },
             "save-image": {
                 "run": "Se adaugă imaginea",
+                "mid": "se adaugă imaginea",
                 "done": "S-a adăugat imaginea"
             },
             "update-alarms": {
@@ -1657,706 +1755,882 @@
             },
             "delete-alarm": {
                 "run": "Se șterge alarma",
+                "mid": "se șterge alarma",
                 "done": "S-a șters alarma"
             },
             "create-asset": {
                 "run": "Se creează activul",
+                "mid": "se creează activul",
                 "done": "S-a creat activul"
             },
             "update-asset": {
                 "run": "Se actualizează activul",
+                "mid": "se actualizează activul",
                 "done": "S-a actualizat activul"
             },
             "delete-asset": {
                 "run": "Se șterge activul",
+                "mid": "se șterge activul",
                 "done": "S-a șters activul"
             },
             "save-relations": {
                 "run": "Se modifică relațiile",
+                "mid": "se modifică relațiile",
                 "done": "S-au modificat relațiile"
             },
             "read-versions": {
                 "run": "Se citesc versiunile",
+                "mid": "se citesc versiunile",
                 "done": "S-au citit versiunile"
             },
             "read-gateway-status": {
                 "run": "Se verifică dispozitivul Gateway",
+                "mid": "se verifică dispozitivul Gateway",
                 "done": "S-a verificat dispozitivul Gateway"
             },
             "read-ota": {
                 "run": "Se verifică actualizările OTA",
+                "mid": "se verifică actualizările OTA",
                 "done": "S-au verificat actualizările OTA"
             },
             "read-edges": {
                 "run": "Se verifică instanțele Edge",
+                "mid": "se verifică instanțele Edge",
                 "done": "S-au verificat instanțele Edge"
             },
             "read-edge-events": {
                 "run": "Se citesc mesajele downlink ale instanței Edge",
+                "mid": "se citesc mesajele downlink ale instanței Edge",
                 "done": "S-au citit mesajele downlink ale instanței Edge"
             },
             "read-edge-instructions": {
                 "run": "Se obțin instrucțiunile pentru instanța Edge",
+                "mid": "se obțin instrucțiunile pentru instanța Edge",
                 "done": "S-au obținut instrucțiunile pentru instanța Edge"
             },
             "save-edge": {
                 "run": "Se salvează instanța Edge",
+                "mid": "se salvează instanța Edge",
                 "done": "S-a salvat instanța Edge"
             },
             "assign-to-edge": {
                 "run": "Se modifică ce primește instanța Edge",
+                "mid": "se modifică ce primește instanța Edge",
                 "done": "S-a modificat ce primește instanța Edge"
             },
             "sync-edge": {
                 "run": "Se sincronizează instanța Edge",
+                "mid": "se sincronizează instanța Edge",
                 "done": "S-a pornit sincronizarea instanței Edge"
             },
             "delete-edge": {
                 "run": "Se șterge instanța Edge",
+                "mid": "se șterge instanța Edge",
                 "done": "S-a șters instanța Edge"
             },
             "read-rule-chain-templates": {
                 "run": "Se citesc lanțurile de reguli pentru Edge",
+                "mid": "se citesc lanțurile de reguli pentru Edge",
                 "done": "S-au citit lanțurile de reguli pentru Edge"
             },
             "set-rule-chain-template": {
                 "run": "Se actualizează lanțul de reguli pentru Edge",
+                "mid": "se actualizează lanțul de reguli pentru Edge",
                 "done": "S-a actualizat lanțul de reguli pentru Edge"
             },
             "read-agents": {
                 "run": "Se verifică instanțele Agent",
+                "mid": "se verifică instanțele Agent",
                 "done": "S-au verificat instanțele Agent"
             },
             "read-agent-instructions": {
                 "run": "Se obține comanda pentru instanța Agent",
+                "mid": "se obține comanda pentru instanța Agent",
                 "done": "S-a obținut comanda pentru instanța Agent"
             },
             "save-agent": {
                 "run": "Se salvează instanța Agent",
+                "mid": "se salvează instanța Agent",
                 "done": "S-a salvat instanța Agent"
             },
             "install-agent-application": {
                 "run": "Se instalează aplicația",
+                "mid": "se instalează aplicația",
                 "done": "S-a pornit instalarea"
             },
             "run-agent-operation": {
                 "run": "Se pornește operațiunea",
+                "mid": "se pornește operațiunea",
                 "done": "S-a pornit operațiunea"
             },
             "read-agent-profiles": {
                 "run": "Se citesc profilurile Agent",
+                "mid": "se citesc profilurile Agent",
                 "done": "S-au citit profilurile Agent"
             },
             "save-agent-profile": {
                 "run": "Se salvează profilul Agent",
+                "mid": "se salvează profilul Agent",
                 "done": "S-a salvat profilul Agent"
             },
             "save-agent-app-profile": {
                 "run": "Se salvează profilul de aplicație",
+                "mid": "se salvează profilul de aplicație",
                 "done": "S-a salvat profilul de aplicație"
             },
             "run-agent-bulk-action": {
                 "run": "Se pornește acțiunea în masă",
+                "mid": "se pornește acțiunea în masă",
                 "done": "S-a pornit acțiunea în masă"
             },
             "wait-agent-operation": {
                 "run": "Se așteaptă instanța Agent",
+                "mid": "se așteaptă instanța Agent",
                 "done": "S-a încheiat operațiunea instanței Agent"
             },
             "delete-agent": {
                 "run": "Se șterge instanța Agent",
+                "mid": "se șterge instanța Agent",
                 "done": "S-a șters instanța Agent"
             },
             "delete-agent-profile": {
                 "run": "Se șterge profilul Agent",
+                "mid": "se șterge profilul Agent",
                 "done": "S-a șters profilul Agent"
             },
             "delete-agent-app-profile": {
                 "run": "Se șterge profilul de aplicație",
+                "mid": "se șterge profilul de aplicație",
                 "done": "S-a șters profilul de aplicație"
             },
             "read-white-labeling": {
                 "run": "Se citește configurația „Personalizare marcă”",
+                "mid": "se citește configurația „Personalizare marcă”",
                 "done": "S-a citit configurația „Personalizare marcă”"
             },
             "read-website-brand": {
                 "run": "Se citește identitatea de marcă a site-ului web",
+                "mid": "se citește identitatea de marcă a site-ului web",
                 "done": "S-a citit identitatea de marcă a site-ului web"
             },
             "save-white-labeling": {
                 "run": "Se salvează configurația „Personalizare marcă”",
+                "mid": "se salvează configurația „Personalizare marcă”",
                 "done": "S-a salvat configurația „Personalizare marcă”"
             },
             "read-mail-templates": {
                 "run": "Se citesc șabloanele de e-mail",
+                "mid": "se citesc șabloanele de e-mail",
                 "done": "S-au citit șabloanele de e-mail"
             },
             "save-mail-template": {
                 "run": "Se modifică e-mailurile",
+                "mid": "se modifică e-mailurile",
                 "done": "S-au modificat e-mailurile"
             },
             "read-custom-translation": {
                 "run": "Se citește traducerea personalizată",
+                "mid": "se citește traducerea personalizată",
                 "done": "S-a citit traducerea personalizată"
             },
             "save-custom-translation": {
                 "run": "Se modifică textele",
+                "mid": "se modifică textele",
                 "done": "S-au modificat textele"
             },
             "read-custom-menus": {
                 "run": "Se citesc meniurile personalizate",
+                "mid": "se citesc meniurile personalizate",
                 "done": "S-au citit meniurile personalizate"
             },
             "read-security-settings": {
                 "run": "Se citesc setările de securitate",
+                "mid": "se citesc setările de securitate",
                 "done": "S-au citit setările de securitate"
             },
             "read-mobile-center": {
                 "run": "Se citește Centrul de aplicații mobile",
+                "mid": "se citește Centrul de aplicații mobile",
                 "done": "S-a citit Centrul de aplicații mobile"
             },
             "save-mobile-app": {
                 "run": "Se salvează aplicația mobilă",
+                "mid": "se salvează aplicația mobilă",
                 "done": "S-a salvat aplicația mobilă"
             },
             "save-mobile-bundle": {
                 "run": "Se salvează pachetul mobil",
+                "mid": "se salvează pachetul mobil",
                 "done": "S-a salvat pachetul mobil"
             },
             "save-mobile-qr-code": {
                 "run": "Se salvează codul QR",
+                "mid": "se salvează codul QR",
                 "done": "S-a salvat codul QR"
             },
             "read-scheduler-events": {
                 "run": "Se citește planificatorul",
+                "mid": "se citește planificatorul",
                 "done": "S-a citit planificatorul"
             },
             "save-scheduler-event": {
                 "run": "Se salvează evenimentul de planificator",
+                "mid": "se salvează evenimentul de planificator",
                 "done": "S-a salvat evenimentul de planificator"
             },
             "save-two-factor-settings": {
                 "run": "Se salvează setările de autentificare cu doi factori",
+                "mid": "se salvează setările de autentificare cu doi factori",
                 "done": "S-au salvat setările de autentificare cu doi factori"
             },
             "save-oauth2-domain": {
                 "run": "Se salvează conectarea pentru domeniu",
+                "mid": "se salvează conectarea pentru domeniu",
                 "done": "S-a salvat conectarea pentru domeniu"
             },
             "read-my-account": {
                 "run": "Se citește contul dumneavoastră",
+                "mid": "se citește contul dumneavoastră",
                 "done": "S-a citit contul dumneavoastră"
             },
             "read-mail-server": {
                 "run": "Se citește serverul de e-mail",
+                "mid": "se citește serverul de e-mail",
                 "done": "S-a citit serverul de e-mail"
             },
             "save-mail-server": {
                 "run": "Se salvează serverul de e-mail",
+                "mid": "se salvează serverul de e-mail",
                 "done": "S-a salvat serverul de e-mail"
             },
             "save-my-profile": {
                 "run": "Se salvează profilul dumneavoastră",
+                "mid": "se salvează profilul dumneavoastră",
                 "done": "S-a salvat profilul dumneavoastră"
             },
             "save-my-two-factor": {
                 "run": "Se salvează metodele dumneavoastră de autentificare cu doi factori",
+                "mid": "se salvează metodele dumneavoastră de autentificare cu doi factori",
                 "done": "S-au salvat metodele dumneavoastră de autentificare cu doi factori"
             },
             "update-api-key": {
                 "run": "Se salvează cheia API",
+                "mid": "se salvează cheia API",
                 "done": "S-a salvat cheia API"
             },
             "save-custom-menu": {
                 "run": "Se salvează meniul personalizat",
+                "mid": "se salvează meniul personalizat",
                 "done": "S-a salvat meniul personalizat"
             },
             "save-ota-package": {
                 "run": "Se creează pachetul OTA",
+                "mid": "se creează pachetul OTA",
                 "done": "S-a creat pachetul OTA"
             },
             "assign-ota-package": {
                 "run": "Se atribuie pachetul OTA",
+                "mid": "se atribuie pachetul OTA",
                 "done": "S-a atribuit pachetul OTA"
             },
             "delete-ota-package": {
                 "run": "Se șterge pachetul OTA",
+                "mid": "se șterge pachetul OTA",
                 "done": "S-a șters pachetul OTA"
             },
             "delete-mobile-app": {
                 "run": "Se șterge aplicația mobilă",
+                "mid": "se șterge aplicația mobilă",
                 "done": "S-a șters aplicația mobilă"
             },
             "delete-mobile-bundle": {
                 "run": "Se șterge pachetul mobil",
+                "mid": "se șterge pachetul mobil",
                 "done": "S-a șters pachetul mobil"
             },
             "delete-scheduler-event": {
                 "run": "Se șterge evenimentul de planificator",
+                "mid": "se șterge evenimentul de planificator",
                 "done": "S-a șters evenimentul de planificator"
             },
             "create-report-template": {
                 "run": "Se creează șablonul de raport",
+                "mid": "se creează șablonul de raport",
                 "done": "S-a creat șablonul de raport"
             },
             "update-report-template": {
                 "run": "Se salvează șablonul de raport",
+                "mid": "se salvează șablonul de raport",
                 "done": "S-a salvat șablonul de raport"
             },
             "read-report-template": {
                 "run": "Se citește șablonul de raport",
+                "mid": "se citește șablonul de raport",
                 "done": "S-a citit șablonul de raport"
             },
             "read-report-component": {
                 "run": "Se citește componenta",
+                "mid": "se citește componenta",
                 "done": "S-a citit componenta"
             },
             "add-report-components": {
                 "run": "Se adaugă componente de raport",
+                "mid": "se adaugă componente de raport",
                 "done": "S-au adăugat componente de raport"
             },
             "update-report-component": {
                 "run": "Se modifică o componentă de raport",
+                "mid": "se modifică o componentă de raport",
                 "done": "S-a modificat o componentă de raport"
             },
             "move-report-component": {
                 "run": "Se mută o componentă de raport",
+                "mid": "se mută o componentă de raport",
                 "done": "S-a mutat o componentă de raport"
             },
             "save-report-alias": {
                 "run": "Se salvează pseudonimul entității",
+                "mid": "se salvează pseudonimul entității",
                 "done": "S-a salvat pseudonimul entității"
             },
             "save-report-filter": {
                 "run": "Se salvează filtrul",
+                "mid": "se salvează filtrul",
                 "done": "S-a salvat filtrul"
             },
             "test-report-template": {
                 "run": "Se generează un raport de test",
+                "mid": "se generează un raport de test",
                 "done": "S-a verificat raportul"
             },
             "read-reports": {
                 "run": "Se citesc rapoartele",
+                "mid": "se citesc rapoartele",
                 "done": "S-au citit rapoartele"
             },
             "save-scheduled-report": {
                 "run": "Se salvează raportul programat",
+                "mid": "se salvează raportul programat",
                 "done": "S-a salvat raportul programat"
             },
             "generate-report": {
                 "run": "Se generează raportul",
+                "mid": "se generează raportul",
                 "done": "S-a generat raportul"
             },
             "delete-report": {
                 "run": "Se șterge raportul",
+                "mid": "se șterge raportul",
                 "done": "S-a șters raportul"
             },
             "read-widgets": {
                 "run": "Se citește biblioteca de widgeturi",
+                "mid": "se citește biblioteca de widgeturi",
                 "done": "S-a citit biblioteca de widgeturi"
             },
             "read-scada-symbols": {
                 "run": "Se citesc simbolurile SCADA",
+                "mid": "se citesc simbolurile SCADA",
                 "done": "S-au citit simbolurile SCADA"
             },
             "read-scada-symbol": {
                 "run": "Se citește simbolul SCADA",
+                "mid": "se citește simbolul SCADA",
                 "done": "S-a citit simbolul SCADA"
             },
             "read-scada-symbol-parts": {
                 "run": "Se citește conținutul simbolului: {{parts}}",
+                "mid": "se citește conținutul simbolului: {{parts}}",
                 "done": "S-a citit conținutul simbolului: {{parts}}"
             },
             "build-widget": {
                 "run": "Se scrie widgetul",
+                "mid": "se scrie widgetul",
                 "done": "S-a scris widgetul"
             },
             "build-scada-symbol": {
                 "run": "Se desenează simbolul SCADA",
+                "mid": "se desenează simbolul SCADA",
                 "done": "S-a desenat simbolul SCADA"
             },
             "copy-scada-symbol": {
                 "run": "Se copiază simbolul SCADA",
+                "mid": "se copiază simbolul SCADA",
                 "done": "S-a copiat simbolul SCADA"
             },
             "update-scada-symbol": {
                 "run": "Se modifică simbolul SCADA",
+                "mid": "se modifică simbolul SCADA",
                 "done": "S-a modificat simbolul SCADA"
             },
             "check-scada-symbol": {
                 "run": "Se rulează simbolul SCADA",
+                "mid": "se rulează simbolul SCADA",
                 "done": "S-a rulat simbolul SCADA"
             },
             "create-scada-symbol-widget": {
                 "run": "Se adaugă simbolul în biblioteca de widgeturi",
+                "mid": "se adaugă simbolul în biblioteca de widgeturi",
                 "done": "S-a adăugat simbolul în biblioteca de widgeturi"
             },
             "read-widget-parts": {
                 "run": "Se citește conținutul widgetului: {{parts}}",
+                "mid": "se citește conținutul widgetului: {{parts}}",
                 "done": "S-a citit conținutul widgetului: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Se citește widgetul",
+                "mid": "se citește widgetul",
                 "done": "S-a citit widgetul"
             },
             "create-widget": {
                 "run": "Se creează widgetul",
+                "mid": "se creează widgetul",
                 "done": "S-a creat widgetul"
             },
             "update-widget-type": {
                 "run": "Se modifică widgetul",
+                "mid": "se modifică widgetul",
                 "done": "S-a modificat widgetul"
             },
             "check-widget": {
                 "run": "Se rulează widgetul în previzualizare",
+                "mid": "se rulează widgetul în previzualizare",
                 "done": "S-a rulat widgetul în previzualizare"
             },
             "save-widgets-bundle": {
                 "run": "Se salvează pachetul de widgeturi",
+                "mid": "se salvează pachetul de widgeturi",
                 "done": "Pachetul de widgeturi a fost salvat"
             },
             "delete-widget-type": {
                 "run": "Se șterge widgetul",
+                "mid": "se șterge widgetul",
                 "done": "Widgetul a fost șters"
             },
             "delete-widgets-bundle": {
                 "run": "Se șterge pachetul de widgeturi",
+                "mid": "se șterge pachetul de widgeturi",
                 "done": "Pachetul de widgeturi a fost șters"
             },
             "delete-report-template": {
                 "run": "Se șterge șablonul de raport",
+                "mid": "se șterge șablonul de raport",
                 "done": "Șablonul de raport a fost șters"
             },
             "delete-report-component": {
                 "run": "Se șterge componenta raportului",
+                "mid": "se șterge componenta raportului",
                 "done": "Componenta raportului a fost ștearsă"
             },
             "delete-report-alias": {
                 "run": "Se șterge pseudonimul de entitate",
+                "mid": "se șterge pseudonimul de entitate",
                 "done": "Pseudonimul de entitate a fost șters"
             },
             "delete-report-filter": {
                 "run": "Se șterge filtrul",
+                "mid": "se șterge filtrul",
                 "done": "Filtrul a fost șters"
             },
             "delete-custom-menu": {
                 "run": "Se șterge meniul personalizat",
+                "mid": "se șterge meniul personalizat",
                 "done": "Meniul personalizat a fost șters"
             },
             "commit-version": {
                 "run": "Se salvează o versiune",
+                "mid": "se salvează o versiune",
                 "done": "A fost salvată o versiune"
             },
             "restore-version": {
                 "run": "Se restaurează din versiune",
+                "mid": "se restaurează din versiune",
                 "done": "S-a restaurat din versiune"
             },
             "create-entity-view": {
                 "run": "Se creează vizualizarea de entitate",
+                "mid": "se creează vizualizarea de entitate",
                 "done": "Vizualizarea de entitate a fost creată"
             },
             "update-entity-view": {
                 "run": "Se actualizează vizualizarea de entitate",
+                "mid": "se actualizează vizualizarea de entitate",
                 "done": "Vizualizarea de entitate a fost actualizată"
             },
             "create-asset-profile": {
                 "run": "Se creează profilul de activ",
+                "mid": "se creează profilul de activ",
                 "done": "Profilul de activ a fost creat"
             },
             "update-asset-profile": {
                 "run": "Se actualizează profilul de activ",
+                "mid": "se actualizează profilul de activ",
                 "done": "Profilul de activ a fost actualizat"
             },
             "create-secret": {
                 "run": "Se creează secretul",
+                "mid": "se creează secretul",
                 "done": "Secretul a fost creat"
             },
             "update-secret": {
                 "run": "Se actualizează secretul",
+                "mid": "se actualizează secretul",
                 "done": "Secretul a fost actualizat"
             },
             "create-ai-model": {
                 "run": "Se testează și se adaugă modelul IA",
+                "mid": "se testează și se adaugă modelul IA",
                 "done": "Modelul IA a fost adăugat"
             },
             "update-ai-model": {
                 "run": "Se actualizează modelul IA",
+                "mid": "se actualizează modelul IA",
                 "done": "Modelul IA a fost actualizat"
             },
             "create-resource": {
                 "run": "Se adaugă resursa",
+                "mid": "se adaugă resursa",
                 "done": "Resursa a fost adăugată"
             },
             "update-resource": {
                 "run": "Se actualizează resursa",
+                "mid": "se actualizează resursa",
                 "done": "Resursa a fost actualizată"
             },
             "read-platform-settings": {
                 "run": "Se citesc setările platformei",
+                "mid": "se citesc setările platformei",
                 "done": "Setările platformei au fost citite"
             },
             "save-platform-settings": {
                 "run": "Se salvează setările platformei",
+                "mid": "se salvează setările platformei",
                 "done": "Setările platformei au fost salvate"
             },
             "delete-image": {
                 "run": "Se șterge imaginea",
+                "mid": "se șterge imaginea",
                 "done": "Imaginea a fost ștearsă"
             },
             "delete-entity-view": {
                 "run": "Se șterge vizualizarea de entitate",
+                "mid": "se șterge vizualizarea de entitate",
                 "done": "Vizualizarea de entitate a fost ștearsă"
             },
             "delete-asset-profile": {
                 "run": "Se șterge profilul de activ",
+                "mid": "se șterge profilul de activ",
                 "done": "Profilul de activ a fost șters"
             },
             "save-credentials": {
                 "run": "Se modifică acreditările dispozitivului",
+                "mid": "se modifică acreditările dispozitivului",
                 "done": "Acreditările dispozitivului au fost modificate"
             },
             "test-converter": {
                 "run": "Se testează convertorul",
+                "mid": "se testează convertorul",
                 "done": "Convertorul a fost testat"
             },
             "read-converter-library": {
                 "run": "Se citește biblioteca de convertoare",
+                "mid": "se citește biblioteca de convertoare",
                 "done": "Biblioteca de convertoare a fost citită"
             },
             "create-device-profile": {
                 "run": "Se creează profilul de dispozitiv",
+                "mid": "se creează profilul de dispozitiv",
                 "done": "Profilul de dispozitiv a fost creat"
             },
             "update-device-profile": {
                 "run": "Se actualizează profilul de dispozitiv",
+                "mid": "se actualizează profilul de dispozitiv",
                 "done": "Profilul de dispozitiv a fost actualizat"
             },
             "create-converter": {
                 "run": "Se creează convertorul",
+                "mid": "se creează convertorul",
                 "done": "Convertorul a fost creat"
             },
             "update-converter": {
                 "run": "Se actualizează convertorul",
+                "mid": "se actualizează convertorul",
                 "done": "Convertorul a fost actualizat"
             },
             "create-integration": {
                 "run": "Se creează integrarea",
+                "mid": "se creează integrarea",
                 "done": "Integrarea a fost creată"
             },
             "update-integration": {
                 "run": "Se actualizează integrarea",
+                "mid": "se actualizează integrarea",
                 "done": "Integrarea a fost actualizată"
             },
             "delete-device-profile": {
                 "run": "Se șterge profilul de dispozitiv",
+                "mid": "se șterge profilul de dispozitiv",
                 "done": "Profilul de dispozitiv a fost șters"
             },
             "delete-integration": {
                 "run": "Se șterge integrarea",
+                "mid": "se șterge integrarea",
                 "done": "Integrarea a fost ștearsă"
             },
             "delete-converter": {
                 "run": "Se șterge convertorul",
+                "mid": "se șterge convertorul",
                 "done": "Convertorul a fost șters"
             },
             "check-connection": {
                 "run": "Se verifică conexiunea",
+                "mid": "se verifică conexiunea",
                 "done": "Conexiunea a fost verificată"
             },
             "wait-for-data": {
                 "run": "Se așteaptă datele",
+                "mid": "se așteaptă datele",
                 "done": "S-a încheiat așteptarea datelor"
             },
             "delete-secret": {
                 "run": "Se șterge secretul",
+                "mid": "se șterge secretul",
                 "done": "Secretul a fost șters"
             },
             "delete-ai-model": {
                 "run": "Se șterge modelul IA",
+                "mid": "se șterge modelul IA",
                 "done": "Modelul IA a fost șters"
             },
             "delete-resource": {
                 "run": "Se șterge resursa",
+                "mid": "se șterge resursa",
                 "done": "Resursa a fost ștearsă"
             },
             "research-device": {
                 "run": "Se caută informații despre dispozitiv",
+                "mid": "se caută informații despre dispozitiv",
                 "done": "S-au căutat informații despre dispozitiv"
             },
             "search-web": {
                 "run": "Se caută pe web",
+                "mid": "se caută pe web",
                 "done": "S-a căutat pe web"
             },
             "read-page": {
                 "run": "Se citește pagina",
+                "mid": "se citește pagina",
                 "done": "Pagina a fost citită"
             },
             "read-site": {
                 "run": "Se citește {{site}}",
+                "mid": "se citește {{site}}",
                 "done": "S-a citit {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Se șterge câmpul calculat",
+                "mid": "se șterge câmpul calculat",
                 "done": "Câmpul calculat a fost șters"
             },
             "delete-alarm-rule": {
                 "run": "Se șterge regula de alarmă",
+                "mid": "se șterge regula de alarmă",
                 "done": "Regula de alarmă a fost ștearsă"
             },
             "delete-notification-rule": {
                 "run": "Se șterge regula de notificare",
+                "mid": "se șterge regula de notificare",
                 "done": "Regula de notificare a fost ștearsă"
             },
             "delete-notification-target": {
                 "run": "Se șterg destinatarii notificării",
+                "mid": "se șterg destinatarii notificării",
                 "done": "Destinatarii notificării au fost șterși"
             },
             "delete-notification-template": {
                 "run": "Se șterge șablonul de notificare",
+                "mid": "se șterge șablonul de notificare",
                 "done": "Șablonul de notificare a fost șters"
             },
             "delete-dashboard": {
                 "run": "Se șterge tabloul de bord",
+                "mid": "se șterge tabloul de bord",
                 "done": "Tabloul de bord a fost șters"
             },
             "delete-widget": {
                 "run": "Se șterge widgetul",
+                "mid": "se șterge widgetul",
                 "done": "Widgetul a fost șters"
             },
             "delete-dashboard-state": {
                 "run": "Se șterge starea tabloului de bord",
+                "mid": "se șterge starea tabloului de bord",
                 "done": "Starea tabloului de bord a fost ștearsă"
             },
             "delete-entity-alias": {
                 "run": "Se șterge pseudonimul de entitate",
+                "mid": "se șterge pseudonimul de entitate",
                 "done": "Pseudonimul de entitate a fost șters"
             },
             "delete-dashboard-filter": {
                 "run": "Se șterge filtrul tabloului de bord",
+                "mid": "se șterge filtrul tabloului de bord",
                 "done": "Filtrul tabloului de bord a fost șters"
             },
             "delete-device": {
                 "run": "Se șterge dispozitivul",
+                "mid": "se șterge dispozitivul",
                 "done": "Dispozitivul a fost șters"
             },
             "create-customer": {
                 "run": "Se creează clientul",
+                "mid": "se creează clientul",
                 "done": "Clientul a fost creat"
             },
             "update-customer": {
                 "run": "Se actualizează clientul",
+                "mid": "se actualizează clientul",
                 "done": "Clientul a fost actualizat"
             },
             "create-user": {
                 "run": "Se creează utilizatorul",
+                "mid": "se creează utilizatorul",
                 "done": "Utilizatorul a fost creat"
             },
             "update-user": {
                 "run": "Se actualizează utilizatorul",
+                "mid": "se actualizează utilizatorul",
                 "done": "Utilizatorul a fost actualizat"
             },
             "create-entity-group": {
                 "run": "Se creează grupul",
+                "mid": "se creează grupul",
                 "done": "Grupul a fost creat"
             },
             "update-entity-group": {
                 "run": "Se redenumește grupul",
+                "mid": "se redenumește grupul",
                 "done": "Grupul a fost redenumit"
             },
             "create-role": {
                 "run": "Se creează rolul",
+                "mid": "se creează rolul",
                 "done": "Rolul a fost creat"
             },
             "update-role": {
                 "run": "Se actualizează rolul",
+                "mid": "se actualizează rolul",
                 "done": "Rolul a fost actualizat"
             },
             "update-group-members": {
                 "run": "Se modifică membrii grupului",
+                "mid": "se modifică membrii grupului",
                 "done": "Membrii grupului au fost modificați"
             },
             "change-owner": {
                 "run": "Se schimbă proprietarul",
+                "mid": "se schimbă proprietarul",
                 "done": "Proprietarul a fost schimbat"
             },
             "share-group": {
                 "run": "Se partajează grupul",
+                "mid": "se partajează grupul",
                 "done": "Grupul a fost partajat"
             },
             "grant-role": {
                 "run": "Se acordă rolul",
+                "mid": "se acordă rolul",
                 "done": "Rolul a fost acordat"
             },
             "read-access": {
                 "run": "Se citește cine ce poate face",
+                "mid": "se citește cine ce poate face",
                 "done": "S-a citit cine ce poate face"
             },
             "check-dashboard-access": {
                 "run": "Se verifică ce poate vedea clientul",
+                "mid": "se verifică ce poate vedea clientul",
                 "done": "S-a verificat ce poate vedea clientul"
             },
             "delete-customer": {
                 "run": "Se șterge clientul",
+                "mid": "se șterge clientul",
                 "done": "Clientul a fost șters"
             },
             "delete-user": {
                 "run": "Se șterge utilizatorul",
+                "mid": "se șterge utilizatorul",
                 "done": "Utilizatorul a fost șters"
             },
             "delete-entity-group": {
                 "run": "Se șterge grupul",
+                "mid": "se șterge grupul",
                 "done": "Grupul a fost șters"
             },
             "delete-role": {
                 "run": "Se șterge rolul",
+                "mid": "se șterge rolul",
                 "done": "Rolul a fost șters"
             },
             "delete-grant": {
                 "run": "Se retrage rolul",
+                "mid": "se retrage rolul",
                 "done": "Rolul a fost retras"
             },
             "send-notification": {
                 "run": "Se trimite notificarea",
+                "mid": "se trimite notificarea",
                 "done": "Notificarea a fost trimisă"
             },
             "read-notifications": {
                 "run": "Se citesc notificările",
+                "mid": "se citesc notificările",
                 "done": "Notificările au fost citite"
             },
             "mark-notifications-read": {
                 "run": "Se marchează notificările ca citite",
+                "mid": "se marchează notificările ca citite",
                 "done": "Notificările au fost marcate ca citite"
             },
             "save-notification-settings": {
                 "run": "Se modifică livrarea notificărilor",
+                "mid": "se modifică livrarea notificărilor",
                 "done": "Livrarea notificărilor a fost modificată"
             },
             "save-notification-preferences": {
                 "run": "Se modifică preferințele de notificare",
+                "mid": "se modifică preferințele de notificare",
                 "done": "Preferințele de notificare au fost modificate"
             },
             "delete-sent-notification": {
                 "run": "Se șterge notificarea trimisă",
+                "mid": "se șterge notificarea trimisă",
                 "done": "Notificarea trimisă a fost ștearsă"
             },
             "delete-inbox-notification": {
                 "run": "Se șterge notificarea",
+                "mid": "se șterge notificarea",
                 "done": "Notificarea a fost ștearsă"
             },
             "delete-other": {
                 "run": "Se șterge",
+                "mid": "se șterge",
                 "done": "S-a șters"
             },
             "other": {
                 "run": "Se lucrează la un pas",
+                "mid": "se lucrează la un pas",
                 "done": "Un pas a fost finalizat"
             },
             "create-solution": {
                 "run": "Se creează soluția",
+                "mid": "se creează soluția",
                 "done": "Soluția a fost creată"
             },
             "install-solution": {
                 "run": "Se instalează soluția",
+                "mid": "se instalează soluția",
                 "done": "Soluția a fost instalată"
             },
             "failed": "A eșuat în timpul acțiunii: {{words}}",
@@ -2510,6 +2784,7 @@
         "create-solution-hint": "Dispozitive, tablouri de bord și alarme, configurate ca un întreg",
         "create-solution-start": "Începe",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Conectează agenții de programare",
@@ -3240,7 +3515,13 @@
             "taking-longer": "durează mai mult decât de obicei",
             "more": "{{words}} și încă {{count}}",
             "still": "Încă {{words}}",
-            "stopped": "S-a oprit în timpul acțiunii: {{words}}"
+            "stopped": "S-a oprit în timpul acțiunii: {{words}}",
+            "mid": {
+                "reading-request": "se citește solicitarea",
+                "going-through-results": "se parcurg rezultatele",
+                "applying-change": "se aplică modificarea",
+                "reading-what-to-change": "se citește ce trebuie modificat"
+            }
         },
         "file-kind": {
             "image": "Imagine",
@@ -3260,6 +3541,26 @@
         "chats-found": "{ count, plural, one {# conversație} few {# conversații} other {# de conversații} }",
         "no-chat-matches": "Nicio conversație nu corespunde cu „{{query}}”.",
         "chats-show-here": "Conversațiile dumneavoastră apar aici.",
+        "chats-failed": "Conversațiile nu s-au încărcat.",
+        "action-failed": {
+            "rename-chat": "Conversația nu a fost redenumită.",
+            "pin-chat": "Fixarea conversației nu a fost modificată.",
+            "delete-chat": "Conversația nu a fost ștearsă.",
+            "run-again": "Conversația nu a rulat din nou.",
+            "rename-solution": "Soluția nu a fost redenumită.",
+            "pin-solution": "Fixarea soluției nu a fost modificată.",
+            "delete-solution": "Soluția nu a fost ștearsă.",
+            "uninstall-solution": "Soluția nu a fost dezinstalată."
+        },
+        "no-chats-title": "Încă nu există conversații",
+        "no-chats-text": "Conversațiile pe care le începeți apar aici.",
+        "tour-rows": {
+            "cold-room": "Senzorii camerei frigorifice",
+            "meter-jump": "De ce a crescut brusc contorul la 02:00?",
+            "store-freezers": "Congelatoarele din magazinul 12",
+            "modbus": "Controlere de congelatoare pe Modbus",
+            "door-open": "Alarmă când o ușă rămâne deschisă"
+        },
         "chat-actions": "Acțiuni pentru conversație",
         "chat-title": "Titlul conversației",
         "prompt-placeholder": "Întrebați despre dispozitivele, tablourile de bord și alarmele dumneavoastră sau conectați ceva nou…",
@@ -3270,8 +3571,10 @@
         "new-solution": "Soluție nouă",
         "edit-design": "Editează arhitectura",
         "resize-panel": "Redimensionează panoul Asistentului IA",
-        "resize-panel-hint": "Trageți pentru a redimensiona; faceți dublu clic pentru a reseta",
+        "resize-panel-hint": "Trageți pentru a redimensiona; faceți dublu clic pentru a comuta între panou și ecranul divizat",
+        "release-to-close": "Eliberați pentru a închide",
         "open-full-screen": "Deschide pe tot ecranul",
+        "exit-full-screen": "Ieșire din ecran complet",
         "recent-chats": "Conversații recente",
         "on-this-page": "Pe această pagină",
         "all-chats": "Toate conversațiile",
@@ -3285,6 +3588,7 @@
             "lead-page": "Conversația se deschide lângă pagină și vede ce conține aceasta.",
             "lead-page-example": "Conversația se deschide lângă pagină și vede ce conține aceasta. Încercați „{{example}}”.",
             "keys": "Apăsați <kbd>/</kbd> pe orice pagină pentru a deschide conversația.",
+            "key-to-ask": "{{key}} pentru a întreba",
             "got-it": "Am înțeles",
             "open-chat": "Deschide conversația"
         },
@@ -6647,6 +6951,12 @@
         "ai-assistant-example-monitor-device-message": "Dispozitivul este ... Vreau să configurez acest tablou de bord ca o vizualizare cu o singură stare a acestui dispozitiv, afișând cea mai recentă telemetrie a sa sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
         "ai-assistant-example-monitor-fleet-label": "Monitorizează o flotă de dispozitive",
         "ai-assistant-example-monitor-fleet-message": "Tipul de dispozitiv este ... Vreau să configurez acest tablou de bord cu două stări pentru acest tip. Starea de prezentare generală ar trebui să listeze toate dispozitivele de acest tip într-un tabel de entități, cu un tabel al alarmelor active ale acelor dispozitive dedesubt. Selectarea unui dispozitiv deschide o stare de detalii care afișează cea mai recentă telemetrie a acelui dispozitiv sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
+        "ai-assistant-example-explain-label": "Ce arată acest tablou de bord?",
+        "ai-assistant-example-explain-message": "Ce arată acest tablou de bord? Prezintă-mi stările și widgeturile sale și datele din spatele lor.",
+        "ai-assistant-example-change-widget-label": "Modifică un widget",
+        "ai-assistant-example-change-widget-message": "Ajută-mă să modific unul dintre widgeturile din acest tablou de bord.",
+        "ai-assistant-example-share-label": "Partajează cu un client",
+        "ai-assistant-example-share-message": "Partajează acest tablou de bord cu unul dintre clienții mei.",
         "dashboard-logo-settings": "Setări logo tablou de bord",
         "display-dashboard-logo": "Afișează logoul în modul ecran complet al tabloului de bord",
         "dashboard-logo-image": "Imagine logo tablou de bord",
@@ -9852,6 +10162,9 @@
             "tenants": "{ count, plural, one {# chiriaș} few {# chiriași} other {# de chiriași} }",
             "configured": "Configurat",
             "skipped": "Omis",
+            "not-in-license-license": "Nu este inclus în licența dumneavoastră",
+            "not-in-license-development": "Indisponibil în modul de dezvoltare",
+            "not-in-license-grant": "Cu Professional Pack",
             "skip": "Omite",
             "undo-skip": "Anulează omiterea",
             "finished": "Toți pașii sunt finalizați. Cardul Instanță ocupă acest loc.",
@@ -9874,6 +10187,9 @@
             "wl": {
                 "title": "Personalizare marcă",
                 "text": "Personalizați logo-ul și schema de culori ale companiei sau ale produsului dumneavoastră fără programare și fără repornirea serviciului.",
+                "not-in-license-license": "Licența dumneavoastră nu include Personalizare marcă. Toate planurile plătite o includ.",
+                "not-in-license-development": "Personalizare marcă nu este disponibilă în modul de dezvoltare. O licență de producție o include.",
+                "not-in-license-grant": "Professional Pack adaugă Personalizare marcă la Community Grant.",
                 "action": "Deschide Personalizare marcă"
             },
             "2fa": {
@@ -9974,11 +10290,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Primii pași cu IA",
             "start-device": "Conectează un dispozitiv",
-            "start-device-tip": "Asistentul IA vă ghidează pas cu pas la conectarea dispozitivului",
             "start-solution": "Creează o soluție",
-            "start-solution-tip": "Soluție nouă din Asistentul IA: descrieți-o sau porniți de la un exemplu",
             "start-cli": "Folosește CLI",
-            "start-cli-tip": "Deschide ghidul ThingsBoard CLI pentru agentul dumneavoastră de programare",
+            "start-cli-tip": "Pentru agentul dumneavoastră de programare",
             "offer-title": "Întrebați din pagina Acasă",
             "offer-text": "Puneți o întrebare sau cereți-i să conecteze un dispozitiv, să creeze un tablou de bord ori să adauge o regulă de alarmă.",
             "offer-action": "Întreabă",
@@ -14720,7 +15034,8 @@
             "show-around": "Fă-mi un tur",
             "card-1": {
                 "title": "Începeți de aici",
-                "lead": "Noua pagină Acasă se deschide cu ceea ce necesită o decizie: alarme critice, dispozitive care nu mai transmit date, conversații care vă așteaptă. Puteți întreba despre oricare dintre ele din aceeași pagină."
+                "lead": "Noua pagină Acasă se deschide cu ceea ce necesită o decizie: alarme critice, dispozitive care nu mai transmit date, conversații care vă așteaptă. Puteți întreba despre oricare dintre ele din aceeași pagină.",
+                "lead-new": "Pagina Acasă se deschide cu ceea ce necesită o decizie: alarme critice, dispozitive care nu mai transmit date, conversații care vă așteaptă. Puteți întreba despre oricare dintre ele din aceeași pagină."
             },
             "card-2": {
                 "title": "Întrebați pe orice pagină",
@@ -16188,11 +16503,23 @@
     },
     "solution-creator": {
         "opening": "Se deschide soluția…",
+        "open-failed": "Această soluție nu s-a încărcat.",
         "stopped": "Ați oprit acest pas. Nu s-a modificat nimic.",
         "stopped-build": "Ați oprit construirea soluției. Nu s-a instalat nimic.",
         "stopped-install": "Ați oprit instalarea. S-a revenit la starea anterioară: nu a rămas nimic din soluție.",
         "change-design": "Modifică arhitectura",
+        "issues-count": {
+            "errors": "{ errors, plural, one {# eroare} few {# erori} other {# de erori} }",
+            "warnings": "{ warnings, plural, one {# avertisment} few {# avertismente} other {# de avertismente} }",
+            "errors-warnings": "{ errors, plural, one {# eroare} few {# erori} other {# de erori} }, { warnings, plural, one {# avertisment} few {# avertismente} other {# de avertismente} }"
+        },
         "pane": {
+            "dismiss": "Închide",
+            "json-wait": "JSON după finalizarea acestui pas",
+            "json-view": "Vizualizează ca JSON",
+            "json-back": "Înapoi la vizualizare",
+            "tray-installed": "Instalat",
+            "unnamed-profile": "Profil {{type}} {{number}}",
             "alarms": "Alarme",
             "attribute": "atribut",
             "calculated-fields": "Câmpuri calculate",
@@ -16234,7 +16561,6 @@
             "op-update": "Actualizează",
             "op-delete": "Șterge",
             "open": "Deschide",
-            "opens-section": "Deschide {{section}} în ThingsBoard",
             "operations": "Operațiuni",
             "profiles": "Profiluri",
             "relations": "{ count, plural, one {# relație} few {# relații} other {# de relații} }",
@@ -16281,11 +16607,11 @@
         "limits": "Nimic nu este creat în chiriașul dumneavoastră până când nu aprobați arhitectura și nu o instalați.",
         "what-is-solution": "Ce este o soluție?",
         "about-title": "Soluții ThingsBoard",
-        "about-design-title": "O descriere devine o arhitectură",
+        "about-design-title": "Proiectată din cuvintele dumneavoastră",
         "about-design": "IA schițează arhitectura: profiluri de dispozitiv și de activ, relații, roluri, câmpuri calculate și reguli de alarmă.",
         "about-approve-title": "Aprobați fiecare pas",
         "about-approve": "Modificați orice în conversație, regenerați, apoi continuați. Nu se creează nimic până nu confirmați.",
-        "about-dashboards-title": "Tablourile de bord sunt incluse",
+        "about-dashboards-title": "Un tablou de bord pentru fiecare rol",
         "about-dashboards": "Fiecare rol primește propriul tablou de bord; dispozitivele simulate le furnizează date până la conectarea dispozitivelor dumneavoastră.",
         "about-installed-title": "Instalată în chiriașul dumneavoastră",
         "about-installed": "Entități reale, care rămân ale dumneavoastră: editați arhitectura sau dezinstalați soluția din conversația acesteia.",
@@ -16337,8 +16663,9 @@
         "uninstall-solution-dialog-title": "Sigur doriți să dezinstalați ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Toate entitățile și tablourile de bord asociate vor fi șterse din contul dumneavoastră",
         "uninstall-solution-dialog-confirm": "Da, dezinstalează",
-        "delete-solution-title": "Sigur doriți să ștergeți ‘{{ name }}’?",
-        "delete-solution-text": "Toate datele dumneavoastră vor fi pierdute",
+        "delete-solution-title": "Ștergeți „{{ name }}”?",
+        "delete-solution-text": "Se șterge doar conversația.",
+        "delete-installed-solution-text": "Se șterge doar conversația. Profilurile, dispozitivele, tablourile de bord, regulile, rolurile și utilizatorii instalați de soluție rămân în chiriaș; Dezinstalează îi elimină.",
         "delete-solution-confirm": "Da, șterge",
         "copy-solution": "Copiază soluția",
         "solution-id": "ID soluție",

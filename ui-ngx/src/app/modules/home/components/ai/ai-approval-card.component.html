@@ -68,7 +68,7 @@
       }
       <div class="k-actions">
         <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
-          <mat-icon>{{ isDestructive ? 'delete' : 'check' }}</mat-icon>
+          <mat-icon>{{ approveIcon }}</mat-icon>
           {{ approveLabel | translate }}
         </button>
         <button mat-button type="button" [disabled]="state === 'waiting' && busy" (click)="deny()">
@@ -78,7 +78,7 @@
       </div>
       @if (denying) {
         <div class="k-deny">
-          <input #denyInput class="k-deny-in" type="text" maxlength="2000" spellcheck="false"
+          <input #denyInput class="k-deny-in" type="text" [attr.maxlength]="maxReasonLength()" spellcheck="false"
                  [placeholder]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-label]="'ai-assistant.what-should-be-different' | translate"
                  (keydown.enter)="$event.preventDefault(); sendDeny(denyInput.value)"

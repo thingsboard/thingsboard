@@ -82,7 +82,8 @@
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
   }
 }
 

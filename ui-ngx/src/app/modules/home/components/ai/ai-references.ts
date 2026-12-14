@@ -188,7 +188,6 @@ function lastText(root: Node): Text | null {
   return null;
 }
 
-const SEVERITY_SKIP = 'code, pre, a, table, .k-sev, .tb-chiplink, .tb-rec, tb-ai-record, tb-ai-records';
 const MARK_SKIP = 'code, pre, a, .k-sev, .tb-chiplink';
 
 function aiHasSeverityMarks(text: string | undefined): boolean {
@@ -234,7 +233,7 @@ function replaceMatches(node: Text, pattern: RegExp, chip: (match: RegExpExecArr
   node.replaceWith(fragment);
 }
 
-export function decorateSeverities(root: HTMLElement, severities: string[] | undefined, label: (severity: string) => string): void {
+export function decorateSeverities(root: HTMLElement, label: (severity: string) => string): void {
   if (aiHasSeverityMarks(root.textContent ?? '')) {
     const lone = new RegExp('^\\s*' + SEVERITY_MARK.source + '\\s*$');
     root.querySelectorAll('code').forEach(code => {
@@ -245,21 +244,7 @@ export function decorateSeverities(root: HTMLElement, severities: string[] | und
     });
     textNodes(root, MARK_SKIP).forEach(node => replaceMatches(node, SEVERITY_MARK, match => severityChip(match[1], label)));
     decorateAlarmTables(root);
-    return;
   }
-  if (!severities?.length) {
-    return;
-  }
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${severities.map(severity => severity.toLowerCase()).join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
-  const chipped = new Set<string>();
-  textNodes(root, SEVERITY_SKIP).forEach(node => replaceMatches(node, pattern, match => {
-    const severity = match[1].toUpperCase();
-    if (chipped.has(severity)) {
-      return null;
-    }
-    chipped.add(severity);
-    return severityChip(severity, label);
-  }));
 }
 
 function decorateAlarmTables(root: HTMLElement): void {

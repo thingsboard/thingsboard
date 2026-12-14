@@ -439,10 +439,12 @@ function handOverPasteOf(value: any): AiHandOver['paste'] {
   return label && intro ? {label, intro, icon: iconOf(value.icon, 'terminal')} : undefined;
 }
 
+const MAX_HAND_OVER_STEPS = 10;
+
 function handOverStepsOf(list: unknown): AiHandOverStep[] {
   return (Array.isArray(list) ? list : [])
     .filter(step => text(step?.title))
-    .slice(0, 6)
+    .slice(0, MAX_HAND_OVER_STEPS)
     .map(step => ({
       title: text(step.title),
       detail: text(step.detail),
@@ -763,6 +765,16 @@ export function aiActionText(translate: TranslateService, words: AiActionWords, 
     params[key] = isAiWordList(value) ? aiJoinWords(translate, value) : value;
   }
   return translate.instant(words.key + '.' + phase, params);
+}
+
+export function aiActionMidText(translate: TranslateService, words: AiActionWords): string | null {
+  const params: Record<string, string> = {};
+  for (const [key, value] of Object.entries(words.params ?? {})) {
+    params[key] = isAiWordList(value) ? aiJoinWords(translate, value) : value;
+  }
+  const key = words.key + '.mid';
+  const mid = translate.instant(key, params);
+  return mid && mid !== key ? mid : null;
 }
 
 export function widgetParts(values: Record<string, any>): string[] {

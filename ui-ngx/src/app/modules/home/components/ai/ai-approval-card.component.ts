@@ -15,12 +15,16 @@ import {
   ViewChild
 } from '@angular/core';
 import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { AiResourceService } from '@core/http/ai-resource.service';
 import { ClipboardService } from 'ngx-clipboard';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
 import { ConverterType, converterTypeTranslationMap } from '@shared/models/converter.models';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 import {
+  aiMaxReasonLength,
   AiApprovalReview,
   AiReviewField,
   ApprovalResult,
@@ -259,6 +263,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private readonly loader = inject(AiRecordLoaderService);
 
+  readonly maxReasonLength = toSignal(inject(AiResourceService).getConfig().pipe(map(aiMaxReasonLength)), {initialValue: aiMaxReasonLength(null)});
+
   listing: AiRecordView | null = null;
 
   private listingId: string | null = null;
@@ -358,6 +364,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     return aiApproveLabel(this.data);
   }
 
+  get approveIcon(): string {
+    if (this.isDestructive) {
+      return 'delete';
+    }
+    return this.approveLabel.endsWith('.install') ? 'download' : 'check';
+  }
 
   get recordName(): string {
     const name = this.review?.name;

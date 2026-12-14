@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use './home-shimmer' as shimmer;
+
 :host {
   display: block;
   min-width: 0;
@@ -66,8 +68,7 @@
 }
 
 .tb-iot-hub-skeleton {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.09) 50%, rgba(0, 0, 0, 0.05) 100%) 0 0 / 200% 100%;
-  animation: tb-iot-hub-shimmer 1.4s ease-in-out infinite;
+  @include shimmer.placeholder;
 }
 
 .tb-iot-hub-skeleton-line {
@@ -84,21 +85,6 @@
     width: 38%;
     height: 10px;
     margin: 3px 0;
-  }
-}
-
-@keyframes tb-iot-hub-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tb-iot-hub-skeleton {
-    animation: none;
   }
 }
 

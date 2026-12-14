@@ -706,6 +706,8 @@
       "done": "完成",
       "skip": "跳过",
       "you-said": "您的回复",
+      "you-skipped": "您已跳过",
+      "the-defaults": "默认值",
       "none": "无",
       "no-answer": "未回答",
       "your-answer": "您的回答",
@@ -730,6 +732,13 @@
     "follow-up-prompt-placeholder": "补充内容，或询问发生了什么…",
     "split-view": "分栏视图",
     "loading-chat": "正在打开对话…",
+    "history-failed": "此对话未能加载。",
+    "not-sent": {
+      "message": "您的消息未发送。",
+      "answer": "您的回答未发送。",
+      "again": "运行未能重新开始。",
+      "stop": "运行未停止。请再次点击“停止”。"
+    },
     "ai-assistant-cue": "AI 助手 · {{ cue }}",
     "keys": {
       "title": "键盘快捷键",
@@ -747,14 +756,13 @@
     "yesterday": "昨天",
     "last-7-days": "最近 7 天",
     "older": "更早",
-    "delete-chat-title": "确定要删除 '{{name}}' 吗？",
-    "delete-chat-text": "所有对话消息将丢失",
+    "delete-chat-title": "删除“{{name}}”？",
+    "delete-chat-text": "仅删除对话记录。对话创建的设备、仪表板和规则仍保留在租户中。",
     "delete-chat-confirm": "是，删除",
     "approve": "批准",
     "deny": "拒绝",
     "approved": "完成",
     "error": "失败",
-    "thinking": "思考中...",
     "stopped-after": "您已停止此回复。上述步骤已完成，之后的步骤均未运行。",
     "stopped-before": "您在执行任何步骤前停止了此回复。未执行任何操作。",
     "notice": {
@@ -763,10 +771,22 @@
       "connected-again": "已重新连接。运行将从中断处继续。",
       "reconnect-failed": "无法重新连接。请重新发送消息以重试。",
       "rate-limited": "请求暂时过多。请在 1 分钟后重新发送消息。",
-      "credits-used-up": "AI 额度已用完。限额重置后将恢复发送。"
+      "credits-used-up": "AI 额度已用完。限额重置后将恢复发送。",
+      "send-unavailable": "AI 服务不可用。请重新发送消息。",
+      "send-timed-out": "AI 服务未及时响应。请重新发送消息。",
+      "answer-connection": "与 AI 服务的连接已断开。请重新回答该卡片。",
+      "answer-unavailable": "AI 服务不可用。请重新回答该卡片。",
+      "answer-timed-out": "AI 服务未及时响应。请重新回答该卡片。",
+      "again-connection": "与 AI 服务的连接已断开。请稍后重试。",
+      "again-unavailable": "AI 服务不可用。请稍后重试。",
+      "again-timed-out": "AI 服务未及时响应。请稍后重试。",
+      "stop-failed": "运行未停止。请再次点击“停止”。",
+      "card-answered": "此卡片已回答。"
     },
     "ask-the-assistant": "询问 AI 助手",
     "send": "发送",
+    "message-length": "消息最多可包含 {{max}} 个字符。",
+    "message-too-long": "此消息超过 {{max}} 个字符。请缩短后再发送。",
     "new-line": "换行",
     "focus-composer": "聚焦输入框",
     "shortcuts": "快捷键",
@@ -777,7 +797,7 @@
     "attachment-failed": "上传失败",
     "attachment-load-failed": "无法加载该文件",
     "attachment-uploading": "上传中 · {{progress}} %",
-    "attachment-unsupported": "不支持的格式：仅支持 PDF、电子表格、图片或文本",
+    "attachment-unsupported": "不支持：仅支持 PDF、Office 文件、图片或文本",
     "attachment-larger-than": "超过 {{size}}",
     "attachment-svg-failed": "该 SVG 无法转换为图片",
     "attachment-over-limit": "文件数量超过 {{count}} 个",
@@ -1158,6 +1178,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}}，位于 {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, =1 {1 个部件} other {# 个部件} }",
+      "state-row-layout": "{{name}} · { count, plural, =1 {1 个部件} other {# 个部件} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}}，位于 {{col}}, {{row}}",
       "set-html-page": "已将 {{entity}} 的状态“{{state}}”写为 HTML 页面",
       "read-html-page": "已读取 {{entity}} 的状态“{{state}}”的 HTML 页面",
@@ -1327,306 +1349,382 @@
     "action": {
       "search-devices": {
         "run": "正在查找设备",
+        "mid": "在查找设备",
         "done": "已查找设备"
       },
       "search-assets": {
         "run": "正在查找资产",
+        "mid": "在查找资产",
         "done": "已查找资产"
       },
       "search-dashboards": {
         "run": "正在查找仪表板",
+        "mid": "在查找仪表板",
         "done": "已查找仪表板"
       },
       "search-customers": {
         "run": "正在查找客户",
+        "mid": "在查找客户",
         "done": "已查找客户"
       },
       "search-users": {
         "run": "正在查找用户",
+        "mid": "在查找用户",
         "done": "已查找用户"
       },
       "search-entity-views": {
         "run": "正在查找实体视图",
+        "mid": "在查找实体视图",
         "done": "已查找实体视图"
       },
       "search-edges": {
         "run": "正在查找 Edge 实例",
+        "mid": "在查找 Edge 实例",
         "done": "已查找 Edge 实例"
       },
       "search-tenants": {
         "run": "正在查找租户",
+        "mid": "在查找租户",
         "done": "已查找租户"
       },
       "search-device-profiles": {
         "run": "正在查找设备配置",
+        "mid": "在查找设备配置",
         "done": "已查找设备配置"
       },
       "search-asset-profiles": {
         "run": "正在查找资产配置",
+        "mid": "在查找资产配置",
         "done": "已查找资产配置"
       },
       "search-groups": {
         "run": "正在查找分组",
+        "mid": "在查找分组",
         "done": "已查找分组"
       },
       "search-gateways": {
         "run": "正在查找 Gateway",
+        "mid": "在查找 Gateway",
         "done": "已查找 Gateway"
       },
       "search-alarms": {
         "run": "正在搜索告警",
+        "mid": "在搜索告警",
         "done": "已搜索告警"
       },
       "search-alarm-rules": {
         "run": "正在查找告警规则",
+        "mid": "在查找告警规则",
         "done": "已查找告警规则"
       },
       "search-calculated-fields": {
         "run": "正在查找计算字段",
+        "mid": "在查找计算字段",
         "done": "已查找计算字段"
       },
       "search-notification-targets": {
         "run": "正在查找通知接收者",
+        "mid": "在查找通知接收者",
         "done": "已查找通知接收者"
       },
       "search-notification-templates": {
         "run": "正在查找通知模板",
+        "mid": "在查找通知模板",
         "done": "已查找通知模板"
       },
       "search-notification-rules": {
         "run": "正在查找通知规则",
+        "mid": "在查找通知规则",
         "done": "已查找通知规则"
       },
       "search-images": {
         "run": "正在查找图片",
+        "mid": "在查找图片",
         "done": "已查找图片"
       },
       "discover-attribute-keys": {
         "run": "正在查找属性键",
+        "mid": "在查找属性键",
         "done": "已找到属性键"
       },
       "read-connect-commands": {
         "run": "正在准备设备连接命令",
+        "mid": "在准备设备连接命令",
         "done": "已准备设备连接命令"
       },
       "read-billing": {
         "run": "正在读取套餐和账单",
+        "mid": "在读取套餐和账单",
         "done": "已读取套餐和账单"
       },
       "search-tenant": {
         "run": "正在搜索租户",
+        "mid": "在搜索租户",
         "done": "已搜索租户"
       },
       "read-entity": {
         "run": "正在读取记录",
+        "mid": "在读取记录",
         "done": "已读取记录"
       },
       "read-latest-values": {
         "run": "正在读取最新值",
+        "mid": "在读取最新值",
         "done": "已读取最新值"
       },
       "read-history": {
         "run": "正在读取历史数据",
+        "mid": "在读取历史数据",
         "done": "已读取历史数据"
       },
       "read-telemetry-keys": {
         "run": "正在读取遥测键",
+        "mid": "在读取遥测键",
         "done": "已读取遥测键"
       },
       "read-attributes": {
         "run": "正在读取属性",
+        "mid": "在读取属性",
         "done": "已读取属性"
       },
       "save-attributes": {
         "run": "正在更新属性",
+        "mid": "在更新属性",
         "done": "已更新属性"
       },
       "delete-attributes": {
         "run": "正在删除属性",
+        "mid": "在删除属性",
         "done": "已删除属性"
       },
       "read-relations": {
         "run": "正在追踪关联",
+        "mid": "在追踪关联",
         "done": "已追踪关联"
       },
       "read-credentials": {
         "run": "正在读取设备凭据",
+        "mid": "在读取设备凭据",
         "done": "已读取设备凭据"
       },
       "recalculate-history": {
         "run": "正在重新计算历史数据",
+        "mid": "在重新计算历史数据",
         "done": "已重新计算历史数据"
       },
       "create-dashboard": {
         "run": "正在创建仪表板",
+        "mid": "在创建仪表板",
         "done": "已创建仪表板"
       },
       "generate-device-dashboard": {
         "run": "正在设计仪表板",
+        "mid": "在设计仪表板",
         "done": "已创建仪表板"
       },
       "update-dashboard": {
         "run": "正在更新仪表板",
+        "mid": "在更新仪表板",
         "done": "已更新仪表板"
       },
       "add-dashboard-state": {
         "run": "正在添加仪表板状态",
+        "mid": "在添加仪表板状态",
         "done": "已添加仪表板状态"
       },
       "update-dashboard-state": {
         "run": "正在更新仪表板状态",
+        "mid": "在更新仪表板状态",
         "done": "已更新仪表板状态"
       },
       "add-entity-alias": {
         "run": "正在添加实体别名",
+        "mid": "在添加实体别名",
         "done": "已添加实体别名"
       },
       "update-entity-alias": {
         "run": "正在更新实体别名",
+        "mid": "在更新实体别名",
         "done": "已更新实体别名"
       },
       "read-entity-alias": {
         "run": "正在读取实体别名",
+        "mid": "在读取实体别名",
         "done": "已读取实体别名"
       },
       "add-dashboard-filter": {
         "run": "正在添加仪表板过滤器",
+        "mid": "在添加仪表板过滤器",
         "done": "已添加仪表板过滤器"
       },
       "update-dashboard-filter": {
         "run": "正在更新仪表板过滤器",
+        "mid": "在更新仪表板过滤器",
         "done": "已更新仪表板过滤器"
       },
       "read-dashboard-filter": {
         "run": "正在读取仪表板过滤器",
+        "mid": "在读取仪表板过滤器",
         "done": "已读取仪表板过滤器"
       },
       "read-dashboard": {
         "run": "正在读取仪表板",
+        "mid": "在读取仪表板",
         "done": "已读取仪表板"
       },
       "create-device": {
         "run": "正在创建设备",
+        "mid": "在创建设备",
         "done": "已创建设备"
       },
       "update-device": {
         "run": "正在更新设备",
+        "mid": "在更新设备",
         "done": "已更新设备"
       },
       "create-calculated-field": {
         "run": "正在创建计算字段",
+        "mid": "在创建计算字段",
         "done": "已创建计算字段"
       },
       "update-calculated-field": {
         "run": "正在更新计算字段",
+        "mid": "在更新计算字段",
         "done": "已更新计算字段"
       },
       "create-alarm-rule": {
         "run": "正在创建告警规则",
+        "mid": "在创建告警规则",
         "done": "已创建告警规则"
       },
       "update-alarm-rule": {
         "run": "正在更新告警规则",
+        "mid": "在更新告警规则",
         "done": "已更新告警规则"
       },
       "create-notification-target": {
         "run": "正在创建通知接收者",
+        "mid": "在创建通知接收者",
         "done": "已创建通知接收者"
       },
       "update-notification-target": {
         "run": "正在更新通知接收者",
+        "mid": "在更新通知接收者",
         "done": "已更新通知接收者"
       },
       "create-notification-template": {
         "run": "正在创建通知模板",
+        "mid": "在创建通知模板",
         "done": "已创建通知模板"
       },
       "update-notification-template": {
         "run": "正在更新通知模板",
+        "mid": "在更新通知模板",
         "done": "已更新通知模板"
       },
       "create-notification-rule": {
         "run": "正在创建通知规则",
+        "mid": "在创建通知规则",
         "done": "已创建通知规则"
       },
       "update-notification-rule": {
         "run": "正在更新通知规则",
+        "mid": "在更新通知规则",
         "done": "已更新通知规则"
       },
       "add-widget": {
         "run": "正在添加部件",
+        "mid": "在添加部件",
         "done": "已添加部件"
       },
       "add-widgets": {
         "run": "正在添加部件",
+        "mid": "在添加部件",
         "done": "已添加部件"
       },
       "add-scada-connectors": {
         "run": "正在绘制管道",
+        "mid": "在绘制管道",
         "done": "已绘制管道"
       },
       "update-widget": {
         "run": "正在更新部件",
+        "mid": "在更新部件",
         "done": "已更新部件"
       },
       "place-widgets": {
         "run": "正在放置部件",
+        "mid": "在放置部件",
         "done": "已放置部件"
       },
       "read-widget": {
         "run": "正在读取部件",
+        "mid": "在读取部件",
         "done": "已读取部件"
       },
       "lay-out-dashboard": {
         "run": "正在排布仪表板",
+        "mid": "在排布仪表板",
         "done": "已排布仪表板"
       },
       "read-dashboard-page": {
         "run": "正在读取仪表板页面",
+        "mid": "在读取仪表板页面",
         "done": "已读取仪表板页面"
       },
       "search-iot-hub": {
         "run": "正在搜索 IoT Hub",
+        "mid": "在搜索 IoT Hub",
         "done": "已搜索 IoT Hub"
       },
       "read-iot-hub-item": {
         "run": "正在读取 IoT Hub 项目",
+        "mid": "在读取 IoT Hub 项目",
         "done": "已读取 IoT Hub 项目"
       },
       "read-iot-hub-device": {
         "run": "正在读取设备的 IoT Hub 包",
+        "mid": "在读取设备的 IoT Hub 包",
         "done": "已读取设备的 IoT Hub 包"
       },
       "list-installed-iot-hub-items": {
         "run": "正在检查已从 IoT Hub 安装的内容",
+        "mid": "在检查已从 IoT Hub 安装的内容",
         "done": "已检查从 IoT Hub 安装的内容"
       },
       "install-iot-hub-item": {
         "run": "正在从 IoT Hub 安装",
+        "mid": "在从 IoT Hub 安装",
         "done": "已从 IoT Hub 安装"
       },
       "install-iot-hub-device": {
         "run": "正在从 IoT Hub 安装设备",
+        "mid": "在从 IoT Hub 安装设备",
         "done": "已从 IoT Hub 安装设备"
       },
       "read-connection-settings": {
         "run": "正在查询连接设置",
+        "mid": "在查询连接设置",
         "done": "已查询连接设置"
       },
       "read-api-usage": {
         "run": "正在检查 API 使用量",
+        "mid": "在检查 API 使用量",
         "done": "已检查 API 使用量"
       },
       "read-audit-logs": {
         "run": "正在读取审计日志",
+        "mid": "在读取审计日志",
         "done": "已读取审计日志"
       },
       "read-tasks": {
         "run": "正在检查任务管理器",
+        "mid": "在检查任务管理器",
         "done": "已检查任务管理器"
       },
       "save-image": {
         "run": "正在添加图片",
+        "mid": "在添加图片",
         "done": "已添加图片"
       },
       "update-alarms": {
@@ -1657,706 +1755,882 @@
       },
       "delete-alarm": {
         "run": "正在删除告警",
+        "mid": "在删除告警",
         "done": "已删除告警"
       },
       "create-asset": {
         "run": "正在创建资产",
+        "mid": "在创建资产",
         "done": "已创建资产"
       },
       "update-asset": {
         "run": "正在更新资产",
+        "mid": "在更新资产",
         "done": "已更新资产"
       },
       "delete-asset": {
         "run": "正在删除资产",
+        "mid": "在删除资产",
         "done": "已删除资产"
       },
       "save-relations": {
         "run": "正在更改关联",
+        "mid": "在更改关联",
         "done": "已更改关联"
       },
       "read-versions": {
         "run": "正在读取版本",
+        "mid": "在读取版本",
         "done": "已读取版本"
       },
       "read-gateway-status": {
         "run": "正在检查 Gateway",
+        "mid": "在检查 Gateway",
         "done": "已检查 Gateway"
       },
       "read-ota": {
         "run": "正在检查 OTA 更新",
+        "mid": "在检查 OTA 更新",
         "done": "已检查 OTA 更新"
       },
       "read-edges": {
         "run": "正在检查 Edge",
+        "mid": "在检查 Edge",
         "done": "已检查 Edge"
       },
       "read-edge-events": {
         "run": "正在读取 Edge 的下行消息",
+        "mid": "在读取 Edge 的下行消息",
         "done": "已读取 Edge 的下行消息"
       },
       "read-edge-instructions": {
         "run": "正在获取 Edge 说明",
+        "mid": "在获取 Edge 说明",
         "done": "已获取 Edge 说明"
       },
       "save-edge": {
         "run": "正在保存 Edge",
+        "mid": "在保存 Edge",
         "done": "已保存 Edge"
       },
       "assign-to-edge": {
         "run": "正在更改 Edge 接收的内容",
+        "mid": "在更改 Edge 接收的内容",
         "done": "已更改 Edge 接收的内容"
       },
       "sync-edge": {
         "run": "正在同步 Edge",
+        "mid": "在同步 Edge",
         "done": "已开始 Edge 同步"
       },
       "delete-edge": {
         "run": "正在删除 Edge",
+        "mid": "在删除 Edge",
         "done": "已删除 Edge"
       },
       "read-rule-chain-templates": {
         "run": "正在读取 Edge 规则链",
+        "mid": "在读取 Edge 规则链",
         "done": "已读取 Edge 规则链"
       },
       "set-rule-chain-template": {
         "run": "正在更新 Edge 规则链",
+        "mid": "在更新 Edge 规则链",
         "done": "已更新 Edge 规则链"
       },
       "read-agents": {
         "run": "正在检查 Agent",
+        "mid": "在检查 Agent",
         "done": "已检查 Agent"
       },
       "read-agent-instructions": {
         "run": "正在获取 Agent 命令",
+        "mid": "在获取 Agent 命令",
         "done": "已获取 Agent 命令"
       },
       "save-agent": {
         "run": "正在保存 Agent",
+        "mid": "在保存 Agent",
         "done": "已保存 Agent"
       },
       "install-agent-application": {
         "run": "正在安装应用",
+        "mid": "在安装应用",
         "done": "已开始安装"
       },
       "run-agent-operation": {
         "run": "正在启动操作",
+        "mid": "在启动操作",
         "done": "已启动操作"
       },
       "read-agent-profiles": {
         "run": "正在读取 Agent 配置",
+        "mid": "在读取 Agent 配置",
         "done": "已读取 Agent 配置"
       },
       "save-agent-profile": {
         "run": "正在保存 Agent 配置",
+        "mid": "在保存 Agent 配置",
         "done": "已保存 Agent 配置"
       },
       "save-agent-app-profile": {
         "run": "正在保存应用配置",
+        "mid": "在保存应用配置",
         "done": "已保存应用配置"
       },
       "run-agent-bulk-action": {
         "run": "正在启动批量操作",
+        "mid": "在启动批量操作",
         "done": "已启动批量操作"
       },
       "wait-agent-operation": {
         "run": "正在等待 Agent",
+        "mid": "在等待 Agent",
         "done": "Agent 已完成"
       },
       "delete-agent": {
         "run": "正在删除 Agent",
+        "mid": "在删除 Agent",
         "done": "已删除 Agent"
       },
       "delete-agent-profile": {
         "run": "正在删除 Agent 配置",
+        "mid": "在删除 Agent 配置",
         "done": "已删除 Agent 配置"
       },
       "delete-agent-app-profile": {
         "run": "正在删除应用配置",
+        "mid": "在删除应用配置",
         "done": "已删除应用配置"
       },
       "read-white-labeling": {
         "run": "正在读取白标设置",
+        "mid": "在读取白标设置",
         "done": "已读取白标设置"
       },
       "read-website-brand": {
         "run": "正在读取网站品牌",
+        "mid": "在读取网站品牌",
         "done": "已读取网站品牌"
       },
       "save-white-labeling": {
         "run": "正在保存白标",
+        "mid": "在保存白标",
         "done": "已保存白标"
       },
       "read-mail-templates": {
         "run": "正在读取邮件模板",
+        "mid": "在读取邮件模板",
         "done": "已读取邮件模板"
       },
       "save-mail-template": {
         "run": "正在修改邮件",
+        "mid": "在修改邮件",
         "done": "已修改邮件"
       },
       "read-custom-translation": {
         "run": "正在读取自定义翻译",
+        "mid": "在读取自定义翻译",
         "done": "已读取自定义翻译"
       },
       "save-custom-translation": {
         "run": "正在修改文本",
+        "mid": "在修改文本",
         "done": "已修改文本"
       },
       "read-custom-menus": {
         "run": "正在读取自定义菜单",
+        "mid": "在读取自定义菜单",
         "done": "已读取自定义菜单"
       },
       "read-security-settings": {
         "run": "正在读取安全设置",
+        "mid": "在读取安全设置",
         "done": "已读取安全设置"
       },
       "read-mobile-center": {
         "run": "正在读取移动中心",
+        "mid": "在读取移动中心",
         "done": "已读取移动中心"
       },
       "save-mobile-app": {
         "run": "正在保存移动应用",
+        "mid": "在保存移动应用",
         "done": "已保存移动应用"
       },
       "save-mobile-bundle": {
         "run": "正在保存移动包",
+        "mid": "在保存移动包",
         "done": "已保存移动包"
       },
       "save-mobile-qr-code": {
         "run": "正在保存二维码",
+        "mid": "在保存二维码",
         "done": "已保存二维码"
       },
       "read-scheduler-events": {
         "run": "正在读取调度器",
+        "mid": "在读取调度器",
         "done": "已读取调度器"
       },
       "save-scheduler-event": {
         "run": "正在保存调度器事件",
+        "mid": "在保存调度器事件",
         "done": "已保存调度器事件"
       },
       "save-two-factor-settings": {
         "run": "正在保存双因素认证设置",
+        "mid": "在保存双因素认证设置",
         "done": "已保存双因素认证设置"
       },
       "save-oauth2-domain": {
         "run": "正在保存域名的登录配置",
+        "mid": "在保存域名的登录配置",
         "done": "已保存域名的登录配置"
       },
       "read-my-account": {
         "run": "正在读取您的账户",
+        "mid": "在读取您的账户",
         "done": "已读取您的账户"
       },
       "read-mail-server": {
         "run": "正在读取邮件服务器",
+        "mid": "在读取邮件服务器",
         "done": "已读取邮件服务器"
       },
       "save-mail-server": {
         "run": "正在保存邮件服务器",
+        "mid": "在保存邮件服务器",
         "done": "已保存邮件服务器"
       },
       "save-my-profile": {
         "run": "正在保存您的个人资料",
+        "mid": "在保存您的个人资料",
         "done": "已保存您的个人资料"
       },
       "save-my-two-factor": {
         "run": "正在保存您的双因素认证方式",
+        "mid": "在保存您的双因素认证方式",
         "done": "已保存您的双因素认证方式"
       },
       "update-api-key": {
         "run": "正在保存 API 密钥",
+        "mid": "在保存 API 密钥",
         "done": "已保存 API 密钥"
       },
       "save-custom-menu": {
         "run": "正在保存自定义菜单",
+        "mid": "在保存自定义菜单",
         "done": "已保存自定义菜单"
       },
       "save-ota-package": {
         "run": "正在创建 OTA 软件包",
+        "mid": "在创建 OTA 软件包",
         "done": "已创建 OTA 软件包"
       },
       "assign-ota-package": {
         "run": "正在分配 OTA 软件包",
+        "mid": "在分配 OTA 软件包",
         "done": "已分配 OTA 软件包"
       },
       "delete-ota-package": {
         "run": "正在删除 OTA 软件包",
+        "mid": "在删除 OTA 软件包",
         "done": "已删除 OTA 软件包"
       },
       "delete-mobile-app": {
         "run": "正在删除移动应用",
+        "mid": "在删除移动应用",
         "done": "已删除移动应用"
       },
       "delete-mobile-bundle": {
         "run": "正在删除移动包",
+        "mid": "在删除移动包",
         "done": "已删除移动包"
       },
       "delete-scheduler-event": {
         "run": "正在删除调度器事件",
+        "mid": "在删除调度器事件",
         "done": "已删除调度器事件"
       },
       "create-report-template": {
         "run": "正在创建报告模板",
+        "mid": "在创建报告模板",
         "done": "已创建报告模板"
       },
       "update-report-template": {
         "run": "正在保存报告模板",
+        "mid": "在保存报告模板",
         "done": "已保存报告模板"
       },
       "read-report-template": {
         "run": "正在读取报告模板",
+        "mid": "在读取报告模板",
         "done": "已读取报告模板"
       },
       "read-report-component": {
         "run": "正在读取组件",
+        "mid": "在读取组件",
         "done": "已读取组件"
       },
       "add-report-components": {
         "run": "正在添加报告组件",
+        "mid": "在添加报告组件",
         "done": "已添加报告组件"
       },
       "update-report-component": {
         "run": "正在更改报告组件",
+        "mid": "在更改报告组件",
         "done": "已更改报告组件"
       },
       "move-report-component": {
         "run": "正在移动报告组件",
+        "mid": "在移动报告组件",
         "done": "已移动报告组件"
       },
       "save-report-alias": {
         "run": "正在保存实体别名",
+        "mid": "在保存实体别名",
         "done": "已保存实体别名"
       },
       "save-report-filter": {
         "run": "正在保存过滤器",
+        "mid": "在保存过滤器",
         "done": "已保存过滤器"
       },
       "test-report-template": {
         "run": "正在生成测试报告",
+        "mid": "在生成测试报告",
         "done": "已检查报告"
       },
       "read-reports": {
         "run": "正在读取报告",
+        "mid": "在读取报告",
         "done": "已读取报告"
       },
       "save-scheduled-report": {
         "run": "正在保存定时报告",
+        "mid": "在保存定时报告",
         "done": "已保存定时报告"
       },
       "generate-report": {
         "run": "正在生成报告",
+        "mid": "在生成报告",
         "done": "已生成报告"
       },
       "delete-report": {
         "run": "正在删除报告",
+        "mid": "在删除报告",
         "done": "已删除报告"
       },
       "read-widgets": {
         "run": "正在读取部件库",
+        "mid": "在读取部件库",
         "done": "已读取部件库"
       },
       "read-scada-symbols": {
         "run": "正在读取 SCADA 符号",
+        "mid": "在读取 SCADA 符号",
         "done": "已读取 SCADA 符号"
       },
       "read-scada-symbol": {
         "run": "正在读取 SCADA 符号",
+        "mid": "在读取 SCADA 符号",
         "done": "已读取 SCADA 符号"
       },
       "read-scada-symbol-parts": {
         "run": "正在读取符号的{{parts}}",
+        "mid": "在读取符号的{{parts}}",
         "done": "已读取符号的{{parts}}"
       },
       "build-widget": {
         "run": "正在编写部件",
+        "mid": "在编写部件",
         "done": "已编写部件"
       },
       "build-scada-symbol": {
         "run": "正在绘制 SCADA 符号",
+        "mid": "在绘制 SCADA 符号",
         "done": "已绘制 SCADA 符号"
       },
       "copy-scada-symbol": {
         "run": "正在复制 SCADA 符号",
+        "mid": "在复制 SCADA 符号",
         "done": "已复制 SCADA 符号"
       },
       "update-scada-symbol": {
         "run": "正在更改 SCADA 符号",
+        "mid": "在更改 SCADA 符号",
         "done": "已更改 SCADA 符号"
       },
       "check-scada-symbol": {
         "run": "正在运行 SCADA 符号",
+        "mid": "在运行 SCADA 符号",
         "done": "已运行 SCADA 符号"
       },
       "create-scada-symbol-widget": {
         "run": "正在将符号添加到部件库",
+        "mid": "在将符号添加到部件库",
         "done": "已将符号添加到部件库"
       },
       "read-widget-parts": {
         "run": "正在读取部件的{{parts}}",
+        "mid": "在读取部件的{{parts}}",
         "done": "已读取部件的{{parts}}"
       },
       "read-widget-type": {
         "run": "正在读取部件",
+        "mid": "在读取部件",
         "done": "已读取部件"
       },
       "create-widget": {
         "run": "正在创建部件",
+        "mid": "在创建部件",
         "done": "已创建部件"
       },
       "update-widget-type": {
         "run": "正在更改部件",
+        "mid": "在更改部件",
         "done": "已更改部件"
       },
       "check-widget": {
         "run": "正在预览中运行部件",
+        "mid": "在预览中运行部件",
         "done": "已在预览中运行部件"
       },
       "save-widgets-bundle": {
         "run": "正在保存部件包",
+        "mid": "在保存部件包",
         "done": "已保存部件包"
       },
       "delete-widget-type": {
         "run": "正在删除部件",
+        "mid": "在删除部件",
         "done": "已删除部件"
       },
       "delete-widgets-bundle": {
         "run": "正在删除部件包",
+        "mid": "在删除部件包",
         "done": "已删除部件包"
       },
       "delete-report-template": {
         "run": "正在删除报告模板",
+        "mid": "在删除报告模板",
         "done": "已删除报告模板"
       },
       "delete-report-component": {
         "run": "正在删除报告组件",
+        "mid": "在删除报告组件",
         "done": "已删除报告组件"
       },
       "delete-report-alias": {
         "run": "正在删除实体别名",
+        "mid": "在删除实体别名",
         "done": "已删除实体别名"
       },
       "delete-report-filter": {
         "run": "正在删除过滤器",
+        "mid": "在删除过滤器",
         "done": "已删除过滤器"
       },
       "delete-custom-menu": {
         "run": "正在删除自定义菜单",
+        "mid": "在删除自定义菜单",
         "done": "已删除自定义菜单"
       },
       "commit-version": {
         "run": "正在保存版本",
+        "mid": "在保存版本",
         "done": "已保存版本"
       },
       "restore-version": {
         "run": "正在从版本恢复",
+        "mid": "在从版本恢复",
         "done": "已从版本恢复"
       },
       "create-entity-view": {
         "run": "正在创建实体视图",
+        "mid": "在创建实体视图",
         "done": "已创建实体视图"
       },
       "update-entity-view": {
         "run": "正在更新实体视图",
+        "mid": "在更新实体视图",
         "done": "已更新实体视图"
       },
       "create-asset-profile": {
         "run": "正在创建资产配置",
+        "mid": "在创建资产配置",
         "done": "已创建资产配置"
       },
       "update-asset-profile": {
         "run": "正在更新资产配置",
+        "mid": "在更新资产配置",
         "done": "已更新资产配置"
       },
       "create-secret": {
         "run": "正在创建密钥",
+        "mid": "在创建密钥",
         "done": "已创建密钥"
       },
       "update-secret": {
         "run": "正在更新密钥",
+        "mid": "在更新密钥",
         "done": "已更新密钥"
       },
       "create-ai-model": {
         "run": "正在测试并添加 AI 模型",
+        "mid": "在测试并添加 AI 模型",
         "done": "已添加 AI 模型"
       },
       "update-ai-model": {
         "run": "正在更新 AI 模型",
+        "mid": "在更新 AI 模型",
         "done": "已更新 AI 模型"
       },
       "create-resource": {
         "run": "正在添加资源",
+        "mid": "在添加资源",
         "done": "已添加资源"
       },
       "update-resource": {
         "run": "正在更新资源",
+        "mid": "在更新资源",
         "done": "已更新资源"
       },
       "read-platform-settings": {
         "run": "正在读取平台设置",
+        "mid": "在读取平台设置",
         "done": "已读取平台设置"
       },
       "save-platform-settings": {
         "run": "正在保存平台设置",
+        "mid": "在保存平台设置",
         "done": "已保存平台设置"
       },
       "delete-image": {
         "run": "正在删除图片",
+        "mid": "在删除图片",
         "done": "已删除图片"
       },
       "delete-entity-view": {
         "run": "正在删除实体视图",
+        "mid": "在删除实体视图",
         "done": "已删除实体视图"
       },
       "delete-asset-profile": {
         "run": "正在删除资产配置",
+        "mid": "在删除资产配置",
         "done": "已删除资产配置"
       },
       "save-credentials": {
         "run": "正在更改设备凭据",
+        "mid": "在更改设备凭据",
         "done": "已更改设备凭据"
       },
       "test-converter": {
         "run": "正在测试转换器",
+        "mid": "在测试转换器",
         "done": "已测试转换器"
       },
       "read-converter-library": {
         "run": "正在读取转换器库",
+        "mid": "在读取转换器库",
         "done": "已读取转换器库"
       },
       "create-device-profile": {
         "run": "正在创建设备配置",
+        "mid": "在创建设备配置",
         "done": "已创建设备配置"
       },
       "update-device-profile": {
         "run": "正在更新设备配置",
+        "mid": "在更新设备配置",
         "done": "已更新设备配置"
       },
       "create-converter": {
         "run": "正在创建转换器",
+        "mid": "在创建转换器",
         "done": "已创建转换器"
       },
       "update-converter": {
         "run": "正在更新转换器",
+        "mid": "在更新转换器",
         "done": "已更新转换器"
       },
       "create-integration": {
         "run": "正在创建集成",
+        "mid": "在创建集成",
         "done": "已创建集成"
       },
       "update-integration": {
         "run": "正在更新集成",
+        "mid": "在更新集成",
         "done": "已更新集成"
       },
       "delete-device-profile": {
         "run": "正在删除设备配置",
+        "mid": "在删除设备配置",
         "done": "已删除设备配置"
       },
       "delete-integration": {
         "run": "正在删除集成",
+        "mid": "在删除集成",
         "done": "已删除集成"
       },
       "delete-converter": {
         "run": "正在删除转换器",
+        "mid": "在删除转换器",
         "done": "已删除转换器"
       },
       "check-connection": {
         "run": "正在检查连接",
+        "mid": "在检查连接",
         "done": "已检查连接"
       },
       "wait-for-data": {
         "run": "正在等待数据",
+        "mid": "在等待数据",
         "done": "已等待数据"
       },
       "delete-secret": {
         "run": "正在删除密钥",
+        "mid": "在删除密钥",
         "done": "已删除密钥"
       },
       "delete-ai-model": {
         "run": "正在删除 AI 模型",
+        "mid": "在删除 AI 模型",
         "done": "已删除 AI 模型"
       },
       "delete-resource": {
         "run": "正在删除资源",
+        "mid": "在删除资源",
         "done": "已删除资源"
       },
       "research-device": {
         "run": "正在查找设备资料",
+        "mid": "在查找设备资料",
         "done": "已查找设备资料"
       },
       "search-web": {
         "run": "正在网上搜索",
+        "mid": "在网上搜索",
         "done": "已在网上搜索"
       },
       "read-page": {
         "run": "正在阅读页面",
+        "mid": "在阅读页面",
         "done": "已阅读页面"
       },
       "read-site": {
         "run": "正在阅读 {{site}}",
+        "mid": "在阅读 {{site}}",
         "done": "已阅读 {{site}}"
       },
       "delete-calculated-field": {
         "run": "正在删除计算字段",
+        "mid": "在删除计算字段",
         "done": "已删除计算字段"
       },
       "delete-alarm-rule": {
         "run": "正在删除告警规则",
+        "mid": "在删除告警规则",
         "done": "已删除告警规则"
       },
       "delete-notification-rule": {
         "run": "正在删除通知规则",
+        "mid": "在删除通知规则",
         "done": "已删除通知规则"
       },
       "delete-notification-target": {
         "run": "正在删除通知接收者",
+        "mid": "在删除通知接收者",
         "done": "已删除通知接收者"
       },
       "delete-notification-template": {
         "run": "正在删除通知模板",
+        "mid": "在删除通知模板",
         "done": "已删除通知模板"
       },
       "delete-dashboard": {
         "run": "正在删除仪表板",
+        "mid": "在删除仪表板",
         "done": "已删除仪表板"
       },
       "delete-widget": {
         "run": "正在删除部件",
+        "mid": "在删除部件",
         "done": "已删除部件"
       },
       "delete-dashboard-state": {
         "run": "正在删除仪表板状态",
+        "mid": "在删除仪表板状态",
         "done": "已删除仪表板状态"
       },
       "delete-entity-alias": {
         "run": "正在删除实体别名",
+        "mid": "在删除实体别名",
         "done": "已删除实体别名"
       },
       "delete-dashboard-filter": {
         "run": "正在删除仪表板过滤器",
+        "mid": "在删除仪表板过滤器",
         "done": "已删除仪表板过滤器"
       },
       "delete-device": {
         "run": "正在删除设备",
+        "mid": "在删除设备",
         "done": "已删除设备"
       },
       "create-customer": {
         "run": "正在创建客户",
+        "mid": "在创建客户",
         "done": "已创建客户"
       },
       "update-customer": {
         "run": "正在更新客户",
+        "mid": "在更新客户",
         "done": "已更新客户"
       },
       "create-user": {
         "run": "正在创建用户",
+        "mid": "在创建用户",
         "done": "已创建用户"
       },
       "update-user": {
         "run": "正在更新用户",
+        "mid": "在更新用户",
         "done": "已更新用户"
       },
       "create-entity-group": {
         "run": "正在创建组",
+        "mid": "在创建组",
         "done": "已创建组"
       },
       "update-entity-group": {
         "run": "正在重命名组",
+        "mid": "在重命名组",
         "done": "已重命名组"
       },
       "create-role": {
         "run": "正在创建角色",
+        "mid": "在创建角色",
         "done": "已创建角色"
       },
       "update-role": {
         "run": "正在更新角色",
+        "mid": "在更新角色",
         "done": "已更新角色"
       },
       "update-group-members": {
         "run": "正在更改组成员",
+        "mid": "在更改组成员",
         "done": "已更改组成员"
       },
       "change-owner": {
         "run": "正在更改所有者",
+        "mid": "在更改所有者",
         "done": "已更改所有者"
       },
       "share-group": {
         "run": "正在共享组",
+        "mid": "在共享组",
         "done": "已共享组"
       },
       "grant-role": {
         "run": "正在授予角色",
+        "mid": "在授予角色",
         "done": "已授予角色"
       },
       "read-access": {
         "run": "正在读取访问权限",
+        "mid": "在读取访问权限",
         "done": "已读取访问权限"
       },
       "check-dashboard-access": {
         "run": "正在检查客户可以查看的内容",
+        "mid": "在检查客户可以查看的内容",
         "done": "已检查客户可以查看的内容"
       },
       "delete-customer": {
         "run": "正在删除客户",
+        "mid": "在删除客户",
         "done": "已删除客户"
       },
       "delete-user": {
         "run": "正在删除用户",
+        "mid": "在删除用户",
         "done": "已删除用户"
       },
       "delete-entity-group": {
         "run": "正在删除组",
+        "mid": "在删除组",
         "done": "已删除组"
       },
       "delete-role": {
         "run": "正在删除角色",
+        "mid": "在删除角色",
         "done": "已删除角色"
       },
       "delete-grant": {
         "run": "正在撤销角色",
+        "mid": "在撤销角色",
         "done": "已撤销角色"
       },
       "send-notification": {
         "run": "正在发送通知",
+        "mid": "在发送通知",
         "done": "已发送通知"
       },
       "read-notifications": {
         "run": "正在读取通知",
+        "mid": "在读取通知",
         "done": "已读取通知"
       },
       "mark-notifications-read": {
         "run": "正在将通知标记为已读",
+        "mid": "在将通知标记为已读",
         "done": "已将通知标记为已读"
       },
       "save-notification-settings": {
         "run": "正在更改通知发送方式",
+        "mid": "在更改通知发送方式",
         "done": "已更改通知发送方式"
       },
       "save-notification-preferences": {
         "run": "正在更改通知偏好设置",
+        "mid": "在更改通知偏好设置",
         "done": "已更改通知偏好设置"
       },
       "delete-sent-notification": {
         "run": "正在删除已发送的通知",
+        "mid": "在删除已发送的通知",
         "done": "已删除已发送的通知"
       },
       "delete-inbox-notification": {
         "run": "正在删除通知",
+        "mid": "在删除通知",
         "done": "已删除通知"
       },
       "delete-other": {
         "run": "正在删除",
+        "mid": "在删除",
         "done": "已删除"
       },
       "other": {
         "run": "正在执行步骤",
+        "mid": "在执行步骤",
         "done": "已完成步骤"
       },
       "create-solution": {
         "run": "正在创建解决方案",
+        "mid": "在创建解决方案",
         "done": "已创建解决方案"
       },
       "install-solution": {
         "run": "正在安装解决方案",
+        "mid": "在安装解决方案",
         "done": "已安装解决方案"
       },
       "failed": "{{words}}时失败",
@@ -2510,6 +2784,7 @@
     "create-solution-hint": "设备、仪表板和告警，一次性整体设置",
     "create-solution-start": "开始",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "连接到您的编程智能体",
@@ -3240,7 +3515,13 @@
       "taking-longer": "耗时比平常更长",
       "more": "{{words}}，另有 {{count}} 项",
       "still": "仍{{words}}",
-      "stopped": "{{words}}时已停止"
+      "stopped": "{{words}}时已停止",
+      "mid": {
+        "reading-request": "在读取请求",
+        "going-through-results": "在查看结果",
+        "applying-change": "在应用更改",
+        "reading-what-to-change": "在读取要更改的内容"
+      }
     },
     "file-kind": {
       "image": "图片",
@@ -3260,6 +3541,26 @@
     "chats-found": "{count, plural, =1 {1 个对话} other {# 个对话} }",
     "no-chat-matches": "没有与“{{query}}”匹配的对话。",
     "chats-show-here": "您的对话将显示在此处。",
+    "chats-failed": "对话未能加载。",
+    "action-failed": {
+      "rename-chat": "对话未重命名。",
+      "pin-chat": "对话未能置顶或取消置顶。",
+      "delete-chat": "对话未删除。",
+      "run-again": "对话未能重新运行。",
+      "rename-solution": "解决方案未重命名。",
+      "pin-solution": "解决方案未能置顶或取消置顶。",
+      "delete-solution": "解决方案未删除。",
+      "uninstall-solution": "解决方案未卸载。"
+    },
+    "no-chats-title": "暂无对话",
+    "no-chats-text": "您发起的对话将显示在此处。",
+    "tour-rows": {
+      "cold-room": "冷库传感器",
+      "meter-jump": "电表为什么在 02:00 突然跳变？",
+      "store-freezers": "12 号门店冷柜",
+      "modbus": "Modbus 冷柜控制器",
+      "door-open": "门长时间未关时告警"
+    },
     "chat-actions": "对话操作",
     "chat-title": "对话标题",
     "prompt-placeholder": "询问有关设备、仪表板和告警的问题，或连接新的内容…",
@@ -3270,8 +3571,10 @@
     "new-solution": "新建解决方案",
     "edit-design": "编辑设计方案",
     "resize-panel": "调整 AI 助手面板大小",
-    "resize-panel-hint": "拖动以调整大小；双击以重置",
+    "resize-panel-hint": "拖动以调整大小；双击可在面板和分栏视图之间切换",
+    "release-to-close": "松开即可关闭",
     "open-full-screen": "全屏打开",
+    "exit-full-screen": "退出全屏",
     "recent-chats": "最近对话",
     "on-this-page": "当前页面",
     "all-chats": "所有对话",
@@ -3285,6 +3588,7 @@
       "lead-page": "对话会在页面旁打开，并能看到其中的内容。",
       "lead-page-example": "对话会在页面旁打开，并能看到其中的内容。试试“{{example}}”。",
       "keys": "在任意页面按 <kbd>/</kbd> 即可打开对话。",
+      "key-to-ask": "按 {{key}} 提问",
       "got-it": "知道了",
       "open-chat": "打开对话"
     },
@@ -6643,6 +6947,12 @@
     "ai-assistant-example-monitor-device-message": "设备是 ...。我想把这个仪表板设置为该设备的单状态视图，在顶部以值卡片显示它的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
     "ai-assistant-example-monitor-fleet-label": "监控设备群",
     "ai-assistant-example-monitor-fleet-message": "设备类型是 ...。我想为该类型设置一个具有两个状态的仪表板。概览状态应在实体表格中列出该类型的所有设备，下方显示这些设备的活动告警表格。选择某台设备会打开详情状态，在顶部以值卡片显示该设备的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
+    "ai-assistant-example-explain-label": "此仪表板显示什么？",
+    "ai-assistant-example-explain-message": "此仪表板显示什么？请为我讲解它的状态、部件及其背后的数据。",
+    "ai-assistant-example-change-widget-label": "更改部件",
+    "ai-assistant-example-change-widget-message": "帮我更改此仪表板上的一个部件。",
+    "ai-assistant-example-share-label": "与客户共享",
+    "ai-assistant-example-share-message": "将此仪表板共享给我的一个客户。",
     "all": "全部",
     "all-dashboards": "所有仪表板",
     "groups": "分组",
@@ -9852,6 +10162,9 @@
       "tenants": "{ count, plural, =1 {1 个租户} other {# 个租户} }",
       "configured": "已配置",
       "skipped": "已跳过",
+      "not-in-license-license": "不在您的许可证范围内",
+      "not-in-license-development": "开发模式下不可用",
+      "not-in-license-grant": "需 Professional Pack",
       "skip": "跳过",
       "undo-skip": "撤销跳过",
       "finished": "所有步骤均已完成。“实例”卡片将显示在此处。",
@@ -9874,6 +10187,9 @@
       "wl": {
         "title": "白标",
         "text": "无需编写代码、无需重启服务，即可自定义公司或产品的徽标和配色方案。",
+        "not-in-license-license": "您的许可证不包含白标。所有付费套餐均包含此功能。",
+        "not-in-license-development": "开发模式下无法使用白标。生产许可证包含此功能。",
+        "not-in-license-grant": "Professional Pack 可为您的 Community Grant 添加白标功能。",
         "action": "打开“白标”"
       },
       "2fa": {
@@ -9974,11 +10290,9 @@
       "waiting-tip": "{{tip}}，{{ago}}",
       "start-title": "通过 AI 开始使用",
       "start-device": "连接设备",
-      "start-device-tip": "AI 助手逐步引导您连接设备",
       "start-solution": "创建解决方案",
-      "start-solution-tip": "AI 助手中的“新建解决方案”：描述您的需求，或从示例开始",
       "start-cli": "使用 CLI",
-      "start-cli-tip": "打开适用于您的编程智能体的 ThingsBoard CLI 指南",
+      "start-cli-tip": "适用于您的编程智能体",
       "offer-title": "在首页提问",
       "offer-text": "提出问题，或让它连接设备、构建仪表板或添加告警规则。",
       "offer-action": "提问",
@@ -14720,7 +15034,8 @@
       "show-around": "带我看看",
       "card-1": {
         "title": "从这里开始",
-        "lead": "全新的首页优先展示需要您决策的事项：严重告警、已无数据上报的设备、等待您回复的对话。在同一页面即可就其中任何内容提问。"
+        "lead": "全新的首页优先展示需要您决策的事项：严重告警、已无数据上报的设备、等待您回复的对话。在同一页面即可就其中任何内容提问。",
+        "lead-new": "首页优先展示需要您决策的事项：严重告警、已无数据上报的设备、等待您回复的对话。在同一页面即可就其中任何内容提问。"
       },
       "card-2": {
         "title": "在任意页面提问",
@@ -16188,11 +16503,23 @@
   },
   "solution-creator": {
     "opening": "正在打开解决方案…",
+    "open-failed": "此解决方案未能加载。",
     "stopped": "您已停止此步骤。未进行任何更改。",
     "stopped-build": "您已停止构建解决方案。未安装任何内容。",
     "stopped-install": "您已停止安装。安装已回滚：解决方案中的内容均未保留。",
     "change-design": "更改设计方案",
+    "issues-count": {
+      "errors": "{ errors, plural, =1 {1 个错误} other {# 个错误} }",
+      "warnings": "{ warnings, plural, =1 {1 个警告} other {# 个警告} }",
+      "errors-warnings": "{ errors, plural, =1 {1 个错误} other {# 个错误} }，{ warnings, plural, =1 {1 个警告} other {# 个警告} }"
+    },
     "pane": {
+      "dismiss": "关闭",
+      "json-wait": "此步骤完成后可查看 JSON",
+      "json-view": "以 JSON 查看",
+      "json-back": "返回视图",
+      "tray-installed": "已安装",
+      "unnamed-profile": "{{type}} 配置 {{number}}",
       "alarms": "告警",
       "attribute": "属性",
       "calculated-fields": "计算字段",
@@ -16234,7 +16561,6 @@
       "op-update": "更新",
       "op-delete": "删除",
       "open": "打开",
-      "opens-section": "在 ThingsBoard 中打开{{section}}",
       "operations": "操作",
       "profiles": "配置",
       "relations": "{count, plural, =1 {1 个关联} other {# 个关联} }",
@@ -16281,11 +16607,11 @@
     "limits": "在您批准设计方案并安装之前，不会在您的租户中创建任何内容。",
     "what-is-solution": "什么是解决方案？",
     "about-title": "ThingsBoard 解决方案",
-    "about-design-title": "描述转化为设计方案",
+    "about-design-title": "根据您的描述设计",
     "about-design": "AI 起草架构：设备配置与资产配置、关联、角色、计算字段及告警规则。",
     "about-approve-title": "每一步都由您批准",
     "about-approve": "在对话中修改任何内容，重新生成，然后继续。在您确认之前，不会创建任何内容。",
-    "about-dashboards-title": "附带仪表板",
+    "about-dashboards-title": "每个角色一个仪表板",
     "about-dashboards": "每个角色都有自己的仪表板；在您的设备接入之前，由模拟设备为其提供数据。",
     "about-installed-title": "安装在您的租户中",
     "about-installed": "真实实体，归您所有：可在解决方案的对话中编辑设计方案或将其卸载。",
@@ -16337,8 +16663,9 @@
     "uninstall-solution-dialog-title": "确定要卸载“{{ name }}”吗？",
     "uninstall-solution-dialog-text": "所有相关实体和仪表板都将从您的账户中删除",
     "uninstall-solution-dialog-confirm": "是，卸载",
-    "delete-solution-title": "确定要删除“{{ name }}”吗？",
-    "delete-solution-text": "您的所有数据都将丢失。",
+    "delete-solution-title": "删除“{{ name }}”？",
+    "delete-solution-text": "仅删除对话。",
+    "delete-installed-solution-text": "仅删除对话。解决方案安装的配置、设备、仪表板、规则、角色和用户仍保留在租户中；“卸载”会将其移除。",
     "delete-solution-confirm": "是，删除",
     "copy-solution": "复制解决方案",
     "solution-id": "解决方案 ID",
@@ -19081,7 +19408,7 @@
     "add-agents": "添加 Remote Agent",
     "trendz": "Trendz 分析",
     "name-addon": "{{name}} 附加功能",
-    "add-addon": "{ type, select, PROFESSIONAL_UPGRADE {添加 {name}} other {添加 {name}} }",
+    "add-addon": "{ type, select, PROFESSIONAL_UPGRADE { 添加 {name} } other { 添加 {name} } }",
     "add-addon-subscription": "{{name}} 是付费附加功能，会增加您的月度费用。",
     "add-addon-perpetual": "{{name}} 是付费附加功能，针对此许可证一次性购买。",
     "upgrade-plan-devices": "在 {{plan}} 套餐中，设备上限由套餐决定。",

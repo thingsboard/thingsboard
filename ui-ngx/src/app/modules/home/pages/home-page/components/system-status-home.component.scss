@@ -32,7 +32,8 @@
   }
 
   &:is(a):hover {
-    text-decoration: underline;
+    text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
     color: var(--tb-ink, rgba(0, 0, 0, 0.87));
   }
 }
@@ -53,7 +54,8 @@
   }
 
   &:hover {
-    text-decoration: underline;
+    text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
   }
 
   &:focus-visible {

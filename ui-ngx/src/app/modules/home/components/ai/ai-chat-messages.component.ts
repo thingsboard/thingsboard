@@ -156,7 +156,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() stopRun = new EventEmitter<void>();
 
   @Output() compose = new EventEmitter<string>();
-  @Output() answer = new EventEmitter<{message: string; secrets?: Record<string, string>}>();
+  @Output() answer = new EventEmitter<{message: string; secrets?: Record<string, string>; skipped?: boolean}>();
   @Output() resourceError = new EventEmitter<any>();
 
   waitApproval = false;
@@ -177,6 +177,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   retryIndex = -1;
   stoppedSteps: Record<number, number> = {};
   answersAt: Record<number, AiQuestionAnswer[]> = {};
+
+  readonly skippedAnswers = new Set<string>();
   offerIndex = -1;
   streaming = false;
   files: Record<number, AiFile> = {};
@@ -301,7 +303,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     decorateHints(answer);
     decorateValues(answer, (message as GeneralChatMessage)?.readings);
     decorateFileChips(answer, this.latestFiles, this.shownFileName());
-    decorateSeverities(answer, (message as GeneralChatMessage)?.severities,
+    decorateSeverities(answer,
       severity => this.translate.instant(alarmSeverityTranslations.get(severity as AlarmSeverity) ?? severity));
   }
 
@@ -560,9 +562,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       } else if (lastMsg?.from === 'USER') {
         setTimeout(() => this.scrollToBottom('smooth'), 0);
       } else if (lastMsg?.from === 'AI') {
-        if (prevLastMsg?.from === 'USER') {
+        if (prevLastMsg?.from === 'USER' && wasNearBottom) {
           setTimeout(() => this.scrollToLastUserMessage(), 0);
-        } else if (wasNearBottom) {
+        } else if (wasNearBottom && prevLastMsg?.from !== 'USER') {
           setTimeout(() => this.scrollToLastAiMessage(), 0);
         }
       } else if (lastMsg?.from === 'ACTION') {
@@ -574,9 +576,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
           setTimeout(() => this.revealLastApproval(), 0);
         }
       } else if (lastMsg?.from === 'APPROVAL') {
-        if (prevLastMsg?.from === 'USER') {
+        if (prevLastMsg?.from === 'USER' && wasNearBottom) {
           setTimeout(() => this.scrollToLastUserMessage(), 0);
-        } else if (wasNearBottom) {
+        } else if (wasNearBottom && prevLastMsg?.from !== 'USER') {
           setTimeout(() => this.scrollToLastAiMessage(), 0);
         }
       }
@@ -776,6 +778,12 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     this.answer.emit(aiAnswersPrompt(answers));
   }
 
+  skipQuestions(answers: AiQuestionAnswer[]): void {
+    const prompt = aiAnswersPrompt(answers);
+    this.skippedAnswers.add(prompt.message);
+    this.answer.emit({...prompt, skipped: true});
+  }
+
   failText(index: number, message: GeneralChatMessage): string {
     let steps = false;
     for (let i = index - 1; i >= 0 && this.messages[i].from !== 'USER'; i--) {
@@ -898,10 +906,6 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   listenAgain(): void {
     this.listen.emit();
-  }
-
-  resumeActions(): AiCardAction[] {
-    return [{id: 'resume', icon: 'play_arrow', label: this.translate.instant('ai-assistant.resume')}];
   }
 
   chipActions(chips: Array<{id: string; label: string; icon?: string}>): AiCardAction[] {
@@ -1154,7 +1158,12 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   toDockCard(): void {
     const card = this.dock ? this.elementRef.nativeElement.querySelector<HTMLElement>(`[data-dock="${this.dock.index}"]`) : null;
-    card?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    if (!card) {
+      return;
+    }
+    const scroller = this.scroller;
+    const top = scroller.scrollTop + card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
+    scroller.scrollTo({top: Math.max(0, top), behavior: this.motion('smooth')});
   }
 
   watchEnded(end: AiHandOverWatchEnd): void {

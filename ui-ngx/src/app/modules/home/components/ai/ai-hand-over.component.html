@@ -119,9 +119,6 @@
               </span>
             }
           </div>
-          @if (sentTest(); as test) {
-            <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
-          }
         </div>
       } @else if (quiet()) {
         <div class="k-quiet">
@@ -137,9 +134,6 @@
               </button>
             </span>
           </div>
-          @if (sentTest(); as test) {
-            <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
-          }
           <div class="k-chips">
             @if (canSendTest() && !sentTest()) {
               <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()">
@@ -182,9 +176,7 @@
             </button>
           </span>
         </div>
-        @if (sentTest(); as test) {
-          <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
-        } @else if (canSendTest()) {
+        @if (canSendTest() && !sentTest()) {
           <div class="k-chips">
             <button mat-stroked-button type="button" [disabled]="testState() === 'sending'" (click)="sendTest()"
                     [matTooltip]="'ai-assistant.hand-over.send-test-tip' | translate" matTooltipPosition="above">
@@ -203,10 +195,13 @@
     </div>
   }
 </section>
+@if (sentTest(); as test) {
+  <ng-container *ngTemplateOutlet="testSentNote; context: {$implicit: test}"></ng-container>
+}
 <ng-template #testSentNote let-test>
-  <div #sentNote class="k-test-sent" tabindex="-1">
+  <div #sentNote class="k-test-sent k-test-step" tabindex="-1">
     <div class="k-test-line">
-      <mat-icon class="tb-mat-18" aria-hidden="true">science</mat-icon>
+      <mat-icon class="k-test-mark" aria-hidden="true">check</mat-icon>
       <span>{{ sentTestTitle() }}</span>
     </div>
     @if (test.readings.length) {

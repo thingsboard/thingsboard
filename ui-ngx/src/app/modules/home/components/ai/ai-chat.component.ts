@@ -3,7 +3,9 @@
 import { escapeHtml } from '@core/utils';
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { AI_NARROW_HEAD_WIDTH } from '@home/components/ai/ai-breakpoints';
-import { aiCreditsLimitOf, AiCreditsLimitType } from '@home/components/ai/ai-credits.models';
+import { aiCreditsLimitOf, AiCreditsLimitType, watchAiCredits } from '@home/components/ai/ai-credits.models';
+import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
+import { ApiUsageStateValue } from '@shared/models/api-usage.models';
 import { aiClientOs, aiPageView, isAiTitledView } from '@shared/models/ai-chat.models';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
 import {
@@ -16,6 +18,7 @@ import {
   inject,
   input,
   model,
+  NgZone,
   OnDestroy,
   OnInit,
   output,
@@ -124,6 +127,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private static readonly RESUME_ATTEMPTS = 4;
   private static readonly RESUME_DELAY_MS = 2000;
   private static readonly NOTICE_MS = 6000;
+  private static readonly NO_CARD_WAITS = 'No card waits for an answer';
   private static readonly MENU_CHATS = 4;
 
   private static readonly NEW_CHAT_TITLE = 'New chat';
@@ -369,8 +373,14 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   copyMarked(file: AiFile): void {
-    this.clipboard.copyFromContent(this.markedText(file));
+    if (this.clipboard.copyFromContent(this.markedText(file))) {
+      this.markedCopied.set(true);
+      clearTimeout(this.markedCopiedTimer);
+      this.markedCopiedTimer = setTimeout(() => this.markedCopied.set(false), 1500);
+    }
   }
+
+  private markedCopiedTimer: ReturnType<typeof setTimeout>;
 
   askAboutMarks(file: AiFile): void {
     const marks = this.fileMarks();
@@ -424,6 +434,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
         this.wasServiceDown = false;
         this.setNotice('info', 'wifi', 'service-back', AiChatComponent.NOTICE_MS);
         this.dictation.refresh();
+        if (this.historyFailed() !== false) {
+          this.retryHistory();
+        }
       }
     });
   });
@@ -448,6 +461,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
     if (this.awaitingAnswer()) {
       return {mode: 'card', kind: 'think', label: this.translate.instant('ai-assistant.question.needs-answer'), count: 0};
+    }
+    if (this.waitingHandOver()) {
+      return {mode: 'card', kind: 'think', label: this.translate.instant('ai-assistant.hand-over.needs-you'), count: 0};
     }
     if (this.loading() && !this.waitingApproval()) {
       const running = this.messages().filter((message): message is ActionChatMessage =>
@@ -501,6 +517,23 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return false;
   });
 
+  private waitingHandOver = computed(() => {
+    if (this.loading()) {
+      return false;
+    }
+    const messages = this.messages();
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i];
+      if (message.from === 'USER') {
+        return false;
+      }
+      if (message.from === 'ACTION' && message.data.tool === HAND_OVER_TOOL) {
+        return true;
+      }
+    }
+    return false;
+  });
+
   suggestion = computed(() => {
     if (this.loading() || this.waitingApproval()) {
       return null;
@@ -509,11 +542,37 @@ export class AiChatComponent implements OnInit, OnDestroy {
       if (this.chatId()) {
         return null;
       }
-      return this.docked() ? this.startSuggestion()
-        : this.translate.instant(this.showGetStarted() ? 'ai-assistant.get-started.suggestion' : 'ai-assistant.start-suggestion');
+      if (this.docked()) {
+        return this.startSuggestion();
+      }
+      return this.showGetStarted() ? this.translate.instant('ai-assistant.get-started.suggestion') : null;
     }
     return aiTurnPrompts(this.messages())[0]?.text ?? null;
   });
+
+  welcomePrompts = computed(() => {
+    const ghost = AiChatComponent.promptKey(this.suggestion());
+    return this.prompts().filter(prompt => !ghost || AiChatComponent.promptKey(prompt.message) !== ghost);
+  });
+
+  historyFailed = signal<string | null | false>(false);
+
+  markedCopied = signal(false);
+
+  phone = signal(AiChatComponent.matches('(max-width: 599px)'));
+
+  creditsBlocked = signal(false);
+
+  showHeadMark = computed(() => this.variant() === 'panel'
+    && !(this.docked() && !this.chatId() && !this.messages().length && !this.loading() && !this.historyLoading()));
+
+  private static promptKey(text: string | null | undefined): string {
+    return (text ?? '').trim().toLowerCase().replace(/[\s.?!…]+$/u, '').replace(/\s+/g, ' ');
+  }
+
+  private static matches(query: string): boolean {
+    return typeof matchMedia === 'function' && matchMedia(query).matches;
+  }
 
   placeholder = computed(() => !this.waitingApproval() && !this.messages().length && this.startPlaceholder()
     ? this.startPlaceholder()
@@ -550,6 +609,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private dictation = inject(AiDictationService);
   private widgetCheck = inject(AiWidgetCheckService);
+  private telemetryWsService = inject(TelemetryWebsocketService);
+  private zone = inject(NgZone);
 
   readonly hostElement = this.host.nativeElement;
 
@@ -617,7 +678,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private deletedChatEffect = effect(() => {
     const chatId = this.chatId();
-    if (chatId && this.chats.loaded() && !this.chats.find(chatId)) {
+    if (chatId && this.chats.loaded() && !this.chats.listFailed() && !this.chats.find(chatId)) {
       untracked(() => this.chatId.set(undefined));
     }
   });
@@ -635,16 +696,70 @@ export class AiChatComponent implements OnInit, OnDestroy {
       switchMap(id => this.aiChat.getChatMessages(id, {ignoreLoading: true, ignoreErrors: true}).pipe(
         catchError(err => {
           this.historyLoading.set(false);
-          this.showErrorMessage(err);
+          this.historyFailed.set(this.isServiceFailure(err) ? null : this.serverReason(err));
           return EMPTY;
         })
       )),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(messages => {
       this.historyLoading.set(false);
+      this.historyFailed.set(false);
       this.showHistory(messages);
       this.resumeTurn(this.chatId());
     });
+    if (typeof matchMedia === 'function') {
+      const phone = matchMedia('(max-width: 599px)');
+      const onPhone = () => this.phone.set(phone.matches);
+      phone.addEventListener('change', onPhone);
+      this.destroyRef.onDestroy(() => phone.removeEventListener('change', onPhone));
+    }
+    const credits = watchAiCredits(this.telemetryWsService, this.zone, update => {
+      if (update.count !== undefined) {
+        this.creditsCount = update.count;
+      }
+      if (update.limit !== undefined) {
+        this.creditsLimit = update.limit;
+      }
+      if (update.state) {
+        this.creditsState = update.state;
+      }
+      this.creditsBlocked.set(this.creditsState === ApiUsageStateValue.DISABLED
+        || (this.creditsLimit > 0 && this.creditsCount >= this.creditsLimit));
+    });
+    this.destroyRef.onDestroy(() => credits.unsubscribe());
+  }
+
+  private creditsCount = 0;
+
+  private creditsLimit = 0;
+
+  private creditsState: string | null = null;
+
+  private creditsNotice: AiNotice | null = null;
+
+  private creditsEffect = effect(() => {
+    const blocked = this.creditsBlocked();
+    untracked(() => {
+      if (blocked && this.notice()?.kind !== 'block') {
+        this.setNotice('block', 'block', 'credits-used-up');
+        this.creditsNotice = this.notice();
+      } else if (!blocked && this.creditsNotice) {
+        if (this.notice() === this.creditsNotice) {
+          this.notice.set(null);
+        }
+        this.creditsNotice = null;
+      }
+    });
+  });
+
+  retryHistory(): void {
+    const chatId = this.chatId();
+    if (!chatId) {
+      return;
+    }
+    this.historyFailed.set(false);
+    this.historyLoading.set(true);
+    this.loadChat$.next(chatId);
   }
 
   ngOnDestroy(): void {
@@ -671,7 +786,15 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   focus(): void {
-    this.promptInput?.focus();
+    if (!this.messages().length && !this.chatId() && AiChatComponent.matches('(hover: none) and (pointer: coarse)')) {
+      return;
+    }
+    const field = this.hostElement.querySelector<HTMLTextAreaElement>('.ai-chat-composer textarea');
+    if (field) {
+      field.focus({preventScroll: true});
+    } else {
+      this.promptInput?.focus();
+    }
   }
 
   levelOf(chat: ChatInfo): ChatLevel | null {
@@ -705,8 +828,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.sendMsgFromUser({message: text, resources: []});
   }
 
-  ask(message: string, secrets?: Record<string, string>): void {
-    this.sendMsgFromUser(secrets ? {message, resources: [], secrets} : {message, resources: []});
+  ask(message: string, secrets?: Record<string, string>, skippedQuestions = false): void {
+    const prompt: AiPromptMessage = secrets ? {message, resources: [], secrets} : {message, resources: []};
+    if (skippedQuestions) {
+      prompt.skippedQuestions = true;
+    }
+    this.sendMsgFromUser(prompt);
   }
 
   showFile(file: AiFile): void {
@@ -867,12 +994,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.aiChat.stopChat(chatId, {ignoreLoading: true, ignoreErrors: true}).subscribe({
       error: err => {
         this.stopping.set(false);
-        this.showErrorMessage(err);
+        if (this.isServiceFailure(err)) {
+          this.setNotice('warn', 'stop_circle', 'stop-failed');
+        } else {
+          this.showErrorMessage(err, 'ai-assistant.not-sent.stop');
+        }
       }
     });
   }
 
-  onApprovalAction(event: ApprovalResult): void {
+  onApprovalAction(event: ApprovalResult, typed = false): void {
     const chatId = this.chatId();
     if (event.autoApprove && chatId) {
       this.chats.setAutoApprove(chatId, true).subscribe({error: err => this.showErrorMessage(err)});
@@ -886,7 +1017,22 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (event.reason) {
       result.reason = event.reason;
     }
-    this.aiChat.resolveToolApproval(result, {ignoreLoading: true, ignoreErrors: true}).subscribe();
+    this.aiChat.resolveToolApproval(result, {ignoreLoading: true, ignoreErrors: true}).subscribe({
+      error: err => {
+        if (this.isCardGone(err)) {
+          setTimeout(() => {
+            this.reload();
+            this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
+          });
+          return;
+        }
+        this.reopenCard(event.executionId);
+        if (typed && event.reason) {
+          this.promptInput?.setValue(event.reason);
+        }
+        this.showFailure(err, 'answer');
+      }
+    });
   }
 
   startExample(example: AiGetStartedExample): void {
@@ -960,7 +1106,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     const waiting = this.waitingApproval();
     if (waiting) {
       if (prompt.message.trim()) {
-        this.onApprovalAction({executionId: waiting.data.executionId, approved: false, reason: prompt.message.trim()});
+        this.onApprovalAction({executionId: waiting.data.executionId, approved: false, reason: prompt.message.trim()}, true);
       }
       return;
     }
@@ -1027,15 +1173,22 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.resetLogPosition(0);
     this.messages.set([]);
     this.limitOut.set(null);
+    if (!this.wasServiceDown) {
+      this.clearPassingNotice();
+    }
     this.completedExecutions.set({});
     this.toolDurations.set({});
     this.denyReasons.set({});
     this.answeredApprovals.set(new Set());
     this.historyLoading.set(!!chatId);
+    this.historyFailed.set(false);
+    if (this.notice()?.kind === 'block' && this.notice() !== this.creditsNotice) {
+      this.notice.set(null);
+    }
     if (chatId) {
       this.loadChat$.next(chatId);
     } else {
-      setTimeout(() => this.promptInput?.focus());
+      setTimeout(() => this.focus());
     }
   }
 
@@ -1071,12 +1224,21 @@ export class AiChatComponent implements OnInit, OnDestroy {
           this.resumeTurn(this.chatId(), true);
           return;
         }
+        const answering = again === 'approve' || again === 'deny';
+        if (answering && this.isCardGone(err)) {
+          this.messages.update(list => list.filter(message => message !== marker));
+          setTimeout(() => {
+            this.reload();
+            this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
+          });
+          return;
+        }
         undo();
         const limitType = aiCreditsLimitOf(err);
         if (limitType) {
           this.creditsOut.set(limitType);
         } else {
-          setTimeout(() => this.showErrorMessage(err), 0);
+          setTimeout(() => this.showFailure(err, answering ? 'answer' : 'again'), 0);
         }
       }
     });
@@ -1106,7 +1268,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         }
       })
     ).subscribe({
-      error: err => this.onSendFailed(err, userMessage)
+      error: err => this.onSendFailed(err, userMessage, true)
     });
   }
 
@@ -1121,20 +1283,73 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.chatId.set(undefined);
   }
 
-  private onSendFailed(err: any, userMessage: ChatMessage): void {
+  private onSendFailed(err: any, userMessage: ChatMessage, midRun = false): void {
     const limitType = aiCreditsLimitOf(err);
     if (limitType) {
       this.restoreLastPrompt();
-      this.discardFreshChat();
+      if (!midRun) {
+        this.discardFreshChat();
+      }
       this.creditsOut.set(limitType);
       return;
     }
-    this.messages.update(list => list.filter(message => message !== userMessage));
-    const content = (userMessage as GeneralChatMessage).content;
-    if (content && !this.promptInput?.message.value?.trim()) {
-      setTimeout(() => this.promptInput?.setValue(content));
+    this.restoreMessage(userMessage);
+    if (!midRun) {
+      this.discardFreshChat();
     }
-    setTimeout(() => this.showErrorMessage(err), 0);
+    setTimeout(() => this.showFailure(err, 'send'), 0);
+  }
+
+  private showFailure(err: any, action: 'send' | 'answer' | 'again'): void {
+    const status = err instanceof HttpErrorResponse ? err.status : undefined;
+    if (action === 'send' && (status === 401 || status === 403)) {
+      const reason = this.serverReason(err);
+      if (reason) {
+        this.setNoticeText('block', 'block', reason);
+        return;
+      }
+    }
+    if (this.isServiceFailure(err)) {
+      const timedOut = status === 504;
+      const connection = status === 0;
+      if (action === 'send') {
+        this.setNotice('warn', connection ? 'wifi_off' : timedOut ? 'timer_off' : 'cloud_off',
+          connection ? 'connection-failed' : timedOut ? 'send-timed-out' : 'send-unavailable');
+      } else {
+        this.setNotice('warn', connection ? 'wifi_off' : timedOut ? 'timer_off' : 'cloud_off',
+          action + (connection ? '-connection' : timedOut ? '-timed-out' : '-unavailable'));
+      }
+      return;
+    }
+    this.showErrorMessage(err, 'ai-assistant.not-sent.' + (action === 'send' ? 'message' : action));
+  }
+
+  private isServiceFailure(err: any): boolean {
+    return err instanceof HttpErrorResponse && [0, 502, 503, 504].includes(err.status);
+  }
+
+  private isCardGone(err: any): boolean {
+    if (!(err instanceof HttpErrorResponse)) {
+      return false;
+    }
+    return err.status === 404 || (err.status === 409 && this.serverReason(err) === AiChatComponent.NO_CARD_WAITS);
+  }
+
+  private serverReason(err: any): string | null {
+    let body = err?.error;
+    if (typeof body === 'string') {
+      const text = body.trim();
+      if (!text || /^<(!doctype|html)/i.test(text)) {
+        return null;
+      }
+      try {
+        body = JSON.parse(text);
+      } catch {
+        return text;
+      }
+    }
+    const message = body && typeof body === 'object' ? body.message : null;
+    return typeof message === 'string' && message.trim() ? message.trim() : null;
   }
 
   private chatRequest(prompt: AiPromptMessage): SendChatMessageRequest {
@@ -1150,6 +1365,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     const progress = card ? aiHandOverProgress(card.data.executionId) : null;
     if (progress?.ticks.length) {
       request.clientContext.handOver = {title: progress.title, ticked: progress.ticked, steps: progress.steps};
+    }
+    if (prompt.skippedQuestions) {
+      request.clientContext.skippedQuestions = true;
     }
     if (prompt.secrets) {
       request.secrets = prompt.secrets;
@@ -1367,8 +1585,29 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   goToEnd(area: HTMLElement): void {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    area.scrollTo({top: area.scrollHeight, behavior: reduce ? 'auto' : 'smooth'});
+    const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const card = this.pill()?.mode === 'card' ? this.waitingCard(area) : null;
+    if (!card) {
+      area.scrollTo({top: area.scrollHeight, behavior});
+      return;
+    }
+    const top = area.getBoundingClientRect().top;
+    const composerTop = this.composer()?.nativeElement.getBoundingClientRect().top;
+    const bottom = composerTop ?? area.getBoundingClientRect().bottom;
+    const box = card.getBoundingClientRect();
+    const delta = box.top < top || box.height + 16 > bottom - top ? box.top - top - 8 : box.bottom - bottom + 8;
+    area.scrollTo({top: area.scrollTop + delta, behavior});
+  }
+
+  private waitingCard(area: HTMLElement): HTMLElement | null {
+    const selector = this.waitingApproval() ? 'tb-ai-approval-card'
+      : this.awaitingAnswer() ? 'tb-ai-question, tb-ai-approval-card'
+        : this.waitingHandOver() ? 'tb-ai-hand-over' : null;
+    if (!selector) {
+      return null;
+    }
+    const cards = area.querySelectorAll<HTMLElement>(selector);
+    return cards.length ? cards[cards.length - 1] : null;
   }
 
   private countNewTurns(): void {
@@ -1760,9 +1999,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
     return error instanceof HttpErrorResponse && error.status === 0;
   }
 
-  private showErrorMessage(error: any): void {
+  private showErrorMessage(error: any, fallbackKey?: string): void {
+    if (fallbackKey) {
+      this.showErrorToast(this.serverReason(error) ?? this.translate.instant(fallbackKey));
+      return;
+    }
     const responseType = isNotEmptyStr(error?.error) ? 'text' : undefined;
     this.showErrorToast(parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message);
+  }
+
+  private setNoticeText(kind: AiNotice['kind'], icon: string, text: string): void {
+    clearTimeout(this.noticeTimer);
+    this.notice.set({kind, icon, text});
   }
 
   private setNotice(kind: AiNotice['kind'], icon: string, key: string, hideAfter?: number): void {
@@ -1792,11 +2040,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private restoreMessage(userMessage: ChatMessage): void {
-    const content = (userMessage as GeneralChatMessage).content;
     this.messages.update(list => list.filter(message => message !== userMessage));
-    if (content) {
-      setTimeout(() => this.promptInput?.setValue(content));
-    }
+    this.restoreToComposer(userMessage as GeneralChatMessage);
   }
 
   private restoreLastPrompt(): void {
@@ -1805,11 +2050,22 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (last < 0) {
       return;
     }
-    const content = (messages[last] as GeneralChatMessage).content;
     this.messages.set(messages.slice(0, last));
-    if (content) {
-      setTimeout(() => this.promptInput?.setValue(content));
+    this.restoreToComposer(messages[last] as GeneralChatMessage);
+  }
+
+  private restoreToComposer({content, resources}: GeneralChatMessage): void {
+    if (!content && !resources?.length) {
+      return;
     }
+    setTimeout(() => {
+      if (content && !this.promptInput?.message.value?.trim()) {
+        this.promptInput?.setValue(content);
+      }
+      if (resources?.length) {
+        this.promptInput?.restoreAttachments(resources);
+      }
+    });
   }
 
   private showErrorToast(message: string): void {

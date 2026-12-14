@@ -11,6 +11,7 @@
 
   tb-ai-spin {
     margin-block: calc((var(--chat-line-lh) - var(--spin)) / 2);
+    margin-inline: -1px;
   }
 }
 
