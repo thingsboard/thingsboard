@@ -38,8 +38,7 @@ import { Hotkey } from 'angular2-hotkeys';
 import { TranslateService } from '@ngx-translate/core';
 import { getCurrentIsLoading } from '@app/core/interceptors/load.selectors';
 import { Ace } from 'ace-builds';
-import { getAce, Range, registerCssLanguageProvider } from '@shared/models/ace/ace.models';
-import type { LanguageProvider } from 'ace-linters';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce, Range } from '@shared/models/ace/ace.models';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
 import { WINDOW } from '@core/services/window.service';
 import { WindowMessage } from '@shared/models/window-message.model';
@@ -151,7 +150,6 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
   cssEditor: Ace.Editor;
   jsEditor: Ace.Editor;
   private initialCompleters: Ace.Completer[];
-  private cssLanguageProvider: LanguageProvider;
   aceResize$: ResizeObserver;
 
   onWindowMessageListener = this.onWindowMessage.bind(this);
@@ -340,9 +338,6 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
       subscription.unsubscribe();
     });
     this.rxSubscriptions.length = 0;
-    if (this.cssLanguageProvider && this.cssEditor) {
-      this.cssLanguageProvider.unregisterEditor(this.cssEditor, true);
-    }
     this.aceEditors.forEach(editor => editor.destroy());
     this.aceResize$.disconnect();
   }
@@ -496,8 +491,7 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
   private createAceEditor(editorElementRef: ElementRef, mode: string): Observable<Ace.Editor> {
     const editorElement = editorElementRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      ...(mode === 'css' ? {useWorker: false} : {}),
-      mode: `ace/mode/${mode}`,
+      ...(mode === 'css' ? CSS_ACE_MODE_OPTIONS : {mode: `ace/mode/${mode}`}),
       showGutter: true,
       showPrintMargin: true
     };
@@ -514,9 +508,7 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
         this.aceEditors.push(aceEditor);
         this.aceResize$.observe(editorElement);
         if (mode === 'css') {
-          this.rxSubscriptions.push(registerCssLanguageProvider(aceEditor).subscribe(
-            (languageProvider) => this.cssLanguageProvider = languageProvider
-          ));
+          this.rxSubscriptions.push(attachCssLinter(aceEditor).subscribe());
         }
         return aceEditor;
       })

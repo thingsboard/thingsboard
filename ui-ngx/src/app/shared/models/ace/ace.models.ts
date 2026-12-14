@@ -141,18 +141,32 @@ export function getCssLanguageProvider(): Observable<LanguageProvider> {
   }
 }
 
-export function registerCssLanguageProvider(editor: Ace.Editor): Observable<LanguageProvider | null> {
-  return getCssLanguageProvider().pipe(
-    catchError(() => of(null)),
-    map((languageProvider: LanguageProvider | null) => {
-      if (languageProvider) {
+export const CSS_ACE_MODE_OPTIONS: Partial<Ace.EditorOptions> = {
+  useWorker: false,
+  mode: 'ace/mode/css'
+};
+
+export function attachCssLinter(editor: Ace.Editor): Observable<never> {
+  return new Observable<never>(() => {
+    let languageProvider: LanguageProvider | null = null;
+    const subscription = getCssLanguageProvider().pipe(
+      catchError(() => {
+        editor.setOption('useWorker', true);
+        return of(null);
+      })
+    ).subscribe((provider) => {
+      if (provider) {
+        languageProvider = provider;
         const completersEditor = editor as Ace.Editor & { completers: Ace.Completer[] };
         completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
-        languageProvider.registerEditor(editor);
+        provider.registerEditor(editor);
       }
-      return languageProvider;
-    })
-  );
+    });
+    return () => {
+      subscription.unsubscribe();
+      languageProvider?.unregisterEditor(editor, true);
+    };
+  });
 }
 
 export function updateEditorSize(editorElement: any, content: string, editor: Ace.Editor, renderer: Renderer2, options?: {

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -9,11 +9,9 @@ import { Ace } from 'ace-builds';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { Router } from '@angular/router';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
-import { getAce, registerCssLanguageProvider } from '@shared/models/ace/ace.models';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce } from '@shared/models/ace/ace.models';
 import { beautifyCss } from '@shared/models/beautify.models';
-import type { LanguageProvider } from 'ace-linters';
 import { Subscription } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
 
 export interface CustomCssDialogData {
   customCss: string;
@@ -34,8 +32,8 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
   private cssEditor: Ace.Editor;
   private editorsResizeCaf: CancelAnimationFrame;
   private editorResize$: ResizeObserver;
-  private languageProvider: LanguageProvider;
   private aceSubscription: Subscription;
+  private cssLinter: Subscription;
 
   customCss: string;
   readonly: boolean;
@@ -49,8 +47,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
               protected router: Router,
               @Inject(MAT_DIALOG_DATA) public data: CustomCssDialogData,
               public dialogRef: MatDialogRef<CustomCssDialogComponent, string>,
-              private raf: RafService,
-              private cd: ChangeDetectorRef) {
+              private raf: RafService) {
     super(store, router, dialogRef);
   }
 
@@ -60,8 +57,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
 
     const editorElement = this.cssEditorElmRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      useWorker: false,
-      mode: `ace/mode/css`,
+      ...CSS_ACE_MODE_OPTIONS,
       showGutter: true,
       showPrintMargin: true,
       readOnly: this.readonly,
@@ -76,8 +72,8 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
 
     editorOptions = {...editorOptions, ...advancedOptions};
 
-    this.aceSubscription = getAce().pipe(
-      mergeMap((ace) => {
+    this.aceSubscription = getAce().subscribe(
+      (ace) => {
         this.cssEditor = ace.edit(editorElement, editorOptions);
         this.cssEditor.session.setUseWrapMode(true);
         this.cssEditor.setValue(this.customCss ? this.customCss : '', -1);
@@ -92,11 +88,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
           this.onAceEditorResize();
         });
         this.editorResize$.observe(editorElement);
-        return registerCssLanguageProvider(this.cssEditor);
-      })
-    ).subscribe(
-      (languageProvider) => {
-        this.languageProvider = languageProvider;
+        this.cssLinter = attachCssLinter(this.cssEditor).subscribe();
       }
     );
   }
@@ -106,9 +98,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
     if (this.editorResize$) {
       this.editorResize$.disconnect();
     }
-    if (this.languageProvider && this.cssEditor) {
-      this.languageProvider.unregisterEditor(this.cssEditor, true);
-    }
+    this.cssLinter?.unsubscribe();
     if (this.cssEditor) {
       this.cssEditor.destroy();
     }
@@ -135,10 +125,10 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
 
   private validate() {
     const annotations = this.cssEditor.session.getAnnotations();
-    const valid = annotations ? annotations.filter((annotation) => annotation.type === 'error').length === 0 : true;
-    if (this.valid !== valid) {
-      this.valid = valid;
-      this.cd.markForCheck();
+    if (annotations) {
+      this.valid = annotations.filter((annotation) => annotation.type === 'error').length === 0;
+    } else {
+      this.valid = true;
     }
   }
 

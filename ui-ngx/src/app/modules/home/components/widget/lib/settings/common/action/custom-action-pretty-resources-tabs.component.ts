@@ -24,8 +24,7 @@ import {
 import { Observable } from 'rxjs/internal/Observable';
 import { forkJoin, Subscription } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { getAce, registerCssLanguageProvider } from '@shared/models/ace/ace.models';
-import type { LanguageProvider } from 'ace-linters';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce } from '@shared/models/ace/ace.models';
 import { beautifyCss, beautifyHtml } from '@shared/models/beautify.models';
 
 @Component({
@@ -64,9 +63,8 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   htmlEditor: Ace.Editor;
   cssEditor: Ace.Editor;
   setValuesPending = false;
-  private cssLanguageProvider: LanguageProvider;
   private aceSubscription: Subscription;
-  private cssLanguageProviderSubscription: Subscription;
+  private cssLinter: Subscription;
 
   customPrettyActionEditorCompleter = CustomPrettyActionEditorCompleter;
 
@@ -85,10 +83,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
 
   ngOnDestroy(): void {
     this.aceSubscription?.unsubscribe();
-    this.cssLanguageProviderSubscription?.unsubscribe();
-    if (this.cssLanguageProvider && this.cssEditor) {
-      this.cssLanguageProvider.unregisterEditor(this.cssEditor, true);
-    }
+    this.cssLinter?.unsubscribe();
     this.aceEditors.forEach(editor => editor.destroy());
     this.aceResize$.disconnect();
   }
@@ -200,8 +195,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   private createAceEditor(editorElementRef: ElementRef, mode: string): Observable<Ace.Editor> {
     const editorElement = editorElementRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      ...(mode === 'css' ? {useWorker: false} : {}),
-      mode: `ace/mode/${mode}`,
+      ...(mode === 'css' ? CSS_ACE_MODE_OPTIONS : {mode: `ace/mode/${mode}`}),
       showGutter: true,
       showPrintMargin: true
     };
@@ -218,9 +212,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
         this.aceEditors.push(aceEditor);
         this.aceResize$.observe(editorElement);
         if (mode === 'css') {
-          this.cssLanguageProviderSubscription = registerCssLanguageProvider(aceEditor).subscribe(
-            (languageProvider) => this.cssLanguageProvider = languageProvider
-          );
+          this.cssLinter = attachCssLinter(aceEditor).subscribe();
         }
         return aceEditor;
       })

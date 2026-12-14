@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, UntypedFormControl, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
 import { Ace } from 'ace-builds';
-import { getAce, registerCssLanguageProvider } from '@shared/models/ace/ace.models';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce } from '@shared/models/ace/ace.models';
 import { coerceBooleanProperty } from '@angular/cdk/coercion';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -22,9 +22,7 @@ import { UtilsService } from '@core/services/utils.service';
 import { TranslateService } from '@ngx-translate/core';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
 import { beautifyCss } from '@shared/models/beautify.models';
-import type { LanguageProvider } from 'ace-linters';
 import { Subscription } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-css',
@@ -78,8 +76,8 @@ export class CssComponent implements OnInit, OnDestroy, ControlValueAccessor, Va
 
   private propagateChange = null;
 
-  private languageProvider: LanguageProvider;
   private aceSubscription: Subscription;
+  private cssLinter: Subscription;
 
   constructor(public elementRef: ElementRef,
               private utils: UtilsService,
@@ -92,9 +90,7 @@ export class CssComponent implements OnInit, OnDestroy, ControlValueAccessor, Va
   ngOnInit(): void {
     const editorElement = this.cssEditorElmRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      // must precede mode, otherwise ace spawns its css_worker before this option applies
-      useWorker: false,
-      mode: 'ace/mode/css',
+      ...CSS_ACE_MODE_OPTIONS,
       showGutter: true,
       showPrintMargin: true,
       readOnly: this.disabled
@@ -107,14 +103,10 @@ export class CssComponent implements OnInit, OnDestroy, ControlValueAccessor, Va
     };
 
     editorOptions = {...editorOptions, ...advancedOptions};
-    this.aceSubscription = getAce().pipe(
-      mergeMap((ace) => {
+    this.aceSubscription = getAce().subscribe(
+      (ace) => {
         this.cssEditor = ace.edit(editorElement, editorOptions);
-        return registerCssLanguageProvider(this.cssEditor);
-      })
-    ).subscribe(
-      (languageProvider) => {
-        this.languageProvider = languageProvider;
+        this.cssLinter = attachCssLinter(this.cssEditor).subscribe();
         this.cssEditor.session.setUseWrapMode(true);
         this.cssEditor.setValue(this.modelValue ? this.modelValue : '', -1);
         this.cssEditor.setReadOnly(this.disabled);
@@ -146,9 +138,7 @@ export class CssComponent implements OnInit, OnDestroy, ControlValueAccessor, Va
     if (this.editorResize$) {
       this.editorResize$.disconnect();
     }
-    if (this.languageProvider && this.cssEditor) {
-      this.languageProvider.unregisterEditor(this.cssEditor, true);
-    }
+    this.cssLinter?.unsubscribe();
     if (this.cssEditor) {
       this.cssEditor.destroy();
     }
