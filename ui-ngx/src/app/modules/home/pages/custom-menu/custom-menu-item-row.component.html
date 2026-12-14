@@ -25,7 +25,7 @@
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
                     [attr.aria-label]="'custom-menu.pages-of' | translate: {name: itemName}"
-                    [matTooltip]="(collapsed ? 'custom-menu.expand-item' : 'custom-menu.collapse-item') | translate: {name: itemName}"
+                    [matTooltip]="'custom-menu.pages-of' | translate: {name: itemName}"
                     matTooltipPosition="above"
                     (click)="editor.toggle(control)">
               <mat-icon>{{ collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
@@ -123,6 +123,9 @@
             <span>{{ 'custom-menu.move-to' | translate }}</span>
           </button>
         }
+        @if ((isDefaultMenuItem || isCustomMenuItem) && (canReorder || canMove)) {
+          <mat-divider></mat-divider>
+        }
         @if (isDefaultMenuItem) {
           <button mat-menu-item type="button" [disabled]="!isCleanupEnabled" (click)="cleanup()">
             <tb-icon matMenuItemIcon aria-hidden="true">mdi:broom</tb-icon>
@@ -130,9 +133,6 @@
           </button>
         }
         @if (isCustomMenuItem) {
-          @if (canReorder || canMove) {
-            <mat-divider></mat-divider>
-          }
           <button mat-menu-item type="button" (click)="delete()">
             <mat-icon matMenuItemIcon>delete</mat-icon>
             <span>{{ 'custom-menu.delete-menu-item' | translate }}</span>
@@ -159,13 +159,14 @@
           [cdkDropListData]="pagesContainer"
           [cdkDropListConnectedTo]="editor.dropListIds()"
           [cdkDropListEnterPredicate]="editor.enterPredicate"
+          cdkDropListHasAnchor
           [class.tb-cm-can-drop]="editor.canDropInto(pagesContainer)"
           cdkDropListOrientation="vertical"
           cdkDropListAutoScrollStep="20"
           (cdkDropListDropped)="editor.drop($event)"
           [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
-            <div class="tb-custom-menu-item-page-item" [style.min-height.px]="editor.reservedHeight(pageControl)">
+            <div class="tb-custom-menu-item-page-item">
               <div class="tb-custom-menu-item-page-line"></div>
               <tb-custom-menu-item-row cdkDrag #pageRow
                 [cdkDragDisabled]="!pagesDragEnabled"

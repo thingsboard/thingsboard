@@ -6193,8 +6193,6 @@
         "return-to-top-level": "Return to top level"
     },
     "custom-menu": {
-        "expand-item": "Expand {{name}}",
-        "collapse-item": "Collapse {{name}}",
         "pages-of": "Pages of {{name}}",
         "edit-item": "Edit {{name}}",
         "more-actions-for": "More actions for {{name}}",

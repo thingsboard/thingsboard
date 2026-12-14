@@ -86,10 +86,22 @@ tb-custom-menu-item-row {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    // A slot with no row after it goes straight into the list, so it gets the tree line's column as a margin.
+    > .tb-cm-drop-slot {
+      margin-left: 8px;
+    }
+    // A grid, so a drop slot CDK puts in here takes the row's column, above the row when there is one.
     .tb-custom-menu-item-page-item {
-      display: flex;
-      flex-direction: row;
-      gap: 0;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr);
+      row-gap: 8px;
+      > :not(.tb-custom-menu-item-page-line) {
+        grid-column: 2;
+      }
+      // Left with only its line while the page is dragged out, so CDK's anchor holds the space instead.
+      &:has(> .tb-custom-menu-item-page-line:only-child) {
+        display: none;
+      }
       .tb-custom-menu-item-page-line {
         width: 8px;
         border-top: 1px solid rgba(0, 0, 0, 0.12);

@@ -40,7 +40,6 @@ export class CustomMenuEditorService {
   private pointer = {x: 0, y: 0};
   private dragStarting = false;
   private announceTimer: ReturnType<typeof setTimeout> | undefined;
-  private sourceRowHeight: number | null = null;
 
   readonly containers = computed(() => [...this.registry().values()]);
   // CDK takes the first connected list under the pointer in this order, so nested lists go first.
@@ -115,7 +114,6 @@ export class CustomMenuEditorService {
     const dragged = (event.target as HTMLElement).closest<HTMLElement>('.cdk-drag');
     if (dragged) {
       this.dragHeight.set(dragged.offsetHeight);
-      this.sourceRowHeight = dragged.parentElement?.offsetHeight ?? null;
     }
   }
 
@@ -178,11 +176,6 @@ export class CustomMenuEditorService {
     const source = drag.dropContainer.data;
     return !pages || !this.listId(pages) || !source || !this.canEnter(drag.data, source, pages);
   };
-
-  // The source row keeps its height while the item is in another list, so the rows below don't shift under the pointer.
-  reservedHeight(control: AbstractControl): number | null {
-    return this.dragging()?.control === control ? this.sourceRowHeight : null;
-  }
 
   canDropInto(container: CMContainer | null): boolean {
     const dragging = this.dragging();

@@ -185,6 +185,11 @@ tb-custom-menu-config {
   background-color: color-mix(in srgb, var(--tb-primary-500) 10%, transparent);
 }
 
+// The copy CDK leaves where the item came from only holds its space, so rows below don't jump.
+.tb-cm-drop-slot.cdk-drag-anchor {
+  visibility: hidden;
+}
+
 .tb-cm-can-drop {
   border-radius: 8px;
   outline: 1px dashed var(--tb-primary-500);
