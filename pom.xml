@@ -92,6 +92,7 @@
         <postgresql.version>42.7.15</postgresql.version> <!-- to fix CVE-2026-134841, CVE-2026-134842, CVE-2026-134843, CVE-2026-134844, CVE-2026-134845, CVE-2026-134846 and CVE-2026-134848. Pinned via the postgresql override below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <tomcat.version>11.0.29</tomcat.version> <!-- to fix CVE-2026-106012, CVE-2026-116561, CVE-2026-116600, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233 and CVE-2026-118436. Pinned via the tomcat-embed overrides below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <classgraph.version>4.8.201</classgraph.version> <!-- to fix CVE-2026-145564. Transitive dependency of amazon-kinesis-producer 0.15.12 (via schema-registry-serde); not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer pulls classgraph >= 4.8.201 -->
+        <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version> <!-- to fix CVE-2026-92877. Pinned via the jaxb-bom override below: spring-boot-dependencies manages the jaxb artifacts with its own glassfish-jaxb.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <jjwt.version>0.13.0</jjwt.version>
         <rat.version>0.10</rat.version> <!-- unused -->
         <metrics.version>4.2.25</metrics.version>
@@ -1513,6 +1514,15 @@
                 <version>${classgraph.version}</version>
             </dependency>
             <!-- End of classgraph version override -->
+            <!-- Temporary jaxb-bom version override -->
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-bom</artifactId>
+                <version>${glassfish-jaxb.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of jaxb-bom version override -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
