@@ -5,7 +5,6 @@ package org.thingsboard.server.service.edge.rpc.processor.menu;
 import org.thingsboard.edge.rpc.EdgeVersionComparator;
 import org.thingsboard.server.common.data.menu.CustomMenuConfig;
 import org.thingsboard.server.common.data.menu.CustomMenuItem;
-import org.thingsboard.server.common.data.menu.DefaultMenuItem;
 import org.thingsboard.server.common.data.menu.MenuItem;
 import org.thingsboard.server.gen.edge.v1.EdgeVersion;
 
@@ -26,7 +25,7 @@ final class CustomMenuEdgeCompatibility {
 
     /**
      * Moves every page whose kind differs from its section's (a built-in page in a custom section or a custom link
-     * in a built-in section) to the top level, right after that section, and drops empty pages.
+     * in a built-in section) to the top level, right after that section, and drops empty items.
      */
     static void splitMixedSections(CustomMenuConfig config) {
         if (config == null || config.getItems() == null) {
@@ -34,8 +33,11 @@ final class CustomMenuEdgeCompatibility {
         }
         List<MenuItem> items = new ArrayList<>();
         for (MenuItem item : config.getItems()) {
+            if (item == null) {
+                continue;
+            }
             items.add(item);
-            List<MenuItem> pages = getPages(item);
+            List<MenuItem> pages = item.getPages();
             if (pages == null) {
                 continue;
             }
@@ -50,30 +52,13 @@ final class CustomMenuEdgeCompatibility {
                     items.add(page);
                 }
             }
-            setPages(item, kept);
+            item.setPages(kept);
         }
         config.setItems(items);
     }
 
     private static boolean isCustom(MenuItem item) {
         return item instanceof CustomMenuItem;
-    }
-
-    private static List<MenuItem> getPages(MenuItem item) {
-        if (item instanceof CustomMenuItem customItem) {
-            return customItem.getPages();
-        } else if (item instanceof DefaultMenuItem defaultItem) {
-            return defaultItem.getPages();
-        }
-        return null;
-    }
-
-    private static void setPages(MenuItem item, List<MenuItem> pages) {
-        if (item instanceof CustomMenuItem customItem) {
-            customItem.setPages(pages);
-        } else if (item instanceof DefaultMenuItem defaultItem) {
-            defaultItem.setPages(pages);
-        }
     }
 
 }

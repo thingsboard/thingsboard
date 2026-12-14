@@ -231,19 +231,25 @@ export const cmItemKind = (item: MenuItem): CMItemKind => {
   return isCustomMenuItem(item) && item.menuItemType === CMItemType.SECTION ? 'section' : 'item';
 };
 
+// A section holds any page or link but no section or Home; a built-in page holds only built-in tabs.
+const canContain = (parent: MenuItem, child: MenuItem): boolean => {
+  if (cmItemKind(parent) === 'section') {
+    const kind = cmItemKind(child);
+    return kind !== 'section' && kind !== 'home';
+  }
+  return isDefaultMenuItem(parent) && isDefaultMenuItem(child);
+};
+
 export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, targetParent: MenuItem | null,
                                  sameContainer: boolean): boolean => {
   if (sourceParent && cmItemKind(sourceParent) === 'tabbed') {
     return sameContainer;
   }
-  const kind = cmItemKind(item);
-  if (kind === 'home' || kind === 'section') {
-    return targetParent === null;
-  }
   if (targetParent === null) {
     return true;
   }
-  return cmItemKind(targetParent) === 'section';
+  // Tabs stay with their page, so only sections take dropped items.
+  return cmItemKind(targetParent) === 'section' && canContain(targetParent, item);
 };
 
 export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem => {
@@ -315,16 +321,13 @@ const LEGACY_MENU_IDS: Record<string, string> = {
   ai_solution_creator: 'ai_assistant'
 };
 
-export const withCurrentMenuIds = (config: CustomMenuConfig): CustomMenuConfig => {
-  if (!config?.items) {
-    return config;
-  }
-  const legacy = (items: MenuItem[]): boolean => items.some(item => !!LEGACY_MENU_IDS[item.id] || (!!item.pages && legacy(item.pages)));
-  if (!legacy(config.items)) {
-    return config;
+const withCurrentMenuIds = (menuItems: MenuItem[]): MenuItem[] => {
+  const legacy = (items: MenuItem[]): boolean => items.some(item => !!LEGACY_MENU_IDS[item?.id] || (!!item?.pages && legacy(item.pages)));
+  if (!legacy(menuItems)) {
+    return menuItems;
   }
   const seen = new Set<string>();
-  const migrate = (items: MenuItem[]): MenuItem[] => items.flatMap(item => {
+  const migrate = (items: MenuItem[]): MenuItem[] => items.filter(item => !!item).flatMap(item => {
     const id = LEGACY_MENU_IDS[item.id] ?? item.id;
     if (id && seen.has(id)) {
       return [];
@@ -334,7 +337,7 @@ export const withCurrentMenuIds = (config: CustomMenuConfig): CustomMenuConfig =
     }
     return [{...item, ...(id ? {id: id as MenuId} : {}), ...(item.pages ? {pages: migrate(item.pages)} : {})}];
   });
-  return {...config, items: migrate(config.items)};
+  return migrate(menuItems);
 };
 
 const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
@@ -379,41 +382,39 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   return filter(items);
 };
 
-const withoutEmptyItems = (items: MenuItem[]): MenuItem[] => items
-  .filter(item => !!item)
-  .map(item => Array.isArray(item.pages) ? {...item, pages: withoutEmptyItems(item.pages)} : item);
-
-// A section takes no sections and no Home; a page takes only built-in tabs, and only when it is built-in itself.
-const isMisplaced = (child: MenuItem, parentIsSection: boolean, parentIsDefault: boolean): boolean => {
-  if (parentIsSection) {
-    const kind = cmItemKind(child);
-    return kind === 'section' || kind === 'home';
-  }
-  return !parentIsDefault || !isDefaultMenuItem(child);
-};
-
-const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => items.flatMap(item => {
-  const lifted: MenuItem[] = [];
-  const clean = (parent: MenuItem) => {
+// Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor.
+const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
+  const result: MenuItem[] = [];
+  const clean = (parent: MenuItem, lifted: MenuItem[]) => {
     if (!parent.pages?.length) {
       return;
     }
-    const parentIsSection = cmItemKind(parent) === 'section';
-    const parentIsDefault = isDefaultMenuItem(parent);
     const pages: MenuItem[] = [];
-    for (const child of parent.pages) {
-      (isMisplaced(child, parentIsSection, parentIsDefault) ? lifted : pages).push(child);
-      clean(child);
+    for (const child of parent.pages.filter(page => !!page)) {
+      (canContain(parent, child) ? pages : lifted).push(child);
+      clean(child, lifted);
     }
-    if (pages.length || parentIsSection) {
+    if (pages.length || cmItemKind(parent) === 'section') {
       parent.pages = pages;
     } else {
       delete parent.pages;
     }
   };
-  clean(item);
-  return [item, ...lifted];
-});
+  for (const item of items.filter(menuItem => !!menuItem)) {
+    const lifted: MenuItem[] = [];
+    clean(item, lifted);
+    result.push(item, ...lifted);
+  }
+  return result;
+};
+
+// Brings a stored menu to the shape the editor and the side menu build on, whatever the JSON holds.
+export const normalizeCustomMenuConfig = (config: CustomMenuConfig): CustomMenuConfig => {
+  if (!config?.items) {
+    return config;
+  }
+  return {...config, items: dedupeMenuItems(liftMisplacedItems(withCurrentMenuIds(config.items)))};
+};
 
 const withoutPresentItems = (item: MenuItem, presentIds: Set<string>): MenuItem => {
   if (item.pages) {
@@ -465,8 +466,8 @@ export const afterLoadCustomMenuConfig = (config: CustomMenuConfig, scope: CMSco
   if (!config?.items?.length) {
     return defaultMenuConfig;
   } else {
-    config = withCurrentMenuIds({...config, items: withoutEmptyItems(config.items)});
-    const items = dedupeMenuItems(liftMisplacedItems(config.items));
+    config = normalizeCustomMenuConfig(config);
+    const items = config.items;
     const presentIds = new Set<string>();
     forEachMenuItem(items, item => isNotEmptyStr(item.id) && presentIds.add(item.id));
     const defaultItemsById = new Map<string, MenuItem>();

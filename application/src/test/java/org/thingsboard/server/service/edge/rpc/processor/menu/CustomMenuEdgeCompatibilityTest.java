@@ -33,10 +33,10 @@ public class CustomMenuEdgeCompatibilityTest {
     public void readsSectionsWithBuiltInAndCustomPages() {
         CustomMenuConfig config = JacksonUtil.fromString(MIXED_MENU, CustomMenuConfig.class);
 
-        List<MenuItem> sectionPages = ((CustomMenuItem) config.getItems().get(0)).getPages();
+        List<MenuItem> sectionPages = config.getItems().get(0).getPages();
         assertThat(sectionPages.get(0)).isInstanceOf(DefaultMenuItem.class);
         assertThat(sectionPages.get(1)).isInstanceOf(CustomMenuItem.class);
-        List<MenuItem> monitorPages = ((DefaultMenuItem) config.getItems().get(1)).getPages();
+        List<MenuItem> monitorPages = config.getItems().get(1).getPages();
         assertThat(monitorPages.get(1)).isInstanceOf(CustomMenuItem.class);
     }
 
@@ -48,9 +48,9 @@ public class CustomMenuEdgeCompatibilityTest {
 
         assertThat(config.getItems()).extracting(CustomMenuEdgeCompatibilityTest::label)
                 .containsExactly("My section", "dashboards", "monitor", "Grafana", "notifications_center");
-        assertThat(((CustomMenuItem) config.getItems().get(0)).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
+        assertThat(config.getItems().get(0).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
                 .containsExactly("Docs");
-        assertThat(((DefaultMenuItem) config.getItems().get(2)).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
+        assertThat(config.getItems().get(2).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
                 .containsExactly("alarms");
         // An old edge must be able to read the result.
         String json = JacksonUtil.toString(config);
@@ -80,7 +80,7 @@ public class CustomMenuEdgeCompatibilityTest {
         CustomMenuEdgeCompatibility.splitMixedSections(config);
 
         assertThat(config.getItems()).hasSize(1);
-        assertThat(((DefaultMenuItem) config.getItems().get(0)).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
+        assertThat(config.getItems().get(0).getPages()).extracting(CustomMenuEdgeCompatibilityTest::label)
                 .containsExactly("alarms");
     }
 

@@ -2413,18 +2413,11 @@ export const menuItemToMenuSection = (authState: AuthState,
           break;
       }
     }
-    let pages = item.pages;
-    if (result.type !== 'toggle' && pages?.length) {
-      // Only a section takes custom links: a page whose children are all custom is a plain link.
-      pages = pages.filter(page => isDefaultMenuItem(page));
-      pages = pages.length ? pages : undefined;
+    if (item.pages?.length) {
+      result.pages = item.pages.map(page =>
+        menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, page)).filter(page => !!page);
     }
-    if (pages?.length) {
-      result.pages = pages.map(page =>
-        menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, page))
-        .filter(page => !!page && page.type !== 'toggle');
-    }
-    if ((result.type === 'toggle' || result.type === 'link' && Array.isArray(pages)) && !result.pages?.length) {
+    if ((result.type === 'toggle' || result.type === 'link' && Array.isArray(item.pages)) && !result.pages?.length) {
       return undefined;
     }
     return result;
@@ -2520,13 +2513,12 @@ const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMe
       }
       if (isDefaultMenuItem(customMenuChildItem)) {
         const defaultSection = buildDefault(customMenuChildItem);
-        if (defaultSection && defaultSection.type !== 'toggle') {
+        if (defaultSection) {
           pages.push(defaultSection);
         }
         continue;
       }
-      // The side menu has no sections inside sections.
-      if (!isCustomMenuItem(customMenuChildItem) || customMenuChildItem.menuItemType === CMItemType.SECTION) {
+      if (!isCustomMenuItem(customMenuChildItem)) {
         continue;
       }
       const childStateId = getCustomMenuStateId(customMenuChildItem.name, stateIds);
