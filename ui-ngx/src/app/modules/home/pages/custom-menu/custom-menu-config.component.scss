@@ -96,6 +96,14 @@ tb-custom-menu-config {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  // Left with only its add button while the item is in another list; CDK's anchor holds the space instead.
+  &:not(:has(> .cdk-drag, > .cdk-drag-placeholder)) {
+    display: none;
+  }
+  // The anchor stands in for the whole container: the row, the add button (24px) and the gap between them.
+  > .cdk-drag-anchor {
+    margin-bottom: 28px;
+  }
 }
 
 .tb-custom-menu-item-row {

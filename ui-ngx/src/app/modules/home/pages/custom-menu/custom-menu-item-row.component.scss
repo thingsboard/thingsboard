@@ -102,8 +102,11 @@ tb-custom-menu-item-row {
       &:has(> .tb-custom-menu-item-page-line:only-child) {
         display: none;
       }
+      // Auto-placement would put the line next to a slot above the row, so it is pinned to the row.
+      &:has(> .tb-cm-drop-slot + tb-custom-menu-item-row) > .tb-custom-menu-item-page-line {
+        grid-row: 2;
+      }
       .tb-custom-menu-item-page-line {
-        width: 8px;
         border-top: 1px solid rgba(0, 0, 0, 0.12);
         margin-top: 28px;
       }
