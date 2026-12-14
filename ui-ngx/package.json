@@ -66,7 +66,7 @@
     "flot": "https://github.com/thingsboard/flot.git#0.9-work",
     "flot.curvedlines": "https://github.com/MichaelZinsmaier/CurvedLines.git#master",
     "font-awesome": "^4.7.0",
-    "hugerte": "~1.0.14",
+    "hugerte": "~1.0.15",
     "jquery": "^3.7.1",
     "jquery-sparkline": "^2.4.0",
     "jquery.terminal": "^2.48.1",
