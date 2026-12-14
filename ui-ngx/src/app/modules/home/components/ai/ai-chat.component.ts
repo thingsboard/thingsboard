@@ -687,6 +687,20 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
   });
 
+  private deletedDraftsEffect = effect(() => {
+    if (!this.chats.loaded() || this.chats.listFailed()) {
+      return;
+    }
+    const ids = new Set(this.chats.chats().map(chat => chat.id));
+    untracked(() => {
+      for (const chatId of [...this.keptDrafts.keys()]) {
+        if (chatId !== null && !ids.has(chatId)) {
+          this.keptDrafts.delete(chatId);
+        }
+      }
+    });
+  });
+
   ngOnInit(): void {
     if (typeof ResizeObserver !== 'undefined') {
       const head = new ResizeObserver(() => {
@@ -812,6 +826,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   keepDraftForCompose(): void {
+    this.promptInput?.dictation.abort();
     this.keepDraftOf(this.chatId() ?? null);
     this.composing = true;
   }
@@ -820,7 +835,18 @@ export class AiChatComponent implements OnInit, OnDestroy {
     const draft = this.keptDrafts.get(chatId);
     if (draft !== undefined) {
       this.keptDrafts.delete(chatId);
-      setTimeout(() => this.promptInput?.setValue(draft));
+      setTimeout(() => {
+        if (!this.promptInput) {
+          return;
+        }
+        if ((this.promptInput.message.value ?? '').trim()) {
+          if (!this.keptDrafts.has(chatId)) {
+            this.keptDrafts.set(chatId, draft);
+          }
+        } else {
+          this.promptInput.setValue(draft);
+        }
+      });
     }
   }
 
@@ -828,7 +854,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (!this.promptInput) {
       return;
     }
-    this.promptInput.dictation.abort();
     const draft = this.promptInput.message.value ?? '';
     if (draft.trim()) {
       this.keptDrafts.set(chatId, draft);
@@ -1183,18 +1208,19 @@ export class AiChatComponent implements OnInit, OnDestroy {
       return;
     }
     this.keepDraftOf(chatId);
-    this.shownChatId = undefined;
-    this.show(chatId, false);
+    this.open(chatId);
     this.restoreDraftOf(chatId);
   }
 
-  private show(chatId: string | undefined, keepDraft = true): void {
+  private show(chatId: string | undefined): void {
     if (chatId === this.shownChatId) {
       return;
     }
-    if (keepDraft) {
-      this.keepDraftOf(this.shownChatId ?? null);
-    }
+    this.keepDraftOf(this.shownChatId ?? null);
+    this.open(chatId);
+  }
+
+  private open(chatId: string | undefined): void {
     this.cancelActiveMessage();
     this.titleRef?.cancelRename();
     this.shownChatId = chatId;
