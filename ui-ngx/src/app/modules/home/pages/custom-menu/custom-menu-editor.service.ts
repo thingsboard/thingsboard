@@ -167,8 +167,8 @@ export class CustomMenuEditorService {
     return this.dragStarting || !this.nestedListTakes(drag, drop);
   };
 
-  // A collapsed section that takes the item stays in place next to the slot, so its header can be dropped on;
-  // a slot further away, e.g. at the end where CDK puts an item that comes back, still comes to it.
+  // A collapsed section that takes the item keeps its place only when the slot is next to it, so its header can be dropped on;
+  // a farther slot (CDK puts an item that comes back at the end) still moves to the pointer.
   // Rows are found on screen: CDK sorts with transforms, so the DOM order is stale.
   readonly sortPredicate = (_index: number, drag: CdkDrag<AbstractControl>, drop: CdkDropList<CMContainer>): boolean => {
     const row = this.document.elementFromPoint(this.pointer.x, this.pointer.y)?.closest('.cdk-drag');
@@ -184,7 +184,7 @@ export class CustomMenuEditorService {
     const [from, to] = slot.top < headerRect.top ? [slot.bottom, headerRect.top] : [headerRect.bottom, slot.top];
     return items.some(item => {
       const rect = item.element.nativeElement.getBoundingClientRect();
-      return item !== drag && item !== header && rect.height > 0 && rect.top >= from && rect.bottom <= to;
+      return item !== drag && item !== header && rect.top >= from && rect.bottom <= to;
     });
   };
 
