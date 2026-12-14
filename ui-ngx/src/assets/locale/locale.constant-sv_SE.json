@@ -3393,8 +3393,6 @@
         "waiting-one": "Öppna {{ title }}, som väntar på dig",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# chatt behöver dig} other {# chattar behöver dig} }",
-        "running-one-tip": "{{ title }} körs",
-        "running-many": "{ count, plural, one {# chatt körs} other {# chattar körs} }",
         "stop": "Stoppa",
         "stopped": "Du stoppade det här svaret. Inget mer gjordes.",
         "auto-approve": "Godkänn automatiskt",

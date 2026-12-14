@@ -3651,8 +3651,6 @@
     "waiting-one": "対応を待っている{{ title }}を開く",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 件のチャットが対応を待っています} other {# 件のチャットが対応を待っています} }",
-    "running-one-tip": "{{ title }}は実行中です",
-    "running-many": "{ count, plural, =1 {1 件のチャットが実行中です} other {# 件のチャットが実行中です} }",
     "stop": "停止",
     "stopped": "この応答を停止しました。これ以上の操作は行われていません。",
     "auto-approve": "自動承認",

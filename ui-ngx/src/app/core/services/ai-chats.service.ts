@@ -51,6 +51,14 @@ export class AiChatsService {
 
   readonly statusResolved = computed(() => this._loaded() || this._statusResolved());
 
+  private _menuCountsInView = signal(0);
+
+  readonly menuCountInView = computed(() => this._menuCountsInView() > 0);
+
+  menuCountShown(inView: boolean): void {
+    this._menuCountsInView.update(count => Math.max(0, count + (inView ? 1 : -1)));
+  }
+
   private watching = false;
 
   private polling = false;

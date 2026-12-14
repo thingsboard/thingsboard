@@ -3651,8 +3651,6 @@
     "waiting-one": "Atvērt {{ title }}, kas jūs gaida",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, one {# saruna gaida jūs} other {# sarunas gaida jūs} }",
-    "running-one-tip": "{{ title }} darbojas",
-    "running-many": "{ count, plural, one {Darbojas # saruna} other {Darbojas # sarunas} }",
     "stop": "Apturēt",
     "stopped": "Jūs apturējāt šo atbildi. Nekas cits netika veikts.",
     "auto-approve": "Automātiski apstiprināt",

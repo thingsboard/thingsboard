@@ -3651,8 +3651,6 @@
         "waiting-one": "Odpri {{ title }}, ki čaka na vas",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# klepet čaka na vas} two {# klepeta čakata na vas} few {# klepeti čakajo na vas} other {# klepetov čaka na vas} }",
-        "running-one-tip": "{{ title }} se izvaja",
-        "running-many": "{ count, plural, one {# klepet se izvaja} two {# klepeta se izvajata} few {# klepeti se izvajajo} other {# klepetov se izvaja} }",
         "stop": "Ustavi",
         "stopped": "Ta odgovor ste ustavili. Nič drugega ni bilo izvedeno.",
         "auto-approve": "Samodejna odobritev",

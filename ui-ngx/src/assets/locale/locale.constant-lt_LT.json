@@ -3651,8 +3651,6 @@
     "waiting-one": "Atidaryti jūsų laukiantį pokalbį „{{ title }}“",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 pokalbis laukia jūsų} one {# pokalbis laukia jūsų} few {# pokalbiai laukia jūsų} other {# pokalbių laukia jūsų} }",
-    "running-one-tip": "Vykdoma: „{{ title }}“",
-    "running-many": "{ count, plural, =1 {Vykdomas 1 pokalbis} one {Vykdomas # pokalbis} few {Vykdomi # pokalbiai} other {Vykdoma # pokalbių} }",
     "stop": "Sustabdyti",
     "stopped": "Sustabdėte šį atsakymą. Daugiau nieko nebuvo atlikta.",
     "auto-approve": "Automatinis patvirtinimas",

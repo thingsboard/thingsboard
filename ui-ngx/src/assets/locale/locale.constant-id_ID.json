@@ -3393,8 +3393,6 @@
         "waiting-one": "Buka {{ title }}, yang sedang menunggu Anda",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, other {# obrolan membutuhkan Anda} }",
-        "running-one-tip": "{{ title }} sedang berjalan",
-        "running-many": "{ count, plural, other {# obrolan sedang berjalan} }",
         "stop": "Hentikan",
         "stopped": "Anda menghentikan balasan ini. Tidak ada tindakan lain yang dilakukan.",
         "auto-approve": "Setujui otomatis",

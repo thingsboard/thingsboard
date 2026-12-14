@@ -3674,8 +3674,6 @@
         "waiting-one": "Open {{ title }}, which is waiting for you",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, =1 {1 chat needs you} other {# chats need you} }",
-        "running-one-tip": "{{ title }} is running",
-        "running-many": "{ count, plural, =1 {1 chat is running} other {# chats are running} }",
         "stop": "Stop",
         "stopped": "You stopped this reply. Nothing more was done.",
         "auto-approve": "Auto-approve",

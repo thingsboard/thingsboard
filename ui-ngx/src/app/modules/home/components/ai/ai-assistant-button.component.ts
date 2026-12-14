@@ -108,27 +108,26 @@ export class AiAssistantButtonComponent {
 
   readonly cue = computed<{level: ChatLevel; tip: string} | null>(() => {
     const chats = this.chats.statusChats();
-    const titleOf = (title: string) => title || this.translate.instant('ai-assistant.new-chat');
-    const attention = chats.filter(chat => this.chats.needsAttention(chat));
-    if (attention.length) {
-      const level: AiMarkCue = attention.some(chat => this.chats.levelOf(chat) === 'needs') ? 'needs' : 'error';
-      return {
-        level,
-        tip: attention.length === 1
-          ? this.translate.instant('ai-assistant.waiting-one-tip', {title: titleOf(attention[0].title), status: this.chats.tipOf(attention[0])})
-          : this.translate.instant('ai-assistant.waiting-many', {count: attention.length})
-      };
+    const chatId = this.panelService.pageChatId();
+    const chat = chatId ? chats.find(item => item.id === chatId) : undefined;
+    const level = chat ? this.chats.levelOf(chat) : null;
+    if (level === 'needs' || level === 'error' || level === 'running') {
+      return {level, tip: this.translate.instant('ai-assistant.status-' + level)};
     }
-    const running = chats.filter(chat => this.chats.levelOf(chat) === 'running');
-    if (running.length) {
-      return {
-        level: 'running',
-        tip: running.length === 1
-          ? this.translate.instant('ai-assistant.running-one-tip', {title: titleOf(running[0].title)})
-          : this.translate.instant('ai-assistant.running-many', {count: running.length})
-      };
+    if (this.chats.menuCountInView()) {
+      return null;
     }
-    return null;
+    const attention = chats.filter(item => this.chats.needsAttention(item));
+    if (!attention.length) {
+      return null;
+    }
+    return {
+      level: attention.some(item => this.chats.levelOf(item) === 'needs') ? 'needs' : 'error',
+      tip: attention.length === 1
+        ? this.translate.instant('ai-assistant.waiting-one-tip',
+          {title: attention[0].title || this.translate.instant('ai-assistant.new-chat'), status: this.chats.tipOf(attention[0])})
+        : this.translate.instant('ai-assistant.waiting-many', {count: attention.length})
+    };
   });
 
   readonly markCue = computed<AiMarkCue | null>(() => {

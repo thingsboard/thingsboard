@@ -3651,8 +3651,6 @@
         "waiting-one": "Otevřít chat {{ title }}, který na vás čeká",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "Čeká na vás: { count, plural, one {# chat} few {# chaty} many {# chatu} other {# chatů} }",
-        "running-one-tip": "Chat {{ title }} běží",
-        "running-many": "Běží: { count, plural, one {# chat} few {# chaty} many {# chatu} other {# chatů} }",
         "stop": "Zastavit",
         "stopped": "Tuto odpověď jste zastavili. Nic dalšího nebylo provedeno.",
         "auto-approve": "Automaticky schvalovat",

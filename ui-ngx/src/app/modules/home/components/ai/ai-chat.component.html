@@ -301,7 +301,7 @@
 </div>
 @if (shownFile(); as file) {
   @if (fileOpen()) {
-    <tb-ai-artifact-pane [class.art-dark]="fileDark(file)" [dark]="fileCode(file)" (closed)="fileOpen.set(false)">
+    <tb-ai-artifact-pane #filePane [class.art-dark]="fileDark(file)" [dark]="fileCode(file)" (closed)="fileOpen.set(false)">
       <h2 artHead class="art-title" [matTooltip]="file.name" aiTipIfCut matTooltipPosition="below">
         <mat-icon class="tb-mat-20" aria-hidden="true">{{ fileMark(file) }}</mat-icon>
         <span class="art-name tb-ai-cut">{{ fileName(file.name).base }}<span class="art-ext">{{ fileName(file.name).ext }}</span></span>
@@ -310,7 +310,7 @@
         @if (!file.previewed) {
           <div class="art-tools">
             @if (!fileBody()?.editing()) {
-              <button type="button" class="art-tool icon-only" (click)="fileBody()?.openFind()"
+              <button type="button" class="art-tool icon-only" [class.on]="fileBody()?.finding()" (click)="fileBody()?.openFind()"
                     [matTooltip]="'ai-assistant.file.find' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.find' | translate">
                 <mat-icon class="tb-mat-18" aria-hidden="true">search</mat-icon>
               </button>
@@ -319,19 +319,21 @@
                     [matTooltip]="'ai-assistant.file.wrap' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.wrap' | translate">
               <mat-icon class="tb-mat-18" aria-hidden="true">wrap_text</mat-icon>
             </button>
-            <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="fileOptions"
+            <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="fileOptions" #fileMore="matMenuTrigger" [class.on]="fileMore.menuOpen"
+                    [class.copied]="fileCopied() && filePane.narrow()"
                     [matTooltip]="'ai-assistant.file.more' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.more' | translate">
-              <mat-icon class="tb-mat-18" aria-hidden="true">more_vert</mat-icon>
+              <mat-icon class="tb-mat-18" aria-hidden="true">{{ fileCopied() && filePane.narrow() ? 'check' : 'more_vert' }}</mat-icon>
             </button>
           </div>
         }
+        <span class="tb-ai-sr-only" aria-live="polite">{{ fileCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
+        @if (file.previewed || !filePane.narrow()) {
         <div class="art-tools">
           <button type="button" class="art-tool icon-only" [class.copied]="fileCopied()" (click)="copyFile(file)"
                   [matTooltip]="(fileCopied() ? 'ai-assistant.copied' : 'ai-assistant.file.copy') | translate" matTooltipPosition="below"
                   [attr.aria-label]="'ai-assistant.file.copy' | translate">
             <mat-icon class="tb-mat-18" aria-hidden="true">{{ fileCopied() ? 'check' : 'content_copy' }}</mat-icon>
           </button>
-          <span class="tb-ai-sr-only" aria-live="polite">{{ fileCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
           @if (file.image) {
             <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="imageDownloads"
                     [matTooltip]="'ai-assistant.file.download' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.download' | translate">
@@ -344,6 +346,7 @@
             </button>
           }
         </div>
+        }
       </div>
       <tb-ai-file-body [file]="file" [wrap]="fileWrap()" [whitespace]="fileWhitespace()" [saver]="fileSaver"
                        [marks]="fileMarks()" (marksChange)="fileMarks.set($event)" (discarded)="onFileDiscarded($event)"></tb-ai-file-body>
@@ -416,6 +419,16 @@
       </button>
     </mat-menu>
     <mat-menu #fileOptions="matMenu" xPosition="before" class="tb-ai-chat-menu art-opts">
+      @if (filePane.narrow()) {
+        <button mat-menu-item (click)="copyFile(file)">
+          <mat-icon fontSet="material-icons-round">content_copy</mat-icon>
+          <span>{{ 'ai-assistant.file.copy' | translate }}</span>
+        </button>
+        <button mat-menu-item (click)="downloadFile(file)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>
+          <span>{{ 'ai-assistant.file.download' | translate }}</span>
+        </button>
+      }
       @if (!fileBody()?.editing()) {
         <button mat-menu-item role="menuitemcheckbox" [attr.aria-checked]="fileWhitespace()" (click)="$event.stopPropagation(); toggleFileWhitespace()">
           <mat-icon fontSet="material-icons-round">space_bar</mat-icon>

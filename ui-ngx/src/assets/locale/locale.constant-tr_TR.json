@@ -3651,8 +3651,6 @@
     "waiting-one": "Sizi bekleyen {{ title }} sohbetini aç",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 sohbet sizi bekliyor} other {# sohbet sizi bekliyor} }",
-    "running-one-tip": "{{ title }} çalışıyor",
-    "running-many": "{ count, plural, =1 {1 sohbet çalışıyor} other {# sohbet çalışıyor} }",
     "stop": "Durdur",
     "stopped": "Bu yanıtı durdurdunuz. Başka bir işlem yapılmadı.",
     "auto-approve": "Otomatik onay",
