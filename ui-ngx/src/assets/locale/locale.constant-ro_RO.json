@@ -730,7 +730,6 @@
         "ai-assistant": "Asistent IA",
         "configure-with-ai": "Configurează cu IA",
         "follow-up-prompt-placeholder": "Adăugați ceva sau întrebați ce s-a întâmplat…",
-        "split-view": "Vizualizare divizată",
         "loading-chat": "Se deschide conversația…",
         "history-failed": "Această conversație nu s-a încărcat.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Caută într-un fișier deschis",
             "close-panel": "Închide panoul de lângă conversație"
         },
-        "back-to-panel": "Înapoi la panou",
         "new-chat": "Conversație nouă",
         "today": "Astăzi",
         "yesterday": "Ieri",
@@ -758,7 +756,6 @@
         "older": "Mai vechi",
         "delete-chat-title": "Ștergeți „{{name}}”?",
         "delete-chat-text": "Se șterge doar transcrierea. Dispozitivele, tablourile de bord și regulile create de conversație rămân în chiriaș.",
-        "delete-chat-confirm": "Da, șterge",
         "approve": "Aprobă",
         "deny": "Refuză",
         "approved": "Terminat",
@@ -3582,14 +3579,9 @@
         "panel-line": "Ce conține, ce trebuie modificat sau ceva nou.",
         "intro": {
             "lead-dashboard": "Conversația se deschide lângă tabloul de bord și vede ce conține acesta.",
-            "lead-dashboard-example": "Conversația se deschide lângă tabloul de bord și vede ce conține acesta. Încercați „{{example}}”.",
             "lead-list": "Conversația se deschide lângă listă și vede ce conține aceasta.",
-            "lead-list-example": "Conversația se deschide lângă listă și vede ce conține aceasta. Încercați „{{example}}”.",
             "lead-page": "Conversația se deschide lângă pagină și vede ce conține aceasta.",
-            "lead-page-example": "Conversația se deschide lângă pagină și vede ce conține aceasta. Încercați „{{example}}”.",
-            "keys": "Apăsați <kbd>/</kbd> pe orice pagină pentru a deschide conversația.",
             "key-to-ask": "{{key}} pentru a întreba",
-            "got-it": "Am înțeles",
             "open-chat": "Deschide conversația"
         },
         "started-from": "Pornită din",
@@ -3676,7 +3668,6 @@
             "lines": "{ count, plural, one {# linie} few {# linii} other {# de linii} }"
         },
         "accept-suggestion": "Acceptă sugestia",
-        "start-suggestion": "Conectează un senzor de temperatură și afișează-i citirile într-un grafic pe un tablou de bord",
         "suggestion-sr": "Sugestie: {{text}}. Tasta Tab o acceptă.",
         "file": {
             "lines": "{ count, plural, one {# linie} few {# linii} other {# de linii} }",
@@ -16599,7 +16590,6 @@
             "view-solution": "Soluție",
             "view-as": "Vizualizează ca"
         },
-        "view-as-name": "Vizualizează ca {{name}}",
         "connect-devices": "Conectează dispozitive reale",
         "uninstalled-at": "Dezinstalată la {{time}}.",
         "uninstalled-note": "Entitățile sunt eliminate; arhitectura este păstrată. „Creează soluția” o instalează din nou.",
@@ -16660,7 +16650,6 @@
         "delete-alarm-title": "Ștergeți această alarmă sugerată?",
         "delete-alarm-text": "Această alarmă, sugerată pe baza descrierii dumneavoastră, nu va fi adăugată în versiunea propusă a soluției.<br/>Puteți oricând să editați sau să recreați manual alarmele mai târziu. Această acțiune nu poate fi anulată.",
         "create-solution": "Creează soluția",
-        "go-dashboard-manager": "Următorul pas: proiectarea tabloului de bord",
         "new-solution": "Soluție nouă",
         "uninstall-solution": "Dezinstalează",
         "uninstall-solution-dialog-title": "Sigur doriți să dezinstalați ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
         "delete-solution-title": "Ștergeți „{{ name }}”?",
         "delete-solution-text": "Se șterge doar conversația.",
         "delete-installed-solution-text": "Se șterge doar conversația. Profilurile, dispozitivele, tablourile de bord, regulile, rolurile și utilizatorii instalați de soluție rămân în chiriaș; Dezinstalează îi elimină.",
-        "delete-solution-confirm": "Da, șterge",
         "copy-solution": "Copiază soluția",
         "solution-id": "ID soluție",
         "solution-id-required": "ID-ul soluției este obligatoriu",
         "regenerate": "Regenerează",
         "skip-interview": "Omite interviul",
-        "update-solution": "Actualizează soluția",
-        "finish-edit": "Finalizează editarea",
         "lorawan-tracking": "Urmărire LoRaWAN",
         "smart-parking": "Parcare inteligentă",
         "weather-monitoring": "Monitorizare meteo",

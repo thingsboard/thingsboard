@@ -730,7 +730,6 @@
     "ai-assistant": "KI-Assistent",
     "configure-with-ai": "Mit KI konfigurieren",
     "follow-up-prompt-placeholder": "Ergänzen Sie etwas oder fragen Sie, was passiert ist…",
-    "split-view": "Geteilte Ansicht",
     "loading-chat": "Chat wird geöffnet…",
     "history-failed": "Dieser Chat wurde nicht geladen.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "In einer geöffneten Datei suchen",
       "close-panel": "Bereich neben dem Chat schließen"
     },
-    "back-to-panel": "Zurück zum Bereich",
     "new-chat": "Neuer Chat",
     "today": "Heute",
     "yesterday": "Gestern",
@@ -758,7 +756,6 @@
     "older": "Älter",
     "delete-chat-title": "„{{name}}“ löschen?",
     "delete-chat-text": "Nur der Verlauf wird gelöscht. Geräte, Dashboards und Regeln, die der Chat erstellt hat, bleiben im Mandanten.",
-    "delete-chat-confirm": "Ja, löschen",
     "approve": "Genehmigen",
     "deny": "Ablehnen",
     "approved": "Fertig",
@@ -3582,14 +3579,9 @@
     "panel-line": "Was sie enthält, was geändert werden soll oder etwas Neues.",
     "intro": {
       "lead-dashboard": "Der Chat öffnet sich neben dem Dashboard und sieht, was darauf angezeigt wird.",
-      "lead-dashboard-example": "Der Chat öffnet sich neben dem Dashboard und sieht, was darauf angezeigt wird. Probieren Sie „{{example}}“.",
       "lead-list": "Der Chat öffnet sich neben der Liste und sieht, was darin enthalten ist.",
-      "lead-list-example": "Der Chat öffnet sich neben der Liste und sieht, was darin enthalten ist. Probieren Sie „{{example}}“.",
       "lead-page": "Der Chat öffnet sich neben der Seite und sieht, was darauf angezeigt wird.",
-      "lead-page-example": "Der Chat öffnet sich neben der Seite und sieht, was darauf angezeigt wird. Probieren Sie „{{example}}“.",
-      "keys": "Drücken Sie auf einer beliebigen Seite <kbd>/</kbd>, um den Chat zu öffnen.",
       "key-to-ask": "{{key}} zum Fragen",
-      "got-it": "Verstanden",
       "open-chat": "Chat öffnen"
     },
     "started-from": "Gestartet auf",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, one {# Zeile} other {# Zeilen} }"
     },
     "accept-suggestion": "Vorschlag annehmen",
-    "start-suggestion": "Verbinde einen Temperatursensor und stelle seine Messwerte in einem Dashboard als Diagramm dar",
     "suggestion-sr": "Vorschlag: {{text}}. Mit Tab übernehmen.",
     "file": {
       "lines": "{ count, plural, one {# Zeile} other {# Zeilen} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Lösung",
       "view-as": "Anzeigen als"
     },
-    "view-as-name": "Anzeigen als {{name}}",
     "connect-devices": "Echte Geräte verbinden",
     "uninstalled-at": "Deinstalliert um {{time}} Uhr.",
     "uninstalled-note": "Die Entitäten wurden entfernt; der Entwurf bleibt erhalten. „Lösung erstellen“ installiert ihn erneut.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Diesen vorgeschlagenen Alarm löschen?",
     "delete-alarm-text": "Dieser Alarm, der auf Grundlage Ihrer Beschreibung vorgeschlagen wurde, wird nicht in die vorgeschlagene Lösung aufgenommen.<br/>Sie können Alarme später jederzeit manuell bearbeiten oder neu erstellen. Diese Aktion kann nicht rückgängig gemacht werden.",
     "create-solution": "Lösung erstellen",
-    "go-dashboard-manager": "Weiter: Dashboard-Design",
     "new-solution": "Neue Lösung",
     "uninstall-solution": "Deinstallieren",
     "uninstall-solution-dialog-title": "Möchten Sie ‘{{ name }}’ wirklich deinstallieren?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "„{{ name }}“ löschen?",
     "delete-solution-text": "Nur der Chat wird gelöscht.",
     "delete-installed-solution-text": "Nur der Chat wird gelöscht. Die Profile, Geräte, Dashboards, Regeln, Rollen und Benutzer, die die Lösung installiert hat, bleiben im Mandanten; „Deinstallieren“ entfernt sie.",
-    "delete-solution-confirm": "Ja, löschen",
     "copy-solution": "Lösung kopieren",
     "solution-id": "Lösungs-ID",
     "solution-id-required": "Lösungs-ID ist erforderlich",
     "regenerate": "Neu generieren",
     "skip-interview": "Interview überspringen",
-    "update-solution": "Lösung aktualisieren",
-    "finish-edit": "Bearbeitung abschließen",
     "lorawan-tracking": "LoRaWAN Tracking",
     "smart-parking": "Smart Parking",
     "weather-monitoring": "Wetterüberwachung",

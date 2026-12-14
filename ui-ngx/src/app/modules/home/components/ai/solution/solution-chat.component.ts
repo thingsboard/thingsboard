@@ -63,7 +63,7 @@ import {
   tap
 } from 'rxjs/operators';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-import { aiToast } from '@home/components/ai/ai-toast.models';
+import { aiServiceFailureNotice, aiServiceFailureOf, aiToast } from '@home/components/ai/ai-toast.models';
 import { ClipboardService } from 'ngx-clipboard';
 import { downloadAiFile } from '@home/components/ai/ai-file.models';
 import { EMPTY, forkJoin, Observable, of, Subject, timer } from 'rxjs';
@@ -436,17 +436,11 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       case 'resume':
         this.resume();
         break;
-      case 'view-as':
-        this.viewAsMainUser();
-        break;
       case 'edit':
         this.editDesign();
         break;
       case 'connect':
         this.connectDevices();
-        break;
-      case 'uninstall':
-        this.uninstallSolution();
         break;
     }
   }
@@ -915,19 +909,18 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
   }
 
   private static serviceRefused(err: any): boolean {
-    return err?.status === 502 || err?.status === 503 || err?.status === 504;
+    const failure = aiServiceFailureOf(err);
+    return failure === 'timed-out' || failure === 'unavailable';
   }
 
   private noticeFor(err: any, action: 'send' | 'again' = 'send'): boolean {
     const status = err?.status;
     const message = (parseHttpErrorMessage(err, this.translate, isNotEmptyStr(err?.error) ? 'text' : undefined, this.sanitizer).message ?? '').toString();
     const limitType = this.creditsLimitOf(err, message);
-    if (status === 0) {
-      this.setNotice('warn', 'wifi_off', action === 'send' ? 'connection-failed' : 'again-connection');
-    } else if (status === 504) {
-      this.setNotice('warn', 'timer_off', action + '-timed-out');
-    } else if (status === 502 || status === 503) {
-      this.setNotice('warn', 'cloud_off', action + '-unavailable');
+    const failure = aiServiceFailureOf(err);
+    if (failure) {
+      const {icon, key} = aiServiceFailureNotice(failure, action);
+      this.setNotice('warn', icon, key);
     } else if (limitType) {
       this.creditsOut.set(limitType);
     } else if (status === 429) {

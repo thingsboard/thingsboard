@@ -730,7 +730,6 @@
         "ai-assistant": "Pomočnik AI",
         "configure-with-ai": "Konfiguriraj z AI",
         "follow-up-prompt-placeholder": "Dodajte kaj ali vprašajte, kaj se je zgodilo…",
-        "split-view": "Razdeljen pogled",
         "loading-chat": "Odpiranje klepeta…",
         "history-failed": "Ta klepet se ni naložil.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Najdi v odprti datoteki",
             "close-panel": "Zapri podokno poleg klepeta"
         },
-        "back-to-panel": "Nazaj na podokno",
         "new-chat": "Nov klepet",
         "today": "Danes",
         "yesterday": "Včeraj",
@@ -758,7 +756,6 @@
         "older": "Starejši",
         "delete-chat-title": "Želite izbrisati »{{name}}«?",
         "delete-chat-text": "Izbriše se samo prepis. Naprave, nadzorne plošče in pravila, ki jih je ustvaril klepet, ostanejo v najemniku.",
-        "delete-chat-confirm": "Da, izbriši",
         "approve": "Odobri",
         "deny": "Zavrni",
         "approved": "Končano",
@@ -3582,14 +3579,9 @@
         "panel-line": "Kaj je na njej, kaj spremeniti ali nekaj novega.",
         "intro": {
             "lead-dashboard": "Klepet se odpre ob nadzorni plošči in vidi, kaj je na njej.",
-            "lead-dashboard-example": "Klepet se odpre ob nadzorni plošči in vidi, kaj je na njej. Poskusite »{{example}}«.",
             "lead-list": "Klepet se odpre ob seznamu in vidi, kaj je na njem.",
-            "lead-list-example": "Klepet se odpre ob seznamu in vidi, kaj je na njem. Poskusite »{{example}}«.",
             "lead-page": "Klepet se odpre ob strani in vidi, kaj je na njej.",
-            "lead-page-example": "Klepet se odpre ob strani in vidi, kaj je na njej. Poskusite »{{example}}«.",
-            "keys": "Pritisnite <kbd>/</kbd> na kateri koli strani, da odprete klepet.",
             "key-to-ask": "{{key}} za vprašanje",
-            "got-it": "Razumem",
             "open-chat": "Odpri klepet"
         },
         "started-from": "Začeto iz",
@@ -3676,7 +3668,6 @@
             "lines": "{ count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic} }"
         },
         "accept-suggestion": "Sprejmi predlog",
-        "start-suggestion": "Povežite senzor temperature in prikažite njegove meritve v grafikonu na nadzorni plošči",
         "suggestion-sr": "Predlog: {{text}}. Sprejmete ga s tipko Tab.",
         "file": {
             "lines": "{ count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic} }",
@@ -16673,7 +16664,6 @@
             "view-solution": "Rešitev",
             "view-as": "Prikaži kot"
         },
-        "view-as-name": "Prikaži kot {{name}}",
         "connect-devices": "Poveži prave naprave",
         "uninstalled-at": "Odstranjeno ob {{time}}.",
         "uninstalled-note": "Entitete so odstranjene; zasnova je ohranjena. »Ustvari rešitev« jo znova namesti.",
@@ -16734,7 +16724,6 @@
         "delete-alarm-title": "Ali želite izbrisati ta predlagani alarm?",
         "delete-alarm-text": "Ta alarm, predlagan na podlagi vašega opisa, ne bo dodan v predlagano rešitev.<br/>Alarme lahko kadar koli pozneje ročno uredite ali znova ustvarite. Tega dejanja ni mogoče razveljaviti.",
         "create-solution": "Ustvari rešitev",
-        "go-dashboard-manager": "Naprej: oblikovanje nadzorne plošče",
         "new-solution": "Nova rešitev",
         "uninstall-solution": "Odstrani namestitev",
         "uninstall-solution-dialog-title": "Ali ste prepričani, da želite odstraniti »{{ name }}«?",
@@ -16743,14 +16732,11 @@
         "delete-solution-title": "Želite izbrisati »{{ name }}«?",
         "delete-solution-text": "Izbriše se samo klepet.",
         "delete-installed-solution-text": "Izbriše se samo klepet. Profili, naprave, nadzorne plošče, pravila, vloge in uporabniki, ki jih je namestila rešitev, ostanejo v najemniku; odstranite jih z možnostjo »Odstrani namestitev«.",
-        "delete-solution-confirm": "Da, izbriši",
         "copy-solution": "Kopiraj rešitev",
         "solution-id": "ID rešitve",
         "solution-id-required": "ID rešitve je obvezen",
         "regenerate": "Ponovno ustvari",
         "skip-interview": "Preskoči intervju",
-        "update-solution": "Posodobi rešitev",
-        "finish-edit": "Zaključi urejanje",
         "lorawan-tracking": "Sledenje LoRaWAN",
         "smart-parking": "Pametno parkiranje",
         "weather-monitoring": "Spremljanje vremena",

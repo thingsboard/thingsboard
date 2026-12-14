@@ -730,7 +730,6 @@
     "ai-assistant": "Yapay zeka asistanı",
     "configure-with-ai": "Yapay zeka ile yapılandır",
     "follow-up-prompt-placeholder": "Bir şey ekleyin veya ne olduğunu sorun…",
-    "split-view": "Bölünmüş görünüm",
     "loading-chat": "Sohbet açılıyor…",
     "history-failed": "Bu sohbet yüklenemedi.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Açık bir dosyada bul",
       "close-panel": "Sohbetin yanındaki paneli kapat"
     },
-    "back-to-panel": "Panele dön",
     "new-chat": "Yeni sohbet",
     "today": "Bugün",
     "yesterday": "Dün",
@@ -758,7 +756,6 @@
     "older": "Daha eski",
     "delete-chat-title": "'{{name}}' silinsin mi?",
     "delete-chat-text": "Yalnızca sohbet dökümü silinir. Sohbetin oluşturduğu cihazlar, panolar ve kurallar kiracıda kalır.",
-    "delete-chat-confirm": "Evet, sil",
     "approve": "Onayla",
     "deny": "Reddet",
     "approved": "Tamamlandı",
@@ -3582,14 +3579,9 @@
     "panel-line": "Sayfada ne olduğu, neyin değiştirileceği ya da yeni bir şey.",
     "intro": {
       "lead-dashboard": "Sohbet, panonun yanında açılır ve üzerindekileri görür.",
-      "lead-dashboard-example": "Sohbet, panonun yanında açılır ve üzerindekileri görür. “{{example}}” yazmayı deneyin.",
       "lead-list": "Sohbet, listenin yanında açılır ve üzerindekileri görür.",
-      "lead-list-example": "Sohbet listenin yanında açılır ve listedekileri görür. Şunu deneyin: “{{example}}”.",
       "lead-page": "Sohbet sayfanın yanında açılır ve sayfadakileri görür.",
-      "lead-page-example": "Sohbet sayfanın yanında açılır ve sayfadakileri görür. Şunu deneyin: “{{example}}”.",
-      "keys": "Sohbeti açmak için herhangi bir sayfada <kbd>/</kbd> tuşuna basın.",
       "key-to-ask": "Sormak için {{key}}",
-      "got-it": "Anladım",
       "open-chat": "Sohbeti aç"
     },
     "started-from": "Başlatıldığı yer",
@@ -3676,7 +3668,6 @@
       "lines": "{count, plural, =1 {1 satır} other {# satır} }"
     },
     "accept-suggestion": "Öneriyi kabul et",
-    "start-suggestion": "Bir sıcaklık sensörü bağlayın ve ölçümlerini bir panoda grafik olarak gösterin",
     "suggestion-sr": "Öneri: {{text}}. Kabul etmek için Tab tuşuna basın.",
     "file": {
       "lines": "{count, plural, =1 {1 satır} other {# satır} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Çözüm",
       "view-as": "Kullanıcı olarak görüntüle"
     },
-    "view-as-name": "{{name}} olarak görüntüle",
     "connect-devices": "Gerçek cihazları bağla",
     "uninstalled-at": "Kaldırılma zamanı: {{time}}.",
     "uninstalled-note": "Öğeler kaldırıldı; tasarım korunuyor. Çözüm oluştur komutu onu yeniden kurar.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Önerilen bu alarm silinsin mi?",
     "delete-alarm-text": "Açıklamanıza göre önerilen bu alarm, önerilen çözüme eklenmeyecek.<br/>Alarmları daha sonra istediğiniz zaman manuel olarak düzenleyebilir veya yeniden oluşturabilirsiniz. Bu işlem geri alınamaz.",
     "create-solution": "Çözüm oluştur",
-    "go-dashboard-manager": "Sonraki: Pano tasarımı",
     "new-solution": "Yeni çözüm",
     "uninstall-solution": "Kaldır",
     "uninstall-solution-dialog-title": "‘{{ name }}’ adlı çözümü kaldırmak istediğinizden emin misiniz?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "'{{ name }}' silinsin mi?",
     "delete-solution-text": "Yalnızca sohbet silinir.",
     "delete-installed-solution-text": "Yalnızca sohbet silinir. Çözümün kurduğu profiller, cihazlar, panolar, kurallar, roller ve kullanıcılar kiracıda kalır; bunları Kaldır ile kaldırabilirsiniz.",
-    "delete-solution-confirm": "Evet, sil",
     "copy-solution": "Çözümü kopyala",
     "solution-id": "Çözüm kimliği",
     "solution-id-required": "Çözüm kimliği gereklidir.",
     "regenerate": "Yeniden oluştur",
     "skip-interview": "Görüşmeyi atla",
-    "update-solution": "Çözümü güncelle",
-    "finish-edit": "Düzenlemeyi bitir",
     "lorawan-tracking": "LoRaWAN takibi",
     "smart-parking": "Akıllı otopark",
     "weather-monitoring": "Hava durumu izleme",

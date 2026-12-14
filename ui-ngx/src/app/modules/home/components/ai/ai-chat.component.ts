@@ -51,7 +51,8 @@ import { ActionSettingsChangeLanguage } from '@core/settings/settings.actions';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { environment as env } from '@env/environment';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-import { aiToast } from '@home/components/ai/ai-toast.models';
+import { aiServiceFailureNotice, aiServiceFailureOf, aiServiceUnreachable, aiToast } from '@home/components/ai/ai-toast.models';
+import { AiServiceStatusService } from '@home/components/ai/ai-service-status.service';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { aiChatNameOf } from '@home/components/ai/ai-text';
 import { ActionChatMessage, AiStartedFrom, ApprovalChatMessage, ChatMessage, GeneralChatMessage } from '@shared/models/solution-creator.models';
@@ -127,7 +128,6 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private static readonly RESUME_ATTEMPTS = 4;
   private static readonly RESUME_DELAY_MS = 2000;
   private static readonly NOTICE_MS = 6000;
-  private static readonly NO_CARD_WAITS = 'No card waits for an answer';
   private static readonly MENU_CHATS = 4;
 
   private static readonly NEW_CHAT_TITLE = 'New chat';
@@ -420,7 +420,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   notice = signal<AiNotice | null>(null);
 
-  serviceDown = input<boolean>(false);
+  private readonly serviceStatus = inject(AiServiceStatusService);
+
+  private serviceDown = this.serviceStatus.down;
 
   private wasServiceDown = false;
 
@@ -480,6 +482,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   });
 
   private answeredApprovals = signal<ReadonlySet<string>>(new Set());
+
+  reopenedCards = signal<Record<string, number>>({});
 
   dockShown = signal(false);
 
@@ -698,7 +702,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       switchMap(id => this.aiChat.getChatMessages(id, {ignoreLoading: true, ignoreErrors: true}).pipe(
         catchError(err => {
           this.historyLoading.set(false);
-          this.historyFailed.set(this.isServiceFailure(err) ? null : this.serverReason(err));
+          this.historyFailed.set(this.serviceStatus.report(err) ? null : this.serverReason(err));
           return EMPTY;
         })
       )),
@@ -766,6 +770,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.cancelActiveMessage();
+    clearTimeout(this.markedCopiedTimer);
   }
 
   toggleFullscreen(): void {
@@ -996,7 +1001,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.aiChat.stopChat(chatId, {ignoreLoading: true, ignoreErrors: true}).subscribe({
       error: err => {
         this.stopping.set(false);
-        if (this.isServiceFailure(err)) {
+        if (aiServiceUnreachable(err)) {
           this.setNotice('warn', 'stop_circle', 'stop-failed');
         } else {
           this.showErrorMessage(err, 'ai-assistant.not-sent.stop');
@@ -1011,6 +1016,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       this.chats.setAutoApprove(chatId, true).subscribe({error: err => this.showErrorMessage(err)});
     }
     this.answeredApprovals.update(set => new Set(set).add(event.executionId));
+    const workBefore = this.work();
     this.setWork(event.approved ? 'applying-change' : event.reason ? 'reading-what-to-change' : 'going-through-results');
     if (event.reason) {
       this.denyReasons.update(reasons => ({...reasons, [event.executionId]: event.reason}));
@@ -1029,6 +1035,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
           return;
         }
         this.reopenCard(event.executionId);
+        this.work.set(workBefore);
         if (typed && event.reason) {
           this.promptInput?.setValue(event.reason);
         }
@@ -1097,6 +1104,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       return next;
     });
     this.denyReasons.update(({[executionId]: _, ...rest}) => rest);
+    this.reopenedCards.update(map => ({...map, [executionId]: (map[executionId] ?? 0) + 1}));
     this.completedExecutions.update(map => map[executionId] ? {...map, [executionId]: {...map[executionId]}} : map);
   }
 
@@ -1182,6 +1190,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.toolDurations.set({});
     this.denyReasons.set({});
     this.answeredApprovals.set(new Set());
+    this.reopenedCards.set({});
     this.historyLoading.set(!!chatId);
     this.historyFailed.set(false);
     if (this.notice()?.kind === 'block' && this.notice() !== this.creditsNotice) {
@@ -1311,30 +1320,20 @@ export class AiChatComponent implements OnInit, OnDestroy {
         return;
       }
     }
-    if (this.isServiceFailure(err)) {
-      const timedOut = status === 504;
-      const connection = status === 0;
-      if (action === 'send') {
-        this.setNotice('warn', connection ? 'wifi_off' : timedOut ? 'timer_off' : 'cloud_off',
-          connection ? 'connection-failed' : timedOut ? 'send-timed-out' : 'send-unavailable');
-      } else {
-        this.setNotice('warn', connection ? 'wifi_off' : timedOut ? 'timer_off' : 'cloud_off',
-          action + (connection ? '-connection' : timedOut ? '-timed-out' : '-unavailable'));
-      }
+    const failure = aiServiceFailureOf(err);
+    if (failure) {
+      const {icon, key} = aiServiceFailureNotice(failure, action);
+      this.setNotice('warn', icon, key);
       return;
     }
     this.showErrorMessage(err, 'ai-assistant.not-sent.' + (action === 'send' ? 'message' : action));
-  }
-
-  private isServiceFailure(err: any): boolean {
-    return err instanceof HttpErrorResponse && [0, 502, 503, 504].includes(err.status);
   }
 
   private isCardGone(err: any): boolean {
     if (!(err instanceof HttpErrorResponse)) {
       return false;
     }
-    return err.status === 404 || (err.status === 409 && this.serverReason(err) === AiChatComponent.NO_CARD_WAITS);
+    return err.status === 404 || err.status === 410;
   }
 
   private serverReason(err: any): string | null {

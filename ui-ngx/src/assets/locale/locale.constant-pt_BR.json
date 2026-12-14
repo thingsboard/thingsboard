@@ -730,7 +730,6 @@
     "ai-assistant": "Assistente de IA",
     "configure-with-ai": "Configurar com IA",
     "follow-up-prompt-placeholder": "Acrescente algo ou pergunte o que aconteceu…",
-    "split-view": "Visualização dividida",
     "loading-chat": "Abrindo o chat…",
     "history-failed": "Não foi possível carregar este chat.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Localizar em um arquivo aberto",
       "close-panel": "Fechar o painel ao lado do chat"
     },
-    "back-to-panel": "Voltar ao painel",
     "new-chat": "Novo chat",
     "today": "Hoje",
     "yesterday": "Ontem",
@@ -758,7 +756,6 @@
     "older": "Mais antigos",
     "delete-chat-title": "Excluir \"{{name}}\"?",
     "delete-chat-text": "Apenas a transcrição é excluída. Dispositivos, dashboards e regras criados pelo chat permanecem no locatário.",
-    "delete-chat-confirm": "Sim, excluir",
     "approve": "Aprovar",
     "deny": "Negar",
     "approved": "Concluído",
@@ -3582,14 +3579,9 @@
     "panel-line": "O que há nela, o que mudar ou algo novo.",
     "intro": {
       "lead-dashboard": "O chat abre ao lado do dashboard e vê o que há nele.",
-      "lead-dashboard-example": "O chat abre ao lado do dashboard e vê o que há nele. Experimente “{{example}}”.",
       "lead-list": "O chat abre ao lado da lista e vê o que há nela.",
-      "lead-list-example": "O chat abre ao lado da lista e vê o que há nela. Experimente “{{example}}”.",
       "lead-page": "O chat abre ao lado da página e vê o que há nela.",
-      "lead-page-example": "O chat abre ao lado da página e vê o que há nela. Experimente “{{example}}”.",
-      "keys": "Pressione <kbd>/</kbd> em qualquer página para abrir o chat.",
       "key-to-ask": "{{key}} para perguntar",
-      "got-it": "Entendi",
       "open-chat": "Abrir chat"
     },
     "started-from": "Iniciado em",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, =1 {1 linha} one {# linha} other {# linhas} }"
     },
     "accept-suggestion": "Aceitar a sugestão",
-    "start-suggestion": "Conecte um sensor de temperatura e exiba as leituras dele em um gráfico em um dashboard",
     "suggestion-sr": "Sugestão: {{text}}. Pressione Tab para aceitar.",
     "file": {
       "lines": "{ count, plural, =1 {1 linha} one {# linha} other {# linhas} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Solução",
       "view-as": "Visualizar como"
     },
-    "view-as-name": "Visualizar como {{name}}",
     "connect-devices": "Conectar dispositivos reais",
     "uninstalled-at": "Desinstalada em {{time}}.",
     "uninstalled-note": "As entidades são removidas; a arquitetura é mantida. O botão «Criar solução» a instala novamente.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Excluir este alarme sugerido?",
     "delete-alarm-text": "Este alarme, sugerido com base na sua descrição, não será adicionado à solução proposta.<br/>Você sempre pode editar ou recriar alarmes manualmente mais tarde. Esta ação não pode ser desfeita.",
     "create-solution": "Criar solução",
-    "go-dashboard-manager": "Próximo: design do dashboard",
     "new-solution": "Nova solução",
     "uninstall-solution": "Desinstalar",
     "uninstall-solution-dialog-title": "Tem certeza de que deseja desinstalar ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Excluir \"{{ name }}\"?",
     "delete-solution-text": "Apenas o chat é excluído.",
     "delete-installed-solution-text": "Apenas o chat é excluído. Os perfis, dispositivos, dashboards, regras, funções e usuários que a solução instalou permanecem no locatário; Desinstalar os remove.",
-    "delete-solution-confirm": "Sim, excluir",
     "copy-solution": "Copiar solução",
     "solution-id": "ID da solução",
     "solution-id-required": "O ID da solução é obrigatório",
     "regenerate": "Gerar novamente",
     "skip-interview": "Ignorar entrevista",
-    "update-solution": "Atualizar solução",
-    "finish-edit": "Concluir edição",
     "lorawan-tracking": "Rastreamento LoRaWAN",
     "smart-parking": "Estacionamento inteligente",
     "weather-monitoring": "Monitoramento meteorológico",

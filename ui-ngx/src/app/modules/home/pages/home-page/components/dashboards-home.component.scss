@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 @use './home-tiles';
 @use './home-table';
+@use './home-link';
 
 :host {
   display: block;
@@ -42,8 +43,7 @@
     }
 
     &:hover .col-title a {
-      text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
-      text-underline-offset: 3px;
+      @include home-link.hover-underline;
     }
   }
 
@@ -67,8 +67,7 @@
       }
 
       &:hover {
-        text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
-        text-underline-offset: 3px;
+        @include home-link.hover-underline;
       }
     }
   }

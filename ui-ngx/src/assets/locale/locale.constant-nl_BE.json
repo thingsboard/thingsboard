@@ -730,7 +730,6 @@
         "ai-assistant": "AI-assistent",
         "configure-with-ai": "Configureren met AI",
         "follow-up-prompt-placeholder": "Voeg iets toe of vraag wat er is gebeurd…",
-        "split-view": "Gesplitste weergave",
         "loading-chat": "De chat wordt geopend…",
         "history-failed": "Deze chat kon niet worden geladen.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Zoeken in een geopend bestand",
             "close-panel": "Het paneel naast de chat sluiten"
         },
-        "back-to-panel": "Terug naar het paneel",
         "new-chat": "Nieuwe chat",
         "today": "Vandaag",
         "yesterday": "Gisteren",
@@ -758,7 +756,6 @@
         "older": "Ouder",
         "delete-chat-title": "“{{name}}” verwijderen?",
         "delete-chat-text": "Alleen het gespreksverloop wordt verwijderd. Apparaten, dashboards en regels die de chat heeft gemaakt, blijven in de tenant.",
-        "delete-chat-confirm": "Ja, verwijderen",
         "approve": "Goedkeuren",
         "deny": "Weigeren",
         "approved": "Gereed",
@@ -3582,14 +3579,9 @@
         "panel-line": "Wat erop staat, wat je wilt wijzigen of iets nieuws.",
         "intro": {
             "lead-dashboard": "De chat opent naast het dashboard en ziet wat erop staat.",
-            "lead-dashboard-example": "De chat opent naast het dashboard en ziet wat erop staat. Probeer “{{example}}”.",
             "lead-list": "De chat opent naast de lijst en ziet wat erop staat.",
-            "lead-list-example": "De chat opent naast de lijst en ziet wat erop staat. Probeer “{{example}}”.",
             "lead-page": "De chat opent naast de pagina en ziet wat erop staat.",
-            "lead-page-example": "De chat opent naast de pagina en ziet wat erop staat. Probeer “{{example}}”.",
-            "keys": "Druk op elke pagina op <kbd>/</kbd> om de chat te openen.",
             "key-to-ask": "{{key}} om te vragen",
-            "got-it": "Begrepen",
             "open-chat": "Chat openen"
         },
         "started-from": "Gestart vanaf",
@@ -3676,7 +3668,6 @@
             "lines": "{count, plural, one {# regel} other {# regels} }"
         },
         "accept-suggestion": "Suggestie accepteren",
-        "start-suggestion": "Sluit een temperatuursensor aan en toon de metingen in een grafiek op een dashboard",
         "suggestion-sr": "Suggestie: {{text}}. Met Tab accepteer je deze.",
         "file": {
             "lines": "{count, plural, one {# regel} other {# regels} }",
@@ -16605,7 +16596,6 @@
             "view-solution": "Oplossing",
             "view-as": "Bekijken als"
         },
-        "view-as-name": "Bekijken als {{name}}",
         "connect-devices": "Echte apparaten verbinden",
         "uninstalled-at": "Gedeïnstalleerd om {{time}}.",
         "uninstalled-note": "De entiteiten zijn verwijderd; het ontwerp blijft bewaard. Met Oplossing aanmaken installeer je het opnieuw.",
@@ -16666,7 +16656,6 @@
         "delete-alarm-title": "Dit voorgestelde alarm verwijderen?",
         "delete-alarm-text": "Dit alarm, voorgesteld op basis van je beschrijving, wordt niet toegevoegd aan de voorgestelde build van de oplossing.<br/>Je kunt alarmen later altijd handmatig bewerken of opnieuw aanmaken. Deze actie kan niet ongedaan worden gemaakt.",
         "create-solution": "Oplossing maken",
-        "go-dashboard-manager": "Volgende: dashboardontwerp",
         "new-solution": "Nieuwe oplossing",
         "uninstall-solution": "De-installeren",
         "uninstall-solution-dialog-title": "Weet je zeker dat je ‘{{ name }}’ wilt de-installeren?",
@@ -16675,14 +16664,11 @@
         "delete-solution-title": "“{{ name }}” verwijderen?",
         "delete-solution-text": "Alleen de chat wordt verwijderd.",
         "delete-installed-solution-text": "Alleen de chat wordt verwijderd. De profielen, apparaten, dashboards, regels, rollen en gebruikers die de oplossing heeft geïnstalleerd, blijven in de tenant; met De-installeren verwijder je ze.",
-        "delete-solution-confirm": "Ja, verwijderen",
         "copy-solution": "Oplossing kopiëren",
         "solution-id": "Oplossings-ID",
         "solution-id-required": "Oplossings-ID is verplicht",
         "regenerate": "Opnieuw genereren",
         "skip-interview": "Interview overslaan",
-        "update-solution": "Oplossing bijwerken",
-        "finish-edit": "Bewerken voltooien",
         "lorawan-tracking": "LoRaWAN-tracking",
         "smart-parking": "Slim parkeren",
         "weather-monitoring": "Weermonitoring",

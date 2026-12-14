@@ -393,27 +393,6 @@ tb-ai-chat-title:has(.ai-chat-status) + .ai-chat-actions {
   color: var(--tb-ink-54);
 }
 
-.ai-chat-failed-retry {
-  margin-top: 4px;
-  padding: 2px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  font: 500 var(--chat-line)/var(--chat-line-lh) var(--tb-font);
-  color: var(--ai-link);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--ai-link-strong);
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ai-focus);
-    outline-offset: 1px;
-  }
-}
-
 .ai-fs-brand {
   flex: none;
   display: inline-flex;

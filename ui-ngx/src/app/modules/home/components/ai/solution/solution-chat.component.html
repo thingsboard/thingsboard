@@ -31,12 +31,12 @@
     <span>{{ 'solution-creator.opening' | translate }}</span>
   </div>
 } @else if (openFailed(); as failed) {
-  <div class="sol-open-failed" role="status">
+  <div class="sol-open-failed" role="alert">
     <b>{{ 'solution-creator.open-failed' | translate }}</b>
     @if (failed.reason) {
       <span>{{ failed.reason }}</span>
     }
-    <button mat-stroked-button type="button" (click)="retryOpen()">{{ 'action.retry' | translate }}</button>
+    <button type="button" class="tb-ai-retry" (click)="retryOpen()">{{ 'action.retry' | translate }}</button>
   </div>
 } @else if (isInitialEmpty()) {
   <div class="sol-hero">

@@ -730,7 +730,6 @@
     "ai-assistant": "AI-assistent",
     "configure-with-ai": "Konfigurer med AI",
     "follow-up-prompt-placeholder": "Legg til noe, eller spør hva som skjedde…",
-    "split-view": "Delt visning",
     "loading-chat": "Åpner chatten…",
     "history-failed": "Denne chatten ble ikke lastet inn.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Søk i en åpen fil",
       "close-panel": "Lukk panelet ved siden av chatten"
     },
-    "back-to-panel": "Tilbake til panelet",
     "new-chat": "Ny chat",
     "today": "I dag",
     "yesterday": "I går",
@@ -758,7 +756,6 @@
     "older": "Eldre",
     "delete-chat-title": "Slette «{{name}}»?",
     "delete-chat-text": "Bare samtaleloggen slettes. Enheter, dashbord og regler som chatten opprettet, blir værende i leietakeren.",
-    "delete-chat-confirm": "Ja, slett",
     "approve": "Godkjenn",
     "deny": "Avslå",
     "approved": "Ferdig",
@@ -3582,14 +3579,9 @@
     "panel-line": "Hva den inneholder, hva du vil endre, eller noe nytt.",
     "intro": {
       "lead-dashboard": "Chatten åpnes ved siden av dashbordet og ser hva som er på det.",
-      "lead-dashboard-example": "Chatten åpnes ved siden av dashbordet og ser hva som er på det. Prøv «{{example}}».",
       "lead-list": "Chatten åpnes ved siden av listen og ser hva som står i den.",
-      "lead-list-example": "Chatten åpnes ved siden av listen og ser hva som står i den. Prøv «{{example}}».",
       "lead-page": "Chatten åpnes ved siden av sideinnholdet og ser hva som står der.",
-      "lead-page-example": "Chatten åpnes ved siden av sideinnholdet og ser hva som står der. Prøv «{{example}}».",
-      "keys": "Trykk <kbd>/</kbd> på hvilken som helst side for å åpne chatten.",
       "key-to-ask": "{{key}} for å spørre",
-      "got-it": "Forstått",
       "open-chat": "Åpne chat"
     },
     "started-from": "Startet fra",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, =1 {1 linje} other {# linjer} }"
     },
     "accept-suggestion": "Godta forslaget",
-    "start-suggestion": "Koble til en temperatursensor og vis målingene i et diagram på et dashbord",
     "suggestion-sr": "Forslag: {{text}}. Tab godtar det.",
     "file": {
       "lines": "{ count, plural, =1 {1 linje} other {# linjer} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Løsning",
       "view-as": "Vis som"
     },
-    "view-as-name": "Vis som {{name}}",
     "connect-devices": "Koble til ekte enheter",
     "uninstalled-at": "Avinstallert kl. {{time}}.",
     "uninstalled-note": "Entitetene er fjernet; designet beholdes. Opprett løsning installerer det på nytt.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Slette denne foreslåtte alarmen?",
     "delete-alarm-text": "Denne alarmen, som ble foreslått basert på beskrivelsen din, blir ikke lagt til i den foreslåtte løsningen.<br/>Du kan alltid redigere eller opprette alarmer på nytt manuelt senere. Denne handlingen kan ikke angres.",
     "create-solution": "Opprett løsning",
-    "go-dashboard-manager": "Neste: Dashborddesign",
     "new-solution": "Ny løsning",
     "uninstall-solution": "Avinstaller",
     "uninstall-solution-dialog-title": "Er du sikker på at du vil avinstallere ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Slette «{{ name }}»?",
     "delete-solution-text": "Bare chatten slettes.",
     "delete-installed-solution-text": "Bare chatten slettes. Profilene, enhetene, dashbordene, reglene, rollene og brukerne som løsningen installerte, blir værende i leietakeren; Avinstaller fjerner dem.",
-    "delete-solution-confirm": "Ja, slett",
     "copy-solution": "Kopier løsning",
     "solution-id": "Løsnings-ID",
     "solution-id-required": "Løsnings-ID er påkrevd",
     "regenerate": "Generer på nytt",
     "skip-interview": "Hopp over intervjuet",
-    "update-solution": "Oppdater løsning",
-    "finish-edit": "Fullfør redigering",
     "lorawan-tracking": "LoRaWAN-sporing",
     "smart-parking": "Smart parkering",
     "weather-monitoring": "Værovervåking",

@@ -12,7 +12,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AiChatService } from '@core/http/ai-chat.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { DialogService } from '@core/services/dialog.service';
-import { AnswerFeedback, ChatConfiguration, ChatInfo, ChatLevel, ChatWait } from '@shared/models/ai-chat.models';
+import { AnswerFeedback, ChatConfiguration, ChatInfo, CHAT_WAITS, ChatLevel, ChatWait } from '@shared/models/ai-chat.models';
 
 @Injectable({ providedIn: 'root' })
 export class AiChatsService {
@@ -175,7 +175,7 @@ export class AiChatsService {
     }
     if (level === 'needs') {
       const wait = this._waiting().get(chat.id) ?? chat.waitingFor;
-      return this.translate.instant(wait ? 'ai-assistant.status-tip-needs-' + wait.toLowerCase() : 'ai-assistant.status-tip-needs');
+      return this.translate.instant(CHAT_WAITS.includes(wait) ? 'ai-assistant.status-tip-needs-' + wait.toLowerCase() : 'ai-assistant.status-tip-needs');
     }
     const reason = level === 'error' ? this._failed().get(chat.id) ?? chat.statusReason : undefined;
     return reason || this.translate.instant('ai-assistant.status-tip-' + level);

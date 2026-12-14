@@ -13,7 +13,7 @@
     color-mix(in oklab, var(--ai-light-aqua) 26%, var(--tb-surface)) 48%,
     var(--tb-surface) 100%);
   margin-bottom: 12px;
-  animation: art-view-in var(--motion-base, 180ms) var(--ease-enter, cubic-bezier(0, 0, .2, 1)) both;
+  animation: art-view-in var(--motion-base) var(--ease-enter) both;
 }
 
 .sol-done-mark {

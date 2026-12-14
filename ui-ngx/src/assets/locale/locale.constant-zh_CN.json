@@ -730,7 +730,6 @@
     "ai-assistant": "AI 助手",
     "configure-with-ai": "使用 AI 配置",
     "follow-up-prompt-placeholder": "补充内容，或询问发生了什么…",
-    "split-view": "分栏视图",
     "loading-chat": "正在打开对话…",
     "history-failed": "此对话未能加载。",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "在打开的文件中查找",
       "close-panel": "关闭对话旁的面板"
     },
-    "back-to-panel": "返回面板",
     "new-chat": "新对话",
     "today": "今天",
     "yesterday": "昨天",
@@ -758,7 +756,6 @@
     "older": "更早",
     "delete-chat-title": "删除“{{name}}”？",
     "delete-chat-text": "仅删除对话记录。对话创建的设备、仪表板和规则仍保留在租户中。",
-    "delete-chat-confirm": "是，删除",
     "approve": "批准",
     "deny": "拒绝",
     "approved": "完成",
@@ -3582,14 +3579,9 @@
     "panel-line": "页面上有什么、需要修改什么，或者新的需求。",
     "intro": {
       "lead-dashboard": "对话会在仪表板旁打开，并能看到其中的内容。",
-      "lead-dashboard-example": "对话会在仪表板旁打开，并能看到其中的内容。试试“{{example}}”。",
       "lead-list": "对话会在列表旁打开，并能看到其中的内容。",
-      "lead-list-example": "对话会在列表旁打开，并能看到其中的内容。试试“{{example}}”。",
       "lead-page": "对话会在页面旁打开，并能看到其中的内容。",
-      "lead-page-example": "对话会在页面旁打开，并能看到其中的内容。试试“{{example}}”。",
-      "keys": "在任意页面按 <kbd>/</kbd> 即可打开对话。",
       "key-to-ask": "按 {{key}} 提问",
-      "got-it": "知道了",
       "open-chat": "打开对话"
     },
     "started-from": "发起自",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, =1 {1 行} other {# 行} }"
     },
     "accept-suggestion": "接受建议",
-    "start-suggestion": "连接一个温度传感器，并在仪表板上用图表展示其读数",
     "suggestion-sr": "建议：{{text}}。按 Tab 键接受。",
     "file": {
       "lines": "{ count, plural, =1 {1 行} other {# 行} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "解决方案",
       "view-as": "查看视角"
     },
-    "view-as-name": "以 {{name}} 身份查看",
     "connect-devices": "连接真实设备",
     "uninstalled-at": "已于 {{time}} 卸载。",
     "uninstalled-note": "实体已移除，设计方案仍保留。“创建解决方案”会重新安装它。",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "删除此建议告警？",
     "delete-alarm-text": "此告警是根据您的描述建议的，删除后将不会添加到拟构建的解决方案中。<br/>您以后随时可以手动编辑或重新创建告警。此操作无法撤销。",
     "create-solution": "创建解决方案",
-    "go-dashboard-manager": "下一步：仪表板设计",
     "new-solution": "新建解决方案",
     "uninstall-solution": "卸载",
     "uninstall-solution-dialog-title": "确定要卸载“{{ name }}”吗？",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "删除“{{ name }}”？",
     "delete-solution-text": "仅删除对话。",
     "delete-installed-solution-text": "仅删除对话。解决方案安装的配置、设备、仪表板、规则、角色和用户仍保留在租户中；“卸载”会将其移除。",
-    "delete-solution-confirm": "是，删除",
     "copy-solution": "复制解决方案",
     "solution-id": "解决方案 ID",
     "solution-id-required": "解决方案 ID 为必填项。",
     "regenerate": "重新生成",
     "skip-interview": "跳过问答",
-    "update-solution": "更新解决方案",
-    "finish-edit": "完成编辑",
     "lorawan-tracking": "LoRaWAN 跟踪",
     "smart-parking": "智慧停车",
     "weather-monitoring": "气象监测",

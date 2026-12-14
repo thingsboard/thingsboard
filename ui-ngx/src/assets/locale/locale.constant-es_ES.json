@@ -730,7 +730,6 @@
     "ai-assistant": "Asistente de IA",
     "configure-with-ai": "Configurar con IA",
     "follow-up-prompt-placeholder": "Agrega algo o pregunta qué pasó…",
-    "split-view": "Vista dividida",
     "loading-chat": "Abriendo el chat…",
     "history-failed": "Este chat no se cargó.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Buscar en un archivo abierto",
       "close-panel": "Cerrar el panel junto al chat"
     },
-    "back-to-panel": "Volver al panel",
     "new-chat": "Nuevo chat",
     "today": "Hoy",
     "yesterday": "Ayer",
@@ -758,7 +756,6 @@
     "older": "Más antiguos",
     "delete-chat-title": "¿Eliminar «{{name}}»?",
     "delete-chat-text": "Solo se elimina la transcripción. Los dispositivos, tableros y reglas que creó el chat permanecen en el inquilino.",
-    "delete-chat-confirm": "Sí, eliminar",
     "approve": "Aprobar",
     "deny": "Denegar",
     "approved": "Hecho",
@@ -3582,14 +3579,9 @@
     "panel-line": "Qué contiene, qué cambiar o algo nuevo.",
     "intro": {
       "lead-dashboard": "El chat se abre junto al tablero y ve lo que contiene.",
-      "lead-dashboard-example": "El chat se abre junto al tablero y ve lo que contiene. Prueba “{{example}}”.",
       "lead-list": "El chat se abre junto a la lista y ve lo que contiene.",
-      "lead-list-example": "El chat se abre junto a la lista y ve lo que contiene. Prueba “{{example}}”.",
       "lead-page": "El chat se abre junto a la página y ve lo que contiene.",
-      "lead-page-example": "El chat se abre junto a la página y ve lo que contiene. Prueba “{{example}}”.",
-      "keys": "Presiona <kbd>/</kbd> en cualquier página para abrir el chat.",
       "key-to-ask": "{{key}} para preguntar",
-      "got-it": "Entendido",
       "open-chat": "Abrir el chat"
     },
     "started-from": "Iniciado desde",
@@ -3676,7 +3668,6 @@
       "lines": "{count, plural, one {# línea} other {# líneas} }"
     },
     "accept-suggestion": "Aceptar la sugerencia",
-    "start-suggestion": "Conecta un sensor de temperatura y grafica sus lecturas en un tablero",
     "suggestion-sr": "Sugerencia: {{text}}. Presiona Tab para aceptarla.",
     "file": {
       "lines": "{count, plural, one {# línea} other {# líneas} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Solución",
       "view-as": "Ver como"
     },
-    "view-as-name": "Ver como {{name}}",
     "connect-devices": "Conectar dispositivos reales",
     "uninstalled-at": "Desinstalada a las {{time}}.",
     "uninstalled-note": "Las entidades se eliminan; el diseño se conserva. Crear solución la vuelve a instalar.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "¿Eliminar esta alarma sugerida?",
     "delete-alarm-text": "Esta alarma, sugerida a partir de tu descripción, no se agregará a la compilación de la solución propuesta.<br/>Siempre puedes editar o volver a crear las alarmas manualmente más tarde. Esta acción no se puede deshacer.",
     "create-solution": "Crear solución",
-    "go-dashboard-manager": "Siguiente: Diseño del tablero",
     "new-solution": "Nueva solución",
     "uninstall-solution": "Desinstalar",
     "uninstall-solution-dialog-title": "¿Estás seguro de que deseas desinstalar ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "¿Eliminar «{{ name }}»?",
     "delete-solution-text": "Solo se elimina el chat.",
     "delete-installed-solution-text": "Solo se elimina el chat. Los perfiles, dispositivos, tableros, reglas, roles y usuarios que instaló la solución permanecen en el inquilino; Desinstalar los elimina.",
-    "delete-solution-confirm": "Sí, eliminar",
     "copy-solution": "Copiar solución",
     "solution-id": "ID de la solución",
     "solution-id-required": "Se requiere el ID de la solución",
     "regenerate": "Regenerar",
     "skip-interview": "Omitir entrevista",
-    "update-solution": "Actualizar solución",
-    "finish-edit": "Finalizar edición",
     "lorawan-tracking": "Rastreo LoRaWAN",
     "smart-parking": "Estacionamiento inteligente",
     "weather-monitoring": "Monitoreo del clima",

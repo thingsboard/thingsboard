@@ -730,7 +730,6 @@
         "ai-assistant": "AI 어시스턴트",
         "configure-with-ai": "AI로 구성",
         "follow-up-prompt-placeholder": "내용을 추가하거나 무슨 일이 있었는지 질문하세요…",
-        "split-view": "분할 보기",
         "loading-chat": "채팅을 여는 중…",
         "history-failed": "이 채팅을 불러오지 못했습니다.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "열린 파일에서 찾기",
             "close-panel": "채팅 옆 패널 닫기"
         },
-        "back-to-panel": "패널로 돌아가기",
         "new-chat": "새 채팅",
         "today": "오늘",
         "yesterday": "어제",
@@ -758,7 +756,6 @@
         "older": "이전",
         "delete-chat-title": "'{{name}}'을(를) 삭제하시겠습니까?",
         "delete-chat-text": "대화 기록만 삭제됩니다. 채팅에서 만든 장치, 대시보드, 규칙은 테넌트에 남습니다.",
-        "delete-chat-confirm": "예, 삭제",
         "approve": "승인",
         "deny": "거부",
         "approved": "완료",
@@ -3582,14 +3579,9 @@
         "panel-line": "페이지 내용, 변경할 사항 또는 새로운 항목.",
         "intro": {
             "lead-dashboard": "채팅이 대시보드 옆에 열리며 대시보드의 내용을 확인합니다.",
-            "lead-dashboard-example": "채팅이 대시보드 옆에 열리며 대시보드의 내용을 확인합니다. “{{example}}”을(를) 입력해 보세요.",
             "lead-list": "채팅이 목록 옆에 열리며 목록의 내용을 확인합니다.",
-            "lead-list-example": "채팅이 목록 옆에 열리며 목록의 내용을 확인합니다. “{{example}}”을(를) 입력해 보세요.",
             "lead-page": "채팅이 페이지 옆에 열리며 페이지의 내용을 확인합니다.",
-            "lead-page-example": "채팅이 페이지 옆에 열리며 페이지의 내용을 확인합니다. “{{example}}”을(를) 입력해 보세요.",
-            "keys": "모든 페이지에서 <kbd>/</kbd> 키를 눌러 채팅을 열 수 있습니다.",
             "key-to-ask": "{{key}} 키로 질문",
-            "got-it": "확인",
             "open-chat": "채팅 열기"
         },
         "started-from": "시작 위치",
@@ -3676,7 +3668,6 @@
             "lines": "{ count, plural, =1 {1줄} other {#줄} }"
         },
         "accept-suggestion": "제안 수락",
-        "start-suggestion": "온도 센서를 연결하고 측정값을 대시보드에 차트로 표시해 주세요",
         "suggestion-sr": "제안: {{text}}. Tab 키를 누르면 수락됩니다.",
         "file": {
             "lines": "{ count, plural, =1 {1줄} other {#줄} }",
@@ -16673,7 +16664,6 @@
             "view-solution": "솔루션",
             "view-as": "(으)로 보기"
         },
-        "view-as-name": "{{name}}(으)로 보기",
         "connect-devices": "실제 장치 연결",
         "uninstalled-at": "{{time}}에 설치 제거되었습니다.",
         "uninstalled-note": "엔티티는 제거되었지만 설계는 유지됩니다. 솔루션 생성을 실행하면 다시 설치됩니다.",
@@ -16734,7 +16724,6 @@
         "delete-alarm-title": "제안된 이 알람을 삭제하시겠습니까?",
         "delete-alarm-text": "입력하신 설명을 바탕으로 제안된 이 알람은 제안된 솔루션 빌드에 추가되지 않습니다.<br/>나중에 언제든지 알람을 수동으로 편집하거나 다시 생성할 수 있습니다. 이 작업은 실행 취소할 수 없습니다.",
         "create-solution": "솔루션 생성",
-        "go-dashboard-manager": "다음: 대시보드 디자인",
         "new-solution": "새 솔루션",
         "uninstall-solution": "제거",
         "uninstall-solution-dialog-title": "‘{{ name }}’을(를) 제거하시겠습니까?",
@@ -16743,14 +16732,11 @@
         "delete-solution-title": "‘{{ name }}’을(를) 삭제하시겠습니까?",
         "delete-solution-text": "채팅만 삭제됩니다.",
         "delete-installed-solution-text": "채팅만 삭제됩니다. 솔루션이 설치한 프로필, 장치, 대시보드, 규칙, 역할, 사용자는 테넌트에 남으며, 제거를 실행하면 삭제됩니다.",
-        "delete-solution-confirm": "예, 삭제",
         "copy-solution": "솔루션 복사",
         "solution-id": "솔루션 ID",
         "solution-id-required": "솔루션 ID는 필수 항목입니다.",
         "regenerate": "다시 생성",
         "skip-interview": "인터뷰 생략",
-        "update-solution": "솔루션 업데이트",
-        "finish-edit": "편집 완료",
         "lorawan-tracking": "LoRaWAN 추적",
         "smart-parking": "스마트 주차",
         "weather-monitoring": "날씨 모니터링",

@@ -16,11 +16,11 @@
   border-radius: var(--tb-spot-r, 12px);
   pointer-events: none;
   box-shadow: 0 0 22px 4px color-mix(in oklab, var(--ai-light-aqua) 60%, transparent), 0 0 0 9999px rgba(16, 24, 40, 0.32);
-  transition: left var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    top var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    width var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    height var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(.2, 0, 0, 1)),
-    border-radius var(--motion-enter, 240ms) ease;
+  transition: left var(--motion-enter) var(--ease-standard),
+    top var(--motion-enter) var(--ease-standard),
+    width var(--motion-enter) var(--ease-standard),
+    height var(--motion-enter) var(--ease-standard),
+    border-radius var(--motion-enter) ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

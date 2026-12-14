@@ -47,7 +47,9 @@ export interface ChatInfo extends ChatConfiguration {
   waitingFor?: ChatWait;
 }
 
-export type ChatWait = 'ANSWER' | 'APPROVAL';
+export const CHAT_WAITS = ['ANSWER', 'APPROVAL'] as const;
+
+export type ChatWait = typeof CHAT_WAITS[number];
 
 export type ChatStatus = 'RUNNING' | 'NEEDS_YOU' | 'NO_DATA' | 'FAILED';
 

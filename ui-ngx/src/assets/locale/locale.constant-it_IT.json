@@ -730,7 +730,6 @@
     "ai-assistant": "Assistente IA",
     "configure-with-ai": "Configura con l'IA",
     "follow-up-prompt-placeholder": "Aggiungi qualcosa o chiedi cosa è successo…",
-    "split-view": "Vista divisa",
     "loading-chat": "Apertura della chat…",
     "history-failed": "Impossibile caricare questa chat.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Cerca in un file aperto",
       "close-panel": "Chiudi il pannello accanto alla chat"
     },
-    "back-to-panel": "Torna al pannello",
     "new-chat": "Nuova chat",
     "today": "Oggi",
     "yesterday": "Ieri",
@@ -758,7 +756,6 @@
     "older": "Più vecchi",
     "delete-chat-title": "Eliminare \"{{name}}\"?",
     "delete-chat-text": "Viene eliminata solo la trascrizione. I dispositivi, le dashboard e le regole creati dalla chat restano nel tenant.",
-    "delete-chat-confirm": "Sì, elimina",
     "approve": "Approva",
     "deny": "Nega",
     "approved": "Fatto",
@@ -3582,14 +3579,9 @@
     "panel-line": "Cosa contiene, cosa modificare o qualcosa di nuovo.",
     "intro": {
       "lead-dashboard": "La chat si apre accanto alla dashboard e vede cosa contiene.",
-      "lead-dashboard-example": "La chat si apre accanto alla dashboard e vede cosa contiene. Prova “{{example}}”.",
       "lead-list": "La chat si apre accanto all'elenco e vede cosa contiene.",
-      "lead-list-example": "La chat si apre accanto all'elenco e vede cosa contiene. Prova “{{example}}”.",
       "lead-page": "La chat si apre accanto alla pagina e vede cosa contiene.",
-      "lead-page-example": "La chat si apre accanto alla pagina e vede cosa contiene. Prova “{{example}}”.",
-      "keys": "Premi <kbd>/</kbd> in qualsiasi pagina per aprire la chat.",
       "key-to-ask": "{{key}} per chiedere",
-      "got-it": "Ho capito",
       "open-chat": "Apri la chat"
     },
     "started-from": "Avviata da",
@@ -3676,7 +3668,6 @@
       "lines": "{count, plural, one {# riga} other {# righe} }"
     },
     "accept-suggestion": "Accetta il suggerimento",
-    "start-suggestion": "Collega un sensore di temperatura e visualizza le sue letture in un grafico su una dashboard",
     "suggestion-sr": "Suggerimento: {{text}}. Premi Tab per accettarlo.",
     "file": {
       "lines": "{count, plural, one {# riga} other {# righe} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Soluzione",
       "view-as": "Visualizza come"
     },
-    "view-as-name": "Visualizza come {{name}}",
     "connect-devices": "Connetti dispositivi reali",
     "uninstalled-at": "Disinstallata il {{time}}.",
     "uninstalled-note": "Le entità sono state rimosse; il progetto è stato mantenuto. Con Crea soluzione viene installata di nuovo.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Eliminare questo allarme suggerito?",
     "delete-alarm-text": "Questo allarme, suggerito in base alla tua descrizione, non verrà aggiunto alla soluzione proposta.<br/>Puoi sempre modificare o ricreare gli allarmi manualmente in seguito. Questa azione non può essere annullata.",
     "create-solution": "Crea soluzione",
-    "go-dashboard-manager": "Avanti: progettazione della dashboard",
     "new-solution": "Nuova soluzione",
     "uninstall-solution": "Disinstalla",
     "uninstall-solution-dialog-title": "Sei sicuro di voler disinstallare ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Eliminare \"{{ name }}\"?",
     "delete-solution-text": "Viene eliminata solo la chat.",
     "delete-installed-solution-text": "Viene eliminata solo la chat. I profili, i dispositivi, le dashboard, le regole, i ruoli e gli utenti installati dalla soluzione restano nel tenant; Disinstalla li rimuove.",
-    "delete-solution-confirm": "Sì, elimina",
     "copy-solution": "Copia soluzione",
     "solution-id": "ID soluzione",
     "solution-id-required": "L'ID soluzione è obbligatorio",
     "regenerate": "Rigenera",
     "skip-interview": "Salta intervista",
-    "update-solution": "Aggiorna soluzione",
-    "finish-edit": "Termina modifica",
     "lorawan-tracking": "Tracciamento LoRaWAN",
     "smart-parking": "Parcheggio intelligente",
     "weather-monitoring": "Monitoraggio meteo",

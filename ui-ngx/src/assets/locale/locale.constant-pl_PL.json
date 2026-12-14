@@ -730,7 +730,6 @@
         "ai-assistant": "Asystent AI",
         "configure-with-ai": "Skonfiguruj z AI",
         "follow-up-prompt-placeholder": "Dodaj coś lub zapytaj, co się stało…",
-        "split-view": "Widok podzielony",
         "loading-chat": "Otwieranie czatu…",
         "history-failed": "Nie udało się wczytać tego czatu.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Znajdź w otwartym pliku",
             "close-panel": "Zamknij panel obok czatu"
         },
-        "back-to-panel": "Wróć do panelu",
         "new-chat": "Nowy czat",
         "today": "Dzisiaj",
         "yesterday": "Wczoraj",
@@ -758,7 +756,6 @@
         "older": "Starsze",
         "delete-chat-title": "Usunąć „{{name}}”?",
         "delete-chat-text": "Usuwany jest tylko zapis rozmowy. Urządzenia, pulpity i reguły utworzone przez czat pozostają w tenancie.",
-        "delete-chat-confirm": "Tak, usuń",
         "approve": "Zatwierdź",
         "deny": "Odrzuć",
         "approved": "Gotowe",
@@ -3582,14 +3579,9 @@
         "panel-line": "Co na niej jest, co zmienić lub coś nowego.",
         "intro": {
             "lead-dashboard": "Czat otwiera się obok pulpitu i widzi, co się na nim znajduje.",
-            "lead-dashboard-example": "Czat otwiera się obok pulpitu i widzi, co się na nim znajduje. Wypróbuj „{{example}}”.",
             "lead-list": "Czat otwiera się obok listy i widzi, co się na niej znajduje.",
-            "lead-list-example": "Czat otwiera się obok listy i widzi, co się na niej znajduje. Wypróbuj „{{example}}”.",
             "lead-page": "Czat otwiera się obok strony i widzi, co się na niej znajduje.",
-            "lead-page-example": "Czat otwiera się obok strony i widzi, co się na niej znajduje. Wypróbuj „{{example}}”.",
-            "keys": "Naciśnij <kbd>/</kbd> na dowolnej stronie, aby otworzyć czat.",
             "key-to-ask": "{{key}}, aby zapytać",
-            "got-it": "Rozumiem",
             "open-chat": "Otwórz czat"
         },
         "started-from": "Rozpoczęto na stronie",
@@ -3676,7 +3668,6 @@
             "lines": "{ count, plural, one {# linia} few {# linie} other {# linii} }"
         },
         "accept-suggestion": "Zaakceptuj sugestię",
-        "start-suggestion": "Podłącz czujnik temperatury i przedstaw jego odczyty na wykresie na pulpicie",
         "suggestion-sr": "Sugestia: {{text}}. Zaakceptuj klawiszem Tab.",
         "file": {
             "lines": "{ count, plural, one {# linia} few {# linie} other {# linii} }",
@@ -16599,7 +16590,6 @@
             "view-solution": "Rozwiązanie",
             "view-as": "Wyświetl jako"
         },
-        "view-as-name": "Wyświetl jako {{name}}",
         "connect-devices": "Podłącz rzeczywiste urządzenia",
         "uninstalled-at": "Odinstalowano: {{time}}.",
         "uninstalled-note": "Obiekty zostały usunięte; projekt został zachowany. Opcja „Utwórz rozwiązanie” instaluje go ponownie.",
@@ -16660,7 +16650,6 @@
         "delete-alarm-title": "Czy chcesz usunąć ten sugerowany alarm?",
         "delete-alarm-text": "Ten alarm, zasugerowany na podstawie Twojego opisu, nie zostanie dodany do proponowanej wersji rozwiązania.<br/>Alarmy możesz zawsze później edytować lub ręcznie utworzyć ponownie. Tej akcji nie można cofnąć.",
         "create-solution": "Utwórz rozwiązanie",
-        "go-dashboard-manager": "Dalej: projekt pulpitu",
         "new-solution": "Nowe rozwiązanie",
         "uninstall-solution": "Odinstaluj",
         "uninstall-solution-dialog-title": "Czy na pewno chcesz odinstalować „{{ name }}”?",
@@ -16669,14 +16658,11 @@
         "delete-solution-title": "Usunąć „{{ name }}”?",
         "delete-solution-text": "Usuwany jest tylko czat.",
         "delete-installed-solution-text": "Usuwany jest tylko czat. Profile, urządzenia, pulpity, reguły, role i użytkownicy zainstalowani przez rozwiązanie pozostają w tenancie; usuwa je opcja Odinstaluj.",
-        "delete-solution-confirm": "Tak, usuń",
         "copy-solution": "Kopiuj rozwiązanie",
         "solution-id": "ID rozwiązania",
         "solution-id-required": "ID rozwiązania jest wymagane",
         "regenerate": "Wygeneruj ponownie",
         "skip-interview": "Pomiń wywiad",
-        "update-solution": "Aktualizuj rozwiązanie",
-        "finish-edit": "Zakończ edycję",
         "lorawan-tracking": "Śledzenie LoRaWAN",
         "smart-parking": "Inteligentny parking",
         "weather-monitoring": "Monitorowanie pogody",

@@ -111,11 +111,11 @@
   color: var(--tb-ink-38);
   vertical-align: -2px;
   cursor: pointer;
-  transition: color var(--motion-base, 150ms) var(--ease-standard, ease);
+  transition: color var(--motion-base) var(--ease-standard);
 
   svg {
     display: block;
-    transition: transform var(--motion-base, 150ms) var(--ease-standard, ease);
+    transition: transform var(--motion-base) var(--ease-standard);
   }
 
   &[aria-expanded="true"] svg {

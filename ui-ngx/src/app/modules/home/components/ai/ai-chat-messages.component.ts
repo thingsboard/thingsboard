@@ -109,6 +109,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';
   @Input() denyReasons: Record<string, string> = {};
+
+  @Input() reopenedCards: Record<string, number> = {};
   @Input() work: AiWorkState | undefined;
   @Input() feedback = false;
   @Input() shownFile: string | null = null;

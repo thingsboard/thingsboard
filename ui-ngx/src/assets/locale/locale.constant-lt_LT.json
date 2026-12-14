@@ -730,7 +730,6 @@
     "ai-assistant": "DI asistentas",
     "configure-with-ai": "Konfigūruoti naudojant DI",
     "follow-up-prompt-placeholder": "Papildykite arba paklauskite, kas nutiko…",
-    "split-view": "Padalytas rodinys",
     "loading-chat": "Atidaromas pokalbis…",
     "history-failed": "Šio pokalbio įkelti nepavyko.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Ieškoti atidarytame faile",
       "close-panel": "Uždaryti polangį šalia pokalbio"
     },
-    "back-to-panel": "Grįžti į polangį",
     "new-chat": "Naujas pokalbis",
     "today": "Šiandien",
     "yesterday": "Vakar",
@@ -758,7 +756,6 @@
     "older": "Senesni",
     "delete-chat-title": "Ištrinti „{{name}}“?",
     "delete-chat-text": "Ištrinamas tik pokalbio įrašas. Pokalbyje sukurti įrenginiai, skydeliai ir taisyklės lieka nuomininko aplinkoje.",
-    "delete-chat-confirm": "Taip, ištrinti",
     "approve": "Patvirtinti",
     "deny": "Atmesti",
     "approved": "Atlikta",
@@ -3582,14 +3579,9 @@
     "panel-line": "Kas jame yra, ką pakeisti ar kas nors naujo.",
     "intro": {
       "lead-dashboard": "Pokalbis atsidaro šalia skydelio ir mato, kas jame yra.",
-      "lead-dashboard-example": "Pokalbis atsidaro šalia skydelio ir mato, kas jame yra. Pabandykite „{{example}}“.",
       "lead-list": "Pokalbis atsidaro šalia sąrašo ir mato, kas jame yra.",
-      "lead-list-example": "Pokalbis atsidaro šalia sąrašo ir mato, kas jame yra. Pabandykite „{{example}}“.",
       "lead-page": "Pokalbis atsidaro šalia puslapio ir mato, kas jame yra.",
-      "lead-page-example": "Pokalbis atsidaro šalia puslapio ir mato, kas jame yra. Pabandykite „{{example}}“.",
-      "keys": "Paspauskite <kbd>/</kbd> bet kuriame puslapyje, kad atidarytumėte pokalbį.",
       "key-to-ask": "{{key}} – klausti",
-      "got-it": "Supratau",
       "open-chat": "Atidaryti pokalbį"
     },
     "started-from": "Pradėta iš",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, =1 {1 eilutė} one {# eilutė} few {# eilutės} other {# eilučių} }"
     },
     "accept-suggestion": "Priimti pasiūlymą",
-    "start-suggestion": "Prijunk temperatūros jutiklį ir pavaizduok jo rodmenis grafike skydelyje",
     "suggestion-sr": "Pasiūlymas: {{text}}. Klavišu Tab jį priimsite.",
     "file": {
       "lines": "{ count, plural, =1 {1 eilutė} one {# eilutė} few {# eilutės} other {# eilučių} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Sprendimas",
       "view-as": "Peržiūrėti kaip"
     },
-    "view-as-name": "Peržiūrėti kaip {{name}}",
     "connect-devices": "Prijungti realius įrenginius",
     "uninstalled-at": "Išdiegta {{time}}.",
     "uninstalled-note": "Subjektai pašalinti; projektas išsaugotas. Mygtukas „Sukurti sprendimą“ jį įdiegia iš naujo.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Ištrinti šį pasiūlytą įspėjimą?",
     "delete-alarm-text": "Šis pagal jūsų aprašymą pasiūlytas įspėjimas nebus įtrauktas į siūlomo sprendimo rinkinį.<br/>Vėliau visada galėsite įspėjimus redaguoti arba sukurti iš naujo rankiniu būdu. Šio veiksmo anuliuoti negalima.",
     "create-solution": "Sukurti sprendimą",
-    "go-dashboard-manager": "Toliau: skydelio dizainas",
     "new-solution": "Naujas sprendimas",
     "uninstall-solution": "Išdiegti",
     "uninstall-solution-dialog-title": "Ar tikrai norite išdiegti „{{ name }}“?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Ištrinti „{{ name }}“?",
     "delete-solution-text": "Ištrinamas tik pokalbis.",
     "delete-installed-solution-text": "Ištrinamas tik pokalbis. Sprendimo įdiegti profiliai, įrenginiai, skydeliai, taisyklės, rolės ir naudotojai lieka nuomininko aplinkoje; juos pašalina „Išdiegti“.",
-    "delete-solution-confirm": "Taip, ištrinti",
     "copy-solution": "Kopijuoti sprendimą",
     "solution-id": "Sprendimo ID",
     "solution-id-required": "Sprendimo ID yra privalomas",
     "regenerate": "Generuoti iš naujo",
     "skip-interview": "Praleisti interviu",
-    "update-solution": "Atnaujinti sprendimą",
-    "finish-edit": "Baigti redaguoti",
     "lorawan-tracking": "LoRaWAN sekimas",
     "smart-parking": "Išmanusis automobilių statymas",
     "weather-monitoring": "Orų stebėsena",

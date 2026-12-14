@@ -730,7 +730,6 @@
     "ai-assistant": "MI asistents",
     "configure-with-ai": "Konfigurēt ar MI",
     "follow-up-prompt-placeholder": "Papildiniet vai pajautājiet, kas notika…",
-    "split-view": "Dalīts skats",
     "loading-chat": "Sarunas atvēršana…",
     "history-failed": "Šo sarunu neizdevās ielādēt.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Meklēt atvērtā failā",
       "close-panel": "Aizvērt paneli blakus sarunai"
     },
-    "back-to-panel": "Atpakaļ uz paneli",
     "new-chat": "Jauna saruna",
     "today": "Šodien",
     "yesterday": "Vakardien",
@@ -758,7 +756,6 @@
     "older": "Agrāk",
     "delete-chat-title": "Dzēst “{{name}}”?",
     "delete-chat-text": "Tiek dzēsts tikai sarunas ieraksts. Sarunā izveidotās iekārtas, infopaneļi un noteikumi paliek nomniekā.",
-    "delete-chat-confirm": "Jā, dzēst",
     "approve": "Apstiprināt",
     "deny": "Noraidīt",
     "approved": "Pabeigts",
@@ -3582,14 +3579,9 @@
     "panel-line": "Kas tajā ir, ko mainīt vai kaut kas jauns.",
     "intro": {
       "lead-dashboard": "Saruna atveras blakus infopanelim un redz, kas tajā ir.",
-      "lead-dashboard-example": "Saruna atveras blakus infopanelim un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
       "lead-list": "Saruna atveras blakus sarakstam un redz, kas tajā ir.",
-      "lead-list-example": "Saruna atveras blakus sarakstam un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
       "lead-page": "Saruna atveras blakus lapai un redz, kas tajā ir.",
-      "lead-page-example": "Saruna atveras blakus lapai un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
-      "keys": "Nospiediet <kbd>/</kbd> jebkurā lapā, lai atvērtu sarunu.",
       "key-to-ask": "{{key}}, lai jautātu",
-      "got-it": "Skaidrs",
       "open-chat": "Atvērt sarunu"
     },
     "started-from": "Sākta no",
@@ -3676,7 +3668,6 @@
       "lines": "{count, plural, one {# rindiņa} other {# rindiņas} }"
     },
     "accept-suggestion": "Pieņemt ieteikumu",
-    "start-suggestion": "Pievienot temperatūras sensoru un attēlot tā rādījumus diagrammā infopanelī",
     "suggestion-sr": "Ieteikums: {{text}}. Lai to pieņemtu, nospiediet Tab.",
     "file": {
       "lines": "{count, plural, one {# rindiņa} other {# rindiņas} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Risinājums",
       "view-as": "Skatīt kā"
     },
-    "view-as-name": "Skatīt kā {{name}}",
     "connect-devices": "Pieslēgt reālas iekārtas",
     "uninstalled-at": "Atinstalēts plkst. {{time}}.",
     "uninstalled-note": "Entītijas ir noņemtas; projekts ir saglabāts. Darbība Izveidot risinājumu to atkal instalē.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Vai dzēst šo ieteikto trauksmi?",
     "delete-alarm-text": "Šī trauksme, kas ieteikta, pamatojoties uz jūsu aprakstu, netiks pievienota piedāvātajam risinājumam.<br/>Vēlāk jūs vienmēr varat manuāli rediģēt vai atkārtoti izveidot trauksmes. Šo darbību nevar atsaukt.",
     "create-solution": "Izveidot risinājumu",
-    "go-dashboard-manager": "Tālāk: infopaneļa izstrāde",
     "new-solution": "Jauns risinājums",
     "uninstall-solution": "Atinstalēt",
     "uninstall-solution-dialog-title": "Vai tiešām vēlaties atinstalēt ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Dzēst “{{ name }}”?",
     "delete-solution-text": "Tiek dzēsta tikai saruna.",
     "delete-installed-solution-text": "Tiek dzēsta tikai saruna. Risinājuma instalētie profili, iekārtas, infopaneļi, noteikumi, lomas un lietotāji paliek nomniekā; tos noņem darbība Atinstalēt.",
-    "delete-solution-confirm": "Jā, dzēst",
     "copy-solution": "Kopēt risinājumu",
     "solution-id": "Risinājuma ID",
     "solution-id-required": "Risinājuma ID ir nepieciešams.",
     "regenerate": "Ģenerēt atkārtoti",
     "skip-interview": "Izlaist interviju",
-    "update-solution": "Atjaunināt risinājumu",
-    "finish-edit": "Pabeigt rediģēšanu",
     "lorawan-tracking": "LoRaWAN izsekošana",
     "smart-parking": "Viedā autostāvvieta",
     "weather-monitoring": "Laikapstākļu uzraudzība",

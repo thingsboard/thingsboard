@@ -730,7 +730,6 @@
     "ai-assistant": "Assistant IA",
     "configure-with-ai": "Configurer avec l’IA",
     "follow-up-prompt-placeholder": "Ajoutez quelque chose ou demandez ce qui s’est passé…",
-    "split-view": "Vue fractionnée",
     "loading-chat": "Ouverture du chat…",
     "history-failed": "Ce chat ne s’est pas chargé.",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "Rechercher dans un fichier ouvert",
       "close-panel": "Fermer le panneau à côté du chat"
     },
-    "back-to-panel": "Retour au panneau",
     "new-chat": "Nouveau chat",
     "today": "Aujourd’hui",
     "yesterday": "Hier",
@@ -758,7 +756,6 @@
     "older": "Plus anciens",
     "delete-chat-title": "Supprimer « {{name}} » ?",
     "delete-chat-text": "Seule la transcription est supprimée. Les appareils, tableaux de bord et règles créés par le chat restent dans le locataire.",
-    "delete-chat-confirm": "Oui, supprimer",
     "approve": "Approuver",
     "deny": "Refuser",
     "approved": "Terminé",
@@ -3582,14 +3579,9 @@
     "panel-line": "Son contenu, ce qu’il faut modifier, ou quelque chose de nouveau.",
     "intro": {
       "lead-dashboard": "Le chat s’ouvre à côté du tableau de bord et voit son contenu.",
-      "lead-dashboard-example": "Le chat s’ouvre à côté du tableau de bord et voit son contenu. Essayez « {{example}} ».",
       "lead-list": "Le chat s’ouvre à côté de la liste et voit son contenu.",
-      "lead-list-example": "Le chat s’ouvre à côté de la liste et voit ce qu’elle contient. Essayez « {{example}} ».",
       "lead-page": "Le chat s’ouvre à côté de la page et voit ce qu’elle contient.",
-      "lead-page-example": "Le chat s’ouvre à côté de la page et voit ce qu’elle contient. Essayez « {{example}} ».",
-      "keys": "Appuyez sur <kbd>/</kbd> depuis n’importe quelle page pour ouvrir le chat.",
       "key-to-ask": "{{key}} pour demander",
-      "got-it": "Compris",
       "open-chat": "Ouvrir le chat"
     },
     "started-from": "Démarré depuis",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, one {# ligne} other {# lignes} }"
     },
     "accept-suggestion": "Accepter la suggestion",
-    "start-suggestion": "Connectez un capteur de température et affichez ses relevés dans un graphique sur un tableau de bord",
     "suggestion-sr": "Suggestion : {{text}}. Tab pour l’accepter.",
     "file": {
       "lines": "{ count, plural, one {# ligne} other {# lignes} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "Solution",
       "view-as": "Afficher en tant que"
     },
-    "view-as-name": "Afficher en tant que {{name}}",
     "connect-devices": "Connecter des appareils réels",
     "uninstalled-at": "Désinstallée à {{time}}.",
     "uninstalled-note": "Les entités sont supprimées ; la conception est conservée. Créer la solution la réinstalle.",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "Supprimer cette alarme suggérée ?",
     "delete-alarm-text": "Cette alarme, suggérée en fonction de votre description, ne sera pas ajoutée à la version de solution proposée.<br/>Vous pourrez toujours modifier ou recréer des alarmes manuellement plus tard. Cette action est irréversible.",
     "create-solution": "Créer une solution",
-    "go-dashboard-manager": "Suivant : Conception du tableau de bord",
     "new-solution": "Nouvelle solution",
     "uninstall-solution": "Désinstaller",
     "uninstall-solution-dialog-title": "Êtes-vous sûr de vouloir désinstaller « {{ name }} » ?",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "Supprimer « {{ name }} » ?",
     "delete-solution-text": "Seul le chat est supprimé.",
     "delete-installed-solution-text": "Seul le chat est supprimé. Les profils, appareils, tableaux de bord, règles, rôles et utilisateurs installés par la solution restent dans le locataire ; Désinstaller les supprime.",
-    "delete-solution-confirm": "Oui, supprimer",
     "copy-solution": "Copier la solution",
     "solution-id": "ID de la solution",
     "solution-id-required": "L’ID de solution est requis",
     "regenerate": "Régénérer",
     "skip-interview": "Passer l’entretien",
-    "update-solution": "Mettre à jour la solution",
-    "finish-edit": "Terminer la modification",
     "lorawan-tracking": "Suivi LoRaWAN",
     "smart-parking": "Stationnement intelligent",
     "weather-monitoring": "Surveillance météorologique",

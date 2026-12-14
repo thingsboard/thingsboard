@@ -238,6 +238,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   @Input() busy = false;
 
+  @Input() reopened = 0;
+
   @ViewChild('denyInput') denyInput: ElementRef<HTMLInputElement>;
 
   @Output() approvalAction = new EventEmitter<ApprovalResult>();
@@ -255,6 +257,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   handedFacts: AiDetailFact[] = [];
 
   private autoApproved = false;
+
+  private answeredFrom: ApprovalCardState = 'pending';
+
+  denyDraft = '';
+
+  denyLength = 0;
 
   private readonly cd = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
@@ -275,6 +283,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   ngOnChanges(changes: SimpleChanges): void {
     this.loadListing();
+    if (changes.reopened && !changes.reopened.firstChange && !this.handedOver
+      && (this.state === 'approved' || this.state === 'denied' || this.state === 'auto')) {
+      this.state = this.answeredFrom;
+      this.denying = !!this.denyDraft;
+    }
     if ((this.data?.autoApproved || this.autoApprove) && this.state === 'pending' && !this.completedExecution) {
       this.autoApproved = true;
       this.denying = false;
@@ -453,6 +466,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   approve(): void {
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = '';
     this.state = this.autoApproved ? 'auto' : 'approved';
     this.denying = false;
     (later ? this.answerLater : this.approvalAction).emit({executionId: this.data.executionId, approved: true});
@@ -470,6 +485,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   sendDeny(words: string): void {
     const reason = words.trim();
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = reason;
+    this.denyLength = reason.length;
     this.denying = false;
     this.state = 'denied';
     (later ? this.answerLater : this.approvalAction).emit(reason

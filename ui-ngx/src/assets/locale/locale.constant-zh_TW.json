@@ -12137,7 +12137,6 @@
         "ai-assistant": "AI 助理",
         "configure-with-ai": "使用 AI 設定",
         "follow-up-prompt-placeholder": "補充內容，或詢問發生了什麼…",
-        "split-view": "分割檢視",
         "loading-chat": "正在開啟對話…",
         "history-failed": "此對話未能載入。",
         "not-sent": {
@@ -12157,7 +12156,6 @@
             "find": "在開啟的檔案中尋找",
             "close-panel": "關閉對話旁的面板"
         },
-        "back-to-panel": "返回面板",
         "new-chat": "新對話",
         "today": "今天",
         "yesterday": "昨天",
@@ -12165,7 +12163,6 @@
         "older": "更早",
         "delete-chat-title": "要刪除「{{name}}」嗎？",
         "delete-chat-text": "只會刪除對話記錄。對話建立的裝置、儀表板和規則仍會保留在租戶中。",
-        "delete-chat-confirm": "是，刪除",
         "approve": "核准",
         "deny": "拒絕",
         "approved": "完成",
@@ -12239,14 +12236,9 @@
         "panel-line": "頁面上有什麼、要變更什麼，或是新的項目。",
         "intro": {
             "lead-dashboard": "對話會在儀表板旁開啟，並能看到儀表板上的內容。",
-            "lead-dashboard-example": "對話會在儀表板旁開啟，並能看到儀表板上的內容。試試「{{example}}」。",
             "lead-list": "對話會在清單旁開啟，並能看到清單上的內容。",
-            "lead-list-example": "對話會在清單旁開啟，並能看到清單上的內容。試試「{{example}}」。",
             "lead-page": "對話會在頁面旁開啟，並能看到頁面上的內容。",
-            "lead-page-example": "對話會在頁面旁開啟，並能看到頁面上的內容。試試「{{example}}」。",
-            "keys": "在任何頁面按 <kbd>/</kbd> 即可開啟對話。",
             "key-to-ask": "按 {{key}} 提問",
-            "got-it": "知道了",
             "open-chat": "開啟對話"
         },
         "started-from": "起始於",
@@ -12333,7 +12325,6 @@
             "lines": "{ count, plural, =1 {1 行} other {# 行} }"
         },
         "accept-suggestion": "接受建議",
-        "start-suggestion": "連接溫度感測器，並在儀表板上以圖表呈現其讀數",
         "suggestion-sr": "建議：{{text}}。按 Tab 鍵即可接受。",
         "file": {
             "lines": "{ count, plural, =1 {1 行} other {# 行} }",
@@ -18538,7 +18529,6 @@
             "view-solution": "解決方案",
             "view-as": "檢視身分"
         },
-        "view-as-name": "以 {{name}} 的身分檢視",
         "connect-devices": "連接真實裝置",
         "uninstalled-at": "已於 {{time}} 解除安裝。",
         "uninstalled-note": "實體已移除；設計仍會保留。「建立解決方案」會再次安裝。",
@@ -18599,7 +18589,6 @@
         "delete-alarm-title": "要刪除此建議的警報嗎？",
         "delete-alarm-text": "此警報是依據您的描述所提出的建議，刪除後將不會納入建議的解決方案。<br/>您隨時可以在之後手動編輯或重新建立警報。此操作無法復原。",
         "create-solution": "建立解決方案",
-        "go-dashboard-manager": "下一步：設計儀表板",
         "new-solution": "新解決方案",
         "uninstall-solution": "解除安裝",
         "uninstall-solution-dialog-title": "確定要解除安裝「{{ name }}」嗎？",
@@ -18608,14 +18597,11 @@
         "delete-solution-title": "要刪除「{{ name }}」嗎？",
         "delete-solution-text": "只會刪除對話。",
         "delete-installed-solution-text": "只會刪除對話。解決方案安裝的設定檔、裝置、儀表板、規則、角色和使用者仍會保留在租戶中；「解除安裝」會將其移除。",
-        "delete-solution-confirm": "是，刪除",
         "copy-solution": "複製解決方案",
         "solution-id": "解決方案識別碼",
         "solution-id-required": "解決方案識別碼為必填項",
         "regenerate": "重新產生",
         "skip-interview": "略過需求訪談",
-        "update-solution": "更新解決方案",
-        "finish-edit": "完成編輯",
         "lorawan-tracking": "LoRaWAN 追蹤",
         "smart-parking": "智慧停車",
         "weather-monitoring": "氣象監測",

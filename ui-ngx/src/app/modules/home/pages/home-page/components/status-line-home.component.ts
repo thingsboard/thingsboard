@@ -273,7 +273,11 @@ export class StatusLineHomeComponent {
     if (card) {
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       card.setAttribute('tabindex', '-1');
-      card.style.outline = 'none';
+      card.classList.add('tb-home-landed');
+      card.addEventListener('blur', () => {
+        card.removeAttribute('tabindex');
+        card.classList.remove('tb-home-landed');
+      }, {once: true});
       card.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'});
       card.focus({preventScroll: true});
       if (part.press) {

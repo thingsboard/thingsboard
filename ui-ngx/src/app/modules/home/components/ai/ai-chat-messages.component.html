@@ -147,6 +147,7 @@
           [autoApprove]="autoApprove"
           [answered]="!!denyReasons[getApprovalData(msg).executionId]"
           [busy]="loading"
+          [reopened]="reopenedCards[msg.data.executionId] ?? 0"
           (approvalAction)="approval($event)"
           (answerLater)="answerLater.emit($event)">
         </tb-ai-approval-card>

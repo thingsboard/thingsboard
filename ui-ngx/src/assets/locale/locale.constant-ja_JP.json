@@ -730,7 +730,6 @@
     "ai-assistant": "AIアシスタント",
     "configure-with-ai": "AI で構成",
     "follow-up-prompt-placeholder": "内容を追加するか、何が起きたかを質問…",
-    "split-view": "分割表示",
     "loading-chat": "チャットを開いています…",
     "history-failed": "このチャットを読み込めませんでした。",
     "not-sent": {
@@ -750,7 +749,6 @@
       "find": "開いているファイル内を検索",
       "close-panel": "チャットの横のパネルを閉じる"
     },
-    "back-to-panel": "パネルに戻る",
     "new-chat": "新しいチャット",
     "today": "今日",
     "yesterday": "昨日",
@@ -758,7 +756,6 @@
     "older": "それ以前",
     "delete-chat-title": "「{{name}}」を削除しますか？",
     "delete-chat-text": "削除されるのは会話履歴のみです。チャットで作成したデバイス、ダッシュボード、ルールはテナントに残ります。",
-    "delete-chat-confirm": "はい、削除します",
     "approve": "承認",
     "deny": "拒否",
     "approved": "完了",
@@ -3582,14 +3579,9 @@
     "panel-line": "表示内容、変更したい点、または新しいことについて。",
     "intro": {
       "lead-dashboard": "チャットはダッシュボードの横に開き、その内容を把握します。",
-      "lead-dashboard-example": "チャットはダッシュボードの横に開き、その内容を把握します。「{{example}}」と聞いてみてください。",
       "lead-list": "チャットはリストの横に開き、その内容を把握します。",
-      "lead-list-example": "チャットはリストの横に開き、リストの内容を把握します。「{{example}}」と聞いてみてください。",
       "lead-page": "チャットはページの横に開き、ページの内容を把握します。",
-      "lead-page-example": "チャットはページの横に開き、ページの内容を把握します。「{{example}}」と聞いてみてください。",
-      "keys": "どのページでも<kbd>/</kbd>を押すとチャットを開けます。",
       "key-to-ask": "{{key}}で質問",
-      "got-it": "了解",
       "open-chat": "チャットを開く"
     },
     "started-from": "開始元",
@@ -3676,7 +3668,6 @@
       "lines": "{ count, plural, =1 {1 行} other {# 行} }"
     },
     "accept-suggestion": "提案を承諾",
-    "start-suggestion": "温度センサーを接続して、その測定値をダッシュボードでグラフ表示してください",
     "suggestion-sr": "提案: {{text}}。Tabキーで承諾します。",
     "file": {
       "lines": "{ count, plural, =1 {1 行} other {# 行} }",
@@ -16599,7 +16590,6 @@
       "view-solution": "ソリューション",
       "view-as": "ユーザーとして表示"
     },
-    "view-as-name": "{{name}}として表示",
     "connect-devices": "実デバイスを接続",
     "uninstalled-at": "{{time}}にアンインストールされました。",
     "uninstalled-note": "エンティティは削除されましたが、設計は保持されています。「ソリューションを作成」で再度インストールされます。",
@@ -16660,7 +16650,6 @@
     "delete-alarm-title": "この提案されたアラームを削除しますか？",
     "delete-alarm-text": "説明に基づいて提案されたこのアラームは、提案されたソリューションのビルドに追加されません。<br/>アラームは後からいつでも手動で編集または再作成できます。この操作は元に戻せません。",
     "create-solution": "ソリューションを作成",
-    "go-dashboard-manager": "次へ: ダッシュボード設計",
     "new-solution": "新しいソリューション",
     "uninstall-solution": "アンインストール",
     "uninstall-solution-dialog-title": "‘{{ name }}’をアンインストールしてもよろしいですか？",
@@ -16669,14 +16658,11 @@
     "delete-solution-title": "「{{ name }}」を削除しますか？",
     "delete-solution-text": "削除されるのはチャットのみです。",
     "delete-installed-solution-text": "削除されるのはチャットのみです。ソリューションがインストールしたプロファイル、デバイス、ダッシュボード、ルール、ロール、ユーザーはテナントに残ります。これらを削除するには［アンインストール］を使用してください。",
-    "delete-solution-confirm": "はい、削除します",
     "copy-solution": "ソリューションをコピー",
     "solution-id": "ソリューションID",
     "solution-id-required": "ソリューションIDは必須です。",
     "regenerate": "再生成",
     "skip-interview": "インタビューをスキップ",
-    "update-solution": "ソリューションを更新",
-    "finish-edit": "編集を終了",
     "lorawan-tracking": "LoRaWANトラッキング",
     "smart-parking": "スマートパーキング",
     "weather-monitoring": "気象モニタリング",

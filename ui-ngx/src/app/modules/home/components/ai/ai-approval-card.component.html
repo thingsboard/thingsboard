@@ -78,11 +78,15 @@
       </div>
       @if (denying) {
         <div class="k-deny">
-          <input #denyInput class="k-deny-in" type="text" [attr.maxlength]="maxReasonLength()" spellcheck="false"
+          <input #denyInput class="k-deny-in" type="text" [attr.maxlength]="maxReasonLength()" spellcheck="false" [value]="denyDraft"
                  [placeholder]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-label]="'ai-assistant.what-should-be-different' | translate"
                  (keydown.enter)="$event.preventDefault(); sendDeny(denyInput.value)"
+                 (input)="denyLength = denyInput.value.length"
                  (keydown.escape)="$event.stopPropagation(); closeDeny()">
+          @if (maxReasonLength() > 0 && denyLength >= maxReasonLength() * 0.9) {
+            <span class="k-deny-len" [class.full]="denyLength >= maxReasonLength()">{{ denyLength | number }} / {{ maxReasonLength() | number }}<span class="tb-ai-sr-only"> {{ 'ai-assistant.message-length' | translate: {max: (maxReasonLength() | number)} }}</span></span>
+          }
         </div>
       }
   } @else if (state === 'denied') {

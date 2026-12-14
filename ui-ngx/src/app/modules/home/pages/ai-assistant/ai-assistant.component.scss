@@ -487,31 +487,6 @@
   }
 }
 
-.ai-retry {
-  margin-top: 8px;
-  padding: 4px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font: 500 var(--chat-meta)/var(--chat-meta-lh) var(--tb-font);
-  color: var(--ai-action);
-  cursor: pointer;
-
-  &:hover {
-    background: color-mix(in srgb, var(--ai-action) 8%, transparent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ai-focus);
-    outline-offset: 1px;
-  }
-
-  &:disabled {
-    opacity: .5;
-    cursor: default;
-  }
-}
-
 .ai-canvas {
   flex: 1;
   margin: 8px 8px 8px 0;

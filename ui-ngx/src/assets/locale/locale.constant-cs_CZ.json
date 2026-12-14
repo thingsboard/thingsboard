@@ -730,7 +730,6 @@
         "ai-assistant": "Asistent AI",
         "configure-with-ai": "Nakonfigurovat pomocí AI",
         "follow-up-prompt-placeholder": "Něco doplňte nebo se zeptejte, co se stalo…",
-        "split-view": "Rozdělené zobrazení",
         "loading-chat": "Otevírání chatu…",
         "history-failed": "Tento chat se nenačetl.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Vyhledat v otevřeném souboru",
             "close-panel": "Zavřít panel vedle chatu"
         },
-        "back-to-panel": "Zpět na panel",
         "new-chat": "Nový chat",
         "today": "Dnes",
         "yesterday": "Včera",
@@ -758,7 +756,6 @@
         "older": "Starší",
         "delete-chat-title": "Smazat „{{name}}“?",
         "delete-chat-text": "Smaže se pouze přepis. Zařízení, dashboardy a pravidla, které chat vytvořil, zůstanou v tenantovi.",
-        "delete-chat-confirm": "Ano, smazat",
         "approve": "Schválit",
         "deny": "Zamítnout",
         "approved": "Hotovo",
@@ -3582,14 +3579,9 @@
         "panel-line": "Co na ní je, co změnit, nebo něco nového.",
         "intro": {
             "lead-dashboard": "Chat se otevře vedle dashboardu a vidí, co na něm je.",
-            "lead-dashboard-example": "Chat se otevře vedle dashboardu a vidí, co na něm je. Zkuste „{{example}}“.",
             "lead-list": "Chat se otevře vedle seznamu a vidí, co na něm je.",
-            "lead-list-example": "Chat se otevře vedle seznamu a vidí, co na něm je. Zkuste „{{example}}“.",
             "lead-page": "Chat se otevře vedle stránky a vidí, co na ní je.",
-            "lead-page-example": "Chat se otevře vedle stránky a vidí, co na ní je. Zkuste „{{example}}“.",
-            "keys": "Stisknutím <kbd>/</kbd> na libovolné stránce otevřete chat.",
             "key-to-ask": "{{key}} pro dotaz",
-            "got-it": "Rozumím",
             "open-chat": "Otevřít chat"
         },
         "started-from": "Zahájeno z",
@@ -3676,7 +3668,6 @@
             "lines": "{ count, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků} }"
         },
         "accept-suggestion": "Přijmout návrh",
-        "start-suggestion": "Připojte teplotní senzor a zobrazte jeho naměřené hodnoty v grafu na dashboardu",
         "suggestion-sr": "Návrh: {{text}}. Klávesou Tab jej přijmete.",
         "file": {
             "lines": "{ count, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků} }",
@@ -16599,7 +16590,6 @@
             "view-solution": "Řešení",
             "view-as": "Zobrazit jako"
         },
-        "view-as-name": "Zobrazit jako {{name}}",
         "connect-devices": "Připojit skutečná zařízení",
         "uninstalled-at": "Odinstalováno v {{time}}.",
         "uninstalled-note": "Entity jsou odstraněny, návrh zůstává zachován. Tlačítko „Vytvořit řešení“ ho nainstaluje znovu.",
@@ -16660,7 +16650,6 @@
         "delete-alarm-title": "Smazat tento navržený alarm?",
         "delete-alarm-text": "Tento alarm, navržený na základě vašeho popisu, nebude přidán do navrhovaného sestavení řešení.<br/>Alarmy můžete kdykoli později ručně editovat nebo znovu vytvořit. Tuto akci nelze vrátit zpět.",
         "create-solution": "Vytvořit řešení",
-        "go-dashboard-manager": "Další: Návrh dashboardu",
         "new-solution": "Nové řešení",
         "uninstall-solution": "Odinstalovat",
         "uninstall-solution-dialog-title": "Jste si jisti, že chcete odinstalovat ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
         "delete-solution-title": "Smazat „{{ name }}“?",
         "delete-solution-text": "Smaže se pouze chat.",
         "delete-installed-solution-text": "Smaže se pouze chat. Profily, zařízení, dashboardy, pravidla, role a uživatelé, které řešení nainstalovalo, zůstanou v tenantovi; odstraní je Odinstalovat.",
-        "delete-solution-confirm": "Ano, smazat",
         "copy-solution": "Kopírovat řešení",
         "solution-id": "ID řešení",
         "solution-id-required": "ID řešení je povinné",
         "regenerate": "Vygenerovat znovu",
         "skip-interview": "Přeskočit rozhovor",
-        "update-solution": "Aktualizovat řešení",
-        "finish-edit": "Dokončit editaci",
         "lorawan-tracking": "Sledování LoRaWAN",
         "smart-parking": "Chytré parkování",
         "weather-monitoring": "Monitorování počasí",

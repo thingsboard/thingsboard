@@ -102,6 +102,7 @@
       [scrollContainer]="chatArea"
       initialScroll="bottom"
       [denyReasons]="denyReasons()"
+      [reopenedCards]="reopenedCards()"
       [work]="work()"
       (approvalAction)="onApprovalAction($event)"
       (answerLater)="answerLater($event)"
@@ -137,7 +138,7 @@
       @if (historyFailed(); as reason) {
         <span class="ai-chat-failed-r">{{ reason }}</span>
       }
-      <button type="button" class="ai-chat-failed-retry" (click)="retryHistory()">{{ 'action.retry' | translate }}</button>
+      <button type="button" class="tb-ai-retry" (click)="retryHistory()">{{ 'action.retry' | translate }}</button>
     </div>
   } @else if (!chatId() && docked()) {
     <div class="k-newchat">

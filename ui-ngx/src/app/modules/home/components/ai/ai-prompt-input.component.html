@@ -72,7 +72,8 @@
                 [rows]="slim ? 1 : 2"
                 spellcheck="false"
                 [attr.aria-label]="'ai-assistant.ask-the-assistant' | translate"
-                [attr.aria-describedby]="showGhost ? 'composer-suggestion' : null"
+                [attr.aria-describedby]="describedBy"
+                [attr.aria-invalid]="tooLong || null"
                 [placeholder]="dictation.placeholder() ?? (suggestion ? '' : placeholder)"
                 [formControl]="message"
                 (input)="onInput()"
@@ -163,9 +164,10 @@
       }
       <span class="composer-spacer"></span>
       @if (showsLength) {
-        <span class="composer-length" [class.over]="tooLong" role="status"
-              tb-popover [tbAiTip]="lengthTip">{{ sentLength | number }} / {{ maxMessageLength() | number }}</span>
+        <span class="composer-length" [class.over]="tooLong" [id]="lengthId"
+              tb-popover [tbAiTip]="lengthTip">{{ sentLength | number }} / {{ maxMessageLength() | number }}<span class="tb-ai-sr-only"> {{ (tooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxMessageLength() | number)} }}</span></span>
       }
+      <span class="tb-ai-sr-only" aria-live="polite">{{ tooLong ? ('ai-assistant.message-too-long' | translate: {max: (maxMessageLength() | number)}) : '' }}</span>
       <tb-ai-credits></tb-ai-credits>
       <button type="button" class="composer-tool composer-keys" aria-haspopup="dialog"
               [attr.aria-label]="'ai-assistant.keys.title' | translate"

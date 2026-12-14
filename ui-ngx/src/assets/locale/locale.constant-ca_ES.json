@@ -730,7 +730,6 @@
         "ai-assistant": "Assistent d'IA",
         "configure-with-ai": "Configura amb IA",
         "follow-up-prompt-placeholder": "Afegiu alguna cosa o pregunteu què ha passat…",
-        "split-view": "Vista dividida",
         "loading-chat": "S'està obrint el xat…",
         "history-failed": "Aquest xat no s'ha carregat.",
         "not-sent": {
@@ -750,7 +749,6 @@
             "find": "Cerca en un fitxer obert",
             "close-panel": "Tanca la subfinestra del costat del xat"
         },
-        "back-to-panel": "Torna al plafó",
         "new-chat": "Nou xat",
         "today": "Avui",
         "yesterday": "Ahir",
@@ -758,7 +756,6 @@
         "older": "Més antics",
         "delete-chat-title": "Voleu suprimir «{{name}}»?",
         "delete-chat-text": "Només se suprimeix la transcripció. Els dispositius, taulers i regles que ha creat el xat es queden a l'inquilí.",
-        "delete-chat-confirm": "Sí, suprimeix",
         "approve": "Aprova",
         "deny": "Denega",
         "approved": "Fet",
@@ -3582,14 +3579,9 @@
         "panel-line": "Què hi ha, què cal canviar o alguna cosa nova.",
         "intro": {
             "lead-dashboard": "El xat s'obre al costat del tauler i veu el que hi ha.",
-            "lead-dashboard-example": "El xat s'obre al costat del tauler i veu el que hi ha. Proveu “{{example}}”.",
             "lead-list": "El xat s'obre al costat de la llista i veu el que hi ha.",
-            "lead-list-example": "El xat s'obre al costat de la llista i veu el que hi ha. Proveu “{{example}}”.",
             "lead-page": "El xat s'obre al costat de la pàgina i veu el que hi ha.",
-            "lead-page-example": "El xat s'obre al costat de la pàgina i veu el que hi ha. Proveu “{{example}}”.",
-            "keys": "Premeu <kbd>/</kbd> a qualsevol pàgina per obrir el xat.",
             "key-to-ask": "{{key}} per preguntar",
-            "got-it": "Entesos",
             "open-chat": "Obre el xat"
         },
         "started-from": "Iniciat des de",
@@ -3676,7 +3668,6 @@
             "lines": "{count, plural, one {# línia} other {# línies} }"
         },
         "accept-suggestion": "Accepta la proposta",
-        "start-suggestion": "Connecteu un sensor de temperatura i representeu-ne les lectures en un gràfic d'un tauler",
         "suggestion-sr": "Proposta: {{text}}. Premeu Tab per acceptar-la.",
         "file": {
             "lines": "{count, plural, one {# línia} other {# línies} }",
@@ -16599,7 +16590,6 @@
             "view-solution": "Solució",
             "view-as": "Visualitza com a"
         },
-        "view-as-name": "Visualitza com a {{name}}",
         "connect-devices": "Connecta dispositius reals",
         "uninstalled-at": "Desinstal·lada a les {{time}}.",
         "uninstalled-note": "Les entitats s'han eliminat; el disseny es conserva. Si creeu la solució, es torna a instal·lar.",
@@ -16660,7 +16650,6 @@
         "delete-alarm-title": "Voleu suprimir aquesta alarma suggerida?",
         "delete-alarm-text": "Aquesta alarma, suggerida a partir de la vostra descripció, no s'afegirà a la construcció de la solució proposada.<br/>Sempre podeu editar o tornar a crear les alarmes manualment més endavant. Aquesta acció no es pot desfer.",
         "create-solution": "Crea una solució",
-        "go-dashboard-manager": "Següent: disseny del tauler",
         "new-solution": "Solució nova",
         "uninstall-solution": "Desinstal·la",
         "uninstall-solution-dialog-title": "Esteu segur que voleu desinstal·lar ‘{{ name }}’?",
@@ -16669,14 +16658,11 @@
         "delete-solution-title": "Voleu suprimir «{{ name }}»?",
         "delete-solution-text": "Només se suprimeix el xat.",
         "delete-installed-solution-text": "Només se suprimeix el xat. Els perfils, dispositius, taulers, regles, rols i usuaris que ha instal·lat la solució es queden a l'inquilí; Desinstal·la els elimina.",
-        "delete-solution-confirm": "Sí, suprimeix",
         "copy-solution": "Copia la solució",
         "solution-id": "ID de la solució",
         "solution-id-required": "L'ID de la solució és obligatori",
         "regenerate": "Torna a generar",
         "skip-interview": "Omet l'entrevista",
-        "update-solution": "Actualitza la solució",
-        "finish-edit": "Finalitza l'edició",
         "lorawan-tracking": "Seguiment LoRaWAN",
         "smart-parking": "Aparcament intel·ligent",
         "weather-monitoring": "Monitoratge meteorològic",

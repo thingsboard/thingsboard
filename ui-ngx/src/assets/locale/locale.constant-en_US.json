@@ -730,7 +730,6 @@
         "ai-assistant": "AI Assistant",
         "configure-with-ai": "Configure with AI",
         "follow-up-prompt-placeholder": "Add something, or ask what happened…",
-        "split-view": "Split view",
         "loading-chat": "Opening the chat…",
         "history-failed": "This chat didn't load.",
         "not-sent": {
@@ -782,7 +781,6 @@
             "why-running": "Dictation is already running in another tab or window.",
             "why-stopped": "Dictation stopped."
         },
-        "back-to-panel": "Back to the panel",
         "new-chat": "New chat",
         "today": "Today",
         "yesterday": "Yesterday",
@@ -790,7 +788,6 @@
         "older": "Older",
         "delete-chat-title": "Delete \"{{name}}\"?",
         "delete-chat-text": "Only the transcript is deleted. Devices, dashboards and rules the chat made stay in the tenant.",
-        "delete-chat-confirm": "Yes, delete",
         "approve": "Approve",
         "deny": "Deny",
         "approved": "Done",
@@ -3605,14 +3602,9 @@
         "panel-line": "What is on it, what to change, or something new.",
         "intro": {
             "lead-dashboard": "The chat opens beside the dashboard and sees what’s on it.",
-            "lead-dashboard-example": "The chat opens beside the dashboard and sees what’s on it. Try “{{example}}”.",
             "lead-list": "The chat opens beside the list and sees what’s on it.",
-            "lead-list-example": "The chat opens beside the list and sees what’s on it. Try “{{example}}”.",
             "lead-page": "The chat opens beside the page and sees what’s on it.",
-            "lead-page-example": "The chat opens beside the page and sees what’s on it. Try “{{example}}”.",
-            "keys": "Press <kbd>/</kbd> on any page to open the chat.",
             "key-to-ask": "{{key}} to ask",
-            "got-it": "Got it",
             "open-chat": "Open chat"
         },
         "started-from": "Started from",
@@ -3699,7 +3691,6 @@
             "lines": "{ count, plural, =1 {1 line} other {# lines} }"
         },
         "accept-suggestion": "Accept the suggestion",
-        "start-suggestion": "Connect a temperature sensor and chart its readings on a dashboard",
         "suggestion-sr": "Suggestion: {{text}}. Tab accepts it.",
         "file": {
             "lines": "{ count, plural, =1 {1 line} other {# lines} }",
@@ -16286,7 +16277,6 @@
             "view-solution": "Solution",
             "view-as": "View as"
         },
-        "view-as-name": "View as {{name}}",
         "connect-devices": "Connect real devices",
         "uninstalled-at": "Uninstalled at {{time}}.",
         "uninstalled-note": "The entities are removed; the design is kept. Create solution installs it again.",
@@ -16347,7 +16337,6 @@
         "delete-alarm-title": "Delete this suggested alarm?",
         "delete-alarm-text": "This alarm, suggested based on your description, won't be added to the proposed solution build.<br/>You can always edit or recreate alarms manually later. This action cannot be undone.",
         "create-solution": "Create solution",
-        "go-dashboard-manager": "Next: Dashboard Design",
         "new-solution": "New solution",
         "uninstall-solution": "Uninstall",
         "uninstall-solution-dialog-title": "Are you sure you want to uninstall ‘{{ name }}’?",
@@ -16356,14 +16345,11 @@
         "delete-solution-title": "Delete \"{{ name }}\"?",
         "delete-solution-text": "Only the chat is deleted.",
         "delete-installed-solution-text": "Only the chat is deleted. The profiles, devices, dashboards, rules, roles and users the solution installed stay in the tenant; Uninstall removes them.",
-        "delete-solution-confirm": "Yes, delete",
         "copy-solution": "Copy solution",
         "solution-id": "Solution id",
         "solution-id-required": "Solution id is required",
         "regenerate": "Regenerate",
         "skip-interview": "Skip interview",
-        "update-solution": "Update solution",
-        "finish-edit": "Finish edit",
         "lorawan-tracking": "LoRaWAN Tracking",
         "smart-parking": "Smart Parking",
         "weather-monitoring": "Weather Monitoring",

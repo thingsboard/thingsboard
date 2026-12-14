@@ -73,6 +73,10 @@ const ESC_GAP = 500;
 })
 export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestroy {
 
+  private static lengthIds = 0;
+
+  readonly lengthId = 'composer-length-' + (++AiPromptInputComponent.lengthIds);
+
   readonly fileName = aiFileName;
 
   private aiResourceService = inject(AiResourceService);
@@ -208,6 +212,11 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   get tooLong(): boolean {
     return this.maxMessageLength() > 0 && this.sentLength > this.maxMessageLength();
+  }
+
+  get describedBy(): string | null {
+    const ids = [this.showGhost ? 'composer-suggestion' : null, this.showsLength ? this.lengthId : null].filter(id => !!id);
+    return ids.length ? ids.join(' ') : null;
   }
 
   get showsLength(): boolean {

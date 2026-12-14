@@ -29,7 +29,8 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-import { aiServiceUnreachable, aiToast } from '@home/components/ai/ai-toast.models';
+import { aiToast } from '@home/components/ai/ai-toast.models';
+import { AiServiceStatusService } from '@home/components/ai/ai-service-status.service';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { ChatInfo, ChatLevel } from '@shared/models/ai-chat.models';
 import { DAY, WEEK } from '@shared/models/time/time.models';
@@ -73,7 +74,6 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private static readonly RAIL_OPEN_KEY = 'tbAiAssistantRailOpen';
   private static readonly NARROW_WIDTH = 900;
   private static readonly REFRESH_MS = 20000;
-  private static readonly SERVICE_RETRY_MS = 5000;
 
   @ViewChild(AiChatComponent) chat: AiChatComponent;
   @ViewChild(SolutionChatComponent) solutionChat: SolutionChatComponent;
@@ -219,9 +219,23 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private pendingEdit: string | null = null;
 
   private ready = signal(false);
-  serviceDown = signal(false);
-  private serviceRetry: ReturnType<typeof setInterval>;
-  private probing = false;
+  private readonly serviceStatus = inject(AiServiceStatusService);
+
+  serviceDown = this.serviceStatus.down;
+
+  private wasServiceDown = false;
+
+  private serviceWatch = effect(() => {
+    const down = this.serviceDown();
+    untracked(() => {
+      if (down) {
+        this.wasServiceDown = true;
+      } else if (this.wasServiceDown) {
+        this.wasServiceDown = false;
+        this.reloadChats();
+      }
+    });
+  });
 
   private urlEffect = effect(() => {
     const chatId = this.chatId() ?? null;
@@ -291,7 +305,6 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.refreshTimer);
-    clearInterval(this.serviceRetry);
   }
 
   ngOnInit(): void {
@@ -338,7 +351,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     this.chatsFailed.set(null);
     forkJoin([
       this.aiSolutions.load().pipe(catchError(err => {
-        this.chatsFailed.set({reason: this.reasonOf(err)});
+        this.loadFailed(err);
         return of([]);
       })),
       this.aiChats.load()
@@ -346,44 +359,13 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       next: () => this.reloading.set(false),
       error: err => {
         this.reloading.set(false);
-        this.chatsFailed.set({reason: this.reasonOf(err)});
+        this.loadFailed(err);
       }
     });
   }
 
   private loadFailed(error: any): void {
-    if (!aiServiceUnreachable(error)) {
-      this.chatsFailed.set({reason: this.reasonOf(error)});
-      return;
-    }
-    if (this.serviceDown()) {
-      return;
-    }
-    this.serviceDown.set(true);
-    this.chatsFailed.set({reason: null});
-    clearInterval(this.serviceRetry);
-    this.serviceRetry = setInterval(() => {
-      if (document.hidden || this.probing) {
-        return;
-      }
-      this.probing = true;
-      forkJoin([this.aiSolutions.load(), this.aiChats.refresh()]).subscribe({
-        next: () => {
-          this.probing = false;
-          clearInterval(this.serviceRetry);
-          this.serviceDown.set(false);
-          this.chatsFailed.set(null);
-        },
-        error: probeError => {
-          this.probing = false;
-          if (!aiServiceUnreachable(probeError)) {
-            clearInterval(this.serviceRetry);
-            this.serviceDown.set(false);
-            this.chatsFailed.set({reason: this.reasonOf(probeError)});
-          }
-        }
-      });
-    }, AiAssistantComponent.SERVICE_RETRY_MS);
+    this.chatsFailed.set({reason: this.serviceStatus.report(error) ? null : this.reasonOf(error)});
   }
 
   @HostListener('document:keydown', ['$event'])
