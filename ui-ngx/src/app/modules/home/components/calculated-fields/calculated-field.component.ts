@@ -26,10 +26,6 @@ import {
 } from '@home/components/calculated-fields/calculated-fields-table-config';
 import { TenantId } from '@shared/models/id/tenant-id';
 import { CalculatedFieldFormService } from '@core/services/calculated-field-form.service';
-import { AssetInfo } from '@shared/models/asset.models';
-import { Customer } from '@shared/models/customer.model';
-import { DeviceInfo } from '@shared/models/device.models';
-import { EntityService } from '@core/http/entity.service';
 
 @Component({
     selector: 'tb-calculated-field',
@@ -63,8 +59,7 @@ export class CalculatedFieldComponent extends EntityComponent<CalculatedFieldsTa
               @Inject('entity') protected entityValue: CalculatedFieldInfo,
               @Inject('entitiesTableConfig') protected entitiesTableConfigValue: CalculatedFieldsTableConfig,
               protected fb: FormBuilder,
-              protected cd: ChangeDetectorRef,
-              private entityService: EntityService) {
+              protected cd: ChangeDetectorRef) {
     super(store, fb, entityValue, entitiesTableConfigValue, cd);
   }
 
@@ -132,22 +127,10 @@ export class CalculatedFieldComponent extends EntityComponent<CalculatedFieldsTa
       if (this.isEditValue) {
         this.entityForm.enable({emitEvent: false});
         this.entityForm.get('entityId').disable({emitEvent: false});
-        this.getOwnerId(this.entityId);
+        this.cfFormService.resolveOwnerId(this.entityId).subscribe(ownerId => this.ownerId = ownerId);
       } else {
         this.entityForm.disable({emitEvent: false});
       }
-    }
-  }
-
-  getOwnerId(entityId: EntityId) {
-    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET || entityId?.entityType === EntityType.CUSTOMER) {
-      this.entityService.getEntity(entityId.entityType, entityId.id, { ignoreLoading: true, ignoreErrors: true }).subscribe(
-        (entity: AssetInfo | DeviceInfo | Customer) => {
-          if (entity.ownerId) {
-            this.ownerId = entity.ownerId;
-          }
-        }
-      );
     }
   }
 }
