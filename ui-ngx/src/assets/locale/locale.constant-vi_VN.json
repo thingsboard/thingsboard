@@ -3393,8 +3393,6 @@
         "waiting-one": "Mở {{ title }}, cuộc trò chuyện đang chờ bạn",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, other {# cuộc trò chuyện cần bạn} }",
-        "running-one-tip": "{{ title }} đang chạy",
-        "running-many": "{ count, plural, other {# cuộc trò chuyện đang chạy} }",
         "stop": "Dừng",
         "stopped": "Bạn đã dừng câu trả lời này. Không có thao tác nào khác được thực hiện.",
         "auto-approve": "Tự động phê duyệt",

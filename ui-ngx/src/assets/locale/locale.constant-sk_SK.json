@@ -3393,8 +3393,6 @@
         "waiting-one": "Otvoriť {{ title }}, čaká na vás",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# chat na vás čaká} few {# chaty na vás čakajú} many {# chatu na vás čaká} other {# chatov na vás čaká} }",
-        "running-one-tip": "{{ title }} prebieha",
-        "running-many": "{ count, plural, one {Beží # chat} few {Bežia # chaty} many {Beží # chatu} other {Beží # chatov} }",
         "stop": "Zastaviť",
         "stopped": "Túto odpoveď ste zastavili. Nič ďalšie sa nevykonalo.",
         "auto-approve": "Automaticky schvaľovať",

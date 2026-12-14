@@ -3651,8 +3651,6 @@
     "waiting-one": "{{ title }} openen (wacht op je)",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, one {# chat wacht op jou} other {# chats wachten op jou} }",
-    "running-one-tip": "{{ title }} is actief",
-    "running-many": "{ count, plural, one {# chat is actief} other {# chats zijn actief} }",
     "stop": "Stoppen",
     "stopped": "Je hebt dit antwoord gestopt. Er is verder niets gedaan.",
     "auto-approve": "Automatisch goedkeuren",

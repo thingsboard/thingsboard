@@ -3651,8 +3651,6 @@
     "waiting-one": "打开正在等待您处理的“{{ title }}”",
     "waiting-one-tip": "{{ title }}：{{ status }}",
     "waiting-many": "{ count, plural, =1 {1 个对话需要您处理} other {# 个对话需要您处理} }",
-    "running-one-tip": "“{{ title }}”正在运行",
-    "running-many": "{ count, plural, =1 {1 个对话正在运行} other {# 个对话正在运行} }",
     "stop": "停止",
     "stopped": "您已停止此回复。未执行任何其他操作。",
     "auto-approve": "自动批准",

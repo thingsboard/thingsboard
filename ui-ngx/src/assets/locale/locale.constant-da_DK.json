@@ -3651,8 +3651,6 @@
     "waiting-one": "Åbn {{ title }}, som venter på dig",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 chat afventer dig} other {# chats afventer dig} }",
-    "running-one-tip": "{{ title }} kører",
-    "running-many": "{ count, plural, =1 {1 chat kører} other {# chats kører} }",
     "stop": "Stop",
     "stopped": "Du stoppede dette svar. Der blev ikke gjort mere.",
     "auto-approve": "Godkend automatisk",

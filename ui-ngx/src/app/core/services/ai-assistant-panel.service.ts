@@ -64,6 +64,8 @@ export class AiAssistantPanelService implements OnDestroy {
 
   private _lastChatIdByContext = AiAssistantPanelService.readChats();
 
+  private _lastChatsVersion = signal(0);
+
   private static readonly AUTO_APPROVE_STORAGE_KEY = 'aiAssistantAutoApproveChats';
 
   private localStorage = inject(LocalStorageService);
@@ -143,6 +145,7 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   private storeChats(): void {
+    this._lastChatsVersion.update(version => version + 1);
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
       this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
   }
@@ -387,6 +390,12 @@ export class AiAssistantPanelService implements OnDestroy {
     }
     this.storeChats();
   }
+
+  readonly pageChatId = computed<string | undefined>(() => {
+    this._lastChatsVersion();
+    const key = this.contextKey();
+    return key ? this._lastChatIdByContext.get(key) : undefined;
+  });
 
   lastChatIdForContext(): string | undefined {
     const key = this.contextKey();

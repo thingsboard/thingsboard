@@ -3651,8 +3651,6 @@
         "waiting-one": "대기 중인 {{ title }} 열기",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, =1 {채팅 1개에 조치가 필요합니다} other {채팅 #개에 조치가 필요합니다} }",
-        "running-one-tip": "{{ title }} 실행 중",
-        "running-many": "{ count, plural, =1 {채팅 1개가 실행 중입니다} other {채팅 #개가 실행 중입니다} }",
         "stop": "중지",
         "stopped": "이 응답을 중지했습니다. 이후 수행된 작업은 없습니다.",
         "auto-approve": "자동 승인",

@@ -3393,8 +3393,6 @@
         "waiting-one": "เปิด {{ title }} ซึ่งกำลังรอคุณอยู่",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, other {แชท # รายการรอคุณอยู่} }",
-        "running-one-tip": "{{ title }} กำลังทำงาน",
-        "running-many": "{ count, plural, other {แชท # รายการกำลังทำงาน} }",
         "stop": "หยุด",
         "stopped": "คุณหยุดการตอบกลับนี้แล้ว ไม่มีการดำเนินการใดๆ เพิ่มเติม",
         "auto-approve": "อนุมัติอัตโนมัติ",

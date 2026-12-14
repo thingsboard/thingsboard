@@ -3651,8 +3651,6 @@
         "waiting-one": "Deschide {{ title }}, care vă așteaptă",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# conversație vă așteaptă} few {# conversații vă așteaptă} other {# de conversații vă așteaptă} }",
-        "running-one-tip": "{{ title }} este în execuție",
-        "running-many": "{ count, plural, one {# conversație este în execuție} few {# conversații sunt în execuție} other {# de conversații sunt în execuție} }",
         "stop": "Oprește",
         "stopped": "Ați oprit acest răspuns. Nu s-a mai efectuat nicio acțiune.",
         "auto-approve": "Aprobare automată",

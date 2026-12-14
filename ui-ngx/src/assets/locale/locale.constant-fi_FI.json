@@ -3393,8 +3393,6 @@
         "waiting-one": "Avaa keskustelu ”{{ title }}”, joka odottaa sinua",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{count, plural, one {# keskustelu vaatii huomiotasi} other {# keskustelua vaatii huomiotasi} }",
-        "running-one-tip": "Keskustelu ”{{ title }}” on käynnissä",
-        "running-many": "{count, plural, one {# keskustelu on käynnissä} other {# keskustelua on käynnissä} }",
         "stop": "Pysäytä",
         "stopped": "Pysäytit tämän vastauksen. Muuta ei tehty.",
         "auto-approve": "Automaattinen hyväksyntä",

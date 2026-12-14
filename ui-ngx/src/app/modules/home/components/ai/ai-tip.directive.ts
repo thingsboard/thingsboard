@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { Directive, ElementRef, inject, input, OnDestroy, OnInit, Renderer2, TemplateRef } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { TbPopoverDirective } from '@shared/components/popover.component';
 
-const SHOW_DELAY = 0.35;
-const HIDE_DELAY = 0.08;
+const SHOW_DELAY = 0.5;
+const HIDE_DELAY = 0;
+const LEAVING_CLASS = 'tb-ai-tip-leaving';
 const TIP_ID = 'tb-ai-tip';
 
 const openTip: { current: AiTipDirective | null } = {current: null};
@@ -34,6 +36,7 @@ export class AiTipDirective implements OnInit, OnDestroy {
 
   private pointerType: string;
   private visibleSubscription: Subscription;
+  private hideSubscription: Subscription;
   private unlistenKeydown: () => void;
   private unlistenOutside: () => void;
 
@@ -122,6 +125,12 @@ export class AiTipDirective implements OnInit, OnDestroy {
     });
     Promise.resolve().then(() => {
       const pane = this.popover.component?.overlay?.overlayRef?.overlayElement;
+      if (pane) {
+        this.renderer.removeClass(pane, LEAVING_CLASS);
+        this.hideSubscription?.unsubscribe();
+        this.hideSubscription = this.popover.component.tbHideStart.pipe(take(1))
+          .subscribe(() => this.renderer.addClass(pane, LEAVING_CLASS));
+      }
       const tip = pane?.querySelector('.tb-popover-inner');
       if (openTip.current === this && tip) {
         this.renderer.setStyle(pane, 'pointer-events', 'none');
@@ -135,6 +144,8 @@ export class AiTipDirective implements OnInit, OnDestroy {
     if (openTip.current === this) {
       openTip.current = null;
     }
+    this.hideSubscription?.unsubscribe();
+    this.hideSubscription = null;
     this.unlistenOutside?.();
     this.unlistenOutside = null;
     this.unlistenKeydown?.();
