@@ -34,14 +34,12 @@ import { TranslateService } from '@ngx-translate/core';
       <div class="tb-ai-start-block" [class.appear]="!reserved">
         <div class="tb-ai-start-h" id="tb-ai-start-h">{{ 'home.ai.start-title' | translate }}</div>
         <div class="tb-ai-starts" role="group" aria-labelledby="tb-ai-start-h">
-          <a class="tb-ai-start dev" routerLink="/ai-assistant" [queryParams]="{getStarted: true}" (click)="connectDevice($event)"
-             [matTooltip]="'home.ai.start-device-tip' | translate" matTooltipPosition="above">
+          <a class="tb-ai-start dev" routerLink="/ai-assistant" [queryParams]="{getStarted: true, chats: 'closed'}" (click)="connectDevice($event)">
             <span class="tb-ai-start-ic" aria-hidden="true"><mat-icon>memory</mat-icon></span>
             <span class="tb-ai-start-t">{{ 'home.ai.start-device' | translate }}</span>
             <mat-icon class="tb-ai-start-go" aria-hidden="true">chevron_right</mat-icon>
           </a>
-          <a class="tb-ai-start ex" routerLink="/ai-assistant" [queryParams]="{solutionId: newSolutionId, focus: 'composer'}"
-             [matTooltip]="'home.ai.start-solution-tip' | translate" matTooltipPosition="above">
+          <a class="tb-ai-start ex" routerLink="/ai-assistant" [queryParams]="{solutionId: newSolutionId, focus: 'composer', chats: 'closed'}">
             <span class="tb-ai-start-ic" aria-hidden="true"><mat-icon>layers</mat-icon></span>
             <span class="tb-ai-start-t">{{ 'home.ai.start-solution' | translate }}</span>
             <mat-icon class="tb-ai-start-go" aria-hidden="true">chevron_right</mat-icon>

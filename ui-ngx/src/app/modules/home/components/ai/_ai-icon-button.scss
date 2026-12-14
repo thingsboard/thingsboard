@@ -8,8 +8,15 @@
   width: 32px;
   height: 32px;
   @if $tap {
-    min-width: var(--chat-tap);
-    min-height: var(--chat-tap);
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, var(--chat-tap));
+      height: max(100%, var(--chat-tap));
+      transform: translate(-50%, -50%);
+    }
   }
   padding: 0;
   border: 0;

@@ -200,9 +200,9 @@ export class AiAssistantButtonComponent {
     }
     intro.owner = this;
     const welcome = this.context.welcome();
-    const example = welcome.examples[0]?.label?.trim();
-    const lead = this.translate.instant(`ai-assistant.intro.lead-${welcome.place}${example ? '-example' : ''}`, {example});
-    const keys = matchMedia('(hover: hover) and (pointer: fine)').matches ? ' ' + this.translate.instant('ai-assistant.intro.keys') : '';
+    const lead = this.translate.instant(`ai-assistant.intro.lead-${welcome.place}`);
+    const keyboard = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const foot = keyboard ? escapeTourText(this.translate.instant('ai-assistant.intro.key-to-ask', {key: '\u0000'})).replace('\u0000', '<kbd>/</kbd>') : null;
     this.introOpen.set(true);
     this.introPopup = this.tourPopup.show({
       target: trigger,
@@ -210,11 +210,11 @@ export class AiAssistantButtonComponent {
       renderer: this.renderer,
       placement: ['bottomRight', 'bottom', 'bottomLeft'],
       title: welcome.title || this.translate.instant('ai-assistant.panel-title'),
-      text: escapeTourText(lead) + keys,
-      skipLabel: this.translate.instant('ai-assistant.intro.got-it'),
+      text: escapeTourText(lead),
+      foot,
       nextLabel: this.translate.instant('ai-assistant.intro.open-chat'),
-      onSkip: () => this.closeIntro(),
       onClose: () => this.closeIntro(),
+      onEscape: () => this.closeIntro(),
       onNext: () => this.openChat(),
       onHidden: () => {
         if (this.introOpen()) {

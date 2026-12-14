@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use './home-link';
 :host {
   display: block;
 }
@@ -27,6 +28,11 @@
   white-space: nowrap;
   transition: box-shadow .15s ease;
 
+  &:has(.tb-status-link) {
+    position: relative;
+    cursor: pointer;
+  }
+
   &:has(.tb-status-link:hover) {
     box-shadow: var(--tb-home-card-shadow), 0 4px 12px -4px rgba(20, 52, 58, 0.14);
   }
@@ -37,12 +43,19 @@
   text-decoration: none;
   border-bottom: none;
 
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+
   &:hover, &:focus, &:active {
     border-bottom: none;
   }
 
   &:hover {
-    text-decoration: underline;
+    @include home-link.hover-underline;
   }
 
   &:focus-visible {

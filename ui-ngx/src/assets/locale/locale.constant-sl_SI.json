@@ -706,6 +706,8 @@
             "done": "Končano",
             "skip": "Preskoči",
             "you-said": "Rekli ste",
+            "you-skipped": "Preskočili ste",
+            "the-defaults": "privzete vrednosti",
             "none": "Brez",
             "no-answer": "Brez odgovora",
             "your-answer": "Vaš odgovor",
@@ -728,8 +730,14 @@
         "ai-assistant": "Pomočnik AI",
         "configure-with-ai": "Konfiguriraj z AI",
         "follow-up-prompt-placeholder": "Dodajte kaj ali vprašajte, kaj se je zgodilo…",
-        "split-view": "Razdeljen pogled",
         "loading-chat": "Odpiranje klepeta…",
+        "history-failed": "Ta klepet se ni naložil.",
+        "not-sent": {
+            "message": "Vaše sporočilo ni bilo poslano.",
+            "answer": "Vaš odgovor ni bil poslan.",
+            "again": "Izvajanje se ni znova začelo.",
+            "stop": "Izvajanje se ni ustavilo. Znova pritisnite Ustavi."
+        },
         "ai-assistant-cue": "Pomočnik AI · {{ cue }}",
         "keys": {
             "title": "Bližnjice na tipkovnici",
@@ -741,20 +749,17 @@
             "find": "Najdi v odprti datoteki",
             "close-panel": "Zapri podokno poleg klepeta"
         },
-        "back-to-panel": "Nazaj na podokno",
         "new-chat": "Nov klepet",
         "today": "Danes",
         "yesterday": "Včeraj",
         "last-7-days": "Zadnjih 7 dni",
         "older": "Starejši",
-        "delete-chat-title": "Ali ste prepričani, da želite izbrisati »{{name}}«?",
-        "delete-chat-text": "Vsa sporočila klepeta bodo izgubljena",
-        "delete-chat-confirm": "Da, izbriši",
+        "delete-chat-title": "Želite izbrisati »{{name}}«?",
+        "delete-chat-text": "Izbriše se samo prepis. Naprave, nadzorne plošče in pravila, ki jih je ustvaril klepet, ostanejo v najemniku.",
         "approve": "Odobri",
         "deny": "Zavrni",
         "approved": "Končano",
         "error": "Ni uspelo",
-        "thinking": "Razmišljam...",
         "stopped-after": "Ta odgovor ste ustavili. Zgornji koraki so izvedeni; nič za njimi se ni izvedlo.",
         "stopped-before": "Ta odgovor ste ustavili pred prvim korakom. Nič ni bilo izvedeno.",
         "notice": {
@@ -763,10 +768,22 @@
             "connected-again": "Povezava je znova vzpostavljena. Izvajanje se nadaljuje tam, kjer se je ustavilo.",
             "reconnect-failed": "Ponovna povezava ni uspela. Za ponovni poskus znova pošljite sporočilo.",
             "rate-limited": "Trenutno je preveč zahtev. Sporočilo znova pošljite čez minuto.",
-            "credits-used-up": "Krediti AI so porabljeni. Pošiljanje se bo nadaljevalo, ko se omejitev ponastavi."
+            "credits-used-up": "Krediti AI so porabljeni. Pošiljanje se bo nadaljevalo, ko se omejitev ponastavi.",
+            "send-unavailable": "Storitev AI ni na voljo. Znova pošljite sporočilo.",
+            "send-timed-out": "Storitev AI ni odgovorila pravočasno. Znova pošljite sporočilo.",
+            "answer-connection": "Povezava s storitvijo AI je prekinjena. Znova odgovorite na kartico.",
+            "answer-unavailable": "Storitev AI ni na voljo. Znova odgovorite na kartico.",
+            "answer-timed-out": "Storitev AI ni odgovorila pravočasno. Znova odgovorite na kartico.",
+            "again-connection": "Povezava s storitvijo AI je prekinjena. Poskusite znova čez trenutek.",
+            "again-unavailable": "Storitev AI ni na voljo. Poskusite znova čez trenutek.",
+            "again-timed-out": "Storitev AI ni odgovorila pravočasno. Poskusite znova čez trenutek.",
+            "stop-failed": "Izvajanje se ni ustavilo. Znova pritisnite Ustavi.",
+            "card-answered": "Na to kartico je bilo že odgovorjeno."
         },
         "ask-the-assistant": "Vprašaj pomočnika AI",
         "send": "Pošlji",
+        "message-length": "Sporočilo je lahko dolgo največ {{max}} znakov.",
+        "message-too-long": "To sporočilo je daljše od {{max}} znakov. Skrajšajte ga, da ga boste lahko poslali.",
         "new-line": "Nova vrstica",
         "focus-composer": "Premakni fokus v polje za sporočilo",
         "shortcuts": "Bližnjice",
@@ -777,7 +794,7 @@
         "attachment-failed": "Nalaganje ni uspelo",
         "attachment-load-failed": "Datoteke ni bilo mogoče naložiti",
         "attachment-uploading": "Nalaganje · {{progress}} %",
-        "attachment-unsupported": "Ni podprto: dovoljeni so PDF, preglednica, slika ali besedilo",
+        "attachment-unsupported": "Ni podprto: dovoljeni so PDF, datoteka Office, slika ali besedilo",
         "attachment-larger-than": "Večja od {{size}}",
         "attachment-svg-failed": "Te datoteke SVG ni mogoče pretvoriti v sliko",
         "attachment-over-limit": "Število datotek presega {{count}}",
@@ -1158,6 +1175,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} na položaju {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# gradnik} two {# gradnika} few {# gradniki} other {# gradnikov} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# gradnik} two {# gradnika} few {# gradniki} other {# gradnikov} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} na položaju {{col}}, {{row}}",
             "set-html-page": "Stanje »{{state}}« za {{entity}} je bilo zapisano kot stran HTML",
             "read-html-page": "Prebrana stran HTML stanja »{{state}}« za {{entity}}",
@@ -1327,306 +1346,382 @@
         "action": {
             "search-devices": {
                 "run": "Iskanje naprav",
+                "mid": "iskanje naprav",
                 "done": "Poiskane naprave"
             },
             "search-assets": {
                 "run": "Iskanje sredstev",
+                "mid": "iskanje sredstev",
                 "done": "Poiskana sredstva"
             },
             "search-dashboards": {
                 "run": "Iskanje nadzornih plošč",
+                "mid": "iskanje nadzornih plošč",
                 "done": "Poiskane nadzorne plošče"
             },
             "search-customers": {
                 "run": "Iskanje strank",
+                "mid": "iskanje strank",
                 "done": "Poiskane stranke"
             },
             "search-users": {
                 "run": "Iskanje uporabnikov",
+                "mid": "iskanje uporabnikov",
                 "done": "Poiskani uporabniki"
             },
             "search-entity-views": {
                 "run": "Iskanje pogledov entitet",
+                "mid": "iskanje pogledov entitet",
                 "done": "Poiskani pogledi entitet"
             },
             "search-edges": {
                 "run": "Iskanje instanc Edge",
+                "mid": "iskanje instanc Edge",
                 "done": "Poiskane instance Edge"
             },
             "search-tenants": {
                 "run": "Iskanje najemnikov",
+                "mid": "iskanje najemnikov",
                 "done": "Poiskani najemniki"
             },
             "search-device-profiles": {
                 "run": "Iskanje profilov naprav",
+                "mid": "iskanje profilov naprav",
                 "done": "Poiskani profili naprav"
             },
             "search-asset-profiles": {
                 "run": "Iskanje profilov sredstev",
+                "mid": "iskanje profilov sredstev",
                 "done": "Poiskani profili sredstev"
             },
             "search-groups": {
                 "run": "Iskanje skupin",
+                "mid": "iskanje skupin",
                 "done": "Poiskane skupine"
             },
             "search-gateways": {
                 "run": "Iskanje naprav Gateway",
+                "mid": "iskanje naprav Gateway",
                 "done": "Poiskane naprave Gateway"
             },
             "search-alarms": {
                 "run": "Iskanje alarmov",
+                "mid": "iskanje alarmov",
                 "done": "Poiskani alarmi"
             },
             "search-alarm-rules": {
                 "run": "Iskanje pravil za alarme",
+                "mid": "iskanje pravil za alarme",
                 "done": "Poiskana pravila alarmov"
             },
             "search-calculated-fields": {
                 "run": "Iskanje izračunanih polj",
+                "mid": "iskanje izračunanih polj",
                 "done": "Poiskana izračunana polja"
             },
             "search-notification-targets": {
                 "run": "Iskanje prejemnikov obvestil",
+                "mid": "iskanje prejemnikov obvestil",
                 "done": "Poiskani prejemniki obvestil"
             },
             "search-notification-templates": {
                 "run": "Iskanje predlog obvestil",
+                "mid": "iskanje predlog obvestil",
                 "done": "Poiskane predloge obvestil"
             },
             "search-notification-rules": {
                 "run": "Iskanje pravil za obvestila",
+                "mid": "iskanje pravil za obvestila",
                 "done": "Poiskana pravila za obvestila"
             },
             "search-images": {
                 "run": "Iskanje slik",
+                "mid": "iskanje slik",
                 "done": "Poiskane slike"
             },
             "discover-attribute-keys": {
                 "run": "Iskanje ključev atributov",
+                "mid": "iskanje ključev atributov",
                 "done": "Najdeni ključi atributov"
             },
             "read-connect-commands": {
                 "run": "Pripravljanje ukazov za povezavo naprave",
+                "mid": "pripravljanje ukazov za povezavo naprave",
                 "done": "Pripravljeni ukazi za povezavo naprave"
             },
             "read-billing": {
                 "run": "Branje paketa in plačil",
+                "mid": "branje paketa in plačil",
                 "done": "Prebrani paket in plačila"
             },
             "search-tenant": {
                 "run": "Preiskovanje najemnika",
+                "mid": "preiskovanje najemnika",
                 "done": "Preiskan najemnik"
             },
             "read-entity": {
                 "run": "Branje zapisa",
+                "mid": "branje zapisa",
                 "done": "Prebran zapis"
             },
             "read-latest-values": {
                 "run": "Branje najnovejših vrednosti",
+                "mid": "branje najnovejših vrednosti",
                 "done": "Prebrane najnovejše vrednosti"
             },
             "read-history": {
                 "run": "Branje zgodovine",
+                "mid": "branje zgodovine",
                 "done": "Prebrana zgodovina"
             },
             "read-telemetry-keys": {
                 "run": "Branje ključev telemetrije",
+                "mid": "branje ključev telemetrije",
                 "done": "Prebrani ključi telemetrije"
             },
             "read-attributes": {
                 "run": "Branje atributov",
+                "mid": "branje atributov",
                 "done": "Prebrani atributi"
             },
             "save-attributes": {
                 "run": "Posodabljanje atributov",
+                "mid": "posodabljanje atributov",
                 "done": "Posodobljeni atributi"
             },
             "delete-attributes": {
                 "run": "Brisanje atributov",
+                "mid": "brisanje atributov",
                 "done": "Izbrisani atributi"
             },
             "read-relations": {
                 "run": "Sledenje relacijam",
+                "mid": "sledenje relacijam",
                 "done": "Sledeno relacijam"
             },
             "read-credentials": {
                 "run": "Branje poverilnic naprave",
+                "mid": "branje poverilnic naprave",
                 "done": "Prebrane poverilnice naprave"
             },
             "recalculate-history": {
                 "run": "Ponovna obdelava zgodovine",
+                "mid": "ponovna obdelava zgodovine",
                 "done": "Ponovno obdelana zgodovina"
             },
             "create-dashboard": {
                 "run": "Ustvarjanje nadzorne plošče",
+                "mid": "ustvarjanje nadzorne plošče",
                 "done": "Ustvarjena nadzorna plošča"
             },
             "generate-device-dashboard": {
                 "run": "Oblikovanje nadzorne plošče",
+                "mid": "oblikovanje nadzorne plošče",
                 "done": "Ustvarjena nadzorna plošča"
             },
             "update-dashboard": {
                 "run": "Posodabljanje nadzorne plošče",
+                "mid": "posodabljanje nadzorne plošče",
                 "done": "Posodobljena nadzorna plošča"
             },
             "add-dashboard-state": {
                 "run": "Dodajanje stanja nadzorne plošče",
+                "mid": "dodajanje stanja nadzorne plošče",
                 "done": "Dodano stanje nadzorne plošče"
             },
             "update-dashboard-state": {
                 "run": "Posodabljanje stanja nadzorne plošče",
+                "mid": "posodabljanje stanja nadzorne plošče",
                 "done": "Posodobljeno stanje nadzorne plošče"
             },
             "add-entity-alias": {
                 "run": "Dodajanje vzdevka entitete",
+                "mid": "dodajanje vzdevka entitete",
                 "done": "Dodan vzdevek entitete"
             },
             "update-entity-alias": {
                 "run": "Posodabljanje vzdevka entitete",
+                "mid": "posodabljanje vzdevka entitete",
                 "done": "Posodobljen vzdevek entitete"
             },
             "read-entity-alias": {
                 "run": "Branje vzdevka entitete",
+                "mid": "branje vzdevka entitete",
                 "done": "Prebran vzdevek entitete"
             },
             "add-dashboard-filter": {
                 "run": "Dodajanje filtra nadzorne plošče",
+                "mid": "dodajanje filtra nadzorne plošče",
                 "done": "Dodan filter nadzorne plošče"
             },
             "update-dashboard-filter": {
                 "run": "Posodabljanje filtra nadzorne plošče",
+                "mid": "posodabljanje filtra nadzorne plošče",
                 "done": "Posodobljen filter nadzorne plošče"
             },
             "read-dashboard-filter": {
                 "run": "Branje filtra nadzorne plošče",
+                "mid": "branje filtra nadzorne plošče",
                 "done": "Prebran filter nadzorne plošče"
             },
             "read-dashboard": {
                 "run": "Branje nadzorne plošče",
+                "mid": "branje nadzorne plošče",
                 "done": "Prebrana nadzorna plošča"
             },
             "create-device": {
                 "run": "Ustvarjanje naprave",
+                "mid": "ustvarjanje naprave",
                 "done": "Ustvarjena naprava"
             },
             "update-device": {
                 "run": "Posodabljanje naprave",
+                "mid": "posodabljanje naprave",
                 "done": "Posodobljena naprava"
             },
             "create-calculated-field": {
                 "run": "Ustvarjanje izračunanega polja",
+                "mid": "ustvarjanje izračunanega polja",
                 "done": "Ustvarjeno izračunano polje"
             },
             "update-calculated-field": {
                 "run": "Posodabljanje izračunanega polja",
+                "mid": "posodabljanje izračunanega polja",
                 "done": "Posodobljeno izračunano polje"
             },
             "create-alarm-rule": {
                 "run": "Ustvarjanje pravila alarma",
+                "mid": "ustvarjanje pravila alarma",
                 "done": "Ustvarjeno pravilo alarma"
             },
             "update-alarm-rule": {
                 "run": "Posodabljanje pravila alarma",
+                "mid": "posodabljanje pravila alarma",
                 "done": "Posodobljeno pravilo alarma"
             },
             "create-notification-target": {
                 "run": "Ustvarjanje prejemnikov obvestil",
+                "mid": "ustvarjanje prejemnikov obvestil",
                 "done": "Ustvarjeni prejemniki obvestil"
             },
             "update-notification-target": {
                 "run": "Posodabljanje prejemnikov obvestil",
+                "mid": "posodabljanje prejemnikov obvestil",
                 "done": "Posodobljeni prejemniki obvestil"
             },
             "create-notification-template": {
                 "run": "Ustvarjanje predloge obvestila",
+                "mid": "ustvarjanje predloge obvestila",
                 "done": "Ustvarjena predloga obvestila"
             },
             "update-notification-template": {
                 "run": "Posodabljanje predloge obvestila",
+                "mid": "posodabljanje predloge obvestila",
                 "done": "Posodobljena predloga obvestila"
             },
             "create-notification-rule": {
                 "run": "Ustvarjanje pravila za obvestila",
+                "mid": "ustvarjanje pravila za obvestila",
                 "done": "Ustvarjeno pravilo za obvestila"
             },
             "update-notification-rule": {
                 "run": "Posodabljanje pravila za obvestila",
+                "mid": "posodabljanje pravila za obvestila",
                 "done": "Posodobljeno pravilo za obvestila"
             },
             "add-widget": {
                 "run": "Dodajanje gradnika",
+                "mid": "dodajanje gradnika",
                 "done": "Dodan gradnik"
             },
             "add-widgets": {
                 "run": "Dodajanje gradnikov",
+                "mid": "dodajanje gradnikov",
                 "done": "Dodani gradniki"
             },
             "add-scada-connectors": {
                 "run": "Risanje cevi",
+                "mid": "risanje cevi",
                 "done": "Narisane cevi"
             },
             "update-widget": {
                 "run": "Posodabljanje gradnika",
+                "mid": "posodabljanje gradnika",
                 "done": "Posodobljen gradnik"
             },
             "place-widgets": {
                 "run": "Postavljanje gradnikov",
+                "mid": "postavljanje gradnikov",
                 "done": "Postavljeni gradniki"
             },
             "read-widget": {
                 "run": "Branje gradnika",
+                "mid": "branje gradnika",
                 "done": "Prebran gradnik"
             },
             "lay-out-dashboard": {
                 "run": "Razporejanje nadzorne plošče",
+                "mid": "razporejanje nadzorne plošče",
                 "done": "Razporejena nadzorna plošča"
             },
             "read-dashboard-page": {
                 "run": "Branje strani nadzorne plošče",
+                "mid": "branje strani nadzorne plošče",
                 "done": "Prebrana stran nadzorne plošče"
             },
             "search-iot-hub": {
                 "run": "Iskanje v IoT Hubu",
+                "mid": "iskanje v IoT Hubu",
                 "done": "Preiskan IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "Branje elementa IoT Huba",
+                "mid": "branje elementa IoT Huba",
                 "done": "Prebran element IoT Huba"
             },
             "read-iot-hub-device": {
                 "run": "Branje kompleta IoT Huba za napravo",
+                "mid": "branje kompleta IoT Huba za napravo",
                 "done": "Prebran komplet IoT Huba za napravo"
             },
             "list-installed-iot-hub-items": {
                 "run": "Preverjanje, kaj je nameščeno iz IoT Huba",
+                "mid": "preverjanje, kaj je nameščeno iz IoT Huba",
                 "done": "Preverjeno, kaj je nameščeno iz IoT Huba"
             },
             "install-iot-hub-item": {
                 "run": "Nameščanje iz IoT Huba",
+                "mid": "nameščanje iz IoT Huba",
                 "done": "Nameščeno iz IoT Huba"
             },
             "install-iot-hub-device": {
                 "run": "Nameščanje naprave iz IoT Huba",
+                "mid": "nameščanje naprave iz IoT Huba",
                 "done": "Nameščena naprava iz IoT Huba"
             },
             "read-connection-settings": {
                 "run": "Iskanje nastavitev povezave",
+                "mid": "iskanje nastavitev povezave",
                 "done": "Poiskane nastavitve povezave"
             },
             "read-api-usage": {
                 "run": "Preverjanje uporabe API-ja",
+                "mid": "preverjanje uporabe API-ja",
                 "done": "Preverjena uporaba API-ja"
             },
             "read-audit-logs": {
                 "run": "Branje revizijskega dnevnika",
+                "mid": "branje revizijskega dnevnika",
                 "done": "Prebran revizijski dnevnik"
             },
             "read-tasks": {
                 "run": "Preverjanje upravitelja opravil",
+                "mid": "preverjanje upravitelja opravil",
                 "done": "Preverjen upravitelj opravil"
             },
             "save-image": {
                 "run": "Dodajanje slike",
+                "mid": "dodajanje slike",
                 "done": "Dodana slika"
             },
             "update-alarms": {
@@ -1657,706 +1752,882 @@
             },
             "delete-alarm": {
                 "run": "Brisanje alarma",
+                "mid": "brisanje alarma",
                 "done": "Izbrisan alarm"
             },
             "create-asset": {
                 "run": "Ustvarjanje sredstva",
+                "mid": "ustvarjanje sredstva",
                 "done": "Ustvarjeno sredstvo"
             },
             "update-asset": {
                 "run": "Posodabljanje sredstva",
+                "mid": "posodabljanje sredstva",
                 "done": "Posodobljeno sredstvo"
             },
             "delete-asset": {
                 "run": "Brisanje sredstva",
+                "mid": "brisanje sredstva",
                 "done": "Izbrisano sredstvo"
             },
             "save-relations": {
                 "run": "Spreminjanje relacij",
+                "mid": "spreminjanje relacij",
                 "done": "Spremenjene relacije"
             },
             "read-versions": {
                 "run": "Branje različic",
+                "mid": "branje različic",
                 "done": "Prebrane različice"
             },
             "read-gateway-status": {
                 "run": "Preverjanje naprave Gateway",
+                "mid": "preverjanje naprave Gateway",
                 "done": "Preverjena naprava Gateway"
             },
             "read-ota": {
                 "run": "Preverjanje posodobitev OTA",
+                "mid": "preverjanje posodobitev OTA",
                 "done": "Preverjene posodobitve OTA"
             },
             "read-edges": {
                 "run": "Preverjanje instanc Edge",
+                "mid": "preverjanje instanc Edge",
                 "done": "Preverjene instance Edge"
             },
             "read-edge-events": {
                 "run": "Branje sporočil, poslanih instanci Edge",
+                "mid": "branje sporočil, poslanih instanci Edge",
                 "done": "Prebrana sporočila, poslana instanci Edge"
             },
             "read-edge-instructions": {
                 "run": "Pridobivanje navodil za Edge",
+                "mid": "pridobivanje navodil za Edge",
                 "done": "Pridobljena navodila za Edge"
             },
             "save-edge": {
                 "run": "Shranjevanje instance Edge",
+                "mid": "shranjevanje instance Edge",
                 "done": "Shranjena instanca Edge"
             },
             "assign-to-edge": {
                 "run": "Spreminjanje, kaj prejema instanca Edge",
+                "mid": "spreminjanje, kaj prejema instanca Edge",
                 "done": "Spremenjeno, kaj prejema instanca Edge"
             },
             "sync-edge": {
                 "run": "Sinhronizacija instance Edge",
+                "mid": "sinhronizacija instance Edge",
                 "done": "Zagnana sinhronizacija instance Edge"
             },
             "delete-edge": {
                 "run": "Brisanje instance Edge",
+                "mid": "brisanje instance Edge",
                 "done": "Izbrisana instanca Edge"
             },
             "read-rule-chain-templates": {
                 "run": "Branje verig pravil za Edge",
+                "mid": "branje verig pravil za Edge",
                 "done": "Prebrane verige pravil za Edge"
             },
             "set-rule-chain-template": {
                 "run": "Posodabljanje verige pravil za Edge",
+                "mid": "posodabljanje verige pravil za Edge",
                 "done": "Posodobljena veriga pravil za Edge"
             },
             "read-agents": {
                 "run": "Preverjanje instanc Agent",
+                "mid": "preverjanje instanc Agent",
                 "done": "Preverjene instance Agent"
             },
             "read-agent-instructions": {
                 "run": "Pridobivanje ukaza za Agenta",
+                "mid": "pridobivanje ukaza za Agenta",
                 "done": "Pridobljen ukaz za Agenta"
             },
             "save-agent": {
                 "run": "Shranjevanje Agenta",
+                "mid": "shranjevanje Agenta",
                 "done": "Shranjen Agent"
             },
             "install-agent-application": {
                 "run": "Nameščanje aplikacije",
+                "mid": "nameščanje aplikacije",
                 "done": "Zagnana namestitev"
             },
             "run-agent-operation": {
                 "run": "Zagon operacije",
+                "mid": "zagon operacije",
                 "done": "Zagnana operacija"
             },
             "read-agent-profiles": {
                 "run": "Branje profilov Agenta",
+                "mid": "branje profilov Agenta",
                 "done": "Prebrani profili Agenta"
             },
             "save-agent-profile": {
                 "run": "Shranjevanje profila Agenta",
+                "mid": "shranjevanje profila Agenta",
                 "done": "Shranjen profil Agenta"
             },
             "save-agent-app-profile": {
                 "run": "Shranjevanje profila aplikacije",
+                "mid": "shranjevanje profila aplikacije",
                 "done": "Shranjen profil aplikacije"
             },
             "run-agent-bulk-action": {
                 "run": "Zagon množičnega dejanja",
+                "mid": "zagon množičnega dejanja",
                 "done": "Zagnano množično dejanje"
             },
             "wait-agent-operation": {
                 "run": "Čakanje na Agenta",
+                "mid": "čakanje na Agenta",
                 "done": "Agent je končal"
             },
             "delete-agent": {
                 "run": "Brisanje Agenta",
+                "mid": "brisanje Agenta",
                 "done": "Izbrisan Agent"
             },
             "delete-agent-profile": {
                 "run": "Brisanje profila Agenta",
+                "mid": "brisanje profila Agenta",
                 "done": "Izbrisan profil Agenta"
             },
             "delete-agent-app-profile": {
                 "run": "Brisanje profila aplikacije",
+                "mid": "brisanje profila aplikacije",
                 "done": "Izbrisan profil aplikacije"
             },
             "read-white-labeling": {
                 "run": "Branje nastavitev prilagajanja znamke",
+                "mid": "branje nastavitev prilagajanja znamke",
                 "done": "Prebrano prilagajanje znamke"
             },
             "read-website-brand": {
                 "run": "Branje znamke spletnega mesta",
+                "mid": "branje znamke spletnega mesta",
                 "done": "Prebrana znamka spletnega mesta"
             },
             "save-white-labeling": {
                 "run": "Shranjevanje prilagajanja znamke",
+                "mid": "shranjevanje prilagajanja znamke",
                 "done": "Shranjeno prilagajanje znamke"
             },
             "read-mail-templates": {
                 "run": "Branje predlog e-pošte",
+                "mid": "branje predlog e-pošte",
                 "done": "Prebrane predloge e-pošte"
             },
             "save-mail-template": {
                 "run": "Spreminjanje e-poštnih sporočil",
+                "mid": "spreminjanje e-poštnih sporočil",
                 "done": "Spremenjena e-poštna sporočila"
             },
             "read-custom-translation": {
                 "run": "Branje prevoda po meri",
+                "mid": "branje prevoda po meri",
                 "done": "Prebran prevod po meri"
             },
             "save-custom-translation": {
                 "run": "Spreminjanje besedil",
+                "mid": "spreminjanje besedil",
                 "done": "Spremenjena besedila"
             },
             "read-custom-menus": {
                 "run": "Branje menijev po meri",
+                "mid": "branje menijev po meri",
                 "done": "Prebrani meniji po meri"
             },
             "read-security-settings": {
                 "run": "Branje varnostnih nastavitev",
+                "mid": "branje varnostnih nastavitev",
                 "done": "Prebrane varnostne nastavitve"
             },
             "read-mobile-center": {
                 "run": "Branje mobilnega središča",
+                "mid": "branje mobilnega središča",
                 "done": "Prebrano mobilno središče"
             },
             "save-mobile-app": {
                 "run": "Shranjevanje mobilne aplikacije",
+                "mid": "shranjevanje mobilne aplikacije",
                 "done": "Shranjena mobilna aplikacija"
             },
             "save-mobile-bundle": {
                 "run": "Shranjevanje paketa mobilnih aplikacij",
+                "mid": "shranjevanje paketa mobilnih aplikacij",
                 "done": "Shranjen paket mobilnih aplikacij"
             },
             "save-mobile-qr-code": {
                 "run": "Shranjevanje kode QR",
+                "mid": "shranjevanje kode QR",
                 "done": "Shranjena koda QR"
             },
             "read-scheduler-events": {
                 "run": "Branje razporejevalnika",
+                "mid": "branje razporejevalnika",
                 "done": "Prebran razporejevalnik"
             },
             "save-scheduler-event": {
                 "run": "Shranjevanje dogodka razporejevalnika",
+                "mid": "shranjevanje dogodka razporejevalnika",
                 "done": "Shranjen dogodek razporejevalnika"
             },
             "save-two-factor-settings": {
                 "run": "Shranjevanje nastavitev dvostopenjske avtentikacije",
+                "mid": "shranjevanje nastavitev dvostopenjske avtentikacije",
                 "done": "Shranjene nastavitve dvostopenjske avtentikacije"
             },
             "save-oauth2-domain": {
                 "run": "Shranjevanje prijave za domeno",
+                "mid": "shranjevanje prijave za domeno",
                 "done": "Shranjena prijava za domeno"
             },
             "read-my-account": {
                 "run": "Branje vašega računa",
+                "mid": "branje vašega računa",
                 "done": "Prebran vaš račun"
             },
             "read-mail-server": {
                 "run": "Branje poštnega strežnika",
+                "mid": "branje poštnega strežnika",
                 "done": "Prebran poštni strežnik"
             },
             "save-mail-server": {
                 "run": "Shranjevanje poštnega strežnika",
+                "mid": "shranjevanje poštnega strežnika",
                 "done": "Shranjen poštni strežnik"
             },
             "save-my-profile": {
                 "run": "Shranjevanje vašega profila",
+                "mid": "shranjevanje vašega profila",
                 "done": "Shranjen vaš profil"
             },
             "save-my-two-factor": {
                 "run": "Shranjevanje vaših metod dvostopenjske avtentikacije",
+                "mid": "shranjevanje vaših metod dvostopenjske avtentikacije",
                 "done": "Shranjene vaše metode dvostopenjske avtentikacije"
             },
             "update-api-key": {
                 "run": "Shranjevanje ključa API",
+                "mid": "shranjevanje ključa API",
                 "done": "Shranjen ključ API"
             },
             "save-custom-menu": {
                 "run": "Shranjevanje menija po meri",
+                "mid": "shranjevanje menija po meri",
                 "done": "Shranjen meni po meri"
             },
             "save-ota-package": {
                 "run": "Ustvarjanje paketa OTA",
+                "mid": "ustvarjanje paketa OTA",
                 "done": "Ustvarjen paket OTA"
             },
             "assign-ota-package": {
                 "run": "Dodeljevanje paketa OTA",
+                "mid": "dodeljevanje paketa OTA",
                 "done": "Dodeljen paket OTA"
             },
             "delete-ota-package": {
                 "run": "Brisanje paketa OTA",
+                "mid": "brisanje paketa OTA",
                 "done": "Izbrisan paket OTA"
             },
             "delete-mobile-app": {
                 "run": "Brisanje mobilne aplikacije",
+                "mid": "brisanje mobilne aplikacije",
                 "done": "Izbrisana mobilna aplikacija"
             },
             "delete-mobile-bundle": {
                 "run": "Brisanje paketa mobilnih aplikacij",
+                "mid": "brisanje paketa mobilnih aplikacij",
                 "done": "Izbrisan paket mobilnih aplikacij"
             },
             "delete-scheduler-event": {
                 "run": "Brisanje dogodka razporejevalnika",
+                "mid": "brisanje dogodka razporejevalnika",
                 "done": "Izbrisan dogodek razporejevalnika"
             },
             "create-report-template": {
                 "run": "Ustvarjanje predloge poročila",
+                "mid": "ustvarjanje predloge poročila",
                 "done": "Ustvarjena predloga poročila"
             },
             "update-report-template": {
                 "run": "Shranjevanje predloge poročila",
+                "mid": "shranjevanje predloge poročila",
                 "done": "Shranjena predloga poročila"
             },
             "read-report-template": {
                 "run": "Branje predloge poročila",
+                "mid": "branje predloge poročila",
                 "done": "Prebrana predloga poročila"
             },
             "read-report-component": {
                 "run": "Branje komponente",
+                "mid": "branje komponente",
                 "done": "Prebrana komponenta"
             },
             "add-report-components": {
                 "run": "Dodajanje komponent poročila",
+                "mid": "dodajanje komponent poročila",
                 "done": "Dodane komponente poročila"
             },
             "update-report-component": {
                 "run": "Spreminjanje komponente poročila",
+                "mid": "spreminjanje komponente poročila",
                 "done": "Spremenjena komponenta poročila"
             },
             "move-report-component": {
                 "run": "Premikanje komponente poročila",
+                "mid": "premikanje komponente poročila",
                 "done": "Premaknjena komponenta poročila"
             },
             "save-report-alias": {
                 "run": "Shranjevanje vzdevka entitete",
+                "mid": "shranjevanje vzdevka entitete",
                 "done": "Shranjen vzdevek entitete"
             },
             "save-report-filter": {
                 "run": "Shranjevanje filtra",
+                "mid": "shranjevanje filtra",
                 "done": "Shranjen filter"
             },
             "test-report-template": {
                 "run": "Ustvarjanje preizkusnega poročila",
+                "mid": "ustvarjanje preizkusnega poročila",
                 "done": "Preverjeno poročilo"
             },
             "read-reports": {
                 "run": "Branje poročil",
+                "mid": "branje poročil",
                 "done": "Prebrana poročila"
             },
             "save-scheduled-report": {
                 "run": "Shranjevanje načrtovanega poročila",
+                "mid": "shranjevanje načrtovanega poročila",
                 "done": "Shranjeno načrtovano poročilo"
             },
             "generate-report": {
                 "run": "Ustvarjanje poročila",
+                "mid": "ustvarjanje poročila",
                 "done": "Ustvarjeno poročilo"
             },
             "delete-report": {
                 "run": "Brisanje poročila",
+                "mid": "brisanje poročila",
                 "done": "Izbrisano poročilo"
             },
             "read-widgets": {
                 "run": "Branje knjižnice gradnikov",
+                "mid": "branje knjižnice gradnikov",
                 "done": "Knjižnica gradnikov prebrana"
             },
             "read-scada-symbols": {
                 "run": "Branje simbolov SCADA",
+                "mid": "branje simbolov SCADA",
                 "done": "Simboli SCADA prebrani"
             },
             "read-scada-symbol": {
                 "run": "Branje simbola SCADA",
+                "mid": "branje simbola SCADA",
                 "done": "Simbol SCADA prebran"
             },
             "read-scada-symbol-parts": {
                 "run": "Branje simbola ({{parts}})",
+                "mid": "branje simbola ({{parts}})",
                 "done": "Prebrano iz simbola: {{parts}}"
             },
             "build-widget": {
                 "run": "Pisanje gradnika",
+                "mid": "pisanje gradnika",
                 "done": "Gradnik napisan"
             },
             "build-scada-symbol": {
                 "run": "Risanje simbola SCADA",
+                "mid": "risanje simbola SCADA",
                 "done": "Simbol SCADA narisan"
             },
             "copy-scada-symbol": {
                 "run": "Kopiranje simbola SCADA",
+                "mid": "kopiranje simbola SCADA",
                 "done": "Simbol SCADA kopiran"
             },
             "update-scada-symbol": {
                 "run": "Spreminjanje simbola SCADA",
+                "mid": "spreminjanje simbola SCADA",
                 "done": "Simbol SCADA spremenjen"
             },
             "check-scada-symbol": {
                 "run": "Zagon simbola SCADA",
+                "mid": "zagon simbola SCADA",
                 "done": "Simbol SCADA zagnan"
             },
             "create-scada-symbol-widget": {
                 "run": "Dodajanje simbola v knjižnico gradnikov",
+                "mid": "dodajanje simbola v knjižnico gradnikov",
                 "done": "Simbol dodan v knjižnico gradnikov"
             },
             "read-widget-parts": {
                 "run": "Branje gradnika ({{parts}})",
+                "mid": "branje gradnika ({{parts}})",
                 "done": "Prebrano iz gradnika: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Branje gradnika",
+                "mid": "branje gradnika",
                 "done": "Gradnik prebran"
             },
             "create-widget": {
                 "run": "Ustvarjanje gradnika",
+                "mid": "ustvarjanje gradnika",
                 "done": "Gradnik ustvarjen"
             },
             "update-widget-type": {
                 "run": "Spreminjanje gradnika",
+                "mid": "spreminjanje gradnika",
                 "done": "Gradnik spremenjen"
             },
             "check-widget": {
                 "run": "Zagon gradnika v predogledu",
+                "mid": "zagon gradnika v predogledu",
                 "done": "Gradnik zagnan v predogledu"
             },
             "save-widgets-bundle": {
                 "run": "Shranjevanje paketa gradnikov",
+                "mid": "shranjevanje paketa gradnikov",
                 "done": "Paket gradnikov shranjen"
             },
             "delete-widget-type": {
                 "run": "Brisanje gradnika",
+                "mid": "brisanje gradnika",
                 "done": "Gradnik izbrisan"
             },
             "delete-widgets-bundle": {
                 "run": "Brisanje paketa gradnikov",
+                "mid": "brisanje paketa gradnikov",
                 "done": "Paket gradnikov izbrisan"
             },
             "delete-report-template": {
                 "run": "Brisanje predloge poročila",
+                "mid": "brisanje predloge poročila",
                 "done": "Predloga poročila izbrisana"
             },
             "delete-report-component": {
                 "run": "Brisanje komponente poročila",
+                "mid": "brisanje komponente poročila",
                 "done": "Komponenta poročila izbrisana"
             },
             "delete-report-alias": {
                 "run": "Brisanje vzdevka entitete",
+                "mid": "brisanje vzdevka entitete",
                 "done": "Vzdevek entitete izbrisan"
             },
             "delete-report-filter": {
                 "run": "Brisanje filtra",
+                "mid": "brisanje filtra",
                 "done": "Filter izbrisan"
             },
             "delete-custom-menu": {
                 "run": "Brisanje menija po meri",
+                "mid": "brisanje menija po meri",
                 "done": "Meni po meri izbrisan"
             },
             "commit-version": {
                 "run": "Shranjevanje različice",
+                "mid": "shranjevanje različice",
                 "done": "Različica shranjena"
             },
             "restore-version": {
                 "run": "Obnavljanje iz različice",
+                "mid": "obnavljanje iz različice",
                 "done": "Obnovljeno iz različice"
             },
             "create-entity-view": {
                 "run": "Ustvarjanje pogleda entitete",
+                "mid": "ustvarjanje pogleda entitete",
                 "done": "Pogled entitete ustvarjen"
             },
             "update-entity-view": {
                 "run": "Posodabljanje pogleda entitete",
+                "mid": "posodabljanje pogleda entitete",
                 "done": "Pogled entitete posodobljen"
             },
             "create-asset-profile": {
                 "run": "Ustvarjanje profila sredstva",
+                "mid": "ustvarjanje profila sredstva",
                 "done": "Profil sredstva ustvarjen"
             },
             "update-asset-profile": {
                 "run": "Posodabljanje profila sredstva",
+                "mid": "posodabljanje profila sredstva",
                 "done": "Profil sredstva posodobljen"
             },
             "create-secret": {
                 "run": "Ustvarjanje skrivnosti",
+                "mid": "ustvarjanje skrivnosti",
                 "done": "Skrivnost ustvarjena"
             },
             "update-secret": {
                 "run": "Posodabljanje skrivnosti",
+                "mid": "posodabljanje skrivnosti",
                 "done": "Skrivnost posodobljena"
             },
             "create-ai-model": {
                 "run": "Preizkušanje in dodajanje modela AI",
+                "mid": "preizkušanje in dodajanje modela AI",
                 "done": "Model AI dodan"
             },
             "update-ai-model": {
                 "run": "Posodabljanje modela AI",
+                "mid": "posodabljanje modela AI",
                 "done": "Model AI posodobljen"
             },
             "create-resource": {
                 "run": "Dodajanje vira",
+                "mid": "dodajanje vira",
                 "done": "Vir dodan"
             },
             "update-resource": {
                 "run": "Posodabljanje vira",
+                "mid": "posodabljanje vira",
                 "done": "Vir posodobljen"
             },
             "read-platform-settings": {
                 "run": "Branje nastavitev platforme",
+                "mid": "branje nastavitev platforme",
                 "done": "Nastavitve platforme prebrane"
             },
             "save-platform-settings": {
                 "run": "Shranjevanje nastavitev platforme",
+                "mid": "shranjevanje nastavitev platforme",
                 "done": "Nastavitve platforme shranjene"
             },
             "delete-image": {
                 "run": "Brisanje slike",
+                "mid": "brisanje slike",
                 "done": "Slika izbrisana"
             },
             "delete-entity-view": {
                 "run": "Brisanje pogleda entitete",
+                "mid": "brisanje pogleda entitete",
                 "done": "Pogled entitete izbrisan"
             },
             "delete-asset-profile": {
                 "run": "Brisanje profila sredstva",
+                "mid": "brisanje profila sredstva",
                 "done": "Profil sredstva izbrisan"
             },
             "save-credentials": {
                 "run": "Spreminjanje poverilnic naprave",
+                "mid": "spreminjanje poverilnic naprave",
                 "done": "Poverilnice naprave spremenjene"
             },
             "test-converter": {
                 "run": "Preizkušanje pretvornika",
+                "mid": "preizkušanje pretvornika",
                 "done": "Pretvornik preizkušen"
             },
             "read-converter-library": {
                 "run": "Branje knjižnice pretvornikov",
+                "mid": "branje knjižnice pretvornikov",
                 "done": "Knjižnica pretvornikov prebrana"
             },
             "create-device-profile": {
                 "run": "Ustvarjanje profila naprave",
+                "mid": "ustvarjanje profila naprave",
                 "done": "Profil naprave ustvarjen"
             },
             "update-device-profile": {
                 "run": "Posodabljanje profila naprave",
+                "mid": "posodabljanje profila naprave",
                 "done": "Profil naprave posodobljen"
             },
             "create-converter": {
                 "run": "Ustvarjanje pretvornika",
+                "mid": "ustvarjanje pretvornika",
                 "done": "Pretvornik ustvarjen"
             },
             "update-converter": {
                 "run": "Posodabljanje pretvornika",
+                "mid": "posodabljanje pretvornika",
                 "done": "Pretvornik posodobljen"
             },
             "create-integration": {
                 "run": "Ustvarjanje integracije",
+                "mid": "ustvarjanje integracije",
                 "done": "Integracija ustvarjena"
             },
             "update-integration": {
                 "run": "Posodabljanje integracije",
+                "mid": "posodabljanje integracije",
                 "done": "Integracija posodobljena"
             },
             "delete-device-profile": {
                 "run": "Brisanje profila naprave",
+                "mid": "brisanje profila naprave",
                 "done": "Profil naprave izbrisan"
             },
             "delete-integration": {
                 "run": "Brisanje integracije",
+                "mid": "brisanje integracije",
                 "done": "Integracija izbrisana"
             },
             "delete-converter": {
                 "run": "Brisanje pretvornika",
+                "mid": "brisanje pretvornika",
                 "done": "Pretvornik izbrisan"
             },
             "check-connection": {
                 "run": "Preverjanje povezave",
+                "mid": "preverjanje povezave",
                 "done": "Povezava preverjena"
             },
             "wait-for-data": {
                 "run": "Čakanje na podatke",
+                "mid": "čakanje na podatke",
                 "done": "Čakanje na podatke končano"
             },
             "delete-secret": {
                 "run": "Brisanje skrivnosti",
+                "mid": "brisanje skrivnosti",
                 "done": "Skrivnost izbrisana"
             },
             "delete-ai-model": {
                 "run": "Brisanje modela AI",
+                "mid": "brisanje modela AI",
                 "done": "Model AI izbrisan"
             },
             "delete-resource": {
                 "run": "Brisanje vira",
+                "mid": "brisanje vira",
                 "done": "Vir izbrisan"
             },
             "research-device": {
                 "run": "Raziskovanje naprave",
+                "mid": "raziskovanje naprave",
                 "done": "Naprava raziskana"
             },
             "search-web": {
                 "run": "Iskanje po spletu",
+                "mid": "iskanje po spletu",
                 "done": "Iskanje po spletu končano"
             },
             "read-page": {
                 "run": "Branje strani",
+                "mid": "branje strani",
                 "done": "Stran prebrana"
             },
             "read-site": {
                 "run": "Branje spletnega mesta {{site}}",
+                "mid": "branje spletnega mesta {{site}}",
                 "done": "Spletno mesto {{site}} prebrano"
             },
             "delete-calculated-field": {
                 "run": "Brisanje izračunanega polja",
+                "mid": "brisanje izračunanega polja",
                 "done": "Izračunano polje izbrisano"
             },
             "delete-alarm-rule": {
                 "run": "Brisanje pravila alarma",
+                "mid": "brisanje pravila alarma",
                 "done": "Pravilo alarma izbrisano"
             },
             "delete-notification-rule": {
                 "run": "Brisanje pravila za obvestila",
+                "mid": "brisanje pravila za obvestila",
                 "done": "Pravilo za obvestila izbrisano"
             },
             "delete-notification-target": {
                 "run": "Brisanje prejemnikov obvestil",
+                "mid": "brisanje prejemnikov obvestil",
                 "done": "Prejemniki obvestil izbrisani"
             },
             "delete-notification-template": {
                 "run": "Brisanje predloge obvestila",
+                "mid": "brisanje predloge obvestila",
                 "done": "Predloga obvestila izbrisana"
             },
             "delete-dashboard": {
                 "run": "Brisanje nadzorne plošče",
+                "mid": "brisanje nadzorne plošče",
                 "done": "Nadzorna plošča izbrisana"
             },
             "delete-widget": {
                 "run": "Brisanje gradnika",
+                "mid": "brisanje gradnika",
                 "done": "Gradnik izbrisan"
             },
             "delete-dashboard-state": {
                 "run": "Brisanje stanja nadzorne plošče",
+                "mid": "brisanje stanja nadzorne plošče",
                 "done": "Stanje nadzorne plošče izbrisano"
             },
             "delete-entity-alias": {
                 "run": "Brisanje vzdevka entitete",
+                "mid": "brisanje vzdevka entitete",
                 "done": "Vzdevek entitete izbrisan"
             },
             "delete-dashboard-filter": {
                 "run": "Brisanje filtra nadzorne plošče",
+                "mid": "brisanje filtra nadzorne plošče",
                 "done": "Filter nadzorne plošče izbrisan"
             },
             "delete-device": {
                 "run": "Brisanje naprave",
+                "mid": "brisanje naprave",
                 "done": "Naprava izbrisana"
             },
             "create-customer": {
                 "run": "Ustvarjanje stranke",
+                "mid": "ustvarjanje stranke",
                 "done": "Stranka ustvarjena"
             },
             "update-customer": {
                 "run": "Posodabljanje stranke",
+                "mid": "posodabljanje stranke",
                 "done": "Stranka posodobljena"
             },
             "create-user": {
                 "run": "Ustvarjanje uporabnika",
+                "mid": "ustvarjanje uporabnika",
                 "done": "Uporabnik ustvarjen"
             },
             "update-user": {
                 "run": "Posodabljanje uporabnika",
+                "mid": "posodabljanje uporabnika",
                 "done": "Uporabnik posodobljen"
             },
             "create-entity-group": {
                 "run": "Ustvarjanje skupine",
+                "mid": "ustvarjanje skupine",
                 "done": "Skupina ustvarjena"
             },
             "update-entity-group": {
                 "run": "Preimenovanje skupine",
+                "mid": "preimenovanje skupine",
                 "done": "Skupina preimenovana"
             },
             "create-role": {
                 "run": "Ustvarjanje vloge",
+                "mid": "ustvarjanje vloge",
                 "done": "Vloga ustvarjena"
             },
             "update-role": {
                 "run": "Posodabljanje vloge",
+                "mid": "posodabljanje vloge",
                 "done": "Vloga posodobljena"
             },
             "update-group-members": {
                 "run": "Spreminjanje članov skupine",
+                "mid": "spreminjanje članov skupine",
                 "done": "Člani skupine spremenjeni"
             },
             "change-owner": {
                 "run": "Spreminjanje lastnika",
+                "mid": "spreminjanje lastnika",
                 "done": "Lastnik spremenjen"
             },
             "share-group": {
                 "run": "Dajanje skupine v skupno rabo",
+                "mid": "dajanje skupine v skupno rabo",
                 "done": "Skupina dana v skupno rabo"
             },
             "grant-role": {
                 "run": "Dodeljevanje vloge",
+                "mid": "dodeljevanje vloge",
                 "done": "Vloga dodeljena"
             },
             "read-access": {
                 "run": "Branje, kdo lahko kaj počne",
+                "mid": "branje, kdo lahko kaj počne",
                 "done": "Prebrano, kdo lahko kaj počne"
             },
             "check-dashboard-access": {
                 "run": "Preverjanje, kaj lahko vidi stranka",
+                "mid": "preverjanje, kaj lahko vidi stranka",
                 "done": "Preverjeno, kaj lahko vidi stranka"
             },
             "delete-customer": {
                 "run": "Brisanje stranke",
+                "mid": "brisanje stranke",
                 "done": "Stranka izbrisana"
             },
             "delete-user": {
                 "run": "Brisanje uporabnika",
+                "mid": "brisanje uporabnika",
                 "done": "Uporabnik izbrisan"
             },
             "delete-entity-group": {
                 "run": "Brisanje skupine",
+                "mid": "brisanje skupine",
                 "done": "Skupina izbrisana"
             },
             "delete-role": {
                 "run": "Brisanje vloge",
+                "mid": "brisanje vloge",
                 "done": "Vloga izbrisana"
             },
             "delete-grant": {
                 "run": "Odvzemanje vloge",
+                "mid": "odvzemanje vloge",
                 "done": "Vloga odvzeta"
             },
             "send-notification": {
                 "run": "Pošiljanje obvestila",
+                "mid": "pošiljanje obvestila",
                 "done": "Obvestilo poslano"
             },
             "read-notifications": {
                 "run": "Branje obvestil",
+                "mid": "branje obvestil",
                 "done": "Obvestila prebrana"
             },
             "mark-notifications-read": {
                 "run": "Označevanje obvestil kot prebranih",
+                "mid": "označevanje obvestil kot prebranih",
                 "done": "Obvestila označena kot prebrana"
             },
             "save-notification-settings": {
                 "run": "Spreminjanje dostave obvestil",
+                "mid": "spreminjanje dostave obvestil",
                 "done": "Dostava obvestil spremenjena"
             },
             "save-notification-preferences": {
                 "run": "Spreminjanje nastavitev obvestil",
+                "mid": "spreminjanje nastavitev obvestil",
                 "done": "Nastavitve obvestil spremenjene"
             },
             "delete-sent-notification": {
                 "run": "Brisanje poslanega obvestila",
+                "mid": "brisanje poslanega obvestila",
                 "done": "Poslano obvestilo izbrisano"
             },
             "delete-inbox-notification": {
                 "run": "Brisanje obvestila",
+                "mid": "brisanje obvestila",
                 "done": "Obvestilo izbrisano"
             },
             "delete-other": {
                 "run": "Brisanje",
+                "mid": "brisanje",
                 "done": "Izbrisano"
             },
             "other": {
                 "run": "Izvajanje koraka",
+                "mid": "izvajanje koraka",
                 "done": "Korak končan"
             },
             "create-solution": {
                 "run": "Ustvarjanje rešitve",
+                "mid": "ustvarjanje rešitve",
                 "done": "Rešitev ustvarjena"
             },
             "install-solution": {
                 "run": "Nameščanje rešitve",
+                "mid": "nameščanje rešitve",
                 "done": "Rešitev nameščena"
             },
             "failed": "Ni uspelo: {{words}}",
@@ -2510,6 +2781,7 @@
         "create-solution-hint": "Naprave, nadzorne plošče in alarmi, nastavljeni kot celota",
         "create-solution-start": "Začni",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Povežite se s svojimi agenti za programiranje",
@@ -3240,7 +3512,13 @@
             "taking-longer": "traja dlje kot običajno",
             "more": "{{words}} in še {{count}}",
             "still": "Še vedno poteka: {{words}}",
-            "stopped": "Ustavljeno med korakom: {{words}}"
+            "stopped": "Ustavljeno med korakom: {{words}}",
+            "mid": {
+                "reading-request": "branje zahteve",
+                "going-through-results": "pregledovanje rezultatov",
+                "applying-change": "uveljavljanje spremembe",
+                "reading-what-to-change": "branje, kaj je treba spremeniti"
+            }
         },
         "file-kind": {
             "image": "Slika",
@@ -3260,6 +3538,26 @@
         "chats-found": "{ count, plural, one {# klepet} two {# klepeta} few {# klepeti} other {# klepetov} }",
         "no-chat-matches": "Noben klepet se ne ujema z »{{query}}«.",
         "chats-show-here": "Tukaj so prikazani vaši klepeti.",
+        "chats-failed": "Klepeti se niso naložili.",
+        "action-failed": {
+            "rename-chat": "Klepet ni bil preimenovan.",
+            "pin-chat": "Klepet ni bil pripet ali odpet.",
+            "delete-chat": "Klepet ni bil izbrisan.",
+            "run-again": "Klepet se ni znova zagnal.",
+            "rename-solution": "Rešitev ni bila preimenovana.",
+            "pin-solution": "Rešitev ni bila pripeta ali odpeta.",
+            "delete-solution": "Rešitev ni bila izbrisana.",
+            "uninstall-solution": "Namestitev rešitve ni bila odstranjena."
+        },
+        "no-chats-title": "Še ni klepetov",
+        "no-chats-text": "Tukaj se prikažejo klepeti, ki jih začnete.",
+        "tour-rows": {
+            "cold-room": "Senzorji v hladilnici",
+            "meter-jump": "Zakaj je števec ob 02:00 poskočil?",
+            "store-freezers": "Zamrzovalniki v trgovini 12",
+            "modbus": "Krmilniki zamrzovalnikov prek protokola Modbus",
+            "door-open": "Alarm, ko vrata ostanejo odprta"
+        },
         "chat-actions": "Dejanja klepeta",
         "chat-title": "Naslov klepeta",
         "prompt-placeholder": "Vprašajte o svojih napravah, nadzornih ploščah in alarmih ali povežite kaj novega…",
@@ -3270,8 +3568,10 @@
         "new-solution": "Nova rešitev",
         "edit-design": "Uredi zasnovo",
         "resize-panel": "Spremeni velikost podokna Pomočnika AI",
-        "resize-panel-hint": "Povlecite za spremembo velikosti; dvokliknite za ponastavitev",
+        "resize-panel-hint": "Povlecite za spremembo velikosti; dvokliknite za preklop med ploščo in razdeljenim pogledom",
+        "release-to-close": "Spustite za zapiranje",
         "open-full-screen": "Odpri v celozaslonskem načinu",
+        "exit-full-screen": "Zapri celozaslonski način",
         "recent-chats": "Nedavni klepeti",
         "on-this-page": "Na tej strani",
         "all-chats": "Vsi klepeti",
@@ -3279,13 +3579,9 @@
         "panel-line": "Kaj je na njej, kaj spremeniti ali nekaj novega.",
         "intro": {
             "lead-dashboard": "Klepet se odpre ob nadzorni plošči in vidi, kaj je na njej.",
-            "lead-dashboard-example": "Klepet se odpre ob nadzorni plošči in vidi, kaj je na njej. Poskusite »{{example}}«.",
             "lead-list": "Klepet se odpre ob seznamu in vidi, kaj je na njem.",
-            "lead-list-example": "Klepet se odpre ob seznamu in vidi, kaj je na njem. Poskusite »{{example}}«.",
             "lead-page": "Klepet se odpre ob strani in vidi, kaj je na njej.",
-            "lead-page-example": "Klepet se odpre ob strani in vidi, kaj je na njej. Poskusite »{{example}}«.",
-            "keys": "Pritisnite <kbd>/</kbd> na kateri koli strani, da odprete klepet.",
-            "got-it": "Razumem",
+            "key-to-ask": "{{key}} za vprašanje",
             "open-chat": "Odpri klepet"
         },
         "started-from": "Začeto iz",
@@ -3346,6 +3642,9 @@
         "status-running": "Se izvaja",
         "status-error": "Neuspešno",
         "status-tip-needs": "Čaka, da odgovorite ali odobrite",
+        "status-tip-needs-answer": "Vprašanja čakajo na vaše odgovore",
+        "status-tip-needs-approval": "Sprememba čaka na vašo odobritev",
+        "status-tip-needs-solution": "Rešitev čaka na vašo potrditev",
         "status-tip-nodata": "Od naprave še ni prispelo nič",
         "status-tip-running": "V teku",
         "status-tip-error": "Izvajanje se je ustavilo",
@@ -3369,7 +3668,6 @@
             "lines": "{ count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic} }"
         },
         "accept-suggestion": "Sprejmi predlog",
-        "start-suggestion": "Povežite senzor temperature in prikažite njegove meritve v grafikonu na nadzorni plošči",
         "suggestion-sr": "Predlog: {{text}}. Sprejmete ga s tipko Tab.",
         "file": {
             "lines": "{ count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic} }",
@@ -6782,6 +7080,12 @@
         "ai-assistant-example-monitor-device-message": "Naprava je ... To nadzorno ploščo želim nastaviti kot pogled z enim stanjem zanjo, ki na vrhu prikazuje njeno najnovejšo telemetrijo kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
         "ai-assistant-example-monitor-fleet-label": "Spremljanje flote naprav",
         "ai-assistant-example-monitor-fleet-message": "Vrsta naprave je ... To nadzorno ploščo želim nastaviti z dvema stanjema zanjo. Stanje pregleda naj v tabeli entitet prikaže vse naprave te vrste, pod njo pa tabelo aktivnih alarmov za te naprave. Izbira naprave odpre stanje podrobnosti, ki na vrhu prikazuje najnovejšo telemetrijo te naprave kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
+        "ai-assistant-example-explain-label": "Kaj prikazuje ta nadzorna plošča?",
+        "ai-assistant-example-explain-message": "Kaj prikazuje ta nadzorna plošča? Predstavi mi njena stanja, gradnike in podatke, na katerih temeljijo.",
+        "ai-assistant-example-change-widget-label": "Sprememba gradnika",
+        "ai-assistant-example-change-widget-message": "Pomagaj mi spremeniti enega od gradnikov na tej nadzorni plošči.",
+        "ai-assistant-example-share-label": "Skupna raba s stranko",
+        "ai-assistant-example-share-message": "Daj to nadzorno ploščo v skupno rabo eni od mojih strank.",
         "dashboard-logo-settings": "Nastavitve logotipa nadzorne plošče",
         "display-dashboard-logo": "Prikaži logotip v celozaslonskem načinu nadzorne plošče",
         "dashboard-logo-image": "Slika logotipa nadzorne plošče",
@@ -9844,6 +10148,9 @@
             "tenants": "{ count, plural, one {# najemnik} two {# najemnika} few {# najemniki} other {# najemnikov} }",
             "configured": "Nastavljeno",
             "skipped": "Preskočeno",
+            "not-in-license-license": "Ni vključeno v vašo licenco",
+            "not-in-license-development": "Ni na voljo v razvojnem načinu",
+            "not-in-license-grant": "S paketom Professional Pack",
             "skip": "Preskoči",
             "undo-skip": "Razveljavi preskok",
             "finished": "Vsi koraki so opravljeni. Na tem mestu je zdaj kartica »Namestitev«.",
@@ -9866,6 +10173,9 @@
             "wl": {
                 "title": "Prilagajanje znamke",
                 "text": "Prilagodite logotip in barvno shemo svojega podjetja ali izdelka brez programiranja in brez ponovnega zagona storitve.",
+                "not-in-license-license": "Vaša licenca ne vključuje prilagajanja znamke. Vključuje ga vsak plačljiv paket.",
+                "not-in-license-development": "Prilagajanje znamke v razvojnem načinu ni na voljo. Vključuje ga produkcijska licenca.",
+                "not-in-license-grant": "Professional Pack vašemu programu Community Grant doda prilagajanje znamke.",
                 "action": "Odpri prilagajanje znamke"
             },
             "2fa": {
@@ -9966,11 +10276,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Prvi koraki z AI",
             "start-device": "Poveži napravo",
-            "start-device-tip": "Pomočnik AI vas korak za korakom vodi skozi povezavo naprave",
             "start-solution": "Ustvari rešitev",
-            "start-solution-tip": "Nova rešitev v Pomočniku AI: opišite jo ali začnite iz primera",
             "start-cli": "Uporabi CLI",
-            "start-cli-tip": "Odpre vodnik za ThingsBoard CLI za vašega agenta za programiranje",
+            "start-cli-tip": "Za vašega agenta za programiranje",
             "offer-title": "Sprašujte na strani Domov",
             "offer-text": "Postavite vprašanje ali naj poveže napravo, ustvari nadzorno ploščo ali doda pravilo za alarm.",
             "offer-action": "Vprašaj",
@@ -14794,7 +15102,8 @@
             "show-around": "Začni voden ogled",
             "card-1": {
                 "title": "Začnite tukaj",
-                "lead": "Nova stran Domov se odpre pri tem, kar zahteva odločitev: kritični alarmi, naprave, ki so utihnile, klepeti, ki čakajo na vas. O čemer koli od tega vprašajte kar na isti strani."
+                "lead": "Nova stran Domov se odpre pri tem, kar zahteva odločitev: kritični alarmi, naprave, ki so utihnile, klepeti, ki čakajo na vas. O čemer koli od tega vprašajte kar na isti strani.",
+                "lead-new": "Stran Domov se odpre pri tem, kar zahteva odločitev: kritični alarmi, naprave, ki so utihnile, klepeti, ki čakajo na vas. O čemer koli od tega vprašajte kar na isti strani."
             },
             "card-2": {
                 "title": "Vprašajte na kateri koli strani",
@@ -16262,11 +16571,23 @@
     },
     "solution-creator": {
         "opening": "Odpiranje rešitve…",
+        "open-failed": "Ta rešitev se ni naložila.",
         "stopped": "Ta korak ste ustavili. Nič ni bilo spremenjeno.",
         "stopped-build": "Gradnjo rešitve ste ustavili. Nič ni bilo nameščeno.",
         "stopped-install": "Ustavili ste namestitev. Ta je bila razveljavljena: od rešitve ni ostalo nič.",
         "change-design": "Spremeni zasnovo",
+        "issues-count": {
+            "errors": "{ errors, plural, one {# napaka} two {# napaki} few {# napake} other {# napak} }",
+            "warnings": "{ warnings, plural, one {# opozorilo} two {# opozorili} few {# opozorila} other {# opozoril} }",
+            "errors-warnings": "{ errors, plural, one {# napaka} two {# napaki} few {# napake} other {# napak} }, { warnings, plural, one {# opozorilo} two {# opozorili} few {# opozorila} other {# opozoril} }"
+        },
         "pane": {
+            "dismiss": "Zapri",
+            "json-wait": "JSON, ko bo ta korak končan",
+            "json-view": "Prikaži kot JSON",
+            "json-back": "Nazaj na pogled",
+            "tray-installed": "Nameščeno",
+            "unnamed-profile": "Profil {{type}} {{number}}",
             "alarms": "Alarmi",
             "attribute": "atribut",
             "calculated-fields": "Izračunana polja",
@@ -16308,7 +16629,6 @@
             "op-update": "Posodobi",
             "op-delete": "Izbriši",
             "open": "Odpri",
-            "opens-section": "Odpre {{section}} v ThingsBoardu",
             "operations": "Operacije",
             "profiles": "Profili",
             "relations": "{ count, plural, one {# relacija} two {# relaciji} few {# relacije} other {# relacij} }",
@@ -16344,7 +16664,6 @@
             "view-solution": "Rešitev",
             "view-as": "Prikaži kot"
         },
-        "view-as-name": "Prikaži kot {{name}}",
         "connect-devices": "Poveži prave naprave",
         "uninstalled-at": "Odstranjeno ob {{time}}.",
         "uninstalled-note": "Entitete so odstranjene; zasnova je ohranjena. »Ustvari rešitev« jo znova namesti.",
@@ -16355,11 +16674,11 @@
         "limits": "V vašem najemniku se nič ne ustvari, dokler ne odobrite zasnove in je ne namestite.",
         "what-is-solution": "Kaj je rešitev?",
         "about-title": "Rešitve ThingsBoard",
-        "about-design-title": "Iz opisa nastane zasnova",
+        "about-design-title": "Zasnovano iz vaših besed",
         "about-design": "AI pripravi osnutek arhitekture: profile naprav in sredstev, relacije, vloge, izračunana polja in pravila za alarme.",
         "about-approve-title": "Vsak korak odobrite sami",
         "about-approve": "V klepetu spremenite karkoli, ponovno ustvarite in nadaljujte. Nič se ne ustvari, dokler tega ne potrdite.",
-        "about-dashboards-title": "Nadzorne plošče so vključene",
+        "about-dashboards-title": "Nadzorna plošča za vsako vlogo",
         "about-dashboards": "Vsaka vloga dobi svojo nadzorno ploščo; dokler se ne povežejo vaše naprave, jim podatke pošiljajo simulirane naprave.",
         "about-installed-title": "Nameščeno v vašem najemniku",
         "about-installed": "Prave entitete, ki ostanejo vaše: zasnovo uredite ali rešitev odstranite v njenem klepetu.",
@@ -16405,22 +16724,19 @@
         "delete-alarm-title": "Ali želite izbrisati ta predlagani alarm?",
         "delete-alarm-text": "Ta alarm, predlagan na podlagi vašega opisa, ne bo dodan v predlagano rešitev.<br/>Alarme lahko kadar koli pozneje ročno uredite ali znova ustvarite. Tega dejanja ni mogoče razveljaviti.",
         "create-solution": "Ustvari rešitev",
-        "go-dashboard-manager": "Naprej: oblikovanje nadzorne plošče",
         "new-solution": "Nova rešitev",
         "uninstall-solution": "Odstrani namestitev",
         "uninstall-solution-dialog-title": "Ali ste prepričani, da želite odstraniti »{{ name }}«?",
         "uninstall-solution-dialog-text": "Vse povezane entitete in nadzorne plošče bodo izbrisane iz vašega računa",
         "uninstall-solution-dialog-confirm": "Da, odstrani",
-        "delete-solution-title": "Ali ste prepričani, da želite izbrisati »{{ name }}«?",
-        "delete-solution-text": "Vsi vaši podatki bodo izgubljeni",
-        "delete-solution-confirm": "Da, izbriši",
+        "delete-solution-title": "Želite izbrisati »{{ name }}«?",
+        "delete-solution-text": "Izbriše se samo klepet.",
+        "delete-installed-solution-text": "Izbriše se samo klepet. Profili, naprave, nadzorne plošče, pravila, vloge in uporabniki, ki jih je namestila rešitev, ostanejo v najemniku; odstranite jih z možnostjo »Odstrani namestitev«.",
         "copy-solution": "Kopiraj rešitev",
         "solution-id": "ID rešitve",
         "solution-id-required": "ID rešitve je obvezen",
         "regenerate": "Ponovno ustvari",
         "skip-interview": "Preskoči intervju",
-        "update-solution": "Posodobi rešitev",
-        "finish-edit": "Zaključi urejanje",
         "lorawan-tracking": "Sledenje LoRaWAN",
         "smart-parking": "Pametno parkiranje",
         "weather-monitoring": "Spremljanje vremena",

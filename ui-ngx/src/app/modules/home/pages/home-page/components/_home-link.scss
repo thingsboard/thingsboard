@@ -1,0 +1,6 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+@mixin hover-underline {
+  text-decoration: underline 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}

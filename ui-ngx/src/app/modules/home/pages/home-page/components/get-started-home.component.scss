@@ -61,6 +61,14 @@
     color: inherit;
   }
 
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
   &:hover:not(:disabled) {
     border-color: var(--tb-ok, #198038);
     color: var(--tb-ok, #198038);
@@ -73,6 +81,16 @@
   &:focus-visible {
     outline: 2px solid var(--tb-primary-500);
     outline-offset: 2px;
+  }
+}
+
+li:not(.done) .tb-gs-mark:hover:not(:disabled) {
+  font-size: 0;
+
+  &::after {
+    content: 'check';
+    font: 400 16px/1 'Material Icons';
+    font-feature-settings: 'liga';
   }
 }
 
@@ -242,7 +260,27 @@ li.done:not(.open) .tb-gs-title {
 }
 
 @container tb-get-started-home (min-width: 600px) {
+  .tb-gs-steps {
+    position: relative;
+
+    &:has(li.open) {
+      min-height: 244px;
+      padding-right: 58%;
+    }
+  }
+
   .tb-gs-body {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: calc(58% - 20px);
+    margin-right: 0;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.03);
+    overflow: auto;
     gap: 12px;
     padding: 20px 24px;
 
@@ -273,5 +311,10 @@ li.done:not(.open) .tb-gs-title {
 
   .tb-gs-open.mat-mdc-outlined-button, .tb-gs-done.mat-mdc-button {
     height: 36px;
+  }
+
+  .tb-gs-actions {
+    margin-top: auto;
+    padding-top: 4px;
   }
 }

@@ -63,7 +63,7 @@ import {
   tap
 } from 'rxjs/operators';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-import { aiToast } from '@home/components/ai/ai-toast.models';
+import { aiServiceFailureNotice, aiServiceFailureOf, aiToast } from '@home/components/ai/ai-toast.models';
 import { ClipboardService } from 'ngx-clipboard';
 import { downloadAiFile } from '@home/components/ai/ai-file.models';
 import { EMPTY, forkJoin, Observable, of, Subject, timer } from 'rxjs';
@@ -92,7 +92,7 @@ export type SolutionView = 'overview' | 'dashboards' | 'solution';
 function formatCredits(credits: number): string {
   if (credits >= 1000) {
     const thousands = credits / 1000;
-    return (thousands >= 10 ? Math.round(thousands) : Math.round(thousands * 10) / 10) + 'k';
+    return (thousands >= 10 ? Math.round(thousands) : Math.round(thousands * 10) / 10) + 'K';
   }
   return String(credits);
 }
@@ -250,6 +250,8 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   opening = signal(false);
 
+  openFailed = signal<{solutionId: string; reason: string | null} | null>(null);
+
   jsonWrap = signal(SolutionChatComponent.stored('tbAiFileWrap') === 'true');
 
   jsonWhitespace = signal(SolutionChatComponent.stored('tbAiFileWhitespace') === 'true');
@@ -380,16 +382,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     }
     const installed = this.installed();
     const result = info.metadata?.installResult;
-    const user = this.mainUser();
-    const chips: GeneralChatMessage['chips'] = [];
-    if (installed && user) {
-      chips.push({id: 'view-as', icon: 'person', label: this.translate.instant('solution-creator.view-as-name', {name: user.name})});
-    }
-    chips.push({id: 'edit', icon: 'edit', label: this.translate.instant('ai-assistant.edit-design')});
-    if (installed) {
-      chips.push({id: 'connect', icon: 'memory', label: this.translate.instant('solution-creator.connect-devices')});
-      chips.push({id: 'uninstall', icon: 'delete_sweep', label: this.translate.instant('solution-creator.uninstall-solution')});
-    }
+    const chips: GeneralChatMessage['chips'] = installed
+      ? [{id: 'connect', icon: 'memory', label: this.translate.instant('solution-creator.connect-devices')}]
+      : [{id: 'edit', icon: 'edit', label: this.translate.instant('ai-assistant.edit-design')}];
     return {
       from: 'AI',
       content: installed ? this.installedSummary(result?.entityResults) : this.translate.instant('solution-creator.closing-created'),
@@ -441,17 +436,11 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       case 'resume':
         this.resume();
         break;
-      case 'view-as':
-        this.viewAsMainUser();
-        break;
       case 'edit':
         this.editDesign();
         break;
       case 'connect':
         this.connectDevices();
-        break;
-      case 'uninstall':
-        this.uninstallSolution();
         break;
     }
   }
@@ -606,7 +595,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   showPane = computed(() => !!this.currentView());
 
-  jsonAvailable = computed(() => !this.making() && (this.currentView() === 'overview' || this.currentView() === 'dashboards'));
+  jsonAvailable = computed(() => this.currentView() === 'overview' || this.currentView() === 'dashboards');
+
+  jsonWaiting = computed(() => !!this.making() && this.making() === this.currentView());
 
   trayNote = computed(() => {
     const making = this.making();
@@ -615,6 +606,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     }
     if (this.failure()) {
       return this.translate.instant(this.failedAt() === 'install' ? 'solution-creator.pane.install-failed' : 'solution-creator.pane.step-failed');
+    }
+    if (this.currentView() === 'solution' && this.installed()) {
+      return this.translate.instant('solution-creator.pane.tray-installed');
     }
     return this.translate.instant('solution-creator.pane.view-' + this.currentView());
   });
@@ -759,42 +753,61 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
       tap(() => this.resetSolution()),
       switchMap(data => {
         if (data.solutionId && data.solutionId !== NEW_SOLUTION_ID) {
-          this.opening.set(true);
-          const listed$ = this.aiSolutions.loaded() ? of(null) : this.aiSolutions.load().pipe(catchError(() => of(null)));
-          return forkJoin([this.solutionCreator.getSolutionById(data.solutionId, {ignoreLoading: true, ignoreErrors: true}), listed$]).pipe(
-            map(([solution]) => solution),
-            catchError(err => {
-              this.opening.set(false);
-              this.creatorStep.set('chat');
-              if (err?.status === 400 || err?.status === 404) {
-                this.router.navigate([], {
-                  relativeTo: this.route,
-                  queryParams: {solutionId: NEW_SOLUTION_ID},
-                  queryParamsHandling: 'merge',
-                  replaceUrl: true
-                });
-              } else {
-                this.showErrorMessage(err);
-              }
-              return EMPTY;
-            })
-          );
+          return this.fetchSolution(data.solutionId);
         } else {
           this.opening.set(false);
+          this.openFailed.set(null);
           this.creatorStep.set('chat');
           return EMPTY;
         }
       }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(solution => {
-      this.opening.set(false);
-      this.solutionId = solution.id;
-      this.solutionInfo = solution;
-      this.forceScroll = true;
-      this.initPredefinedSolution();
-      this.loaded.emit(solution.id);
-      setTimeout(() => this.scrollLogToEnd(), 300);
-    });
+    ).subscribe(solution => this.onOpened(solution));
+  }
+
+  retryOpen(): void {
+    const failed = this.openFailed();
+    if (!failed) {
+      return;
+    }
+    this.fetchSolution(failed.solutionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(solution => this.onOpened(solution));
+  }
+
+  private fetchSolution(solutionId: string): Observable<SolutionCreatorInfo> {
+    this.openFailed.set(null);
+    this.opening.set(true);
+    const listed$ = this.aiSolutions.loaded() ? of(null) : this.aiSolutions.load().pipe(catchError(() => of(null)));
+    return forkJoin([this.solutionCreator.getSolutionById(solutionId, {ignoreLoading: true, ignoreErrors: true}), listed$]).pipe(
+      map(([solution]) => solution),
+      catchError(err => {
+        this.opening.set(false);
+        this.creatorStep.set('chat');
+        if (err?.status === 400 || err?.status === 404) {
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: {solutionId: NEW_SOLUTION_ID},
+            queryParamsHandling: 'merge',
+            replaceUrl: true
+          });
+        } else {
+          const responseType = isNotEmptyStr(err?.error) ? 'text' : undefined;
+          const reason = err?.status === 0 ? null : parseHttpErrorMessage(err, this.translate, responseType, this.sanitizer).message || null;
+          this.openFailed.set({solutionId, reason});
+        }
+        return EMPTY;
+      })
+    );
+  }
+
+  private onOpened(solution: SolutionCreatorInfo): void {
+    this.opening.set(false);
+    this.openFailed.set(null);
+    this.solutionId = solution.id;
+    this.solutionInfo = solution;
+    this.forceScroll = true;
+    this.initPredefinedSolution();
+    this.loaded.emit(solution.id);
+    setTimeout(() => this.scrollLogToEnd(), 300);
   }
 
   ngOnDestroy(): void {
@@ -814,7 +827,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     }
     this.aiSolutions.rename(this.aiSolutions.find(this.solutionId) ?? {id: this.solutionId}, title).subscribe({
       next: value => this.updatedSolution(value),
-      error: err => this.showErrorMessage(err)
+      error: err => this.showErrorMessage(err, 'rename-solution')
     });
   }
 
@@ -828,7 +841,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           this.router.navigate([], {relativeTo: this.route, queryParams: {solutionId: NEW_SOLUTION_ID}, queryParamsHandling: 'merge'});
         }
       },
-      error: err => this.showErrorMessage(err)
+      error: err => this.showErrorMessage(err, 'delete-solution')
     });
   }
 
@@ -895,12 +908,19 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     return true;
   }
 
-  private noticeFor(err: any): boolean {
+  private static serviceRefused(err: any): boolean {
+    const failure = aiServiceFailureOf(err);
+    return failure === 'timed-out' || failure === 'unavailable';
+  }
+
+  private noticeFor(err: any, action: 'send' | 'again' = 'send'): boolean {
     const status = err?.status;
     const message = (parseHttpErrorMessage(err, this.translate, isNotEmptyStr(err?.error) ? 'text' : undefined, this.sanitizer).message ?? '').toString();
     const limitType = this.creditsLimitOf(err, message);
-    if (status === 0) {
-      this.setNotice('warn', 'wifi_off', 'connection-failed');
+    const failure = aiServiceFailureOf(err);
+    if (failure) {
+      const {icon, key} = aiServiceFailureNotice(failure, action);
+      this.setNotice('warn', icon, key);
     } else if (limitType) {
       this.creditsOut.set(limitType);
     } else if (status === 429) {
@@ -1050,7 +1070,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
               if (err?.status !== 0 && !SolutionChatComponent.unloading) {
                 SolutionChatComponent.markMaking(this.solutionId, false);
               }
-              if (!this.wasStopped(err, () => this.nextStep(), 'build') && !this.noticeFor(err)) {
+              if (!this.wasStopped(err, () => this.nextStep(), 'build') && !this.noticeFor(err, 'again')) {
                 this.reportFailure(err);
               }
             }
@@ -1091,7 +1111,7 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
           if (err?.status !== 0 && !SolutionChatComponent.unloading) {
             SolutionChatComponent.markMaking(this.solutionId, false);
           }
-          if (!this.wasStopped(err, () => this.installSolution(), 'install') && !this.noticeFor(err)) {
+          if (!this.wasStopped(err, () => this.installSolution(), 'install') && !this.noticeFor(err, 'again')) {
             this.reportFailure(err, 'install');
           }
         }
@@ -1232,7 +1252,9 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
         }
       },
       error: (err) => {
-        this.showErrorMessage(err);
+        if (!this.noticeFor(err, 'again')) {
+          this.showErrorMessage(err);
+        }
         this.stopLoadingState();
       },
       complete: () => {
@@ -1280,20 +1302,6 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
 
   get solutionMetadata(): Partial<SolutionMetadata> {
     return this.solutionInfo?.metadata ?? {};
-  }
-
-  get nextButtonLabel(): string {
-    if (this.solutionStep() === SolutionStep.INITIAL_CONFIGURATION) {
-      return 'solution-creator.go-dashboard-manager';
-    } else {
-      if (this.solutionInfo.metadata?.built) {
-        return 'solution-creator.finish-edit';
-      }
-      if (this.solutionInfo.data.entities || this.solutionInfo.data.dashboards) {
-        return 'solution-creator.update-solution';
-      }
-      return 'solution-creator.create-solution';
-    }
   }
 
   updatedSolution($event: SolutionCreatorInfo) {
@@ -1380,6 +1388,13 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
         }
       }),
       catchError(err => {
+        if (SolutionChatComponent.serviceRefused(err)) {
+          this.restorePrompt(msg);
+          this.discardFreshSolution(msg);
+          this.noticeFor(err);
+          this.rememberSolution();
+          return EMPTY;
+        }
         if (this.creditsLimitOf(err)) {
           this.restorePrompt(msg);
           if (this.discardFreshSolution(msg)) {
@@ -1456,9 +1471,12 @@ export class SolutionChatComponent extends PageComponent implements OnInit, OnDe
     }
   }
 
-  showErrorMessage(error: any): void {
+  showErrorMessage(error: any, action?: string): void {
     const responseType = isNotEmptyStr(error?.error) ? 'text' : undefined;
-    const message = parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message;
+    const reason = typeof error === 'string' ? error
+      : error?.status === 0 ? null : parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message;
+    const message = reason || (action ? this.translate.instant('ai-assistant.action-failed.' + action)
+      : this.translate.instant('ai-assistant.notice.again-connection'));
     const showOnTop = this.creatorStep() === 'result' || this.isInitialEmpty();
     this.store.dispatch(new ActionNotificationShow(aiToast(message, 'error', showOnTop ? 'solution-creator' : 'solution-creator-chat')));
   }

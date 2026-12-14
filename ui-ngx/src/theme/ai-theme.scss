@@ -112,6 +112,10 @@
   --chat-control: 32px;
   --chat-tap: 0px;
   --chat-text-ls: 0.25px;
+
+  @media (pointer: coarse) {
+    --chat-tap: 44px;
+  }
   --chat-key: #f6f8f8;
 
   --ai-teal-50: #e0f2f1;
@@ -129,6 +133,7 @@
   --ai-deep-pressed: #002624;
   --ai-action: var(--ai-deep);
   --ai-action-hover: var(--ai-deep-hover);
+  --ai-action-pressed: var(--ai-deep-pressed);
   --ai-on-action: #ffffff;
   --ai-mark-ink-dark: var(--ai-teal-100);
   --ai-focus: var(--ai-teal-600);
@@ -137,6 +142,7 @@
   --ai-selected-text: var(--ai-teal-900);
   --ai-link: var(--ai-teal-500);
   --ai-link-strong: var(--ai-teal-900);
+  --ai-link-line: color-mix(in srgb, var(--ai-teal-500) 35%, transparent);
   --ai-focus-shadow: color-mix(in srgb, var(--ai-teal-500) 12%, transparent);
   --ai-dark: #24323b;
   --ai-dark-tip: #424242;
@@ -182,6 +188,25 @@
   --k-faint: var(--tb-text-muted);
   --k-stroke: rgba(0, 0, 0, 0.1);
   --k-stroke-hover: rgba(0, 0, 0, 0.2);
+
+  --motion-fast: 100ms;
+  --motion-base: 150ms;
+  --motion-enter: 240ms;
+  --motion-reveal: 450ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(.05, .7, .1, 1);
+  --motion-rise: 6px;
+  --loop-shimmer: 2.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-enter: 1ms;
+    --motion-reveal: 1ms;
+    --motion-rise: 0px;
+  }
 }
 
 :root {
@@ -270,7 +295,6 @@
   background: var(--ai-mark-fill);
   background-size: 240% 240%;
   box-shadow: var(--ai-mark-edge);
-  animation: tb-ai-icon-flow 8s ease-in-out infinite alternate;
 
   > .mat-icon {
     font-family: 'Material Icons Round';
@@ -299,11 +323,12 @@
 
   &.lg {
     --ai-spark: .74;
+    animation: tb-ai-icon-flow 8s ease-in-out infinite alternate;
     box-shadow: var(--ai-mark-edge), 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px color-mix(in oklab, var(--ai-light-teal) 26%, transparent);
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 }
 
@@ -1651,6 +1676,45 @@
   margin-top: 10px;
 }
 
+.tb-ai-retry {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 500 var(--chat-meta)/var(--chat-meta-lh) var(--tb-font);
+  color: var(--ai-action);
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ai-action) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ai-focus);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+}
+
+.k-deny-len {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--tb-text-secondary);
+
+  &.full {
+    color: var(--tb-crit);
+  }
+}
+
 @media (min-width: 1101px) {
   html.tb-ai-docked .cdk-overlay-container {
     .cdk-overlay-dark-backdrop {
@@ -1749,6 +1813,18 @@ code.k-ent {
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: top;
+}
+
+.k-start code.k-ent:has(> .tb-chip-go) {
+  position: relative;
+  padding-right: 18px;
+}
+
+.k-start code.k-ent > .tb-chip-go {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  margin: -7px 0 0;
 }
 
 code.k-ent .k-ent-ic {
@@ -2024,12 +2100,18 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
   }
 
   .k-plan-fold-chev {
-    color: var(--tb-ink-54);
-    transition: transform 120ms ease;
+    flex: none;
+    margin-left: -4px;
+    color: var(--k-faint);
+    transition: transform var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard);
 
     &.open {
       transform: rotate(90deg);
     }
+  }
+
+  &:hover .k-plan-fold-chev {
+    color: var(--tb-ink);
   }
 
   &:focus-visible {
@@ -2320,6 +2402,17 @@ code.k-ent[data-pal="solution"] .k-ent-ic { color: var(--entity-solution-fg); }
 
     .k-count {
       margin-left: 2px;
+    }
+  }
+
+  &.answered.skipped {
+    > .k-head {
+      color: var(--tb-text-muted);
+    }
+
+    .ob-chip[aria-pressed="true"] {
+      color: var(--tb-text-secondary);
+      font-weight: 400;
     }
   }
 
@@ -2881,65 +2974,13 @@ textarea.k-opt-input {
   }
 
   tb-ai-spin {
-    --spin: 26px;
-  }
-
-  &:not(.new) {
-    background: none;
-    border-color: transparent;
-    isolation: isolate;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      z-index: -1;
-      border-radius: inherit;
-      background: var(--tb-surface);
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: -7px;
-      z-index: -2;
-      border-radius: 50%;
-      background: var(--ai-glow);
-      filter: blur(10px);
-      pointer-events: none;
-      --ai-glow-peak: .5;
-      opacity: .35;
-      animation: ai-glow-breathe 2.4s ease-in-out infinite, ai-glow-turn 6s linear infinite;
-    }
-  }
-}
-
-@keyframes ai-glow-breathe {
-  0%, 100% {
-    opacity: calc(var(--ai-glow-peak, .85) * .35);
-    scale: .94;
-  }
-  50% {
-    opacity: var(--ai-glow-peak, .85);
-    scale: 1.06;
-  }
-}
-
-@keyframes ai-glow-turn {
-  to {
-    rotate: 1turn;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .k-pill:not(.new)::after {
-    animation: none;
+    --spin: 20px;
   }
 }
 
 .k-notice {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 8px 8px 8px 12px;
   border-radius: 10px;
@@ -2958,6 +2999,24 @@ textarea.k-opt-input {
     height: 18px;
     font-size: 18px;
     color: var(--tb-ink-54);
+  }
+
+  > .mat-icon {
+    margin-top: 0.5px;
+  }
+
+  &:has(> .mdc-button) {
+    > span:not(.mat-icon) {
+      margin-block: 5.5px;
+    }
+
+    > .mat-icon {
+      margin-top: 6px;
+    }
+
+    > .k-notice-x.mat-mdc-icon-button.mat-mdc-button-base {
+      margin-block: 0;
+    }
   }
 
   &.warn {
@@ -3217,8 +3276,19 @@ a.tb-chiplink:focus-visible {
     opacity: .55;
   }
 
+  &.art-out {
+    opacity: 0;
+    transform: translateX(24px);
+    transition: opacity 160ms cubic-bezier(.3, 0, .8, .15), transform 160ms cubic-bezier(.3, 0, .8, .15);
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+
+    &.art-out {
+      transition: none;
+    }
   }
 
   --art-bg: var(--tb-surface);
@@ -3276,7 +3346,6 @@ a.tb-chiplink:focus-visible {
   padding: 7px 16px;
   box-sizing: border-box;
   background: var(--tb-surface);
-  box-shadow: 0 1px 0 var(--tb-line);
 }
 
 .art-pane-close {
@@ -3310,6 +3379,21 @@ a.tb-chiplink:focus-visible {
 @keyframes art-view-in {
   from {
     opacity: .4;
+  }
+}
+
+@keyframes art-view-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.art-pane-body > :is(tb-solution-overview, tb-solution-dashboards, tb-solution-installed, tb-solution-json, .art-view) {
+  animation: art-view-rise 240ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
@@ -3637,7 +3721,7 @@ a.tb-chiplink:focus-visible {
 }
 
 .art-head-r > .art-tools + .art-tools {
-  margin-left: 8px;
+  margin-left: 20px;
 }
 
 .art-tool {
@@ -3645,7 +3729,7 @@ a.tb-chiplink:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 30px;
+  height: 32px;
   padding: 0 12px 0 8px;
   border: 0;
   border-radius: 8px;
@@ -3656,7 +3740,7 @@ a.tb-chiplink:focus-visible {
   transition: background-color .12s ease, color .12s ease;
 
   &.icon-only {
-    width: 30px;
+    width: 32px;
     padding: 0;
   }
 
@@ -4193,6 +4277,52 @@ cursor: pointer;
     line-height: inherit;
     font-weight: 500;
     color: var(--tb-ink);
+  }
+}
+
+tb-ai-hand-over > .k-test-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  outline: none;
+
+  > .k-test-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: var(--chat-line);
+    line-height: var(--chat-line-lh);
+    color: var(--tb-ink-76);
+
+    > .k-test-mark {
+      flex: none;
+      width: 20px;
+      height: 22px;
+      font-size: 22px;
+      line-height: 22px;
+      color: var(--tb-ok);
+    }
+  }
+
+  > .k-test-values {
+    padding-left: 28px;
+  }
+}
+
+@media (pointer: coarse) {
+  tb-ai-chat-messages :is(.k-actions .mdc-button, .ob-chip, .tb-disc > summary, .k-chev, .foot-tool, a.tb-chiplink:has(> code.k-ent)) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, var(--chat-tap));
+      height: max(100%, var(--chat-tap));
+      transform: translate(-50%, -50%);
+    }
   }
 }
 
@@ -5033,6 +5163,12 @@ cursor: pointer;
 }
 
 .k-cal {
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--ai-selected);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--ai-on-action);
+  --mat-datepicker-calendar-date-selected-disabled-state-background-color: color-mix(in srgb, var(--ai-selected) 38%, transparent);
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--ai-on-action);
+  --mat-datepicker-calendar-date-focus-state-background-color: color-mix(in srgb, var(--ai-selected) 12%, transparent);
+  --mat-datepicker-calendar-date-hover-state-background-color: color-mix(in srgb, var(--ai-selected) 4%, transparent);
   width: 296px;
   box-sizing: border-box;
   font-family: var(--tb-font);
@@ -5192,6 +5328,7 @@ cursor: pointer;
 
   .k-tel-unit {
     margin-left: -1px;
+    font-size: var(--chat-meta);
     font-weight: 400;
     color: var(--k-grey);
   }
@@ -6949,7 +7086,12 @@ tb-ai-action-detail.k-detail .tb-codeblock pre.tb-code {
     position: relative;
     isolation: isolate;
     pointer-events: none;
+    animation: tb-ai-icon-flow 8s ease-in-out infinite alternate;
     animation-play-state: paused;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
     transition: box-shadow .25s ease, transform .25s cubic-bezier(.2, .8, .2, 1);
 
     &::before {
@@ -7180,7 +7322,7 @@ tb-ai-action-detail.k-detail .tb-codeblock pre.tb-code {
       }
 
       strong, b {
-        font-weight: 500;
+        font-weight: 600;
       }
 
       code:not([class*=language-]):not(pre code) {
@@ -7381,6 +7523,7 @@ tb-ai-action-detail.k-detail .tb-codeblock pre.tb-code {
     }
 
     .clock {
+      font-size: var(--chat-meta);
       color: var(--k-faint);
       font-variant-numeric: tabular-nums;
     }

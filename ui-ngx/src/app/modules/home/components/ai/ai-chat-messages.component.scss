@@ -171,6 +171,32 @@
       color: var(--tb-ok);
     }
 
+    &:has(> .copy-ok) {
+      position: relative;
+    }
+
+    > .copy-glyph, > .copy-ok {
+      transition: opacity var(--motion-base) ease, transform var(--motion-base) var(--ease-standard);
+    }
+
+    > .copy-ok {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      opacity: 0;
+      transform: scale(.5);
+    }
+
+    &.done > .copy-glyph {
+      opacity: 0;
+      transform: scale(.5);
+    }
+
+    &.done > .copy-ok {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     &[aria-pressed="true"] {
       color: var(--ai-selected);
     }
@@ -293,54 +319,8 @@
       min-width: 0;
     }
 
-    .tb-ai-mark {
-      --m: var(--chat-mark);
-    }
-
     font-size: var(--chat-line);
     line-height: var(--chat-line-lh);
-    transition: all 0.3s ease-in-out;
-
-    .glow-container {
-      color: transparent;
-      overflow: hidden;
-      position: relative;
-      background: linear-gradient(90deg, var(--tb-ink-76) -40.76%, var(--tb-ink-38) -23.64%, var(--tb-ink-76) -6.52%);
-      background-clip: text;
-      animation: fadeInScale 0.3s ease-in-out forwards;
-      opacity: 0;
-      transform: scale(0.95);
-
-      &:before {
-        content: "";
-        display: block;
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 16px;
-        height: 100%;
-        flex-shrink: 0;
-        opacity: 0.5;
-        background: var(--tb-surface);
-        filter: blur(2px);
-        transform: skewX(-25deg);
-        animation: glow-move 3s ease-in-out infinite;
-        pointer-events: none;
-      }
-    }
-
-    @keyframes glow-move {
-      0% {
-        left: -100%;
-      }
-      66% {
-        left: -24px;
-      }
-      100% {
-        left: 100%;
-      }
-    }
-
   }
 
   .user .msg-foot time {
@@ -416,7 +396,7 @@
       }
 
       strong, b {
-        font-weight: 500;
+        font-weight: 600;
       }
 
       code:not([class*=language-]):not(.k-ent):not(pre code) {
@@ -476,14 +456,14 @@
       a:not(.tb-chiplink) {
         font-weight: 400;
         color: var(--ai-link);
-        text-decoration: none;
-        border-bottom: 1px solid transparent;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--ai-link-line);
         word-break: break-word;
 
         &:hover {
-          color: var(--ai-link-strong);
-          text-decoration: none;
-          border-bottom-color: currentColor;
+          text-decoration-color: currentColor;
         }
       }
 

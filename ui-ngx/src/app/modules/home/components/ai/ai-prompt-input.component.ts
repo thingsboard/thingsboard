@@ -34,7 +34,7 @@ import { AiSlashService } from '@core/services/ai-slash.service';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { AiComposerDictation, AiMicDevice } from '@home/components/ai/ai-composer-dictation';
 import { AiResourceService } from '@core/http/ai-resource.service';
-import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo } from '@shared/models/ai-chat.models';
+import { AI_IMAGE_MEDIA_TYPES, AiLinesQuote, AiPromptMessage, AiResourceConfig, AiResourceInfo, aiQuoteText } from '@shared/models/ai-chat.models';
 import {
   AI_SVG_EXTENSION,
   aiAttachmentKind,
@@ -72,6 +72,10 @@ const ESC_GAP = 500;
   providers: [AiComposerDictation]
 })
 export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestroy {
+
+  private static lengthIds = 0;
+
+  readonly lengthId = 'composer-length-' + (++AiPromptInputComponent.lengthIds);
 
   readonly fileName = aiFileName;
 
@@ -173,6 +177,10 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   maxSize = computed(() => formatAiFileSize(this.config()?.maxSize ?? 0));
 
+  maxMessageLength = computed(() => this.config()?.maxMessageLength ?? 0);
+
+  textLength = signal(0);
+
   uploading = computed(() => this.attachments().some(attachment => attachment.status === 'uploading'));
 
   hasText = signal(false);
@@ -193,7 +201,26 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   get canSend(): boolean {
     const ready = this.attachments().some(attachment => attachment.status === 'ready');
-    return !this.blocked && (!this.loading || this.sendWhileWorking) && !this.uploading() && (!!this.message.value?.trim() || ready || !!this.quote);
+    return !this.blocked && (!this.loading || this.sendWhileWorking) && !this.uploading() && !this.tooLong
+      && (!!this.message.value?.trim() || ready || !!this.quote);
+  }
+
+  get sentLength(): number {
+    const length = this.textLength();
+    return this.quote ? aiQuoteText(this.quote, ' '.repeat(length)).length : length;
+  }
+
+  get tooLong(): boolean {
+    return this.maxMessageLength() > 0 && this.sentLength > this.maxMessageLength();
+  }
+
+  get describedBy(): string | null {
+    const ids = [this.showGhost ? 'composer-suggestion' : null, this.showsLength ? this.lengthId : null].filter(id => !!id);
+    return ids.length ? ids.join(' ') : null;
+  }
+
+  get showsLength(): boolean {
+    return this.maxMessageLength() > 0 && this.sentLength >= this.maxMessageLength() * 0.9;
   }
 
   private hasContent(): boolean {
@@ -231,6 +258,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       written: value => {
         this.message.setValue(value, {emitEvent: false});
         this.hasText.set(!!value);
+        this.textLength.set(value?.trim().length ?? 0);
       },
       resize: () => this.resize(),
       toastTarget: () => this.toastTarget
@@ -278,7 +306,18 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
       .afterClosed().subscribe(() => from?.focus({preventScroll: true}));
   }
 
+  keepFieldFocused(event: MouseEvent): void {
+    const field = this.textarea?.nativeElement;
+    if (event.button !== 0 || !field || event.target === field || document.activeElement !== field) {
+      return;
+    }
+    event.preventDefault();
+  }
+
   onKeydown(event: KeyboardEvent): void {
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (this.dictation.state() === 'quiet') {
       this.dictation.clearQuiet();
       if (event.key === 'Escape') {
@@ -316,6 +355,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
 
   onInput(): void {
     this.hasText.set(!!this.message.value);
+    this.textLength.set(this.message.value?.trim().length ?? 0);
     this.dictation.edited();
     this.resize();
   }
@@ -324,7 +364,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.dictation.abort();
     const msg = this.message.value?.trim() ?? '';
     const ready = this.attachments().filter(attachment => attachment.status === 'ready');
-    if ((this.loading && !this.sendWhileWorking) || this.uploading() || (!msg && !ready.length && !this.quote)) {
+    if (this.blocked || (this.loading && !this.sendWhileWorking) || this.uploading() || this.tooLong || (!msg && !ready.length && !this.quote)) {
       return;
     }
     this.fly();
@@ -369,6 +409,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.dictation.clearSaid();
     this.message.setValue(value);
     this.hasText.set(!!value);
+    this.textLength.set(value?.trim().length ?? 0);
     setTimeout(() => {
       const field = this.textarea?.nativeElement;
       field?.focus({preventScroll: showStart});
@@ -655,6 +696,7 @@ export class AiPromptInputComponent implements OnChanges, AfterViewInit, OnDestr
     this.dictation.clearSaid();
     this.message.reset('');
     this.hasText.set(false);
+    this.textLength.set(0);
     setTimeout(() => this.resize());
   }
 

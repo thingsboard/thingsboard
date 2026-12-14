@@ -5,9 +5,14 @@
 
 -->
 @if (answered(); as answers) {
-  <div class="k-ask answered">
+  <div class="k-ask answered" [class.skipped]="skipped()">
     <div class="k-head">
-      <mat-icon class="tb-mat-18" aria-hidden="true">help_outline</mat-icon>{{ 'ai-assistant.question.you-said' | translate }}
+      <mat-icon class="tb-mat-18" aria-hidden="true">help_outline</mat-icon>
+      @if (skipped()) {
+        {{ 'ai-assistant.question.you-skipped' | translate }}<span class="k-sub">{{ 'ai-assistant.question.the-defaults' | translate }}</span>
+      } @else {
+        {{ 'ai-assistant.question.you-said' | translate }}
+      }
     </div>
     @if (time()) {
       <time class="k-time">{{ time() | date:'HH:mm' }}</time>
