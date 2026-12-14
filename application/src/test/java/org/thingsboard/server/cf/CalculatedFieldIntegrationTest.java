@@ -1613,6 +1613,62 @@ public class CalculatedFieldIntegrationTest extends CalculatedFieldControllerTes
     }
 
     @Test
+    public void testGeofencingCalculatedField_onCustomer() throws Exception {
+        Customer customer = createCustomer("GF customer");
+
+        String allowedPolygon = "[[50.472000, 30.504000], [50.472000, 30.506000], [50.474000, 30.506000], [50.474000, 30.504000]]";
+        String restrictedPolygon = "[[50.475000, 30.510000], [50.475000, 30.512000], [50.477000, 30.512000], [50.477000, 30.510000]]";
+
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"allowedZone\":" + allowedPolygon + "}");
+        postAttributes(customer.getId(), AttributeScope.SERVER_SCOPE, "{\"restrictedZone\":" + restrictedPolygon + "}");
+        // inside the allowed zone, outside the restricted one
+        postTelemetry(customer.getId(), "{\"latitude\":50.4730,\"longitude\":30.5050}");
+
+        CalculatedField cf = new CalculatedField();
+        cf.setEntityId(customer.getId());
+        cf.setType(CalculatedFieldType.GEOFENCING);
+        cf.setName("Customer geofencing CF");
+        cf.setDebugSettings(DebugSettings.off());
+
+        GeofencingCalculatedFieldConfiguration cfg = new GeofencingCalculatedFieldConfiguration();
+        cfg.setEntityCoordinates(new EntityCoordinates("latitude", "longitude"));
+        cfg.setZoneGroups(Map.of(
+                "allowedZones", new ZoneGroupConfiguration("allowedZone", REPORT_TRANSITION_EVENTS_AND_PRESENCE_STATUS, false),
+                "restrictedZones", new ZoneGroupConfiguration("restrictedZone", REPORT_TRANSITION_EVENTS_AND_PRESENCE_STATUS, false)
+        ));
+        AttributesOutput out = new AttributesOutput();
+        out.setScope(AttributeScope.SERVER_SCOPE);
+        cfg.setOutput(out);
+        cf.setConfiguration(cfg);
+
+        doPost("/api/calculatedField", cf, CalculatedField.class);
+
+        await().alias("initial geofencing evaluation on customer")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    Map<String, String> m = kv(getServerAttributes(customer.getId(), "allowedZonesStatus", "restrictedZonesStatus"));
+                    assertThat(m).containsEntry("allowedZonesStatus", "INSIDE")
+                            .containsEntry("restrictedZonesStatus", "OUTSIDE");
+                });
+
+        // move into the restricted zone
+        postTelemetry(customer.getId(), "{\"latitude\":50.4760,\"longitude\":30.5110}");
+
+        await().alias("customer moves into the restricted zone")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .pollInterval(POLL_INTERVAL, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    Map<String, String> m = kv(getServerAttributes(customer.getId(),
+                            "allowedZonesEvent", "allowedZonesStatus", "restrictedZonesEvent", "restrictedZonesStatus"));
+                    assertThat(m).containsEntry("allowedZonesEvent", "LEFT")
+                            .containsEntry("allowedZonesStatus", "OUTSIDE")
+                            .containsEntry("restrictedZonesEvent", "ENTERED")
+                            .containsEntry("restrictedZonesStatus", "INSIDE");
+                });
+    }
+
+    @Test
     public void testGeofencingCalculatedField_withoutRelationsCreationAndDynamicRefresh() throws Exception {
         // --- Arrange entities ---
         Device device = createDevice("GF Device", "sn-geo-1");

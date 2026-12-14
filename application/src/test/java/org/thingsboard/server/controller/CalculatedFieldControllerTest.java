@@ -14,19 +14,27 @@ import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.Tenant;
 import org.thingsboard.server.common.data.User;
+import org.thingsboard.server.common.data.alarm.AlarmSeverity;
+import org.thingsboard.server.common.data.alarm.rule.AlarmRule;
+import org.thingsboard.server.common.data.alarm.rule.condition.SimpleAlarmCondition;
+import org.thingsboard.server.common.data.alarm.rule.condition.expression.TbelAlarmConditionExpression;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldInfo;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
+import org.thingsboard.server.common.data.cf.configuration.AlarmCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.Argument;
 import org.thingsboard.server.common.data.cf.configuration.ArgumentType;
 import org.thingsboard.server.common.data.cf.configuration.CalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.PropagationCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.ReferencedEntityKey;
 import org.thingsboard.server.common.data.cf.configuration.RelationPathQueryDynamicSourceConfiguration;
+import org.thingsboard.server.common.data.cf.configuration.ScriptCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.SimpleCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.TimeSeriesOutput;
+import org.thingsboard.server.common.data.cf.configuration.aggregation.AggFunction;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.AggKeyInput;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.AggMetric;
+import org.thingsboard.server.common.data.cf.configuration.aggregation.RelatedEntitiesAggregationCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.single.EntityAggregationCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.single.interval.HourInterval;
 import org.thingsboard.server.common.data.cf.configuration.aggregation.single.interval.Watermark;
@@ -243,18 +251,23 @@ public class CalculatedFieldControllerTest extends AbstractControllerTest {
         customer.setTitle("CF customer");
         CustomerId customerId = doPost("/api/customer", customer, Customer.class).getId();
 
-        List<CalculatedFieldType> types = List.of(CalculatedFieldType.SIMPLE, CalculatedFieldType.GEOFENCING,
-                CalculatedFieldType.PROPAGATION, CalculatedFieldType.ENTITY_AGGREGATION);
-        for (CalculatedFieldType type : types) {
+        for (CalculatedFieldType type : CalculatedFieldType.all) {
             CalculatedField saved = doPost("/api/calculatedField", getCalculatedField(customerId, type), CalculatedField.class);
             assertThat(saved.getId()).isNotNull();
             assertThat(saved.getEntityId()).isEqualTo(customerId);
             assertThat(saved.getType()).isEqualTo(type);
         }
 
+        // without a type filter the list leaves out alarm rules, which are listed separately
+        List<CalculatedFieldType> nonAlarmTypes = CalculatedFieldType.all.stream()
+                .filter(type -> type != CalculatedFieldType.ALARM)
+                .toList();
         assertThat(getEntityCalculatedFields(customerId, null, new PageLink(10)).getData())
                 .extracting(CalculatedField::getType)
-                .containsExactlyInAnyOrderElementsOf(types);
+                .containsExactlyInAnyOrderElementsOf(nonAlarmTypes);
+        assertThat(getEntityCalculatedFields(customerId, CalculatedFieldType.ALARM, new PageLink(10)).getData())
+                .extracting(CalculatedField::getType)
+                .containsExactly(CalculatedFieldType.ALARM);
     }
 
     @Test
@@ -387,6 +400,10 @@ public class CalculatedFieldControllerTest extends AbstractControllerTest {
             case GEOFENCING -> calculatedField.setConfiguration(getGeofencingCalculatedFieldConfig());
             case PROPAGATION -> calculatedField.setConfiguration(getPropagationCalculatedFieldConfig());
             case ENTITY_AGGREGATION -> calculatedField.setConfiguration(getEntityAggregationCalculatedFieldConfig());
+            case SCRIPT -> calculatedField.setConfiguration(getScriptCalculatedFieldConfig());
+            case RELATED_ENTITIES_AGGREGATION -> calculatedField.setConfiguration(getRelatedEntitiesAggregationCalculatedFieldConfig());
+            case ALARM -> calculatedField.setConfiguration(getAlarmCalculatedFieldConfig());
+            default -> throw new IllegalArgumentException("No test configuration for calculated field type " + cfType);
         }
         calculatedField.setVersion(1L);
         return calculatedField;
@@ -448,6 +465,43 @@ public class CalculatedFieldControllerTest extends AbstractControllerTest {
 
         config.setOutput(new TimeSeriesOutput());
 
+        return config;
+    }
+
+    private CalculatedFieldConfiguration getScriptCalculatedFieldConfig() {
+        var config = new ScriptCalculatedFieldConfiguration();
+        config.setArguments(Map.of("T", getArgument(null)));
+        config.setExpression("return {\"output\": T * 2};");
+        config.setOutput(new TimeSeriesOutput());
+        return config;
+    }
+
+    private CalculatedFieldConfiguration getRelatedEntitiesAggregationCalculatedFieldConfig() {
+        var config = new RelatedEntitiesAggregationCalculatedFieldConfiguration();
+        config.setRelation(new RelationPathLevel(EntitySearchDirection.FROM, EntityRelation.CONTAINS_TYPE));
+        config.setArguments(Map.of("T", getArgument(null)));
+
+        AggMetric metric = new AggMetric();
+        metric.setFunction(AggFunction.AVG);
+        metric.setInput(new AggKeyInput("T"));
+        config.setMetrics(Map.of("avgTemperature", metric));
+
+        config.setDeduplicationIntervalInSec(60);
+        config.setOutput(new TimeSeriesOutput());
+        return config;
+    }
+
+    private CalculatedFieldConfiguration getAlarmCalculatedFieldConfig() {
+        var config = new AlarmCalculatedFieldConfiguration();
+        config.setArguments(Map.of("T", getArgument(null)));
+
+        SimpleAlarmCondition createCondition = new SimpleAlarmCondition();
+        createCondition.setExpression(new TbelAlarmConditionExpression("return T >= 50;"));
+        config.setCreateRules(Map.of(AlarmSeverity.CRITICAL, new AlarmRule(createCondition, "", null)));
+
+        SimpleAlarmCondition clearCondition = new SimpleAlarmCondition();
+        clearCondition.setExpression(new TbelAlarmConditionExpression("return T < 50;"));
+        config.setClearRule(new AlarmRule(clearCondition, "", null));
         return config;
     }
 
