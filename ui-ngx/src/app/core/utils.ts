@@ -1016,7 +1016,9 @@ export function parseHttpErrorMessage(errorResponse: HttpErrorResponse,
   } else {
     error = errorResponse.error;
   }
-  if (error && error.message) {
+  if (isHttpConnectionError(errorResponse)) {
+    errorMessage = translate.instant('error.unable-to-connect');
+  } else if (error && error.message) {
     errorMessage = error.message;
     timeout = error.timeout ? error.timeout : 0;
   } else if (isProxyError(errorResponse)) {
@@ -1057,6 +1059,10 @@ function prepareMessageFromData(data): string {
   } else {
     return data;
   }
+}
+
+export function isHttpConnectionError(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && (error.status === 0 || error.status === -1);
 }
 
 function isProxyError(errorResponse: HttpErrorResponse): boolean {
