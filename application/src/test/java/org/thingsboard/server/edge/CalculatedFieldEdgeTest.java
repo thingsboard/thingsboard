@@ -104,12 +104,15 @@ public class CalculatedFieldEdgeTest extends AbstractEdgeTest {
     public void testCustomerCalculatedField_sentOnlyToEdgesOfThatCustomer() throws Exception {
         edgeImitator.expectMessageAmount(1);
         Customer customer = saveCustomer("Edge CF Customer", null);
+        Customer otherCustomer = saveCustomer("Edge CF Other Customer", null);
         Assert.assertFalse(edgeImitator.waitForMessages(1));
 
-        // the edge belongs to the tenant, so a CF on the customer must not reach it
+        // the edge belongs to the tenant, so CFs on customers must not reach it
         edgeImitator.expectMessageAmount(1);
         CalculatedField savedCalculatedField = doPost("/api/calculatedField",
                 createSimpleCalculatedField(customer.getId(), new SimpleCalculatedFieldConfiguration()), CalculatedField.class);
+        CalculatedField otherCustomerCalculatedField = doPost("/api/calculatedField",
+                createSimpleCalculatedField(otherCustomer.getId(), new SimpleCalculatedFieldConfiguration()), CalculatedField.class);
         Assert.assertFalse(edgeImitator.waitForMessages(2));
 
         changeEdgeOwnerFromTenantToCustomer(customer, 0);
@@ -119,16 +122,31 @@ public class CalculatedFieldEdgeTest extends AbstractEdgeTest {
         savedCalculatedField.setName(UPDATED_CF_NAME);
         doPost("/api/calculatedField", savedCalculatedField, CalculatedField.class);
         Assert.assertTrue(edgeImitator.waitForMessages());
-
-        List<CalculatedFieldUpdateMsg> calculatedFieldUpdateMsgs = edgeImitator.findAllMessagesByType(CalculatedFieldUpdateMsg.class);
-        Assert.assertEquals(1, calculatedFieldUpdateMsgs.size());
-        CalculatedFieldUpdateMsg calculatedFieldUpdateMsg = calculatedFieldUpdateMsgs.get(0);
-        Assert.assertEquals(savedCalculatedField.getUuidId().getMostSignificantBits(), calculatedFieldUpdateMsg.getIdMSB());
-        Assert.assertEquals(savedCalculatedField.getUuidId().getLeastSignificantBits(), calculatedFieldUpdateMsg.getIdLSB());
-        CalculatedField calculatedFieldFromMsg = JacksonUtil.fromString(calculatedFieldUpdateMsg.getEntity(), CalculatedField.class, true);
-        Assert.assertNotNull(calculatedFieldFromMsg);
+        CalculatedField calculatedFieldFromMsg = verifySingleCalculatedFieldMsg(UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, savedCalculatedField);
         Assert.assertEquals(customer.getId(), calculatedFieldFromMsg.getEntityId());
         Assert.assertEquals(UPDATED_CF_NAME, calculatedFieldFromMsg.getName());
+
+        // a new CF on the customer reaches it as well
+        edgeImitator.expectMessageAmount(1);
+        CalculatedField newCalculatedField = createSimpleCalculatedField(customer.getId(), new SimpleCalculatedFieldConfiguration());
+        newCalculatedField.setName("New customer CF");
+        newCalculatedField = doPost("/api/calculatedField", newCalculatedField, CalculatedField.class);
+        Assert.assertTrue(edgeImitator.waitForMessages());
+        calculatedFieldFromMsg = verifySingleCalculatedFieldMsg(UpdateMsgType.ENTITY_CREATED_RPC_MESSAGE, newCalculatedField);
+        Assert.assertEquals(customer.getId(), calculatedFieldFromMsg.getEntityId());
+
+        // a CF of another customer does not
+        edgeImitator.expectMessageAmount(1);
+        otherCustomerCalculatedField.setName(UPDATED_CF_NAME);
+        doPost("/api/calculatedField", otherCustomerCalculatedField, CalculatedField.class);
+        Assert.assertFalse(edgeImitator.waitForMessages(2));
+
+        // deleting the customer's CF reaches it
+        edgeImitator.expectMessageAmount(1);
+        doDelete("/api/calculatedField/" + newCalculatedField.getUuidId())
+                .andExpect(status().isOk());
+        Assert.assertTrue(edgeImitator.waitForMessages());
+        verifySingleCalculatedFieldMsg(UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE, newCalculatedField);
 
         changeEdgeOwnerFromCustomerToTenant(customer, 2);
     }
@@ -300,6 +318,21 @@ public class CalculatedFieldEdgeTest extends AbstractEdgeTest {
         CalculatedField calculatedFieldFromCloud = doGet("/api/calculatedField/" + uuid, CalculatedField.class);
         Assert.assertNotNull(calculatedFieldFromCloud);
         Assert.assertNotEquals(DEFAULT_CF_NAME, calculatedFieldFromCloud.getName());
+    }
+
+    private CalculatedField verifySingleCalculatedFieldMsg(UpdateMsgType expectedMsgType, CalculatedField expectedCalculatedField) {
+        List<CalculatedFieldUpdateMsg> calculatedFieldUpdateMsgs = edgeImitator.findAllMessagesByType(CalculatedFieldUpdateMsg.class);
+        Assert.assertEquals(1, calculatedFieldUpdateMsgs.size());
+        CalculatedFieldUpdateMsg calculatedFieldUpdateMsg = calculatedFieldUpdateMsgs.get(0);
+        Assert.assertEquals(expectedMsgType, calculatedFieldUpdateMsg.getMsgType());
+        Assert.assertEquals(expectedCalculatedField.getUuidId().getMostSignificantBits(), calculatedFieldUpdateMsg.getIdMSB());
+        Assert.assertEquals(expectedCalculatedField.getUuidId().getLeastSignificantBits(), calculatedFieldUpdateMsg.getIdLSB());
+        if (expectedMsgType == UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE) {
+            return null;
+        }
+        CalculatedField calculatedFieldFromMsg = JacksonUtil.fromString(calculatedFieldUpdateMsg.getEntity(), CalculatedField.class, true);
+        Assert.assertNotNull(calculatedFieldFromMsg);
+        return calculatedFieldFromMsg;
     }
 
     private CalculatedField createSimpleCalculatedField(EntityId entityId, SimpleCalculatedFieldConfiguration config) {
