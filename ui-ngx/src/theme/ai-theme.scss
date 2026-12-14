@@ -5133,6 +5133,12 @@ tb-ai-hand-over > .k-test-step {
 }
 
 .k-cal {
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--ai-selected);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--ai-on-action);
+  --mat-datepicker-calendar-date-selected-disabled-state-background-color: color-mix(in srgb, var(--ai-selected) 38%, transparent);
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--ai-on-action);
+  --mat-datepicker-calendar-date-focus-state-background-color: color-mix(in srgb, var(--ai-selected) 12%, transparent);
+  --mat-datepicker-calendar-date-hover-state-background-color: color-mix(in srgb, var(--ai-selected) 4%, transparent);
   width: 296px;
   box-sizing: border-box;
   font-family: var(--tb-font);
