@@ -4,6 +4,7 @@ package org.thingsboard.server.service.job.task;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.id.EdgeId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -23,6 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EdgeProfileApplyTaskProcessor extends TaskProcessor<EdgeProfileApplyTask, EdgeProfileApplyTaskResult> {
 
+    @Lazy
     private final EdgeProfileApplier edgeProfileApplier;
 
     @Value("${edges.profile.apply_task_timeout_ms:120000}")
