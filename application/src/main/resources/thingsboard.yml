@@ -1586,23 +1586,15 @@ transport:
       # <li> A value between 0 and <= 4: SingleNodeConnectionIdGenerator is used </li>
       # <li> A value that are > 4: MultiNodeConnectionIdGenerator is used </li> </ul>
       connection_id_length: "${LWM2M_DTLS_CONNECTION_ID_LENGTH:8}"
-      # Specify the MTU (Maximum Transmission Unit) of the LwM2M DTLS server and bootstrap server.
+      # MTU (Maximum Transmission Unit) of the LwM2M DTLS server and bootstrap server.
       # Should be used if LAN MTU is not used, e.g. if IP tunnels are used or if the client uses a smaller value than the LAN MTU.
-      # Large handshake messages (e.g. the server certificate flight) are fragmented to fit into this MTU.
-      # Default = 0 - LAN MTU is used (same behaviour as before this setting was introduced).
-      # Minimum value = 64
-      # 1024 matches the CoAP transport default (COAP_DTLS_MAX_TRANSMISSION_UNIT).
+      # Handshake messages larger than the MTU, such as the server certificate chain, are split into fragments that fit.
+      # Minimum value = 64. If set to 0 - LAN MTU is used.
       max_transmission_unit: "${LWM2M_DTLS_MAX_TRANSMISSION_UNIT:0}"
-      # Maximum DTLS fragment length (RFC 6066, Section 4) of the LwM2M DTLS server and bootstrap server.
-      # On the server this value is not negotiated with clients: a client's "max_fragment_length" extension is accepted whatever is set here.
-      # Instead it limits the size of incoming datagrams to this value plus the DTLS record overhead (about 1.1 KB for 1024).
-      # Larger incoming datagrams are discarded without notice, so with a small value:
-      #   - a client that sends its certificate flight in larger datagrams (e.g. at a 1400-byte MTU) never completes the handshake;
-      #   - a larger LwM2M message sent without blockwise transfer (e.g. Register or Send) is dropped.
-      # While max_transmission_unit is 0, the MTU is also capped at that size; once max_transmission_unit is set, this value does not affect outgoing datagrams.
-      # To make the server's handshake flights smaller, set max_transmission_unit; leave this value at 0 unless all clients send datagrams that fit.
-      # Default = 0 - not set (same behaviour as before this setting was introduced).
-      # Possible values: 512, 1024, 2048, 4096. Other values are ignored.
+      # DTLS maximum fragment length (RFC 6066, Section 4) of the LwM2M DTLS server and bootstrap server.
+      # Possible values: 512, 1024, 2048, 4096. If set to 0 - the TLS default of 2^14 bytes (16,384 bytes) is used.
+      # On the server it limits incoming datagrams to this size plus the DTLS record overhead. Larger datagrams are dropped, so clients that send them cannot connect or send data.
+      # If max_transmission_unit is 0, it also limits the MTU. To reduce the size of outgoing handshake messages, use max_transmission_unit.
       max_fragment_length: "${LWM2M_DTLS_MAX_FRAGMENT_LENGTH:0}"
     server:
       # LwM2M Server Short Server ID. Valid range [1 - 65534]; 0 and 65535 are reserved. Default: 123.
