@@ -78,7 +78,20 @@ const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
-const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image']);
+const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl']);
+const SETTING_LABELS: Record<string, string> = {
+  hideToolbar: 'dashboard.hide-toolbar',
+  toolbarAlwaysOpen: 'dashboard.toolbar-always-open',
+  showTitle: 'dashboard.display-title',
+  showDashboardsSelect: 'dashboard.display-dashboards-selection',
+  showEntitiesSelect: 'dashboard.display-entities-selection',
+  showFilters: 'dashboard.display-filters',
+  showDashboardTimewindow: 'dashboard.display-dashboard-timewindow',
+  showDashboardExport: 'dashboard.display-dashboard-export',
+  showUpdateDashboardImage: 'dashboard.display-update-dashboard-image',
+  showDashboardLogo: 'dashboard.display-dashboard-logo',
+  dashboardLogoUrl: 'dashboard.dashboard-logo-image'
+};
 
 const BLOCK_FIELDS = new Set(['script']);
 
@@ -519,8 +532,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private rows(kind: AiReviewField['kind'], include: (field: AiReviewField) => boolean = () => true): AiReviewRow[] {
     return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => ({
-      label: field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
-      labelCode: !!field.name,
+      label: field.name && SETTING_LABELS[field.id] ? this.translate.instant(SETTING_LABELS[field.id])
+        : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
+      labelCode: !!field.name && !SETTING_LABELS[field.id],
       valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
       current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
         : prettyJson(field.current) ?? this.value(field, field.current),
