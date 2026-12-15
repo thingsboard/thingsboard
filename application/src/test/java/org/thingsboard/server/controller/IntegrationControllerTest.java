@@ -690,6 +690,30 @@ public class IntegrationControllerTest extends AbstractControllerTest {
         }
     }
 
+    @Test
+    public void testGetConvertersInfoSeparatesEdgeTemplateConverters() throws Exception {
+        Converter edgeDownlinkConverter = new Converter();
+        edgeDownlinkConverter.setName("My edge downlink converter");
+        edgeDownlinkConverter.setType(ConverterType.DOWNLINK);
+        edgeDownlinkConverter.setEdgeTemplate(true);
+        edgeDownlinkConverter.setConfiguration(CUSTOM_DOWNLINK_CONVERTER_CONFIGURATION);
+        doPost("/api/converter", edgeDownlinkConverter, Converter.class);
+
+        Map<IntegrationType, IntegrationConvertersInfo> convertersInfo = readResponse(doGet("/api/integrations/converters/info"), new TypeReference<>() {});
+        assertThat(convertersInfo.size()).isEqualTo(IntegrationType.values().length);
+        for (Map.Entry<IntegrationType, IntegrationConvertersInfo> info : convertersInfo.entrySet()) {
+            assertThat(info.getValue().uplink().existing()).isEqualTo(info.getKey() == IntegrationType.MQTT);
+            assertThat(info.getValue().downlink().existing()).isEqualTo(info.getKey() == IntegrationType.MQTT);
+        }
+
+        Map<IntegrationType, IntegrationConvertersInfo> edgeConvertersInfo = readResponse(doGet("/api/integrations/converters/info?isEdgeTemplate=true"), new TypeReference<>() {});
+        assertThat(edgeConvertersInfo.size()).isEqualTo(IntegrationType.values().length);
+        for (IntegrationConvertersInfo info : edgeConvertersInfo.values()) {
+            assertThat(info.uplink().existing()).isFalse();
+            assertThat(info.downlink().existing()).isTrue();
+        }
+    }
+
     private Converter createConverter(String name, boolean edgeTemplate) {
         Converter converter = new Converter();
         converter.setName(name);
