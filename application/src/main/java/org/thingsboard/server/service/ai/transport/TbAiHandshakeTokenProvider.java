@@ -16,16 +16,24 @@ import java.util.Map;
  */
 public final class TbAiHandshakeTokenProvider implements TbAiClient.TokenProvider {
 
+    static final String CREDITS_LEFT = "Ai-Credits-Left";
+
     private final TbAiClient.TokenProvider delegate;
     private final String token;
     private final String tbVersion;
     private final String acceptLanguage;
+    private final Long creditsLeft;
 
     public TbAiHandshakeTokenProvider(TbAiClient.TokenProvider delegate, String token, String tbVersion, String acceptLanguage) {
+        this(delegate, token, tbVersion, acceptLanguage, null);
+    }
+
+    public TbAiHandshakeTokenProvider(TbAiClient.TokenProvider delegate, String token, String tbVersion, String acceptLanguage, Long creditsLeft) {
         this.delegate = delegate;
         this.token = token;
         this.tbVersion = tbVersion;
         this.acceptLanguage = acceptLanguage;
+        this.creditsLeft = creditsLeft;
     }
 
     @Override
@@ -39,6 +47,9 @@ public final class TbAiHandshakeTokenProvider implements TbAiClient.TokenProvide
         headers.put(TbAiHeaders.TB_VERSION, tbVersion);
         if (StringUtils.isNotBlank(acceptLanguage)) {
             headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
+        }
+        if (creditsLeft != null) {
+            headers.put(CREDITS_LEFT, String.valueOf(creditsLeft));
         }
         return headers;
     }

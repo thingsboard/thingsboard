@@ -28,11 +28,13 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
 import org.thingsboard.server.common.data.ApiUsageState;
 import org.thingsboard.server.common.data.ApiUsageStateValue;
+import org.thingsboard.server.common.data.UsageInfo;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
+import org.thingsboard.server.dao.usage.UsageInfoService;
 import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
@@ -90,6 +92,8 @@ class DefaultTbAiServiceTest {
     DictationConnection dictationConnection;
     @Mock
     DictationListener dictationListener;
+    @Mock
+    UsageInfoService usageInfoService;
 
     final int sseInactivityTimeoutSeconds = 600;
     final int sseLogMaxDataLength = 150;
@@ -543,6 +547,41 @@ class DefaultTbAiServiceTest {
     }
 
     @Test
+    void shouldTellTheAiServiceTheCreditsLeft_whenTheTenantHasALimit() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
+        given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        UsageInfo usage = new UsageInfo();
+        usage.setMaxAiCredits(20_000);
+        usage.setAiCredits(18_700);
+        given(usageInfoService.getUsageInfo(tenantId)).willReturn(usage);
+
+        // WHEN
+        service.openDictation(user, "en-US", dictationListener).block();
+
+        // THEN
+        ArgumentCaptor<TbAiClient.TokenProvider> handshake = ArgumentCaptor.forClass(TbAiClient.TokenProvider.class);
+        then(dictationClient).should().connect(handshake.capture(), any());
+        assertThat(handshake.getValue().getAdditionalInfo()).containsEntry("Ai-Credits-Left", "1300");
+    }
+
+    @Test
+    void shouldNotLimitTheDictation_whenTheTenantHasNoAiCreditsLimit() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
+        given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        given(usageInfoService.getUsageInfo(tenantId)).willReturn(new UsageInfo());
+
+        // WHEN
+        service.openDictation(user, "en-US", dictationListener).block();
+
+        // THEN
+        ArgumentCaptor<TbAiClient.TokenProvider> handshake = ArgumentCaptor.forClass(TbAiClient.TokenProvider.class);
+        then(dictationClient).should().connect(handshake.capture(), any());
+        assertThat(handshake.getValue().getAdditionalInfo()).doesNotContainKey("Ai-Credits-Left");
+    }
+
+    @Test
     void shouldRefuseDictation_whenTenantHasNoCreditsLeft() {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(disabledApiUsageState());
@@ -562,7 +601,7 @@ class DefaultTbAiServiceTest {
     private DefaultTbAiService newService(boolean enabled, Optional<TbAiTokenProvider> tokenProvider) {
         return new DefaultTbAiService(apiUsageStateService, apiUsageReportClient, tokenProvider,
                 new TbAiSettings(enabled, sseInactivityTimeoutSeconds, sseLogMaxDataLength), operations,
-                dictationClient, mock(ProjectInfo.class));
+                dictationClient, mock(ProjectInfo.class), usageInfoService);
     }
 
     @Test

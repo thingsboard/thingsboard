@@ -19,9 +19,11 @@ import org.thingsboard.ai.common.dictation.DictationListener;
 import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
+import org.thingsboard.server.common.data.UsageInfo;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
+import org.thingsboard.server.dao.usage.UsageInfoService;
 import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -57,6 +59,7 @@ class DefaultTbAiService implements TbAiService {
     private final TbAiOperations operations;
     private final TbAiDictationClient dictationClient;
     private final ProjectInfo projectInfo;
+    private final UsageInfoService usageInfoService;
 
     @Override
     public JsonNode process(TbAiCall<TbAiResponse> call, SecurityUser user, boolean checkCredits) {
@@ -145,7 +148,7 @@ class DefaultTbAiService implements TbAiService {
         checkEnabled();
         checkApiUsage(user);
         TbAiClient.TokenProvider handshake = new TbAiHandshakeTokenProvider(createCheckedTokenProvider(user), null,
-                projectInfo.getProjectVersion(), acceptLanguage);
+                projectInfo.getProjectVersion(), acceptLanguage, creditsLeft(user));
         return dictationClient.connect(handshake, new DictationListener() {
             @Override
             public void onText(String text) {
@@ -160,6 +163,19 @@ class DefaultTbAiService implements TbAiService {
                 listener.onClose(code, reason);
             }
         });
+    }
+
+    private Long creditsLeft(SecurityUser user) {
+        try {
+            UsageInfo usage = usageInfoService.getUsageInfo(user.getTenantId());
+            if (usage.getMaxAiCredits() <= 0) {
+                return null;
+            }
+            return Math.max(0, usage.getMaxAiCredits() - usage.getAiCredits());
+        } catch (RuntimeException e) {
+            log.warn("[{}] Failed to read the AI credits left for a dictation", user.getTenantId(), e);
+            return null;
+        }
     }
 
     private static DictationEvent dictationEvent(String text) {
