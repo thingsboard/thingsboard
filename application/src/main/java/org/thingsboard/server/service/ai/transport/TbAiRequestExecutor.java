@@ -47,7 +47,6 @@ import java.util.concurrent.TimeoutException;
 public class TbAiRequestExecutor {
 
     static final String INVALID_REQUEST = "invalid_request";
-    static final String REQUEST_FAILED = "request_failed";
     static final String TIMEOUT = "timeout";
     static final String TOO_LARGE = "too_large";
 
@@ -245,7 +244,7 @@ public class TbAiRequestExecutor {
             return error(frame, codec, TOO_LARGE, "Response is larger than the channel frame limit");
         }
         log.warn("AI request {} {} failed: {}", request.method(), request.path(), e.getMessage());
-        return error(frame, codec, REQUEST_FAILED, "ThingsBoard request failed");
+        return error(frame, codec, ChannelError.REQUEST_FAILED, "ThingsBoard request failed");
     }
 
     private static ChannelFrame error(ChannelFrame frame, ChannelFrameCodec codec, String code, String message) {
