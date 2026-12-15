@@ -628,16 +628,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   }
 
   private hasPendingApproval(): boolean {
-    for (let index = this.messages.length - 1; index >= 0; index--) {
-      const message = this.messages[index];
-      if (message.from === 'USER') {
-        return false;
-      }
-      if (message.from === 'APPROVAL' && !this.isAnswered(message as ApprovalChatMessage)) {
-        return true;
-      }
-    }
-    return false;
+    return this.messages.slice(this.turnStart(this.messages.length - 1) + 1).some(message => message.from === 'APPROVAL'
+      && message.data.needsApproval && !message.data.autoApproved && !this.isAnswered(message));
   }
 
   approval($event: ApprovalResult) {

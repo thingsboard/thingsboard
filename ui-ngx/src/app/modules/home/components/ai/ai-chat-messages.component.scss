@@ -670,8 +670,9 @@
             vertical-align: top;
           }
 
-          td:first-child code.k-ent {
+          td:first-child code, td:first-child code:not(.k-ent):not([class*="language-"]) {
             white-space: normal;
+            overflow-wrap: break-word;
           }
 
           &.k-alarms {
