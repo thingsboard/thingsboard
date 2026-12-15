@@ -11,13 +11,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.DataConstants;
-import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.relation.EntityRelation;
 import org.thingsboard.server.common.data.relation.RelationTypeGroup;
-import org.thingsboard.server.dao.device.DeviceService;
 import org.thingsboard.server.dao.relation.RelationService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 
@@ -43,17 +41,17 @@ public class V4_4_2_1Migration implements Migration {
 
     public static final String VERSION = "4.4.2.1";
 
+    // A primary-key window with the history filtered in Java: a filtered LIMIT could rescan the table on every batch
     private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, customer_id, additional_info FROM device " +
-            "WHERE id > ? AND additional_info LIKE '%" + DataConstants.LAST_CONNECTED_GATEWAY + "%' ORDER BY id LIMIT ?";
+            "WHERE id > ? ORDER BY id LIMIT ?";
     private static final String GATEWAY_SQL = "SELECT tenant_id, customer_id, additional_info FROM device WHERE id = ?";
     private static final String DROP_HISTORY_SQL = "UPDATE device SET additional_info = ? WHERE id = ?";
     private static final UUID MIN_UUID = new UUID(0L, 0L);
 
     private final JdbcTemplate jdbcTemplate;
-    private final DeviceService deviceService;
     private final RelationService relationService;
 
-    @Value("${install.gateway_relations_batch_size:1000}")
+    @Value("${install.gateway_relations_batch_size:50000}")
     private int batchSize;
 
     @Override
@@ -63,13 +61,15 @@ public class V4_4_2_1Migration implements Migration {
 
     @Override
     public void applyAfterCommit() {
-        Map<UUID, Optional<UUID>> tenantGatewayTenants = new HashMap<>();
+        Map<UUID, Optional<GatewayRow>> gateways = new HashMap<>();
         HistoryScan scan = scanHistory((row, gatewayUuid, counts) -> {
-            if (createRelation(row, gatewayUuid, tenantGatewayTenants)) {
+            Optional<GatewayRow> gateway = gateways.computeIfAbsent(gatewayUuid, this::findGatewayRow);
+            if (gateway.isPresent() && gateway.get().tenantId().equals(row.tenantId()) && isTenantOwned(gateway.get().customerId())
+                    && createRelation(row, gatewayUuid)) {
                 counts.created++;
             }
         });
-        log.info("Gateway relations migration checked {} device(s) with lastConnectedGateway, created {} relation(s), skipped {} malformed",
+        log.info("Gateway relations migration checked {} device(s), created {} relation(s), skipped {} malformed lastConnectedGateway",
                 scan.checked, scan.created, scan.skipped);
     }
 
@@ -134,12 +134,8 @@ public class V4_4_2_1Migration implements Migration {
         }
     }
 
-    private boolean createRelation(DeviceRow row, UUID gatewayUuid, Map<UUID, Optional<UUID>> tenantGatewayTenants) {
+    private boolean createRelation(DeviceRow row, UUID gatewayUuid) {
         TenantId tenantId = TenantId.fromUUID(row.tenantId());
-        Optional<UUID> gatewayTenant = tenantGatewayTenants.computeIfAbsent(gatewayUuid, id -> findTenantGatewayTenant(tenantId, new DeviceId(id)));
-        if (gatewayTenant.isEmpty() || !gatewayTenant.get().equals(row.tenantId())) {
-            return false;
-        }
         DeviceId gatewayId = new DeviceId(gatewayUuid);
         DeviceId deviceId = new DeviceId(row.id());
         if (relationService.checkRelation(tenantId, gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON)) {
@@ -169,17 +165,6 @@ public class V4_4_2_1Migration implements Migration {
 
     private static boolean isTenantOwned(UUID customerId) {
         return customerId == null || EntityId.NULL_UUID.equals(customerId);
-    }
-
-    private Optional<UUID> findTenantGatewayTenant(TenantId tenantId, DeviceId gatewayId) {
-        Device gateway = deviceService.findDeviceById(tenantId, gatewayId);
-        if (gateway == null) {
-            return Optional.empty();
-        }
-        JsonNode info = gateway.getAdditionalInfo();
-        boolean isGateway = info != null && info.has(DataConstants.GATEWAY_PARAMETER) && info.get(DataConstants.GATEWAY_PARAMETER).asBoolean();
-        boolean tenantOwned = gateway.getCustomerId() == null || gateway.getCustomerId().isNullUid();
-        return isGateway && tenantOwned ? Optional.of(gateway.getTenantId().getId()) : Optional.empty();
     }
 
     private static UUID getLastConnectedGateway(String additionalInfo) {
