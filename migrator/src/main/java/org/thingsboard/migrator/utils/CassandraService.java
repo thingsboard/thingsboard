@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.migrator.utils;
 
+import com.datastax.oss.driver.api.core.connection.ClosedConnectionException;
+import com.datastax.oss.driver.api.core.connection.HeartbeatException;
 import com.datastax.oss.driver.api.core.cql.ResultSet;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.RecoverableDataAccessException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.data.cassandra.core.CassandraTemplate;
 import org.springframework.data.cassandra.core.cql.ArgumentPreparedStatementBinder;
 import org.springframework.data.cassandra.core.cql.CqlOperations;
 import org.springframework.data.cassandra.core.cql.ResultSetExtractor;
+import org.springframework.data.cassandra.core.cql.RowMapper;
 import org.springframework.data.cassandra.core.cql.RowMapperResultSetExtractor;
 import org.springframework.data.cassandra.core.cql.SimplePreparedStatementCreator;
 import org.springframework.data.cassandra.core.cql.SingleColumnRowMapper;
@@ -56,6 +62,13 @@ public class CassandraService {
         return query(query, new RowMapperResultSetExtractor<>(SingleColumnRowMapper.newInstance(type)), args);
     }
 
+    /**
+     * Reads all rows within the retries, unlike the lazy {@link ResultSet}, whose next pages are fetched without them.
+     */
+    public <T> List<T> query(String query, RowMapper<T> rowMapper, Object... args) {
+        return query(query, new RowMapperResultSetExtractor<>(rowMapper), args);
+    }
+
     private <T> T query(String query, ResultSetExtractor<T> resultSetExtractor, Object... args) {
         int attempt = 0;
         while (true) {
@@ -73,7 +86,13 @@ public class CassandraService {
                         activeErrors.decrementAndGet();
                     }
                 }
-            } catch (Exception e) {
+            } catch (RuntimeException e) {
+                if (!isRetryable(e)) {
+                    if (attempt > 0) {
+                        activeErrors.decrementAndGet();
+                    }
+                    throw e;
+                }
                 attempt++;
                 if (attempt == 1) {
                     activeErrors.incrementAndGet();
@@ -98,6 +117,15 @@ public class CassandraService {
                 }
             }
         }
+    }
+
+    // Retrying an invalid query, a type or codec error etc. can't succeed
+    static boolean isRetryable(Throwable e) {
+        return e instanceof TransientDataAccessException // timeouts, unavailable replicas, overloaded or bootstrapping node
+                || e instanceof DataAccessResourceFailureException // no node available, connection or replica write failures
+                || e instanceof RecoverableDataAccessException
+                // a connection closed with the request in flight
+                || e.getCause() instanceof ClosedConnectionException || e.getCause() instanceof HeartbeatException;
     }
 
     private void rateLimit() {
