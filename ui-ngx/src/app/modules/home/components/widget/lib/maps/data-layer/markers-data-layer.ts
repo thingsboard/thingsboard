@@ -853,6 +853,8 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
       removeOutsideVisibleBounds: this.settings.markerClustering?.lazyLoad,
       animate: this.settings.markerClustering?.zoomAnimation,
       chunkedLoading: this.settings.markerClustering?.chunkedLoad,
+      clusterLabel: (cluster) => this.getCtx().translate.instant('widgets.maps.data-layer.marker.clustering.cluster-label',
+        {count: cluster.getChildCount()}),
       snapIgnore: !this.settings.edit?.snappable
     };
     if (this.settings.markerClustering?.useClusterMarkerColorFunction) {
