@@ -92,7 +92,8 @@ public class LwM2mClientContextImpl implements LwM2mClientContext {
     }
 
     /*
-     * One stored client that can't be restored must not stop the transport from starting.
+     * Cleans up after a stored client whose session couldn't be restored, so that one such client
+     * doesn't stop the transport from starting and failed attempts leave no sessions behind.
      * A client of a deleted tenant is removed from the store. Any other client stays in the store,
      * and getClientByEndpoint fetches it again on the next request from the device.
      */
@@ -122,7 +123,12 @@ public class LwM2mClientContextImpl implements LwM2mClientContext {
                 client = new LwM2mClient(nodeId, ep);
             } else {
                 log.debug("[{}] fetched client from store: {}", endpoint, client);
-                updateFetchedClient(nodeId, client);
+                try {
+                    updateFetchedClient(nodeId, client);
+                } catch (RuntimeException e) {
+                    onFetchedClientRestoreFailure(client, e);
+                    throw e;
+                }
             }
             return client;
         });

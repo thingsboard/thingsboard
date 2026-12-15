@@ -506,8 +506,8 @@ public class DefaultTransportApiService implements TransportApiService {
         } else if (entityType.equals(EntityType.TENANT)) {
             TenantId tenantId = TenantId.fromUUID(entityUuid);
             TenantProfile tenantProfile = tenantProfileCache.get(tenantId);
-            ApiUsageState state = apiUsageStateService.getApiUsageState(tenantId);
-            if (tenantProfile != null && state != null) {
+            if (tenantProfile != null) {
+                ApiUsageState state = apiUsageStateService.getApiUsageState(tenantId);
                 builder.setTenantProfile(ProtoUtils.toProto(tenantProfile));
                 builder.setApiState(ProtoUtils.toProto(state));
             } else {

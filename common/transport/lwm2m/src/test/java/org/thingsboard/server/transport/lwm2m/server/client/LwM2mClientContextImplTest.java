@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -133,6 +134,40 @@ class LwM2mClientContextImplTest {
         assertThat(restored).isSameAs(client);
         assertThat(clientContext.getLwM2mClients()).containsExactly(client);
         verify(clientStore).put(eq(client));
+    }
+
+    @Test
+    void clientFetchedOnRequestIsCleanedUpWhenItsSessionCannotBeRestored() {
+        LwM2mClient client = storedClient("device-fetched-on-request", TenantId.fromUUID(UUID.randomUUID()));
+        when(clientStore.get(client.getEndpoint())).thenReturn(client);
+        when(context.getTransportService()).thenReturn(transportService);
+        doAnswer(invocation -> {
+            throw new RuntimeException(new ExecutionException(new TimeoutException()));
+        }).when(sessionManager).register(any());
+
+        assertThatThrownBy(() -> clientContext.getClientByEndpoint(client.getEndpoint())).isInstanceOf(RuntimeException.class);
+
+        assertThat(clientContext.getLwM2mClients()).isEmpty();
+        assertThat(clientContext.getClientByDeviceId(client.getDeviceId())).isNull();
+        verify(transportService).deregisterSession(argThat(session -> isSessionOf(session, client)));
+        verify(clientStore, never()).remove(any());
+    }
+
+    @Test
+    void clientOfDeletedTenantFetchedOnRequestIsRemovedFromTheStore() {
+        TenantId deletedTenantId = TenantId.fromUUID(UUID.randomUUID());
+        LwM2mClient client = storedClient("deleted-tenant-device-on-request", deletedTenantId);
+        when(clientStore.get(client.getEndpoint())).thenReturn(client);
+        when(context.getTransportService()).thenReturn(transportService);
+        doAnswer(invocation -> {
+            throw new TenantNotFoundException(deletedTenantId);
+        }).when(sessionManager).register(any());
+
+        assertThatThrownBy(() -> clientContext.getClientByEndpoint(client.getEndpoint())).isInstanceOf(TenantNotFoundException.class);
+
+        assertThat(clientContext.getClientByDeviceId(client.getDeviceId())).isNull();
+        verify(transportService).deregisterSession(argThat(session -> isSessionOf(session, client)));
+        verify(clientStore).remove(client.getEndpoint());
     }
 
     private static boolean isSessionOf(SessionInfoProto session, LwM2mClient client) {
