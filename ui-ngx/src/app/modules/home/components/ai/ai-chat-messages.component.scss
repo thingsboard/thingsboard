@@ -401,7 +401,9 @@
 
       code:not([class*=language-]):not(.k-ent):not(pre code) {
         display: inline-block;
-        white-space: nowrap;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
         padding: var(--chat-chip-pad, 1px) 7px;
         border-radius: 5px;
         background: rgba(0, 0, 0, 0.06);
@@ -417,20 +419,36 @@
       }
 
       code.k-ent {
+        position: relative;
         display: inline-block;
         max-width: 100%;
         box-sizing: border-box;
-        padding: var(--chat-chip-pad, 1px) 7px;
+        padding: var(--chat-chip-pad, 1px) 7px var(--chat-chip-pad, 1px) 26px;
         border-radius: 5px;
         background: var(--tb-surface);
         box-shadow: inset 0 0 0 1px var(--tb-line);
         font: 400 var(--chat-chip, 14px)/var(--chat-chip-lh, 18px) var(--tb-font);
         color: var(--tb-ink);
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      code.k-ent > .k-ent-ic {
+        position: absolute;
+        left: 5px;
+        top: calc(var(--chat-chip-pad, 1px) + 1px);
+        margin: 0;
       }
 
       a.tb-chiplink > code.k-ent {
-        padding-right: 2px;
+        padding-right: 15px;
+      }
+
+      a.tb-chiplink > code.k-ent > .tb-chip-go {
+        position: absolute;
+        right: 2px;
+        bottom: calc(var(--chat-chip-pad, 1px) + 2px);
+        margin: 0;
       }
 
       a.tb-chiplink:hover > code.k-ent, a.tb-chiplink:focus-visible > code.k-ent {
@@ -587,8 +605,17 @@
           text-align: center;
         }
 
+        th code, td code, th code.k-ent, td code.k-ent {
+          white-space: nowrap;
+        }
+
+        td code.k-ent > .k-ent-ic {
+          left: -2px;
+          top: 1px;
+        }
+
         td code.k-ent {
-          padding: 0;
+          padding: 0 0 0 19px;
           background: none;
           box-shadow: none;
           font-weight: 400;
@@ -603,7 +630,7 @@
         }
 
         td a.tb-chiplink > code.k-ent {
-          padding: 0;
+          padding: 0 0 0 19px;
           text-decoration: underline;
           text-decoration-thickness: 1px;
           text-underline-offset: 3px;
@@ -641,6 +668,11 @@
             width: max-content;
             max-width: 172px;
             vertical-align: top;
+          }
+
+          td:first-child code, td:first-child code:not(.k-ent):not([class*="language-"]) {
+            white-space: normal;
+            overflow-wrap: break-word;
           }
 
           &.k-alarms {
