@@ -10,6 +10,8 @@
     <div class="flex flex-row">
       <tb-aliases-entity-autocomplete class="flex-1"
                                       required
+                                      appearance="outline"
+                                      subscriptSizing="dynamic"
                                       [alias]="alias.value.alias"
                                       [entityFilter]="alias.value.entityFilter"
                                       [(ngModel)]="alias.value.currentEntity"

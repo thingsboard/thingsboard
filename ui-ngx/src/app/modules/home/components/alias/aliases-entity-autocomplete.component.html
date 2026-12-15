@@ -5,7 +5,7 @@
     SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
-<mat-form-field [formGroup]="selectEntityInfoFormGroup" class="mat-block" appearance="outline" subscriptSizing="dynamic">
+<mat-form-field [formGroup]="selectEntityInfoFormGroup" class="mat-block" [appearance]="appearance" [subscriptSizing]="subscriptSizing">
   <mat-label>{{ alias }}</mat-label>
   <input matInput type="text"
          #entityInfoInput
