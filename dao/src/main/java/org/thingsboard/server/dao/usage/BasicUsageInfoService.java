@@ -91,6 +91,27 @@ public class BasicUsageInfoService implements UsageInfoService {
         return usageInfo;
     }
 
+    @Override
+    public Long getAiCreditsLeft(TenantId tenantId) {
+        DefaultTenantProfileConfiguration profileConfiguration =
+                (DefaultTenantProfileConfiguration) tenantProfileCache.get(tenantId).getProfileData().getConfiguration();
+        long max = profileConfiguration.getMaxAiCredits();
+        if (max <= 0) {
+            return null;
+        }
+        long used = 0;
+        ApiUsageState apiUsageState = apiUsageStateService.findTenantApiUsageState(tenantId);
+        if (apiUsageState != null) {
+            String key = ApiUsageRecordKey.AI_CREDITS_COUNT.getApiCountKey();
+            try {
+                used = getLongValueFromTsEntries(tsService.findLatest(tenantId, apiUsageState.getId(), List.of(key)).get(), key);
+            } catch (ExecutionException | InterruptedException e) {
+                throw new RuntimeException("Failed to fetch the AI credits used from timeseries!", e);
+            }
+        }
+        return Math.max(0, max - used);
+    }
+
     private long getLongValueFromTsEntries(List<TsKvEntry> entries, String key) {
         Optional<TsKvEntry> entryOpt = entries.stream().filter(e -> e.getKey().equals(key)).findFirst();
         return entryOpt.map(entry -> entry.getLongValue().orElse(0L)).orElse(0L);

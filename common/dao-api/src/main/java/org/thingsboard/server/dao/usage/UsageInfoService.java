@@ -9,4 +9,10 @@ public interface UsageInfoService {
 
     UsageInfo getUsageInfo(TenantId tenantId);
 
+    /**
+     * The tenant's AI credits left in the current billing period, as on the API usage page, never below 0;
+     * {@code null} when the tenant profile sets no AI credits limit.
+     */
+    Long getAiCreditsLeft(TenantId tenantId);
+
 }

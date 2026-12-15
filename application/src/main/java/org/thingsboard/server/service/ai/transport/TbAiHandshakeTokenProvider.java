@@ -12,11 +12,11 @@ import java.util.Map;
 
 /**
  * Token provider for opening a WebSocket to the AI service: the user's token (or a token taken earlier) plus the
- * ThingsBoard version and the user's language as handshake headers.
+ * ThingsBoard version, the user's language and, when known, the tenant's AI credits left as handshake headers.
  */
 public final class TbAiHandshakeTokenProvider implements TbAiClient.TokenProvider {
 
-    static final String CREDITS_LEFT = "Ai-Credits-Left";
+    public static final String CREDITS_LEFT = "Ai-Credits-Left";
 
     private final TbAiClient.TokenProvider delegate;
     private final String token;

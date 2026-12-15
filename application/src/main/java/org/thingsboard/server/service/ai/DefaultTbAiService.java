@@ -19,7 +19,6 @@ import org.thingsboard.ai.common.dictation.DictationListener;
 import org.thingsboard.ai.common.dictation.TbAiDictationClient;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
-import org.thingsboard.server.common.data.UsageInfo;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.stats.TbApiUsageReportClient;
@@ -167,11 +166,7 @@ class DefaultTbAiService implements TbAiService {
 
     private Long creditsLeft(SecurityUser user) {
         try {
-            UsageInfo usage = usageInfoService.getUsageInfo(user.getTenantId());
-            if (usage.getMaxAiCredits() <= 0) {
-                return null;
-            }
-            return Math.max(0, usage.getMaxAiCredits() - usage.getAiCredits());
+            return usageInfoService.getAiCreditsLeft(user.getTenantId());
         } catch (RuntimeException e) {
             log.warn("[{}] Failed to read the AI credits left for a dictation", user.getTenantId(), e);
             return null;

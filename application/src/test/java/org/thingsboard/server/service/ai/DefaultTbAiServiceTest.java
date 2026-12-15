@@ -28,7 +28,6 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.ApiUsageRecordKey;
 import org.thingsboard.server.common.data.ApiUsageState;
 import org.thingsboard.server.common.data.ApiUsageStateValue;
-import org.thingsboard.server.common.data.UsageInfo;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -39,6 +38,7 @@ import org.thingsboard.server.exception.AiCreditsExceededException;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelRejectedException;
 import org.thingsboard.server.service.ai.transport.TbAiChannelUnavailableException;
+import org.thingsboard.server.service.ai.transport.TbAiHandshakeTokenProvider;
 import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.ai.transport.TbAiTurnLink;
@@ -532,6 +532,7 @@ class DefaultTbAiServiceTest {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
         given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        given(usageInfoService.getAiCreditsLeft(tenantId)).willReturn(null);
         service.openDictation(user, "en-US", dictationListener).block();
         ArgumentCaptor<DictationListener> relay = ArgumentCaptor.forClass(DictationListener.class);
         then(dictationClient).should().connect(any(), relay.capture());
@@ -551,10 +552,7 @@ class DefaultTbAiServiceTest {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
         given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
-        UsageInfo usage = new UsageInfo();
-        usage.setMaxAiCredits(20_000);
-        usage.setAiCredits(18_700);
-        given(usageInfoService.getUsageInfo(tenantId)).willReturn(usage);
+        given(usageInfoService.getAiCreditsLeft(tenantId)).willReturn(1300L);
 
         // WHEN
         service.openDictation(user, "en-US", dictationListener).block();
@@ -562,7 +560,7 @@ class DefaultTbAiServiceTest {
         // THEN
         ArgumentCaptor<TbAiClient.TokenProvider> handshake = ArgumentCaptor.forClass(TbAiClient.TokenProvider.class);
         then(dictationClient).should().connect(handshake.capture(), any());
-        assertThat(handshake.getValue().getAdditionalInfo()).containsEntry("Ai-Credits-Left", "1300");
+        assertThat(handshake.getValue().getAdditionalInfo()).containsEntry(TbAiHandshakeTokenProvider.CREDITS_LEFT, "1300");
     }
 
     @Test
@@ -570,7 +568,7 @@ class DefaultTbAiServiceTest {
         // GIVEN
         given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
         given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
-        given(usageInfoService.getUsageInfo(tenantId)).willReturn(new UsageInfo());
+        given(usageInfoService.getAiCreditsLeft(tenantId)).willReturn(null);
 
         // WHEN
         service.openDictation(user, "en-US", dictationListener).block();
@@ -578,7 +576,24 @@ class DefaultTbAiServiceTest {
         // THEN
         ArgumentCaptor<TbAiClient.TokenProvider> handshake = ArgumentCaptor.forClass(TbAiClient.TokenProvider.class);
         then(dictationClient).should().connect(handshake.capture(), any());
-        assertThat(handshake.getValue().getAdditionalInfo()).doesNotContainKey("Ai-Credits-Left");
+        assertThat(handshake.getValue().getAdditionalInfo()).doesNotContainKey(TbAiHandshakeTokenProvider.CREDITS_LEFT);
+    }
+
+    @Test
+    void shouldStillOpenTheDictationWithoutALimit_whenTheCreditsLeftCannotBeRead() {
+        // GIVEN
+        given(apiUsageStateService.getApiUsageState(tenantId)).willReturn(enabledApiUsageState());
+        given(dictationClient.connect(any(), any())).willReturn(Mono.just(dictationConnection));
+        given(usageInfoService.getAiCreditsLeft(tenantId)).willThrow(new RuntimeException("timeseries unavailable"));
+
+        // WHEN
+        DictationConnection connection = service.openDictation(user, "en-US", dictationListener).block();
+
+        // THEN
+        assertThat(connection).isSameAs(dictationConnection);
+        ArgumentCaptor<TbAiClient.TokenProvider> handshake = ArgumentCaptor.forClass(TbAiClient.TokenProvider.class);
+        then(dictationClient).should().connect(handshake.capture(), any());
+        assertThat(handshake.getValue().getAdditionalInfo()).doesNotContainKey(TbAiHandshakeTokenProvider.CREDITS_LEFT);
     }
 
     @Test
