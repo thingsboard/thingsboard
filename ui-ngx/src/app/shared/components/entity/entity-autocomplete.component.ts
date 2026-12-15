@@ -318,6 +318,12 @@ export class EntityAutocompleteComponent implements ControlValueAccessor, OnInit
           this.entityRequiredText = 'asset-profile.asset-profile-required';
           this.notFoundEntities = 'asset-profile.no-asset-profiles-text';
           break;
+        case EntityType.EDGE_PROFILE:
+          this.entityText = 'edge.edge-profile';
+          this.noEntitiesMatchingText = 'edge-profile.no-edge-profiles-matching';
+          this.entityRequiredText = 'edge-profile.edge-profile-required';
+          this.notFoundEntities = 'edge-profile.no-edge-profiles-text';
+          break;
         case AliasEntityType.CURRENT_CUSTOMER:
           this.entityText = 'customer.default-customer';
           this.noEntitiesMatchingText = 'customer.no-customers-matching';

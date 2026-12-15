@@ -20,7 +20,7 @@ import { Authority } from '@shared/models/authority.enum';
 import { AgentAppProfile, AgentAppTemplate } from '@shared/models/agent.models';
 import { versionTag } from '@home/pages/agent/util/version-tag';
 import { AgentService } from '@core/http/agent.service';
-import { AgentAppProfileComponent } from '@home/pages/agent/agent-app-profile.component';
+import { AgentAppProfileComponent, AgentAppProfileFormValue } from '@home/pages/agent/agent-app-profile.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from '@core/services/dialog.service';
 import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
@@ -55,13 +55,16 @@ export class AgentAppProfilesTableConfigResolver {
     this.config.deleteEntitiesContent = () => this.translate.instant('agent.delete-app-profiles-text');
 
     this.config.loadEntity = id => this.agentService.getAgentAppProfileById(id.id);
-    this.config.saveEntity = profile => this.agentService.saveAgentAppProfile(profile).pipe(
-      tap(saved => {
-        if (saved?.id?.id) {
-          this.showAssignedAppsPropagationHint();
-        }
-      })
-    );
+    this.config.saveEntity = formValue => {
+      const {edgeProfileId, edgeProfileOnlyChange, ...profile} = formValue as AgentAppProfileFormValue;
+      return this.agentService.saveAgentAppProfile(profile, undefined, edgeProfileId).pipe(
+        tap(saved => {
+          if (saved?.id?.id) {
+            this.showAssignedAppsPropagationHint(edgeProfileOnlyChange);
+          }
+        })
+      );
+    };
     this.config.onEntityAction = action => this.onProfileAction(action);
     this.config.addEntity = () => this.openProfileWizard();
   }
@@ -141,10 +144,12 @@ export class AgentAppProfilesTableConfigResolver {
     );
   }
 
-  private showAssignedAppsPropagationHint() {
+  private showAssignedAppsPropagationHint(edgeProfileOnlyChange = false) {
     this.dialogService.alert(
       this.translate.instant('agent.app-profile-saved-title'),
-      this.translate.instant('agent.app-profile-saved-propagation-text')
+      this.translate.instant(edgeProfileOnlyChange
+        ? 'agent.app-profile-saved-edge-profile-text'
+        : 'agent.app-profile-saved-propagation-text')
     );
   }
 

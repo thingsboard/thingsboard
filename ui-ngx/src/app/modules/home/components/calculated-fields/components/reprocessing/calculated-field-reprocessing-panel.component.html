@@ -85,7 +85,7 @@
         {{ 'action.close' | translate }}
       </button>
     }
-    @if (state() === ReprocessingState.CONFIG || (state() === ReprocessingState.RESULTS && job()?.status === JobStatus.FAILED && hasWritePermission && failedTasks <= 100)) {
+    @if (state() === ReprocessingState.CONFIG || (state() === ReprocessingState.RESULTS && hasWritePermission && isJobReprocessable(job()))) {
       <button mat-raised-button
         color="primary"
         type="button"

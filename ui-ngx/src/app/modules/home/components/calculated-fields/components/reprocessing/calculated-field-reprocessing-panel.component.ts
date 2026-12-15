@@ -18,7 +18,7 @@ import { CancelTaskDialogComponent, CancelTaskDialogData } from '@home/component
 import { TranslateService } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { JobService } from '@core/http/job.service';
-import { Job, JobStatus, processTask, workingTask } from '@shared/models/job.models';
+import { isJobReprocessable, Job, JobStatus, processTask, workingTask } from '@shared/models/job.models';
 import { switchMap, takeUntil, takeWhile } from 'rxjs/operators';
 import { EntityType } from '@shared/models/entity-type.models';
 import { isDefinedAndNotNull, parseHttpErrorMessage } from '@core/utils';
@@ -64,6 +64,7 @@ export class CalculatedFieldReprocessingPanelComponent implements OnInit {
 
   JobStatus = JobStatus;
   ReprocessingState = ReprocessingState;
+  readonly isJobReprocessable = isJobReprocessable;
 
   failedTasks = 0;
   totalTasks = 0;

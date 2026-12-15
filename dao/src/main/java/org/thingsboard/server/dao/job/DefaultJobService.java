@@ -29,6 +29,7 @@ import org.thingsboard.server.dao.entity.EntityService;
 import org.thingsboard.server.dao.eventsourcing.SaveEntityEvent;
 import org.thingsboard.server.dao.service.ConstraintValidator;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -221,9 +222,22 @@ public class DefaultJobService extends AbstractEntityService implements JobServi
         jobDao.removeById(tenantId, jobId.getId());
     }
 
+    @Transactional
     @Override
     public int deleteJobsByEntityId(TenantId tenantId, EntityId entityId) { // TODO: cancel all jobs for this entity
-        return jobDao.removeByEntityId(tenantId, entityId);
+        JobFilter activeJobs = JobFilter.builder()
+                .entities(List.of(entityId.getId()))
+                .statuses(List.of(PENDING, RUNNING))
+                .includeCustomers(true)
+                .build();
+        // at most one job per type is active, so one page holds them all
+        Set<JobType> activeTypes = jobDao.findByTenantIdAndFilter(tenantId, activeJobs, new PageLink(JobType.values().length)).getData().stream()
+                .map(Job::getType)
+                .collect(Collectors.toSet());
+        int deleted = jobDao.removeByEntityId(tenantId, entityId);
+        // a deleted active job never completes, so the jobs queued behind it are started here
+        activeTypes.forEach(type -> checkWaitingJobs(tenantId, type));
+        return deleted;
     }
 
     private Job findForUpdate(TenantId tenantId, JobId jobId) {

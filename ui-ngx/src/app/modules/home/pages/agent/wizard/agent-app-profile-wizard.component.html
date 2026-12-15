@@ -130,6 +130,23 @@
             </div>
           </mat-step>
         }
+        @case ('edge') {
+          <mat-step [label]="stepLabels[step] | translate">
+            <div class="step-content">
+              <p class="hint" translate>agent.app-profile-edge-profile-wizard-hint</p>
+              <form [formGroup]="profileForm">
+                <tb-edge-profile-autocomplete
+                  formControlName="edgeProfileId"
+                  [addNewProfile]="true"
+                  [editProfileEnabled]="true"
+                  subscriptSizing="dynamic"
+                  (edgeProfileChanged)="onEdgeProfileChanged($event)"
+                  hint="agent.app-profile-edge-profile-empty-hint">
+                </tb-edge-profile-autocomplete>
+              </form>
+            </div>
+          </mat-step>
+        }
         @case ('save') {
           <mat-step [label]="stepLabels[step] | translate">
             <div class="step-content">
@@ -157,6 +174,14 @@
                     <div class="summary-row">
                       <span class="label" translate>agent.app-profile-description</span>
                       <span class="value">{{ profileDescription }}</span>
+                    </div>
+                  }
+                  @if (isEdgeAppType) {
+                    <div class="summary-row">
+                      <span class="label" translate>agent.app-profile-edge-profile</span>
+                      <span class="value">
+                        {{ selectedEdgeProfile?.name ?? defaultEdgeProfile?.name ?? ('agent.app-profile-edge-profile-default' | translate) }}
+                      </span>
                     </div>
                   }
                 </div>

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 import { Component, EventEmitter, Input, OnInit, Output, ViewEncapsulation } from '@angular/core';
-import { Job, JobStatus, JobType } from '@app/shared/models/job.models';
+import { isJobReprocessable, Job, JobStatus, JobType } from '@app/shared/models/job.models';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
@@ -36,6 +36,7 @@ export class TaskInfoPanelComponent implements OnInit {
   cancelTask = new EventEmitter<void>();
 
   JobStatus = JobStatus;
+  readonly isJobReprocessable = isJobReprocessable;
   JobType = JobType;
 
   hasWritePermission = false;

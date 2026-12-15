@@ -106,6 +106,7 @@ import { PlatformType } from '@shared/models/oauth2.models';
 import { DomainService } from '@core/http/domain.service';
 import { AiModelService } from '@core/http/ai-model.service';
 import { AgentService } from '@core/http/agent.service';
+import { EdgeProfileService } from '@core/http/edge-profile.service';
 import { Agent } from '@shared/models/agent.models';
 import { ReportTemplateService } from '@core/http/report-template.service';
 import { ReportTemplate, ReportTemplateQuery, ReportTemplateType } from '@shared/models/report.models';
@@ -155,6 +156,7 @@ export class EntityService {
     private domainService: DomainService,
     private aiModelService: AiModelService,
     private agentService: AgentService,
+    private edgeProfileService: EdgeProfileService,
   ) { }
 
   private getEntityObservable(entityType: EntityType, entityId: string,
@@ -253,6 +255,9 @@ export class EntityService {
         break;
       case EntityType.ASSET_PROFILE:
         observable = this.assetProfileService.getAssetProfile(entityId, config);
+        break;
+      case EntityType.EDGE_PROFILE:
+        observable = this.edgeProfileService.getEdgeProfileInfo(entityId, config);
         break;
       case EntityType.AGENT_APP_PROFILE:
         observable = this.agentService.getAgentAppProfileById(entityId, config);
@@ -484,6 +489,10 @@ export class EntityService {
       case EntityType.ASSET_PROFILE:
         observable = this.assetProfileService.getAssetProfilesByIds(entityIds, config);
         break;
+      case EntityType.EDGE_PROFILE:
+        observable = entityIds.length ?
+          forkJoin(entityIds.map(id => this.edgeProfileService.getEdgeProfileInfo(id, config))) : of([]);
+        break;
       case EntityType.AGENT_APP_PROFILE:
         observable = this.agentService.getAgentAppProfilesByIds(entityIds, config);
         break;
@@ -681,6 +690,10 @@ export class EntityService {
       case EntityType.ASSET_PROFILE:
         pageLink.sortOrder.property = 'name';
         entitiesObservable = this.assetProfileService.getAssetProfileInfos(pageLink, config);
+        break;
+      case EntityType.EDGE_PROFILE:
+        pageLink.sortOrder.property = 'name';
+        entitiesObservable = this.edgeProfileService.getEdgeProfileInfos(pageLink, config);
         break;
       case EntityType.AGENT_APP_PROFILE:
         pageLink.sortOrder.property = 'name';

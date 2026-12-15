@@ -15,6 +15,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.thingsboard.rule.engine.api.JobManager;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.id.CustomerId;
+import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.JobId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.job.DummyJobConfiguration;
@@ -424,6 +425,24 @@ public class JobManagerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testDeletingTheEntityOfARunningJobStartsTheJobQueuedBehindIt() throws Exception {
+        Device otherEntity = createDevice("Other", "Other");
+        submitJob(DummyJobConfiguration.builder()
+                .successfulTasksCount(2)
+                .taskProcessingTimeMs(2000)
+                .build(), "running-job");
+        Job queued = submitJob(null, otherEntity.getId(), DummyJobConfiguration.builder()
+                .successfulTasksCount(1)
+                .build(), "queued-job", null);
+        assertThat(queued.getStatus()).isEqualTo(JobStatus.QUEUED);
+
+        doDelete("/api/device/" + jobEntity.getId()).andExpect(status().isOk());
+
+        await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() ->
+                assertThat(jobDao.findById(tenantId, queued.getUuidId()).getStatus()).isEqualTo(JobStatus.COMPLETED));
+    }
+
+    @Test
     public void testCancelQueuedJob() throws Exception {
         int tasksCount = 3;
         int jobsCount = 3;
@@ -755,14 +774,18 @@ public class JobManagerTest extends AbstractControllerTest {
         return submitJob(null, configuration, key, callback);
     }
 
-    @SneakyThrows
     private Job submitJob(CustomerId customerId, DummyJobConfiguration configuration, String key, TbCallback callback) {
+        return submitJob(customerId, jobEntity.getId(), configuration, key, callback);
+    }
+
+    @SneakyThrows
+    private Job submitJob(CustomerId customerId, EntityId entityId, DummyJobConfiguration configuration, String key, TbCallback callback) {
         return jobManager.submitJob(Job.builder()
                 .tenantId(tenantId)
                 .customerId(customerId)
                 .type(JobType.DUMMY)
                 .key(key)
-                .entityId(jobEntity.getId())
+                .entityId(entityId)
                 .configuration(configuration)
                 .build(), callback).get();
     }

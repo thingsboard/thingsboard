@@ -1,0 +1,139 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+:host {
+  display: block;
+  padding: 16px;
+}
+
+.tb-banner {
+  &.info {
+    background: color-mix(in srgb, var(--tb-primary-500) 8%, transparent);
+  }
+
+  &.locked {
+    background: rgba(0, 0, 0, 0.04);
+    color: rgba(0, 0, 0, 0.64);
+  }
+}
+
+.tb-group-label {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.tb-search-icon {
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.tb-source-toggle {
+  display: inline-block;
+
+  ::ng-deep tb-toggle-header {
+    width: fit-content;
+  }
+
+  ::ng-deep .mat-button-toggle-group {
+    width: auto !important;
+  }
+}
+
+.tb-count {
+  color: var(--tb-primary-500);
+  font-weight: 500;
+}
+
+.tb-none {
+  color: rgba(0, 0, 0, 0.38);
+}
+
+.tb-chip {
+  display: inline-block;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+
+  &.profile {
+    background: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
+    color: var(--tb-primary-500);
+  }
+
+  &.local {
+    background: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.76);
+  }
+}
+
+a.tb-chip {
+  cursor: pointer;
+}
+
+table.tb-rows {
+  width: 100%;
+  // fixed, so the columns sit at the same offsets in every section whatever each table holds
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.54);
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .tb-col-source {
+    width: 20%;
+  }
+
+  .tb-col-owner,
+  .tb-col-root {
+    width: 30%;
+  }
+
+  .tb-actions {
+    width: 96px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .tb-row-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.38);
+  }
+
+  .tb-root-on {
+    color: var(--tb-primary-500);
+  }
+
+  .tb-empty {
+    text-align: center;
+    color: rgba(0, 0, 0, 0.38);
+  }
+}
+
+.tb-range {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.54);
+}
