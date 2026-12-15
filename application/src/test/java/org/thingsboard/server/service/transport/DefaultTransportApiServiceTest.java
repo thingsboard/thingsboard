@@ -17,19 +17,25 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.thingsboard.server.cache.ota.OtaPackageDataCache;
 import org.thingsboard.server.cluster.TbClusterService;
+import org.thingsboard.server.common.data.ApiUsageState;
+import org.thingsboard.server.common.data.ApiUsageStateValue;
 import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.DeviceProfileProvisionType;
+import org.thingsboard.server.common.data.EntityType;
+import org.thingsboard.server.common.data.TenantProfile;
 import org.thingsboard.server.common.data.device.data.DefaultDeviceConfiguration;
 import org.thingsboard.server.common.data.device.data.DefaultDeviceTransportConfiguration;
 import org.thingsboard.server.common.data.device.data.DeviceData;
 import org.thingsboard.server.common.data.device.profile.DeviceProfileData;
 import org.thingsboard.server.common.data.device.profile.X509CertificateChainProvisionConfiguration;
+import org.thingsboard.server.common.data.id.ApiUsageStateId;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.TenantProfileId;
 import org.thingsboard.server.common.data.relation.EntityRelation;
 import org.thingsboard.server.common.data.relation.RelationTypeGroup;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
@@ -280,6 +286,55 @@ public class DefaultTransportApiServiceTest {
 
         assertThat(response.hasDeviceInfo()).isTrue();
         verify(relationService).saveRelation(TENANT_ID, new EntityRelation(gateway.getId(), created.getId(), "Created"));
+    }
+
+    @Test
+    public void entityProfileRequestForDeletedTenantRepliesWithoutTenantProfile() throws Exception {
+        TenantId deletedTenantId = TenantId.fromUUID(UUID.randomUUID());
+        when(tenantProfileCache.get(deletedTenantId)).thenReturn(null);
+        when(apiUsageStateService.getApiUsageState(deletedTenantId)).thenReturn(null);
+
+        TransportProtos.GetEntityProfileResponseMsg response = requestTenantProfile(deletedTenantId);
+
+        assertThat(response.hasTenantProfile()).isFalse();
+        assertThat(response.hasApiState()).isFalse();
+    }
+
+    @Test
+    public void entityProfileRequestForExistingTenantRepliesWithTenantProfile() throws Exception {
+        TenantProfile tenantProfile = new TenantProfile(new TenantProfileId(UUID.randomUUID()));
+        tenantProfile.setName("Default");
+        when(tenantProfileCache.get(TENANT_ID)).thenReturn(tenantProfile);
+        ApiUsageState apiUsageState = new ApiUsageState(new ApiUsageStateId(UUID.randomUUID()));
+        apiUsageState.setTenantId(TENANT_ID);
+        apiUsageState.setEntityId(TENANT_ID);
+        apiUsageState.setTransportState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setDbStorageState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setReExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setJsExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setTbelExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setEmailExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setSmsExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setAlarmExecState(ApiUsageStateValue.ENABLED);
+        apiUsageState.setVersion(1L);
+        when(apiUsageStateService.getApiUsageState(TENANT_ID)).thenReturn(apiUsageState);
+
+        TransportProtos.GetEntityProfileResponseMsg response = requestTenantProfile(TENANT_ID);
+
+        assertThat(response.hasTenantProfile()).isTrue();
+        assertThat(response.getTenantProfile().getName()).isEqualTo("Default");
+        assertThat(response.hasApiState()).isTrue();
+    }
+
+    private TransportProtos.GetEntityProfileResponseMsg requestTenantProfile(TenantId tenantId) throws Exception {
+        TransportProtos.TransportApiRequestMsg request = TransportProtos.TransportApiRequestMsg.newBuilder()
+                .setEntityProfileRequestMsg(TransportProtos.GetEntityProfileRequestMsg.newBuilder()
+                        .setEntityType(EntityType.TENANT.name())
+                        .setEntityIdMSB(tenantId.getId().getMostSignificantBits())
+                        .setEntityIdLSB(tenantId.getId().getLeastSignificantBits()))
+                .build();
+        return service.handle(new TbProtoQueueMsg<>(UUID.randomUUID(), request)).get(10, TimeUnit.SECONDS)
+                .getValue().getEntityProfileResponseMsg();
     }
 
     private void assertAccessDenied(TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response) {

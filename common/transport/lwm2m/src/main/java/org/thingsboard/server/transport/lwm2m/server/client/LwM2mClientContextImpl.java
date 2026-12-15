@@ -4,6 +4,7 @@ package org.thingsboard.server.transport.lwm2m.server.client;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.eclipse.leshan.core.SecurityMode;
 import org.eclipse.leshan.core.node.LwM2mPath;
 import org.eclipse.leshan.server.registration.Registration;
@@ -14,6 +15,7 @@ import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.device.data.PowerMode;
 import org.thingsboard.server.common.data.device.profile.Lwm2mDeviceProfileTransportConfiguration;
 import org.thingsboard.server.common.data.device.profile.lwm2m.OtherConfiguration;
+import org.thingsboard.server.common.data.exception.TenantNotFoundException;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
 import org.thingsboard.server.common.transport.TransportDeviceProfileCache;
 import org.thingsboard.server.common.transport.TransportServiceCallback;
@@ -77,14 +79,37 @@ public class LwM2mClientContextImpl implements LwM2mClientContext {
         Set<LwM2mClient> fetchedClients = clientStore.getAll();
         log.debug("Fetched clients from store: {}", fetchedClients);
         fetchedClients.forEach(client -> {
-            lwM2mClientsByEndpoint.put(client.getEndpoint(), client);
+            client.lock();
             try {
-                client.lock();
                 updateFetchedClient(nodeId, client);
+                lwM2mClientsByEndpoint.put(client.getEndpoint(), client);
+            } catch (Exception e) {
+                onFetchedClientRestoreFailure(client, e);
             } finally {
                 client.unlock();
             }
         });
+    }
+
+    /*
+     * One stored client that can't be restored must not stop the transport from starting.
+     * A client of a deleted tenant is removed from the store. Any other client stays in the store,
+     * and getClientByEndpoint fetches it again on the next request from the device.
+     */
+    private void onFetchedClientRestoreFailure(LwM2mClient client, Exception e) {
+        if (client.getRegistration() != null) {
+            lwM2mClientsByRegistrationId.remove(client.getRegistration().getId());
+        }
+        if (client.getSession() != null) {
+            context.getTransportService().deregisterSession(client.getSession());
+        }
+        TenantNotFoundException tenantNotFound = ExceptionUtils.throwableOfType(e, TenantNotFoundException.class);
+        if (tenantNotFound != null) {
+            log.warn("[{}] Removing the stored client: its tenant [{}] doesn't exist", client.getEndpoint(), tenantNotFound.getTenantId());
+            clientStore.remove(client.getEndpoint());
+        } else {
+            log.warn("[{}] Failed to restore the stored client, it will be restored on the next request from the device", client.getEndpoint(), e);
+        }
     }
 
     @Override
