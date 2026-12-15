@@ -119,7 +119,7 @@
       "path": "application/src/test/java/org/thingsboard/server/service/install/update/DefaultDataUpdateServiceTest.java",
       "header": "busl",
       "reason": "CE deleted its DefaultDataUpdateServiceTest (version 3.3.0 device profile conversion tests) in ba440ba7c1f. PE recreated a test at the same path in cdae38adc6b with entirely new content covering the CE-to-PE upgrade chain; nothing of the CE file (last CE version 40527f3da02^1, blob abfab844917) remains beyond the class name.",
-      "contentHash": "sha256:b778c3880f1880a8d069ba8e31e65159a22e37e2dd8ea98a6ea0120e6a1f7f34"
+      "contentHash": "sha256:1df554ce608cf1c5de269a150415063875cd1df196cc9506095a5a1e0f2a2c5a"
     },
     {
       "path": "application/src/test/java/org/thingsboard/server/service/integration/rpc/IntegrationRpcSslTest.java",
@@ -414,12 +414,6 @@
       "header": "busl",
       "reason": "PE-specific data/configuration type CustomMenuConfig.java. Reviewed fields, type discriminators and serialization hooks describe PE entities or PE behavior; matching CE types supply only the common DTO/interface pattern. Resolved as PE-authored consistently with the maintainer decision for PE entity wrappers. Reviewed candidate common/data/src/main/java/org/thingsboard/server/common/data/mobile/layout/MobileLayoutConfig.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 8cf0bfb6182c8d094f765109db4e901222cb6448).",
       "contentHash": "sha256:8dd8c85820f87b3a6c97440bf3df112e4f5f74f109ced154d2a129ac89f54147"
-    },
-    {
-      "path": "common/data/src/main/java/org/thingsboard/server/common/data/menu/MenuItem.java",
-      "header": "busl",
-      "reason": "PE custom menu model interface introduced in 2eb81a2baa9 alongside CustomMenuConfig. The candidate CE DeviceConfiguration.java matches only on Jackson polymorphism annotations, not on the menu model. Reviewed candidate at 317a75614137ab5ddd1aecef1abd4c2fcdcb8710 (blob 6fe689d17c0).",
-      "contentHash": "sha256:da19b1162913a636119fcc953d6366b990d24a6fda8df540497653bb317407b0"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/AiCreditsLimitIncreaseRequestNotificationInfo.java",

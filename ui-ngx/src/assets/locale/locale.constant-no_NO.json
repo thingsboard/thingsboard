@@ -706,6 +706,8 @@
       "done": "Ferdig",
       "skip": "Hopp over",
       "you-said": "Du sa",
+      "you-skipped": "Du hoppet over",
+      "the-defaults": "standardverdiene",
       "none": "Ingen",
       "no-answer": "Ingen svar",
       "your-answer": "Svaret ditt",
@@ -728,8 +730,14 @@
     "ai-assistant": "AI-assistent",
     "configure-with-ai": "Konfigurer med AI",
     "follow-up-prompt-placeholder": "Legg til noe, eller spør hva som skjedde…",
-    "split-view": "Delt visning",
     "loading-chat": "Åpner chatten…",
+    "history-failed": "Denne chatten ble ikke lastet inn.",
+    "not-sent": {
+      "message": "Meldingen din ble ikke sendt.",
+      "answer": "Svaret ditt ble ikke sendt.",
+      "again": "Kjøringen startet ikke på nytt.",
+      "stop": "Kjøringen stoppet ikke. Trykk Stopp igjen."
+    },
     "ai-assistant-cue": "AI-assistent · {{ cue }}",
     "keys": {
       "title": "Hurtigtaster",
@@ -741,20 +749,17 @@
       "find": "Søk i en åpen fil",
       "close-panel": "Lukk panelet ved siden av chatten"
     },
-    "back-to-panel": "Tilbake til panelet",
     "new-chat": "Ny chat",
     "today": "I dag",
     "yesterday": "I går",
     "last-7-days": "Siste 7 dager",
     "older": "Eldre",
-    "delete-chat-title": "Er du sikker på at du vil slette '{{name}}'?",
-    "delete-chat-text": "Alle chatmeldinger vil gå tapt",
-    "delete-chat-confirm": "Ja, slett",
+    "delete-chat-title": "Slette «{{name}}»?",
+    "delete-chat-text": "Bare samtaleloggen slettes. Enheter, dashbord og regler som chatten opprettet, blir værende i leietakeren.",
     "approve": "Godkjenn",
     "deny": "Avslå",
     "approved": "Ferdig",
     "error": "Mislyktes",
-    "thinking": "Tenker...",
     "stopped-after": "Du stoppet dette svaret. Trinnene ovenfor er utført; ingenting etter dem ble kjørt.",
     "stopped-before": "Du stoppet dette svaret før noe trinn. Ingenting ble gjort.",
     "notice": {
@@ -763,10 +768,22 @@
       "connected-again": "Tilkoblet igjen. Kjøringen fortsetter der den stoppet.",
       "reconnect-failed": "Kunne ikke koble til på nytt. Send meldingen på nytt for å prøve igjen.",
       "rate-limited": "For mange forespørsler akkurat nå. Send meldingen på nytt om et minutt.",
-      "credits-used-up": "AI-kredittene er brukt opp. Sendingen fortsetter når grensen tilbakestilles."
+      "credits-used-up": "AI-kredittene er brukt opp. Sendingen fortsetter når grensen tilbakestilles.",
+      "send-unavailable": "AI-tjenesten er utilgjengelig. Send meldingen på nytt.",
+      "send-timed-out": "AI-tjenesten svarte ikke i tide. Send meldingen på nytt.",
+      "answer-connection": "Forbindelsen til AI-tjenesten er brutt. Svar på kortet på nytt.",
+      "answer-unavailable": "AI-tjenesten er utilgjengelig. Svar på kortet på nytt.",
+      "answer-timed-out": "AI-tjenesten svarte ikke i tide. Svar på kortet på nytt.",
+      "again-connection": "Forbindelsen til AI-tjenesten er brutt. Prøv igjen om et øyeblikk.",
+      "again-unavailable": "AI-tjenesten er utilgjengelig. Prøv igjen om et øyeblikk.",
+      "again-timed-out": "AI-tjenesten svarte ikke i tide. Prøv igjen om et øyeblikk.",
+      "stop-failed": "Kjøringen stoppet ikke. Trykk Stopp igjen.",
+      "card-answered": "Dette kortet er allerede besvart."
     },
     "ask-the-assistant": "Spør AI-assistenten",
     "send": "Send",
+    "message-length": "En melding kan være opptil {{max}} tegn lang.",
+    "message-too-long": "Denne meldingen er lengre enn {{max}} tegn. Forkort den for å sende den.",
     "new-line": "Ny linje",
     "focus-composer": "Fokuser skrivefeltet",
     "shortcuts": "Snarveier",
@@ -777,7 +794,7 @@
     "attachment-failed": "Opplasting mislyktes",
     "attachment-load-failed": "Filen kunne ikke lastes",
     "attachment-uploading": "Laster opp · {{progress}} %",
-    "attachment-unsupported": "Støttes ikke: må være en PDF, et regneark, et bilde eller tekst",
+    "attachment-unsupported": "Støttes ikke: må være en PDF, en Office-fil, et bilde eller tekst",
     "attachment-larger-than": "Større enn {{size}}",
     "attachment-svg-failed": "Denne SVG-en kan ikke konverteres til et bilde",
     "attachment-over-limit": "Mer enn {{count}} filer",
@@ -1158,6 +1175,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} på {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, =1 {1 widget} other {# widgeter} }",
+      "state-row-layout": "{{name}} · { count, plural, =1 {1 widget} other {# widgeter} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} på {{col}}, {{row}}",
       "set-html-page": "Fikk tilstanden '{{state}}' for {{entity}} skrevet som en HTML-side",
       "read-html-page": "Leste HTML-siden til tilstanden '{{state}}' for {{entity}}",
@@ -1327,306 +1346,382 @@
     "action": {
       "search-devices": {
         "run": "Søker etter enheter",
+        "mid": "søker etter enheter",
         "done": "Søkte etter enheter"
       },
       "search-assets": {
         "run": "Søker etter eiendeler",
+        "mid": "søker etter eiendeler",
         "done": "Søkte etter eiendeler"
       },
       "search-dashboards": {
         "run": "Søker etter dashbord",
+        "mid": "søker etter dashbord",
         "done": "Søkte etter dashbord"
       },
       "search-customers": {
         "run": "Søker etter kunder",
+        "mid": "søker etter kunder",
         "done": "Søkte etter kunder"
       },
       "search-users": {
         "run": "Søker etter brukere",
+        "mid": "søker etter brukere",
         "done": "Søkte etter brukere"
       },
       "search-entity-views": {
         "run": "Søker etter entitetsvisninger",
+        "mid": "søker etter entitetsvisninger",
         "done": "Søkte etter entitetsvisninger"
       },
       "search-edges": {
         "run": "Søker etter Edge-instanser",
+        "mid": "søker etter Edge-instanser",
         "done": "Søkte etter Edge-instanser"
       },
       "search-tenants": {
         "run": "Søker etter leietakere",
+        "mid": "søker etter leietakere",
         "done": "Søkte etter leietakere"
       },
       "search-device-profiles": {
         "run": "Søker etter enhetsprofiler",
+        "mid": "søker etter enhetsprofiler",
         "done": "Søkte etter enhetsprofiler"
       },
       "search-asset-profiles": {
         "run": "Søker etter eiendelsprofiler",
+        "mid": "søker etter eiendelsprofiler",
         "done": "Søkte etter eiendelsprofiler"
       },
       "search-groups": {
         "run": "Søker etter grupper",
+        "mid": "søker etter grupper",
         "done": "Søkte etter grupper"
       },
       "search-gateways": {
         "run": "Søker etter Gateways",
+        "mid": "søker etter Gateways",
         "done": "Søkte etter Gateways"
       },
       "search-alarms": {
         "run": "Søker i alarmer",
+        "mid": "søker i alarmer",
         "done": "Søkte i alarmer"
       },
       "search-alarm-rules": {
         "run": "Søker etter alarmregler",
+        "mid": "søker etter alarmregler",
         "done": "Søkte etter alarmregler"
       },
       "search-calculated-fields": {
         "run": "Søker etter beregnede felt",
+        "mid": "søker etter beregnede felt",
         "done": "Søkte etter beregnede felt"
       },
       "search-notification-targets": {
         "run": "Søker etter varslingsmottakere",
+        "mid": "søker etter varslingsmottakere",
         "done": "Søkte etter varslingsmottakere"
       },
       "search-notification-templates": {
         "run": "Søker etter varslingsmaler",
+        "mid": "søker etter varslingsmaler",
         "done": "Søkte etter varslingsmaler"
       },
       "search-notification-rules": {
         "run": "Søker etter varslingsregler",
+        "mid": "søker etter varslingsregler",
         "done": "Søkte etter varslingsregler"
       },
       "search-images": {
         "run": "Søker etter bilder",
+        "mid": "søker etter bilder",
         "done": "Søkte etter bilder"
       },
       "discover-attribute-keys": {
         "run": "Finner attributtnøklene",
+        "mid": "finner attributtnøklene",
         "done": "Fant attributtnøklene"
       },
       "read-connect-commands": {
         "run": "Forbereder enhetens tilkoblingskommandoer",
+        "mid": "forbereder enhetens tilkoblingskommandoer",
         "done": "Forberedte enhetens tilkoblingskommandoer"
       },
       "read-billing": {
         "run": "Leser planen og faktureringen",
+        "mid": "leser planen og faktureringen",
         "done": "Leste planen og faktureringen"
       },
       "search-tenant": {
         "run": "Søker i leietakeren",
+        "mid": "søker i leietakeren",
         "done": "Søkte i leietakeren"
       },
       "read-entity": {
         "run": "Leser oppføringen",
+        "mid": "leser oppføringen",
         "done": "Leste oppføringen"
       },
       "read-latest-values": {
         "run": "Leser de nyeste verdiene",
+        "mid": "leser de nyeste verdiene",
         "done": "Leste de nyeste verdiene"
       },
       "read-history": {
         "run": "Leser historikken",
+        "mid": "leser historikken",
         "done": "Leste historikken"
       },
       "read-telemetry-keys": {
         "run": "Leser telemetrinøklene",
+        "mid": "leser telemetrinøklene",
         "done": "Leste telemetrinøklene"
       },
       "read-attributes": {
         "run": "Leser attributter",
+        "mid": "leser attributter",
         "done": "Leste attributter"
       },
       "save-attributes": {
         "run": "Oppdaterer attributtene",
+        "mid": "oppdaterer attributtene",
         "done": "Oppdaterte attributtene"
       },
       "delete-attributes": {
         "run": "Sletter attributtene",
+        "mid": "sletter attributtene",
         "done": "Slettet attributtene"
       },
       "read-relations": {
         "run": "Følger relasjoner",
+        "mid": "følger relasjoner",
         "done": "Fulgte relasjoner"
       },
       "read-credentials": {
         "run": "Leser enhetens legitimasjon",
+        "mid": "leser enhetens legitimasjon",
         "done": "Leste enhetens legitimasjon"
       },
       "recalculate-history": {
         "run": "Beregner historikk på nytt",
+        "mid": "beregner historikk på nytt",
         "done": "Beregnet historikk på nytt"
       },
       "create-dashboard": {
         "run": "Oppretter dashbordet",
+        "mid": "oppretter dashbordet",
         "done": "Opprettet dashbordet"
       },
       "generate-device-dashboard": {
         "run": "Utformer dashbordet",
+        "mid": "utformer dashbordet",
         "done": "Opprettet dashbordet"
       },
       "update-dashboard": {
         "run": "Oppdaterer dashbordet",
+        "mid": "oppdaterer dashbordet",
         "done": "Oppdaterte dashbordet"
       },
       "add-dashboard-state": {
         "run": "Legger til en dashbordtilstand",
+        "mid": "legger til en dashbordtilstand",
         "done": "La til en dashbordtilstand"
       },
       "update-dashboard-state": {
         "run": "Oppdaterer dashbordtilstanden",
+        "mid": "oppdaterer dashbordtilstanden",
         "done": "Oppdaterte dashbordtilstanden"
       },
       "add-entity-alias": {
         "run": "Legger til et entitetsalias",
+        "mid": "legger til et entitetsalias",
         "done": "La til et entitetsalias"
       },
       "update-entity-alias": {
         "run": "Oppdaterer entitetsaliaset",
+        "mid": "oppdaterer entitetsaliaset",
         "done": "Oppdaterte entitetsaliaset"
       },
       "read-entity-alias": {
         "run": "Leser entitetsaliaset",
+        "mid": "leser entitetsaliaset",
         "done": "Leste entitetsaliaset"
       },
       "add-dashboard-filter": {
         "run": "Legger til et dashbordfilter",
+        "mid": "legger til et dashbordfilter",
         "done": "La til et dashbordfilter"
       },
       "update-dashboard-filter": {
         "run": "Oppdaterer dashbordfilteret",
+        "mid": "oppdaterer dashbordfilteret",
         "done": "Oppdaterte dashbordfilteret"
       },
       "read-dashboard-filter": {
         "run": "Leser dashbordfilteret",
+        "mid": "leser dashbordfilteret",
         "done": "Leste dashbordfilteret"
       },
       "read-dashboard": {
         "run": "Leser dashbordet",
+        "mid": "leser dashbordet",
         "done": "Leste dashbordet"
       },
       "create-device": {
         "run": "Oppretter enheten",
+        "mid": "oppretter enheten",
         "done": "Opprettet enheten"
       },
       "update-device": {
         "run": "Oppdaterer enheten",
+        "mid": "oppdaterer enheten",
         "done": "Oppdaterte enheten"
       },
       "create-calculated-field": {
         "run": "Oppretter det beregnede feltet",
+        "mid": "oppretter det beregnede feltet",
         "done": "Opprettet det beregnede feltet"
       },
       "update-calculated-field": {
         "run": "Oppdaterer det beregnede feltet",
+        "mid": "oppdaterer det beregnede feltet",
         "done": "Oppdaterte det beregnede feltet"
       },
       "create-alarm-rule": {
         "run": "Oppretter alarmregelen",
+        "mid": "oppretter alarmregelen",
         "done": "Opprettet alarmregelen"
       },
       "update-alarm-rule": {
         "run": "Oppdaterer alarmregelen",
+        "mid": "oppdaterer alarmregelen",
         "done": "Oppdaterte alarmregelen"
       },
       "create-notification-target": {
         "run": "Oppretter varslingsmottakerne",
+        "mid": "oppretter varslingsmottakerne",
         "done": "Opprettet varslingsmottakerne"
       },
       "update-notification-target": {
         "run": "Oppdaterer varslingsmottakerne",
+        "mid": "oppdaterer varslingsmottakerne",
         "done": "Oppdaterte varslingsmottakerne"
       },
       "create-notification-template": {
         "run": "Oppretter varslingsmalen",
+        "mid": "oppretter varslingsmalen",
         "done": "Opprettet varslingsmalen"
       },
       "update-notification-template": {
         "run": "Oppdaterer varslingsmalen",
+        "mid": "oppdaterer varslingsmalen",
         "done": "Oppdaterte varslingsmalen"
       },
       "create-notification-rule": {
         "run": "Oppretter varslingsregelen",
+        "mid": "oppretter varslingsregelen",
         "done": "Opprettet varslingsregelen"
       },
       "update-notification-rule": {
         "run": "Oppdaterer varslingsregelen",
+        "mid": "oppdaterer varslingsregelen",
         "done": "Oppdaterte varslingsregelen"
       },
       "add-widget": {
         "run": "Legger til en widget",
+        "mid": "legger til en widget",
         "done": "La til en widget"
       },
       "add-widgets": {
         "run": "Legger til widgeter",
+        "mid": "legger til widgeter",
         "done": "La til widgeter"
       },
       "add-scada-connectors": {
         "run": "Tegner rør",
+        "mid": "tegner rør",
         "done": "Tegnet rør"
       },
       "update-widget": {
         "run": "Oppdaterer widgeten",
+        "mid": "oppdaterer widgeten",
         "done": "Oppdaterte widgeten"
       },
       "place-widgets": {
         "run": "Plasserer widgetene",
+        "mid": "plasserer widgetene",
         "done": "Plasserte widgetene"
       },
       "read-widget": {
         "run": "Leser widgeten",
+        "mid": "leser widgeten",
         "done": "Leste widgeten"
       },
       "lay-out-dashboard": {
         "run": "Ordner oppsettet for dashbordet",
+        "mid": "ordner oppsettet for dashbordet",
         "done": "Ordnet oppsettet for dashbordet"
       },
       "read-dashboard-page": {
         "run": "Leser dashbordsiden",
+        "mid": "leser dashbordsiden",
         "done": "Leste dashbordsiden"
       },
       "search-iot-hub": {
         "run": "Søker i IoT Hub",
+        "mid": "søker i IoT Hub",
         "done": "Søkte i IoT Hub"
       },
       "read-iot-hub-item": {
         "run": "Leser IoT Hub-elementet",
+        "mid": "leser IoT Hub-elementet",
         "done": "Leste IoT Hub-elementet"
       },
       "read-iot-hub-device": {
         "run": "Leser enhetens IoT Hub-pakke",
+        "mid": "leser enhetens IoT Hub-pakke",
         "done": "Leste enhetens IoT Hub-pakke"
       },
       "list-installed-iot-hub-items": {
         "run": "Sjekker hva som er installert fra IoT Hub",
+        "mid": "sjekker hva som er installert fra IoT Hub",
         "done": "Sjekket hva som er installert fra IoT Hub"
       },
       "install-iot-hub-item": {
         "run": "Installerer fra IoT Hub",
+        "mid": "installerer fra IoT Hub",
         "done": "Installerte fra IoT Hub"
       },
       "install-iot-hub-device": {
         "run": "Installerer enheten fra IoT Hub",
+        "mid": "installerer enheten fra IoT Hub",
         "done": "Installerte enheten fra IoT Hub"
       },
       "read-connection-settings": {
         "run": "Slår opp tilkoblingsinnstillingene",
+        "mid": "slår opp tilkoblingsinnstillingene",
         "done": "Slo opp tilkoblingsinnstillingene"
       },
       "read-api-usage": {
         "run": "Sjekker API-bruken",
+        "mid": "sjekker API-bruken",
         "done": "Sjekket API-bruken"
       },
       "read-audit-logs": {
         "run": "Leser revisjonsloggen",
+        "mid": "leser revisjonsloggen",
         "done": "Leste revisjonsloggen"
       },
       "read-tasks": {
         "run": "Sjekker oppgavebehandleren",
+        "mid": "sjekker oppgavebehandleren",
         "done": "Sjekket oppgavebehandleren"
       },
       "save-image": {
         "run": "Legger til bildet",
+        "mid": "legger til bildet",
         "done": "La til bildet"
       },
       "update-alarms": {
@@ -1657,706 +1752,882 @@
       },
       "delete-alarm": {
         "run": "Sletter alarmen",
+        "mid": "sletter alarmen",
         "done": "Slettet alarmen"
       },
       "create-asset": {
         "run": "Oppretter eiendelen",
+        "mid": "oppretter eiendelen",
         "done": "Opprettet eiendelen"
       },
       "update-asset": {
         "run": "Oppdaterer eiendelen",
+        "mid": "oppdaterer eiendelen",
         "done": "Oppdaterte eiendelen"
       },
       "delete-asset": {
         "run": "Sletter eiendelen",
+        "mid": "sletter eiendelen",
         "done": "Slettet eiendelen"
       },
       "save-relations": {
         "run": "Endrer relasjonene",
+        "mid": "endrer relasjonene",
         "done": "Endret relasjonene"
       },
       "read-versions": {
         "run": "Leser versjonene",
+        "mid": "leser versjonene",
         "done": "Leste versjonene"
       },
       "read-gateway-status": {
         "run": "Sjekker gatewayen",
+        "mid": "sjekker gatewayen",
         "done": "Sjekket gatewayen"
       },
       "read-ota": {
         "run": "Sjekker OTA-oppdateringene",
+        "mid": "sjekker OTA-oppdateringene",
         "done": "Sjekket OTA-oppdateringene"
       },
       "read-edges": {
         "run": "Sjekker Edge-instansene",
+        "mid": "sjekker Edge-instansene",
         "done": "Sjekket Edge-instansene"
       },
       "read-edge-events": {
         "run": "Leser Downlink-meldingene til Edge-instansen",
+        "mid": "leser Downlink-meldingene til Edge-instansen",
         "done": "Leste Downlink-meldingene til Edge-instansen"
       },
       "read-edge-instructions": {
         "run": "Henter Edge-instruksjonene",
+        "mid": "henter Edge-instruksjonene",
         "done": "Hentet Edge-instruksjonene"
       },
       "save-edge": {
         "run": "Lagrer Edge-instansen",
+        "mid": "lagrer Edge-instansen",
         "done": "Lagret Edge-instansen"
       },
       "assign-to-edge": {
         "run": "Endrer hva Edge-instansen mottar",
+        "mid": "endrer hva Edge-instansen mottar",
         "done": "Endret hva Edge-instansen mottar"
       },
       "sync-edge": {
         "run": "Synkroniserer Edge-instansen",
+        "mid": "synkroniserer Edge-instansen",
         "done": "Startet Edge-synkroniseringen"
       },
       "delete-edge": {
         "run": "Sletter Edge-instansen",
+        "mid": "sletter Edge-instansen",
         "done": "Slettet Edge-instansen"
       },
       "read-rule-chain-templates": {
         "run": "Leser Edge-regelkjedene",
+        "mid": "leser Edge-regelkjedene",
         "done": "Leste Edge-regelkjedene"
       },
       "set-rule-chain-template": {
         "run": "Oppdaterer Edge-regelkjeden",
+        "mid": "oppdaterer Edge-regelkjeden",
         "done": "Oppdaterte Edge-regelkjeden"
       },
       "read-agents": {
         "run": "Sjekker Agents",
+        "mid": "sjekker Agents",
         "done": "Sjekket Agents"
       },
       "read-agent-instructions": {
         "run": "Henter Agent-kommandoen",
+        "mid": "henter Agent-kommandoen",
         "done": "Hentet Agent-kommandoen"
       },
       "save-agent": {
         "run": "Lagrer Agenten",
+        "mid": "lagrer Agenten",
         "done": "Lagret Agenten"
       },
       "install-agent-application": {
         "run": "Installerer applikasjonen",
+        "mid": "installerer applikasjonen",
         "done": "Startet installasjonen"
       },
       "run-agent-operation": {
         "run": "Starter operasjonen",
+        "mid": "starter operasjonen",
         "done": "Startet operasjonen"
       },
       "read-agent-profiles": {
         "run": "Leser Agent-profilene",
+        "mid": "leser Agent-profilene",
         "done": "Leste Agent-profilene"
       },
       "save-agent-profile": {
         "run": "Lagrer Agent-profilen",
+        "mid": "lagrer Agent-profilen",
         "done": "Lagret Agent-profilen"
       },
       "save-agent-app-profile": {
         "run": "Lagrer applikasjonsprofilen",
+        "mid": "lagrer applikasjonsprofilen",
         "done": "Lagret applikasjonsprofilen"
       },
       "run-agent-bulk-action": {
         "run": "Starter massehandlingen",
+        "mid": "starter massehandlingen",
         "done": "Startet massehandlingen"
       },
       "wait-agent-operation": {
         "run": "Venter på Agenten",
+        "mid": "venter på Agenten",
         "done": "Agenten er ferdig"
       },
       "delete-agent": {
         "run": "Sletter Agenten",
+        "mid": "sletter Agenten",
         "done": "Slettet Agenten"
       },
       "delete-agent-profile": {
         "run": "Sletter Agent-profilen",
+        "mid": "sletter Agent-profilen",
         "done": "Slettet Agent-profilen"
       },
       "delete-agent-app-profile": {
         "run": "Sletter applikasjonsprofilen",
+        "mid": "sletter applikasjonsprofilen",
         "done": "Slettet applikasjonsprofilen"
       },
       "read-white-labeling": {
         "run": "Leser white labeling",
+        "mid": "leser white labeling",
         "done": "Leste white labeling"
       },
       "read-website-brand": {
         "run": "Leser nettstedets merkevare",
+        "mid": "leser nettstedets merkevare",
         "done": "Leste nettstedets merkevare"
       },
       "save-white-labeling": {
         "run": "Lagrer white labeling",
+        "mid": "lagrer white labeling",
         "done": "Lagret white labeling"
       },
       "read-mail-templates": {
         "run": "Leser e-postmalene",
+        "mid": "leser e-postmalene",
         "done": "Leste e-postmalene"
       },
       "save-mail-template": {
         "run": "Endrer e-postene",
+        "mid": "endrer e-postene",
         "done": "Endret e-postene"
       },
       "read-custom-translation": {
         "run": "Leser den egendefinerte oversettelsen",
+        "mid": "leser den egendefinerte oversettelsen",
         "done": "Leste den egendefinerte oversettelsen"
       },
       "save-custom-translation": {
         "run": "Endrer tekstene",
+        "mid": "endrer tekstene",
         "done": "Endret tekstene"
       },
       "read-custom-menus": {
         "run": "Leser de egendefinerte menyene",
+        "mid": "leser de egendefinerte menyene",
         "done": "Leste de egendefinerte menyene"
       },
       "read-security-settings": {
         "run": "Leser sikkerhetsinnstillingene",
+        "mid": "leser sikkerhetsinnstillingene",
         "done": "Leste sikkerhetsinnstillingene"
       },
       "read-mobile-center": {
         "run": "Leser mobilsenteret",
+        "mid": "leser mobilsenteret",
         "done": "Leste mobilsenteret"
       },
       "save-mobile-app": {
         "run": "Lagrer mobilappen",
+        "mid": "lagrer mobilappen",
         "done": "Lagret mobilappen"
       },
       "save-mobile-bundle": {
         "run": "Lagrer mobilpakken",
+        "mid": "lagrer mobilpakken",
         "done": "Lagret mobilpakken"
       },
       "save-mobile-qr-code": {
         "run": "Lagrer QR-koden",
+        "mid": "lagrer QR-koden",
         "done": "Lagret QR-koden"
       },
       "read-scheduler-events": {
         "run": "Leser tidsplanleggeren",
+        "mid": "leser tidsplanleggeren",
         "done": "Leste tidsplanleggeren"
       },
       "save-scheduler-event": {
         "run": "Lagrer den planlagte hendelsen",
+        "mid": "lagrer den planlagte hendelsen",
         "done": "Lagret den planlagte hendelsen"
       },
       "save-two-factor-settings": {
         "run": "Lagrer innstillingene for tofaktorautentisering",
+        "mid": "lagrer innstillingene for tofaktorautentisering",
         "done": "Lagret innstillingene for tofaktorautentisering"
       },
       "save-oauth2-domain": {
         "run": "Lagrer påloggingen for domenet",
+        "mid": "lagrer påloggingen for domenet",
         "done": "Lagret påloggingen for domenet"
       },
       "read-my-account": {
         "run": "Leser kontoen din",
+        "mid": "leser kontoen din",
         "done": "Leste kontoen din"
       },
       "read-mail-server": {
         "run": "Leser e-postserveren",
+        "mid": "leser e-postserveren",
         "done": "Leste e-postserveren"
       },
       "save-mail-server": {
         "run": "Lagrer e-postserveren",
+        "mid": "lagrer e-postserveren",
         "done": "Lagret e-postserveren"
       },
       "save-my-profile": {
         "run": "Lagrer profilen din",
+        "mid": "lagrer profilen din",
         "done": "Lagret profilen din"
       },
       "save-my-two-factor": {
         "run": "Lagrer tofaktormetodene dine",
+        "mid": "lagrer tofaktormetodene dine",
         "done": "Lagret tofaktormetodene dine"
       },
       "update-api-key": {
         "run": "Lagrer API-nøkkelen",
+        "mid": "lagrer API-nøkkelen",
         "done": "Lagret API-nøkkelen"
       },
       "save-custom-menu": {
         "run": "Lagrer den egendefinerte menyen",
+        "mid": "lagrer den egendefinerte menyen",
         "done": "Lagret den egendefinerte menyen"
       },
       "save-ota-package": {
         "run": "Oppretter OTA-pakken",
+        "mid": "oppretter OTA-pakken",
         "done": "Opprettet OTA-pakken"
       },
       "assign-ota-package": {
         "run": "Tildeler OTA-pakken",
+        "mid": "tildeler OTA-pakken",
         "done": "Tildelte OTA-pakken"
       },
       "delete-ota-package": {
         "run": "Sletter OTA-pakken",
+        "mid": "sletter OTA-pakken",
         "done": "Slettet OTA-pakken"
       },
       "delete-mobile-app": {
         "run": "Sletter mobilappen",
+        "mid": "sletter mobilappen",
         "done": "Slettet mobilappen"
       },
       "delete-mobile-bundle": {
         "run": "Sletter mobilpakken",
+        "mid": "sletter mobilpakken",
         "done": "Slettet mobilpakken"
       },
       "delete-scheduler-event": {
         "run": "Sletter den planlagte hendelsen",
+        "mid": "sletter den planlagte hendelsen",
         "done": "Slettet den planlagte hendelsen"
       },
       "create-report-template": {
         "run": "Oppretter rapportmalen",
+        "mid": "oppretter rapportmalen",
         "done": "Opprettet rapportmalen"
       },
       "update-report-template": {
         "run": "Lagrer rapportmalen",
+        "mid": "lagrer rapportmalen",
         "done": "Lagret rapportmalen"
       },
       "read-report-template": {
         "run": "Leser rapportmalen",
+        "mid": "leser rapportmalen",
         "done": "Leste rapportmalen"
       },
       "read-report-component": {
         "run": "Leser komponenten",
+        "mid": "leser komponenten",
         "done": "Leste komponenten"
       },
       "add-report-components": {
         "run": "Legger til rapportkomponenter",
+        "mid": "legger til rapportkomponenter",
         "done": "La til rapportkomponenter"
       },
       "update-report-component": {
         "run": "Endrer en rapportkomponent",
+        "mid": "endrer en rapportkomponent",
         "done": "Endret en rapportkomponent"
       },
       "move-report-component": {
         "run": "Flytter en rapportkomponent",
+        "mid": "flytter en rapportkomponent",
         "done": "Flyttet en rapportkomponent"
       },
       "save-report-alias": {
         "run": "Lagrer entitetsaliaset",
+        "mid": "lagrer entitetsaliaset",
         "done": "Lagret entitetsaliaset"
       },
       "save-report-filter": {
         "run": "Lagrer filteret",
+        "mid": "lagrer filteret",
         "done": "Lagret filteret"
       },
       "test-report-template": {
         "run": "Genererer en testrapport",
+        "mid": "genererer en testrapport",
         "done": "Kontrollerte rapporten"
       },
       "read-reports": {
         "run": "Leser rapportene",
+        "mid": "leser rapportene",
         "done": "Leste rapportene"
       },
       "save-scheduled-report": {
         "run": "Lagrer den planlagte rapporten",
+        "mid": "lagrer den planlagte rapporten",
         "done": "Lagret den planlagte rapporten"
       },
       "generate-report": {
         "run": "Genererer rapporten",
+        "mid": "genererer rapporten",
         "done": "Genererte rapporten"
       },
       "delete-report": {
         "run": "Sletter rapporten",
+        "mid": "sletter rapporten",
         "done": "Slettet rapporten"
       },
       "read-widgets": {
         "run": "Leser widget-biblioteket",
+        "mid": "leser widget-biblioteket",
         "done": "Leste widget-biblioteket"
       },
       "read-scada-symbols": {
         "run": "Leser SCADA-symbolene",
+        "mid": "leser SCADA-symbolene",
         "done": "Leste SCADA-symbolene"
       },
       "read-scada-symbol": {
         "run": "Leser SCADA-symbolet",
+        "mid": "leser SCADA-symbolet",
         "done": "Leste SCADA-symbolet"
       },
       "read-scada-symbol-parts": {
         "run": "Leser symbolets {{parts}}",
+        "mid": "leser symbolets {{parts}}",
         "done": "Leste symbolets {{parts}}"
       },
       "build-widget": {
         "run": "Skriver widgeten",
+        "mid": "skriver widgeten",
         "done": "Skrev widgeten"
       },
       "build-scada-symbol": {
         "run": "Tegner SCADA-symbolet",
+        "mid": "tegner SCADA-symbolet",
         "done": "Tegnet SCADA-symbolet"
       },
       "copy-scada-symbol": {
         "run": "Kopierer SCADA-symbolet",
+        "mid": "kopierer SCADA-symbolet",
         "done": "Kopierte SCADA-symbolet"
       },
       "update-scada-symbol": {
         "run": "Endrer SCADA-symbolet",
+        "mid": "endrer SCADA-symbolet",
         "done": "Endret SCADA-symbolet"
       },
       "check-scada-symbol": {
         "run": "Kjører SCADA-symbolet",
+        "mid": "kjører SCADA-symbolet",
         "done": "Kjørte SCADA-symbolet"
       },
       "create-scada-symbol-widget": {
         "run": "Legger til symbolet i widget-biblioteket",
+        "mid": "legger til symbolet i widget-biblioteket",
         "done": "La til symbolet i widget-biblioteket"
       },
       "read-widget-parts": {
         "run": "Leser widgetens {{parts}}",
+        "mid": "leser widgetens {{parts}}",
         "done": "Leste widgetens {{parts}}"
       },
       "read-widget-type": {
         "run": "Leser widgeten",
+        "mid": "leser widgeten",
         "done": "Leste widgeten"
       },
       "create-widget": {
         "run": "Oppretter widgeten",
+        "mid": "oppretter widgeten",
         "done": "Opprettet widgeten"
       },
       "update-widget-type": {
         "run": "Endrer widgeten",
+        "mid": "endrer widgeten",
         "done": "Endret widgeten"
       },
       "check-widget": {
         "run": "Kjører widgeten i forhåndsvisningen",
+        "mid": "kjører widgeten i forhåndsvisningen",
         "done": "Kjørte widgeten i forhåndsvisningen"
       },
       "save-widgets-bundle": {
         "run": "Lagrer widgetpakken",
+        "mid": "lagrer widgetpakken",
         "done": "Lagret widgetpakken"
       },
       "delete-widget-type": {
         "run": "Sletter widgeten",
+        "mid": "sletter widgeten",
         "done": "Slettet widgeten"
       },
       "delete-widgets-bundle": {
         "run": "Sletter widgetpakken",
+        "mid": "sletter widgetpakken",
         "done": "Slettet widgetpakken"
       },
       "delete-report-template": {
         "run": "Sletter rapportmalen",
+        "mid": "sletter rapportmalen",
         "done": "Slettet rapportmalen"
       },
       "delete-report-component": {
         "run": "Sletter rapportkomponenten",
+        "mid": "sletter rapportkomponenten",
         "done": "Slettet rapportkomponenten"
       },
       "delete-report-alias": {
         "run": "Sletter entitetsaliaset",
+        "mid": "sletter entitetsaliaset",
         "done": "Slettet entitetsaliaset"
       },
       "delete-report-filter": {
         "run": "Sletter filteret",
+        "mid": "sletter filteret",
         "done": "Slettet filteret"
       },
       "delete-custom-menu": {
         "run": "Sletter den egendefinerte menyen",
+        "mid": "sletter den egendefinerte menyen",
         "done": "Slettet den egendefinerte menyen"
       },
       "commit-version": {
         "run": "Lagrer en versjon",
+        "mid": "lagrer en versjon",
         "done": "Lagret en versjon"
       },
       "restore-version": {
         "run": "Gjenoppretter fra versjonen",
+        "mid": "gjenoppretter fra versjonen",
         "done": "Gjenopprettet fra versjonen"
       },
       "create-entity-view": {
         "run": "Oppretter entitetsvisningen",
+        "mid": "oppretter entitetsvisningen",
         "done": "Opprettet entitetsvisningen"
       },
       "update-entity-view": {
         "run": "Oppdaterer entitetsvisningen",
+        "mid": "oppdaterer entitetsvisningen",
         "done": "Oppdaterte entitetsvisningen"
       },
       "create-asset-profile": {
         "run": "Oppretter eiendelsprofilen",
+        "mid": "oppretter eiendelsprofilen",
         "done": "Opprettet eiendelsprofilen"
       },
       "update-asset-profile": {
         "run": "Oppdaterer eiendelsprofilen",
+        "mid": "oppdaterer eiendelsprofilen",
         "done": "Oppdaterte eiendelsprofilen"
       },
       "create-secret": {
         "run": "Oppretter hemmeligheten",
+        "mid": "oppretter hemmeligheten",
         "done": "Opprettet hemmeligheten"
       },
       "update-secret": {
         "run": "Oppdaterer hemmeligheten",
+        "mid": "oppdaterer hemmeligheten",
         "done": "Oppdaterte hemmeligheten"
       },
       "create-ai-model": {
         "run": "Tester og legger til AI-modellen",
+        "mid": "tester og legger til AI-modellen",
         "done": "La til AI-modellen"
       },
       "update-ai-model": {
         "run": "Oppdaterer AI-modellen",
+        "mid": "oppdaterer AI-modellen",
         "done": "Oppdaterte AI-modellen"
       },
       "create-resource": {
         "run": "Legger til ressursen",
+        "mid": "legger til ressursen",
         "done": "La til ressursen"
       },
       "update-resource": {
         "run": "Oppdaterer ressursen",
+        "mid": "oppdaterer ressursen",
         "done": "Oppdaterte ressursen"
       },
       "read-platform-settings": {
         "run": "Leser plattforminnstillingene",
+        "mid": "leser plattforminnstillingene",
         "done": "Leste plattforminnstillingene"
       },
       "save-platform-settings": {
         "run": "Lagrer plattforminnstillingene",
+        "mid": "lagrer plattforminnstillingene",
         "done": "Lagret plattforminnstillingene"
       },
       "delete-image": {
         "run": "Sletter bildet",
+        "mid": "sletter bildet",
         "done": "Slettet bildet"
       },
       "delete-entity-view": {
         "run": "Sletter entitetsvisningen",
+        "mid": "sletter entitetsvisningen",
         "done": "Slettet entitetsvisningen"
       },
       "delete-asset-profile": {
         "run": "Sletter eiendelsprofilen",
+        "mid": "sletter eiendelsprofilen",
         "done": "Slettet eiendelsprofilen"
       },
       "save-credentials": {
         "run": "Endrer enhetslegitimasjonen",
+        "mid": "endrer enhetslegitimasjonen",
         "done": "Endret enhetslegitimasjonen"
       },
       "test-converter": {
         "run": "Tester datakonverteren",
+        "mid": "tester datakonverteren",
         "done": "Testet datakonverteren"
       },
       "read-converter-library": {
         "run": "Leser konverterbiblioteket",
+        "mid": "leser konverterbiblioteket",
         "done": "Leste konverterbiblioteket"
       },
       "create-device-profile": {
         "run": "Oppretter enhetsprofilen",
+        "mid": "oppretter enhetsprofilen",
         "done": "Opprettet enhetsprofilen"
       },
       "update-device-profile": {
         "run": "Oppdaterer enhetsprofilen",
+        "mid": "oppdaterer enhetsprofilen",
         "done": "Oppdaterte enhetsprofilen"
       },
       "create-converter": {
         "run": "Oppretter datakonverteren",
+        "mid": "oppretter datakonverteren",
         "done": "Opprettet datakonverteren"
       },
       "update-converter": {
         "run": "Oppdaterer datakonverteren",
+        "mid": "oppdaterer datakonverteren",
         "done": "Oppdaterte datakonverteren"
       },
       "create-integration": {
         "run": "Oppretter integrasjonen",
+        "mid": "oppretter integrasjonen",
         "done": "Opprettet integrasjonen"
       },
       "update-integration": {
         "run": "Oppdaterer integrasjonen",
+        "mid": "oppdaterer integrasjonen",
         "done": "Oppdaterte integrasjonen"
       },
       "delete-device-profile": {
         "run": "Sletter enhetsprofilen",
+        "mid": "sletter enhetsprofilen",
         "done": "Slettet enhetsprofilen"
       },
       "delete-integration": {
         "run": "Sletter integrasjonen",
+        "mid": "sletter integrasjonen",
         "done": "Slettet integrasjonen"
       },
       "delete-converter": {
         "run": "Sletter datakonverteren",
+        "mid": "sletter datakonverteren",
         "done": "Slettet datakonverteren"
       },
       "check-connection": {
         "run": "Kontrollerer tilkoblingen",
+        "mid": "kontrollerer tilkoblingen",
         "done": "Kontrollerte tilkoblingen"
       },
       "wait-for-data": {
         "run": "Venter på data",
+        "mid": "venter på data",
         "done": "Ventet på data"
       },
       "delete-secret": {
         "run": "Sletter hemmeligheten",
+        "mid": "sletter hemmeligheten",
         "done": "Slettet hemmeligheten"
       },
       "delete-ai-model": {
         "run": "Sletter AI-modellen",
+        "mid": "sletter AI-modellen",
         "done": "Slettet AI-modellen"
       },
       "delete-resource": {
         "run": "Sletter ressursen",
+        "mid": "sletter ressursen",
         "done": "Slettet ressursen"
       },
       "research-device": {
         "run": "Undersøker enheten",
+        "mid": "undersøker enheten",
         "done": "Undersøkte enheten"
       },
       "search-web": {
         "run": "Søker på nettet",
+        "mid": "søker på nettet",
         "done": "Søkte på nettet"
       },
       "read-page": {
         "run": "Leser siden",
+        "mid": "leser siden",
         "done": "Leste siden"
       },
       "read-site": {
         "run": "Leser {{site}}",
+        "mid": "leser {{site}}",
         "done": "Leste {{site}}"
       },
       "delete-calculated-field": {
         "run": "Sletter det beregnede feltet",
+        "mid": "sletter det beregnede feltet",
         "done": "Slettet det beregnede feltet"
       },
       "delete-alarm-rule": {
         "run": "Sletter alarmregelen",
+        "mid": "sletter alarmregelen",
         "done": "Slettet alarmregelen"
       },
       "delete-notification-rule": {
         "run": "Sletter varslingsregelen",
+        "mid": "sletter varslingsregelen",
         "done": "Slettet varslingsregelen"
       },
       "delete-notification-target": {
         "run": "Sletter varslingsmottakerne",
+        "mid": "sletter varslingsmottakerne",
         "done": "Slettet varslingsmottakerne"
       },
       "delete-notification-template": {
         "run": "Sletter varslingsmalen",
+        "mid": "sletter varslingsmalen",
         "done": "Slettet varslingsmalen"
       },
       "delete-dashboard": {
         "run": "Sletter dashbordet",
+        "mid": "sletter dashbordet",
         "done": "Slettet dashbordet"
       },
       "delete-widget": {
         "run": "Sletter widgeten",
+        "mid": "sletter widgeten",
         "done": "Slettet widgeten"
       },
       "delete-dashboard-state": {
         "run": "Sletter dashbordtilstanden",
+        "mid": "sletter dashbordtilstanden",
         "done": "Slettet dashbordtilstanden"
       },
       "delete-entity-alias": {
         "run": "Sletter entitetsaliaset",
+        "mid": "sletter entitetsaliaset",
         "done": "Slettet entitetsaliaset"
       },
       "delete-dashboard-filter": {
         "run": "Sletter dashbordfilteret",
+        "mid": "sletter dashbordfilteret",
         "done": "Slettet dashbordfilteret"
       },
       "delete-device": {
         "run": "Sletter enheten",
+        "mid": "sletter enheten",
         "done": "Slettet enheten"
       },
       "create-customer": {
         "run": "Oppretter kunden",
+        "mid": "oppretter kunden",
         "done": "Opprettet kunden"
       },
       "update-customer": {
         "run": "Oppdaterer kunden",
+        "mid": "oppdaterer kunden",
         "done": "Oppdaterte kunden"
       },
       "create-user": {
         "run": "Oppretter brukeren",
+        "mid": "oppretter brukeren",
         "done": "Opprettet brukeren"
       },
       "update-user": {
         "run": "Oppdaterer brukeren",
+        "mid": "oppdaterer brukeren",
         "done": "Oppdaterte brukeren"
       },
       "create-entity-group": {
         "run": "Oppretter gruppen",
+        "mid": "oppretter gruppen",
         "done": "Opprettet gruppen"
       },
       "update-entity-group": {
         "run": "Gir gruppen nytt navn",
+        "mid": "gir gruppen nytt navn",
         "done": "Ga gruppen nytt navn"
       },
       "create-role": {
         "run": "Oppretter rollen",
+        "mid": "oppretter rollen",
         "done": "Opprettet rollen"
       },
       "update-role": {
         "run": "Oppdaterer rollen",
+        "mid": "oppdaterer rollen",
         "done": "Oppdaterte rollen"
       },
       "update-group-members": {
         "run": "Endrer medlemmene i gruppen",
+        "mid": "endrer medlemmene i gruppen",
         "done": "Endret medlemmene i gruppen"
       },
       "change-owner": {
         "run": "Endrer eieren",
+        "mid": "endrer eieren",
         "done": "Endret eieren"
       },
       "share-group": {
         "run": "Deler gruppen",
+        "mid": "deler gruppen",
         "done": "Delte gruppen"
       },
       "grant-role": {
         "run": "Gir rollen",
+        "mid": "gir rollen",
         "done": "Ga rollen"
       },
       "read-access": {
         "run": "Leser hvem som kan gjøre hva",
+        "mid": "leser hvem som kan gjøre hva",
         "done": "Leste hvem som kan gjøre hva"
       },
       "check-dashboard-access": {
         "run": "Sjekker hva kunden kan se",
+        "mid": "sjekker hva kunden kan se",
         "done": "Sjekket hva kunden kan se"
       },
       "delete-customer": {
         "run": "Sletter kunden",
+        "mid": "sletter kunden",
         "done": "Slettet kunden"
       },
       "delete-user": {
         "run": "Sletter brukeren",
+        "mid": "sletter brukeren",
         "done": "Slettet brukeren"
       },
       "delete-entity-group": {
         "run": "Sletter gruppen",
+        "mid": "sletter gruppen",
         "done": "Slettet gruppen"
       },
       "delete-role": {
         "run": "Sletter rollen",
+        "mid": "sletter rollen",
         "done": "Slettet rollen"
       },
       "delete-grant": {
         "run": "Trekker tilbake rollen",
+        "mid": "trekker tilbake rollen",
         "done": "Trakk tilbake rollen"
       },
       "send-notification": {
         "run": "Sender varselet",
+        "mid": "sender varselet",
         "done": "Sendte varselet"
       },
       "read-notifications": {
         "run": "Leser varsler",
+        "mid": "leser varsler",
         "done": "Leste varsler"
       },
       "mark-notifications-read": {
         "run": "Merker varsler som lest",
+        "mid": "merker varsler som lest",
         "done": "Merket varsler som lest"
       },
       "save-notification-settings": {
         "run": "Endrer levering av varsler",
+        "mid": "endrer levering av varsler",
         "done": "Endret levering av varsler"
       },
       "save-notification-preferences": {
         "run": "Endrer varselpreferanser",
+        "mid": "endrer varselpreferanser",
         "done": "Endret varselpreferanser"
       },
       "delete-sent-notification": {
         "run": "Sletter det sendte varselet",
+        "mid": "sletter det sendte varselet",
         "done": "Slettet det sendte varselet"
       },
       "delete-inbox-notification": {
         "run": "Sletter varselet",
+        "mid": "sletter varselet",
         "done": "Slettet varselet"
       },
       "delete-other": {
         "run": "Sletter",
+        "mid": "sletter",
         "done": "Slettet"
       },
       "other": {
         "run": "Jobber med et trinn",
+        "mid": "jobber med et trinn",
         "done": "Fullførte et trinn"
       },
       "create-solution": {
         "run": "Oppretter løsningen",
+        "mid": "oppretter løsningen",
         "done": "Løsningen er opprettet"
       },
       "install-solution": {
         "run": "Installerer løsningen",
+        "mid": "installerer løsningen",
         "done": "Løsningen er installert"
       },
       "failed": "Mislyktes: {{words}}",
@@ -2420,6 +2691,7 @@
       "send-test": "Send en testverdi",
       "send-test-tip": "Merket som test",
       "test-sent": "Sendte en testverdi kl. {{time}}; den ligger i siste telemetri. Ventingen fortsetter for selve enheten.",
+      "test-sent-stopped": "Sendte en testverdi kl. {{time}}; den ligger i den nyeste telemetrien.",
       "test-failed": "Testverdien kom ikke gjennom: {{error}}.",
       "needs-you": "Trenger deg",
       "fold": "Skjul trinnene",
@@ -2509,6 +2781,7 @@
     "create-solution-hint": "Enheter, dashbord og alarmer, satt opp som én helhet",
     "create-solution-start": "Start",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "Koble til kodeagentene dine",
@@ -3239,7 +3512,13 @@
       "taking-longer": "tar lengre tid enn vanlig",
       "more": "{{words}} og {{count}} til",
       "still": "Fortsatt i gang: {{words}}",
-      "stopped": "Stoppet underveis: {{words}}"
+      "stopped": "Stoppet underveis: {{words}}",
+      "mid": {
+        "reading-request": "leser forespørselen",
+        "going-through-results": "går gjennom resultatene",
+        "applying-change": "utfører endringen",
+        "reading-what-to-change": "leser hva som skal endres"
+      }
     },
     "file-kind": {
       "image": "Bilde",
@@ -3259,6 +3538,26 @@
     "chats-found": "{ count, plural, =1 {1 chat} other {# chatter} }",
     "no-chat-matches": "Ingen chatter samsvarer med «{{query}}».",
     "chats-show-here": "Chattene dine vises her.",
+    "chats-failed": "Chattene ble ikke lastet inn.",
+    "action-failed": {
+      "rename-chat": "Chatten fikk ikke nytt navn.",
+      "pin-chat": "Chatten ble ikke festet eller løsnet.",
+      "delete-chat": "Chatten ble ikke slettet.",
+      "run-again": "Chatten ble ikke kjørt på nytt.",
+      "rename-solution": "Løsningen fikk ikke nytt navn.",
+      "pin-solution": "Løsningen ble ikke festet eller løsnet.",
+      "delete-solution": "Løsningen ble ikke slettet.",
+      "uninstall-solution": "Løsningen ble ikke avinstallert."
+    },
+    "no-chats-title": "Ingen chatter ennå",
+    "no-chats-text": "Chatter du starter, vises her.",
+    "tour-rows": {
+      "cold-room": "Sensorer i kjølerommet",
+      "meter-jump": "Hvorfor hoppet måleren kl. 02:00?",
+      "store-freezers": "Frysere i butikk 12",
+      "modbus": "Fryserkontrollere på Modbus",
+      "door-open": "Alarm når en dør står åpen"
+    },
     "chat-actions": "Chathandlinger",
     "chat-title": "Chattittel",
     "prompt-placeholder": "Spør om enhetene, dashbordene og alarmene dine, eller koble til noe nytt…",
@@ -3269,8 +3568,10 @@
     "new-solution": "Ny løsning",
     "edit-design": "Rediger designet",
     "resize-panel": "Endre størrelse på AI-assistentpanelet",
-    "resize-panel-hint": "Dra for å endre størrelse; dobbeltklikk for å tilbakestille",
+    "resize-panel-hint": "Dra for å endre størrelse; dobbeltklikk for å bytte mellom panel og delt visning",
+    "release-to-close": "Slipp for å lukke",
     "open-full-screen": "Åpne i fullskjerm",
+    "exit-full-screen": "Avslutt fullskjerm",
     "recent-chats": "Nylige chatter",
     "on-this-page": "På denne siden",
     "all-chats": "Alle chatter",
@@ -3278,14 +3579,10 @@
     "panel-line": "Hva den inneholder, hva du vil endre, eller noe nytt.",
     "intro": {
       "lead-dashboard": "Chatten åpnes ved siden av dashbordet og ser hva som er på det.",
-      "lead-dashboard-example": "Chatten åpnes ved siden av dashbordet og ser hva som er på det. Prøv «{{example}}».",
       "lead-list": "Chatten åpnes ved siden av listen og ser hva som står i den.",
-      "lead-list-example": "Chatten åpnes ved siden av listen og ser hva som står i den. Prøv «{{example}}».",
       "lead-page": "Chatten åpnes ved siden av sideinnholdet og ser hva som står der.",
-      "lead-page-example": "Chatten åpnes ved siden av sideinnholdet og ser hva som står der. Prøv «{{example}}».",
-      "keys": "Trykk <kbd>/</kbd> på hvilken som helst side for å åpne chatten.",
-      "got-it": "Forstått",
-      "open-chat": "Åpne chatten"
+      "key-to-ask": "{{key}} for å spørre",
+      "open-chat": "Åpne chat"
     },
     "started-from": "Startet fra",
     "page": {
@@ -3345,14 +3642,15 @@
     "status-running": "Kjører",
     "status-error": "Mislyktes",
     "status-tip-needs": "Venter på svaret eller godkjenningen din",
+    "status-tip-needs-answer": "Spørsmål venter på svarene dine",
+    "status-tip-needs-approval": "En endring venter på godkjenningen din",
+    "status-tip-needs-solution": "Løsningen venter på klarsignalet ditt",
     "status-tip-nodata": "Ingenting er mottatt fra enheten ennå",
     "status-tip-running": "Pågår",
     "status-tip-error": "Kjøringen stoppet",
     "waiting-one": "Åpne {{ title }}, som venter på deg",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 chat venter på deg} other {# chatter venter på deg} }",
-    "running-one-tip": "{{ title }} kjører",
-    "running-many": "{ count, plural, =1 {1 chat kjører} other {# chatter kjører} }",
     "stop": "Stopp",
     "stopped": "Du stoppet dette svaret. Ingenting mer ble gjort.",
     "auto-approve": "Godkjenn automatisk",
@@ -3368,7 +3666,6 @@
       "lines": "{ count, plural, =1 {1 linje} other {# linjer} }"
     },
     "accept-suggestion": "Godta forslaget",
-    "start-suggestion": "Koble til en temperatursensor og vis målingene i et diagram på et dashbord",
     "suggestion-sr": "Forslag: {{text}}. Tab godtar det.",
     "file": {
       "lines": "{ count, plural, =1 {1 linje} other {# linjer} }",
@@ -6642,6 +6939,12 @@
     "ai-assistant-example-monitor-device-message": "Enheten er ... Jeg vil sette opp dette dashbordet som en visning med én tilstand av denne enheten, som viser den nyeste telemetrien som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
     "ai-assistant-example-monitor-fleet-label": "Overvåk en enhetsflåte",
     "ai-assistant-example-monitor-fleet-message": "Enhetstypen er ... Jeg vil sette opp dette dashbordet med to tilstander for den typen. Oversiktstilstanden skal liste opp alle enheter av den typen i en entitetstabell, med en tabell over de aktive alarmene til disse enhetene under den. Når man velger en enhet, åpnes en detaljtilstand som viser den enhetens nyeste telemetri som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
+    "ai-assistant-example-explain-label": "Hva viser dette dashbordet?",
+    "ai-assistant-example-explain-message": "Hva viser dette dashbordet? Gå gjennom tilstandene og widgetene og dataene bak dem.",
+    "ai-assistant-example-change-widget-label": "Endre en widget",
+    "ai-assistant-example-change-widget-message": "Hjelp meg å endre en av widgetene på dette dashbordet.",
+    "ai-assistant-example-share-label": "Del med en kunde",
+    "ai-assistant-example-share-message": "Del dette dashbordet med en av kundene mine.",
     "all": "Alle",
     "all-dashboards": "Alle dashbord",
     "groups": "Grupper",
@@ -9851,6 +10154,9 @@
       "tenants": "{ count, plural, =1 {1 leietaker} other {# leietakere} }",
       "configured": "Konfigurert",
       "skipped": "Hoppet over",
+      "not-in-license-license": "Ikke inkludert i lisensen din",
+      "not-in-license-development": "Ikke i utviklingsmodus",
+      "not-in-license-grant": "Med Professional Pack",
       "skip": "Hopp over",
       "undo-skip": "Angre overhopping",
       "finished": "Alle trinn er fullført. Installasjonskortet tar denne plassen.",
@@ -9873,6 +10179,9 @@
       "wl": {
         "title": "White labeling",
         "text": "Tilpass logoen og fargeskjemaet til firmaet eller produktet ditt uten koding og uten å starte tjenesten på nytt.",
+        "not-in-license-license": "Lisensen din inkluderer ikke White labeling. Alle betalte planer inkluderer det.",
+        "not-in-license-development": "White labeling er ikke tilgjengelig i utviklingsmodus. En produksjonslisens inkluderer det.",
+        "not-in-license-grant": "Professional Pack legger til White labeling i din Community Grant.",
         "action": "Åpne White labeling"
       },
       "2fa": {
@@ -9973,11 +10282,9 @@
       "waiting-tip": "{{tip}}, {{ago}}",
       "start-title": "Kom i gang med AI",
       "start-device": "Koble til en enhet",
-      "start-device-tip": "AI-assistentens Kom i gang: én enhet, fra et eksempel",
       "start-solution": "Opprett en løsning",
-      "start-solution-tip": "AI-assistentens Ny løsning: beskriv den, eller start fra et eksempel",
       "start-cli": "Bruk CLI",
-      "start-cli-tip": "Åpner ThingsBoard CLI-veiledningen for kodeagenten din",
+      "start-cli-tip": "For kodeagenten din",
       "offer-title": "Spør fra Hjem",
       "offer-text": "Still et spørsmål, eller la den koble til en enhet, bygge et dashbord eller legge til en alarmregel.",
       "offer-action": "Spør",
@@ -14719,7 +15026,8 @@
       "show-around": "Vis meg rundt",
       "card-1": {
         "title": "Start her",
-        "lead": "Den nye Hjem-siden åpner med det som krever en beslutning: kritiske alarmer, enheter som har blitt stille, chatter som venter på deg. Spør om alt dette fra samme side."
+        "lead": "Den nye Hjem-siden åpner med det som krever en beslutning: kritiske alarmer, enheter som har blitt stille, chatter som venter på deg. Spør om alt dette fra samme side.",
+        "lead-new": "Hjem åpner med det som krever en beslutning: kritiske alarmer, enheter som har blitt stille, chatter som venter på deg. Spør om alt dette fra samme side."
       },
       "card-2": {
         "title": "Spør på hvilken som helst side",
@@ -16187,11 +16495,23 @@
   },
   "solution-creator": {
     "opening": "Åpner løsningen…",
+    "open-failed": "Denne løsningen ble ikke lastet inn.",
     "stopped": "Du stoppet dette trinnet. Ingenting ble endret.",
     "stopped-build": "Du stoppet byggingen av løsningen. Ingenting ble installert.",
     "stopped-install": "Du stoppet installasjonen. Den ble rullet tilbake: ingenting fra løsningen er igjen.",
     "change-design": "Endre designet",
+    "issues-count": {
+      "errors": "{ errors, plural, =1 {1 feil} other {# feil} }",
+      "warnings": "{ warnings, plural, =1 {1 advarsel} other {# advarsler} }",
+      "errors-warnings": "{ errors, plural, =1 {1 feil} other {# feil} }, { warnings, plural, =1 {1 advarsel} other {# advarsler} }"
+    },
     "pane": {
+      "dismiss": "Lukk",
+      "json-wait": "JSON når dette trinnet er ferdig",
+      "json-view": "Vis som JSON",
+      "json-back": "Tilbake til visningen",
+      "tray-installed": "Installert",
+      "unnamed-profile": "{{type}}-profil {{number}}",
       "alarms": "Alarmer",
       "attribute": "attributt",
       "calculated-fields": "Beregnede felt",
@@ -16233,7 +16553,6 @@
       "op-update": "Oppdater",
       "op-delete": "Slett",
       "open": "Åpne",
-      "opens-section": "Åpner {{section}} i ThingsBoard",
       "operations": "Operasjoner",
       "profiles": "Profiler",
       "relations": "{ count, plural, =1 {1 relasjon} other {# relasjoner} }",
@@ -16269,7 +16588,6 @@
       "view-solution": "Løsning",
       "view-as": "Vis som"
     },
-    "view-as-name": "Vis som {{name}}",
     "connect-devices": "Koble til ekte enheter",
     "uninstalled-at": "Avinstallert kl. {{time}}.",
     "uninstalled-note": "Entitetene er fjernet; designet beholdes. Opprett løsning installerer det på nytt.",
@@ -16280,11 +16598,11 @@
     "limits": "Ingenting opprettes hos leietakeren din før du godkjenner designet og installerer det.",
     "what-is-solution": "Hva er en løsning?",
     "about-title": "ThingsBoard-løsninger",
-    "about-design-title": "En beskrivelse blir til et design",
+    "about-design-title": "Designet ut fra ordene dine",
     "about-design": "AI-en lager et utkast til arkitekturen: enhets- og eiendelsprofiler, relasjoner, roller, beregnede felt og alarmregler.",
     "about-approve-title": "Du godkjenner hvert trinn",
     "about-approve": "Endre hva som helst i chatten, generer på nytt og gå videre. Ingenting opprettes før du sier fra.",
-    "about-dashboards-title": "Dashbord følger med",
+    "about-dashboards-title": "Et dashbord for hver rolle",
     "about-dashboards": "Hver rolle får sitt dashbord; simulerte enheter forsyner dem med data til dine egne kobler seg til.",
     "about-installed-title": "Installert hos leietakeren din",
     "about-installed": "Ekte entiteter som du beholder: rediger designet eller avinstaller det fra løsningens chat.",
@@ -16330,22 +16648,19 @@
     "delete-alarm-title": "Slette denne foreslåtte alarmen?",
     "delete-alarm-text": "Denne alarmen, som ble foreslått basert på beskrivelsen din, blir ikke lagt til i den foreslåtte løsningen.<br/>Du kan alltid redigere eller opprette alarmer på nytt manuelt senere. Denne handlingen kan ikke angres.",
     "create-solution": "Opprett løsning",
-    "go-dashboard-manager": "Neste: Dashborddesign",
     "new-solution": "Ny løsning",
     "uninstall-solution": "Avinstaller",
     "uninstall-solution-dialog-title": "Er du sikker på at du vil avinstallere ‘{{ name }}’?",
     "uninstall-solution-dialog-text": "Alle relaterte entiteter og dashbord blir slettet fra kontoen din",
     "uninstall-solution-dialog-confirm": "Ja, avinstaller",
-    "delete-solution-title": "Er du sikker på at du vil slette ‘{{ name }}’?",
-    "delete-solution-text": "Alle dataene dine vil gå tapt",
-    "delete-solution-confirm": "Ja, slett",
+    "delete-solution-title": "Slette «{{ name }}»?",
+    "delete-solution-text": "Bare chatten slettes.",
+    "delete-installed-solution-text": "Bare chatten slettes. Profilene, enhetene, dashbordene, reglene, rollene og brukerne som løsningen installerte, blir værende i leietakeren; Avinstaller fjerner dem.",
     "copy-solution": "Kopier løsning",
     "solution-id": "Løsnings-ID",
     "solution-id-required": "Løsnings-ID er påkrevd",
     "regenerate": "Generer på nytt",
     "skip-interview": "Hopp over intervjuet",
-    "update-solution": "Oppdater løsning",
-    "finish-edit": "Fullfør redigering",
     "lorawan-tracking": "LoRaWAN-sporing",
     "smart-parking": "Smart parkering",
     "weather-monitoring": "Værovervåking",
@@ -16367,9 +16682,6 @@
     "condition": "Betingelse",
     "generate-dashboard": "Generer dashbord",
     "generate-dashboard-with-ai": "Generer dashbord med AI",
-    "no-telemetry-title": "Fant ingen telemetridata",
-    "no-telemetry-message": "Denne enheten har ikke sendt telemetri ennå.\nSend telemetri fra enheten først, og generer deretter dashbordet.",
-    "send-telemetry": "Send telemetri",
     "step-loading-updating-entities": "Oppdaterer entiteter…",
     "step-loading-restructuring-roles": "Omstrukturerer roller…",
     "step-loading-rebuilding-alarm-rules": "Bygger om alarmregler…",

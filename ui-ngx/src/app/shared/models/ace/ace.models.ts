@@ -5,7 +5,7 @@ import { Ace } from 'ace-builds';
 import type { LanguageProvider } from 'ace-linters';
 import { Observable } from 'rxjs/internal/Observable';
 import { forkJoin, from, of } from 'rxjs';
-import { map, mergeMap, tap } from 'rxjs/operators';
+import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { unwrapModule } from '@core/utils';
 import { Renderer2 } from '@angular/core';
 
@@ -139,6 +139,34 @@ export function getCssLanguageProvider(): Observable<LanguageProvider> {
       })
     );
   }
+}
+
+export const CSS_ACE_MODE_OPTIONS: Partial<Ace.EditorOptions> = {
+  useWorker: false,
+  mode: 'ace/mode/css'
+};
+
+export function attachCssLinter(editor: Ace.Editor): Observable<never> {
+  return new Observable<never>(() => {
+    let languageProvider: LanguageProvider | null = null;
+    const subscription = getCssLanguageProvider().pipe(
+      catchError(() => {
+        editor.setOption('useWorker', true);
+        return of(null);
+      })
+    ).subscribe((provider) => {
+      if (provider) {
+        languageProvider = provider;
+        const completersEditor = editor as Ace.Editor & { completers: Ace.Completer[] };
+        completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
+        provider.registerEditor(editor);
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+      languageProvider?.unregisterEditor(editor, true);
+    };
+  });
 }
 
 export function updateEditorSize(editorElement: any, content: string, editor: Ace.Editor, renderer: Renderer2, options?: {

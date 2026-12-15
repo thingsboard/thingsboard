@@ -20,6 +20,11 @@ export interface AiCustomizationSaved {
   deleted?: boolean;
 }
 
+export interface AiComposedPrompt {
+  text: string;
+  send: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiAssistantPanelService implements OnDestroy {
 
@@ -57,7 +62,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private _sentClientContextByChat = new Map<string, AiChatClientContext>();
 
 
-  private _lastChatIdByContext = AiAssistantPanelService.readChats();
+  private _lastChatIdByContext = signal<ReadonlyMap<string, string>>(AiAssistantPanelService.readChats());
 
   private static readonly AUTO_APPROVE_STORAGE_KEY = 'aiAssistantAutoApproveChats';
 
@@ -137,9 +142,10 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  private storeChats(): void {
+  private storeChats(chats: ReadonlyMap<string, string>): void {
+    this._lastChatIdByContext.set(chats);
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
-      this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
+      chats.size ? JSON.stringify(Object.fromEntries(chats)) : null);
   }
 
   private static onAiPage(url: string): boolean {
@@ -168,10 +174,9 @@ export class AiAssistantPanelService implements OnDestroy {
   private resetUserState(): void {
     this._open.set(false);
     this._sentClientContextByChat.clear();
-    this._lastChatIdByContext.clear();
     this._carried = null;
     this._handOff = null;
-    this.storeChats();
+    this.storeChats(new Map());
   }
 
   private _updatedData$ = new Subject<Array<EntityId>>();
@@ -227,8 +232,7 @@ export class AiAssistantPanelService implements OnDestroy {
       return undefined;
     }
     if (key !== null) {
-      this._lastChatIdByContext.set(key, carried.chatId);
-      this.storeChats();
+      this.storeChats(new Map(this._lastChatIdByContext()).set(key, carried.chatId));
     }
     return carried.chatId;
   }
@@ -243,12 +247,7 @@ export class AiAssistantPanelService implements OnDestroy {
 
   forgetChat(chatId: string): void {
     this._sentClientContextByChat.delete(chatId);
-    for (const [key, id] of this._lastChatIdByContext) {
-      if (id === chatId) {
-        this._lastChatIdByContext.delete(key);
-      }
-    }
-    this.storeChats();
+    this.storeChats(new Map([...this._lastChatIdByContext()].filter(([, id]) => id !== chatId)));
   }
 
   takeStoredAutoApproveChats(): string[] {
@@ -375,17 +374,22 @@ export class AiAssistantPanelService implements OnDestroy {
     if (!key) {
       return;
     }
+    const chats = new Map(this._lastChatIdByContext());
     if (id) {
-      this._lastChatIdByContext.set(key, id);
+      chats.set(key, id);
     } else {
-      this._lastChatIdByContext.delete(key);
+      chats.delete(key);
     }
-    this.storeChats();
+    this.storeChats(chats);
   }
 
-  lastChatIdForContext(): string | undefined {
+  readonly pageChatId = computed<string | undefined>(() => {
     const key = this.contextKey();
-    return key ? this._lastChatIdByContext.get(key) : undefined;
+    return key ? this._lastChatIdByContext().get(key) : undefined;
+  });
+
+  lastChatIdForContext(): string | undefined {
+    return this.pageChatId();
   }
 
   close(): void {
@@ -401,11 +405,11 @@ export class AiAssistantPanelService implements OnDestroy {
     this._open.set(true);
   }
 
-  private _composed = signal<string | null>(null);
+  private _composed = signal<AiComposedPrompt | null>(null);
   readonly composed = this._composed.asReadonly();
 
-  compose(text: string): void {
-    this._composed.set(text);
+  compose(text: string, send = false): void {
+    this._composed.set({text, send});
     if (!this._suppressed()) {
       this.openPanel();
     } else if (!AiAssistantPanelService.onAiPage(this.router.url)) {
@@ -413,7 +417,11 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  takeComposed(): string | null {
+  ask(text: string): void {
+    this.compose(text, true);
+  }
+
+  takeComposed(): AiComposedPrompt | null {
     const composed = this._composed();
     this._composed.set(null);
     return composed;

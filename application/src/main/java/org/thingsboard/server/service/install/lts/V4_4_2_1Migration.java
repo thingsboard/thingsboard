@@ -3,7 +3,6 @@
 package org.thingsboard.server.service.install.lts;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,7 +44,6 @@ public class V4_4_2_1Migration implements Migration {
     private static final String DEVICE_BATCH_SQL = "SELECT id, tenant_id, customer_id, additional_info FROM device " +
             "WHERE id > ? ORDER BY id LIMIT ?";
     private static final String GATEWAY_SQL = "SELECT tenant_id, customer_id, additional_info FROM device WHERE id = ?";
-    private static final String DROP_HISTORY_SQL = "UPDATE device SET additional_info = ? WHERE id = ?";
     private static final UUID MIN_UUID = new UUID(0L, 0L);
 
     private final JdbcTemplate jdbcTemplate;
@@ -71,39 +69,6 @@ public class V4_4_2_1Migration implements Migration {
         });
         log.info("Gateway relations migration checked {} device(s), created {} relation(s), skipped {} malformed lastConnectedGateway",
                 scan.checked, scan.created, scan.skipped);
-    }
-
-    /**
-     * CE source only, before the CE to PE conversion makes every gateway tenant-owned: customer gateway history the fixed
-     * 4.3 check allowed (same customer) becomes a relation, the rest is dropped so {@link #applyAfterCommit()} cannot
-     * relate a denied pair. Kept off {@link Migration}, so the no-downtime and forced paths never run it.
-     */
-    public void resolveCustomerGatewayHistoryBeforeCeConversion() {
-        Map<UUID, Optional<GatewayRow>> gateways = new HashMap<>();
-        HistoryScan scan = scanHistory((row, gatewayUuid, counts) -> {
-            Optional<GatewayRow> gateway = gateways.computeIfAbsent(gatewayUuid, this::findGatewayRow);
-            // Tenant gateways are left to applyAfterCommit, as are missing gateways and devices that are not gateways
-            if (gateway.isEmpty() || !gateway.get().tenantId().equals(row.tenantId()) || isTenantOwned(gateway.get().customerId())) {
-                return;
-            }
-            TenantId tenantId = TenantId.fromUUID(row.tenantId());
-            DeviceId gatewayId = new DeviceId(gatewayUuid);
-            DeviceId deviceId = new DeviceId(row.id());
-            if (relationService.checkRelation(tenantId, gatewayId, deviceId, GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON)) {
-                return;
-            }
-            if (gateway.get().customerId().equals(row.customerId())) {
-                saveHistoryRelation(tenantId, gatewayId, deviceId);
-                counts.created++;
-            } else {
-                dropHistory(row);
-                counts.dropped++;
-                log.warn("[{}] Dropped lastConnectedGateway of device [{}]: gateway [{}] belongs to another customer",
-                        row.tenantId(), row.id(), gatewayUuid);
-            }
-        });
-        log.info("Customer gateway history before the CE conversion: checked {} device(s), created {} relation(s), dropped {}, skipped {} malformed",
-                scan.checked, scan.created, scan.dropped, scan.skipped);
     }
 
     private HistoryScan scanHistory(HistoryHandler handler) {
@@ -157,12 +122,6 @@ public class V4_4_2_1Migration implements Migration {
                 .stream().findFirst().filter(GatewayRow::isGateway);
     }
 
-    private void dropHistory(DeviceRow row) {
-        ObjectNode info = (ObjectNode) JacksonUtil.toJsonNode(row.additionalInfo());
-        info.remove(DataConstants.LAST_CONNECTED_GATEWAY);
-        jdbcTemplate.update(DROP_HISTORY_SQL, JacksonUtil.toString(info), row.id());
-    }
-
     private static boolean isTenantOwned(UUID customerId) {
         return customerId == null || EntityId.NULL_UUID.equals(customerId);
     }
@@ -194,7 +153,6 @@ public class V4_4_2_1Migration implements Migration {
     private static final class HistoryScan {
         long checked;
         long created;
-        long dropped;
         long skipped;
     }
 

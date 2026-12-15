@@ -197,6 +197,9 @@ export class AiSolutionsService {
     if (!level) {
       return '';
     }
+    if (level === 'needs') {
+      return this.translate.instant('ai-assistant.status-tip-needs-solution');
+    }
     const reason = level === 'error' ? this._failed().get(solution.id) ?? solution.statusReason : undefined;
     return reason || this.translate.instant('ai-assistant.status-tip-' + level);
   }
@@ -271,9 +274,9 @@ export class AiSolutionsService {
   confirmAndDelete(solution: SolutionInfo): Observable<boolean> {
     return this.dialog.confirm(
       this.translate.instant('solution-creator.delete-solution-title', {name: this.titleOf(solution)}),
-      this.translate.instant('solution-creator.delete-solution-text'),
-      this.translate.instant('action.no'),
-      this.translate.instant('solution-creator.delete-solution-confirm')
+      this.translate.instant(solution.installed ? 'solution-creator.delete-installed-solution-text' : 'solution-creator.delete-solution-text'),
+      this.translate.instant('action.cancel'),
+      this.translate.instant('action.delete')
     ).pipe(
       switchMap(confirmed => confirmed
         ? this.api.deleteSolution(solution.id, {ignoreErrors: true}).pipe(

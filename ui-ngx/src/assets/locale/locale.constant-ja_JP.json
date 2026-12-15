@@ -706,6 +706,8 @@
       "done": "完了",
       "skip": "スキップ",
       "you-said": "あなたの発言",
+      "you-skipped": "スキップしました",
+      "the-defaults": "デフォルト値を使用",
       "none": "なし",
       "no-answer": "回答なし",
       "your-answer": "あなたの回答",
@@ -728,8 +730,14 @@
     "ai-assistant": "AIアシスタント",
     "configure-with-ai": "AI で構成",
     "follow-up-prompt-placeholder": "内容を追加するか、何が起きたかを質問…",
-    "split-view": "分割表示",
     "loading-chat": "チャットを開いています…",
+    "history-failed": "このチャットを読み込めませんでした。",
+    "not-sent": {
+      "message": "メッセージは送信されませんでした。",
+      "answer": "回答は送信されませんでした。",
+      "again": "実行は再開されませんでした。",
+      "stop": "実行は停止しませんでした。もう一度［停止］を押してください。"
+    },
     "ai-assistant-cue": "AIアシスタント · {{ cue }}",
     "keys": {
       "title": "キーボードショートカット",
@@ -741,20 +749,17 @@
       "find": "開いているファイル内を検索",
       "close-panel": "チャットの横のパネルを閉じる"
     },
-    "back-to-panel": "パネルに戻る",
     "new-chat": "新しいチャット",
     "today": "今日",
     "yesterday": "昨日",
     "last-7-days": "過去 7 日",
     "older": "それ以前",
-    "delete-chat-title": "'{{name}}' を削除してもよろしいですか？",
-    "delete-chat-text": "すべてのチャットメッセージが失われます",
-    "delete-chat-confirm": "はい、削除します",
+    "delete-chat-title": "「{{name}}」を削除しますか？",
+    "delete-chat-text": "削除されるのは会話履歴のみです。チャットで作成したデバイス、ダッシュボード、ルールはテナントに残ります。",
     "approve": "承認",
     "deny": "拒否",
     "approved": "完了",
     "error": "失敗",
-    "thinking": "考え中...",
     "stopped-after": "この応答を停止しました。上記のステップは完了しています。それ以降は何も実行されていません。",
     "stopped-before": "ステップの実行前にこの応答を停止しました。何も実行されていません。",
     "notice": {
@@ -763,10 +768,22 @@
       "connected-again": "再接続しました。実行は停止した時点から再開されます。",
       "reconnect-failed": "再接続できませんでした。再試行するには、メッセージを再送信してください。",
       "rate-limited": "一時的にリクエストが多すぎます。1分後にメッセージを再送信してください。",
-      "credits-used-up": "AIクレジットを使い切りました。上限がリセットされると送信が再開されます。"
+      "credits-used-up": "AIクレジットを使い切りました。上限がリセットされると送信が再開されます。",
+      "send-unavailable": "AIサービスを利用できません。メッセージを再送信してください。",
+      "send-timed-out": "AIサービスが時間内に応答しませんでした。メッセージを再送信してください。",
+      "answer-connection": "AIサービスへの接続が切断されました。もう一度カードに回答してください。",
+      "answer-unavailable": "AIサービスを利用できません。もう一度カードに回答してください。",
+      "answer-timed-out": "AIサービスが時間内に応答しませんでした。もう一度カードに回答してください。",
+      "again-connection": "AIサービスへの接続が切断されました。しばらくしてからもう一度お試しください。",
+      "again-unavailable": "AIサービスを利用できません。しばらくしてからもう一度お試しください。",
+      "again-timed-out": "AIサービスが時間内に応答しませんでした。しばらくしてからもう一度お試しください。",
+      "stop-failed": "実行は停止しませんでした。もう一度［停止］を押してください。",
+      "card-answered": "このカードには既に回答済みです。"
     },
     "ask-the-assistant": "AI アシスタントに質問",
     "send": "送信",
+    "message-length": "メッセージは最大{{max}}文字まで入力できます。",
+    "message-too-long": "このメッセージは{{max}}文字を超えています。送信するには短くしてください。",
     "new-line": "改行",
     "focus-composer": "入力欄にフォーカス",
     "shortcuts": "ショートカット",
@@ -777,7 +794,7 @@
     "attachment-failed": "アップロードに失敗しました",
     "attachment-load-failed": "ファイルを読み込めませんでした",
     "attachment-uploading": "アップロード中 · {{progress}} %",
-    "attachment-unsupported": "対応していない形式です（PDF、スプレッドシート、画像、テキストのみ）",
+    "attachment-unsupported": "対応していない形式です（PDF、Officeファイル、画像、テキストのみ）",
     "attachment-larger-than": "{{size}} を超えています",
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
@@ -1158,6 +1175,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}}（位置: {{col}}, {{row}}）",
+      "state-row": "{{name}} · { count, plural, other {#個のウィジェット} }",
+      "state-row-layout": "{{name}} · { count, plural, other {#個のウィジェット} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}}（位置: {{col}}, {{row}}）",
       "set-html-page": "{{entity}}の状態'{{state}}'をHTMLページとして書き込みました",
       "read-html-page": "{{entity}}の状態'{{state}}'のHTMLページを読み取りました",
@@ -1327,306 +1346,382 @@
     "action": {
       "search-devices": {
         "run": "デバイスを検索中",
+        "mid": "デバイスを検索中",
         "done": "デバイスを検索しました"
       },
       "search-assets": {
         "run": "アセットを検索中",
+        "mid": "アセットを検索中",
         "done": "アセットを検索しました"
       },
       "search-dashboards": {
         "run": "ダッシュボードを検索中",
+        "mid": "ダッシュボードを検索中",
         "done": "ダッシュボードを検索しました"
       },
       "search-customers": {
         "run": "顧客を検索中",
+        "mid": "顧客を検索中",
         "done": "顧客を検索しました"
       },
       "search-users": {
         "run": "ユーザーを検索中",
+        "mid": "ユーザーを検索中",
         "done": "ユーザーを検索しました"
       },
       "search-entity-views": {
         "run": "エンティティビューを検索中",
+        "mid": "エンティティビューを検索中",
         "done": "エンティティビューを検索しました"
       },
       "search-edges": {
         "run": "Edgeを検索中",
+        "mid": "Edgeを検索中",
         "done": "Edgeを検索しました"
       },
       "search-tenants": {
         "run": "テナントを検索中",
+        "mid": "テナントを検索中",
         "done": "テナントを検索しました"
       },
       "search-device-profiles": {
         "run": "デバイスプロファイルを検索中",
+        "mid": "デバイスプロファイルを検索中",
         "done": "デバイスプロファイルを検索しました"
       },
       "search-asset-profiles": {
         "run": "アセットプロファイルを検索中",
+        "mid": "アセットプロファイルを検索中",
         "done": "アセットプロファイルを検索しました"
       },
       "search-groups": {
         "run": "グループを検索中",
+        "mid": "グループを検索中",
         "done": "グループを検索しました"
       },
       "search-gateways": {
         "run": "Gatewayを検索中",
+        "mid": "Gatewayを検索中",
         "done": "Gatewayを検索しました"
       },
       "search-alarms": {
         "run": "アラームを検索中",
+        "mid": "アラームを検索中",
         "done": "アラームを検索しました"
       },
       "search-alarm-rules": {
         "run": "アラームルールを検索中",
+        "mid": "アラームルールを検索中",
         "done": "アラームルールを検索しました"
       },
       "search-calculated-fields": {
         "run": "計算フィールドを検索中",
+        "mid": "計算フィールドを検索中",
         "done": "計算フィールドを検索しました"
       },
       "search-notification-targets": {
         "run": "通知の受信者を検索中",
+        "mid": "通知の受信者を検索中",
         "done": "通知の受信者を検索しました"
       },
       "search-notification-templates": {
         "run": "通知テンプレートを検索中",
+        "mid": "通知テンプレートを検索中",
         "done": "通知テンプレートを検索しました"
       },
       "search-notification-rules": {
         "run": "通知ルールを検索中",
+        "mid": "通知ルールを検索中",
         "done": "通知ルールを検索しました"
       },
       "search-images": {
         "run": "画像を検索中",
+        "mid": "画像を検索中",
         "done": "画像を検索しました"
       },
       "discover-attribute-keys": {
         "run": "属性キーを検出中",
+        "mid": "属性キーを検出中",
         "done": "属性キーを検出しました"
       },
       "read-connect-commands": {
         "run": "デバイスの接続コマンドを準備中",
+        "mid": "デバイスの接続コマンドを準備中",
         "done": "デバイスの接続コマンドを準備しました"
       },
       "read-billing": {
         "run": "プランと請求情報を読み取り中",
+        "mid": "プランと請求情報を読み取り中",
         "done": "プランと請求情報を読み取りました"
       },
       "search-tenant": {
         "run": "テナント内を検索中",
+        "mid": "テナント内を検索中",
         "done": "テナント内を検索しました"
       },
       "read-entity": {
         "run": "レコードを読み取り中",
+        "mid": "レコードを読み取り中",
         "done": "レコードを読み取りました"
       },
       "read-latest-values": {
         "run": "最新の値を読み取り中",
+        "mid": "最新の値を読み取り中",
         "done": "最新の値を読み取りました"
       },
       "read-history": {
         "run": "履歴を読み取り中",
+        "mid": "履歴を読み取り中",
         "done": "履歴を読み取りました"
       },
       "read-telemetry-keys": {
         "run": "テレメトリキーを読み取り中",
+        "mid": "テレメトリキーを読み取り中",
         "done": "テレメトリキーを読み取りました"
       },
       "read-attributes": {
         "run": "属性を読み取り中",
+        "mid": "属性を読み取り中",
         "done": "属性を読み取りました"
       },
       "save-attributes": {
         "run": "属性を更新中",
+        "mid": "属性を更新中",
         "done": "属性を更新しました"
       },
       "delete-attributes": {
         "run": "属性を削除中",
+        "mid": "属性を削除中",
         "done": "属性を削除しました"
       },
       "read-relations": {
         "run": "リレーションを追跡中",
+        "mid": "リレーションを追跡中",
         "done": "リレーションを追跡しました"
       },
       "read-credentials": {
         "run": "デバイス認証情報を読み取り中",
+        "mid": "デバイス認証情報を読み取り中",
         "done": "デバイス認証情報を読み取りました"
       },
       "recalculate-history": {
         "run": "履歴を再処理中",
+        "mid": "履歴を再処理中",
         "done": "履歴を再処理しました"
       },
       "create-dashboard": {
         "run": "ダッシュボードを作成中",
+        "mid": "ダッシュボードを作成中",
         "done": "ダッシュボードを作成しました"
       },
       "generate-device-dashboard": {
         "run": "ダッシュボードを設計中",
+        "mid": "ダッシュボードを設計中",
         "done": "ダッシュボードを作成しました"
       },
       "update-dashboard": {
         "run": "ダッシュボードを更新中",
+        "mid": "ダッシュボードを更新中",
         "done": "ダッシュボードを更新しました"
       },
       "add-dashboard-state": {
         "run": "ダッシュボードの状態を追加中",
+        "mid": "ダッシュボードの状態を追加中",
         "done": "ダッシュボードの状態を追加しました"
       },
       "update-dashboard-state": {
         "run": "ダッシュボードの状態を更新中",
+        "mid": "ダッシュボードの状態を更新中",
         "done": "ダッシュボードの状態を更新しました"
       },
       "add-entity-alias": {
         "run": "エンティティエイリアスを追加中",
+        "mid": "エンティティエイリアスを追加中",
         "done": "エンティティエイリアスを追加しました"
       },
       "update-entity-alias": {
         "run": "エンティティエイリアスを更新中",
+        "mid": "エンティティエイリアスを更新中",
         "done": "エンティティエイリアスを更新しました"
       },
       "read-entity-alias": {
         "run": "エンティティエイリアスを読み取り中",
+        "mid": "エンティティエイリアスを読み取り中",
         "done": "エンティティエイリアスを読み取りました"
       },
       "add-dashboard-filter": {
         "run": "ダッシュボードフィルターを追加中",
+        "mid": "ダッシュボードフィルターを追加中",
         "done": "ダッシュボードフィルターを追加しました"
       },
       "update-dashboard-filter": {
         "run": "ダッシュボードフィルターを更新中",
+        "mid": "ダッシュボードフィルターを更新中",
         "done": "ダッシュボードフィルターを更新しました"
       },
       "read-dashboard-filter": {
         "run": "ダッシュボードフィルターを読み取り中",
+        "mid": "ダッシュボードフィルターを読み取り中",
         "done": "ダッシュボードフィルターを読み取りました"
       },
       "read-dashboard": {
         "run": "ダッシュボードを読み取り中",
+        "mid": "ダッシュボードを読み取り中",
         "done": "ダッシュボードを読み取りました"
       },
       "create-device": {
         "run": "デバイスを作成中",
+        "mid": "デバイスを作成中",
         "done": "デバイスを作成しました"
       },
       "update-device": {
         "run": "デバイスを更新中",
+        "mid": "デバイスを更新中",
         "done": "デバイスを更新しました"
       },
       "create-calculated-field": {
         "run": "計算フィールドを作成中",
+        "mid": "計算フィールドを作成中",
         "done": "計算フィールドを作成しました"
       },
       "update-calculated-field": {
         "run": "計算フィールドを更新中",
+        "mid": "計算フィールドを更新中",
         "done": "計算フィールドを更新しました"
       },
       "create-alarm-rule": {
         "run": "アラームルールを作成中",
+        "mid": "アラームルールを作成中",
         "done": "アラームルールを作成しました"
       },
       "update-alarm-rule": {
         "run": "アラームルールを更新中",
+        "mid": "アラームルールを更新中",
         "done": "アラームルールを更新しました"
       },
       "create-notification-target": {
         "run": "通知の受信者を作成中",
+        "mid": "通知の受信者を作成中",
         "done": "通知の受信者を作成しました"
       },
       "update-notification-target": {
         "run": "通知の受信者を更新中",
+        "mid": "通知の受信者を更新中",
         "done": "通知の受信者を更新しました"
       },
       "create-notification-template": {
         "run": "通知テンプレートを作成中",
+        "mid": "通知テンプレートを作成中",
         "done": "通知テンプレートを作成しました"
       },
       "update-notification-template": {
         "run": "通知テンプレートを更新中",
+        "mid": "通知テンプレートを更新中",
         "done": "通知テンプレートを更新しました"
       },
       "create-notification-rule": {
         "run": "通知ルールを作成中",
+        "mid": "通知ルールを作成中",
         "done": "通知ルールを作成しました"
       },
       "update-notification-rule": {
         "run": "通知ルールを更新中",
+        "mid": "通知ルールを更新中",
         "done": "通知ルールを更新しました"
       },
       "add-widget": {
         "run": "ウィジェットを追加中",
+        "mid": "ウィジェットを追加中",
         "done": "ウィジェットを追加しました"
       },
       "add-widgets": {
         "run": "ウィジェットを追加中",
+        "mid": "ウィジェットを追加中",
         "done": "ウィジェットを追加しました"
       },
       "add-scada-connectors": {
         "run": "パイプを描画中",
+        "mid": "パイプを描画中",
         "done": "パイプを描画しました"
       },
       "update-widget": {
         "run": "ウィジェットを更新中",
+        "mid": "ウィジェットを更新中",
         "done": "ウィジェットを更新しました"
       },
       "place-widgets": {
         "run": "ウィジェットを配置中",
+        "mid": "ウィジェットを配置中",
         "done": "ウィジェットを配置しました"
       },
       "read-widget": {
         "run": "ウィジェットを読み取り中",
+        "mid": "ウィジェットを読み取り中",
         "done": "ウィジェットを読み取りました"
       },
       "lay-out-dashboard": {
         "run": "ダッシュボードをレイアウト中",
+        "mid": "ダッシュボードをレイアウト中",
         "done": "ダッシュボードをレイアウトしました"
       },
       "read-dashboard-page": {
         "run": "ダッシュボードページを読み取り中",
+        "mid": "ダッシュボードページを読み取り中",
         "done": "ダッシュボードページを読み取りました"
       },
       "search-iot-hub": {
         "run": "IoT Hubを検索中",
+        "mid": "IoT Hubを検索中",
         "done": "IoT Hubを検索しました"
       },
       "read-iot-hub-item": {
         "run": "IoT Hubアイテムを読み取り中",
+        "mid": "IoT Hubアイテムを読み取り中",
         "done": "IoT Hubアイテムを読み取りました"
       },
       "read-iot-hub-device": {
         "run": "デバイスのIoT Hubパッケージを読み取り中",
+        "mid": "デバイスのIoT Hubパッケージを読み取り中",
         "done": "デバイスのIoT Hubパッケージを読み取りました"
       },
       "list-installed-iot-hub-items": {
         "run": "IoT Hubからインストール済みの内容を確認中",
+        "mid": "IoT Hubからインストール済みの内容を確認中",
         "done": "IoT Hubからインストール済みの内容を確認しました"
       },
       "install-iot-hub-item": {
         "run": "IoT Hubからインストール中",
+        "mid": "IoT Hubからインストール中",
         "done": "IoT Hubからインストールしました"
       },
       "install-iot-hub-device": {
         "run": "IoT Hubからデバイスをインストール中",
+        "mid": "IoT Hubからデバイスをインストール中",
         "done": "IoT Hubからデバイスをインストールしました"
       },
       "read-connection-settings": {
         "run": "接続設定を確認中",
+        "mid": "接続設定を確認中",
         "done": "接続設定を確認しました"
       },
       "read-api-usage": {
         "run": "API使用状況を確認中",
+        "mid": "API使用状況を確認中",
         "done": "API使用状況を確認しました"
       },
       "read-audit-logs": {
         "run": "監査ログを読み取り中",
+        "mid": "監査ログを読み取り中",
         "done": "監査ログを読み取りました"
       },
       "read-tasks": {
         "run": "タスクマネージャーを確認中",
+        "mid": "タスクマネージャーを確認中",
         "done": "タスクマネージャーを確認しました"
       },
       "save-image": {
         "run": "画像を追加中",
+        "mid": "画像を追加中",
         "done": "画像を追加しました"
       },
       "update-alarms": {
@@ -1657,706 +1752,882 @@
       },
       "delete-alarm": {
         "run": "アラームを削除中",
+        "mid": "アラームを削除中",
         "done": "アラームを削除しました"
       },
       "create-asset": {
         "run": "アセットを作成中",
+        "mid": "アセットを作成中",
         "done": "アセットを作成しました"
       },
       "update-asset": {
         "run": "アセットを更新中",
+        "mid": "アセットを更新中",
         "done": "アセットを更新しました"
       },
       "delete-asset": {
         "run": "アセットを削除中",
+        "mid": "アセットを削除中",
         "done": "アセットを削除しました"
       },
       "save-relations": {
         "run": "リレーションを変更中",
+        "mid": "リレーションを変更中",
         "done": "リレーションを変更しました"
       },
       "read-versions": {
         "run": "バージョンを読み取り中",
+        "mid": "バージョンを読み取り中",
         "done": "バージョンを読み取りました"
       },
       "read-gateway-status": {
         "run": "Gatewayを確認中",
+        "mid": "Gatewayを確認中",
         "done": "Gatewayを確認しました"
       },
       "read-ota": {
         "run": "OTAアップデートを確認中",
+        "mid": "OTAアップデートを確認中",
         "done": "OTAアップデートを確認しました"
       },
       "read-edges": {
         "run": "Edgeを確認中",
+        "mid": "Edgeを確認中",
         "done": "Edgeを確認しました"
       },
       "read-edge-events": {
         "run": "Edgeのダウンリンクを読み取り中",
+        "mid": "Edgeのダウンリンクを読み取り中",
         "done": "Edgeのダウンリンクを読み取りました"
       },
       "read-edge-instructions": {
         "run": "Edgeの手順を取得中",
+        "mid": "Edgeの手順を取得中",
         "done": "Edgeの手順を取得しました"
       },
       "save-edge": {
         "run": "Edgeを保存中",
+        "mid": "Edgeを保存中",
         "done": "Edgeを保存しました"
       },
       "assign-to-edge": {
         "run": "Edgeが受信する内容を変更中",
+        "mid": "Edgeが受信する内容を変更中",
         "done": "Edgeが受信する内容を変更しました"
       },
       "sync-edge": {
         "run": "Edgeを同期中",
+        "mid": "Edgeを同期中",
         "done": "Edgeの同期を開始しました"
       },
       "delete-edge": {
         "run": "Edgeを削除中",
+        "mid": "Edgeを削除中",
         "done": "Edgeを削除しました"
       },
       "read-rule-chain-templates": {
         "run": "Edgeのルールチェーンを読み取り中",
+        "mid": "Edgeのルールチェーンを読み取り中",
         "done": "Edgeのルールチェーンを読み取りました"
       },
       "set-rule-chain-template": {
         "run": "Edgeのルールチェーンを更新中",
+        "mid": "Edgeのルールチェーンを更新中",
         "done": "Edgeのルールチェーンを更新しました"
       },
       "read-agents": {
         "run": "Agentを確認中",
+        "mid": "Agentを確認中",
         "done": "Agentを確認しました"
       },
       "read-agent-instructions": {
         "run": "Agentのコマンドを取得中",
+        "mid": "Agentのコマンドを取得中",
         "done": "Agentのコマンドを取得しました"
       },
       "save-agent": {
         "run": "Agentを保存中",
+        "mid": "Agentを保存中",
         "done": "Agentを保存しました"
       },
       "install-agent-application": {
         "run": "アプリケーションをインストール中",
+        "mid": "アプリケーションをインストール中",
         "done": "インストールを開始しました"
       },
       "run-agent-operation": {
         "run": "操作を開始中",
+        "mid": "操作を開始中",
         "done": "操作を開始しました"
       },
       "read-agent-profiles": {
         "run": "Agentプロファイルを読み取り中",
+        "mid": "Agentプロファイルを読み取り中",
         "done": "Agentプロファイルを読み取りました"
       },
       "save-agent-profile": {
         "run": "Agentプロファイルを保存中",
+        "mid": "Agentプロファイルを保存中",
         "done": "Agentプロファイルを保存しました"
       },
       "save-agent-app-profile": {
         "run": "アプリケーションプロファイルを保存中",
+        "mid": "アプリケーションプロファイルを保存中",
         "done": "アプリケーションプロファイルを保存しました"
       },
       "run-agent-bulk-action": {
         "run": "一括操作を開始中",
+        "mid": "一括操作を開始中",
         "done": "一括操作を開始しました"
       },
       "wait-agent-operation": {
         "run": "Agentを待機中",
+        "mid": "Agentを待機中",
         "done": "Agentの処理が完了しました"
       },
       "delete-agent": {
         "run": "Agentを削除中",
+        "mid": "Agentを削除中",
         "done": "Agentを削除しました"
       },
       "delete-agent-profile": {
         "run": "Agentプロファイルを削除中",
+        "mid": "Agentプロファイルを削除中",
         "done": "Agentプロファイルを削除しました"
       },
       "delete-agent-app-profile": {
         "run": "アプリケーションプロファイルを削除中",
+        "mid": "アプリケーションプロファイルを削除中",
         "done": "アプリケーションプロファイルを削除しました"
       },
       "read-white-labeling": {
         "run": "ホワイトラベリングを読み取り中",
+        "mid": "ホワイトラベリングを読み取り中",
         "done": "ホワイトラベリングを読み取りました"
       },
       "read-website-brand": {
         "run": "Webサイトのブランドを読み取り中",
+        "mid": "Webサイトのブランドを読み取り中",
         "done": "Webサイトのブランドを読み取りました"
       },
       "save-white-labeling": {
         "run": "ホワイトラベリングを保存中",
+        "mid": "ホワイトラベリングを保存中",
         "done": "ホワイトラベリングを保存しました"
       },
       "read-mail-templates": {
         "run": "メールテンプレートを読み取り中",
+        "mid": "メールテンプレートを読み取り中",
         "done": "メールテンプレートを読み取りました"
       },
       "save-mail-template": {
         "run": "メールを変更中",
+        "mid": "メールを変更中",
         "done": "メールを変更しました"
       },
       "read-custom-translation": {
         "run": "カスタム翻訳を読み取り中",
+        "mid": "カスタム翻訳を読み取り中",
         "done": "カスタム翻訳を読み取りました"
       },
       "save-custom-translation": {
         "run": "テキストを変更中",
+        "mid": "テキストを変更中",
         "done": "テキストを変更しました"
       },
       "read-custom-menus": {
         "run": "カスタムメニューを読み取り中",
+        "mid": "カスタムメニューを読み取り中",
         "done": "カスタムメニューを読み取りました"
       },
       "read-security-settings": {
         "run": "セキュリティ設定を読み取り中",
+        "mid": "セキュリティ設定を読み取り中",
         "done": "セキュリティ設定を読み取りました"
       },
       "read-mobile-center": {
         "run": "モバイルセンターを読み取り中",
+        "mid": "モバイルセンターを読み取り中",
         "done": "モバイルセンターを読み取りました"
       },
       "save-mobile-app": {
         "run": "モバイルアプリケーションを保存中",
+        "mid": "モバイルアプリケーションを保存中",
         "done": "モバイルアプリケーションを保存しました"
       },
       "save-mobile-bundle": {
         "run": "モバイルバンドルを保存中",
+        "mid": "モバイルバンドルを保存中",
         "done": "モバイルバンドルを保存しました"
       },
       "save-mobile-qr-code": {
         "run": "QRコードを保存中",
+        "mid": "QRコードを保存中",
         "done": "QRコードを保存しました"
       },
       "read-scheduler-events": {
         "run": "スケジューラーを読み取り中",
+        "mid": "スケジューラーを読み取り中",
         "done": "スケジューラーを読み取りました"
       },
       "save-scheduler-event": {
         "run": "スケジューラーイベントを保存中",
+        "mid": "スケジューラーイベントを保存中",
         "done": "スケジューラーイベントを保存しました"
       },
       "save-two-factor-settings": {
         "run": "二要素認証の設定を保存中",
+        "mid": "二要素認証の設定を保存中",
         "done": "二要素認証の設定を保存しました"
       },
       "save-oauth2-domain": {
         "run": "ドメインのサインイン設定を保存中",
+        "mid": "ドメインのサインイン設定を保存中",
         "done": "ドメインのサインイン設定を保存しました"
       },
       "read-my-account": {
         "run": "アカウントを読み取り中",
+        "mid": "アカウントを読み取り中",
         "done": "アカウントを読み取りました"
       },
       "read-mail-server": {
         "run": "メールサーバーを読み取り中",
+        "mid": "メールサーバーを読み取り中",
         "done": "メールサーバーを読み取りました"
       },
       "save-mail-server": {
         "run": "メールサーバーを保存中",
+        "mid": "メールサーバーを保存中",
         "done": "メールサーバーを保存しました"
       },
       "save-my-profile": {
         "run": "プロフィールを保存中",
+        "mid": "プロフィールを保存中",
         "done": "プロフィールを保存しました"
       },
       "save-my-two-factor": {
         "run": "二要素認証の方法を保存中",
+        "mid": "二要素認証の方法を保存中",
         "done": "二要素認証の方法を保存しました"
       },
       "update-api-key": {
         "run": "APIキーを保存中",
+        "mid": "APIキーを保存中",
         "done": "APIキーを保存しました"
       },
       "save-custom-menu": {
         "run": "カスタムメニューを保存中",
+        "mid": "カスタムメニューを保存中",
         "done": "カスタムメニューを保存しました"
       },
       "save-ota-package": {
         "run": "OTAパッケージを作成中",
+        "mid": "OTAパッケージを作成中",
         "done": "OTAパッケージを作成しました"
       },
       "assign-ota-package": {
         "run": "OTAパッケージを割り当て中",
+        "mid": "OTAパッケージを割り当て中",
         "done": "OTAパッケージを割り当てました"
       },
       "delete-ota-package": {
         "run": "OTAパッケージを削除中",
+        "mid": "OTAパッケージを削除中",
         "done": "OTAパッケージを削除しました"
       },
       "delete-mobile-app": {
         "run": "モバイルアプリケーションを削除中",
+        "mid": "モバイルアプリケーションを削除中",
         "done": "モバイルアプリケーションを削除しました"
       },
       "delete-mobile-bundle": {
         "run": "モバイルバンドルを削除中",
+        "mid": "モバイルバンドルを削除中",
         "done": "モバイルバンドルを削除しました"
       },
       "delete-scheduler-event": {
         "run": "スケジューラーイベントを削除中",
+        "mid": "スケジューラーイベントを削除中",
         "done": "スケジューラーイベントを削除しました"
       },
       "create-report-template": {
         "run": "レポートテンプレートを作成中",
+        "mid": "レポートテンプレートを作成中",
         "done": "レポートテンプレートを作成しました"
       },
       "update-report-template": {
         "run": "レポートテンプレートを保存中",
+        "mid": "レポートテンプレートを保存中",
         "done": "レポートテンプレートを保存しました"
       },
       "read-report-template": {
         "run": "レポートテンプレートを読み取り中",
+        "mid": "レポートテンプレートを読み取り中",
         "done": "レポートテンプレートを読み取りました"
       },
       "read-report-component": {
         "run": "コンポーネントを読み取り中",
+        "mid": "コンポーネントを読み取り中",
         "done": "コンポーネントを読み取りました"
       },
       "add-report-components": {
         "run": "レポートコンポーネントを追加中",
+        "mid": "レポートコンポーネントを追加中",
         "done": "レポートコンポーネントを追加しました"
       },
       "update-report-component": {
         "run": "レポートコンポーネントを変更中",
+        "mid": "レポートコンポーネントを変更中",
         "done": "レポートコンポーネントを変更しました"
       },
       "move-report-component": {
         "run": "レポートコンポーネントを移動中",
+        "mid": "レポートコンポーネントを移動中",
         "done": "レポートコンポーネントを移動しました"
       },
       "save-report-alias": {
         "run": "エンティティエイリアスを保存中",
+        "mid": "エンティティエイリアスを保存中",
         "done": "エンティティエイリアスを保存しました"
       },
       "save-report-filter": {
         "run": "フィルターを保存中",
+        "mid": "フィルターを保存中",
         "done": "フィルターを保存しました"
       },
       "test-report-template": {
         "run": "テストレポートを生成中",
+        "mid": "テストレポートを生成中",
         "done": "レポートを確認しました"
       },
       "read-reports": {
         "run": "レポートを読み取り中",
+        "mid": "レポートを読み取り中",
         "done": "レポートを読み取りました"
       },
       "save-scheduled-report": {
         "run": "スケジュール設定されたレポートを保存中",
+        "mid": "スケジュール設定されたレポートを保存中",
         "done": "スケジュール設定されたレポートを保存しました"
       },
       "generate-report": {
         "run": "レポートを生成中",
+        "mid": "レポートを生成中",
         "done": "レポートを生成しました"
       },
       "delete-report": {
         "run": "レポートを削除中",
+        "mid": "レポートを削除中",
         "done": "レポートを削除しました"
       },
       "read-widgets": {
         "run": "ウィジェットライブラリを読み取り中",
+        "mid": "ウィジェットライブラリを読み取り中",
         "done": "ウィジェットライブラリを読み取りました"
       },
       "read-scada-symbols": {
         "run": "SCADAシンボルを読み取り中",
+        "mid": "SCADAシンボルを読み取り中",
         "done": "SCADAシンボルを読み取りました"
       },
       "read-scada-symbol": {
         "run": "SCADAシンボルを読み取り中",
+        "mid": "SCADAシンボルを読み取り中",
         "done": "SCADAシンボルを読み取りました"
       },
       "read-scada-symbol-parts": {
         "run": "シンボルの{{parts}}を読み取り中",
+        "mid": "シンボルの{{parts}}を読み取り中",
         "done": "シンボルの{{parts}}を読み取りました"
       },
       "build-widget": {
         "run": "ウィジェットを記述中",
+        "mid": "ウィジェットを記述中",
         "done": "ウィジェットを記述しました"
       },
       "build-scada-symbol": {
         "run": "SCADAシンボルを描画中",
+        "mid": "SCADAシンボルを描画中",
         "done": "SCADAシンボルを描画しました"
       },
       "copy-scada-symbol": {
         "run": "SCADAシンボルをコピー中",
+        "mid": "SCADAシンボルをコピー中",
         "done": "SCADAシンボルをコピーしました"
       },
       "update-scada-symbol": {
         "run": "SCADAシンボルを変更中",
+        "mid": "SCADAシンボルを変更中",
         "done": "SCADAシンボルを変更しました"
       },
       "check-scada-symbol": {
         "run": "SCADAシンボルを実行中",
+        "mid": "SCADAシンボルを実行中",
         "done": "SCADAシンボルを実行しました"
       },
       "create-scada-symbol-widget": {
         "run": "シンボルをウィジェットライブラリに追加中",
+        "mid": "シンボルをウィジェットライブラリに追加中",
         "done": "シンボルをウィジェットライブラリに追加しました"
       },
       "read-widget-parts": {
         "run": "ウィジェットの{{parts}}を読み取り中",
+        "mid": "ウィジェットの{{parts}}を読み取り中",
         "done": "ウィジェットの{{parts}}を読み取りました"
       },
       "read-widget-type": {
         "run": "ウィジェットを読み取り中",
+        "mid": "ウィジェットを読み取り中",
         "done": "ウィジェットを読み取りました"
       },
       "create-widget": {
         "run": "ウィジェットを作成中",
+        "mid": "ウィジェットを作成中",
         "done": "ウィジェットを作成しました"
       },
       "update-widget-type": {
         "run": "ウィジェットを変更中",
+        "mid": "ウィジェットを変更中",
         "done": "ウィジェットを変更しました"
       },
       "check-widget": {
         "run": "プレビューでウィジェットを実行中",
+        "mid": "プレビューでウィジェットを実行中",
         "done": "プレビューでウィジェットを実行しました"
       },
       "save-widgets-bundle": {
         "run": "ウィジェットバンドルを保存中",
+        "mid": "ウィジェットバンドルを保存中",
         "done": "ウィジェットバンドルを保存しました"
       },
       "delete-widget-type": {
         "run": "ウィジェットを削除中",
+        "mid": "ウィジェットを削除中",
         "done": "ウィジェットを削除しました"
       },
       "delete-widgets-bundle": {
         "run": "ウィジェットバンドルを削除中",
+        "mid": "ウィジェットバンドルを削除中",
         "done": "ウィジェットバンドルを削除しました"
       },
       "delete-report-template": {
         "run": "レポートテンプレートを削除中",
+        "mid": "レポートテンプレートを削除中",
         "done": "レポートテンプレートを削除しました"
       },
       "delete-report-component": {
         "run": "レポートコンポーネントを削除中",
+        "mid": "レポートコンポーネントを削除中",
         "done": "レポートコンポーネントを削除しました"
       },
       "delete-report-alias": {
         "run": "エンティティエイリアスを削除中",
+        "mid": "エンティティエイリアスを削除中",
         "done": "エンティティエイリアスを削除しました"
       },
       "delete-report-filter": {
         "run": "フィルターを削除中",
+        "mid": "フィルターを削除中",
         "done": "フィルターを削除しました"
       },
       "delete-custom-menu": {
         "run": "カスタムメニューを削除中",
+        "mid": "カスタムメニューを削除中",
         "done": "カスタムメニューを削除しました"
       },
       "commit-version": {
         "run": "バージョンを保存中",
+        "mid": "バージョンを保存中",
         "done": "バージョンを保存しました"
       },
       "restore-version": {
         "run": "バージョンから復元中",
+        "mid": "バージョンから復元中",
         "done": "バージョンから復元しました"
       },
       "create-entity-view": {
         "run": "エンティティビューを作成中",
+        "mid": "エンティティビューを作成中",
         "done": "エンティティビューを作成しました"
       },
       "update-entity-view": {
         "run": "エンティティビューを更新中",
+        "mid": "エンティティビューを更新中",
         "done": "エンティティビューを更新しました"
       },
       "create-asset-profile": {
         "run": "アセットプロファイルを作成中",
+        "mid": "アセットプロファイルを作成中",
         "done": "アセットプロファイルを作成しました"
       },
       "update-asset-profile": {
         "run": "アセットプロファイルを更新中",
+        "mid": "アセットプロファイルを更新中",
         "done": "アセットプロファイルを更新しました"
       },
       "create-secret": {
         "run": "シークレットを作成中",
+        "mid": "シークレットを作成中",
         "done": "シークレットを作成しました"
       },
       "update-secret": {
         "run": "シークレットを更新中",
+        "mid": "シークレットを更新中",
         "done": "シークレットを更新しました"
       },
       "create-ai-model": {
         "run": "AIモデルをテストして追加中",
+        "mid": "AIモデルをテストして追加中",
         "done": "AIモデルを追加しました"
       },
       "update-ai-model": {
         "run": "AIモデルを更新中",
+        "mid": "AIモデルを更新中",
         "done": "AIモデルを更新しました"
       },
       "create-resource": {
         "run": "リソースを追加中",
+        "mid": "リソースを追加中",
         "done": "リソースを追加しました"
       },
       "update-resource": {
         "run": "リソースを更新中",
+        "mid": "リソースを更新中",
         "done": "リソースを更新しました"
       },
       "read-platform-settings": {
         "run": "プラットフォーム設定を読み取り中",
+        "mid": "プラットフォーム設定を読み取り中",
         "done": "プラットフォーム設定を読み込みました"
       },
       "save-platform-settings": {
         "run": "プラットフォーム設定を保存中",
+        "mid": "プラットフォーム設定を保存中",
         "done": "プラットフォーム設定を保存しました"
       },
       "delete-image": {
         "run": "画像を削除中",
+        "mid": "画像を削除中",
         "done": "画像を削除しました"
       },
       "delete-entity-view": {
         "run": "エンティティビューを削除中",
+        "mid": "エンティティビューを削除中",
         "done": "エンティティビューを削除しました"
       },
       "delete-asset-profile": {
         "run": "アセットプロファイルを削除中",
+        "mid": "アセットプロファイルを削除中",
         "done": "アセットプロファイルを削除しました"
       },
       "save-credentials": {
         "run": "デバイスの認証情報を変更中",
+        "mid": "デバイスの認証情報を変更中",
         "done": "デバイスの認証情報を変更しました"
       },
       "test-converter": {
         "run": "コンバーターをテスト中",
+        "mid": "コンバーターをテスト中",
         "done": "コンバーターをテストしました"
       },
       "read-converter-library": {
         "run": "コンバーターライブラリを読み込み中",
+        "mid": "コンバーターライブラリを読み込み中",
         "done": "コンバーターライブラリを読み込みました"
       },
       "create-device-profile": {
         "run": "デバイスプロファイルを作成中",
+        "mid": "デバイスプロファイルを作成中",
         "done": "デバイスプロファイルを作成しました"
       },
       "update-device-profile": {
         "run": "デバイスプロファイルを更新中",
+        "mid": "デバイスプロファイルを更新中",
         "done": "デバイスプロファイルを更新しました"
       },
       "create-converter": {
         "run": "コンバーターを作成中",
+        "mid": "コンバーターを作成中",
         "done": "コンバーターを作成しました"
       },
       "update-converter": {
         "run": "コンバーターを更新中",
+        "mid": "コンバーターを更新中",
         "done": "コンバーターを更新しました"
       },
       "create-integration": {
         "run": "統合を作成中",
+        "mid": "統合を作成中",
         "done": "統合を作成しました"
       },
       "update-integration": {
         "run": "統合を更新中",
+        "mid": "統合を更新中",
         "done": "統合を更新しました"
       },
       "delete-device-profile": {
         "run": "デバイスプロファイルを削除中",
+        "mid": "デバイスプロファイルを削除中",
         "done": "デバイスプロファイルを削除しました"
       },
       "delete-integration": {
         "run": "統合を削除中",
+        "mid": "統合を削除中",
         "done": "統合を削除しました"
       },
       "delete-converter": {
         "run": "コンバーターを削除中",
+        "mid": "コンバーターを削除中",
         "done": "コンバーターを削除しました"
       },
       "check-connection": {
         "run": "接続を確認中",
+        "mid": "接続を確認中",
         "done": "接続を確認しました"
       },
       "wait-for-data": {
         "run": "データを待機中",
+        "mid": "データを待機中",
         "done": "データを待機しました"
       },
       "delete-secret": {
         "run": "シークレットを削除中",
+        "mid": "シークレットを削除中",
         "done": "シークレットを削除しました"
       },
       "delete-ai-model": {
         "run": "AIモデルを削除中",
+        "mid": "AIモデルを削除中",
         "done": "AIモデルを削除しました"
       },
       "delete-resource": {
         "run": "リソースを削除中",
+        "mid": "リソースを削除中",
         "done": "リソースを削除しました"
       },
       "research-device": {
         "run": "デバイスを調査中",
+        "mid": "デバイスを調査中",
         "done": "デバイスを調査しました"
       },
       "search-web": {
         "run": "Webを検索中",
+        "mid": "Webを検索中",
         "done": "Webを検索しました"
       },
       "read-page": {
         "run": "ページを閲覧中",
+        "mid": "ページを閲覧中",
         "done": "ページを閲覧しました"
       },
       "read-site": {
         "run": "{{site}}を閲覧中",
+        "mid": "{{site}}を閲覧中",
         "done": "{{site}}を閲覧しました"
       },
       "delete-calculated-field": {
         "run": "計算フィールドを削除中",
+        "mid": "計算フィールドを削除中",
         "done": "計算フィールドを削除しました"
       },
       "delete-alarm-rule": {
         "run": "アラームルールを削除中",
+        "mid": "アラームルールを削除中",
         "done": "アラームルールを削除しました"
       },
       "delete-notification-rule": {
         "run": "通知ルールを削除中",
+        "mid": "通知ルールを削除中",
         "done": "通知ルールを削除しました"
       },
       "delete-notification-target": {
         "run": "通知の受信者を削除中",
+        "mid": "通知の受信者を削除中",
         "done": "通知の受信者を削除しました"
       },
       "delete-notification-template": {
         "run": "通知テンプレートを削除中",
+        "mid": "通知テンプレートを削除中",
         "done": "通知テンプレートを削除しました"
       },
       "delete-dashboard": {
         "run": "ダッシュボードを削除中",
+        "mid": "ダッシュボードを削除中",
         "done": "ダッシュボードを削除しました"
       },
       "delete-widget": {
         "run": "ウィジェットを削除中",
+        "mid": "ウィジェットを削除中",
         "done": "ウィジェットを削除しました"
       },
       "delete-dashboard-state": {
         "run": "ダッシュボードの状態を削除中",
+        "mid": "ダッシュボードの状態を削除中",
         "done": "ダッシュボードの状態を削除しました"
       },
       "delete-entity-alias": {
         "run": "エンティティエイリアスを削除中",
+        "mid": "エンティティエイリアスを削除中",
         "done": "エンティティエイリアスを削除しました"
       },
       "delete-dashboard-filter": {
         "run": "ダッシュボードフィルターを削除中",
+        "mid": "ダッシュボードフィルターを削除中",
         "done": "ダッシュボードフィルターを削除しました"
       },
       "delete-device": {
         "run": "デバイスを削除中",
+        "mid": "デバイスを削除中",
         "done": "デバイスを削除しました"
       },
       "create-customer": {
         "run": "顧客を作成中",
+        "mid": "顧客を作成中",
         "done": "顧客を作成しました"
       },
       "update-customer": {
         "run": "顧客を更新中",
+        "mid": "顧客を更新中",
         "done": "顧客を更新しました"
       },
       "create-user": {
         "run": "ユーザーを作成中",
+        "mid": "ユーザーを作成中",
         "done": "ユーザーを作成しました"
       },
       "update-user": {
         "run": "ユーザーを更新中",
+        "mid": "ユーザーを更新中",
         "done": "ユーザーを更新しました"
       },
       "create-entity-group": {
         "run": "グループを作成中",
+        "mid": "グループを作成中",
         "done": "グループを作成しました"
       },
       "update-entity-group": {
         "run": "グループ名を変更中",
+        "mid": "グループ名を変更中",
         "done": "グループ名を変更しました"
       },
       "create-role": {
         "run": "ロールを作成中",
+        "mid": "ロールを作成中",
         "done": "ロールを作成しました"
       },
       "update-role": {
         "run": "ロールを更新中",
+        "mid": "ロールを更新中",
         "done": "ロールを更新しました"
       },
       "update-group-members": {
         "run": "グループのメンバーを変更中",
+        "mid": "グループのメンバーを変更中",
         "done": "グループのメンバーを変更しました"
       },
       "change-owner": {
         "run": "所有者を変更中",
+        "mid": "所有者を変更中",
         "done": "所有者を変更しました"
       },
       "share-group": {
         "run": "グループを共有中",
+        "mid": "グループを共有中",
         "done": "グループを共有しました"
       },
       "grant-role": {
         "run": "ロールを付与中",
+        "mid": "ロールを付与中",
         "done": "ロールを付与しました"
       },
       "read-access": {
         "run": "誰が何をできるかを読み取り中",
+        "mid": "誰が何をできるかを読み取り中",
         "done": "誰が何をできるかを読み取りました"
       },
       "check-dashboard-access": {
         "run": "顧客が閲覧できる内容を確認中",
+        "mid": "顧客が閲覧できる内容を確認中",
         "done": "顧客が閲覧できる内容を確認しました"
       },
       "delete-customer": {
         "run": "顧客を削除中",
+        "mid": "顧客を削除中",
         "done": "顧客を削除しました"
       },
       "delete-user": {
         "run": "ユーザーを削除中",
+        "mid": "ユーザーを削除中",
         "done": "ユーザーを削除しました"
       },
       "delete-entity-group": {
         "run": "グループを削除中",
+        "mid": "グループを削除中",
         "done": "グループを削除しました"
       },
       "delete-role": {
         "run": "ロールを削除中",
+        "mid": "ロールを削除中",
         "done": "ロールを削除しました"
       },
       "delete-grant": {
         "run": "ロールの付与を取り消し中",
+        "mid": "ロールの付与を取り消し中",
         "done": "ロールの付与を取り消しました"
       },
       "send-notification": {
         "run": "通知を送信中",
+        "mid": "通知を送信中",
         "done": "通知を送信しました"
       },
       "read-notifications": {
         "run": "通知を読み込み中",
+        "mid": "通知を読み込み中",
         "done": "通知を読み込みました"
       },
       "mark-notifications-read": {
         "run": "通知を既読に設定中",
+        "mid": "通知を既読に設定中",
         "done": "通知を既読にしました"
       },
       "save-notification-settings": {
         "run": "通知の配信設定を変更中",
+        "mid": "通知の配信設定を変更中",
         "done": "通知の配信設定を変更しました"
       },
       "save-notification-preferences": {
         "run": "通知の個人設定を変更中",
+        "mid": "通知の個人設定を変更中",
         "done": "通知の個人設定を変更しました"
       },
       "delete-sent-notification": {
         "run": "送信済みの通知を削除中",
+        "mid": "送信済みの通知を削除中",
         "done": "送信済みの通知を削除しました"
       },
       "delete-inbox-notification": {
         "run": "通知を削除中",
+        "mid": "通知を削除中",
         "done": "通知を削除しました"
       },
       "delete-other": {
         "run": "削除中",
+        "mid": "削除中",
         "done": "削除しました"
       },
       "other": {
         "run": "ステップを実行中",
+        "mid": "ステップを実行中",
         "done": "ステップを完了しました"
       },
       "create-solution": {
         "run": "ソリューションを作成中",
+        "mid": "ソリューションを作成中",
         "done": "ソリューションを作成しました"
       },
       "install-solution": {
         "run": "ソリューションをインストール中",
+        "mid": "ソリューションをインストール中",
         "done": "ソリューションをインストールしました"
       },
       "failed": "{{words}}にエラーが発生しました",
@@ -2420,6 +2691,7 @@
       "send-test": "テスト値を送信",
       "send-test-tip": "テストとしてマーク済み",
       "test-sent": "{{time}}にテスト値を送信しました。最新のテレメトリに表示されています。デバイス自体からのデータの待機は続きます。",
+      "test-sent-stopped": "{{time}} にテスト値を送信しました。最新のテレメトリに表示されています。",
       "test-failed": "テスト値を送信できませんでした: {{error}}。",
       "needs-you": "対応が必要",
       "fold": "折りたたむ",
@@ -2509,6 +2781,7 @@
     "create-solution-hint": "デバイス、ダッシュボード、アラームをまとめて設定",
     "create-solution-start": "開始",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "コーディングエージェントに接続",
@@ -3239,7 +3512,13 @@
       "taking-longer": "通常より時間がかかっています",
       "more": "{{words}}、他{{count}}件",
       "still": "引き続き{{words}}",
-      "stopped": "{{words}}に停止しました"
+      "stopped": "{{words}}に停止しました",
+      "mid": {
+        "reading-request": "リクエストを読み取り中",
+        "going-through-results": "結果を確認中",
+        "applying-change": "変更を適用中",
+        "reading-what-to-change": "変更内容を確認中"
+      }
     },
     "file-kind": {
       "image": "画像",
@@ -3259,6 +3538,26 @@
     "chats-found": "{ count, plural, =1 {1 件のチャット} other {# 件のチャット} }",
     "no-chat-matches": "「{{query}}」に一致するチャットはありません。",
     "chats-show-here": "チャットはここに表示されます。",
+    "chats-failed": "チャットを読み込めませんでした。",
+    "action-failed": {
+      "rename-chat": "チャットの名前を変更できませんでした。",
+      "pin-chat": "チャットのピン留めまたは解除ができませんでした。",
+      "delete-chat": "チャットを削除できませんでした。",
+      "run-again": "チャットを再実行できませんでした。",
+      "rename-solution": "ソリューションの名前を変更できませんでした。",
+      "pin-solution": "ソリューションのピン留めまたは解除ができませんでした。",
+      "delete-solution": "ソリューションを削除できませんでした。",
+      "uninstall-solution": "ソリューションをアンインストールできませんでした。"
+    },
+    "no-chats-title": "チャットはまだありません",
+    "no-chats-text": "開始したチャットはここに表示されます。",
+    "tour-rows": {
+      "cold-room": "冷蔵室のセンサー",
+      "meter-jump": "02:00にメーターが急に上がったのはなぜ？",
+      "store-freezers": "12号店の冷凍庫",
+      "modbus": "Modbus接続の冷凍庫コントローラー",
+      "door-open": "ドアが開いたままのときにアラーム"
+    },
     "chat-actions": "チャットの操作",
     "chat-title": "チャットのタイトル",
     "prompt-placeholder": "デバイス、ダッシュボード、アラームについて質問するか、新しいものを接続してください…",
@@ -3269,8 +3568,10 @@
     "new-solution": "新しいソリューション",
     "edit-design": "設計を編集",
     "resize-panel": "AIアシスタントパネルのサイズを変更",
-    "resize-panel-hint": "ドラッグでサイズを変更、ダブルクリックでリセット",
+    "resize-panel-hint": "ドラッグでサイズを変更、ダブルクリックでパネルと分割表示を切り替え",
+    "release-to-close": "離すと閉じます",
     "open-full-screen": "全画面で開く",
+    "exit-full-screen": "全画面表示を終了",
     "recent-chats": "最近のチャット",
     "on-this-page": "このページ",
     "all-chats": "すべてのチャット",
@@ -3278,13 +3579,9 @@
     "panel-line": "表示内容、変更したい点、または新しいことについて。",
     "intro": {
       "lead-dashboard": "チャットはダッシュボードの横に開き、その内容を把握します。",
-      "lead-dashboard-example": "チャットはダッシュボードの横に開き、その内容を把握します。「{{example}}」と聞いてみてください。",
       "lead-list": "チャットはリストの横に開き、その内容を把握します。",
-      "lead-list-example": "チャットはリストの横に開き、リストの内容を把握します。「{{example}}」と聞いてみてください。",
       "lead-page": "チャットはページの横に開き、ページの内容を把握します。",
-      "lead-page-example": "チャットはページの横に開き、ページの内容を把握します。「{{example}}」と聞いてみてください。",
-      "keys": "どのページでも<kbd>/</kbd>を押すとチャットを開けます。",
-      "got-it": "了解",
+      "key-to-ask": "{{key}}で質問",
       "open-chat": "チャットを開く"
     },
     "started-from": "開始元",
@@ -3345,14 +3642,15 @@
     "status-running": "実行中",
     "status-error": "失敗",
     "status-tip-needs": "回答または承認を待っています",
+    "status-tip-needs-answer": "質問があなたの回答を待っています",
+    "status-tip-needs-approval": "変更があなたの承認を待っています",
+    "status-tip-needs-solution": "ソリューションがあなたのゴーサインを待っています",
     "status-tip-nodata": "デバイスからまだ何も届いていません",
     "status-tip-running": "進行中",
     "status-tip-error": "実行が停止しました",
     "waiting-one": "対応を待っている{{ title }}を開く",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 件のチャットが対応を待っています} other {# 件のチャットが対応を待っています} }",
-    "running-one-tip": "{{ title }}は実行中です",
-    "running-many": "{ count, plural, =1 {1 件のチャットが実行中です} other {# 件のチャットが実行中です} }",
     "stop": "停止",
     "stopped": "この応答を停止しました。これ以上の操作は行われていません。",
     "auto-approve": "自動承認",
@@ -3368,7 +3666,6 @@
       "lines": "{ count, plural, =1 {1 行} other {# 行} }"
     },
     "accept-suggestion": "提案を承諾",
-    "start-suggestion": "温度センサーを接続して、その測定値をダッシュボードでグラフ表示してください",
     "suggestion-sr": "提案: {{text}}。Tabキーで承諾します。",
     "file": {
       "lines": "{ count, plural, =1 {1 行} other {# 行} }",
@@ -6642,6 +6939,12 @@
     "ai-assistant-example-monitor-device-message": "デバイスは ... です。このダッシュボードをこのデバイスの単一ステートのビューとして設定し、上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
     "ai-assistant-example-monitor-fleet-label": "デバイス群を監視",
     "ai-assistant-example-monitor-fleet-message": "デバイスタイプは ... です。このダッシュボードをそのタイプ用に2つのステートで設定してください。概要ステートには、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置します。デバイスを選択すると詳細ステートが開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示します。",
+    "ai-assistant-example-explain-label": "このダッシュボードは何を表示していますか？",
+    "ai-assistant-example-explain-message": "このダッシュボードは何を表示していますか？ステート、ウィジェット、その背後にあるデータを順に説明してください。",
+    "ai-assistant-example-change-widget-label": "ウィジェットを変更",
+    "ai-assistant-example-change-widget-message": "このダッシュボードのウィジェットの1つを変更するのを手伝ってください。",
+    "ai-assistant-example-share-label": "顧客と共有",
+    "ai-assistant-example-share-message": "このダッシュボードを私の顧客の1人と共有してください。",
     "all": "すべて",
     "all-dashboards": "すべてのダッシュボード",
     "groups": "グループ",
@@ -9851,6 +10154,9 @@
       "tenants": "{ count, plural, =1 {1 件のテナント} other {# 件のテナント} }",
       "configured": "設定済み",
       "skipped": "スキップ済み",
+      "not-in-license-license": "ライセンスに含まれていません",
+      "not-in-license-development": "開発モードでは利用できません",
+      "not-in-license-grant": "Professional Packで利用可能",
       "skip": "スキップ",
       "undo-skip": "スキップを取り消す",
       "finished": "すべてのステップが完了しました。ここには「インスタンス」カードが表示されます。",
@@ -9873,6 +10179,9 @@
       "wl": {
         "title": "ホワイトラベリング",
         "text": "コーディングやサービスの再起動なしで、会社や製品のロゴと配色をカスタマイズできます。",
+        "not-in-license-license": "お使いのライセンスにはホワイトラベリングが含まれていません。すべての有料プランに含まれています。",
+        "not-in-license-development": "開発モードではホワイトラベリングを利用できません。本番ライセンスに含まれています。",
+        "not-in-license-grant": "Professional Packを追加すると、Community Grantでホワイトラベリングを利用できます。",
         "action": "ホワイトラベリングを開く"
       },
       "2fa": {
@@ -9973,11 +10282,9 @@
       "waiting-tip": "{{tip}}、{{ago}}",
       "start-title": "AIではじめる",
       "start-device": "デバイスを接続",
-      "start-device-tip": "AIアシスタントの「はじめに」: サンプルから1台のデバイスを接続",
       "start-solution": "ソリューションを作成",
-      "start-solution-tip": "AIアシスタントの「新しいソリューション」: 内容を説明するか、サンプルから開始",
       "start-cli": "CLIを使用",
-      "start-cli-tip": "コーディングエージェント向けのThingsBoard CLIガイドを開きます",
+      "start-cli-tip": "コーディングエージェント向け",
       "offer-title": "ホームから質問",
       "offer-text": "質問するか、デバイスの接続、ダッシュボードの作成、アラームルールの追加を依頼してください。",
       "offer-action": "質問",
@@ -14719,7 +15026,8 @@
       "show-around": "ツアーを開始",
       "card-1": {
         "title": "ここから始めましょう",
-        "lead": "新しいホームには、判断が必要なものが最初に表示されます: 致命的なアラーム、通信が途絶えたデバイス、返信を待っているチャット。いずれについても同じページから質問できます。"
+        "lead": "新しいホームには、判断が必要なものが最初に表示されます: 致命的なアラーム、通信が途絶えたデバイス、返信を待っているチャット。いずれについても同じページから質問できます。",
+        "lead-new": "ホームには、判断が必要なものが最初に表示されます: 致命的なアラーム、通信が途絶えたデバイス、返信を待っているチャット。いずれについても同じページから質問できます。"
       },
       "card-2": {
         "title": "どのページでも質問",
@@ -16187,11 +16495,23 @@
   },
   "solution-creator": {
     "opening": "ソリューションを開いています…",
+    "open-failed": "このソリューションを読み込めませんでした。",
     "stopped": "このステップを停止しました。何も変更されていません。",
     "stopped-build": "ソリューションの構築を停止しました。何もインストールされていません。",
     "stopped-install": "インストールを停止しました。ロールバックされたため、ソリューションの内容は何も残っていません。",
     "change-design": "設計を変更",
+    "issues-count": {
+      "errors": "{ errors, plural, other {#件のエラー} }",
+      "warnings": "{ warnings, plural, other {#件の警告} }",
+      "errors-warnings": "{ errors, plural, other {#件のエラー} }、{ warnings, plural, other {#件の警告} }"
+    },
     "pane": {
+      "dismiss": "閉じる",
+      "json-wait": "このステップの完了後にJSONを表示",
+      "json-view": "JSONで表示",
+      "json-back": "ビューに戻る",
+      "tray-installed": "インストール済み",
+      "unnamed-profile": "{{type}}プロファイル{{number}}",
       "alarms": "アラーム",
       "attribute": "属性",
       "calculated-fields": "計算フィールド",
@@ -16233,7 +16553,6 @@
       "op-update": "更新",
       "op-delete": "削除",
       "open": "開く",
-      "opens-section": "ThingsBoard で{{section}}を開きます",
       "operations": "操作",
       "profiles": "プロファイル",
       "relations": "{ count, plural, =1 {1 件のリレーション} other {# 件のリレーション} }",
@@ -16269,7 +16588,6 @@
       "view-solution": "ソリューション",
       "view-as": "ユーザーとして表示"
     },
-    "view-as-name": "{{name}}として表示",
     "connect-devices": "実デバイスを接続",
     "uninstalled-at": "{{time}}にアンインストールされました。",
     "uninstalled-note": "エンティティは削除されましたが、設計は保持されています。「ソリューションを作成」で再度インストールされます。",
@@ -16280,11 +16598,11 @@
     "limits": "設計を承認してインストールするまで、テナントには何も作成されません。",
     "what-is-solution": "ソリューションとは？",
     "about-title": "ThingsBoardソリューション",
-    "about-design-title": "説明が設計になります",
+    "about-design-title": "あなたの言葉から設計",
     "about-design": "AIがアーキテクチャを作成します: デバイスプロファイルとアセットプロファイル、リレーション、ロール、計算フィールド、アラームルール。",
     "about-approve-title": "各ステップをあなたが承認します",
     "about-approve": "チャットで自由に変更し、再生成してから次に進めます。指示するまで何も作成されません。",
-    "about-dashboards-title": "ダッシュボードも付属",
+    "about-dashboards-title": "ロールごとのダッシュボード",
     "about-dashboards": "各ロールに専用のダッシュボードが用意されます。お使いのデバイスが接続されるまでは、シミュレーションデバイスからのシミュレーションデータが表示されます。",
     "about-installed-title": "お使いのテナントにインストール済み",
     "about-installed": "実際のエンティティとしてそのまま保持できます。設計の編集やアンインストールは、ソリューションのチャットから行えます。",
@@ -16330,22 +16648,19 @@
     "delete-alarm-title": "この提案されたアラームを削除しますか？",
     "delete-alarm-text": "説明に基づいて提案されたこのアラームは、提案されたソリューションのビルドに追加されません。<br/>アラームは後からいつでも手動で編集または再作成できます。この操作は元に戻せません。",
     "create-solution": "ソリューションを作成",
-    "go-dashboard-manager": "次へ: ダッシュボード設計",
     "new-solution": "新しいソリューション",
     "uninstall-solution": "アンインストール",
     "uninstall-solution-dialog-title": "‘{{ name }}’をアンインストールしてもよろしいですか？",
     "uninstall-solution-dialog-text": "関連するすべてのエンティティとダッシュボードがアカウントから削除されます",
     "uninstall-solution-dialog-confirm": "はい、アンインストールします",
-    "delete-solution-title": "‘{{ name }}’を削除してもよろしいですか？",
-    "delete-solution-text": "すべてのデータが失われます",
-    "delete-solution-confirm": "はい、削除します",
+    "delete-solution-title": "「{{ name }}」を削除しますか？",
+    "delete-solution-text": "削除されるのはチャットのみです。",
+    "delete-installed-solution-text": "削除されるのはチャットのみです。ソリューションがインストールしたプロファイル、デバイス、ダッシュボード、ルール、ロール、ユーザーはテナントに残ります。これらを削除するには［アンインストール］を使用してください。",
     "copy-solution": "ソリューションをコピー",
     "solution-id": "ソリューションID",
     "solution-id-required": "ソリューションIDは必須です。",
     "regenerate": "再生成",
     "skip-interview": "インタビューをスキップ",
-    "update-solution": "ソリューションを更新",
-    "finish-edit": "編集を終了",
     "lorawan-tracking": "LoRaWANトラッキング",
     "smart-parking": "スマートパーキング",
     "weather-monitoring": "気象モニタリング",
@@ -16367,9 +16682,6 @@
     "condition": "条件",
     "generate-dashboard": "ダッシュボードを生成",
     "generate-dashboard-with-ai": "AIでダッシュボードを生成",
-    "no-telemetry-title": "テレメトリデータが見つかりません",
-    "no-telemetry-message": "このデバイスはまだテレメトリを送信していません。\nまずデバイスからテレメトリを送信してから、ダッシュボードを生成してください。",
-    "send-telemetry": "テレメトリを送信",
     "step-loading-updating-entities": "エンティティを更新しています…",
     "step-loading-restructuring-roles": "ロールを再編成しています…",
     "step-loading-rebuilding-alarm-rules": "アラームルールを再構築しています…",

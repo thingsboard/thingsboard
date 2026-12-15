@@ -10,6 +10,7 @@ import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Customer;
@@ -43,6 +44,7 @@ import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
 import org.thingsboard.server.service.install.lts.MigrationService;
 import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
+import org.thingsboard.server.service.install.update.CustomerGatewayHistoryResolver;
 import org.thingsboard.server.service.install.update.DefaultDataUpdateService;
 
 import java.util.ArrayList;
@@ -190,7 +192,7 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
 
     /**
      * The conversion makes every device tenant-owned, so a customer gateway's trace on another customer's device would
-     * look like tenant gateway history to the backfill that runs after it.
+     * afterwards look like tenant gateway history to the gateway access check.
      */
     @Test
     public void theCeConversionKeepsOnlyTheGatewayHistoryTheFixedCheckAllowed() throws Exception {
@@ -218,14 +220,17 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
         assertThat(lastConnectedGatewayOf(sameCustomer)).isEqualTo(customerGateway.getId().toString());
         assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
         assertThat(lastConnectedGatewayOf(tenantDevice)).isNull();
+        assertThat(lastConnectedGatewayOf(servedByTenantGateway)).isEqualTo(tenantGateway.getId().toString());
 
         dataUpdateService.updateData(true);
         gatewayRelationsMigration.applyAfterCommit();
         gatewayRelationsMigration.applyAfterCommit();
 
         assertThat(createdRelationTargets(customerGateway)).containsExactly(sameCustomer.getId().getId());
+        assertThat(lastConnectedGatewayOf(sameCustomer)).isEqualTo(customerGateway.getId().toString());
         assertThat(createdRelationTargets(tenantGateway)).containsExactly(servedByTenantGateway.getId().getId());
         assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
+        assertThat(lastConnectedGatewayOf(servedByTenantGateway)).isEqualTo(tenantGateway.getId().toString());
     }
 
     /**
@@ -340,7 +345,13 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
                 dashboardService, entityViewService, edgeService, agentProfileService,
                 mock(SystemDataLoaderService.class), mock(ComponentDiscoveryService.class),
                 inlineUpgradeExecutor(), schemaSettingsStubbedAt("4.3.1.4"),
-                mock(MigrationService.class), gatewayRelationsMigration);
+                mock(MigrationService.class), customerGatewayHistoryResolver());
+    }
+
+    private CustomerGatewayHistoryResolver customerGatewayHistoryResolver() {
+        CustomerGatewayHistoryResolver resolver = new CustomerGatewayHistoryResolver(jdbcTemplate, relationService);
+        ReflectionTestUtils.setField(resolver, "batchSize", 2);
+        return resolver;
     }
 
     /**

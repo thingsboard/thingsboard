@@ -706,6 +706,8 @@
       "done": "Bitti",
       "skip": "Atla",
       "you-said": "Yanıtlarınız",
+      "you-skipped": "Atladınız",
+      "the-defaults": "varsayılanlar",
       "none": "Yok",
       "no-answer": "Yanıt yok",
       "your-answer": "Yanıtınız",
@@ -728,8 +730,14 @@
     "ai-assistant": "Yapay zeka asistanı",
     "configure-with-ai": "Yapay zeka ile yapılandır",
     "follow-up-prompt-placeholder": "Bir şey ekleyin veya ne olduğunu sorun…",
-    "split-view": "Bölünmüş görünüm",
     "loading-chat": "Sohbet açılıyor…",
+    "history-failed": "Bu sohbet yüklenemedi.",
+    "not-sent": {
+      "message": "Mesajınız gönderilmedi.",
+      "answer": "Yanıtınız gönderilmedi.",
+      "again": "Çalıştırma yeniden başlamadı.",
+      "stop": "Çalıştırma durmadı. Durdur'a tekrar basın."
+    },
     "ai-assistant-cue": "Yapay zeka asistanı · {{ cue }}",
     "keys": {
       "title": "Klavye kısayolları",
@@ -741,20 +749,17 @@
       "find": "Açık bir dosyada bul",
       "close-panel": "Sohbetin yanındaki paneli kapat"
     },
-    "back-to-panel": "Panele dön",
     "new-chat": "Yeni sohbet",
     "today": "Bugün",
     "yesterday": "Dün",
     "last-7-days": "Son 7 gün",
     "older": "Daha eski",
-    "delete-chat-title": "'{{name}}' sohbetini silmek istediğinizden emin misiniz?",
-    "delete-chat-text": "Tüm sohbet mesajları kaybolacak",
-    "delete-chat-confirm": "Evet, sil",
+    "delete-chat-title": "'{{name}}' silinsin mi?",
+    "delete-chat-text": "Yalnızca sohbet dökümü silinir. Sohbetin oluşturduğu cihazlar, panolar ve kurallar kiracıda kalır.",
     "approve": "Onayla",
     "deny": "Reddet",
     "approved": "Tamamlandı",
     "error": "Başarısız",
-    "thinking": "Düşünüyor...",
     "stopped-after": "Bu yanıtı durdurdunuz. Yukarıdaki adımlar tamamlandı; sonrasında hiçbir şey çalıştırılmadı.",
     "stopped-before": "Bu yanıtı herhangi bir adımdan önce durdurdunuz. Hiçbir şey yapılmadı.",
     "notice": {
@@ -763,10 +768,22 @@
       "connected-again": "Yeniden bağlanıldı. Çalıştırma kaldığı yerden devam ediyor.",
       "reconnect-failed": "Yeniden bağlanılamadı. Yeniden denemek için mesajı tekrar gönderin.",
       "rate-limited": "Şu anda çok fazla istek var. Mesajı bir dakika sonra tekrar gönderin.",
-      "credits-used-up": "Yapay zeka kredileri tükendi. Limit sıfırlandığında gönderim yeniden başlar."
+      "credits-used-up": "Yapay zeka kredileri tükendi. Limit sıfırlandığında gönderim yeniden başlar.",
+      "send-unavailable": "Yapay zeka hizmeti kullanılamıyor. Mesajı tekrar gönderin.",
+      "send-timed-out": "Yapay zeka hizmeti zamanında yanıt vermedi. Mesajı tekrar gönderin.",
+      "answer-connection": "Yapay zeka hizmetiyle bağlantı kesildi. Kartı tekrar yanıtlayın.",
+      "answer-unavailable": "Yapay zeka hizmeti kullanılamıyor. Kartı tekrar yanıtlayın.",
+      "answer-timed-out": "Yapay zeka hizmeti zamanında yanıt vermedi. Kartı tekrar yanıtlayın.",
+      "again-connection": "Yapay zeka hizmetiyle bağlantı kesildi. Birazdan tekrar deneyin.",
+      "again-unavailable": "Yapay zeka hizmeti kullanılamıyor. Birazdan tekrar deneyin.",
+      "again-timed-out": "Yapay zeka hizmeti zamanında yanıt vermedi. Birazdan tekrar deneyin.",
+      "stop-failed": "Çalıştırma durmadı. Durdur'a tekrar basın.",
+      "card-answered": "Bu kart zaten yanıtlandı."
     },
     "ask-the-assistant": "Yapay zeka asistanına sorun",
     "send": "Gönder",
+    "message-length": "Bir mesaj en fazla {{max}} karakter olabilir.",
+    "message-too-long": "Bu mesaj {{max}} karakterden uzun. Göndermek için kısaltın.",
     "new-line": "Yeni satır",
     "focus-composer": "Yazma alanına odaklan",
     "shortcuts": "Kısayollar",
@@ -777,7 +794,7 @@
     "attachment-failed": "Yükleme başarısız",
     "attachment-load-failed": "Dosya yüklenemedi",
     "attachment-uploading": "Yükleniyor · %{{progress}}",
-    "attachment-unsupported": "Desteklenmiyor: PDF, elektronik tablo, görsel veya metin olmalı",
+    "attachment-unsupported": "Desteklenmiyor: PDF, Office dosyası, görsel veya metin olmalı",
     "attachment-larger-than": "{{size}} değerinden büyük",
     "attachment-svg-failed": "Bu SVG görsele dönüştürülemiyor",
     "attachment-over-limit": "{{count}} dosyadan fazla",
@@ -1158,6 +1175,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}}, konum: {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, =1 {1 widget} other {# widget} }",
+      "state-row-layout": "{{name}} · { count, plural, =1 {1 widget} other {# widget} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}}, konum: {{col}}, {{row}}",
       "set-html-page": "{{entity}} panosunun '{{state}}' durumu HTML sayfası olarak yazıldı",
       "read-html-page": "{{entity}} panosunun '{{state}}' durumunun HTML sayfası okundu",
@@ -1327,306 +1346,382 @@
     "action": {
       "search-devices": {
         "run": "Cihazlar aranıyor",
+        "mid": "cihazlar aranıyor",
         "done": "Cihazlar arandı"
       },
       "search-assets": {
         "run": "Varlıklar aranıyor",
+        "mid": "varlıklar aranıyor",
         "done": "Varlıklar arandı"
       },
       "search-dashboards": {
         "run": "Panolar aranıyor",
+        "mid": "panolar aranıyor",
         "done": "Panolar arandı"
       },
       "search-customers": {
         "run": "Müşteriler aranıyor",
+        "mid": "müşteriler aranıyor",
         "done": "Müşteriler arandı"
       },
       "search-users": {
         "run": "Kullanıcılar aranıyor",
+        "mid": "kullanıcılar aranıyor",
         "done": "Kullanıcılar arandı"
       },
       "search-entity-views": {
         "run": "Öğe görünümleri aranıyor",
+        "mid": "öğe görünümleri aranıyor",
         "done": "Öğe görünümleri arandı"
       },
       "search-edges": {
         "run": "Edge'ler aranıyor",
+        "mid": "Edge'ler aranıyor",
         "done": "Edge'ler arandı"
       },
       "search-tenants": {
         "run": "Kiracılar aranıyor",
+        "mid": "kiracılar aranıyor",
         "done": "Kiracılar arandı"
       },
       "search-device-profiles": {
         "run": "Cihaz profilleri aranıyor",
+        "mid": "cihaz profilleri aranıyor",
         "done": "Cihaz profilleri arandı"
       },
       "search-asset-profiles": {
         "run": "Varlık profilleri aranıyor",
+        "mid": "varlık profilleri aranıyor",
         "done": "Varlık profilleri arandı"
       },
       "search-groups": {
         "run": "Gruplar aranıyor",
+        "mid": "gruplar aranıyor",
         "done": "Gruplar arandı"
       },
       "search-gateways": {
         "run": "Gateway'ler aranıyor",
+        "mid": "Gateway'ler aranıyor",
         "done": "Gateway'ler arandı"
       },
       "search-alarms": {
         "run": "Alarmlar aranıyor",
+        "mid": "alarmlar aranıyor",
         "done": "Alarmlar arandı"
       },
       "search-alarm-rules": {
         "run": "Alarm kuralları aranıyor",
+        "mid": "alarm kuralları aranıyor",
         "done": "Alarm kuralları arandı"
       },
       "search-calculated-fields": {
         "run": "Hesaplanmış alanlar aranıyor",
+        "mid": "hesaplanmış alanlar aranıyor",
         "done": "Hesaplanmış alanlar arandı"
       },
       "search-notification-targets": {
         "run": "Bildirim alıcıları aranıyor",
+        "mid": "bildirim alıcıları aranıyor",
         "done": "Bildirim alıcıları arandı"
       },
       "search-notification-templates": {
         "run": "Bildirim şablonları aranıyor",
+        "mid": "bildirim şablonları aranıyor",
         "done": "Bildirim şablonları arandı"
       },
       "search-notification-rules": {
         "run": "Bildirim kuralları aranıyor",
+        "mid": "bildirim kuralları aranıyor",
         "done": "Bildirim kuralları arandı"
       },
       "search-images": {
         "run": "Görseller aranıyor",
+        "mid": "görseller aranıyor",
         "done": "Görseller arandı"
       },
       "discover-attribute-keys": {
         "run": "Öznitelik anahtarları bulunuyor",
+        "mid": "öznitelik anahtarları bulunuyor",
         "done": "Öznitelik anahtarları bulundu"
       },
       "read-connect-commands": {
         "run": "Cihazın bağlantı komutları hazırlanıyor",
+        "mid": "cihazın bağlantı komutları hazırlanıyor",
         "done": "Cihazın bağlantı komutları hazırlandı"
       },
       "read-billing": {
         "run": "Plan ve faturalandırma bilgileri okunuyor",
+        "mid": "plan ve faturalandırma bilgileri okunuyor",
         "done": "Plan ve faturalandırma bilgileri okundu"
       },
       "search-tenant": {
         "run": "Kiracıda arama yapılıyor",
+        "mid": "kiracıda arama yapılıyor",
         "done": "Kiracıda arama yapıldı"
       },
       "read-entity": {
         "run": "Kayıt okunuyor",
+        "mid": "kayıt okunuyor",
         "done": "Kayıt okundu"
       },
       "read-latest-values": {
         "run": "En son değerler okunuyor",
+        "mid": "en son değerler okunuyor",
         "done": "En son değerler okundu"
       },
       "read-history": {
         "run": "Geçmiş okunuyor",
+        "mid": "geçmiş okunuyor",
         "done": "Geçmiş okundu"
       },
       "read-telemetry-keys": {
         "run": "Telemetri anahtarları okunuyor",
+        "mid": "telemetri anahtarları okunuyor",
         "done": "Telemetri anahtarları okundu"
       },
       "read-attributes": {
         "run": "Öznitelikler okunuyor",
+        "mid": "öznitelikler okunuyor",
         "done": "Öznitelikler okundu"
       },
       "save-attributes": {
         "run": "Öznitelikler güncelleniyor",
+        "mid": "öznitelikler güncelleniyor",
         "done": "Öznitelikler güncellendi"
       },
       "delete-attributes": {
         "run": "Öznitelikler siliniyor",
+        "mid": "öznitelikler siliniyor",
         "done": "Öznitelikler silindi"
       },
       "read-relations": {
         "run": "İlişkiler izleniyor",
+        "mid": "ilişkiler izleniyor",
         "done": "İlişkiler izlendi"
       },
       "read-credentials": {
         "run": "Cihaz kimlik bilgileri okunuyor",
+        "mid": "cihaz kimlik bilgileri okunuyor",
         "done": "Cihaz kimlik bilgileri okundu"
       },
       "recalculate-history": {
         "run": "Geçmiş yeniden hesaplanıyor",
+        "mid": "geçmiş yeniden hesaplanıyor",
         "done": "Geçmiş yeniden hesaplandı"
       },
       "create-dashboard": {
         "run": "Pano oluşturuluyor",
+        "mid": "pano oluşturuluyor",
         "done": "Pano oluşturuldu"
       },
       "generate-device-dashboard": {
         "run": "Pano tasarlanıyor",
+        "mid": "pano tasarlanıyor",
         "done": "Pano oluşturuldu"
       },
       "update-dashboard": {
         "run": "Pano güncelleniyor",
+        "mid": "pano güncelleniyor",
         "done": "Pano güncellendi"
       },
       "add-dashboard-state": {
         "run": "Pano durumu ekleniyor",
+        "mid": "pano durumu ekleniyor",
         "done": "Pano durumu eklendi"
       },
       "update-dashboard-state": {
         "run": "Pano durumu güncelleniyor",
+        "mid": "pano durumu güncelleniyor",
         "done": "Pano durumu güncellendi"
       },
       "add-entity-alias": {
         "run": "Öğe takma adı ekleniyor",
+        "mid": "öğe takma adı ekleniyor",
         "done": "Öğe takma adı eklendi"
       },
       "update-entity-alias": {
         "run": "Öğe takma adı güncelleniyor",
+        "mid": "öğe takma adı güncelleniyor",
         "done": "Öğe takma adı güncellendi"
       },
       "read-entity-alias": {
         "run": "Öğe takma adı okunuyor",
+        "mid": "öğe takma adı okunuyor",
         "done": "Öğe takma adı okundu"
       },
       "add-dashboard-filter": {
         "run": "Pano filtresi ekleniyor",
+        "mid": "pano filtresi ekleniyor",
         "done": "Pano filtresi eklendi"
       },
       "update-dashboard-filter": {
         "run": "Pano filtresi güncelleniyor",
+        "mid": "pano filtresi güncelleniyor",
         "done": "Pano filtresi güncellendi"
       },
       "read-dashboard-filter": {
         "run": "Pano filtresi okunuyor",
+        "mid": "pano filtresi okunuyor",
         "done": "Pano filtresi okundu"
       },
       "read-dashboard": {
         "run": "Pano okunuyor",
+        "mid": "pano okunuyor",
         "done": "Pano okundu"
       },
       "create-device": {
         "run": "Cihaz oluşturuluyor",
+        "mid": "cihaz oluşturuluyor",
         "done": "Cihaz oluşturuldu"
       },
       "update-device": {
         "run": "Cihaz güncelleniyor",
+        "mid": "cihaz güncelleniyor",
         "done": "Cihaz güncellendi"
       },
       "create-calculated-field": {
         "run": "Hesaplanmış alan oluşturuluyor",
+        "mid": "hesaplanmış alan oluşturuluyor",
         "done": "Hesaplanmış alan oluşturuldu"
       },
       "update-calculated-field": {
         "run": "Hesaplanmış alan güncelleniyor",
+        "mid": "hesaplanmış alan güncelleniyor",
         "done": "Hesaplanmış alan güncellendi"
       },
       "create-alarm-rule": {
         "run": "Alarm kuralı oluşturuluyor",
+        "mid": "alarm kuralı oluşturuluyor",
         "done": "Alarm kuralı oluşturuldu"
       },
       "update-alarm-rule": {
         "run": "Alarm kuralı güncelleniyor",
+        "mid": "alarm kuralı güncelleniyor",
         "done": "Alarm kuralı güncellendi"
       },
       "create-notification-target": {
         "run": "Bildirim alıcıları oluşturuluyor",
+        "mid": "bildirim alıcıları oluşturuluyor",
         "done": "Bildirim alıcıları oluşturuldu"
       },
       "update-notification-target": {
         "run": "Bildirim alıcıları güncelleniyor",
+        "mid": "bildirim alıcıları güncelleniyor",
         "done": "Bildirim alıcıları güncellendi"
       },
       "create-notification-template": {
         "run": "Bildirim şablonu oluşturuluyor",
+        "mid": "bildirim şablonu oluşturuluyor",
         "done": "Bildirim şablonu oluşturuldu"
       },
       "update-notification-template": {
         "run": "Bildirim şablonu güncelleniyor",
+        "mid": "bildirim şablonu güncelleniyor",
         "done": "Bildirim şablonu güncellendi"
       },
       "create-notification-rule": {
         "run": "Bildirim kuralı oluşturuluyor",
+        "mid": "bildirim kuralı oluşturuluyor",
         "done": "Bildirim kuralı oluşturuldu"
       },
       "update-notification-rule": {
         "run": "Bildirim kuralı güncelleniyor",
+        "mid": "bildirim kuralı güncelleniyor",
         "done": "Bildirim kuralı güncellendi"
       },
       "add-widget": {
         "run": "Widget ekleniyor",
+        "mid": "widget ekleniyor",
         "done": "Widget eklendi"
       },
       "add-widgets": {
         "run": "Widget'lar ekleniyor",
+        "mid": "widget'lar ekleniyor",
         "done": "Widget'lar eklendi"
       },
       "add-scada-connectors": {
         "run": "Borular çiziliyor",
+        "mid": "borular çiziliyor",
         "done": "Borular çizildi"
       },
       "update-widget": {
         "run": "Widget güncelleniyor",
+        "mid": "widget güncelleniyor",
         "done": "Widget güncellendi"
       },
       "place-widgets": {
         "run": "Widget'lar yerleştiriliyor",
+        "mid": "widget'lar yerleştiriliyor",
         "done": "Widget'lar yerleştirildi"
       },
       "read-widget": {
         "run": "Widget okunuyor",
+        "mid": "widget okunuyor",
         "done": "Widget okundu"
       },
       "lay-out-dashboard": {
         "run": "Pano düzeni hazırlanıyor",
+        "mid": "pano düzeni hazırlanıyor",
         "done": "Pano düzeni hazırlandı"
       },
       "read-dashboard-page": {
         "run": "Pano sayfası okunuyor",
+        "mid": "pano sayfası okunuyor",
         "done": "Pano sayfası okundu"
       },
       "search-iot-hub": {
         "run": "IoT Hub'da aranıyor",
+        "mid": "IoT Hub'da aranıyor",
         "done": "IoT Hub'da arandı"
       },
       "read-iot-hub-item": {
         "run": "IoT Hub öğesi okunuyor",
+        "mid": "IoT Hub öğesi okunuyor",
         "done": "IoT Hub öğesi okundu"
       },
       "read-iot-hub-device": {
         "run": "Cihazın IoT Hub paketi okunuyor",
+        "mid": "cihazın IoT Hub paketi okunuyor",
         "done": "Cihazın IoT Hub paketi okundu"
       },
       "list-installed-iot-hub-items": {
         "run": "IoT Hub'dan kurulanlar kontrol ediliyor",
+        "mid": "IoT Hub'dan kurulanlar kontrol ediliyor",
         "done": "IoT Hub'dan kurulanlar kontrol edildi"
       },
       "install-iot-hub-item": {
         "run": "IoT Hub'dan kuruluyor",
+        "mid": "IoT Hub'dan kuruluyor",
         "done": "IoT Hub'dan kuruldu"
       },
       "install-iot-hub-device": {
         "run": "Cihaz IoT Hub'dan kuruluyor",
+        "mid": "cihaz IoT Hub'dan kuruluyor",
         "done": "Cihaz IoT Hub'dan kuruldu"
       },
       "read-connection-settings": {
         "run": "Bağlantı ayarlarına bakılıyor",
+        "mid": "bağlantı ayarlarına bakılıyor",
         "done": "Bağlantı ayarlarına bakıldı"
       },
       "read-api-usage": {
         "run": "API kullanımı kontrol ediliyor",
+        "mid": "API kullanımı kontrol ediliyor",
         "done": "API kullanımı kontrol edildi"
       },
       "read-audit-logs": {
         "run": "Denetim günlüğü okunuyor",
+        "mid": "denetim günlüğü okunuyor",
         "done": "Denetim günlüğü okundu"
       },
       "read-tasks": {
         "run": "Görev yöneticisi kontrol ediliyor",
+        "mid": "görev yöneticisi kontrol ediliyor",
         "done": "Görev yöneticisi kontrol edildi"
       },
       "save-image": {
         "run": "Görsel ekleniyor",
+        "mid": "görsel ekleniyor",
         "done": "Görsel eklendi"
       },
       "update-alarms": {
@@ -1657,706 +1752,882 @@
       },
       "delete-alarm": {
         "run": "Alarm siliniyor",
+        "mid": "alarm siliniyor",
         "done": "Alarm silindi"
       },
       "create-asset": {
         "run": "Varlık oluşturuluyor",
+        "mid": "varlık oluşturuluyor",
         "done": "Varlık oluşturuldu"
       },
       "update-asset": {
         "run": "Varlık güncelleniyor",
+        "mid": "varlık güncelleniyor",
         "done": "Varlık güncellendi"
       },
       "delete-asset": {
         "run": "Varlık siliniyor",
+        "mid": "varlık siliniyor",
         "done": "Varlık silindi"
       },
       "save-relations": {
         "run": "İlişkiler değiştiriliyor",
+        "mid": "ilişkiler değiştiriliyor",
         "done": "İlişkiler değiştirildi"
       },
       "read-versions": {
         "run": "Sürümler okunuyor",
+        "mid": "sürümler okunuyor",
         "done": "Sürümler okundu"
       },
       "read-gateway-status": {
         "run": "Gateway kontrol ediliyor",
+        "mid": "Gateway kontrol ediliyor",
         "done": "Gateway kontrol edildi"
       },
       "read-ota": {
         "run": "OTA güncellemeleri kontrol ediliyor",
+        "mid": "OTA güncellemeleri kontrol ediliyor",
         "done": "OTA güncellemeleri kontrol edildi"
       },
       "read-edges": {
         "run": "Edge'ler kontrol ediliyor",
+        "mid": "Edge'ler kontrol ediliyor",
         "done": "Edge'ler kontrol edildi"
       },
       "read-edge-events": {
         "run": "Edge'in downlink mesajları okunuyor",
+        "mid": "Edge'in downlink mesajları okunuyor",
         "done": "Edge'in downlink mesajları okundu"
       },
       "read-edge-instructions": {
         "run": "Edge talimatları alınıyor",
+        "mid": "Edge talimatları alınıyor",
         "done": "Edge talimatları alındı"
       },
       "save-edge": {
         "run": "Edge kaydediliyor",
+        "mid": "Edge kaydediliyor",
         "done": "Edge kaydedildi"
       },
       "assign-to-edge": {
         "run": "Edge'e atananlar değiştiriliyor",
+        "mid": "Edge'e atananlar değiştiriliyor",
         "done": "Edge'e atananlar değiştirildi"
       },
       "sync-edge": {
         "run": "Edge senkronize ediliyor",
+        "mid": "Edge senkronize ediliyor",
         "done": "Edge senkronizasyonu başlatıldı"
       },
       "delete-edge": {
         "run": "Edge siliniyor",
+        "mid": "Edge siliniyor",
         "done": "Edge silindi"
       },
       "read-rule-chain-templates": {
         "run": "Edge kural zincirleri okunuyor",
+        "mid": "Edge kural zincirleri okunuyor",
         "done": "Edge kural zincirleri okundu"
       },
       "set-rule-chain-template": {
         "run": "Edge kural zinciri güncelleniyor",
+        "mid": "Edge kural zinciri güncelleniyor",
         "done": "Edge kural zinciri güncellendi"
       },
       "read-agents": {
         "run": "Agent'lar kontrol ediliyor",
+        "mid": "Agent'lar kontrol ediliyor",
         "done": "Agent'lar kontrol edildi"
       },
       "read-agent-instructions": {
         "run": "Agent komutu alınıyor",
+        "mid": "Agent komutu alınıyor",
         "done": "Agent komutu alındı"
       },
       "save-agent": {
         "run": "Agent kaydediliyor",
+        "mid": "Agent kaydediliyor",
         "done": "Agent kaydedildi"
       },
       "install-agent-application": {
         "run": "Uygulama kuruluyor",
+        "mid": "uygulama kuruluyor",
         "done": "Kurulum başlatıldı"
       },
       "run-agent-operation": {
         "run": "İşlem başlatılıyor",
+        "mid": "işlem başlatılıyor",
         "done": "İşlem başlatıldı"
       },
       "read-agent-profiles": {
         "run": "Agent profilleri okunuyor",
+        "mid": "Agent profilleri okunuyor",
         "done": "Agent profilleri okundu"
       },
       "save-agent-profile": {
         "run": "Agent profili kaydediliyor",
+        "mid": "Agent profili kaydediliyor",
         "done": "Agent profili kaydedildi"
       },
       "save-agent-app-profile": {
         "run": "Uygulama profili kaydediliyor",
+        "mid": "uygulama profili kaydediliyor",
         "done": "Uygulama profili kaydedildi"
       },
       "run-agent-bulk-action": {
         "run": "Toplu işlem başlatılıyor",
+        "mid": "toplu işlem başlatılıyor",
         "done": "Toplu işlem başlatıldı"
       },
       "wait-agent-operation": {
         "run": "Agent bekleniyor",
+        "mid": "Agent bekleniyor",
         "done": "Agent işlemi tamamlandı"
       },
       "delete-agent": {
         "run": "Agent siliniyor",
+        "mid": "Agent siliniyor",
         "done": "Agent silindi"
       },
       "delete-agent-profile": {
         "run": "Agent profili siliniyor",
+        "mid": "Agent profili siliniyor",
         "done": "Agent profili silindi"
       },
       "delete-agent-app-profile": {
         "run": "Uygulama profili siliniyor",
+        "mid": "uygulama profili siliniyor",
         "done": "Uygulama profili silindi"
       },
       "read-white-labeling": {
         "run": "White labeling okunuyor",
+        "mid": "White labeling okunuyor",
         "done": "White labeling okundu"
       },
       "read-website-brand": {
         "run": "Web sitesinin markası okunuyor",
+        "mid": "web sitesinin markası okunuyor",
         "done": "Web sitesinin markası okundu"
       },
       "save-white-labeling": {
         "run": "White labeling kaydediliyor",
+        "mid": "White labeling kaydediliyor",
         "done": "White labeling kaydedildi"
       },
       "read-mail-templates": {
         "run": "E-posta şablonları okunuyor",
+        "mid": "e-posta şablonları okunuyor",
         "done": "E-posta şablonları okundu"
       },
       "save-mail-template": {
         "run": "E-postalar değiştiriliyor",
+        "mid": "e-postalar değiştiriliyor",
         "done": "E-postalar değiştirildi"
       },
       "read-custom-translation": {
         "run": "Özel çeviri okunuyor",
+        "mid": "özel çeviri okunuyor",
         "done": "Özel çeviri okundu"
       },
       "save-custom-translation": {
         "run": "Metinler değiştiriliyor",
+        "mid": "metinler değiştiriliyor",
         "done": "Metinler değiştirildi"
       },
       "read-custom-menus": {
         "run": "Özel menüler okunuyor",
+        "mid": "özel menüler okunuyor",
         "done": "Özel menüler okundu"
       },
       "read-security-settings": {
         "run": "Güvenlik ayarları okunuyor",
+        "mid": "güvenlik ayarları okunuyor",
         "done": "Güvenlik ayarları okundu"
       },
       "read-mobile-center": {
         "run": "Mobil merkez okunuyor",
+        "mid": "mobil merkez okunuyor",
         "done": "Mobil merkez okundu"
       },
       "save-mobile-app": {
         "run": "Mobil uygulama kaydediliyor",
+        "mid": "mobil uygulama kaydediliyor",
         "done": "Mobil uygulama kaydedildi"
       },
       "save-mobile-bundle": {
         "run": "Mobil paket kaydediliyor",
+        "mid": "mobil paket kaydediliyor",
         "done": "Mobil paket kaydedildi"
       },
       "save-mobile-qr-code": {
         "run": "QR kodu kaydediliyor",
+        "mid": "QR kodu kaydediliyor",
         "done": "QR kodu kaydedildi"
       },
       "read-scheduler-events": {
         "run": "Zamanlayıcı okunuyor",
+        "mid": "zamanlayıcı okunuyor",
         "done": "Zamanlayıcı okundu"
       },
       "save-scheduler-event": {
         "run": "Zamanlayıcı olayı kaydediliyor",
+        "mid": "zamanlayıcı olayı kaydediliyor",
         "done": "Zamanlayıcı olayı kaydedildi"
       },
       "save-two-factor-settings": {
         "run": "İki faktörlü kimlik doğrulama ayarları kaydediliyor",
+        "mid": "iki faktörlü kimlik doğrulama ayarları kaydediliyor",
         "done": "İki faktörlü kimlik doğrulama ayarları kaydedildi"
       },
       "save-oauth2-domain": {
         "run": "Alan adının oturum açma ayarları kaydediliyor",
+        "mid": "alan adının oturum açma ayarları kaydediliyor",
         "done": "Alan adının oturum açma ayarları kaydedildi"
       },
       "read-my-account": {
         "run": "Hesabınız okunuyor",
+        "mid": "hesabınız okunuyor",
         "done": "Hesabınız okundu"
       },
       "read-mail-server": {
         "run": "Posta sunucusu okunuyor",
+        "mid": "posta sunucusu okunuyor",
         "done": "Posta sunucusu okundu"
       },
       "save-mail-server": {
         "run": "Posta sunucusu kaydediliyor",
+        "mid": "posta sunucusu kaydediliyor",
         "done": "Posta sunucusu kaydedildi"
       },
       "save-my-profile": {
         "run": "Profiliniz kaydediliyor",
+        "mid": "profiliniz kaydediliyor",
         "done": "Profiliniz kaydedildi"
       },
       "save-my-two-factor": {
         "run": "İki faktörlü kimlik doğrulama yöntemleriniz kaydediliyor",
+        "mid": "iki faktörlü kimlik doğrulama yöntemleriniz kaydediliyor",
         "done": "İki faktörlü kimlik doğrulama yöntemleriniz kaydedildi"
       },
       "update-api-key": {
         "run": "API anahtarı kaydediliyor",
+        "mid": "API anahtarı kaydediliyor",
         "done": "API anahtarı kaydedildi"
       },
       "save-custom-menu": {
         "run": "Özel menü kaydediliyor",
+        "mid": "özel menü kaydediliyor",
         "done": "Özel menü kaydedildi"
       },
       "save-ota-package": {
         "run": "OTA paketi oluşturuluyor",
+        "mid": "OTA paketi oluşturuluyor",
         "done": "OTA paketi oluşturuldu"
       },
       "assign-ota-package": {
         "run": "OTA paketi atanıyor",
+        "mid": "OTA paketi atanıyor",
         "done": "OTA paketi atandı"
       },
       "delete-ota-package": {
         "run": "OTA paketi siliniyor",
+        "mid": "OTA paketi siliniyor",
         "done": "OTA paketi silindi"
       },
       "delete-mobile-app": {
         "run": "Mobil uygulama siliniyor",
+        "mid": "mobil uygulama siliniyor",
         "done": "Mobil uygulama silindi"
       },
       "delete-mobile-bundle": {
         "run": "Mobil paket siliniyor",
+        "mid": "mobil paket siliniyor",
         "done": "Mobil paket silindi"
       },
       "delete-scheduler-event": {
         "run": "Zamanlayıcı olayı siliniyor",
+        "mid": "zamanlayıcı olayı siliniyor",
         "done": "Zamanlayıcı olayı silindi"
       },
       "create-report-template": {
         "run": "Rapor şablonu oluşturuluyor",
+        "mid": "rapor şablonu oluşturuluyor",
         "done": "Rapor şablonu oluşturuldu"
       },
       "update-report-template": {
         "run": "Rapor şablonu kaydediliyor",
+        "mid": "rapor şablonu kaydediliyor",
         "done": "Rapor şablonu kaydedildi"
       },
       "read-report-template": {
         "run": "Rapor şablonu okunuyor",
+        "mid": "rapor şablonu okunuyor",
         "done": "Rapor şablonu okundu"
       },
       "read-report-component": {
         "run": "Bileşen okunuyor",
+        "mid": "bileşen okunuyor",
         "done": "Bileşen okundu"
       },
       "add-report-components": {
         "run": "Rapor bileşenleri ekleniyor",
+        "mid": "rapor bileşenleri ekleniyor",
         "done": "Rapor bileşenleri eklendi"
       },
       "update-report-component": {
         "run": "Rapor bileşeni değiştiriliyor",
+        "mid": "rapor bileşeni değiştiriliyor",
         "done": "Rapor bileşeni değiştirildi"
       },
       "move-report-component": {
         "run": "Rapor bileşeni taşınıyor",
+        "mid": "rapor bileşeni taşınıyor",
         "done": "Rapor bileşeni taşındı"
       },
       "save-report-alias": {
         "run": "Öğe takma adı kaydediliyor",
+        "mid": "öğe takma adı kaydediliyor",
         "done": "Öğe takma adı kaydedildi"
       },
       "save-report-filter": {
         "run": "Filtre kaydediliyor",
+        "mid": "filtre kaydediliyor",
         "done": "Filtre kaydedildi"
       },
       "test-report-template": {
         "run": "Test raporu oluşturuluyor",
+        "mid": "test raporu oluşturuluyor",
         "done": "Rapor kontrol edildi"
       },
       "read-reports": {
         "run": "Raporlar okunuyor",
+        "mid": "raporlar okunuyor",
         "done": "Raporlar okundu"
       },
       "save-scheduled-report": {
         "run": "Zamanlanmış rapor kaydediliyor",
+        "mid": "zamanlanmış rapor kaydediliyor",
         "done": "Zamanlanmış rapor kaydedildi"
       },
       "generate-report": {
         "run": "Rapor oluşturuluyor",
+        "mid": "rapor oluşturuluyor",
         "done": "Rapor oluşturuldu"
       },
       "delete-report": {
         "run": "Rapor siliniyor",
+        "mid": "rapor siliniyor",
         "done": "Rapor silindi"
       },
       "read-widgets": {
         "run": "Widget kitaplığı okunuyor",
+        "mid": "widget kitaplığı okunuyor",
         "done": "Widget kitaplığı okundu"
       },
       "read-scada-symbols": {
         "run": "SCADA sembolleri okunuyor",
+        "mid": "SCADA sembolleri okunuyor",
         "done": "SCADA sembolleri okundu"
       },
       "read-scada-symbol": {
         "run": "SCADA sembolü okunuyor",
+        "mid": "SCADA sembolü okunuyor",
         "done": "SCADA sembolü okundu"
       },
       "read-scada-symbol-parts": {
         "run": "Sembol bölümleri okunuyor: {{parts}}",
+        "mid": "sembol bölümleri okunuyor: {{parts}}",
         "done": "Sembol bölümleri okundu: {{parts}}"
       },
       "build-widget": {
         "run": "Widget yazılıyor",
+        "mid": "widget yazılıyor",
         "done": "Widget yazıldı"
       },
       "build-scada-symbol": {
         "run": "SCADA sembolü çiziliyor",
+        "mid": "SCADA sembolü çiziliyor",
         "done": "SCADA sembolü çizildi"
       },
       "copy-scada-symbol": {
         "run": "SCADA sembolü kopyalanıyor",
+        "mid": "SCADA sembolü kopyalanıyor",
         "done": "SCADA sembolü kopyalandı"
       },
       "update-scada-symbol": {
         "run": "SCADA sembolü değiştiriliyor",
+        "mid": "SCADA sembolü değiştiriliyor",
         "done": "SCADA sembolü değiştirildi"
       },
       "check-scada-symbol": {
         "run": "SCADA sembolü çalıştırılıyor",
+        "mid": "SCADA sembolü çalıştırılıyor",
         "done": "SCADA sembolü çalıştırıldı"
       },
       "create-scada-symbol-widget": {
         "run": "Sembol widget kitaplığına ekleniyor",
+        "mid": "sembol widget kitaplığına ekleniyor",
         "done": "Sembol widget kitaplığına eklendi"
       },
       "read-widget-parts": {
         "run": "Widget bölümleri okunuyor: {{parts}}",
+        "mid": "widget bölümleri okunuyor: {{parts}}",
         "done": "Widget bölümleri okundu: {{parts}}"
       },
       "read-widget-type": {
         "run": "Widget okunuyor",
+        "mid": "widget okunuyor",
         "done": "Widget okundu"
       },
       "create-widget": {
         "run": "Widget oluşturuluyor",
+        "mid": "widget oluşturuluyor",
         "done": "Widget oluşturuldu"
       },
       "update-widget-type": {
         "run": "Widget değiştiriliyor",
+        "mid": "widget değiştiriliyor",
         "done": "Widget değiştirildi"
       },
       "check-widget": {
         "run": "Widget önizlemede çalıştırılıyor",
+        "mid": "widget önizlemede çalıştırılıyor",
         "done": "Widget önizlemede çalıştırıldı"
       },
       "save-widgets-bundle": {
         "run": "Widget paketi kaydediliyor",
+        "mid": "widget paketi kaydediliyor",
         "done": "Widget paketi kaydedildi"
       },
       "delete-widget-type": {
         "run": "Widget siliniyor",
+        "mid": "widget siliniyor",
         "done": "Widget silindi"
       },
       "delete-widgets-bundle": {
         "run": "Widget paketi siliniyor",
+        "mid": "widget paketi siliniyor",
         "done": "Widget paketi silindi"
       },
       "delete-report-template": {
         "run": "Rapor şablonu siliniyor",
+        "mid": "rapor şablonu siliniyor",
         "done": "Rapor şablonu silindi"
       },
       "delete-report-component": {
         "run": "Rapor bileşeni siliniyor",
+        "mid": "rapor bileşeni siliniyor",
         "done": "Rapor bileşeni silindi"
       },
       "delete-report-alias": {
         "run": "Öğe takma adı siliniyor",
+        "mid": "öğe takma adı siliniyor",
         "done": "Öğe takma adı silindi"
       },
       "delete-report-filter": {
         "run": "Filtre siliniyor",
+        "mid": "filtre siliniyor",
         "done": "Filtre silindi"
       },
       "delete-custom-menu": {
         "run": "Özel menü siliniyor",
+        "mid": "özel menü siliniyor",
         "done": "Özel menü silindi"
       },
       "commit-version": {
         "run": "Sürüm kaydediliyor",
+        "mid": "sürüm kaydediliyor",
         "done": "Sürüm kaydedildi"
       },
       "restore-version": {
         "run": "Sürümden geri yükleniyor",
+        "mid": "sürümden geri yükleniyor",
         "done": "Sürümden geri yüklendi"
       },
       "create-entity-view": {
         "run": "Öğe görünümü oluşturuluyor",
+        "mid": "öğe görünümü oluşturuluyor",
         "done": "Öğe görünümü oluşturuldu"
       },
       "update-entity-view": {
         "run": "Öğe görünümü güncelleniyor",
+        "mid": "öğe görünümü güncelleniyor",
         "done": "Öğe görünümü güncellendi"
       },
       "create-asset-profile": {
         "run": "Varlık profili oluşturuluyor",
+        "mid": "varlık profili oluşturuluyor",
         "done": "Varlık profili oluşturuldu"
       },
       "update-asset-profile": {
         "run": "Varlık profili güncelleniyor",
+        "mid": "varlık profili güncelleniyor",
         "done": "Varlık profili güncellendi"
       },
       "create-secret": {
         "run": "Gizli veri oluşturuluyor",
+        "mid": "gizli veri oluşturuluyor",
         "done": "Gizli veri oluşturuldu"
       },
       "update-secret": {
         "run": "Gizli veri güncelleniyor",
+        "mid": "gizli veri güncelleniyor",
         "done": "Gizli veri güncellendi"
       },
       "create-ai-model": {
         "run": "Yapay zeka modeli test ediliyor ve ekleniyor",
+        "mid": "yapay zeka modeli test ediliyor ve ekleniyor",
         "done": "Yapay zeka modeli eklendi"
       },
       "update-ai-model": {
         "run": "Yapay zeka modeli güncelleniyor",
+        "mid": "yapay zeka modeli güncelleniyor",
         "done": "Yapay zeka modeli güncellendi"
       },
       "create-resource": {
         "run": "Kaynak ekleniyor",
+        "mid": "kaynak ekleniyor",
         "done": "Kaynak eklendi"
       },
       "update-resource": {
         "run": "Kaynak güncelleniyor",
+        "mid": "kaynak güncelleniyor",
         "done": "Kaynak güncellendi"
       },
       "read-platform-settings": {
         "run": "Platform ayarları okunuyor",
+        "mid": "platform ayarları okunuyor",
         "done": "Platform ayarları okundu"
       },
       "save-platform-settings": {
         "run": "Platform ayarları kaydediliyor",
+        "mid": "platform ayarları kaydediliyor",
         "done": "Platform ayarları kaydedildi"
       },
       "delete-image": {
         "run": "Görsel siliniyor",
+        "mid": "görsel siliniyor",
         "done": "Görsel silindi"
       },
       "delete-entity-view": {
         "run": "Öğe görünümü siliniyor",
+        "mid": "öğe görünümü siliniyor",
         "done": "Öğe görünümü silindi"
       },
       "delete-asset-profile": {
         "run": "Varlık profili siliniyor",
+        "mid": "varlık profili siliniyor",
         "done": "Varlık profili silindi"
       },
       "save-credentials": {
         "run": "Cihaz kimlik bilgileri değiştiriliyor",
+        "mid": "cihaz kimlik bilgileri değiştiriliyor",
         "done": "Cihaz kimlik bilgileri değiştirildi"
       },
       "test-converter": {
         "run": "Dönüştürücü test ediliyor",
+        "mid": "dönüştürücü test ediliyor",
         "done": "Dönüştürücü test edildi"
       },
       "read-converter-library": {
         "run": "Dönüştürücü kitaplığı okunuyor",
+        "mid": "dönüştürücü kitaplığı okunuyor",
         "done": "Dönüştürücü kitaplığı okundu"
       },
       "create-device-profile": {
         "run": "Cihaz profili oluşturuluyor",
+        "mid": "cihaz profili oluşturuluyor",
         "done": "Cihaz profili oluşturuldu"
       },
       "update-device-profile": {
         "run": "Cihaz profili güncelleniyor",
+        "mid": "cihaz profili güncelleniyor",
         "done": "Cihaz profili güncellendi"
       },
       "create-converter": {
         "run": "Dönüştürücü oluşturuluyor",
+        "mid": "dönüştürücü oluşturuluyor",
         "done": "Dönüştürücü oluşturuldu"
       },
       "update-converter": {
         "run": "Dönüştürücü güncelleniyor",
+        "mid": "dönüştürücü güncelleniyor",
         "done": "Dönüştürücü güncellendi"
       },
       "create-integration": {
         "run": "Entegrasyon oluşturuluyor",
+        "mid": "entegrasyon oluşturuluyor",
         "done": "Entegrasyon oluşturuldu"
       },
       "update-integration": {
         "run": "Entegrasyon güncelleniyor",
+        "mid": "entegrasyon güncelleniyor",
         "done": "Entegrasyon güncellendi"
       },
       "delete-device-profile": {
         "run": "Cihaz profili siliniyor",
+        "mid": "cihaz profili siliniyor",
         "done": "Cihaz profili silindi"
       },
       "delete-integration": {
         "run": "Entegrasyon siliniyor",
+        "mid": "entegrasyon siliniyor",
         "done": "Entegrasyon silindi"
       },
       "delete-converter": {
         "run": "Dönüştürücü siliniyor",
+        "mid": "dönüştürücü siliniyor",
         "done": "Dönüştürücü silindi"
       },
       "check-connection": {
         "run": "Bağlantı kontrol ediliyor",
+        "mid": "bağlantı kontrol ediliyor",
         "done": "Bağlantı kontrol edildi"
       },
       "wait-for-data": {
         "run": "Veri bekleniyor",
+        "mid": "veri bekleniyor",
         "done": "Veri beklendi"
       },
       "delete-secret": {
         "run": "Gizli veri siliniyor",
+        "mid": "gizli veri siliniyor",
         "done": "Gizli veri silindi"
       },
       "delete-ai-model": {
         "run": "Yapay zeka modeli siliniyor",
+        "mid": "yapay zeka modeli siliniyor",
         "done": "Yapay zeka modeli silindi"
       },
       "delete-resource": {
         "run": "Kaynak siliniyor",
+        "mid": "kaynak siliniyor",
         "done": "Kaynak silindi"
       },
       "research-device": {
         "run": "Cihaz araştırılıyor",
+        "mid": "cihaz araştırılıyor",
         "done": "Cihaz araştırıldı"
       },
       "search-web": {
         "run": "Web'de arama yapılıyor",
+        "mid": "web'de arama yapılıyor",
         "done": "Web'de arama yapıldı"
       },
       "read-page": {
         "run": "Sayfa okunuyor",
+        "mid": "sayfa okunuyor",
         "done": "Sayfa okundu"
       },
       "read-site": {
         "run": "{{site}} okunuyor",
+        "mid": "{{site}} okunuyor",
         "done": "{{site}} okundu"
       },
       "delete-calculated-field": {
         "run": "Hesaplanmış alan siliniyor",
+        "mid": "hesaplanmış alan siliniyor",
         "done": "Hesaplanmış alan silindi"
       },
       "delete-alarm-rule": {
         "run": "Alarm kuralı siliniyor",
+        "mid": "alarm kuralı siliniyor",
         "done": "Alarm kuralı silindi"
       },
       "delete-notification-rule": {
         "run": "Bildirim kuralı siliniyor",
+        "mid": "bildirim kuralı siliniyor",
         "done": "Bildirim kuralı silindi"
       },
       "delete-notification-target": {
         "run": "Bildirim alıcıları siliniyor",
+        "mid": "bildirim alıcıları siliniyor",
         "done": "Bildirim alıcıları silindi"
       },
       "delete-notification-template": {
         "run": "Bildirim şablonu siliniyor",
+        "mid": "bildirim şablonu siliniyor",
         "done": "Bildirim şablonu silindi"
       },
       "delete-dashboard": {
         "run": "Pano siliniyor",
+        "mid": "pano siliniyor",
         "done": "Pano silindi"
       },
       "delete-widget": {
         "run": "Widget siliniyor",
+        "mid": "widget siliniyor",
         "done": "Widget silindi"
       },
       "delete-dashboard-state": {
         "run": "Pano durumu siliniyor",
+        "mid": "pano durumu siliniyor",
         "done": "Pano durumu silindi"
       },
       "delete-entity-alias": {
         "run": "Öğe takma adı siliniyor",
+        "mid": "öğe takma adı siliniyor",
         "done": "Öğe takma adı silindi"
       },
       "delete-dashboard-filter": {
         "run": "Pano filtresi siliniyor",
+        "mid": "pano filtresi siliniyor",
         "done": "Pano filtresi silindi"
       },
       "delete-device": {
         "run": "Cihaz siliniyor",
+        "mid": "cihaz siliniyor",
         "done": "Cihaz silindi"
       },
       "create-customer": {
         "run": "Müşteri oluşturuluyor",
+        "mid": "müşteri oluşturuluyor",
         "done": "Müşteri oluşturuldu"
       },
       "update-customer": {
         "run": "Müşteri güncelleniyor",
+        "mid": "müşteri güncelleniyor",
         "done": "Müşteri güncellendi"
       },
       "create-user": {
         "run": "Kullanıcı oluşturuluyor",
+        "mid": "kullanıcı oluşturuluyor",
         "done": "Kullanıcı oluşturuldu"
       },
       "update-user": {
         "run": "Kullanıcı güncelleniyor",
+        "mid": "kullanıcı güncelleniyor",
         "done": "Kullanıcı güncellendi"
       },
       "create-entity-group": {
         "run": "Grup oluşturuluyor",
+        "mid": "grup oluşturuluyor",
         "done": "Grup oluşturuldu"
       },
       "update-entity-group": {
         "run": "Grup yeniden adlandırılıyor",
+        "mid": "grup yeniden adlandırılıyor",
         "done": "Grup yeniden adlandırıldı"
       },
       "create-role": {
         "run": "Rol oluşturuluyor",
+        "mid": "rol oluşturuluyor",
         "done": "Rol oluşturuldu"
       },
       "update-role": {
         "run": "Rol güncelleniyor",
+        "mid": "rol güncelleniyor",
         "done": "Rol güncellendi"
       },
       "update-group-members": {
         "run": "Grup üyeleri değiştiriliyor",
+        "mid": "grup üyeleri değiştiriliyor",
         "done": "Grup üyeleri değiştirildi"
       },
       "change-owner": {
         "run": "Sahip değiştiriliyor",
+        "mid": "sahip değiştiriliyor",
         "done": "Sahip değiştirildi"
       },
       "share-group": {
         "run": "Grup paylaşılıyor",
+        "mid": "grup paylaşılıyor",
         "done": "Grup paylaşıldı"
       },
       "grant-role": {
         "run": "Rol veriliyor",
+        "mid": "rol veriliyor",
         "done": "Rol verildi"
       },
       "read-access": {
         "run": "Kimin ne yapabileceği okunuyor",
+        "mid": "kimin ne yapabileceği okunuyor",
         "done": "Kimin ne yapabileceği okundu"
       },
       "check-dashboard-access": {
         "run": "Müşterinin neleri görebileceği kontrol ediliyor",
+        "mid": "müşterinin neleri görebileceği kontrol ediliyor",
         "done": "Müşterinin neleri görebileceği kontrol edildi"
       },
       "delete-customer": {
         "run": "Müşteri siliniyor",
+        "mid": "müşteri siliniyor",
         "done": "Müşteri silindi"
       },
       "delete-user": {
         "run": "Kullanıcı siliniyor",
+        "mid": "kullanıcı siliniyor",
         "done": "Kullanıcı silindi"
       },
       "delete-entity-group": {
         "run": "Grup siliniyor",
+        "mid": "grup siliniyor",
         "done": "Grup silindi"
       },
       "delete-role": {
         "run": "Rol siliniyor",
+        "mid": "rol siliniyor",
         "done": "Rol silindi"
       },
       "delete-grant": {
         "run": "Rol geri alınıyor",
+        "mid": "rol geri alınıyor",
         "done": "Rol geri alındı"
       },
       "send-notification": {
         "run": "Bildirim gönderiliyor",
+        "mid": "bildirim gönderiliyor",
         "done": "Bildirim gönderildi"
       },
       "read-notifications": {
         "run": "Bildirimler okunuyor",
+        "mid": "bildirimler okunuyor",
         "done": "Bildirimler okundu"
       },
       "mark-notifications-read": {
         "run": "Bildirimler okundu olarak işaretleniyor",
+        "mid": "bildirimler okundu olarak işaretleniyor",
         "done": "Bildirimler okundu olarak işaretlendi"
       },
       "save-notification-settings": {
         "run": "Bildirim teslimatı değiştiriliyor",
+        "mid": "bildirim teslimatı değiştiriliyor",
         "done": "Bildirim teslimatı değiştirildi"
       },
       "save-notification-preferences": {
         "run": "Bildirim tercihleri değiştiriliyor",
+        "mid": "bildirim tercihleri değiştiriliyor",
         "done": "Bildirim tercihleri değiştirildi"
       },
       "delete-sent-notification": {
         "run": "Gönderilen bildirim siliniyor",
+        "mid": "gönderilen bildirim siliniyor",
         "done": "Gönderilen bildirim silindi"
       },
       "delete-inbox-notification": {
         "run": "Bildirim siliniyor",
+        "mid": "bildirim siliniyor",
         "done": "Bildirim silindi"
       },
       "delete-other": {
         "run": "Siliniyor",
+        "mid": "siliniyor",
         "done": "Silindi"
       },
       "other": {
         "run": "Bir adım üzerinde çalışılıyor",
+        "mid": "bir adım üzerinde çalışılıyor",
         "done": "Bir adım tamamlandı"
       },
       "create-solution": {
         "run": "Çözüm oluşturuluyor",
+        "mid": "çözüm oluşturuluyor",
         "done": "Çözüm oluşturuldu"
       },
       "install-solution": {
         "run": "Çözüm kuruluyor",
+        "mid": "çözüm kuruluyor",
         "done": "Çözüm kuruldu"
       },
       "failed": "Şu adımda başarısız oldu: {{words}}",
@@ -2420,6 +2691,7 @@
       "send-test": "Test değeri gönder",
       "send-test-tip": "Test olarak işaretlendi",
       "test-sent": "{{time}} saatinde bir test değeri gönderildi; en son telemetride görünüyor. Bekleme, cihazın kendisi için devam ediyor.",
+      "test-sent-stopped": "{{time}} saatinde bir test değeri gönderildi; en son telemetride yer alıyor.",
       "test-failed": "Test değeri iletilemedi: {{error}}.",
       "needs-you": "Müdahaleniz gerekiyor",
       "fold": "Daralt",
@@ -2509,6 +2781,7 @@
     "create-solution-hint": "Cihazlar, panolar ve alarmlar, tek bir bütün olarak kurulur",
     "create-solution-start": "Başla",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "Kodlama ajanlarınıza bağlanın",
@@ -3239,7 +3512,13 @@
       "taking-longer": "normalden uzun sürüyor",
       "more": "{{words}} ve {{count}} adım daha",
       "still": "Hâlâ {{words}}",
-      "stopped": "Şu adımda durdu: {{words}}"
+      "stopped": "Şu adımda durdu: {{words}}",
+      "mid": {
+        "reading-request": "istek okunuyor",
+        "going-through-results": "sonuçlar inceleniyor",
+        "applying-change": "değişiklik uygulanıyor",
+        "reading-what-to-change": "değiştirilecekler okunuyor"
+      }
     },
     "file-kind": {
       "image": "Görsel",
@@ -3259,6 +3538,26 @@
     "chats-found": "{ count, plural, =1 {1 sohbet} other {# sohbet} }",
     "no-chat-matches": "“{{query}}” ile eşleşen sohbet yok.",
     "chats-show-here": "Sohbetleriniz burada görünür.",
+    "chats-failed": "Sohbetler yüklenemedi.",
+    "action-failed": {
+      "rename-chat": "Sohbet yeniden adlandırılamadı.",
+      "pin-chat": "Sohbetin sabitlenmesi değiştirilemedi.",
+      "delete-chat": "Sohbet silinemedi.",
+      "run-again": "Sohbet yeniden çalıştırılamadı.",
+      "rename-solution": "Çözüm yeniden adlandırılamadı.",
+      "pin-solution": "Çözümün sabitlenmesi değiştirilemedi.",
+      "delete-solution": "Çözüm silinemedi.",
+      "uninstall-solution": "Çözüm kaldırılamadı."
+    },
+    "no-chats-title": "Henüz sohbet yok",
+    "no-chats-text": "Başlattığınız sohbetler burada görünür.",
+    "tour-rows": {
+      "cold-room": "Soğuk oda sensörleri",
+      "meter-jump": "Sayaç 02:00'de neden sıçradı?",
+      "store-freezers": "12 numaralı mağazanın dondurucuları",
+      "modbus": "Modbus üzerindeki dondurucu kontrolörleri",
+      "door-open": "Kapı açık kaldığında alarm"
+    },
     "chat-actions": "Sohbet işlemleri",
     "chat-title": "Sohbet başlığı",
     "prompt-placeholder": "Cihazlarınız, panolarınız ve alarmlarınız hakkında soru sorun veya yeni bir şey bağlayın…",
@@ -3269,8 +3568,10 @@
     "new-solution": "Yeni çözüm",
     "edit-design": "Tasarımı düzenle",
     "resize-panel": "Yapay zeka asistanı panelini yeniden boyutlandır",
-    "resize-panel-hint": "Yeniden boyutlandırmak için sürükleyin; sıfırlamak için çift tıklayın",
+    "resize-panel-hint": "Yeniden boyutlandırmak için sürükleyin; panel ile bölünmüş görünüm arasında geçiş yapmak için çift tıklayın",
+    "release-to-close": "Kapatmak için bırakın",
     "open-full-screen": "Tam ekran aç",
+    "exit-full-screen": "Tam ekrandan çık",
     "recent-chats": "Son sohbetler",
     "on-this-page": "Bu sayfada",
     "all-chats": "Tüm sohbetler",
@@ -3278,13 +3579,9 @@
     "panel-line": "Sayfada ne olduğu, neyin değiştirileceği ya da yeni bir şey.",
     "intro": {
       "lead-dashboard": "Sohbet, panonun yanında açılır ve üzerindekileri görür.",
-      "lead-dashboard-example": "Sohbet, panonun yanında açılır ve üzerindekileri görür. “{{example}}” yazmayı deneyin.",
       "lead-list": "Sohbet, listenin yanında açılır ve üzerindekileri görür.",
-      "lead-list-example": "Sohbet listenin yanında açılır ve listedekileri görür. Şunu deneyin: “{{example}}”.",
       "lead-page": "Sohbet sayfanın yanında açılır ve sayfadakileri görür.",
-      "lead-page-example": "Sohbet sayfanın yanında açılır ve sayfadakileri görür. Şunu deneyin: “{{example}}”.",
-      "keys": "Sohbeti açmak için herhangi bir sayfada <kbd>/</kbd> tuşuna basın.",
-      "got-it": "Anladım",
+      "key-to-ask": "Sormak için {{key}}",
       "open-chat": "Sohbeti aç"
     },
     "started-from": "Başlatıldığı yer",
@@ -3345,14 +3642,15 @@
     "status-running": "Çalışıyor",
     "status-error": "Başarısız",
     "status-tip-needs": "Yanıtınızı veya onaylamanızı bekliyor",
+    "status-tip-needs-answer": "Sorular yanıtlarınızı bekliyor",
+    "status-tip-needs-approval": "Bir değişiklik onayınızı bekliyor",
+    "status-tip-needs-solution": "Çözüm onayınızı bekliyor",
     "status-tip-nodata": "Cihazdan henüz hiçbir şey gelmedi",
     "status-tip-running": "Devam ediyor",
     "status-tip-error": "Çalıştırma durdu",
     "waiting-one": "Sizi bekleyen {{ title }} sohbetini aç",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 sohbet sizi bekliyor} other {# sohbet sizi bekliyor} }",
-    "running-one-tip": "{{ title }} çalışıyor",
-    "running-many": "{ count, plural, =1 {1 sohbet çalışıyor} other {# sohbet çalışıyor} }",
     "stop": "Durdur",
     "stopped": "Bu yanıtı durdurdunuz. Başka bir işlem yapılmadı.",
     "auto-approve": "Otomatik onay",
@@ -3368,7 +3666,6 @@
       "lines": "{count, plural, =1 {1 satır} other {# satır} }"
     },
     "accept-suggestion": "Öneriyi kabul et",
-    "start-suggestion": "Bir sıcaklık sensörü bağlayın ve ölçümlerini bir panoda grafik olarak gösterin",
     "suggestion-sr": "Öneri: {{text}}. Kabul etmek için Tab tuşuna basın.",
     "file": {
       "lines": "{count, plural, =1 {1 satır} other {# satır} }",
@@ -6642,6 +6939,12 @@
     "ai-assistant-example-monitor-device-message": "Cihaz ... . Bu panoyu cihazın tek durumlu görünümü olarak kurmak istiyorum: en üstte en son telemetrisi değer kartları olarak, onların altında bu telemetrinin zaman serisi grafiği, en altta ise etkin alarmlarının tablosu gösterilsin.",
     "ai-assistant-example-monitor-fleet-label": "Bir cihaz filosunu izle",
     "ai-assistant-example-monitor-fleet-message": "Cihaz türü ... . Bu panoyu bu tür için iki durumlu kurmak istiyorum. Genel bakış durumu, bu türdeki tüm cihazları bir öğe tablosunda listelemeli ve altında bu cihazların etkin alarmlarının bir tablosu olmalı. Bir cihaz seçildiğinde, en üstte o cihazın en son telemetrisini değer kartları olarak, altında bu telemetrinin zaman serisi grafiğini ve en altta etkin alarmlarının bir tablosunu gösteren bir ayrıntı durumu açılır.",
+    "ai-assistant-example-explain-label": "Bu pano neyi gösteriyor?",
+    "ai-assistant-example-explain-message": "Bu pano neyi gösteriyor? Durumlarını, widget'larını ve arkalarındaki verileri bana adım adım anlat.",
+    "ai-assistant-example-change-widget-label": "Bir widget'ı değiştir",
+    "ai-assistant-example-change-widget-message": "Bu panodaki widget'lardan birini değiştirmeme yardım et.",
+    "ai-assistant-example-share-label": "Bir müşteriyle paylaş",
+    "ai-assistant-example-share-message": "Bu panoyu müşterilerimden biriyle paylaş.",
     "all": "Tümü",
     "all-dashboards": "Tüm panolar",
     "groups": "Gruplar",
@@ -9851,6 +10154,9 @@
       "tenants": "{count, plural, =1 {1 kiracı} other {# kiracı} }",
       "configured": "Yapılandırıldı",
       "skipped": "Atlandı",
+      "not-in-license-license": "Lisansınıza dahil değil",
+      "not-in-license-development": "Geliştirme modunda kullanılamaz",
+      "not-in-license-grant": "Professional Pack ile",
       "skip": "Atla",
       "undo-skip": "Atlamayı geri al",
       "finished": "Tüm adımlar tamamlandı. Bu alanda artık Kurulum kartı yer alıyor.",
@@ -9873,6 +10179,9 @@
       "wl": {
         "title": "White labeling",
         "text": "Şirketinizin veya ürününüzün logosunu ve renk şemasını kodlama yapmadan ve hizmeti yeniden başlatmadan özelleştirin.",
+        "not-in-license-license": "Lisansınız White labeling içermiyor. Tüm ücretli planlar bunu içerir.",
+        "not-in-license-development": "White labeling, Geliştirme modunda kullanılamaz. Bir üretim lisansı bunu içerir.",
+        "not-in-license-grant": "Professional Pack, Community Grant kapsamınıza White labeling ekler.",
         "action": "White labeling sayfasını aç"
       },
       "2fa": {
@@ -9973,11 +10282,9 @@
       "waiting-tip": "{{tip}}, {{ago}}",
       "start-title": "Yapay zeka ile başlarken",
       "start-device": "Cihaz bağla",
-      "start-device-tip": "Yapay zeka asistanının Başlarken bölümü: bir örnekten tek bir cihaz",
       "start-solution": "Çözüm oluştur",
-      "start-solution-tip": "Yapay zeka asistanının Yeni çözüm bölümü: çözümü tarif edin veya bir örnekten başlayın",
       "start-cli": "CLI'ı kullan",
-      "start-cli-tip": "Kodlama ajanınız için ThingsBoard CLI kılavuzunu açar",
+      "start-cli-tip": "Kodlama ajanınız için",
       "offer-title": "Ana sayfadan sorun",
       "offer-text": "Bir soru sorun veya bir cihaz bağlamasını, pano oluşturmasını ya da alarm kuralı eklemesini isteyin.",
       "offer-action": "Sor",
@@ -14719,7 +15026,8 @@
       "show-around": "Turu başlat",
       "card-1": {
         "title": "Buradan başlayın",
-        "lead": "Yeni Ana sayfa, karar gerektiren konularla açılır: kritik alarmlar, sessizleşen cihazlar, sizi bekleyen sohbetler. Bunların herhangi biri hakkında aynı sayfadan soru sorun."
+        "lead": "Yeni Ana sayfa, karar gerektiren konularla açılır: kritik alarmlar, sessizleşen cihazlar, sizi bekleyen sohbetler. Bunların herhangi biri hakkında aynı sayfadan soru sorun.",
+        "lead-new": "Ana sayfa, karar gerektiren konularla açılır: kritik alarmlar, sessizleşen cihazlar, sizi bekleyen sohbetler. Bunların herhangi biri hakkında aynı sayfadan soru sorun."
       },
       "card-2": {
         "title": "Herhangi bir sayfada sorun",
@@ -16187,11 +16495,23 @@
   },
   "solution-creator": {
     "opening": "Çözüm açılıyor…",
+    "open-failed": "Bu çözüm yüklenemedi.",
     "stopped": "Bu adımı durdurdunuz. Hiçbir şey değiştirilmedi.",
     "stopped-build": "Çözümün oluşturulmasını durdurdunuz. Hiçbir şey kurulmadı.",
     "stopped-install": "Kurulumu durdurdunuz. İşlem geri alındı: çözümden hiçbir şey kalmadı.",
     "change-design": "Tasarımı değiştir",
+    "issues-count": {
+      "errors": "{ errors, plural, =1 {1 hata} other {# hata} }",
+      "warnings": "{ warnings, plural, =1 {1 uyarı} other {# uyarı} }",
+      "errors-warnings": "{ errors, plural, =1 {1 hata} other {# hata} }, { warnings, plural, =1 {1 uyarı} other {# uyarı} }"
+    },
     "pane": {
+      "dismiss": "Kapat",
+      "json-wait": "Bu adım tamamlanınca JSON",
+      "json-view": "JSON olarak görüntüle",
+      "json-back": "Görünüme dön",
+      "tray-installed": "Kuruldu",
+      "unnamed-profile": "{{type}} profili {{number}}",
       "alarms": "Alarmlar",
       "attribute": "öznitelik",
       "calculated-fields": "Hesaplanmış alanlar",
@@ -16233,7 +16553,6 @@
       "op-update": "Güncelle",
       "op-delete": "Sil",
       "open": "Aç",
-      "opens-section": "{{section}} öğesini ThingsBoard'da açar",
       "operations": "İşlemler",
       "profiles": "Profiller",
       "relations": "{ count, plural, =1 {1 ilişki} other {# ilişki} }",
@@ -16269,7 +16588,6 @@
       "view-solution": "Çözüm",
       "view-as": "Kullanıcı olarak görüntüle"
     },
-    "view-as-name": "{{name}} olarak görüntüle",
     "connect-devices": "Gerçek cihazları bağla",
     "uninstalled-at": "Kaldırılma zamanı: {{time}}.",
     "uninstalled-note": "Öğeler kaldırıldı; tasarım korunuyor. Çözüm oluştur komutu onu yeniden kurar.",
@@ -16280,11 +16598,11 @@
     "limits": "Tasarımı onaylayıp kurana kadar kiracınızda hiçbir şey oluşturulmaz.",
     "what-is-solution": "Çözüm nedir?",
     "about-title": "ThingsBoard çözümleri",
-    "about-design-title": "Açıklama tasarıma dönüşür",
+    "about-design-title": "Sizin sözlerinizden tasarlandı",
     "about-design": "Yapay zeka mimarinin taslağını hazırlar: cihaz ve varlık profilleri, ilişkiler, roller, hesaplanmış alanlar ve alarm kuralları.",
     "about-approve-title": "Her adımı siz onaylarsınız",
     "about-approve": "Sohbette istediğiniz her şeyi değiştirin, yeniden oluşturun, ardından devam edin. Siz söyleyene kadar hiçbir şey oluşturulmaz.",
-    "about-dashboards-title": "Panolar da dahildir",
+    "about-dashboards-title": "Her rol için bir pano",
     "about-dashboards": "Her rol kendi panosunu alır; sizin cihazlarınız bağlanana kadar panoları simüle edilmiş cihazlar besler.",
     "about-installed-title": "Kiracınıza kuruldu",
     "about-installed": "Gerçek öğeler, kalıcı olarak sizin: çözümün sohbetinden tasarımı düzenleyin veya çözümü kaldırın.",
@@ -16330,22 +16648,19 @@
     "delete-alarm-title": "Önerilen bu alarm silinsin mi?",
     "delete-alarm-text": "Açıklamanıza göre önerilen bu alarm, önerilen çözüme eklenmeyecek.<br/>Alarmları daha sonra istediğiniz zaman manuel olarak düzenleyebilir veya yeniden oluşturabilirsiniz. Bu işlem geri alınamaz.",
     "create-solution": "Çözüm oluştur",
-    "go-dashboard-manager": "Sonraki: Pano tasarımı",
     "new-solution": "Yeni çözüm",
     "uninstall-solution": "Kaldır",
     "uninstall-solution-dialog-title": "‘{{ name }}’ adlı çözümü kaldırmak istediğinizden emin misiniz?",
     "uninstall-solution-dialog-text": "İlgili tüm öğeler ve panolar hesabınızdan silinecek",
     "uninstall-solution-dialog-confirm": "Evet, kaldır",
-    "delete-solution-title": "‘{{ name }}’ adlı çözümü silmek istediğinizden emin misiniz?",
-    "delete-solution-text": "Tüm verileriniz kaybolacak",
-    "delete-solution-confirm": "Evet, sil",
+    "delete-solution-title": "'{{ name }}' silinsin mi?",
+    "delete-solution-text": "Yalnızca sohbet silinir.",
+    "delete-installed-solution-text": "Yalnızca sohbet silinir. Çözümün kurduğu profiller, cihazlar, panolar, kurallar, roller ve kullanıcılar kiracıda kalır; bunları Kaldır ile kaldırabilirsiniz.",
     "copy-solution": "Çözümü kopyala",
     "solution-id": "Çözüm kimliği",
     "solution-id-required": "Çözüm kimliği gereklidir.",
     "regenerate": "Yeniden oluştur",
     "skip-interview": "Görüşmeyi atla",
-    "update-solution": "Çözümü güncelle",
-    "finish-edit": "Düzenlemeyi bitir",
     "lorawan-tracking": "LoRaWAN takibi",
     "smart-parking": "Akıllı otopark",
     "weather-monitoring": "Hava durumu izleme",
@@ -16367,9 +16682,6 @@
     "condition": "Koşul",
     "generate-dashboard": "Pano oluştur",
     "generate-dashboard-with-ai": "Yapay zeka ile pano oluştur",
-    "no-telemetry-title": "Telemetri verisi bulunamadı",
-    "no-telemetry-message": "Bu cihaz henüz telemetri göndermedi.\nLütfen önce cihazdan telemetri gönderin, ardından panoyu oluşturun.",
-    "send-telemetry": "Telemetri gönder",
     "step-loading-updating-entities": "Öğeler güncelleniyor…",
     "step-loading-restructuring-roles": "Roller yeniden yapılandırılıyor…",
     "step-loading-rebuilding-alarm-rules": "Alarm kuralları yeniden oluşturuluyor…",

@@ -706,6 +706,8 @@
       "done": "Atlikta",
       "skip": "Praleisti",
       "you-said": "Jūs pasakėte",
+      "you-skipped": "Jūs praleidote",
+      "the-defaults": "numatytąsias reikšmes",
       "none": "Nėra",
       "no-answer": "Atsakymo nėra",
       "your-answer": "Jūsų atsakymas",
@@ -728,8 +730,14 @@
     "ai-assistant": "DI asistentas",
     "configure-with-ai": "Konfigūruoti naudojant DI",
     "follow-up-prompt-placeholder": "Papildykite arba paklauskite, kas nutiko…",
-    "split-view": "Padalytas rodinys",
     "loading-chat": "Atidaromas pokalbis…",
+    "history-failed": "Šio pokalbio įkelti nepavyko.",
+    "not-sent": {
+      "message": "Jūsų žinutė neišsiųsta.",
+      "answer": "Jūsų atsakymas neišsiųstas.",
+      "again": "Vykdymas iš naujo nepradėtas.",
+      "stop": "Vykdymas nesustabdytas. Dar kartą paspauskite „Sustabdyti“."
+    },
     "ai-assistant-cue": "DI asistentas · {{ cue }}",
     "keys": {
       "title": "Spartieji klavišai",
@@ -741,20 +749,17 @@
       "find": "Ieškoti atidarytame faile",
       "close-panel": "Uždaryti polangį šalia pokalbio"
     },
-    "back-to-panel": "Grįžti į polangį",
     "new-chat": "Naujas pokalbis",
     "today": "Šiandien",
     "yesterday": "Vakar",
     "last-7-days": "Paskutinės 7 dienos",
     "older": "Senesni",
-    "delete-chat-title": "Ar tikrai norite ištrinti „{{name}}“?",
-    "delete-chat-text": "Visi pokalbio pranešimai bus prarasti",
-    "delete-chat-confirm": "Taip, ištrinti",
+    "delete-chat-title": "Ištrinti „{{name}}“?",
+    "delete-chat-text": "Ištrinamas tik pokalbio įrašas. Pokalbyje sukurti įrenginiai, skydeliai ir taisyklės lieka nuomininko aplinkoje.",
     "approve": "Patvirtinti",
     "deny": "Atmesti",
     "approved": "Atlikta",
     "error": "Nepavyko",
-    "thinking": "Galvoju...",
     "stopped-after": "Jūs sustabdėte šį atsakymą. Aukščiau nurodyti veiksmai atlikti; po jų niekas nebuvo vykdoma.",
     "stopped-before": "Jūs sustabdėte šį atsakymą prieš pirmąjį veiksmą. Niekas nebuvo atlikta.",
     "notice": {
@@ -763,10 +768,22 @@
       "connected-again": "Ryšys vėl atkurtas. Vykdymas tęsiamas nuo ten, kur sustojo.",
       "reconnect-failed": "Nepavyko vėl prisijungti. Norėdami bandyti dar kartą, išsiųskite žinutę iš naujo.",
       "rate-limited": "Šiuo metu per daug užklausų. Išsiųskite žinutę dar kartą po minutės.",
-      "credits-used-up": "DI kreditai išnaudoti. Siuntimas bus tęsiamas, kai limitas atsinaujins."
+      "credits-used-up": "DI kreditai išnaudoti. Siuntimas bus tęsiamas, kai limitas atsinaujins.",
+      "send-unavailable": "DI paslauga nepasiekiama. Išsiųskite žinutę dar kartą.",
+      "send-timed-out": "DI paslauga laiku neatsakė. Išsiųskite žinutę dar kartą.",
+      "answer-connection": "Ryšys su DI paslauga nutrūko. Atsakykite į kortelę dar kartą.",
+      "answer-unavailable": "DI paslauga nepasiekiama. Atsakykite į kortelę dar kartą.",
+      "answer-timed-out": "DI paslauga laiku neatsakė. Atsakykite į kortelę dar kartą.",
+      "again-connection": "Ryšys su DI paslauga nutrūko. Netrukus bandykite dar kartą.",
+      "again-unavailable": "DI paslauga nepasiekiama. Netrukus bandykite dar kartą.",
+      "again-timed-out": "DI paslauga laiku neatsakė. Netrukus bandykite dar kartą.",
+      "stop-failed": "Vykdymas nesustabdytas. Dar kartą paspauskite „Sustabdyti“.",
+      "card-answered": "Į šią kortelę jau atsakyta."
     },
     "ask-the-assistant": "Paklausti DI asistento",
     "send": "Siųsti",
+    "message-length": "Žinutė gali būti ne ilgesnė nei {{max}} simbolių.",
+    "message-too-long": "Ši žinutė ilgesnė nei {{max}} simbolių. Sutrumpinkite ją, kad galėtumėte išsiųsti.",
     "new-line": "Nauja eilutė",
     "focus-composer": "Pereiti į rašymo lauką",
     "shortcuts": "Spartieji klavišai",
@@ -777,7 +794,7 @@
     "attachment-failed": "Įkelti nepavyko",
     "attachment-load-failed": "Nepavyko įkelti failo",
     "attachment-uploading": "Įkeliama · {{progress}} %",
-    "attachment-unsupported": "Nepalaikoma: tik PDF, skaičiuoklė, paveikslėlis arba tekstas",
+    "attachment-unsupported": "Nepalaikoma: tik PDF, Office failas, paveikslėlis arba tekstas",
     "attachment-larger-than": "Didesnis nei {{size}}",
     "attachment-svg-failed": "Šio SVG nepavyksta konvertuoti į paveikslėlį",
     "attachment-over-limit": "Failų daugiau nei {{count}}",
@@ -1158,6 +1175,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} pozicijoje {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} many {# valdiklio} other {# valdiklių} }",
+      "state-row-layout": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} many {# valdiklio} other {# valdiklių} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} pozicijoje {{col}}, {{row}}",
       "set-html-page": "{{entity}}: būsena „{{state}}“ įrašyta kaip HTML puslapis",
       "read-html-page": "{{entity}}: perskaitytas būsenos „{{state}}“ HTML puslapis",
@@ -1327,306 +1346,382 @@
     "action": {
       "search-devices": {
         "run": "Ieškoma įrenginių",
+        "mid": "ieškoma įrenginių",
         "done": "Ieškota įrenginių"
       },
       "search-assets": {
         "run": "Ieškoma turto",
+        "mid": "ieškoma turto",
         "done": "Ieškota turto"
       },
       "search-dashboards": {
         "run": "Ieškoma skydelių",
+        "mid": "ieškoma skydelių",
         "done": "Ieškota skydelių"
       },
       "search-customers": {
         "run": "Ieškoma klientų",
+        "mid": "ieškoma klientų",
         "done": "Ieškota klientų"
       },
       "search-users": {
         "run": "Ieškoma naudotojų",
+        "mid": "ieškoma naudotojų",
         "done": "Ieškota naudotojų"
       },
       "search-entity-views": {
         "run": "Ieškoma subjektų rodinių",
+        "mid": "ieškoma subjektų rodinių",
         "done": "Ieškota subjektų rodinių"
       },
       "search-edges": {
         "run": "Ieškoma Edge egzempliorių",
+        "mid": "ieškoma Edge egzempliorių",
         "done": "Ieškota Edge egzempliorių"
       },
       "search-tenants": {
         "run": "Ieškoma nuomininkų",
+        "mid": "ieškoma nuomininkų",
         "done": "Ieškota nuomininkų"
       },
       "search-device-profiles": {
         "run": "Ieškoma įrenginių profilių",
+        "mid": "ieškoma įrenginių profilių",
         "done": "Ieškota įrenginių profilių"
       },
       "search-asset-profiles": {
         "run": "Ieškoma turto profilių",
+        "mid": "ieškoma turto profilių",
         "done": "Ieškota turto profilių"
       },
       "search-groups": {
         "run": "Ieškoma grupių",
+        "mid": "ieškoma grupių",
         "done": "Ieškota grupių"
       },
       "search-gateways": {
         "run": "Ieškoma Gateway įrenginių",
+        "mid": "ieškoma Gateway įrenginių",
         "done": "Ieškota Gateway įrenginių"
       },
       "search-alarms": {
         "run": "Ieškoma įspėjimų",
+        "mid": "ieškoma įspėjimų",
         "done": "Ieškota įspėjimų"
       },
       "search-alarm-rules": {
         "run": "Ieškoma įspėjimų taisyklių",
+        "mid": "ieškoma įspėjimų taisyklių",
         "done": "Ieškota įspėjimų taisyklių"
       },
       "search-calculated-fields": {
         "run": "Ieškoma apskaičiuotų laukų",
+        "mid": "ieškoma apskaičiuotų laukų",
         "done": "Ieškota apskaičiuotų laukų"
       },
       "search-notification-targets": {
         "run": "Ieškoma pranešimų gavėjų",
+        "mid": "ieškoma pranešimų gavėjų",
         "done": "Ieškota pranešimų gavėjų"
       },
       "search-notification-templates": {
         "run": "Ieškoma pranešimų šablonų",
+        "mid": "ieškoma pranešimų šablonų",
         "done": "Ieškota pranešimų šablonų"
       },
       "search-notification-rules": {
         "run": "Ieškoma pranešimų taisyklių",
+        "mid": "ieškoma pranešimų taisyklių",
         "done": "Ieškota pranešimų taisyklių"
       },
       "search-images": {
         "run": "Ieškoma paveikslėlių",
+        "mid": "ieškoma paveikslėlių",
         "done": "Ieškota paveikslėlių"
       },
       "discover-attribute-keys": {
         "run": "Ieškoma atributų raktų",
+        "mid": "ieškoma atributų raktų",
         "done": "Rasti atributų raktai"
       },
       "read-connect-commands": {
         "run": "Ruošiamos įrenginio prisijungimo komandos",
+        "mid": "ruošiamos įrenginio prisijungimo komandos",
         "done": "Paruoštos įrenginio prisijungimo komandos"
       },
       "read-billing": {
         "run": "Skaitomi plano ir atsiskaitymo duomenys",
+        "mid": "skaitomi plano ir atsiskaitymo duomenys",
         "done": "Perskaityti plano ir atsiskaitymo duomenys"
       },
       "search-tenant": {
         "run": "Ieškoma nuomininko duomenyse",
+        "mid": "ieškoma nuomininko duomenyse",
         "done": "Ieškota nuomininko duomenyse"
       },
       "read-entity": {
         "run": "Skaitomas įrašas",
+        "mid": "skaitomas įrašas",
         "done": "Įrašas perskaitytas"
       },
       "read-latest-values": {
         "run": "Skaitomos naujausios reikšmės",
+        "mid": "skaitomos naujausios reikšmės",
         "done": "Naujausios reikšmės perskaitytos"
       },
       "read-history": {
         "run": "Skaitoma istorija",
+        "mid": "skaitoma istorija",
         "done": "Istorija perskaityta"
       },
       "read-telemetry-keys": {
         "run": "Skaitomi telemetrijos raktai",
+        "mid": "skaitomi telemetrijos raktai",
         "done": "Telemetrijos raktai perskaityti"
       },
       "read-attributes": {
         "run": "Skaitomi atributai",
+        "mid": "skaitomi atributai",
         "done": "Atributai perskaityti"
       },
       "save-attributes": {
         "run": "Atnaujinami atributai",
+        "mid": "atnaujinami atributai",
         "done": "Atributai atnaujinti"
       },
       "delete-attributes": {
         "run": "Trinami atributai",
+        "mid": "trinami atributai",
         "done": "Atributai ištrinti"
       },
       "read-relations": {
         "run": "Peržiūrimi ryšiai",
+        "mid": "peržiūrimi ryšiai",
         "done": "Ryšiai peržiūrėti"
       },
       "read-credentials": {
         "run": "Skaitomi įrenginio prisijungimo duomenys",
+        "mid": "skaitomi įrenginio prisijungimo duomenys",
         "done": "Įrenginio prisijungimo duomenys perskaityti"
       },
       "recalculate-history": {
         "run": "Perskaičiuojama istorija",
+        "mid": "perskaičiuojama istorija",
         "done": "Istorija perskaičiuota"
       },
       "create-dashboard": {
         "run": "Kuriamas skydelis",
+        "mid": "kuriamas skydelis",
         "done": "Skydelis sukurtas"
       },
       "generate-device-dashboard": {
         "run": "Projektuojamas skydelis",
+        "mid": "projektuojamas skydelis",
         "done": "Skydelis sukurtas"
       },
       "update-dashboard": {
         "run": "Atnaujinamas skydelis",
+        "mid": "atnaujinamas skydelis",
         "done": "Skydelis atnaujintas"
       },
       "add-dashboard-state": {
         "run": "Pridedama skydelio būsena",
+        "mid": "pridedama skydelio būsena",
         "done": "Skydelio būsena pridėta"
       },
       "update-dashboard-state": {
         "run": "Atnaujinama skydelio būsena",
+        "mid": "atnaujinama skydelio būsena",
         "done": "Skydelio būsena atnaujinta"
       },
       "add-entity-alias": {
         "run": "Pridedamas subjekto pseudonimas",
+        "mid": "pridedamas subjekto pseudonimas",
         "done": "Subjekto pseudonimas pridėtas"
       },
       "update-entity-alias": {
         "run": "Atnaujinamas subjekto pseudonimas",
+        "mid": "atnaujinamas subjekto pseudonimas",
         "done": "Subjekto pseudonimas atnaujintas"
       },
       "read-entity-alias": {
         "run": "Skaitomas subjekto pseudonimas",
+        "mid": "skaitomas subjekto pseudonimas",
         "done": "Subjekto pseudonimas perskaitytas"
       },
       "add-dashboard-filter": {
         "run": "Pridedamas skydelio filtras",
+        "mid": "pridedamas skydelio filtras",
         "done": "Skydelio filtras pridėtas"
       },
       "update-dashboard-filter": {
         "run": "Atnaujinamas skydelio filtras",
+        "mid": "atnaujinamas skydelio filtras",
         "done": "Skydelio filtras atnaujintas"
       },
       "read-dashboard-filter": {
         "run": "Skaitomas skydelio filtras",
+        "mid": "skaitomas skydelio filtras",
         "done": "Skydelio filtras perskaitytas"
       },
       "read-dashboard": {
         "run": "Skaitomas skydelis",
+        "mid": "skaitomas skydelis",
         "done": "Skydelis perskaitytas"
       },
       "create-device": {
         "run": "Kuriamas įrenginys",
+        "mid": "kuriamas įrenginys",
         "done": "Įrenginys sukurtas"
       },
       "update-device": {
         "run": "Atnaujinamas įrenginys",
+        "mid": "atnaujinamas įrenginys",
         "done": "Įrenginys atnaujintas"
       },
       "create-calculated-field": {
         "run": "Kuriamas apskaičiuotas laukas",
+        "mid": "kuriamas apskaičiuotas laukas",
         "done": "Apskaičiuotas laukas sukurtas"
       },
       "update-calculated-field": {
         "run": "Atnaujinamas apskaičiuotas laukas",
+        "mid": "atnaujinamas apskaičiuotas laukas",
         "done": "Atnaujintas apskaičiuotas laukas"
       },
       "create-alarm-rule": {
         "run": "Kuriama įspėjimo taisyklė",
+        "mid": "kuriama įspėjimo taisyklė",
         "done": "Sukurta įspėjimo taisyklė"
       },
       "update-alarm-rule": {
         "run": "Atnaujinama įspėjimo taisyklė",
+        "mid": "atnaujinama įspėjimo taisyklė",
         "done": "Atnaujinta įspėjimo taisyklė"
       },
       "create-notification-target": {
         "run": "Kuriami pranešimų gavėjai",
+        "mid": "kuriami pranešimų gavėjai",
         "done": "Pranešimų gavėjai sukurti"
       },
       "update-notification-target": {
         "run": "Atnaujinami pranešimų gavėjai",
+        "mid": "atnaujinami pranešimų gavėjai",
         "done": "Pranešimų gavėjai atnaujinti"
       },
       "create-notification-template": {
         "run": "Kuriamas pranešimo šablonas",
+        "mid": "kuriamas pranešimo šablonas",
         "done": "Sukurtas pranešimo šablonas"
       },
       "update-notification-template": {
         "run": "Atnaujinamas pranešimo šablonas",
+        "mid": "atnaujinamas pranešimo šablonas",
         "done": "Atnaujintas pranešimo šablonas"
       },
       "create-notification-rule": {
         "run": "Kuriama pranešimo taisyklė",
+        "mid": "kuriama pranešimo taisyklė",
         "done": "Sukurta pranešimo taisyklė"
       },
       "update-notification-rule": {
         "run": "Atnaujinama pranešimo taisyklė",
+        "mid": "atnaujinama pranešimo taisyklė",
         "done": "Atnaujinta pranešimo taisyklė"
       },
       "add-widget": {
         "run": "Pridedamas valdiklis",
+        "mid": "pridedamas valdiklis",
         "done": "Pridėtas valdiklis"
       },
       "add-widgets": {
         "run": "Pridedami valdikliai",
+        "mid": "pridedami valdikliai",
         "done": "Valdikliai pridėti"
       },
       "add-scada-connectors": {
         "run": "Brėžiami vamzdžiai",
+        "mid": "brėžiami vamzdžiai",
         "done": "Vamzdžiai nubrėžti"
       },
       "update-widget": {
         "run": "Atnaujinamas valdiklis",
+        "mid": "atnaujinamas valdiklis",
         "done": "Atnaujintas valdiklis"
       },
       "place-widgets": {
         "run": "Išdėstomi valdikliai",
+        "mid": "išdėstomi valdikliai",
         "done": "Valdikliai išdėstyti"
       },
       "read-widget": {
         "run": "Skaitomas valdiklis",
+        "mid": "skaitomas valdiklis",
         "done": "Perskaitytas valdiklis"
       },
       "lay-out-dashboard": {
         "run": "Tvarkomas skydelio išdėstymas",
+        "mid": "tvarkomas skydelio išdėstymas",
         "done": "Sutvarkytas skydelio išdėstymas"
       },
       "read-dashboard-page": {
         "run": "Skaitomas skydelio puslapis",
+        "mid": "skaitomas skydelio puslapis",
         "done": "Perskaitytas skydelio puslapis"
       },
       "search-iot-hub": {
         "run": "Ieškoma IoT Hub prekyvietėje",
+        "mid": "ieškoma IoT Hub prekyvietėje",
         "done": "Ieškota IoT Hub prekyvietėje"
       },
       "read-iot-hub-item": {
         "run": "Skaitomas IoT Hub elementas",
+        "mid": "skaitomas IoT Hub elementas",
         "done": "Perskaitytas IoT Hub elementas"
       },
       "read-iot-hub-device": {
         "run": "Skaitomas įrenginio IoT Hub paketas",
+        "mid": "skaitomas įrenginio IoT Hub paketas",
         "done": "Perskaitytas įrenginio IoT Hub paketas"
       },
       "list-installed-iot-hub-items": {
         "run": "Tikrinama, kas įdiegta iš IoT Hub",
+        "mid": "tikrinama, kas įdiegta iš IoT Hub",
         "done": "Patikrinta, kas įdiegta iš IoT Hub"
       },
       "install-iot-hub-item": {
         "run": "Diegiama iš IoT Hub",
+        "mid": "diegiama iš IoT Hub",
         "done": "Įdiegta iš IoT Hub"
       },
       "install-iot-hub-device": {
         "run": "Diegiamas įrenginys iš IoT Hub",
+        "mid": "diegiamas įrenginys iš IoT Hub",
         "done": "Įdiegtas įrenginys iš IoT Hub"
       },
       "read-connection-settings": {
         "run": "Tikrinami ryšio nustatymai",
+        "mid": "tikrinami ryšio nustatymai",
         "done": "Ryšio nustatymai patikrinti"
       },
       "read-api-usage": {
         "run": "Tikrinamas API naudojimas",
+        "mid": "tikrinamas API naudojimas",
         "done": "Patikrintas API naudojimas"
       },
       "read-audit-logs": {
         "run": "Skaitomas audito žurnalas",
+        "mid": "skaitomas audito žurnalas",
         "done": "Perskaitytas audito žurnalas"
       },
       "read-tasks": {
         "run": "Tikrinamas užduočių valdymas",
+        "mid": "tikrinamas užduočių valdymas",
         "done": "Patikrintas užduočių valdymas"
       },
       "save-image": {
         "run": "Pridedamas paveikslėlis",
+        "mid": "pridedamas paveikslėlis",
         "done": "Pridėtas paveikslėlis"
       },
       "update-alarms": {
@@ -1657,706 +1752,882 @@
       },
       "delete-alarm": {
         "run": "Trinamas įspėjimas",
+        "mid": "trinamas įspėjimas",
         "done": "Ištrintas įspėjimas"
       },
       "create-asset": {
         "run": "Kuriamas turtas",
+        "mid": "kuriamas turtas",
         "done": "Sukurtas turtas"
       },
       "update-asset": {
         "run": "Atnaujinamas turtas",
+        "mid": "atnaujinamas turtas",
         "done": "Atnaujintas turtas"
       },
       "delete-asset": {
         "run": "Trinamas turtas",
+        "mid": "trinamas turtas",
         "done": "Ištrintas turtas"
       },
       "save-relations": {
         "run": "Ryšiai keičiami",
+        "mid": "ryšiai keičiami",
         "done": "Ryšiai pakeisti"
       },
       "read-versions": {
         "run": "Versijos skaitomos",
+        "mid": "versijos skaitomos",
         "done": "Versijos perskaitytos"
       },
       "read-gateway-status": {
         "run": "Tikrinamas Gateway įrenginys",
+        "mid": "tikrinamas Gateway įrenginys",
         "done": "Patikrintas Gateway įrenginys"
       },
       "read-ota": {
         "run": "Tikrinami OTA atnaujinimai",
+        "mid": "tikrinami OTA atnaujinimai",
         "done": "OTA atnaujinimai patikrinti"
       },
       "read-edges": {
         "run": "Edge egzemplioriai tikrinami",
+        "mid": "Edge egzemplioriai tikrinami",
         "done": "Edge egzemplioriai patikrinti"
       },
       "read-edge-events": {
         "run": "Skaitomos Edge egzemplioriaus Downlink žinutės",
+        "mid": "skaitomos Edge egzemplioriaus Downlink žinutės",
         "done": "Perskaitytos Edge egzemplioriaus Downlink žinutės"
       },
       "read-edge-instructions": {
         "run": "Gaunamos Edge egzemplioriaus instrukcijos",
+        "mid": "gaunamos Edge egzemplioriaus instrukcijos",
         "done": "Gautos Edge egzemplioriaus instrukcijos"
       },
       "save-edge": {
         "run": "Išsaugomas Edge egzempliorius",
+        "mid": "išsaugomas Edge egzempliorius",
         "done": "Išsaugotas Edge egzempliorius"
       },
       "assign-to-edge": {
         "run": "Keičiama, ką gauna Edge egzempliorius",
+        "mid": "keičiama, ką gauna Edge egzempliorius",
         "done": "Pakeista, ką gauna Edge egzempliorius"
       },
       "sync-edge": {
         "run": "Sinchronizuojamas Edge egzempliorius",
+        "mid": "sinchronizuojamas Edge egzempliorius",
         "done": "Pradėtas Edge egzemplioriaus sinchronizavimas"
       },
       "delete-edge": {
         "run": "Trinamas Edge egzempliorius",
+        "mid": "trinamas Edge egzempliorius",
         "done": "Edge egzempliorius ištrintas"
       },
       "read-rule-chain-templates": {
         "run": "Skaitomos Edge taisyklių grandinės",
+        "mid": "skaitomos Edge taisyklių grandinės",
         "done": "Perskaitytos Edge taisyklių grandinės"
       },
       "set-rule-chain-template": {
         "run": "Atnaujinama Edge taisyklių grandinė",
+        "mid": "atnaujinama Edge taisyklių grandinė",
         "done": "Edge taisyklių grandinė atnaujinta"
       },
       "read-agents": {
         "run": "Tikrinami Agent egzemplioriai",
+        "mid": "tikrinami Agent egzemplioriai",
         "done": "Agent egzemplioriai patikrinti"
       },
       "read-agent-instructions": {
         "run": "Gaunama Agent komanda",
+        "mid": "gaunama Agent komanda",
         "done": "Agent komanda gauta"
       },
       "save-agent": {
         "run": "Išsaugomas Agent egzempliorius",
+        "mid": "išsaugomas Agent egzempliorius",
         "done": "Agent egzempliorius išsaugotas"
       },
       "install-agent-application": {
         "run": "Diegiama programa",
+        "mid": "diegiama programa",
         "done": "Diegimas pradėtas"
       },
       "run-agent-operation": {
         "run": "Pradedama operacija",
+        "mid": "pradedama operacija",
         "done": "Operacija pradėta"
       },
       "read-agent-profiles": {
         "run": "Skaitomi Agent profiliai",
+        "mid": "skaitomi Agent profiliai",
         "done": "Agent profiliai perskaityti"
       },
       "save-agent-profile": {
         "run": "Išsaugomas Agent profilis",
+        "mid": "išsaugomas Agent profilis",
         "done": "Agent profilis išsaugotas"
       },
       "save-agent-app-profile": {
         "run": "Išsaugomas programos profilis",
+        "mid": "išsaugomas programos profilis",
         "done": "Programos profilis išsaugotas"
       },
       "run-agent-bulk-action": {
         "run": "Pradedamas masinis veiksmas",
+        "mid": "pradedamas masinis veiksmas",
         "done": "Masinis veiksmas pradėtas"
       },
       "wait-agent-operation": {
         "run": "Laukiama Agent egzemplioriaus",
+        "mid": "laukiama Agent egzemplioriaus",
         "done": "Agent egzemplioriaus operacija baigta"
       },
       "delete-agent": {
         "run": "Trinamas Agent egzempliorius",
+        "mid": "trinamas Agent egzempliorius",
         "done": "Agent egzempliorius ištrintas"
       },
       "delete-agent-profile": {
         "run": "Trinamas Agent profilis",
+        "mid": "trinamas Agent profilis",
         "done": "Agent profilis ištrintas"
       },
       "delete-agent-app-profile": {
         "run": "Trinamas programos profilis",
+        "mid": "trinamas programos profilis",
         "done": "Programos profilis ištrintas"
       },
       "read-white-labeling": {
         "run": "Skaitomas prekės ženklo tinkinimas",
+        "mid": "skaitomas prekės ženklo tinkinimas",
         "done": "Prekės ženklo tinkinimas perskaitytas"
       },
       "read-website-brand": {
         "run": "Skaitomas svetainės prekės ženklas",
+        "mid": "skaitomas svetainės prekės ženklas",
         "done": "Svetainės prekės ženklas perskaitytas"
       },
       "save-white-labeling": {
         "run": "Išsaugomas prekės ženklo tinkinimas",
+        "mid": "išsaugomas prekės ženklo tinkinimas",
         "done": "Prekės ženklo tinkinimas išsaugotas"
       },
       "read-mail-templates": {
         "run": "Skaitomi laiškų šablonai",
+        "mid": "skaitomi laiškų šablonai",
         "done": "Laiškų šablonai perskaityti"
       },
       "save-mail-template": {
         "run": "Keičiami laiškai",
+        "mid": "keičiami laiškai",
         "done": "Laiškai pakeisti"
       },
       "read-custom-translation": {
         "run": "Skaitomas pasirinktinis vertimas",
+        "mid": "skaitomas pasirinktinis vertimas",
         "done": "Pasirinktinis vertimas perskaitytas"
       },
       "save-custom-translation": {
         "run": "Keičiami tekstai",
+        "mid": "keičiami tekstai",
         "done": "Tekstai pakeisti"
       },
       "read-custom-menus": {
         "run": "Skaitomi pasirinktiniai meniu",
+        "mid": "skaitomi pasirinktiniai meniu",
         "done": "Pasirinktiniai meniu perskaityti"
       },
       "read-security-settings": {
         "run": "Skaitomi saugos nustatymai",
+        "mid": "skaitomi saugos nustatymai",
         "done": "Saugos nustatymai perskaityti"
       },
       "read-mobile-center": {
         "run": "Skaitomas mobilusis centras",
+        "mid": "skaitomas mobilusis centras",
         "done": "Mobilusis centras perskaitytas"
       },
       "save-mobile-app": {
         "run": "Išsaugoma mobilioji programėlė",
+        "mid": "išsaugoma mobilioji programėlė",
         "done": "Mobilioji programėlė išsaugota"
       },
       "save-mobile-bundle": {
         "run": "Išsaugomas mobilusis paketas",
+        "mid": "išsaugomas mobilusis paketas",
         "done": "Mobilusis paketas išsaugotas"
       },
       "save-mobile-qr-code": {
         "run": "Išsaugomas QR kodas",
+        "mid": "išsaugomas QR kodas",
         "done": "QR kodas išsaugotas"
       },
       "read-scheduler-events": {
         "run": "Skaitoma planuoklė",
+        "mid": "skaitoma planuoklė",
         "done": "Planuoklė perskaityta"
       },
       "save-scheduler-event": {
         "run": "Išsaugomas planuoklės įvykis",
+        "mid": "išsaugomas planuoklės įvykis",
         "done": "Planuoklės įvykis išsaugotas"
       },
       "save-two-factor-settings": {
         "run": "Išsaugomi dviejų veiksnių autentifikavimo nustatymai",
+        "mid": "išsaugomi dviejų veiksnių autentifikavimo nustatymai",
         "done": "Dviejų veiksnių autentifikavimo nustatymai išsaugoti"
       },
       "save-oauth2-domain": {
         "run": "Išsaugomas domeno prisijungimas",
+        "mid": "išsaugomas domeno prisijungimas",
         "done": "Domeno prisijungimas išsaugotas"
       },
       "read-my-account": {
         "run": "Skaitoma jūsų paskyra",
+        "mid": "skaitoma jūsų paskyra",
         "done": "Jūsų paskyra perskaityta"
       },
       "read-mail-server": {
         "run": "Skaitomas pašto serveris",
+        "mid": "skaitomas pašto serveris",
         "done": "Pašto serveris perskaitytas"
       },
       "save-mail-server": {
         "run": "Išsaugomas pašto serveris",
+        "mid": "išsaugomas pašto serveris",
         "done": "Pašto serveris išsaugotas"
       },
       "save-my-profile": {
         "run": "Išsaugomas jūsų profilis",
+        "mid": "išsaugomas jūsų profilis",
         "done": "Jūsų profilis išsaugotas"
       },
       "save-my-two-factor": {
         "run": "Išsaugomi jūsų dviejų veiksnių autentifikavimo būdai",
+        "mid": "išsaugomi jūsų dviejų veiksnių autentifikavimo būdai",
         "done": "Jūsų dviejų veiksnių autentifikavimo būdai išsaugoti"
       },
       "update-api-key": {
         "run": "Išsaugomas API raktas",
+        "mid": "išsaugomas API raktas",
         "done": "API raktas išsaugotas"
       },
       "save-custom-menu": {
         "run": "Išsaugomas pasirinktinis meniu",
+        "mid": "išsaugomas pasirinktinis meniu",
         "done": "Pasirinktinis meniu išsaugotas"
       },
       "save-ota-package": {
         "run": "Kuriamas OTA paketas",
+        "mid": "kuriamas OTA paketas",
         "done": "OTA paketas sukurtas"
       },
       "assign-ota-package": {
         "run": "Priskiriamas OTA paketas",
+        "mid": "priskiriamas OTA paketas",
         "done": "OTA paketas priskirtas"
       },
       "delete-ota-package": {
         "run": "Trinamas OTA paketas",
+        "mid": "trinamas OTA paketas",
         "done": "OTA paketas ištrintas"
       },
       "delete-mobile-app": {
         "run": "Trinama mobilioji programėlė",
+        "mid": "trinama mobilioji programėlė",
         "done": "Mobilioji programėlė ištrinta"
       },
       "delete-mobile-bundle": {
         "run": "Trinamas mobilusis paketas",
+        "mid": "trinamas mobilusis paketas",
         "done": "Mobilusis paketas ištrintas"
       },
       "delete-scheduler-event": {
         "run": "Trinamas planuoklės įvykis",
+        "mid": "trinamas planuoklės įvykis",
         "done": "Planuoklės įvykis ištrintas"
       },
       "create-report-template": {
         "run": "Kuriamas ataskaitos šablonas",
+        "mid": "kuriamas ataskaitos šablonas",
         "done": "Ataskaitos šablonas sukurtas"
       },
       "update-report-template": {
         "run": "Išsaugomas ataskaitos šablonas",
+        "mid": "išsaugomas ataskaitos šablonas",
         "done": "Ataskaitos šablonas išsaugotas"
       },
       "read-report-template": {
         "run": "Skaitomas ataskaitos šablonas",
+        "mid": "skaitomas ataskaitos šablonas",
         "done": "Perskaitytas ataskaitos šablonas"
       },
       "read-report-component": {
         "run": "Skaitomas komponentas",
+        "mid": "skaitomas komponentas",
         "done": "Perskaitytas komponentas"
       },
       "add-report-components": {
         "run": "Pridedami ataskaitos komponentai",
+        "mid": "pridedami ataskaitos komponentai",
         "done": "Ataskaitos komponentai pridėti"
       },
       "update-report-component": {
         "run": "Keičiamas ataskaitos komponentas",
+        "mid": "keičiamas ataskaitos komponentas",
         "done": "Pakeistas ataskaitos komponentas"
       },
       "move-report-component": {
         "run": "Perkeliamas ataskaitos komponentas",
+        "mid": "perkeliamas ataskaitos komponentas",
         "done": "Perkeltas ataskaitos komponentas"
       },
       "save-report-alias": {
         "run": "Išsaugomas subjekto pseudonimas",
+        "mid": "išsaugomas subjekto pseudonimas",
         "done": "Išsaugotas subjekto pseudonimas"
       },
       "save-report-filter": {
         "run": "Išsaugomas filtras",
+        "mid": "išsaugomas filtras",
         "done": "Išsaugotas filtras"
       },
       "test-report-template": {
         "run": "Generuojama bandomoji ataskaita",
+        "mid": "generuojama bandomoji ataskaita",
         "done": "Ataskaita patikrinta"
       },
       "read-reports": {
         "run": "Skaitomos ataskaitos",
+        "mid": "skaitomos ataskaitos",
         "done": "Ataskaitos perskaitytos"
       },
       "save-scheduled-report": {
         "run": "Išsaugoma suplanuota ataskaita",
+        "mid": "išsaugoma suplanuota ataskaita",
         "done": "Išsaugota suplanuota ataskaita"
       },
       "generate-report": {
         "run": "Generuojama ataskaita",
+        "mid": "generuojama ataskaita",
         "done": "Sugeneruota ataskaita"
       },
       "delete-report": {
         "run": "Trinama ataskaita",
+        "mid": "trinama ataskaita",
         "done": "Ištrinta ataskaita"
       },
       "read-widgets": {
         "run": "Skaitoma valdiklių galerija",
+        "mid": "skaitoma valdiklių galerija",
         "done": "Valdiklių galerija perskaityta"
       },
       "read-scada-symbols": {
         "run": "Skaitomi SCADA simboliai",
+        "mid": "skaitomi SCADA simboliai",
         "done": "SCADA simboliai perskaityti"
       },
       "read-scada-symbol": {
         "run": "Skaitomas SCADA simbolis",
+        "mid": "skaitomas SCADA simbolis",
         "done": "Perskaitytas SCADA simbolis"
       },
       "read-scada-symbol-parts": {
         "run": "Skaitomos simbolio dalys ({{parts}})",
+        "mid": "skaitomos simbolio dalys ({{parts}})",
         "done": "Perskaitytos simbolio dalys ({{parts}})"
       },
       "build-widget": {
         "run": "Rašomas valdiklis",
+        "mid": "rašomas valdiklis",
         "done": "Parašytas valdiklis"
       },
       "build-scada-symbol": {
         "run": "Piešiamas SCADA simbolis",
+        "mid": "piešiamas SCADA simbolis",
         "done": "SCADA simbolis nupieštas"
       },
       "copy-scada-symbol": {
         "run": "Kopijuojamas SCADA simbolis",
+        "mid": "kopijuojamas SCADA simbolis",
         "done": "SCADA simbolis nukopijuotas"
       },
       "update-scada-symbol": {
         "run": "Keičiamas SCADA simbolis",
+        "mid": "keičiamas SCADA simbolis",
         "done": "SCADA simbolis pakeistas"
       },
       "check-scada-symbol": {
         "run": "Paleidžiamas SCADA simbolis",
+        "mid": "paleidžiamas SCADA simbolis",
         "done": "SCADA simbolis paleistas"
       },
       "create-scada-symbol-widget": {
         "run": "Valdiklių galerija papildoma simboliu",
+        "mid": "valdiklių galerija papildoma simboliu",
         "done": "Valdiklių galerija papildyta simboliu"
       },
       "read-widget-parts": {
         "run": "Skaitomos valdiklio dalys ({{parts}})",
+        "mid": "skaitomos valdiklio dalys ({{parts}})",
         "done": "Perskaitytos valdiklio dalys ({{parts}})"
       },
       "read-widget-type": {
         "run": "Skaitomas valdiklis",
+        "mid": "skaitomas valdiklis",
         "done": "Valdiklis perskaitytas"
       },
       "create-widget": {
         "run": "Kuriamas valdiklis",
+        "mid": "kuriamas valdiklis",
         "done": "Valdiklis sukurtas"
       },
       "update-widget-type": {
         "run": "Keičiamas valdiklis",
+        "mid": "keičiamas valdiklis",
         "done": "Valdiklis pakeistas"
       },
       "check-widget": {
         "run": "Valdiklis paleidžiamas peržiūroje",
+        "mid": "valdiklis paleidžiamas peržiūroje",
         "done": "Valdiklis paleistas peržiūroje"
       },
       "save-widgets-bundle": {
         "run": "Išsaugomas valdiklių rinkinys",
+        "mid": "išsaugomas valdiklių rinkinys",
         "done": "Valdiklių rinkinys išsaugotas"
       },
       "delete-widget-type": {
         "run": "Ištrinamas valdiklis",
+        "mid": "ištrinamas valdiklis",
         "done": "Valdiklis ištrintas"
       },
       "delete-widgets-bundle": {
         "run": "Ištrinamas valdiklių rinkinys",
+        "mid": "ištrinamas valdiklių rinkinys",
         "done": "Valdiklių rinkinys ištrintas"
       },
       "delete-report-template": {
         "run": "Ištrinamas ataskaitos šablonas",
+        "mid": "ištrinamas ataskaitos šablonas",
         "done": "Ataskaitos šablonas ištrintas"
       },
       "delete-report-component": {
         "run": "Ištrinamas ataskaitos komponentas",
+        "mid": "ištrinamas ataskaitos komponentas",
         "done": "Ataskaitos komponentas ištrintas"
       },
       "delete-report-alias": {
         "run": "Ištrinamas subjekto pseudonimas",
+        "mid": "ištrinamas subjekto pseudonimas",
         "done": "Subjekto pseudonimas ištrintas"
       },
       "delete-report-filter": {
         "run": "Ištrinamas filtras",
+        "mid": "ištrinamas filtras",
         "done": "Filtras ištrintas"
       },
       "delete-custom-menu": {
         "run": "Ištrinamas pasirinktinis meniu",
+        "mid": "ištrinamas pasirinktinis meniu",
         "done": "Pasirinktinis meniu ištrintas"
       },
       "commit-version": {
         "run": "Išsaugoma versija",
+        "mid": "išsaugoma versija",
         "done": "Versija išsaugota"
       },
       "restore-version": {
         "run": "Atkuriama iš versijos",
+        "mid": "atkuriama iš versijos",
         "done": "Atkurta iš versijos"
       },
       "create-entity-view": {
         "run": "Kuriamas subjektų rodinys",
+        "mid": "kuriamas subjektų rodinys",
         "done": "Subjektų rodinys sukurtas"
       },
       "update-entity-view": {
         "run": "Atnaujinamas subjektų rodinys",
+        "mid": "atnaujinamas subjektų rodinys",
         "done": "Subjektų rodinys atnaujintas"
       },
       "create-asset-profile": {
         "run": "Kuriamas turto profilis",
+        "mid": "kuriamas turto profilis",
         "done": "Turto profilis sukurtas"
       },
       "update-asset-profile": {
         "run": "Atnaujinamas turto profilis",
+        "mid": "atnaujinamas turto profilis",
         "done": "Turto profilis atnaujintas"
       },
       "create-secret": {
         "run": "Kuriama paslaptis",
+        "mid": "kuriama paslaptis",
         "done": "Paslaptis sukurta"
       },
       "update-secret": {
         "run": "Atnaujinama paslaptis",
+        "mid": "atnaujinama paslaptis",
         "done": "Paslaptis atnaujinta"
       },
       "create-ai-model": {
         "run": "Testuojamas ir pridedamas DI modelis",
+        "mid": "testuojamas ir pridedamas DI modelis",
         "done": "DI modelis pridėtas"
       },
       "update-ai-model": {
         "run": "Atnaujinamas DI modelis",
+        "mid": "atnaujinamas DI modelis",
         "done": "DI modelis atnaujintas"
       },
       "create-resource": {
         "run": "Pridedamas išteklius",
+        "mid": "pridedamas išteklius",
         "done": "Išteklius pridėtas"
       },
       "update-resource": {
         "run": "Atnaujinamas išteklius",
+        "mid": "atnaujinamas išteklius",
         "done": "Išteklius atnaujintas"
       },
       "read-platform-settings": {
         "run": "Skaitomi platformos nustatymai",
+        "mid": "skaitomi platformos nustatymai",
         "done": "Platformos nustatymai perskaityti"
       },
       "save-platform-settings": {
         "run": "Išsaugomi platformos nustatymai",
+        "mid": "išsaugomi platformos nustatymai",
         "done": "Platformos nustatymai išsaugoti"
       },
       "delete-image": {
         "run": "Trinamas paveikslėlis",
+        "mid": "trinamas paveikslėlis",
         "done": "Paveikslėlis ištrintas"
       },
       "delete-entity-view": {
         "run": "Trinamas subjektų rodinys",
+        "mid": "trinamas subjektų rodinys",
         "done": "Subjektų rodinys ištrintas"
       },
       "delete-asset-profile": {
         "run": "Trinamas turto profilis",
+        "mid": "trinamas turto profilis",
         "done": "Turto profilis ištrintas"
       },
       "save-credentials": {
         "run": "Keičiami įrenginio prisijungimo duomenys",
+        "mid": "keičiami įrenginio prisijungimo duomenys",
         "done": "Įrenginio prisijungimo duomenys pakeisti"
       },
       "test-converter": {
         "run": "Bandomas keitiklis",
+        "mid": "bandomas keitiklis",
         "done": "Keitiklis išbandytas"
       },
       "read-converter-library": {
         "run": "Skaitoma keitiklių biblioteka",
+        "mid": "skaitoma keitiklių biblioteka",
         "done": "Keitiklių biblioteka perskaityta"
       },
       "create-device-profile": {
         "run": "Kuriamas įrenginio profilis",
+        "mid": "kuriamas įrenginio profilis",
         "done": "Įrenginio profilis sukurtas"
       },
       "update-device-profile": {
         "run": "Atnaujinamas įrenginio profilis",
+        "mid": "atnaujinamas įrenginio profilis",
         "done": "Įrenginio profilis atnaujintas"
       },
       "create-converter": {
         "run": "Kuriamas keitiklis",
+        "mid": "kuriamas keitiklis",
         "done": "Keitiklis sukurtas"
       },
       "update-converter": {
         "run": "Atnaujinamas keitiklis",
+        "mid": "atnaujinamas keitiklis",
         "done": "Keitiklis atnaujintas"
       },
       "create-integration": {
         "run": "Kuriama integracija",
+        "mid": "kuriama integracija",
         "done": "Integracija sukurta"
       },
       "update-integration": {
         "run": "Atnaujinama integracija",
+        "mid": "atnaujinama integracija",
         "done": "Integracija atnaujinta"
       },
       "delete-device-profile": {
         "run": "Trinamas įrenginio profilis",
+        "mid": "trinamas įrenginio profilis",
         "done": "Įrenginio profilis ištrintas"
       },
       "delete-integration": {
         "run": "Trinama integracija",
+        "mid": "trinama integracija",
         "done": "Integracija ištrinta"
       },
       "delete-converter": {
         "run": "Trinamas keitiklis",
+        "mid": "trinamas keitiklis",
         "done": "Keitiklis ištrintas"
       },
       "check-connection": {
         "run": "Tikrinamas ryšys",
+        "mid": "tikrinamas ryšys",
         "done": "Ryšys patikrintas"
       },
       "wait-for-data": {
         "run": "Laukiama duomenų",
+        "mid": "laukiama duomenų",
         "done": "Laukta duomenų"
       },
       "delete-secret": {
         "run": "Trinama paslaptis",
+        "mid": "trinama paslaptis",
         "done": "Paslaptis ištrinta"
       },
       "delete-ai-model": {
         "run": "Trinamas DI modelis",
+        "mid": "trinamas DI modelis",
         "done": "DI modelis ištrintas"
       },
       "delete-resource": {
         "run": "Trinamas išteklius",
+        "mid": "trinamas išteklius",
         "done": "Išteklius ištrintas"
       },
       "research-device": {
         "run": "Tiriamas įrenginys",
+        "mid": "tiriamas įrenginys",
         "done": "Įrenginys ištirtas"
       },
       "search-web": {
         "run": "Ieškoma internete",
+        "mid": "ieškoma internete",
         "done": "Ieškota internete"
       },
       "read-page": {
         "run": "Skaitomas puslapis",
+        "mid": "skaitomas puslapis",
         "done": "Puslapis perskaitytas"
       },
       "read-site": {
         "run": "Skaitoma svetainė {{site}}",
+        "mid": "skaitoma svetainė {{site}}",
         "done": "Perskaityta svetainė {{site}}"
       },
       "delete-calculated-field": {
         "run": "Trinamas apskaičiuotas laukas",
+        "mid": "trinamas apskaičiuotas laukas",
         "done": "Apskaičiuotas laukas ištrintas"
       },
       "delete-alarm-rule": {
         "run": "Trinama įspėjimo taisyklė",
+        "mid": "trinama įspėjimo taisyklė",
         "done": "Įspėjimo taisyklė ištrinta"
       },
       "delete-notification-rule": {
         "run": "Trinama pranešimo taisyklė",
+        "mid": "trinama pranešimo taisyklė",
         "done": "Pranešimo taisyklė ištrinta"
       },
       "delete-notification-target": {
         "run": "Trinami pranešimų gavėjai",
+        "mid": "trinami pranešimų gavėjai",
         "done": "Pranešimų gavėjai ištrinti"
       },
       "delete-notification-template": {
         "run": "Trinamas pranešimo šablonas",
+        "mid": "trinamas pranešimo šablonas",
         "done": "Pranešimo šablonas ištrintas"
       },
       "delete-dashboard": {
         "run": "Trinamas skydelis",
+        "mid": "trinamas skydelis",
         "done": "Skydelis ištrintas"
       },
       "delete-widget": {
         "run": "Trinamas valdiklis",
+        "mid": "trinamas valdiklis",
         "done": "Valdiklis ištrintas"
       },
       "delete-dashboard-state": {
         "run": "Trinama skydelio būsena",
+        "mid": "trinama skydelio būsena",
         "done": "Skydelio būsena ištrinta"
       },
       "delete-entity-alias": {
         "run": "Trinamas subjekto pseudonimas",
+        "mid": "trinamas subjekto pseudonimas",
         "done": "Subjekto pseudonimas ištrintas"
       },
       "delete-dashboard-filter": {
         "run": "Trinamas skydelio filtras",
+        "mid": "trinamas skydelio filtras",
         "done": "Skydelio filtras ištrintas"
       },
       "delete-device": {
         "run": "Trinamas įrenginys",
+        "mid": "trinamas įrenginys",
         "done": "Įrenginys ištrintas"
       },
       "create-customer": {
         "run": "Kuriamas klientas",
+        "mid": "kuriamas klientas",
         "done": "Klientas sukurtas"
       },
       "update-customer": {
         "run": "Atnaujinamas klientas",
+        "mid": "atnaujinamas klientas",
         "done": "Klientas atnaujintas"
       },
       "create-user": {
         "run": "Kuriamas naudotojas",
+        "mid": "kuriamas naudotojas",
         "done": "Naudotojas sukurtas"
       },
       "update-user": {
         "run": "Atnaujinamas naudotojas",
+        "mid": "atnaujinamas naudotojas",
         "done": "Naudotojas atnaujintas"
       },
       "create-entity-group": {
         "run": "Kuriama grupė",
+        "mid": "kuriama grupė",
         "done": "Grupė sukurta"
       },
       "update-entity-group": {
         "run": "Pervadinama grupė",
+        "mid": "pervadinama grupė",
         "done": "Grupė pervadinta"
       },
       "create-role": {
         "run": "Kuriama rolė",
+        "mid": "kuriama rolė",
         "done": "Rolė sukurta"
       },
       "update-role": {
         "run": "Atnaujinama rolė",
+        "mid": "atnaujinama rolė",
         "done": "Rolė atnaujinta"
       },
       "update-group-members": {
         "run": "Keičiama grupės narių sudėtis",
+        "mid": "keičiama grupės narių sudėtis",
         "done": "Grupės narių sudėtis pakeista"
       },
       "change-owner": {
         "run": "Keičiamas savininkas",
+        "mid": "keičiamas savininkas",
         "done": "Savininkas pakeistas"
       },
       "share-group": {
         "run": "Bendrinama grupė",
+        "mid": "bendrinama grupė",
         "done": "Grupė bendrinta"
       },
       "grant-role": {
         "run": "Suteikiama rolė",
+        "mid": "suteikiama rolė",
         "done": "Rolė suteikta"
       },
       "read-access": {
         "run": "Skaitoma, kas ką gali daryti",
+        "mid": "skaitoma, kas ką gali daryti",
         "done": "Perskaityta, kas ką gali daryti"
       },
       "check-dashboard-access": {
         "run": "Tikrinama, ką gali matyti klientas",
+        "mid": "tikrinama, ką gali matyti klientas",
         "done": "Patikrinta, ką gali matyti klientas"
       },
       "delete-customer": {
         "run": "Trinamas klientas",
+        "mid": "trinamas klientas",
         "done": "Klientas ištrintas"
       },
       "delete-user": {
         "run": "Trinamas naudotojas",
+        "mid": "trinamas naudotojas",
         "done": "Naudotojas ištrintas"
       },
       "delete-entity-group": {
         "run": "Trinama grupė",
+        "mid": "trinama grupė",
         "done": "Grupė ištrinta"
       },
       "delete-role": {
         "run": "Trinama rolė",
+        "mid": "trinama rolė",
         "done": "Rolė ištrinta"
       },
       "delete-grant": {
         "run": "Atimama rolė",
+        "mid": "atimama rolė",
         "done": "Rolė atimta"
       },
       "send-notification": {
         "run": "Siunčiamas pranešimas",
+        "mid": "siunčiamas pranešimas",
         "done": "Pranešimas išsiųstas"
       },
       "read-notifications": {
         "run": "Skaitomi pranešimai",
+        "mid": "skaitomi pranešimai",
         "done": "Pranešimai perskaityti"
       },
       "mark-notifications-read": {
         "run": "Pranešimai žymimi kaip perskaityti",
+        "mid": "pranešimai žymimi kaip perskaityti",
         "done": "Pranešimai pažymėti kaip perskaityti"
       },
       "save-notification-settings": {
         "run": "Keičiamas pranešimų pristatymas",
+        "mid": "keičiamas pranešimų pristatymas",
         "done": "Pranešimų pristatymas pakeistas"
       },
       "save-notification-preferences": {
         "run": "Keičiamos pranešimų nuostatos",
+        "mid": "keičiamos pranešimų nuostatos",
         "done": "Pranešimų nuostatos pakeistos"
       },
       "delete-sent-notification": {
         "run": "Trinamas išsiųstas pranešimas",
+        "mid": "trinamas išsiųstas pranešimas",
         "done": "Išsiųstas pranešimas ištrintas"
       },
       "delete-inbox-notification": {
         "run": "Trinamas pranešimas",
+        "mid": "trinamas pranešimas",
         "done": "Pranešimas ištrintas"
       },
       "delete-other": {
         "run": "Trinama",
+        "mid": "trinama",
         "done": "Ištrinta"
       },
       "other": {
         "run": "Vykdomas žingsnis",
+        "mid": "vykdomas žingsnis",
         "done": "Žingsnis baigtas"
       },
       "create-solution": {
         "run": "Kuriamas sprendimas",
+        "mid": "kuriamas sprendimas",
         "done": "Sprendimas sukurtas"
       },
       "install-solution": {
         "run": "Diegiamas sprendimas",
+        "mid": "diegiamas sprendimas",
         "done": "Sprendimas įdiegtas"
       },
       "failed": "Nepavyko, kai buvo {{words}}",
@@ -2420,6 +2691,7 @@
       "send-test": "Siųsti bandomąją reikšmę",
       "send-test-tip": "Pažymėta kaip bandymas",
       "test-sent": "Bandomoji reikšmė išsiųsta {{time}}; ji matoma naujausioje telemetrijoje. Laukimas tęsiasi, kol duomenis atsiųs pats įrenginys.",
+      "test-sent-stopped": "Bandomoji reikšmė išsiųsta {{time}}; ji yra naujausioje telemetrijoje.",
       "test-failed": "Bandomosios reikšmės išsiųsti nepavyko: {{error}}.",
       "needs-you": "Laukia jūsų",
       "fold": "Suskleisti",
@@ -2509,6 +2781,7 @@
     "create-solution-hint": "Įrenginiai, skydeliai ir įspėjimai, sukonfigūruoti kaip viena visuma",
     "create-solution-start": "Pradėti",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "Prijungti savo programavimo agentus",
@@ -3239,7 +3512,13 @@
       "taking-longer": "užtrunka ilgiau nei įprastai",
       "more": "{{words}} ir dar {{count}}",
       "still": "Vis dar {{words}}",
-      "stopped": "Sustabdyta, kai buvo {{words}}"
+      "stopped": "Sustabdyta, kai buvo {{words}}",
+      "mid": {
+        "reading-request": "skaitoma užklausa",
+        "going-through-results": "peržiūrimi rezultatai",
+        "applying-change": "taikomas pakeitimas",
+        "reading-what-to-change": "skaitoma, ką pakeisti"
+      }
     },
     "file-kind": {
       "image": "Paveikslėlis",
@@ -3259,6 +3538,26 @@
     "chats-found": "{ count, plural, one {# pokalbis} few {# pokalbiai} other {# pokalbių} }",
     "no-chat-matches": "Nė vienas pokalbis neatitinka „{{query}}“.",
     "chats-show-here": "Čia rodomi jūsų pokalbiai.",
+    "chats-failed": "Pokalbių įkelti nepavyko.",
+    "action-failed": {
+      "rename-chat": "Pokalbis nepervadintas.",
+      "pin-chat": "Pokalbis neprisegtas ir neatsegtas.",
+      "delete-chat": "Pokalbis neištrintas.",
+      "run-again": "Pokalbis iš naujo nevykdytas.",
+      "rename-solution": "Sprendimas nepervadintas.",
+      "pin-solution": "Sprendimas neprisegtas ir neatsegtas.",
+      "delete-solution": "Sprendimas neištrintas.",
+      "uninstall-solution": "Sprendimas neišdiegtas."
+    },
+    "no-chats-title": "Pokalbių dar nėra",
+    "no-chats-text": "Čia rodomi jūsų pradėti pokalbiai.",
+    "tour-rows": {
+      "cold-room": "Šaldymo kameros jutikliai",
+      "meter-jump": "Kodėl skaitiklio rodmuo šoktelėjo 02:00?",
+      "store-freezers": "12-osios parduotuvės šaldikliai",
+      "modbus": "Šaldiklių kontroleriai per Modbus",
+      "door-open": "Įspėjimas, kai durys lieka atviros"
+    },
     "chat-actions": "Pokalbio veiksmai",
     "chat-title": "Pokalbio pavadinimas",
     "prompt-placeholder": "Klauskite apie savo įrenginius, skydelius ir įspėjimus arba prijunkite ką nors naujo…",
@@ -3269,8 +3568,10 @@
     "new-solution": "Naujas sprendimas",
     "edit-design": "Redaguoti projektą",
     "resize-panel": "Keisti DI asistento polangio dydį",
-    "resize-panel-hint": "Vilkite, kad pakeistumėte dydį; dukart spustelėkite, kad grąžintumėte pradinį dydį",
+    "resize-panel-hint": "Vilkite, kad pakeistumėte dydį; dukart spustelėkite, kad perjungtumėte tarp šoninio skydo ir padalyto vaizdo",
+    "release-to-close": "Atleiskite, kad uždarytumėte",
     "open-full-screen": "Atidaryti visame ekrane",
+    "exit-full-screen": "Išeiti iš viso ekrano",
     "recent-chats": "Naujausi pokalbiai",
     "on-this-page": "Šiame puslapyje",
     "all-chats": "Visi pokalbiai",
@@ -3278,13 +3579,9 @@
     "panel-line": "Kas jame yra, ką pakeisti ar kas nors naujo.",
     "intro": {
       "lead-dashboard": "Pokalbis atsidaro šalia skydelio ir mato, kas jame yra.",
-      "lead-dashboard-example": "Pokalbis atsidaro šalia skydelio ir mato, kas jame yra. Pabandykite „{{example}}“.",
       "lead-list": "Pokalbis atsidaro šalia sąrašo ir mato, kas jame yra.",
-      "lead-list-example": "Pokalbis atsidaro šalia sąrašo ir mato, kas jame yra. Pabandykite „{{example}}“.",
       "lead-page": "Pokalbis atsidaro šalia puslapio ir mato, kas jame yra.",
-      "lead-page-example": "Pokalbis atsidaro šalia puslapio ir mato, kas jame yra. Pabandykite „{{example}}“.",
-      "keys": "Paspauskite <kbd>/</kbd> bet kuriame puslapyje, kad atidarytumėte pokalbį.",
-      "got-it": "Supratau",
+      "key-to-ask": "{{key}} – klausti",
       "open-chat": "Atidaryti pokalbį"
     },
     "started-from": "Pradėta iš",
@@ -3345,14 +3642,15 @@
     "status-running": "Vykdoma",
     "status-error": "Nepavyko",
     "status-tip-needs": "Laukia jūsų atsakymo arba patvirtinimo",
+    "status-tip-needs-answer": "Klausimai laukia jūsų atsakymų",
+    "status-tip-needs-approval": "Pakeitimas laukia jūsų patvirtinimo",
+    "status-tip-needs-solution": "Sprendimas laukia jūsų leidimo",
     "status-tip-nodata": "Iš įrenginio dar nieko negauta",
     "status-tip-running": "Vykdoma",
     "status-tip-error": "Vykdymas sustojo",
     "waiting-one": "Atidaryti jūsų laukiantį pokalbį „{{ title }}“",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, =1 {1 pokalbis laukia jūsų} one {# pokalbis laukia jūsų} few {# pokalbiai laukia jūsų} other {# pokalbių laukia jūsų} }",
-    "running-one-tip": "Vykdoma: „{{ title }}“",
-    "running-many": "{ count, plural, =1 {Vykdomas 1 pokalbis} one {Vykdomas # pokalbis} few {Vykdomi # pokalbiai} other {Vykdoma # pokalbių} }",
     "stop": "Sustabdyti",
     "stopped": "Sustabdėte šį atsakymą. Daugiau nieko nebuvo atlikta.",
     "auto-approve": "Automatinis patvirtinimas",
@@ -3368,7 +3666,6 @@
       "lines": "{ count, plural, =1 {1 eilutė} one {# eilutė} few {# eilutės} other {# eilučių} }"
     },
     "accept-suggestion": "Priimti pasiūlymą",
-    "start-suggestion": "Prijunk temperatūros jutiklį ir pavaizduok jo rodmenis grafike skydelyje",
     "suggestion-sr": "Pasiūlymas: {{text}}. Klavišu Tab jį priimsite.",
     "file": {
       "lines": "{ count, plural, =1 {1 eilutė} one {# eilutė} few {# eilutės} other {# eilučių} }",
@@ -6642,6 +6939,12 @@
     "ai-assistant-example-monitor-device-message": "Įrenginys yra ... Noriu nustatyti šį skydelį kaip vienos būsenos rodinį šiam įrenginiui, kuris viršuje rodo naujausią jo telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
     "ai-assistant-example-monitor-fleet-label": "Stebėti įrenginių parką",
     "ai-assistant-example-monitor-fleet-message": "Įrenginio tipas yra ... Noriu nustatyti šį skydelį su dviem būsenomis šiam tipui. Apžvalgos būsena turėtų išvardyti visus šio tipo įrenginius subjektų lentelėje, o po ja – aktyvių tų įrenginių įspėjimų lentelę. Pasirinkus įrenginį atsidaro išsamios informacijos būsena, kuri viršuje rodo naujausią to įrenginio telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
+    "ai-assistant-example-explain-label": "Ką rodo šis skydelis?",
+    "ai-assistant-example-explain-message": "Ką rodo šis skydelis? Paaiškinkite jo būsenas, valdiklius ir už jų esančius duomenis.",
+    "ai-assistant-example-change-widget-label": "Pakeisti valdiklį",
+    "ai-assistant-example-change-widget-message": "Padėkite man pakeisti vieną iš šio skydelio valdiklių.",
+    "ai-assistant-example-share-label": "Bendrinti su klientu",
+    "ai-assistant-example-share-message": "Bendrinkite šį skydelį su vienu iš mano klientų.",
     "all": "Visi",
     "all-dashboards": "Visi skydeliai",
     "groups": "Grupės",
@@ -9851,6 +10154,9 @@
       "tenants": "{ count, plural, =1 {1 nuomininkas} one {# nuomininkas} few {# nuomininkai} other {# nuomininkų} }",
       "configured": "Sukonfigūruota",
       "skipped": "Praleista",
+      "not-in-license-license": "Neįtraukta į jūsų licenciją",
+      "not-in-license-development": "Nepasiekiama kūrimo režimu",
+      "not-in-license-grant": "Su Professional Pack",
       "skip": "Praleisti",
       "undo-skip": "Anuliuoti praleidimą",
       "finished": "Visi veiksmai atlikti. Šią vietą užima egzemplioriaus kortelė.",
@@ -9873,6 +10179,9 @@
       "wl": {
         "title": "Prekės ženklo tinkinimas",
         "text": "Tinkinkite savo įmonės ar produkto logotipą ir spalvų schemą be programavimo ir nepaleidžiant paslaugos iš naujo.",
+        "not-in-license-license": "Jūsų licencija neapima prekės ženklo tinkinimo. Jis įtrauktas į kiekvieną mokamą planą.",
+        "not-in-license-development": "Kūrimo režimu prekės ženklo tinkinimas nepasiekiamas. Jis įtrauktas į gamybinę licenciją.",
+        "not-in-license-grant": "Professional Pack papildo jūsų Community Grant prekės ženklo tinkinimu.",
         "action": "Atidaryti prekės ženklo tinkinimą"
       },
       "2fa": {
@@ -9973,11 +10282,9 @@
       "waiting-tip": "{{tip}}, {{ago}}",
       "start-title": "Darbo pradžia su DI",
       "start-device": "Prijungti įrenginį",
-      "start-device-tip": "DI asistentas – „Darbo pradžia“: vienas įrenginys pagal pavyzdį",
       "start-solution": "Sukurti sprendimą",
-      "start-solution-tip": "DI asistentas – „Naujas sprendimas“: aprašykite jį arba pradėkite nuo pavyzdžio",
       "start-cli": "Naudoti CLI",
-      "start-cli-tip": "Atidaro ThingsBoard CLI vadovą jūsų programavimo agentui",
+      "start-cli-tip": "Jūsų programavimo agentui",
       "offer-title": "Klauskite iš pagrindinio puslapio",
       "offer-text": "Užduokite klausimą arba paprašykite prijungti įrenginį, sukurti skydelį ar pridėti įspėjimo taisyklę.",
       "offer-action": "Klausti",
@@ -14719,7 +15026,8 @@
       "show-around": "Pradėti supažindinimą",
       "card-1": {
         "title": "Pradėkite čia",
-        "lead": "Naujame pagrindiniame puslapyje iš karto matote, ką reikia nuspręsti: kritinius įspėjimus, nutilusius įrenginius, jūsų laukiančius pokalbius. Apie bet ką iš jų klauskite tame pačiame puslapyje."
+        "lead": "Naujame pagrindiniame puslapyje iš karto matote, ką reikia nuspręsti: kritinius įspėjimus, nutilusius įrenginius, jūsų laukiančius pokalbius. Apie bet ką iš jų klauskite tame pačiame puslapyje.",
+        "lead-new": "Pagrindiniame puslapyje iš karto matote, ką reikia nuspręsti: kritinius įspėjimus, nutilusius įrenginius, jūsų laukiančius pokalbius. Apie bet ką iš jų klauskite tame pačiame puslapyje."
       },
       "card-2": {
         "title": "Klauskite bet kuriame puslapyje",
@@ -16187,11 +16495,23 @@
   },
   "solution-creator": {
     "opening": "Atidaromas sprendimas…",
+    "open-failed": "Šio sprendimo įkelti nepavyko.",
     "stopped": "Sustabdėte šį veiksmą. Niekas nebuvo pakeista.",
     "stopped-build": "Sustabdėte sprendimo kūrimą. Niekas nebuvo įdiegta.",
     "stopped-install": "Sustabdėte diegimą. Jis buvo atšauktas: iš sprendimo nieko neliko.",
     "change-design": "Keisti projektą",
+    "issues-count": {
+      "errors": "{ errors, plural, one {# klaida} few {# klaidos} many {# klaidos} other {# klaidų} }",
+      "warnings": "{ warnings, plural, one {# perspėjimas} few {# perspėjimai} many {# perspėjimo} other {# perspėjimų} }",
+      "errors-warnings": "{ errors, plural, one {# klaida} few {# klaidos} many {# klaidos} other {# klaidų} }, { warnings, plural, one {# perspėjimas} few {# perspėjimai} many {# perspėjimo} other {# perspėjimų} }"
+    },
     "pane": {
+      "dismiss": "Uždaryti",
+      "json-wait": "JSON bus pasiekiamas, kai šis žingsnis baigsis",
+      "json-view": "Peržiūrėti kaip JSON",
+      "json-back": "Grįžti į rodinį",
+      "tray-installed": "Įdiegta",
+      "unnamed-profile": "{{type}} profilis {{number}}",
       "alarms": "Įspėjimai",
       "attribute": "atributas",
       "calculated-fields": "Apskaičiuoti laukai",
@@ -16233,7 +16553,6 @@
       "op-update": "Atnaujinti",
       "op-delete": "Ištrinti",
       "open": "Atidaryti",
-      "opens-section": "Atidaro {{section}} ThingsBoard",
       "operations": "Operacijos",
       "profiles": "Profiliai",
       "relations": "{ count, plural, one {# ryšys} few {# ryšiai} other {# ryšių} }",
@@ -16269,7 +16588,6 @@
       "view-solution": "Sprendimas",
       "view-as": "Peržiūrėti kaip"
     },
-    "view-as-name": "Peržiūrėti kaip {{name}}",
     "connect-devices": "Prijungti realius įrenginius",
     "uninstalled-at": "Išdiegta {{time}}.",
     "uninstalled-note": "Subjektai pašalinti; projektas išsaugotas. Mygtukas „Sukurti sprendimą“ jį įdiegia iš naujo.",
@@ -16280,11 +16598,11 @@
     "limits": "Jūsų nuomininko aplinkoje niekas nesukuriama, kol neįdiegiate projekto, kurį pirmiausia reikia patvirtinti.",
     "what-is-solution": "Kas yra sprendimas?",
     "about-title": "ThingsBoard sprendimai",
-    "about-design-title": "Aprašymas virsta projektu",
+    "about-design-title": "Suprojektuota pagal jūsų žodžius",
     "about-design": "DI parengia architektūrą: įrenginių ir turto profilius, ryšius, roles, apskaičiuotus laukus ir įspėjimų taisykles.",
     "about-approve-title": "Jūs patvirtinate kiekvieną žingsnį",
     "about-approve": "Pokalbyje pakeiskite bet ką, sugeneruokite iš naujo ir tęskite. Nieko nesukuriama, kol to nenurodysite.",
-    "about-dashboards-title": "Skydeliai pridedami kartu",
+    "about-dashboards-title": "Skydelis kiekvienai rolei",
     "about-dashboards": "Kiekviena rolė gauna savo skydelį; imituojami įrenginiai teikia jiems duomenis, kol bus prijungti jūsų įrenginiai.",
     "about-installed-title": "Įdiegta jūsų nuomininko aplinkoje",
     "about-installed": "Realūs subjektai lieka jūsų: redaguokite projektą arba išdiekite jį sprendimo pokalbyje.",
@@ -16330,22 +16648,19 @@
     "delete-alarm-title": "Ištrinti šį pasiūlytą įspėjimą?",
     "delete-alarm-text": "Šis pagal jūsų aprašymą pasiūlytas įspėjimas nebus įtrauktas į siūlomo sprendimo rinkinį.<br/>Vėliau visada galėsite įspėjimus redaguoti arba sukurti iš naujo rankiniu būdu. Šio veiksmo anuliuoti negalima.",
     "create-solution": "Sukurti sprendimą",
-    "go-dashboard-manager": "Toliau: skydelio dizainas",
     "new-solution": "Naujas sprendimas",
     "uninstall-solution": "Išdiegti",
     "uninstall-solution-dialog-title": "Ar tikrai norite išdiegti „{{ name }}“?",
     "uninstall-solution-dialog-text": "Visi susiję subjektai ir skydeliai bus ištrinti iš jūsų paskyros",
     "uninstall-solution-dialog-confirm": "Taip, išdiegti",
-    "delete-solution-title": "Ar tikrai norite ištrinti „{{ name }}“?",
-    "delete-solution-text": "Visi jūsų duomenys bus prarasti",
-    "delete-solution-confirm": "Taip, ištrinti",
+    "delete-solution-title": "Ištrinti „{{ name }}“?",
+    "delete-solution-text": "Ištrinamas tik pokalbis.",
+    "delete-installed-solution-text": "Ištrinamas tik pokalbis. Sprendimo įdiegti profiliai, įrenginiai, skydeliai, taisyklės, rolės ir naudotojai lieka nuomininko aplinkoje; juos pašalina „Išdiegti“.",
     "copy-solution": "Kopijuoti sprendimą",
     "solution-id": "Sprendimo ID",
     "solution-id-required": "Sprendimo ID yra privalomas",
     "regenerate": "Generuoti iš naujo",
     "skip-interview": "Praleisti interviu",
-    "update-solution": "Atnaujinti sprendimą",
-    "finish-edit": "Baigti redaguoti",
     "lorawan-tracking": "LoRaWAN sekimas",
     "smart-parking": "Išmanusis automobilių statymas",
     "weather-monitoring": "Orų stebėsena",
@@ -16367,9 +16682,6 @@
     "condition": "Sąlyga",
     "generate-dashboard": "Generuoti skydelį",
     "generate-dashboard-with-ai": "Generuoti skydelį naudojant DI",
-    "no-telemetry-title": "Telemetrijos duomenų nerasta",
-    "no-telemetry-message": "Šis įrenginys dar neatsiuntė jokios telemetrijos.\nPirmiausia išsiųskite telemetriją iš įrenginio, tada generuokite skydelį.",
-    "send-telemetry": "Siųsti telemetriją",
     "step-loading-updating-entities": "Atnaujinami subjektai…",
     "step-loading-restructuring-roles": "Pertvarkomi vaidmenys…",
     "step-loading-rebuilding-alarm-rules": "Iš naujo kuriamos įspėjimų taisyklės…",

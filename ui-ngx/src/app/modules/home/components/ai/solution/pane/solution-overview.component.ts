@@ -31,6 +31,9 @@ import { buildSolutionSchema } from '@home/components/ai/solution/pane/solution-
 
 type SectionId = 'profiles' | 'roles' | 'metrics' | 'alarms';
 
+const calmScroll = (): ScrollBehavior =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
 interface Section {
   id: SectionId;
   title: string;
@@ -137,7 +140,7 @@ export class SolutionOverviewComponent implements OnChanges, AfterViewInit, OnDe
     const scroller = this.host.nativeElement.closest('.art-pane-body') as HTMLElement;
     if (target && scroller) {
       const tabs = this.wide() ? 0 : (this.host.nativeElement.querySelector('.sol-tabs') as HTMLElement)?.offsetHeight ?? 0;
-      scroller.scrollTo({top: scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - tabs, behavior: 'smooth'});
+      scroller.scrollTo({top: scroller.scrollTop + target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - tabs, behavior: calmScroll()});
     }
   }
 
@@ -157,6 +160,16 @@ export class SolutionOverviewComponent implements OnChanges, AfterViewInit, OnDe
 
   kind(entity: SolutionDescriptorEntityBase): {icon: string; palette: string} {
     return aiEntityKind((entity.entityType ?? '').toUpperCase());
+  }
+
+  readonly roleKind = aiEntityKind('ROLE');
+  readonly fieldKind = aiEntityKind('CALCULATED_FIELD');
+  readonly alarmRuleKind = aiEntityKind('ALARM_RULE');
+  readonly profileChipKind = aiEntityKind('DEVICE_PROFILE');
+
+  unnamedLabel(entity: SolutionDescriptorEntityBase): string {
+    const sameType = this.profiles.filter(profile => profile.entityType === entity.entityType);
+    return this.translate.instant('solution-creator.pane.unnamed-profile', {type: this.typeLabel(entity), number: sameType.indexOf(entity) + 1});
   }
 
   typeLabel(entity: SolutionDescriptorEntityBase): string {

@@ -44,6 +44,9 @@ public class CustomMenuEdgeProcessor extends BaseEdgeProcessor {
         if (customMenu == null) {
             return null;
         }
+        if (!CustomMenuEdgeCompatibility.supportsMixedSections(edgeVersion)) {
+            CustomMenuEdgeCompatibility.splitMixedSections(customMenu.getConfig());
+        }
         try {
             UpdateMsgType msgType = getUpdateMsgType(edgeEvent.getAction());
             CustomMenuProto customMenuProto = null;

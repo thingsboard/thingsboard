@@ -1,13 +1,12 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AI_DICTATION_MOD as MOD, AiDictationService } from '@core/services/ai-dictation.service';
 
 interface ShortcutRow {
   label: string;
   keys: string[][];
 }
-
-const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 
 @Component({
   selector: 'tb-ai-shortcuts-dialog',
@@ -50,6 +49,8 @@ const MOD = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 })
 export class AiShortcutsDialogComponent {
 
+  private dictation = inject(AiDictationService).enabled();
+
   readonly groups: Array<{title: string; rows: ShortcutRow[]}> = [
     {
       title: 'ai-assistant.keys.composer',
@@ -57,7 +58,8 @@ export class AiShortcutsDialogComponent {
         {label: 'ai-assistant.send', keys: [['Enter'], [MOD, 'Enter']]},
         {label: 'ai-assistant.new-line', keys: [['Shift', 'Enter']]},
         {label: 'ai-assistant.accept-suggestion', keys: [['Tab']]},
-        {label: 'ai-assistant.keys.stop', keys: [['Esc']]},
+        {label: this.dictation ? 'ai-assistant.keys.stop-or-dictation' : 'ai-assistant.keys.stop', keys: [['Esc']]},
+        ...(this.dictation ? [{label: 'ai-assistant.keys.dictate', keys: [[MOD, 'Shift', 'Space']]}] : []),
         {label: 'ai-assistant.keys.slash', keys: [['/']]}
       ]
     },
