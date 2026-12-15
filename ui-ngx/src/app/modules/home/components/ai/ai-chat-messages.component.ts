@@ -539,8 +539,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.runningLead = running.length ? running[0] : -1;
       this.runningCount = running.length;
       this.findReadGroups();
-      const last = this.messages[this.messages.length - 1];
-      this.waitApproval = last?.from === 'APPROVAL' && !this.autoApprove && !this.isAnswered(last as ApprovalChatMessage);
+      this.waitApproval = !this.autoApprove && this.hasPendingApproval();
       if (changes.messages.firstChange) {
         if (this.initialScroll === 'bottom') {
           this.pinToBottom();
@@ -628,9 +627,22 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     return !!message.result || this.answeredApprovals.has(executionId) || !!this.completedExecutions?.[executionId];
   }
 
+  private hasPendingApproval(): boolean {
+    for (let index = this.messages.length - 1; index >= 0; index--) {
+      const message = this.messages[index];
+      if (message.from === 'USER') {
+        return false;
+      }
+      if (message.from === 'APPROVAL' && !this.isAnswered(message as ApprovalChatMessage)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   approval($event: ApprovalResult) {
     this.answeredApprovals.add($event.executionId);
-    this.waitApproval = false;
+    this.waitApproval = !this.autoApprove && this.hasPendingApproval();
     this.approvalAction.emit($event);
   }
 
