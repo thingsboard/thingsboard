@@ -10,6 +10,7 @@ import { TbIotHubItemCardComponent } from './iot-hub-item-card.component';
 import { TbIotHubAddItemDialogComponent } from './iot-hub-add-item-dialog.component';
 import { TbIotHubInstallDialogComponent } from './iot-hub-install-dialog.component';
 import { TbIotHubUpdateDialogComponent } from './iot-hub-update-dialog.component';
+import { TbIotHubWhatsNewComponent } from './iot-hub-whats-new.component';
 import { TbIotHubDeleteDialogComponent } from './iot-hub-delete-dialog.component';
 import { TbIotHubUnpublishedWarningDialogComponent } from './iot-hub-unpublished-warning-dialog.component';
 import { TbDeviceInstallDialogComponent } from './device-install-dialog/device-install-dialog.component';
@@ -32,6 +33,7 @@ import { IotHubItemLinkModule } from './iot-hub-item-link-card/iot-hub-item-link
     TbIotHubAddItemDialogComponent,
     TbIotHubInstallDialogComponent,
     TbIotHubUpdateDialogComponent,
+    TbIotHubWhatsNewComponent,
     TbIotHubDeleteDialogComponent,
     TbIotHubUnpublishedWarningDialogComponent,
     TbDeviceInstallDialogComponent,
@@ -57,6 +59,7 @@ import { IotHubItemLinkModule } from './iot-hub-item-link-card/iot-hub-item-link
     TbIotHubAddItemDialogComponent,
     TbIotHubInstallDialogComponent,
     TbIotHubUpdateDialogComponent,
+    TbIotHubWhatsNewComponent,
     TbIotHubDeleteDialogComponent,
     TbIotHubUnpublishedWarningDialogComponent,
     TbDeviceInstallDialogComponent,

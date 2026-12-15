@@ -444,6 +444,11 @@
   color: #198038;
 }
 
+// On the dialog's 24px side grid, as the metadata and the readme
+.dlg-whats-new {
+  padding: 16px 24px 0;
+}
+
 // Readme content — wraps tb-iot-hub-markdown, which carries the
 // markdown-view styles. Only the changelog heading layout lives here.
 .dlg-readme {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
@@ -568,7 +569,7 @@ export class TbIotHubBrowseComponent implements OnInit, AfterViewInit, OnDestroy
 
   updateItem(item: MpItemVersionView): void {
     const installedItem = this.getInstalledItem(item);
-    this.iotHubActions.updateItem(installedItem, item.version, item.id).subscribe(result => {
+    this.iotHubActions.updateItem(installedItem, item.version, item.id, item).subscribe(result => {
       if (result === 'updated') {
         this.reloadInstalledItems();
       }

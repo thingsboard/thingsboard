@@ -166,3 +166,17 @@ export const downloadEntityJson = (entity: any, name: string): void => {
   // Revoked right away, the URL may be gone before the download starts
   setTimeout(() => URL.revokeObjectURL(url), 0);
 };
+
+/** Compares major.minor.patch versions as IoT Hub does: a missing or non-numeric part counts as 0. */
+export function compareVersions(a: string, b: string): number {
+  const parts = (v: string) => v.replace(/^v/, '').split('.').map(p => parseInt(p, 10) || 0);
+  const pa = parts(a);
+  const pb = parts(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) {
+      return diff;
+    }
+  }
+  return 0;
+}
