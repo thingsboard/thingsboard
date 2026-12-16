@@ -112,6 +112,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   @Input() reopenedCards: Record<string, number> = {};
   @Input() work: AiWorkState | undefined;
+
+  @Input() streamPaused = false;
   @Input() feedback = false;
   @Input() shownFile: string | null = null;
 

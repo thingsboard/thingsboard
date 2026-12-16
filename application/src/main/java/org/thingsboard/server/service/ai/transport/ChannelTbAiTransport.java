@@ -153,6 +153,11 @@ class ChannelTbAiTransport implements TbAiTransport {
         }
 
         @Override
+        public boolean expectsHeartbeats() {
+            return true;
+        }
+
+        @Override
         public void onClose(int code, String reason) {
             if (finished.get()) {
                 return;
@@ -166,7 +171,7 @@ class ChannelTbAiTransport implements TbAiTransport {
                 end(null);
             } else {
                 log.warn("[{}] AI channel closed during the turn [{}] {}", chatId, code, reason);
-                end(errorEvent(TbAiOperations.UNAVAILABLE_MESSAGE));
+                end(TbAiOperations.unavailableEvent());
             }
         }
 
