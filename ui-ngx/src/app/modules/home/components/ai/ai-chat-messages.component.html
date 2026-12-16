@@ -318,7 +318,7 @@
     </div>
   </div>
 }
-@if (loading && !waitApproval && !actionRunning && !streaming) {
+@if (loading && !waitApproval && !actionRunning && (!streaming || streamPaused)) {
   <div class="generating flex items-center">
     @if (work) {
       <tb-ai-work-line class="work" [words]="work.headline || ('ai-assistant.work.' + work.moment | translate)"

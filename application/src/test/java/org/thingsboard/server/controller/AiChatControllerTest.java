@@ -213,20 +213,18 @@ public class AiChatControllerTest extends AbstractAiControllerTest {
     }
 
     @Test
-    public void shouldReturnCreated_whenCreateChatAndAiCreditsExhausted() throws Exception {
-        // GIVEN — creating a chat is exempt from the credit check (checkCredits=false)
+    public void shouldReturnTooManyRequestsAndNotCallClient_whenCreateChatAndAiCreditsExhausted() throws Exception {
+        // GIVEN — creating a chat is credit-metered (process is called with checkCredits=true)
         loginTenantAdmin();
         givenAiCreditsExhausted();
-        ObjectNode request = createChatRequest("Energy assistant chat");
-        UUID newChatId = UUID.randomUUID();
-        givenOperation(ChannelProtocol.CHAT_CREATE, new ChatOperationRequest(null, request), success(TextNode.valueOf(newChatId.toString())));
 
         // WHEN
-        JsonNode result = readResponse(doPost("/api/ai/chats", request).andExpect(status().isCreated()), JsonNode.class);
+        doPost("/api/ai/chats", createChatRequest("Energy assistant chat"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(statusReason(equalTo(MSG_OUT_OF_CREDITS)));
 
         // THEN
-        assertThat(result.asText()).isEqualTo(newChatId.toString());
-        verifyOperation(ChannelProtocol.CHAT_CREATE, new ChatOperationRequest(null, request));
+        verifyNoAiCalls();
     }
 
     // ------------------------------------------------------------------------

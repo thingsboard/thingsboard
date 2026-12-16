@@ -81,7 +81,7 @@
         <pkg.unixLogFolder>/var/log/${pkg.name}</pkg.unixLogFolder>
         <pkg.installFolder>/usr/share/${pkg.name}</pkg.installFolder>
         <pkg.controlScriptsFolder>control</pkg.controlScriptsFolder>
-        <thingsboard.ai.version>2.1.13-SNAPSHOT</thingsboard.ai.version>
+        <thingsboard.ai.version>2.1.14-SNAPSHOT</thingsboard.ai.version>
         <thingsboard.client.version>4.4.0</thingsboard.client.version>
         <spring-boot.version>4.1.3</spring-boot.version>
         <netty.version>4.2.22.Final</netty.version> <!-- to fix CVE-2026-147403, CVE-2026-147406, CVE-2026-147407, CVE-2026-147409, CVE-2026-147410, CVE-2026-147411, CVE-2026-147420, CVE-2026-147423, CVE-2026-147430 and CVE-2026-147431. Pinned via the netty-bom override below: spring-boot-dependencies imports netty-bom as a BOM with its own netty.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->

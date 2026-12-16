@@ -70,6 +70,8 @@ export class AiAssistantPanelComponent {
 
   room = signal(0);
 
+  private appliedWidth = 0;
+
   splitWidth = computed(() => {
     const room = this.room();
     return Math.min(AiAssistantPanelComponent.SPLIT_MAX, Math.floor(room / 2), room - AiAssistantPanelComponent.PAGE_MIN);
@@ -117,6 +119,9 @@ export class AiAssistantPanelComponent {
       this.wasOpen = open;
       if (!open) {
         return;
+      }
+      if (opened) {
+        this.fit();
       }
       if (composed) {
         this.startComposed(this.panelService.takeComposed(), opened);
@@ -198,7 +203,10 @@ export class AiAssistantPanelComponent {
 
   fit(): void {
     this.room.set(this.elementRef.nativeElement.parentElement?.clientWidth ?? window.innerWidth);
-    this.show(this.wanted);
+    // A closed panel takes no room: the width is applied again when it opens.
+    if (this.isOpen) {
+      this.show(this.wanted);
+    }
   }
 
   toggleSplit(): void {
@@ -259,7 +267,11 @@ export class AiAssistantPanelComponent {
     if (value > this.maxWidth && value < AiAssistantPanelComponent.SPLIT_MIN) {
       value = this.maxWidth;
     }
+    if (this.width() === value && this.appliedWidth === value) {
+      return value;
+    }
     this.width.set(value);
+    this.appliedWidth = value;
     document.documentElement.style.setProperty('--tb-ai-panel-w', value + 'px');
     try {
       sessionStorage.setItem(AiAssistantPanelComponent.APPLIED_WIDTH_KEY, String(value));

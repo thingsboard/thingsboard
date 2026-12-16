@@ -125,9 +125,12 @@ interface AiRefusal {
 })
 export class AiChatComponent implements OnInit, OnDestroy {
 
-  private static readonly RESUME_ATTEMPTS = 4;
+  private static readonly RESUME_ATTEMPTS = 60;
   private static readonly RESUME_DELAY_MS = 2000;
+  private static readonly RESUME_MAX_DELAY_MS = 10000;
+  private static readonly STREAM_PAUSE_MS = 3000;
   private static readonly NOTICE_MS = 6000;
+  private static readonly UNAVAILABLE_REASON = 'UNAVAILABLE';
   private static readonly MENU_CHATS = 4;
 
   private static readonly NEW_CHAT_TITLE = 'New chat';
@@ -409,6 +412,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
   stopping = signal<boolean>(false);
 
   work = signal<AiWorkState | undefined>(undefined);
+
+  streamPaused = signal(false);
+
+  private streamPauseTimer: ReturnType<typeof setTimeout>;
+
+  private reconnectPending = false;
 
   readonly tasks = ['connect-device', 'build-dashboard', 'set-up-alarm'];
 
@@ -1036,9 +1045,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
       return;
     }
     this.stopping.set(true);
+    const reconnecting = this.reconnectPending;
+    if (reconnecting) {
+      this.stopReconnecting();
+    }
     this.aiChat.stopChat(chatId, {ignoreLoading: true, ignoreErrors: true}).subscribe({
       error: err => {
         this.stopping.set(false);
+        if (reconnecting) {
+          return;
+        }
         if (aiServiceUnreachable(err)) {
           this.setNotice('warn', 'stop_circle', 'stop-failed');
         } else {
@@ -1319,7 +1335,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       }),
       finalize(() => {
         if (ownTurn) {
-          this.stopLoading();
+          this.endTurnStream();
         }
       })
     ).subscribe({
@@ -1463,7 +1479,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       switchMap(() => this.aiChat.sendChatMessage(this.chatId(), request, {ignoreLoading: true, ignoreErrors: true})),
       takeUntil(this.cancelMessage$),
       concatMap(event => this.handleChatEvent(event, refused)),
-      finalize(() => this.stopLoading())
+      finalize(() => this.endTurnStream())
     );
   }
 
@@ -1473,25 +1489,31 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
     let resumed = false;
     this.messageCancelled = false;
+    if (afterConnectionLoss) {
+      this.reconnectPending = true;
+      this.startReconnecting();
+    }
     const attempt$ = timer(afterConnectionLoss ? AiChatComponent.RESUME_DELAY_MS : 0).pipe(
       tap(() => {
         if (afterConnectionLoss) {
-          this.startLoading();
+          this.startReconnecting();
         }
       }),
-      switchMap(() => this.aiChat.resumeChat(chatId, {ignoreLoading: true, ignoreErrors: true}))
+      switchMap(() => this.aiChat.resumeChat(chatId, {ignoreLoading: true, ignoreErrors: true})),
+      concatMap(event => this.isServiceUnavailable(event) && (afterConnectionLoss || !resumed) ? throwError(() => event) : of(event))
     );
     attempt$.pipe(
       retry({
         count: afterConnectionLoss ? AiChatComponent.RESUME_ATTEMPTS : 0,
-        delay: (error, attempt) => this.isConnectionLost(error)
-          ? timer(attempt * AiChatComponent.RESUME_DELAY_MS)
+        delay: (error, attempt) => this.isConnectionLost(error) || this.isServiceUnavailable(error)
+          ? timer(Math.min(attempt * AiChatComponent.RESUME_DELAY_MS, AiChatComponent.RESUME_MAX_DELAY_MS))
           : throwError(() => error)
       }),
       takeUntil(this.cancelMessage$),
       concatMap(event => {
         if (event.event === 'turnResumed') {
           resumed = true;
+          this.chats.clearFailure(chatId);
           if (afterConnectionLoss) {
             this.setNotice('info', 'wifi', 'connected-again', AiChatComponent.NOTICE_MS);
           }
@@ -1502,8 +1524,11 @@ export class AiChatComponent implements OnInit, OnDestroy {
         return this.handleChatEvent(event);
       }),
       finalize(() => {
-        if (resumed || afterConnectionLoss) {
+        if (afterConnectionLoss) {
+          this.reconnectPending = false;
           this.stopLoading();
+        } else if (resumed) {
+          this.endTurnStream();
         }
       })
     ).subscribe({
@@ -1513,13 +1538,14 @@ export class AiChatComponent implements OnInit, OnDestroy {
         }
       },
       complete: () => {
-        if (this.messageCancelled || this.chatId() !== chatId) {
+        if (this.messageCancelled || this.chatId() !== chatId || !afterConnectionLoss && this.reconnectPending) {
           return;
         }
         if (afterConnectionLoss && !resumed) {
           this.setNotice('info', 'wifi', 'connected-again', AiChatComponent.NOTICE_MS);
         }
         if (resumed || afterConnectionLoss) {
+          this.chats.clearFailure(chatId);
           this.aiChat.getChatMessages(chatId, {ignoreLoading: true, ignoreErrors: true})
             .pipe(takeUntil(this.cancelMessage$))
             .subscribe(messages => this.showHistory(messages));
@@ -1615,6 +1641,17 @@ export class AiChatComponent implements OnInit, OnDestroy {
           } else {
             this.setNotice('warn', 'hourglass_top', 'rate-limited');
           }
+        } else if (this.isServiceUnavailable(event) && this.chatId()) {
+          const chatId = this.chatId();
+          this.messages.update(list => this.endStreaming(list));
+          this.setNotice('warn', 'wifi_off', 'service-unavailable');
+          this.reconnectPending = true;
+          this.startReconnecting();
+          setTimeout(() => {
+            if (!this.messageCancelled && this.chatId() === chatId) {
+              this.resumeTurn(chatId, true);
+            }
+          });
         } else if (event.event === 'error') {
           const message = event.data?.message || this.translate.instant('ai-assistant.run-failed');
           this.chats.setFailed(this.chatId(), message);
@@ -1987,6 +2024,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private appendDelta(text: string): void {
+    this.watchStreamPause();
     const last = this.messages()[this.messages().length - 1];
     if (last?.from === 'AI' && last.streaming) {
       this.messages.update(list => [...list.slice(0, -1), {...last, content: last.content + text}]);
@@ -1994,6 +2032,19 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
     this.work.set(undefined);
     this.messages.update(list => [...list, {from: 'AI', content: text, streaming: true, time: Date.now()}]);
+  }
+
+  private watchStreamPause(): void {
+    clearTimeout(this.streamPauseTimer);
+    this.streamPaused.set(false);
+    const lastDelta = Date.now();
+    this.streamPauseTimer = setTimeout(() => {
+      const last = this.messages()[this.messages().length - 1];
+      if (this.loading() && last?.from === 'AI' && last.streaming) {
+        this.work.set({moment: 'preparing-next-step', since: lastDelta});
+        this.streamPaused.set(true);
+      }
+    }, AiChatComponent.STREAM_PAUSE_MS);
   }
 
   private withoutStreaming(list: ChatMessage[]): ChatMessage[] {
@@ -2015,6 +2066,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private cancelActiveMessage(): void {
     this.messageCancelled = true;
+    this.reconnectPending = false;
     this.cancelMessage$.next();
     this.stopLoading();
     this.promptInput?.reset();
@@ -2028,6 +2080,29 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.chats.setReplying(this.replyingChatId, true);
   }
 
+  private stopReconnecting(): void {
+    this.messageCancelled = true;
+    this.reconnectPending = false;
+    this.cancelMessage$.next();
+    this.stopLoading();
+    this.clearPassingNotice();
+    this.messages.update(list => [...this.endStreaming(list),
+      {from: 'AI', content: this.translate.instant('ai-assistant.stopped'), status: 'STOPPED', time: Date.now()}]);
+  }
+
+  private endTurnStream(): void {
+    if (!this.reconnectPending) {
+      this.stopLoading();
+    }
+  }
+
+  private startReconnecting(): void {
+    if (!this.loading()) {
+      this.startLoading();
+    }
+    this.setWork('reconnecting');
+  }
+
   private stopLoading(): void {
     if (this.loading()) {
       this.chats.refresh().subscribe({error: () => {}});
@@ -2035,6 +2110,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.loading.set(false);
     this.stopping.set(false);
     this.work.set(undefined);
+    clearTimeout(this.streamPauseTimer);
+    this.streamPaused.set(false);
     this.stopRunningActions();
     this.chats.setReplying(this.replyingChatId, false);
     this.replyingChatId = undefined;
@@ -2042,6 +2119,10 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private isConnectionLost(error: any): boolean {
     return error instanceof HttpErrorResponse && error.status === 0;
+  }
+
+  private isServiceUnavailable(event: any): boolean {
+    return event?.event === 'error' && event.data?.reason === AiChatComponent.UNAVAILABLE_REASON;
   }
 
   private showErrorMessage(error: any, fallbackKey?: string): void {

@@ -3531,6 +3531,8 @@
             "going-through-results": "Going through the results",
             "applying-change": "Applying the change",
             "reading-what-to-change": "Reading what to change",
+            "preparing-next-step": "Preparing the next step",
+            "reconnecting": "Reconnecting to the AI service",
             "estimate-minute": "about a minute",
             "taking-longer": "taking longer than usual",
             "more": "{{words}}, and {{count}} more",
@@ -3540,7 +3542,9 @@
                 "reading-request": "reading the request",
                 "going-through-results": "going through the results",
                 "applying-change": "applying the change",
-                "reading-what-to-change": "reading what to change"
+                "reading-what-to-change": "reading what to change",
+                "preparing-next-step": "preparing the next step",
+                "reconnecting": "reconnecting to the AI service"
             }
         },
         "file-kind": {

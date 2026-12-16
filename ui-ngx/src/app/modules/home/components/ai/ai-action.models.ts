@@ -16,7 +16,8 @@ export interface AiActionWords {
   kind: AiSpinKind;
 }
 
-export type AiWorkMoment = 'reading-request' | 'going-through-results' | 'applying-change' | 'reading-what-to-change';
+export type AiWorkMoment = 'reading-request' | 'going-through-results' | 'applying-change' | 'reading-what-to-change'
+  | 'preparing-next-step' | 'reconnecting';
 
 export interface AiWorkState {
   moment: AiWorkMoment;
