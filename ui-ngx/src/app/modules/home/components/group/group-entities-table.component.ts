@@ -55,6 +55,10 @@ export class GroupEntitiesTableComponent extends PageComponent implements AfterV
 
   @ViewChild('entityGroupDetailsPanel') entityGroupDetailsPanel: EntityDetailsPanelComponent;
 
+  get isDirty(): boolean {
+    return this.entitiesTable?.isDirty || (this.isGroupDetailsOpen && !!this.entityGroupDetailsPanel?.isEdit);
+  }
+
   @Input()
   groupParams: EntityGroupParams;
 

@@ -11,8 +11,8 @@ import { selectAuth } from '@core/auth/auth.selectors';
 import { map, mergeMap, take } from 'rxjs/operators';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
-import { isDefined } from '../utils';
 import { Observable, of } from 'rxjs';
+import { isComponentDirty } from '@core/services/app-update.service';
 
 export interface HasConfirmForm {
   confirmForm(): UntypedFormGroup;
@@ -52,16 +52,7 @@ export class ConfirmOnExitGuard  {
     );
 
     if (auth && auth.isAuthenticated) {
-      let isDirty = false;
-      if (component.confirmForm) {
-        const confirmForm = component.confirmForm();
-        if (confirmForm) {
-          isDirty = confirmForm.dirty;
-        }
-      } else if (isDefined(component.isDirty)) {
-        isDirty = component.isDirty;
-      }
-      if (isDirty) {
+      if (isComponentDirty(component)) {
         const message = this.getMessage(component);
         return this.dialogService.confirm(
           this.translate.instant('confirm-on-exit.title'),
