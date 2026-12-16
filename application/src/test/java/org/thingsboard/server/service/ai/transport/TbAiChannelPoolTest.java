@@ -358,6 +358,23 @@ class TbAiChannelPoolTest {
     }
 
     @Test
+    void shouldKeepSilentChannel_whenTheSilenceCheckIsOff() {
+        // GIVEN
+        pool = pool(10);
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        RecordingExchange turn = new RecordingExchange(true);
+        connection.start(turn, ChannelFrame.request(ChannelProtocol.CHAT_SEND, null));
+
+        // WHEN
+        now.addAndGet(Duration.ofMinutes(9).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(turn.closes).isEmpty();
+        assertThat(pool.pooledConnections()).isEqualTo(1);
+    }
+
+    @Test
     void shouldKeepChannel_whenOnlyOperationsWithoutHeartbeatsRunOnIt() {
         // GIVEN
         pool = silentPool();

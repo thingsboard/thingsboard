@@ -505,6 +505,23 @@ class DefaultTbAiServiceTest {
         then(apiUsageReportClient).shouldHaveNoInteractions();
     }
 
+    @Test
+    void shouldEmitUnavailableReason_whenTheAiChannelIsUnavailable() {
+        // GIVEN
+        result = startStream();
+        List<ServerSentEvent<String>> received = new ArrayList<>();
+        result.subscribe(received::add);
+
+        // WHEN
+        upstream.tryEmitError(new TbAiChannelUnavailableException("No frame from TB AI", null));
+
+        // THEN
+        assertThat(received).hasSize(1);
+        assertThat(received.get(0).event()).isEqualTo("error");
+        assertThat(JacksonUtil.toJsonNode(received.get(0).data())).isEqualTo(JacksonUtil.toJsonNode(
+                "{\"message\":\"The AI service is unavailable. Try again.\",\"reason\":\"UNAVAILABLE\"}"));
+    }
+
     static List<Arguments> upstreamErrors() {
         return List.of(
                 // PE-side inactivity timeout from the .timeout(...) operator

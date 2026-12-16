@@ -80,7 +80,7 @@ class TbAiChannelPool {
                     @Value("${ai.channel.pool.max_operations_per_connection:20}") int maxOperationsPerConnection,
                     @Value("${ai.channel.pool.idle_timeout_seconds:60}") long idleTimeoutSeconds,
                     @Value("${ai.channel.pool.max_age_minutes:10}") long maxAgeMinutes,
-                    @Value("${ai.channel.pool.silence_timeout_seconds:35}") long silenceTimeoutSeconds) {
+                    @Value("${ai.channel.pool.silence_timeout_seconds:60}") long silenceTimeoutSeconds) {
         this(channelClient, projectInfo.getProjectVersion(), maxConnections, maxOperationsPerConnection,
                 Duration.ofSeconds(idleTimeoutSeconds), Duration.ofMinutes(maxAgeMinutes), Duration.ofSeconds(silenceTimeoutSeconds), System::nanoTime, true);
     }
@@ -265,7 +265,7 @@ class TbAiChannelPool {
                 });
             }
             if (lost > 0) {
-                log.warn("AI channel pool: {} channel(s) running chat turns got nothing from TB AI for {} s and were dropped",
+                log.debug("AI channel pool: {} channel(s) running chat turns got nothing from TB AI for {} s and were dropped",
                         lost, TimeUnit.NANOSECONDS.toSeconds(silenceTimeoutNanos));
             }
             if (closed > 0 || log.isTraceEnabled()) {
