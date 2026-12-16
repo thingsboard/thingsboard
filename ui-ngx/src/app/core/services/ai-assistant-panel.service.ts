@@ -3,7 +3,7 @@
 import { computed, DestroyRef, effect, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { defer, Observable, Subject } from 'rxjs';
 import { buffer, debounceTime, distinctUntilChanged, filter, finalize, map } from 'rxjs/operators';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AiAssistantPanelConfig, AiAssistantViewType, AiChatClientContext, aiClientOs, AiChatView, AiPromptMessage } from '@shared/models/ai-chat.models';
 import { EntityId } from '@shared/models/id/entity-id';
@@ -76,7 +76,14 @@ export class AiAssistantPanelService implements OnDestroy {
   private _restoreOpen: boolean | null = null;
 
   private routeWatch = (() => {
-    this._suppressed.set(AiAssistantPanelService.withoutPanel(this.router.url));
+    this.syncSuppressed(this.router.url);
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationSkipped),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this._restoreOpen = null;
+      this.syncSuppressed(this.router.url);
+    });
     this.router.events.pipe(
       filter((event): event is NavigationStart => event instanceof NavigationStart),
       takeUntilDestroyed(this.destroyRef)
@@ -95,8 +102,7 @@ export class AiAssistantPanelService implements OnDestroy {
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(event => {
-      const suppressed = AiAssistantPanelService.withoutPanel(event.urlAfterRedirects);
-      this._suppressed.set(suppressed);
+      const suppressed = this.syncSuppressed(event.urlAfterRedirects);
       if (suppressed && !AiAssistantPanelService.onAiPage(event.urlAfterRedirects)) {
         this._composed.set(null);
       }
@@ -112,6 +118,15 @@ export class AiAssistantPanelService implements OnDestroy {
       this._restoreOpen = null;
     });
   })();
+
+  private syncSuppressed(url: string): boolean {
+    const suppressed = AiAssistantPanelService.withoutPanel(url);
+    this._suppressed.set(suppressed);
+    if (suppressed) {
+      this._open.set(false);
+    }
+    return suppressed;
+  }
 
   private static readSession(key: string): string | null {
     try {
