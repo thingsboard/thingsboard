@@ -159,11 +159,11 @@ interface PrecompressedVariant {
             app.use(precompressedStatic(root, variants));
         }
 
-        const staticServe = express.static(root);
+        const staticServe = express.static(root, {lastModified: false});
 
         const indexHtmlFallback: RequestHandler = (req, res, next) => {
           setIndexHtmlCacheHeaders(res);
-          res.sendFile(path.join(root, 'index.html'));
+          res.sendFile(path.join(root, 'index.html'), {lastModified: false});
         };
 
         app.use(staticServe);
@@ -249,7 +249,7 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[]): Re
         }
         res.setHeader('Content-Encoding', variant.encoding);
         res.type(path.extname(filePath));
-        res.sendFile(filePath + variant.ext, {root}, (err?: NodeJS.ErrnoException & { status?: number }) => {
+        res.sendFile(filePath + variant.ext, {root, lastModified: false}, (err?: NodeJS.ErrnoException & { status?: number }) => {
             // the client went away; express.static ignores these too
             if (!err || err.code === 'ECONNABORTED' || err.syscall === 'write') {
                 return;
