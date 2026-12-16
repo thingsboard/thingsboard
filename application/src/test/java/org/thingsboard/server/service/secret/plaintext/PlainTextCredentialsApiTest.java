@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.rule.engine.mail.TbSendEmailNode;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -25,6 +26,7 @@ import org.thingsboard.server.common.data.notification.rule.trigger.config.RateL
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
 import org.thingsboard.server.common.data.notification.targets.platform.SystemAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.UsersFilterType;
 import org.thingsboard.server.common.data.rule.RuleChain;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
 import org.thingsboard.server.common.data.rule.RuleNode;
@@ -249,6 +251,49 @@ public class PlainTextCredentialsApiTest extends AbstractNotificationApiTest {
             assertThat(notificationTemplateService.findNotificationTemplateById(tenantId, rule.getTemplateId()).getName())
                     .isEqualTo(DefaultNotifications.plainTextCredentials.getName() + " (2)");
         });
+    }
+
+    @Test
+    public void testMigration_createsMissingTenantAdministratorsTarget() throws Exception {
+        // the tenant deleted its "Tenant administrators" target: the rule must still be created, with a new target
+        loginTenantAdmin();
+        notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.TENANT_ADMINISTRATORS)
+                .forEach(target -> notificationTargetService.deleteNotificationTargetById(tenantId, target.getId()));
+
+        migration.applyAfterCommit();
+
+        assertThat(notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.TENANT_ADMINISTRATORS)).hasSize(1);
+        assertThat(notificationRuleService.findEnabledNotificationRulesByTenantIdAndTriggerType(tenantId, NotificationRuleTriggerType.PLAIN_TEXT_CREDENTIALS)).hasSize(1);
+    }
+
+    @Test
+    public void testCheckResultAndState_notAvailableThroughGenericAdminSettingsApi() throws Exception {
+        createRuleChain("Mail chain", "Send mail", JacksonUtil.newObjectNode().put("password", fakePassword));
+        createNotificationRule(new PlainTextCredentialsNotificationRuleTriggerConfig(), "Subject", "Text",
+                createNotificationTarget(tenantAdminUserId).getId());
+        scanService.scheduledCheck(); // stores the tenant result and the run state
+        Long checkedTs = doGet("/api/secret/plainTextUsages", PlainTextCredentialsCheckResult.class).getCheckedTs();
+        assertThat(checkedTs).isNotNull();
+
+        for (String key : List.of(PlainTextCredentialsService.RESULT_SETTINGS_KEY, CredentialScanService.STATE_SETTINGS_KEY)) {
+            AdminSettings tampered = new AdminSettings();
+            tampered.setKey(key);
+            tampered.setJsonValue(JacksonUtil.newObjectNode().put("checkedTs", 1).put("count", 0).set("findings", JacksonUtil.newArrayNode()));
+
+            loginTenantAdmin();
+            doGet("/api/admin/settings/" + key).andExpect(status().isBadRequest());
+            doPost("/api/admin/settings", tampered).andExpect(status().isBadRequest());
+
+            loginSysAdmin();
+            doGet("/api/admin/settings/" + key).andExpect(status().isBadRequest());
+            doPost("/api/admin/settings", tampered).andExpect(status().isBadRequest());
+        }
+
+        // the stored result is unchanged
+        loginTenantAdmin();
+        PlainTextCredentialsCheckResult result = doGet("/api/secret/plainTextUsages", PlainTextCredentialsCheckResult.class);
+        assertThat(result.getCheckedTs()).isEqualTo(checkedTs);
+        assertThat(result.getCount()).isEqualTo(1);
     }
 
     private int countTemplates(TenantId tenantId) {

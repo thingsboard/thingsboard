@@ -33,12 +33,16 @@ interface PlainTextCredentialGroup {
   rows: PlainTextCredentialRow[];
 }
 
-const settingsPages = new Map<PlainTextCredentialPlace, {url: string; name: string}>([
-  [PlainTextCredentialPlace.MAIL_SETTINGS, {url: '/settings/outgoing-mail', name: 'admin.outgoing-mail-settings'}],
-  [PlainTextCredentialPlace.SMS_SETTINGS, {url: '/settings/notifications', name: 'admin.notifications-settings'}],
-  [PlainTextCredentialPlace.NOTIFICATION_SETTINGS, {url: '/settings/notifications', name: 'admin.notifications-settings'}],
-  [PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS, {url: '/settings/repository', name: 'admin.repository-settings'}]
-]);
+type SettingsPlace = PlainTextCredentialPlace.MAIL_SETTINGS | PlainTextCredentialPlace.SMS_SETTINGS |
+  PlainTextCredentialPlace.NOTIFICATION_SETTINGS | PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS;
+
+// a Record, so a settings place without a page does not compile
+const settingsPages: Record<SettingsPlace, {url: string; name: string}> = {
+  [PlainTextCredentialPlace.MAIL_SETTINGS]: {url: '/settings/outgoing-mail', name: 'admin.outgoing-mail-settings'},
+  [PlainTextCredentialPlace.SMS_SETTINGS]: {url: '/settings/notifications', name: 'admin.notifications-settings'},
+  [PlainTextCredentialPlace.NOTIFICATION_SETTINGS]: {url: '/settings/notifications', name: 'admin.notifications-settings'},
+  [PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS]: {url: '/settings/repository', name: 'admin.repository-settings'}
+};
 
 @Component({
     selector: 'tb-plain-text-credentials-dialog',
@@ -84,23 +88,38 @@ export class PlainTextCredentialsDialogComponent extends DialogComponent<PlainTe
     };
     switch (finding.place) {
       case PlainTextCredentialPlace.RULE_NODE:
-        row.detailsUrl = getEntityDetailsPageURL(finding.entityId, EntityType.RULE_CHAIN);
+        row.detailsUrl = finding.edgeTemplate
+          ? `/edgeManagement/templates/ruleChains/${finding.entityId}`
+          : getEntityDetailsPageURL(finding.entityId, EntityType.RULE_CHAIN);
         break;
       case PlainTextCredentialPlace.INTEGRATION:
-        row.detailsUrl = getEntityDetailsPageURL(finding.entityId, EntityType.INTEGRATION);
+        row.detailsUrl = finding.edgeTemplate
+          ? `/edgeManagement/templates/integrations/${finding.entityId}`
+          : getEntityDetailsPageURL(finding.entityId, EntityType.INTEGRATION);
         break;
       case PlainTextCredentialPlace.OAUTH2_CLIENT:
         row.detailsUrl = getEntityDetailsPageURL(finding.entityId, EntityType.OAUTH2_CLIENT);
         break;
       case PlainTextCredentialPlace.AI_MODEL:
         row.detailsUrl = '/settings/ai-models';
-        row.queryParams = {textSearch: finding.entityName};
+        // the entities table reads textSearch with decodeURI, so a raw '%' in the name would break the page
+        row.queryParams = {textSearch: encodeURI(finding.entityName)};
         break;
-      default:
-        const page = settingsPages.get(finding.place);
-        row.name = page?.name;
+      case PlainTextCredentialPlace.MAIL_SETTINGS:
+      case PlainTextCredentialPlace.SMS_SETTINGS:
+      case PlainTextCredentialPlace.NOTIFICATION_SETTINGS:
+      case PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS: {
+        const page = settingsPages[finding.place];
+        row.name = page.name;
         row.nameIsTranslation = true;
-        row.detailsUrl = page?.url;
+        row.detailsUrl = page.url;
+        break;
+      }
+      default: {
+        // does not compile when a new place is added to PlainTextCredentialPlace without handling it here
+        const unhandled: never = finding.place;
+        return unhandled;
+      }
     }
     return row;
   }

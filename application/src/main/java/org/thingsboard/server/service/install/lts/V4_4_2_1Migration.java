@@ -11,6 +11,9 @@ import org.thingsboard.server.common.data.id.NotificationTargetId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
+import org.thingsboard.server.common.data.notification.targets.platform.PlatformUsersNotificationTargetConfig;
+import org.thingsboard.server.common.data.notification.targets.platform.SystemAdministratorsFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.targets.platform.UsersFilterType;
 import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.common.data.page.PageLink;
@@ -29,7 +32,8 @@ import java.util.function.Predicate;
 
 /**
  * Creates the default "Plain-text credentials" notification template and rule for the system administrator
- * and for every existing tenant. A tenant that already has a template of this type is skipped, so the migration
+ * and for every existing tenant, with the "System administrators" / "Tenant administrators" target as recipients
+ * (created if missing). A tenant that already has a template of this type is skipped, so the migration
  * can be re-run and never brings back a rule that was deleted.
  */
 @Slf4j
@@ -81,18 +85,36 @@ public class V4_4_2_1Migration implements Migration {
         if (notificationSettingsService.isNotificationConfigured(tenantId, NotificationType.PLAIN_TEXT_CREDENTIALS)) {
             return false;
         }
-        NotificationTargetId[] targets = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, recipients).stream()
-                .findFirst()
-                .map(NotificationTarget::getId)
-                .map(id -> new NotificationTargetId[]{id})
-                .orElseGet(() -> {
-                    log.debug("[{}] No {} notification target, creating the plain-text credentials template without a rule", tenantId, recipients);
-                    return new NotificationTargetId[0];
-                });
         DefaultNotification toCreate = withFreeNames(tenantId, notification);
         // one transaction: a template saved without its rule would count as configured and never get the rule
-        new TransactionTemplate(transactionManager).executeWithoutResult(status -> defaultNotifications.create(tenantId, toCreate, targets));
+        new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            NotificationTargetId targetId = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, recipients).stream()
+                    .findFirst()
+                    .map(NotificationTarget::getId)
+                    .orElseGet(() -> createTarget(tenantId, recipients).getId());
+            defaultNotifications.create(tenantId, toCreate, targetId);
+        });
         return true;
+    }
+
+    /**
+     * Same target as a new tenant (or a new install) gets. Created when an admin deleted it, so the rule always
+     * has recipients and the tenant is checked.
+     */
+    private NotificationTarget createTarget(TenantId tenantId, UsersFilterType recipients) {
+        boolean sysadmins = recipients == UsersFilterType.SYSTEM_ADMINISTRATORS;
+        String baseName = sysadmins ? "System administrators" : "Tenant administrators";
+        PlatformUsersNotificationTargetConfig config = new PlatformUsersNotificationTargetConfig();
+        config.setUsersFilter(sysadmins ? new SystemAdministratorsFilter() : new TenantAdministratorsFilter());
+        config.setDescription(sysadmins ? "All system administrators" : "All tenant administrators");
+        NotificationTarget target = new NotificationTarget();
+        target.setTenantId(tenantId);
+        target.setName(freeName(baseName, name -> notificationTargetService
+                .findNotificationTargetsByTenantId(tenantId, new PageLink(NAME_SEARCH_LIMIT, 0, name))
+                .getData().stream().anyMatch(existing -> name.equals(existing.getName()))));
+        target.setConfiguration(config);
+        log.info("[{}] Created the missing '{}' notification target for the plain-text credentials rule", tenantId, target.getName());
+        return notificationTargetService.saveNotificationTarget(tenantId, target);
     }
 
     /**

@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class JdbcPlainTextCredentialsDao implements PlainTextCredentialsDao {
 
-    private static final String QUERY = "SELECT place, entity_id, entity_name, rule_node_id, rule_node_name, path FROM plain_cred_find(?, ?)";
+    private static final String QUERY = "SELECT place, entity_id, entity_name, rule_node_id, rule_node_name, path, edge_template FROM plain_cred_find(?, ?)";
     private static final String QUERY_CANCELED_STATE = "57014";
 
     private final DataSource dataSource;
@@ -58,6 +58,7 @@ public class JdbcPlainTextCredentialsDao implements PlainTextCredentialsDao {
                                 .ruleNodeId(rs.getObject(4, UUID.class))
                                 .ruleNodeName(rs.getString(5))
                                 .path(rs.getString(6))
+                                .edgeTemplate(rs.getBoolean(7))
                                 .build());
                     }
                 }

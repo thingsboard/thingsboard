@@ -29,6 +29,7 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
 
     private static final String[] INTEGRATION_SECRET_PATHS = {
             "MQTT:$.clientConfiguration.credentials.password",
+            "MQTT:$.clientConfiguration.credentials.caCert",
             "AWS_KINESIS:$.clientConfiguration.secretAccessKey"
     };
     // test-only class names: never clash with descriptors of real rule nodes
@@ -64,11 +65,11 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
     @Test
     public void testFindsPlainTextCredentialsInScannedPlaces() {
         String password = fake("Pw", 14);
-        String openAiKey = "sk-proj-" + RandomStringUtils.randomAlphanumeric(48);
+        String openAiKey = fake("sk-proj-", 48);
         String apiKey = fake("", 32);
         String clientSecret = fake("GOCSPX-", 28);
         String integrationPassword = fake("Im", 14);
-        String slackToken = "xoxb-" + RandomStringUtils.randomNumeric(12) + "-" + RandomStringUtils.randomAlphanumeric(24);
+        String slackToken = fake("xoxb-" + RandomStringUtils.randomNumeric(12) + "-", 24);
         String vcPassword = fake("Vc", 14);
 
         UUID chainId = ruleChain(tenantId, "Root");
@@ -84,6 +85,12 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
                 Map.of("credentials", Map.of("type", "basic", "username", "tb", "password", integrationPassword))));
         integration(tenantId, converterId, "MQTT via secret", "MQTT", Map.of("clientConfiguration",
                 Map.of("credentials", Map.of("type", "basic", "password", "${secret:mqtt;type:TEXT}"))));
+        // a public CA certificate in a secret field is not a credential
+        integration(tenantId, converterId, "MQTT with CA", "MQTT", Map.of("clientConfiguration",
+                Map.of("credentials", Map.of("type", "cert.PEM", "caCert", "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIUQ\n-----END CERTIFICATE-----"))));
+        // findings in Edge rule chains are marked, so the UI opens the Edge rule chain editor
+        UUID edgeChainId = ruleChain(tenantId, "Edge root", "EDGE");
+        UUID edgeNodeId = ruleNode(edgeChainId, NODE_WITH_SECRETS, "Edge mail", Map.of("password", password));
         // a credential-like key outside of the @TemplateField(secret = true) paths is not a finding for integrations
         integration(tenantId, converterId, "HTTP", "HTTP", Map.of("clientConfiguration", Map.of("headersFilter", Map.of("X-Auth-Token", apiKey))));
 
@@ -101,12 +108,17 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
                         PlainTextCredentialFinding::getRuleNodeId, PlainTextCredentialFinding::getPath)
                 .containsExactlyInAnyOrder(
                         tuple(PlainTextCredentialPlace.RULE_NODE, chainId, mailNodeId, "$.password"),
+                        tuple(PlainTextCredentialPlace.RULE_NODE, edgeChainId, edgeNodeId, "$.password"),
                         tuple(PlainTextCredentialPlace.INTEGRATION, mqttId, null, "$.clientConfiguration.credentials.password"),
                         tuple(PlainTextCredentialPlace.AI_MODEL, aiModelId, null, "$.providerConfig.apiKey"),
                         tuple(PlainTextCredentialPlace.OAUTH2_CLIENT, oauth2ClientId, null, "$.clientSecret"),
                         tuple(PlainTextCredentialPlace.NOTIFICATION_SETTINGS, null, null, "$.deliveryMethodsConfigs.SLACK.botToken"),
                         tuple(PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS, null, null, "$.password"));
-        assertThat(findings).filteredOn(f -> f.getPlace() == PlainTextCredentialPlace.RULE_NODE)
+        assertThat(findings).filteredOn(f -> f.getPlace() == PlainTextCredentialPlace.RULE_NODE && f.getEntityId().equals(edgeChainId))
+                .singleElement().satisfies(f -> assertThat(f.isEdgeTemplate()).isTrue());
+        assertThat(findings).filteredOn(f -> !edgeChainId.equals(f.getEntityId()))
+                .noneMatch(PlainTextCredentialFinding::isEdgeTemplate);
+        assertThat(findings).filteredOn(f -> f.getPlace() == PlainTextCredentialPlace.RULE_NODE && f.getEntityId().equals(chainId))
                 .singleElement().satisfies(f -> {
                     assertThat(f.getEntityName()).isEqualTo("Root");
                     assertThat(f.getRuleNodeName()).isEqualTo("Send mail");
@@ -171,8 +183,12 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
     }
 
     private UUID ruleChain(TenantId tenantId, String name) {
-        return insertWithId("rule_chain", "INSERT INTO rule_chain (id, created_time, name, type, tenant_id) VALUES (?, 0, ?, 'CORE', ?)",
-                name, tenantId.getId());
+        return ruleChain(tenantId, name, "CORE");
+    }
+
+    private UUID ruleChain(TenantId tenantId, String name, String type) {
+        return insertWithId("rule_chain", "INSERT INTO rule_chain (id, created_time, name, type, tenant_id) VALUES (?, 0, ?, ?, ?)",
+                name, type, tenantId.getId());
     }
 
     private UUID ruleNode(UUID chainId, String type, String name, Map<String, ?> configuration) {

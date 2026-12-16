@@ -528,7 +528,8 @@ BEGIN
             -- is reported only when the rest of it matches a known credential format (checked above)
             OR (w.val !~ '\$\{secret:'
                 AND NOT plain_cred_is_reference_only(w.val)
-                AND ((secret_paths IS NOT NULL AND w.path = ANY (secret_paths))
+                -- a public certificate in a secret field is not a credential (private keys match the formats above)
+                AND ((secret_paths IS NOT NULL AND w.path = ANY (secret_paths) AND w.val !~ '^\s*-----BEGIN CERTIFICATE-----')
                     -- inside *Mapping / *Map objects keys are attribute names, in permissions they are resource names
                     OR (NOT strict AND w.path !~* '(mapping|map)\.[^.]+$|\.permissions\.'
                         AND plain_cred_is_credential_field(w.key)))));
@@ -538,46 +539,45 @@ $$;
 -- All findings of one tenant (TenantId.SYS_TENANT_ID for system settings).
 -- integration_secret_paths: '<INTEGRATION_TYPE>:<json path in configuration>' of fields marked as secret,
 -- e.g. 'MQTT:$.clientConfiguration.credentials.password'.
+-- the result columns changed after the first version, which CREATE OR REPLACE cannot do
+DROP FUNCTION IF EXISTS plain_cred_find(uuid, text[]);
 CREATE OR REPLACE FUNCTION plain_cred_find(t_id uuid, integration_secret_paths text[])
-    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text)
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
+                   edge_template boolean)
     LANGUAGE sql STABLE AS
 $$
-SELECT 'RULE_NODE', c.id, c.name, n.id, n.name, d.path
+SELECT 'RULE_NODE', c.id, c.name, n.id, n.name, d.path, c.type = 'EDGE'
 FROM rule_chain c
          JOIN rule_node n ON n.rule_chain_id = c.id
          JOIN component_descriptor cd ON cd.clazz = n.type AND cd.has_secrets
          CROSS JOIN LATERAL plain_cred_scan_doc(n.configuration, NULL, false) d
 WHERE c.tenant_id = t_id
 UNION ALL
-SELECT 'INTEGRATION', i.id, i.name, NULL, NULL, d.path
+SELECT 'INTEGRATION', i.id, i.name, NULL, NULL, d.path, coalesce(i.is_edge_template, false)
 FROM integration i
          CROSS JOIN LATERAL plain_cred_scan_doc(i.configuration,
         ARRAY(SELECT substr(p, length(i.type) + 2) FROM unnest(integration_secret_paths) p
               WHERE starts_with(p, i.type || ':')), true) d
 WHERE i.tenant_id = t_id
 UNION ALL
-SELECT 'AI_MODEL', a.id, a.name, NULL, NULL, d.path
+SELECT 'AI_MODEL', a.id, a.name, NULL, NULL, d.path, false
 FROM ai_model a
          CROSS JOIN LATERAL plain_cred_scan_doc(a.configuration::text, NULL, false) d
 WHERE a.tenant_id = t_id
 UNION ALL
-SELECT 'OAUTH2_CLIENT', o.id, o.title, NULL, NULL, d.path
+SELECT 'OAUTH2_CLIENT', o.id, o.title, NULL, NULL, d.path, false
 FROM oauth2_client o
          CROSS JOIN LATERAL plain_cred_scan_doc(
         jsonb_strip_nulls(jsonb_build_object('clientSecret', o.client_secret, 'customPassword', o.custom_password))::text,
         NULL, false) d
 WHERE o.tenant_id = t_id
 UNION ALL
-SELECT CASE s.key
-           WHEN 'mail' THEN 'MAIL_SETTINGS'
-           WHEN 'sms' THEN 'SMS_SETTINGS'
-           WHEN 'notifications' THEN 'NOTIFICATION_SETTINGS'
-           ELSE 'VERSION_CONTROL_SETTINGS' END,
-       NULL, NULL, NULL, NULL, d.path
+SELECT k.place, NULL, NULL, NULL, NULL, d.path, false
 FROM admin_settings s
+         JOIN (VALUES ('mail', 'MAIL_SETTINGS'), ('sms', 'SMS_SETTINGS'), ('notifications', 'NOTIFICATION_SETTINGS'),
+                      ('entitiesVersionControl', 'VERSION_CONTROL_SETTINGS')) AS k(key, place) ON k.key = s.key
          CROSS JOIN LATERAL plain_cred_scan_doc(s.json_value, NULL, false) d
 WHERE s.tenant_id = t_id
-  AND s.key IN ('mail', 'sms', 'notifications', 'entitiesVersionControl')
   -- written by ThingsBoard itself after the OAuth 2.0 mail login, cannot be moved to Secret storage
   AND NOT (s.key = 'mail' AND d.path IN ('$.refreshToken', '$.refreshTokenExpires'))
 ORDER BY 1, 3, 5, 6;

@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.integration.IntegrationType;
+import org.thingsboard.server.common.data.integration.template.FormFieldType;
 import org.thingsboard.server.common.data.integration.template.TemplateField;
 import org.thingsboard.server.service.integration.template.IntegrationConfigPojoRegistry;
 import org.thingsboard.server.service.integration.template.IntegrationPojoSpec;
@@ -19,7 +20,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * JSON paths of integration configuration fields marked with {@code @TemplateField(secret = true)},
+ * JSON paths of integration configuration fields marked with {@code @TemplateField(secret = true, type = PASSWORD)},
  * in the form {@code <INTEGRATION_TYPE>:$.<path inside the configuration column>}.
  * Polymorphic fields contribute the paths of all their subtypes.
  */
@@ -72,7 +73,9 @@ public class IntegrationSecretPaths {
                 String path = prefix + "." + f.getName();
                 TemplateField tf = f.getAnnotation(TemplateField.class);
                 if (tf != null) {
-                    if (tf.secret()) {
+                    // secret = true also marks identifiers (username, access key ID) that are typed as plain
+                    // text fields: only password-typed fields hold credentials
+                    if (tf.secret() && tf.type() == FormFieldType.PASSWORD) {
                         out.add(tf.path().isEmpty() ? path : prefix + "." + tf.path());
                     }
                     continue;

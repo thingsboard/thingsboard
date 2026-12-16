@@ -51,4 +51,7 @@ public class PlainTextCredentialFinding implements Serializable {
         return sb.toString();
     }
 
+    @Schema(description = "True for an Edge rule chain or an Edge integration template")
+    private boolean edgeTemplate;
+
 }

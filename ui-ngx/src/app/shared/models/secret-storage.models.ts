@@ -112,6 +112,8 @@ export interface PlainTextCredentialFinding {
   ruleNodeId?: string;
   ruleNodeName?: string;
   path: string;
+  /** Edge rule chain or Edge integration template */
+  edgeTemplate?: boolean;
 }
 
 export type PlainTextCredentialUsages = {[place in PlainTextCredentialPlace]?: PlainTextCredentialFinding[]};
