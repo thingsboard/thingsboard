@@ -112,7 +112,11 @@ public class TbResourceInfo extends BaseData<TbResourceId> implements HasName, T
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public String getLink() {
-        String scope = (tenantId != null && tenantId.isSysTenantId()) ? "system" : "tenant"; // tenantId is null in case of export to git
+        return buildLink(resourceType, tenantId != null && tenantId.isSysTenantId(), resourceKey); // tenantId is null in case of export to git
+    }
+
+    public static String buildLink(ResourceType resourceType, boolean system, String resourceKey) {
+        String scope = system ? "system" : "tenant";
         if (resourceType == ResourceType.IMAGE) {
             return "/api/images/" + scope + "/" + resourceKey;
         } else {

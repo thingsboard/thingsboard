@@ -32,6 +32,13 @@
           <mat-icon class="dlg-subtitle-icon">update</mat-icon>
           <span>{{ versionLabel }}</span>
         </span>
+        @if (requiresTrendz) {
+          <span class="dlg-dot"></span>
+          <span class="dlg-subtitle-group">
+            <mat-icon class="dlg-subtitle-icon" svgIcon="trendz"></mat-icon>
+            <span>{{ trendzLabel }}</span>
+          </span>
+        }
         @if (preview) {
           <span class="dlg-dot"></span>
           <span class="dlg-subtitle-group tb-unpublished-preview-badge">

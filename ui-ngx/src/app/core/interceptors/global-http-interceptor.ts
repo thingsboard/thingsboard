@@ -114,6 +114,10 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
       } else if (errorCode !== Constants.serverErrorCode.credentialsExpired) {
         unhandled = true;
       }
+    } else if (errorResponse.error?.trendzUnavailableReason) {
+      if (!ignoreErrors) {
+        this.dialogService.trendzUnavailable(errorResponse.error);
+      }
     } else if (errorCode === Constants.serverErrorCode.subscriptionViolation) {
       if (!ignoreErrors) {
         this.dialogService.subscriptionViolation(errorResponse.error);

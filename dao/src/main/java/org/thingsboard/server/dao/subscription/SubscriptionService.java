@@ -4,6 +4,7 @@ package org.thingsboard.server.dao.subscription;
 
 import org.thingsboard.server.common.data.LicenseInfo;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
 import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.subscription.SubscriptionInfo;
@@ -27,6 +28,12 @@ public interface SubscriptionService {
     boolean edgeEnabled(TenantId tenantId) throws SubscriptionException;
 
     boolean trendzEnabled(TenantId tenantId) throws SubscriptionException;
+
+    default void checkTrendzAllowed(TenantId tenantId) throws SubscriptionException {
+        if (!trendzEnabled(tenantId)) {
+            throw new SubscriptionException("Trendz feature is disabled!", SubscriptionErrorCode.FEATURE_DISABLED, SubscriptionEntry.TRENDZ, 0);
+        }
+    }
 
     /**
      * Whether the licence grants this platform feature; a licence that says nothing about it grants it, see

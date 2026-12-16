@@ -205,6 +205,12 @@ public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHand
                     ThingsboardAiCreditsExceededResponse.of(aiCreditsExceeded.getMessage(), aiCreditsExceeded.getLimitType()));
             return;
         }
+        if (thingsboardRuntimeException instanceof TrendzUnavailableException trendzUnavailable) {
+            HttpStatus status = errorCodeToStatus(trendzUnavailable.getErrorCode());
+            response.setStatus(status.value());
+            JacksonUtil.writeValue(response.getWriter(), ThingsboardTrendzUnavailableResponse.of(trendzUnavailable, status));
+            return;
+        }
         ThingsboardErrorCode errorCode = thingsboardRuntimeException.getErrorCode();
         HttpStatus status = errorCodeToStatus(errorCode);
         response.setStatus(status.value());
