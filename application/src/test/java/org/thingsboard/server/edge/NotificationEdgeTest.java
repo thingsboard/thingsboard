@@ -9,10 +9,12 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.notification.NotificationDeliveryMethod;
 import org.thingsboard.server.common.data.notification.NotificationType;
+import org.thingsboard.server.common.data.notification.rule.DefaultNotificationRuleRecipientsConfig;
 import org.thingsboard.server.common.data.notification.rule.EscalatedNotificationRuleRecipientsConfig;
 import org.thingsboard.server.common.data.notification.rule.NotificationRule;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.AlarmNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.NotificationRuleTriggerType;
+import org.thingsboard.server.common.data.notification.rule.trigger.config.PlainTextCredentialsNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
 import org.thingsboard.server.common.data.notification.targets.platform.PlatformUsersNotificationTargetConfig;
 import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
@@ -196,6 +198,40 @@ public class NotificationEdgeTest extends AbstractEdgeTest {
         Assert.assertEquals(UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE, notificationTemplateUpdateMsg.getMsgType());
         Assert.assertEquals(notificationTemplate.getUuidId().getMostSignificantBits(), notificationTemplateUpdateMsg.getIdMSB());
         Assert.assertEquals(notificationTemplate.getUuidId().getLeastSignificantBits(), notificationTemplateUpdateMsg.getIdLSB());
+    }
+
+    @Test
+    public void testPlainTextCredentialsRuleAndTemplate_notSentToEdge() throws Exception {
+        // targets are synced as usual
+        edgeImitator.expectMessageAmount(1);
+        NotificationTarget target = createNotificationTarget();
+        Assert.assertTrue(edgeImitator.waitForMessages());
+
+        // the check runs only on the server: neither its template nor its rule goes to Edge
+        NotificationTemplate template = createNotificationTemplate(NotificationType.PLAIN_TEXT_CREDENTIALS, NotificationDeliveryMethod.WEB);
+        NotificationRule rule = new NotificationRule();
+        rule.setName("Plain-text credentials");
+        rule.setEnabled(true);
+        rule.setTemplateId(template.getId());
+        rule.setTriggerType(NotificationRuleTriggerType.PLAIN_TEXT_CREDENTIALS);
+        rule.setTriggerConfig(new PlainTextCredentialsNotificationRuleTriggerConfig());
+        DefaultNotificationRuleRecipientsConfig.PlainTextCredentialsRecipientsConfig recipientsConfig =
+                new DefaultNotificationRuleRecipientsConfig.PlainTextCredentialsRecipientsConfig();
+        recipientsConfig.setTargets(List.of(target.getUuidId()));
+        rule.setRecipientsConfig(recipientsConfig);
+        saveNotificationRule(rule);
+
+        // a template saved afterwards still arrives, and it is the only notification message
+        edgeImitator.expectMessageAmount(1);
+        NotificationTemplate other = createNotificationTemplate(NotificationType.EDGE_CONNECTION, NotificationDeliveryMethod.WEB);
+        Assert.assertTrue(edgeImitator.waitForMessages());
+        for (NotificationTemplateUpdateMsg msg : edgeImitator.findAllMessagesByType(NotificationTemplateUpdateMsg.class)) {
+            NotificationTemplate received = JacksonUtil.fromString(msg.getEntity(), NotificationTemplate.class, true);
+            Assert.assertNotEquals(template.getId(), received.getId());
+        }
+        Assert.assertTrue(edgeImitator.findAllMessagesByType(NotificationRuleUpdateMsg.class).isEmpty());
+        NotificationTemplateUpdateMsg latest = (NotificationTemplateUpdateMsg) edgeImitator.getLatestMessage();
+        Assert.assertEquals(other.getId(), JacksonUtil.fromString(latest.getEntity(), NotificationTemplate.class, true).getId());
     }
 
     private NotificationTemplate createNotificationTemplate(NotificationType notificationType, NotificationDeliveryMethod... deliveryMethods) {

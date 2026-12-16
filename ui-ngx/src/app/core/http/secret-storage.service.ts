@@ -6,7 +6,7 @@ import { PageLink } from '@shared/models/page/page-link';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
 import { Observable } from 'rxjs';
 import { PageData } from '@shared/models/page/page-data';
-import { SecretStorage, SecretStorageInfo } from '@shared/models/secret-storage.models';
+import { PlainTextCredentialsCheckResult, SecretStorage, SecretStorageInfo } from '@shared/models/secret-storage.models';
 
 @Injectable({
   providedIn: 'root'
@@ -42,5 +42,9 @@ export class SecretStorageService {
   public getSecretByName(name: string, config?: RequestConfig): Observable<SecretStorage> {
     const encodedName = encodeURIComponent(name);
     return this.http.get<SecretStorage>(`/api/secret?name=${encodedName}`, defaultHttpOptionsFromConfig(config));
+  }
+
+  public getPlainTextCredentialsCheckResult(config?: RequestConfig): Observable<PlainTextCredentialsCheckResult> {
+    return this.http.get<PlainTextCredentialsCheckResult>('/api/secret/plainTextUsages', defaultHttpOptionsFromConfig(config));
   }
 }

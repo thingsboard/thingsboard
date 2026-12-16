@@ -169,6 +169,7 @@ public class DefaultNotificationSettingsService implements NotificationSettingsS
             defaultNotifications.create(tenantId, DefaultNotifications.newPlatformVersion, sysAdmins.getId());
             defaultNotifications.create(tenantId, DefaultNotifications.taskProcessingFailure, tenantAdmins.getId());
             defaultNotifications.create(tenantId, DefaultNotifications.resourcesShortage, sysAdmins.getId());
+            defaultNotifications.create(tenantId, DefaultNotifications.plainTextCredentialsForSysadmin, sysAdmins.getId());
             return;
         }
 
@@ -188,6 +189,7 @@ public class DefaultNotificationSettingsService implements NotificationSettingsS
         defaultNotifications.create(tenantId, DefaultNotifications.edgeConnection, tenantAdmins.getId());
         defaultNotifications.create(tenantId, DefaultNotifications.edgeCommunicationFailures, tenantAdmins.getId());
         defaultNotifications.create(tenantId, DefaultNotifications.reportGenerated, tenantAdmins.getId());
+        defaultNotifications.create(tenantId, DefaultNotifications.plainTextCredentials, tenantAdmins.getId());
     }
 
     @Override

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { isSysAdminNotificationType, NotificationTemplate, NotificationType } from '@shared/models/notification.models';
+import { isNotificationTypeAllowed, NotificationTemplate, NotificationType } from '@shared/models/notification.models';
 import { Component, Inject, OnDestroy, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
@@ -175,8 +175,8 @@ export class TemplateNotificationDialogComponent
 
   private allowNotificationType(): NotificationType[] {
     if (this.isSysAdmin()) {
-      return Object.values(NotificationType).filter(type => type === NotificationType.GENERAL || isSysAdminNotificationType(type));
+      return Object.values(NotificationType).filter(type => type === NotificationType.GENERAL || isNotificationTypeAllowed(type, true));
     }
-    return Object.values(NotificationType).filter(type => !isSysAdminNotificationType(type));
+    return Object.values(NotificationType).filter(type => isNotificationTypeAllowed(type, false));
   }
 }

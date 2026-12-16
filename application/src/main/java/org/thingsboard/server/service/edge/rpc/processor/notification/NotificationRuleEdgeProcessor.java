@@ -10,6 +10,7 @@ import org.thingsboard.server.common.data.edge.EdgeEvent;
 import org.thingsboard.server.common.data.edge.EdgeEventType;
 import org.thingsboard.server.common.data.id.NotificationRuleId;
 import org.thingsboard.server.common.data.notification.rule.NotificationRule;
+import org.thingsboard.server.common.data.notification.rule.trigger.config.NotificationRuleTriggerType;
 import org.thingsboard.server.dao.notification.NotificationRuleService;
 import org.thingsboard.server.gen.edge.v1.DownlinkMsg;
 import org.thingsboard.server.gen.edge.v1.EdgeVersion;
@@ -34,7 +35,8 @@ public class NotificationRuleEdgeProcessor extends BaseEdgeProcessor {
         switch (edgeEvent.getAction()) {
             case ADDED, UPDATED -> {
                 NotificationRule notificationRule = notificationRuleService.findNotificationRuleById(edgeEvent.getTenantId(), notificationRuleId);
-                if (notificationRule != null) {
+                // the plain-text credentials check runs only on the server, so its rule is not needed on Edge
+                if (notificationRule != null && notificationRule.getTriggerType() != NotificationRuleTriggerType.PLAIN_TEXT_CREDENTIALS) {
                     UpdateMsgType msgType = getUpdateMsgType(edgeEvent.getAction());
                     NotificationRuleUpdateMsg notificationRuleUpdateMsg = EdgeMsgConstructorUtils.constructNotificationRuleUpdateMsg(msgType, notificationRule);
                     downlinkMsg = DownlinkMsg.newBuilder()

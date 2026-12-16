@@ -394,3 +394,191 @@ BEGIN
         END LOOP;
 END
 $$;
+
+-- ---------------------------------------------------------------------------------------------------------
+-- Plain-text credentials check.
+-- Finds credentials saved as plain text in fields that support Secret storage (${secret:name;type:TYPE}).
+-- Functions return only the location of a finding (place, entity, JSON path), never the value.
+-- Entry point: plain_cred_find(tenant_id, integration_secret_paths).
+-- ---------------------------------------------------------------------------------------------------------
+
+-- Known credential formats, OR-ed into one regex.
+CREATE OR REPLACE FUNCTION plain_cred_formats() RETURNS text
+    LANGUAGE sql IMMUTABLE AS
+$$
+SELECT 'sk-ant-(api03|admin01)-[A-Za-z0-9_-]{93}AA'            -- Anthropic
+           || '|sk-(proj|svcacct|admin)-[A-Za-z0-9_-]{20,}'      -- OpenAI
+           || '|sk-[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}'       -- OpenAI (legacy)
+           || '|sk-or-v1-[0-9a-f]{64}'                           -- OpenRouter
+           || '|(^|[^A-Za-z0-9])(AKIA|ASIA)[A-Z2-7]{16}($|[^A-Za-z0-9])' -- AWS access key, a whole word
+           || '|AIza[0-9A-Za-z_-]{35}'                           -- Google API key
+           || '|(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{82}'
+           || '|glpat-[A-Za-z0-9_-]{20}'                         -- GitLab
+           || '|xox[abposr]-[0-9A-Za-z-]{10,}'                   -- Slack token
+           || '|https://hooks\.slack\.com/services/[A-Za-z0-9/_-]{20,}'
+           || '|[A-Za-z0-9-]+\.webhook\.office\.com/webhookb2/[A-Za-z0-9@/_-]{20,}'
+           || '|(sk|rk)_live_[0-9A-Za-z]{24,}'                   -- Stripe
+           || '|SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}'        -- SendGrid
+           || '|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+           || '|LoginModule[^;]*password=\\?"[^"$\\][^"]*"'       -- Kafka/SASL JAAS config
+           || '|[A-Za-z][A-Za-z0-9+.-]*://[^/\s:@${}]+:[^/\s:@${}]+@' -- user:password in URL
+           -- Bearer/Basic tokens must hold a digit or a symbol, so ordinary words ("Basic Authentication") don't match
+           || '|\mBearer (?=[A-Za-z0-9._~+/=-]*[0-9._~+/=-])[A-Za-z0-9._~+/=-]{16,}'
+           || '|\mBasic (?=[A-Za-z0-9+/]*[0-9+/])[A-Za-z0-9+/]{12,}={0,2}'
+           || '|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' -- JWT
+$$;
+
+-- JSON keys that may hold a credential (cheap superset of plain_cred_is_credential_field, used on raw text).
+CREATE OR REPLACE FUNCTION plain_cred_key_prefilter() RETURNS text
+    LANGUAGE sql IMMUTABLE AS
+$$
+SELECT '"[^"]*(passw|passphrase|pwd|secret|token|api[-_. ]?key|access[-_. ]?key|private[-_. ]?key|sas[-_. ]?key|connection[-_. ]?string|service[-_. ]?account|security[-_. ]?header|signing[-_. ]?key|authorization|askey)[^"]*"\s*:'
+           || '|"(pass|auth)"\s*:'
+$$;
+
+-- True when a JSON key names a credential field (password, secret, token, apiKey, ...).
+CREATE OR REPLACE FUNCTION plain_cred_is_credential_field(k text) RETURNS boolean
+    LANGUAGE sql IMMUTABLE AS
+$$
+SELECT nk ~ '(password|passwd|passphrase|pwd|secret|token|apikey|accesskey|privatekey|saskey|connectionstring|serviceaccountkey|serviceaccountcredentials|securityheader|signingkey|authorization|^askey$|^pass$|^auth$)'
+           AND nk !~ '(uri|url|endpoint|type|policy|enabled|expiration|expiry|ttl|length|name|filename|field|label|mode|template|pattern|issuer|id|timeout|interval|time|tokens|count|size|limit)$'
+           AND nk !~ '^(use|check|is|has|add|enable|disable|max|min)'
+FROM (SELECT regexp_replace(lower(coalesce(k, '')), '[^a-z0-9]', '', 'g') AS nk) s
+$$;
+
+-- True when a value holds only references: ${secret:name;type:TYPE}, ${metadataKey}, $[dataKey],
+-- optionally with an auth scheme word around them ("Bearer ${secret:token;type:TEXT}").
+CREATE OR REPLACE FUNCTION plain_cred_is_reference_only(v text) RETURNS boolean
+    LANGUAGE sql IMMUTABLE AS
+$$
+-- ${{key}} (Edge attribute placeholder) is matched before ${...}, otherwise its closing brace would be left over
+SELECT v ~ '\$\{\{[^}]*\}\}|\$\{[^}]*\}|\$\[[^]]*\]'
+           AND regexp_replace(v, '\$\{\{[^}]*\}\}|\$\{[^}]*\}|\$\[[^]]*\]', '', 'g') ~* '^\s*(bearer|basic|token|bot)?\s*$'
+$$;
+
+CREATE OR REPLACE FUNCTION plain_cred_try_jsonb(t text) RETURNS jsonb
+    LANGUAGE plpgsql IMMUTABLE AS
+$$
+BEGIN
+    IF t IS NULL OR left(ltrim(t), 1) NOT IN ('{', '[') THEN
+        RETURN NULL;
+    END IF;
+    RETURN t::jsonb;
+EXCEPTION
+    WHEN others THEN
+        RETURN NULL; -- never surface row data in errors or logs
+END
+$$;
+
+-- Walk a JSON document: (path, nearest key, string or number value). Paths look like $.a.b[0].c
+CREATE OR REPLACE FUNCTION plain_cred_walk(doc jsonb)
+    RETURNS TABLE (path text, key text, val text)
+    LANGUAGE sql IMMUTABLE AS
+$$
+WITH RECURSIVE t(path, key, v) AS (
+    SELECT '$'::text, NULL::text, doc
+    UNION ALL
+    SELECT t.path || e.step, coalesce(e.k, t.key), e.v
+    FROM t
+             CROSS JOIN LATERAL (
+        SELECT '.' || x.k AS step, x.k, x.v
+        FROM jsonb_each(CASE WHEN jsonb_typeof(t.v) = 'object' THEN t.v END) x(k, v)
+        UNION ALL
+        SELECT '[' || (y.o - 1) || ']', NULL, y.v
+        FROM jsonb_array_elements(CASE WHEN jsonb_typeof(t.v) = 'array' THEN t.v END) WITH ORDINALITY y(v, o)
+        ) e
+)
+SELECT path, key, v #>> '{}'
+FROM t
+WHERE jsonb_typeof(v) IN ('string', 'number');
+$$;
+
+-- Paths of plain-text credentials in one JSON document.
+-- A value is a finding when it matches a known credential format, or when it is a non-empty value that is not
+-- only a reference and either sits in a credential field (by key name) or its path is listed in secret_paths.
+-- With strict = true only the second rule's secret_paths part applies to field values (no key-name rule).
+CREATE OR REPLACE FUNCTION plain_cred_scan_doc(doc text, secret_paths text[], strict boolean)
+    RETURNS TABLE (path text)
+    LANGUAGE plpgsql STABLE AS
+$$
+DECLARE
+    j jsonb;
+BEGIN
+    IF doc IS NULL OR length(doc) < 6 THEN
+        RETURN;
+    END IF;
+    IF doc !~ plain_cred_formats()
+        AND (strict OR doc !~* plain_cred_key_prefilter())
+        AND (secret_paths IS NULL OR cardinality(secret_paths) = 0) THEN
+        RETURN; -- nothing that could match: skip parsing
+    END IF;
+    j := plain_cred_try_jsonb(doc);
+    IF j IS NULL THEN
+        IF doc ~ plain_cred_formats() THEN
+            RETURN QUERY SELECT '$'::text;
+        END IF;
+        RETURN;
+    END IF;
+    RETURN QUERY
+        SELECT DISTINCT w.path
+        FROM plain_cred_walk(j) w
+        WHERE btrim(w.val) <> ''
+          AND (w.val ~ plain_cred_formats()
+            -- a value that already uses a secret reference (e.g. a connection string with SharedAccessKey=${secret:...})
+            -- is reported only when the rest of it matches a known credential format (checked above)
+            OR (w.val !~ '\$\{secret:'
+                AND NOT plain_cred_is_reference_only(w.val)
+                AND ((secret_paths IS NOT NULL AND w.path = ANY (secret_paths))
+                    -- inside *Mapping / *Map objects keys are attribute names, in permissions they are resource names
+                    OR (NOT strict AND w.path !~* '(mapping|map)\.[^.]+$|\.permissions\.'
+                        AND plain_cred_is_credential_field(w.key)))));
+END
+$$;
+
+-- All findings of one tenant (TenantId.SYS_TENANT_ID for system settings).
+-- integration_secret_paths: '<INTEGRATION_TYPE>:<json path in configuration>' of fields marked as secret,
+-- e.g. 'MQTT:$.clientConfiguration.credentials.password'.
+CREATE OR REPLACE FUNCTION plain_cred_find(t_id uuid, integration_secret_paths text[])
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text)
+    LANGUAGE sql STABLE AS
+$$
+SELECT 'RULE_NODE', c.id, c.name, n.id, n.name, d.path
+FROM rule_chain c
+         JOIN rule_node n ON n.rule_chain_id = c.id
+         JOIN component_descriptor cd ON cd.clazz = n.type AND cd.has_secrets
+         CROSS JOIN LATERAL plain_cred_scan_doc(n.configuration, NULL, false) d
+WHERE c.tenant_id = t_id
+UNION ALL
+SELECT 'INTEGRATION', i.id, i.name, NULL, NULL, d.path
+FROM integration i
+         CROSS JOIN LATERAL plain_cred_scan_doc(i.configuration,
+        ARRAY(SELECT substr(p, length(i.type) + 2) FROM unnest(integration_secret_paths) p
+              WHERE starts_with(p, i.type || ':')), true) d
+WHERE i.tenant_id = t_id
+UNION ALL
+SELECT 'AI_MODEL', a.id, a.name, NULL, NULL, d.path
+FROM ai_model a
+         CROSS JOIN LATERAL plain_cred_scan_doc(a.configuration::text, NULL, false) d
+WHERE a.tenant_id = t_id
+UNION ALL
+SELECT 'OAUTH2_CLIENT', o.id, o.title, NULL, NULL, d.path
+FROM oauth2_client o
+         CROSS JOIN LATERAL plain_cred_scan_doc(
+        jsonb_strip_nulls(jsonb_build_object('clientSecret', o.client_secret, 'customPassword', o.custom_password))::text,
+        NULL, false) d
+WHERE o.tenant_id = t_id
+UNION ALL
+SELECT CASE s.key
+           WHEN 'mail' THEN 'MAIL_SETTINGS'
+           WHEN 'sms' THEN 'SMS_SETTINGS'
+           WHEN 'notifications' THEN 'NOTIFICATION_SETTINGS'
+           ELSE 'VERSION_CONTROL_SETTINGS' END,
+       NULL, NULL, NULL, NULL, d.path
+FROM admin_settings s
+         CROSS JOIN LATERAL plain_cred_scan_doc(s.json_value, NULL, false) d
+WHERE s.tenant_id = t_id
+  AND s.key IN ('mail', 'sms', 'notifications', 'entitiesVersionControl')
+  -- written by ThingsBoard itself after the OAuth 2.0 mail login, cannot be moved to Secret storage
+  AND NOT (s.key = 'mail' AND d.path IN ('$.refreshToken', '$.refreshTokenExpires'))
+ORDER BY 1, 3, 5, 6;
+$$;

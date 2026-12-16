@@ -6079,6 +6079,28 @@
     },
     "secret-storage": {
         "secrets-storage": "Secrets storage",
+        "plain-text": {
+            "button": "Plain-text credentials ({{count}})",
+            "button-tooltip": "Result of the last daily check for credentials saved as plain text in fields that support Secret storage",
+            "title": "Plain-text credentials",
+            "hint": "{ count, plural, =1 {One credential is} other {# credentials are} } saved as plain text in fields that support Secret storage. Create a secret for each and replace the value with the secret reference.",
+            "no-findings": "No credentials saved as plain text were found.",
+            "not-checked": "The check has not run for this tenant yet. It runs once a day while the \"Plain-text credentials\" notification rule is enabled.",
+            "checked": "Last check: {{time}}",
+            "shown": "Showing {{shown}} of {{count}} locations.",
+            "location": "Location",
+            "field": "Field",
+            "place": {
+                "rule-node": "Rule nodes",
+                "integration": "Integrations",
+                "ai-model": "AI models",
+                "oauth2-client": "OAuth 2.0 clients",
+                "mail-settings": "Mail server settings",
+                "sms-settings": "SMS provider settings",
+                "notification-settings": "Notification delivery settings",
+                "version-control-settings": "Repository settings"
+            }
+        },
         "no-found": "No secrets found",
         "add": "Add secret",
         "search": "Search secrets",
@@ -11732,6 +11754,8 @@
         "new-platform-version-trigger-settings": "New platform version trigger settings",
         "rate-limits-trigger-settings": "Exceeded rate limits trigger settings",
         "task-processing-failure-trigger-settings": "Task processing failure trigger settings",
+        "plain-text-credentials-trigger-settings": "Plain-text credentials trigger settings",
+        "plain-text-credentials-trigger-hint": "Credentials saved as plain text in a field that supports Secret storage. The check runs once a day when it is enabled on the server (SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_ENABLED).",
         "resources-shortage-trigger-settings": "Resources shortage trigger settings",
         "at-least-one-should-be-selected": "At least one should be selected",
         "basic-settings": "Basic settings",
@@ -11970,6 +11994,7 @@
             "task-processing-failure": "Task processing failure",
             "resources-shortage": "Resources shortage",
             "report-generated": "Report generated",
+            "plain-text-credentials": "Plain-text credentials",
             "user-activated": "User activated",
             "user-registered": "User registered"
         },
@@ -11997,6 +12022,7 @@
             "edge-communication-failure": "Edge communication failure",
             "task-processing-failure": "Task processing failure",
             "resources-shortage": "Resources shortage",
+            "plain-text-credentials": "Plain-text credentials",
             "trigger": "Trigger",
             "trigger-required": "Trigger is required"
         },

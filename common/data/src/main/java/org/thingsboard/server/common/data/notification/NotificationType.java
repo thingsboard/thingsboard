@@ -35,7 +35,8 @@ public enum NotificationType {
     RESOURCES_SHORTAGE,
     USER_ACTIVATED(true),
     USER_REGISTERED(true),
-    REPORT_GENERATED;
+    REPORT_GENERATED,
+    PLAIN_TEXT_CREDENTIALS;
 
     @Getter
     private boolean system;
