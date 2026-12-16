@@ -230,6 +230,8 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
       keepFixedHeightInMobile: true,
       disableWarnings: false,
       disableAutoPositionOnConflict: false,
+      // DashboardComponent observes the gridster parent itself (onGridsterParentResize)
+      disableWindowResize: true,
       pushItems: false,
       swap: false,
       maxRows: maxGridsterRow,

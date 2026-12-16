@@ -184,6 +184,12 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
 
   private widgetResize$: ResizeObserver;
 
+  private static readonly RESIZE_THROTTLE_MS = 100;
+
+  private resizeThrottleTimer: ReturnType<typeof setTimeout> = null;
+
+  private resizePending = false;
+
   private cssParser = new cssjs();
 
   private rxSubscriptions = new Array<Subscription>();
@@ -605,6 +611,34 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     }
   }
 
+  // Leading + trailing throttle: the first change applies at once, further changes
+  // within RESIZE_THROTTLE_MS collapse into one update at the end of the window.
+  private throttledResize() {
+    if (!this.widgetContext.inited) {
+      this.onResize();
+      return;
+    }
+    if (this.resizeThrottleTimer) {
+      this.resizePending = true;
+      return;
+    }
+    this.onResize();
+    this.startResizeThrottle();
+  }
+
+  private startResizeThrottle() {
+    this.ngZone.runOutsideAngular(() => {
+      this.resizeThrottleTimer = setTimeout(() => {
+        this.resizeThrottleTimer = null;
+        if (this.resizePending && !this.destroyed) {
+          this.resizePending = false;
+          this.onResize();
+          this.startResizeThrottle();
+        }
+      }, WidgetComponent.RESIZE_THROTTLE_MS);
+    });
+  }
+
   private onResize() {
     if (this.checkSize()) {
       if (this.widgetContext.inited) {
@@ -786,6 +820,11 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
   }
 
   private destroyDynamicWidgetComponent() {
+    if (this.resizeThrottleTimer) {
+      clearTimeout(this.resizeThrottleTimer);
+      this.resizeThrottleTimer = null;
+    }
+    this.resizePending = false;
     if (this.widgetContext.$containerParent && this.widgetResize$) {
       this.widgetResize$.disconnect();
     }
@@ -865,7 +904,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
       }
 
       this.widgetResize$ = new ResizeObserver(() => {
-        this.onResize();
+        this.throttledResize();
       });
       this.widgetResize$.observe(this.widgetContext.$containerParent[0]);
   }
