@@ -172,6 +172,8 @@ export class TbTimeSeriesChart {
   private latestData: FormattedData[] = [];
 
   private onParentScroll = this._onParentScroll.bind(this);
+  private onPixelRatioChange = this._onPixelRatioChange.bind(this);
+  private pixelRatioQuery: MediaQueryList = null;
 
   private unitService: UnitService;
 
@@ -415,6 +417,8 @@ export class TbTimeSeriesChart {
     this.yMinSubject.complete();
     this.yMaxSubject.complete();
     this.darkModeObserver?.disconnect();
+    this.pixelRatioQuery?.removeEventListener('change', this.onPixelRatioChange);
+    this.pixelRatioQuery = null;
     if (this.ctx.dashboard?.gridster) {
       this.ctx.dashboard.gridster.el.removeEventListener('scroll', this.onParentScroll);
     }
@@ -818,9 +822,14 @@ export class TbTimeSeriesChart {
   private drawChart() {
     echartsModule.init();
     this.renderer.setStyle(this.chartElement, 'letterSpacing', 'normal');
+    const canvasRenderer = !!this.ctx.dashboard && !this.ctx.reportService?.reportView;
     this.timeSeriesChart = echarts.init(this.chartElement,  null, {
-      renderer: 'svg'
+      renderer: canvasRenderer ? 'canvas' : 'svg',
+      devicePixelRatio: this.devicePixelRatio()
     });
+    if (canvasRenderer) {
+      this.watchPixelRatio();
+    }
     if (this.ctx.dashboard?.gridster) {
       this.ctx.dashboard.gridster.el.addEventListener('scroll', this.onParentScroll);
     }
@@ -1130,6 +1139,37 @@ export class TbTimeSeriesChart {
       this.timeSeriesChart.dispatchAction({
         type: 'hideTip'
       });
+    }
+  }
+
+  private watchPixelRatio() {
+    this.pixelRatioQuery?.removeEventListener('change', this.onPixelRatioChange);
+    this.pixelRatioQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.pixelRatioQuery.addEventListener('change', this.onPixelRatioChange);
+  }
+
+  private devicePixelRatio(): number {
+    return Math.max(window.devicePixelRatio || 1, 1);
+  }
+
+  private _onPixelRatioChange() {
+    if (!this.timeSeriesChart || this.timeSeriesChart.isDisposed()) {
+      return;
+    }
+    if (this.timeSeriesChart.getDevicePixelRatio() === this.devicePixelRatio()) {
+      this.watchPixelRatio();
+      return;
+    }
+    const dataZoom = (this.timeSeriesChart.getOption().dataZoom as {start: number; end: number}[])
+      ?.map(zoom => ({start: zoom.start, end: zoom.end}));
+    if (this.ctx.dashboard?.gridster) {
+      this.ctx.dashboard.gridster.el.removeEventListener('scroll', this.onParentScroll);
+    }
+    this.timeSeriesChart.dispose();
+    this.drawChart();
+    if (dataZoom?.length) {
+      this.timeSeriesChart.setOption({dataZoom});
+      this.updateAxes();
     }
   }
 
