@@ -76,6 +76,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private _restoreOpen: boolean | null = null;
 
   private routeWatch = (() => {
+    this._entryId = this.router.currentNavigation()?.id ?? this.router.lastSuccessfulNavigation?.id ?? 0;
     this.syncSuppressed(this.router.url);
     this.router.events.pipe(
       filter(event => event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationSkipped),
@@ -92,7 +93,7 @@ export class AiAssistantPanelService implements OnDestroy {
       const restoredId = event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
       this._restoreOpen = restoredId !== undefined && this._openByEntry.has(restoredId) ? this._openByEntry.get(restoredId) : null;
       this._entryId = event.id;
-      this._suppressed.set(AiAssistantPanelService.withoutPanel(event.url));
+      this.syncSuppressed(event.url);
     });
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
