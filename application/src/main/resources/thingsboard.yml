@@ -2789,6 +2789,11 @@ ai:
       # Minutes after which a channel takes no new calls and closes once idle, so a revoked token or a changed
       # subscription is picked up by the next handshake
       max_age_minutes: "${TB_AI_CHANNEL_MAX_AGE_MINUTES:10}"
+      # Seconds without any frame from TB AI after which a channel that runs a chat turn counts as lost; TB AI sends a
+      # heartbeat on every running turn (every 10 s; every 30 s in older versions), so keep it at about twice the
+      # heartbeat interval or more, so that a late heartbeat does not drop a healthy channel. The turns on it end as
+      # unavailable, and the chat reconnects to them. 0 turns the check off
+      silence_timeout_seconds: "${TB_AI_CHANNEL_SILENCE_TIMEOUT_SECONDS:60}"
 
 iot-hub:
   base-url: "${IOT_HUB_BASE_URL:https://iot-hub.thingsboard.io}" # IoT Hub base URL for fetching published items, resources, etc.

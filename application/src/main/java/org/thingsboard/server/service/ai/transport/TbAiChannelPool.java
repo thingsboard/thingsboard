@@ -66,6 +66,7 @@ class TbAiChannelPool {
     private final int maxOperationsPerConnection;
     private final long idleTimeoutNanos;
     private final long maxAgeNanos;
+    private final long silenceTimeoutNanos;
     private final LongSupplier nanoClock;
     private final ConcurrentMap<PoolKey, Group> groups = new ConcurrentHashMap<>();
     private final AtomicInteger pooledConnections = new AtomicInteger();
@@ -78,19 +79,26 @@ class TbAiChannelPool {
                     @Value("${ai.channel.pool.max_connections:2000}") int maxConnections,
                     @Value("${ai.channel.pool.max_operations_per_connection:20}") int maxOperationsPerConnection,
                     @Value("${ai.channel.pool.idle_timeout_seconds:60}") long idleTimeoutSeconds,
-                    @Value("${ai.channel.pool.max_age_minutes:10}") long maxAgeMinutes) {
+                    @Value("${ai.channel.pool.max_age_minutes:10}") long maxAgeMinutes,
+                    @Value("${ai.channel.pool.silence_timeout_seconds:60}") long silenceTimeoutSeconds) {
         this(channelClient, projectInfo.getProjectVersion(), maxConnections, maxOperationsPerConnection,
-                Duration.ofSeconds(idleTimeoutSeconds), Duration.ofMinutes(maxAgeMinutes), System::nanoTime, true);
+                Duration.ofSeconds(idleTimeoutSeconds), Duration.ofMinutes(maxAgeMinutes), Duration.ofSeconds(silenceTimeoutSeconds), System::nanoTime, true);
     }
 
     TbAiChannelPool(TbAiChannelClient channelClient, String tbVersion, int maxConnections, int maxOperationsPerConnection,
                     Duration idleTimeout, Duration maxAge, LongSupplier nanoClock, boolean startSweeper) {
+        this(channelClient, tbVersion, maxConnections, maxOperationsPerConnection, idleTimeout, maxAge, Duration.ZERO, nanoClock, startSweeper);
+    }
+
+    TbAiChannelPool(TbAiChannelClient channelClient, String tbVersion, int maxConnections, int maxOperationsPerConnection,
+                    Duration idleTimeout, Duration maxAge, Duration silenceTimeout, LongSupplier nanoClock, boolean startSweeper) {
         this.channelClient = channelClient;
         this.tbVersion = tbVersion;
         this.maxConnections = maxConnections;
         this.maxOperationsPerConnection = maxOperationsPerConnection;
         this.idleTimeoutNanos = idleTimeout.toNanos();
         this.maxAgeNanos = maxAge.toNanos();
+        this.silenceTimeoutNanos = silenceTimeout.toNanos();
         this.nanoClock = nanoClock;
         if (startSweeper) {
             this.sweeper = Executors.newSingleThreadScheduledExecutor(ThingsBoardThreadFactory.forName("tb-ai-channel-pool"));
@@ -225,6 +233,10 @@ class TbAiChannelPool {
         release(connection);
     }
 
+    long nanoTime() {
+        return nanoClock.getAsLong();
+    }
+
     int pooledConnections() {
         return pooledConnections.get();
     }
@@ -233,13 +245,16 @@ class TbAiChannelPool {
         try {
             long now = nanoClock.getAsLong();
             int closed = 0;
+            int lost = 0;
             for (Map.Entry<PoolKey, Group> entry : groups.entrySet()) {
                 List<TbAiPooledConnection> snapshot;
                 synchronized (entry.getValue()) {
                     snapshot = new ArrayList<>(entry.getValue().connections);
                 }
                 for (TbAiPooledConnection connection : snapshot) {
-                    if (connection.sweep(now, idleTimeoutNanos, maxAgeNanos)) {
+                    if (connection.dropIfSilent(now, silenceTimeoutNanos)) {
+                        lost++;
+                    } else if (connection.sweep(now, idleTimeoutNanos, maxAgeNanos)) {
                         closed++;
                     }
                 }
@@ -248,6 +263,10 @@ class TbAiChannelPool {
                         return group.connections.isEmpty() && group.connecting == null ? null : group;
                     }
                 });
+            }
+            if (lost > 0) {
+                log.debug("AI channel pool: {} channel(s) running chat turns got nothing from TB AI for {} s and were dropped",
+                        lost, TimeUnit.NANOSECONDS.toSeconds(silenceTimeoutNanos));
             }
             if (closed > 0 || log.isTraceEnabled()) {
                 log.debug("AI channel pool: {} pooled channel(s), {} user(s), {} closed as idle or aged",
