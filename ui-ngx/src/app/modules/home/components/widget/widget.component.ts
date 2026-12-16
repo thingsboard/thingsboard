@@ -611,8 +611,7 @@ export class WidgetComponent extends PageComponent implements OnInit, OnChanges,
     }
   }
 
-  // Leading + trailing throttle: the first change applies at once, further changes
-  // within RESIZE_THROTTLE_MS collapse into one update at the end of the window.
+  // Leading + trailing throttle: applies the first change at once and the last one after RESIZE_THROTTLE_MS
   private throttledResize() {
     if (!this.widgetContext.inited) {
       this.onResize();

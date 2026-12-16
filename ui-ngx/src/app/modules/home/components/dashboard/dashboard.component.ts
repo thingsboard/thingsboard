@@ -589,6 +589,9 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
       this.updateGridOpts(parentHeight);
     }
     this.notifyGridsterOptionsChanged();
+    if (this.setGridSize) {
+      this.gridster.options.api?.resize();
+    }
   }
 
   private updateGridOpts(parentHeight?: number) {
