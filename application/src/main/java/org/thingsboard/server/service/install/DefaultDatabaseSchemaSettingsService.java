@@ -149,6 +149,12 @@ public class DefaultDatabaseSchemaSettingsService implements DatabaseSchemaSetti
         return schemaVersionFromDb;
     }
 
+    @Override
+    public boolean isDbSchemaVersionAtLeast(String version) {
+        Long dbVersion = getSchemaVersionFromDb();
+        return dbVersion != null && dbVersion >= toDbVersion(version);
+    }
+
     private Long getSchemaVersionFromDb() {
         return jdbcTemplate.queryForList("SELECT schema_version FROM tb_schema_settings", Long.class).stream().findFirst().orElse(null);
     }
