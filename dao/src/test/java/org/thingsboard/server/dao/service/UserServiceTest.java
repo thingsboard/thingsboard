@@ -544,7 +544,7 @@ public class UserServiceTest extends AbstractServiceTest {
         User sysAdmin = userService.findUserByEmail(SYSTEM_TENANT_ID, "sysadmin@thingsboard.org");
         try {
             Assert.assertThrows(DataValidationException.class, () -> userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), false));
-            userService.lockUserCredentials(SYSTEM_TENANT_ID, sysAdmin.getId());
+            userService.lockoutUserCredentials(SYSTEM_TENANT_ID, sysAdmin.getId());
             Assert.assertFalse(userService.findUserCredentialsByUserId(SYSTEM_TENANT_ID, sysAdmin.getId()).isEnabled());
         } finally {
             userService.setUserCredentialsEnabled(SYSTEM_TENANT_ID, sysAdmin.getId(), true);

@@ -3,6 +3,7 @@
 package org.thingsboard.server.service.security.system;
 
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
@@ -44,13 +45,25 @@ public class SysAdminIpAllowlistManagerTest {
     }
 
     @Test
+    public void settingsInfo_flagsNativeForwardHeadersStrategy() {
+        when(settingsService.getIpAllowlistSettings()).thenReturn(new IpAllowlistSettings());
+        assertThat(service.getIpAllowlistSettings().isUnsupportedForwardHeadersStrategy()).isFalse();
+
+        ReflectionTestUtils.setField(service, "forwardHeadersStrategy", "framework");
+        assertThat(service.getIpAllowlistSettings().isUnsupportedForwardHeadersStrategy()).isFalse();
+
+        ReflectionTestUtils.setField(service, "forwardHeadersStrategy", "native");
+        assertThat(service.getIpAllowlistSettings().isUnsupportedForwardHeadersStrategy()).isTrue();
+    }
+
+    @Test
     public void saveIpAllowlist_refusesLockout_butForceSaves() throws Exception {
         when(settingsService.saveIpAllowlistSettings(any())).thenAnswer(invocation -> invocation.getArgument(0));
         RequestSource excluded = new RequestSource("203.0.113.1", List.of(), false);
-        assertThatThrownBy(() -> service.saveIpAllowlist(List.of("198.51.100.0/24"), excluded)).isInstanceOf(ThingsboardException.class);
+        assertThatThrownBy(() -> service.saveIpAllowlist(List.of("198.51.100.0/24"), excluded, false)).isInstanceOf(ThingsboardException.class);
         verify(settingsService, never()).saveIpAllowlistSettings(any());
 
-        assertThat(service.forceSaveIpAllowlist(List.of("198.51.100.0/24")).getIpAllowlist()).containsExactly("198.51.100.0/24");
+        assertThat(service.saveIpAllowlist(List.of("198.51.100.0/24"), excluded, true).getIpAllowlist()).containsExactly("198.51.100.0/24");
     }
 
     @Test

@@ -31,6 +31,12 @@
                 <span>{{ 'admin.ip-allowlist.no-restriction-warning' | translate }}</span>
               }
             </div>
+            @if (ipAllowlistSettings?.unsupportedForwardHeadersStrategy) {
+              <div class="tb-form-hint tb-primary-fill tb-form-hint-warning" role="alert">
+                <mat-icon>warning_amber</mat-icon>
+                <span>{{ 'admin.ip-allowlist.native-forward-headers-warning' | translate }}</span>
+              </div>
+            }
             @if (callerInfo?.behindUntrustedProxy) {
               <div class="tb-form-hint tb-primary-fill tb-form-hint-warning" role="alert">
                 <mat-icon>warning_amber</mat-icon>

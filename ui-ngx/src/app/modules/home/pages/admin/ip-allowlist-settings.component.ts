@@ -36,7 +36,7 @@ export class IpAllowlistSettingsComponent extends PageComponent implements OnIni
 
   settingsLoaded = false;
 
-  private ipAllowlistSettings: IpAllowlistSettingsInfo;
+  ipAllowlistSettings: IpAllowlistSettingsInfo;
 
   constructor(protected store: Store<AppState>,
               private adminService: AdminService,

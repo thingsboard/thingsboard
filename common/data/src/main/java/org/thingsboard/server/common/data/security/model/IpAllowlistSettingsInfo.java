@@ -22,4 +22,8 @@ public class IpAllowlistSettingsInfo extends IpAllowlistSettings {
             accessMode = Schema.AccessMode.READ_ONLY)
     private List<String> provisionedIpAllowlist;
 
+    @Schema(description = "True when the server runs with HTTP_FORWARD_HEADERS_STRATEGY=native, which the IP allowlist does not support: " +
+            "a client on a private network can spoof its IP.", accessMode = Schema.AccessMode.READ_ONLY)
+    private boolean unsupportedForwardHeadersStrategy;
+
 }

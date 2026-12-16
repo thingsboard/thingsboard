@@ -429,9 +429,8 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
         log.trace("[{}] Executing deleteUser [{}]", tenantId, userId);
         validateId(userId, id -> INCORRECT_USER_ID + id);
         if (user.getAuthority() == Authority.SYS_ADMIN) {
-            List<UserCredentials> sysAdminCredentials = lockSysAdminCredentials();
             // a sysadmin without credentials counts as disabled, so deleting it never breaks the guard
-            findCredentials(sysAdminCredentials, userId).ifPresent(target -> assertNotLastEnabledSysAdmin(sysAdminCredentials, target));
+            assertNotLastEnabledSysAdmin(userId, false);
         }
         userCredentialsDao.removeByUserId(tenantId, userId);
         userAuthSettingsDao.removeByUserId(userId);
@@ -597,17 +596,14 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
         validateId(userId, id -> INCORRECT_USER_ID + id);
         User user = enabled ? null : userDao.findById(tenantId, userId.getId());
         if (user != null && user.getAuthority() == Authority.SYS_ADMIN) {
-            List<UserCredentials> sysAdminCredentials = lockSysAdminCredentials();
-            UserCredentials target = findCredentials(sysAdminCredentials, userId)
-                    .orElseThrow(() -> new IncorrectParameterException("User credentials not found"));
-            assertNotLastEnabledSysAdmin(sysAdminCredentials, target);
+            assertNotLastEnabledSysAdmin(userId, true);
         }
         updateCredentialsEnabled(tenantId, userId, enabled);
     }
 
     @Override
-    public void lockUserCredentials(TenantId tenantId, UserId userId) {
-        log.trace("Executing lockUserCredentials [{}]", userId);
+    public void lockoutUserCredentials(TenantId tenantId, UserId userId) {
+        log.trace("Executing lockoutUserCredentials [{}]", userId);
         validateId(userId, id -> INCORRECT_USER_ID + id);
         updateCredentialsEnabled(tenantId, userId, false);
     }
@@ -714,17 +710,17 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
     }
 
     // locks all SYS_ADMIN credentials rows, so concurrent disables and deletes can't each see a stale enabled count
-    private List<UserCredentials> lockSysAdminCredentials() {
-        return userCredentialsDao.findByAuthorityForUpdate(Authority.SYS_ADMIN);
-    }
-
-    private static Optional<UserCredentials> findCredentials(List<UserCredentials> credentials, UserId userId) {
-        return credentials.stream().filter(c -> userId.equals(c.getUserId())).findFirst();
-    }
-
-    private static void assertNotLastEnabledSysAdmin(List<UserCredentials> sysAdminCredentials, UserCredentials target) {
+    private void assertNotLastEnabledSysAdmin(UserId userId, boolean credentialsRequired) {
+        List<UserCredentials> sysAdminCredentials = userCredentialsDao.findSysAdminCredentialsForUpdate();
+        Optional<UserCredentials> target = sysAdminCredentials.stream().filter(c -> userId.equals(c.getUserId())).findFirst();
+        if (target.isEmpty()) {
+            if (credentialsRequired) {
+                throw new IncorrectParameterException("User credentials not found");
+            }
+            return;
+        }
         long enabledCount = sysAdminCredentials.stream().filter(UserCredentials::isEnabled).count();
-        if (target.isEnabled() && enabledCount == 1) {
+        if (target.get().isEnabled() && enabledCount == 1) {
             throw new DataValidationException("At least one system administrator must remain enabled!");
         }
     }

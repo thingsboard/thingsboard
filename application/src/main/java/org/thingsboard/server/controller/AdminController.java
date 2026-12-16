@@ -68,7 +68,7 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.audit.AuditLogService;
 import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
-import org.thingsboard.server.dao.settings.DefaultIpAllowlistSettingsService;
+import org.thingsboard.server.dao.settings.IpAllowlistSettingsService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -179,7 +179,7 @@ public class AdminController extends BaseController {
         if (DefaultTbRepositorySettingsService.SETTINGS_KEY.equals(key) || DefaultTbAutoCommitSettingsService.SETTINGS_KEY.equals(key)) {
             throw new ThingsboardException("Settings with key '" + key + "' can be saved only through the version control API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
-        if (DefaultIpAllowlistSettingsService.SETTINGS_KEY.equals(key)) {
+        if (IpAllowlistSettingsService.SETTINGS_KEY.equals(key)) {
             throw new ThingsboardException("Settings with key '" + key + "' can be saved only through the IP allowlist API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
         adminSettings = checkNotNull(adminSettingsService.saveAdminSettings(tenantId, adminSettings));
@@ -246,9 +246,7 @@ public class AdminController extends BaseController {
             HttpServletRequest request) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.ADMIN_SETTINGS, Operation.WRITE);
 
-        return force
-                ? sysAdminIpAllowlistManager.forceSaveIpAllowlist(ipAllowlistSettings.getIpAllowlist())
-                : sysAdminIpAllowlistManager.saveIpAllowlist(ipAllowlistSettings.getIpAllowlist(), RequestSource.of(request));
+        return sysAdminIpAllowlistManager.saveIpAllowlist(ipAllowlistSettings.getIpAllowlist(), RequestSource.of(request), force);
     }
 
     @ApiOperation(value = "Get the JWT Settings object (getJwtSettings)",

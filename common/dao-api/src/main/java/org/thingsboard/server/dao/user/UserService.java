@@ -131,8 +131,8 @@ public interface UserService extends EntityDaoService {
     // never disables the last enabled SYS_ADMIN
     void setUserCredentialsEnabled(TenantId tenantId, UserId userId, boolean enabled);
 
-    // automatic lockout: disables even the last enabled SYS_ADMIN
-    void lockUserCredentials(TenantId tenantId, UserId userId);
+    // automatic lockout: disables even the last enabled SYS_ADMIN, since a locked-out admin is recoverable through the database and a guessed one is not
+    void lockoutUserCredentials(TenantId tenantId, UserId userId);
 
     void resetFailedLoginAttempts(TenantId tenantId, UserId userId);
 

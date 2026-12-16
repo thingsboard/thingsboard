@@ -164,6 +164,7 @@ export interface IpAllowlistSettings {
 
 export interface IpAllowlistSettingsInfo extends IpAllowlistSettings {
   provisionedIpAllowlist: string[];
+  unsupportedForwardHeadersStrategy: boolean;
 }
 
 export interface IpAllowlistCallerInfo {

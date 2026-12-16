@@ -3,6 +3,7 @@
 package org.thingsboard.server.service.security.system;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
@@ -23,6 +24,9 @@ public class SysAdminIpAllowlistManager {
     private final SysAdminIpAccessService accessService;
     private final IpAllowlistSettingsService ipAllowlistSettingsService;
 
+    @Value("${server.forward_headers_strategy:framework}")
+    private String forwardHeadersStrategy;
+
     public IpAllowlistCallerInfo getCallerInfo(RequestSource caller) {
         String ip = accessService.resolveClientIp(caller);
         return new IpAllowlistCallerInfo(ip, accessService.isBehindUntrustedProxy(caller), IpAllowlistUtils.isLoopback(ip));
@@ -32,16 +36,13 @@ public class SysAdminIpAllowlistManager {
         return toInfo(ipAllowlistSettingsService.getIpAllowlistSettings());
     }
 
-    // refuses a list that would exclude the caller's own IP
-    public IpAllowlistSettingsInfo saveIpAllowlist(List<String> entries, RequestSource caller) throws ThingsboardException {
+    // refuses a list that would exclude the caller's own IP, unless the caller confirmed it with force
+    public IpAllowlistSettingsInfo saveIpAllowlist(List<String> entries, RequestSource caller, boolean force) throws ThingsboardException {
         IpAllowlist parsed = parseIpAllowlist(entries);
-        checkNotLockingOut(parsed, caller);
+        if (!force) {
+            checkNotLockingOut(parsed, caller);
+        }
         return save(parsed);
-    }
-
-    // the caller confirmed saving a list even if it excludes their own IP
-    public IpAllowlistSettingsInfo forceSaveIpAllowlist(List<String> entries) throws ThingsboardException {
-        return save(parseIpAllowlist(entries));
     }
 
     IpAllowlist parseIpAllowlist(List<String> entries) throws ThingsboardException {
@@ -70,6 +71,7 @@ public class SysAdminIpAllowlistManager {
         IpAllowlistSettingsInfo info = new IpAllowlistSettingsInfo();
         info.setIpAllowlist(settings.getIpAllowlist());
         info.setProvisionedIpAllowlist(accessService.getProvisionedIpAllowlist());
+        info.setUnsupportedForwardHeadersStrategy(SysAdminIpAllowlistEnvironmentCheck.isNativeStrategy(forwardHeadersStrategy));
         return info;
     }
 

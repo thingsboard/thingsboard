@@ -5,7 +5,6 @@ package org.thingsboard.server.dao.user;
 
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
-import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.dao.Dao;
 
@@ -58,6 +57,6 @@ public interface UserCredentialsDao extends Dao<UserCredentials> {
     void setFailedLoginAttempts(TenantId tenantId, UserId userId, int failedLoginAttempts);
 
     // locks the returned rows until the surrounding transaction ends
-    List<UserCredentials> findByAuthorityForUpdate(Authority authority);
+    List<UserCredentials> findSysAdminCredentialsForUpdate();
 
 }

@@ -35,7 +35,7 @@ public class SysAdminIpAllowlistEnvironmentCheck {
 
     @EventListener(ApplicationReadyEvent.class)
     public void check() {
-        if ("native".equalsIgnoreCase(forwardHeadersStrategy.trim())) {
+        if (isNativeStrategy(forwardHeadersStrategy)) {
             // the container rewrites the remote address from X-Forwarded-For sent by any private-network client
             log.error("HTTP_FORWARD_HEADERS_STRATEGY=native is not supported with the SYS_ADMIN IP allowlist: a client on a private network "
                     + "can spoof its IP. Use 'framework' or 'none' and list reverse proxies in SECURITY_SYSADMIN_IP_ALLOWLIST_TRUSTED_PROXIES");
@@ -45,6 +45,10 @@ public class SysAdminIpAllowlistEnvironmentCheck {
             log.warn("The SYS_ADMIN IP allowlist is configured while SSRF_PROTECTION_ENABLED=false: a tenant administrator can reach "
                     + "this node over loopback through a REST API Call rule node, which the allowlist always admits. Enable SSRF protection");
         }
+    }
+
+    static boolean isNativeStrategy(String forwardHeadersStrategy) {
+        return forwardHeadersStrategy != null && "native".equalsIgnoreCase(forwardHeadersStrategy.trim());
     }
 
     private boolean isAllowlistConfigured() {

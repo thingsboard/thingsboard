@@ -83,8 +83,8 @@ public class JpaUserCredentialsDao extends JpaAbstractDao<UserCredentialsEntity,
     }
 
     @Override
-    public List<UserCredentials> findByAuthorityForUpdate(Authority authority) {
-        return DaoUtil.convertDataList(userCredentialsRepository.findByAuthorityForUpdate(authority));
+    public List<UserCredentials> findSysAdminCredentialsForUpdate() {
+        return DaoUtil.convertDataList(userCredentialsRepository.findByAuthorityForUpdate(Authority.SYS_ADMIN));
     }
 
 }

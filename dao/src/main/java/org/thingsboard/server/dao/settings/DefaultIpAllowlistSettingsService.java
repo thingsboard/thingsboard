@@ -16,8 +16,6 @@ import static org.thingsboard.server.common.data.CacheConstants.IP_ALLOWLIST_SET
 @RequiredArgsConstructor
 public class DefaultIpAllowlistSettingsService implements IpAllowlistSettingsService {
 
-    public static final String SETTINGS_KEY = "ipAllowlistSettings";
-
     private final SystemSettingsStore systemSettingsStore;
 
     @Cacheable(cacheNames = IP_ALLOWLIST_SETTINGS_CACHE, key = "'" + SETTINGS_KEY + "'")

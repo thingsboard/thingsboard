@@ -6,6 +6,8 @@ import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
 
 public interface IpAllowlistSettingsService {
 
+    String SETTINGS_KEY = "ipAllowlistSettings";
+
     IpAllowlistSettings getIpAllowlistSettings();
 
     IpAllowlistSettings saveIpAllowlistSettings(IpAllowlistSettings ipAllowlistSettings);

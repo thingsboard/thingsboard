@@ -128,7 +128,7 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("Authentication Failed");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).lockUserCredentials(any(), any());
+        verify(userService, never()).lockoutUserCredentials(any(), any());
     }
 
     @Test
@@ -142,7 +142,7 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("locked due to security policy");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
+        verify(userService).lockoutUserCredentials(TenantId.SYS_TENANT_ID, userId);
     }
 
     @Test
@@ -159,7 +159,7 @@ public class DefaultSystemSecurityServiceTest {
         assertThatThrownBy(() -> systemSecurityService.validateTwoFaVerification(securityUser, false, twoFaSettings))
                 .isInstanceOf(LockedException.class);
 
-        verify(userService, times(1)).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
+        verify(userService, times(1)).lockoutUserCredentials(TenantId.SYS_TENANT_ID, userId);
     }
 
     @Test
@@ -173,7 +173,7 @@ public class DefaultSystemSecurityServiceTest {
                 .hasMessageContaining("Authentication Failed");
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).lockUserCredentials(any(), any());
+        verify(userService, never()).lockoutUserCredentials(any(), any());
     }
 
     @Test
@@ -199,7 +199,7 @@ public class DefaultSystemSecurityServiceTest {
                 .isInstanceOf(BadCredentialsException.class);
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).lockUserCredentials(any(), any());
+        verify(userService, never()).lockoutUserCredentials(any(), any());
     }
 
     @Test
@@ -213,7 +213,7 @@ public class DefaultSystemSecurityServiceTest {
                 .isInstanceOf(BadCredentialsException.class);
 
         verify(userService).increaseFailedLoginAttempts(tenantId, userId);
-        verify(userService, never()).lockUserCredentials(any(), any());
+        verify(userService, never()).lockoutUserCredentials(any(), any());
     }
 
     @Test
@@ -227,7 +227,7 @@ public class DefaultSystemSecurityServiceTest {
         assertThatThrownBy(() -> systemSecurityService.validateUserCredentials(tenantId, userCredentials, username, password))
                 .isInstanceOf(LockedException.class);
 
-        verify(userService).lockUserCredentials(TenantId.SYS_TENANT_ID, userId);
+        verify(userService).lockoutUserCredentials(TenantId.SYS_TENANT_ID, userId);
         verify(mailService).sendAccountLockoutEmail(eq(tenantId), eq(username), eq(notificationEmail), eq(5));
     }
 
