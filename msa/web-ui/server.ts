@@ -25,6 +25,9 @@ const precompressedEncodings = [
     {encoding: 'gzip', ext: '.gz'}
 ];
 
+// Angular outputHashing "all": content-hashed bundles are written to the top level of public only
+const hashedFileName = /-[A-Z0-9]{8}\.[a-z0-9]+$/;
+
 interface PrecompressedVariant {
     encoding: string;
     ext: string;
@@ -132,38 +135,40 @@ interface PrecompressedVariant {
         app.use(historyApiFallback());
 
         const root = path.join(webDir, 'public');
-        const indexHtmlETag = fileContentETag(path.join(root, 'index.html'));
+        const files = listFiles(root);
+        const contentHashes = hashUnversionedFiles(root, files);
 
-        const setIndexHtmlCacheHeaders = (res: express.Response) => {
-            res.setHeader('Cache-Control', 'no-cache');
-            if (indexHtmlETag) {
-                res.setHeader('ETag', indexHtmlETag);
+        // Hashed bundles change name with content. Other files keep their name across releases
+        // and share Maven's fixed mtime, so caches must revalidate them against a content ETag.
+        const setCacheHeaders = (res: ServerResponse, file: string, encoding?: string) => {
+            if (isHashedFile(root, file)) {
+                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            } else {
+                res.setHeader('Cache-Control', 'no-cache');
+                const hash = contentHashes.get(file);
+                if (hash) {
+                    res.setHeader('ETag', `W/"${hash}${encoding ? '-' + encoding : ''}"`);
+                }
             }
         };
 
-        app.use((req, res, next) => {
-            if (req.path === '/' || req.path === '/index.html') {
-                setIndexHtmlCacheHeaders(res);
-            }
-            next();
-        });
-
         // No per-request compression: zlib/brotli fragment native memory that glibc never returns, until OOM
         if (compressionEnabled) {
-            const variants = listPrecompressedFiles(root);
+            const variants = listPrecompressedFiles(root, files);
             if (variants.some(({files}) => files.size)) {
                 logger.info('Pre-compressed files: %s', variants.map(({encoding, files}) => `${encoding} ${files.size}`).join(', '));
             } else {
                 logger.warn('No pre-compressed (.br/.gz) UI files in %s: UI files are served uncompressed', root);
             }
-            app.use(precompressedStatic(root, variants));
+            app.use(precompressedStatic(root, variants, setCacheHeaders));
         }
 
-        const staticServe = express.static(root, {lastModified: false});
+        const staticServe = express.static(root, {lastModified: false, setHeaders: (res, file) => setCacheHeaders(res, file)});
 
         const indexHtmlFallback: RequestHandler = (req, res, next) => {
-          setIndexHtmlCacheHeaders(res);
-          res.sendFile(path.join(root, 'index.html'), {lastModified: false});
+          const indexHtml = path.join(root, 'index.html');
+          setCacheHeaders(res, indexHtml);
+          res.sendFile(indexHtml, {lastModified: false});
         };
 
         app.use(staticServe);
@@ -206,25 +211,54 @@ process.on('exit', async (code: number) => {
     logger.info(`ThingsBoard Web UI Microservice has been stopped. Exit code: ${code}.`);
 });
 
-function fileContentETag(file: string): string | undefined {
-    if (!fs.existsSync(file)) {
-        return undefined;
+// absolute paths of the regular files under root
+function listFiles(root: string): string[] {
+    if (!fs.existsSync(root)) {
+        return [];
     }
-    return `W/"${crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64url')}"`;
+    return fs.readdirSync(root, {recursive: true, withFileTypes: true})
+        .filter(entry => entry.isFile())
+        .map(entry => path.join(entry.parentPath, entry.name));
 }
 
-function listPrecompressedFiles(root: string): PrecompressedVariant[] {
-    const variants = precompressedEncodings.map(encoding => ({...encoding, files: new Set<string>()}));
-    if (fs.existsSync(root)) {
-        for (const file of fs.readdirSync(root, {recursive: true, encoding: 'utf8'})) {
-            const variant = variants.find(({ext}) => file.endsWith(ext));
-            variant?.files.add('/' + file.slice(0, -variant.ext.length).split(path.sep).join('/'));
+function isHashedFile(root: string, file: string): boolean {
+    return path.dirname(file) === root && hashedFileName.test(file);
+}
+
+// content hash of every non-hashed original, read through one reused buffer to keep startup memory flat
+function hashUnversionedFiles(root: string, files: string[]): Map<string, string> {
+    const hashes = new Map<string, string>();
+    const buffer = Buffer.alloc(64 * 1024);
+    for (const file of files) {
+        if (isHashedFile(root, file) || precompressedEncodings.some(({ext}) => file.endsWith(ext))) {
+            continue;
         }
+        const hash = crypto.createHash('sha256');
+        const fd = fs.openSync(file, 'r');
+        try {
+            let bytesRead: number;
+            while ((bytesRead = fs.readSync(fd, buffer)) > 0) {
+                hash.update(buffer.subarray(0, bytesRead));
+            }
+        } finally {
+            fs.closeSync(fd);
+        }
+        hashes.set(file, hash.digest('base64url'));
+    }
+    return hashes;
+}
+
+function listPrecompressedFiles(root: string, files: string[]): PrecompressedVariant[] {
+    const variants = precompressedEncodings.map(encoding => ({...encoding, files: new Set<string>()}));
+    for (const file of files) {
+        const variant = variants.find(({ext}) => file.endsWith(ext));
+        variant?.files.add('/' + path.relative(root, file).slice(0, -variant.ext.length).split(path.sep).join('/'));
     }
     return variants;
 }
 
-function precompressedStatic(root: string, variants: PrecompressedVariant[]): RequestHandler {
+function precompressedStatic(root: string, variants: PrecompressedVariant[],
+                             setCacheHeaders: (res: ServerResponse, file: string, encoding?: string) => void): RequestHandler {
     return (req, res, next) => {
         if (req.method !== 'GET' && req.method !== 'HEAD') {
             return next();
@@ -248,6 +282,7 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[]): Re
             return next();
         }
         res.setHeader('Content-Encoding', variant.encoding);
+        setCacheHeaders(res, path.join(root, filePath), variant.encoding);
         res.type(path.extname(filePath));
         res.sendFile(filePath + variant.ext, {root, lastModified: false}, (err?: NodeJS.ErrnoException & { status?: number }) => {
             // the client went away; express.static ignores these too
