@@ -65,10 +65,21 @@ public class RuleNodeActor extends RuleEngineComponentActor<RuleNodeId, RuleNode
             case PARTITION_CHANGE_MSG:
                 onClusterEventMsg((PartitionChangeMsg) msg);
                 break;
+            case RULE_NODE_INIT_RETRY_MSG:
+                onInitRetryMsg();
+                break;
             default:
                 return false;
         }
         return true;
+    }
+
+    private void onInitRetryMsg() {
+        try {
+            processor.onInitRetryMsg();
+        } catch (Exception e) {
+            logAndPersist("onInitRetry", e);
+        }
     }
 
     private void onRuleNodeToSelfMsg(RuleNodeToSelfMsg msg) {

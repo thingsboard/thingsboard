@@ -10,6 +10,7 @@ import org.thingsboard.server.common.data.queue.QueueConfig;
 import org.thingsboard.server.common.msg.queue.TopicPartitionInfo;
 import org.thingsboard.server.queue.TbQueueConsumer;
 import org.thingsboard.server.queue.TbQueueMsg;
+import org.thingsboard.server.queue.common.consumer.TbQueueConsumerManagerTask.RetryFailedPartitionsTask;
 import org.thingsboard.server.queue.common.consumer.TbQueueConsumerManagerTask.UpdateConfigTask;
 import org.thingsboard.server.queue.common.consumer.TbQueueConsumerManagerTask.UpdatePartitionsTask;
 import org.thingsboard.server.queue.common.consumer.TbQueueConsumerTask.ConsumerKey;
@@ -28,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -49,6 +51,10 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
     @Getter
     protected final ExecutorService taskExecutor;
     protected final Consumer<Throwable> uncaughtErrorHandler;
+
+    // partitions whose consumer could not be created are retried with this delay
+    static final long FAILED_PARTITIONS_RETRY_DELAY_MS = 10_000;
+    private final AtomicBoolean failedPartitionsRetryScheduled = new AtomicBoolean();
 
     private final java.util.Queue<TbQueueConsumerManagerTask> tasks = new ConcurrentLinkedQueue<>();
     private final ReentrantLock lock = new ReentrantLock();
@@ -116,6 +122,7 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
                 try {
                     C newConfig = null;
                     Set<TopicPartitionInfo> newPartitions = null;
+                    boolean retryFailedPartitions = false;
                     while (!stopped) {
                         TbQueueConsumerManagerTask task = tasks.poll();
                         if (task == null) {
@@ -127,6 +134,8 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
                             newPartitions = updatePartitionsTask.partitions();
                         } else if (task instanceof UpdateConfigTask updateConfigTask) {
                             newConfig = (C) updateConfigTask.config();
+                        } else if (task instanceof RetryFailedPartitionsTask) {
+                            retryFailedPartitions = true;
                         } else {
                             processTask(task);
                         }
@@ -138,7 +147,9 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
                         doUpdate(newConfig);
                     }
                     if (newPartitions != null) {
-                        doUpdate(newPartitions);
+                        doUpdate(newPartitions); // also retries previously failed partitions that are still assigned
+                    } else if (retryFailedPartitions) {
+                        consumerWrapper.retryFailedPartitions();
                     }
                 } catch (Exception e) {
                     log.error("[{}] Failed to process tasks", queueKey, e);
@@ -153,6 +164,24 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
     }
 
     protected void processTask(TbQueueConsumerManagerTask task) {
+    }
+
+    // without a retry, a partition whose consumer failed to be created is never consumed
+    // until the next partition change event (or service restart), and its messages are eventually lost due to retention.
+    protected void scheduleFailedPartitionsRetry() {
+        if (stopped) {
+            return;
+        }
+        if (scheduler == null) {
+            log.error("[{}] Cannot schedule retry of failed partitions: no scheduler configured", queueKey);
+            return;
+        }
+        if (failedPartitionsRetryScheduled.compareAndSet(false, true)) {
+            scheduler.schedule(() -> {
+                failedPartitionsRetryScheduled.set(false);
+                addTask(new RetryFailedPartitionsTask());
+            }, FAILED_PARTITIONS_RETRY_DELAY_MS, TimeUnit.MILLISECONDS);
+        }
     }
 
     private void doUpdate(C newConfig) {
@@ -270,11 +299,18 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
 
         Collection<TbQueueConsumerTask<M>> getConsumers();
 
+        default void retryFailedPartitions() {
+        }
+
     }
 
     class ConsumerPerPartitionWrapper implements ConsumerWrapper<M> {
 
         private final Map<TopicPartitionInfo, TbQueueConsumerTask<M>> consumers = new HashMap<>();
+        // partitions whose consumer failed to start, with the parameters they were added with
+        private final Map<TopicPartitionInfo, FailedPartition> failedPartitions = new HashMap<>();
+
+        private record FailedPartition(Consumer<TopicPartitionInfo> onStop, Function<String, Long> startOffsetProvider) {}
 
         @Override
         public void updatePartitions(Set<TopicPartitionInfo> partitions) {
@@ -284,30 +320,67 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
             Set<TopicPartitionInfo> removedPartitions = new HashSet<>(consumers.keySet());
             removedPartitions.removeAll(partitions);
 
+            // forget failed partitions that are no longer assigned; the assigned ones are part of addedPartitions
+            failedPartitions.keySet().retainAll(partitions);
+
             log.info("[{}] Added partitions: {}, removed partitions: {}", queueKey, addedPartitions, removedPartitions);
             removePartitions(removedPartitions);
             addPartitions(addedPartitions, null, null);
         }
 
+        @Override
+        public void retryFailedPartitions() {
+            if (failedPartitions.isEmpty()) {
+                return;
+            }
+            log.info("[{}] Retrying to start consumers for partitions: {}", queueKey, failedPartitions.keySet());
+            new HashMap<>(failedPartitions).forEach((tpi, failed) -> {
+                if (!consumers.containsKey(tpi)) {
+                    addPartitions(Set.of(tpi), failed.onStop(), failed.startOffsetProvider());
+                } else {
+                    failedPartitions.remove(tpi);
+                }
+            });
+        }
+
         protected void removePartitions(Set<TopicPartitionInfo> removedPartitions) {
+            failedPartitions.keySet().removeAll(removedPartitions);
             removedPartitions.forEach((tpi) -> Optional.ofNullable(consumers.get(tpi)).ifPresent(TbQueueConsumerTask::initiateStop));
             removedPartitions.forEach((tpi) -> Optional.ofNullable(consumers.remove(tpi)).ifPresent(TbQueueConsumerTask::awaitCompletion));
         }
 
         protected void addPartitions(Set<TopicPartitionInfo> partitions, Consumer<TopicPartitionInfo> onStop, Function<String, Long> startOffsetProvider) {
             partitions.forEach(tpi -> {
+                // when updatePartitions re-adds a previously failed partition, keep its original parameters
+                FailedPartition failed = failedPartitions.get(tpi);
+                Consumer<TopicPartitionInfo> tpiOnStop = onStop == null && failed != null ? failed.onStop() : onStop;
+                Function<String, Long> tpiStartOffsetProvider = startOffsetProvider == null && failed != null ? failed.startOffsetProvider() : startOffsetProvider;
+
                 ConsumerKey key = new ConsumerKey(queueKey, tpi);
-                Runnable callback = onStop != null ? () -> onStop.accept(tpi) : null;
+                Runnable callback = tpiOnStop != null ? () -> tpiOnStop.accept(tpi) : null;
 
                 TbQueueConsumerTask<M> consumer = new TbQueueConsumerTask<>(key, () -> {
                     TbQueueConsumer<M> queueConsumer = consumerCreator.apply(config, tpi);
-                    if (startOffsetProvider != null && queueConsumer instanceof TbKafkaConsumerTemplate<M> kafkaConsumer) {
-                        kafkaConsumer.setStartOffsetProvider(startOffsetProvider);
+                    if (tpiStartOffsetProvider != null && queueConsumer instanceof TbKafkaConsumerTemplate<M> kafkaConsumer) {
+                        kafkaConsumer.setStartOffsetProvider(tpiStartOffsetProvider);
                     }
                     return queueConsumer;
                 }, callback);
+                // the consumer is created lazily on subscribe and its creation may fail
+                // (e.g. "No resolvable bootstrap urls" while DNS is unavailable). Register the partition only
+                // after the consumer is created, so a failed partition is not mistaken for a running one, and retry it.
+                try {
+                    consumer.subscribe(Set.of(tpi));
+                } catch (Throwable t) {
+                    log.error("[{}] Failed to create consumer for partition {}, will retry in {} ms", queueKey, tpi, FAILED_PARTITIONS_RETRY_DELAY_MS, t);
+                    failedPartitions.put(tpi, new FailedPartition(tpiOnStop, tpiStartOffsetProvider));
+                    scheduleFailedPartitionsRetry();
+                    return;
+                }
+                if (failedPartitions.remove(tpi) != null) {
+                    log.info("[{}] Consumer for previously failed partition {} created", queueKey, tpi);
+                }
                 consumers.put(tpi, consumer);
-                consumer.subscribe(Set.of(tpi));
                 launchConsumer(consumer);
             });
         }
@@ -322,10 +395,12 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
     class SingleConsumerWrapper implements ConsumerWrapper<M> {
 
         private TbQueueConsumerTask<M> consumer;
+        private Set<TopicPartitionInfo> failedPartitions;
 
         @Override
         public void updatePartitions(Set<TopicPartitionInfo> partitions) {
             log.info("[{}] New partitions: {}", queueKey, partitions);
+            failedPartitions = null;
             if (partitions.isEmpty()) {
                 if (consumer != null && consumer.isRunning()) {
                     consumer.initiateStop();
@@ -338,9 +413,25 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
             if (consumer == null) {
                 consumer = new TbQueueConsumerTask<>(new ConsumerKey(queueKey, null), () -> consumerCreator.apply(config, null), null); // no partitionId passed
             }
-            consumer.subscribe(partitions);
+            // the consumer is created lazily on subscribe and its creation may fail; retry instead of staying idle
+            try {
+                consumer.subscribe(partitions);
+            } catch (Throwable t) {
+                log.error("[{}] Failed to create consumer for partitions {}, will retry in {} ms", queueKey, partitions, FAILED_PARTITIONS_RETRY_DELAY_MS, t);
+                failedPartitions = partitions;
+                scheduleFailedPartitionsRetry();
+                return;
+            }
             if (!consumer.isRunning()) {
                 launchConsumer(consumer);
+            }
+        }
+
+        @Override
+        public void retryFailedPartitions() {
+            if (failedPartitions != null) {
+                log.info("[{}] Retrying to start consumer for partitions: {}", queueKey, failedPartitions);
+                updatePartitions(failedPartitions);
             }
         }
 

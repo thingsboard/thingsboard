@@ -5,6 +5,7 @@ package org.thingsboard.server.actors.ruleChain;
 
 import lombok.extern.slf4j.Slf4j;
 import org.thingsboard.common.util.DebugModeUtil;
+import org.thingsboard.common.util.RecoveryAware;
 import org.thingsboard.rule.engine.api.TbNode;
 import org.thingsboard.rule.engine.api.TbNodeConfiguration;
 import org.thingsboard.server.actors.ActorSystemContext;
@@ -39,6 +40,9 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     private final ComponentDiscoveryService componentService;
     private TbNode tbNode;
     private RuleNodeInfo info;
+    private final TbActorCtx selfActor;
+    private int initRetryAttempt;
+    private boolean initRetryScheduled;
 
     RuleNodeActorMessageProcessor(TenantId tenantId, String ruleChainName,
                                   RuleNodeId ruleNodeId, ActorSystemContext systemContext, TbActorCtx selfActor) {
@@ -48,6 +52,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     RuleNodeActorMessageProcessor(TenantId tenantId, String ruleChainName,
                                   RuleNodeId ruleNodeId, ActorSystemContext systemContext, TbActorCtx selfActor, RuleNode preloadedRuleNode) {
         super(systemContext, tenantId, ruleNodeId);
+        this.selfActor = selfActor;
         this.apiUsageClient = systemContext.getApiUsageClient();
         this.ruleChainName = ruleChainName;
         this.componentService = systemContext.getComponentService();
@@ -66,6 +71,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
             tbNode = initComponent(defaultCtx.getSelf());
             if (tbNode != null) {
                 state = ComponentLifecycleState.ACTIVE;
+                initRetryAttempt = 0;
             }
         }
     }
@@ -116,8 +122,57 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
                 tbNode.onPartitionChangeMsg(defaultCtx, msg);
             }
         } else if (isMyNodePartition()) {
-            start(null);
+            startOrScheduleInitRetry();
         }
+    }
+
+    // A rule node that failed to initialize (e.g. on a partition change while cache/DB/DNS was unavailable)
+    // used to stay inactive until the rule chain was saved again; now its initialization is retried with backoff.
+    void onInitRetryMsg() throws Exception {
+        initRetryScheduled = false;
+        if (tbNode != null || !isMyNodePartition()) {
+            log.debug("[{}][{}] Skipping init retry: node is already started or does not belong to this partition", tenantId, entityId);
+            initRetryAttempt = 0;
+            return;
+        }
+        log.info("[{}][{}][{}] Retrying rule node initialization, attempt {}", tenantId, entityId, getComponentName(), initRetryAttempt);
+        startOrScheduleInitRetry();
+        if (tbNode != null) {
+            log.info("[{}][{}][{}] Rule node initialized after retry", tenantId, entityId, getComponentName());
+        }
+    }
+
+    private void startOrScheduleInitRetry() throws Exception {
+        try {
+            start(null);
+        } catch (Exception e) {
+            scheduleInitRetry(e);
+            throw e;
+        }
+    }
+
+    private void scheduleInitRetry(Exception e) {
+        if (!systemContext.isRuleNodeInitRetryEnabled() || initRetryScheduled || isUnrecoverable(e)) {
+            return;
+        }
+        long initialDelay = Math.max(1, systemContext.getRuleNodeInitRetryInitialDelayMs());
+        long maxDelay = Math.max(initialDelay, systemContext.getRuleNodeInitRetryMaxDelayMs());
+        long delay = Math.min(maxDelay, initialDelay << Math.min(initRetryAttempt, 20));
+        initRetryAttempt++;
+        initRetryScheduled = true;
+        log.warn("[{}][{}][{}] Failed to initialize rule node, retry #{} in {} ms. Cause: {}",
+                tenantId, entityId, getComponentName(), initRetryAttempt, delay, e.getMessage());
+        scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, delay);
+    }
+
+    private static boolean isUnrecoverable(Throwable t) {
+        while (t != null) {
+            if (t instanceof RecoveryAware recoveryAware && recoveryAware.isUnrecoverable()) {
+                return true;
+            }
+            t = t.getCause();
+        }
+        return false;
     }
 
     public void onRuleToSelfMsg(RuleNodeToSelfMsg msg) throws Exception {

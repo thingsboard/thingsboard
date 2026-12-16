@@ -50,6 +50,14 @@ public interface TbQueueConsumerManagerTask {
         }
     }
 
+    // retry creation of consumers for partitions that failed to start (e.g. Kafka bootstrap servers not resolvable)
+    record RetryFailedPartitionsTask() implements TbQueueConsumerManagerTask {
+        @Override
+        public QueueTaskType getType() {
+            return QueueTaskType.RETRY_FAILED_PARTITIONS;
+        }
+    }
+
     record DeletePartitionsTask(Set<TopicPartitionInfo> partitions) implements TbQueueConsumerManagerTask {
         @Override
         public QueueTaskType getType() {
