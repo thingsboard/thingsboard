@@ -37,7 +37,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private static readonly CHATS_KEY = 'tb-ai-panel-chats';
 
   private _open = signal(AiAssistantPanelService.readSession(AiAssistantPanelService.OPEN_KEY) === 'true');
-  readonly open = this._open.asReadonly();
+  readonly open = computed(() => this._open() && !this._suppressed());
 
   private openSync = effect(() => AiAssistantPanelService.writeSession(AiAssistantPanelService.OPEN_KEY, this._open() ? 'true' : null));
 
@@ -92,11 +92,7 @@ export class AiAssistantPanelService implements OnDestroy {
       const restoredId = event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
       this._restoreOpen = restoredId !== undefined && this._openByEntry.has(restoredId) ? this._openByEntry.get(restoredId) : null;
       this._entryId = event.id;
-      const suppressed = AiAssistantPanelService.withoutPanel(event.url);
-      this._suppressed.set(suppressed);
-      if (suppressed) {
-        this._open.set(false);
-      }
+      this._suppressed.set(AiAssistantPanelService.withoutPanel(event.url));
     });
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -122,9 +118,6 @@ export class AiAssistantPanelService implements OnDestroy {
   private syncSuppressed(url: string): boolean {
     const suppressed = AiAssistantPanelService.withoutPanel(url);
     this._suppressed.set(suppressed);
-    if (suppressed) {
-      this._open.set(false);
-    }
     return suppressed;
   }
 
@@ -253,7 +246,7 @@ export class AiAssistantPanelService implements OnDestroy {
   }
 
   toggle(): void {
-    if (this._suppressed() && !this._open()) {
+    if (this._suppressed()) {
       return;
     }
     this._restored.set(false);
