@@ -104,7 +104,7 @@ export class AiAssistantPanelComponent {
   private lastContextKey: string | null = null;
 
   private dockedEffect = effect(onCleanup => {
-    const docked = this.panelService.open() && !this.panelService.suppressed();
+    const docked = this.panelService.open();
     document.documentElement.classList.toggle('tb-ai-docked', docked);
     onCleanup(() => document.documentElement.classList.remove('tb-ai-docked'));
   });
