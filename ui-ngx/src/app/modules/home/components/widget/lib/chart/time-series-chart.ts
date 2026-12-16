@@ -141,6 +141,8 @@ export class TbTimeSeriesChart {
   private dataZoomResetting = false;
   private dataZoomUpdatePending = false;
   private dataZoomDebounce: ReturnType<typeof setTimeout> | null = null;
+  private barsAnimationResume: ReturnType<typeof setTimeout> | null = null;
+  private pausedBarItems: TimeSeriesChartDataItem[] = [];
   private lastDataZoomStart = 0;
   private lastDataZoomEnd = 100;
   private timewindowChanged = false;
@@ -399,6 +401,10 @@ export class TbTimeSeriesChart {
     if (this.dataZoomDebounce !== null) {
       clearTimeout(this.dataZoomDebounce);
       this.dataZoomDebounce = null;
+    }
+    if (this.barsAnimationResume !== null) {
+      clearTimeout(this.barsAnimationResume);
+      this.barsAnimationResume = null;
     }
     if (this.shapeResize$) {
       this.shapeResize$.disconnect();
@@ -1137,18 +1143,11 @@ export class TbTimeSeriesChart {
         const width = this.timeSeriesChart.getWidth();
         const height = this.timeSeriesChart.getHeight();
         if (width !== shapeWidth || height !== shapeHeight) {
-          let barItems: TimeSeriesChartDataItem[];
           if (this.animationEnabled()) {
-            barItems =
-              this.dataItems.filter(d => d.enabled && d.data.length &&
-                dataKeySeriesType(d.dataKey.settings) === TimeSeriesChartSeriesType.bar);
-            this.updateBarsAnimation(barItems, false);
+            this.pauseBarsAnimation();
           }
           this.timeSeriesChart.resize();
           this.updateAxes();
-          if (this.animationEnabled()) {
-            this.updateBarsAnimation(barItems, true);
-          }
         }
       }
     }
@@ -1156,6 +1155,24 @@ export class TbTimeSeriesChart {
 
   private animationEnabled(): boolean {
     return this.ctx.reportService?.reportView ? false : this.settings.animation.animation;
+  }
+
+  private pauseBarsAnimation() {
+    if (this.barsAnimationResume === null) {
+      this.pausedBarItems = this.dataItems.filter(d => d.enabled && d.data.length &&
+        dataKeySeriesType(d.dataKey.settings) === TimeSeriesChartSeriesType.bar);
+      this.updateBarsAnimation(this.pausedBarItems, false);
+    } else {
+      clearTimeout(this.barsAnimationResume);
+    }
+    this.barsAnimationResume = setTimeout(() => {
+      this.barsAnimationResume = null;
+      const pausedBarItems = this.pausedBarItems;
+      this.pausedBarItems = [];
+      if (this.timeSeriesChart && !this.timeSeriesChart.isDisposed()) {
+        this.updateBarsAnimation(pausedBarItems, true);
+      }
+    }, 300);
   }
 
   private updateBarsAnimation(barItems: TimeSeriesChartDataItem[], animation: boolean) {
