@@ -68,6 +68,7 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.audit.AuditLogService;
 import org.thingsboard.server.dao.secret.SecretConfigurationService;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
+import org.thingsboard.server.dao.settings.DefaultIpAllowlistSettingsService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -178,6 +179,9 @@ public class AdminController extends BaseController {
         if (DefaultTbRepositorySettingsService.SETTINGS_KEY.equals(key) || DefaultTbAutoCommitSettingsService.SETTINGS_KEY.equals(key)) {
             throw new ThingsboardException("Settings with key '" + key + "' can be saved only through the version control API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
+        if (DefaultIpAllowlistSettingsService.SETTINGS_KEY.equals(key)) {
+            throw new ThingsboardException("Settings with key '" + key + "' can be saved only through the IP allowlist API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
         adminSettings = checkNotNull(adminSettingsService.saveAdminSettings(tenantId, adminSettings));
         if (adminSettings.getKey().equals(MAIL_SETTINGS_KEY)) {
             ((ObjectNode) adminSettings.getJsonValue()).remove("refreshToken");
@@ -208,8 +212,8 @@ public class AdminController extends BaseController {
 
     @ApiOperation(value = "Get the IP Allowlist Settings object (getIpAllowlistSettings)",
             notes = "Get the IP Allowlist Settings object that restricts SYS_ADMIN login to trusted networks. " +
-                    "An empty list means no restriction. Loopback is always allowed. Also includes the " +
-                    "server-provisioned allowlist (read-only, configured outside this API)." + SYSTEM_AUTHORITY_PARAGRAPH)
+                    "An empty list means no restriction beyond the server-provisioned allowlist, which restricts access on its own when set. " +
+                    "Loopback is always allowed. The response also includes the server-provisioned allowlist (read-only, configured outside this API)." + SYSTEM_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAuthority('SYS_ADMIN')")
     @GetMapping(value = "/ipAllowlistSettings")
     public IpAllowlistSettingsInfo getIpAllowlistSettings() throws ThingsboardException {
@@ -237,7 +241,7 @@ public class AdminController extends BaseController {
     public IpAllowlistSettingsInfo saveIpAllowlistSettings(
             @Parameter(description = "A JSON value representing the IP Allowlist Settings.")
             @RequestBody IpAllowlistSettings ipAllowlistSettings,
-            @Parameter(description = "Confirms saving a non-empty list even if it would exclude the caller's own current IP.")
+            @Parameter(description = "Confirms saving a list even if it would exclude the caller's own current IP.")
             @RequestParam(required = false, defaultValue = "false") boolean force,
             HttpServletRequest request) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.ADMIN_SETTINGS, Operation.WRITE);

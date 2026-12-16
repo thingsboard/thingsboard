@@ -59,10 +59,17 @@ public class SysAdminIpAccessService {
         }
         String clientIp = source != null ? resolveClientIp(source) : null;
         if (!IpAllowlistUtils.isAllowed(current, provisioned, clientIp)) {
-            log.warn("Denied SYS_ADMIN access for {} from {}: the IP is not in the allowlist", user.getEmail(), clientIp != null ? clientIp
-                    : "an unknown client IP (a trusted proxy sent neither or both of X-Forwarded-For and Forwarded)");
+            log.warn("Denied SYS_ADMIN access for {} from {}: the IP is not in the allowlist", user.getEmail(), describeClient(source, clientIp));
             throw new IpNotAllowedException(denial == Denial.EXPLAINED);
         }
+    }
+
+    private static String describeClient(RequestSource source, String clientIp) {
+        if (clientIp != null) {
+            return clientIp;
+        }
+        return source == null ? "an unknown client (the request carried no source address)"
+                : "an unknown client IP (a trusted proxy forwarded no usable client address, or sent both X-Forwarded-For and Forwarded)";
     }
 
     // the address the allowlist judges for system administrators; other users keep the forwarded-header address

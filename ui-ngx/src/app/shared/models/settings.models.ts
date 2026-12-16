@@ -169,6 +169,7 @@ export interface IpAllowlistSettingsInfo extends IpAllowlistSettings {
 export interface IpAllowlistCallerInfo {
   ip: string | null;
   behindUntrustedProxy: boolean;
+  alwaysAllowed: boolean;
 }
 
 export interface UpdateMessage {

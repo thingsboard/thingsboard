@@ -20,7 +20,7 @@ public class IpAllowlistSettings implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "CIDR blocks or single IP addresses allowed to log in as SYS_ADMIN. " +
-            "Empty or null means no restriction. Loopback is always allowed regardless of this list.")
+            "Empty or null means no restriction beyond the server-provisioned allowlist, which restricts access on its own when set. Loopback is always allowed regardless of this list.")
     private List<String> ipAllowlist;
 
 }

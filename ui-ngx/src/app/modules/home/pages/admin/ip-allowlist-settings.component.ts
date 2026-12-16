@@ -84,6 +84,7 @@ export class IpAllowlistSettingsComponent extends PageComponent implements OnIni
   get showCallerIpHint(): boolean {
     return !!this.callerIp
       && !this.callerInfo.behindUntrustedProxy
+      && !this.callerInfo.alwaysAllowed
       && !isIpInAllowlist(this.callerIp, this.currentAllowlist ?? [])
       && !isIpInAllowlist(this.callerIp, this.provisionedIpAllowlist);
   }

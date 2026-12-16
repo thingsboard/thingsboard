@@ -135,6 +135,19 @@ public class AdminControllerTest extends AbstractControllerTest {
         checkVersionControlKeysRefused(TenantId.SYS_TENANT_ID);
     }
 
+    @Test
+    public void testIpAllowlistKeyCannotBeSavedThroughGenericAdminSettings() throws Exception {
+        loginSysAdmin();
+        AdminSettings settings = new AdminSettings();
+        settings.setKey("ipAllowlistSettings");
+        settings.setJsonValue(JacksonUtil.toJsonNode("{\"ipAllowlist\":[\"203.0.113.0/24\"]}"));
+        doPost("/api/admin/settings", settings)
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("IP allowlist API")));
+        AdminSettings stored = adminSettingsService.findAdminSettingsByTenantIdAndKey(TenantId.SYS_TENANT_ID, "ipAllowlistSettings");
+        assertThat(stored == null || !stored.getJsonValue().toString().contains("203.0.113.0/24")).isTrue();
+    }
+
     private void checkVersionControlKeysRefused(TenantId settingsTenantId) throws Exception {
         Map<String, String> values = Map.of(
                 "entitiesVersionControl", "{\"repositoryUri\":\"repo1\",\"defaultBranch\":\"main\"}",
@@ -266,13 +279,13 @@ public class AdminControllerTest extends AbstractControllerTest {
     public void testGetIpAllowlistCallerInfo() throws Exception {
         loginSysAdmin();
         IpAllowlistCallerInfo direct = doGet("/api/admin/ipAllowlistSettings/callerInfo", IpAllowlistCallerInfo.class);
-        Assert.assertEquals(new IpAllowlistCallerInfo("127.0.0.1", false), direct);
+        Assert.assertEquals(new IpAllowlistCallerInfo("127.0.0.1", false, true), direct);
 
         withSysAdminIpAllowlist(() -> {
             MockHttpServletRequestBuilder viaUntrustedProxy = authorizedFromIp(get("/api/admin/ipAllowlistSettings/callerInfo"), "198.51.100.7")
                     .header("X-Forwarded-For", "203.0.113.9");
             IpAllowlistCallerInfo proxied = readResponse(mockMvc.perform(viaUntrustedProxy).andExpect(status().isOk()), IpAllowlistCallerInfo.class);
-            Assert.assertEquals(new IpAllowlistCallerInfo("198.51.100.7", true), proxied);
+            Assert.assertEquals(new IpAllowlistCallerInfo("198.51.100.7", true, false), proxied);
         });
     }
 

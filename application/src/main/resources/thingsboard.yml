@@ -253,11 +253,16 @@ security:
       # reports violations but does not enforce them. Use for testing before enforcing.
       report-only: "${SECURITY_HEADERS_CONTENT_SECURITY_POLICY_REPORT_ONLY:false}"
   sysadmin_ip_allowlist:
-    # Comma-separated IPs/CIDR blocks always allowed for system administrators, in addition to the list set in the UI
+    # Comma-separated IPs/CIDR blocks always allowed for system administrators, in addition to the list set in the UI.
+    # When set, SYS_ADMIN access is restricted to this list (plus the UI list and loopback) even if the UI list is empty.
+    # Internal API keys (e.g. Trendz) are checked like any SYS_ADMIN access: add the service network (a CIDR works) to the provisioned list.
+    # Narrow who can reach this node inside that network with a network policy.
     provisioned: "${SECURITY_SYSADMIN_IP_ALLOWLIST_PROVISIONED:}"
     # Comma-separated IPs/CIDR blocks of reverse proxies whose X-Forwarded-For/Forwarded is trusted; loopback is always trusted.
     # Behind a proxy missing from this list, the allowlist sees the proxy's IP instead of the client's.
     # A trusted proxy must send exactly one of the two headers; with both, the client IP counts as unknown.
+    # Not supported with HTTP_FORWARD_HEADERS_STRATEGY=native: use framework or none.
+    # Loopback is always allowed; enable SSRF_PROTECTION_ENABLED so rule nodes cannot reach this node over loopback.
     trusted_proxies: "${SECURITY_SYSADMIN_IP_ALLOWLIST_TRUSTED_PROXIES:}"
 
 # Mail settings parameters

@@ -24,7 +24,8 @@ public class SysAdminIpAllowlistManager {
     private final IpAllowlistSettingsService ipAllowlistSettingsService;
 
     public IpAllowlistCallerInfo getCallerInfo(RequestSource caller) {
-        return new IpAllowlistCallerInfo(accessService.resolveClientIp(caller), accessService.isBehindUntrustedProxy(caller));
+        String ip = accessService.resolveClientIp(caller);
+        return new IpAllowlistCallerInfo(ip, accessService.isBehindUntrustedProxy(caller), IpAllowlistUtils.isLoopback(ip));
     }
 
     public IpAllowlistSettingsInfo getIpAllowlistSettings() {
