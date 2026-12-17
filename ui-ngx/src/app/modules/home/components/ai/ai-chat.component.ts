@@ -419,6 +419,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private reconnectPending = false;
 
+  private reloadAfterTurn = false;
+
   readonly tasks = ['connect-device', 'build-dashboard', 'set-up-alarm'];
 
   scrolled = signal(false);
@@ -1623,7 +1625,10 @@ export class AiChatComponent implements OnInit, OnDestroy {
         }
         break;
       default:
-        if (event.event === 'error' && event.data?.code === 'CREDITS_USED_UP' && this.ranSteps()) {
+        if (event.event === 'error' && event.data?.reason === 'CARD_ANSWERED') {
+          this.messages.update(list => this.endStreaming(list));
+          this.reloadAfterTurn = true;
+        } else if (event.event === 'error' && event.data?.code === 'CREDITS_USED_UP' && this.ranSteps()) {
           this.creditsOut.set('POOL');
           this.messages.update(list => [...this.endStreaming(list), {from: 'AI', content: '', status: 'INCOMPLETE',
             failure: {reason: 'CREDITS_USED_UP'}, time: Date.now()}]);
@@ -2093,6 +2098,13 @@ export class AiChatComponent implements OnInit, OnDestroy {
   private endTurnStream(): void {
     if (!this.reconnectPending) {
       this.stopLoading();
+    }
+    if (this.reloadAfterTurn) {
+      this.reloadAfterTurn = false;
+      setTimeout(() => {
+        this.reload();
+        this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
+      });
     }
   }
 

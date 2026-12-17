@@ -346,13 +346,13 @@
   }
 
   &:hover, &:focus-within {
-    .tb-ai-status-mark {
-      visibility: hidden;
-    }
-
     .ai-row-menu {
       opacity: 1;
     }
+  }
+
+  &.marked:hover, &.marked:focus-within {
+    padding-right: 36px;
   }
 
   .tb-ai-status-mark {

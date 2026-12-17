@@ -72,7 +72,7 @@
                 </div>
               } @else {
                 <div class="ai-row" role="link" tabindex="0" [class.active]="isActive(chat)"
-                     [class.attn]="needsAttention(chat)"
+                     [class.attn]="needsAttention(chat)" [class.marked]="!!levelOf(chat)"
                      [attr.aria-current]="isActive(chat) ? 'page' : null"
                      (click)="selectRow(chat)" (keydown.enter)="selectRow(chat)">
                   <span class="ai-row-title"

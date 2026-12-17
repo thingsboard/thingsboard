@@ -496,8 +496,16 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     setTimeout(() => this.denyInput?.nativeElement.focus());
   }
 
+  get denyTooLong(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength > this.maxReasonLength();
+  }
+
   sendDeny(words: string): void {
     const reason = words.trim();
+    this.denyLength = reason.length;
+    if (this.denyTooLong) {
+      return;
+    }
     const later = this.state === 'waiting';
     this.answeredFrom = this.state;
     this.denyDraft = reason;
