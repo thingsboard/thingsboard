@@ -143,13 +143,14 @@ public class DefaultNotificationSettingsService implements NotificationSettingsS
     public void createDefaultNotificationConfigs(TenantId tenantId) {
         NotificationTarget allUsers = createTarget(tenantId, "All users", new AllUsersFilter(),
                 tenantId.isSysTenantId() ? "All platform users" : "All users in scope of the tenant");
-        NotificationTarget tenantAdmins = createTarget(tenantId, "Tenant administrators", new TenantAdministratorsFilter(),
-                tenantId.isSysTenantId() ? "All tenant administrators" : "Tenant administrators");
+        NotificationTarget tenantAdmins = createTarget(tenantId, DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_NAME, new TenantAdministratorsFilter(),
+                tenantId.isSysTenantId() ? "All tenant administrators" : DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_DESCRIPTION);
 
         defaultNotifications.create(tenantId, DefaultNotifications.maintenanceWork);
 
         if (tenantId.isSysTenantId()) {
-            NotificationTarget sysAdmins = createTarget(tenantId, "System administrators", new SystemAdministratorsFilter(), "All system administrators");
+            NotificationTarget sysAdmins = createTarget(tenantId, DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_NAME, new SystemAdministratorsFilter(),
+                    DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_DESCRIPTION);
             NotificationTarget affectedTenantAdmins = createTarget(tenantId, "Affected tenant's administrators", new AffectedTenantAdministratorsFilter(), "");
 
             defaultNotifications.create(tenantId, DefaultNotifications.entitiesLimitForSysadmin, sysAdmins.getId());
@@ -196,7 +197,8 @@ public class DefaultNotificationSettingsService implements NotificationSettingsS
     public void updateDefaultNotificationConfigs(TenantId tenantId) {
         if (tenantId.isSysTenantId()) {
             NotificationTarget sysAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.SYSTEM_ADMINISTRATORS).stream()
-                    .findFirst().orElseGet(() -> createTarget(tenantId, "System administrators", new SystemAdministratorsFilter(), "All system administrators"));
+                    .findFirst().orElseGet(() -> createTarget(tenantId, DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_NAME, new SystemAdministratorsFilter(),
+                            DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_DESCRIPTION));
             NotificationTarget affectedTenantAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.AFFECTED_TENANT_ADMINISTRATORS).stream()
                     .findFirst().orElseGet(() -> createTarget(tenantId, "Affected tenant's administrators", new AffectedTenantAdministratorsFilter(), ""));
 
@@ -229,7 +231,8 @@ public class DefaultNotificationSettingsService implements NotificationSettingsS
         } else {
             NotificationTarget tenantAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.TENANT_ADMINISTRATORS)
                     .stream().findFirst()
-                    .orElseGet(() -> createTarget(tenantId, "Tenant administrators", new TenantAdministratorsFilter(), "Tenant administrators"));
+                    .orElseGet(() -> createTarget(tenantId, DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_NAME, new TenantAdministratorsFilter(),
+                            DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_DESCRIPTION));
 
             if (!isNotificationConfigured(tenantId, NotificationType.REPORT_GENERATED)) {
                 defaultNotifications.create(tenantId, DefaultNotifications.reportGenerated, tenantAdmins.getId());

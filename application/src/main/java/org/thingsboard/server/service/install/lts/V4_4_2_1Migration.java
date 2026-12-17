@@ -103,10 +103,10 @@ public class V4_4_2_1Migration implements Migration {
      */
     private NotificationTarget createTarget(TenantId tenantId, UsersFilterType recipients) {
         boolean sysadmins = recipients == UsersFilterType.SYSTEM_ADMINISTRATORS;
-        String baseName = sysadmins ? "System administrators" : "Tenant administrators";
+        String baseName = sysadmins ? DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_NAME : DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_NAME;
         PlatformUsersNotificationTargetConfig config = new PlatformUsersNotificationTargetConfig();
         config.setUsersFilter(sysadmins ? new SystemAdministratorsFilter() : new TenantAdministratorsFilter());
-        config.setDescription(sysadmins ? "All system administrators" : "Tenant administrators");
+        config.setDescription(sysadmins ? DefaultNotifications.SYSTEM_ADMINISTRATORS_TARGET_DESCRIPTION : DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_DESCRIPTION);
         NotificationTarget target = new NotificationTarget();
         target.setTenantId(tenantId);
         target.setName(freeName(baseName, name -> notificationTargetService

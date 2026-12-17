@@ -266,8 +266,8 @@ public class PlainTextCredentialsApiTest extends AbstractNotificationApiTest {
         assertThat(notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(tenantId, UsersFilterType.TENANT_ADMINISTRATORS))
                 .singleElement()
                 .satisfies(target -> {
-                    assertThat(target.getName()).isEqualTo("Tenant administrators");
-                    assertThat(target.getConfiguration().getDescription()).isEqualTo("Tenant administrators");
+                    assertThat(target.getName()).isEqualTo(DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_NAME);
+                    assertThat(target.getConfiguration().getDescription()).isEqualTo(DefaultNotifications.TENANT_ADMINISTRATORS_TARGET_DESCRIPTION);
                 });
         assertThat(notificationRuleService.findEnabledNotificationRulesByTenantIdAndTriggerType(tenantId, NotificationRuleTriggerType.PLAIN_TEXT_CREDENTIALS)).hasSize(1);
     }

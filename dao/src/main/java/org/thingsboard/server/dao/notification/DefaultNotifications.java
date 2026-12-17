@@ -64,6 +64,12 @@ import static org.thingsboard.server.dao.DaoUtil.toUUIDs;
 @RequiredArgsConstructor
 public class DefaultNotifications {
 
+    // default notification targets: the install, the upgrade and V4_4_2_1Migration create the same ones
+    public static final String SYSTEM_ADMINISTRATORS_TARGET_NAME = "System administrators";
+    public static final String SYSTEM_ADMINISTRATORS_TARGET_DESCRIPTION = "All system administrators";
+    public static final String TENANT_ADMINISTRATORS_TARGET_NAME = "Tenant administrators";
+    public static final String TENANT_ADMINISTRATORS_TARGET_DESCRIPTION = "Tenant administrators";
+
     private static final String YELLOW_COLOR = "#F9D916";
     private static final String RED_COLOR = "#e91a1a";
 
