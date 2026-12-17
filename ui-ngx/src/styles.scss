@@ -41,15 +41,6 @@ tb-root {
   box-sizing: border-box;
 }
 
-// The update banner sits above the page, which shrinks to make room for it.
-tb-root.tb-app-update-banner-shown {
-  flex-direction: column;
-
-  > :not(tb-app-update-banner, router-outlet) {
-    min-height: 0;
-  }
-}
-
 /***************
  * TYPE DEFAULTS
  ***************/

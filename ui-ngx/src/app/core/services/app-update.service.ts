@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { DOCUMENT, ErrorHandler, inject, Injectable, Injector, NgZone, signal } from '@angular/core';
+import { DOCUMENT, inject, Injectable, Injector, NgZone } from '@angular/core';
 import { Location } from '@angular/common';
 import {
   ActivatedRoute,
@@ -11,14 +11,15 @@ import {
   Router
 } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
 import { defer, fromEvent, merge, Observable, of } from 'rxjs';
 import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
 import type { HasConfirmForm, HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
 import { WINDOW } from '@core/services/window.service';
 import { DashboardReportService } from '@core/http/dashboard-report.service';
+import { ToastNotificationService } from '@core/services/toast-notification.service';
 
-// Webpack names the error; native dynamic import() rejects with a TypeError whose text differs per browser:
-// Chromium, Firefox and Safari, in that order.
+// Webpack names the error; native import() rejects with a TypeError worded per browser: Chromium, Firefox, Safari.
 const CHUNK_LOAD_ERROR_MESSAGES = [
   /Loading chunk [\w-]+ failed/,
   /Failed to fetch dynamically imported module/,
@@ -26,8 +27,7 @@ const CHUNK_LOAD_ERROR_MESSAGES = [
   /Importing a module script failed/
 ];
 
-// The check ConfirmOnExitGuard makes. Kept here, not in the guard's file: CoreModule loads this file eagerly, and the
-// guard's file would pull DialogService and the shared dialogs into it.
+// The check ConfirmOnExitGuard makes. Kept here: the guard's file would pull DialogService into the eager bundle.
 export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFlag>): boolean => {
   if (component?.confirmForm) {
     return !!component.confirmForm()?.dirty;
@@ -35,53 +35,30 @@ export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFla
   return !!component?.isDirty;
 };
 
-// Zone.js wraps an unhandled promise rejection; the router reports the original error inside NavigationError.
-const unwrapError = (error: unknown): unknown =>
-  error instanceof NavigationError ? error.error : (error as {rejection?: unknown})?.rejection ?? error;
-
-export const isChunkLoadError = (error: unknown): boolean => {
-  const cause = unwrapError(error) as Error;
-  if (!cause || typeof cause !== 'object') {
-    return false;
-  }
-  return cause.name === 'ChunkLoadError' ||
-    CHUNK_LOAD_ERROR_MESSAGES.some(pattern => pattern.test(cause.message ?? ''));
+const isChunkLoadError = (error: unknown): boolean => {
+  const cause = error as Error | null;
+  return cause?.name === 'ChunkLoadError' || CHUNK_LOAD_ERROR_MESSAGES.some(pattern => pattern.test(cause?.message ?? ''));
 };
 
-// The build's identity: the src of its entry script, main-<hash>.js. The hash covers the names of the chunks main
-// imports, and theirs, so a change anywhere in the build changes it.
+// main-<hash>.js changes whenever any chunk changes.
 const readBuildId = (document: Document): string | null => {
   const script = Array.from(document.querySelectorAll('script[type="module"][src]'))
     .find(element => /(^|\/)main(-\w+)?\.js$/.test(element.getAttribute('src')));
   return script?.getAttribute('src') ?? null;
 };
 
-// The path of a router URL: a navigation that only changes query params (dashboard states, table paging) or the
-// fragment stays on the same page.
+// A change of query params (dashboard states, table paging) or fragment stays on the same page.
 const urlPath = (url: string): string => url.split(/[?#]/)[0];
 
 type BuildState = 'updated' | 'current' | 'unknown';
 
 const CHECK_INTERVAL_MS = 60 * 1000;
-const RETRY_INTERVAL_MS = 30 * 1000;
 const RELOAD_KEY = 'tb_app_update_reload';
 const RELOAD_GUARD_MS = 5 * 60 * 1000;
 
 /**
- * Applies a new UI build to a tab opened before an upgrade, without costing the user unsaved work.
- *
- * The build is compared with the index.html on the server when the tab becomes visible or focused and after a
- * navigation, at most once per CHECK_INTERVAL_MS. Once it differs, the next navigation to another page loads that page
- * in full, unless something is being edited.
- *
- * A tab that has not noticed the upgrade fails to load the old build's lazy chunks, which are gone from the server.
- * The same check tells this from a network failure: if the build is unchanged, a failed navigation is retried once
- * and nothing else is done. If it changed, the navigation becomes a full page load, at most once per RELOAD_GUARD_MS;
- * while something is edited, or for a chunk that failed outside the router, the update banner is shown instead.
- *
- * A dashboard rendered for a report does none of this: it is loaded fresh for each report, and a reload would break
- * the rendering. A page in an iframe (iframe view menu items, widget editor preview, a dashboard embedded in another
- * site) reloads itself, but shows no banner: the page around it shows its own, or has no use for it.
+ * Moves a tab opened before an upgrade to the new UI build on its next page change, so it never asks the server
+ * for lazy chunks that are gone. Nothing is reloaded while something is being edited.
  */
 @Injectable({
   providedIn: 'root'
@@ -95,12 +72,10 @@ export class AppUpdateService {
   private zone = inject(NgZone);
   private document = inject(DOCUMENT);
   private window = inject(WINDOW) as Window;
-  // Resolved when used: the report view is known only after AppComponent reads the URL, and the service would
-  // otherwise be created before the app is.
+  private toast = inject(ToastNotificationService);
+  private translate = inject(TranslateService);
+  // Resolved when used: the report view is known only after AppComponent reads the URL.
   private injector = inject(Injector);
-
-  private readonly bannerShown = signal(false);
-  readonly bannerVisible = this.bannerShown.asReadonly();
 
   private readonly buildId = readBuildId(this.document);
   private readonly indexUrl = new URL('index.html', this.document.baseURI).href;
@@ -108,8 +83,6 @@ export class AppUpdateService {
   private reloading = false;
   private lastCheck = Date.now();
   private check$: Observable<BuildState> | null = null;
-  private lastRetry: {url: string; time: number} | null = null;
-  private handledErrors = new WeakSet<object>();
 
   constructor() {
     this.router.events.subscribe((event) => {
@@ -118,9 +91,6 @@ export class AppUpdateService {
       } else if (event instanceof NavigationError) {
         this.handleNavigationError(event);
       } else if (event instanceof NavigationEnd) {
-        if (this.readReloadMark()?.url === event.url) {
-          this.writeReloadMark(null);
-        }
         this.checkInBackground();
       }
     });
@@ -132,76 +102,66 @@ export class AppUpdateService {
     });
   }
 
-  private handleNavigationError(navigationError: NavigationError): void {
-    if (!isChunkLoadError(navigationError) || this.isReportView()) {
-      return;
-    }
-    this.markHandled(navigationError.error);
-    const url = navigationError.url;
-    // Taken before the check answers as well: dialogs close on navigation, so their changes would be missed by then.
-    const editing = this.hasUnsavedChanges();
-    this.checkBuild().subscribe((state) => {
-      if (state === 'updated') {
-        if (!this.reloading && !editing && this.canReload()) {
-          this.reloadAt(url);
-        } else {
-          this.showBanner();
-        }
-      } else if (state === 'current' && this.canRetry(url)) {
-        this.lastRetry = {url, time: Date.now()};
-        this.zone.run(() => this.router.navigateByUrl(url));
-      }
-      // 'unknown' (offline, server unreachable) or a repeated failure of an unchanged build: a network problem,
-      // not an update. The error is logged like any other.
-    });
-  }
-
-  handleError(error: unknown): void {
-    const cause = unwrapError(error);
-    if (isChunkLoadError(cause) && !this.handledErrors.has(cause as object) && !this.isReportView()) {
-      this.markHandled(cause);
-      this.checkBuild().subscribe((state) => {
-        if (state === 'updated') {
-          this.showBanner();
-        }
-      });
-    }
-  }
-
-  reload(): void {
-    this.reloading = true;
-    this.window.location.reload();
-  }
-
-  dismissBanner(): void {
-    this.bannerShown.set(false);
-  }
-
-  private showBanner(): void {
-    if (!this.reloading && !this.isEmbedded()) {
-      this.zone.run(() => this.bannerShown.set(true));
-    }
-  }
-
   private loadUpdateOnNavigation(url: string): void {
     const navigation = this.router.currentNavigation();
-    if (!this.updateAvailable || this.reloading || !navigation || navigation.extras.skipLocationChange || this.isReportView() ||
-      urlPath(url) === urlPath(this.router.url) || !this.canReload()) {
+    // Navigation state (IoT Hub deep links, log viewer) would not survive a full load.
+    if (!this.updateAvailable || this.reloading || !navigation || navigation.extras.skipLocationChange ||
+      navigation.extras.state || this.isReportView() || urlPath(url) === urlPath(this.router.url) || !this.canReload()) {
       return;
     }
     navigation.abort();
+    // Back/forward navigations come with replaceUrl, so the history is not extended.
     this.reloadAt(url, !!navigation.extras.replaceUrl);
   }
 
+  // The tab has missed an upgrade: the old build's chunks are gone from the server.
+  private handleNavigationError(navigationError: NavigationError): void {
+    if (!isChunkLoadError(navigationError.error) || this.isReportView()) {
+      return;
+    }
+    // Taken now: dialogs close on navigation, so their changes would be missed once the check answers.
+    const editing = this.hasUnsavedChanges();
+    this.checkBuild().subscribe((state) => {
+      if (state !== 'updated' || this.reloading) {
+        // Offline or the same build: a network problem, left to the user as before.
+        return;
+      }
+      if (!editing && this.canReload()) {
+        this.reloadAt(navigationError.url);
+      } else {
+        this.showReloadToast();
+      }
+    });
+  }
+
+  private showReloadToast(): void {
+    this.zone.run(() => this.toast.dispatchNotification({
+      message: this.translate.instant('common.new-version-reload-required'),
+      type: 'warn',
+      actionLabel: this.translate.instant('action.reload'),
+      onAction: () => {
+        this.reloading = true;
+        this.window.location.reload();
+      }
+    }));
+  }
+
+  // At most one automatic reload per RELOAD_GUARD_MS, so a reload that does not help never loops.
   private canReload(): boolean {
-    const mark = this.readReloadMark();
-    return !(mark && Date.now() - mark.time < RELOAD_GUARD_MS) && !this.hasUnsavedChanges();
+    let lastReload = 0;
+    try {
+      lastReload = Number(this.window.sessionStorage.getItem(RELOAD_KEY)) || 0;
+    } catch {
+      return false;
+    }
+    return Date.now() - lastReload >= RELOAD_GUARD_MS && !this.hasUnsavedChanges();
   }
 
   private reloadAt(url: string, replace = false): void {
-    if (!this.writeReloadMark({url, time: Date.now()})) {
-      // Without the mark a reload that does not help could repeat.
-      this.showBanner();
+    try {
+      this.window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    } catch {
+      this.showReloadToast();
       return;
     }
     this.reloading = true;
@@ -213,21 +173,8 @@ export class AppUpdateService {
     }
   }
 
-  // Not UtilsService.iframeMode: it relies on window.frameElement, which is null in a cross-origin iframe.
-  private isEmbedded(): boolean {
-    try {
-      return this.window.self !== this.window.top;
-    } catch {
-      return true;
-    }
-  }
-
   private isReportView(): boolean {
     return this.injector.get(DashboardReportService).reportView;
-  }
-
-  private canRetry(url: string): boolean {
-    return !(this.lastRetry?.url === url && Date.now() - this.lastRetry.time < RETRY_INTERVAL_MS);
   }
 
   private checkInBackground(): void {
@@ -258,7 +205,7 @@ export class AppUpdateService {
     return this.check$;
   }
 
-  // fetch() and not HttpClient for its cache mode: 'no-cache' revalidates index.html even where a proxy lets it be cached.
+  // fetch() for its cache mode: 'no-cache' revalidates index.html even where a proxy lets it be cached.
   private async fetchBuildId(): Promise<string | null> {
     const response = await fetch(this.indexUrl, {cache: 'no-cache', credentials: 'same-origin'});
     if (!response.ok) {
@@ -268,8 +215,7 @@ export class AppUpdateService {
     return readBuildId(new DOMParser().parseFromString(await response.text(), 'text/html'));
   }
 
-  // Edit state the confirm-on-exit guard knows about (routed components with confirmForm()/isDirty),
-  // plus any open dialog, since dialog forms are not tracked anywhere else.
+  // Routed components ConfirmOnExitGuard knows about, plus any open dialog: dialog forms are tracked nowhere else.
   private hasUnsavedChanges(): boolean {
     return this.dialog.openDialogs.length > 0 ||
       this.hasDirtyRoutedComponent(this.router.routerState.root, this.outletContexts);
@@ -285,45 +231,5 @@ export class AppUpdateService {
       const component = context?.outlet?.isActivated ? context.outlet.component : null;
       return isComponentDirty(component) || this.hasDirtyRoutedComponent(child, context?.children ?? null);
     });
-  }
-
-  private markHandled(error: unknown): void {
-    if (error && typeof error === 'object') {
-      this.handledErrors.add(error);
-    }
-  }
-
-  private readReloadMark(): {url: string; time: number} | null {
-    try {
-      return JSON.parse(this.window.sessionStorage.getItem(RELOAD_KEY));
-    } catch {
-      return null;
-    }
-  }
-
-  private writeReloadMark(mark: {url: string; time: number} | null): boolean {
-    try {
-      if (mark) {
-        this.window.sessionStorage.setItem(RELOAD_KEY, JSON.stringify(mark));
-      } else {
-        this.window.sessionStorage.removeItem(RELOAD_KEY);
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
-}
-
-@Injectable()
-export class AppUpdateErrorHandler extends ErrorHandler {
-
-  private injector = inject(Injector);
-
-  override handleError(error: unknown): void {
-    super.handleError(error);
-    if (isChunkLoadError(error)) {
-      this.injector.get(AppUpdateService).handleError(error);
-    }
   }
 }

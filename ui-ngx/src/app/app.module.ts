@@ -11,10 +11,6 @@ import { LoginModule } from '@modules/login/login.module';
 import { HomeModule } from '@home/home.module';
 
 import { AppComponent } from './app.component';
-import { AppUpdateBannerComponent } from './app-update-banner.component';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { TranslateModule } from '@ngx-translate/core';
 import { DashboardRoutingModule } from '@modules/dashboard/dashboard-routing.module';
 import { RouterModule, Routes } from '@angular/router';
 import { SignupModule } from '@modules/signup/signup.module';
@@ -55,15 +51,11 @@ export class PageNotFoundRoutingModule { }
 
 @NgModule({
   declarations: [
-    AppComponent,
-    AppUpdateBannerComponent
+    AppComponent
   ],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
-    MatButtonModule,
-    MatIconModule,
-    TranslateModule,
     AppRoutingModule,
     CoreModule,
     SetupModule,

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 
 import { environment as env } from '@env/environment';
 
@@ -26,20 +26,14 @@ import { SystemSetupState } from '@shared/models/system-setup.models';
 import { NavigationEnd, NavigationError, Router } from '@angular/router';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
 import { NotificationMessage } from '@core/notification/notification.models';
-import { AppUpdateService } from '@core/services/app-update.service';
 
 @Component({
     selector: 'tb-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    host: {
-      '[class.tb-app-update-banner-shown]': 'appUpdate.bannerVisible()'
-    },
     standalone: false
 })
 export class AppComponent {
-
-  protected appUpdate = inject(AppUpdateService);
 
   constructor(private store: Store<AppState>,
               private storageService: LocalStorageService,
