@@ -82,12 +82,14 @@
                  [placeholder]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-label]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-invalid]="denyTooLong || null"
+                 [attr.aria-describedby]="showsDenyLength ? denyLengthId : null"
                  (keydown.enter)="$event.preventDefault(); sendDeny(denyInput.value)"
                  (input)="denyLength = denyInput.value.trim().length"
                  (keydown.escape)="$event.stopPropagation(); closeDeny()">
-          @if (maxReasonLength() > 0 && denyLength >= maxReasonLength() * 0.9) {
-            <span class="k-deny-len" [class.full]="denyTooLong">{{ denyLength | number }} / {{ maxReasonLength() | number }}<span class="tb-ai-sr-only"> {{ (denyTooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxReasonLength() | number)} }}</span></span>
+          @if (showsDenyLength) {
+            <span class="k-deny-len" [class.full]="denyTooLong" [id]="denyLengthId">{{ denyLength | number }} / {{ maxReasonLength() | number }}<span class="tb-ai-sr-only"> {{ (denyTooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxReasonLength() | number)} }}</span></span>
           }
+          <span class="tb-ai-sr-only" aria-live="polite">{{ denyTooLong ? ('ai-assistant.message-too-long' | translate: {max: (maxReasonLength() | number)}) : '' }}</span>
         </div>
       }
   } @else if (state === 'denied') {
