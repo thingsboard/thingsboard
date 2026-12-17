@@ -6,8 +6,10 @@ import { decorateReferences } from '@home/components/ai/ai-references';
 import { AiPlanProgress, AiPlanStep, aiPlanStatus } from '@home/components/ai/ai-action.models';
 import { aiFold } from '@home/components/ai/ai-disclosure.component';
 
+export type AiPlanRunMode = 'auto' | 'plan' | 'stepByStep';
+
 export interface AiPlanRun {
-  auto: boolean;
+  mode: AiPlanRunMode;
   skipped: number[];
 }
 
@@ -23,6 +25,7 @@ export class AiPlanComponent {
   progress = input<AiPlanProgress | null>(null);
   gate = input(false);
   autoApprove = input(false);
+  starting = input(false);
   replacedAfter = input<number | null>(null);
 
   private fold = aiFold();
@@ -96,9 +99,12 @@ export class AiPlanComponent {
     });
   }
 
-  start(auto: boolean): void {
+  start(mode: AiPlanRunMode): void {
+    if (this.starting()) {
+      return;
+    }
     const skipped = this.steps().map((step, index) => step.optional && this.cleared().has(index) ? index + 1 : 0).filter(Boolean);
-    this.run.emit({auto, skipped});
+    this.run.emit({mode, skipped});
   }
 
 }

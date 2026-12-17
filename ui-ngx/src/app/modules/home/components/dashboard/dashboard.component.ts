@@ -207,6 +207,8 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
   private optionsChangeNotificationsPaused = false;
 
   private gridsterResize$: ResizeObserver;
+  private gridsterResizeFrame: number = null;
+  private gridsterParentSize: string = null;
 
   constructor(protected store: Store<AppState>,
               public utils: UtilsService,
@@ -286,6 +288,10 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
     if (this.gridsterResize$) {
       this.gridsterResize$.disconnect();
     }
+    if (this.gridsterResizeFrame !== null) {
+      cancelAnimationFrame(this.gridsterResizeFrame);
+      this.gridsterResizeFrame = null;
+    }
     if (this.breakpointObserverSubscription) {
       this.breakpointObserverSubscription.unsubscribe();
     }
@@ -359,9 +365,19 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
 
   ngAfterViewInit(): void {
     this.gridsterResize$ = new ResizeObserver(() => {
-      this.ngZone.run(() => {
-        this.onGridsterParentResize();
-      });
+      if (this.gridsterResizeFrame === null) {
+        this.gridsterResizeFrame = requestAnimationFrame(() => {
+          this.gridsterResizeFrame = null;
+          const parentElement = this.gridster?.el.parentElement;
+          const parentSize = parentElement ? `${parentElement.offsetWidth}x${parentElement.offsetHeight}` : null;
+          if (parentSize !== null && parentSize !== this.gridsterParentSize) {
+            this.gridsterParentSize = parentSize;
+            this.ngZone.run(() => {
+              this.onGridsterParentResize();
+            });
+          }
+        });
+      }
     });
     this.gridsterResize$.observe(this.gridster.el.parentElement);
   }
@@ -585,16 +601,24 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
 
   private onGridsterParentResize() {
     const parentHeight = this.gridster.el.offsetHeight;
+    let gridOptsChanged = false;
     if (this.isMobileSize && this.mobileAutofillHeight && parentHeight) {
-      this.updateGridOpts(parentHeight);
+      gridOptsChanged = this.updateGridOpts(parentHeight);
     }
-    this.notifyGridsterOptionsChanged();
-    if (this.setGridSize) {
-      this.gridster.options.api?.resize();
+    if (gridOptsChanged || this.setGridSize) {
+      this.notifyGridsterOptionsChanged();
+      if (this.setGridSize) {
+        this.gridster.options.api?.resize();
+      }
+    } else if (!this.optionsChangeNotificationsPaused) {
+      this.gridster.onResize();
     }
   }
 
-  private updateGridOpts(parentHeight?: number) {
+  private updateGridOpts(parentHeight?: number): boolean {
+    const gridType = this.gridsterOpts.gridType;
+    const mobileBreakpoint = this.gridsterOpts.mobileBreakpoint;
+    const fixedRowHeight = this.gridsterOpts.fixedRowHeight;
     let updateWidgetRowsAndSort = false;
     const isMobileSize = this.checkIsMobileSize();
     if (this.isMobileSize !== isMobileSize) {
@@ -615,6 +639,8 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
     if (updateWidgetRowsAndSort) {
       this.dashboardWidgets.updateRowsAndSort();
     }
+    return updateWidgetRowsAndSort || this.gridsterOpts.gridType !== gridType ||
+      this.gridsterOpts.mobileBreakpoint !== mobileBreakpoint || this.gridsterOpts.fixedRowHeight !== fixedRowHeight;
   }
 
   private updateColumnOpts() {

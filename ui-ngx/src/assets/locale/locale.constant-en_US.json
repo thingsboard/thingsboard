@@ -834,13 +834,16 @@
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
             "check-dashboard-access": "Checked what {{customer}} can see on {{dashboard}}",
+            "check-public-access": "Checked what anyone with the link can see on {{dashboard}}",
             "notification-status": {
                 "sent": "Sent",
                 "scheduled": "Scheduled",
                 "processing": "Sending"
             },
             "not-visible": "{{count}} not visible to the customer",
+            "not-visible-public": "{{count}} not visible to the public",
             "all-visible": "The customer can see every entity this dashboard shows.",
+            "all-visible-public": "Anyone with the link can see every entity this dashboard shows.",
             "alarm-meta": "{{severity}}, {{status}} · since {{since}}",
             "asked-for": "Asked for",
             "several": "several entities",
@@ -2565,6 +2568,21 @@
                 "run": "Checking what the customer can see",
                 "mid": "checking what the customer can see",
                 "done": "Checked what the customer can see"
+            },
+            "check-public-access": {
+                "run": "Checking what anyone with the link can see",
+                "mid": "checking what anyone with the link can see",
+                "done": "Checked what anyone with the link can see"
+            },
+            "make-group-public": {
+                "run": "Making the group public",
+                "mid": "making the group public",
+                "done": "Made the group public"
+            },
+            "make-group-private": {
+                "run": "Making the group private",
+                "mid": "making the group private",
+                "done": "Made the group private"
             },
             "delete-customer": {
                 "run": "Deleting the customer",
@@ -4918,7 +4936,8 @@
             "run": "Run",
             "run-step-by-step": "Run step by step",
             "run-auto": "Run with auto-approve",
-            "run-tip": "Each change waits for your approval",
+            "run-tip": "Changes run without asking; deletions still wait for your approval",
+            "run-step-by-step-tip": "Each change waits for your approval",
             "run-auto-tip": "Stop still works",
             "run-prompt": "Run the plan.",
             "leave-out": "Leave out step {{number}}: {{text}}"
@@ -6277,6 +6296,8 @@
         "loading": "Loading...",
         "proceed": "Proceed",
         "open-details-page": "Open details page",
+        "new-version-save-changes": "A new version is available. Save or discard your changes, then open the page again.",
+        "new-version-reload": "A new version is available. Reload the page to update.",
         "not-found": "Not found",
         "value": "Value",
         "documentation": "Documentation",

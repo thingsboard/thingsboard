@@ -800,13 +800,16 @@
         "attachment-over-limit": "Més de {{count}} fitxers",
         "detail": {
             "check-dashboard-access": "S'ha comprovat què pot veure el client {{customer}} al tauler {{dashboard}}",
+            "check-public-access": "S'ha comprovat què pot veure qualsevol amb l'enllaç a {{dashboard}}",
             "notification-status": {
                 "sent": "Enviada",
                 "scheduled": "Programada",
                 "processing": "S'està enviant"
             },
             "not-visible": "{{count}} no visibles per al client",
+            "not-visible-public": "{{count}} no visibles per al públic",
             "all-visible": "El client pot veure totes les entitats que mostra aquest tauler.",
+            "all-visible-public": "Qualsevol amb l'enllaç pot veure totes les entitats que mostra aquest tauler.",
             "alarm-meta": "{{severity}}, {{status}} · des de {{since}}",
             "asked-for": "Sol·licitat",
             "several": "diverses entitats",
@@ -2549,6 +2552,21 @@
                 "run": "S'està comprovant què pot veure el client",
                 "mid": "comprovant què pot veure el client",
                 "done": "S'ha comprovat què pot veure el client"
+            },
+            "check-public-access": {
+                "run": "Comprovant què pot veure qualsevol amb l'enllaç",
+                "mid": "comprovar què pot veure qualsevol amb l'enllaç",
+                "done": "S'ha comprovat què pot veure qualsevol amb l'enllaç"
+            },
+            "make-group-public": {
+                "run": "Fent públic el grup",
+                "mid": "fer públic el grup",
+                "done": "S'ha fet públic el grup"
+            },
+            "make-group-private": {
+                "run": "Fent privat el grup",
+                "mid": "fer privat el grup",
+                "done": "S'ha fet privat el grup"
             },
             "delete-customer": {
                 "run": "S'està suprimint el client",
@@ -5239,7 +5257,8 @@
             "run": "Executa",
             "run-step-by-step": "Executa pas a pas",
             "run-auto": "Executa i aprova automàticament",
-            "run-tip": "Cada canvi espera que l'aproveu",
+            "run-tip": "Els canvis s'apliquen sense preguntar; les eliminacions encara esperen que les aproveu",
+            "run-step-by-step-tip": "Cada canvi espera que l'aproveu",
             "run-auto-tip": "Encara podeu aturar l'execució del pla d'acció",
             "run-prompt": "Executa el pla d'acció.",
             "leave-out": "Omet el pas {{number}}: {{text}}"

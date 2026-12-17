@@ -69,7 +69,7 @@ export interface AnswerReportEvent {
   problem: AnswerProblem;
   comment?: string;
 }
-import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
+import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateLinkLines, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
 import { aiHandOverWatchEnd, AiHandOverWait, AiHandOverWatchEnd, aiSaveHandOverWatchEnd } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
@@ -106,6 +106,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   @Input() toolDurations: Record<string, number> = {};
   @Input() autoApprove = false;
+  @Input() planStarting = false;
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';
   @Input() denyReasons: Record<string, string> = {};
@@ -157,7 +158,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() changePlan = new EventEmitter<void>();
   @Output() openFile = new EventEmitter<AiFile>();
   @Output() prompt = new EventEmitter<string>();
-  @Output() stopRun = new EventEmitter<void>();
+  @Output() stopWait = new EventEmitter<void>();
 
   @Output() compose = new EventEmitter<string>();
   @Output() answer = new EventEmitter<{message: string; secrets?: Record<string, string>; skipped?: boolean}>();
@@ -302,6 +303,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     decorateTables(answer);
     decorateSections(answer, this.sectionScope(message));
     decorateReferences(answer, (message as GeneralChatMessage)?.references);
+    decorateLinkLines(answer, this.translate, text => this.clipboard.copyFromContent(text));
     decorateLinks(answer, this.translate.instant('ai-assistant.opens-new-tab'));
     decorateLinkActions(answer, this.linkActions);
     decorateHints(answer);

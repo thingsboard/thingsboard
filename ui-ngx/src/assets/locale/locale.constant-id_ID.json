@@ -817,13 +817,16 @@
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
             "check-dashboard-access": "Telah memeriksa apa yang dapat dilihat {{customer}} di {{dashboard}}",
+            "check-public-access": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan di {{dashboard}}",
             "notification-status": {
                 "sent": "Terkirim",
                 "scheduled": "Dijadwalkan",
                 "processing": "Mengirim"
             },
             "not-visible": "{{count}} tidak terlihat oleh pelanggan",
+            "not-visible-public": "{{count}} tidak terlihat oleh publik",
             "all-visible": "Pelanggan dapat melihat semua entitas yang ditampilkan dasbor ini.",
+            "all-visible-public": "Siapa pun yang punya tautan bisa melihat setiap entitas yang ditampilkan dasbor ini.",
             "alarm-meta": "{{severity}}, {{status}} · sejak {{since}}",
             "asked-for": "Diminta",
             "several": "beberapa entitas",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Memeriksa apa yang dapat dilihat pelanggan",
                 "done": "Telah memeriksa apa yang dapat dilihat pelanggan"
+            },
+            "check-public-access": {
+                "run": "Memeriksa apa yang bisa dilihat siapa pun yang punya tautan",
+                "mid": "memeriksa apa yang bisa dilihat siapa pun yang punya tautan",
+                "done": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan"
+            },
+            "make-group-public": {
+                "run": "Menjadikan grup publik",
+                "mid": "menjadikan grup publik",
+                "done": "Grup dijadikan publik"
+            },
+            "make-group-private": {
+                "run": "Menjadikan grup privat",
+                "mid": "menjadikan grup privat",
+                "done": "Grup dijadikan privat"
             },
             "delete-customer": {
                 "run": "Menghapus pelanggan",
@@ -4982,7 +5000,8 @@
             "run": "Jalankan",
             "run-step-by-step": "Jalankan langkah demi langkah",
             "run-auto": "Jalankan dengan persetujuan otomatis",
-            "run-tip": "Setiap perubahan menunggu untuk Anda setujui",
+            "run-tip": "Perubahan dijalankan tanpa bertanya; penghapusan tetap menunggu untuk Anda setujui",
+            "run-step-by-step-tip": "Setiap perubahan menunggu untuk Anda setujui",
             "run-auto-tip": "Hentikan tetap berfungsi",
             "run-prompt": "Jalankan rencana.",
             "leave-out": "Hilangkan langkah {{number}}: {{text}}"

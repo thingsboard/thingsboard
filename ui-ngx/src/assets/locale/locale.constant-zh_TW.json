@@ -13896,7 +13896,8 @@
             "run": "執行",
             "run-step-by-step": "逐步執行",
             "run-auto": "以自動核准執行",
-            "run-tip": "每項變更都會等待您核准",
+            "run-tip": "變更會直接執行，不再詢問；刪除操作仍會等待您核准",
+            "run-step-by-step-tip": "每項變更都會等待您核准",
             "run-auto-tip": "仍可使用「停止」",
             "run-prompt": "執行計畫。",
             "leave-out": "略過第 {{number}} 步：{{text}}"
@@ -13972,13 +13973,16 @@
         "attachment-over-limit": "超過 {{count}} 個檔案",
         "detail": {
             "check-dashboard-access": "已檢查客戶 {{customer}} 在儀表板 {{dashboard}} 上可檢視的內容",
+            "check-public-access": "已檢查任何持有連結的人在{{dashboard}}上可以看到什麼",
             "notification-status": {
                 "sent": "已傳送",
                 "scheduled": "已排程",
                 "processing": "傳送中"
             },
             "not-visible": "{{count}} 個項目對客戶不可見",
+            "not-visible-public": "{{count}}個對公眾不可見",
             "all-visible": "客戶可檢視此儀表板顯示的所有實體。",
+            "all-visible-public": "任何持有連結的人都可以看到此儀表板顯示的每個實體。",
             "alarm-meta": "{{severity}}，{{status}} · 自 {{since}} 起",
             "asked-for": "請求內容",
             "several": "多個實體",
@@ -15721,6 +15725,21 @@
                 "run": "正在檢查客戶可檢視的內容",
                 "mid": "在檢查客戶可檢視的內容",
                 "done": "已檢查客戶可檢視的內容"
+            },
+            "check-public-access": {
+                "run": "正在檢查任何持有連結的人可以看到什麼",
+                "mid": "正在檢查任何持有連結的人可以看到什麼",
+                "done": "已檢查任何持有連結的人可以看到什麼"
+            },
+            "make-group-public": {
+                "run": "正在公開群組",
+                "mid": "正在公開群組",
+                "done": "已公開群組"
+            },
+            "make-group-private": {
+                "run": "正在將群組設為私人",
+                "mid": "正在將群組設為私人",
+                "done": "已將群組設為私人"
             },
             "delete-customer": {
                 "run": "正在刪除客戶",

@@ -817,13 +817,16 @@
         "attachment-over-limit": "Yli {{count}} tiedostoa",
         "detail": {
             "check-dashboard-access": "Tarkistettu, mitä asiakas ”{{customer}}” näkee kojelaudalla ”{{dashboard}}”",
+            "check-public-access": "Tarkistettiin, mitä kuka tahansa linkin saanut näkee kohteessa {{dashboard}}",
             "notification-status": {
                 "sent": "Lähetetty",
                 "scheduled": "Ajastettu",
                 "processing": "Lähetetään"
             },
             "not-visible": "{{count}} ei näy asiakkaalle",
+            "not-visible-public": "{{count}} ei näy julkisesti",
             "all-visible": "Asiakas näkee kaikki tämän kojelaudan näyttämät entiteetit.",
+            "all-visible-public": "Kuka tahansa linkin saanut näkee kaikki tämän koontinäytön näyttämät entiteetit.",
             "alarm-meta": "{{severity}}, {{status}} · {{since}} alkaen",
             "asked-for": "Pyydetty",
             "several": "useita entiteettejä",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Tarkistetaan, mitä asiakas näkee",
                 "done": "Tarkistettu, mitä asiakas näkee"
+            },
+            "check-public-access": {
+                "run": "Tarkistetaan, mitä kuka tahansa linkin saanut näkee",
+                "mid": "tarkistetaan, mitä kuka tahansa linkin saanut näkee",
+                "done": "Tarkistettiin, mitä kuka tahansa linkin saanut näkee"
+            },
+            "make-group-public": {
+                "run": "Ryhmää tehdään julkiseksi",
+                "mid": "ryhmän julkistaminen",
+                "done": "Ryhmä tehtiin julkiseksi"
+            },
+            "make-group-private": {
+                "run": "Ryhmää tehdään yksityiseksi",
+                "mid": "ryhmän yksityistäminen",
+                "done": "Ryhmä tehtiin yksityiseksi"
             },
             "delete-customer": {
                 "run": "Poistetaan asiakasta",
@@ -4982,7 +5000,8 @@
             "run": "Suorita",
             "run-step-by-step": "Suorita vaihe kerrallaan",
             "run-auto": "Suorita automaattisella hyväksynnällä",
-            "run-tip": "Jokainen muutos odottaa hyväksyntääsi",
+            "run-tip": "Muutokset tehdään kysymättä; poistot odottavat edelleen hyväksyntääsi",
+            "run-step-by-step-tip": "Jokainen muutos odottaa hyväksyntääsi",
             "run-auto-tip": "Pysäytä-painike toimii edelleen",
             "run-prompt": "Suorita suunnitelma.",
             "leave-out": "Jätä pois vaihe {{number}}: {{text}}"

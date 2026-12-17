@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.config;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -259,7 +260,13 @@ public class ThingsboardSecurityConfiguration {
 
     @Bean
     protected FilterRegistrationBean<ShallowEtagHeaderFilter> buildEtagFilter() {
-        ShallowEtagHeaderFilter etagFilter = new ShallowEtagHeaderFilter();
+        ShallowEtagHeaderFilter etagFilter = new ShallowEtagHeaderFilter() {
+            // hashed bundles are cached as immutable: do not buffer and digest them on every request
+            @Override
+            protected boolean shouldNotFilter(HttpServletRequest request) {
+                return WebConfig.isHashedUiFile(request);
+            }
+        };
         etagFilter.setWriteWeakETag(true);
         FilterRegistrationBean<ShallowEtagHeaderFilter> filterRegistrationBean
                 = new FilterRegistrationBean<>(etagFilter);
@@ -344,10 +351,14 @@ public class ThingsboardSecurityConfiguration {
     SecurityFilterChain resources(HttpSecurity http) throws Exception {
         http
                 .securityMatchers(matchers -> matchers
-                        .requestMatchers("/*.js", "/*.css", "/*.ico", "/assets/**", "/static/**"))
+                        .requestMatchers("/*.js", "/*.css", "/*.ico", "/assets/**", "/static/**")
+                        // hashed fonts and images too: their identity response needs the Vary as well
+                        .requestMatchers(WebConfig::isHashedUiFile))
                 .headers(headers -> {
                     headers.defaultsDisabled();
-                    headers.addHeaderWriter(new StaticHeadersWriter(HttpHeaders.CACHE_CONTROL, "max-age=0, public"));
+                    // the hashed bundles' handler sets its own Cache-Control; these writers skip a header already set
+                    headers.addHeaderWriter(new StaticHeadersWriter(HttpHeaders.CACHE_CONTROL, "no-cache"));
+                    headers.addHeaderWriter(new StaticHeadersWriter(HttpHeaders.VARY, HttpHeaders.ACCEPT_ENCODING));
                     httpSecurityHeadersCustomizer.customize(headers);
                 })
                 .authorizeHttpRequests((authorize) -> authorize.anyRequest().permitAll())

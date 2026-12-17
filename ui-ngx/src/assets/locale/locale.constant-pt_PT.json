@@ -817,13 +817,16 @@
         "attachment-over-limit": "Mais de {{count}} ficheiros",
         "detail": {
             "check-dashboard-access": "Verificado o que {{customer}} pode ver em {{dashboard}}",
+            "check-public-access": "Verificado o que qualquer pessoa com a ligação pode ver em {{dashboard}}",
             "notification-status": {
                 "sent": "Enviada",
                 "scheduled": "Agendada",
                 "processing": "A enviar"
             },
             "not-visible": "{{count}} não visíveis para o cliente",
+            "not-visible-public": "{{count}} não visíveis ao público",
             "all-visible": "O cliente pode ver todas as entidades que este painel de controlo mostra.",
+            "all-visible-public": "Qualquer pessoa com a ligação pode ver todas as entidades que este painel mostra.",
             "alarm-meta": "{{severity}}, {{status}} · desde {{since}}",
             "asked-for": "Pedido",
             "several": "várias entidades",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "A verificar o que o cliente pode ver",
                 "done": "Acesso do cliente verificado"
+            },
+            "check-public-access": {
+                "run": "A verificar o que qualquer pessoa com a ligação pode ver",
+                "mid": "a verificar o que qualquer pessoa com a ligação pode ver",
+                "done": "Verificado o que qualquer pessoa com a ligação pode ver"
+            },
+            "make-group-public": {
+                "run": "A tornar o grupo público",
+                "mid": "a tornar o grupo público",
+                "done": "Grupo tornado público"
+            },
+            "make-group-private": {
+                "run": "A tornar o grupo privado",
+                "mid": "a tornar o grupo privado",
+                "done": "Grupo tornado privado"
             },
             "delete-customer": {
                 "run": "A eliminar o cliente",
@@ -4982,7 +5000,8 @@
             "run": "Executar",
             "run-step-by-step": "Executar passo a passo",
             "run-auto": "Executar com aprovação automática",
-            "run-tip": "Cada alteração aguarda a sua aprovação",
+            "run-tip": "As alterações são feitas sem perguntar; as eliminações continuam a aguardar a sua aprovação",
+            "run-step-by-step-tip": "Cada alteração aguarda a sua aprovação",
             "run-auto-tip": "Parar continua a funcionar",
             "run-prompt": "Execute o plano de ação.",
             "leave-out": "Omitir o passo {{number}}: {{text}}"

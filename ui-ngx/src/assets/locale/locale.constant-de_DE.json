@@ -800,13 +800,16 @@
     "attachment-over-limit": "Mehr als {{count}} Dateien",
     "detail": {
       "check-dashboard-access": "Geprüft, was der Kunde {{customer}} auf {{dashboard}} sehen kann",
+      "check-public-access": "Geprüft, was jeder mit dem Link auf {{dashboard}} sehen kann",
       "notification-status": {
         "sent": "Gesendet",
         "scheduled": "Geplant",
         "processing": "Wird gesendet"
       },
       "not-visible": "{{count}} für den Kunden nicht sichtbar",
+      "not-visible-public": "{{count}} öffentlich nicht sichtbar",
       "all-visible": "Der Kunde kann jede Entität sehen, die dieses Dashboard anzeigt.",
+      "all-visible-public": "Jeder mit dem Link kann jede Entität sehen, die dieses Dashboard anzeigt.",
       "alarm-meta": "{{severity}}, {{status}} · seit {{since}}",
       "asked-for": "Angefragt",
       "several": "mehrere Entitäten",
@@ -2549,6 +2552,21 @@
         "run": "Es wird geprüft, was der Kunde sehen kann",
         "mid": "prüfen, was der Kunde sehen kann",
         "done": "Geprüft, was der Kunde sehen kann"
+      },
+      "check-public-access": {
+          "run": "Es wird geprüft, was jeder mit dem Link sehen kann",
+          "mid": "prüfen, was jeder mit dem Link sehen kann",
+          "done": "Geprüft, was jeder mit dem Link sehen kann"
+      },
+      "make-group-public": {
+          "run": "Gruppe wird öffentlich gemacht",
+          "mid": "Gruppe öffentlich machen",
+          "done": "Gruppe öffentlich gemacht"
+      },
+      "make-group-private": {
+          "run": "Gruppe wird privat gemacht",
+          "mid": "Gruppe privat machen",
+          "done": "Gruppe privat gemacht"
       },
       "delete-customer": {
         "run": "Kunde wird gelöscht",
@@ -5239,7 +5257,8 @@
       "run": "Ausführen",
       "run-step-by-step": "Schrittweise ausführen",
       "run-auto": "Mit automatischer Genehmigung ausführen",
-      "run-tip": "Jede Änderung wartet auf Ihre Genehmigung",
+      "run-tip": "Änderungen laufen ohne Rückfrage; Löschungen warten weiterhin auf Ihre Genehmigung",
+      "run-step-by-step-tip": "Jede Änderung wartet auf Ihre Genehmigung",
       "run-auto-tip": "Stoppen ist weiterhin möglich",
       "run-prompt": "Den Plan ausführen.",
       "leave-out": "Schritt {{number}} auslassen: {{text}}"

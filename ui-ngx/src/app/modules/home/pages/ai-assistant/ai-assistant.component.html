@@ -72,7 +72,7 @@
                 </div>
               } @else {
                 <div class="ai-row" role="link" tabindex="0" [class.active]="isActive(chat)"
-                     [class.attn]="needsAttention(chat)"
+                     [class.attn]="needsAttention(chat)" [class.has-status]="!!levelOf(chat)"
                      [attr.aria-current]="isActive(chat) ? 'page' : null"
                      (click)="selectRow(chat)" (keydown.enter)="selectRow(chat)">
                   <span class="ai-row-title"
@@ -81,7 +81,7 @@
                       <mat-icon class="ai-row-ic" fontSet="material-icons-round" aria-hidden="true">layers</mat-icon>
                     }@for (part of marked(chat.title); track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}@if (snippetOf(chat); as snippet) {<small class="ai-row-s">@for (part of snippet; track $index) {@if (part.hit) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</small>}</span>
                   @if (levelOf(chat); as level) {
-                    <span [class]="'tb-ai-status-mark ' + level" [matTooltip]="tipOf(chat)" matTooltipPosition="above"></span>
+                    <span [class]="'tb-ai-status-mark ' + level" [matTooltip]="tipOf(chat)" matTooltipPosition="above"><span class="tb-ai-sr-only">{{ tipOf(chat) }}</span></span>
                   }
                   <button type="button" class="ai-row-menu" [matMenuTriggerFor]="chat.solution ? solutionMenu : chatMenu"
                           [matMenuTriggerData]="{chat: chat.chat, solution: chat.solution, row: chat}" (click)="$event.stopPropagation()"

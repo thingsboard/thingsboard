@@ -165,7 +165,7 @@ export interface ErrorEvent extends BaseChatEvent {
   data: {
     message: string;
     code?: 'CREDITS_USED_UP' | 'RATE_LIMITED';
-    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED';
+    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED' | 'CARD_ANSWERED';
     wrote?: boolean;
   };
 }
@@ -478,6 +478,7 @@ export interface AiChatClientContext {
   os?: string;
   handOver?: {title: string; ticked: string[]; steps: number};
   skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 export function aiClientOs(): string | undefined {
@@ -544,6 +545,7 @@ export interface AiPromptMessage {
   quote?: AiLinesQuote;
   secrets?: Record<string, string>;
   skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 const QUOTE_PATTERN = /^About lines? (\d+)(?:–(\d+))? of (.+?):\n```([\w+-]*)\n([\s\S]*?)\n```\n*/;

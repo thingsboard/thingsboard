@@ -304,9 +304,15 @@
       color: rgba(255, 255, 255, 0.62);
     }
 
-    > code.tb-value {
+    > .tb-value {
       flex: 1;
       min-width: 0;
+      font: 13px/20px var(--tb-mono);
+      letter-spacing: 0;
+      color: var(--tb-code-fg);
+    }
+
+    > code.tb-value {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -314,9 +320,24 @@
       border: 0;
       border-radius: 0;
       background: none;
-      font: 13px/20px var(--tb-mono);
-      letter-spacing: 0;
-      color: var(--tb-code-fg);
+    }
+
+    > a.tb-value {
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+      border-radius: 2px;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.38);
+      text-underline-offset: 3px;
+
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--tb-primary-300);
+        outline-offset: 2px;
+      }
     }
   }
 

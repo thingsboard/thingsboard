@@ -817,13 +817,16 @@
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
             "check-dashboard-access": "Ellenőrizve, mit lát a(z) {{customer}} ügyfél a(z) {{dashboard}} irányítópulton",
+            "check-public-access": "Ellenőrizve: mit lát bárki a hivatkozással a(z) {{dashboard}} irányítópulton",
             "notification-status": {
                 "sent": "Elküldve",
                 "scheduled": "Ütemezve",
                 "processing": "Küldés folyamatban"
             },
             "not-visible": "{{count}} elem nem látható az ügyfél számára",
+            "not-visible-public": "{{count}} nem látható nyilvánosan",
             "all-visible": "Az ügyfél az irányítópulton megjelenített összes entitást látja.",
+            "all-visible-public": "Bárki, akinek megvan a hivatkozás, láthatja az irányítópult összes entitását.",
             "alarm-meta": "{{severity}}, {{status}} · kezdete: {{since}}",
             "asked-for": "Kért adatok",
             "several": "több entitás",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Annak ellenőrzése, mit láthat az ügyfél",
                 "done": "Ellenőrizve, mit láthat az ügyfél"
+            },
+            "check-public-access": {
+                "run": "Ellenőrzés: mit lát bárki, akinek megvan a hivatkozás",
+                "mid": "ellenőrzés: mit lát bárki, akinek megvan a hivatkozás",
+                "done": "Ellenőrizve: mit lát bárki, akinek megvan a hivatkozás"
+            },
+            "make-group-public": {
+                "run": "Csoport nyilvánossá tétele",
+                "mid": "csoport nyilvánossá tétele",
+                "done": "Csoport nyilvános lett"
+            },
+            "make-group-private": {
+                "run": "Csoport priváttá tétele",
+                "mid": "csoport priváttá tétele",
+                "done": "Csoport privát lett"
             },
             "delete-customer": {
                 "run": "Ügyfél törlése",
@@ -4982,7 +5000,8 @@
             "run": "Futtatás",
             "run-step-by-step": "Futtatás lépésenként",
             "run-auto": "Futtatás automatikus jóváhagyással",
-            "run-tip": "Minden módosítás az Ön jóváhagyására vár",
+            "run-tip": "A módosítások kérdés nélkül futnak; a törlések továbbra is az Ön jóváhagyására várnak",
+            "run-step-by-step-tip": "Minden módosítás az Ön jóváhagyására vár",
             "run-auto-tip": "A Leállítás továbbra is működik",
             "run-prompt": "Futtasd a tervet.",
             "leave-out": "{{number}}. lépés kihagyása: {{text}}"

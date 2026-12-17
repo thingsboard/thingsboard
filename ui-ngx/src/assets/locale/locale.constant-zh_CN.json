@@ -800,13 +800,16 @@
     "attachment-over-limit": "文件数量超过 {{count}} 个",
     "detail": {
       "check-dashboard-access": "已检查客户“{{customer}}”在仪表板“{{dashboard}}”上可以看到的内容",
+      "check-public-access": "已检查任何持有链接的人在{{dashboard}}上可以看到什么",
       "notification-status": {
         "sent": "已发送",
         "scheduled": "已计划",
         "processing": "发送中"
       },
       "not-visible": "{{count}} 个对客户不可见",
+      "not-visible-public": "{{count}}个对公众不可见",
       "all-visible": "客户可以看到此仪表板显示的所有实体。",
+      "all-visible-public": "任何持有链接的人都可以看到此仪表板显示的每个实体。",
       "alarm-meta": "{{severity}}，{{status}} · 自 {{since}} 起",
       "asked-for": "请求内容",
       "several": "多个实体",
@@ -2549,6 +2552,21 @@
         "run": "正在检查客户可以查看的内容",
         "mid": "在检查客户可以查看的内容",
         "done": "已检查客户可以查看的内容"
+      },
+      "check-public-access": {
+          "run": "正在检查任何持有链接的人可以看到什么",
+          "mid": "正在检查任何持有链接的人可以看到什么",
+          "done": "已检查任何持有链接的人可以看到什么"
+      },
+      "make-group-public": {
+          "run": "正在公开分组",
+          "mid": "正在公开分组",
+          "done": "已公开分组"
+      },
+      "make-group-private": {
+          "run": "正在将分组设为私有",
+          "mid": "正在将分组设为私有",
+          "done": "已将分组设为私有"
       },
       "delete-customer": {
         "run": "正在删除客户",
@@ -5239,7 +5257,8 @@
       "run": "运行",
       "run-step-by-step": "逐步运行",
       "run-auto": "以自动批准方式运行",
-      "run-tip": "每项更改都需等待您的批准",
+      "run-tip": "更改将直接执行，无需询问；删除操作仍需等待您的批准",
+      "run-step-by-step-tip": "每项更改都需等待您的批准",
       "run-auto-tip": "仍可停止",
       "run-prompt": "运行计划。",
       "leave-out": "跳过第 {{number}} 步：{{text}}"

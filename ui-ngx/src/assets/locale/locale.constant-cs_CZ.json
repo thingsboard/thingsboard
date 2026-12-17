@@ -800,13 +800,16 @@
         "attachment-over-limit": "Počet souborů přesahuje {{count}}",
         "detail": {
             "check-dashboard-access": "Zkontrolováno, co zákazník {{customer}} vidí na dashboardu {{dashboard}}",
+            "check-public-access": "Zkontrolováno, co uvidí kdokoli s odkazem na {{dashboard}}",
             "notification-status": {
                 "sent": "Odesláno",
                 "scheduled": "Naplánováno",
                 "processing": "Odesílá se"
             },
             "not-visible": "Neviditelné pro zákazníka: {{count}}",
+            "not-visible-public": "{{count}} neviditelných pro veřejnost",
             "all-visible": "Zákazník vidí všechny entity, které tento dashboard zobrazuje.",
+            "all-visible-public": "Kdokoli s odkazem uvidí každou entitu, kterou tento dashboard zobrazuje.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
             "asked-for": "Požadováno",
             "several": "několik entit",
@@ -2549,6 +2552,21 @@
                 "run": "Ověřování, co zákazník vidí",
                 "mid": "ověřování, co zákazník vidí",
                 "done": "Ověřeno, co zákazník vidí"
+            },
+            "check-public-access": {
+                "run": "Kontrola, co uvidí kdokoli s odkazem",
+                "mid": "kontrola, co uvidí kdokoli s odkazem",
+                "done": "Zkontrolováno, co uvidí kdokoli s odkazem"
+            },
+            "make-group-public": {
+                "run": "Zveřejňování skupiny",
+                "mid": "zveřejnění skupiny",
+                "done": "Skupina zveřejněna"
+            },
+            "make-group-private": {
+                "run": "Skrývání skupiny",
+                "mid": "skrytí skupiny",
+                "done": "Skupina je soukromá"
             },
             "delete-customer": {
                 "run": "Mazání zákazníka",
@@ -5239,7 +5257,8 @@
             "run": "Spustit",
             "run-step-by-step": "Spustit krok za krokem",
             "run-auto": "Spustit s automatickým schvalováním",
-            "run-tip": "Každá změna čeká na vaše schválení",
+            "run-tip": "Změny proběhnou bez dotazu; mazání stále čeká na vaše schválení",
+            "run-step-by-step-tip": "Každá změna čeká na vaše schválení",
             "run-auto-tip": "Běh lze stále zastavit",
             "run-prompt": "Spusťte plán.",
             "leave-out": "Vynechat krok {{number}}: {{text}}"

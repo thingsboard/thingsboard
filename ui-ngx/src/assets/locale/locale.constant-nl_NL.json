@@ -800,13 +800,16 @@
     "attachment-over-limit": "Meer dan {{count}} bestanden",
     "detail": {
       "check-dashboard-access": "Gecontroleerd wat klant {{customer}} kan zien op {{dashboard}}",
+      "check-public-access": "Gecontroleerd wat iedereen met de link kan zien op {{dashboard}}",
       "notification-status": {
         "sent": "Verzonden",
         "scheduled": "Gepland",
         "processing": "Wordt verzonden"
       },
       "not-visible": "{{count}} niet zichtbaar voor de klant",
+      "not-visible-public": "{{count}} niet zichtbaar voor het publiek",
       "all-visible": "De klant kan elke entiteit zien die dit dashboard toont.",
+      "all-visible-public": "Iedereen met de link kan elke entiteit zien die dit dashboard toont.",
       "alarm-meta": "{{severity}}, {{status}} · sinds {{since}}",
       "asked-for": "Gevraagd naar",
       "several": "meerdere entiteiten",
@@ -2549,6 +2552,21 @@
         "run": "Nagaan wat de klant kan zien",
         "mid": "nagaan wat de klant kan zien",
         "done": "Nagegaan wat de klant kan zien"
+      },
+      "check-public-access": {
+          "run": "Controleren wat iedereen met de link kan zien",
+          "mid": "controleren wat iedereen met de link kan zien",
+          "done": "Gecontroleerd wat iedereen met de link kan zien"
+      },
+      "make-group-public": {
+          "run": "Groep openbaar maken",
+          "mid": "groep openbaar maken",
+          "done": "Groep openbaar gemaakt"
+      },
+      "make-group-private": {
+          "run": "Groep privé maken",
+          "mid": "groep privé maken",
+          "done": "Groep privé gemaakt"
       },
       "delete-customer": {
         "run": "Klant verwijderen",
@@ -5239,7 +5257,8 @@
       "run": "Uitvoeren",
       "run-step-by-step": "Stap voor stap uitvoeren",
       "run-auto": "Uitvoeren met automatisch goedkeuren",
-      "run-tip": "Elke wijziging wacht op je goedkeuring",
+      "run-tip": "Wijzigingen worden uitgevoerd zonder te vragen; verwijderingen wachten nog steeds op je goedkeuring",
+      "run-step-by-step-tip": "Elke wijziging wacht op je goedkeuring",
       "run-auto-tip": "Stoppen werkt nog steeds",
       "run-prompt": "Voer het plan uit.",
       "leave-out": "Stap {{number}} weglaten: {{text}}"
