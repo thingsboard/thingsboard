@@ -6295,6 +6295,8 @@
         "loading": "Loading...",
         "proceed": "Proceed",
         "open-details-page": "Open details page",
+        "new-version-save-changes": "A new version is available. Save or discard your changes, then open the page again.",
+        "new-version-reload": "A new version is available. Reload the page to update.",
         "not-found": "Not found",
         "value": "Value",
         "documentation": "Documentation",
