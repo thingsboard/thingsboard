@@ -318,6 +318,23 @@
       letter-spacing: 0;
       color: var(--tb-code-fg);
     }
+
+    > a.tb-value {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      overflow-wrap: anywhere;
+      font: 13px/20px var(--tb-mono);
+      letter-spacing: 0;
+      color: var(--tb-code-fg);
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.38);
+      text-underline-offset: 3px;
+
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
   }
 
   .tb-cmdrow {

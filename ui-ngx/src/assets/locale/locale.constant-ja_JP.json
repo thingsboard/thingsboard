@@ -800,13 +800,16 @@
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
       "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
+      "check-public-access": "リンクを知っている誰もがダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "notification-status": {
         "sent": "送信済み",
         "scheduled": "スケジュール済み",
         "processing": "送信中"
       },
       "not-visible": "{{count}}件は顧客に表示されません",
+      "not-visible-public": "{{count}}件は一般公開されていません",
       "all-visible": "顧客はこのダッシュボードに表示されるすべてのエンティティを閲覧できます。",
+      "all-visible-public": "リンクを知っている誰もが、このダッシュボードに表示されるすべてのエンティティを閲覧できます。",
       "alarm-meta": "{{severity}}、{{status}} · {{since}}以降",
       "asked-for": "要求内容",
       "several": "複数のエンティティ",
@@ -2549,6 +2552,21 @@
         "run": "顧客が閲覧できる内容を確認中",
         "mid": "顧客が閲覧できる内容を確認中",
         "done": "顧客が閲覧できる内容を確認しました"
+      },
+      "check-public-access": {
+          "run": "リンクを知っている誰もが閲覧できる内容を確認中",
+          "mid": "リンクを知っている誰もが閲覧できる内容を確認中",
+          "done": "リンクを知っている誰もが閲覧できる内容を確認しました"
+      },
+      "make-group-public": {
+          "run": "グループを公開中",
+          "mid": "グループを公開中",
+          "done": "グループを公開しました"
+      },
+      "make-group-private": {
+          "run": "グループを非公開にしています",
+          "mid": "グループを非公開にしています",
+          "done": "グループを非公開にしました"
       },
       "delete-customer": {
         "run": "顧客を削除中",

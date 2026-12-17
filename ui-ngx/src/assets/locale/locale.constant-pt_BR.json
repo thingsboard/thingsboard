@@ -800,13 +800,16 @@
     "attachment-over-limit": "Mais de {{count}} arquivos",
     "detail": {
       "check-dashboard-access": "Verificou o que {{customer}} pode ver em {{dashboard}}",
+      "check-public-access": "Verificado o que qualquer pessoa com o link pode ver em {{dashboard}}",
       "notification-status": {
         "sent": "Enviado",
         "scheduled": "Agendado",
         "processing": "Enviando"
       },
       "not-visible": "{{count}} não visíveis para o cliente",
+      "not-visible-public": "{{count}} não visíveis ao público",
       "all-visible": "O cliente pode ver todas as entidades exibidas neste dashboard.",
+      "all-visible-public": "Qualquer pessoa com o link pode ver todas as entidades que este painel mostra.",
       "alarm-meta": "{{severity}}, {{status}} · desde {{since}}",
       "asked-for": "Solicitado",
       "several": "várias entidades",
@@ -2549,6 +2552,21 @@
         "run": "Verificando o que o cliente pode ver",
         "mid": "verificando o que o cliente pode ver",
         "done": "Verificado o que o cliente pode ver"
+      },
+      "check-public-access": {
+          "run": "Verificando o que qualquer pessoa com o link pode ver",
+          "mid": "verificando o que qualquer pessoa com o link pode ver",
+          "done": "Verificado o que qualquer pessoa com o link pode ver"
+      },
+      "make-group-public": {
+          "run": "Tornando o grupo público",
+          "mid": "tornando o grupo público",
+          "done": "Grupo tornado público"
+      },
+      "make-group-private": {
+          "run": "Tornando o grupo privado",
+          "mid": "tornando o grupo privado",
+          "done": "Grupo tornado privado"
       },
       "delete-customer": {
         "run": "Excluindo o cliente",

@@ -821,6 +821,10 @@ export function aiActionWords(tool: string, args: unknown): AiActionWords {
       return {key: ACTION_PREFIX + (DELETED_TARGETS[values.targetType] ?? 'delete-other'), kind: 'think'};
     case 'check_connection':
       return {key: ACTION_PREFIX + (Number(values.waitSeconds) > 0 ? 'wait-for-data' : 'check-connection'), kind: 'think'};
+    case 'check_dashboard_access':
+      return {key: ACTION_PREFIX + (values.publicAccess === true ? 'check-public-access' : 'check-dashboard-access'), kind: 'think'};
+    case 'set_group_public':
+      return {key: ACTION_PREFIX + (values.public === false ? 'make-group-private' : 'make-group-public'), kind: 'think'};
     case 'fetch_web_page': {
       const site = siteOf(values.url);
       return site ? {key: ACTION_PREFIX + 'read-site', params: {site}, kind: 'think'} : {key: ACTION_PREFIX + 'read-page', kind: 'think'};

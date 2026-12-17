@@ -800,13 +800,16 @@
     "attachment-over-limit": "Mer enn {{count}} filer",
     "detail": {
       "check-dashboard-access": "Sjekket hva {{customer}} kan se på {{dashboard}}",
+      "check-public-access": "Sjekket hva alle med lenken kan se på {{dashboard}}",
       "notification-status": {
         "sent": "Sendt",
         "scheduled": "Planlagt",
         "processing": "Sender"
       },
       "not-visible": "{{count}} er skjult for kunden",
+      "not-visible-public": "{{count}} ikke synlige for offentligheten",
       "all-visible": "Kunden kan se alle entiteter som dette dashbordet viser.",
+      "all-visible-public": "Alle med lenken kan se alle enheter dette dashbordet viser.",
       "alarm-meta": "{{severity}}, {{status}} · siden {{since}}",
       "asked-for": "Spurte etter",
       "several": "flere entiteter",
@@ -2549,6 +2552,21 @@
         "run": "Sjekker hva kunden kan se",
         "mid": "sjekker hva kunden kan se",
         "done": "Sjekket hva kunden kan se"
+      },
+      "check-public-access": {
+          "run": "Sjekker hva alle med lenken kan se",
+          "mid": "sjekke hva alle med lenken kan se",
+          "done": "Sjekket hva alle med lenken kan se"
+      },
+      "make-group-public": {
+          "run": "Gjør gruppen offentlig",
+          "mid": "gjøre gruppen offentlig",
+          "done": "Gjorde gruppen offentlig"
+      },
+      "make-group-private": {
+          "run": "Gjør gruppen privat",
+          "mid": "gjøre gruppen privat",
+          "done": "Gjorde gruppen privat"
       },
       "delete-customer": {
         "run": "Sletter kunden",

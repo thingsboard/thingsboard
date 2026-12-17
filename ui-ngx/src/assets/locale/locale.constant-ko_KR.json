@@ -800,13 +800,16 @@
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
             "check-dashboard-access": "{{customer}} 고객이 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
+            "check-public-access": "링크가 있는 누구나 {{dashboard}}에서 볼 수 있는 내용 확인됨",
             "notification-status": {
                 "sent": "전송됨",
                 "scheduled": "예약됨",
                 "processing": "전송 중"
             },
             "not-visible": "고객에게 표시되지 않는 항목 {{count}}개",
+            "not-visible-public": "{{count}}개는 공개되지 않음",
             "all-visible": "고객은 이 대시보드에 표시되는 모든 엔티티를 볼 수 있습니다.",
+            "all-visible-public": "링크가 있는 누구나 이 대시보드에 표시되는 모든 엔터티를 볼 수 있습니다.",
             "alarm-meta": "{{severity}}, {{status}} · {{since}}부터",
             "asked-for": "요청 내용",
             "several": "여러 엔티티",
@@ -2549,6 +2552,21 @@
                 "run": "고객이 볼 수 있는 항목 점검 중",
                 "mid": "고객이 볼 수 있는 항목 점검 중",
                 "done": "고객이 볼 수 있는 항목 점검 완료"
+            },
+            "check-public-access": {
+                "run": "링크가 있는 누구나 볼 수 있는 내용 확인 중",
+                "mid": "링크가 있는 누구나 볼 수 있는 내용 확인 중",
+                "done": "링크가 있는 누구나 볼 수 있는 내용 확인됨"
+            },
+            "make-group-public": {
+                "run": "그룹을 공개로 전환 중",
+                "mid": "그룹을 공개로 전환 중",
+                "done": "그룹을 공개로 전환함"
+            },
+            "make-group-private": {
+                "run": "그룹을 비공개로 전환 중",
+                "mid": "그룹을 비공개로 전환 중",
+                "done": "그룹을 비공개로 전환함"
             },
             "delete-customer": {
                 "run": "고객 삭제 중",

@@ -817,13 +817,16 @@
         "attachment-over-limit": "Fler än {{count}} filer",
         "detail": {
             "check-dashboard-access": "Kontrollerade vad kunden {{customer}} kan se på instrumentpanelen {{dashboard}}",
+            "check-public-access": "Kontrollerade vad alla med länken kan se på {{dashboard}}",
             "notification-status": {
                 "sent": "Skickad",
                 "scheduled": "Schemalagd",
                 "processing": "Skickas"
             },
             "not-visible": "{{count}} inte synliga för kunden",
+            "not-visible-public": "{{count}} inte synliga för allmänheten",
             "all-visible": "Kunden kan se alla entiteter som den här instrumentpanelen visar.",
+            "all-visible-public": "Alla med länken kan se varje entitet som den här instrumentpanelen visar.",
             "alarm-meta": "{{severity}}, {{status}} · sedan {{since}}",
             "asked-for": "Efterfrågat",
             "several": "flera entiteter",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Kontrollerar vad kunden kan se",
                 "done": "Kontrollerade vad kunden kan se"
+            },
+            "check-public-access": {
+                "run": "Kontrollerar vad alla med länken kan se",
+                "mid": "kontrollera vad alla med länken kan se",
+                "done": "Kontrollerade vad alla med länken kan se"
+            },
+            "make-group-public": {
+                "run": "Gör gruppen offentlig",
+                "mid": "göra gruppen offentlig",
+                "done": "Gjorde gruppen offentlig"
+            },
+            "make-group-private": {
+                "run": "Gör gruppen privat",
+                "mid": "göra gruppen privat",
+                "done": "Gjorde gruppen privat"
             },
             "delete-customer": {
                 "run": "Raderar kunden",

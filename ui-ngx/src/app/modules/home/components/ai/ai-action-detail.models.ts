@@ -998,18 +998,20 @@ function accessBlocks(report: unknown): AiDetailBlock[] {
   if (!isObject(report)) {
     return [];
   }
-  const hidden = Array.isArray(report.notVisibleToCustomer) ? report.notVisibleToCustomer.filter(isObject) : [];
+  const forPublic = Array.isArray(report.notVisibleToPublic);
+  const listed = forPublic ? report.notVisibleToPublic : report.notVisibleToCustomer;
+  const hidden = Array.isArray(listed) ? listed.filter(isObject) : [];
   const blocks: AiDetailBlock[] = [{type: 'facts', rows: [
     ...(str(report.dashboard) ? [{label: K + 'fact.dashboard', value: report.dashboard}] : []),
     {label: K + 'fact.entities-checked', value: String(report.entitiesChecked ?? 0)}
   ]}];
   if (hidden.length) {
-    blocks.push({type: 'records', label: text('not-visible', {count: hidden.length}), rows: hidden.map(item => ({
+    blocks.push({type: 'records', label: text(forPublic ? 'not-visible-public' : 'not-visible', {count: hidden.length}), rows: hidden.map(item => ({
       entityType: str(item.entityType) ?? 'DEVICE', id: str(item.id), name: str(item.name) ?? '—',
       meta: [str(item.owner), ...(Array.isArray(item.groups) ? item.groups.filter(str) : [])].filter(Boolean).join(' · ') || undefined
     }))});
   } else {
-    blocks.push({type: 'note', text: text('all-visible')});
+    blocks.push({type: 'note', text: text(forPublic ? 'all-visible-public' : 'all-visible')});
   }
   if (Array.isArray(report.aliasesResolvedOnlyOnTheDashboard) && report.aliasesResolvedOnlyOnTheDashboard.length) {
     blocks.push({type: 'note', text: text('state-aliases', {aliases: report.aliasesResolvedOnlyOnTheDashboard.filter(str).join(', ')})});
@@ -1018,6 +1020,34 @@ function accessBlocks(report: unknown): AiDetailBlock[] {
     blocks.push({type: 'note', text: text('access-truncated')});
   }
   return blocks;
+}
+
+function publicLinkBlocks(entries: Values[]): AiDetailBlock[] {
+  const rows: AiDetailLink[] = [];
+  for (const entry of entries) {
+    const link = str(entry.publicLink);
+    if (!link) {
+      continue;
+    }
+    let parsed: URL | null;
+    try {
+      parsed = new URL(link, window.location.origin);
+    } catch {
+      parsed = null;
+    }
+    const from = parsed?.host ?? link;
+    rows.push({title: str(entry.dashboard) ?? str(entry.title) ?? from, url: parsed?.href ?? link, from});
+  }
+  return rows.length ? [{type: 'links', rows}] : [];
+}
+
+function publicGroupBlocks(result: unknown): AiDetailBlock[] {
+  if (!isObject(result)) {
+    return generic(result, 'result');
+  }
+  const outcome: AiDetailBlock[] = str(result.result) ? [{type: 'text', text: result.result.replace(/^OK:\s*/i, '')}] : [];
+  const dashboards = Array.isArray(result.dashboards) ? result.dashboards.filter(isObject) : [];
+  return [...outcome, ...publicLinkBlocks(dashboards), ...dashboards.flatMap(entry => accessBlocks(entry.publicAccess))];
 }
 
 function grantMeta(grant: Values): string | undefined {
@@ -1138,7 +1168,13 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
     case 'send_notification':
       return {blocks: sentNotification(result)};
     case 'check_dashboard_access':
+      if (values.publicAccess === true) {
+        return {hood: text('check-public-access', {dashboard}),
+          blocks: [...(isObject(result) ? publicLinkBlocks([result]) : []), ...accessBlocks(result)]};
+      }
       return {hood: text('check-dashboard-access', {dashboard, customer: of(values.customerId, 'CUSTOMER')}), blocks: accessBlocks(result)};
+    case 'set_group_public':
+      return {blocks: publicGroupBlocks(result)};
     case 'change_owner':
     case 'share_entity_group': {
       const outcome = isObject(result) && str(result.result) ? [{type: 'text' as const, text: result.result.replace(/^OK:\s*/i, '')}] : generic(result, 'result');

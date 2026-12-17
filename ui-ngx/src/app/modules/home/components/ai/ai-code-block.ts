@@ -448,6 +448,33 @@ export function valueBlock(label: string, value: string, translate: TranslateSer
   return block;
 }
 
+export function decorateLinkLines(root: HTMLElement, translate: TranslateService, copy: (text: string) => boolean): void {
+  root.querySelectorAll<HTMLParagraphElement>('p').forEach(paragraph => {
+    if (paragraph.closest('table, pre, .tb-codeblock')) {
+      return;
+    }
+    const links = paragraph.querySelectorAll<HTMLAnchorElement>('a[href]');
+    if (links.length !== 1) {
+      return;
+    }
+    const link = links[0];
+    const url = (link.textContent ?? '').trim();
+    if (!/^https?:$/.test(link.protocol) || !/^https?:\/\/\S+$/.test(url) || (paragraph.textContent ?? '').trim() !== url) {
+      return;
+    }
+    const block = element('div', 'tb-codeblock value tb-linkline');
+    block.dataset.lang = 'text';
+    link.classList.add('tb-value');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.title = url;
+    const button = copyBtn(url, translate, copy, {check: true});
+    button.setAttribute('aria-label', translate.instant('ai-assistant.copy') + ': ' + url);
+    paragraph.replaceWith(block);
+    block.append(link, button);
+  });
+}
+
 export function commandRow(text: string, windows: boolean, translate: TranslateService, copy: (text: string) => boolean): HTMLElement {
   const row = element('div', 'tb-cmdrow');
   const mark = element('span', 'tb-cmd-p');

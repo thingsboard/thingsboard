@@ -69,7 +69,7 @@ export interface AnswerReportEvent {
   problem: AnswerProblem;
   comment?: string;
 }
-import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
+import { aiFenceMeta, announceCopied, decorateCodeBlocks, decorateLinkLines, decorateTables, fileLanguage } from '@home/components/ai/ai-code-block';
 import { aiHandOverWatchEnd, AiHandOverWait, AiHandOverWatchEnd, aiSaveHandOverWatchEnd } from '@home/components/ai/ai-hand-over.component';
 import { aiDetailNames, AiDetailNames } from '@home/components/ai/ai-action-detail.models';
 import { decorateFileChips, decorateHints, decorateLinks, decorateReferences, decorateSeverities, decorateValues } from '@home/components/ai/ai-references';
@@ -302,6 +302,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     decorateTables(answer);
     decorateSections(answer, this.sectionScope(message));
     decorateReferences(answer, (message as GeneralChatMessage)?.references);
+    decorateLinkLines(answer, this.translate, text => this.clipboard.copyFromContent(text));
     decorateLinks(answer, this.translate.instant('ai-assistant.opens-new-tab'));
     decorateLinkActions(answer, this.linkActions);
     decorateHints(answer);
