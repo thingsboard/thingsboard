@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,10 +12,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
@@ -37,6 +41,7 @@ import static org.springframework.http.HttpHeaders.ETAG;
 import static org.springframework.http.HttpHeaders.IF_MODIFIED_SINCE;
 import static org.springframework.http.HttpHeaders.IF_NONE_MATCH;
 import static org.springframework.http.HttpHeaders.LAST_MODIFIED;
+import static org.springframework.http.HttpHeaders.RANGE;
 import static org.springframework.http.HttpHeaders.VARY;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -60,6 +65,9 @@ public class StaticResourceCompressionTest {
     @Autowired
     private WebApplicationContext webApplicationContext;
 
+    @Autowired
+    private FilterRegistrationBean<WebConfig.HashedUiFileErrorFilter> hashedUiFileErrorFilter;
+
     private MockMvc mvc;
 
     @DynamicPropertySource
@@ -81,8 +89,11 @@ public class StaticResourceCompressionTest {
 
     @BeforeEach
     void setUpMockMvc() {
-        ShallowEtagHeaderFilter etagFilter = new ThingsboardSecurityConfiguration().buildEtagFilter().getFilter();
-        mvc = webAppContextSetup(webApplicationContext).addFilter(etagFilter, "*.js", "/assets/*").build();
+        FilterRegistrationBean<ShallowEtagHeaderFilter> etagFilter = new ThingsboardSecurityConfiguration().buildEtagFilter();
+        mvc = webAppContextSetup(webApplicationContext)
+                .addFilter(etagFilter.getFilter(), etagFilter.getUrlPatterns().toArray(String[]::new))
+                .addFilter(hashedUiFileErrorFilter.getFilter())
+                .build();
     }
 
     @Test
@@ -129,6 +140,24 @@ public class StaticResourceCompressionTest {
         mvc.perform(get("/main-ZZZZ9999.js"))
                 .andExpect(status().isNotFound())
                 .andExpect(header().doesNotExist(CACHE_CONTROL));
+    }
+
+    @Test
+    public void doesNotCacheUnsatisfiableRangeOfHashedBundle() throws Exception {
+        mvc.perform(get("/main-ABCD1234.js").header(RANGE, "bytes=999999999-"))
+                .andExpect(status().isRequestedRangeNotSatisfiable())
+                .andExpect(header().string(CACHE_CONTROL, "no-cache"));
+    }
+
+    @Test
+    public void doesNotCacheErrorStatusOfHashedBundle() throws Exception {
+        // ThingsboardErrorResponseHandler answers an exception with setStatus after the handler set the Cache-Control
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        hashedUiFileErrorFilter.getFilter().doFilter(new MockHttpServletRequest("GET", "/main-ABCD1234.js"), response, (req, res) -> {
+            ((HttpServletResponse) res).setHeader(CACHE_CONTROL, "max-age=31536000, public, immutable");
+            ((HttpServletResponse) res).setStatus(500);
+        });
+        assertThat(response.getHeader(CACHE_CONTROL)).isEqualTo("no-cache");
     }
 
     @Test

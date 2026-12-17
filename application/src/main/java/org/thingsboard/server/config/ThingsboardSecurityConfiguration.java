@@ -351,7 +351,9 @@ public class ThingsboardSecurityConfiguration {
     SecurityFilterChain resources(HttpSecurity http) throws Exception {
         http
                 .securityMatchers(matchers -> matchers
-                        .requestMatchers("/*.js", "/*.css", "/*.ico", "/assets/**", "/static/**"))
+                        .requestMatchers("/*.js", "/*.css", "/*.ico", "/assets/**", "/static/**")
+                        // hashed fonts and images too: their identity response needs the Vary as well
+                        .requestMatchers(WebConfig::isHashedUiFile))
                 .headers(headers -> {
                     headers.defaultsDisabled();
                     // the hashed bundles' handler sets its own Cache-Control; these writers skip a header already set

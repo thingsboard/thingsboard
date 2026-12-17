@@ -3,19 +3,28 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.config;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.config.annotation.AsyncSupportConfigurer;
 import org.springframework.web.servlet.config.annotation.ResourceChainRegistration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.EncodedResourceResolver;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.regex.Pattern;
@@ -72,8 +81,59 @@ class WebConfig implements WebMvcConfigurer {
         }
     }
 
+    @Bean
+    FilterRegistrationBean<HashedUiFileErrorFilter> hashedUiFileErrorFilter() {
+        return new FilterRegistrationBean<>(new HashedUiFileErrorFilter());
+    }
+
     static boolean isHashedUiFile(HttpServletRequest request) {
         return HASHED_UI_FILE.matcher(request.getRequestURI().substring(request.getContextPath().length())).matches();
+    }
+
+    /**
+     * The resource handler sets the year-long Cache-Control before it parses the Range header or reads the file, and
+     * an error response (a 416 for an unsatisfiable range, a 500) keeps it: a shared cache would then serve the error
+     * instead of a live bundle for a year.
+     */
+    static class HashedUiFileErrorFilter extends OncePerRequestFilter {
+
+        @Override
+        protected boolean shouldNotFilter(HttpServletRequest request) {
+            return !isHashedUiFile(request);
+        }
+
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+            chain.doFilter(request, new HttpServletResponseWrapper(response) {
+                // ThingsboardErrorResponseHandler reports errors with setStatus, not sendError
+                @Override
+                public void setStatus(int sc) {
+                    if (sc >= 400) {
+                        revalidate();
+                    }
+                    super.setStatus(sc);
+                }
+
+                @Override
+                public void sendError(int sc) throws IOException {
+                    revalidate();
+                    super.sendError(sc);
+                }
+
+                @Override
+                public void sendError(int sc, String msg) throws IOException {
+                    revalidate();
+                    super.sendError(sc, msg);
+                }
+
+                private void revalidate() {
+                    if (containsHeader(HttpHeaders.CACHE_CONTROL)) {
+                        setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");
+                    }
+                }
+            });
+        }
+
     }
 
 }
