@@ -28,6 +28,7 @@ import {
   SmsProviderConfiguration
 } from '@shared/models/settings.models';
 import { WhiteLabelingComponent } from '@home/pages/admin/white-labeling.component';
+import { LegalDocumentsComponent } from '@home/pages/admin/legal-documents.component';
 import { SelfRegistrationComponent } from '@home/pages/admin/self-registration.component';
 import { HomeSettingsComponent } from '@home/pages/admin/home-settings.component';
 import { EntitiesTableComponent } from '@home/components/entity/entities-table.component';
@@ -618,6 +619,18 @@ const routes: Routes = [
           isLoginWl: true,
           breadcrumb: {
             menuId: MenuId.login_white_labeling
+          }
+        }
+      },
+      {
+        path: 'legalDocuments',
+        component: LegalDocumentsComponent,
+        canDeactivate: [ConfirmOnExitGuard],
+        data: {
+          auth: [Authority.SYS_ADMIN, Authority.TENANT_ADMIN, Authority.CUSTOMER_USER],
+          title: 'legal-documents.legal-documents',
+          breadcrumb: {
+            menuId: MenuId.legal_documents
           }
         }
       },

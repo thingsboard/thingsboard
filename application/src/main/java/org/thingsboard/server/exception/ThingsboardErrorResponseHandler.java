@@ -25,7 +25,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Controller;
@@ -40,6 +42,7 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
 import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
@@ -50,6 +53,7 @@ import org.thingsboard.server.service.security.exception.AuthMethodNotSupportedE
 import org.thingsboard.server.service.security.exception.JwtExpiredTokenException;
 import org.thingsboard.server.service.security.exception.UserPasswordExpiredException;
 import org.thingsboard.server.service.security.exception.UserPasswordNotValidException;
+import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -60,6 +64,9 @@ import java.util.Optional;
 @Controller
 @RestControllerAdvice
 public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHandler implements AccessDeniedHandler, ErrorController {
+
+    public static final String LEGAL_ACCEPTANCE_REQUIRED_MESSAGE = "Accept the Terms of Use, Privacy Policy and other required legal documents "
+            + "in the web UI before using this API";
 
     private static final Map<HttpStatus, ThingsboardErrorCode> statusToErrorCodeMap = new HashMap<>();
 
@@ -123,9 +130,7 @@ public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHand
         if (!response.isCommitted()) {
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setStatus(HttpStatus.FORBIDDEN.value());
-            JacksonUtil.writeValue(response.getWriter(),
-                    ThingsboardErrorResponse.of("You don't have permission to perform this operation!",
-                            ThingsboardErrorCode.PERMISSION_DENIED, HttpStatus.FORBIDDEN));
+            JacksonUtil.writeValue(response.getWriter(), accessDeniedResponse());
         }
     }
 
@@ -283,10 +288,17 @@ public class ThingsboardErrorResponseHandler extends ResponseEntityExceptionHand
 
     private void handleAccessDeniedException(HttpServletResponse response) throws IOException {
         response.setStatus(HttpStatus.FORBIDDEN.value());
-        JacksonUtil.writeValue(response.getWriter(),
-                ThingsboardErrorResponse.of("You don't have permission to perform this operation!",
-                        ThingsboardErrorCode.PERMISSION_DENIED, HttpStatus.FORBIDDEN));
+        JacksonUtil.writeValue(response.getWriter(), accessDeniedResponse());
+    }
 
+    private ThingsboardErrorResponse accessDeniedResponse() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof SecurityUser user
+                && user.getAuthority() == Authority.LEGAL_ACCEPTANCE_TOKEN) {
+            return ThingsboardErrorResponse.of(LEGAL_ACCEPTANCE_REQUIRED_MESSAGE, ThingsboardErrorCode.PERMISSION_DENIED, HttpStatus.FORBIDDEN);
+        }
+        return ThingsboardErrorResponse.of("You don't have permission to perform this operation!",
+                ThingsboardErrorCode.PERMISSION_DENIED, HttpStatus.FORBIDDEN);
     }
 
     private void handleAuthenticationException(AuthenticationException authenticationException, HttpServletResponse response) throws IOException {

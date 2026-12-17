@@ -87,6 +87,8 @@ public interface WhiteLabelingService {
 
     JsonNode getTenantTermsOfUse(TenantId tenantId);
 
+    WhiteLabeling saveWhiteLabeling(TenantId tenantId, WhiteLabeling whiteLabeling);
+
     void deleteWhiteLabeling(TenantId tenantId, CustomerId customerId, WhiteLabelingType type);
 
 }

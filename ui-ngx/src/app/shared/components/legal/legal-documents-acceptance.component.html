@@ -1,0 +1,23 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="tb-legal-documents-acceptance flex flex-col gap-3">
+  @for (document of documents; track document.key) {
+    <div class="flex flex-row items-start gap-2">
+      <mat-checkbox [checked]="!!document.acceptance" disabled></mat-checkbox>
+      <div class="flex flex-col">
+        <a href="#" class="tb-legal-document-link" (click)="openDocument($event, document)">{{ title(document) }}</a>
+        <span class="tb-legal-document-hint">
+          @if (document.acceptance) {
+            {{ 'legal-documents.accepted-on' | translate: {date: (document.acceptance.acceptedTs | date:'yyyy-MM-dd HH:mm:ss'), revision: document.acceptance.revision} }}
+          } @else {
+            {{ 'legal-documents.not-accepted' | translate }}
+          }
+        </span>
+      </div>
+    </div>
+  }
+</div>

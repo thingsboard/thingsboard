@@ -106,4 +106,15 @@
       </form>
     </mat-card-content>
   </mat-card>
+  @if (legalDocuments.length) {
+    <mat-card appearance="outlined" class="profile-card tb-content-card">
+      <mat-card-header>
+        <span class="mat-headline-5" translate>legal-documents.legal-documents</span>
+      </mat-card-header>
+      <mat-card-content style="padding-top: 16px;">
+        <tb-legal-documents-acceptance [documents]="legalDocuments" [textLoader]="legalDocumentTextLoader">
+        </tb-legal-documents-acceptance>
+      </mat-card-content>
+    </mat-card>
+  }
 </div>

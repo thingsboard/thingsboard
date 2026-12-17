@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.security.auth.rest;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,7 +61,7 @@ public class RestAwareAuthenticationSuccessHandler implements AuthenticationSucc
                 .flatMap(settings -> Optional.ofNullable(settings.getTotalAllowedTimeForVerification())
                         .filter(time -> time > 0))
                 .orElse((int) TimeUnit.MINUTES.toSeconds(30));
-        tokenPair.setToken(tokenFactory.createMfaToken(securityUser, scope, preVerificationTokenLifetime).token());
+        tokenPair.setToken(tokenFactory.createScopedToken(securityUser, scope, preVerificationTokenLifetime).token());
         tokenPair.setRefreshToken(null);
         tokenPair.setScope(scope);
         return tokenPair;

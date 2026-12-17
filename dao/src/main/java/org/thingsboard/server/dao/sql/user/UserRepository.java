@@ -97,6 +97,16 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID>, Exporta
 
     Long countByTenantId(UUID tenantId);
 
+    long countByAuthorityIn(Collection<Authority> authorities);
+
+    long countByTenantIdAndAuthority(UUID tenantId, Authority authority);
+
+    @Query(value = "WITH RECURSIVE customers_ids(id) AS (SELECT c.id FROM customer c WHERE c.tenant_id = :tenantId AND c.parent_customer_id = :customerId " +
+            "UNION SELECT c1.id FROM customer c1, customers_ids parent WHERE c1.tenant_id = :tenantId AND c1.parent_customer_id = parent.id) " +
+            "SELECT count(u.id) FROM tb_user u WHERE u.tenant_id = :tenantId AND u.customer_id IN (SELECT id FROM customers_ids)", nativeQuery = true)
+    long countSubCustomerUsers(@Param("tenantId") UUID tenantId,
+                               @Param("customerId") UUID customerId);
+
     @Query("SELECT u FROM UserEntity u WHERE u.id IN " +
             "(SELECT r.toId FROM RelationEntity r WHERE r.fromType = 'ENTITY_GROUP' AND r.toType = 'USER' AND r.fromId IN " +
             "(SELECT p.userGroupId FROM GroupPermissionEntity p WHERE (p.tenantId = :tenantId OR :tenantId = org.thingsboard.server.common.data.id.EntityId.NULL_UUID) " +

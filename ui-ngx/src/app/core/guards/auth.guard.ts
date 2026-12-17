@@ -88,6 +88,8 @@ export class AuthGuard  {
               this.authService.logout();
             }
             return of(this.authService.defaultUrl(false));
+          } else if (path === 'login.legal' && authState.authUser?.authority !== Authority.LEGAL_ACCEPTANCE_TOKEN) {
+            return of(authState.isAuthenticated ? this.authService.defaultUrl(true, authState) : this.authService.defaultUrl(false));
           } else {
             const tasks: Observable<any>[] = [];
             tasks.push(this.whiteLabelingService.loadLoginWhiteLabelingParams());
@@ -135,6 +137,9 @@ export class AuthGuard  {
           if (authState.authUser.authority === Authority.PRE_VERIFICATION_TOKEN) {
             this.authService.logout();
             return of(false);
+          }
+          if (authState.authUser.authority === Authority.LEGAL_ACCEPTANCE_TOKEN) {
+            this.authService.redirectUrl = url;
           }
           const defaultUrl = this.authService.defaultUrl(true, authState, path, params);
           if (defaultUrl) {

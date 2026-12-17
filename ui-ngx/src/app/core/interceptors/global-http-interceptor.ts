@@ -129,7 +129,8 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
         unhandled = true;
       }
     } else if (errorResponse.status === 403) {
-      if (!ignoreErrors) {
+      // requests still in flight when a session got the restricted token: the app is moving to the acceptance page
+      if (!ignoreErrors && !this.authService.isLegalAcceptanceRequired()) {
         this.dialogService.permissionDenied();
       }
     } else if (errorResponse.status === 423) {

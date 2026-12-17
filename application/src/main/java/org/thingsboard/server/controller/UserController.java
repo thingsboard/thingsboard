@@ -197,6 +197,7 @@ public class UserController extends BaseController {
         UserCredentials credentials = userService.findUserCredentialsByUserId(authUser.getTenantId(), userId);
         MergedUserPermissions userPermissions = userPermissionsService.getMergedPermissions(authUser, false);
         SecurityUser securityUser = new SecurityUser(user, credentials.isEnabled(), principal, userPermissions);
+        securityUser.setImpersonatedBy(authUser.getImpersonatedBy() != null ? authUser.getImpersonatedBy() : authUser.getId());
         return tokenFactory.createTokenPair(securityUser);
     }
 
