@@ -271,11 +271,6 @@ declare module 'leaflet' {
 
     function labelTooltip(content: Content, options?: TooltipOptions): LabelTooltip;
 
-    class FlatMarker extends Marker {
-    }
-
-    function flatMarker(latlng: LatLngExpression, options?: MarkerOptions): FlatMarker;
-
     function sidebar(options: SidebarControlOptions): SidebarControl;
 
     function sidebarPane<O extends SidebarPaneControlOptions>(options: O): SidebarPaneControl<O>;

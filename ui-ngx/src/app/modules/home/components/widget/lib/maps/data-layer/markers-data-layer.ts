@@ -614,7 +614,7 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     this.dragEnd = this._dragEnd.bind(this);
     this.mounted = !this.dataLayer.isCullingSupported();
     this.visualsStale = false;
-    this.marker = L.TB.flatMarker(location, {
+    this.marker = L.marker(location, {
       icon: createPlaceholderMarkerIcon(),
       tbMarkerData: data,
       snapIgnore: !this.dataLayer.isSnappable(),

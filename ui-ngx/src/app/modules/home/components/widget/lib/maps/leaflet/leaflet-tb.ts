@@ -1014,8 +1014,6 @@ class PatternImage extends PatternElement<L.TB.PatternImageOptions> implements L
 
 const tooltipProto = L.Tooltip.prototype as any;
 
-const markerProto = L.Marker.prototype as any;
-
 const setFlatPosition = (el: HTMLElement, point: L.Point) => {
   (el as any)._leaflet_pos = point;
   el.style.transform = `translate(${point.x}px, ${point.y}px)`;
@@ -1075,26 +1073,6 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
     }
     setFlatPosition(container, pos.add(L.point(this.options.offset as L.PointTuple)).add(tooltipProto._getAnchor.call(this)));
   }
-}
-
-class FlatMarker extends L.Marker implements L.TB.FlatMarker {
-
-  _setPos(pos: L.Point) {
-    const icon: HTMLElement = (this as any)._icon;
-    const shadow: HTMLElement = (this as any)._shadow;
-    if (icon) {
-      setFlatPosition(icon, pos);
-    }
-    if (shadow) {
-      setFlatPosition(shadow, pos);
-    }
-    (this as any)._zIndex = pos.y + this.options.zIndexOffset;
-    markerProto._resetZIndex.call(this);
-  }
-}
-
-const flatMarker = (latlng: L.LatLngExpression, options?: L.MarkerOptions): L.TB.FlatMarker => {
-  return new FlatMarker(latlng, options);
 }
 
 class LabelsPaneBackdrop {
@@ -1622,8 +1600,6 @@ L.TB = L.TB || {
   PatternImage,
   LabelTooltip,
   labelTooltip,
-  FlatMarker,
-  flatMarker,
   sidebar,
   sidebarPane,
   layers,

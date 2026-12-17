@@ -168,7 +168,7 @@ class TbTripDataItem extends TbDataLayerItem<TripsDataLayerSettings, TbTripsData
       if (!location) {
         return;
       }
-      this.marker = L.TB.flatMarker(location, {
+      this.marker = L.marker(location, {
         icon: createPlaceholderMarkerIcon(),
         tbMarkerData: this.pointData,
         snapIgnore: true
