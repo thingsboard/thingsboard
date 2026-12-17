@@ -399,7 +399,7 @@ $$;
 -- Plain-text credentials check.
 -- Finds credentials saved as plain text in fields that support Secret storage (${secret:name;type:TYPE}).
 -- Functions return only the location of a finding (place, entity, JSON path), never the value.
--- Entry point: plain_cred_find(tenant_id, integration_secret_paths).
+-- Entry points: plain_cred_find_<source>(tenant_id, ...), one per source.
 -- ---------------------------------------------------------------------------------------------------------
 
 -- Known credential formats, OR-ed into one regex.
@@ -428,19 +428,28 @@ SELECT 'sk-ant-(api03|admin01)-[A-Za-z0-9_-]{93}AA'            -- Anthropic
            || '|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' -- JWT
 $$;
 
--- JSON keys that may hold a credential (cheap superset of plain_cred_is_credential_field, used on raw text).
+-- JSON keys that may hold a credential (cheap superset of plain_cred_field_keywords(), used on raw text).
 CREATE OR REPLACE FUNCTION plain_cred_key_prefilter() RETURNS text
     LANGUAGE sql IMMUTABLE AS
 $$
-SELECT '"[^"]*(passw|passphrase|pwd|secret|token|api[-_. ]?key|access[-_. ]?key|private[-_. ]?key|sas[-_. ]?key|connection[-_. ]?string|service[-_. ]?account|security[-_. ]?header|signing[-_. ]?key|authorization|askey)[^"]*"\s*:'
+SELECT '"[^"]*(passw|pass[-_. ]?phrase|pwd|secret|token|api[-_. ]?key|access[-_. ]?key|private[-_. ]?key|sas[-_. ]?key|connection[-_. ]?string|service[-_. ]?account|security[-_. ]?header|signing[-_. ]?key|authorization|askey)[^"]*"\s*:'
            || '|"(pass|auth)"\s*:'
+$$;
+
+-- Keywords of credential field names, matched against the key lowercased and without separators.
+-- Every keyword must also match plain_cred_key_prefilter(), JdbcPlainTextCredentialsDaoTest checks it.
+CREATE OR REPLACE FUNCTION plain_cred_field_keywords() RETURNS text
+    LANGUAGE sql IMMUTABLE AS
+$$
+SELECT 'password|passwd|passphrase|pwd|secret|token|apikey|accesskey|privatekey|saskey|connectionstring'
+           || '|serviceaccountkey|serviceaccountcredentials|securityheader|signingkey|authorization|^askey$|^pass$|^auth$'
 $$;
 
 -- True when a JSON key names a credential field (password, secret, token, apiKey, ...).
 CREATE OR REPLACE FUNCTION plain_cred_is_credential_field(k text) RETURNS boolean
     LANGUAGE sql IMMUTABLE AS
 $$
-SELECT nk ~ '(password|passwd|passphrase|pwd|secret|token|apikey|accesskey|privatekey|saskey|connectionstring|serviceaccountkey|serviceaccountcredentials|securityheader|signingkey|authorization|^askey$|^pass$|^auth$)'
+SELECT nk ~ ('(' || plain_cred_field_keywords() || ')')
            AND nk !~ '(uri|url|endpoint|type|policy|enabled|expiration|expiry|ttl|length|name|filename|field|label|mode|template|pattern|issuer|id|timeout|interval|time|tokens|count|size|limit)$'
            AND nk !~ '^(use|check|is|has|add|enable|disable|max|min)'
 FROM (SELECT regexp_replace(lower(coalesce(k, '')), '[^a-z0-9]', '', 'g') AS nk) s
@@ -536,12 +545,12 @@ BEGIN
 END
 $$;
 
--- All findings of one tenant (TenantId.SYS_TENANT_ID for system settings).
--- integration_secret_paths: '<INTEGRATION_TYPE>:<json path in configuration>' of fields marked as secret,
--- e.g. 'MQTT:$.clientConfiguration.credentials.password'.
--- the result columns changed after the first version, which CREATE OR REPLACE cannot do
-DROP FUNCTION IF EXISTS plain_cred_find(uuid, text[]);
-CREATE OR REPLACE FUNCTION plain_cred_find(t_id uuid, integration_secret_paths text[])
+-- Findings of one tenant, one function per source (TenantId.SYS_TENANT_ID for system settings).
+-- Each source is a separate short query: JdbcPlainTextCredentialsDao calls them one by one.
+-- Result columns of every source: place, entity_id, entity_name, rule_node_id, rule_node_name, path, edge_template.
+DROP FUNCTION IF EXISTS plain_cred_find(uuid, text[]); -- replaced by the functions below
+
+CREATE OR REPLACE FUNCTION plain_cred_find_rule_nodes(t_id uuid)
     RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
                    edge_template boolean)
     LANGUAGE sql STABLE AS
@@ -551,34 +560,59 @@ FROM rule_chain c
          JOIN rule_node n ON n.rule_chain_id = c.id
          JOIN component_descriptor cd ON cd.clazz = n.type AND cd.has_secrets
          CROSS JOIN LATERAL plain_cred_scan_doc(n.configuration, NULL, false) d
-WHERE c.tenant_id = t_id
-UNION ALL
-SELECT 'INTEGRATION', i.id, i.name, NULL, NULL, d.path, coalesce(i.is_edge_template, false)
+WHERE c.tenant_id = t_id;
+$$;
+
+-- integration_secret_paths: '<INTEGRATION_TYPE>:<json path in configuration>' of fields marked as secret,
+-- e.g. 'MQTT:$.clientConfiguration.credentials.password'.
+CREATE OR REPLACE FUNCTION plain_cred_find_integrations(t_id uuid, integration_secret_paths text[])
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
+                   edge_template boolean)
+    LANGUAGE sql STABLE AS
+$$
+SELECT 'INTEGRATION', i.id, i.name, NULL::uuid, NULL::text, d.path, coalesce(i.is_edge_template, false)
 FROM integration i
          CROSS JOIN LATERAL plain_cred_scan_doc(i.configuration,
         ARRAY(SELECT substr(p, length(i.type) + 2) FROM unnest(integration_secret_paths) p
               WHERE starts_with(p, i.type || ':')), true) d
-WHERE i.tenant_id = t_id
-UNION ALL
-SELECT 'AI_MODEL', a.id, a.name, NULL, NULL, d.path, false
+WHERE i.tenant_id = t_id;
+$$;
+
+CREATE OR REPLACE FUNCTION plain_cred_find_ai_models(t_id uuid)
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
+                   edge_template boolean)
+    LANGUAGE sql STABLE AS
+$$
+SELECT 'AI_MODEL', a.id, a.name, NULL::uuid, NULL::text, d.path, false
 FROM ai_model a
          CROSS JOIN LATERAL plain_cred_scan_doc(a.configuration::text, NULL, false) d
-WHERE a.tenant_id = t_id
-UNION ALL
-SELECT 'OAUTH2_CLIENT', o.id, o.title, NULL, NULL, d.path, false
+WHERE a.tenant_id = t_id;
+$$;
+
+CREATE OR REPLACE FUNCTION plain_cred_find_oauth2_clients(t_id uuid)
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
+                   edge_template boolean)
+    LANGUAGE sql STABLE AS
+$$
+SELECT 'OAUTH2_CLIENT', o.id, o.title, NULL::uuid, NULL::text, d.path, false
 FROM oauth2_client o
          CROSS JOIN LATERAL plain_cred_scan_doc(
         jsonb_strip_nulls(jsonb_build_object('clientSecret', o.client_secret, 'customPassword', o.custom_password))::text,
         NULL, false) d
-WHERE o.tenant_id = t_id
-UNION ALL
-SELECT k.place, NULL, NULL, NULL, NULL, d.path, false
+WHERE o.tenant_id = t_id;
+$$;
+
+CREATE OR REPLACE FUNCTION plain_cred_find_settings(t_id uuid)
+    RETURNS TABLE (place text, entity_id uuid, entity_name text, rule_node_id uuid, rule_node_name text, path text,
+                   edge_template boolean)
+    LANGUAGE sql STABLE AS
+$$
+SELECT k.place, NULL::uuid, NULL::text, NULL::uuid, NULL::text, d.path, false
 FROM admin_settings s
          JOIN (VALUES ('mail', 'MAIL_SETTINGS'), ('sms', 'SMS_SETTINGS'), ('notifications', 'NOTIFICATION_SETTINGS'),
                       ('entitiesVersionControl', 'VERSION_CONTROL_SETTINGS')) AS k(key, place) ON k.key = s.key
          CROSS JOIN LATERAL plain_cred_scan_doc(s.json_value, NULL, false) d
 WHERE s.tenant_id = t_id
   -- written by ThingsBoard itself after the OAuth 2.0 mail login, cannot be moved to Secret storage
-  AND NOT (s.key = 'mail' AND d.path IN ('$.refreshToken', '$.refreshTokenExpires'))
-ORDER BY 1, 3, 5, 6;
+  AND NOT (s.key = 'mail' AND d.path IN ('$.refreshToken', '$.refreshTokenExpires'));
 $$;

@@ -15,7 +15,7 @@ import org.thingsboard.server.common.data.notification.targets.platform.Platform
 import org.thingsboard.server.common.data.notification.targets.platform.SystemAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.targets.platform.UsersFilterType;
-import org.thingsboard.server.common.data.page.PageDataIterable;
+import org.thingsboard.server.common.data.page.KeysetIterable;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.dao.notification.DefaultNotifications;
 import org.thingsboard.server.dao.notification.DefaultNotifications.DefaultNotification;
@@ -67,7 +67,7 @@ public class V4_4_2_1Migration implements Migration {
     public void applyAfterCommit() {
         int created = 0;
         int failed = 0;
-        for (TenantId tenantId : new PageDataIterable<>(tenantService::findTenantsIds, TENANTS_PAGE_SIZE)) {
+        for (TenantId tenantId : new KeysetIterable<>(tenantService::findTenantIdsAfter, TENANTS_PAGE_SIZE)) {
             // one tenant must not stop the others, nor block the upgrade on every start
             try {
                 if (createIfMissing(tenantId, DefaultNotifications.plainTextCredentials, UsersFilterType.TENANT_ADMINISTRATORS)) {
@@ -106,7 +106,7 @@ public class V4_4_2_1Migration implements Migration {
         String baseName = sysadmins ? "System administrators" : "Tenant administrators";
         PlatformUsersNotificationTargetConfig config = new PlatformUsersNotificationTargetConfig();
         config.setUsersFilter(sysadmins ? new SystemAdministratorsFilter() : new TenantAdministratorsFilter());
-        config.setDescription(sysadmins ? "All system administrators" : "All tenant administrators");
+        config.setDescription(sysadmins ? "All system administrators" : "Tenant administrators");
         NotificationTarget target = new NotificationTarget();
         target.setTenantId(tenantId);
         target.setName(freeName(baseName, name -> notificationTargetService

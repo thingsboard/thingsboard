@@ -15,7 +15,7 @@ public interface PlainTextCredentialsDao {
      *
      * @param tenantId               tenant, or {@link TenantId#SYS_TENANT_ID} for system settings
      * @param integrationSecretPaths {@code <INTEGRATION_TYPE>:$.<path>} of integration fields that are secrets
-     * @param timeoutMs              query timeout, 0 for none
+     * @param timeoutMs              timeout of each source query, 0 for none
      */
     List<PlainTextCredentialFinding> findPlainTextCredentials(TenantId tenantId, String[] integrationSecretPaths, long timeoutMs);
 

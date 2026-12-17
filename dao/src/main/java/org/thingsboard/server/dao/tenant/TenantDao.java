@@ -31,6 +31,8 @@ public interface TenantDao extends Dao<Tenant> {
 
     PageData<TenantId> findTenantsIds(PageLink pageLink);
 
+    List<TenantId> findTenantIdsAfter(UUID lastId, int limit);
+
     List<TenantId> findTenantIdsByTenantProfileId(TenantProfileId tenantProfileId);
 
     Tenant findTenantByName(TenantId tenantId, String name);

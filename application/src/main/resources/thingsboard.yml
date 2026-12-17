@@ -184,20 +184,6 @@ security:
   plain_text_credentials_check:
     # Enable/disable the scheduled check. The Secret storage page shows the result of the last check
     enabled: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_ENABLED:false}"
-    # Interval between checks in milliseconds
-    interval_ms: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_INTERVAL_MS:86400000}" # 1 day
-    # How often to check whether the next run is due, in milliseconds. The time of the last run is stored in the database,
-    # so restarts postpone the check by at most this value
-    tick_ms: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_TICK_MS:3600000}" # 1 hour
-    # Number of tenants loaded per page
-    batch_count: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_BATCH_COUNT:100}"
-    # Pause between tenants in milliseconds, to spread the database load
-    pause_ms: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_PAUSE_MS:100}"
-    # Query timeout for one tenant in milliseconds
-    query_timeout_ms: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_QUERY_TIMEOUT_MS:30000}"
-    notification:
-      # Number of findings listed in the notification text; the rest is shown as "and N more"
-      max_rows: "${SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_NOTIFICATION_MAX_ROWS:10}"
   claim:
     # Enable/disable claiming devices; if false -> the device's [claimingAllowed] SERVER_SCOPE attribute must be set to [true] to allow claiming the specific device
     allowClaimingByDefault: "${SECURITY_CLAIM_ALLOW_CLAIMING_BY_DEFAULT:true}"

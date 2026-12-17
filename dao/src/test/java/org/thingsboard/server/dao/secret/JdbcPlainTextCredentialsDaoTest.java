@@ -154,6 +154,23 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
         assertThat(dao.findPlainTextCredentials(TenantId.SYS_TENANT_ID, INTEGRATION_SECRET_PATHS, 30_000)).isEmpty();
     }
 
+    @Test
+    public void testKeyPrefilterCoversEveryCredentialKeyword() {
+        // the prefilter skips documents before plain_cred_is_credential_field runs: a keyword it misses is never found
+        List<String> keys = new ArrayList<>(jdbcTemplate.queryForList(
+                "SELECT replace(replace(k, '^', ''), '$', '') FROM regexp_split_to_table(plain_cred_field_keywords(), '\\|') k", String.class));
+        assertThat(keys).contains("password", "apikey", "pass");
+        // keys as they appear in configurations: with separators and in camel case
+        keys.addAll(List.of("api_key", "x-api-key", "access.key", "private-key", "sas_key", "connection_string",
+                "service_account_key", "security-header", "signing_key", "clientSecret", "Authorization", "pass_phrase", "pass-phrase"));
+        for (String key : keys) {
+            Boolean field = jdbcTemplate.queryForObject("SELECT plain_cred_is_credential_field(?)", Boolean.class, key);
+            Boolean prefiltered = jdbcTemplate.queryForObject("SELECT ('{\"' || ? || '\": \"x\"}') ~* plain_cred_key_prefilter()", Boolean.class, key);
+            assertThat(field).as("credential field: %s", key).isTrue();
+            assertThat(prefiltered).as("prefilter: %s", key).isTrue();
+        }
+    }
+
     private void assertNoValueLeaks(List<PlainTextCredentialFinding> findings) {
         String serialized = JacksonUtil.toString(findings);
         for (String value : fakeValues) {

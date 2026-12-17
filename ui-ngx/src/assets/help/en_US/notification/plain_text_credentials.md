@@ -11,7 +11,7 @@ Available template parameters:
 
 * `count` - number of credentials saved as plain text in fields that support Secret storage;
 * `findings` - short list of the places with such credentials, e.g. "Rule node 'Send email' in 'Root Rule Chain', Integration 'MQTT broker' and 3 more".
-  The number of listed places is limited by the `SECURITY_PLAIN_TEXT_CREDENTIALS_CHECK_NOTIFICATION_MAX_ROWS` setting; credential values are never included;
+  Only the first 10 places are listed; credential values are never included;
 * `tenantId` - id of the tenant;
 * `tenantName` - name of the tenant, 'System' for system settings;
 * `recipientTitle` - title of the recipient (first and last name if specified, email otherwise);

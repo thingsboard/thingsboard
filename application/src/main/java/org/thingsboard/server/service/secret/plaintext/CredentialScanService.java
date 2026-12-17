@@ -12,7 +12,7 @@ import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.notification.rule.trigger.PlainTextCredentialsTrigger;
-import org.thingsboard.server.common.data.page.PageDataIterable;
+import org.thingsboard.server.common.data.page.KeysetIterable;
 import org.thingsboard.server.common.data.secret.PlainTextCredentialFinding;
 import org.thingsboard.server.common.msg.notification.NotificationRuleProcessor;
 import org.thingsboard.server.common.msg.queue.ServiceType;
@@ -93,7 +93,7 @@ public class CredentialScanService {
     void checkAll() throws InterruptedException {
         long startTs = System.currentTimeMillis();
         int checked = 0;
-        for (TenantId tenantId : new PageDataIterable<>(tenantService::findTenantsIds, batchCount)) {
+        for (TenantId tenantId : new KeysetIterable<>(tenantService::findTenantIdsAfter, batchCount)) {
             if (checkTenant(tenantId)) {
                 checked++;
                 if (pauseMs > 0) {
