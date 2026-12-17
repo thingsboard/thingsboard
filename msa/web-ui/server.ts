@@ -12,7 +12,7 @@ import crypto from 'crypto';
 import historyApiFallback from 'connect-history-api-fallback';
 import { Socket } from 'net';
 import Negotiator from 'negotiator';
-import { RequestHandler } from 'express';
+import { ErrorRequestHandler, RequestHandler } from 'express';
 
 const logger = _logger('main');
 
@@ -132,6 +132,12 @@ interface PrecompressedVariant {
             });
         }
 
+        // UI files carry no Last-Modified, so If-Unmodified-Since must be ignored (RFC 9110 13.1.4); send would answer 412
+        app.use((req, _res, next) => {
+            delete req.headers['if-unmodified-since'];
+            next();
+        });
+
         app.use(historyApiFallback());
 
         const root = path.join(webDir, 'public');
@@ -178,6 +184,16 @@ interface PrecompressedVariant {
         ];
 
         app.use(indexHtmlFallbackPaths, indexHtmlFallback);
+
+        // send sets the cache headers before it checks preconditions and ranges: a 412 or 416 must not keep them
+        const dropCacheHeadersOnError: ErrorRequestHandler = (err, _req, res, next) => {
+            if (!res.headersSent) {
+                res.removeHeader('Cache-Control');
+                res.removeHeader('ETag');
+            }
+            next(err);
+        };
+        app.use(dropCacheHeadersOnError);
 
         server.listen(bindPort, bindAddress, () => {
             logger.info('==> 🌎  Listening on port %s.', bindPort);
@@ -293,6 +309,8 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[],
                 return next(err);
             }
             res.removeHeader('Content-Encoding');
+            res.removeHeader('Cache-Control');
+            res.removeHeader('ETag');
             // the copy was removed after startup: fall through to the original
             next(err.status === 404 ? undefined : err);
         });
