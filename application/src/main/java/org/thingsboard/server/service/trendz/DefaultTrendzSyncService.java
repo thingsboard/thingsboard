@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.common.util.ThingsBoardThreadFactory;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -34,8 +35,11 @@ import org.thingsboard.server.service.security.system.SystemSecurityService;
 
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Slf4j
 @Service
@@ -88,6 +92,12 @@ public class DefaultTrendzSyncService implements TrendzSyncService {
         long updatedTs = System.currentTimeMillis();
 
         ApiKey trendzApiKey = findOrCreateTrendzApiKey();
+        if (trendzApiKey == null) {
+            log.info("Trendz synchronization postponed: no system administrator exists yet");
+            return saveTrendzSettings(trendzUrl, tbUrl, null, 0L,
+                    TrendzSynchronizationResultType.SYNC_NOT_INITIALIZED,
+                    TrendzSynchronizationStatus.NOT_AVAILABLE);
+        }
 
         TrendzInfo trendzInfo = validateTrendzConnectionInfo(trendzUrl, tbUrl, updatedTs);
         if (trendzInfo == null) {
@@ -193,6 +203,23 @@ public class DefaultTrendzSyncService implements TrendzSyncService {
         }
 
         return trendzClient.sendHealthcheckRequest(trendzUrl, trendzApiKey.getValue());
+    }
+
+    @Override
+    public void performSyncIfNeededAsync() {
+        if (!trendzEnabled) {
+            return;
+        }
+        ExecutorService executor = Executors.newSingleThreadExecutor(ThingsBoardThreadFactory.forName("trendz-sync"));
+        executor.submit(() -> {
+            try {
+                performSyncIfNeeded();
+            } catch (Exception e) {
+                log.error("Failed to perform Trendz synchronization", e);
+            } finally {
+                executor.shutdown();
+            }
+        });
     }
 
     @Override
@@ -346,15 +373,19 @@ public class DefaultTrendzSyncService implements TrendzSyncService {
     }
 
     private ApiKey findOrCreateTrendzApiKey() {
-        PageLink pageLink = new PageLink(1, 0, null, new SortOrder("createdTime", SortOrder.Direction.ASC));
-        User sysAdminUser = userService.findSysAdmins(pageLink).getData().get(0);
-
         ApiKey trendzApiKey = apiKeyService.findInternalApiKeyByDescription(TenantId.SYS_TENANT_ID, TRENDZ_API_KEY_DESCRIPTION);
 
         if (trendzApiKey != null && trendzApiKey.isInternal()) {
             log.trace("Found existing Trendz API key: {}", trendzApiKey.getId());
             return trendzApiKey;
         }
+
+        PageLink pageLink = new PageLink(1, 0, null, new SortOrder("createdTime", SortOrder.Direction.ASC));
+        List<User> sysAdmins = userService.findSysAdmins(pageLink).getData();
+        if (sysAdmins.isEmpty()) {
+            return null;
+        }
+        User sysAdminUser = sysAdmins.get(0);
 
         log.trace("Creating new Trendz internal API key with configured permissions");
         ApiKeyInfo apiKeyInfo = new ApiKeyInfo();
