@@ -243,6 +243,9 @@ export class TbTimeSeriesChart {
       });
       this.darkModeObserver.observe(dashboardPageElement[0], {attributes: true});
     }
+    if (this.ctx.dashboard?.gridster) {
+      this.ctx.dashboard.gridster.el.addEventListener('scroll', this.onParentScroll);
+    }
   }
 
   public update(): void {
@@ -830,9 +833,6 @@ export class TbTimeSeriesChart {
     if (canvasRenderer) {
       this.watchPixelRatio();
     }
-    if (this.ctx.dashboard?.gridster) {
-      this.ctx.dashboard.gridster.el.addEventListener('scroll', this.onParentScroll);
-    }
     this.timeSeriesChartOptions = {
       darkMode: this.darkMode,
       backgroundColor: 'transparent',
@@ -1162,9 +1162,6 @@ export class TbTimeSeriesChart {
     }
     const dataZoom = (this.timeSeriesChart.getOption().dataZoom as {start: number; end: number}[])
       ?.map(zoom => ({start: zoom.start, end: zoom.end}));
-    if (this.ctx.dashboard?.gridster) {
-      this.ctx.dashboard.gridster.el.removeEventListener('scroll', this.onParentScroll);
-    }
     this.timeSeriesChart.dispose();
     this.drawChart();
     if (dataZoom?.length) {
