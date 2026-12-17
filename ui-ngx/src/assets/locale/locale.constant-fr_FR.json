@@ -800,13 +800,16 @@
     "attachment-over-limit": "Plus de {{count}} fichiers",
     "detail": {
       "check-dashboard-access": "Vérification de ce que le client {{customer}} peut voir sur le tableau de bord {{dashboard}}",
+      "check-public-access": "Vérifié ce que toute personne disposant du lien peut voir sur {{dashboard}}",
       "notification-status": {
         "sent": "Envoyée",
         "scheduled": "Planifiée",
         "processing": "Envoi en cours"
       },
       "not-visible": "Non visibles pour le client : {{count}}",
+      "not-visible-public": "{{count}} non visibles par le public",
       "all-visible": "Le client peut voir toutes les entités affichées par ce tableau de bord.",
+      "all-visible-public": "Toute personne disposant du lien peut voir chaque entité affichée par ce tableau de bord.",
       "alarm-meta": "{{severity}}, {{status}} · depuis {{since}}",
       "asked-for": "Demandé",
       "several": "plusieurs entités",
@@ -2549,6 +2552,21 @@
         "run": "Vérification de ce que le client peut voir",
         "mid": "vérification de ce que le client peut voir",
         "done": "Visibilité du client vérifiée"
+      },
+      "check-public-access": {
+          "run": "Vérification de ce que toute personne disposant du lien peut voir",
+          "mid": "vérification de ce que toute personne disposant du lien peut voir",
+          "done": "Vérifié ce que toute personne disposant du lien peut voir"
+      },
+      "make-group-public": {
+          "run": "Rendre le groupe public",
+          "mid": "rendre le groupe public",
+          "done": "Groupe rendu public"
+      },
+      "make-group-private": {
+          "run": "Rendre le groupe privé",
+          "mid": "rendre le groupe privé",
+          "done": "Groupe rendu privé"
       },
       "delete-customer": {
         "run": "Suppression du client",

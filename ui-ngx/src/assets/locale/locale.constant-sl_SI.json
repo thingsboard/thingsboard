@@ -800,13 +800,16 @@
         "attachment-over-limit": "Število datotek presega {{count}}",
         "detail": {
             "check-dashboard-access": "Preverjeno, kaj lahko stranka {{customer}} vidi na nadzorni plošči {{dashboard}}",
+            "check-public-access": "Preverjeno, kaj lahko vidi vsak s povezavo na {{dashboard}}",
             "notification-status": {
                 "sent": "Poslano",
                 "scheduled": "Načrtovano",
                 "processing": "Pošiljanje"
             },
             "not-visible": "Stranki ni vidnih: {{count}}",
+            "not-visible-public": "{{count}} ni vidnih javnosti",
             "all-visible": "Stranka vidi vse entitete, ki jih prikazuje ta nadzorna plošča.",
+            "all-visible-public": "Vsak s povezavo lahko vidi vse entitete, ki jih prikazuje ta nadzorna plošča.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
             "asked-for": "Zahtevano",
             "several": "več entitet",
@@ -2549,6 +2552,21 @@
                 "run": "Preverjanje, kaj lahko vidi stranka",
                 "mid": "preverjanje, kaj lahko vidi stranka",
                 "done": "Preverjeno, kaj lahko vidi stranka"
+            },
+            "check-public-access": {
+                "run": "Preverjanje, kaj lahko vidi vsak s povezavo",
+                "mid": "preverjanje, kaj lahko vidi vsak s povezavo",
+                "done": "Preverjeno, kaj lahko vidi vsak s povezavo"
+            },
+            "make-group-public": {
+                "run": "Skupina postaja javna",
+                "mid": "skupina postaja javna",
+                "done": "Skupina je postala javna"
+            },
+            "make-group-private": {
+                "run": "Skupina postaja zasebna",
+                "mid": "skupina postaja zasebna",
+                "done": "Skupina je postala zasebna"
             },
             "delete-customer": {
                 "run": "Brisanje stranke",

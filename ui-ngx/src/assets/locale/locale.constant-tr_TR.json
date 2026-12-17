@@ -800,13 +800,16 @@
     "attachment-over-limit": "{{count}} dosyadan fazla",
     "detail": {
       "check-dashboard-access": "{{customer}} müşterisinin {{dashboard}} panosunda neleri görebildiği kontrol edildi",
+      "check-public-access": "Bağlantıya sahip herkesin {{dashboard}} üzerinde neler görebileceği kontrol edildi",
       "notification-status": {
         "sent": "Gönderildi",
         "scheduled": "Zamanlandı",
         "processing": "Gönderiliyor"
       },
       "not-visible": "{{count}} tanesi müşteriye görünmüyor",
+      "not-visible-public": "{{count}} herkese açık değil",
       "all-visible": "Müşteri bu panonun gösterdiği tüm öğeleri görebilir.",
+      "all-visible-public": "Bağlantıya sahip herkes bu panonun gösterdiği her varlığı görebilir.",
       "alarm-meta": "{{severity}}, {{status}} · {{since}} tarihinden beri",
       "asked-for": "İstenen",
       "several": "birkaç öğe",
@@ -2549,6 +2552,21 @@
         "run": "Müşterinin neleri görebileceği kontrol ediliyor",
         "mid": "müşterinin neleri görebileceği kontrol ediliyor",
         "done": "Müşterinin neleri görebileceği kontrol edildi"
+      },
+      "check-public-access": {
+          "run": "Bağlantıya sahip herkesin neler görebileceği kontrol ediliyor",
+          "mid": "bağlantıya sahip herkesin neler görebileceği kontrol ediliyor",
+          "done": "Bağlantıya sahip herkesin neler görebileceği kontrol edildi"
+      },
+      "make-group-public": {
+          "run": "Grup herkese açık yapılıyor",
+          "mid": "grup herkese açık yapılıyor",
+          "done": "Grup herkese açık yapıldı"
+      },
+      "make-group-private": {
+          "run": "Grup özel yapılıyor",
+          "mid": "grup özel yapılıyor",
+          "done": "Grup özel yapıldı"
       },
       "delete-customer": {
         "run": "Müşteri siliniyor",

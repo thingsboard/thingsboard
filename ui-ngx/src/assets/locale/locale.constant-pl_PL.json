@@ -800,13 +800,16 @@
         "attachment-over-limit": "Liczba plików przekracza {{count}}",
         "detail": {
             "check-dashboard-access": "Sprawdzono, co klient {{customer}} widzi na pulpicie {{dashboard}}",
+            "check-public-access": "Sprawdzono, co zobaczy każdy z linkiem na {{dashboard}}",
             "notification-status": {
                 "sent": "Wysłano",
                 "scheduled": "Zaplanowano",
                 "processing": "Wysyłanie"
             },
             "not-visible": "Niewidoczne dla klienta: {{count}}",
+            "not-visible-public": "{{count}} niewidocznych publicznie",
             "all-visible": "Klient widzi każdy obiekt wyświetlany na tym pulpicie.",
+            "all-visible-public": "Każdy z linkiem zobaczy wszystkie encje, które pokazuje ten pulpit.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
             "asked-for": "Zapytano o",
             "several": "kilka obiektów",
@@ -2549,6 +2552,21 @@
                 "run": "Sprawdzanie, co może zobaczyć klient",
                 "mid": "sprawdzanie, co może zobaczyć klient",
                 "done": "Sprawdzono, co może zobaczyć klient"
+            },
+            "check-public-access": {
+                "run": "Sprawdzanie, co zobaczy każdy z linkiem",
+                "mid": "sprawdzanie, co zobaczy każdy z linkiem",
+                "done": "Sprawdzono, co zobaczy każdy z linkiem"
+            },
+            "make-group-public": {
+                "run": "Upublicznianie grupy",
+                "mid": "upublicznianie grupy",
+                "done": "Grupa upubliczniona"
+            },
+            "make-group-private": {
+                "run": "Ustawianie grupy jako prywatnej",
+                "mid": "ustawianie grupy jako prywatnej",
+                "done": "Grupa ustawiona jako prywatna"
             },
             "delete-customer": {
                 "run": "Usuwanie klienta",

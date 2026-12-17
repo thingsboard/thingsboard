@@ -817,13 +817,16 @@
         "attachment-over-limit": "Nhiều hơn {{count}} tệp",
         "detail": {
             "check-dashboard-access": "Đã kiểm tra những gì khách hàng {{customer}} có thể xem trên bảng điều khiển {{dashboard}}",
+            "check-public-access": "Đã kiểm tra những gì bất kỳ ai có liên kết đều thấy trên {{dashboard}}",
             "notification-status": {
                 "sent": "Đã gửi",
                 "scheduled": "Đã lên lịch",
                 "processing": "Đang gửi"
             },
             "not-visible": "{{count}} không hiển thị với khách hàng",
+            "not-visible-public": "{{count}} không hiển thị công khai",
             "all-visible": "Khách hàng có thể xem mọi thực thể mà bảng điều khiển này hiển thị.",
+            "all-visible-public": "Bất kỳ ai có liên kết đều thấy mọi thực thể mà bảng điều khiển này hiển thị.",
             "alarm-meta": "{{severity}}, {{status}} · từ {{since}}",
             "asked-for": "Đã yêu cầu",
             "several": "một số thực thể",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Đang kiểm tra những gì khách hàng có thể xem",
                 "done": "Đã kiểm tra những gì khách hàng có thể xem"
+            },
+            "check-public-access": {
+                "run": "Đang kiểm tra những gì bất kỳ ai có liên kết đều thấy",
+                "mid": "đang kiểm tra những gì bất kỳ ai có liên kết đều thấy",
+                "done": "Đã kiểm tra những gì bất kỳ ai có liên kết đều thấy"
+            },
+            "make-group-public": {
+                "run": "Đang đặt nhóm thành công khai",
+                "mid": "đang đặt nhóm thành công khai",
+                "done": "Đã đặt nhóm thành công khai"
+            },
+            "make-group-private": {
+                "run": "Đang đặt nhóm thành riêng tư",
+                "mid": "đang đặt nhóm thành riêng tư",
+                "done": "Đã đặt nhóm thành riêng tư"
             },
             "delete-customer": {
                 "run": "Đang xóa khách hàng",

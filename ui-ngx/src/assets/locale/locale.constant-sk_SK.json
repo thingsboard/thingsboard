@@ -817,13 +817,16 @@
         "attachment-over-limit": "Viac súborov ako {{count}}",
         "detail": {
             "check-dashboard-access": "Skontrolované, čo zákazník {{customer}} vidí na dashboarde {{dashboard}}",
+            "check-public-access": "Skontrolované, čo uvidí ktokoľvek s odkazom na {{dashboard}}",
             "notification-status": {
                 "sent": "Odoslaná",
                 "scheduled": "Naplánovaná",
                 "processing": "Odosiela sa"
             },
             "not-visible": "Neviditeľné pre zákazníka: {{count}}",
+            "not-visible-public": "{{count}} neviditeľných pre verejnosť",
             "all-visible": "Zákazník vidí všetky entity, ktoré tento dashboard zobrazuje.",
+            "all-visible-public": "Ktokoľvek s odkazom uvidí každú entitu, ktorú tento dashboard zobrazuje.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
             "asked-for": "Požadované",
             "several": "viacero entít",
@@ -2328,6 +2331,21 @@
             "check-dashboard-access": {
                 "run": "Kontroluje sa, čo vidí zákazník",
                 "done": "Skontrolované, čo vidí zákazník"
+            },
+            "check-public-access": {
+                "run": "Kontroluje sa, čo uvidí ktokoľvek s odkazom",
+                "mid": "kontrola, čo uvidí ktokoľvek s odkazom",
+                "done": "Skontrolované, čo uvidí ktokoľvek s odkazom"
+            },
+            "make-group-public": {
+                "run": "Skupina sa zverejňuje",
+                "mid": "zverejnenie skupiny",
+                "done": "Skupina zverejnená"
+            },
+            "make-group-private": {
+                "run": "Skupina sa skrýva",
+                "mid": "skrytie skupiny",
+                "done": "Skupina je súkromná"
             },
             "delete-customer": {
                 "run": "Odstraňuje sa zákazník",

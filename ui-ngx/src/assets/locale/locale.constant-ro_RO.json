@@ -800,13 +800,16 @@
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
         "detail": {
             "check-dashboard-access": "S-a verificat ce poate vedea clientul {{customer}} în tabloul de bord {{dashboard}}",
+            "check-public-access": "S-a verificat ce poate vedea oricine are linkul pe {{dashboard}}",
             "notification-status": {
                 "sent": "Trimisă",
                 "scheduled": "Programată",
                 "processing": "Se trimite"
             },
             "not-visible": "Nevizibile pentru client: {{count}}",
+            "not-visible-public": "{{count}} nu sunt vizibile public",
             "all-visible": "Clientul poate vedea toate entitățile afișate de acest tablou de bord.",
+            "all-visible-public": "Oricine are linkul poate vedea fiecare entitate afișată de acest tablou de bord.",
             "alarm-meta": "{{severity}}, {{status}} · de la {{since}}",
             "asked-for": "Solicitat",
             "several": "mai multe entități",
@@ -2549,6 +2552,21 @@
                 "run": "Se verifică ce poate vedea clientul",
                 "mid": "se verifică ce poate vedea clientul",
                 "done": "S-a verificat ce poate vedea clientul"
+            },
+            "check-public-access": {
+                "run": "Se verifică ce poate vedea oricine are linkul",
+                "mid": "verificarea a ce poate vedea oricine are linkul",
+                "done": "S-a verificat ce poate vedea oricine are linkul"
+            },
+            "make-group-public": {
+                "run": "Grupul devine public",
+                "mid": "grupul devine public",
+                "done": "Grupul a devenit public"
+            },
+            "make-group-private": {
+                "run": "Grupul devine privat",
+                "mid": "grupul devine privat",
+                "done": "Grupul a devenit privat"
             },
             "delete-customer": {
                 "run": "Se șterge clientul",

@@ -138,9 +138,11 @@ function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const LONG_TAIL = 24;
+
 export function decorateLinks(root: HTMLElement, newTab: string): void {
   root.querySelectorAll<HTMLAnchorElement>('a[href]:not(.tb-chiplink)').forEach(link => {
-    if (link.closest('pre, code') || link.origin === location.origin || !/^https?:$/.test(link.protocol)) {
+    if (link.closest('pre, code') || (link.origin === location.origin && link.target !== '_blank') || !/^https?:$/.test(link.protocol)) {
       return;
     }
     link.target = '_blank';
@@ -153,7 +155,8 @@ export function decorateLinks(root: HTMLElement, newTab: string): void {
     tail.className = 'k-ext-tail';
     if (last) {
       const text = last.textContent ?? '';
-      const cut = text.trimEnd().lastIndexOf(' ') + 1;
+      const wordStart = text.trimEnd().lastIndexOf(' ') + 1;
+      const cut = text.trimEnd().length - wordStart > LONG_TAIL ? text.length : wordStart;
       tail.append(text.slice(cut));
       last.textContent = text.slice(0, cut);
       last.after(tail);

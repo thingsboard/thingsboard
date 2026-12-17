@@ -800,13 +800,16 @@
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
+      "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt {{dashboard}}",
       "notification-status": {
         "sent": "Nosūtīts",
         "scheduled": "Ieplānots",
         "processing": "Sūtīšana"
       },
       "not-visible": "Klientam nav redzami: {{count}}",
+      "not-visible-public": "{{count}} nav redzami publiski",
       "all-visible": "Klients var redzēt visas entītijas, ko rāda šis infopanelis.",
+      "all-visible-public": "Ikviens ar saiti var redzēt katru entītiju, ko rāda šis informācijas panelis.",
       "alarm-meta": "{{severity}}, {{status}} · kopš {{since}}",
       "asked-for": "Pieprasīts",
       "several": "vairākas entītijas",
@@ -2549,6 +2552,21 @@
         "run": "Pārbaude, ko klients var redzēt",
         "mid": "pārbaude, ko klients var redzēt",
         "done": "Pārbaudīts, ko klients var redzēt"
+      },
+      "check-public-access": {
+          "run": "Pārbauda, ko var redzēt ikviens ar saiti",
+          "mid": "pārbauda, ko var redzēt ikviens ar saiti",
+          "done": "Pārbaudīts, ko var redzēt ikviens ar saiti"
+      },
+      "make-group-public": {
+          "run": "Grupa tiek padarīta publiska",
+          "mid": "grupas padarīšana publiskai",
+          "done": "Grupa padarīta publiska"
+      },
+      "make-group-private": {
+          "run": "Grupa tiek padarīta privāta",
+          "mid": "grupas padarīšana privātai",
+          "done": "Grupa padarīta privāta"
       },
       "delete-customer": {
         "run": "Klienta dzēšana",

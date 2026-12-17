@@ -800,13 +800,16 @@
     "attachment-over-limit": "Failų daugiau nei {{count}}",
     "detail": {
       "check-dashboard-access": "Patikrinta, ką {{customer}} mato skydelyje {{dashboard}}",
+      "check-public-access": "Patikrinta, ką bet kas, turintis nuorodą, mato {{dashboard}}",
       "notification-status": {
         "sent": "Išsiųsta",
         "scheduled": "Suplanuota",
         "processing": "Siunčiama"
       },
       "not-visible": "Klientui nematoma: {{count}}",
+      "not-visible-public": "{{count}} nematomi viešai",
       "all-visible": "Klientas mato visus subjektus, rodomus šiame skydelyje.",
+      "all-visible-public": "Bet kas, turintis nuorodą, mato visus šio prietaisų skydelio rodomus objektus.",
       "alarm-meta": "{{severity}}, {{status}} · nuo {{since}}",
       "asked-for": "Prašyta",
       "several": "keli subjektai",
@@ -2549,6 +2552,21 @@
         "run": "Tikrinama, ką gali matyti klientas",
         "mid": "tikrinama, ką gali matyti klientas",
         "done": "Patikrinta, ką gali matyti klientas"
+      },
+      "check-public-access": {
+          "run": "Tikrinama, ką mato bet kas, turintis nuorodą",
+          "mid": "tikrinama, ką mato bet kas, turintis nuorodą",
+          "done": "Patikrinta, ką mato bet kas, turintis nuorodą"
+      },
+      "make-group-public": {
+          "run": "Grupė daroma vieša",
+          "mid": "grupės padarymas viešą",
+          "done": "Grupė padaryta vieša"
+      },
+      "make-group-private": {
+          "run": "Grupė daroma privati",
+          "mid": "grupės padarymas privačia",
+          "done": "Grupė padaryta privati"
       },
       "delete-customer": {
         "run": "Trinamas klientas",
