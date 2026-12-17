@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.sql.notification;
 
 import org.springframework.data.domain.Page;
@@ -74,8 +75,9 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM NotificationEntity n WHERE n.recipientId = :recipientId")
-    void deleteByRecipientId(@Param("recipientId") UUID recipientId);
+    @Query("DELETE FROM NotificationEntity n WHERE n.deliveryMethod IN :deliveryMethods AND n.recipientId = :recipientId")
+    void deleteByDeliveryMethodsAndRecipientId(@Param("deliveryMethods") Set<NotificationDeliveryMethod> deliveryMethods,
+                                               @Param("recipientId") UUID recipientId);
 
     @Modifying
     @Transactional

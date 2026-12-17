@@ -104,6 +104,14 @@
           }
         </fieldset>
       </form>
+      <div class="flex flex-row items-start justify-start">
+        <button mat-button color="warn"
+          type="button"
+          [disabled]="isLoading$ | async"
+          (click)="deleteAccount()">
+          {{ 'profile.delete-account' | translate }}
+        </button>
+      </div>
     </mat-card-content>
   </mat-card>
 </div>

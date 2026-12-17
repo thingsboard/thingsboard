@@ -12133,7 +12133,10 @@
         "jwt-token": "JWT token",
         "token-valid-till": "Token is valid till",
         "tokenCopiedSuccessMessage": "JWT token has been copied to clipboard",
-        "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page."
+        "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page.",
+        "delete-account": "Delete account",
+        "delete-account-title": "Are you sure you want to delete your account?",
+        "delete-account-text": "Be careful, after the confirmation your account and personal data will be deleted and cannot be recovered. Devices, dashboards and other entities will not be deleted. You will be logged out."
     },
     "profiles": {
         "profiles": "Profiles"
