@@ -93,7 +93,7 @@
   } @else if (msg.from === 'ACTION' && plans[$index]; as plan) {
     <div class="ai plan" [attr.data-dock]="$index">
       <tb-ai-plan [steps]="plan.steps" [progress]="plan.progress" [gate]="plan.gate" [replacedAfter]="plan.replacedAfter" [autoApprove]="autoApprove"
-                  (run)="runPlan.emit({run: $event, steps: plan.steps})" (changeRequested)="changePlan.emit()"></tb-ai-plan>
+                  [starting]="planStarting" (run)="runPlan.emit({run: $event, steps: plan.steps})" (changeRequested)="changePlan.emit()"></tb-ai-plan>
     </div>
   } @else if (msg.from === 'ACTION' && handOvers[$index]; as card) {
     @if (sources[$index]; as cited) {

@@ -237,6 +237,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   });
 
   historyLoading = signal(false);
+  planStarting = signal(false);
 
   completedExecutions = signal<Record<string, ToolExecutionResult>>({});
   toolDurations = signal<Record<string, number>>({});
@@ -992,17 +993,23 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   runPlan(event: {run: AiPlanRun; steps: AiPlanStep[]}): void {
+    if (this.planStarting()) {
+      return;
+    }
     const left = event.run.skipped.map(number => this.translate.instant('ai-assistant.plan.leave-out',
       {number, text: event.steps[number - 1]?.text ?? ''}));
     const message = [this.translate.instant('ai-assistant.plan.run-prompt'), ...left].join('\n');
     const send = () => this.sendMsgFromUser({message, resources: [], planRun: event.run.mode === 'plan'});
-    const autoApprove = event.run.mode === 'auto' ? true : event.run.mode === 'stepByStep' ? false : this.autoApprove();
+    const autoApprove = event.run.mode === 'plan' ? this.autoApprove() : event.run.mode === 'auto';
     const chatId = this.chatId();
     if (autoApprove === this.autoApprove() || !chatId) {
       send();
       return;
     }
-    this.chats.setAutoApprove(chatId, autoApprove).subscribe({
+    this.planStarting.set(true);
+    this.chats.setAutoApprove(chatId, autoApprove).pipe(
+      finalize(() => this.planStarting.set(false))
+    ).subscribe({
       complete: send,
       error: err => this.showErrorMessage(err)
     });
