@@ -538,10 +538,4 @@ public class CustomerControllerTest extends AbstractControllerTest {
         Customer fifthCustomer = doPost("/api/customer?nameConflictPolicy=UNIQUIFY&uniquifyStrategy=INCREMENTAL", customer, Customer.class);
         assertThat(fifthCustomer.getName()).isEqualTo("My unique customer_2");
     }
-
-    private Customer createCustomer(String title) {
-        Customer customer = new Customer();
-        customer.setTitle(title);
-        return doPost("/api/customer", customer, Customer.class);
-    }
 }

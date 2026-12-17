@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { pairwise, switchMap } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { filter, map, pairwise, switchMap } from 'rxjs/operators';
+import { EMPTY, Observable } from 'rxjs';
 import {
   CalculatedField,
   CalculatedFieldConfiguration,
   CalculatedFieldEventArguments,
+  calculatedFieldSingleEntityOwnerTypes,
   CalculatedFieldType,
   OutputStrategyType
 } from '@shared/models/calculated-field.models';
@@ -18,11 +19,15 @@ import { CalculatedFieldsTableEntity } from '@home/components/calculated-fields/
 import { AlarmRule, areAlarmRuleArgumentsValid } from '@shared/models/alarm-rule.models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getTimezoneInfo } from '@shared/models/time/time.models';
+import { EntityService } from '@core/http/entity.service';
+import { EntityId } from '@shared/models/id/entity-id';
+import { EntityType } from '@shared/models/entity-type.models';
 
 @Injectable({ providedIn: 'root' })
 export class CalculatedFieldFormService {
   private fb = inject(FormBuilder);
   private calculatedFieldsService = inject(CalculatedFieldsService);
+  private entityService = inject(EntityService);
 
   buildForm(): FormGroup {
     return this.fb.group({
@@ -121,5 +126,20 @@ export class CalculatedFieldFormService {
         );
     }
     return testDialogFn(formValue, null, false, expression);
+  }
+
+  /**
+   * Emits the owner (customer or tenant) of an entity that holds its own calculated fields;
+   * completes without emitting for profiles and other entity types.
+   */
+  resolveOwnerId(entityId: EntityId): Observable<EntityId> {
+    const entityType = entityId?.entityType as EntityType;
+    if (!calculatedFieldSingleEntityOwnerTypes.includes(entityType)) {
+      return EMPTY;
+    }
+    return this.entityService.getEntity(entityType, entityId.id, { ignoreLoading: true, ignoreErrors: true }).pipe(
+      map(entity => entity?.ownerId),
+      filter(ownerId => !!ownerId)
+    );
   }
 }
