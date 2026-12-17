@@ -110,24 +110,25 @@ public enum Resource {
         operationsByResource.put(Resource.OAUTH2_CONFIGURATION_TEMPLATE, Operation.crudOperations);
         operationsByResource.put(Resource.ALARM, Set.of(Operation.ALL, Operation.READ, Operation.WRITE, Operation.CREATE));
         operationsByResource.put(Resource.DEVICE, Set.of(Operation.ALL, Operation.READ, Operation.WRITE,
-                Operation.CREATE, Operation.DELETE, Operation.RPC_CALL, Operation.READ_CREDENTIALS, Operation.WRITE_CREDENTIALS,
+                Operation.CREATE, Operation.DELETE, Operation.RPC_CALL, Operation.RULE_ENGINE_CALL, Operation.READ_CREDENTIALS, Operation.WRITE_CREDENTIALS,
                 Operation.READ_ATTRIBUTES, Operation.WRITE_ATTRIBUTES, Operation.READ_TELEMETRY, Operation.WRITE_TELEMETRY,
                 Operation.CLAIM_DEVICES, Operation.CHANGE_OWNER, Operation.ASSIGN_TO_TENANT, Operation.READ_CALCULATED_FIELD,
                 Operation.WRITE_CALCULATED_FIELD));
-        operationsByResource.put(Resource.DEVICE_PROFILE, Operation.defaultCFEntityOperations);
-        operationsByResource.put(Resource.ASSET_PROFILE, Operation.defaultCFEntityOperations);
+        operationsByResource.put(Resource.DEVICE_PROFILE, Operation.ruleEngineOriginatorCFOperations);
+        operationsByResource.put(Resource.ASSET_PROFILE, Operation.ruleEngineOriginatorCFOperations);
         operationsByResource.put(Resource.OTA_PACKAGE, Operation.defaultEntityOperations);
-        operationsByResource.put(Resource.ASSET, Operation.defaultCFEntityOperations);
-        operationsByResource.put(Resource.CUSTOMER, Operation.defaultCFEntityOperations);
+        operationsByResource.put(Resource.ASSET, Operation.ruleEngineOriginatorCFOperations);
+        operationsByResource.put(Resource.CUSTOMER, Operation.ruleEngineOriginatorCFOperations);
         operationsByResource.put(Resource.DASHBOARD, Operation.defaultEntityOperations);
-        operationsByResource.put(Resource.ENTITY_VIEW, Operation.defaultEntityOperations);
-        operationsByResource.put(Resource.EDGE, Operation.defaultEntityOperations);
-        operationsByResource.put(Resource.TENANT, Operation.defaultEntityOperations);
+        operationsByResource.put(Resource.ENTITY_VIEW, Operation.ruleEngineOriginatorOperations);
+        operationsByResource.put(Resource.EDGE, Operation.ruleEngineOriginatorOperations);
+        operationsByResource.put(Resource.TENANT, Operation.ruleEngineOriginatorOperations);
         operationsByResource.put(Resource.TENANT_PROFILE, Operation.defaultEntityOperations);
         operationsByResource.put(Resource.API_USAGE_STATE, Set.of(Operation.ALL, Operation.READ, Operation.READ_TELEMETRY));
         operationsByResource.put(Resource.RULE_CHAIN, Operation.defaultEntityOperations);
         Set<Operation> userOperations = new HashSet<>(Operation.defaultEntityOperations);
         userOperations.add(Operation.IMPERSONATE);
+        userOperations.add(Operation.RULE_ENGINE_CALL);
         operationsByResource.put(Resource.USER, userOperations);
         operationsByResource.put(Resource.WIDGETS_BUNDLE, Operation.crudOperations);
         operationsByResource.put(Resource.WIDGET_TYPE, Operation.crudOperations);
@@ -162,7 +163,7 @@ public enum Resource {
         operationsByResource.put(Resource.AI, Set.of(Operation.ALL));
         operationsByResource.put(Resource.CUSTOM_MENU, Set.of(Operation.ALL, Operation.READ, Operation.WRITE, Operation.DELETE));
         operationsByResource.put(Resource.API_KEY, Operation.crudOperations);
-        operationsByResource.put(Resource.AGENT, Operation.defaultEntityOperations);
+        operationsByResource.put(Resource.AGENT, Operation.ruleEngineOriginatorOperations);
         operationsByResource.put(Resource.AGENT_APP_PROFILE, Operation.crudOperations);
         operationsByResource.put(Resource.AGENT_PROFILE, Operation.crudOperations);
 
