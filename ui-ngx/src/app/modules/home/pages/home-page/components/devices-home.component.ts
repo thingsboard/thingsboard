@@ -75,7 +75,8 @@ export interface DeviceHomeRow {
   templateUrl: './devices-home.component.html',
   styleUrls: ['./devices-home.component.scss'],
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(tb-home-press)': 'onPress($event)'}
 })
 export class DevicesHomeComponent {
 
@@ -200,6 +201,12 @@ export class DevicesHomeComponent {
       clearInterval(tick);
       this.dataSubscribers.forEach(subscriber => subscriber.unsubscribe());
     });
+  }
+
+  onPress(event: CustomEvent<string>): void {
+    if (event.detail === 'inactive' || event.detail === 'active') {
+      this.filter.set(event.detail);
+    }
   }
 
   pick(tile: DeviceTile): void {

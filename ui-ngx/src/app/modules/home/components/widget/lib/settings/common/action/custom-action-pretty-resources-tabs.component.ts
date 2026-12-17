@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import {
   Component,
   ElementRef,
@@ -21,9 +22,9 @@ import {
   CustomPrettyActionEditorCompleter
 } from '@home/components/widget/lib/settings/common/action/custom-action.models';
 import { Observable } from 'rxjs/internal/Observable';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { getAce } from '@shared/models/ace/ace.models';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce } from '@shared/models/ace/ace.models';
 import { beautifyCss, beautifyHtml } from '@shared/models/beautify.models';
 
 @Component({
@@ -62,6 +63,8 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   htmlEditor: Ace.Editor;
   cssEditor: Ace.Editor;
   setValuesPending = false;
+  private aceSubscription: Subscription;
+  private cssLinter: Subscription;
 
   customPrettyActionEditorCompleter = CustomPrettyActionEditorCompleter;
 
@@ -70,7 +73,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   }
 
   ngOnInit(): void {
-    this.initAceEditors().subscribe(() => {
+    this.aceSubscription = this.initAceEditors().subscribe(() => {
       if (this.setValuesPending) {
         this.setAceEditorValues();
         this.setValuesPending = false;
@@ -79,6 +82,8 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   }
 
   ngOnDestroy(): void {
+    this.aceSubscription?.unsubscribe();
+    this.cssLinter?.unsubscribe();
     this.aceEditors.forEach(editor => editor.destroy());
     this.aceResize$.disconnect();
   }
@@ -86,7 +91,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   ngOnChanges(changes: SimpleChanges): void {
     for (const propName of Object.keys(changes)) {
       if (propName === 'action') {
-        if (this.aceEditors.length === 2) {
+        if (this.htmlEditor && this.cssEditor) {
           this.setAceEditorValues();
         } else {
           this.setValuesPending = true;
@@ -190,7 +195,7 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
   private createAceEditor(editorElementRef: ElementRef, mode: string): Observable<Ace.Editor> {
     const editorElement = editorElementRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      mode: `ace/mode/${mode}`,
+      ...(mode === 'css' ? CSS_ACE_MODE_OPTIONS : {mode: `ace/mode/${mode}`}),
       showGutter: true,
       showPrintMargin: true
     };
@@ -202,10 +207,13 @@ export class CustomActionPrettyResourcesTabsComponent extends PageComponent impl
     editorOptions = {...editorOptions, ...advancedOptions};
     return getAce().pipe(
       map((ace) => {
-        const aceEditor = ace.edit(editorElement, editorOptions);
+        const aceEditor: Ace.Editor = ace.edit(editorElement, editorOptions);
         aceEditor.session.setUseWrapMode(true);
         this.aceEditors.push(aceEditor);
         this.aceResize$.observe(editorElement);
+        if (mode === 'css') {
+          this.cssLinter = attachCssLinter(aceEditor).subscribe();
+        }
         return aceEditor;
       })
     );

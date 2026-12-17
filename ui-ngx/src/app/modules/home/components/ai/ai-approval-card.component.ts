@@ -15,12 +15,16 @@ import {
   ViewChild
 } from '@angular/core';
 import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { AiResourceService } from '@core/http/ai-resource.service';
 import { ClipboardService } from 'ngx-clipboard';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
 import { ConverterType, converterTypeTranslationMap } from '@shared/models/converter.models';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 import {
+  aiMaxReasonLength,
   AiApprovalReview,
   AiReviewField,
   ApprovalResult,
@@ -74,7 +78,21 @@ const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
-const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image']);
+const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl']);
+const SETTING_LABELS: Record<string, string> = {
+  hideToolbar: 'dashboard.hide-toolbar',
+  toolbarAlwaysOpen: 'dashboard.toolbar-always-open',
+  showTitle: 'dashboard.display-title',
+  showDashboardsSelect: 'dashboard.display-dashboards-selection',
+  showEntitiesSelect: 'dashboard.display-entities-selection',
+  showFilters: 'dashboard.display-filters',
+  showDashboardTimewindow: 'dashboard.display-dashboard-timewindow',
+  showDashboardExport: 'dashboard.display-dashboard-export',
+  showUpdateDashboardImage: 'dashboard.display-update-dashboard-image',
+  showDashboardLogo: 'dashboard.display-dashboard-logo',
+  showConfigureWithAi: 'dashboard.display-configure-with-ai',
+  dashboardLogoUrl: 'dashboard.dashboard-logo-image'
+};
 
 const BLOCK_FIELDS = new Set(['script']);
 
@@ -234,6 +252,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   @Input() busy = false;
 
+  @Input() reopened = 0;
+
   @ViewChild('denyInput') denyInput: ElementRef<HTMLInputElement>;
 
   @Output() approvalAction = new EventEmitter<ApprovalResult>();
@@ -252,12 +272,24 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private autoApproved = false;
 
+  private answeredFrom: ApprovalCardState = 'pending';
+
+  denyDraft = '';
+
+  denyLength = 0;
+
+  private static denyLengthIds = 0;
+
+  readonly denyLengthId = 'approval-deny-length-' + (++AiApprovalCardComponent.denyLengthIds);
+
   private readonly cd = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly clipboard = inject(ClipboardService);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly loader = inject(AiRecordLoaderService);
+
+  readonly maxReasonLength = toSignal(inject(AiResourceService).getConfig().pipe(map(aiMaxReasonLength)), {initialValue: aiMaxReasonLength(null)});
 
   listing: AiRecordView | null = null;
 
@@ -269,6 +301,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   ngOnChanges(changes: SimpleChanges): void {
     this.loadListing();
+    if (changes.reopened && !changes.reopened.firstChange && !this.handedOver
+      && (this.state === 'approved' || this.state === 'denied' || this.state === 'auto')) {
+      this.state = this.answeredFrom;
+      this.denying = !!this.denyDraft;
+      this.denyLength = this.denyDraft.length;
+    }
     if ((this.data?.autoApproved || this.autoApprove) && this.state === 'pending' && !this.completedExecution) {
       this.autoApproved = true;
       this.denying = false;
@@ -358,6 +396,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     return aiApproveLabel(this.data);
   }
 
+  get approveIcon(): string {
+    if (this.isDestructive) {
+      return 'delete';
+    }
+    return this.approveLabel.endsWith('.install') ? 'download' : 'check';
+  }
 
   get recordName(): string {
     const name = this.review?.name;
@@ -441,6 +485,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   approve(): void {
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = '';
     this.state = this.autoApproved ? 'auto' : 'approved';
     this.denying = false;
     (later ? this.answerLater : this.approvalAction).emit({executionId: this.data.executionId, approved: true});
@@ -452,12 +498,27 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       return;
     }
     this.denying = true;
+    this.denyLength = this.denyDraft.length;
     setTimeout(() => this.denyInput?.nativeElement.focus());
+  }
+
+  get showsDenyLength(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength >= this.maxReasonLength() * 0.9;
+  }
+
+  get denyTooLong(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength > this.maxReasonLength();
   }
 
   sendDeny(words: string): void {
     const reason = words.trim();
+    this.denyLength = reason.length;
+    if (this.denyTooLong) {
+      return;
+    }
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = reason;
     this.denying = false;
     this.state = 'denied';
     (later ? this.answerLater : this.approvalAction).emit(reason
@@ -467,6 +528,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   closeDeny(): void {
     this.denying = false;
+    this.denyLength = this.denyDraft.length;
   }
 
   private loadListing(): void {
@@ -488,19 +550,23 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   private rows(kind: AiReviewField['kind'], include: (field: AiReviewField) => boolean = () => true): AiReviewRow[] {
-    return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => ({
-      label: field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
-      labelCode: !!field.name,
-      valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
-      current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
-        : prettyJson(field.current) ?? this.value(field, field.current),
-      value: prettyJson(field.value) ?? this.value(field, field.value),
-      image: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? ''),
-      currentImage: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? ''),
-      code: isBlock(field),
-      lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
-      chip: this.chip(field)
-    }));
+    const settingLabels = this.review?.entityType === EntityType.DASHBOARD ? SETTING_LABELS : {};
+    return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => {
+      const setting = settingLabels[field.id];
+      return {
+        label: setting ? this.translate.instant(setting) : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
+        labelCode: !!field.name && !setting,
+        valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
+        current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
+          : prettyJson(field.current) ?? this.value(field, field.current),
+        value: prettyJson(field.value) ?? this.value(field, field.value),
+        image: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? ''),
+        currentImage: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? ''),
+        code: isBlock(field),
+        lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
+        chip: this.chip(field)
+      };
+    });
   }
 
   private chip(field: AiReviewField): {icon?: string; image?: string} | undefined {

@@ -111,11 +111,11 @@
   color: var(--tb-ink-38);
   vertical-align: -2px;
   cursor: pointer;
-  transition: color var(--motion-base, 150ms) var(--ease-standard, ease);
+  transition: color var(--motion-base) var(--ease-standard);
 
   svg {
     display: block;
-    transition: transform var(--motion-base, 150ms) var(--ease-standard, ease);
+    transition: transform var(--motion-base) var(--ease-standard);
   }
 
   &[aria-expanded="true"] svg {
@@ -167,34 +167,6 @@
   line-height: var(--chat-meta-lh);
   color: var(--tb-text-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-.k-arrived {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 0;
-  font-size: var(--chat-line, 14px);
-  line-height: 22px;
-
-  .k-reading {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-
-  code {
-    padding: 0 6px;
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.06);
-    font: 13px/18px var(--tb-mono);
-    color: var(--tb-ink);
-  }
-
-  b {
-    font: 600 13px/18px var(--tb-mono);
-    color: var(--tb-ink);
-  }
 }
 
 .k-group-h {

@@ -144,6 +144,8 @@ export function aiStepView(action: AiAction, names: AiDetailNames): AiStepView {
   for (const block of view.blocks) {
     if (block.type === 'list' && block.label?.key === K + 'widget-warnings') {
       under.push({type: 'warning', label: block.label, rows: block.rows});
+    } else if ((block.type === 'note' && block.text.key === K + 'usage.limited') || (block.type === 'records' && block.label?.key === K + 'not-visible')) {
+      under.push(block);
     } else {
       blocks.push(block);
     }
@@ -261,6 +263,13 @@ export function aiValueText(value: unknown): string {
 
 const ACRONYMS: ReadonlySet<string> = new Set(['fqn', 'id', 'url', 'uri', 'ip', 'api', 'mqtt', 'mqtts', 'http', 'https', 'coap', 'coaps',
   'lwm2m', 'snmp', 'ota', 'json', 'tls', 'ssl', 'rpc', 'tbel', 'js', 'ttn', 'tti', 'sms', 'eui', 'oid', 'qos', 'cf']);
+
+function enumWords(values: unknown[]): string {
+  return values.map(value => str(value)).filter(Boolean).map((value, index) => {
+    const words = /^[A-Z0-9_]+$/.test(value) ? aiHumanize(value) : value;
+    return index && /^[A-Z0-9_]+$/.test(value) && !ACRONYMS.has(words.split(' ')[0].toLowerCase()) ? words.charAt(0).toLowerCase() + words.slice(1) : words;
+  }).join(', ');
+}
 
 export const aiHumanize = (key: string): string => {
   const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
@@ -853,7 +862,9 @@ function dashboardOverview(result: unknown, names: AiDetailNames): AiDetailBlock
   blocks.push({
     type: 'list', label: text('states'), rows: result.states.filter(isObject).map(state => {
       const widgets = Array.isArray(state.widgets) ? state.widgets.length : 0;
-      return [str(state.name) ?? state.id, state.root ? '★' : '', `${widgets} widget${widgets === 1 ? '' : 's'}`, state.layout].filter(Boolean).join(' · ');
+      const name = (str(state.name) ?? String(state.id ?? '')) + (state.root ? ' ★' : '');
+      const layout = str(state.layout);
+      return layout ? text('state-row-layout', {name, count: widgets, layout}) : text('state-row', {name, count: widgets});
     })
   });
   const aliases = (Array.isArray(result.aliases) ? result.aliases : []).filter(isObject);
@@ -983,22 +994,23 @@ export function aiActionDetailView(action: AiAction, names: AiDetailNames): AiDe
   return view;
 }
 
-function accessBlocks(report: unknown): AiDetailBlock[] {
+function accessBlocks(report: unknown, forPublic = false): AiDetailBlock[] {
   if (!isObject(report)) {
     return [];
   }
-  const hidden = Array.isArray(report.notVisibleToCustomer) ? report.notVisibleToCustomer.filter(isObject) : [];
+  const listed = forPublic ? report.notVisibleToPublic : report.notVisibleToCustomer;
+  const hidden = Array.isArray(listed) ? listed.filter(isObject) : [];
   const blocks: AiDetailBlock[] = [{type: 'facts', rows: [
     ...(str(report.dashboard) ? [{label: K + 'fact.dashboard', value: report.dashboard}] : []),
     {label: K + 'fact.entities-checked', value: String(report.entitiesChecked ?? 0)}
   ]}];
   if (hidden.length) {
-    blocks.push({type: 'records', label: text('not-visible', {count: hidden.length}), rows: hidden.map(item => ({
+    blocks.push({type: 'records', label: text(forPublic ? 'not-visible-public' : 'not-visible', {count: hidden.length}), rows: hidden.map(item => ({
       entityType: str(item.entityType) ?? 'DEVICE', id: str(item.id), name: str(item.name) ?? '—',
       meta: [str(item.owner), ...(Array.isArray(item.groups) ? item.groups.filter(str) : [])].filter(Boolean).join(' · ') || undefined
     }))});
   } else {
-    blocks.push({type: 'note', text: text('all-visible')});
+    blocks.push({type: 'note', text: text(forPublic ? 'all-visible-public' : 'all-visible')});
   }
   if (Array.isArray(report.aliasesResolvedOnlyOnTheDashboard) && report.aliasesResolvedOnlyOnTheDashboard.length) {
     blocks.push({type: 'note', text: text('state-aliases', {aliases: report.aliasesResolvedOnlyOnTheDashboard.filter(str).join(', ')})});
@@ -1007,6 +1019,37 @@ function accessBlocks(report: unknown): AiDetailBlock[] {
     blocks.push({type: 'note', text: text('access-truncated')});
   }
   return blocks;
+}
+
+function publicLinkBlocks(entries: Values[]): AiDetailBlock[] {
+  const rows: AiDetailLink[] = [];
+  for (const entry of entries) {
+    const link = str(entry.publicLink);
+    if (!link) {
+      continue;
+    }
+    let parsed: URL | null;
+    try {
+      parsed = new URL(link, window.location.origin);
+    } catch {
+      parsed = null;
+    }
+    const from = parsed?.host ?? link;
+    rows.push({title: str(entry.dashboard) ?? str(entry.title) ?? from, url: parsed?.href ?? link, from});
+  }
+  return rows.length ? [{type: 'links', rows}] : [];
+}
+
+function publicGroupBlocks(result: unknown): AiDetailBlock[] {
+  if (!isObject(result)) {
+    return generic(result, 'result');
+  }
+  const dashboards = Array.isArray(result.dashboards) ? result.dashboards.filter(isObject) : [];
+  return [...outcomeBlocks(result), ...publicLinkBlocks(dashboards), ...dashboards.flatMap(entry => accessBlocks(entry.publicAccess, true))];
+}
+
+function outcomeBlocks(result: Values): AiDetailBlock[] {
+  return str(result.result) ? [{type: 'text', text: result.result.replace(/^OK:\s*/i, '')}] : [];
 }
 
 function grantMeta(grant: Values): string | undefined {
@@ -1127,12 +1170,18 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
     case 'send_notification':
       return {blocks: sentNotification(result)};
     case 'check_dashboard_access':
+      if (values.publicAccess === true) {
+        return {hood: text('check-public-access', {dashboard}),
+          blocks: [...(isObject(result) ? publicLinkBlocks([result]) : []), ...accessBlocks(result, true)]};
+      }
       return {hood: text('check-dashboard-access', {dashboard, customer: of(values.customerId, 'CUSTOMER')}), blocks: accessBlocks(result)};
+    case 'set_group_public':
+      return {blocks: publicGroupBlocks(result)};
     case 'change_owner':
     case 'share_entity_group': {
-      const outcome = isObject(result) && str(result.result) ? [{type: 'text' as const, text: result.result.replace(/^OK:\s*/i, '')}] : generic(result, 'result');
+      const outcome = isObject(result) && str(result.result) ? outcomeBlocks(result) : generic(result, 'result');
       const reports = isObject(result) ? (Array.isArray(result.dashboardAccess) ? result.dashboardAccess : result.dashboardAccess ? [result.dashboardAccess] : []) : [];
-      return {blocks: [...outcome, ...reports.flatMap(accessBlocks)]};
+      return {blocks: [...outcome, ...reports.flatMap(report => accessBlocks(report))]};
     }
     case 'save_entity_group':
     case 'grant_role':
@@ -1219,7 +1268,10 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const hood = values.mode === 'HISTORY' || values.startTime
         ? text(keys ? 'read-history-keys' : 'read-history', {entity: subject, keys, from: dateText(values.startTime), to: endText(values.endTime)})
         : text(keys ? 'read-latest-keys' : 'read-latest', {entity: subject, keys});
-      const blocks = isObject(result) ? telemetry(result, id => of(id, values.entityType)) : generic(result, 'result');
+      const single = ids.length > 1 ? undefined : subject as AiDetailEntity | undefined;
+      const named = single?.id || single?.name ? single : undefined;
+      const blocks = (isObject(result) ? telemetry(result, id => of(id, values.entityType)) : generic(result, 'result'))
+        .map(block => named && (block.type === 'values' || block.type === 'series') && !block.entity ? {...block, entity: named} : block);
       return {hood, blocks: isObject(result) && !Object.keys(result).length ? [{type: 'note', text: text('no-data')}] : blocks};
     }
     case 'read_timeseries_keys': {
@@ -1977,8 +2029,7 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const counts: AiDetailFact[] = Object.entries(isObject(result.counts) ? result.counts : {})
         .map(([state, count]) => ({label: aiHumanize(state), raw: true, value: String(count)}));
       const rows = (Array.isArray(result.downlinks) ? result.downlinks.filter(isObject) : []).slice(0, MAX_ROWS)
-        .map(event => [event.status, event.type, event.action, str(event.time) ? dateText(event.time) : undefined]
-          .filter(Boolean).join(' · '));
+        .map(event => enumWords([event.type, event.action, event.status, str(event.time) ? dateText(event.time) : undefined]));
       const blocks: AiDetailBlock[] = counts.length ? [{type: 'facts', rows: counts}] : [];
       if (rows.length) {
         blocks.push({type: 'list', rows});
@@ -2043,12 +2094,12 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const units = Array.isArray(result.units) ? result.units.filter(isObject) : [];
       if (units.length) {
         blocks.push({type: 'list', label: text('agent-units'), rows: units.slice(0, MAX_ROWS)
-          .map(unit => [unit.type, unit.name, str(unit.state)].filter(Boolean).join(' · '))});
+          .map(unit => enumWords([unit.name, unit.type, unit.state]))});
       }
       const ops = Array.isArray(result.recentOperations) ? result.recentOperations.filter(isObject) : [];
       if (ops.length) {
         blocks.push({type: 'list', label: text('agent-operations'), rows: ops.slice(0, MAX_ROWS)
-          .map(op => [op.action, str(op.application), op.status, str(op.error)].filter(Boolean).join(' · '))});
+          .map(op => enumWords([op.action, op.application, op.status, op.error]))});
       }
       return {hood: text('read-agent', {name: str(result.name) ?? '—'}), blocks};
     }

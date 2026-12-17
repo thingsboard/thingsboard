@@ -10,7 +10,6 @@ import { AiTipDirective } from '@home/components/ai/ai-tip.directive';
 import { AiFadeInImageDirective } from '@home/components/ai/ai-fade-in-image.directive';
 import { AiSpinComponent } from '@home/components/ai/ai-spin.component';
 import { AiSevMarkComponent } from '@home/components/ai/ai-sev-mark.component';
-import { AiNoTelemetryModalComponent } from '@home/components/ai/ai-no-telemetry-modal.component';
 import { AiTipIfCutDirective, AiTooltipChainDirective } from '@home/components/ai/ai-tooltip';
 
 @NgModule({
@@ -22,7 +21,6 @@ import { AiTipIfCutDirective, AiTooltipChainDirective } from '@home/components/a
     AiFadeInImageDirective,
     AiSpinComponent,
     AiSevMarkComponent,
-    AiNoTelemetryModalComponent,
     AiTooltipChainDirective,
     AiTipIfCutDirective
   ],
@@ -38,7 +36,6 @@ import { AiTipIfCutDirective, AiTooltipChainDirective } from '@home/components/a
     AiFadeInImageDirective,
     AiSpinComponent,
     AiSevMarkComponent,
-    AiNoTelemetryModalComponent,
     AiTooltipChainDirective,
     AiTipIfCutDirective
   ]

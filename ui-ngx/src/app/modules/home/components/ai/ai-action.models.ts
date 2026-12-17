@@ -16,7 +16,8 @@ export interface AiActionWords {
   kind: AiSpinKind;
 }
 
-export type AiWorkMoment = 'reading-request' | 'going-through-results' | 'applying-change' | 'reading-what-to-change';
+export type AiWorkMoment = 'reading-request' | 'going-through-results' | 'applying-change' | 'reading-what-to-change'
+  | 'preparing-next-step' | 'reconnecting';
 
 export interface AiWorkState {
   moment: AiWorkMoment;
@@ -67,7 +68,6 @@ const TOOL_WORDS: Record<string, string> = {
   share_entity_group: 'share-group',
   grant_role: 'grant-role',
   read_access: 'read-access',
-  check_dashboard_access: 'check-dashboard-access',
   read_transport_endpoints: 'read-connection-settings',
   read_api_usage: 'read-api-usage',
   read_audit_logs: 'read-audit-logs',
@@ -439,10 +439,12 @@ function handOverPasteOf(value: any): AiHandOver['paste'] {
   return label && intro ? {label, intro, icon: iconOf(value.icon, 'terminal')} : undefined;
 }
 
+const MAX_HAND_OVER_STEPS = 10;
+
 function handOverStepsOf(list: unknown): AiHandOverStep[] {
   return (Array.isArray(list) ? list : [])
     .filter(step => text(step?.title))
-    .slice(0, 6)
+    .slice(0, MAX_HAND_OVER_STEPS)
     .map(step => ({
       title: text(step.title),
       detail: text(step.detail),
@@ -457,14 +459,49 @@ function handOverStepsOf(list: unknown): AiHandOverStep[] {
     }));
 }
 
+export interface AiReading {
+  key: string;
+  value: string;
+}
+
 export interface AiConnectionCheck {
   dataArriving: boolean;
   failedStep?: string;
   name?: string;
   note?: string;
-  readings: {key: string; value: string}[];
+  readings: AiReading[];
   keyCount: number;
   gateway: boolean;
+  test?: AiTestValue;
+  since?: number;
+  arrivedAt?: number;
+}
+
+export interface AiTestValue {
+  at: number;
+  readings: AiReading[];
+}
+
+function readingValue(value: unknown): string {
+  return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+}
+
+export const AI_TEST_MARKER = 'aiTestValue';
+
+export function aiFreshReadings(data: Record<string, Array<{ts: number; value: unknown}>> | null | undefined,
+                                since: number): AiTestValue {
+  const latest = Object.entries(data ?? {}).map(([key, values]) => ({key, ts: values?.[0]?.ts ?? 0, value: values?.[0]?.value}));
+  const tests = new Set(latest.filter(entry => entry.key === AI_TEST_MARKER).map(entry => entry.ts));
+  const fresh = latest.filter(entry => entry.key !== AI_TEST_MARKER && entry.ts >= since && !tests.has(entry.ts));
+  return {
+    at: fresh.reduce((max, entry) => Math.max(max, entry.ts), 0),
+    readings: fresh.map(entry => ({key: entry.key, value: readingValue(entry.value)}))
+  };
+}
+
+export function aiTestReadings(values: unknown): AiReading[] {
+  return Object.entries(values && typeof values === 'object' && !Array.isArray(values) ? values : {})
+    .map(([key, value]) => ({key, value: readingValue(value)}));
 }
 
 export function aiConnectionCheckOf(result: unknown): AiConnectionCheck | null {
@@ -479,9 +516,13 @@ export function aiConnectionCheckOf(result: unknown): AiConnectionCheck | null {
   if (!values || typeof values !== 'object' || !values.steps) {
     return null;
   }
-  const readings: {key: string; value: string}[] = [];
+  const readings: AiReading[] = [];
+  let arrivedAt = 0;
   const add = (telemetry: unknown) => Object.entries(telemetry && typeof telemetry === 'object' ? telemetry : {})
-    .map(([key, item]) => ({key, value: String((item as any)?.value ?? '')}))
+    .map(([key, item]) => {
+      arrivedAt = Math.max(arrivedAt, Number((item as any)?.ts) || 0);
+      return {key, value: String((item as any)?.value ?? '')};
+    })
     .filter(reading => !/^\s*[{[]/.test(reading.value))
     .forEach(reading => readings.push(reading));
   const gateway = values.gateway === true;
@@ -489,8 +530,12 @@ export function aiConnectionCheckOf(result: unknown): AiConnectionCheck | null {
     add(values.telemetry);
   }
   (Array.isArray(values.devices) ? values.devices : []).forEach(device => add(device?.telemetry));
+  const test = values.testValue && typeof values.testValue === 'object' && Number(values.testValue.ts) > 0
+    ? {at: Number(values.testValue.ts), readings: aiTestReadings(values.testValue.values)} : undefined;
   return {dataArriving: values.steps.dataArriving === true, failedStep: text(values.failedStep), name: text(values.name),
-    note: text(values.note), readings: readings.slice(0, 6), keyCount: new Set(readings.map(reading => reading.key)).size, gateway};
+    note: text(values.note), readings: readings.slice(0, 6), keyCount: new Set(readings.map(reading => reading.key)).size, gateway,
+    ...(test ? {test} : {}), ...(Number(values.sinceTs) > 0 ? {since: Number(values.sinceTs)} : {}),
+    ...(arrivedAt > 0 ? {arrivedAt} : {})};
 }
 
 export const isKitCardTool = (tool: string): boolean => KIT_CARD_TOOLS.has(tool);
@@ -722,6 +767,16 @@ export function aiActionText(translate: TranslateService, words: AiActionWords, 
   return translate.instant(words.key + '.' + phase, params);
 }
 
+export function aiActionMidText(translate: TranslateService, words: AiActionWords): string | null {
+  const params: Record<string, string> = {};
+  for (const [key, value] of Object.entries(words.params ?? {})) {
+    params[key] = isAiWordList(value) ? aiJoinWords(translate, value) : value;
+  }
+  const key = words.key + '.mid';
+  const mid = translate.instant(key, params);
+  return mid && mid !== key ? mid : null;
+}
+
 export function widgetParts(values: Record<string, any>): string[] {
   const parts = Array.isArray(values.sections) ? values.sections.map(String) : [];
   return parts.length ? parts : typeof values.section === 'string' ? [values.section] : ['overview'];
@@ -765,6 +820,10 @@ export function aiActionWords(tool: string, args: unknown): AiActionWords {
       return {key: ACTION_PREFIX + (DELETED_TARGETS[values.targetType] ?? 'delete-other'), kind: 'think'};
     case 'check_connection':
       return {key: ACTION_PREFIX + (Number(values.waitSeconds) > 0 ? 'wait-for-data' : 'check-connection'), kind: 'think'};
+    case 'check_dashboard_access':
+      return {key: ACTION_PREFIX + (values.publicAccess === true ? 'check-public-access' : 'check-dashboard-access'), kind: 'think'};
+    case 'set_group_public':
+      return {key: ACTION_PREFIX + (values.public === false ? 'make-group-private' : 'make-group-public'), kind: 'think'};
     case 'fetch_web_page': {
       const site = siteOf(values.url);
       return site ? {key: ACTION_PREFIX + 'read-site', params: {site}, kind: 'think'} : {key: ACTION_PREFIX + 'read-page', kind: 'think'};

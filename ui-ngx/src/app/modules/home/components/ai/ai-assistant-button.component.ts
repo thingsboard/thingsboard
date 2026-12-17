@@ -108,27 +108,26 @@ export class AiAssistantButtonComponent {
 
   readonly cue = computed<{level: ChatLevel; tip: string} | null>(() => {
     const chats = this.chats.statusChats();
-    const titleOf = (title: string) => title || this.translate.instant('ai-assistant.new-chat');
-    const attention = chats.filter(chat => this.chats.needsAttention(chat));
-    if (attention.length) {
-      const level: AiMarkCue = attention.some(chat => this.chats.levelOf(chat) === 'needs') ? 'needs' : 'error';
-      return {
-        level,
-        tip: attention.length === 1
-          ? this.translate.instant('ai-assistant.waiting-one-tip', {title: titleOf(attention[0].title), status: this.chats.tipOf(attention[0])})
-          : this.translate.instant('ai-assistant.waiting-many', {count: attention.length})
-      };
+    const chatId = this.panelService.pageChatId();
+    const chat = chatId ? chats.find(item => item.id === chatId) : undefined;
+    const level = chat ? this.chats.levelOf(chat) : null;
+    if (level === 'needs' || level === 'error' || level === 'running') {
+      return {level, tip: this.translate.instant('ai-assistant.status-' + level)};
     }
-    const running = chats.filter(chat => this.chats.levelOf(chat) === 'running');
-    if (running.length) {
-      return {
-        level: 'running',
-        tip: running.length === 1
-          ? this.translate.instant('ai-assistant.running-one-tip', {title: titleOf(running[0].title)})
-          : this.translate.instant('ai-assistant.running-many', {count: running.length})
-      };
+    if (this.chats.menuCountInView()) {
+      return null;
     }
-    return null;
+    const attention = chats.filter(item => this.chats.needsAttention(item));
+    if (!attention.length) {
+      return null;
+    }
+    return {
+      level: attention.some(item => this.chats.levelOf(item) === 'needs') ? 'needs' : 'error',
+      tip: attention.length === 1
+        ? this.translate.instant('ai-assistant.waiting-one-tip',
+          {title: attention[0].title || this.translate.instant('ai-assistant.new-chat'), status: this.chats.tipOf(attention[0])})
+        : this.translate.instant('ai-assistant.waiting-many', {count: attention.length})
+    };
   });
 
   readonly markCue = computed<AiMarkCue | null>(() => {
@@ -200,9 +199,9 @@ export class AiAssistantButtonComponent {
     }
     intro.owner = this;
     const welcome = this.context.welcome();
-    const example = welcome.examples[0]?.label?.trim();
-    const lead = this.translate.instant(`ai-assistant.intro.lead-${welcome.place}${example ? '-example' : ''}`, {example});
-    const keys = matchMedia('(hover: hover) and (pointer: fine)').matches ? ' ' + this.translate.instant('ai-assistant.intro.keys') : '';
+    const lead = this.translate.instant(`ai-assistant.intro.lead-${welcome.place}`);
+    const keyboard = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const foot = keyboard ? escapeTourText(this.translate.instant('ai-assistant.intro.key-to-ask', {key: '\u0000'})).replace('\u0000', '<kbd>/</kbd>') : null;
     this.introOpen.set(true);
     this.introPopup = this.tourPopup.show({
       target: trigger,
@@ -210,11 +209,11 @@ export class AiAssistantButtonComponent {
       renderer: this.renderer,
       placement: ['bottomRight', 'bottom', 'bottomLeft'],
       title: welcome.title || this.translate.instant('ai-assistant.panel-title'),
-      text: escapeTourText(lead) + keys,
-      skipLabel: this.translate.instant('ai-assistant.intro.got-it'),
+      text: escapeTourText(lead),
+      foot,
       nextLabel: this.translate.instant('ai-assistant.intro.open-chat'),
-      onSkip: () => this.closeIntro(),
       onClose: () => this.closeIntro(),
+      onEscape: () => this.closeIntro(),
       onNext: () => this.openChat(),
       onHidden: () => {
         if (this.introOpen()) {

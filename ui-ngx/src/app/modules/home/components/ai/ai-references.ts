@@ -81,7 +81,7 @@ function svgIcon(name: string): Promise<SVGElement | null> {
   return icon;
 }
 
-function aiIconElement(name: string, className: string): HTMLElement {
+export function aiIconElement(name: string, className: string): HTMLElement {
   const icon = document.createElement('span');
   icon.setAttribute('aria-hidden', 'true');
   if (!name.includes(':')) {
@@ -138,9 +138,11 @@ function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const LONG_TAIL = 24;
+
 export function decorateLinks(root: HTMLElement, newTab: string): void {
   root.querySelectorAll<HTMLAnchorElement>('a[href]:not(.tb-chiplink)').forEach(link => {
-    if (link.closest('pre, code') || link.origin === location.origin || !/^https?:$/.test(link.protocol)) {
+    if (link.closest('pre, code') || (link.origin === location.origin && link.target !== '_blank') || !/^https?:$/.test(link.protocol)) {
       return;
     }
     link.target = '_blank';
@@ -153,7 +155,8 @@ export function decorateLinks(root: HTMLElement, newTab: string): void {
     tail.className = 'k-ext-tail';
     if (last) {
       const text = last.textContent ?? '';
-      const cut = text.trimEnd().lastIndexOf(' ') + 1;
+      const wordStart = text.trimEnd().lastIndexOf(' ') + 1;
+      const cut = text.trimEnd().length - wordStart > LONG_TAIL ? text.length : wordStart;
       tail.append(text.slice(cut));
       last.textContent = text.slice(0, cut);
       last.after(tail);
@@ -188,7 +191,6 @@ function lastText(root: Node): Text | null {
   return null;
 }
 
-const SEVERITY_SKIP = 'code, pre, a, table, .k-sev, .tb-chiplink, .tb-rec, tb-ai-record, tb-ai-records';
 const MARK_SKIP = 'code, pre, a, .k-sev, .tb-chiplink';
 
 function aiHasSeverityMarks(text: string | undefined): boolean {
@@ -234,7 +236,7 @@ function replaceMatches(node: Text, pattern: RegExp, chip: (match: RegExpExecArr
   node.replaceWith(fragment);
 }
 
-export function decorateSeverities(root: HTMLElement, severities: string[] | undefined, label: (severity: string) => string): void {
+export function decorateSeverities(root: HTMLElement, label: (severity: string) => string): void {
   if (aiHasSeverityMarks(root.textContent ?? '')) {
     const lone = new RegExp('^\\s*' + SEVERITY_MARK.source + '\\s*$');
     root.querySelectorAll('code').forEach(code => {
@@ -245,21 +247,7 @@ export function decorateSeverities(root: HTMLElement, severities: string[] | und
     });
     textNodes(root, MARK_SKIP).forEach(node => replaceMatches(node, SEVERITY_MARK, match => severityChip(match[1], label)));
     decorateAlarmTables(root);
-    return;
   }
-  if (!severities?.length) {
-    return;
-  }
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])(${severities.map(severity => severity.toLowerCase()).join('|')})(?![\\p{L}\\p{N}_])`, 'iu');
-  const chipped = new Set<string>();
-  textNodes(root, SEVERITY_SKIP).forEach(node => replaceMatches(node, pattern, match => {
-    const severity = match[1].toUpperCase();
-    if (chipped.has(severity)) {
-      return null;
-    }
-    chipped.add(severity);
-    return severityChip(severity, label);
-  }));
 }
 
 function decorateAlarmTables(root: HTMLElement): void {

@@ -5,6 +5,7 @@ package org.thingsboard.server.service.ai.transport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
+import org.thingsboard.ai.common.channel.ChannelFrame;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.client.TbAiHeaders;
 import org.thingsboard.ai.common.client.TbAiTokenFactory;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
@@ -317,8 +319,126 @@ class TbAiChannelPoolTest {
         assertThat(server.connections.get()).isEqualTo(1);
     }
 
+    @Test
+    void shouldDropChannelAndEndItsTurns_whenTbAiSendsNothingForTheSilenceTimeout() {
+        // GIVEN
+        pool = silentPool();
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        RecordingExchange turn = new RecordingExchange(true);
+        connection.start(turn, ChannelFrame.request(ChannelProtocol.CHAT_SEND, null));
+
+        // WHEN
+        now.addAndGet(Duration.ofSeconds(36).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(turn.closes).containsExactly(ChannelProtocol.CLOSE_SESSION_NOT_RELIABLE);
+        assertThat(pool.pooledConnections()).isZero();
+        assertThat(connection.tryReserve(now.get())).isFalse();
+    }
+
+    @Test
+    void shouldKeepChannel_whenAFrameArrivedWithinTheSilenceTimeout() {
+        // GIVEN
+        pool = silentPool();
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        RecordingExchange turn = new RecordingExchange(true);
+        ChannelFrame start = ChannelFrame.request(ChannelProtocol.CHAT_SEND, null);
+        connection.start(turn, start);
+        now.addAndGet(Duration.ofSeconds(20).toNanos());
+        connection.onFrame(connection.session(), new ChannelFrame(ChannelProtocol.CHAT_EVENT, null, null, null, start.id()));
+
+        // WHEN
+        now.addAndGet(Duration.ofSeconds(20).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(turn.closes).isEmpty();
+        assertThat(pool.pooledConnections()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldKeepSilentChannel_whenTheSilenceCheckIsOff() {
+        // GIVEN
+        pool = pool(10);
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        RecordingExchange turn = new RecordingExchange(true);
+        connection.start(turn, ChannelFrame.request(ChannelProtocol.CHAT_SEND, null));
+
+        // WHEN
+        now.addAndGet(Duration.ofMinutes(9).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(turn.closes).isEmpty();
+        assertThat(pool.pooledConnections()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldKeepChannel_whenOnlyOperationsWithoutHeartbeatsRunOnIt() {
+        // GIVEN
+        pool = silentPool();
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        RecordingExchange operation = new RecordingExchange(false);
+        connection.start(operation, ChannelFrame.request(ChannelProtocol.USAGE_GET, null));
+
+        // WHEN
+        now.addAndGet(Duration.ofSeconds(60).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(operation.closes).isEmpty();
+        assertThat(pool.pooledConnections()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldNotCountTheIdleTimeBeforeATurn_whenTheTurnStartsOnAQuietChannel() {
+        // GIVEN
+        pool = silentPool();
+        TbAiPooledConnection connection = join(pool.acquire(context(user(), "https://tb.example.com"), false));
+        now.addAndGet(Duration.ofSeconds(50).toNanos());
+        RecordingExchange turn = new RecordingExchange(true);
+        connection.start(turn, ChannelFrame.request(ChannelProtocol.CHAT_SEND, null));
+
+        // WHEN
+        now.addAndGet(Duration.ofSeconds(10).toNanos());
+        pool.sweep();
+
+        // THEN
+        assertThat(turn.closes).isEmpty();
+    }
+
     TbAiChannelPool pool(int maxConnections) {
         return new TbAiChannelPool(server.client(), TB_VERSION, maxConnections, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), now::get, false);
+    }
+
+    TbAiChannelPool silentPool() {
+        return new TbAiChannelPool(server.client(), TB_VERSION, 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10), Duration.ofSeconds(35), now::get, false);
+    }
+
+    static final class RecordingExchange implements TbAiChannelExchange {
+
+        final List<Integer> closes = new CopyOnWriteArrayList<>();
+        private final boolean heartbeats;
+
+        RecordingExchange(boolean heartbeats) {
+            this.heartbeats = heartbeats;
+        }
+
+        @Override
+        public void onFrame(TbAiPooledConnection connection, ChannelFrame frame) {
+        }
+
+        @Override
+        public void onClose(int code, String reason) {
+            closes.add(code);
+        }
+
+        @Override
+        public boolean expectsHeartbeats() {
+            return heartbeats;
+        }
+
     }
 
     static TbAiPooledConnection join(CompletableFuture<TbAiPooledConnection> future) {

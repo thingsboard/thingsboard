@@ -68,21 +68,28 @@
       }
       <div class="k-actions">
         <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
-          <mat-icon>{{ isDestructive ? 'delete' : 'check' }}</mat-icon>
+          <mat-icon>{{ approveIcon }}</mat-icon>
           {{ approveLabel | translate }}
         </button>
-        <button mat-button type="button" [disabled]="state === 'waiting' && busy" (click)="deny()">
+        <button mat-button type="button" [disabled]="(state === 'waiting' && busy) || (denying && denyTooLong)" (click)="deny()">
           <mat-icon>close</mat-icon>
           {{ 'ai-assistant.deny' | translate }}
         </button>
       </div>
       @if (denying) {
         <div class="k-deny">
-          <input #denyInput class="k-deny-in" type="text" maxlength="2000" spellcheck="false"
+          <input #denyInput class="k-deny-in" type="text" spellcheck="false" [value]="denyDraft"
                  [placeholder]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-label]="'ai-assistant.what-should-be-different' | translate"
+                 [attr.aria-invalid]="denyTooLong || null"
+                 [attr.aria-describedby]="showsDenyLength ? denyLengthId : null"
                  (keydown.enter)="$event.preventDefault(); sendDeny(denyInput.value)"
+                 (input)="denyLength = denyInput.value.trim().length"
                  (keydown.escape)="$event.stopPropagation(); closeDeny()">
+          @if (showsDenyLength) {
+            <span class="k-deny-len" [class.full]="denyTooLong" [id]="denyLengthId">{{ denyLength | number }} / {{ maxReasonLength() | number }}<span class="tb-ai-sr-only"> {{ (denyTooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxReasonLength() | number)} }}</span></span>
+          }
+          <span class="tb-ai-sr-only" aria-live="polite">{{ denyTooLong ? ('ai-assistant.message-too-long' | translate: {max: (maxReasonLength() | number)}) : '' }}</span>
         </div>
       }
   } @else if (state === 'denied') {

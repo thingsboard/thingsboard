@@ -109,9 +109,9 @@ export class AiSparkComponent {
 
   constructor() {
     const phase = -(Date.now() % CYCLE_MS);
-    const pinch = (kind: 'top' | 'low') => [star(kind), star(kind, 0.51), star(kind), star(kind, 0.51), star(kind)];
+    const pinch = (kind: 'top' | 'low') => [star(kind), star(kind, 0.49), star(kind), star(kind, 0.49), star(kind)];
     this.parts = [
-      part([star('big'), star('big', 0.61, 0.14), star('big')], phase),
+      part([star('big'), star('big', 0.65, 0.17), star('big')], phase),
       part(pinch('top'), phase),
       part(pinch('low'), phase + LOW_DELAY_MS)
     ];

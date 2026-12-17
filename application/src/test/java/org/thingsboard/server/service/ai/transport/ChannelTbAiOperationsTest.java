@@ -87,6 +87,36 @@ class ChannelTbAiOperationsTest {
     }
 
     @Test
+    void shouldNotSendTheOperation_whenTheServerDoesNotListItsCapability() {
+        // GIVEN
+        server = FakeTbAiServer.start((connection, frame) -> connection.result(frame, new OperationResult(200, JacksonUtil.newObjectNode(), 0)));
+        TbAiOperation config = new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY);
+
+        // WHEN
+        TbAiResponse response = operations().execute(config, context);
+
+        // THEN
+        assertThat(response.isSuccess()).isFalse();
+        assertThat(response.getStatus()).isEqualTo(501);
+        assertThat(server.received(ChannelProtocol.DICTATION_CONFIG)).isEmpty();
+    }
+
+    @Test
+    void shouldRunTheOperation_whenTheServerListsItsCapability() {
+        // GIVEN
+        server = FakeTbAiServer.start(List.of(ChannelProtocol.DICTATION_CAPABILITY),
+                (connection, frame) -> connection.result(frame, new OperationResult(200, JacksonUtil.newObjectNode().put("enabled", true), 0)));
+        TbAiOperation config = new TbAiOperation(ChannelProtocol.DICTATION_CONFIG, null, ChannelProtocol.DICTATION_CAPABILITY);
+
+        // WHEN
+        TbAiResponse response = operations().execute(config, context);
+
+        // THEN
+        assertThat(response.isSuccess()).isTrue();
+        assertThat(response.getValue()).isEqualTo(JacksonUtil.newObjectNode().put("enabled", true));
+    }
+
+    @Test
     void shouldRunConcurrentOperationsOnOneChannel() throws Exception {
         // GIVEN
         CountDownLatch bothStarted = new CountDownLatch(2);

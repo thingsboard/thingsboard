@@ -46,6 +46,10 @@ class ChannelTbAiOperations {
         boolean fresh = false;
         for (int attempt = 1; ; attempt++) {
             TbAiPooledConnection connection = acquire(context, fresh);
+            if (operation.capability() != null && !connection.supports(operation.capability())) {
+                connection.unreserve(System.nanoTime());
+                return failure(HttpStatus.NOT_IMPLEMENTED, "The AI service does not support '" + operation.type() + "'");
+            }
             var call = new OperationCall(operation, context, connection);
             try {
                 return call.run();

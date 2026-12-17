@@ -8,7 +8,7 @@ import {
   CustomMenuConfig,
   CustomMenuDeleteResult,
   CustomMenuInfo,
-  withCurrentMenuIds
+  normalizeCustomMenuConfig
 } from '@shared/models/custom-menu.models';
 import { mergeMap, Observable, of, Subject } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -39,7 +39,7 @@ export class CustomMenuService {
   public loadCustomMenu(notify = false): Observable<CustomMenuConfig> {
     return this.http.get<CustomMenuConfig>('/api/customMenu')
     .pipe(
-      map(customMenuConfig => withCurrentMenuIds(customMenuConfig)),
+      map(customMenuConfig => normalizeCustomMenuConfig(customMenuConfig)),
       tap((customMenuConfig) => {
         this.customMenuConfig = customMenuConfig;
         if (notify) {

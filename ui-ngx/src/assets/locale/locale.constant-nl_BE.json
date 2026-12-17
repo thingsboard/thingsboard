@@ -706,6 +706,8 @@
             "done": "Gereed",
             "skip": "Overslaan",
             "you-said": "Je zei",
+            "you-skipped": "Je sloeg over",
+            "the-defaults": "de standaardwaarden",
             "none": "Geen",
             "no-answer": "Geen antwoord",
             "your-answer": "Je antwoord",
@@ -728,8 +730,14 @@
         "ai-assistant": "AI-assistent",
         "configure-with-ai": "Configureren met AI",
         "follow-up-prompt-placeholder": "Voeg iets toe of vraag wat er is gebeurd…",
-        "split-view": "Gesplitste weergave",
         "loading-chat": "De chat wordt geopend…",
+        "history-failed": "Deze chat kon niet worden geladen.",
+        "not-sent": {
+            "message": "Je bericht is niet verzonden.",
+            "answer": "Je antwoord is niet verzonden.",
+            "again": "De uitvoering is niet opnieuw gestart.",
+            "stop": "De uitvoering is niet gestopt. Druk nogmaals op Stoppen."
+        },
         "ai-assistant-cue": "AI-assistent · {{ cue }}",
         "keys": {
             "title": "Sneltoetsen",
@@ -741,20 +749,17 @@
             "find": "Zoeken in een geopend bestand",
             "close-panel": "Het paneel naast de chat sluiten"
         },
-        "back-to-panel": "Terug naar het paneel",
         "new-chat": "Nieuwe chat",
         "today": "Vandaag",
         "yesterday": "Gisteren",
         "last-7-days": "Afgelopen 7 dagen",
         "older": "Ouder",
-        "delete-chat-title": "Weet je zeker dat je '{{name}}' wilt verwijderen?",
-        "delete-chat-text": "Alle chatberichten gaan verloren",
-        "delete-chat-confirm": "Ja, verwijderen",
+        "delete-chat-title": "“{{name}}” verwijderen?",
+        "delete-chat-text": "Alleen het gespreksverloop wordt verwijderd. Apparaten, dashboards en regels die de chat heeft gemaakt, blijven in de tenant.",
         "approve": "Goedkeuren",
         "deny": "Weigeren",
         "approved": "Gereed",
         "error": "Mislukt",
-        "thinking": "Aan het nadenken...",
         "stopped-after": "Je hebt dit antwoord gestopt. De stappen hierboven zijn uitgevoerd; daarna is niets meer uitgevoerd.",
         "stopped-before": "Je hebt dit antwoord gestopt voordat er een stap werd uitgevoerd. Er is niets gedaan.",
         "notice": {
@@ -763,10 +768,22 @@
             "connected-again": "Weer verbonden. De uitvoering gaat verder waar deze is gestopt.",
             "reconnect-failed": "Opnieuw verbinden is mislukt. Verstuur het bericht nogmaals om het opnieuw te proberen.",
             "rate-limited": "Even te veel verzoeken. Verstuur het bericht over een minuut opnieuw.",
-            "credits-used-up": "De AI-credits zijn op. Verzenden wordt hervat zodra de limiet wordt gereset."
+            "credits-used-up": "De AI-credits zijn op. Verzenden wordt hervat zodra de limiet wordt gereset.",
+            "send-unavailable": "De AI-service is niet beschikbaar. Verstuur het bericht opnieuw.",
+            "send-timed-out": "De AI-service heeft niet op tijd geantwoord. Verstuur het bericht opnieuw.",
+            "answer-connection": "De verbinding met de AI-service is verbroken. Beantwoord de kaart opnieuw.",
+            "answer-unavailable": "De AI-service is niet beschikbaar. Beantwoord de kaart opnieuw.",
+            "answer-timed-out": "De AI-service heeft niet op tijd geantwoord. Beantwoord de kaart opnieuw.",
+            "again-connection": "De verbinding met de AI-service is verbroken. Probeer het dadelijk opnieuw.",
+            "again-unavailable": "De AI-service is niet beschikbaar. Probeer het dadelijk opnieuw.",
+            "again-timed-out": "De AI-service heeft niet op tijd geantwoord. Probeer het dadelijk opnieuw.",
+            "stop-failed": "De uitvoering is niet gestopt. Druk nogmaals op Stoppen.",
+            "card-answered": "Deze kaart is al beantwoord."
         },
         "ask-the-assistant": "Vraag het de AI-assistent",
         "send": "Verzenden",
+        "message-length": "Een bericht mag maximaal {{max}} tekens lang zijn.",
+        "message-too-long": "Dit bericht is langer dan {{max}} tekens. Maak het korter om het te verzenden.",
         "new-line": "Nieuwe regel",
         "focus-composer": "Focus op het invoerveld",
         "shortcuts": "Sneltoetsen",
@@ -777,19 +794,22 @@
         "attachment-failed": "Uploaden mislukt",
         "attachment-load-failed": "Het bestand kan niet worden geladen",
         "attachment-uploading": "Uploaden · {{progress}} %",
-        "attachment-unsupported": "Niet ondersteund: een PDF, spreadsheet, afbeelding of tekst",
+        "attachment-unsupported": "Niet ondersteund: een PDF, Office-bestand, afbeelding of tekst",
         "attachment-larger-than": "Groter dan {{size}}",
         "attachment-svg-failed": "Deze SVG kan niet naar een afbeelding worden geconverteerd",
         "attachment-over-limit": "Meer dan {{count}} bestanden",
         "detail": {
             "check-dashboard-access": "Gecontroleerd wat klant {{customer}} kan zien op {{dashboard}}",
+            "check-public-access": "Gecontroleerd wat iedereen met de link kan zien op {{dashboard}}",
             "notification-status": {
                 "sent": "Verzonden",
                 "scheduled": "Gepland",
                 "processing": "Wordt verzonden"
             },
             "not-visible": "{{count}} niet zichtbaar voor de klant",
+            "not-visible-public": "{{count}} niet zichtbaar voor het publiek",
             "all-visible": "De klant kan elke entiteit zien die dit dashboard toont.",
+            "all-visible-public": "Iedereen met de link kan elke entiteit zien die dit dashboard toont.",
             "alarm-meta": "{{severity}}, {{status}} · sinds {{since}}",
             "asked-for": "Gevraagd naar",
             "several": "meerdere entiteiten",
@@ -1158,6 +1178,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} op {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# widget} other {# widgets} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# widget} other {# widgets} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} op {{col}}, {{row}}",
             "set-html-page": "De toestand '{{state}}' van {{entity}} als HTML-pagina geschreven",
             "read-html-page": "De HTML-pagina van de toestand '{{state}}' van {{entity}} gelezen",
@@ -1327,306 +1349,382 @@
         "action": {
             "search-devices": {
                 "run": "Apparaten opzoeken",
+                "mid": "apparaten opzoeken",
                 "done": "Apparaten opgezocht"
             },
             "search-assets": {
                 "run": "Assets opzoeken",
+                "mid": "assets opzoeken",
                 "done": "Assets opgezocht"
             },
             "search-dashboards": {
                 "run": "Dashboards opzoeken",
+                "mid": "dashboards opzoeken",
                 "done": "Dashboards opgezocht"
             },
             "search-customers": {
                 "run": "Klanten opzoeken",
+                "mid": "klanten opzoeken",
                 "done": "Klanten opgezocht"
             },
             "search-users": {
                 "run": "Gebruikers opzoeken",
+                "mid": "gebruikers opzoeken",
                 "done": "Gebruikers opgezocht"
             },
             "search-entity-views": {
                 "run": "Entiteitsweergaven opzoeken",
+                "mid": "entiteitsweergaven opzoeken",
                 "done": "Entiteitsweergaven opgezocht"
             },
             "search-edges": {
                 "run": "Edges opzoeken",
+                "mid": "Edges opzoeken",
                 "done": "Edges opgezocht"
             },
             "search-tenants": {
                 "run": "Tenants opzoeken",
+                "mid": "tenants opzoeken",
                 "done": "Tenants opgezocht"
             },
             "search-device-profiles": {
                 "run": "Apparaatprofielen opzoeken",
+                "mid": "apparaatprofielen opzoeken",
                 "done": "Apparaatprofielen opgezocht"
             },
             "search-asset-profiles": {
                 "run": "Assetprofielen opzoeken",
+                "mid": "assetprofielen opzoeken",
                 "done": "Assetprofielen opgezocht"
             },
             "search-groups": {
                 "run": "Groepen opzoeken",
+                "mid": "groepen opzoeken",
                 "done": "Groepen opgezocht"
             },
             "search-gateways": {
                 "run": "Gateways opzoeken",
+                "mid": "Gateways opzoeken",
                 "done": "Gateways opgezocht"
             },
             "search-alarms": {
                 "run": "Alarmen doorzoeken",
+                "mid": "alarmen doorzoeken",
                 "done": "Alarmen doorzocht"
             },
             "search-alarm-rules": {
                 "run": "Alarmregels opzoeken",
+                "mid": "alarmregels opzoeken",
                 "done": "Alarmregels opgezocht"
             },
             "search-calculated-fields": {
                 "run": "Berekende velden opzoeken",
+                "mid": "berekende velden opzoeken",
                 "done": "Berekende velden opgezocht"
             },
             "search-notification-targets": {
                 "run": "Meldingsontvangers opzoeken",
+                "mid": "meldingsontvangers opzoeken",
                 "done": "Meldingsontvangers opgezocht"
             },
             "search-notification-templates": {
                 "run": "Meldingssjablonen opzoeken",
+                "mid": "meldingssjablonen opzoeken",
                 "done": "Meldingssjablonen opgezocht"
             },
             "search-notification-rules": {
                 "run": "Meldingsregels opzoeken",
+                "mid": "meldingsregels opzoeken",
                 "done": "Meldingsregels opgezocht"
             },
             "search-images": {
                 "run": "Afbeeldingen opzoeken",
+                "mid": "afbeeldingen opzoeken",
                 "done": "Afbeeldingen opgezocht"
             },
             "discover-attribute-keys": {
                 "run": "Attribuutsleutels zoeken",
+                "mid": "attribuutsleutels zoeken",
                 "done": "Attribuutsleutels gevonden"
             },
             "read-connect-commands": {
                 "run": "Verbindingscommando's voor het apparaat voorbereiden",
+                "mid": "verbindingscommando's voor het apparaat voorbereiden",
                 "done": "Verbindingscommando's voor het apparaat voorbereid"
             },
             "read-billing": {
                 "run": "Abonnement en facturering lezen",
+                "mid": "abonnement en facturering lezen",
                 "done": "Abonnement en facturering gelezen"
             },
             "search-tenant": {
                 "run": "Tenant doorzoeken",
+                "mid": "tenant doorzoeken",
                 "done": "Tenant doorzocht"
             },
             "read-entity": {
                 "run": "Record lezen",
+                "mid": "record lezen",
                 "done": "Record gelezen"
             },
             "read-latest-values": {
                 "run": "Laatste waarden lezen",
+                "mid": "laatste waarden lezen",
                 "done": "Laatste waarden gelezen"
             },
             "read-history": {
                 "run": "Geschiedenis lezen",
+                "mid": "geschiedenis lezen",
                 "done": "Geschiedenis gelezen"
             },
             "read-telemetry-keys": {
                 "run": "Telemetriesleutels lezen",
+                "mid": "telemetriesleutels lezen",
                 "done": "Telemetriesleutels gelezen"
             },
             "read-attributes": {
                 "run": "Attributen lezen",
+                "mid": "attributen lezen",
                 "done": "Attributen gelezen"
             },
             "save-attributes": {
                 "run": "Attributen bijwerken",
+                "mid": "attributen bijwerken",
                 "done": "Attributen bijgewerkt"
             },
             "delete-attributes": {
                 "run": "Attributen verwijderen",
+                "mid": "attributen verwijderen",
                 "done": "Attributen verwijderd"
             },
             "read-relations": {
                 "run": "Relaties volgen",
+                "mid": "relaties volgen",
                 "done": "Relaties gevolgd"
             },
             "read-credentials": {
                 "run": "Apparaatreferenties lezen",
+                "mid": "apparaatreferenties lezen",
                 "done": "Apparaatreferenties gelezen"
             },
             "recalculate-history": {
                 "run": "Geschiedenis herberekenen",
+                "mid": "geschiedenis herberekenen",
                 "done": "Geschiedenis herberekend"
             },
             "create-dashboard": {
                 "run": "Dashboard aanmaken",
+                "mid": "dashboard aanmaken",
                 "done": "Dashboard aangemaakt"
             },
             "generate-device-dashboard": {
                 "run": "Dashboard ontwerpen",
+                "mid": "dashboard ontwerpen",
                 "done": "Dashboard aangemaakt"
             },
             "update-dashboard": {
                 "run": "Dashboard bijwerken",
+                "mid": "dashboard bijwerken",
                 "done": "Dashboard bijgewerkt"
             },
             "add-dashboard-state": {
                 "run": "Dashboardtoestand toevoegen",
+                "mid": "dashboardtoestand toevoegen",
                 "done": "Dashboardtoestand toegevoegd"
             },
             "update-dashboard-state": {
                 "run": "Dashboardtoestand bijwerken",
+                "mid": "dashboardtoestand bijwerken",
                 "done": "Dashboardtoestand bijgewerkt"
             },
             "add-entity-alias": {
                 "run": "Entiteitsalias toevoegen",
+                "mid": "entiteitsalias toevoegen",
                 "done": "Entiteitsalias toegevoegd"
             },
             "update-entity-alias": {
                 "run": "Entiteitsalias bijwerken",
+                "mid": "entiteitsalias bijwerken",
                 "done": "Entiteitsalias bijgewerkt"
             },
             "read-entity-alias": {
                 "run": "Entiteitsalias lezen",
+                "mid": "entiteitsalias lezen",
                 "done": "Entiteitsalias gelezen"
             },
             "add-dashboard-filter": {
                 "run": "Dashboardfilter toevoegen",
+                "mid": "dashboardfilter toevoegen",
                 "done": "Dashboardfilter toegevoegd"
             },
             "update-dashboard-filter": {
                 "run": "Dashboardfilter bijwerken",
+                "mid": "dashboardfilter bijwerken",
                 "done": "Dashboardfilter bijgewerkt"
             },
             "read-dashboard-filter": {
                 "run": "Dashboardfilter lezen",
+                "mid": "dashboardfilter lezen",
                 "done": "Dashboardfilter gelezen"
             },
             "read-dashboard": {
                 "run": "Dashboard lezen",
+                "mid": "dashboard lezen",
                 "done": "Dashboard gelezen"
             },
             "create-device": {
                 "run": "Apparaat aanmaken",
+                "mid": "apparaat aanmaken",
                 "done": "Apparaat aangemaakt"
             },
             "update-device": {
                 "run": "Apparaat bijwerken",
+                "mid": "apparaat bijwerken",
                 "done": "Apparaat bijgewerkt"
             },
             "create-calculated-field": {
                 "run": "Berekend veld aanmaken",
+                "mid": "berekend veld aanmaken",
                 "done": "Berekend veld aangemaakt"
             },
             "update-calculated-field": {
                 "run": "Berekend veld bijwerken",
+                "mid": "berekend veld bijwerken",
                 "done": "Berekend veld bijgewerkt"
             },
             "create-alarm-rule": {
                 "run": "Alarmregel aanmaken",
+                "mid": "alarmregel aanmaken",
                 "done": "Alarmregel aangemaakt"
             },
             "update-alarm-rule": {
                 "run": "Alarmregel bijwerken",
+                "mid": "alarmregel bijwerken",
                 "done": "Alarmregel bijgewerkt"
             },
             "create-notification-target": {
                 "run": "Meldingsontvangers aanmaken",
+                "mid": "meldingsontvangers aanmaken",
                 "done": "Meldingsontvangers aangemaakt"
             },
             "update-notification-target": {
                 "run": "Meldingsontvangers bijwerken",
+                "mid": "meldingsontvangers bijwerken",
                 "done": "Meldingsontvangers bijgewerkt"
             },
             "create-notification-template": {
                 "run": "Meldingssjabloon aanmaken",
+                "mid": "meldingssjabloon aanmaken",
                 "done": "Meldingssjabloon aangemaakt"
             },
             "update-notification-template": {
                 "run": "Meldingssjabloon bijwerken",
+                "mid": "meldingssjabloon bijwerken",
                 "done": "Meldingssjabloon bijgewerkt"
             },
             "create-notification-rule": {
                 "run": "Meldingsregel aanmaken",
+                "mid": "meldingsregel aanmaken",
                 "done": "Meldingsregel aangemaakt"
             },
             "update-notification-rule": {
                 "run": "Meldingsregel bijwerken",
+                "mid": "meldingsregel bijwerken",
                 "done": "Meldingsregel bijgewerkt"
             },
             "add-widget": {
                 "run": "Widget toevoegen",
+                "mid": "widget toevoegen",
                 "done": "Widget toegevoegd"
             },
             "add-widgets": {
                 "run": "Widgets toevoegen",
+                "mid": "widgets toevoegen",
                 "done": "Widgets toegevoegd"
             },
             "add-scada-connectors": {
                 "run": "Pijpen tekenen",
+                "mid": "pijpen tekenen",
                 "done": "Pijpen getekend"
             },
             "update-widget": {
                 "run": "Widget bijwerken",
+                "mid": "widget bijwerken",
                 "done": "Widget bijgewerkt"
             },
             "place-widgets": {
                 "run": "Widgets plaatsen",
+                "mid": "widgets plaatsen",
                 "done": "Widgets geplaatst"
             },
             "read-widget": {
                 "run": "Widget lezen",
+                "mid": "widget lezen",
                 "done": "Widget gelezen"
             },
             "lay-out-dashboard": {
                 "run": "Dashboard indelen",
+                "mid": "dashboard indelen",
                 "done": "Dashboard ingedeeld"
             },
             "read-dashboard-page": {
                 "run": "Dashboardpagina lezen",
+                "mid": "dashboardpagina lezen",
                 "done": "Dashboardpagina gelezen"
             },
             "search-iot-hub": {
                 "run": "IoT Hub doorzoeken",
+                "mid": "IoT Hub doorzoeken",
                 "done": "IoT Hub doorzocht"
             },
             "read-iot-hub-item": {
                 "run": "IoT Hub-item lezen",
+                "mid": "IoT Hub-item lezen",
                 "done": "IoT Hub-item gelezen"
             },
             "read-iot-hub-device": {
                 "run": "IoT Hub-pakket van het apparaat lezen",
+                "mid": "IoT Hub-pakket van het apparaat lezen",
                 "done": "IoT Hub-pakket van het apparaat gelezen"
             },
             "list-installed-iot-hub-items": {
                 "run": "Controleren wat er vanuit IoT Hub is geïnstalleerd",
+                "mid": "controleren wat er vanuit IoT Hub is geïnstalleerd",
                 "done": "Gecontroleerd wat er vanuit IoT Hub is geïnstalleerd"
             },
             "install-iot-hub-item": {
                 "run": "Installeren vanuit IoT Hub",
+                "mid": "installeren vanuit IoT Hub",
                 "done": "Geïnstalleerd vanuit IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Apparaat installeren vanuit IoT Hub",
+                "mid": "apparaat installeren vanuit IoT Hub",
                 "done": "Apparaat geïnstalleerd vanuit IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Verbindingsinstellingen opzoeken",
+                "mid": "verbindingsinstellingen opzoeken",
                 "done": "Verbindingsinstellingen opgezocht"
             },
             "read-api-usage": {
                 "run": "API-gebruik controleren",
+                "mid": "API-gebruik controleren",
                 "done": "API-gebruik gecontroleerd"
             },
             "read-audit-logs": {
                 "run": "Auditlog lezen",
+                "mid": "auditlog lezen",
                 "done": "Auditlog gelezen"
             },
             "read-tasks": {
                 "run": "Taakbeheer controleren",
+                "mid": "taakbeheer controleren",
                 "done": "Taakbeheer gecontroleerd"
             },
             "save-image": {
                 "run": "Afbeelding toevoegen",
+                "mid": "afbeelding toevoegen",
                 "done": "Afbeelding toegevoegd"
             },
             "update-alarms": {
@@ -1657,706 +1755,897 @@
             },
             "delete-alarm": {
                 "run": "Alarm verwijderen",
+                "mid": "alarm verwijderen",
                 "done": "Alarm verwijderd"
             },
             "create-asset": {
                 "run": "Asset aanmaken",
+                "mid": "asset aanmaken",
                 "done": "Asset aangemaakt"
             },
             "update-asset": {
                 "run": "Asset bijwerken",
+                "mid": "asset bijwerken",
                 "done": "Asset bijgewerkt"
             },
             "delete-asset": {
                 "run": "Asset verwijderen",
+                "mid": "asset verwijderen",
                 "done": "Asset verwijderd"
             },
             "save-relations": {
                 "run": "Relaties wijzigen",
+                "mid": "relaties wijzigen",
                 "done": "Relaties gewijzigd"
             },
             "read-versions": {
                 "run": "Versies lezen",
+                "mid": "versies lezen",
                 "done": "Versies gelezen"
             },
             "read-gateway-status": {
                 "run": "Gateway controleren",
+                "mid": "Gateway controleren",
                 "done": "Gateway gecontroleerd"
             },
             "read-ota": {
                 "run": "OTA-updates controleren",
+                "mid": "OTA-updates controleren",
                 "done": "OTA-updates gecontroleerd"
             },
             "read-edges": {
                 "run": "Edges controleren",
+                "mid": "Edges controleren",
                 "done": "Edges gecontroleerd"
             },
             "read-edge-events": {
                 "run": "Downlinks van de Edge lezen",
+                "mid": "downlinks van de Edge lezen",
                 "done": "Downlinks van de Edge gelezen"
             },
             "read-edge-instructions": {
                 "run": "Edge-instructies ophalen",
+                "mid": "Edge-instructies ophalen",
                 "done": "Edge-instructies opgehaald"
             },
             "save-edge": {
                 "run": "Edge opslaan",
+                "mid": "Edge opslaan",
                 "done": "Edge opgeslagen"
             },
             "assign-to-edge": {
                 "run": "Wijzigen wat de Edge ontvangt",
+                "mid": "wijzigen wat de Edge ontvangt",
                 "done": "Gewijzigd wat de Edge ontvangt"
             },
             "sync-edge": {
                 "run": "Edge synchroniseren",
+                "mid": "Edge synchroniseren",
                 "done": "Edge-synchronisatie gestart"
             },
             "delete-edge": {
                 "run": "Edge verwijderen",
+                "mid": "Edge verwijderen",
                 "done": "Edge verwijderd"
             },
             "read-rule-chain-templates": {
                 "run": "Edge-regelketens lezen",
+                "mid": "Edge-regelketens lezen",
                 "done": "Edge-regelketens gelezen"
             },
             "set-rule-chain-template": {
                 "run": "Edge-regelketen bijwerken",
+                "mid": "Edge-regelketen bijwerken",
                 "done": "Edge-regelketen bijgewerkt"
             },
             "read-agents": {
                 "run": "Agents controleren",
+                "mid": "Agents controleren",
                 "done": "Agents gecontroleerd"
             },
             "read-agent-instructions": {
                 "run": "Agent-opdracht ophalen",
+                "mid": "Agent-opdracht ophalen",
                 "done": "Agent-opdracht opgehaald"
             },
             "save-agent": {
                 "run": "Agent opslaan",
+                "mid": "Agent opslaan",
                 "done": "Agent opgeslagen"
             },
             "install-agent-application": {
                 "run": "Applicatie installeren",
+                "mid": "applicatie installeren",
                 "done": "Installatie gestart"
             },
             "run-agent-operation": {
                 "run": "Bewerking starten",
+                "mid": "bewerking starten",
                 "done": "Bewerking gestart"
             },
             "read-agent-profiles": {
                 "run": "Agent-profielen lezen",
+                "mid": "Agent-profielen lezen",
                 "done": "Agent-profielen gelezen"
             },
             "save-agent-profile": {
                 "run": "Agent-profiel opslaan",
+                "mid": "Agent-profiel opslaan",
                 "done": "Agent-profiel opgeslagen"
             },
             "save-agent-app-profile": {
                 "run": "Applicatieprofiel opslaan",
+                "mid": "applicatieprofiel opslaan",
                 "done": "Applicatieprofiel opgeslagen"
             },
             "run-agent-bulk-action": {
                 "run": "Bulkactie starten",
+                "mid": "bulkactie starten",
                 "done": "Bulkactie gestart"
             },
             "wait-agent-operation": {
                 "run": "Wachten op de Agent",
+                "mid": "wachten op de Agent",
                 "done": "De Agent is klaar"
             },
             "delete-agent": {
                 "run": "Agent verwijderen",
+                "mid": "Agent verwijderen",
                 "done": "Agent verwijderd"
             },
             "delete-agent-profile": {
                 "run": "Agent-profiel verwijderen",
+                "mid": "Agent-profiel verwijderen",
                 "done": "Agent-profiel verwijderd"
             },
             "delete-agent-app-profile": {
                 "run": "Applicatieprofiel verwijderen",
+                "mid": "applicatieprofiel verwijderen",
                 "done": "Applicatieprofiel verwijderd"
             },
             "read-white-labeling": {
                 "run": "White labeling lezen",
+                "mid": "white labeling lezen",
                 "done": "White labeling gelezen"
             },
             "read-website-brand": {
                 "run": "Merk van de website lezen",
+                "mid": "merk van de website lezen",
                 "done": "Merk van de website gelezen"
             },
             "save-white-labeling": {
                 "run": "White labeling opslaan",
+                "mid": "white labeling opslaan",
                 "done": "White labeling opgeslagen"
             },
             "read-mail-templates": {
                 "run": "E-mailsjablonen lezen",
+                "mid": "e-mailsjablonen lezen",
                 "done": "E-mailsjablonen gelezen"
             },
             "save-mail-template": {
                 "run": "E-mails wijzigen",
+                "mid": "e-mails wijzigen",
                 "done": "E-mails gewijzigd"
             },
             "read-custom-translation": {
                 "run": "Aangepaste vertaling lezen",
+                "mid": "aangepaste vertaling lezen",
                 "done": "Aangepaste vertaling gelezen"
             },
             "save-custom-translation": {
                 "run": "Teksten wijzigen",
+                "mid": "teksten wijzigen",
                 "done": "Teksten gewijzigd"
             },
             "read-custom-menus": {
                 "run": "Aangepaste menu's lezen",
+                "mid": "aangepaste menu's lezen",
                 "done": "Aangepaste menu's gelezen"
             },
             "read-security-settings": {
                 "run": "Beveiligingsinstellingen lezen",
+                "mid": "beveiligingsinstellingen lezen",
                 "done": "Beveiligingsinstellingen gelezen"
             },
             "read-mobile-center": {
                 "run": "Mobiel centrum lezen",
+                "mid": "mobiel centrum lezen",
                 "done": "Mobiel centrum gelezen"
             },
             "save-mobile-app": {
                 "run": "Mobiele applicatie opslaan",
+                "mid": "mobiele applicatie opslaan",
                 "done": "Mobiele applicatie opgeslagen"
             },
             "save-mobile-bundle": {
                 "run": "Mobiele bundel opslaan",
+                "mid": "mobiele bundel opslaan",
                 "done": "Mobiele bundel opgeslagen"
             },
             "save-mobile-qr-code": {
                 "run": "QR-code opslaan",
+                "mid": "QR-code opslaan",
                 "done": "QR-code opgeslagen"
             },
             "read-scheduler-events": {
                 "run": "Planner lezen",
+                "mid": "planner lezen",
                 "done": "Planner gelezen"
             },
             "save-scheduler-event": {
                 "run": "Plannergebeurtenis opslaan",
+                "mid": "plannergebeurtenis opslaan",
                 "done": "Plannergebeurtenis opgeslagen"
             },
             "save-two-factor-settings": {
                 "run": "Tweefactorinstellingen opslaan",
+                "mid": "tweefactorinstellingen opslaan",
                 "done": "Tweefactorinstellingen opgeslagen"
             },
             "save-oauth2-domain": {
                 "run": "Aanmelding voor het domein opslaan",
+                "mid": "aanmelding voor het domein opslaan",
                 "done": "Aanmelding voor het domein opgeslagen"
             },
             "read-my-account": {
                 "run": "Je account lezen",
+                "mid": "je account lezen",
                 "done": "Je account gelezen"
             },
             "read-mail-server": {
                 "run": "Mailserver lezen",
+                "mid": "mailserver lezen",
                 "done": "Mailserver gelezen"
             },
             "save-mail-server": {
                 "run": "Mailserver opslaan",
+                "mid": "mailserver opslaan",
                 "done": "Mailserver opgeslagen"
             },
             "save-my-profile": {
                 "run": "Je profiel opslaan",
+                "mid": "je profiel opslaan",
                 "done": "Je profiel opgeslagen"
             },
             "save-my-two-factor": {
                 "run": "Je tweefactormethoden opslaan",
+                "mid": "je tweefactormethoden opslaan",
                 "done": "Je tweefactormethoden opgeslagen"
             },
             "update-api-key": {
                 "run": "API-sleutel opslaan",
+                "mid": "API-sleutel opslaan",
                 "done": "API-sleutel opgeslagen"
             },
             "save-custom-menu": {
                 "run": "Aangepast menu opslaan",
+                "mid": "aangepast menu opslaan",
                 "done": "Aangepast menu opgeslagen"
             },
             "save-ota-package": {
                 "run": "OTA-pakket aanmaken",
+                "mid": "OTA-pakket aanmaken",
                 "done": "OTA-pakket aangemaakt"
             },
             "assign-ota-package": {
                 "run": "OTA-pakket toewijzen",
+                "mid": "OTA-pakket toewijzen",
                 "done": "OTA-pakket toegewezen"
             },
             "delete-ota-package": {
                 "run": "OTA-pakket verwijderen",
+                "mid": "OTA-pakket verwijderen",
                 "done": "OTA-pakket verwijderd"
             },
             "delete-mobile-app": {
                 "run": "Mobiele applicatie verwijderen",
+                "mid": "mobiele applicatie verwijderen",
                 "done": "Mobiele applicatie verwijderd"
             },
             "delete-mobile-bundle": {
                 "run": "Mobiele bundel verwijderen",
+                "mid": "mobiele bundel verwijderen",
                 "done": "Mobiele bundel verwijderd"
             },
             "delete-scheduler-event": {
                 "run": "Plannergebeurtenis verwijderen",
+                "mid": "plannergebeurtenis verwijderen",
                 "done": "Plannergebeurtenis verwijderd"
             },
             "create-report-template": {
                 "run": "Rapportsjabloon aanmaken",
+                "mid": "rapportsjabloon aanmaken",
                 "done": "Rapportsjabloon aangemaakt"
             },
             "update-report-template": {
                 "run": "Rapportsjabloon opslaan",
+                "mid": "rapportsjabloon opslaan",
                 "done": "Rapportsjabloon opgeslagen"
             },
             "read-report-template": {
                 "run": "Rapportsjabloon lezen",
+                "mid": "rapportsjabloon lezen",
                 "done": "Rapportsjabloon gelezen"
             },
             "read-report-component": {
                 "run": "Component lezen",
+                "mid": "component lezen",
                 "done": "Component gelezen"
             },
             "add-report-components": {
                 "run": "Rapportcomponenten toevoegen",
+                "mid": "rapportcomponenten toevoegen",
                 "done": "Rapportcomponenten toegevoegd"
             },
             "update-report-component": {
                 "run": "Rapportcomponent wijzigen",
+                "mid": "rapportcomponent wijzigen",
                 "done": "Rapportcomponent gewijzigd"
             },
             "move-report-component": {
                 "run": "Rapportcomponent verplaatsen",
+                "mid": "rapportcomponent verplaatsen",
                 "done": "Rapportcomponent verplaatst"
             },
             "save-report-alias": {
                 "run": "Entiteitsalias opslaan",
+                "mid": "entiteitsalias opslaan",
                 "done": "Entiteitsalias opgeslagen"
             },
             "save-report-filter": {
                 "run": "Filter opslaan",
+                "mid": "filter opslaan",
                 "done": "Filter opgeslagen"
             },
             "test-report-template": {
                 "run": "Testrapport genereren",
+                "mid": "testrapport genereren",
                 "done": "Rapport gecontroleerd"
             },
             "read-reports": {
                 "run": "Rapporten lezen",
+                "mid": "rapporten lezen",
                 "done": "Rapporten gelezen"
             },
             "save-scheduled-report": {
                 "run": "Gepland rapport opslaan",
+                "mid": "gepland rapport opslaan",
                 "done": "Gepland rapport opgeslagen"
             },
             "generate-report": {
                 "run": "Rapport genereren",
+                "mid": "rapport genereren",
                 "done": "Rapport gegenereerd"
             },
             "delete-report": {
                 "run": "Rapport verwijderen",
+                "mid": "rapport verwijderen",
                 "done": "Rapport verwijderd"
             },
             "read-widgets": {
                 "run": "Widgetbibliotheek lezen",
+                "mid": "widgetbibliotheek lezen",
                 "done": "Widgetbibliotheek gelezen"
             },
             "read-scada-symbols": {
                 "run": "SCADA-symbolen lezen",
+                "mid": "SCADA-symbolen lezen",
                 "done": "SCADA-symbolen gelezen"
             },
             "read-scada-symbol": {
                 "run": "SCADA-symbool lezen",
+                "mid": "SCADA-symbool lezen",
                 "done": "SCADA-symbool gelezen"
             },
             "read-scada-symbol-parts": {
                 "run": "SCADA-symbool lezen ({{parts}})",
+                "mid": "SCADA-symbool lezen ({{parts}})",
                 "done": "SCADA-symbool gelezen ({{parts}})"
             },
             "build-widget": {
                 "run": "Widget schrijven",
+                "mid": "widget schrijven",
                 "done": "Widget geschreven"
             },
             "build-scada-symbol": {
                 "run": "SCADA-symbool tekenen",
+                "mid": "SCADA-symbool tekenen",
                 "done": "SCADA-symbool getekend"
             },
             "copy-scada-symbol": {
                 "run": "SCADA-symbool kopiëren",
+                "mid": "SCADA-symbool kopiëren",
                 "done": "SCADA-symbool gekopieerd"
             },
             "update-scada-symbol": {
                 "run": "SCADA-symbool wijzigen",
+                "mid": "SCADA-symbool wijzigen",
                 "done": "SCADA-symbool gewijzigd"
             },
             "check-scada-symbol": {
                 "run": "SCADA-symbool uitvoeren",
+                "mid": "SCADA-symbool uitvoeren",
                 "done": "SCADA-symbool uitgevoerd"
             },
             "create-scada-symbol-widget": {
                 "run": "Symbool aan de widgetbibliotheek toevoegen",
+                "mid": "symbool aan de widgetbibliotheek toevoegen",
                 "done": "Symbool aan de widgetbibliotheek toegevoegd"
             },
             "read-widget-parts": {
                 "run": "Widget lezen ({{parts}})",
+                "mid": "widget lezen ({{parts}})",
                 "done": "Widget gelezen ({{parts}})"
             },
             "read-widget-type": {
                 "run": "Widget lezen",
+                "mid": "widget lezen",
                 "done": "Widget gelezen"
             },
             "create-widget": {
                 "run": "Widget aanmaken",
+                "mid": "widget aanmaken",
                 "done": "Widget aangemaakt"
             },
             "update-widget-type": {
                 "run": "Widget wijzigen",
+                "mid": "widget wijzigen",
                 "done": "Widget gewijzigd"
             },
             "check-widget": {
                 "run": "Widget uitvoeren in de voorbeeldweergave",
+                "mid": "widget uitvoeren in de voorbeeldweergave",
                 "done": "Widget uitgevoerd in de voorbeeldweergave"
             },
             "save-widgets-bundle": {
                 "run": "Widgetbundel opslaan",
+                "mid": "widgetbundel opslaan",
                 "done": "Widgetbundel opgeslagen"
             },
             "delete-widget-type": {
                 "run": "Widget verwijderen",
+                "mid": "widget verwijderen",
                 "done": "Widget verwijderd"
             },
             "delete-widgets-bundle": {
                 "run": "Widgetbundel verwijderen",
+                "mid": "widgetbundel verwijderen",
                 "done": "Widgetbundel verwijderd"
             },
             "delete-report-template": {
                 "run": "Rapportsjabloon verwijderen",
+                "mid": "rapportsjabloon verwijderen",
                 "done": "Rapportsjabloon verwijderd"
             },
             "delete-report-component": {
                 "run": "Rapportcomponent verwijderen",
+                "mid": "rapportcomponent verwijderen",
                 "done": "Rapportcomponent verwijderd"
             },
             "delete-report-alias": {
                 "run": "Entiteitsalias verwijderen",
+                "mid": "entiteitsalias verwijderen",
                 "done": "Entiteitsalias verwijderd"
             },
             "delete-report-filter": {
                 "run": "Filter verwijderen",
+                "mid": "filter verwijderen",
                 "done": "Filter verwijderd"
             },
             "delete-custom-menu": {
                 "run": "Aangepast menu verwijderen",
+                "mid": "aangepast menu verwijderen",
                 "done": "Aangepast menu verwijderd"
             },
             "commit-version": {
                 "run": "Versie opslaan",
+                "mid": "versie opslaan",
                 "done": "Versie opgeslagen"
             },
             "restore-version": {
                 "run": "Herstellen vanuit de versie",
+                "mid": "herstellen vanuit de versie",
                 "done": "Hersteld vanuit de versie"
             },
             "create-entity-view": {
                 "run": "Entiteitsweergave aanmaken",
+                "mid": "entiteitsweergave aanmaken",
                 "done": "Entiteitsweergave aangemaakt"
             },
             "update-entity-view": {
                 "run": "Entiteitsweergave bijwerken",
+                "mid": "entiteitsweergave bijwerken",
                 "done": "Entiteitsweergave bijgewerkt"
             },
             "create-asset-profile": {
                 "run": "Assetprofiel aanmaken",
+                "mid": "assetprofiel aanmaken",
                 "done": "Assetprofiel aangemaakt"
             },
             "update-asset-profile": {
                 "run": "Assetprofiel bijwerken",
+                "mid": "assetprofiel bijwerken",
                 "done": "Assetprofiel bijgewerkt"
             },
             "create-secret": {
                 "run": "Geheim aanmaken",
+                "mid": "geheim aanmaken",
                 "done": "Geheim aangemaakt"
             },
             "update-secret": {
                 "run": "Geheim bijwerken",
+                "mid": "geheim bijwerken",
                 "done": "Geheim bijgewerkt"
             },
             "create-ai-model": {
                 "run": "AI-model testen en toevoegen",
+                "mid": "AI-model testen en toevoegen",
                 "done": "AI-model toegevoegd"
             },
             "update-ai-model": {
                 "run": "AI-model bijwerken",
+                "mid": "AI-model bijwerken",
                 "done": "AI-model bijgewerkt"
             },
             "create-resource": {
                 "run": "Resource toevoegen",
+                "mid": "resource toevoegen",
                 "done": "Resource toegevoegd"
             },
             "update-resource": {
                 "run": "Resource bijwerken",
+                "mid": "resource bijwerken",
                 "done": "Resource bijgewerkt"
             },
             "read-platform-settings": {
                 "run": "Platforminstellingen lezen",
+                "mid": "platforminstellingen lezen",
                 "done": "Platforminstellingen gelezen"
             },
             "save-platform-settings": {
                 "run": "Platforminstellingen opslaan",
+                "mid": "platforminstellingen opslaan",
                 "done": "Platforminstellingen opgeslagen"
             },
             "delete-image": {
                 "run": "Afbeelding verwijderen",
+                "mid": "afbeelding verwijderen",
                 "done": "Afbeelding verwijderd"
             },
             "delete-entity-view": {
                 "run": "Entiteitsweergave verwijderen",
+                "mid": "entiteitsweergave verwijderen",
                 "done": "Entiteitsweergave verwijderd"
             },
             "delete-asset-profile": {
                 "run": "Assetprofiel verwijderen",
+                "mid": "assetprofiel verwijderen",
                 "done": "Assetprofiel verwijderd"
             },
             "save-credentials": {
                 "run": "Apparaatreferenties wijzigen",
+                "mid": "apparaatreferenties wijzigen",
                 "done": "Apparaatreferenties gewijzigd"
             },
             "test-converter": {
                 "run": "Converter testen",
+                "mid": "converter testen",
                 "done": "Converter getest"
             },
             "read-converter-library": {
                 "run": "Converterbibliotheek lezen",
+                "mid": "converterbibliotheek lezen",
                 "done": "Converterbibliotheek gelezen"
             },
             "create-device-profile": {
                 "run": "Apparaatprofiel aanmaken",
+                "mid": "apparaatprofiel aanmaken",
                 "done": "Apparaatprofiel aangemaakt"
             },
             "update-device-profile": {
                 "run": "Apparaatprofiel bijwerken",
+                "mid": "apparaatprofiel bijwerken",
                 "done": "Apparaatprofiel bijgewerkt"
             },
             "create-converter": {
                 "run": "Converter aanmaken",
+                "mid": "converter aanmaken",
                 "done": "Converter aangemaakt"
             },
             "update-converter": {
                 "run": "Converter bijwerken",
+                "mid": "converter bijwerken",
                 "done": "Converter bijgewerkt"
             },
             "create-integration": {
                 "run": "Integratie aanmaken",
+                "mid": "integratie aanmaken",
                 "done": "Integratie aangemaakt"
             },
             "update-integration": {
                 "run": "Integratie bijwerken",
+                "mid": "integratie bijwerken",
                 "done": "Integratie bijgewerkt"
             },
             "delete-device-profile": {
                 "run": "Apparaatprofiel verwijderen",
+                "mid": "apparaatprofiel verwijderen",
                 "done": "Apparaatprofiel verwijderd"
             },
             "delete-integration": {
                 "run": "Integratie verwijderen",
+                "mid": "integratie verwijderen",
                 "done": "Integratie verwijderd"
             },
             "delete-converter": {
                 "run": "Converter verwijderen",
+                "mid": "converter verwijderen",
                 "done": "Converter verwijderd"
             },
             "check-connection": {
                 "run": "Verbinding controleren",
+                "mid": "verbinding controleren",
                 "done": "Verbinding gecontroleerd"
             },
             "wait-for-data": {
                 "run": "Wachten op gegevens",
+                "mid": "wachten op gegevens",
                 "done": "Op gegevens gewacht"
             },
             "delete-secret": {
                 "run": "Geheim verwijderen",
+                "mid": "geheim verwijderen",
                 "done": "Geheim verwijderd"
             },
             "delete-ai-model": {
                 "run": "AI-model verwijderen",
+                "mid": "AI-model verwijderen",
                 "done": "AI-model verwijderd"
             },
             "delete-resource": {
                 "run": "Resource verwijderen",
+                "mid": "resource verwijderen",
                 "done": "Resource verwijderd"
             },
             "research-device": {
                 "run": "Apparaat onderzoeken",
+                "mid": "apparaat onderzoeken",
                 "done": "Apparaat onderzocht"
             },
             "search-web": {
                 "run": "Zoeken op het web",
+                "mid": "zoeken op het web",
                 "done": "Op het web gezocht"
             },
             "read-page": {
                 "run": "Pagina lezen",
+                "mid": "pagina lezen",
                 "done": "Pagina gelezen"
             },
             "read-site": {
                 "run": "{{site}} lezen",
+                "mid": "{{site}} lezen",
                 "done": "{{site}} gelezen"
             },
             "delete-calculated-field": {
                 "run": "Berekend veld verwijderen",
+                "mid": "berekend veld verwijderen",
                 "done": "Berekend veld verwijderd"
             },
             "delete-alarm-rule": {
                 "run": "Alarmregel verwijderen",
+                "mid": "alarmregel verwijderen",
                 "done": "Alarmregel verwijderd"
             },
             "delete-notification-rule": {
                 "run": "Meldingsregel verwijderen",
+                "mid": "meldingsregel verwijderen",
                 "done": "Meldingsregel verwijderd"
             },
             "delete-notification-target": {
                 "run": "Meldingsontvangers verwijderen",
+                "mid": "meldingsontvangers verwijderen",
                 "done": "Meldingsontvangers verwijderd"
             },
             "delete-notification-template": {
                 "run": "Meldingssjabloon verwijderen",
+                "mid": "meldingssjabloon verwijderen",
                 "done": "Meldingssjabloon verwijderd"
             },
             "delete-dashboard": {
                 "run": "Dashboard verwijderen",
+                "mid": "dashboard verwijderen",
                 "done": "Dashboard verwijderd"
             },
             "delete-widget": {
                 "run": "Widget verwijderen",
+                "mid": "widget verwijderen",
                 "done": "Widget verwijderd"
             },
             "delete-dashboard-state": {
                 "run": "Dashboardtoestand verwijderen",
+                "mid": "dashboardtoestand verwijderen",
                 "done": "Dashboardtoestand verwijderd"
             },
             "delete-entity-alias": {
                 "run": "Entiteitsalias verwijderen",
+                "mid": "entiteitsalias verwijderen",
                 "done": "Entiteitsalias verwijderd"
             },
             "delete-dashboard-filter": {
                 "run": "Dashboardfilter verwijderen",
+                "mid": "dashboardfilter verwijderen",
                 "done": "Dashboardfilter verwijderd"
             },
             "delete-device": {
                 "run": "Apparaat verwijderen",
+                "mid": "apparaat verwijderen",
                 "done": "Apparaat verwijderd"
             },
             "create-customer": {
                 "run": "Klant aanmaken",
+                "mid": "klant aanmaken",
                 "done": "Klant aangemaakt"
             },
             "update-customer": {
                 "run": "Klant bijwerken",
+                "mid": "klant bijwerken",
                 "done": "Klant bijgewerkt"
             },
             "create-user": {
                 "run": "Gebruiker aanmaken",
+                "mid": "gebruiker aanmaken",
                 "done": "Gebruiker aangemaakt"
             },
             "update-user": {
                 "run": "Gebruiker bijwerken",
+                "mid": "gebruiker bijwerken",
                 "done": "Gebruiker bijgewerkt"
             },
             "create-entity-group": {
                 "run": "Groep aanmaken",
+                "mid": "groep aanmaken",
                 "done": "Groep aangemaakt"
             },
             "update-entity-group": {
                 "run": "Groep hernoemen",
+                "mid": "groep hernoemen",
                 "done": "Groep hernoemd"
             },
             "create-role": {
                 "run": "Rol aanmaken",
+                "mid": "rol aanmaken",
                 "done": "Rol aangemaakt"
             },
             "update-role": {
                 "run": "Rol bijwerken",
+                "mid": "rol bijwerken",
                 "done": "Rol bijgewerkt"
             },
             "update-group-members": {
                 "run": "Groepsleden wijzigen",
+                "mid": "groepsleden wijzigen",
                 "done": "Groepsleden gewijzigd"
             },
             "change-owner": {
                 "run": "Eigenaar wijzigen",
+                "mid": "eigenaar wijzigen",
                 "done": "Eigenaar gewijzigd"
             },
             "share-group": {
                 "run": "Groep delen",
+                "mid": "groep delen",
                 "done": "Groep gedeeld"
             },
             "grant-role": {
                 "run": "Rol toekennen",
+                "mid": "rol toekennen",
                 "done": "Rol toegekend"
             },
             "read-access": {
                 "run": "Nagaan wie wat mag doen",
+                "mid": "nagaan wie wat mag doen",
                 "done": "Nagegaan wie wat mag doen"
             },
             "check-dashboard-access": {
                 "run": "Nagaan wat de klant kan zien",
+                "mid": "nagaan wat de klant kan zien",
                 "done": "Nagegaan wat de klant kan zien"
+            },
+            "check-public-access": {
+                "run": "Controleren wat iedereen met de link kan zien",
+                "mid": "controleren wat iedereen met de link kan zien",
+                "done": "Gecontroleerd wat iedereen met de link kan zien"
+            },
+            "make-group-public": {
+                "run": "Groep openbaar maken",
+                "mid": "groep openbaar maken",
+                "done": "Groep openbaar gemaakt"
+            },
+            "make-group-private": {
+                "run": "Groep privé maken",
+                "mid": "groep privé maken",
+                "done": "Groep privé gemaakt"
             },
             "delete-customer": {
                 "run": "Klant verwijderen",
+                "mid": "klant verwijderen",
                 "done": "Klant verwijderd"
             },
             "delete-user": {
                 "run": "Gebruiker verwijderen",
+                "mid": "gebruiker verwijderen",
                 "done": "Gebruiker verwijderd"
             },
             "delete-entity-group": {
                 "run": "Groep verwijderen",
+                "mid": "groep verwijderen",
                 "done": "Groep verwijderd"
             },
             "delete-role": {
                 "run": "Rol verwijderen",
+                "mid": "rol verwijderen",
                 "done": "Rol verwijderd"
             },
             "delete-grant": {
                 "run": "Rol intrekken",
+                "mid": "rol intrekken",
                 "done": "Rol ingetrokken"
             },
             "send-notification": {
                 "run": "Melding verzenden",
+                "mid": "melding verzenden",
                 "done": "Melding verzonden"
             },
             "read-notifications": {
                 "run": "Meldingen lezen",
+                "mid": "meldingen lezen",
                 "done": "Meldingen gelezen"
             },
             "mark-notifications-read": {
                 "run": "Meldingen als gelezen markeren",
+                "mid": "meldingen als gelezen markeren",
                 "done": "Meldingen als gelezen gemarkeerd"
             },
             "save-notification-settings": {
                 "run": "Meldingsbezorging wijzigen",
+                "mid": "meldingsbezorging wijzigen",
                 "done": "Meldingsbezorging gewijzigd"
             },
             "save-notification-preferences": {
                 "run": "Meldingsvoorkeuren wijzigen",
+                "mid": "meldingsvoorkeuren wijzigen",
                 "done": "Meldingsvoorkeuren gewijzigd"
             },
             "delete-sent-notification": {
                 "run": "Verzonden melding verwijderen",
+                "mid": "verzonden melding verwijderen",
                 "done": "Verzonden melding verwijderd"
             },
             "delete-inbox-notification": {
                 "run": "Melding verwijderen",
+                "mid": "melding verwijderen",
                 "done": "Melding verwijderd"
             },
             "delete-other": {
                 "run": "Verwijderen",
+                "mid": "verwijderen",
                 "done": "Verwijderd"
             },
             "other": {
                 "run": "Stap uitvoeren",
+                "mid": "stap uitvoeren",
                 "done": "Stap voltooid"
             },
             "create-solution": {
                 "run": "Oplossing aanmaken",
+                "mid": "oplossing aanmaken",
                 "done": "Oplossing aangemaakt"
             },
             "install-solution": {
                 "run": "Oplossing installeren",
+                "mid": "oplossing installeren",
                 "done": "Oplossing geïnstalleerd"
             },
             "failed": "Mislukt: {{words}}",
@@ -2420,6 +2709,7 @@
             "send-test": "Testwaarde verzenden",
             "send-test-tip": "Gemarkeerd als test",
             "test-sent": "Testwaarde verzonden om {{time}}; deze staat in de laatste telemetrie. Het wachten op het apparaat zelf gaat door.",
+            "test-sent-stopped": "Testwaarde verzonden om {{time}}; ze staat in de nieuwste telemetrie.",
             "test-failed": "De testwaarde is niet doorgekomen: {{error}}.",
             "needs-you": "Actie nodig",
             "fold": "Inklappen",
@@ -2509,6 +2799,7 @@
         "create-solution-hint": "Apparaten, dashboards en alarmen, als één geheel ingericht",
         "create-solution-start": "Starten",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Verbinden met je codeeragents",
@@ -3239,7 +3530,13 @@
             "taking-longer": "duurt langer dan normaal",
             "more": "{{words}} en nog {{count}}",
             "still": "Nog bezig: {{words}}",
-            "stopped": "Gestopt: {{words}}"
+            "stopped": "Gestopt: {{words}}",
+            "mid": {
+                "reading-request": "verzoek lezen",
+                "going-through-results": "resultaten doornemen",
+                "applying-change": "wijziging toepassen",
+                "reading-what-to-change": "lezen wat er moet veranderen"
+            }
         },
         "file-kind": {
             "image": "Afbeelding",
@@ -3259,6 +3556,26 @@
         "chats-found": "{count, plural, one {# chat} other {# chats} }",
         "no-chat-matches": "Geen chat komt overeen met “{{query}}”.",
         "chats-show-here": "Je chats verschijnen hier.",
+        "chats-failed": "Chats konden niet worden geladen.",
+        "action-failed": {
+            "rename-chat": "De chat is niet hernoemd.",
+            "pin-chat": "De chat is niet vastgemaakt of losgemaakt.",
+            "delete-chat": "De chat is niet verwijderd.",
+            "run-again": "De chat is niet opnieuw uitgevoerd.",
+            "rename-solution": "De oplossing is niet hernoemd.",
+            "pin-solution": "De oplossing is niet vastgemaakt of losgemaakt.",
+            "delete-solution": "De oplossing is niet verwijderd.",
+            "uninstall-solution": "De oplossing is niet gede-installeerd."
+        },
+        "no-chats-title": "Nog geen chats",
+        "no-chats-text": "Chats die je start, verschijnen hier.",
+        "tour-rows": {
+            "cold-room": "Sensoren in de koelcel",
+            "meter-jump": "Waarom sprong de meter om 02:00 omhoog?",
+            "store-freezers": "Vriezers van winkel 12",
+            "modbus": "Vriezercontrollers via Modbus",
+            "door-open": "Alarm als een deur open blijft staan"
+        },
         "chat-actions": "Chatacties",
         "chat-title": "Chattitel",
         "prompt-placeholder": "Stel vragen over je apparaten, dashboards en alarmen, of sluit iets nieuws aan…",
@@ -3269,8 +3586,10 @@
         "new-solution": "Nieuwe oplossing",
         "edit-design": "Ontwerp bewerken",
         "resize-panel": "Formaat van het paneel van de AI-assistent wijzigen",
-        "resize-panel-hint": "Sleep om het formaat te wijzigen; dubbelklik om terug te zetten",
+        "resize-panel-hint": "Sleep om het formaat te wijzigen; dubbelklik om te wisselen tussen het paneel en een gesplitste weergave",
+        "release-to-close": "Loslaten om te sluiten",
         "open-full-screen": "Op volledig scherm openen",
+        "exit-full-screen": "Volledig scherm sluiten",
         "recent-chats": "Recente chats",
         "on-this-page": "Op deze pagina",
         "all-chats": "Alle chats",
@@ -3278,13 +3597,9 @@
         "panel-line": "Wat erop staat, wat je wilt wijzigen of iets nieuws.",
         "intro": {
             "lead-dashboard": "De chat opent naast het dashboard en ziet wat erop staat.",
-            "lead-dashboard-example": "De chat opent naast het dashboard en ziet wat erop staat. Probeer “{{example}}”.",
             "lead-list": "De chat opent naast de lijst en ziet wat erop staat.",
-            "lead-list-example": "De chat opent naast de lijst en ziet wat erop staat. Probeer “{{example}}”.",
             "lead-page": "De chat opent naast de pagina en ziet wat erop staat.",
-            "lead-page-example": "De chat opent naast de pagina en ziet wat erop staat. Probeer “{{example}}”.",
-            "keys": "Druk op elke pagina op <kbd>/</kbd> om de chat te openen.",
-            "got-it": "Begrepen",
+            "key-to-ask": "{{key}} om te vragen",
             "open-chat": "Chat openen"
         },
         "started-from": "Gestart vanaf",
@@ -3345,14 +3660,15 @@
         "status-running": "Actief",
         "status-error": "Mislukt",
         "status-tip-needs": "Wacht op je antwoord of goedkeuring",
+        "status-tip-needs-answer": "Vragen wachten op je antwoorden",
+        "status-tip-needs-approval": "Een wijziging wacht op je goedkeuring",
+        "status-tip-needs-solution": "De oplossing wacht op je go",
         "status-tip-nodata": "Nog niets ontvangen van het apparaat",
         "status-tip-running": "Bezig",
         "status-tip-error": "De uitvoering is gestopt",
         "waiting-one": "{{ title }} openen (wacht op jou)",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, one {# chat wacht op jou} other {# chats wachten op jou} }",
-        "running-one-tip": "{{ title }} is actief",
-        "running-many": "{ count, plural, one {# chat is actief} other {# chats zijn actief} }",
         "stop": "Stoppen",
         "stopped": "Je hebt dit antwoord gestopt. Er is verder niets gedaan.",
         "auto-approve": "Automatisch goedkeuren",
@@ -3368,7 +3684,6 @@
             "lines": "{count, plural, one {# regel} other {# regels} }"
         },
         "accept-suggestion": "Suggestie accepteren",
-        "start-suggestion": "Sluit een temperatuursensor aan en toon de metingen in een grafiek op een dashboard",
         "suggestion-sr": "Suggestie: {{text}}. Met Tab accepteer je deze.",
         "file": {
             "lines": "{count, plural, one {# regel} other {# regels} }",
@@ -6642,6 +6957,12 @@
         "ai-assistant-example-monitor-device-message": "Het apparaat is ... Ik wil dit dashboard instellen als een weergave met één toestand van dit apparaat, met de nieuwste telemetrie als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
         "ai-assistant-example-monitor-fleet-label": "Een apparaatvloot bewaken",
         "ai-assistant-example-monitor-fleet-message": "Het apparaattype is ... Ik wil dit dashboard met twee toestanden voor dat type instellen. De overzichtstoestand moet alle apparaten van dat type in een entiteitentabel weergeven, met daaronder een tabel met de actieve alarmen van die apparaten. Door een apparaat te selecteren wordt een detailtoestand geopend met de nieuwste telemetrie van dat apparaat als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
+        "ai-assistant-example-explain-label": "Wat toont dit dashboard?",
+        "ai-assistant-example-explain-message": "Wat toont dit dashboard? Loop met me door de toestanden en widgets en de gegevens erachter.",
+        "ai-assistant-example-change-widget-label": "Een widget wijzigen",
+        "ai-assistant-example-change-widget-message": "Help me een van de widgets op dit dashboard te wijzigen.",
+        "ai-assistant-example-share-label": "Delen met een klant",
+        "ai-assistant-example-share-message": "Deel dit dashboard met een van mijn klanten.",
         "all": "Alles",
         "all-dashboards": "Alle dashboards",
         "groups": "Groepen",
@@ -9851,6 +10172,9 @@
             "tenants": "{count, plural, one {# tenant} other {# tenants} }",
             "configured": "Geconfigureerd",
             "skipped": "Overgeslagen",
+            "not-in-license-license": "Niet in je licentie",
+            "not-in-license-development": "Niet in ontwikkelmodus",
+            "not-in-license-grant": "Met het Professional Pack",
             "skip": "Overslaan",
             "undo-skip": "Overslaan ongedaan maken",
             "finished": "Alle stappen zijn voltooid. De kaart Installatie neemt deze plek in.",
@@ -9873,6 +10197,9 @@
             "wl": {
                 "title": "White labeling",
                 "text": "Pas het logo en het kleurenschema van je bedrijf of product aan zonder te programmeren en zonder de service opnieuw te starten.",
+                "not-in-license-license": "Je licentie bevat geen White labeling. Elk betaald plan bevat het wel.",
+                "not-in-license-development": "White labeling is niet beschikbaar in ontwikkelmodus. Een productielicentie bevat het wel.",
+                "not-in-license-grant": "Het Professional Pack voegt White labeling toe aan je Community Grant.",
                 "action": "White labeling openen"
             },
             "2fa": {
@@ -9973,11 +10300,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Aan de slag met AI",
             "start-device": "Apparaat verbinden",
-            "start-device-tip": "Aan de slag in de AI-assistent: één apparaat, op basis van een voorbeeld",
             "start-solution": "Oplossing aanmaken",
-            "start-solution-tip": "Nieuwe oplossing in de AI-assistent: beschrijf deze, of begin met een voorbeeld",
             "start-cli": "CLI gebruiken",
-            "start-cli-tip": "Opent de ThingsBoard CLI-handleiding voor je codeeragent",
+            "start-cli-tip": "Voor je codeeragent",
             "offer-title": "Vragen vanaf Home",
             "offer-text": "Stel een vraag, of laat de AI een apparaat verbinden, een dashboard bouwen of een alarmregel toevoegen.",
             "offer-action": "Vragen",
@@ -14725,7 +15050,8 @@
             "show-around": "Rondleiding starten",
             "card-1": {
                 "title": "Begin hier",
-                "lead": "De nieuwe pagina Home opent met wat een beslissing vraagt: kritieke alarmen, apparaten die stil zijn gevallen, chats die op je wachten. Stel er vragen over vanaf dezelfde pagina."
+                "lead": "De nieuwe pagina Home opent met wat een beslissing vraagt: kritieke alarmen, apparaten die stil zijn gevallen, chats die op je wachten. Stel er vragen over vanaf dezelfde pagina.",
+                "lead-new": "De pagina Home opent met wat een beslissing vraagt: kritieke alarmen, apparaten die stil zijn gevallen, chats die op je wachten. Stel er vragen over vanaf dezelfde pagina."
             },
             "card-2": {
                 "title": "Vraag het op elke pagina",
@@ -16193,11 +16519,23 @@
     },
     "solution-creator": {
         "opening": "Oplossing wordt geopend…",
+        "open-failed": "Deze oplossing kon niet worden geladen.",
         "stopped": "Je hebt deze stap gestopt. Er is niets gewijzigd.",
         "stopped-build": "Je bent gestopt met het bouwen van de oplossing. Er is niets geïnstalleerd.",
         "stopped-install": "Je hebt de installatie gestopt. Deze is teruggedraaid: er is niets van de oplossing overgebleven.",
         "change-design": "Ontwerp wijzigen",
+        "issues-count": {
+            "errors": "{ errors, plural, one {# fout} other {# fouten} }",
+            "warnings": "{ warnings, plural, one {# waarschuwing} other {# waarschuwingen} }",
+            "errors-warnings": "{ errors, plural, one {# fout} other {# fouten} }, { warnings, plural, one {# waarschuwing} other {# waarschuwingen} }"
+        },
         "pane": {
+            "dismiss": "Sluiten",
+            "json-wait": "JSON zodra deze stap klaar is",
+            "json-view": "Als JSON bekijken",
+            "json-back": "Terug naar de weergave",
+            "tray-installed": "Geïnstalleerd",
+            "unnamed-profile": "{{type}}-profiel {{number}}",
             "alarms": "Alarmen",
             "attribute": "attribuut",
             "calculated-fields": "Berekende velden",
@@ -16239,7 +16577,6 @@
             "op-update": "Bijwerken",
             "op-delete": "Verwijderen",
             "open": "Openen",
-            "opens-section": "Opent {{section}} in ThingsBoard",
             "operations": "Operaties",
             "profiles": "Profielen",
             "relations": "{ count, plural, one {# relatie} other {# relaties} }",
@@ -16275,7 +16612,6 @@
             "view-solution": "Oplossing",
             "view-as": "Bekijken als"
         },
-        "view-as-name": "Bekijken als {{name}}",
         "connect-devices": "Echte apparaten verbinden",
         "uninstalled-at": "Gedeïnstalleerd om {{time}}.",
         "uninstalled-note": "De entiteiten zijn verwijderd; het ontwerp blijft bewaard. Met Oplossing aanmaken installeer je het opnieuw.",
@@ -16286,11 +16622,11 @@
         "limits": "Er wordt niets in je tenant aangemaakt totdat je het ontwerp goedkeurt en installeert.",
         "what-is-solution": "Wat is een oplossing?",
         "about-title": "ThingsBoard-oplossingen",
-        "about-design-title": "Een beschrijving wordt een ontwerp",
+        "about-design-title": "Ontworpen op basis van jouw woorden",
         "about-design": "De AI stelt de architectuur op: apparaat- en assetprofielen, relaties, rollen, berekende velden en alarmregels.",
         "about-approve-title": "Je keurt elke stap goed",
         "about-approve": "Wijzig in de chat wat je wilt, genereer opnieuw en ga dan verder. Er wordt niets aangemaakt totdat jij dat zegt.",
-        "about-dashboards-title": "Dashboards zijn inbegrepen",
+        "about-dashboards-title": "Een dashboard voor elke rol",
         "about-dashboards": "Elke rol krijgt een eigen dashboard; gesimuleerde apparaten voorzien ze van gegevens totdat je eigen apparaten verbinding maken.",
         "about-installed-title": "Geïnstalleerd in je tenant",
         "about-installed": "Echte entiteiten die van jou blijven: bewerk het ontwerp of verwijder de installatie vanuit de chat van de oplossing.",
@@ -16336,22 +16672,19 @@
         "delete-alarm-title": "Dit voorgestelde alarm verwijderen?",
         "delete-alarm-text": "Dit alarm, voorgesteld op basis van je beschrijving, wordt niet toegevoegd aan de voorgestelde build van de oplossing.<br/>Je kunt alarmen later altijd handmatig bewerken of opnieuw aanmaken. Deze actie kan niet ongedaan worden gemaakt.",
         "create-solution": "Oplossing maken",
-        "go-dashboard-manager": "Volgende: dashboardontwerp",
         "new-solution": "Nieuwe oplossing",
         "uninstall-solution": "De-installeren",
         "uninstall-solution-dialog-title": "Weet je zeker dat je ‘{{ name }}’ wilt de-installeren?",
         "uninstall-solution-dialog-text": "Alle gerelateerde entiteiten en dashboards worden uit je account verwijderd",
         "uninstall-solution-dialog-confirm": "Ja, de-installeren",
-        "delete-solution-title": "Weet je zeker dat je ‘{{ name }}’ wilt verwijderen?",
-        "delete-solution-text": "Al je gegevens gaan verloren",
-        "delete-solution-confirm": "Ja, verwijderen",
+        "delete-solution-title": "“{{ name }}” verwijderen?",
+        "delete-solution-text": "Alleen de chat wordt verwijderd.",
+        "delete-installed-solution-text": "Alleen de chat wordt verwijderd. De profielen, apparaten, dashboards, regels, rollen en gebruikers die de oplossing heeft geïnstalleerd, blijven in de tenant; met De-installeren verwijder je ze.",
         "copy-solution": "Oplossing kopiëren",
         "solution-id": "Oplossings-ID",
         "solution-id-required": "Oplossings-ID is verplicht",
         "regenerate": "Opnieuw genereren",
         "skip-interview": "Interview overslaan",
-        "update-solution": "Oplossing bijwerken",
-        "finish-edit": "Bewerken voltooien",
         "lorawan-tracking": "LoRaWAN-tracking",
         "smart-parking": "Slim parkeren",
         "weather-monitoring": "Weermonitoring",
@@ -16373,9 +16706,6 @@
         "condition": "Voorwaarde",
         "generate-dashboard": "Dashboard genereren",
         "generate-dashboard-with-ai": "Dashboard genereren met AI",
-        "no-telemetry-title": "Geen telemetriegegevens gevonden",
-        "no-telemetry-message": "Dit apparaat heeft nog geen telemetrie verzonden.\nVerzend eerst telemetrie vanaf het apparaat en genereer daarna het dashboard.",
-        "send-telemetry": "Telemetrie verzenden",
         "step-loading-updating-entities": "Entiteiten bijwerken…",
         "step-loading-restructuring-roles": "Rollen herstructureren…",
         "step-loading-rebuilding-alarm-rules": "Alarmregels opnieuw opbouwen…",

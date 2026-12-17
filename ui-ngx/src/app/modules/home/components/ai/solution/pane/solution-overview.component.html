@@ -5,13 +5,13 @@
 
 -->
 <div class="sol-paged" [class.wide]="wide()">
-  <div class="sol-tabs" role="tablist" [attr.aria-label]="'solution-creator.pane.sections' | translate">
+  <nav class="sol-tabs" [attr.aria-label]="'solution-creator.pane.sections' | translate">
     @for (section of sections(); track section.id) {
-      <button type="button" role="tab" [attr.aria-selected]="active() === section.id" (click)="goTo(section.id)">
+      <button type="button" [attr.aria-current]="active() === section.id ? 'location' : null" (click)="goTo(section.id)">
         {{ section.title | translate }}
       </button>
     }
-  </div>
+  </nav>
   <div class="sol-infos">
     <div class="sol-sec-head" data-sec="profiles">
       <h3>{{ 'solution-creator.pane.profiles' | translate }}</h3>
@@ -33,15 +33,23 @@
         <tbody>
           @for (profile of profiles; track profile.name + profile.entityType) {
             @let key = 'profile:' + profile.entityType + ':' + profile.name;
-            <tr class="clickable" [class.on]="open() === key" (click)="toggle(key)" [attr.aria-expanded]="open() === key">
+            @let named = !!profile.name?.trim();
+            <tr [class.clickable]="named" [class.on]="open() === key" (click)="named && toggle(key)">
               <td class="wrap">
                 <span class="sol-name" [attr.data-pal]="kind(profile).palette">
-                  <tb-icon aria-hidden="true">{{ kind(profile).icon }}</tb-icon>@if (profile.name?.trim()) {<b>{{ profile.name }}</b>} @else {<b class="sol-unnamed">{{ typeLabel(profile) }} {{ $index + 1 }}</b>}
+                  <tb-icon aria-hidden="true">{{ kind(profile).icon }}</tb-icon>@if (named) {<b>{{ profile.name }}</b>} @else {<b class="sol-unnamed">{{ unnamedLabel(profile) }}</b>}
                 </span>
               </td>
               <td class="secondary nowrap">{{ typeLabel(profile) }}</td>
               <td class="secondary nowrap">{{ dataOf(profile) }}</td>
-              <td class="chev"><mat-icon class="sol-chev" [class.open]="open() === key">expand_more</mat-icon></td>
+              <td class="chev">
+                @if (named) {
+                  <button type="button" class="sol-chev-btn" (click)="$event.stopPropagation(); toggle(key)" [attr.aria-expanded]="open() === key"
+                          [attr.aria-label]="profile.name">
+                    <mat-icon class="sol-chev" [class.open]="open() === key" aria-hidden="true">expand_more</mat-icon>
+                  </button>
+                }
+              </td>
             </tr>
             @if (open() === key) {
               <tr class="sol-exp">
@@ -126,7 +134,7 @@
           @for (iam of descriptor.iam; track iam.name) {
             <tr>
               <td class="wrap">
-                <span class="sol-name" data-pal="people"><mat-icon aria-hidden="true">account_circle</mat-icon><b>{{ iam.name }}</b></span>
+                <span class="sol-name" [attr.data-pal]="roleKind.palette"><tb-icon aria-hidden="true">{{ roleKind.icon }}</tb-icon><b>{{ iam.name }}</b></span>
               </td>
               <td>
                 <div class="sol-chips">
@@ -162,12 +170,12 @@
           @for (metric of descriptor.metrics; track metric.calculatedFieldName) {
             <tr>
               <td class="wrap">
-                <span class="sol-name" data-pal="path">
-                  <mat-icon aria-hidden="true">functions</mat-icon><b>{{ metric.calculatedFieldName }}</b>
+                <span class="sol-name" [attr.data-pal]="fieldKind.palette">
+                  <tb-icon aria-hidden="true">{{ fieldKind.icon }}</tb-icon><b>{{ metric.calculatedFieldName }}</b>
                 </span>
                 @if (metric.profileName) {
                   <div class="sol-sub">
-                    <code class="k-ent" data-pal="device"><mat-icon class="k-ent-ic" aria-hidden="true">category</mat-icon>{{ metric.profileName }}</code>
+                    <code class="k-ent" data-pal="device"><tb-icon class="k-ent-ic" aria-hidden="true">{{ profileChipKind.icon }}</tb-icon>{{ metric.profileName }}</code>
                   </div>
                 }
               </td>
@@ -193,10 +201,10 @@
         <tbody>
           @for (alarm of descriptor.alarms; track alarm.alarmName) {
             @let key = alarmKey(alarm);
-            <tr class="clickable" [class.on]="open() === key" (click)="toggle(key)" [attr.aria-expanded]="open() === key">
+            <tr class="clickable" [class.on]="open() === key" (click)="toggle(key)">
               <td class="wrap">
-                <span class="sol-name" data-pal="rule">
-                  <mat-icon aria-hidden="true">rule</mat-icon><b>{{ alarm.alarmName }}</b>
+                <span class="sol-name" [attr.data-pal]="alarmRuleKind.palette">
+                  <tb-icon aria-hidden="true">{{ alarmRuleKind.icon }}</tb-icon><b>{{ alarm.alarmName }}</b>
                 </span>
                 @if (alarm.condition) {
                   <div class="sol-sub"><code class="sol-cond">{{ alarm.condition }}</code></div>
@@ -211,7 +219,12 @@
                   }
                 </div>
               </td>
-              <td class="chev"><mat-icon class="sol-chev" [class.open]="open() === key">expand_more</mat-icon></td>
+              <td class="chev">
+                <button type="button" class="sol-chev-btn" (click)="$event.stopPropagation(); toggle(key)" [attr.aria-expanded]="open() === key"
+                        [attr.aria-label]="alarm.alarmName">
+                  <mat-icon class="sol-chev" [class.open]="open() === key" aria-hidden="true">expand_more</mat-icon>
+                </button>
+              </td>
             </tr>
             @if (open() === key) {
               <tr class="sol-exp">
@@ -221,7 +234,7 @@
                     <dd>
                       <div class="sol-chips">
                         @for (profile of alarm.profileNames ?? []; track profile) {
-                          <code class="k-ent" data-pal="device"><mat-icon class="k-ent-ic" aria-hidden="true">category</mat-icon>{{ profile }}</code>
+                          <code class="k-ent" data-pal="device"><tb-icon class="k-ent-ic" aria-hidden="true">{{ profileChipKind.icon }}</tb-icon>{{ profile }}</code>
                         }
                       </div>
                     </dd>

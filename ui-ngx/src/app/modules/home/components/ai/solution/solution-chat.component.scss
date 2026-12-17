@@ -483,6 +483,16 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
     outline: 2px solid var(--ai-focus);
     outline-offset: 1px;
   }
+
+  &.waiting {
+    opacity: .38;
+    cursor: default;
+
+    &:hover {
+      color: var(--tb-ink-60);
+      background: transparent;
+    }
+  }
 }
 
 .sol-loading, .sol-json {
@@ -825,5 +835,31 @@ tb-ai-chat-title:has(.ai-chat-status) + .sol-head-actions {
         color: var(--ai-dark-accent);
       }
     }
+  }
+}
+
+.sol-open-failed {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 32px 24px;
+  text-align: center;
+
+  b {
+    font: 500 var(--chat-line)/var(--chat-line-lh) var(--tb-font);
+    color: var(--tb-ink);
+  }
+
+  span {
+    max-width: 420px;
+    font: 400 var(--chat-meta)/var(--chat-meta-lh) var(--tb-font);
+    color: var(--tb-ink-60);
+  }
+
+  button {
+    margin-top: 8px;
   }
 }

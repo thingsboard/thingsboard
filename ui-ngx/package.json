@@ -1,6 +1,6 @@
 {
   "name": "thingsboard",
-  "version": "4.4.2",
+  "version": "4.4.2.1",
   "scripts": {
     "ng": "ng",
     "start": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng serve --configuration development --host 0.0.0.0 --open",
@@ -66,7 +66,7 @@
     "flot": "https://github.com/thingsboard/flot.git#0.9-work",
     "flot.curvedlines": "https://github.com/MichaelZinsmaier/CurvedLines.git#master",
     "font-awesome": "^4.7.0",
-    "hugerte": "~1.0.14",
+    "hugerte": "~1.0.15",
     "jquery": "^3.7.1",
     "jquery-sparkline": "^2.4.0",
     "jquery.terminal": "^2.48.1",
