@@ -62,7 +62,7 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
                     EntityGroup admins = entityGroupService.findOrCreateTenantAdminsGroup(savedUser.getTenantId());
                     entityGroupService.addEntityToEntityGroup(savedUser.getTenantId(), admins.getId(), savedUser.getId());
                     logEntityActionService.logEntityAction(tenantId, savedUser.getId(), savedUser, customerId,
-                            ActionType.ADDED_TO_ENTITY_GROUP, user);
+                            ActionType.ADDED_TO_ENTITY_GROUP, user, savedUser.getId().toString(), admins.getId().toString(), admins.getName());
                 } else if (!CollectionUtils.isEmpty(entityGroups) && tbUser.getId() == null) {
                     for (EntityGroup entityGroup : entityGroups) {
                         entityGroupService.addEntityToEntityGroup(savedUser.getTenantId(), entityGroup.getId(), savedUser.getId());
