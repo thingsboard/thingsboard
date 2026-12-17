@@ -9,22 +9,16 @@ import {
   NavigationError,
   Router
 } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { defer, fromEvent, merge, Observable, of } from 'rxjs';
-import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
+import { fromEvent, merge } from 'rxjs';
 import type { HasConfirmForm, HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
 import { WINDOW } from '@core/services/window.service';
 import { DashboardReportService } from '@core/http/dashboard-report.service';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
 
-// Webpack names the error; native import() rejects with a TypeError worded per browser: Chromium, Firefox, Safari.
-const CHUNK_LOAD_ERROR_MESSAGES = [
-  /Loading chunk [\w-]+ failed/,
-  /Failed to fetch dynamically imported module/,
-  /error loading dynamically imported module/,
-  /Importing a module script failed/
-];
+// A failed import() is a TypeError worded per browser: Chromium, Firefox, Safari.
+const CHUNK_LOAD_ERROR =
+  /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/;
 
 // The check ConfirmOnExitGuard makes. Kept here: the guard's file would pull DialogService into the eager bundle.
 export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFlag>): boolean => {
@@ -32,11 +26,6 @@ export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFla
     return !!component.confirmForm()?.dirty;
   }
   return !!component?.isDirty;
-};
-
-const isChunkLoadError = (error: unknown): boolean => {
-  const cause = error as Error | null;
-  return cause?.name === 'ChunkLoadError' || CHUNK_LOAD_ERROR_MESSAGES.some(pattern => pattern.test(cause?.message ?? ''));
 };
 
 // main-<hash>.js changes whenever any chunk changes.
@@ -66,7 +55,6 @@ export class AppUpdateService {
 
   private router = inject(Router);
   private outletContexts = inject(ChildrenOutletContexts);
-  private dialog = inject(MatDialog);
   private location = inject(Location);
   private zone = inject(NgZone);
   private document = inject(DOCUMENT);
@@ -81,7 +69,7 @@ export class AppUpdateService {
   private updateAvailable = false;
   private reloading = false;
   private lastCheck = Date.now();
-  private check$: Observable<BuildState> | null = null;
+  private check: Promise<BuildState> | null = null;
 
   constructor() {
     this.router.events.subscribe((event) => {
@@ -91,7 +79,6 @@ export class AppUpdateService {
         this.handleNavigationError(event);
       }
     });
-    // Only when the user returns to the tab: a check after a navigation would compete with the page's own requests.
     this.zone.runOutsideAngular(() => {
       merge(
         fromEvent(this.document, 'visibilitychange'),
@@ -112,37 +99,29 @@ export class AppUpdateService {
     this.reloadAt(url, !!navigation.extras.replaceUrl);
   }
 
-  // The tab has missed an upgrade: the old build's chunks are gone from the server.
-  private handleNavigationError(navigationError: NavigationError): void {
-    if (!isChunkLoadError(navigationError.error) || this.isReportView()) {
+  // A lazy page failed: if the build changed, its chunks are gone from the server.
+  private async handleNavigationError({error, url}: NavigationError): Promise<void> {
+    if (!CHUNK_LOAD_ERROR.test((error as Error)?.message ?? '') || this.isReportView()) {
       return;
     }
-    // Taken now: ThingsBoard dialogs close on navigation start, so they would be missed once the check answers.
-    const editing = this.hasUnsavedChanges();
     // Back/forward has already moved the history entry.
     const replace = !!this.router.currentNavigation()?.extras.replaceUrl;
-    this.checkBuild().subscribe((state) => {
-      if (state !== 'updated' || this.reloading) {
-        // Offline or the same build: a network problem, left to the user as before.
-        return;
-      }
-      if (!editing && this.canReload()) {
-        this.reloadAt(navigationError.url, replace);
-      } else {
-        this.showReloadToast();
-      }
-    });
+    // Offline or the same build: a network problem, left to the user.
+    if (await this.checkBuild() !== 'updated' || this.reloading) {
+      return;
+    }
+    if (this.canReload()) {
+      this.reloadAt(url, replace);
+    } else {
+      this.showUpdateToast();
+    }
   }
 
-  private showReloadToast(): void {
+  // No reload action: a click without reading would drop the unsaved changes.
+  private showUpdateToast(): void {
     this.zone.run(() => this.toast.dispatchNotification({
-      message: this.translate.instant('common.new-version-reload-required'),
-      type: 'warn',
-      actionLabel: this.translate.instant('action.reload'),
-      onAction: () => {
-        this.reloading = true;
-        this.window.location.reload();
-      }
+      message: this.translate.instant('common.new-version-save-changes'),
+      type: 'warn'
     }));
   }
 
@@ -161,7 +140,7 @@ export class AppUpdateService {
     try {
       this.window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
     } catch {
-      this.showReloadToast();
+      this.showUpdateToast();
       return;
     }
     this.reloading = true;
@@ -182,43 +161,40 @@ export class AppUpdateService {
       Date.now() - this.lastCheck < CHECK_INTERVAL_MS) {
       return;
     }
-    this.checkBuild().subscribe();
+    this.checkBuild();
   }
 
-  private checkBuild(): Observable<BuildState> {
+  // One request at a time; callers that come while it runs share its answer.
+  private checkBuild(): Promise<BuildState> {
     if (this.updateAvailable) {
-      return of('updated');
+      return Promise.resolve('updated');
     }
-    if (!this.buildId) {
-      return of('unknown');
-    }
-    if (!this.check$) {
+    if (!this.check) {
       this.lastCheck = Date.now();
-      this.check$ = defer(() => this.fetchBuildId()).pipe(
-        map((buildId): BuildState => !buildId ? 'unknown' : buildId === this.buildId ? 'current' : 'updated'),
-        catchError(() => of<BuildState>('unknown')),
-        tap((state) => this.updateAvailable = state === 'updated'),
-        finalize(() => this.check$ = null),
-        shareReplay(1)
-      );
+      this.check = this.fetchBuildState().finally(() => this.check = null);
     }
-    return this.check$;
+    return this.check;
   }
 
   // fetch() for its cache mode: 'no-cache' revalidates index.html even where a proxy lets it be cached.
-  private async fetchBuildId(): Promise<string | null> {
-    const response = await fetch(this.indexUrl, {cache: 'no-cache', credentials: 'same-origin'});
-    if (!response.ok) {
-      return null;
+  private async fetchBuildState(): Promise<BuildState> {
+    try {
+      const response = await fetch(this.indexUrl, {cache: 'no-cache', credentials: 'same-origin'});
+      // A proxy's error or login page has no entry script: 'unknown', never 'updated'.
+      const buildId = response.ok ? readBuildId(new DOMParser().parseFromString(await response.text(), 'text/html')) : null;
+      if (!buildId || !this.buildId) {
+        return 'unknown';
+      }
+      this.updateAvailable = buildId !== this.buildId;
+      return this.updateAvailable ? 'updated' : 'current';
+    } catch {
+      return 'unknown';
     }
-    // A proxy's error or login page has no entry script: 'unknown', never 'updated'.
-    return readBuildId(new DOMParser().parseFromString(await response.text(), 'text/html'));
   }
 
-  // Routed components ConfirmOnExitGuard knows about, plus any open dialog: dialog forms are tracked nowhere else.
+  // The routed components ConfirmOnExitGuard asks about. A failed chunk stops the navigation before the guard runs.
   private hasUnsavedChanges(): boolean {
-    return this.dialog.openDialogs.length > 0 ||
-      this.hasDirtyRoutedComponent(this.router.routerState.root, this.outletContexts);
+    return this.hasDirtyRoutedComponent(this.router.routerState.root, this.outletContexts);
   }
 
   private hasDirtyRoutedComponent(route: ActivatedRoute, contexts: ChildrenOutletContexts | null): boolean {
