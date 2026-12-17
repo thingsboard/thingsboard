@@ -17,8 +17,7 @@ export abstract class EntityTableHeaderComponent<T extends BaseData<HasId>,
 
   entitiesTableConfigValue: C;
 
-  @Input()
-  timewindowTemplate: TemplateRef<any>;
+  timewindowTemplate: TemplateRef<unknown>;
 
   @Input()
   set entitiesTableConfig(entitiesTableConfig: C) {

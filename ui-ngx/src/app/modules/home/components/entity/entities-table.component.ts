@@ -123,7 +123,7 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
 
   @ViewChild('entityTableHeader', {static: true}) entityTableHeaderAnchor: TbAnchorComponent;
 
-  @ViewChild('timewindowTemplate', {static: true}) timewindowTemplate: TemplateRef<any>;
+  @ViewChild('timewindowTemplate', {static: true}) timewindowTemplate: TemplateRef<unknown>;
 
   @ViewChild('searchInput') searchInputField: ElementRef;
 
