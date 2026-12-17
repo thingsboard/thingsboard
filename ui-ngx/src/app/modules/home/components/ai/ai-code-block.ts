@@ -462,14 +462,14 @@ export function decorateLinkLines(root: HTMLElement, translate: TranslateService
     if (!/^https?:$/.test(link.protocol) || !/^https?:\/\/\S+$/.test(url) || (paragraph.textContent ?? '').trim() !== url) {
       return;
     }
-    const publicLink = link.origin === location.origin && new URLSearchParams(link.search).has('publicId');
-    if (link.origin === location.origin && !publicLink) {
+    const sameOrigin = link.origin === location.origin;
+    if (sameOrigin && !new URLSearchParams(link.search).has('publicId')) {
       return;
     }
     const block = element('div', 'tb-codeblock value');
     block.dataset.lang = 'text';
     link.classList.add('tb-value');
-    if (publicLink) {
+    if (sameOrigin) {
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
