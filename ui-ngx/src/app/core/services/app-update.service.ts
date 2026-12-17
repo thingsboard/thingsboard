@@ -6,7 +6,6 @@ import {
   ActivatedRoute,
   ChildrenOutletContexts,
   GuardsCheckEnd,
-  NavigationEnd,
   NavigationError,
   Router
 } from '@angular/router';
@@ -57,8 +56,8 @@ const RELOAD_KEY = 'tb_app_update_reload';
 const RELOAD_GUARD_MS = 5 * 60 * 1000;
 
 /**
- * Moves a tab opened before an upgrade to the new UI build on its next page change, so it never asks the server
- * for lazy chunks that are gone. Nothing is reloaded while something is being edited.
+ * Moves a tab opened before an upgrade to the new UI build: on the next page change once the update is noticed, or
+ * when a page fails to load a chunk the upgrade removed. Nothing is reloaded while something is being edited.
  */
 @Injectable({
   providedIn: 'root'
@@ -90,10 +89,9 @@ export class AppUpdateService {
         this.loadUpdateOnNavigation(event.urlAfterRedirects);
       } else if (event instanceof NavigationError) {
         this.handleNavigationError(event);
-      } else if (event instanceof NavigationEnd) {
-        this.checkInBackground();
       }
     });
+    // Only when the user returns to the tab: a check after a navigation would compete with the page's own requests.
     this.zone.runOutsideAngular(() => {
       merge(
         fromEvent(this.document, 'visibilitychange'),
@@ -119,15 +117,17 @@ export class AppUpdateService {
     if (!isChunkLoadError(navigationError.error) || this.isReportView()) {
       return;
     }
-    // Taken now: dialogs close on navigation, so their changes would be missed once the check answers.
+    // Taken now: ThingsBoard dialogs close on navigation start, so they would be missed once the check answers.
     const editing = this.hasUnsavedChanges();
+    // Back/forward has already moved the history entry.
+    const replace = !!this.router.currentNavigation()?.extras.replaceUrl;
     this.checkBuild().subscribe((state) => {
       if (state !== 'updated' || this.reloading) {
         // Offline or the same build: a network problem, left to the user as before.
         return;
       }
       if (!editing && this.canReload()) {
-        this.reloadAt(navigationError.url);
+        this.reloadAt(navigationError.url, replace);
       } else {
         this.showReloadToast();
       }
@@ -179,7 +179,7 @@ export class AppUpdateService {
 
   private checkInBackground(): void {
     if (this.updateAvailable || this.reloading || this.isReportView() || this.document.visibilityState !== 'visible' ||
-      !this.window.navigator.onLine || Date.now() - this.lastCheck < CHECK_INTERVAL_MS) {
+      Date.now() - this.lastCheck < CHECK_INTERVAL_MS) {
       return;
     }
     this.checkBuild().subscribe();

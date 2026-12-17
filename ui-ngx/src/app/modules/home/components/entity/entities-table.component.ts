@@ -110,10 +110,6 @@ export class EntitiesTableComponent extends PageComponent implements IEntitiesTa
   isDetailsOpen = false;
   detailsPanelOpened = new EventEmitter<boolean>();
 
-  get isDirty(): boolean {
-    return this.isDetailsOpen && !!this.entityDetailsPanel?.isEdit;
-  }
-
   aiEnabled = getCurrentAuthState(this.store).aiEnabled;
 
 
