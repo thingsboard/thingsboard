@@ -5257,7 +5257,8 @@
       "run": "Kør",
       "run-step-by-step": "Kør trin for trin",
       "run-auto": "Kør med automatisk godkendelse",
-      "run-tip": "Hver ændring venter på din godkendelse",
+      "run-tip": "Ændringer udføres uden at spørge; sletninger venter stadig på din godkendelse",
+      "run-step-by-step-tip": "Hver ændring venter på din godkendelse",
       "run-auto-tip": "Stop virker stadig",
       "run-prompt": "Kør planen.",
       "leave-out": "Udelad trin {{number}}: {{text}}"

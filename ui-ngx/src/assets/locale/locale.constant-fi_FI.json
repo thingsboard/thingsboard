@@ -5000,7 +5000,8 @@
             "run": "Suorita",
             "run-step-by-step": "Suorita vaihe kerrallaan",
             "run-auto": "Suorita automaattisella hyväksynnällä",
-            "run-tip": "Jokainen muutos odottaa hyväksyntääsi",
+            "run-tip": "Muutokset tehdään kysymättä; poistot odottavat edelleen hyväksyntääsi",
+            "run-step-by-step-tip": "Jokainen muutos odottaa hyväksyntääsi",
             "run-auto-tip": "Pysäytä-painike toimii edelleen",
             "run-prompt": "Suorita suunnitelma.",
             "leave-out": "Jätä pois vaihe {{number}}: {{text}}"

@@ -5257,7 +5257,8 @@
       "run": "Ejecutar",
       "run-step-by-step": "Ejecutar paso a paso",
       "run-auto": "Ejecutar con aprobación automática",
-      "run-tip": "Cada cambio espera tu aprobación",
+      "run-tip": "Los cambios se aplican sin preguntar; las eliminaciones siguen esperando tu aprobación",
+      "run-step-by-step-tip": "Cada cambio espera tu aprobación",
       "run-auto-tip": "Aún puedes detenerlo",
       "run-prompt": "Ejecuta el plan.",
       "leave-out": "Omite el paso {{number}}: {{text}}"

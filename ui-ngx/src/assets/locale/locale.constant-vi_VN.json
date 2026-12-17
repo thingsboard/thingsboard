@@ -5000,7 +5000,8 @@
             "run": "Chạy",
             "run-step-by-step": "Chạy từng bước",
             "run-auto": "Chạy với tự động phê duyệt",
-            "run-tip": "Mỗi thay đổi đều chờ bạn phê duyệt",
+            "run-tip": "Các thay đổi được thực hiện mà không hỏi; thao tác xóa vẫn chờ bạn phê duyệt",
+            "run-step-by-step-tip": "Mỗi thay đổi đều chờ bạn phê duyệt",
             "run-auto-tip": "Vẫn có thể dừng",
             "run-prompt": "Chạy kế hoạch.",
             "leave-out": "Bỏ qua bước {{number}}: {{text}}"

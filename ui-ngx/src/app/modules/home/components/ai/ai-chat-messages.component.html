@@ -93,7 +93,7 @@
   } @else if (msg.from === 'ACTION' && plans[$index]; as plan) {
     <div class="ai plan" [attr.data-dock]="$index">
       <tb-ai-plan [steps]="plan.steps" [progress]="plan.progress" [gate]="plan.gate" [replacedAfter]="plan.replacedAfter" [autoApprove]="autoApprove"
-                  (run)="runPlan.emit({run: $event, steps: plan.steps})" (changeRequested)="changePlan.emit()"></tb-ai-plan>
+                  [starting]="planStarting" (run)="runPlan.emit({run: $event, steps: plan.steps})" (changeRequested)="changePlan.emit()"></tb-ai-plan>
     </div>
   } @else if (msg.from === 'ACTION' && handOvers[$index]; as card) {
     @if (sources[$index]; as cited) {
@@ -102,7 +102,7 @@
       </div>
     }
     <div class="ai hand" [attr.data-dock]="$index">
-      <tb-ai-hand-over [handOver]="card.handOver" [wait]="card.wait" [time]="msg.data.startedAt" (prompt)="prompt.emit($event)" (stop)="stopRun.emit()" (compose)="compose.emit($event)"
+      <tb-ai-hand-over [handOver]="card.handOver" [wait]="card.wait" [time]="msg.data.startedAt" (prompt)="prompt.emit($event)" (stop)="stopWait.emit()" (compose)="compose.emit($event)"
                        [files]="latestFiles" (openFile)="openFile.emit($event)" [cardId]="msg.data.executionId"
                        [canListenAgain]="!loading" (listenAgain)="listenAgain()" [testRequest]="testRequests[msg.data.executionId] ?? 0"
                        (testSent)="testSent(msg.data.executionId)" (watchEnded)="watchEnded($event)"></tb-ai-hand-over>

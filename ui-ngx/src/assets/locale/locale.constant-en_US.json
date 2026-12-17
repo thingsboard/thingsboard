@@ -4936,7 +4936,8 @@
             "run": "Run",
             "run-step-by-step": "Run step by step",
             "run-auto": "Run with auto-approve",
-            "run-tip": "Each change waits for your approval",
+            "run-tip": "Changes run without asking; deletions still wait for your approval",
+            "run-step-by-step-tip": "Each change waits for your approval",
             "run-auto-tip": "Stop still works",
             "run-prompt": "Run the plan.",
             "leave-out": "Leave out step {{number}}: {{text}}"

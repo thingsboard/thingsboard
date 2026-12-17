@@ -5257,7 +5257,8 @@
       "run": "Ausführen",
       "run-step-by-step": "Schrittweise ausführen",
       "run-auto": "Mit automatischer Genehmigung ausführen",
-      "run-tip": "Jede Änderung wartet auf Ihre Genehmigung",
+      "run-tip": "Änderungen laufen ohne Rückfrage; Löschungen warten weiterhin auf Ihre Genehmigung",
+      "run-step-by-step-tip": "Jede Änderung wartet auf Ihre Genehmigung",
       "run-auto-tip": "Stoppen ist weiterhin möglich",
       "run-prompt": "Den Plan ausführen.",
       "leave-out": "Schritt {{number}} auslassen: {{text}}"

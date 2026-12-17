@@ -98,6 +98,7 @@
       [completedExecutions]="completedExecutions()"
       [toolDurations]="toolDurations()"
       [autoApprove]="autoApprove()"
+      [planStarting]="planStarting()"
       [additionalStyles]="markdownStyles"
       [scrollContainer]="chatArea"
       initialScroll="bottom"
@@ -123,7 +124,7 @@
       [ghostFirst]="true"
       (openFile)="showFile($event)"
       (prompt)="ask($event)"
-      (stopRun)="stop()"
+      (stopWait)="stopWait()"
       (compose)="composeText($event)"
       (answer)="ask($event.message, $event.secrets, $event.skipped)"
       (editMessage)="promptInput?.setValue($event)">

@@ -106,6 +106,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   @Input() toolDurations: Record<string, number> = {};
   @Input() autoApprove = false;
+  @Input() planStarting = false;
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';
   @Input() denyReasons: Record<string, string> = {};
@@ -157,7 +158,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() changePlan = new EventEmitter<void>();
   @Output() openFile = new EventEmitter<AiFile>();
   @Output() prompt = new EventEmitter<string>();
-  @Output() stopRun = new EventEmitter<void>();
+  @Output() stopWait = new EventEmitter<void>();
 
   @Output() compose = new EventEmitter<string>();
   @Output() answer = new EventEmitter<{message: string; secrets?: Record<string, string>; skipped?: boolean}>();

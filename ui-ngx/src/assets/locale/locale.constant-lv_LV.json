@@ -5257,7 +5257,8 @@
       "run": "Palaist",
       "run-step-by-step": "Palaist pa solim",
       "run-auto": "Palaist, automātiski apstiprinot",
-      "run-tip": "Katra izmaiņa gaida jūsu apstiprinājumu",
+      "run-tip": "Izmaiņas tiek veiktas bez jautāšanas; dzēšana joprojām gaida jūsu apstiprinājumu",
+      "run-step-by-step-tip": "Katra izmaiņa gaida jūsu apstiprinājumu",
       "run-auto-tip": "Joprojām var apturēt",
       "run-prompt": "Izpildi darbību plānu.",
       "leave-out": "Izlaist {{number}}. soli: {{text}}"
