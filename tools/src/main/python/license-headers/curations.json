@@ -1514,16 +1514,10 @@
       "contentHash": "sha256:cf1053f3738a80ab4581710b5baa7019cd230e9ab1991334de6fdb599fa7fdfb"
     },
     {
-      "path": "ui-ngx/src/app/modules/home/pages/secret-storage/secret-storage-table-header.component.html",
-      "header": "busl",
-      "reason": "PE view template secret-storage-table-header.component.html. Reviewed form fields, bindings and entity/component selection implement the PE feature; the candidate shares standard Material dialog/form/tab scaffolding rather than a CE feature implementation. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.html at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 020f728f8f65de07090b5009fb2bc4bd6392bd42). Re-reviewed after adding the button that opens the plain-text credentials check result, which is PE feature code.",
-      "contentHash": "sha256:b85bb66a9385ca1e7313673d88e7eb523a590ccb15024b68052d5121fd3fbc15"
-    },
-    {
       "path": "ui-ngx/src/app/modules/home/pages/secret-storage/secret-storage-table-header.component.ts",
       "header": "busl",
       "reason": "PE typed UI adapter secret-storage-table-header.component.ts. Reviewed implementation only registers the PE component, supplies typed framework inputs or constructs its PE configuration form; matching generic Angular/ThingsBoard component hooks are template use. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob ff947407912f1f20e387908f81b6793f6d63329d). Re-reviewed after adding the button that opens the plain-text credentials check result, which is PE feature code.",
-      "contentHash": "sha256:4fe718beee05f7749cde68f0250a5f43bd038cad1b704764b17b434f2b7ce78d"
+      "contentHash": "sha256:3a001fb6674f5ad248cefd9a303f750ecc9dd2b1acdb12b247568ef1db15ed92"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/task-manager/task-filter-config.component.scss",
