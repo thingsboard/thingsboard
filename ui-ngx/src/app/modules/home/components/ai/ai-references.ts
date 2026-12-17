@@ -142,7 +142,7 @@ const LONG_TAIL = 24;
 
 export function decorateLinks(root: HTMLElement, newTab: string): void {
   root.querySelectorAll<HTMLAnchorElement>('a[href]:not(.tb-chiplink)').forEach(link => {
-    if (link.closest('pre, code') || link.origin === location.origin || !/^https?:$/.test(link.protocol)) {
+    if (link.closest('pre, code') || (link.origin === location.origin && link.target !== '_blank') || !/^https?:$/.test(link.protocol)) {
       return;
     }
     link.target = '_blank';

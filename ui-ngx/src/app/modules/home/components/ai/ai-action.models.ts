@@ -68,7 +68,6 @@ const TOOL_WORDS: Record<string, string> = {
   share_entity_group: 'share-group',
   grant_role: 'grant-role',
   read_access: 'read-access',
-  check_dashboard_access: 'check-dashboard-access',
   read_transport_endpoints: 'read-connection-settings',
   read_api_usage: 'read-api-usage',
   read_audit_logs: 'read-audit-logs',

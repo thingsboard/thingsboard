@@ -994,11 +994,10 @@ export function aiActionDetailView(action: AiAction, names: AiDetailNames): AiDe
   return view;
 }
 
-function accessBlocks(report: unknown): AiDetailBlock[] {
+function accessBlocks(report: unknown, forPublic = false): AiDetailBlock[] {
   if (!isObject(report)) {
     return [];
   }
-  const forPublic = Array.isArray(report.notVisibleToPublic);
   const listed = forPublic ? report.notVisibleToPublic : report.notVisibleToCustomer;
   const hidden = Array.isArray(listed) ? listed.filter(isObject) : [];
   const blocks: AiDetailBlock[] = [{type: 'facts', rows: [
@@ -1045,9 +1044,12 @@ function publicGroupBlocks(result: unknown): AiDetailBlock[] {
   if (!isObject(result)) {
     return generic(result, 'result');
   }
-  const outcome: AiDetailBlock[] = str(result.result) ? [{type: 'text', text: result.result.replace(/^OK:\s*/i, '')}] : [];
   const dashboards = Array.isArray(result.dashboards) ? result.dashboards.filter(isObject) : [];
-  return [...outcome, ...publicLinkBlocks(dashboards), ...dashboards.flatMap(entry => accessBlocks(entry.publicAccess))];
+  return [...outcomeBlocks(result), ...publicLinkBlocks(dashboards), ...dashboards.flatMap(entry => accessBlocks(entry.publicAccess, true))];
+}
+
+function outcomeBlocks(result: Values): AiDetailBlock[] {
+  return str(result.result) ? [{type: 'text', text: result.result.replace(/^OK:\s*/i, '')}] : [];
 }
 
 function grantMeta(grant: Values): string | undefined {
@@ -1170,16 +1172,16 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
     case 'check_dashboard_access':
       if (values.publicAccess === true) {
         return {hood: text('check-public-access', {dashboard}),
-          blocks: [...(isObject(result) ? publicLinkBlocks([result]) : []), ...accessBlocks(result)]};
+          blocks: [...(isObject(result) ? publicLinkBlocks([result]) : []), ...accessBlocks(result, true)]};
       }
       return {hood: text('check-dashboard-access', {dashboard, customer: of(values.customerId, 'CUSTOMER')}), blocks: accessBlocks(result)};
     case 'set_group_public':
       return {blocks: publicGroupBlocks(result)};
     case 'change_owner':
     case 'share_entity_group': {
-      const outcome = isObject(result) && str(result.result) ? [{type: 'text' as const, text: result.result.replace(/^OK:\s*/i, '')}] : generic(result, 'result');
+      const outcome = isObject(result) && str(result.result) ? outcomeBlocks(result) : generic(result, 'result');
       const reports = isObject(result) ? (Array.isArray(result.dashboardAccess) ? result.dashboardAccess : result.dashboardAccess ? [result.dashboardAccess] : []) : [];
-      return {blocks: [...outcome, ...reports.flatMap(accessBlocks)]};
+      return {blocks: [...outcome, ...reports.flatMap(report => accessBlocks(report))]};
     }
     case 'save_entity_group':
     case 'grant_role':

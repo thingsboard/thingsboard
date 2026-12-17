@@ -462,11 +462,17 @@ export function decorateLinkLines(root: HTMLElement, translate: TranslateService
     if (!/^https?:$/.test(link.protocol) || !/^https?:\/\/\S+$/.test(url) || (paragraph.textContent ?? '').trim() !== url) {
       return;
     }
-    const block = element('div', 'tb-codeblock value tb-linkline');
+    const publicLink = link.origin === location.origin && new URLSearchParams(link.search).has('publicId');
+    if (link.origin === location.origin && !publicLink) {
+      return;
+    }
+    const block = element('div', 'tb-codeblock value');
     block.dataset.lang = 'text';
     link.classList.add('tb-value');
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    if (publicLink) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
     link.title = url;
     const button = copyBtn(url, translate, copy, {check: true});
     button.setAttribute('aria-label', translate.instant('ai-assistant.copy') + ': ' + url);
