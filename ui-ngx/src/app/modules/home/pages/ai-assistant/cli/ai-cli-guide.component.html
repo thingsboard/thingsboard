@@ -7,6 +7,12 @@
 <header class="ai-chat-head" [class.scrolled]="scrolled()" tb-fullscreen [fullscreenElement]="hostElement" [fullscreen]="fullscreen()"
         (fullscreenChanged)="fullscreen.set($event)">
   <ng-content select="[aiChatLead]"></ng-content>
+  @if (fullscreen()) {
+    <span class="ai-fs-brand">
+      <tb-ai-mark size="36" icon="terminal"></tb-ai-mark>
+      <span class="ai-fs-brand-t">{{ 'ai-assistant.cli.brand' | translate }}</span>
+    </span>
+  }
   <tb-ai-chat-title [placeholder]="'ai-assistant.cli.title' | translate" [renamable]="false"></tb-ai-chat-title>
   <div class="ai-chat-actions">
     <button type="button" class="ai-ib" (click)="closed.emit()"

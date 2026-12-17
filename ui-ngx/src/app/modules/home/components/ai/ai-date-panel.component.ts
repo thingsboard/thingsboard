@@ -14,7 +14,10 @@ export interface AiPickedDay {
   selector: 'tb-ai-date-panel',
   templateUrl: './ai-date-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
+  host: {
+    'data-ai': ''
+  }
 })
 export class AiDatePanelComponent implements AfterViewInit {
 

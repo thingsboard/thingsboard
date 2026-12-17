@@ -31,6 +31,7 @@ interface StatusPart {
   params?: Record<string, unknown>;
   cards?: HomeCardId[];
   link?: string;
+  press?: string;
 }
 
 type SystemMetric = 'cpu' | 'ram' | 'disk';
@@ -52,6 +53,8 @@ const SYSTEM_KEYS = ['cpuUsage', 'memoryUsage', 'discUsage', 'clusterMode', 'clu
 const METRIC_KEYS: Record<SystemMetric, 'cpuUsage' | 'memoryUsage' | 'discUsage'> = {cpu: 'cpuUsage', ram: 'memoryUsage', disk: 'discUsage'};
 const METRIC_NAMES: Record<SystemMetric, string> = {cpu: 'CPU', ram: 'RAM', disk: 'Disk'};
 const LICENSE_NEAR = 0.85;
+export const HOME_PRESS_EVENT = 'tb-home-press';
+
 const WARN_LOAD = 75;
 const CRIT_LOAD = 85;
 
@@ -144,7 +147,7 @@ export class StatusLineHomeComponent {
     const parts: StatusPart[] = [];
     if (this.canReadAlarms) {
       if (critical) {
-        parts.push({key: 'home.status.critical-alarms', params: {count: critical}, cards: [HomeCardId.ALARMS], link: '/alarms'});
+        parts.push({key: 'home.status.critical-alarms', params: {count: critical}, cards: [HomeCardId.ALARMS], link: '/alarms', press: 'CRITICAL'});
       } else if (active) {
         parts.push({key: 'home.status.active-alarms', params: {count: active}, cards: [HomeCardId.ALARMS], link: '/alarms'});
       } else {
@@ -152,7 +155,7 @@ export class StatusLineHomeComponent {
       }
     }
     if (inactive) {
-      parts.push({key: 'home.status.inactive-devices', params: {count: inactive}, cards: [HomeCardId.DEVICES], link: this.devicesLink});
+      parts.push({key: 'home.status.inactive-devices', params: {count: inactive}, cards: [HomeCardId.DEVICES], link: this.devicesLink, press: 'inactive'});
     } else {
       parts.push({key: devices === 1 ? 'home.status.device-active' : 'home.status.all-devices-active', params: {count: devices}});
     }
@@ -266,9 +269,29 @@ export class StatusLineHomeComponent {
   }
 
   open(part: StatusPart): void {
-    const card = (part.cards ?? []).map(id => document.querySelector(`[data-home-card="${id}"]`)).find(element => !!element);
+    const card = (part.cards ?? []).map(id => document.querySelector<HTMLElement>(`[data-home-card="${id}"]`)).find(element => !!element);
     if (card) {
-      card.scrollIntoView({behavior: 'smooth', block: 'center'});
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.setAttribute('tabindex', '-1');
+      card.classList.add('tb-home-landed');
+      card.addEventListener('blur', () => {
+        card.removeAttribute('tabindex');
+        card.classList.remove('tb-home-landed');
+      }, {once: true});
+      card.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'center'});
+      card.focus({preventScroll: true});
+      if (part.press) {
+        card.dispatchEvent(new CustomEvent(HOME_PRESS_EVENT, {detail: part.press, bubbles: true}));
+      }
+      if (!calm) {
+        const rest = getComputedStyle(card).boxShadow;
+        const base = rest && rest !== 'none' ? `, ${rest}` : '';
+        card.animate([
+          {boxShadow: `0 0 0 2px var(--tb-primary-200)${base}`, offset: 0},
+          {boxShadow: `0 0 0 2px var(--tb-primary-200)${base}`, offset: 0.4},
+          {boxShadow: `0 0 0 2px transparent${base}`, offset: 1}
+        ], {duration: 1200, easing: 'ease-out'});
+      }
     } else if (part.link) {
       this.router.navigateByUrl(part.link);
     }

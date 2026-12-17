@@ -8,6 +8,7 @@ import { AiRecordLoaderService } from '@home/components/ai/ai-record-loader.serv
 import { AiRecordView } from '@home/components/ai/ai-record.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { TranslateService } from '@ngx-translate/core';
+import { aiClockText } from '@home/components/ai/ai-text';
 import { baseDetailsPageByEntityType, EntityType } from '@shared/models/entity-type.models';
 import { AiDetailFact, AiDetailNames, aiParse, aiStepView } from '@home/components/ai/ai-action-detail.models';
 import { aiFold, aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
@@ -16,6 +17,7 @@ import {
   aiConnectionCheckOf,
   aiEntityKind,
   aiActionDuration,
+  aiActionMidText,
   aiActionText,
   aiActionWords,
   HUB_INSTALL_TOOLS
@@ -122,6 +124,13 @@ export class AiActionLineComponent {
 
   readonly runWords = computed(() => aiActionText(this.translate, this.words(), 'run'));
 
+  readonly midWords = computed(() => aiActionMidText(this.translate, this.words()));
+
+  readonly stoppedWords = computed(() => {
+    const mid = this.midWords();
+    return mid ? this.translate.instant('ai-assistant.work.stopped', {words: mid}) : this.running();
+  });
+
   running = computed(() => this.more() > 0
     ? this.translate.instant('ai-assistant.work.more', {words: this.runWords(), count: this.more()})
     : this.action().progress ? `${this.runWords()} · ${this.action().progress}` : this.runWords());
@@ -148,7 +157,7 @@ export class AiActionLineComponent {
     if (!check?.dataArriving) {
       return null;
     }
-    const time = new Date(action.startedAt + (action.durationMs ?? 0)).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+    const time = aiClockText(check.arrivedAt ?? action.startedAt + (action.durationMs ?? 0), this.translate.currentLang);
     if (check.gateway) {
       return {text: this.translate.instant('ai-assistant.hand-over.gateway-connected', {name: check.name, time}), readings: []};
     }
@@ -168,7 +177,7 @@ export class AiActionLineComponent {
       return this.arrival().text;
     }
     if (action.status === 'FAILURE') {
-      return this.translate.instant('ai-assistant.action.failed', {words: this.lowerFirst(this.runWords())});
+      return this.translate.instant('ai-assistant.action.failed', {words: this.midWords() ?? this.runWords()});
     }
     const words = this.words();
     return aiActionText(this.translate, words, 'done');
@@ -207,9 +216,6 @@ export class AiActionLineComponent {
     const ms = group.length > 1
       ? Math.max(...group.map(action => action.startedAt + (action.durationMs ?? 0))) - Math.min(...group.map(action => action.startedAt))
       : this.action().durationMs;
-    if (this.action().status === 'FAILURE') {
-      return '';
-    }
     if (ms == null) {
       return this.autoApproved() ? this.translate.instant('ai-assistant.action.done-auto') : '';
     }
@@ -279,9 +285,5 @@ export class AiActionLineComponent {
     }
     const line = text.split('\n')[0].trim();
     return line.length > 300 ? line.slice(0, 300) + '…' : line;
-  }
-
-  private lowerFirst(words: string): string {
-    return words ? words.charAt(0).toLocaleLowerCase() + words.slice(1) : words;
   }
 }

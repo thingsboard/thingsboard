@@ -59,7 +59,7 @@ export class SolutionDashboardsComponent implements AfterViewInit, OnDestroy {
       const tabs = this.wide() ? 0 : (this.host.nativeElement.querySelector('.sol-tabs') as HTMLElement)?.offsetHeight ?? 0;
       this.scroller.scrollTo({
         top: this.scroller.scrollTop + target.getBoundingClientRect().top - this.scroller.getBoundingClientRect().top - tabs,
-        behavior: 'smooth'
+        behavior: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
       });
     }
   }

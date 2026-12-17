@@ -21,7 +21,9 @@ const ENTITY: Record<string, [string, string]> = {
 
 const TONES = [null, 'sky', 'aqua', 'teal', 'amber', 'lilac'];
 
-const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L16 19l-2.6 1.2-3.1-6.3L5 18z"/></svg>';
+const POINTER = '<i class="rq-ripple"></i><svg viewBox="0 0 24 24"><path d="M4.5 2.8v16.4c0 .6.7.9 1.1.5l3.9-3.8 2.6 5.9c.2.4.7.6 1.1.4l2-.9c.4-.2.6-.7.4-1.1l-2.6-5.8h5.5c.6 0 .9-.7.5-1.1L5.6 2.3c-.4-.4-1.1-.1-1.1.5z"/></svg>';
+
+const PACE = 0.9;
 
 const CHART = '<svg viewBox="0 0 240 80" preserveAspectRatio="none"><line class="lim" x1="0" y1="30" x2="240" y2="30"/>'
   + '<g class="plot"><path class="ln" d="M0 60 C 20 58, 30 62, 50 59 S 80 56, 100 60 S 130 62, 150 58 S 172 60, 184 52 S 198 14, 210 12 '
@@ -87,7 +89,7 @@ function story(root: HTMLElement, ctx: SceneContext, steps: Step[]): void {
     }
     for (const [ms, step] of steps) {
       if (!ctx.still) {
-        await delay(ms);
+        await delay(ms * PACE);
       }
       if (!root.isConnected) {
         return;
@@ -118,10 +120,16 @@ async function pointAt(cursor: HTMLElement, el: HTMLElement, still: boolean): Pr
   const rect = el.getBoundingClientRect();
   cursor.classList.add('on');
   cursor.style.transform = `translate(${Math.round(rect.left - host.left + rect.width / 2)}px, ${Math.round(rect.top - host.top + rect.height / 2)}px)`;
-  await delay(560);
+  await delay(430);
   cursor.classList.add('press');
   el.classList.add('rq-pressed');
-  await delay(170);
+  const ring = cursor.querySelector('.rq-ripple');
+  if (ring) {
+    ring.classList.remove('go');
+    void (ring as HTMLElement).offsetWidth;
+    ring.classList.add('go');
+  }
+  await delay(140);
   cursor.classList.remove('press');
   el.classList.remove('rq-pressed');
 }

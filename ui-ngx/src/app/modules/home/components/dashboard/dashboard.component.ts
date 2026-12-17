@@ -230,6 +230,8 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
       keepFixedHeightInMobile: true,
       disableWarnings: false,
       disableAutoPositionOnConflict: false,
+      // DashboardComponent observes the gridster parent itself (onGridsterParentResize)
+      disableWindowResize: true,
       pushItems: false,
       swap: false,
       maxRows: maxGridsterRow,
@@ -587,6 +589,9 @@ export class DashboardComponent extends PageComponent implements IDashboardCompo
       this.updateGridOpts(parentHeight);
     }
     this.notifyGridsterOptionsChanged();
+    if (this.setGridSize) {
+      this.gridster.options.api?.resize();
+    }
   }
 
   private updateGridOpts(parentHeight?: number) {

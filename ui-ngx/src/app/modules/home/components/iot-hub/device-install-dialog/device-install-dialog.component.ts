@@ -833,7 +833,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     }
     this.aiDashboardGenerationService.askInChat({
       deviceId,
-      noTelemetry: { hideSendTelemetry: true },
       beforeCompose: () => this.done()
     });
   }

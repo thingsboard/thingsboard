@@ -1345,3 +1345,23 @@ $hero-bg: #1b252c;
     animation: none;
   }
 }
+
+.ai-fs-brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 4px;
+  font: 500 var(--chat-text)/var(--chat-text-lh) var(--tb-font);
+  color: var(--tb-ink);
+
+  @media (max-width: 1099px) {
+    tb-ai-mark {
+      --m: 28px !important;
+    }
+
+    .ai-fs-brand-t {
+      display: none;
+    }
+  }
+}

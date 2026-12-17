@@ -42,7 +42,8 @@ const OFFER_DELAY_MS = 900;
                           [placeholder]="'home.ai.placeholder' | translate"
                           (messageSent)="send($event)"></tb-ai-prompt-input>
       @if (hasChats()) {
-        <a class="tb-ai-chats-btn" routerLink="/ai-assistant">
+        <a class="tb-ai-chats-btn" routerLink="/ai-assistant" [queryParams]="{chats: 'open'}"
+           [attr.aria-label]="'home.ai.chats' | translate">
           <mat-icon aria-hidden="true">forum</mat-icon>
           <span class="tb-ai-chats-t">{{ 'home.ai.chats' | translate }}</span>
           <mat-icon class="tb-ai-chats-go" aria-hidden="true">chevron_right</mat-icon>
@@ -94,7 +95,10 @@ export class AiAssistantHomeComponent {
       clearTimeout(this.offerTimer);
       this.offer?.close();
     });
-    afterNextRender(() => this.viewReady.set(true));
+    afterNextRender(() => {
+      this.composerHost?.nativeElement.querySelector('textarea')?.setAttribute('aria-keyshortcuts', '/');
+      this.viewReady.set(true);
+    });
     // Offer Ask from Home once the welcome tour is over, also when it ends while Home is open. offerDue only notifies
     // when it turns true, so a hint skipped for an open dialog or a running chat waits for the next visit to Home.
     effect(() => {
@@ -156,6 +160,6 @@ export class AiAssistantHomeComponent {
 
   send(prompt: AiPromptMessage): void {
     this.panelService.handOff(prompt);
-    this.router.navigateByUrl('/ai-assistant');
+    this.router.navigate(['/ai-assistant'], {queryParams: {chats: 'closed'}});
   }
 }

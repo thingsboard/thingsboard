@@ -11,6 +11,9 @@ import {
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { AppState } from '@core/core.state';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { ActionPreferencesUpdateHomeCards } from '@core/auth/auth.actions';
 import { UserSettingsService } from '@core/http/user-settings.service';
 import { AdminService } from '@core/http/admin.service';
@@ -52,6 +55,15 @@ interface SysAdminStartRead {
 }
 
 export type StepState = 'done' | 'skipped' | 'todo';
+
+export const getStartedSysAdminPlace = (load: HomeLoadService): 'main' | 'side' | 'off' => {
+  const last = load.lastRead<SysAdminStartRead>(HomeCardId.GET_STARTED_SYS_ADMIN);
+  if (!last || !last.tenants) {
+    return 'main';
+  }
+  const neededLeft = STEPS.some(step => step.needed && step.key !== 'tenant' && !last.features?.[step.feature]);
+  return neededLeft ? 'side' : 'off';
+};
 
 @Component({
   selector: 'tb-get-started-sys-admin-home',
@@ -123,6 +135,19 @@ export class GetStartedSysAdminHomeComponent {
   });
 
   readonly tenantCount = computed(() => this.tenants() ?? 0);
+
+  private readonly license = toSignal(inject(AdminService).getSubscriptionInfo({ignoreErrors: true, ignoreLoading: true})
+    .pipe(catchError(() => of(null))), {initialValue: null});
+
+  outOfLicense(step: SysAdminStep): boolean {
+    const license = this.license();
+    return step.key === 'wl' && !!license && !license.whiteLabelingEnabled && this.state(step) !== 'done';
+  }
+
+  licenseWord(): 'grant' | 'development' | 'license' {
+    const license = this.license();
+    return license?.communityGrantLicense ? 'grant' : license?.development ? 'development' : 'license';
+  }
 
   constructor() {
     const last = this.load.lastRead<SysAdminStartRead>(this.card.id);
