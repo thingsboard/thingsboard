@@ -419,6 +419,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   private reconnectPending = false;
 
+  private reloadAfterTurn: string | null = null;
+
   readonly tasks = ['connect-device', 'build-dashboard', 'set-up-alarm'];
 
   scrolled = signal(false);
@@ -1082,10 +1084,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.aiChat.resolveToolApproval(result, {ignoreLoading: true, ignoreErrors: true}).subscribe({
       error: err => {
         if (this.isCardGone(err)) {
-          setTimeout(() => {
-            this.reload();
-            this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
-          });
+          this.reloadCardAnswered(this.chatId());
           return;
         }
         this.reopenCard(event.executionId);
@@ -1237,6 +1236,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private open(chatId: string | undefined): void {
+    this.reloadAfterTurn = null;
     this.cancelActiveMessage();
     this.titleRef?.cancelRename();
     this.shownChatId = chatId;
@@ -1298,10 +1298,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         const answering = again === 'approve' || again === 'deny';
         if (answering && this.isCardGone(err)) {
           this.messages.update(list => list.filter(message => message !== marker));
-          setTimeout(() => {
-            this.reload();
-            this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
-          });
+          this.reloadCardAnswered(this.chatId());
           return;
         }
         undo();
@@ -1527,6 +1524,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
         if (afterConnectionLoss) {
           this.reconnectPending = false;
           this.stopLoading();
+          this.reloadIfCardAnswered();
         } else if (resumed) {
           this.endTurnStream();
         }
@@ -1623,7 +1621,10 @@ export class AiChatComponent implements OnInit, OnDestroy {
         }
         break;
       default:
-        if (event.event === 'error' && event.data?.code === 'CREDITS_USED_UP' && this.ranSteps()) {
+        if (event.event === 'error' && event.data?.reason === 'CARD_ANSWERED') {
+          this.messages.update(list => this.endStreaming(list));
+          this.reloadAfterTurn = this.chatId();
+        } else if (event.event === 'error' && event.data?.code === 'CREDITS_USED_UP' && this.ranSteps()) {
           this.creditsOut.set('POOL');
           this.messages.update(list => [...this.endStreaming(list), {from: 'AI', content: '', status: 'INCOMPLETE',
             failure: {reason: 'CREDITS_USED_UP'}, time: Date.now()}]);
@@ -2094,6 +2095,29 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (!this.reconnectPending) {
       this.stopLoading();
     }
+    this.reloadIfCardAnswered();
+  }
+
+  private reloadIfCardAnswered(): void {
+    const chatId = this.reloadAfterTurn;
+    this.reloadAfterTurn = null;
+    if (chatId) {
+      this.reloadCardAnswered(chatId);
+    }
+  }
+
+  private reloadCardAnswered(chatId: string): void {
+    setTimeout(() => {
+      if (!chatId || this.shownChatId !== chatId) {
+        return;
+      }
+      if (this.loading()) {
+        this.reloadAfterTurn = chatId;
+        return;
+      }
+      this.reload();
+      this.setNotice('info', 'task_alt', 'card-answered', AiChatComponent.NOTICE_MS);
+    });
   }
 
   private startReconnecting(): void {

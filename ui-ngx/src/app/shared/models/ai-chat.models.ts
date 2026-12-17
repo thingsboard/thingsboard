@@ -165,7 +165,7 @@ export interface ErrorEvent extends BaseChatEvent {
   data: {
     message: string;
     code?: 'CREDITS_USED_UP' | 'RATE_LIMITED';
-    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED';
+    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED' | 'CARD_ANSWERED';
     wrote?: boolean;
   };
 }

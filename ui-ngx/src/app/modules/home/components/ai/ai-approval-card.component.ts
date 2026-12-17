@@ -278,6 +278,10 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   denyLength = 0;
 
+  private static denyLengthIds = 0;
+
+  readonly denyLengthId = 'approval-deny-length-' + (++AiApprovalCardComponent.denyLengthIds);
+
   private readonly cd = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly clipboard = inject(ClipboardService);
@@ -301,6 +305,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       && (this.state === 'approved' || this.state === 'denied' || this.state === 'auto')) {
       this.state = this.answeredFrom;
       this.denying = !!this.denyDraft;
+      this.denyLength = this.denyDraft.length;
     }
     if ((this.data?.autoApproved || this.autoApprove) && this.state === 'pending' && !this.completedExecution) {
       this.autoApproved = true;
@@ -493,15 +498,27 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       return;
     }
     this.denying = true;
+    this.denyLength = this.denyDraft.length;
     setTimeout(() => this.denyInput?.nativeElement.focus());
+  }
+
+  get showsDenyLength(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength >= this.maxReasonLength() * 0.9;
+  }
+
+  get denyTooLong(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength > this.maxReasonLength();
   }
 
   sendDeny(words: string): void {
     const reason = words.trim();
+    this.denyLength = reason.length;
+    if (this.denyTooLong) {
+      return;
+    }
     const later = this.state === 'waiting';
     this.answeredFrom = this.state;
     this.denyDraft = reason;
-    this.denyLength = reason.length;
     this.denying = false;
     this.state = 'denied';
     (later ? this.answerLater : this.approvalAction).emit(reason
@@ -511,6 +528,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   closeDeny(): void {
     this.denying = false;
+    this.denyLength = this.denyDraft.length;
   }
 
   private loadListing(): void {
