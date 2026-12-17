@@ -5258,6 +5258,7 @@
       "run-step-by-step": "Stap voor stap uitvoeren",
       "run-auto": "Uitvoeren met automatisch goedkeuren",
       "run-tip": "Elke wijziging wacht op je goedkeuring",
+      "run-plan-tip": "Verwijderingen wachten nog steeds op je goedkeuring",
       "run-auto-tip": "Stoppen werkt nog steeds",
       "run-prompt": "Voer het plan uit.",
       "leave-out": "Stap {{number}} weglaten: {{text}}"

@@ -5258,6 +5258,7 @@
       "run-step-by-step": "Kjør trinn for trinn",
       "run-auto": "Kjør og godkjenn automatisk",
       "run-tip": "Hver endring venter på godkjenningen din",
+      "run-plan-tip": "Slettinger venter fortsatt på godkjenningen din",
       "run-auto-tip": "Stopp fungerer fortsatt",
       "run-prompt": "Kjør handlingsplanen.",
       "leave-out": "Utelat trinn {{number}}: {{text}}"

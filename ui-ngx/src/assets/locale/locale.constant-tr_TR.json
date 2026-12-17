@@ -5258,6 +5258,7 @@
       "run-step-by-step": "Adım adım çalıştır",
       "run-auto": "Otomatik onay ile çalıştır",
       "run-tip": "Her değişiklik onayınızı bekler",
+      "run-plan-tip": "Silme işlemleri yine de onayınızı bekler",
       "run-auto-tip": "Durdur düğmesi hâlâ çalışır",
       "run-prompt": "Planı çalıştırın.",
       "leave-out": "{{number}}. adımı çıkar: {{text}}"

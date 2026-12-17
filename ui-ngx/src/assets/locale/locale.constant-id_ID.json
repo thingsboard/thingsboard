@@ -5001,6 +5001,7 @@
             "run-step-by-step": "Jalankan langkah demi langkah",
             "run-auto": "Jalankan dengan persetujuan otomatis",
             "run-tip": "Setiap perubahan menunggu untuk Anda setujui",
+            "run-plan-tip": "Penghapusan tetap menunggu untuk Anda setujui",
             "run-auto-tip": "Hentikan tetap berfungsi",
             "run-prompt": "Jalankan rencana.",
             "leave-out": "Hilangkan langkah {{number}}: {{text}}"

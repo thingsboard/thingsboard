@@ -13897,6 +13897,7 @@
             "run-step-by-step": "逐步執行",
             "run-auto": "以自動核准執行",
             "run-tip": "每項變更都會等待您核准",
+            "run-plan-tip": "刪除操作仍會等待您核准",
             "run-auto-tip": "仍可使用「停止」",
             "run-prompt": "執行計畫。",
             "leave-out": "略過第 {{number}} 步：{{text}}"

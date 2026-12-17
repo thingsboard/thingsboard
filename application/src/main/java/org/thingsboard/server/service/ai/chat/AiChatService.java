@@ -15,7 +15,7 @@ public interface AiChatService {
 
     void updateChat(UUID chatId, JsonNode request, SecurityUser user);
 
-    void stopChat(UUID chatId, SecurityUser user);
+    void stopChat(UUID chatId, JsonNode request, SecurityUser user);
 
     JsonNode listChats(SecurityUser user);
 

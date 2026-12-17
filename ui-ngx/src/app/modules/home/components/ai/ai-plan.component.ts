@@ -8,6 +8,7 @@ import { aiFold } from '@home/components/ai/ai-disclosure.component';
 
 export interface AiPlanRun {
   auto: boolean;
+  stepByStep: boolean;
   skipped: number[];
 }
 
@@ -96,9 +97,9 @@ export class AiPlanComponent {
     });
   }
 
-  start(auto: boolean): void {
+  start(auto: boolean, stepByStep = false): void {
     const skipped = this.steps().map((step, index) => step.optional && this.cleared().has(index) ? index + 1 : 0).filter(Boolean);
-    this.run.emit({auto, skipped});
+    this.run.emit({auto, stepByStep, skipped});
   }
 
 }

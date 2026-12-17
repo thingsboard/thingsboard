@@ -5258,6 +5258,7 @@
             "run-step-by-step": "Spustit krok za krokem",
             "run-auto": "Spustit s automatickým schvalováním",
             "run-tip": "Každá změna čeká na vaše schválení",
+            "run-plan-tip": "Mazání stále čeká na vaše schválení",
             "run-auto-tip": "Běh lze stále zastavit",
             "run-prompt": "Spusťte plán.",
             "leave-out": "Vynechat krok {{number}}: {{text}}"

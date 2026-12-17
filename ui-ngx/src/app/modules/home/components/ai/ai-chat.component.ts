@@ -995,7 +995,12 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
     const left = event.run.skipped.map(number => this.translate.instant('ai-assistant.plan.leave-out',
       {number, text: event.steps[number - 1]?.text ?? ''}));
-    this.ask([this.translate.instant('ai-assistant.plan.run-prompt'), ...left].join('\n'));
+    const message = [this.translate.instant('ai-assistant.plan.run-prompt'), ...left].join('\n');
+    if (event.run.auto || event.run.stepByStep) {
+      this.ask(message);
+    } else {
+      this.sendMsgFromUser({message, resources: [], planRun: true});
+    }
   }
 
   changePlan(): void {
@@ -1039,6 +1044,16 @@ export class AiChatComponent implements OnInit, OnDestroy {
     } else {
       this.newChatAutoApprove.set(enabled);
     }
+  }
+
+  stopWait(): void {
+    const chatId = this.chatId();
+    if (!chatId || !this.loading()) {
+      return;
+    }
+    this.aiChat.stopWait(chatId, {ignoreLoading: true, ignoreErrors: true}).subscribe({
+      error: () => this.stop()
+    });
   }
 
   stop(): void {
@@ -1426,6 +1441,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     }
     if (prompt.skippedQuestions) {
       request.clientContext.skippedQuestions = true;
+    }
+    if (prompt.planRun) {
+      request.clientContext.planRun = true;
     }
     if (prompt.secrets) {
       request.secrets = prompt.secrets;

@@ -5001,6 +5001,7 @@
             "run-step-by-step": "Futtatás lépésenként",
             "run-auto": "Futtatás automatikus jóváhagyással",
             "run-tip": "Minden módosítás az Ön jóváhagyására vár",
+            "run-plan-tip": "A törlések továbbra is az Ön jóváhagyására várnak",
             "run-auto-tip": "A Leállítás továbbra is működik",
             "run-prompt": "Futtasd a tervet.",
             "leave-out": "{{number}}. lépés kihagyása: {{text}}"

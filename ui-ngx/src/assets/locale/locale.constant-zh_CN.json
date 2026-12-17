@@ -5258,6 +5258,7 @@
       "run-step-by-step": "逐步运行",
       "run-auto": "以自动批准方式运行",
       "run-tip": "每项更改都需等待您的批准",
+      "run-plan-tip": "删除操作仍需等待您的批准",
       "run-auto-tip": "仍可停止",
       "run-prompt": "运行计划。",
       "leave-out": "跳过第 {{number}} 步：{{text}}"

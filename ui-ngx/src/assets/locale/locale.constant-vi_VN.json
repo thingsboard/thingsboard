@@ -5001,6 +5001,7 @@
             "run-step-by-step": "Chạy từng bước",
             "run-auto": "Chạy với tự động phê duyệt",
             "run-tip": "Mỗi thay đổi đều chờ bạn phê duyệt",
+            "run-plan-tip": "Thao tác xóa vẫn chờ bạn phê duyệt",
             "run-auto-tip": "Vẫn có thể dừng",
             "run-prompt": "Chạy kế hoạch.",
             "leave-out": "Bỏ qua bước {{number}}: {{text}}"

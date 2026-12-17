@@ -5258,6 +5258,7 @@
             "run-step-by-step": "Rulează pas cu pas",
             "run-auto": "Rulează cu aprobare automată",
             "run-tip": "Fiecare modificare așteaptă aprobarea dumneavoastră",
+            "run-plan-tip": "Ștergerile așteaptă în continuare aprobarea dumneavoastră",
             "run-auto-tip": "Puteți opri în continuare",
             "run-prompt": "Rulează planul de acțiune.",
             "leave-out": "Omite pasul {{number}}: {{text}}"

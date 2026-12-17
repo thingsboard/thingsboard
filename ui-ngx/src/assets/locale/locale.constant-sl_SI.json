@@ -5258,6 +5258,7 @@
             "run-step-by-step": "Zaženi po korakih",
             "run-auto": "Zaženi s samodejno odobritvijo",
             "run-tip": "Vsaka sprememba čaka na vašo odobritev",
+            "run-plan-tip": "Brisanja še vedno čakajo na vašo odobritev",
             "run-auto-tip": "Ustavitev je še vedno mogoča",
             "run-prompt": "Zaženite načrt.",
             "leave-out": "Izpusti korak {{number}}: {{text}}"

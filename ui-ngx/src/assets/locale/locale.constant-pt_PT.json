@@ -5001,6 +5001,7 @@
             "run-step-by-step": "Executar passo a passo",
             "run-auto": "Executar com aprovação automática",
             "run-tip": "Cada alteração aguarda a sua aprovação",
+            "run-plan-tip": "As eliminações continuam a aguardar a sua aprovação",
             "run-auto-tip": "Parar continua a funcionar",
             "run-prompt": "Execute o plano de ação.",
             "leave-out": "Omitir o passo {{number}}: {{text}}"

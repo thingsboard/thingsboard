@@ -5258,6 +5258,7 @@
       "run-step-by-step": "Palaist pa solim",
       "run-auto": "Palaist, automātiski apstiprinot",
       "run-tip": "Katra izmaiņa gaida jūsu apstiprinājumu",
+      "run-plan-tip": "Dzēšana joprojām gaida jūsu apstiprinājumu",
       "run-auto-tip": "Joprojām var apturēt",
       "run-prompt": "Izpildi darbību plānu.",
       "leave-out": "Izlaist {{number}}. soli: {{text}}"

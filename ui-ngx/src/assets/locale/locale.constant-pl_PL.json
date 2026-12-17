@@ -5258,6 +5258,7 @@
             "run-step-by-step": "Uruchom krok po kroku",
             "run-auto": "Uruchom z automatycznym zatwierdzaniem",
             "run-tip": "Każda zmiana czeka na Twoje zatwierdzenie",
+            "run-plan-tip": "Usunięcia nadal czekają na Twoje zatwierdzenie",
             "run-auto-tip": "Nadal możesz zatrzymać przebieg",
             "run-prompt": "Wykonaj plan.",
             "leave-out": "Pomiń krok {{number}}: {{text}}"

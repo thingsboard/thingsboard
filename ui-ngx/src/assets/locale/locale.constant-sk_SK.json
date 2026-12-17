@@ -5001,6 +5001,7 @@
             "run-step-by-step": "Spustiť krok po kroku",
             "run-auto": "Spustiť a automaticky schvaľovať",
             "run-tip": "Každá zmena čaká na vaše schválenie",
+            "run-plan-tip": "Mazanie stále čaká na vaše schválenie",
             "run-auto-tip": "Zastavenie stále funguje",
             "run-prompt": "Spusť plán.",
             "leave-out": "Vynechať krok {{number}}: {{text}}"
