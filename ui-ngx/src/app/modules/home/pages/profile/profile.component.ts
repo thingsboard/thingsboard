@@ -22,8 +22,10 @@ import { UnitService } from '@core/services/unit.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
-import { switchMap } from 'rxjs/operators';
+import { filter, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DialogService } from '@core/services/dialog.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'tb-profile',
@@ -49,6 +51,8 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
               private fb: UntypedFormBuilder,
               private userPermissionsService: UserPermissionsService,
               private aiAssistantPanelService: AiAssistantPanelService,
+              private dialogService: DialogService,
+              private translate: TranslateService,
             ) {
     super(store);
     this.aiAssistantPanelService.customizationReload$('PROFILE', () => !this.profile?.dirty).pipe(
@@ -117,6 +121,18 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
         this.authService.refreshJwtToken(false);
       }
     );
+  }
+
+  deleteAccount(): void {
+    this.dialogService.confirm(
+      this.translate.instant('profile.delete-account-title'),
+      this.translate.instant('profile.delete-account-text'),
+      this.translate.instant('action.no'),
+      this.translate.instant('action.yes')
+    ).pipe(
+      filter(Boolean),
+      switchMap(() => this.authService.deleteAccount())
+    ).subscribe(() => this.authService.logout(false, true));
   }
 
   private userLoaded(user: User) {
