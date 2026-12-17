@@ -410,6 +410,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   denyReasons = signal<Record<string, string>>({});
 
   stopping = signal<boolean>(false);
+  private stoppingWait = false;
+  private readonly planRunMessages = new WeakSet<ChatMessage>();
 
   work = signal<AiWorkState | undefined>(undefined);
 
@@ -990,17 +992,20 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   runPlan(event: {run: AiPlanRun; steps: AiPlanStep[]}): void {
-    if (event.run.auto && !this.autoApprove()) {
-      this.setAutoApprove(true);
-    }
     const left = event.run.skipped.map(number => this.translate.instant('ai-assistant.plan.leave-out',
       {number, text: event.steps[number - 1]?.text ?? ''}));
     const message = [this.translate.instant('ai-assistant.plan.run-prompt'), ...left].join('\n');
-    if (event.run.auto || event.run.stepByStep) {
-      this.ask(message);
-    } else {
-      this.sendMsgFromUser({message, resources: [], planRun: true});
+    const send = () => this.sendMsgFromUser({message, resources: [], planRun: event.run.mode === 'plan'});
+    const autoApprove = event.run.mode === 'auto' ? true : event.run.mode === 'stepByStep' ? false : this.autoApprove();
+    const chatId = this.chatId();
+    if (autoApprove === this.autoApprove() || !chatId) {
+      send();
+      return;
     }
+    this.chats.setAutoApprove(chatId, autoApprove).subscribe({
+      complete: send,
+      error: err => this.showErrorMessage(err)
+    });
   }
 
   changePlan(): void {
@@ -1048,10 +1053,13 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   stopWait(): void {
     const chatId = this.chatId();
-    if (!chatId || !this.loading()) {
+    if (!chatId || !this.loading() || this.stoppingWait) {
       return;
     }
-    this.aiChat.stopWait(chatId, {ignoreLoading: true, ignoreErrors: true}).subscribe({
+    this.stoppingWait = true;
+    this.aiChat.stopWait(chatId, {ignoreLoading: true, ignoreErrors: true}).pipe(
+      finalize(() => this.stoppingWait = false)
+    ).subscribe({
       error: () => this.stop()
     });
   }
@@ -1194,6 +1202,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     const startedFrom = this.messages().length ? undefined : this.startingPage();
     if (startedFrom) {
       userMessage.startedFrom = startedFrom;
+    }
+    if (prompt.planRun) {
+      this.planRunMessages.add(userMessage);
     }
     this.clearPassingNotice();
     this.messages.update(list => [...list, userMessage]);
@@ -2222,8 +2233,9 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.restoreToComposer(messages[last] as GeneralChatMessage);
   }
 
-  private restoreToComposer({content, resources}: GeneralChatMessage): void {
-    if (!content && !resources?.length) {
+  private restoreToComposer(message: GeneralChatMessage): void {
+    const {content, resources} = message;
+    if (this.planRunMessages.has(message) || !content && !resources?.length) {
       return;
     }
     setTimeout(() => {

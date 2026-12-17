@@ -5257,8 +5257,8 @@
       "run": "Paleisti",
       "run-step-by-step": "Paleisti žingsnis po žingsnio",
       "run-auto": "Paleisti su automatiniu patvirtinimu",
-      "run-tip": "Kiekvienas pakeitimas laukia jūsų patvirtinimo",
-      "run-plan-tip": "Trynimai vis tiek laukia jūsų patvirtinimo",
+      "run-tip": "Pakeitimai atliekami neklausiant; trynimai vis tiek laukia jūsų patvirtinimo",
+      "run-step-by-step-tip": "Kiekvienas pakeitimas laukia jūsų patvirtinimo",
       "run-auto-tip": "Sustabdyti vis dar galima",
       "run-prompt": "Vykdyk veiksmų planą.",
       "leave-out": "Praleisti žingsnį {{number}}: {{text}}"

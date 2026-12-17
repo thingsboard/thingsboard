@@ -190,6 +190,7 @@ class DefaultAiChatServiceTest {
         assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_STOP.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, request), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
     }
 
     @Test

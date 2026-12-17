@@ -5000,8 +5000,8 @@
             "run": "Kör",
             "run-step-by-step": "Kör steg för steg",
             "run-auto": "Kör med automatiskt godkännande",
-            "run-tip": "Varje ändring väntar på ditt godkännande",
-            "run-plan-tip": "Borttagningar väntar fortfarande på ditt godkännande",
+            "run-tip": "Ändringar körs utan att fråga; borttagningar väntar fortfarande på ditt godkännande",
+            "run-step-by-step-tip": "Varje ändring väntar på ditt godkännande",
             "run-auto-tip": "Du kan fortfarande stoppa",
             "run-prompt": "Kör planen.",
             "leave-out": "Utelämna steg {{number}}: {{text}}"

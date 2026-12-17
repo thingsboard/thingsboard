@@ -5257,8 +5257,8 @@
             "run": "Executa",
             "run-step-by-step": "Executa pas a pas",
             "run-auto": "Executa i aprova automàticament",
-            "run-tip": "Cada canvi espera que l'aproveu",
-            "run-plan-tip": "Les eliminacions encara esperen que les aproveu",
+            "run-tip": "Els canvis s'apliquen sense preguntar; les eliminacions encara esperen que les aproveu",
+            "run-step-by-step-tip": "Cada canvi espera que l'aproveu",
             "run-auto-tip": "Encara podeu aturar l'execució del pla d'acció",
             "run-prompt": "Executa el pla d'acció.",
             "leave-out": "Omet el pas {{number}}: {{text}}"
