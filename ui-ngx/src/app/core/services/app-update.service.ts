@@ -11,7 +11,7 @@ import {
 } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { fromEvent, merge } from 'rxjs';
-import type { HasConfirmForm, HasDirtyFlag } from '@core/guards/confirm-on-exit.guard';
+import { isComponentDirty } from '@core/guards/confirm-on-exit.guard';
 import { WINDOW } from '@core/services/window.service';
 import { DashboardReportService } from '@core/http/dashboard-report.service';
 import { ToastNotificationService } from '@core/services/toast-notification.service';
@@ -19,14 +19,6 @@ import { ToastNotificationService } from '@core/services/toast-notification.serv
 // A failed import() is a TypeError worded per browser: Chromium, Firefox, Safari.
 const CHUNK_LOAD_ERROR =
   /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/;
-
-// The check ConfirmOnExitGuard makes. Kept here: the guard's file would pull DialogService into the eager bundle.
-export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFlag>): boolean => {
-  if (component?.confirmForm) {
-    return !!component.confirmForm()?.dirty;
-  }
-  return !!component?.isDirty;
-};
 
 // main-<hash>.js changes whenever any chunk changes.
 const readBuildId = (document: Document): string | null => {
@@ -46,7 +38,7 @@ const RELOAD_GUARD_MS = 5 * 60 * 1000;
 
 /**
  * Moves a tab opened before an upgrade to the new UI build: on the next page change once the update is noticed, or
- * when a page fails to load a chunk the upgrade removed. Nothing is reloaded while something is being edited.
+ * when a page fails to load a chunk the upgrade removed. Nothing is reloaded while a page has unsaved changes.
  */
 @Injectable({
   providedIn: 'root'
@@ -82,7 +74,8 @@ export class AppUpdateService {
     this.zone.runOutsideAngular(() => {
       merge(
         fromEvent(this.document, 'visibilitychange'),
-        fromEvent(this.window, 'focus')
+        fromEvent(this.window, 'focus'),
+        fromEvent(this.window, 'online')
       ).subscribe(() => this.checkInBackground());
     });
   }
@@ -113,14 +106,14 @@ export class AppUpdateService {
     if (this.canReload()) {
       this.reloadAt(url, replace);
     } else {
-      this.showUpdateToast();
+      this.showUpdateToast(this.hasUnsavedChanges());
     }
   }
 
   // No reload action: a click without reading would drop the unsaved changes.
-  private showUpdateToast(): void {
+  private showUpdateToast(unsavedChanges = false): void {
     this.zone.run(() => this.toast.dispatchNotification({
-      message: this.translate.instant('common.new-version-save-changes'),
+      message: this.translate.instant(unsavedChanges ? 'common.new-version-save-changes' : 'common.new-version-reload'),
       type: 'warn'
     }));
   }
@@ -166,11 +159,10 @@ export class AppUpdateService {
 
   // One request at a time; callers that come while it runs share its answer.
   private checkBuild(): Promise<BuildState> {
-    if (this.updateAvailable) {
-      return Promise.resolve('updated');
+    if (this.updateAvailable || !this.buildId) {
+      return Promise.resolve(this.updateAvailable ? 'updated' : 'unknown');
     }
     if (!this.check) {
-      this.lastCheck = Date.now();
       this.check = this.fetchBuildState().finally(() => this.check = null);
     }
     return this.check;
@@ -182,9 +174,11 @@ export class AppUpdateService {
       const response = await fetch(this.indexUrl, {cache: 'no-cache', credentials: 'same-origin'});
       // A proxy's error or login page has no entry script: 'unknown', never 'updated'.
       const buildId = response.ok ? readBuildId(new DOMParser().parseFromString(await response.text(), 'text/html')) : null;
-      if (!buildId || !this.buildId) {
+      if (!buildId) {
         return 'unknown';
       }
+      // Only an answer starts the next interval: after a wake from sleep the first checks fail until the network is back.
+      this.lastCheck = Date.now();
       this.updateAvailable = buildId !== this.buildId;
       return this.updateAvailable ? 'updated' : 'current';
     } catch {

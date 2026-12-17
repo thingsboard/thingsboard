@@ -12,7 +12,6 @@ import { map, mergeMap, take } from 'rxjs/operators';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, of } from 'rxjs';
-import { isComponentDirty } from '@core/services/app-update.service';
 
 export interface HasConfirmForm {
   confirmForm(): UntypedFormGroup;
@@ -24,6 +23,13 @@ export interface HasDirtyFlag {
   isDirty: boolean;
   confirmOnExitMessage?: string;
 }
+
+export const isComponentDirty = (component: Partial<HasConfirmForm & HasDirtyFlag>): boolean => {
+  if (component?.confirmForm) {
+    return !!component.confirmForm()?.dirty;
+  }
+  return !!component?.isDirty;
+};
 
 @Injectable({
   providedIn: 'root'
