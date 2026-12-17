@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.audit;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -17,6 +20,7 @@ import org.thingsboard.server.common.data.audit.AuditLog;
 import org.thingsboard.server.common.data.id.AlarmId;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DeviceId;
+import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.dao.audit.sink.AuditLogSink;
@@ -41,6 +45,7 @@ public class AuditLogServiceImplTest {
     private final CustomerId CUSTOMER_ID = new CustomerId(UUID.fromString("d15822ef-09eb-49a6-9068-21b9c8ae3356"));
     private final UserId USER_ID = new UserId(UUID.fromString("47a2c904-3a47-4530-91bb-51068a4610a7"));
     private final DeviceId DEVICE_ID = new DeviceId(UUID.fromString("b913c12a-9942-4cbd-9481-c42dad4831b0"));
+    private final EntityGroupId ENTITY_GROUP_ID = new EntityGroupId(UUID.fromString("6f0d3a2e-5c1b-4f7e-9a8d-2b4c6e8f0a1d"));
 
     private final String USER_NAME = "Test User";
 
@@ -117,14 +122,50 @@ public class AuditLogServiceImplTest {
         verifyEntityName("Test alarm");
     }
 
-    private void verifyEntityName(String entityName) throws Exception {
-        then(auditLogDataValidator).should().validate(any(AuditLog.class), any());
+    @ParameterizedTest
+    @EnumSource(value = ActionType.class, names = {"MADE_PUBLIC", "MADE_PRIVATE"})
+    public void givenActionTypeIsMadePublicOrPrivate_whenLogEntityAction_thenActionDataHasOnlyGroupFields(ActionType actionType) throws Exception {
+        // GIVEN
+        given(auditLogLevelFilter.logEnabled(any(), any())).willReturn(true);
+
+        // WHEN
+        auditLogService.logEntityAction(TENANT_ID, CUSTOMER_ID, USER_ID, USER_NAME, ENTITY_GROUP_ID, null, actionType, null,
+                ENTITY_GROUP_ID.toString(), "Test group");
+
+        // THEN
+        assertThat(captureSavedAuditLog().getActionData()).isEqualTo(JacksonUtil.newObjectNode()
+                .put("entityGroupId", ENTITY_GROUP_ID.toString())
+                .put("entityGroupName", "Test group"));
+    }
+
+    @Test
+    public void givenActionTypeIsRemovedFromEntityGroup_whenLogEntityAction_thenActionDataHasOnlyGroupFields() throws Exception {
+        // GIVEN
+        given(auditLogLevelFilter.logEnabled(any(), any())).willReturn(true);
+
+        // WHEN
+        auditLogService.logEntityAction(TENANT_ID, CUSTOMER_ID, USER_ID, USER_NAME, DEVICE_ID, null, ActionType.REMOVED_FROM_ENTITY_GROUP, null,
+                DEVICE_ID.toString(), ENTITY_GROUP_ID.toString(), "Test group");
+
+        // THEN
+        assertThat(captureSavedAuditLog().getActionData()).isEqualTo(JacksonUtil.newObjectNode()
+                .put("entityId", DEVICE_ID.toString())
+                .put("removedFromEntityGroupId", ENTITY_GROUP_ID.toString())
+                .put("removedFromEntityGroupName", "Test group"));
+    }
+
+    private AuditLog captureSavedAuditLog() throws Exception {
         ArgumentCaptor<Callable> submitTask = ArgumentCaptor.forClass(Callable.class);
         then(executor).should().submit(submitTask.capture());
         submitTask.getValue().call();
         ArgumentCaptor<AuditLog> auditLogEntry = ArgumentCaptor.forClass(AuditLog.class);
         then(auditLogDao).should().save(eq(TENANT_ID), auditLogEntry.capture());
-        assertThat(auditLogEntry.getValue().getEntityName()).isEqualTo(entityName);
+        return auditLogEntry.getValue();
+    }
+
+    private void verifyEntityName(String entityName) throws Exception {
+        then(auditLogDataValidator).should().validate(any(AuditLog.class), any());
+        assertThat(captureSavedAuditLog().getEntityName()).isEqualTo(entityName);
         then(auditLogSink).should().logAction(any());
     }
 
