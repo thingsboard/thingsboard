@@ -110,7 +110,7 @@ export class AppUpdateService {
     }
   }
 
-  // No reload action: a click without reading would drop the unsaved changes.
+  // No reload action: with unsaved changes, a click without reading would drop them.
   private showUpdateToast(unsavedChanges = false): void {
     this.zone.run(() => this.toast.dispatchNotification({
       message: this.translate.instant(unsavedChanges ? 'common.new-version-save-changes' : 'common.new-version-reload'),
@@ -159,8 +159,11 @@ export class AppUpdateService {
 
   // One request at a time; callers that come while it runs share its answer.
   private checkBuild(): Promise<BuildState> {
-    if (this.updateAvailable || !this.buildId) {
-      return Promise.resolve(this.updateAvailable ? 'updated' : 'unknown');
+    if (this.updateAvailable) {
+      return Promise.resolve('updated');
+    }
+    if (!this.buildId) {
+      return Promise.resolve('unknown');
     }
     if (!this.check) {
       this.check = this.fetchBuildState().finally(() => this.check = null);
