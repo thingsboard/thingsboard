@@ -21,7 +21,8 @@ import {
   MarkersDataLayerSettings,
   MarkerShapeSettings,
   MarkerType,
-  TbMapDatasource
+  TbMapDatasource,
+  TripsDataLayerSettings
 } from '@shared/models/widget/maps/map.models';
 import L, { FeatureGroup } from 'leaflet';
 import { DataKey, FormattedData } from '@shared/models/widget.models';
@@ -42,11 +43,14 @@ import { ImagePipe } from '@shared/pipe/image.pipe';
 import { TbMap } from '@home/components/widget/lib/maps/map';
 import {
   createColorMarkerIconElement,
-  createColorMarkerShapeURI,
+  createColorMarkerShapeBitmapURI,
   MarkerIconContainer,
-  MarkerShape
+  MarkerShape,
+  markerRasterScale,
+  rasterizeSvgElement
 } from '@shared/models/widget/maps/marker-shape.models';
 import { MatIconRegistry } from '@angular/material/icon';
+import { isSvgIcon } from '@shared/models/icon.models';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
   TbLatestDataLayerItem,
@@ -142,20 +146,35 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   }
 
   public createColoredMarkerShape(shape: MarkerShape, color: tinycolor.Instance, rotationAngle = 0, size = 34): Observable<MarkerIconInfo> {
-    const assetKey = `shape|${shape}|${color.toHex8()}`;
+    const assetKey = `shape|${shape}|${color.toHex8()}|${size}|${markerRasterScale()}`;
     return this.cachedMarkerIcon(assetKey, rotationAngle, size,
-      () => createColorMarkerShapeURI(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
-        this.dataLayer.getCtx().$injector.get(DomSanitizer), shape, color),
+      () => createColorMarkerShapeBitmapURI(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
+        this.dataLayer.getCtx().$injector.get(DomSanitizer), shape, color, size),
       (iconUrl: string) => this.buildColoredMarkerShape(iconUrl, rotationAngle, size));
   }
 
   public createColoredMarkerIcon(iconContainer: MarkerIconContainer,
                                  icon: string, color: tinycolor.Instance, rotationAngle = 0, size = 34): Observable<MarkerIconInfo> {
+    const loadElement = () => createColorMarkerIconElement(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
+      this.dataLayer.getCtx().$injector.get(DomSanitizer), iconContainer, icon, color);
+    if (rotationAngle === 0 && !this.isRotatableMarker() && isSvgIcon(icon)) {
+      const bitmapAssetKey = `iconBitmap|${iconContainer}|${icon}|${color.toHex8()}|${size}|${markerRasterScale()}`;
+      return this.cachedMarkerIcon(bitmapAssetKey, rotationAngle, size,
+        () => loadElement().pipe(
+          switchMap((element) => rasterizeSvgElement(element, size).pipe(
+            map((bitmapUri): MarkerIconBitmapAsset => ({element, bitmapUri}))
+          ))
+        ),
+        (asset: MarkerIconBitmapAsset) => asset.bitmapUri ? this.buildBitmapMarkerIcon(asset.bitmapUri, size)
+          : this.buildColoredMarkerIcon(asset.element, rotationAngle, size));
+    }
     const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}`;
-    return this.cachedMarkerIcon(assetKey, rotationAngle, size,
-      () => createColorMarkerIconElement(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
-        this.dataLayer.getCtx().$injector.get(DomSanitizer), iconContainer, icon, color),
+    return this.cachedMarkerIcon(assetKey, rotationAngle, size, loadElement,
       (element: SVGElement) => this.buildColoredMarkerIcon(element, rotationAngle, size));
+  }
+
+  private isRotatableMarker(): boolean {
+    return (this.settings as Partial<TripsDataLayerSettings>).rotateMarker === true;
   }
 
   private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number, size: number,
@@ -220,7 +239,7 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
         popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
       });
     } else {
-      const style = `background-image: url(${iconUrl}); transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
+      const style = `background-image: url(${iconUrl}); background-size: contain; transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
       icon = L.divIcon({
         html: `<div style="${style}"></div>`,
         className: 'tb-marker-div-icon',
@@ -232,6 +251,19 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     return {
       size: [size, size],
       icon
+    };
+  }
+
+  private buildBitmapMarkerIcon(bitmapUri: string, size: number): MarkerIconInfo {
+    return {
+      size: [size, size],
+      icon: L.divIcon({
+        html: `<img class="tb-marker-icon-image" src="${bitmapUri}" alt="" draggable="false" style="width: ${size}px; height: ${size}px;">`,
+        className: 'tb-marker-div-icon',
+        iconSize: [size, size],
+        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
+        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
+      })
     };
   }
 
@@ -255,6 +287,11 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   }
 }
 
+
+interface MarkerIconBitmapAsset {
+  element: SVGElement;
+  bitmapUri: string | null;
+}
 
 abstract class MarkerIconProcessor<S> {
 
@@ -577,7 +614,7 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     this.dragEnd = this._dragEnd.bind(this);
     this.mounted = !this.dataLayer.isCullingSupported();
     this.visualsStale = false;
-    this.marker = L.marker(location, {
+    this.marker = L.TB.flatMarker(location, {
       icon: createPlaceholderMarkerIcon(),
       tbMarkerData: data,
       snapIgnore: !this.dataLayer.isSnappable(),

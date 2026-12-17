@@ -214,7 +214,7 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
     .leaflet-map-pane:not(.leaflet-zoom-anim) {
       .leaflet-marker-icon {
         &.tb-hoverable:not(.tb-selected) {
-          svg {
+          svg, img.tb-marker-icon-image {
             transition: filter 0.2s;
           }
         }
@@ -234,7 +234,7 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
         }
         &.tb-hoverable:not(.tb-selected) {
           &:hover {
-            svg {
+            svg, img.tb-marker-icon-image {
               filter: brightness(1.3)
                       drop-shadow( 0 0 4px rgba(0,0,0,0.56))
                       drop-shadow( 0 0 4px rgba(255,255,255,0.56));
@@ -242,7 +242,7 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
           }
         }
         &.tb-selected {
-          svg {
+          svg, img.tb-marker-icon-image {
             filter: brightness(1.3)
                     drop-shadow( 0 0 2px rgba(0,0,0,.6))
                     drop-shadow( 0 0 4px rgba(255,255,255,.7))
