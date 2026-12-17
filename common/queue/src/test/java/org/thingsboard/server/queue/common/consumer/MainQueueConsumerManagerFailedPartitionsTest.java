@@ -148,6 +148,24 @@ class MainQueueConsumerManagerFailedPartitionsTest {
     }
 
     @Test
+    void singleConsumer_failedCreationIsNotKeptSoStopDoesNotCreateConsumer() {
+        failuresLeft.put(-1, new AtomicInteger(1));
+        manager = createManager(false);
+
+        manager.update(Set.of(P1, P2));
+        await().atMost(5, TimeUnit.SECONDS).until(() -> scheduledRetries.size() == 1);
+        assertThat(manager.consumerWrapper.getConsumers()).isEmpty();
+
+        manager.stop(); // must not run the consumer creator again
+        assertThat(creationAttempts.get(-1).get()).isEqualTo(1);
+
+        runScheduledRetries(); // the manager is stopped, so the retry does nothing
+        await().pollDelay(300, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
+                .until(() -> manager.consumerWrapper.getConsumers().isEmpty());
+        assertThat(creationAttempts.get(-1).get()).isEqualTo(1);
+    }
+
+    @Test
     void noRetryIsScheduledWhenAllConsumersAreCreated() {
         manager = createManager(true);
 

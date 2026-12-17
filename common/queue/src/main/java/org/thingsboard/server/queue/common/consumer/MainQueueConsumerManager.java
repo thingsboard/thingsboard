@@ -418,6 +418,12 @@ public class MainQueueConsumerManager<M extends TbQueueMsg, C extends QueueConfi
                 consumer.subscribe(partitions);
             } catch (Throwable t) {
                 log.error("[{}] Failed to create consumer for partitions {}, will retry in {} ms", queueKey, partitions, FAILED_PARTITIONS_RETRY_DELAY_MS, t);
+                if (!consumer.isRunning()) {
+                    // drop the task whose consumer was never created, as the per-partition wrapper does: otherwise
+                    // stop() or a consumerPerPartition toggle would run its creator again via getConsumer().
+                    // The retry builds a fresh task
+                    consumer = null;
+                }
                 failedPartitions = partitions;
                 scheduleFailedPartitionsRetry();
                 return;
