@@ -46,6 +46,8 @@ public class UiFilesTimeTest {
     // the Web UI microservice serves these files unpacked, with the time of their jar entries
     @Test
     public void uiJarEntriesCarryTheTimeOfTheCommit() throws IOException, URISyntaxException {
+        // first: a jar that is built without a git repository is not stamped, and the test is skipped
+        Instant commitTime = commitTime();
         URL uiFile = getClass().getClassLoader().getResource(UI_FILE);
         assertThat(uiFile).as("%s on the classpath", UI_FILE).isNotNull();
         assumeTrue("jar".equals(uiFile.getProtocol()), "ui-ngx is on the classpath as a directory, not as a jar");
@@ -60,7 +62,7 @@ public class UiFilesTimeTest {
                 .hasSize(1);
 
         // a jar entry holds a local time without a zone, in steps of two seconds: Maven writes the time in UTC
-        LocalDateTime utc = LocalDateTime.ofInstant(commitTime(), ZoneOffset.UTC);
+        LocalDateTime utc = LocalDateTime.ofInstant(commitTime, ZoneOffset.UTC);
         LocalDateTime expected = utc.minusSeconds(utc.getSecond() % 2);
         LocalDateTime actual = times.iterator().next();
         // the jar comes from the local repository when only this module is built
@@ -68,7 +70,7 @@ public class UiFilesTimeTest {
                 + ", the commit is of " + expected + ". Build ui-ngx again to run this check");
     }
 
-    // written by git-commit-id-maven-plugin in this module, in an execution of its own
+    // written by the execution get-the-git-infos in the pom.xml of this module
     private Instant commitTime() throws IOException {
         Properties git = new Properties();
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("git.properties")) {

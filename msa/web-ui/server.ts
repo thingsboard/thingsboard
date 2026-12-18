@@ -266,7 +266,6 @@ function listPrecompressedFiles(root: string, files: string[]): PrecompressedVar
     return variants;
 }
 
-// the headers that send sets for a file before it knows whether it will send it
 function removeCacheHeaders(res: ServerResponse) {
     res.removeHeader('Cache-Control');
     res.removeHeader('ETag');
