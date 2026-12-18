@@ -110,6 +110,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';
   @Input() denyReasons: Record<string, string> = {};
+  @Input() approvedByReply: ReadonlySet<string> = new Set();
 
   @Input() reopenedCards: Record<string, number> = {};
   @Input() work: AiWorkState | undefined;
@@ -484,7 +485,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.refreshDayLines();
       this.detailNames = aiDetailNames(this.messages as Array<{from: string; data?: any; references?: Array<{id: string; name: string; entityType: string}>}>, this.detailNames);
     }
-    if (changes.messages || changes.completedExecutions || changes.loading || changes.autoApprove || changes.denyReasons) {
+    if (changes.messages || changes.completedExecutions || changes.loading || changes.autoApprove || changes.denyReasons || changes.approvedByReply) {
       this.offerIndex = this.findOffer();
     }
     if (changes.shownFile) {
@@ -599,7 +600,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     const last = this.messages.length - 1;
     const pending = this.messages[last];
     if (this.autoApprove || pending?.from !== 'APPROVAL' || !pending.data.needsApproval || pending.data.autoApproved
-      || this.approvalResult(pending) || this.denyReasons[pending.data.executionId]) {
+      || this.approvalResult(pending) || this.denyReasons[pending.data.executionId] || this.approvedByReply.has(pending.data.executionId)) {
       return -1;
     }
     const start = this.turnStart(last);

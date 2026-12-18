@@ -262,6 +262,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   @Input() autoApprove = false;
 
   @Input() answered = false;
+  @Input() approvedByReply = false;
 
   @Input() busy = false;
 
@@ -328,6 +329,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     if (this.answered && this.state === 'pending' && !this.completedExecution) {
       this.denying = false;
       this.state = 'denied';
+    }
+    if (this.approvedByReply && (this.state === 'pending' || this.state === 'denied' || this.state === 'waiting') && !this.completedExecution) {
+      this.denying = false;
+      this.denyDraft = '';
+      this.state = this.autoApproved ? 'auto' : 'approved';
     }
     if (changes.durationMs && this.handedOver && !changes.completedExecution) {
       this.handedOver = {...this.handedOver, durationMs: this.durationMs};

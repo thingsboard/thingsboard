@@ -416,6 +416,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   autoApprove = computed(() => this.chatId() ? !!this.chat()?.autoApprove : this.newChatAutoApprove());
 
   denyReasons = signal<Record<string, string>>({});
+  approvedByReply = signal<ReadonlySet<string>>(new Set());
 
   stopping = signal<boolean>(false);
   private stoppingWait = false;
@@ -1137,6 +1138,13 @@ export class AiChatComponent implements OnInit, OnDestroy {
       result.reason = event.reason;
     }
     this.aiChat.resolveToolApproval(result, {ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: status => {
+        if (!event.approved && status === ToolApprovalResult.APPROVED) {
+          this.denyReasons.update(({[event.executionId]: _, ...rest}) => rest);
+          this.approvedByReply.update(set => new Set(set).add(event.executionId));
+          this.setWork('applying-change');
+        }
+      },
       error: err => {
         if (this.isCardGone(err)) {
           this.reloadCardAnswered(this.chatId());
@@ -1312,6 +1320,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.completedExecutions.set({});
     this.toolDurations.set({});
     this.denyReasons.set({});
+    this.approvedByReply.set(new Set());
     this.answeredApprovals.set(new Set());
     this.reopenedCards.set({});
     this.historyLoading.set(!!chatId);
