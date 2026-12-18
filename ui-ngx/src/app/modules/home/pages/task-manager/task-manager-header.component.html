@@ -4,10 +4,11 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<div class="flex flex-row items-center gap-4">
+<div class="flex flex-row items-center gap-4 xs:flex-wrap xs:gap-y-2">
   <tb-task-filter-config [ngModel]="taskManagerTableConfig.componentsData.filter"
                          (ngModelChange)="taskManagerChanged($event)">
   </tb-task-filter-config>
+  <ng-container *ngTemplateOutlet="timewindowTemplate"></ng-container>
   <mat-slide-toggle
     [ngModel]="taskManagerTableConfig.componentsData.includeCustomers"
     (ngModelChange)="includeCustomersChanged($event)">
