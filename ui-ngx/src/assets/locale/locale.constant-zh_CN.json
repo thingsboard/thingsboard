@@ -778,6 +778,12 @@
       "again-unavailable": "AI 服务不可用。请稍后重试。",
       "again-timed-out": "AI 服务未及时响应。请稍后重试。",
       "stop-failed": "运行未停止。请再次点击“停止”。",
+      "sending-again": "正在重新发送消息…",
+      "stopping-again": "正在停止运行…",
+      "send-unavailable-still": "AI 服务仍不可用。请重新发送消息。",
+      "send-timed-out-still": "AI 服务仍未及时响应。请重新发送消息。",
+      "connection-failed-still": "与 AI 服务的连接仍处于断开状态。请重新发送消息以重试。",
+      "stop-failed-still": "运行仍未停止。请再次点击“停止”。",
       "card-answered": "此卡片已回答。"
     },
     "ask-the-assistant": "询问 AI 助手",
@@ -3548,7 +3554,6 @@
       "text": "文本",
       "file": "文件"
     },
-    "export-chat": "导出对话",
     "chats": "对话",
     "open-chats": "打开对话列表",
     "close-chats": "关闭对话列表",

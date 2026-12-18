@@ -812,6 +812,12 @@
             "again-unavailable": "The AI service is unavailable. Try again in a moment.",
             "again-timed-out": "The AI service did not answer in time. Try again in a moment.",
             "stop-failed": "The run did not stop. Press Stop again.",
+            "sending-again": "Sending the message again…",
+            "stopping-again": "Stopping the run…",
+            "send-unavailable-still": "The AI service is still unavailable. Send the message again.",
+            "send-timed-out-still": "The AI service still did not answer in time. Send the message again.",
+            "connection-failed-still": "The connection to the AI service is still lost. Send the message again to retry.",
+            "stop-failed-still": "The run still did not stop. Press Stop again.",
             "card-answered": "This card was already answered."
         },
         "ask-the-assistant": "Ask the AI Assistant",
@@ -3575,7 +3581,6 @@
             "text": "Text",
             "file": "File"
         },
-        "export-chat": "Export chat",
         "chats": "Chats",
         "open-chats": "Open chats",
         "close-chats": "Close chats",

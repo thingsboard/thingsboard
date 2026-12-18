@@ -778,6 +778,12 @@
       "again-unavailable": "Il servizio di IA non è disponibile. Riprova tra poco.",
       "again-timed-out": "Il servizio di IA non ha risposto in tempo. Riprova tra poco.",
       "stop-failed": "L'esecuzione non si è interrotta. Premi di nuovo Interrompi.",
+      "sending-again": "Invio di nuovo del messaggio…",
+      "stopping-again": "Interruzione dell'esecuzione…",
+      "send-unavailable-still": "Il servizio di IA non è ancora disponibile. Invia di nuovo il messaggio.",
+      "send-timed-out-still": "Il servizio di IA ancora non ha risposto in tempo. Invia di nuovo il messaggio.",
+      "connection-failed-still": "La connessione al servizio di IA è ancora interrotta. Invia di nuovo il messaggio per riprovare.",
+      "stop-failed-still": "L'esecuzione non si è ancora interrotta. Premi di nuovo Interrompi.",
       "card-answered": "Hai già risposto a questa scheda."
     },
     "ask-the-assistant": "Chiedi all'Assistente IA",
@@ -3548,7 +3554,6 @@
       "text": "Testo",
       "file": "File"
     },
-    "export-chat": "Esporta chat",
     "chats": "Chat",
     "open-chats": "Apri chat",
     "close-chats": "Chiudi chat",

@@ -194,8 +194,14 @@
     } @else if (limitOut(); as platformLimit) {
       <tb-ai-limit-out [platformLimit]="platformLimit" (dismissed)="limitOut.set(null)"></tb-ai-limit-out>
     } @else if (notice(); as current) {
-      <div class="k-notice k-notice-edge" [class]="'k-notice k-notice-edge ' + (current.kind === 'block' ? 'blocking' : current.kind)" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
-        <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+      <div class="k-notice k-notice-edge" [class]="'k-notice k-notice-edge ' + (current.kind === 'block' ? 'blocking' : current.kind) + (current.renew ? ' renew' : '')" [attr.role]="current.kind === 'block' ? 'alert' : 'status'">
+        @if (current.renew) {
+          @for (shown of [current]; track shown) {
+            <mat-icon aria-hidden="true">{{ shown.icon }}</mat-icon><span>{{ shown.text }}</span>
+          }
+        } @else {
+          <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
+        }
       </div>
     } @else if (keptEdits(); as kept) {
       <div class="k-notice k-notice-edge" role="status">
@@ -207,13 +213,13 @@
     }
     <tb-ai-prompt-input
       [toastTarget]="toastTarget()"
-      [blocked]="notice()?.kind === 'block' || !!creditsOut() || historyFailed() !== false"
+      [blocked]="notice()?.kind === 'block' || sendingAgain() || !!creditsOut() || historyFailed() !== false"
       [docked]="docked()"
       [placeholder]="placeholder()"
       [suggestion]="suggestion()"
       [quote]="composerQuote()"
       (quoteRemoved)="composerQuote.set(null)"
-      [loading]="loading() && !waitingApproval()"
+      [loading]="loading() && !waitingApproval() && !sendingAgain()"
       [dropZone]="chatArea"
       [pinned]="!!chatId() || !!messages().length || loading() || historyLoading()"
       [showAutoApprove]="true"

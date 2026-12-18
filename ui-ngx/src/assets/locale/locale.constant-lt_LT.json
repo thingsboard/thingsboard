@@ -778,6 +778,12 @@
       "again-unavailable": "DI paslauga nepasiekiama. Netrukus bandykite dar kartą.",
       "again-timed-out": "DI paslauga laiku neatsakė. Netrukus bandykite dar kartą.",
       "stop-failed": "Vykdymas nesustabdytas. Dar kartą paspauskite „Sustabdyti“.",
+      "sending-again": "Žinutė siunčiama dar kartą…",
+      "stopping-again": "Vykdymas stabdomas…",
+      "send-unavailable-still": "DI paslauga vis dar nepasiekiama. Išsiųskite žinutę dar kartą.",
+      "send-timed-out-still": "DI paslauga vėl laiku neatsakė. Išsiųskite žinutę dar kartą.",
+      "connection-failed-still": "Ryšys su DI paslauga vis dar nutrūkęs. Norėdami bandyti dar kartą, išsiųskite žinutę iš naujo.",
+      "stop-failed-still": "Vykdymas vis dar nesustabdytas. Dar kartą paspauskite „Sustabdyti“.",
       "card-answered": "Į šią kortelę jau atsakyta."
     },
     "ask-the-assistant": "Paklausti DI asistento",
@@ -3548,7 +3554,6 @@
       "text": "Tekstas",
       "file": "Failas"
     },
-    "export-chat": "Eksportuoti pokalbį",
     "chats": "Pokalbiai",
     "open-chats": "Atidaryti pokalbius",
     "close-chats": "Uždaryti pokalbius",

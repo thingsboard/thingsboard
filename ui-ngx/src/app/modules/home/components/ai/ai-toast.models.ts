@@ -20,7 +20,9 @@ export const aiToast = (message: string, kind: AiToastKind, target?: string,
   ...(action ? {actionLabel: action.label, onAction: action.run} : {})
 });
 
-export type AiServiceFailure = 'connection' | 'timed-out' | 'unavailable';
+export const AI_SERVICE_FAILURES = ['connection', 'timed-out', 'unavailable'] as const;
+
+export type AiServiceFailure = typeof AI_SERVICE_FAILURES[number];
 
 export const aiServiceFailureOf = (error: unknown): AiServiceFailure | null => {
   if (!(error instanceof HttpErrorResponse)) {
@@ -52,4 +54,11 @@ export const aiServiceFailureNotice = (failure: AiServiceFailure, action: 'send'
   key: action === 'send'
     ? (failure === 'connection' ? 'connection-failed' : 'send-' + failure)
     : action + '-' + failure
+});
+
+export const aiServiceSendStillKey = (key: string): string => key + '-still';
+
+export const AI_SERVICE_SEND_FAILURE_KEYS: readonly string[] = AI_SERVICE_FAILURES.flatMap(failure => {
+  const {key} = aiServiceFailureNotice(failure, 'send');
+  return [key, aiServiceSendStillKey(key)];
 });

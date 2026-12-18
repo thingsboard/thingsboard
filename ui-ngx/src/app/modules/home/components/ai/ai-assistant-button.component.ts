@@ -102,6 +102,32 @@ export class AiAssistantButtonComponent {
 
   readonly introOpen = signal(false);
 
+  private wasOpen = false;
+
+  private focusOnReturn = false;
+
+  private closedEffect = effect(() => {
+    const open = this.panelService.open();
+    untracked(() => {
+      this.focusOnReturn = !open && this.wasOpen;
+      this.wasOpen = open;
+    });
+  });
+
+  private returnFocusEffect = effect(() => {
+    const button = this.buttonRef()?.nativeElement as HTMLElement | undefined;
+    if (!button || !untracked(() => this.focusOnReturn)) {
+      return;
+    }
+    this.focusOnReturn = false;
+    setTimeout(() => {
+      const active = document.activeElement;
+      if (button.isConnected && button.offsetParent && (!active || active === document.body || active.closest('tb-ai-assistant-panel'))) {
+        button.focus({preventScroll: true});
+      }
+    });
+  });
+
   private introPopup: TourPopupRef | null = null;
 
   private introTimer: ReturnType<typeof setTimeout> | null = null;

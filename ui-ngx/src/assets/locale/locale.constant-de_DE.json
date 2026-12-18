@@ -778,6 +778,12 @@
       "again-unavailable": "Der KI-Dienst ist nicht verfügbar. Versuchen Sie es gleich noch einmal.",
       "again-timed-out": "Der KI-Dienst hat nicht rechtzeitig geantwortet. Versuchen Sie es gleich noch einmal.",
       "stop-failed": "Die Ausführung wurde nicht angehalten. Klicken Sie erneut auf „Stoppen“.",
+      "sending-again": "Die Nachricht wird erneut gesendet…",
+      "stopping-again": "Die Ausführung wird angehalten…",
+      "send-unavailable-still": "Der KI-Dienst ist weiterhin nicht verfügbar. Senden Sie die Nachricht erneut.",
+      "send-timed-out-still": "Der KI-Dienst hat wieder nicht rechtzeitig geantwortet. Senden Sie die Nachricht erneut.",
+      "connection-failed-still": "Die Verbindung zum KI-Dienst ist weiterhin unterbrochen. Senden Sie die Nachricht erneut, um es noch einmal zu versuchen.",
+      "stop-failed-still": "Die Ausführung wurde immer noch nicht angehalten. Klicken Sie erneut auf „Stoppen“.",
       "card-answered": "Diese Karte wurde bereits beantwortet."
     },
     "ask-the-assistant": "KI-Assistenten fragen",
@@ -3548,7 +3554,6 @@
       "text": "Text",
       "file": "Datei"
     },
-    "export-chat": "Chat exportieren",
     "chats": "Chats",
     "open-chats": "Chats öffnen",
     "close-chats": "Chats schließen",
