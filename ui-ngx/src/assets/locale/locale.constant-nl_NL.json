@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Deze SVG kan niet naar een afbeelding worden geconverteerd",
     "attachment-over-limit": "Meer dan {{count}} bestanden",
     "detail": {
+      "set-inactivity-timeout": "Inactiviteitstime-out van {{entity}} ingesteld op {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} en de getoonde gegevens zijn openbaar",
       "set-time-options": "Tijdsbereiken van {{entity}} ingesteld op {{options}}",
       "generate-telemetry": "Testtelemetrie naar {{entity}} geschreven, elke {{interval}}",
       "save-telemetry": "Telemetrie op {{entity}} opgeslagen",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Inactiviteitstime-out instellen",
+        "mid": "inactiviteitstime-out instellen",
+        "done": "Inactiviteitstime-out ingesteld"
+      },
+      "share-dashboard-publicly": {
+        "run": "Dashboard openbaar delen",
+        "mid": "dashboard openbaar delen",
+        "done": "Dashboard openbaar gedeeld"
+      },
       "set-time-options": {
         "run": "Tijdsbereiken instellen",
         "mid": "tijdsbereiken instellen",

@@ -1177,6 +1177,12 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       return {hood: text('check-dashboard-access', {dashboard, customer: of(values.customerId, 'CUSTOMER')}), blocks: accessBlocks(result)};
     case 'set_group_public':
       return {blocks: publicGroupBlocks(result)};
+    case 'share_dashboard_publicly':
+      return {hood: text('share-dashboard-publicly', {dashboard}), blocks: isObject(result) ? publicLinkBlocks([result]) : []};
+    case 'set_device_inactivity_timeout': {
+      const timeoutOf = values.deviceId ? of(values.deviceId, 'DEVICE') : of(values.deviceProfileId, 'DEVICE_PROFILE');
+      return {hood: text('set-inactivity-timeout', {entity: timeoutOf, timeout: str(values.timeout) ?? '—'}), blocks: []};
+    }
     case 'change_owner':
     case 'share_entity_group': {
       const outcome = isObject(result) && str(result.result) ? outcomeBlocks(result) : generic(result, 'result');

@@ -816,6 +816,8 @@
         "attachment-svg-failed": "ไม่สามารถแปลง SVG นี้เป็นรูปภาพได้",
         "attachment-over-limit": "มากกว่า {{count}} ไฟล์",
         "detail": {
+            "set-inactivity-timeout": "ตั้งเวลาหมดการใช้งานของ {{entity}} เป็น {{timeout}} แล้ว",
+            "share-dashboard-publicly": "{{dashboard}} และข้อมูลที่แสดงเป็นสาธารณะแล้ว",
             "set-time-options": "ตั้งช่วงเวลาของ {{entity}} เป็น {{options}} แล้ว",
             "generate-telemetry": "เขียนเทเลเมทรีทดสอบไปยัง {{entity}} ทุก {{interval}} แล้ว",
             "save-telemetry": "บันทึกเทเลเมทรีบน {{entity}} แล้ว",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "กำลังตั้งเวลาหมดการใช้งาน",
+                "mid": "กำลังตั้งเวลาหมดการใช้งาน",
+                "done": "ตั้งเวลาหมดการใช้งานแล้ว"
+            },
+            "share-dashboard-publicly": {
+                "run": "กำลังแชร์แดชบอร์ดแบบสาธารณะ",
+                "mid": "กำลังแชร์แดชบอร์ดแบบสาธารณะ",
+                "done": "แชร์แดชบอร์ดแบบสาธารณะแล้ว"
+            },
             "set-time-options": {
                 "run": "กำลังตั้งช่วงเวลา",
                 "mid": "กำลังตั้งช่วงเวลา",

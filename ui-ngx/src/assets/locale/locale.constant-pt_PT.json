@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Não é possível converter este SVG numa imagem",
         "attachment-over-limit": "Mais de {{count}} ficheiros",
         "detail": {
+            "set-inactivity-timeout": "Tempo de inatividade de {{entity}} definido como {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} e os dados apresentados são públicos",
             "set-time-options": "Intervalos de tempo de {{entity}} definidos como {{options}}",
             "generate-telemetry": "Telemetria de teste gravada em {{entity}} a cada {{interval}}",
             "save-telemetry": "Telemetria guardada em {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "A definir o tempo de inatividade",
+                "mid": "a definir o tempo de inatividade",
+                "done": "Tempo de inatividade definido"
+            },
+            "share-dashboard-publicly": {
+                "run": "A partilhar o painel publicamente",
+                "mid": "a partilhar o painel publicamente",
+                "done": "Painel partilhado publicamente"
+            },
             "set-time-options": {
                 "run": "A definir os intervalos de tempo",
                 "mid": "a definir os intervalos de tempo",

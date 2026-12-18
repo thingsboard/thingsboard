@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Tento soubor SVG nelze převést na obrázek",
         "attachment-over-limit": "Počet souborů přesahuje {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Časový limit nečinnosti {{entity}} nastaven na {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} a data, která zobrazuje, jsou veřejné",
             "set-time-options": "Časové rozsahy {{entity}} nastaveny na {{options}}",
             "generate-telemetry": "Testovací telemetrie zapsána do {{entity}} každých {{interval}}",
             "save-telemetry": "Telemetrie uložena na {{entity}}",
@@ -1356,6 +1358,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Nastavuje se časový limit nečinnosti",
+                "mid": "nastavuje časový limit nečinnosti",
+                "done": "Časový limit nečinnosti nastaven"
+            },
+            "share-dashboard-publicly": {
+                "run": "Řídicí panel se zveřejňuje",
+                "mid": "zveřejňuje řídicí panel",
+                "done": "Řídicí panel zveřejněn"
+            },
             "set-time-options": {
                 "run": "Nastavují se časové rozsahy",
                 "mid": "nastavuje časové rozsahy",

@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Tätä SVG-tiedostoa ei voi muuntaa kuvaksi",
         "attachment-over-limit": "Yli {{count}} tiedostoa",
         "detail": {
+            "set-inactivity-timeout": "Kohteen {{entity}} passiivisuuden aikakatkaisu: {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} ja sen tiedot ovat julkisia",
             "set-time-options": "Kohteen {{entity}} aikavälit asetettu: {{options}}",
             "generate-telemetry": "Testitelemetria kirjoitettu kohteeseen {{entity}} {{interval}} välein",
             "save-telemetry": "Telemetria tallennettu kohteeseen {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Asetetaan passiivisuuden aikakatkaisua",
+                "mid": "asetetaan passiivisuuden aikakatkaisua",
+                "done": "Passiivisuuden aikakatkaisu asetettu"
+            },
+            "share-dashboard-publicly": {
+                "run": "Jaetaan koontinäyttöä julkisesti",
+                "mid": "jaetaan koontinäyttöä julkisesti",
+                "done": "Koontinäyttö jaettu julkisesti"
+            },
             "set-time-options": {
                 "run": "Asetetaan aikavälejä",
                 "mid": "asetetaan aikavälejä",

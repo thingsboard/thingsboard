@@ -805,6 +805,8 @@
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} の非アクティブタイムアウトを {{timeout}} に設定しました",
+      "share-dashboard-publicly": "{{dashboard}} と表示データを公開しました",
       "set-time-options": "{{entity}} の期間を {{options}} に設定しました",
       "generate-telemetry": "{{entity}} に {{interval}} ごとのテスト用テレメトリーを書き込みました",
       "save-telemetry": "{{entity}} のテレメトリーを保存しました",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "非アクティブタイムアウトを設定中",
+        "mid": "非アクティブタイムアウトを設定中",
+        "done": "非アクティブタイムアウトを設定しました"
+      },
+      "share-dashboard-publicly": {
+        "run": "ダッシュボードを公開中",
+        "mid": "ダッシュボードを公開中",
+        "done": "ダッシュボードを公開しました"
+      },
       "set-time-options": {
         "run": "期間を設定中",
         "mid": "期間を設定中",

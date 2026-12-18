@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Te datoteke SVG ni mogoče pretvoriti v sliko",
         "attachment-over-limit": "Število datotek presega {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Časovna omejitev neaktivnosti za {{entity}}: {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} in njeni podatki so javni",
             "set-time-options": "Časovni razponi {{entity}} nastavljeni na {{options}}",
             "generate-telemetry": "Preizkusna telemetrija zapisana v {{entity}} vsakih {{interval}}",
             "save-telemetry": "Telemetrija shranjena na {{entity}}",
@@ -1356,6 +1358,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Nastavljanje časovne omejitve neaktivnosti",
+                "mid": "nastavljanje časovne omejitve neaktivnosti",
+                "done": "Časovna omejitev neaktivnosti nastavljena"
+            },
+            "share-dashboard-publicly": {
+                "run": "Javno deljenje nadzorne plošče",
+                "mid": "javno deljenje nadzorne plošče",
+                "done": "Nadzorna plošča javno deljena"
+            },
             "set-time-options": {
                 "run": "Nastavljanje časovnih razponov",
                 "mid": "nastavljanje časovnih razponov",

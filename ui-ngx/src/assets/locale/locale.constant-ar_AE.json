@@ -805,6 +805,8 @@
         "attachment-svg-failed": "لا يمكن تحويل ملف SVG هذا إلى صورة",
         "attachment-over-limit": "عدد الملفات أكثر من {{count}}",
         "detail": {
+            "set-inactivity-timeout": "تم تعيين مهلة عدم النشاط لـ {{entity}} إلى {{timeout}}",
+            "share-dashboard-publicly": "أصبحت {{dashboard}} والبيانات التي تعرضها عامة",
             "set-time-options": "تم تعيين النطاقات الزمنية لـ {{entity}} إلى {{options}}",
             "generate-telemetry": "تمت كتابة القياسات التجريبية إلى {{entity}} كل {{interval}}",
             "save-telemetry": "تم حفظ القياسات على {{entity}}",
@@ -1356,6 +1358,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "جارٍ تعيين مهلة عدم النشاط",
+                "mid": "تعيين مهلة عدم النشاط",
+                "done": "تم تعيين مهلة عدم النشاط"
+            },
+            "share-dashboard-publicly": {
+                "run": "جارٍ مشاركة لوحة المعلومات للعامة",
+                "mid": "مشاركة لوحة المعلومات للعامة",
+                "done": "تمت مشاركة لوحة المعلومات للعامة"
+            },
             "set-time-options": {
                 "run": "جارٍ تعيين النطاقات الزمنية",
                 "mid": "تعيين النطاقات الزمنية",

@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Acest fișier SVG nu poate fi convertit într-o imagine",
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Timpul de inactivitate al {{entity}} a fost setat la {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} și datele sale sunt publice",
             "set-time-options": "Intervalele de timp ale {{entity}} au fost setate la {{options}}",
             "generate-telemetry": "Telemetria de test a fost scrisă în {{entity}} la fiecare {{interval}}",
             "save-telemetry": "Telemetria a fost salvată pe {{entity}}",
@@ -1356,6 +1358,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Se setează timpul de inactivitate",
+                "mid": "setarea timpului de inactivitate",
+                "done": "Timpul de inactivitate a fost setat"
+            },
+            "share-dashboard-publicly": {
+                "run": "Se partajează public tabloul de bord",
+                "mid": "partajarea publică a tabloului de bord",
+                "done": "Tabloul de bord a fost partajat public"
+            },
             "set-time-options": {
                 "run": "Se setează intervalele de timp",
                 "mid": "setarea intervalelor de timp",

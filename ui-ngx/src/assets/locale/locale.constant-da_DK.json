@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Denne SVG kan ikke konverteres til et billede",
     "attachment-over-limit": "Mere end {{count}} filer",
     "detail": {
+      "set-inactivity-timeout": "Satte inaktivitetstimeout for {{entity}} til {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} og de data, det viser, er nu offentlige",
       "set-time-options": "Satte tidsintervallerne for {{entity}} til {{options}}",
       "generate-telemetry": "Skrev testtelemetri til {{entity}} hver {{interval}}",
       "save-telemetry": "Gemte telemetri på {{entity}}",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Sætter inaktivitetstimeout",
+        "mid": "sætter inaktivitetstimeout",
+        "done": "Satte inaktivitetstimeout"
+      },
+      "share-dashboard-publicly": {
+        "run": "Deler dashboardet offentligt",
+        "mid": "deler dashboardet offentligt",
+        "done": "Delte dashboardet offentligt"
+      },
       "set-time-options": {
         "run": "Sætter tidsintervallerne",
         "mid": "sætter tidsintervallerne",

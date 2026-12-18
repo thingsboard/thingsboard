@@ -839,6 +839,8 @@
         "attachment-svg-failed": "This SVG can't be converted to an image",
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
+            "set-inactivity-timeout": "Set the inactivity timeout of {{entity}} to {{timeout}}",
+            "share-dashboard-publicly": "Made {{dashboard}} and the data it shows public",
             "set-time-options": "Set the time ranges of {{entity}} to {{options}}",
             "generate-telemetry": "Wrote test telemetry to {{entity}} every {{interval}}",
             "save-telemetry": "Saved telemetry on {{entity}}",
@@ -1390,6 +1392,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Setting the inactivity timeout",
+                "mid": "setting the inactivity timeout",
+                "done": "Set the inactivity timeout"
+            },
+            "share-dashboard-publicly": {
+                "run": "Sharing the dashboard publicly",
+                "mid": "sharing the dashboard publicly",
+                "done": "Shared the dashboard publicly"
+            },
             "set-time-options": {
                 "run": "Setting the time ranges",
                 "mid": "setting the time ranges",

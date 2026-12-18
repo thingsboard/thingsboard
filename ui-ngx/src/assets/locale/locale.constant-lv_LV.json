@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} neaktivitātes taimauts: {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} un tā dati ir publiski",
       "set-time-options": "{{entity}} laika diapazoni iestatīti: {{options}}",
       "generate-telemetry": "Testa telemetrija ierakstīta {{entity}} ik pēc {{interval}}",
       "save-telemetry": "Telemetrija saglabāta {{entity}}",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Iestata neaktivitātes taimautu",
+        "mid": "iestata neaktivitātes taimautu",
+        "done": "Neaktivitātes taimauts iestatīts"
+      },
+      "share-dashboard-publicly": {
+        "run": "Publiski kopīgo informācijas paneli",
+        "mid": "publiski kopīgo informācijas paneli",
+        "done": "Informācijas panelis kopīgots publiski"
+      },
       "set-time-options": {
         "run": "Iestata laika diapazonus",
         "mid": "iestata laika diapazonus",

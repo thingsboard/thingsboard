@@ -816,6 +816,8 @@
         "attachment-svg-failed": "לא ניתן להמיר את קובץ ה-SVG הזה לתמונה",
         "attachment-over-limit": "יותר מ-{{count}} קבצים",
         "detail": {
+            "set-inactivity-timeout": "הזמן הקצוב לחוסר פעילות של {{entity}} הוגדר ל-{{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} והנתונים שהוא מציג ציבוריים",
             "set-time-options": "טווחי הזמן של {{entity}} הוגדרו ל-{{options}}",
             "generate-telemetry": "טלמטריית בדיקה נכתבה ל-{{entity}} כל {{interval}}",
             "save-telemetry": "הטלמטריה נשמרה ב-{{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "מגדיר זמן קצוב לחוסר פעילות",
+                "mid": "מגדיר זמן קצוב לחוסר פעילות",
+                "done": "הזמן הקצוב לחוסר פעילות הוגדר"
+            },
+            "share-dashboard-publicly": {
+                "run": "משתף את לוח המחוונים באופן ציבורי",
+                "mid": "משתף את לוח המחוונים באופן ציבורי",
+                "done": "לוח המחוונים שותף באופן ציבורי"
+            },
             "set-time-options": {
                 "run": "מגדיר טווחי זמן",
                 "mid": "מגדיר טווחי זמן",

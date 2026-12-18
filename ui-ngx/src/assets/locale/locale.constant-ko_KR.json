@@ -805,6 +805,8 @@
         "attachment-svg-failed": "이 SVG를 이미지로 변환할 수 없습니다",
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
+            "set-inactivity-timeout": "{{entity}}의 비활성 시간 제한을 {{timeout}}(으)로 설정했습니다",
+            "share-dashboard-publicly": "{{dashboard}}와 표시 데이터가 공개되었습니다",
             "set-time-options": "{{entity}}의 시간 범위를 {{options}}(으)로 설정했습니다",
             "generate-telemetry": "{{entity}}에 {{interval}}마다 테스트 텔레메트리를 기록했습니다",
             "save-telemetry": "{{entity}}에 텔레메트리를 저장했습니다",
@@ -1356,6 +1358,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "비활성 시간 제한 설정 중",
+                "mid": "비활성 시간 제한 설정 중",
+                "done": "비활성 시간 제한 설정됨"
+            },
+            "share-dashboard-publicly": {
+                "run": "대시보드 공개 공유 중",
+                "mid": "대시보드 공개 공유 중",
+                "done": "대시보드를 공개 공유했습니다"
+            },
             "set-time-options": {
                 "run": "시간 범위 설정 중",
                 "mid": "시간 범위 설정 중",

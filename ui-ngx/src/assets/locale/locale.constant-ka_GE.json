@@ -805,6 +805,8 @@
     "attachment-svg-failed": "ეს SVG ვერ გარდაიქმნება სურათად",
     "attachment-over-limit": "{{count}}-ზე მეტი ფაილი",
     "detail": {
+      "set-inactivity-timeout": "{{entity}}-ის უმოქმედობის ვადა: {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} და მისი მონაცემები საჯაროა",
       "set-time-options": "{{entity}}-ის დროის დიაპაზონები: {{options}}",
       "generate-telemetry": "სატესტო ტელემეტრია ჩაიწერა {{entity}}-ში ყოველ {{interval}}",
       "save-telemetry": "ტელემეტრია შენახულია {{entity}}-ზე",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "უმოქმედობის ვადის დაყენება",
+        "mid": "უმოქმედობის ვადის დაყენება",
+        "done": "უმოქმედობის ვადა დაყენებულია"
+      },
+      "share-dashboard-publicly": {
+        "run": "დაფის საჯაროდ გაზიარება",
+        "mid": "დაფის საჯაროდ გაზიარება",
+        "done": "დაფა საჯაროდ გაზიარდა"
+      },
       "set-time-options": {
         "run": "დროის დიაპაზონების დაყენება",
         "mid": "დროის დიაპაზონების დაყენება",

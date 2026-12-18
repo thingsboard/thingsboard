@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Šio SVG nepavyksta konvertuoti į paveikslėlį",
     "attachment-over-limit": "Failų daugiau nei {{count}}",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} neveiklumo laikas: {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} ir jo duomenys yra vieši",
       "set-time-options": "{{entity}} laiko intervalai nustatyti: {{options}}",
       "generate-telemetry": "Bandomoji telemetrija įrašyta į {{entity}} kas {{interval}}",
       "save-telemetry": "Telemetrija išsaugota {{entity}}",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Nustatomas neveiklumo laikas",
+        "mid": "nustatomas neveiklumo laikas",
+        "done": "Neveiklumo laikas nustatytas"
+      },
+      "share-dashboard-publicly": {
+        "run": "Skydelis bendrinamas viešai",
+        "mid": "bendrinamas skydelis viešai",
+        "done": "Skydelis pasidalintas viešai"
+      },
       "set-time-options": {
         "run": "Nustatomi laiko intervalai",
         "mid": "nustatomi laiko intervalai",

@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Tento súbor SVG nie je možné previesť na obrázok",
         "attachment-over-limit": "Viac súborov ako {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Časový limit nečinnosti {{entity}} nastavený na {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} a jeho dáta sú verejné",
             "set-time-options": "Časové rozsahy {{entity}} nastavené na {{options}}",
             "generate-telemetry": "Testovacia telemetria zapísaná do {{entity}} každých {{interval}}",
             "save-telemetry": "Telemetria uložená na {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Nastavuje sa časový limit nečinnosti",
+                "mid": "nastavuje časový limit nečinnosti",
+                "done": "Časový limit nečinnosti nastavený"
+            },
+            "share-dashboard-publicly": {
+                "run": "Ovládací panel sa zverejňuje",
+                "mid": "zverejňuje ovládací panel",
+                "done": "Ovládací panel zverejnený"
+            },
             "set-time-options": {
                 "run": "Nastavujú sa časové rozsahy",
                 "mid": "nastavuje časové rozsahy",

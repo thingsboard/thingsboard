@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Цей SVG не вдалося перетворити на зображення",
     "attachment-over-limit": "Файлів більше ніж {{count}}",
     "detail": {
+      "set-inactivity-timeout": "Тайм-аут неактивності {{entity}}: {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} і її дані публічні",
       "set-time-options": "Часові діапазони {{entity}} встановлено: {{options}}",
       "generate-telemetry": "Тестову телеметрію записано в {{entity}} кожні {{interval}}",
       "save-telemetry": "Телеметрію збережено для {{entity}}",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Встановлення тайм-ауту неактивності",
+        "mid": "встановлення тайм-ауту неактивності",
+        "done": "Тайм-аут неактивності встановлено"
+      },
+      "share-dashboard-publicly": {
+        "run": "Публічне поширення панелі",
+        "mid": "публічне поширення панелі",
+        "done": "Панель поширено публічно"
+      },
       "set-time-options": {
         "run": "Встановлення часових діапазонів",
         "mid": "встановлення часових діапазонів",

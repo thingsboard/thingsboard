@@ -34,6 +34,8 @@ const TOOL_WORDS: Record<string, string> = {
   read_attributes: 'read-attributes',
   discover_attribute_keys: 'discover-attribute-keys',
   save_attributes: 'save-attributes',
+  set_device_inactivity_timeout: 'set-inactivity-timeout',
+  share_dashboard_publicly: 'share-dashboard-publicly',
   delete_attributes: 'delete-attributes',
   generate_telemetry: 'generate-telemetry',
   save_telemetry: 'save-telemetry',

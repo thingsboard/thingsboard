@@ -816,6 +816,8 @@
         "attachment-svg-failed": "SVG ini tidak dapat dikonversi menjadi gambar",
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
+            "set-inactivity-timeout": "Batas waktu tidak aktif {{entity}} diatur ke {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} dan datanya kini publik",
             "set-time-options": "Rentang waktu {{entity}} diatur ke {{options}}",
             "generate-telemetry": "Telemetri uji ditulis ke {{entity}} setiap {{interval}}",
             "save-telemetry": "Telemetri disimpan di {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Mengatur batas waktu tidak aktif",
+                "mid": "mengatur batas waktu tidak aktif",
+                "done": "Batas waktu tidak aktif diatur"
+            },
+            "share-dashboard-publicly": {
+                "run": "Membagikan dasbor secara publik",
+                "mid": "membagikan dasbor secara publik",
+                "done": "Dasbor dibagikan secara publik"
+            },
             "set-time-options": {
                 "run": "Mengatur rentang waktu",
                 "mid": "mengatur rentang waktu",

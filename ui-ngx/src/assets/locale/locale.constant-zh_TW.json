@@ -13977,6 +13977,8 @@
         "attachment-svg-failed": "此 SVG 無法轉換為圖片",
         "attachment-over-limit": "超過 {{count}} 個檔案",
         "detail": {
+            "set-inactivity-timeout": "已將 {{entity}} 的閒置逾時設為 {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} 及其顯示的資料已公開",
             "set-time-options": "已將 {{entity}} 的時間範圍設為 {{options}}",
             "generate-telemetry": "已每 {{interval}} 向 {{entity}} 寫入測試遙測",
             "save-telemetry": "已儲存 {{entity}} 的遙測",
@@ -14528,6 +14530,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "正在設定閒置逾時",
+                "mid": "設定閒置逾時",
+                "done": "已設定閒置逾時"
+            },
+            "share-dashboard-publicly": {
+                "run": "正在公開分享儀表板",
+                "mid": "公開分享儀表板",
+                "done": "已公開分享儀表板"
+            },
             "set-time-options": {
                 "run": "正在設定時間範圍",
                 "mid": "設定時間範圍",

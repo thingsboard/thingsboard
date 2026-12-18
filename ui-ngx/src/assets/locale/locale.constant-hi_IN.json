@@ -805,6 +805,8 @@
     "attachment-svg-failed": "इस SVG को इमेज में कन्वर्ट नहीं किया जा सकता",
     "attachment-over-limit": "{{count}} से अधिक फ़ाइलें",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} का निष्क्रियता टाइमआउट {{timeout}} पर सेट किया गया",
+      "share-dashboard-publicly": "{{dashboard}} और उसका डेटा सार्वजनिक है",
       "set-time-options": "{{entity}} की समय सीमाएँ {{options}} पर सेट की गईं",
       "generate-telemetry": "{{entity}} में हर {{interval}} पर परीक्षण टेलीमेट्री लिखी गई",
       "save-telemetry": "{{entity}} पर टेलीमेट्री सहेजी गई",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "निष्क्रियता टाइमआउट सेट किया जा रहा है",
+        "mid": "निष्क्रियता टाइमआउट सेट करना",
+        "done": "निष्क्रियता टाइमआउट सेट किया गया"
+      },
+      "share-dashboard-publicly": {
+        "run": "डैशबोर्ड सार्वजनिक रूप से साझा किया जा रहा है",
+        "mid": "डैशबोर्ड सार्वजनिक रूप से साझा करना",
+        "done": "डैशबोर्ड सार्वजनिक रूप से साझा किया गया"
+      },
       "set-time-options": {
         "run": "समय सीमाएँ सेट की जा रही हैं",
         "mid": "समय सीमाएँ सेट करना",

@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Ez az SVG nem alakítható át képpé",
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
+            "set-inactivity-timeout": "{{entity}} inaktivitási időkorlátja: {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} és adatai nyilvánosak",
             "set-time-options": "{{entity}} időtartományai beállítva: {{options}}",
             "generate-telemetry": "Teszttelemetria megírva ide: {{entity}}, {{interval}} időközzel",
             "save-telemetry": "Telemetria mentve ide: {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Inaktivitási időkorlát beállítása",
+                "mid": "inaktivitási időkorlát beállítása",
+                "done": "Inaktivitási időkorlát beállítva"
+            },
+            "share-dashboard-publicly": {
+                "run": "Irányítópult nyilvános megosztása",
+                "mid": "irányítópult nyilvános megosztása",
+                "done": "Irányítópult nyilvánosan megosztva"
+            },
             "set-time-options": {
                 "run": "Időtartományok beállítása",
                 "mid": "időtartományok beállítása",

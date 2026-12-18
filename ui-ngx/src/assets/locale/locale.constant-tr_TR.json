@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Bu SVG görsele dönüştürülemiyor",
     "attachment-over-limit": "{{count}} dosyadan fazla",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} hareketsizlik zaman aşımı {{timeout}} olarak ayarlandı",
+      "share-dashboard-publicly": "{{dashboard}} ve verileri herkese açık",
       "set-time-options": "{{entity}} zaman aralıkları {{options}} olarak ayarlandı",
       "generate-telemetry": "Test telemetrisi {{entity}} öğesine her {{interval}} yazıldı",
       "save-telemetry": "Telemetri {{entity}} üzerinde kaydedildi",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Hareketsizlik zaman aşımı ayarlanıyor",
+        "mid": "hareketsizlik zaman aşımı ayarlanıyor",
+        "done": "Hareketsizlik zaman aşımı ayarlandı"
+      },
+      "share-dashboard-publicly": {
+        "run": "Pano herkese açık paylaşılıyor",
+        "mid": "pano herkese açık paylaşılıyor",
+        "done": "Pano herkese açık paylaşıldı"
+      },
       "set-time-options": {
         "run": "Zaman aralıkları ayarlanıyor",
         "mid": "zaman aralıkları ayarlanıyor",

@@ -805,6 +805,8 @@
     "attachment-svg-failed": "该 SVG 无法转换为图片",
     "attachment-over-limit": "文件数量超过 {{count}} 个",
     "detail": {
+      "set-inactivity-timeout": "已将 {{entity}} 的不活动超时设为 {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} 及其显示的数据已公开",
       "set-time-options": "已将 {{entity}} 的时间范围设为 {{options}}",
       "generate-telemetry": "已每 {{interval}} 向 {{entity}} 写入测试遥测",
       "save-telemetry": "已保存 {{entity}} 的遥测",
@@ -1356,6 +1358,16 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "正在设置不活动超时",
+        "mid": "设置不活动超时",
+        "done": "已设置不活动超时"
+      },
+      "share-dashboard-publicly": {
+        "run": "正在公开分享仪表板",
+        "mid": "公开分享仪表板",
+        "done": "已公开分享仪表板"
+      },
       "set-time-options": {
         "run": "正在设置时间范围",
         "mid": "设置时间范围",

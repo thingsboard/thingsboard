@@ -131,6 +131,8 @@
         "message-length": "پیام می‌تواند حداکثر {{max}} نویسه باشد.",
         "message-too-long": "این پیام بیش از {{max}} نویسه است. برای ارسال، آن را کوتاه کنید.",
         "detail": {
+            "set-inactivity-timeout": "مهلت عدم فعالیت {{entity}} روی {{timeout}} تنظیم شد",
+            "share-dashboard-publicly": "{{dashboard}} و داده‌هایش عمومی شد",
             "set-time-options": "بازه‌های زمانی {{entity}} روی {{options}} تنظیم شد",
             "generate-telemetry": "تله‌متری آزمایشی در {{entity}} هر {{interval}} نوشته شد",
             "save-telemetry": "تله‌متری روی {{entity}} ذخیره شد",
@@ -138,6 +140,16 @@
             "state-row-layout": "{{name}} · { count, plural, =1 {1 ویجت} other {# ویجت} } · {{layout}}"
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "در حال تنظیم مهلت عدم فعالیت",
+                "mid": "تنظیم مهلت عدم فعالیت",
+                "done": "مهلت عدم فعالیت تنظیم شد"
+            },
+            "share-dashboard-publicly": {
+                "run": "در حال اشتراک عمومی داشبورد",
+                "mid": "اشتراک عمومی داشبورد",
+                "done": "داشبورد به‌صورت عمومی به اشتراک گذاشته شد"
+            },
             "set-time-options": {
                 "run": "در حال تنظیم بازه‌های زمانی",
                 "mid": "تنظیم بازه‌های زمانی",

@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Không thể chuyển đổi SVG này thành hình ảnh",
         "attachment-over-limit": "Nhiều hơn {{count}} tệp",
         "detail": {
+            "set-inactivity-timeout": "Đã đặt thời gian chờ không hoạt động của {{entity}} thành {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} và dữ liệu của nó đã công khai",
             "set-time-options": "Đã đặt các khoảng thời gian của {{entity}} thành {{options}}",
             "generate-telemetry": "Đã ghi dữ liệu đo thử nghiệm vào {{entity}} mỗi {{interval}}",
             "save-telemetry": "Đã lưu dữ liệu đo trên {{entity}}",
@@ -1365,6 +1367,16 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Đang đặt thời gian chờ không hoạt động",
+                "mid": "đang đặt thời gian chờ không hoạt động",
+                "done": "Đã đặt thời gian chờ không hoạt động"
+            },
+            "share-dashboard-publicly": {
+                "run": "Đang chia sẻ công khai bảng điều khiển",
+                "mid": "đang chia sẻ công khai bảng điều khiển",
+                "done": "Đã chia sẻ công khai bảng điều khiển"
+            },
             "set-time-options": {
                 "run": "Đang đặt các khoảng thời gian",
                 "mid": "đang đặt các khoảng thời gian",
