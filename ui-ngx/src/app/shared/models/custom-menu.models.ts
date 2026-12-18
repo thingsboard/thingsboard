@@ -187,6 +187,9 @@ export const isDefaultMenuItem = (item: MenuItem): item is DefaultMenuItem => {
   return isNotEmptyStr(id) && !!MenuId[id];
 };
 
+export const hiddenMenuItem = (item: MenuItem): MenuItem =>
+  ({...item, visible: false, ...(item.pages ? {pages: item.pages.map(hiddenMenuItem)} : {})});
+
 export const isHomeMenuItem = (item: MenuItem): item is HomeMenuItem =>
   (item as DefaultMenuItem).id === MenuId.home;
 

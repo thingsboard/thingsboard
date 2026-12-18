@@ -253,6 +253,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
             {visible: false}, {emitEvent: true}
           );
         }
+        if (this.pagesContainer && !this.disabled) {
+          this.editor.hideNotRendered(this.pagesContainer, this.collapsed ? [] : this.pagesContainer.visible());
+        }
       });
     }
   }

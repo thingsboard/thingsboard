@@ -167,6 +167,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   }
 
   hideAll() {
+    this.editor.hideNotRendered(this.editor.rootContainer(), this.visibleMenuItemsControls());
     this.hideItemsSubject.next();
     if (this.showHiddenItems.value) {
       this.showHiddenItems.setValue(false);

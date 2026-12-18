@@ -5,9 +5,10 @@ import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { canPlaceMenuItem, cmItemKind, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
+import { canPlaceMenuItem, cmItemKind, hiddenMenuItem, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
 import { UtilsService } from '@core/services/utils.service';
+import { isEqual } from '@core/utils';
 
 export interface CMContainer {
   id: string;
@@ -72,6 +73,17 @@ export class CustomMenuEditorService {
 
   rootContainer(): CMContainer {
     return this.root;
+  }
+
+  // Rows of collapsed or hidden items aren't rendered and miss the hide event, so their values are hidden here.
+  hideNotRendered(container: CMContainer, rendered: AbstractControl[]): void {
+    for (const control of container.array().controls) {
+      const hidden = hiddenMenuItem(control.value);
+      if (!rendered.includes(control) && !isEqual(hidden, control.value)) {
+        control.setValue(hidden);
+        this.root.array().markAsDirty();
+      }
+    }
   }
 
   listId(container: CMContainer): string | null {
