@@ -362,8 +362,26 @@ const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
 // Real menus settle in two or three passes. The cap stops a menu whose winners keep changing, keeping the last pass.
 const MAX_DEDUPE_PASSES = 10;
 
-// A visible copy wins over a hidden one, then a copy with its tabs over one without.
-const dedupeRank = (item: MenuItem): number => (item.visible ? 2 : 0) + (item.pages?.length ? 1 : 0);
+// A copy users see wins over a hidden one or one in a hidden section, then a copy with its tabs over one without.
+const dedupeRank = (item: MenuItem, shown: boolean): number => (shown && item.visible ? 2 : 0) + (item.pages?.length ? 1 : 0);
+
+// Copies of a built-in section become the one that wins, holding the pages of all of them, so none is lost.
+const mergeSectionCopies = (items: MenuItem[]): MenuItem[] => {
+  const copies = new Map<string, MenuItem[]>();
+  for (const item of items) {
+    if (isDefaultMenuItem(item) && cmItemKind(item) === 'section') {
+      copies.set(item.id, [...(copies.get(item.id) ?? []), item]);
+    }
+  }
+  return items.flatMap(item => {
+    const sectionCopies = isDefaultMenuItem(item) ? copies.get(item.id) : undefined;
+    if (!sectionCopies || sectionCopies.length < 2) {
+      return [item];
+    }
+    const kept = sectionCopies.reduce((winner, copy) => dedupeRank(copy, true) > dedupeRank(winner, true) ? copy : winner);
+    return item === kept ? [{...kept, pages: [kept, ...sectionCopies.filter(copy => copy !== kept)].flatMap(copy => copy.pages ?? [])}] : [];
+  });
+};
 
 export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   // Only items under kept ancestors compete, so tabs of a dropped duplicate never displace the tabs of the copy
@@ -374,11 +392,13 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   do {
     previous = kept;
     kept = new Map<string, MenuItem>();
-    const pick = (list: MenuItem[]) => {
+    const ranks = new Map<MenuItem, number>();
+    const pick = (list: MenuItem[], shown: boolean) => {
       for (const item of list) {
         if (isDefaultMenuItem(item)) {
           const current = kept.get(item.id);
-          if (!current || dedupeRank(item) > dedupeRank(current)) {
+          ranks.set(item, dedupeRank(item, shown));
+          if (!current || ranks.get(item) > ranks.get(current)) {
             kept.set(item.id, item);
           }
         }
@@ -386,11 +406,11 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
       for (const item of list) {
         const dropped = isDefaultMenuItem(item) && previous.size && previous.get(item.id) !== item;
         if (item.pages && !dropped) {
-          pick(item.pages);
+          pick(item.pages, shown && item.visible);
         }
       }
     };
-    pick(items);
+    pick(items, true);
   } while (++passes < MAX_DEDUPE_PASSES && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
   const filter = (list: MenuItem[]): MenuItem[] => list
     .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
@@ -442,7 +462,7 @@ export const normalizeCustomMenuConfig = (config: CustomMenuConfig): CustomMenuC
   if (!config?.items) {
     return config;
   }
-  return {...config, items: dedupeMenuItems(liftMisplacedItems(withCurrentMenuIds(config.items)))};
+  return {...config, items: dedupeMenuItems(mergeSectionCopies(liftMisplacedItems(withCurrentMenuIds(config.items))))};
 };
 
 const withoutPresentItems = (item: MenuItem, presentIds: Set<string>): MenuItem => {
