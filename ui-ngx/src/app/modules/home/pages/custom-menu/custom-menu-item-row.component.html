@@ -24,6 +24,7 @@
                     class="tb-mat-24 -mr-2"
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
+                    [attr.aria-describedby]="notRenderedError ? pagesContainer.id + '-error' : null"
                     [attr.aria-label]="'custom-menu.pages-of' | translate: {name: accessibleName}"
                     [matTooltip]="'custom-menu.pages-of' | translate: {name: accessibleName}"
                     matTooltipPosition="above"
@@ -62,7 +63,7 @@
             }
           </div>
           @if (notRenderedError; as error) {
-            <mat-icon class="tb-error flex-none" role="img"
+            <mat-icon class="tb-error flex-none" role="img" [id]="pagesContainer.id + '-error'"
               [attr.aria-label]="error | translate"
               matTooltipPosition="above"
               matTooltipClass="tb-error-tooltip"

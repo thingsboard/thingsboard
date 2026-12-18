@@ -15,7 +15,7 @@ import {
 } from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
 import { UtilsService } from '@core/services/utils.service';
-import { isEqual } from '@core/utils';
+import { isEqual, isNotEmptyStr } from '@core/utils';
 
 export interface CMContainer {
   id: string;
@@ -307,11 +307,12 @@ export class CustomMenuEditorService {
     if (!item) {
       return '';
     }
-    if (item.name) {
+    if (isNotEmptyStr(item.name)) {
       return this.utils.customTranslation(item.name);
     }
     const section = isDefaultMenuItem(item) ? menuSectionMap.get(item.id) : null;
-    return section ? this.translate.instant(section.name) : '';
+    // An unnamed item is called as its name field's placeholder, so labels and announcements never lose the name.
+    return this.translate.instant(section ? section.name : 'custom-menu.menu-item-name');
   }
 
   private applyMove(control: AbstractControl, source: CMContainer, fromIndex: number, target: CMContainer, toIndex: number) {
