@@ -778,6 +778,12 @@
       "again-unavailable": "AIサービスを利用できません。しばらくしてからもう一度お試しください。",
       "again-timed-out": "AIサービスが時間内に応答しませんでした。しばらくしてからもう一度お試しください。",
       "stop-failed": "実行は停止しませんでした。もう一度［停止］を押してください。",
+      "sending-again": "メッセージを再送信しています…",
+      "stopping-again": "実行を停止しています…",
+      "send-unavailable-still": "AIサービスはまだ利用できません。メッセージを再送信してください。",
+      "send-timed-out-still": "AIサービスは今回も時間内に応答しませんでした。メッセージを再送信してください。",
+      "connection-failed-still": "AIサービスへの接続はまだ切断されています。再試行するには、メッセージを再送信してください。",
+      "stop-failed-still": "実行はまだ停止していません。もう一度［停止］を押してください。",
       "card-answered": "このカードには既に回答済みです。"
     },
     "ask-the-assistant": "AI アシスタントに質問",
@@ -3548,7 +3554,6 @@
       "text": "テキスト",
       "file": "ファイル"
     },
-    "export-chat": "チャットをエクスポート",
     "chats": "チャット",
     "open-chats": "チャットを開く",
     "close-chats": "チャットを閉じる",

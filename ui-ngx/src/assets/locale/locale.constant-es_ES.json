@@ -778,6 +778,12 @@
       "again-unavailable": "El servicio de IA no está disponible. Inténtalo de nuevo en un momento.",
       "again-timed-out": "El servicio de IA no respondió a tiempo. Inténtalo de nuevo en un momento.",
       "stop-failed": "La ejecución no se detuvo. Pulsa Detener de nuevo.",
+      "sending-again": "Enviando el mensaje de nuevo…",
+      "stopping-again": "Deteniendo la ejecución…",
+      "send-unavailable-still": "El servicio de IA sigue sin estar disponible. Envía el mensaje de nuevo.",
+      "send-timed-out-still": "El servicio de IA sigue sin responder a tiempo. Envía el mensaje de nuevo.",
+      "connection-failed-still": "La conexión con el servicio de IA sigue perdida. Vuelve a enviar el mensaje para reintentar.",
+      "stop-failed-still": "La ejecución sigue sin detenerse. Pulsa Detener de nuevo.",
       "card-answered": "Esta tarjeta ya se respondió."
     },
     "ask-the-assistant": "Pregúntale al Asistente de IA",
@@ -3548,7 +3554,6 @@
       "text": "Texto",
       "file": "Archivo"
     },
-    "export-chat": "Exportar chat",
     "chats": "Chats",
     "open-chats": "Abrir chats",
     "close-chats": "Cerrar chats",

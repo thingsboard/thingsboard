@@ -778,6 +778,12 @@
       "again-unavailable": "Yapay zeka hizmeti kullanılamıyor. Birazdan tekrar deneyin.",
       "again-timed-out": "Yapay zeka hizmeti zamanında yanıt vermedi. Birazdan tekrar deneyin.",
       "stop-failed": "Çalıştırma durmadı. Durdur'a tekrar basın.",
+      "sending-again": "Mesaj tekrar gönderiliyor…",
+      "stopping-again": "Çalıştırma durduruluyor…",
+      "send-unavailable-still": "Yapay zeka hizmeti hâlâ kullanılamıyor. Mesajı tekrar gönderin.",
+      "send-timed-out-still": "Yapay zeka hizmeti yine zamanında yanıt vermedi. Mesajı tekrar gönderin.",
+      "connection-failed-still": "Yapay zeka hizmetiyle bağlantı hâlâ kesik. Yeniden denemek için mesajı tekrar gönderin.",
+      "stop-failed-still": "Çalıştırma hâlâ durmadı. Durdur'a tekrar basın.",
       "card-answered": "Bu kart zaten yanıtlandı."
     },
     "ask-the-assistant": "Yapay zeka asistanına sorun",
@@ -3548,7 +3554,6 @@
       "text": "Metin",
       "file": "Dosya"
     },
-    "export-chat": "Sohbeti dışa aktar",
     "chats": "Sohbetler",
     "open-chats": "Sohbetleri aç",
     "close-chats": "Sohbetleri kapat",

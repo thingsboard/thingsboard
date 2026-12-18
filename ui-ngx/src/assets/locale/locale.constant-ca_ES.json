@@ -778,6 +778,12 @@
             "again-unavailable": "El servei d'IA no està disponible. Torneu-ho a provar d'aquí a un moment.",
             "again-timed-out": "El servei d'IA no ha respost a temps. Torneu-ho a provar d'aquí a un moment.",
             "stop-failed": "L'execució no s'ha aturat. Torneu a prémer Atura.",
+            "sending-again": "S'està tornant a enviar el missatge…",
+            "stopping-again": "S'està aturant l'execució…",
+            "send-unavailable-still": "El servei d'IA encara no està disponible. Torneu a enviar el missatge.",
+            "send-timed-out-still": "El servei d'IA encara no ha respost a temps. Torneu a enviar el missatge.",
+            "connection-failed-still": "La connexió amb el servei d'IA encara està perduda. Torneu a enviar el missatge per tornar-ho a provar.",
+            "stop-failed-still": "L'execució encara no s'ha aturat. Torneu a prémer Atura.",
             "card-answered": "Aquesta targeta ja s'ha respost."
         },
         "ask-the-assistant": "Pregunteu a l'assistent d'IA",
@@ -3548,7 +3554,6 @@
             "text": "Text",
             "file": "Fitxer"
         },
-        "export-chat": "Exporta el xat",
         "chats": "Xats",
         "open-chats": "Obre els xats",
         "close-chats": "Tanca els xats",

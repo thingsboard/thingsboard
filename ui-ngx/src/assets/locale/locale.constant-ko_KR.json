@@ -778,6 +778,12 @@
             "again-unavailable": "AI 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
             "again-timed-out": "AI 서비스가 제시간에 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
             "stop-failed": "실행이 중지되지 않았습니다. 중지를 다시 누르세요.",
+            "sending-again": "메시지를 다시 보내는 중…",
+            "stopping-again": "실행을 중지하는 중…",
+            "send-unavailable-still": "AI 서비스를 여전히 사용할 수 없습니다. 메시지를 다시 보내세요.",
+            "send-timed-out-still": "AI 서비스가 이번에도 제시간에 응답하지 않았습니다. 메시지를 다시 보내세요.",
+            "connection-failed-still": "AI 서비스와의 연결이 여전히 끊어져 있습니다. 다시 시도하려면 메시지를 다시 보내세요.",
+            "stop-failed-still": "실행이 여전히 중지되지 않았습니다. 중지를 다시 누르세요.",
             "card-answered": "이미 답변한 카드입니다."
         },
         "ask-the-assistant": "AI 어시스턴트에게 질문",
@@ -3548,7 +3554,6 @@
             "text": "텍스트",
             "file": "파일"
         },
-        "export-chat": "채팅 내보내기",
         "chats": "채팅",
         "open-chats": "채팅 열기",
         "close-chats": "채팅 닫기",

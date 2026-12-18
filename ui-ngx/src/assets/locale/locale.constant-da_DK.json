@@ -778,6 +778,12 @@
       "again-unavailable": "AI-tjenesten er ikke tilgængelig. Prøv igen om et øjeblik.",
       "again-timed-out": "AI-tjenesten svarede ikke i tide. Prøv igen om et øjeblik.",
       "stop-failed": "Kørslen stoppede ikke. Tryk på Stop igen.",
+      "sending-again": "Sender beskeden igen…",
+      "stopping-again": "Stopper kørslen…",
+      "send-unavailable-still": "AI-tjenesten er stadig ikke tilgængelig. Send beskeden igen.",
+      "send-timed-out-still": "AI-tjenesten svarede stadig ikke i tide. Send beskeden igen.",
+      "connection-failed-still": "Forbindelsen til AI-tjenesten er stadig mistet. Send beskeden igen for at prøve igen.",
+      "stop-failed-still": "Kørslen stoppede stadig ikke. Tryk på Stop igen.",
       "card-answered": "Dette kort er allerede besvaret."
     },
     "ask-the-assistant": "Spørg AI-assistenten",
@@ -3548,7 +3554,6 @@
       "text": "Tekst",
       "file": "Fil"
     },
-    "export-chat": "Eksportér chat",
     "chats": "Chats",
     "open-chats": "Åbn chats",
     "close-chats": "Luk chats",

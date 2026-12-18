@@ -778,6 +778,12 @@
       "again-unavailable": "De AI-service is niet beschikbaar. Probeer het zo meteen opnieuw.",
       "again-timed-out": "De AI-service heeft niet op tijd geantwoord. Probeer het zo meteen opnieuw.",
       "stop-failed": "De uitvoering is niet gestopt. Druk nogmaals op Stoppen.",
+      "sending-again": "Het bericht wordt opnieuw verstuurd…",
+      "stopping-again": "De uitvoering wordt gestopt…",
+      "send-unavailable-still": "De AI-service is nog steeds niet beschikbaar. Verstuur het bericht opnieuw.",
+      "send-timed-out-still": "De AI-service heeft weer niet op tijd geantwoord. Verstuur het bericht opnieuw.",
+      "connection-failed-still": "De verbinding met de AI-service is nog steeds verbroken. Verstuur het bericht nogmaals om het opnieuw te proberen.",
+      "stop-failed-still": "De uitvoering is nog steeds niet gestopt. Druk nogmaals op Stoppen.",
       "card-answered": "Deze kaart is al beantwoord."
     },
     "ask-the-assistant": "Vraag het de AI-assistent",
@@ -3548,7 +3554,6 @@
       "text": "Tekst",
       "file": "Bestand"
     },
-    "export-chat": "Chat exporteren",
     "chats": "Chats",
     "open-chats": "Chats openen",
     "close-chats": "Chats sluiten",

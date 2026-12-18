@@ -778,6 +778,12 @@
       "again-unavailable": "Le service d’IA est indisponible. Réessayez dans un instant.",
       "again-timed-out": "Le service d’IA n’a pas répondu à temps. Réessayez dans un instant.",
       "stop-failed": "L’exécution ne s’est pas arrêtée. Appuyez à nouveau sur Arrêter.",
+      "sending-again": "Renvoi du message…",
+      "stopping-again": "Arrêt de l’exécution…",
+      "send-unavailable-still": "Le service d’IA est toujours indisponible. Renvoyez le message.",
+      "send-timed-out-still": "Le service d’IA n’a toujours pas répondu à temps. Renvoyez le message.",
+      "connection-failed-still": "La connexion au service d’IA est toujours perdue. Renvoyez le message pour réessayer.",
+      "stop-failed-still": "L’exécution ne s’est toujours pas arrêtée. Appuyez à nouveau sur Arrêter.",
       "card-answered": "Cette carte a déjà reçu une réponse."
     },
     "ask-the-assistant": "Demander à l’Assistant IA",
@@ -3548,7 +3554,6 @@
       "text": "Texte",
       "file": "Fichier"
     },
-    "export-chat": "Exporter le chat",
     "chats": "Chats",
     "open-chats": "Ouvrir les chats",
     "close-chats": "Fermer les chats",

@@ -778,6 +778,12 @@
             "again-unavailable": "Usługa AI jest niedostępna. Spróbuj ponownie za chwilę.",
             "again-timed-out": "Usługa AI nie odpowiedziała na czas. Spróbuj ponownie za chwilę.",
             "stop-failed": "Przebieg nie został zatrzymany. Naciśnij ponownie Zatrzymaj.",
+            "sending-again": "Ponowne wysyłanie wiadomości…",
+            "stopping-again": "Zatrzymywanie przebiegu…",
+            "send-unavailable-still": "Usługa AI jest nadal niedostępna. Wyślij wiadomość ponownie.",
+            "send-timed-out-still": "Usługa AI znów nie odpowiedziała na czas. Wyślij wiadomość ponownie.",
+            "connection-failed-still": "Połączenie z usługą AI jest nadal utracone. Wyślij wiadomość ponownie, aby spróbować jeszcze raz.",
+            "stop-failed-still": "Przebieg nadal nie został zatrzymany. Naciśnij ponownie Zatrzymaj.",
             "card-answered": "Na tę kartę już odpowiedziano."
         },
         "ask-the-assistant": "Zapytaj asystenta AI",
@@ -3548,7 +3554,6 @@
             "text": "Tekst",
             "file": "Plik"
         },
-        "export-chat": "Eksportuj czat",
         "chats": "Czaty",
         "open-chats": "Otwórz czaty",
         "close-chats": "Zamknij czaty",

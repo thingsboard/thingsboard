@@ -174,6 +174,8 @@ export interface AiNotice {
   kind: 'info' | 'warn' | 'block';
   icon: string;
   text: string;
+  key?: string;
+  renew?: boolean;
 }
 
 export interface ChatTitleGeneratedEvent extends BaseChatEvent {
