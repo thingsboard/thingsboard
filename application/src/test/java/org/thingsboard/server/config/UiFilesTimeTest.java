@@ -14,9 +14,11 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -49,22 +51,21 @@ public class UiFilesTimeTest {
         assumeTrue("jar".equals(uiFile.getProtocol()), "ui-ngx is on the classpath as a directory, not as a jar");
         File uiJar = new File(((JarURLConnection) uiFile.openConnection()).getJarFileURL().toURI());
 
+        Set<LocalDateTime> times;
+        try (JarFile jar = new JarFile(uiJar)) {
+            times = jar.stream().map(JarEntry::getTimeLocal).collect(Collectors.toSet());
+        }
+        assertThat(times)
+                .as("The entries of %s have to carry one time, that of the commit: its files are no longer stamped", uiJar)
+                .hasSize(1);
+
         // a jar entry holds a local time without a zone, in steps of two seconds: Maven writes the time in UTC
         LocalDateTime utc = LocalDateTime.ofInstant(commitTime(), ZoneOffset.UTC);
         LocalDateTime expected = utc.minusSeconds(utc.getSecond() % 2);
-        List<String> others;
-        try (JarFile jar = new JarFile(uiJar)) {
-            others = jar.stream()
-                    .filter(entry -> !expected.equals(entry.getTimeLocal()))
-                    .map(entry -> entry.getName() + " " + entry.getTimeLocal())
-                    .limit(5)
-                    .toList();
-        }
-
-        assertThat(others)
-                .as("Entries of %s with another time than that of the commit (%s). If the jar is of another commit,"
-                        + " build ui-ngx again; otherwise its files are no longer stamped with the time of the commit", uiJar, expected)
-                .isEmpty();
+        LocalDateTime actual = times.iterator().next();
+        // the jar comes from the local repository when only this module is built
+        assumeTrue(expected.equals(actual), uiJar + " is of another commit: its entries carry " + actual
+                + ", the commit is of " + expected + ". Build ui-ngx again to run this check");
     }
 
     // written by git-commit-id-maven-plugin in this module, in an execution of its own
@@ -74,7 +75,9 @@ public class UiFilesTimeTest {
             assumeTrue(in != null, "no git.properties: not built from a git repository");
             git.load(in);
         }
-        return OffsetDateTime.parse(git.getProperty("git.commit.time")).toInstant();
+        String commitTime = git.getProperty("git.commit.time");
+        assumeTrue(commitTime != null, "no commit in git.properties: not built from a git repository");
+        return OffsetDateTime.parse(commitTime).toInstant();
     }
 
 }

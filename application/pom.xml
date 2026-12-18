@@ -545,6 +545,8 @@
                         </goals>
                         <configuration>
                             <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                            <!-- a build without a git repository goes on: git.properties then has no commit in it -->
+                            <failOnNoGitDirectory>false</failOnNoGitDirectory>
                             <commitIdGenerationMode>full</commitIdGenerationMode>
                         </configuration>
                     </execution>
