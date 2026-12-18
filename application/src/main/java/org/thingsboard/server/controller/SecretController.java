@@ -25,11 +25,15 @@ import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
+import org.thingsboard.server.common.data.secret.PlainTextCredentialPlace;
+import org.thingsboard.server.common.data.secret.PlainTextCredentialsCheckResult;
 import org.thingsboard.server.common.data.secret.Secret;
 import org.thingsboard.server.common.data.secret.SecretInfo;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.secret.TbSecretService;
+import org.thingsboard.server.service.secret.plaintext.PlainTextCredentialsService;
+import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +46,7 @@ import static org.thingsboard.server.controller.ControllerConstants.PAGE_SIZE_DE
 import static org.thingsboard.server.controller.ControllerConstants.SECRET_TEXT_SEARCH_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.SORT_ORDER_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.SORT_PROPERTY_DESCRIPTION;
+import static org.thingsboard.server.controller.ControllerConstants.SYSTEM_OR_TENANT_AUTHORITY_PARAGRAPH;
 import static org.thingsboard.server.controller.ControllerConstants.TENANT_AUTHORITY_PARAGRAPH;
 import static org.thingsboard.server.controller.ControllerConstants.UUID_WIKI_LINK;
 
@@ -53,6 +58,7 @@ import static org.thingsboard.server.controller.ControllerConstants.UUID_WIKI_LI
 public class SecretController extends BaseController {
 
     private final TbSecretService tbSecretService;
+    private final PlainTextCredentialsService plainTextCredentialsService;
 
     @ApiOperation(value = "Save or Update Secret (saveSecret)",
             notes = "Create or update the Secret. When creating secret, platform generates Secret Id as " + UUID_WIKI_LINK +
@@ -140,6 +146,38 @@ public class SecretController extends BaseController {
     public List<String> getSecretNames() throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.SECRET, Operation.READ);
         return checkNotNull(secretService.findSecretNamesByTenantId(getTenantId()));
+    }
+
+    @ApiOperation(value = "Get plain-text credentials (getPlainTextCredentialUsages)",
+            notes = "Returns the result of the last scheduled check for credentials saved as plain text in fields that support " +
+                    "Secret storage, for the current tenant (or for the system, for the system administrator). " +
+                    "Locations are grouped by place; values are never returned. The request does not run a new check." +
+                    SYSTEM_OR_TENANT_AUTHORITY_PARAGRAPH)
+    @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN')")
+    @GetMapping(value = "/secret/plainTextUsages")
+    public PlainTextCredentialsCheckResult getPlainTextCredentialUsages() throws ThingsboardException {
+        SecurityUser user = getCurrentUser();
+        accessControlService.checkPermission(user, Resource.SECRET, Operation.READ);
+        return plainTextCredentialsService.filterVisible(plainTextCredentialsService.getLastResult(getTenantId()),
+                place -> canRead(user, place));
+    }
+
+    /** The permission that guards the place itself, the same one its own page and API check. */
+    private boolean canRead(SecurityUser user, PlainTextCredentialPlace place) {
+        Resource resource = switch (place) {
+            case RULE_NODE -> Resource.RULE_CHAIN;
+            case INTEGRATION -> Resource.INTEGRATION;
+            case AI_MODEL -> Resource.AI_MODEL;
+            case OAUTH2_CLIENT -> Resource.OAUTH2_CLIENT;
+            case MAIL_SETTINGS, SMS_SETTINGS, NOTIFICATION_SETTINGS ->
+                    user.isSystemAdmin() ? Resource.ADMIN_SETTINGS : Resource.WHITE_LABELING;
+            case VERSION_CONTROL_SETTINGS -> Resource.VERSION_CONTROL;
+        };
+        try {
+            return accessControlService.hasPermission(user, resource, Operation.READ);
+        } catch (ThingsboardException e) {
+            return false;
+        }
     }
 
     @ApiOperation(value = "Get Secret info by Id (getSecretInfoById)", notes = TENANT_AUTHORITY_PARAGRAPH)

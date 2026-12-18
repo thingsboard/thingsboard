@@ -116,7 +116,7 @@ public class NotificationRuleController extends BaseController {
         }
 
         NotificationRuleTriggerType triggerType = notificationRule.getTriggerType();
-        if ((user.isTenantAdmin() && !triggerType.isTenantLevel()) || (user.isSystemAdmin() && triggerType.isTenantLevel())) {
+        if ((user.isTenantAdmin() && !triggerType.isTenantLevel()) || (user.isSystemAdmin() && !triggerType.isSystemLevel())) {
             throw new IllegalArgumentException("Trigger type " + triggerType + " is not available");
         }
         NotificationTemplate template = notificationTemplateService.findNotificationTemplateById(user.getTenantId(), notificationRule.getTemplateId());

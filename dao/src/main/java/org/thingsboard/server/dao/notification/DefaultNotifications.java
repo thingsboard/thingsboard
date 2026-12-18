@@ -37,6 +37,7 @@ import org.thingsboard.server.common.data.notification.rule.trigger.config.Integ
 import org.thingsboard.server.common.data.notification.rule.trigger.config.NewPlatformVersionNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.NotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.NotificationRuleTriggerType;
+import org.thingsboard.server.common.data.notification.rule.trigger.config.PlainTextCredentialsNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.RateLimitsNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.ResourcesShortageNotificationRuleTriggerConfig;
 import org.thingsboard.server.common.data.notification.rule.trigger.config.RuleEngineComponentLifecycleEventNotificationRuleTriggerConfig;
@@ -62,6 +63,12 @@ import static org.thingsboard.server.dao.DaoUtil.toUUIDs;
 @Service
 @RequiredArgsConstructor
 public class DefaultNotifications {
+
+    // default notification targets: the install, the upgrade and V4_4_2_1Migration create the same ones
+    public static final String SYSTEM_ADMINISTRATORS_TARGET_NAME = "System administrators";
+    public static final String SYSTEM_ADMINISTRATORS_TARGET_DESCRIPTION = "All system administrators";
+    public static final String TENANT_ADMINISTRATORS_TARGET_NAME = "Tenant administrators";
+    public static final String TENANT_ADMINISTRATORS_TARGET_DESCRIPTION = "Tenant administrators";
 
     private static final String YELLOW_COLOR = "#F9D916";
     private static final String RED_COLOR = "#e91a1a";
@@ -562,6 +569,26 @@ public class DefaultNotifications {
                     .description("Send notification to system admins on resource shortage")
                     .build())
             .color(RED_COLOR)
+            .build();
+
+    public static final DefaultNotification plainTextCredentials = DefaultNotification.builder()
+            .name("Plain-text credentials notification")
+            .type(NotificationType.PLAIN_TEXT_CREDENTIALS)
+            .subject("Credentials saved as plain text")
+            .text("${count} credential(s) are stored as plain text. Move them to Secret storage: ${findings}")
+            .icon("key_off").color(YELLOW_COLOR)
+            .button("Show all").link("/security-settings/secrets?plainText=true")
+            .rule(DefaultRule.builder()
+                    .name("Plain-text credentials")
+                    .triggerConfig(new PlainTextCredentialsNotificationRuleTriggerConfig())
+                    .description("Send notification to tenant admins when credentials are saved as plain text in fields that support Secret storage")
+                    .build())
+            .build();
+    public static final DefaultNotification plainTextCredentialsForSysadmin = plainTextCredentials.toBuilder()
+            .name("Plain-text credentials notification for sysadmin")
+            .rule(plainTextCredentials.getRule().toBuilder()
+                    .description("Send notification to system admins when credentials are saved as plain text in system settings that support Secret storage")
+                    .build())
             .build();
 
     public static final DefaultNotification reportGenerated = DefaultNotification.builder()

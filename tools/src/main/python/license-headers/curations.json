@@ -422,6 +422,12 @@
       "contentHash": "sha256:dfaccc965ece5db3133d1b9615190c56cd288f91da82cd98313a23d4733e2252"
     },
     {
+      "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/PlainTextCredentialsNotificationInfo.java",
+      "header": "busl",
+      "reason": "New notification info of the plain-text credentials check (PR 16988), not present in CE. The similarity to CE common/data/src/main/java/org/thingsboard/server/common/data/notification/info/RateLimitsNotificationInfo.java at 269bc8dc73a comes from the shared Lombok shape of RuleOriginatedNotificationInfo classes (builder, tenant fields, getTemplateData); the fields and template data are specific to the check.",
+      "contentHash": "sha256:f23e3234a1d6ed01d84bb557e0e29c8b6b3d81f8cab7d8c30d0da37e9822c97f"
+    },
+    {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/PlanUpgradeRequestNotificationInfo.java",
       "header": "busl",
       "reason": "PE plan upgrade request notification added in 358c8ec5e5f for the PE solution template level check. The candidate CE EntitiesLimitIncreaseRequestNotificationInfo.java shares only the NotificationInfo and Lombok boilerplate and carries different fields. Reviewed candidate at a0aff29ef42d3636473b017115a9334b48d54d15 (blob f00014567d9).",
@@ -438,6 +444,12 @@
       "header": "busl",
       "reason": "PE-specific data/configuration type IntegrationLifecycleEventTrigger.java. Reviewed fields, type discriminators and serialization hooks describe PE entities or PE behavior; matching CE types supply only the common DTO/interface pattern. Resolved as PE-authored consistently with the maintainer decision for PE entity wrappers. Reviewed candidate common/data/src/main/java/org/thingsboard/server/common/data/notification/rule/trigger/RuleEngineComponentLifecycleEventTrigger.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob e4c967c19792ecf5fa6409973459efe5ce73cb8d).",
       "contentHash": "sha256:c5da9a11ed196635c09972733cf511bee2bd111242c0d084d115d37e2e7524c5"
+    },
+    {
+      "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/rule/trigger/config/PlainTextCredentialsNotificationRuleTriggerConfig.java",
+      "header": "busl",
+      "reason": "New trigger config of the plain-text credentials check (PR 16988), not present in CE. The similarity to CE common/data/src/main/java/org/thingsboard/server/common/data/notification/rule/trigger/config/NewPlatformVersionNotificationRuleTriggerConfig.java at 269bc8dc73a comes from the shared shape of NotificationRuleTriggerConfig classes (Lombok annotations, getTriggerType); no CE implementation is reused.",
+      "contentHash": "sha256:c93bd41750a91f7f42b90ef3f507d04647f35ca356cc06f983207368f75d20dc"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/permission/Operation.java",
@@ -1496,16 +1508,10 @@
       "contentHash": "sha256:cf1053f3738a80ab4581710b5baa7019cd230e9ab1991334de6fdb599fa7fdfb"
     },
     {
-      "path": "ui-ngx/src/app/modules/home/pages/secret-storage/secret-storage-table-header.component.html",
-      "header": "busl",
-      "reason": "PE view template secret-storage-table-header.component.html. Reviewed form fields, bindings and entity/component selection implement the PE feature; the candidate shares standard Material dialog/form/tab scaffolding rather than a CE feature implementation. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.html at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 020f728f8f65de07090b5009fb2bc4bd6392bd42).",
-      "contentHash": "sha256:091faa8d74ea1100ee5f053507ecddd0f9394b0062f7daabf388f65ed80b8303"
-    },
-    {
       "path": "ui-ngx/src/app/modules/home/pages/secret-storage/secret-storage-table-header.component.ts",
       "header": "busl",
-      "reason": "PE typed UI adapter secret-storage-table-header.component.ts. Reviewed implementation only registers the PE component, supplies typed framework inputs or constructs its PE configuration form; matching generic Angular/ThingsBoard component hooks are template use. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob ff947407912f1f20e387908f81b6793f6d63329d).",
-      "contentHash": "sha256:83242ac9bc768c1ced27bcd492129edbd269bd51a22dc77a6a95d854148c20f5"
+      "reason": "PE typed UI adapter secret-storage-table-header.component.ts. Reviewed implementation only registers the PE component, supplies typed framework inputs or constructs its PE configuration form; matching generic Angular/ThingsBoard component hooks are template use. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob ff947407912f1f20e387908f81b6793f6d63329d). Re-reviewed after adding the button that opens the plain-text credentials check result, which is PE feature code.",
+      "contentHash": "sha256:faf47f7b04999a3b8b8f8708198e622c3f5bd955819b30819048e89c6f2b369b"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/task-manager/task-filter-config.component.scss",
