@@ -62,7 +62,6 @@ public class StaticResourceCompressionTest {
     private static final byte[] JS = "console.log('ThingsBoard');\n".repeat(100).getBytes(StandardCharsets.UTF_8);
     private static final byte[] JS_GZ = gzip(JS);
     private static final byte[] CSS = "@font-face { src: url(font.woff2); }\n".getBytes(StandardCharsets.UTF_8);
-    // any time will do: the files below get it
     private static final Instant UI_FILES_TIME = Instant.parse("2026-01-02T03:04:05Z");
 
     @TempDir

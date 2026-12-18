@@ -66,9 +66,8 @@ class WebConfig implements WebMvcConfigurer {
      * Hashed bundles change name with their content, so they are cached for a year. Every other UI file keeps its
      * name across releases and is served by the default static handler, without a Cache-Control of its own: the
      * security header writers send no-cache (or no-store) and ShallowEtagHeaderFilter adds a content ETag.
-     * Last-Modified is the time of the commit that was built: Spring takes it from the file of the application jar,
-     * to which the build gives project.build.outputTimestamp. It does not tell two builds of one commit apart and
-     * is not later in every deployment, so where there is an ETag, the ETag decides.
+     * Last-Modified is the time of the commit that was built, which the build gives to the file of the application
+     * jar. Where there is an ETag, the ETag decides.
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
