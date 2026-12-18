@@ -138,9 +138,8 @@ interface PrecompressedVariant {
         const files = listFiles(root);
         const contentHashes = hashUnversionedFiles(root, files);
 
-        // Hashed bundles change name with content. Other files keep their name across releases. Their mtime is
-        // the time of the commit that was built: it does not tell two builds of one commit apart and is not later
-        // in every deployment, so caches revalidate them against a content ETag, which decides over Last-Modified.
+        // Hashed bundles change name with content. Other files keep their name across releases: caches revalidate
+        // them against a content ETag, which decides over Last-Modified, the time of the commit that was built.
         const setCacheHeaders = (res: ServerResponse, file: string, encoding?: string) => {
             if (isHashedFile(root, file)) {
                 res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -183,8 +182,7 @@ interface PrecompressedVariant {
         // send sets the cache headers before it checks preconditions and ranges: a 412 or 416 must not keep them
         const dropCacheHeadersOnError: ErrorRequestHandler = (err, _req, res, next) => {
             if (!res.headersSent) {
-                res.removeHeader('Cache-Control');
-                res.removeHeader('ETag');
+                removeCacheHeaders(res);
             }
             next(err);
         };
@@ -268,6 +266,13 @@ function listPrecompressedFiles(root: string, files: string[]): PrecompressedVar
     return variants;
 }
 
+// the headers that send sets for a file before it knows whether it will send it
+function removeCacheHeaders(res: ServerResponse) {
+    res.removeHeader('Cache-Control');
+    res.removeHeader('ETag');
+    res.removeHeader('Last-Modified');
+}
+
 function precompressedStatic(root: string, variants: PrecompressedVariant[],
                              setCacheHeaders: (res: ServerResponse, file: string, encoding?: string) => void): RequestHandler {
     return (req, res, next) => {
@@ -304,8 +309,7 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[],
                 return next(err);
             }
             res.removeHeader('Content-Encoding');
-            res.removeHeader('Cache-Control');
-            res.removeHeader('ETag');
+            removeCacheHeaders(res);
             // the copy was removed after startup: fall through to the original
             next(err.status === 404 ? undefined : err);
         });
