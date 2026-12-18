@@ -4,7 +4,7 @@
 import { EntityType } from '@shared/models/entity-type.models';
 import { AuthState } from '@core/auth/auth.models';
 import { Authority } from '@shared/models/authority.enum';
-import { deepClone, isDefinedAndNotNull, isNotEmptyStr } from '@core/utils';
+import { deepClone, hashCode, isDefinedAndNotNull, isNotEmptyStr } from '@core/utils';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import {
@@ -2365,7 +2365,7 @@ const referencesToMenuIdList = (references: MenuReference[]): Array<MenuId | str
 export const buildUserMenu = (authState: AuthState, userPermissionsService: UserPermissionsService,
                               customMenuConfig: CustomMenuConfig): Array<MenuSection> => {
   if (customMenuConfig?.items?.length) {
-    const customStateIds: {[stateId: string]: boolean} = {};
+    const customStateIds = repeatedCustomNames(customMenuConfig.items);
     const allowedMenuIds = [...menuSectionMap.keys()];//referencesToMenuIdList(defaultUserMenuMap.get(authState.authUser.authority));
     return customMenuConfig.items.map(item =>
       menuItemToMenuSection(authState, userPermissionsService, allowedMenuIds, customStateIds, item)).filter(section => !!section);
@@ -2493,7 +2493,7 @@ const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMe
       !customMenuItem.pages?.length) {
     return undefined;
   }
-  const stateId = getCustomMenuStateId(customMenuItem.name, stateIds);
+  const stateId = getCustomMenuStateId(customMenuItem, stateIds);
   const customMenuSection = {
     id: stateId,
     isCustom: true,
@@ -2521,7 +2521,7 @@ const buildCustomMenuSection = (stateIds: {[stateId: string]: boolean}, customMe
       if (!isCustomMenuItem(customMenuChildItem)) {
         continue;
       }
-      const childStateId = getCustomMenuStateId(customMenuChildItem.name, stateIds);
+      const childStateId = getCustomMenuStateId(customMenuChildItem, stateIds);
       const customMenuChildSection: MenuSection = {
         id: childStateId,
         isCustom: true,
@@ -2580,12 +2580,30 @@ const customMenuItemQueryParams = (item: CustomMenuItem, stateId: string, child 
   return queryParams;
 };
 
-const getCustomMenuStateId = (name: string, stateIds: {[stateId: string]: boolean}): string => {
-  const origName = (' ' + name).slice(1);
-  let stateId = origName;
+// Taken up front, so every link with a repeated name gets the suffix of getCustomMenuStateId, none the bare name.
+const repeatedCustomNames = (items: MenuItem[]): {[stateId: string]: boolean} => {
+  const counts = new Map<string, number>();
+  const count = (list: MenuItem[]) => list.forEach(item => {
+    if (isCustomMenuItem(item)) {
+      counts.set(item.name, (counts.get(item.name) ?? 0) + 1);
+    }
+    if (item.pages) {
+      count(item.pages);
+    }
+  });
+  count(items);
+  return Object.fromEntries([...counts].filter(([, uses]) => uses > 1).map(([name]) => [name, true]));
+};
+
+// A custom link is found by an id made of its name. A repeated name gets a suffix from where the link leads,
+// not from its position, so a quick link or a bookmark keeps opening the same link after the menu order changes.
+const getCustomMenuStateId = (item: CustomMenuItem, stateIds: {[stateId: string]: boolean}): string => {
+  const target = [item.menuItemType, item.linkType, item.url, item.dashboardId].join();
+  const baseId = stateIds[item.name] ? `${item.name}-${Math.abs(hashCode(target)).toString(36)}` : item.name;
+  let stateId = baseId;
   let inc = 1;
   while (stateIds[stateId]) {
-    stateId = origName + inc;
+    stateId = baseId + inc;
     inc++;
   }
   stateIds[stateId] = true;
