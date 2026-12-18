@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import lombok.Builder;
@@ -31,10 +32,10 @@ public class TbAlarmStatusSubscription extends TbSubscription<AlarmSubscriptionU
     private final List<AlarmSeverity> severityList;
 
     @Builder
-    public TbAlarmStatusSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId,
+    public TbAlarmStatusSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId, EntityId entityId,
                                      BiConsumer<TbSubscription<AlarmSubscriptionUpdate>, AlarmSubscriptionUpdate> updateProcessor,
                                      List<String> typeList, List<AlarmSeverity> severityList) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
+        super(serviceId, sessionId, subscriptionId, clientId, tenantId, entityId, TbSubscriptionType.ALARMS, updateProcessor);
         this.typeList = typeList;
         this.severityList = severityList;
     }

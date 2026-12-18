@@ -12,9 +12,9 @@ import java.util.function.BiConsumer;
 public class TbLogsSubscription extends TbSubscription<LogsSubscriptionUpdate> {
 
     @Builder
-    public TbLogsSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId,
+    public TbLogsSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId, EntityId entityId,
                               BiConsumer<TbSubscription<LogsSubscriptionUpdate>, LogsSubscriptionUpdate> updateProcessor) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, TbSubscriptionType.LOGS, updateProcessor);
+        super(serviceId, sessionId, subscriptionId, clientId, tenantId, entityId, TbSubscriptionType.LOGS, updateProcessor);
     }
 
     @Override
