@@ -51,7 +51,14 @@ import { ActionSettingsChangeLanguage } from '@core/settings/settings.actions';
 import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { environment as env } from '@env/environment';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
-import { aiServiceFailureNotice, aiServiceFailureOf, aiServiceUnreachable, aiToast } from '@home/components/ai/ai-toast.models';
+import {
+  AI_SERVICE_SEND_FAILURE_KEYS,
+  aiServiceFailureNotice,
+  aiServiceFailureOf,
+  aiServiceSendStillKey,
+  aiServiceUnreachable,
+  aiToast
+} from '@home/components/ai/ai-toast.models';
 import { AiServiceStatusService } from '@home/components/ai/ai-service-status.service';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { aiChatNameOf } from '@home/components/ai/ai-text';
@@ -434,8 +441,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
 
   notice = signal<AiNotice | null>(null);
 
-  private static readonly SEND_RETRY_NOTICES = new Set(['service-unavailable', 'send-unavailable', 'send-timed-out', 'connection-failed',
-    'reconnect-failed', 'send-unavailable-still', 'send-timed-out-still', 'connection-failed-still']);
+  private static readonly SEND_RETRY_NOTICES = new Set(['service-unavailable', 'reconnect-failed', ...AI_SERVICE_SEND_FAILURE_KEYS]);
 
   readonly sendingAgain = computed(() => this.notice()?.key === 'sending-again');
 
@@ -1441,7 +1447,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
       const {icon, key} = aiServiceFailureNotice(failure, action);
       const again = action === 'send' && this.sendTry;
       this.sendTry = false;
-      this.setNotice('warn', icon, again ? key + '-still' : key, undefined, again);
+      this.setNotice('warn', icon, again ? aiServiceSendStillKey(key) : key, undefined, again);
       return;
     }
     this.endSendTry();
@@ -1618,11 +1624,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
   }
 
   private handleChatEvent(event: ChatEvent, refused?: AiRefusal): Observable<ChatEvent> {
-    if (event.event && event.event !== 'error') {
-      this.sendTry = false;
-      if (this.sendingAgain()) {
-        this.notice.set(null);
-      }
+    if (event.event) {
+      this.endSendTry();
     }
     if (event.event && event.event !== 'error' && event.event !== 'chatTitleGenerated') {
       this.freshChatId = null;

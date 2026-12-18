@@ -117,7 +117,7 @@ export class AiAssistantPanelComponent {
 
   private wide = signal(window.innerWidth > AiAssistantPanelComponent.SHEET_MAX_WINDOW);
 
-  private hiddenBesideDialog = new Map<Element, string | null>();
+  private hiddenBesideDialog = new Map<Element, {hidden: string | null; inert: boolean}>();
 
   private shownRoot: Element | null = null;
 
@@ -233,8 +233,9 @@ export class AiAssistantPanelComponent {
     while (node.parentElement && node.parentElement !== document.body) {
       for (const sibling of Array.from(node.parentElement.children)) {
         if (sibling !== node && sibling.nodeName !== 'SCRIPT' && sibling.nodeName !== 'STYLE' && !this.hiddenBesideDialog.has(sibling)) {
-          this.hiddenBesideDialog.set(sibling, sibling.getAttribute('aria-hidden'));
+          this.hiddenBesideDialog.set(sibling, {hidden: sibling.getAttribute('aria-hidden'), inert: sibling.hasAttribute('inert')});
           sibling.setAttribute('aria-hidden', 'true');
+          sibling.setAttribute('inert', '');
         }
       }
       node = node.parentElement;
@@ -254,8 +255,16 @@ export class AiAssistantPanelComponent {
   private hideBesideDialog(): void {
     this.rootObserver?.disconnect();
     this.rootObserver = null;
-    this.hiddenBesideDialog.forEach((previous, element) => previous === null
-      ? element.removeAttribute('aria-hidden') : element.setAttribute('aria-hidden', previous));
+    this.hiddenBesideDialog.forEach(({hidden, inert}, element) => {
+      if (hidden === null) {
+        element.removeAttribute('aria-hidden');
+      } else {
+        element.setAttribute('aria-hidden', hidden);
+      }
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
     this.hiddenBesideDialog.clear();
     if (this.shownRoot && this.dialog.openDialogs.length) {
       this.shownRoot.setAttribute('aria-hidden', 'true');
