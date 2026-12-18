@@ -410,12 +410,6 @@
       "contentHash": "sha256:721cdcc847b081d0b06ce949f8431ffc7e6ab0fb7e3eca3d0e11f4420aa2d354"
     },
     {
-      "path": "common/data/src/main/java/org/thingsboard/server/common/data/menu/CustomMenuConfig.java",
-      "header": "busl",
-      "reason": "PE-specific data/configuration type CustomMenuConfig.java. Reviewed fields, type discriminators and serialization hooks describe PE entities or PE behavior; matching CE types supply only the common DTO/interface pattern. Resolved as PE-authored consistently with the maintainer decision for PE entity wrappers. Reviewed candidate common/data/src/main/java/org/thingsboard/server/common/data/mobile/layout/MobileLayoutConfig.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 8cf0bfb6182c8d094f765109db4e901222cb6448).",
-      "contentHash": "sha256:8dd8c85820f87b3a6c97440bf3df112e4f5f74f109ced154d2a129ac89f54147"
-    },
-    {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/AiCreditsLimitIncreaseRequestNotificationInfo.java",
       "header": "ce-modified",
       "reason": "Copied from the CE EntitiesLimitIncreaseRequestNotificationInfo and adapted: entityType replaced by tenantName and limitDescription, same structure and template data map. Reviewed against CE common/data/src/main/java/org/thingsboard/server/common/data/notification/info/EntitiesLimitIncreaseRequestNotificationInfo.java at 0cfdad792af2a7ab1e292742134dce19f5293b7e (blob 9595b4414fd87b3740479c730c8c39928d003e7b).",
