@@ -39,35 +39,12 @@
   transition: width $sidenav-anim-timing;
 }
 
-.ai-rail-in {
-  animation: ai-rail-fade-in $sidenav-anim-timing both;
-}
-
 .ai-rail-out {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-  animation: ai-rail-fade-out 200ms ease-out both;
-}
-
-.ai-strip.ai-rail-out {
-  width: 48px;
-}
-
-.ai-rail-panel.ai-rail-out {
-  width: 256px;
+  display: none;
 }
 
 @keyframes ai-rail-fade-in {
   from {
-    opacity: 0;
-  }
-}
-
-@keyframes ai-rail-fade-out {
-  to {
     opacity: 0;
   }
 }
@@ -83,6 +60,8 @@
 }
 
 .ai-strip {
+  width: 48px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -562,11 +541,14 @@
     display: none;
   }
 
-  .ai-rail-in {
-    animation: none;
-  }
-
   .ai-rail-panel.ai-rail-out {
+    display: flex;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
     animation: ai-rail-hold $sidenav-anim-timing both;
   }
 
@@ -753,7 +735,7 @@
     transition: none;
   }
 
-  .ai-rail-in, .ai-rail-out, :host(.rail-open) .ai-canvas::after {
+  .ai-rail-out, :host(.rail-open) .ai-canvas::after {
     animation-duration: 1ms;
   }
 }

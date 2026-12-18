@@ -1217,8 +1217,6 @@ spring.http.converters.preferred-json-mapper: "jackson2" # JSON mapper for HTTP 
 spring.web.resources.chain:
   enabled: "true" # Enables the Spring resource chain explicitly instead of relying on a webjars locator being on the classpath
   compressed: "true" # Serve the pre-compressed .br/.gz copies of the UI files built by ui-ngx when the client accepts them
-spring.web.resources.cache:
-  use-last-modified: "false" # Maven stamps every UI file with the fixed project.build.outputTimestamp, so Last-Modified would not change between builds; caches revalidate against the content ETag instead
 
 spring.servlet.multipart.max-file-size: "${SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE:50MB}" # Total file size cannot exceed 50MB when configuring file uploads
 spring.servlet.multipart.max-request-size: "${SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE:50MB}" # Total request size for a multipart/form-data cannot exceed 50MB

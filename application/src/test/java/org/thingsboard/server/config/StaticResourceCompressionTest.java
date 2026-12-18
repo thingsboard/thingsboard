@@ -30,6 +30,10 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.util.Date;
+import java.util.stream.Stream;
 import java.util.zip.GZIPOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +62,7 @@ public class StaticResourceCompressionTest {
     private static final byte[] JS = "console.log('ThingsBoard');\n".repeat(100).getBytes(StandardCharsets.UTF_8);
     private static final byte[] JS_GZ = gzip(JS);
     private static final byte[] CSS = "@font-face { src: url(font.woff2); }\n".getBytes(StandardCharsets.UTF_8);
+    private static final Instant UI_FILES_TIME = Instant.parse("2026-01-02T03:04:05Z");
 
     @TempDir
     static Path webRoot;
@@ -85,6 +90,11 @@ public class StaticResourceCompressionTest {
         Files.write(webRoot.resolve("main-ABCD1234.js.gz"), JS_GZ);
         Files.createDirectories(webRoot.resolve("assets"));
         Files.write(webRoot.resolve("assets/logo-ABCD1234.svg"), new byte[]{4, 5, 6});
+        try (Stream<Path> files = Files.walk(webRoot)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                Files.setLastModifiedTime(file, FileTime.from(UI_FILES_TIME));
+            }
+        }
     }
 
     @BeforeEach
@@ -130,7 +140,7 @@ public class StaticResourceCompressionTest {
                 .andExpect(header().string(CACHE_CONTROL, "max-age=31536000, public, immutable"))
                 .andExpect(header().string(CONTENT_ENCODING, "gzip"))
                 .andExpect(header().string(VARY, containsString(ACCEPT_ENCODING)))
-                .andExpect(header().doesNotExist(LAST_MODIFIED))
+                .andExpect(header().dateValue(LAST_MODIFIED, UI_FILES_TIME.toEpochMilli()))
                 .andExpect(header().doesNotExist(ETAG))
                 .andExpect(content().bytes(JS_GZ));
     }
@@ -173,7 +183,7 @@ public class StaticResourceCompressionTest {
         String rawEtag = mvc.perform(get("/main.js"))
                 .andExpect(status().isOk())
                 .andExpect(header().doesNotExist(CACHE_CONTROL))
-                .andExpect(header().doesNotExist(LAST_MODIFIED))
+                .andExpect(header().dateValue(LAST_MODIFIED, UI_FILES_TIME.toEpochMilli()))
                 .andReturn().getResponse().getHeader(ETAG);
         String gzipEtag = mvc.perform(get("/main.js").header(ACCEPT_ENCODING, "gzip"))
                 .andExpect(status().isOk())
@@ -186,9 +196,18 @@ public class StaticResourceCompressionTest {
                 .andExpect(status().isNotModified());
         mvc.perform(get("/main.js").header(ACCEPT_ENCODING, "gzip").header(IF_NONE_MATCH, rawEtag))
                 .andExpect(status().isOk());
-        // without Last-Modified a date alone never answers 304
-        mvc.perform(get("/main.js").header(IF_MODIFIED_SINCE, "Fri, 01 Jan 2100 00:00:00 GMT"))
+        // a date alone is answered from Last-Modified
+        Date filesTime = Date.from(UI_FILES_TIME);
+        Date aSecondEarlier = Date.from(UI_FILES_TIME.minusSeconds(1));
+        mvc.perform(get("/main.js").header(IF_MODIFIED_SINCE, filesTime))
+                .andExpect(status().isNotModified());
+        mvc.perform(get("/main.js").header(IF_MODIFIED_SINCE, aSecondEarlier))
                 .andExpect(status().isOk());
+        // the ETag takes precedence: an unchanged Last-Modified does not hide changed content
+        mvc.perform(get("/main.js").header(IF_NONE_MATCH, gzipEtag).header(IF_MODIFIED_SINCE, filesTime))
+                .andExpect(status().isOk());
+        mvc.perform(get("/main.js").header(IF_NONE_MATCH, rawEtag).header(IF_MODIFIED_SINCE, aSecondEarlier))
+                .andExpect(status().isNotModified());
     }
 
     // not @Configuration: @ComponentScan("org.thingsboard.server") in other tests would pick it up

@@ -778,6 +778,12 @@
       "again-unavailable": "O serviço de IA está indisponível. Tente novamente em instantes.",
       "again-timed-out": "O serviço de IA não respondeu a tempo. Tente novamente em instantes.",
       "stop-failed": "A execução não parou. Pressione Parar novamente.",
+      "sending-again": "Enviando a mensagem novamente…",
+      "stopping-again": "Parando a execução…",
+      "send-unavailable-still": "O serviço de IA continua indisponível. Envie a mensagem novamente.",
+      "send-timed-out-still": "O serviço de IA ainda não respondeu a tempo. Envie a mensagem novamente.",
+      "connection-failed-still": "A conexão com o serviço de IA continua perdida. Envie a mensagem novamente para tentar de novo.",
+      "stop-failed-still": "A execução ainda não parou. Pressione Parar novamente.",
       "card-answered": "Este cartão já foi respondido."
     },
     "ask-the-assistant": "Pergunte ao assistente de IA",
@@ -3548,7 +3554,6 @@
       "text": "Texto",
       "file": "Arquivo"
     },
-    "export-chat": "Exportar chat",
     "chats": "Chats",
     "open-chats": "Abrir chats",
     "close-chats": "Fechar chats",

@@ -4,10 +4,18 @@ import { computed, DestroyRef, DOCUMENT, inject, Injectable, NgZone, signal } fr
 import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
-import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { canPlaceMenuItem, cmItemKind, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import {
+  canPlaceMenuItem,
+  cmItemKind,
+  hasInvalidMenuItem,
+  hiddenMenuItem,
+  isDefaultMenuItem,
+  MenuItem
+} from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
 import { UtilsService } from '@core/services/utils.service';
+import { isEqual, isNotEmptyStr } from '@core/utils';
 
 export interface CMContainer {
   id: string;
@@ -72,6 +80,27 @@ export class CustomMenuEditorService {
 
   rootContainer(): CMContainer {
     return this.root;
+  }
+
+  // Rows of a collapsed list, and of hidden items while they aren't shown, aren't rendered:
+  // they miss the hide event and can't show their errors, so both are handled on their values.
+  private notRendered(container: CMContainer): AbstractControl[] {
+    const rendered = container.parentControl && this.isCollapsed(container.parentControl) ? [] : container.visible();
+    return container.array().controls.filter(control => !rendered.includes(control));
+  }
+
+  hideNotRendered(container: CMContainer): void {
+    for (const control of this.notRendered(container)) {
+      const hidden = hiddenMenuItem(control.value);
+      if (!isEqual(hidden, control.value)) {
+        control.setValue(hidden);
+        this.root.array().markAsDirty();
+      }
+    }
+  }
+
+  hasNotRenderedErrors(container: CMContainer): boolean {
+    return this.notRendered(container).some(control => hasInvalidMenuItem(control.value));
   }
 
   listId(container: CMContainer): string | null {
@@ -194,27 +223,43 @@ export class CustomMenuEditorService {
   }
 
   move(control: AbstractControl, source: CMContainer, target: CMContainer, toVisibleIndex: number): boolean {
-    const sourceArray = source.array();
-    const fromIndex = sourceArray.controls.indexOf(control);
+    const fromIndex = source.array().controls.indexOf(control);
     if (fromIndex < 0) {
       return false;
     }
+    if (source === target) {
+      return this.reorder(control, target, toVisibleIndex);
+    }
     const targetArray = target.array();
-    const neighbours = target.visible().filter(c => c !== control);
+    const neighbours = target.visible();
     const anchor = neighbours[toVisibleIndex];
-    const withoutItem = targetArray.controls.filter(c => c !== control);
     let toIndex: number;
     if (anchor) {
-      toIndex = withoutItem.indexOf(anchor);
+      toIndex = targetArray.controls.indexOf(anchor);
     } else if (neighbours.length) {
-      toIndex = withoutItem.indexOf(neighbours[neighbours.length - 1]) + 1;
+      toIndex = targetArray.controls.indexOf(neighbours[neighbours.length - 1]) + 1;
     } else {
-      toIndex = withoutItem.length;
-    }
-    if (source === target && toIndex === fromIndex) {
-      return false;
+      toIndex = targetArray.length;
     }
     this.applyMove(control, source, fromIndex, target, toIndex);
+    return true;
+  }
+
+  // Hidden items that aren't shown keep their places and the shown ones are reordered among the places they hold,
+  // so moving an item down and back up restores the order.
+  private reorder(control: AbstractControl, container: CMContainer, toVisibleIndex: number): boolean {
+    const visible = container.visible();
+    const fromVisibleIndex = visible.indexOf(control);
+    if (fromVisibleIndex < 0 || fromVisibleIndex === toVisibleIndex) {
+      return false;
+    }
+    const array = container.array();
+    const places = visible.map(item => array.controls.indexOf(item));
+    const reordered = [...visible];
+    moveItemInArray(reordered, fromVisibleIndex, toVisibleIndex);
+    places.forEach((place, i) => array.setControl(place, reordered[i], {emitEvent: false}));
+    array.updateValueAndValidity();
+    this.afterMove(control, container, container);
     return true;
   }
 
@@ -262,16 +307,21 @@ export class CustomMenuEditorService {
     if (!item) {
       return '';
     }
-    if (item.name) {
+    if (isNotEmptyStr(item.name)) {
       return this.utils.customTranslation(item.name);
     }
     const section = isDefaultMenuItem(item) ? menuSectionMap.get(item.id) : null;
-    return section ? this.translate.instant(section.name) : '';
+    // Unnamed: the name field placeholder, so labels and announcements always have a name.
+    return this.translate.instant(section ? section.name : 'custom-menu.menu-item-name');
   }
 
   private applyMove(control: AbstractControl, source: CMContainer, fromIndex: number, target: CMContainer, toIndex: number) {
     source.array().removeAt(fromIndex);
     target.array().insert(toIndex, control);
+    this.afterMove(control, source, target);
+  }
+
+  private afterMove(control: AbstractControl, source: CMContainer, target: CMContainer) {
     this.root.array().markAsDirty();
     if (target.parentControl) {
       this.expand(target.parentControl);

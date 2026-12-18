@@ -40,10 +40,12 @@
         <pkg.process-resources.phase>none</pkg.process-resources.phase>
         <pkg.package.phase>none</pkg.package.phase>
         <sbom.package.phase>none</sbom.package.phase>
-        <!-- The time of the release, written to the SBOMs as their timestamp. Set it together with the release version:
-             mvn versions:set-property -Dproperty=project.build.outputTimestamp -DnewVersion=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-             Maven also gives the files inside the jars this time, so that a build can be repeated. -->
-        <project.build.outputTimestamp>2026-11-10T11:40:00Z</project.build.outputTimestamp>
+        <!-- The time of the commit that is built: the time of the files in the jars and the timestamp of the SBOMs.
+             git-commit-id-maven-plugin (execution head-commit-time, below) reads it from git in every module.
+             Do not define head.commit.time in a POM: Maven would resolve it once, and the value from git would be ignored.
+             Without a git repository the files keep the times they have on disk: pass -Dproject.build.outputTimestamp
+             to set one. In a linked worktree (git worktree add) the plugin reads the commit of the main checkout. -->
+        <project.build.outputTimestamp>${head.commit.time}</project.build.outputTimestamp>
         <!-- SBOMs are made only on request: build with -Dsbom.skip=false. It turns on the SBOMs of the jars and packages
              and, in a build that pushes the multi-architecture Docker images (see msa/pom.xml), those of the images.
              No profile turns them on: activating a profile of this POM would switch off the packaging profile,
@@ -1160,28 +1162,34 @@
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
                     <version>10.0.1</version>
-                    <executions>
-                        <execution>
-                            <id>get-the-git-infos</id>
-                            <goals>
-                                <goal>revision</goal>
-                            </goals>
-                            <phase>initialize</phase>
-                        </execution>
-                    </executions>
-                    <configuration>
-                        <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                        <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
-<!--                        <includeOnlyProperties>-->
-<!--                            <includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>-->
-<!--                            <includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>-->
-<!--                        </includeOnlyProperties>-->
-                        <commitIdGenerationMode>full</commitIdGenerationMode>
-                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <executions>
+                    <!-- It has its own prefix so that the execution of the application module, which sets
+                         all git.* properties in the local time zone, cannot replace head.commit.time. -->
+                    <execution>
+                        <id>head-commit-time</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                        <configuration>
+                            <prefix>head</prefix>
+                            <includeOnlyProperties>
+                                <includeOnlyProperty>^head\.commit\.time$</includeOnlyProperty>
+                            </includeOnlyProperties>
+                            <dateFormatTimeZone>UTC</dateFormatTimeZone>
+                            <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                            <!-- the modules with pom packaging make packages, Docker images and SBOMs too -->
+                            <skipPoms>false</skipPoms>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>

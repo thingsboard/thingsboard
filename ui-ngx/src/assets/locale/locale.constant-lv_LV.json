@@ -778,6 +778,12 @@
       "again-unavailable": "MI pakalpojums nav pieejams. Mēģiniet vēlreiz pēc brīža.",
       "again-timed-out": "MI pakalpojums neatbildēja laikā. Mēģiniet vēlreiz pēc brīža.",
       "stop-failed": "Izpilde netika apturēta. Vēlreiz nospiediet Apturēt.",
+      "sending-again": "Ziņojums tiek nosūtīts vēlreiz…",
+      "stopping-again": "Izpilde tiek apturēta…",
+      "send-unavailable-still": "MI pakalpojums joprojām nav pieejams. Nosūtiet ziņojumu vēlreiz.",
+      "send-timed-out-still": "MI pakalpojums joprojām neatbildēja laikā. Nosūtiet ziņojumu vēlreiz.",
+      "connection-failed-still": "Savienojums ar MI pakalpojumu joprojām ir zaudēts. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
+      "stop-failed-still": "Izpilde joprojām netika apturēta. Vēlreiz nospiediet Apturēt.",
       "card-answered": "Uz šo kartīti jau ir atbildēts."
     },
     "ask-the-assistant": "Jautāt MI asistentam",
@@ -3548,7 +3554,6 @@
       "text": "Teksts",
       "file": "Fails"
     },
-    "export-chat": "Eksportēt sarunu",
     "chats": "Sarunas",
     "open-chats": "Atvērt sarunas",
     "close-chats": "Aizvērt sarunas",

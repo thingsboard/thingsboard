@@ -778,6 +778,12 @@
             "again-unavailable": "Serviciul IA nu este disponibil. Încercați din nou peste câteva momente.",
             "again-timed-out": "Serviciul IA nu a răspuns la timp. Încercați din nou peste câteva momente.",
             "stop-failed": "Rularea nu s-a oprit. Apăsați din nou Oprește.",
+            "sending-again": "Mesajul se trimite din nou…",
+            "stopping-again": "Rularea se oprește…",
+            "send-unavailable-still": "Serviciul IA este în continuare indisponibil. Trimiteți din nou mesajul.",
+            "send-timed-out-still": "Serviciul IA tot nu a răspuns la timp. Trimiteți din nou mesajul.",
+            "connection-failed-still": "Conexiunea la serviciul IA este în continuare pierdută. Trimiteți din nou mesajul pentru a reîncerca.",
+            "stop-failed-still": "Rularea tot nu s-a oprit. Apăsați din nou Oprește.",
             "card-answered": "S-a răspuns deja la acest card."
         },
         "ask-the-assistant": "Întrebați Asistentul IA",
@@ -3548,7 +3554,6 @@
             "text": "Text",
             "file": "Fișier"
         },
-        "export-chat": "Exportă conversația",
         "chats": "Conversații",
         "open-chats": "Deschide conversațiile",
         "close-chats": "Închide conversațiile",

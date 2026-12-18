@@ -3083,6 +3083,59 @@ textarea.k-opt-input {
   background: linear-gradient(var(--k-notice-tint), var(--k-notice-tint)), var(--tb-surface);
 }
 
+.k-notice.k-notice-edge:has(+ tb-ai-prompt-input),
+tb-ai-limit-out:has(+ tb-ai-prompt-input) > .k-notice-edge:last-child {
+  margin-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+:is(.k-notice-edge, tb-ai-limit-out:has(> .k-notice-edge:last-child)) + tb-ai-prompt-input .tb-ai-composer .composer-field.composer-field.composer-field {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.k-notice.k-notice-edge:has(+ tb-ai-prompt-input .tb-ai-composer.docked),
+tb-ai-limit-out:has(+ tb-ai-prompt-input .tb-ai-composer.docked) > .k-notice-edge:last-child {
+  max-width: none;
+  border-radius: 0;
+}
+
+:is(.k-notice-edge, tb-ai-limit-out:has(> .k-notice-edge:last-child)) + tb-ai-prompt-input .tb-ai-composer.docked {
+  border-top-width: 0;
+
+  .composer-field:focus-within {
+    box-shadow: inset 0 2px 0 var(--ai-focus);
+  }
+}
+
+@container k-col (min-width: 481px) {
+  .k-notice.k-notice-edge:has(+ tb-ai-prompt-input .tb-ai-composer.docked),
+  tb-ai-limit-out:has(+ tb-ai-prompt-input .tb-ai-composer.docked) > .k-notice-edge:last-child {
+    border-radius: 14px 14px 0 0;
+  }
+
+  :is(.k-notice-edge, tb-ai-limit-out:has(> .k-notice-edge:last-child)) + tb-ai-prompt-input .tb-ai-composer.docked .composer-field:focus-within {
+    box-shadow: 0 0 0 1px var(--ai-focus), 0 8px 24px var(--ai-focus-shadow);
+  }
+}
+
+.k-notice.renew > * {
+  animation: k-notice-renew var(--motion-enter) var(--ease-enter);
+}
+
+@keyframes k-notice-renew {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-notice.renew > * {
+    animation: none;
+  }
+}
+
 .k-notice-done {
   flex: none;
   font-size: var(--chat-meta);

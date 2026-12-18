@@ -778,6 +778,12 @@
             "again-unavailable": "Storitev AI ni na voljo. Poskusite znova čez trenutek.",
             "again-timed-out": "Storitev AI ni odgovorila pravočasno. Poskusite znova čez trenutek.",
             "stop-failed": "Izvajanje se ni ustavilo. Znova pritisnite Ustavi.",
+            "sending-again": "Sporočilo se znova pošilja…",
+            "stopping-again": "Izvajanje se ustavlja…",
+            "send-unavailable-still": "Storitev AI še vedno ni na voljo. Znova pošljite sporočilo.",
+            "send-timed-out-still": "Storitev AI še vedno ni odgovorila pravočasno. Znova pošljite sporočilo.",
+            "connection-failed-still": "Povezava s storitvijo AI je še vedno prekinjena. Za ponovni poskus znova pošljite sporočilo.",
+            "stop-failed-still": "Izvajanje se še vedno ni ustavilo. Znova pritisnite Ustavi.",
             "card-answered": "Na to kartico je bilo že odgovorjeno."
         },
         "ask-the-assistant": "Vprašaj pomočnika AI",
@@ -3548,7 +3554,6 @@
             "text": "Besedilo",
             "file": "Datoteka"
         },
-        "export-chat": "Izvozi klepet",
         "chats": "Klepeti",
         "open-chats": "Odpri klepete",
         "close-chats": "Zapri klepete",

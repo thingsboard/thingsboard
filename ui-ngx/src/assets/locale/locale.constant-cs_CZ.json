@@ -778,6 +778,12 @@
             "again-unavailable": "Služba AI není dostupná. Zkuste to za chvíli znovu.",
             "again-timed-out": "Služba AI neodpověděla včas. Zkuste to za chvíli znovu.",
             "stop-failed": "Běh se nezastavil. Stiskněte znovu Zastavit.",
+            "sending-again": "Zpráva se odesílá znovu…",
+            "stopping-again": "Běh se zastavuje…",
+            "send-unavailable-still": "Služba AI stále není dostupná. Odešlete zprávu znovu.",
+            "send-timed-out-still": "Služba AI stále neodpověděla včas. Odešlete zprávu znovu.",
+            "connection-failed-still": "Připojení ke službě AI je stále ztraceno. Pro nový pokus odešlete zprávu znovu.",
+            "stop-failed-still": "Běh se stále nezastavil. Stiskněte znovu Zastavit.",
             "card-answered": "Na tuto kartu již bylo odpovězeno."
         },
         "ask-the-assistant": "Zeptat se asistenta AI",
@@ -3548,7 +3554,6 @@
             "text": "Text",
             "file": "Soubor"
         },
-        "export-chat": "Exportovat chat",
         "chats": "Chaty",
         "open-chats": "Otevřít chaty",
         "close-chats": "Zavřít chaty",
