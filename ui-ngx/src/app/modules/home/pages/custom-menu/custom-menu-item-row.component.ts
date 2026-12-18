@@ -152,7 +152,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return this.isDefaultMenuItem ? this.defaultItemName : this.customTranslate.transform(this.menuItemRowFormGroup.get('name').value);
   }
 
-  // The name the menu shows, renamed or not; announcements and the Move to menu use it too.
+  // The name the side menu shows, renamed or not.
   get accessibleName(): string {
     return this.editor.itemName(this.modelValue);
   }

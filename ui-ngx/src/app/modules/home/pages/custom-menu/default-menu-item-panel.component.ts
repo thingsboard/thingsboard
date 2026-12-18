@@ -170,9 +170,7 @@ export class DefaultMenuItemPanelComponent implements OnInit {
       delete this.menuItem.icon;
     }
 
-    if (this.isHomeMenuItem) {
-      setMenuItemTarget(this.menuItem, this.menuItemFormGroup.getRawValue());
-    }
+    setMenuItemTarget(this.menuItem, this.menuItemFormGroup.getRawValue());
     this.updateCleanupState();
   }
 

@@ -202,29 +202,39 @@ export const isCustomMenuItem = (item: MenuItem): item is CustomMenuItem => {
 
 export type CMItemKind = 'home' | 'section' | 'tabbed' | 'item';
 
-let defaultPageIds: Map<string, Set<string>>;
+interface DefaultPages {
+  byId: Map<string, Set<string>>;
+  tabIds: Set<string>;
+}
 
-// The default pages of every built-in item in any scope: the pages of a section and the tabs of a page.
-const defaultPagesById = (): Map<string, Set<string>> => {
-  if (!defaultPageIds) {
-    defaultPageIds = new Map<string, Set<string>>();
-    const collect = (references: MenuReference[]) => references.forEach(reference => {
-      if (reference.pages?.length) {
-        const ids = defaultPageIds.get(reference.id) ?? new Set<string>();
-        reference.pages.forEach(page => ids.add(page.id));
-        defaultPageIds.set(reference.id, ids);
-        collect(reference.pages);
-      }
-    });
-    defaultUserMenuMap.forEach(references => collect(references));
-  }
-  return defaultPageIds;
+let defaultPages: DefaultPages;
+
+// Default pages of every built-in item in any scope, and the ids that are tabs of a page.
+const collectDefaultPages = (): DefaultPages => {
+  const result: DefaultPages = {byId: new Map(), tabIds: new Set()};
+  const collect = (references: MenuReference[]) => references.forEach(reference => {
+    if (reference.pages?.length) {
+      const ids = result.byId.get(reference.id) ?? new Set<string>();
+      const isPage = menuSectionMap.get(reference.id as MenuId)?.type === 'link';
+      reference.pages.forEach(page => {
+        ids.add(page.id);
+        if (isPage) {
+          result.tabIds.add(page.id);
+        }
+      });
+      result.byId.set(reference.id, ids);
+      collect(reference.pages);
+    }
+  });
+  defaultUserMenuMap.forEach(references => collect(references));
+  return result;
 };
 
-const defaultPagesOf = (id: string): Set<string> | undefined => defaultPagesById().get(id);
+const getDefaultPages = (): DefaultPages => defaultPages ??= collectDefaultPages();
 
-const isTabOfPage = (item: MenuItem): boolean =>
-  [...defaultPagesById()].some(([id, pages]) => menuSectionMap.get(id as MenuId)?.type === 'link' && pages.has(item.id));
+const defaultPagesOf = (id: string): Set<string> | undefined => getDefaultPages().byId.get(id);
+
+const isTabOfPage = (item: MenuItem): boolean => getDefaultPages().tabIds.has(item.id);
 
 export const cmItemKind = (item: MenuItem): CMItemKind => {
   if (isHomeMenuItem(item)) {
