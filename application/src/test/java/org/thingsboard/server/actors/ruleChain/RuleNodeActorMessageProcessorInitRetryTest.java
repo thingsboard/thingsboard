@@ -12,11 +12,15 @@ import org.thingsboard.rule.engine.api.TbNodeConfiguration;
 import org.thingsboard.rule.engine.api.TbNodeException;
 import org.thingsboard.server.actors.ActorSystemContext;
 import org.thingsboard.server.actors.TbActorCtx;
+import org.thingsboard.server.actors.TbActorException;
+import org.thingsboard.server.actors.TbRuleNodeUpdateException;
+import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.RuleNodeId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.plugin.ComponentLifecycleState;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.msg.TbMsg;
+import org.thingsboard.server.common.msg.notification.NotificationRuleProcessor;
 import org.thingsboard.server.common.msg.queue.PartitionChangeMsg;
 import org.thingsboard.server.common.msg.queue.ServiceType;
 import org.thingsboard.server.dao.rule.RuleChainService;
@@ -41,8 +45,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * a rule node whose initialization failed on a partition change (e.g. cache "CLUSTERDOWN" or an unreachable
- * external broker) must retry initialization instead of staying inactive forever.
+ * a rule node whose initialization failed on actor start, rule node update or partition change (e.g. cache
+ * "CLUSTERDOWN" or an unreachable external broker) must retry initialization instead of staying inactive forever.
  */
 class RuleNodeActorMessageProcessorInitRetryTest {
 
@@ -55,6 +59,7 @@ class RuleNodeActorMessageProcessorInitRetryTest {
 
     private ActorSystemContext systemContext;
     private TbActorCtx selfActor;
+    private RuleChainService ruleChainService;
 
     @BeforeEach
     void setUp() {
@@ -65,14 +70,8 @@ class RuleNodeActorMessageProcessorInitRetryTest {
         systemContext = mock(ActorSystemContext.class);
         selfActor = mock(TbActorCtx.class);
 
-        RuleNode ruleNode = new RuleNode(RULE_NODE_ID);
-        ruleNode.setName("MQTT publisher");
-        ruleNode.setType(FlakyInitNode.class.getName());
-        ruleNode.setConfiguration(JacksonUtil.newObjectNode());
-        ruleNode.setSingletonMode(false);
-
-        RuleChainService ruleChainService = mock(RuleChainService.class);
-        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenReturn(ruleNode);
+        ruleChainService = mock(RuleChainService.class);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenReturn(ruleNodeWithConfig("initial"));
         ComponentDiscoveryService componentService = mock(ComponentDiscoveryService.class);
         when(componentService.getRuleNodeInfo(anyString())).thenReturn(Optional.empty());
 
@@ -151,6 +150,90 @@ class RuleNodeActorMessageProcessorInitRetryTest {
 
         processor.onInitRetryMsg();
         assertThat(initAttempts.get()).isEqualTo(2); // no re-initialization of an active node
+    }
+
+    @Test
+    void failedRestartOnUpdateKeepsTheActorAndIsRetried() throws Exception {
+        var processor = createProcessor();
+        processor.start(null);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+
+        initFailuresLeft.set(1);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenReturn(ruleNodeWithConfig("changed"));
+        assertThatThrownBy(() -> processor.onUpdate(null))
+                .isInstanceOf(TbNodeException.class) // not TbRuleNodeUpdateException, which stops the actor
+                .isNotInstanceOf(TbRuleNodeUpdateException.class);
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+        assertNodeInactive(processor);
+
+        processor.onInitRetryMsg(); // the destroyed node instance is not mistaken for a started one
+        assertThat(initAttempts.get()).isEqualTo(3);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+    }
+
+    @Test
+    void unrecoverableFailureOnUpdateStillFailsTheUpdate() throws Exception {
+        var processor = createProcessor();
+        processor.start(null);
+
+        initFailuresLeft.set(1);
+        unrecoverableFailure = true;
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenReturn(ruleNodeWithConfig("changed"));
+        assertThatThrownBy(() -> processor.onUpdate(null)).isInstanceOf(TbRuleNodeUpdateException.class);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    @Test
+    void failedStartKeepsTheActorAliveAndIsRetried() throws Exception {
+        NotificationRuleProcessor notificationRuleProcessor = mock(NotificationRuleProcessor.class);
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(notificationRuleProcessor);
+        initFailuresLeft.set(1);
+        var actor = createActor();
+
+        actor.init(selfActor); // does not throw, so the actor system does not stop the actor after its own init retries
+
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+        verify(notificationRuleProcessor).process(any());
+        var processor = (RuleNodeActorMessageProcessor) ReflectionTestUtils.getField(actor, "processor");
+        assertNodeInactive(processor);
+
+        actor.process(RuleNodeInitRetryMsg.INSTANCE);
+        assertThat(initAttempts.get()).isEqualTo(2);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+    }
+
+    @Test
+    void unrecoverableStartFailureStillFailsActorInit() {
+        initFailuresLeft.set(1);
+        unrecoverableFailure = true;
+        var actor = createActor();
+
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    @Test
+    void startFailureFailsActorInitWhenRetryIsDisabled() {
+        when(systemContext.isRuleNodeInitRetryEnabled()).thenReturn(false);
+        initFailuresLeft.set(1);
+        var actor = createActor();
+
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    private RuleNodeActor createActor() {
+        return (RuleNodeActor) new RuleNodeActor.ActorCreator(systemContext, TENANT_ID, new RuleChainId(UUID.randomUUID()),
+                "Test Rule Chain", RULE_NODE_ID).createActor();
+    }
+
+    private static RuleNode ruleNodeWithConfig(String value) {
+        RuleNode ruleNode = new RuleNode(RULE_NODE_ID);
+        ruleNode.setName("MQTT publisher");
+        ruleNode.setType(FlakyInitNode.class.getName());
+        ruleNode.setConfiguration(JacksonUtil.newObjectNode().put("value", value));
+        ruleNode.setSingletonMode(false);
+        return ruleNode;
     }
 
     private RuleNodeActorMessageProcessor createProcessor() {

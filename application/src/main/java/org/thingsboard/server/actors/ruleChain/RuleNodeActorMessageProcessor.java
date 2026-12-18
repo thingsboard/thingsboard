@@ -88,11 +88,16 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
             defaultCtx.updateSelf(newRuleNode);
             if (restartRequired) {
                 if (tbNode != null) {
-                    tbNode.destroy();
+                    stop(context);
+                    tbNode = null;
                 }
                 try {
                     start(context);
                 } catch (Exception e) {
+                    if (scheduleInitRetry(e)) {
+                        // keep the actor with the node inactive: the retry starts the node once the cause is gone
+                        throw e;
+                    }
                     throw new TbRuleNodeUpdateException("Failed to update rule node", e);
                 }
             }
@@ -126,8 +131,9 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         }
     }
 
-    // A rule node that failed to initialize (e.g. on a partition change while cache/DB/DNS was unavailable)
-    // used to stay inactive until the rule chain was saved again; now its initialization is retried with backoff.
+    // A rule node that failed to initialize (on actor start, rule node update or partition change, e.g. while
+    // cache/DB/DNS was unavailable) used to stay inactive until the rule chain was saved again; now its
+    // initialization is retried with backoff.
     void onInitRetryMsg() throws Exception {
         initRetryScheduled = false;
         if (tbNode != null || !isMyNodePartition()) {
@@ -151,9 +157,13 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         }
     }
 
-    private void scheduleInitRetry(Exception e) {
-        if (!systemContext.isRuleNodeInitRetryEnabled() || initRetryScheduled || isUnrecoverable(e)) {
-            return;
+    // Returns true if an init retry is pending after this failure, false if the failure will not be retried
+    boolean scheduleInitRetry(Exception e) {
+        if (!systemContext.isRuleNodeInitRetryEnabled() || isUnrecoverable(e)) {
+            return false;
+        }
+        if (initRetryScheduled) {
+            return true;
         }
         long initialDelay = Math.max(1, systemContext.getRuleNodeInitRetryInitialDelayMs());
         long maxDelay = Math.max(initialDelay, systemContext.getRuleNodeInitRetryMaxDelayMs());
@@ -163,6 +173,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         log.warn("[{}][{}][{}] Failed to initialize rule node, retry #{} in {} ms. Cause: {}",
                 tenantId, entityId, getComponentName(), initRetryAttempt, delay, e.getMessage());
         scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, delay);
+        return true;
     }
 
     private static boolean isUnrecoverable(Throwable t) {

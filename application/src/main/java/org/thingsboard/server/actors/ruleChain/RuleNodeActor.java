@@ -7,12 +7,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.thingsboard.server.actors.ActorSystemContext;
 import org.thingsboard.server.actors.TbActor;
 import org.thingsboard.server.actors.TbActorCtx;
+import org.thingsboard.server.actors.TbActorException;
 import org.thingsboard.server.actors.TbActorId;
 import org.thingsboard.server.actors.TbEntityActorId;
 import org.thingsboard.server.actors.service.ContextBasedCreator;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.RuleNodeId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.plugin.ComponentLifecycleEvent;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.msg.TbActorMsg;
 import org.thingsboard.server.common.msg.TbMsg;
@@ -44,6 +46,25 @@ public class RuleNodeActor extends RuleEngineComponentActor<RuleNodeId, RuleNode
         // must read the current rule node, which the user may have fixed in the meantime
         preloadedRuleNode = null;
         return new RuleNodeActorMessageProcessor(tenantId, this.ruleChainName, ruleNodeId, systemContext, ctx, ruleNode);
+    }
+
+    @Override
+    protected void initProcessor(TbActorCtx ctx) throws TbActorException {
+        try {
+            super.initProcessor(ctx);
+        } catch (TbActorException e) {
+            // The actor system retries a failed actor init only a few times and then stops the actor, so the node
+            // stays down until the rule chain is saved again. For a recoverable failure (e.g. cache, DB or DNS outage)
+            // the actor stays alive with the node inactive, and the node itself retries its initialization with backoff.
+            if (processor != null && e.getCause() instanceof Exception cause && processor.scheduleInitRetry(cause)) {
+                processNotificationRule(ComponentLifecycleEvent.STARTED, cause);
+                if (systemContext.isStatisticsEnabled()) {
+                    scheduleStatsPersistTick();
+                }
+                return;
+            }
+            throw e;
+        }
     }
 
     @Override
