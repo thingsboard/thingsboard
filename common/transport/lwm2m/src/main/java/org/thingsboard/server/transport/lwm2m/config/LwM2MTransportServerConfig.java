@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.transport.lwm2m.config;
 
 import jakarta.annotation.PostConstruct;
@@ -47,6 +48,14 @@ public class LwM2MTransportServerConfig implements LwM2MSecureServerConfig {
     @Getter
     @Value("${transport.lwm2m.dtls.connection_id_length:8}")
     private Integer dtlsCidLength;
+
+    @Getter
+    @Value("${transport.lwm2m.dtls.max_transmission_unit:0}")
+    private int dtlsMaxTransmissionUnit;
+
+    @Getter
+    @Value("${transport.lwm2m.dtls.max_fragment_length:0}")
+    private int dtlsMaxFragmentLength;
 
     @Getter
     @Value("${transport.lwm2m.timeout:}")
