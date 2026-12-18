@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Heslo proxy z úložiště tajných kódů"
             },
             "value": {
+                "size-mode-fit-width": "Přizpůsobit šířce",
+                "size-mode-fit-height": "Přizpůsobit výšce",
+                "size-mode-cover": "Pokrýt",
+                "size-mode-contain": "Vejít se",
+                "size-mode-original": "Původní velikost",
                 "removeVolumes-yes": "Ano, natrvalo",
                 "removeVolumes-no": "Ne, ponechat",
                 "default-yes": "Ano",

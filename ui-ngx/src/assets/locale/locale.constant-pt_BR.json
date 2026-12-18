@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Senha do proxy do armazenamento de segredos"
       },
       "value": {
+        "size-mode-fit-width": "Ajustar à largura",
+        "size-mode-fit-height": "Ajustar à altura",
+        "size-mode-cover": "Cobrir",
+        "size-mode-contain": "Conter",
+        "size-mode-original": "Tamanho original",
         "removeVolumes-yes": "Sim, permanentemente",
         "removeVolumes-no": "Não, manter",
         "default-yes": "Sim",

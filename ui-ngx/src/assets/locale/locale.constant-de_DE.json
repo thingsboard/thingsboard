@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Proxy-Passwort aus dem Geheimnisspeicher"
       },
       "value": {
+        "size-mode-fit-width": "Breite anpassen",
+        "size-mode-fit-height": "Höhe anpassen",
+        "size-mode-cover": "Füllen",
+        "size-mode-contain": "Einpassen",
+        "size-mode-original": "Originalgröße",
         "removeVolumes-yes": "Ja, endgültig",
         "removeVolumes-no": "Nein, behalten",
         "default-yes": "Ja",

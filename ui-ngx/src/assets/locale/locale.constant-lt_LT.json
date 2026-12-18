@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Tarpinio serverio slaptažodis iš paslapčių saugyklos"
       },
       "value": {
+        "size-mode-fit-width": "Pritaikyti plotį",
+        "size-mode-fit-height": "Pritaikyti aukštį",
+        "size-mode-cover": "Uždengti",
+        "size-mode-contain": "Talpinti",
+        "size-mode-original": "Originalus dydis",
         "removeVolumes-yes": "Taip, visam laikui",
         "removeVolumes-no": "Ne, palikti",
         "default-yes": "Taip",

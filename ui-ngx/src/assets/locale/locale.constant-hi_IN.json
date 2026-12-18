@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "सीक्रेट स्टोरेज से प्रॉक्सी पासवर्ड"
       },
       "value": {
+        "size-mode-fit-width": "चौड़ाई में फ़िट",
+        "size-mode-fit-height": "ऊँचाई में फ़िट",
+        "size-mode-cover": "कवर",
+        "size-mode-contain": "समाहित",
+        "size-mode-original": "मूल आकार",
         "removeVolumes-yes": "हाँ, स्थायी रूप से",
         "removeVolumes-no": "नहीं, इसे रखें",
         "default-yes": "हाँ",

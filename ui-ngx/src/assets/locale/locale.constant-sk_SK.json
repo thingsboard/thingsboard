@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Heslo proxy z úložiska tajných údajov"
             },
             "value": {
+                "size-mode-fit-width": "Prispôsobiť šírke",
+                "size-mode-fit-height": "Prispôsobiť výške",
+                "size-mode-cover": "Pokryť",
+                "size-mode-contain": "Zmestiť",
+                "size-mode-original": "Pôvodná veľkosť",
                 "removeVolumes-yes": "Áno, natrvalo",
                 "removeVolumes-no": "Nie, ponechať",
                 "default-yes": "Áno",

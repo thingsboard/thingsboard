@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Contraseña del proxy del almacén de secretos"
       },
       "value": {
+        "size-mode-fit-width": "Ajustar al ancho",
+        "size-mode-fit-height": "Ajustar al alto",
+        "size-mode-cover": "Cubrir",
+        "size-mode-contain": "Contener",
+        "size-mode-original": "Tamaño original",
         "removeVolumes-yes": "Sí, definitivamente",
         "removeVolumes-no": "No, conservarlos",
         "default-yes": "Sí",

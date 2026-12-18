@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Proxylösenord från hemlighet"
             },
             "value": {
+                "size-mode-fit-width": "Anpassa bredd",
+                "size-mode-fit-height": "Anpassa höjd",
+                "size-mode-cover": "Täck",
+                "size-mode-contain": "Innehåll",
+                "size-mode-original": "Originalstorlek",
                 "removeVolumes-yes": "Ja, permanent",
                 "removeVolumes-no": "Nej, behåll",
                 "default-yes": "Ja",

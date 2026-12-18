@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Proxy-passord fra hemmelighetslager"
       },
       "value": {
+        "size-mode-fit-width": "Tilpass bredde",
+        "size-mode-fit-height": "Tilpass høyde",
+        "size-mode-cover": "Dekk",
+        "size-mode-contain": "Innehold",
+        "size-mode-original": "Opprinnelig størrelse",
         "removeVolumes-yes": "Ja, permanent",
         "removeVolumes-no": "Nei, behold dataene",
         "default-yes": "Ja",

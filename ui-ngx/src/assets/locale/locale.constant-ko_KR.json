@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "시크릿 저장소의 프록시 비밀번호"
             },
             "value": {
+                "size-mode-fit-width": "너비에 맞춤",
+                "size-mode-fit-height": "높이에 맞춤",
+                "size-mode-cover": "채우기",
+                "size-mode-contain": "맞추기",
+                "size-mode-original": "원래 크기",
                 "removeVolumes-yes": "예, 영구적으로",
                 "removeVolumes-no": "아니요, 유지",
                 "default-yes": "예",

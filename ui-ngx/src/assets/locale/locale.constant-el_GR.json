@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Κωδικός πρόσβασης μεσολάβησης από μυστικό"
       },
       "value": {
+        "size-mode-fit-width": "Προσαρμογή πλάτους",
+        "size-mode-fit-height": "Προσαρμογή ύψους",
+        "size-mode-cover": "Κάλυψη",
+        "size-mode-contain": "Περιορισμός",
+        "size-mode-original": "Αρχικό μέγεθος",
         "removeVolumes-yes": "Ναι, οριστικά",
         "removeVolumes-no": "Όχι, να διατηρηθούν",
         "default-yes": "Ναι",

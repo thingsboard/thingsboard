@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "סיסמת שרת מתווך מאחסון הסודות"
             },
             "value": {
+                "size-mode-fit-width": "התאמה לרוחב",
+                "size-mode-fit-height": "התאמה לגובה",
+                "size-mode-cover": "כיסוי",
+                "size-mode-contain": "הכלה",
+                "size-mode-original": "גודל מקורי",
                 "removeVolumes-yes": "כן, לצמיתות",
                 "removeVolumes-no": "לא, לשמור",
                 "default-yes": "כן",

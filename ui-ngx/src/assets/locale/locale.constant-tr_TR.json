@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Gizli veriden alınan proxy parolası"
       },
       "value": {
+        "size-mode-fit-width": "Genişliğe sığdır",
+        "size-mode-fit-height": "Yüksekliğe sığdır",
+        "size-mode-cover": "Kapla",
+        "size-mode-contain": "İçine sığdır",
+        "size-mode-original": "Orijinal boyut",
         "removeVolumes-yes": "Evet, kalıcı olarak",
         "removeVolumes-no": "Hayır, koru",
         "default-yes": "Evet",

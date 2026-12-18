@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "รหัสผ่านพร็อกซีจากที่เก็บข้อมูลลับ"
             },
             "value": {
+                "size-mode-fit-width": "พอดีความกว้าง",
+                "size-mode-fit-height": "พอดีความสูง",
+                "size-mode-cover": "ครอบคลุม",
+                "size-mode-contain": "พอดีภายใน",
+                "size-mode-original": "ขนาดต้นฉบับ",
                 "removeVolumes-yes": "ใช่ อย่างถาวร",
                 "removeVolumes-no": "ไม่ เก็บไว้",
                 "default-yes": "ใช่",

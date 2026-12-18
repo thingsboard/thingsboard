@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "密钥存储中的代理密码"
       },
       "value": {
+        "size-mode-fit-width": "适应宽度",
+        "size-mode-fit-height": "适应高度",
+        "size-mode-cover": "覆盖",
+        "size-mode-contain": "包含",
+        "size-mode-original": "原始尺寸",
         "removeVolumes-yes": "是，永久删除",
         "removeVolumes-no": "否，保留",
         "default-yes": "是",

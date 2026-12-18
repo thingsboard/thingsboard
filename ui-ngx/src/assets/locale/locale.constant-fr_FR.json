@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Mot de passe du proxy issu du stockage des secrets"
       },
       "value": {
+        "size-mode-fit-width": "Ajuster à la largeur",
+        "size-mode-fit-height": "Ajuster à la hauteur",
+        "size-mode-cover": "Couvrir",
+        "size-mode-contain": "Contenir",
+        "size-mode-original": "Taille d'origine",
         "removeVolumes-yes": "Oui, définitivement",
         "removeVolumes-no": "Non, conserver",
         "default-yes": "Oui",

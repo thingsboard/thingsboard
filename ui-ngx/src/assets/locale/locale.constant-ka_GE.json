@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "პროქსის პაროლი საიდუმლოების საცავიდან"
       },
       "value": {
+        "size-mode-fit-width": "სიგანეზე მორგება",
+        "size-mode-fit-height": "სიმაღლეზე მორგება",
+        "size-mode-cover": "დაფარვა",
+        "size-mode-contain": "ჩატევა",
+        "size-mode-original": "ორიგინალი ზომა",
         "removeVolumes-yes": "დიახ, სამუდამოდ",
         "removeVolumes-no": "არა, შენარჩუნდეს",
         "default-yes": "დიახ",

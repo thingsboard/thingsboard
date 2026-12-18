@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Пароль проксі зі сховища секретів"
       },
       "value": {
+        "size-mode-fit-width": "За шириною",
+        "size-mode-fit-height": "За висотою",
+        "size-mode-cover": "Заповнити",
+        "size-mode-contain": "Вмістити",
+        "size-mode-original": "Оригінальний розмір",
         "removeVolumes-yes": "Так, назавжди",
         "removeVolumes-no": "Ні, зберегти",
         "default-yes": "Так",

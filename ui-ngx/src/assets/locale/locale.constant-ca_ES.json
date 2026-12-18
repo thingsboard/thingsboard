@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Contrasenya del servidor intermediari des del magatzem de secrets"
             },
             "value": {
+                "size-mode-fit-width": "Ajusta a l'amplada",
+                "size-mode-fit-height": "Ajusta a l'alçada",
+                "size-mode-cover": "Cobreix",
+                "size-mode-contain": "Conté",
+                "size-mode-original": "Mida original",
                 "removeVolumes-yes": "Sí, definitivament",
                 "removeVolumes-no": "No, es conserven",
                 "default-yes": "Sí",

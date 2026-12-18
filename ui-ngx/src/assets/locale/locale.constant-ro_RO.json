@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Parolă proxy din stocarea de secrete"
             },
             "value": {
+                "size-mode-fit-width": "Potrivire la lățime",
+                "size-mode-fit-height": "Potrivire la înălțime",
+                "size-mode-cover": "Acoperire",
+                "size-mode-contain": "Încadrare",
+                "size-mode-original": "Dimensiune originală",
                 "removeVolumes-yes": "Da, definitiv",
                 "removeVolumes-no": "Nu, se păstrează",
                 "default-yes": "Da",

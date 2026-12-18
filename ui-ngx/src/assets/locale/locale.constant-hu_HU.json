@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Proxyjelszó titokból"
             },
             "value": {
+                "size-mode-fit-width": "Szélességhez igazítás",
+                "size-mode-fit-height": "Magassághoz igazítás",
+                "size-mode-cover": "Kitöltés",
+                "size-mode-contain": "Beillesztés",
+                "size-mode-original": "Eredeti méret",
                 "removeVolumes-yes": "Igen, véglegesen",
                 "removeVolumes-no": "Nem, megmaradnak",
                 "default-yes": "Igen",

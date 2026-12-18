@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "كلمة مرور الخادم الوكيل من مخزن الأسرار"
             },
             "value": {
+                "size-mode-fit-width": "ملاءمة العرض",
+                "size-mode-fit-height": "ملاءمة الارتفاع",
+                "size-mode-cover": "تغطية",
+                "size-mode-contain": "احتواء",
+                "size-mode-original": "الحجم الأصلي",
                 "removeVolumes-yes": "نعم، نهائيًا",
                 "removeVolumes-no": "لا، مع الاحتفاظ بها",
                 "default-yes": "نعم",

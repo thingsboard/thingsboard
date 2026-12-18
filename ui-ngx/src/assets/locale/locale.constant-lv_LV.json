@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Starpniekservera parole no noslēpumu krātuves"
       },
       "value": {
+        "size-mode-fit-width": "Pielāgot platumam",
+        "size-mode-fit-height": "Pielāgot augstumam",
+        "size-mode-cover": "Pārklāt",
+        "size-mode-contain": "Ietilpināt",
+        "size-mode-original": "Sākotnējais izmērs",
         "removeVolumes-yes": "Jā, neatgriezeniski",
         "removeVolumes-no": "Nē, paturēt",
         "default-yes": "Jā",

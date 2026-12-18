@@ -16545,6 +16545,11 @@
                 "proxyPasswordSecret": "機密儲存區中的代理密碼"
             },
             "value": {
+                "size-mode-fit-width": "符合寬度",
+                "size-mode-fit-height": "符合高度",
+                "size-mode-cover": "覆蓋",
+                "size-mode-contain": "包含",
+                "size-mode-original": "原始尺寸",
                 "removeVolumes-yes": "是，永久刪除",
                 "removeVolumes-no": "否，予以保留",
                 "default-yes": "是",

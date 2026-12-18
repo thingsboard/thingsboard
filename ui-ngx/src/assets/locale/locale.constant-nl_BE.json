@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Proxywachtwoord uit geheimenopslag"
             },
             "value": {
+                "size-mode-fit-width": "Breedte passend",
+                "size-mode-fit-height": "Hoogte passend",
+                "size-mode-cover": "Bedekken",
+                "size-mode-contain": "Passend maken",
+                "size-mode-original": "Oorspronkelijke grootte",
                 "removeVolumes-yes": "Ja, definitief",
                 "removeVolumes-no": "Nee, behouden",
                 "default-yes": "Ja",

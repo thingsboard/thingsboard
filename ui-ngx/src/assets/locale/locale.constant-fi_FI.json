@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Välityspalvelimen salasana salaisuuksien säilöstä"
             },
             "value": {
+                "size-mode-fit-width": "Sovita leveyteen",
+                "size-mode-fit-height": "Sovita korkeuteen",
+                "size-mode-cover": "Peitä",
+                "size-mode-contain": "Sovita",
+                "size-mode-original": "Alkuperäinen koko",
                 "removeVolumes-yes": "Kyllä, pysyvästi",
                 "removeVolumes-no": "Ei, säilytä",
                 "default-yes": "Kyllä",

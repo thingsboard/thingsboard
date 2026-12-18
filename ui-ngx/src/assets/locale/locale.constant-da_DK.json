@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "Proxy-adgangskode fra hemmelighedslager"
       },
       "value": {
+        "size-mode-fit-width": "Tilpas bredde",
+        "size-mode-fit-height": "Tilpas højde",
+        "size-mode-cover": "Dæk",
+        "size-mode-contain": "Indeholdt",
+        "size-mode-original": "Original størrelse",
         "removeVolumes-yes": "Ja, permanent",
         "removeVolumes-no": "Nej, behold dem",
         "default-yes": "Ja",

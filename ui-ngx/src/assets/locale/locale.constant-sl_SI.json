@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Geslo posredniškega strežnika iz shrambe skrivnosti"
             },
             "value": {
+                "size-mode-fit-width": "Prilagodi širini",
+                "size-mode-fit-height": "Prilagodi višini",
+                "size-mode-cover": "Pokrij",
+                "size-mode-contain": "Vsebuj",
+                "size-mode-original": "Izvirna velikost",
                 "removeVolumes-yes": "Da, trajno",
                 "removeVolumes-no": "Ne, ohrani",
                 "default-yes": "Da",

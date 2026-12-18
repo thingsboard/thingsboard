@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Mật khẩu proxy từ kho bí mật"
             },
             "value": {
+                "size-mode-fit-width": "Vừa chiều rộng",
+                "size-mode-fit-height": "Vừa chiều cao",
+                "size-mode-cover": "Phủ kín",
+                "size-mode-contain": "Vừa khung",
+                "size-mode-original": "Kích thước gốc",
                 "removeVolumes-yes": "Có, xóa vĩnh viễn",
                 "removeVolumes-no": "Không, giữ lại",
                 "default-yes": "Có",

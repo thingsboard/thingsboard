@@ -3373,6 +3373,11 @@
                 "proxyPasswordSecret": "Hasło proxy z magazynu sekretów"
             },
             "value": {
+                "size-mode-fit-width": "Dopasuj do szerokości",
+                "size-mode-fit-height": "Dopasuj do wysokości",
+                "size-mode-cover": "Wypełnij",
+                "size-mode-contain": "Zmieść",
+                "size-mode-original": "Oryginalny rozmiar",
                 "removeVolumes-yes": "Tak, trwale",
                 "removeVolumes-no": "Nie, zachowaj",
                 "default-yes": "Tak",

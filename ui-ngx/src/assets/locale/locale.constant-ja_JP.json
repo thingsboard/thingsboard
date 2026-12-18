@@ -3373,6 +3373,11 @@
         "proxyPasswordSecret": "シークレットストレージのプロキシパスワード"
       },
       "value": {
+        "size-mode-fit-width": "幅に合わせる",
+        "size-mode-fit-height": "高さに合わせる",
+        "size-mode-cover": "カバー",
+        "size-mode-contain": "全体を表示",
+        "size-mode-original": "元のサイズ",
         "removeVolumes-yes": "はい、完全に削除",
         "removeVolumes-no": "いいえ、保持",
         "default-yes": "はい",

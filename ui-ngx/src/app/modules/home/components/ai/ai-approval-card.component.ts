@@ -50,6 +50,8 @@ export interface AiReviewRow {
   value: string;
   image?: boolean;
   currentImage?: boolean;
+  swatch?: string;
+  currentSwatch?: string;
   code?: boolean;
   lang?: string;
   chip?: {icon?: string; image?: string};
@@ -83,7 +85,20 @@ const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign', 'write', 'save']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
-const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl']);
+const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl', 'backgroundImageUrl']);
+const COLOR_FIELDS = new Set(['backgroundColor']);
+const FIELD_LABELS: Record<string, string> = {
+  backgroundColor: 'dashboard.background-color',
+  backgroundImageUrl: 'dashboard.background-image',
+  backgroundSizeMode: 'dashboard.background-size-mode'
+};
+const SIZE_MODES: Record<string, string> = {
+  '100%': 'fit-width',
+  'auto 100%': 'fit-height',
+  cover: 'cover',
+  contain: 'contain',
+  auto: 'original'
+};
 const SETTING_LABELS: Record<string, string> = {
   hideToolbar: 'dashboard.hide-toolbar',
   toolbarAlwaysOpen: 'dashboard.toolbar-always-open',
@@ -172,7 +187,7 @@ const isBlock = (field: AiReviewField): boolean => BLOCK_FIELDS.has(field.id) ||
 
 const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLINK: 'call_made'};
 
-const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
+const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/|https?:\/\/)/;
 
 const LONG_CHANGE_AT = 36;
 const COMMON_VALUES = new Set(['on', 'off', 'automatic', 'set', 'not set', 'default']);
@@ -571,7 +586,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   private rows(kind: AiReviewField['kind'], include: (field: AiReviewField) => boolean = () => true): AiReviewRow[] {
     const settingLabels = this.review?.entityType === EntityType.DASHBOARD ? SETTING_LABELS : {};
     return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => {
-      const setting = settingLabels[field.id];
+      const setting = settingLabels[field.id] ?? FIELD_LABELS[field.id];
       return {
         label: setting ? this.translate.instant(setting) : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
         labelCode: !!field.name && !setting,
@@ -581,11 +596,17 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
         value: prettyJson(field.value) ?? this.value(field, field.value),
         image: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? ''),
         currentImage: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? ''),
+        swatch: this.swatch(field, field.value),
+        currentSwatch: kind === 'CHANGE' ? this.swatch(field, field.current) : undefined,
         code: isBlock(field),
         lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
         chip: this.chip(field)
       };
     });
+  }
+
+  private swatch(field: AiReviewField, value: string | undefined): string | undefined {
+    return COLOR_FIELDS.has(field.id) && value && !value.includes('var(') && CSS.supports('color', value) ? value : undefined;
   }
 
   private chip(field: AiReviewField): {icon?: string; image?: string} | undefined {
@@ -611,6 +632,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     }
     if (field.id === 'type' && converterTypeTranslationMap.has(value as ConverterType)) {
       return this.translate.instant(converterTypeTranslationMap.get(value as ConverterType));
+    }
+    if (field.id === 'backgroundSizeMode' && SIZE_MODES[value]) {
+      return this.translate.instant('ai-assistant.review.value.size-mode-' + SIZE_MODES[value]);
     }
     if (field.id && VALUE_TOKENS[field.id]?.includes(value)) {
       return this.translate.instant(`ai-assistant.review.value.${field.id}-${value.replace(/ /g, '-')}`);

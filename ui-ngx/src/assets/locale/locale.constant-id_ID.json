@@ -3136,6 +3136,11 @@
                 "proxyPasswordSecret": "Kata sandi proxy dari penyimpanan rahasia"
             },
             "value": {
+                "size-mode-fit-width": "Sesuaikan lebar",
+                "size-mode-fit-height": "Sesuaikan tinggi",
+                "size-mode-cover": "Tutupi",
+                "size-mode-contain": "Muat",
+                "size-mode-original": "Ukuran asli",
                 "removeVolumes-yes": "Ya, secara permanen",
                 "removeVolumes-no": "Tidak, pertahankan",
                 "default-yes": "Ya",

@@ -3396,6 +3396,11 @@
                 "proxyPasswordSecret": "Proxy password from secret storage"
             },
             "value": {
+                "size-mode-fit-width": "Fit width",
+                "size-mode-fit-height": "Fit height",
+                "size-mode-cover": "Cover",
+                "size-mode-contain": "Contain",
+                "size-mode-original": "Original size",
                 "removeVolumes-yes": "Yes, for good",
                 "removeVolumes-no": "No, keep it",
                 "default-yes": "Yes",
