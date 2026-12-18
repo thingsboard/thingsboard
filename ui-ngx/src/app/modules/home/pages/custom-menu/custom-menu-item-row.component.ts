@@ -32,7 +32,8 @@ import {
 import {
   CMItemKind,
   cmItemKind,
-  cmItemNameValidators,
+  cmItemNameValidator,
+  keepsEmptyPageList,
   CMItemLinkType,
   CMItemType,
   cmLinkTypeTranslations,
@@ -335,7 +336,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     } else {
       this.isCustomMenuItem = true;
       const nameControl = this.menuItemRowFormGroup.get('name');
-      nameControl.setValidators(cmItemNameValidators);
+      nameControl.setValidators(cmItemNameValidator);
       nameControl.updateValueAndValidity({emitEvent: false});
       // A row recreated by a move keeps showing that the name is missing.
       if (nameControl.invalid) {
@@ -562,8 +563,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       delete this.modelValue.icon;
     }
     const pages: MenuItem[] = this.menuItemRowFormGroup.get('pages').value;
-    // An emptied built-in section keeps its page list, so new default pages can join it on load.
-    if (pages?.length || (this.kind === 'section' && this.isDefaultMenuItem)) {
+    if (pages?.length || keepsEmptyPageList(this.modelValue)) {
       this.modelValue.pages = pages ?? [];
     } else {
       delete this.modelValue.pages;

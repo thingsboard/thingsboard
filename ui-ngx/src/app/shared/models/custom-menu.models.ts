@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { defaultUserMenuMap, MenuId, MenuReference, menuSectionMap } from '@core/services/menu.models';
 import { deepClone, isNotEmptyStr } from '@core/utils';
-import { Validators } from '@angular/forms';
+import { ValidatorFn } from '@angular/forms';
 import { BaseData } from '@shared/models/base-data';
 import { CustomMenuId } from '@shared/models/id/custom-menu-id';
 import { TenantId } from '@shared/models/id/tenant-id';
@@ -249,7 +249,15 @@ const isDroppedMenuItem = (item: MenuItem): boolean => !isDefaultMenuItem(item) 
 export const hasInvalidMenuItem = (item: MenuItem): boolean =>
   isDroppedMenuItem(item) || !!item.pages?.some(hasInvalidMenuItem);
 
-export const cmItemNameValidators = [Validators.required, Validators.pattern(/(?:.|\s)*\S(&:.|\s)*/)];
+// An emptied built-in section keeps its page list, so new default pages can join it on load.
+export const keepsEmptyPageList = (item: MenuItem): boolean => isDefaultMenuItem(item) && cmItemKind(item) === 'section';
+
+// Built-in pages can't be deleted, so they take the place of their deleted section, as hidden as it was.
+export const pagesKeptOnDelete = (section: MenuItem): MenuItem[] => (section.pages ?? [])
+  .filter(page => isDefaultMenuItem(page))
+  .map(page => section.visible !== false ? page : {...page, visible: false});
+
+export const cmItemNameValidator: ValidatorFn = control => isNotEmptyStr(control.value) ? null : {required: true};
 
 // A section holds any page or link but no section, Home or tab; a built-in page holds only its own tabs.
 const canContain = (parent: MenuItem, child: MenuItem): boolean => {
@@ -420,12 +428,11 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
 
 // Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor,
 // hidden if an ancestor was. A tab away from its page is dropped: it comes back to its page on load.
-// Every built-in section gets a page list, so new default pages can join it.
 const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
   const result: MenuItem[] = [];
   const clean = (parent: MenuItem, lifted: MenuItem[], hidden: boolean) => {
     if (!parent.pages?.length) {
-      if (isDefaultMenuItem(parent) && cmItemKind(parent) === 'section') {
+      if (keepsEmptyPageList(parent)) {
         parent.pages = [];
       }
       return;

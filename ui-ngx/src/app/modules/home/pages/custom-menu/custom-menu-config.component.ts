@@ -30,6 +30,7 @@ import {
   hasInvalidMenuItem,
   isDefaultMenuConfig,
   isDefaultMenuItem,
+  pagesKeptOnDelete,
   MenuItem
 } from '@shared/models/custom-menu.models';
 import { AbstractControl, FormControl, UntypedFormArray, UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
@@ -197,11 +198,9 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     const menuItemsArray = this.menuItemsFormArray();
     const actualIndex = this.actualItemIndex(index);
     const section: MenuItem = menuItemsArray.at(actualIndex).value;
-    const pages = section.pages ?? [];
-    const builtInPages = pages.filter(page => isDefaultMenuItem(page));
+    const keptPages = pagesKeptOnDelete(section);
     menuItemsArray.removeAt(actualIndex);
-    // Built-in pages can't be deleted, so they stay in the menu in place of their section, as hidden as it was.
-    const keptControls: AbstractControl[] = builtInPages.map(page => this.fb.control(section.visible !== false ? page : {...page, visible: false}, []));
+    const keptControls: AbstractControl[] = keptPages.map(page => this.fb.control(page, []));
     keptControls.forEach((control, i) => menuItemsArray.insert(actualIndex + i, control));
     // Focus goes to the first page shown, else it stays on the neighbour the row picked.
     const shownPage = this.visibleMenuItemsControls().find(control => keptControls.includes(control));
@@ -209,8 +208,8 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
       this.editor.pendingFocus.set(shownPage);
     }
     this.customMenuFormGroup.markAsDirty();
-    if (pages.length) {
-      this.notifySectionDeleted(section, builtInPages, pages.filter(page => !isDefaultMenuItem(page)));
+    if (section.pages?.length) {
+      this.notifySectionDeleted(section, keptPages, section.pages.filter(page => !isDefaultMenuItem(page)));
     }
   }
 

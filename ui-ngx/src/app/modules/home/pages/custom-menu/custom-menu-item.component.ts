@@ -14,7 +14,7 @@ import {
 import {
   CMItemLinkType,
   CMItemType,
-  cmItemNameValidators,
+  cmItemNameValidator,
   cmItemTypes,
   cmItemTypeTranslations,
   cmLinkTypes,
@@ -89,7 +89,7 @@ export class CustomMenuItemComponent implements ControlValueAccessor, OnInit, Va
     this.menuItemFormGroup = this.fb.group({
       visible: [true, []],
       icon: [null, [Validators.required]],
-      name: [null, cmItemNameValidators],
+      name: [null, cmItemNameValidator],
       menuItemType: [null, [Validators.required]],
       linkType: [null, [Validators.required]],
       url: [null, [Validators.required]],
