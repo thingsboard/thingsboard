@@ -12365,6 +12365,8 @@
         "invalid-target-entity": "RPC commands are not supported by <b>{{entityType}}</b> entity.",
         "failed-to-resolve-target-device": "Failed to resolve target device!",
         "request-timeout": "Request timeout",
+        "device-not-responding": "Device did not respond in time. It may be offline.",
+        "no-connection": "No connection to the server.",
         "rpc-http-error": "Error: {{status}} - {{statusText}}"
       }
     },
