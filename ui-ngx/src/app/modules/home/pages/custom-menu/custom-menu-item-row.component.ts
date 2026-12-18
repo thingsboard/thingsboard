@@ -33,14 +33,15 @@ import {
   CMItemKind,
   cmItemKind,
   cmItemNameValidator,
+  isCustomizedDefaultMenuItem,
   keepsEmptyPageList,
-  CMItemLinkType,
+  resetDefaultMenuItem,
+  setMenuItemTarget,
   CMItemType,
   cmLinkTypeTranslations,
   CMScope,
   CustomMenuItem,
   HomeMenuItem,
-  HomeMenuItemType,
   homeMenuItemTypeTranslations,
   isDefaultMenuItem,
   isHomeMenuItem,
@@ -415,14 +416,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         name: null
       }, {emitEvent: false}
     );
-    this.modelValue.visible = true;
-    delete this.modelValue.icon;
-    delete this.modelValue.name;
-    if (this.isHomeMenuItem) {
-      (this.modelValue as HomeMenuItem).homeType = HomeMenuItemType.DEFAULT;
-      delete (this.modelValue as HomeMenuItem).dashboardId;
-      delete (this.modelValue as HomeMenuItem).hideDashboardToolbar;
-    }
+    resetDefaultMenuItem(this.modelValue);
     this.updateModel();
   }
 
@@ -474,33 +468,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         name: menuItem.name
       }, {emitEvent: false}
     );
-    if (this.isHomeMenuItem) {
-      const homeMenuItem = menuItem as HomeMenuItem;
-      (this.modelValue as HomeMenuItem).homeType = homeMenuItem.homeType;
-      if (homeMenuItem.homeType === HomeMenuItemType.DEFAULT) {
-        delete (this.modelValue as HomeMenuItem).dashboardId;
-        delete (this.modelValue as HomeMenuItem).hideDashboardToolbar;
-      } else {
-        (this.modelValue as HomeMenuItem).dashboardId = homeMenuItem.dashboardId;
-        (this.modelValue as HomeMenuItem).hideDashboardToolbar = homeMenuItem.hideDashboardToolbar;
-      }
-    } else if (this.isCustomMenuItem) {
-      const customMenuItem = menuItem as CustomMenuItem;
-      if (customMenuItem.menuItemType === CMItemType.LINK) {
-        (this.modelValue as CustomMenuItem).linkType = customMenuItem.linkType;
-        if (customMenuItem.linkType === CMItemLinkType.URL) {
-          (this.modelValue as CustomMenuItem).url = customMenuItem.url;
-          (this.modelValue as CustomMenuItem).setAccessToken = customMenuItem.setAccessToken;
-          delete (this.modelValue as CustomMenuItem).dashboardId;
-          delete (this.modelValue as CustomMenuItem).hideDashboardToolbar;
-        } else {
-          (this.modelValue as CustomMenuItem).dashboardId = customMenuItem.dashboardId;
-          (this.modelValue as CustomMenuItem).hideDashboardToolbar = customMenuItem.hideDashboardToolbar;
-          delete (this.modelValue as CustomMenuItem).url;
-          delete (this.modelValue as CustomMenuItem).setAccessToken;
-        }
-      }
-    }
+    setMenuItemTarget(this.modelValue, menuItem);
     this.updateModel();
   }
 
@@ -521,10 +489,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   private updateCleanupState() {
     if (this.isDefaultMenuItem) {
-      this.isCleanupEnabled = !this.modelValue.visible ||
-        !!this.modelValue.name ||
-        !!this.modelValue.icon ||
-        (this.isHomeMenuItem && (this.modelValue as HomeMenuItem).homeType !== HomeMenuItemType.DEFAULT);
+      this.isCleanupEnabled = isCustomizedDefaultMenuItem(this.modelValue);
     }
   }
 

@@ -259,6 +259,61 @@ export const pagesKeptOnDelete = (section: MenuItem): MenuItem[] => (section.pag
 
 export const cmItemNameValidator: ValidatorFn = control => isNotEmptyStr(control.value) ? null : {required: true};
 
+export const isCustomizedDefaultMenuItem = (item: MenuItem): boolean =>
+  !item.visible || !!item.name || !!item.icon ||
+  (isHomeMenuItem(item) && item.homeType !== HomeMenuItemType.DEFAULT);
+
+type DashboardTarget = Pick<CustomMenuItem, 'dashboardId' | 'hideDashboardToolbar'>;
+type UrlTarget = Pick<CustomMenuItem, 'url' | 'setAccessToken'>;
+
+const setDashboardTarget = (item: DashboardTarget, source: DashboardTarget | null) => {
+  if (source) {
+    item.dashboardId = source.dashboardId;
+    item.hideDashboardToolbar = source.hideDashboardToolbar;
+  } else {
+    delete item.dashboardId;
+    delete item.hideDashboardToolbar;
+  }
+};
+
+const setUrlTarget = (item: UrlTarget, source: UrlTarget | null) => {
+  if (source) {
+    item.url = source.url;
+    item.setAccessToken = source.setAccessToken;
+  } else {
+    delete item.url;
+    delete item.setAccessToken;
+  }
+};
+
+// Takes what the item opens from source and drops the fields its type doesn't use.
+export const setMenuItemTarget = (item: MenuItem, target: MenuItem | Pick<HomeMenuItem, 'homeType'>): void => {
+  const source = target as Partial<HomeMenuItem & CustomMenuItem>;
+  if (isHomeMenuItem(item)) {
+    item.homeType = source.homeType;
+    setDashboardTarget(item, source.homeType !== HomeMenuItemType.DEFAULT ? source : null);
+  } else if (!isDefaultMenuItem(item)) {
+    const custom = item as CustomMenuItem;
+    if (custom.menuItemType === CMItemType.SECTION) {
+      delete custom.linkType;
+      setUrlTarget(custom, null);
+      setDashboardTarget(custom, null);
+    } else {
+      custom.linkType = source.linkType;
+      const isUrl = source.linkType === CMItemLinkType.URL;
+      setUrlTarget(custom, isUrl ? source : null);
+      setDashboardTarget(custom, isUrl ? null : source);
+    }
+  }
+};
+
+export const resetDefaultMenuItem = (item: MenuItem): void => {
+  item.visible = true;
+  delete item.icon;
+  delete item.name;
+  setMenuItemTarget(item, {homeType: HomeMenuItemType.DEFAULT});
+};
+
 // A section holds any page or link but no section, Home or tab; a built-in page holds only its own tabs.
 const canContain = (parent: MenuItem, child: MenuItem): boolean => {
   if (isDroppedMenuItem(parent)) {

@@ -8,7 +8,9 @@ import {
   HomeMenuItemType,
   homeMenuItemTypes,
   homeMenuItemTypeTranslations,
-  isHomeMenuItem
+  isCustomizedDefaultMenuItem,
+  isHomeMenuItem,
+  setMenuItemTarget
 } from '@shared/models/custom-menu.models';
 import { TbPopoverComponent } from '@shared/components/popover.component';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
@@ -169,24 +171,13 @@ export class DefaultMenuItemPanelComponent implements OnInit {
     }
 
     if (this.isHomeMenuItem) {
-      const homeMenuItem = this.menuItem as HomeMenuItem;
-      homeMenuItem.homeType = this.menuItemFormGroup.get('homeType').value;
-      if (homeMenuItem.homeType === HomeMenuItemType.DEFAULT) {
-        delete homeMenuItem.dashboardId;
-        delete homeMenuItem.hideDashboardToolbar;
-      } else {
-        homeMenuItem.dashboardId = this.menuItemFormGroup.get('dashboardId').value;
-        homeMenuItem.hideDashboardToolbar = this.menuItemFormGroup.get('hideDashboardToolbar').value;
-      }
+      setMenuItemTarget(this.menuItem, this.menuItemFormGroup.getRawValue());
     }
     this.updateCleanupState();
   }
 
   private updateCleanupState() {
-    this.isCleanupEnabled = !this.menuItem.visible ||
-      !!this.menuItem.name ||
-      !!this.menuItem.icon ||
-      (this.isHomeMenuItem && (this.menuItem as HomeMenuItem).homeType !== HomeMenuItemType.DEFAULT);
+    this.isCleanupEnabled = isCustomizedDefaultMenuItem(this.menuItem);
   }
 
   private homeTypeChanged() {

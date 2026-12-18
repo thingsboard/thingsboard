@@ -20,7 +20,8 @@ import {
   cmLinkTypes,
   cmLinkTypeTranslations,
   CMScope,
-  CustomMenuItem
+  CustomMenuItem,
+  setMenuItemTarget
 } from '@shared/models/custom-menu.models';
 import { merge } from 'rxjs';
 import { coerceBoolean } from '@shared/decorators/coercion';
@@ -189,26 +190,7 @@ export class CustomMenuItemComponent implements ControlValueAccessor, OnInit, Va
     this.modelValue.icon = this.menuItemFormGroup.get('icon').value;
     this.modelValue.name = this.menuItemFormGroup.get('name').value;
     this.modelValue.menuItemType = this.menuItemFormGroup.get('menuItemType').value;
-    if (this.modelValue.menuItemType === CMItemType.SECTION) {
-      delete this.modelValue.linkType;
-      delete this.modelValue.url;
-      delete this.modelValue.setAccessToken;
-      delete this.modelValue.dashboardId;
-      delete this.modelValue.hideDashboardToolbar;
-    } else {
-      this.modelValue.linkType = this.menuItemFormGroup.get('linkType').value;
-      if (this.modelValue.linkType === CMItemLinkType.URL) {
-        this.modelValue.url = this.menuItemFormGroup.get('url').value;
-        this.modelValue.setAccessToken = this.menuItemFormGroup.get('setAccessToken').value;
-        delete this.modelValue.dashboardId;
-        delete this.modelValue.hideDashboardToolbar;
-      } else {
-        this.modelValue.dashboardId = this.menuItemFormGroup.get('dashboardId').value;
-        this.modelValue.hideDashboardToolbar = this.menuItemFormGroup.get('hideDashboardToolbar').value;
-        delete this.modelValue.url;
-        delete this.modelValue.setAccessToken;
-      }
-    }
+    setMenuItemTarget(this.modelValue, this.menuItemFormGroup.getRawValue());
     this.propagateChange(this.modelValue);
   }
 }
