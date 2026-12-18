@@ -106,7 +106,7 @@ public class RuleNodeActorMessageProcessorTest {
         assertThat(copy.isSingletonMode()).isTrue();
         assertThat(copy.getConfiguration()).isNotSameAs(original.getConfiguration());
 
-        // secret substitution edits the configuration in place; the original must not see it
+        // a change to the copy's configuration (e.g. resolved secrets) must not reach the original
         ((ObjectNode) copy.getConfiguration()).put("password", "resolved-secret");
         assertThat(original.getConfiguration().get("password").asText()).isEqualTo("${secret:pwd}");
     }

@@ -683,6 +683,15 @@ actors:
     node:
       # Errors for particular actor are persisted once per specified amount of milliseconds
       error_persist_frequency: "${ACTORS_RULE_NODE_ERROR_FREQUENCY:3000}"
+      init_retry:
+        # Retry initialization of a rule node that failed to start because of a recoverable error
+        # (e.g. cache/DB/DNS/external broker temporarily unavailable during a cluster partition change).
+        # Without the retry, such a rule node stays inactive and fails every message until the rule chain is saved again.
+        enabled: "${ACTORS_RULE_NODE_INIT_RETRY_ENABLED:true}"
+        # Delay before the first retry in milliseconds; doubled after each failed attempt
+        initial_delay_ms: "${ACTORS_RULE_NODE_INIT_RETRY_INITIAL_DELAY_MS:5000}"
+        # Maximum delay between retries in milliseconds
+        max_delay_ms: "${ACTORS_RULE_NODE_INIT_RETRY_MAX_DELAY_MS:60000}"
     transaction:
       # Size of queues that store messages for transaction rule nodes
       queue_size: "${ACTORS_RULE_TRANSACTION_QUEUE_SIZE:15000}"

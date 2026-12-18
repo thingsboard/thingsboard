@@ -7,12 +7,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.thingsboard.server.actors.ActorSystemContext;
 import org.thingsboard.server.actors.TbActor;
 import org.thingsboard.server.actors.TbActorCtx;
+import org.thingsboard.server.actors.TbActorException;
 import org.thingsboard.server.actors.TbActorId;
 import org.thingsboard.server.actors.TbEntityActorId;
 import org.thingsboard.server.actors.service.ContextBasedCreator;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.RuleNodeId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.plugin.ComponentLifecycleEvent;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.msg.TbActorMsg;
 import org.thingsboard.server.common.msg.TbMsg;
@@ -47,6 +49,25 @@ public class RuleNodeActor extends RuleEngineComponentActor<RuleNodeId, RuleNode
     }
 
     @Override
+    protected void initProcessor(TbActorCtx ctx) throws TbActorException {
+        try {
+            super.initProcessor(ctx);
+        } catch (TbActorException e) {
+            // The actor system retries a failed actor init only a few times and then stops the actor, so the node
+            // stays down until the rule chain is saved again. For a recoverable failure (e.g. cache, DB or DNS outage)
+            // the actor stays alive with the node inactive, and the node itself retries its initialization with backoff.
+            if (processor != null && e.getCause() instanceof Exception cause && processor.scheduleInitRetry(cause)) {
+                processNotificationRule(ComponentLifecycleEvent.STARTED, cause);
+                if (systemContext.isStatisticsEnabled()) {
+                    scheduleStatsPersistTick();
+                }
+                return;
+            }
+            throw e;
+        }
+    }
+
+    @Override
     protected boolean doProcess(TbActorMsg msg) {
         switch (msg.getMsgType()) {
             case COMPONENT_LIFE_CYCLE_MSG:
@@ -65,10 +86,38 @@ public class RuleNodeActor extends RuleEngineComponentActor<RuleNodeId, RuleNode
             case PARTITION_CHANGE_MSG:
                 onClusterEventMsg((PartitionChangeMsg) msg);
                 break;
+            case RULE_NODE_INIT_RETRY_MSG:
+                onInitRetryMsg();
+                break;
             default:
                 return false;
         }
         return true;
+    }
+
+    private void onInitRetryMsg() {
+        boolean recovering = processor.isInitRetryPending();
+        try {
+            processor.onInitRetryMsg();
+        } catch (Exception e) {
+            logAndPersist("onInitRetry", e);
+        }
+        logStartedIfRecovered(recovering);
+    }
+
+    @Override
+    protected void onClusterEventMsg(PartitionChangeMsg msg) {
+        boolean recovering = processor.isInitRetryPending();
+        super.onClusterEventMsg(msg);
+        logStartedIfRecovered(recovering);
+    }
+
+    // The failed start or update was recorded as a lifecycle event and notification; record the recovery too,
+    // so the node's events and lifecycle notification rules don't keep reporting a node that is running as failed.
+    private void logStartedIfRecovered(boolean recovering) {
+        if (recovering && processor.isNodeStarted()) {
+            logLifecycleEvent(ComponentLifecycleEvent.STARTED, null);
+        }
     }
 
     private void onRuleNodeToSelfMsg(RuleNodeToSelfMsg msg) {
