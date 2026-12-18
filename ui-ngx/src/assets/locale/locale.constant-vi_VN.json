@@ -816,6 +816,7 @@
         "attachment-svg-failed": "Không thể chuyển đổi SVG này thành hình ảnh",
         "attachment-over-limit": "Nhiều hơn {{count}} tệp",
         "detail": {
+            "set-time-options": "Đã đặt các khoảng thời gian của {{entity}} thành {{options}}",
             "generate-telemetry": "Đã ghi dữ liệu đo thử nghiệm vào {{entity}} mỗi {{interval}}",
             "save-telemetry": "Đã lưu dữ liệu đo trên {{entity}}",
             "check-dashboard-access": "Đã kiểm tra những gì khách hàng {{customer}} có thể xem trên bảng điều khiển {{dashboard}}",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Đang đặt các khoảng thời gian",
+                "mid": "đang đặt các khoảng thời gian",
+                "done": "Đã đặt các khoảng thời gian"
+            },
             "generate-telemetry": {
                 "run": "Đang ghi dữ liệu đo thử nghiệm",
                 "mid": "đang ghi dữ liệu đo thử nghiệm",

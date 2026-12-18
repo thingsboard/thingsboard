@@ -131,12 +131,18 @@
         "message-length": "پیام می‌تواند حداکثر {{max}} نویسه باشد.",
         "message-too-long": "این پیام بیش از {{max}} نویسه است. برای ارسال، آن را کوتاه کنید.",
         "detail": {
+            "set-time-options": "بازه‌های زمانی {{entity}} روی {{options}} تنظیم شد",
             "generate-telemetry": "تله‌متری آزمایشی در {{entity}} هر {{interval}} نوشته شد",
             "save-telemetry": "تله‌متری روی {{entity}} ذخیره شد",
             "state-row": "{{name}} · { count, plural, =1 {1 ویجت} other {# ویجت} }",
             "state-row-layout": "{{name}} · { count, plural, =1 {1 ویجت} other {# ویجت} } · {{layout}}"
         },
         "action": {
+            "set-time-options": {
+                "run": "در حال تنظیم بازه‌های زمانی",
+                "mid": "تنظیم بازه‌های زمانی",
+                "done": "بازه‌های زمانی تنظیم شد"
+            },
             "generate-telemetry": {
                 "run": "در حال نوشتن تله‌متری آزمایشی",
                 "mid": "نوشتن تله‌متری آزمایشی",

@@ -805,6 +805,7 @@
         "attachment-svg-failed": "Deze SVG kan niet naar een afbeelding worden geconverteerd",
         "attachment-over-limit": "Meer dan {{count}} bestanden",
         "detail": {
+            "set-time-options": "Tijdsbereiken van {{entity}} ingesteld op {{options}}",
             "generate-telemetry": "Testtelemetrie naar {{entity}} geschreven, elke {{interval}}",
             "save-telemetry": "Telemetrie op {{entity}} opgeslagen",
             "check-dashboard-access": "Gecontroleerd wat klant {{customer}} kan zien op {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Tijdsbereiken instellen",
+                "mid": "tijdsbereiken instellen",
+                "done": "Tijdsbereiken ingesteld"
+            },
             "generate-telemetry": {
                 "run": "Testtelemetrie schrijven",
                 "mid": "testtelemetrie schrijven",

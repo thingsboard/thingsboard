@@ -805,6 +805,7 @@
         "attachment-svg-failed": "Acest fișier SVG nu poate fi convertit într-o imagine",
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
         "detail": {
+            "set-time-options": "Intervalele de timp ale {{entity}} au fost setate la {{options}}",
             "generate-telemetry": "Telemetria de test a fost scrisă în {{entity}} la fiecare {{interval}}",
             "save-telemetry": "Telemetria a fost salvată pe {{entity}}",
             "check-dashboard-access": "S-a verificat ce poate vedea clientul {{customer}} în tabloul de bord {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Se setează intervalele de timp",
+                "mid": "setarea intervalelor de timp",
+                "done": "Intervalele de timp au fost setate"
+            },
             "generate-telemetry": {
                 "run": "Se scrie telemetria de test",
                 "mid": "scrierea telemetriei de test",

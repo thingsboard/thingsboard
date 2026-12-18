@@ -805,6 +805,7 @@
         "attachment-svg-failed": "Aquest SVG no es pot convertir en una imatge",
         "attachment-over-limit": "Més de {{count}} fitxers",
         "detail": {
+            "set-time-options": "S'han establert els intervals de temps de {{entity}} a {{options}}",
             "generate-telemetry": "S'ha escrit telemetria de prova a {{entity}} cada {{interval}}",
             "save-telemetry": "S'ha desat la telemetria a {{entity}}",
             "check-dashboard-access": "S'ha comprovat què pot veure el client {{customer}} al tauler {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "S'estan establint els intervals de temps",
+                "mid": "establint els intervals de temps",
+                "done": "S'han establert els intervals de temps"
+            },
             "generate-telemetry": {
                 "run": "S'està escrivint telemetria de prova",
                 "mid": "escrivint telemetria de prova",

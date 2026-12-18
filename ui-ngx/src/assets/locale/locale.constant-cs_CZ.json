@@ -805,6 +805,7 @@
         "attachment-svg-failed": "Tento soubor SVG nelze převést na obrázek",
         "attachment-over-limit": "Počet souborů přesahuje {{count}}",
         "detail": {
+            "set-time-options": "Časové rozsahy {{entity}} nastaveny na {{options}}",
             "generate-telemetry": "Testovací telemetrie zapsána do {{entity}} každých {{interval}}",
             "save-telemetry": "Telemetrie uložena na {{entity}}",
             "check-dashboard-access": "Zkontrolováno, co zákazník {{customer}} vidí na dashboardu {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Nastavují se časové rozsahy",
+                "mid": "nastavuje časové rozsahy",
+                "done": "Časové rozsahy nastaveny"
+            },
             "generate-telemetry": {
                 "run": "Zapisuje se testovací telemetrie",
                 "mid": "zapisuje testovací telemetrii",

@@ -1363,6 +1363,8 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const id = okId(result);
       return {hood: text('add-state', {name: str(values.name) ?? '—', entity: dashboard}), blocks: id ? [{type: 'facts', rows: [{label: K + 'fact.state-id', value: id, mono: true}]}] : generic(result, 'result')};
     }
+    case 'set_dashboard_time_options':
+      return {hood: text('set-time-options', {entity: dashboard, options: Array.isArray(values.options) ? values.options.join(', ') : '—'}), blocks: []};
     case 'update_dashboard_state':
       return {hood: text('update-state', {state: str(values.stateId) ?? '—', entity: dashboard}), blocks: changes(values, ['dashboardId', 'stateId'], names)};
     case 'add_dashboard_entity_alias':

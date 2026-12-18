@@ -816,6 +816,7 @@
         "attachment-svg-failed": "Tätä SVG-tiedostoa ei voi muuntaa kuvaksi",
         "attachment-over-limit": "Yli {{count}} tiedostoa",
         "detail": {
+            "set-time-options": "Kohteen {{entity}} aikavälit asetettu: {{options}}",
             "generate-telemetry": "Testitelemetria kirjoitettu kohteeseen {{entity}} {{interval}} välein",
             "save-telemetry": "Telemetria tallennettu kohteeseen {{entity}}",
             "check-dashboard-access": "Tarkistettu, mitä asiakas ”{{customer}}” näkee kojelaudalla ”{{dashboard}}”",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Asetetaan aikavälejä",
+                "mid": "asetetaan aikavälejä",
+                "done": "Aikavälit asetettu"
+            },
             "generate-telemetry": {
                 "run": "Kirjoitetaan testitelemetriaa",
                 "mid": "kirjoitetaan testitelemetriaa",

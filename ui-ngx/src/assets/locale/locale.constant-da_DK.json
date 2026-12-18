@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Denne SVG kan ikke konverteres til et billede",
     "attachment-over-limit": "Mere end {{count}} filer",
     "detail": {
+      "set-time-options": "Satte tidsintervallerne for {{entity}} til {{options}}",
       "generate-telemetry": "Skrev testtelemetri til {{entity}} hver {{interval}}",
       "save-telemetry": "Gemte telemetri på {{entity}}",
       "check-dashboard-access": "Tjekkede, hvad {{customer}} kan se på {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Sætter tidsintervallerne",
+        "mid": "sætter tidsintervallerne",
+        "done": "Satte tidsintervallerne"
+      },
       "generate-telemetry": {
         "run": "Skriver testtelemetri",
         "mid": "skriver testtelemetri",

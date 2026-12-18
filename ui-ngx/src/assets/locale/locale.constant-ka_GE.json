@@ -805,6 +805,7 @@
     "attachment-svg-failed": "ეს SVG ვერ გარდაიქმნება სურათად",
     "attachment-over-limit": "{{count}}-ზე მეტი ფაილი",
     "detail": {
+      "set-time-options": "{{entity}}-ის დროის დიაპაზონები: {{options}}",
       "generate-telemetry": "სატესტო ტელემეტრია ჩაიწერა {{entity}}-ში ყოველ {{interval}}",
       "save-telemetry": "ტელემეტრია შენახულია {{entity}}-ზე",
       "check-dashboard-access": "შემოწმდა, რას ხედავს კლიენტი {{customer}} სამუშაო დაფაზე {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "დროის დიაპაზონების დაყენება",
+        "mid": "დროის დიაპაზონების დაყენება",
+        "done": "დროის დიაპაზონები დაყენებულია"
+      },
       "generate-telemetry": {
         "run": "სატესტო ტელემეტრიის ჩაწერა",
         "mid": "სატესტო ტელემეტრიის ჩაწერა",

@@ -805,6 +805,7 @@
     "attachment-svg-failed": "इस SVG को इमेज में कन्वर्ट नहीं किया जा सकता",
     "attachment-over-limit": "{{count}} से अधिक फ़ाइलें",
     "detail": {
+      "set-time-options": "{{entity}} की समय सीमाएँ {{options}} पर सेट की गईं",
       "generate-telemetry": "{{entity}} में हर {{interval}} पर परीक्षण टेलीमेट्री लिखी गई",
       "save-telemetry": "{{entity}} पर टेलीमेट्री सहेजी गई",
       "check-dashboard-access": "जाँचा गया कि ग्राहक {{customer}} डैशबोर्ड {{dashboard}} पर क्या देख सकता है",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "समय सीमाएँ सेट की जा रही हैं",
+        "mid": "समय सीमाएँ सेट करना",
+        "done": "समय सीमाएँ सेट की गईं"
+      },
       "generate-telemetry": {
         "run": "परीक्षण टेलीमेट्री लिखी जा रही है",
         "mid": "परीक्षण टेलीमेट्री लिखना",

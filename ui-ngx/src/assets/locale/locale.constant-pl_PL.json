@@ -805,6 +805,7 @@
         "attachment-svg-failed": "Nie można przekonwertować tego pliku SVG na obraz",
         "attachment-over-limit": "Liczba plików przekracza {{count}}",
         "detail": {
+            "set-time-options": "Ustawiono zakresy czasu {{entity}} na {{options}}",
             "generate-telemetry": "Zapisano testową telemetrię do {{entity}} co {{interval}}",
             "save-telemetry": "Zapisano telemetrię na {{entity}}",
             "check-dashboard-access": "Sprawdzono, co klient {{customer}} widzi na pulpicie {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Ustawianie zakresów czasu",
+                "mid": "ustawianie zakresów czasu",
+                "done": "Ustawiono zakresy czasu"
+            },
             "generate-telemetry": {
                 "run": "Zapisywanie testowej telemetrii",
                 "mid": "zapisywanie testowej telemetrii",

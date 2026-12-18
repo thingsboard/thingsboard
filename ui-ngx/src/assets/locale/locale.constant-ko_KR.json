@@ -805,6 +805,7 @@
         "attachment-svg-failed": "이 SVG를 이미지로 변환할 수 없습니다",
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
+            "set-time-options": "{{entity}}의 시간 범위를 {{options}}(으)로 설정했습니다",
             "generate-telemetry": "{{entity}}에 {{interval}}마다 테스트 텔레메트리를 기록했습니다",
             "save-telemetry": "{{entity}}에 텔레메트리를 저장했습니다",
             "check-dashboard-access": "{{customer}} 고객이 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "시간 범위 설정 중",
+                "mid": "시간 범위 설정 중",
+                "done": "시간 범위 설정됨"
+            },
             "generate-telemetry": {
                 "run": "테스트 텔레메트리 기록 중",
                 "mid": "테스트 텔레메트리 기록 중",

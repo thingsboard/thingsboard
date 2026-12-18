@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Bu SVG görsele dönüştürülemiyor",
     "attachment-over-limit": "{{count}} dosyadan fazla",
     "detail": {
+      "set-time-options": "{{entity}} zaman aralıkları {{options}} olarak ayarlandı",
       "generate-telemetry": "Test telemetrisi {{entity}} öğesine her {{interval}} yazıldı",
       "save-telemetry": "Telemetri {{entity}} üzerinde kaydedildi",
       "check-dashboard-access": "{{customer}} müşterisinin {{dashboard}} panosunda neleri görebildiği kontrol edildi",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Zaman aralıkları ayarlanıyor",
+        "mid": "zaman aralıkları ayarlanıyor",
+        "done": "Zaman aralıkları ayarlandı"
+      },
       "generate-telemetry": {
         "run": "Test telemetrisi yazılıyor",
         "mid": "test telemetrisi yazılıyor",

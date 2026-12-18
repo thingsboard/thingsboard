@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Este SVG no se puede convertir en imagen",
     "attachment-over-limit": "Más de {{count}} archivos",
     "detail": {
+      "set-time-options": "Intervalos de tiempo de {{entity}} establecidos en {{options}}",
       "generate-telemetry": "Telemetría de prueba escrita en {{entity}} cada {{interval}}",
       "save-telemetry": "Telemetría guardada en {{entity}}",
       "check-dashboard-access": "Se verificó qué puede ver el cliente {{customer}} en el tablero {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Estableciendo los intervalos de tiempo",
+        "mid": "estableciendo los intervalos de tiempo",
+        "done": "Intervalos de tiempo establecidos"
+      },
       "generate-telemetry": {
         "run": "Escribiendo telemetría de prueba",
         "mid": "escribiendo telemetría de prueba",

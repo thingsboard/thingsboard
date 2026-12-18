@@ -839,6 +839,7 @@
         "attachment-svg-failed": "This SVG can't be converted to an image",
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
+            "set-time-options": "Set the time ranges of {{entity}} to {{options}}",
             "generate-telemetry": "Wrote test telemetry to {{entity}} every {{interval}}",
             "save-telemetry": "Saved telemetry on {{entity}}",
             "check-dashboard-access": "Checked what {{customer}} can see on {{dashboard}}",
@@ -1389,6 +1390,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Setting the time ranges",
+                "mid": "setting the time ranges",
+                "done": "Set the time ranges"
+            },
             "generate-telemetry": {
                 "run": "Writing test telemetry",
                 "mid": "writing test telemetry",

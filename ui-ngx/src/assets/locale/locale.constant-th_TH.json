@@ -816,6 +816,7 @@
         "attachment-svg-failed": "ไม่สามารถแปลง SVG นี้เป็นรูปภาพได้",
         "attachment-over-limit": "มากกว่า {{count}} ไฟล์",
         "detail": {
+            "set-time-options": "ตั้งช่วงเวลาของ {{entity}} เป็น {{options}} แล้ว",
             "generate-telemetry": "เขียนเทเลเมทรีทดสอบไปยัง {{entity}} ทุก {{interval}} แล้ว",
             "save-telemetry": "บันทึกเทเลเมทรีบน {{entity}} แล้ว",
             "check-dashboard-access": "ตรวจสอบแล้วว่าลูกค้า {{customer}} มองเห็นอะไรบ้างในแดชบอร์ด {{dashboard}}",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "กำลังตั้งช่วงเวลา",
+                "mid": "กำลังตั้งช่วงเวลา",
+                "done": "ตั้งช่วงเวลาแล้ว"
+            },
             "generate-telemetry": {
                 "run": "กำลังเขียนเทเลเมทรีทดสอบ",
                 "mid": "กำลังเขียนเทเลเมทรีทดสอบ",

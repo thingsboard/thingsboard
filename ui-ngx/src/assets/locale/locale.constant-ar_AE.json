@@ -805,6 +805,7 @@
         "attachment-svg-failed": "لا يمكن تحويل ملف SVG هذا إلى صورة",
         "attachment-over-limit": "عدد الملفات أكثر من {{count}}",
         "detail": {
+            "set-time-options": "تم تعيين النطاقات الزمنية لـ {{entity}} إلى {{options}}",
             "generate-telemetry": "تمت كتابة القياسات التجريبية إلى {{entity}} كل {{interval}}",
             "save-telemetry": "تم حفظ القياسات على {{entity}}",
             "check-dashboard-access": "تم التحقق مما يمكن أن يراه {{customer}} في {{dashboard}}",
@@ -1355,6 +1356,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "جارٍ تعيين النطاقات الزمنية",
+                "mid": "تعيين النطاقات الزمنية",
+                "done": "تم تعيين النطاقات الزمنية"
+            },
             "generate-telemetry": {
                 "run": "جارٍ كتابة القياسات التجريبية",
                 "mid": "كتابة القياسات التجريبية",

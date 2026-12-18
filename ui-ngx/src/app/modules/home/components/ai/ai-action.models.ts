@@ -55,6 +55,7 @@ const TOOL_WORDS: Record<string, string> = {
   read_dashboard_filter: 'read-dashboard-filter',
   read_dashboard_overview: 'read-dashboard',
   update_dashboard_widget: 'update-widget',
+  set_dashboard_time_options: 'set-time-options',
   place_dashboard_widgets: 'place-widgets',
   read_dashboard_widget: 'read-widget',
   read_dashboard_html_page: 'read-dashboard-page',

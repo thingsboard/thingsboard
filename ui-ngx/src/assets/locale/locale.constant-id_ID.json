@@ -816,6 +816,7 @@
         "attachment-svg-failed": "SVG ini tidak dapat dikonversi menjadi gambar",
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
+            "set-time-options": "Rentang waktu {{entity}} diatur ke {{options}}",
             "generate-telemetry": "Telemetri uji ditulis ke {{entity}} setiap {{interval}}",
             "save-telemetry": "Telemetri disimpan di {{entity}}",
             "check-dashboard-access": "Telah memeriksa apa yang dapat dilihat {{customer}} di {{dashboard}}",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Mengatur rentang waktu",
+                "mid": "mengatur rentang waktu",
+                "done": "Rentang waktu diatur"
+            },
             "generate-telemetry": {
                 "run": "Menulis telemetri uji",
                 "mid": "menulis telemetri uji",

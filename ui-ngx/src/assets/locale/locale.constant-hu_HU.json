@@ -816,6 +816,7 @@
         "attachment-svg-failed": "Ez az SVG nem alakítható át képpé",
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
+            "set-time-options": "{{entity}} időtartományai beállítva: {{options}}",
             "generate-telemetry": "Teszttelemetria megírva ide: {{entity}}, {{interval}} időközzel",
             "save-telemetry": "Telemetria mentve ide: {{entity}}",
             "check-dashboard-access": "Ellenőrizve, mit lát a(z) {{customer}} ügyfél a(z) {{dashboard}} irányítópulton",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "Időtartományok beállítása",
+                "mid": "időtartományok beállítása",
+                "done": "Időtartományok beállítva"
+            },
             "generate-telemetry": {
                 "run": "Teszttelemetria írása",
                 "mid": "teszttelemetria írása",

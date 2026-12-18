@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
+      "set-time-options": "{{entity}} laika diapazoni iestatīti: {{options}}",
       "generate-telemetry": "Testa telemetrija ierakstīta {{entity}} ik pēc {{interval}}",
       "save-telemetry": "Telemetrija saglabāta {{entity}}",
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Iestata laika diapazonus",
+        "mid": "iestata laika diapazonus",
+        "done": "Laika diapazoni iestatīti"
+      },
       "generate-telemetry": {
         "run": "Raksta testa telemetriju",
         "mid": "raksta testa telemetriju",

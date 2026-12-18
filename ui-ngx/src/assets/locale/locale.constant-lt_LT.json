@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Šio SVG nepavyksta konvertuoti į paveikslėlį",
     "attachment-over-limit": "Failų daugiau nei {{count}}",
     "detail": {
+      "set-time-options": "{{entity}} laiko intervalai nustatyti: {{options}}",
       "generate-telemetry": "Bandomoji telemetrija įrašyta į {{entity}} kas {{interval}}",
       "save-telemetry": "Telemetrija išsaugota {{entity}}",
       "check-dashboard-access": "Patikrinta, ką {{customer}} mato skydelyje {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Nustatomi laiko intervalai",
+        "mid": "nustatomi laiko intervalai",
+        "done": "Laiko intervalai nustatyti"
+      },
       "generate-telemetry": {
         "run": "Įrašoma bandomoji telemetrija",
         "mid": "įrašoma bandomoji telemetrija",

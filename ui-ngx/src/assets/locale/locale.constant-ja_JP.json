@@ -805,6 +805,7 @@
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
+      "set-time-options": "{{entity}} の期間を {{options}} に設定しました",
       "generate-telemetry": "{{entity}} に {{interval}} ごとのテスト用テレメトリーを書き込みました",
       "save-telemetry": "{{entity}} のテレメトリーを保存しました",
       "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "期間を設定中",
+        "mid": "期間を設定中",
+        "done": "期間を設定しました"
+      },
       "generate-telemetry": {
         "run": "テスト用テレメトリーを書き込み中",
         "mid": "テスト用テレメトリーを書き込み中",

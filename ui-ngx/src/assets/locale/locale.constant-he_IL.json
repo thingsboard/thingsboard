@@ -816,6 +816,7 @@
         "attachment-svg-failed": "לא ניתן להמיר את קובץ ה-SVG הזה לתמונה",
         "attachment-over-limit": "יותר מ-{{count}} קבצים",
         "detail": {
+            "set-time-options": "טווחי הזמן של {{entity}} הוגדרו ל-{{options}}",
             "generate-telemetry": "טלמטריית בדיקה נכתבה ל-{{entity}} כל {{interval}}",
             "save-telemetry": "הטלמטריה נשמרה ב-{{entity}}",
             "check-dashboard-access": "נבדק מה גלוי ל-{{customer}} בלוח המחוונים {{dashboard}}",
@@ -1364,6 +1365,11 @@
             }
         },
         "action": {
+            "set-time-options": {
+                "run": "מגדיר טווחי זמן",
+                "mid": "מגדיר טווחי זמן",
+                "done": "טווחי הזמן הוגדרו"
+            },
             "generate-telemetry": {
                 "run": "כותב טלמטריית בדיקה",
                 "mid": "כותב טלמטריית בדיקה",

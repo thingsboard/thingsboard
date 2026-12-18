@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Цей SVG не вдалося перетворити на зображення",
     "attachment-over-limit": "Файлів більше ніж {{count}}",
     "detail": {
+      "set-time-options": "Часові діапазони {{entity}} встановлено: {{options}}",
       "generate-telemetry": "Тестову телеметрію записано в {{entity}} кожні {{interval}}",
       "save-telemetry": "Телеметрію збережено для {{entity}}",
       "check-dashboard-access": "Перевірено, що клієнт {{customer}} бачить на дашборді {{dashboard}}",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Встановлення часових діапазонів",
+        "mid": "встановлення часових діапазонів",
+        "done": "Часові діапазони встановлено"
+      },
       "generate-telemetry": {
         "run": "Запис тестової телеметрії",
         "mid": "запис тестової телеметрії",

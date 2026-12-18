@@ -805,6 +805,7 @@
     "attachment-svg-failed": "Dieses SVG kann nicht in ein Bild konvertiert werden",
     "attachment-over-limit": "Mehr als {{count}} Dateien",
     "detail": {
+      "set-time-options": "Zeiträume von {{entity}} auf {{options}} gesetzt",
       "generate-telemetry": "Testtelemetrie in {{entity}} alle {{interval}} geschrieben",
       "save-telemetry": "Telemetrie für {{entity}} gespeichert",
       "check-dashboard-access": "Geprüft, was der Kunde {{customer}} auf {{dashboard}} sehen kann",
@@ -1355,6 +1356,11 @@
       }
     },
     "action": {
+      "set-time-options": {
+        "run": "Zeiträume werden gesetzt",
+        "mid": "Zeiträume setzen",
+        "done": "Zeiträume gesetzt"
+      },
       "generate-telemetry": {
         "run": "Testtelemetrie wird geschrieben",
         "mid": "Testtelemetrie schreiben",
