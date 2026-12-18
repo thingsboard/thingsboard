@@ -209,7 +209,14 @@ export class AiAssistantPanelComponent {
   });
 
   constructor() {
-    this.dialog.afterOpened.pipe(takeUntilDestroyed()).subscribe(() => this.dialogOpen.set(true));
+    this.dialog.afterOpened.pipe(takeUntilDestroyed()).subscribe(ref => {
+      this.dialogOpen.set(true);
+      ref.beforeClosed().subscribe(() => {
+        if (this.dialog.openDialogs.every(open => open === ref)) {
+          this.liftInertBesideDialog();
+        }
+      });
+    });
     this.dialog.afterAllClosed.pipe(takeUntilDestroyed()).subscribe(() => this.dialogOpen.set(false));
     let stored = 0;
     stored = Number(readStored(AiAssistantPanelComponent.WIDTH_KEY)) || 0;
@@ -250,6 +257,14 @@ export class AiAssistantPanelComponent {
     show();
     this.rootObserver = new MutationObserver(show);
     this.rootObserver.observe(root, {attributes: true, attributeFilter: ['aria-hidden']});
+  }
+
+  private liftInertBesideDialog(): void {
+    this.hiddenBesideDialog.forEach(({inert}, element) => {
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
   }
 
   private hideBesideDialog(): void {
