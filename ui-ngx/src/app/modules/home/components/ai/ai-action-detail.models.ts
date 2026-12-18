@@ -69,7 +69,7 @@ export interface AiDetailFact {
   entity?: AiDetailEntity;
   mono?: boolean;
   secret?: boolean;
-  images?: {current?: string; value?: string};
+  images?: {current?: string; value?: string; currentText?: string; valueText?: string};
   chip?: {icon?: string; image?: string};
   change?: boolean;
   was?: string;

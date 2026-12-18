@@ -602,8 +602,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private findOffer(): number {
     const last = this.messages.length - 1;
     const pending = this.messages[last];
-    if (this.autoApprove || pending?.from !== 'APPROVAL' || !pending.data.needsApproval || pending.data.autoApproved
-      || this.approvalResult(pending) || this.denyReasons[pending.data.executionId] || this.approvedByReply.has(pending.data.executionId)) {
+    if (this.autoApprove || pending?.from !== 'APPROVAL' || !pending.data.needsApproval || pending.data.autoApproved || this.isAnswered(pending)) {
       return -1;
     }
     const start = this.turnStart(last);
@@ -644,6 +643,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   approval($event: ApprovalResult) {
     this.answeredApprovals.add($event.executionId);
     this.waitApproval = !this.autoApprove && this.hasPendingApproval();
+    this.offerIndex = this.findOffer();
     this.approvalAction.emit($event);
   }
 

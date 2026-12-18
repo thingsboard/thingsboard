@@ -196,7 +196,12 @@ function imageText(value: string, label: string): string {
     return label;
   }
   const path = value.replace(/^tb-image;/, '').split(/[?#]/)[0];
-  return decodeURIComponent(path.substring(path.lastIndexOf('/') + 1)) || label;
+  const name = path.substring(path.lastIndexOf('/') + 1);
+  try {
+    return decodeURIComponent(name) || label;
+  } catch {
+    return name || label;
+  }
 }
 
 const LONG_CHANGE_AT = 36;
@@ -501,10 +506,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private reviewFacts(): AiDetailFact[] {
     return [
-      ...this.rows('FACT', field => !isBlock(field)).map(row => row.image ? {label: row.label, raw: true, images: {value: row.value}}
+      ...this.rows('FACT', field => !isBlock(field)).map(row => row.image ? {label: row.label, raw: true, images: {value: row.value, valueText: row.imageText}}
         : {label: row.label, raw: true, value: row.value, mono: row.valueCode, chip: row.chip}),
       ...this.rows('CHANGE', field => !isBlock(field)).map(row => row.image || row.currentImage
-        ? {label: row.label, raw: true, change: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined}}
+        ? {label: row.label, raw: true, change: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined,
+          currentText: row.currentImageText, valueText: row.imageText}}
         : {label: row.label, raw: true, change: true, was: row.current ?? '—', value: row.value, mono: row.valueCode, long: this.isLongChange(row)})
     ];
   }
