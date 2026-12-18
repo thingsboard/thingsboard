@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -82,6 +83,38 @@ public class PlainTextCredentialsService {
             List<PlainTextCredentialFinding> findings = JacksonUtil.convertValue(json.path("findings"),
                     new TypeReference<>() {});
             result.setFindings(group(findings != null ? findings : List.of()));
+        }
+        return result;
+    }
+
+    /**
+     * Keeps only the findings whose place the caller may read, so a user never sees the names or ids of entities
+     * hidden from them by their roles. {@code count} drops by the number of hidden findings; when every finding is
+     * hidden the result is marked inactive, so the UI does not show a count the user cannot open.
+     */
+    public PlainTextCredentialsCheckResult filterVisible(PlainTextCredentialsCheckResult result,
+                                                         Predicate<PlainTextCredentialPlace> visible) {
+        Map<PlainTextCredentialPlace, List<PlainTextCredentialFinding>> findings = result.getFindings();
+        if (findings == null || findings.isEmpty()) {
+            return result;
+        }
+        Map<PlainTextCredentialPlace, List<PlainTextCredentialFinding>> visibleFindings = new EnumMap<>(PlainTextCredentialPlace.class);
+        int hidden = 0;
+        for (Map.Entry<PlainTextCredentialPlace, List<PlainTextCredentialFinding>> entry : findings.entrySet()) {
+            if (visible.test(entry.getKey())) {
+                visibleFindings.put(entry.getKey(), entry.getValue());
+            } else {
+                hidden += entry.getValue().size();
+            }
+        }
+        if (hidden == 0) {
+            return result;
+        }
+        result.setFindings(visibleFindings);
+        result.setCount(Math.max(result.getCount() - hidden, 0));
+        if (visibleFindings.isEmpty()) {
+            result.setActive(false);
+            result.setCount(0);
         }
         return result;
     }

@@ -9,6 +9,11 @@ import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.thingsboard.server.common.data.ai.AiModel;
+import org.thingsboard.server.common.data.ai.model.chat.GoogleAiGeminiChatModelConfig;
+import org.thingsboard.server.common.data.ai.provider.GoogleAiGeminiProviderConfig;
+import org.thingsboard.server.common.data.permission.Operation;
+import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.rule.engine.mail.TbSendEmailNode;
@@ -39,6 +44,7 @@ import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
 import org.thingsboard.server.service.notification.AbstractNotificationApiTest;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -115,6 +121,42 @@ public class PlainTextCredentialsApiTest extends AbstractNotificationApiTest {
 
         loginCustomerUser();
         doGet("/api/secret/plainTextUsages").andExpect(status().isForbidden());
+    }
+
+    @Test
+    public void testPlainTextUsages_showsOnlyPlacesTheUserCanRead() throws Exception {
+        createRuleChain("Mail chain", "Send mail", JacksonUtil.newObjectNode().put("password", fakePassword));
+        AiModel aiModel = new AiModel();
+        aiModel.setName("Gemini model");
+        aiModel.setConfiguration(new GoogleAiGeminiChatModelConfig(new GoogleAiGeminiProviderConfig(fakePassword),
+                "gemini-2.0", 0.2, 0.8, 40, null, null, 1024, 10, 3));
+        doPost("/api/ai/model", aiModel, AiModel.class);
+        createNotificationRule(new PlainTextCredentialsNotificationRuleTriggerConfig(), "Subject", "Text",
+                createNotificationTarget(tenantAdminUserId).getId());
+        assertThat(scanService.checkTenant(tenantId)).isTrue();
+        PlainTextCredentialsCheckResult result = doGet("/api/secret/plainTextUsages", PlainTextCredentialsCheckResult.class);
+        assertThat(result.getFindings()).containsOnlyKeys(PlainTextCredentialPlace.RULE_NODE, PlainTextCredentialPlace.AI_MODEL);
+        assertThat(result.getCount()).isEqualTo(2);
+
+        // secrets only: nothing is visible, so the button is hidden and no name leaks
+        loginAsRestrictedTenantAdmin(tenantId, Map.of(Resource.SECRET, List.of(Operation.READ)));
+        String body = doGet("/api/secret/plainTextUsages", String.class);
+        assertThat(body).doesNotContain("Mail chain").doesNotContain("Send mail").doesNotContain("Gemini model");
+        result = JacksonUtil.fromString(body, PlainTextCredentialsCheckResult.class);
+        assertThat(result.isActive()).isFalse();
+        assertThat(result.getCount()).isZero();
+        assertThat(result.getFindings()).isEmpty();
+
+        // secrets and rule chains: only the rule node finding, and the count matches it
+        loginTenantAdmin();
+        loginAsRestrictedTenantAdmin(tenantId, Map.of(Resource.SECRET, List.of(Operation.READ),
+                Resource.RULE_CHAIN, List.of(Operation.READ)));
+        body = doGet("/api/secret/plainTextUsages", String.class);
+        assertThat(body).doesNotContain("Gemini model");
+        result = JacksonUtil.fromString(body, PlainTextCredentialsCheckResult.class);
+        assertThat(result.isActive()).isTrue();
+        assertThat(result.getCount()).isEqualTo(1);
+        assertThat(result.getFindings()).containsOnlyKeys(PlainTextCredentialPlace.RULE_NODE);
     }
 
     @Test

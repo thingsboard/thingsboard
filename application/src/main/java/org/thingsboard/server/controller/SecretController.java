@@ -25,6 +25,7 @@ import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
+import org.thingsboard.server.common.data.secret.PlainTextCredentialPlace;
 import org.thingsboard.server.common.data.secret.PlainTextCredentialsCheckResult;
 import org.thingsboard.server.common.data.secret.Secret;
 import org.thingsboard.server.common.data.secret.SecretInfo;
@@ -32,6 +33,7 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.secret.TbSecretService;
 import org.thingsboard.server.service.secret.plaintext.PlainTextCredentialsService;
+import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.List;
 import java.util.Optional;
@@ -154,8 +156,28 @@ public class SecretController extends BaseController {
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN')")
     @GetMapping(value = "/secret/plainTextUsages")
     public PlainTextCredentialsCheckResult getPlainTextCredentialUsages() throws ThingsboardException {
-        accessControlService.checkPermission(getCurrentUser(), Resource.SECRET, Operation.READ);
-        return plainTextCredentialsService.getLastResult(getTenantId());
+        SecurityUser user = getCurrentUser();
+        accessControlService.checkPermission(user, Resource.SECRET, Operation.READ);
+        return plainTextCredentialsService.filterVisible(plainTextCredentialsService.getLastResult(getTenantId()),
+                place -> canRead(user, place));
+    }
+
+    /** The permission that guards the place itself, the same one its own page and API check. */
+    private boolean canRead(SecurityUser user, PlainTextCredentialPlace place) {
+        Resource resource = switch (place) {
+            case RULE_NODE -> Resource.RULE_CHAIN;
+            case INTEGRATION -> Resource.INTEGRATION;
+            case AI_MODEL -> Resource.AI_MODEL;
+            case OAUTH2_CLIENT -> Resource.OAUTH2_CLIENT;
+            case MAIL_SETTINGS, SMS_SETTINGS, NOTIFICATION_SETTINGS ->
+                    user.isSystemAdmin() ? Resource.ADMIN_SETTINGS : Resource.WHITE_LABELING;
+            case VERSION_CONTROL_SETTINGS -> Resource.VERSION_CONTROL;
+        };
+        try {
+            return accessControlService.hasPermission(user, resource, Operation.READ);
+        } catch (ThingsboardException e) {
+            return false;
+        }
     }
 
     @ApiOperation(value = "Get Secret info by Id (getSecretInfoById)", notes = TENANT_AUTHORITY_PARAGRAPH)
