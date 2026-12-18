@@ -221,7 +221,7 @@ public class SignUpController extends BaseController {
         logEntityActionService.logEntityAction(tenantId, savedUser.getId(), savedUser, savedUser.getCustomerId(),
                 ActionType.ADDED, null);
         logEntityActionService.logEntityAction(tenantId, savedUser.getId(), savedUser, savedCustomer.getId(),
-                ActionType.ADDED_TO_ENTITY_GROUP, null, savedUsersGroup.toString(), savedUsersGroup.getName());
+                ActionType.ADDED_TO_ENTITY_GROUP, null, savedUser.getId().toString(), savedUsersGroup.getId().toString(), savedUsersGroup.getName());
 
         return SignUpResult.SUCCESS;
     }
