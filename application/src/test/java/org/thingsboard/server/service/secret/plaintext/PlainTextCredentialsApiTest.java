@@ -11,7 +11,9 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.server.common.data.ai.AiModel;
 import org.thingsboard.server.common.data.ai.model.chat.GoogleAiGeminiChatModelConfig;
+import org.thingsboard.server.common.data.ai.model.chat.OpenAiChatModelConfig;
 import org.thingsboard.server.common.data.ai.provider.GoogleAiGeminiProviderConfig;
+import org.thingsboard.server.common.data.ai.provider.OpenAiProviderConfig;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.common.util.JacksonUtil;
@@ -157,6 +159,26 @@ public class PlainTextCredentialsApiTest extends AbstractNotificationApiTest {
         assertThat(result.isActive()).isTrue();
         assertThat(result.getCount()).isEqualTo(1);
         assertThat(result.getFindings()).containsOnlyKeys(PlainTextCredentialPlace.RULE_NODE);
+    }
+
+    @Test
+    public void testAiModelProviderUrl_withSecretReference_canBeSaved() throws Exception {
+        // a user:pass@ URL is reported by the check, so its fix (a reference in the URL) must be accepted on save
+        AiModel aiModel = new AiModel();
+        aiModel.setName("OpenAI compatible");
+        aiModel.setConfiguration(OpenAiChatModelConfig.builder()
+                .providerConfig(new OpenAiProviderConfig("https://llm:${secret:llmPassword;type:TEXT}@llm.example.com/v1", "${secret:llmKey;type:TEXT}"))
+                .modelId("gpt-4o")
+                .build());
+        doPost("/api/ai/model", aiModel).andExpect(status().isOk());
+
+        // a URL without a reference is still validated on save
+        aiModel.setName("Broken URL");
+        aiModel.setConfiguration(OpenAiChatModelConfig.builder()
+                .providerConfig(new OpenAiProviderConfig("https://llm.example.com/v1/{model}", "${secret:llmKey;type:TEXT}"))
+                .modelId("gpt-4o")
+                .build());
+        doPost("/api/ai/model", aiModel).andExpect(status().isBadRequest());
     }
 
     @Test

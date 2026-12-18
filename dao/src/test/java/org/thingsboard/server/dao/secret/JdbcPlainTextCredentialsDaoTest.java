@@ -155,6 +155,24 @@ public class JdbcPlainTextCredentialsDaoTest extends AbstractServiceTest {
     }
 
     @Test
+    public void testScansOnlyValuesThatSecretReferencesCanReplace() {
+        // SecretConfigurationService resolves through JacksonUtil.replaceAll: string values only, and inside arrays only
+        // string and object elements. Anything else could not hold a ${secret:} reference, so it is never a finding.
+        String password = fake("Pw", 14);
+        String openAiKey = fake("sk-proj-", 48);
+        String slackToken = fake("xoxb-" + RandomStringUtils.randomNumeric(12) + "-", 24);
+        String doc = JacksonUtil.toString(Map.of(
+                "password", 12345678,
+                "servers", List.of(Map.of("password", password)),
+                "tokens", List.of(slackToken),
+                "nested", List.of(List.of(openAiKey))));
+
+        List<String> paths = jdbcTemplate.queryForList("SELECT path FROM plain_cred_scan_doc(?, NULL::text[], false)", String.class, doc);
+
+        assertThat(paths).containsExactlyInAnyOrder("$.servers[0].password", "$.tokens[0]");
+    }
+
+    @Test
     public void testKeyPrefilterCoversEveryCredentialKeyword() {
         // the prefilter skips documents before plain_cred_is_credential_field runs: a keyword it misses is never found
         List<String> keys = new ArrayList<>(jdbcTemplate.queryForList(

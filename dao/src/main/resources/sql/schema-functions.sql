@@ -480,6 +480,10 @@ END
 $$;
 
 -- Walk a JSON document: (path, nearest key, string or number value). Paths look like $.a.b[0].c
+-- Visits exactly the values that SecretConfigurationService resolves (JacksonUtil.replaceAll): string values of
+-- objects and arrays at any depth, where an array element is used only when it is a string or an object (an array
+-- nested directly in an array is not resolved). Numbers, booleans and a scalar document root are not resolved, so
+-- a ${secret:} reference could not replace them: they are not visited.
 CREATE OR REPLACE FUNCTION plain_cred_walk(doc jsonb)
     RETURNS TABLE (path text, key text, val text)
     LANGUAGE sql IMMUTABLE AS
@@ -495,11 +499,13 @@ WITH RECURSIVE t(path, key, v) AS (
         UNION ALL
         SELECT '[' || (y.o - 1) || ']', NULL, y.v
         FROM jsonb_array_elements(CASE WHEN jsonb_typeof(t.v) = 'array' THEN t.v END) WITH ORDINALITY y(v, o)
+        WHERE jsonb_typeof(y.v) IN ('object', 'string')
         ) e
 )
 SELECT path, key, v #>> '{}'
 FROM t
-WHERE jsonb_typeof(v) IN ('string', 'number');
+WHERE jsonb_typeof(v) = 'string'
+  AND path <> '$';
 $$;
 
 -- Paths of plain-text credentials in one JSON document.
