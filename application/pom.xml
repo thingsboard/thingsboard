@@ -537,6 +537,18 @@
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
                 <artifactId>git-commit-id-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>get-the-git-infos</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                        <configuration>
+                            <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                            <commitIdGenerationMode>full</commitIdGenerationMode>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -549,6 +561,8 @@
                     <systemPropertyVariables>
                         <spring.config.name>thingsboard</spring.config.name>
                         <project.version>${project.version}</project.version>
+                        <!-- for UiFilesTimeTest -->
+                        <project.build.outputTimestamp>${project.build.outputTimestamp}</project.build.outputTimestamp>
                     </systemPropertyVariables>
                     <excludes>
                         <exclude>**/nosql/*Test.java</exclude>
