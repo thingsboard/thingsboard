@@ -84,6 +84,12 @@ public class DefaultTbEdgeService extends AbstractTbEntityService implements TbE
                 edgeService.renameEdgeAllGroups(tenantId, savedEdge, oldEdgeName, customerName, customerName);
             }
 
+            if (ActionType.ADDED.equals(actionType)) {
+                for (EntityGroup entityGroup : entityGroups) {
+                    logEntityActionService.logEntityAction(tenantId, edgeId, savedEdge, savedEdge.getCustomerId(), ActionType.ADDED_TO_ENTITY_GROUP,
+                            user, edgeId.toString(), entityGroup.getId().toString(), entityGroup.getName());
+                }
+            }
             logEntityActionService.logEntityAction(tenantId, edgeId, savedEdge, savedEdge.getCustomerId(), actionType, user);
 
             return savedEdge;
