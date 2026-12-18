@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Không thể chuyển đổi SVG này thành hình ảnh",
         "attachment-over-limit": "Nhiều hơn {{count}} tệp",
         "detail": {
+            "generate-telemetry": "Đã ghi dữ liệu đo thử nghiệm vào {{entity}} mỗi {{interval}}",
+            "save-telemetry": "Đã lưu dữ liệu đo trên {{entity}}",
             "check-dashboard-access": "Đã kiểm tra những gì khách hàng {{customer}} có thể xem trên bảng điều khiển {{dashboard}}",
             "check-public-access": "Đã kiểm tra những gì bất kỳ ai có liên kết đều thấy trên {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Đang ghi dữ liệu đo thử nghiệm",
+                "mid": "đang ghi dữ liệu đo thử nghiệm",
+                "done": "Đã ghi dữ liệu đo thử nghiệm"
+            },
+            "save-telemetry": {
+                "run": "Đang lưu dữ liệu đo",
+                "mid": "đang lưu dữ liệu đo",
+                "done": "Đã lưu dữ liệu đo"
+            },
             "search-devices": {
                 "run": "Đang tra cứu thiết bị",
                 "done": "Đã tra cứu thiết bị"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Hủy bỏ (Esc)",
         "review": {
             "verb": {
+                "write": "Ghi",
+                "save": "Lưu",
                 "install": "Cài đặt",
                 "restart": "Khởi động lại",
                 "update": "Cập nhật",
@@ -2798,6 +2812,8 @@
                 "denied": "Đã từ chối"
             },
             "head-change": {
+                "write": "Ghi {{kind}}",
+                "save": "Lưu {{kind}}",
                 "create": "Tạo {{kind}}",
                 "update": "Cập nhật {{kind}}",
                 "delete": "Xóa {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Tùy chọn thông báo"
             },
             "kind": {
+                "test-telemetry": "dữ liệu đo thử nghiệm",
+                "telemetry": "dữ liệu đo",
                 "attributes": "thuộc tính",
                 "ADMIN_SETTINGS": "cài đặt quản trị",
                 "AGENT": "Agent",

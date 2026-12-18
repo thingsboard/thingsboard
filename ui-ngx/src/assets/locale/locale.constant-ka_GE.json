@@ -805,6 +805,8 @@
     "attachment-svg-failed": "ეს SVG ვერ გარდაიქმნება სურათად",
     "attachment-over-limit": "{{count}}-ზე მეტი ფაილი",
     "detail": {
+      "generate-telemetry": "სატესტო ტელემეტრია ჩაიწერა {{entity}}-ში ყოველ {{interval}}",
+      "save-telemetry": "ტელემეტრია შენახულია {{entity}}-ზე",
       "check-dashboard-access": "შემოწმდა, რას ხედავს კლიენტი {{customer}} სამუშაო დაფაზე {{dashboard}}",
       "check-public-access": "შემოწმდა, რას ხედავს ნებისმიერი ბმულით {{dashboard}}-ზე",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "სატესტო ტელემეტრიის ჩაწერა",
+        "mid": "სატესტო ტელემეტრიის ჩაწერა",
+        "done": "სატესტო ტელემეტრია ჩაიწერა"
+      },
+      "save-telemetry": {
+        "run": "ტელემეტრიის შენახვა",
+        "mid": "ტელემეტრიის შენახვა",
+        "done": "ტელემეტრია შენახულია"
+      },
       "search-devices": {
         "run": "მოწყობილობების ძებნა",
         "mid": "მოწყობილობების ძებნა",
@@ -3022,6 +3034,8 @@
     "rename-discard": "გაუქმება (Esc)",
     "review": {
       "verb": {
+        "write": "ჩაწერა",
+        "save": "შენახვა",
         "install": "ინსტალაცია",
         "restart": "გადატვირთვა",
         "update": "განახლება",
@@ -3042,6 +3056,8 @@
         "denied": "უარყოფილი"
       },
       "head-change": {
+        "write": "{{kind}}ს ჩაწერა",
+        "save": "{{kind}}ს შენახვა",
         "create": "{{kind}} შექმნა",
         "update": "{{kind}} განახლება",
         "delete": "{{kind}} წაშლა",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "შეტყობინებების პარამეტრები"
       },
       "kind": {
+        "test-telemetry": "სატესტო ტელემეტრია",
+        "telemetry": "ტელემეტრია",
         "attributes": "ატრიბუტების",
         "ADMIN_SETTINGS": "ადმინისტრატორის პარამეტრების",
         "AGENT": "Agent-ის",

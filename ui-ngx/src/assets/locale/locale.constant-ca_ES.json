@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Aquest SVG no es pot convertir en una imatge",
         "attachment-over-limit": "Més de {{count}} fitxers",
         "detail": {
+            "generate-telemetry": "S'ha escrit telemetria de prova a {{entity}} cada {{interval}}",
+            "save-telemetry": "S'ha desat la telemetria a {{entity}}",
             "check-dashboard-access": "S'ha comprovat què pot veure el client {{customer}} al tauler {{dashboard}}",
             "check-public-access": "S'ha comprovat què pot veure qualsevol amb l'enllaç a {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "S'està escrivint telemetria de prova",
+                "mid": "escrivint telemetria de prova",
+                "done": "S'ha escrit telemetria de prova"
+            },
+            "save-telemetry": {
+                "run": "S'està desant la telemetria",
+                "mid": "desant la telemetria",
+                "done": "S'ha desat la telemetria"
+            },
             "search-devices": {
                 "run": "S'estan cercant dispositius",
                 "mid": "cercant dispositius",
@@ -3022,6 +3034,8 @@
         "rename-discard": "Descarta (Esc)",
         "review": {
             "verb": {
+                "write": "Escriu",
+                "save": "Desa",
                 "install": "Instal·la",
                 "restart": "Reinicia",
                 "update": "Actualitza",
@@ -3042,6 +3056,8 @@
                 "denied": "Denegat"
             },
             "head-change": {
+                "write": "Escriu {{kind}}",
+                "save": "Desa {{kind}}",
                 "create": "Crea {{kind}}",
                 "update": "Actualitza {{kind}}",
                 "delete": "Suprimeix {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferències de notificació"
             },
             "kind": {
+                "test-telemetry": "telemetria de prova",
+                "telemetry": "telemetria",
                 "attributes": "atributs",
                 "ADMIN_SETTINGS": "la configuració d'administració",
                 "AGENT": "un Agent",

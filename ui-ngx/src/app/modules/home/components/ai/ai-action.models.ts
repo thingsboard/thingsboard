@@ -35,6 +35,8 @@ const TOOL_WORDS: Record<string, string> = {
   discover_attribute_keys: 'discover-attribute-keys',
   save_attributes: 'save-attributes',
   delete_attributes: 'delete-attributes',
+  generate_telemetry: 'generate-telemetry',
+  save_telemetry: 'save-telemetry',
   read_entity_relations: 'read-relations',
   read_device_credentials: 'read-credentials',
   save_device_credentials: 'save-credentials',

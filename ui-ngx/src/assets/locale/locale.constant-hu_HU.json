@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Ez az SVG nem alakítható át képpé",
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
+            "generate-telemetry": "Teszttelemetria megírva ide: {{entity}}, {{interval}} időközzel",
+            "save-telemetry": "Telemetria mentve ide: {{entity}}",
             "check-dashboard-access": "Ellenőrizve, mit lát a(z) {{customer}} ügyfél a(z) {{dashboard}} irányítópulton",
             "check-public-access": "Ellenőrizve: mit lát bárki a hivatkozással a(z) {{dashboard}} irányítópulton",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Teszttelemetria írása",
+                "mid": "teszttelemetria írása",
+                "done": "Teszttelemetria megírva"
+            },
+            "save-telemetry": {
+                "run": "Telemetria mentése",
+                "mid": "telemetria mentése",
+                "done": "Telemetria mentve"
+            },
             "search-devices": {
                 "run": "Eszközök lekérdezése",
                 "done": "Eszközök lekérdezve"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Elvetés (Esc)",
         "review": {
             "verb": {
+                "write": "Írás",
+                "save": "Mentés",
                 "install": "Telepítés",
                 "restart": "Újraindítás",
                 "update": "Módosítás",
@@ -2798,6 +2812,8 @@
                 "denied": "Elutasítva"
             },
             "head-change": {
+                "write": "{{kind}} írása",
+                "save": "{{kind}} mentése",
                 "create": "Létrehozás: {{kind}}",
                 "update": "Módosítás: {{kind}}",
                 "delete": "Törlés: {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Értesítési beállítások"
             },
             "kind": {
+                "test-telemetry": "Teszttelemetria",
+                "telemetry": "Telemetria",
                 "attributes": "attribútumok",
                 "ADMIN_SETTINGS": "rendszergazdai beállítások",
                 "AGENT": "Agent-példány",

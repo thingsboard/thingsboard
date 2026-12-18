@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Tento súbor SVG nie je možné previesť na obrázok",
         "attachment-over-limit": "Viac súborov ako {{count}}",
         "detail": {
+            "generate-telemetry": "Testovacia telemetria zapísaná do {{entity}} každých {{interval}}",
+            "save-telemetry": "Telemetria uložená na {{entity}}",
             "check-dashboard-access": "Skontrolované, čo zákazník {{customer}} vidí na dashboarde {{dashboard}}",
             "check-public-access": "Skontrolované, čo uvidí ktokoľvek s odkazom na {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Zapisuje sa testovacia telemetria",
+                "mid": "zapisuje testovaciu telemetriu",
+                "done": "Testovacia telemetria zapísaná"
+            },
+            "save-telemetry": {
+                "run": "Ukladá sa telemetria",
+                "mid": "ukladá telemetriu",
+                "done": "Telemetria uložená"
+            },
             "search-devices": {
                 "run": "Vyhľadávajú sa zariadenia",
                 "done": "Zariadenia boli vyhľadané"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Zahodiť (Esc)",
         "review": {
             "verb": {
+                "write": "Zapísať",
+                "save": "Uložiť",
                 "install": "Inštalovať",
                 "restart": "Reštartovať",
                 "update": "Aktualizovať",
@@ -2798,6 +2812,8 @@
                 "denied": "Zamietnuté"
             },
             "head-change": {
+                "write": "Zapísať {{kind}}",
+                "save": "Uložiť {{kind}}",
                 "create": "Vytvoriť: {{kind}}",
                 "update": "Aktualizovať: {{kind}}",
                 "delete": "Odstrániť: {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Predvoľby notifikácií"
             },
             "kind": {
+                "test-telemetry": "testovaciu telemetriu",
+                "telemetry": "telemetriu",
                 "attributes": "atribúty",
                 "ADMIN_SETTINGS": "nastavenia správcu",
                 "AGENT": "inštancia Agent",

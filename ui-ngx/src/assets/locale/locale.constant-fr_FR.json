@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Ce SVG ne peut pas être converti en image",
     "attachment-over-limit": "Plus de {{count}} fichiers",
     "detail": {
+      "generate-telemetry": "Télémétrie de test écrite dans {{entity}} toutes les {{interval}}",
+      "save-telemetry": "Télémétrie enregistrée sur {{entity}}",
       "check-dashboard-access": "Vérification de ce que le client {{customer}} peut voir sur le tableau de bord {{dashboard}}",
       "check-public-access": "Vérifié ce que toute personne disposant du lien peut voir sur {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Écriture de la télémétrie de test",
+        "mid": "écriture de la télémétrie de test",
+        "done": "Télémétrie de test écrite"
+      },
+      "save-telemetry": {
+        "run": "Enregistrement de la télémétrie",
+        "mid": "enregistrement de la télémétrie",
+        "done": "Télémétrie enregistrée"
+      },
       "search-devices": {
         "run": "Recherche des appareils",
         "mid": "recherche des appareils",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Ignorer (Échap)",
     "review": {
       "verb": {
+        "write": "Écrire",
+        "save": "Enregistrer",
         "install": "Installer",
         "restart": "Redémarrer",
         "update": "Synchroniser",
@@ -3042,6 +3056,8 @@
         "denied": "Refusé"
       },
       "head-change": {
+        "write": "Écrire {{kind}}",
+        "save": "Enregistrer {{kind}}",
         "create": "Créer {{kind}}",
         "update": "Mettre à jour {{kind}}",
         "delete": "Supprimer {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Préférences de notification"
       },
       "kind": {
+        "test-telemetry": "la télémétrie de test",
+        "telemetry": "la télémétrie",
         "attributes": "des attributs",
         "ADMIN_SETTINGS": "les paramètres d’administration",
         "AGENT": "un Agent",

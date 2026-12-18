@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Tätä SVG-tiedostoa ei voi muuntaa kuvaksi",
         "attachment-over-limit": "Yli {{count}} tiedostoa",
         "detail": {
+            "generate-telemetry": "Testitelemetria kirjoitettu kohteeseen {{entity}} {{interval}} välein",
+            "save-telemetry": "Telemetria tallennettu kohteeseen {{entity}}",
             "check-dashboard-access": "Tarkistettu, mitä asiakas ”{{customer}}” näkee kojelaudalla ”{{dashboard}}”",
             "check-public-access": "Tarkistettiin, mitä kuka tahansa linkin saanut näkee kohteessa {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Kirjoitetaan testitelemetriaa",
+                "mid": "kirjoitetaan testitelemetriaa",
+                "done": "Testitelemetria kirjoitettu"
+            },
+            "save-telemetry": {
+                "run": "Tallennetaan telemetriaa",
+                "mid": "tallennetaan telemetriaa",
+                "done": "Telemetria tallennettu"
+            },
             "search-devices": {
                 "run": "Haetaan laitteita",
                 "done": "Laitteet haettu"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Hylkää (Esc)",
         "review": {
             "verb": {
+                "write": "Kirjoita",
+                "save": "Tallenna",
                 "install": "Asenna",
                 "restart": "Käynnistä uudelleen",
                 "update": "Päivitä",
@@ -2798,6 +2812,8 @@
                 "denied": "Hylätty"
             },
             "head-change": {
+                "write": "Kirjoita {{kind}}",
+                "save": "Tallenna {{kind}}",
                 "create": "Luo {{kind}}",
                 "update": "Päivitä {{kind}}",
                 "delete": "Poista {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Ilmoitusasetukset"
             },
             "kind": {
+                "test-telemetry": "testitelemetria",
+                "telemetry": "telemetria",
                 "attributes": "attribuutit",
                 "ADMIN_SETTINGS": "järjestelmänvalvojan asetukset",
                 "AGENT": "Agent",

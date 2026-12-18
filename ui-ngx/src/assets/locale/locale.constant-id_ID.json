@@ -816,6 +816,8 @@
         "attachment-svg-failed": "SVG ini tidak dapat dikonversi menjadi gambar",
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
+            "generate-telemetry": "Telemetri uji ditulis ke {{entity}} setiap {{interval}}",
+            "save-telemetry": "Telemetri disimpan di {{entity}}",
             "check-dashboard-access": "Telah memeriksa apa yang dapat dilihat {{customer}} di {{dashboard}}",
             "check-public-access": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan di {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Menulis telemetri uji",
+                "mid": "menulis telemetri uji",
+                "done": "Telemetri uji ditulis"
+            },
+            "save-telemetry": {
+                "run": "Menyimpan telemetri",
+                "mid": "menyimpan telemetri",
+                "done": "Telemetri disimpan"
+            },
             "search-devices": {
                 "run": "Mencari perangkat",
                 "done": "Perangkat telah dicari"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Buang (Esc)",
         "review": {
             "verb": {
+                "write": "Tulis",
+                "save": "Simpan",
                 "install": "Instal",
                 "restart": "Mulai ulang",
                 "update": "Sinkronkan",
@@ -2798,6 +2812,8 @@
                 "denied": "Ditolak"
             },
             "head-change": {
+                "write": "Tulis {{kind}}",
+                "save": "Simpan {{kind}}",
                 "create": "Buat {{kind}}",
                 "update": "Perbarui {{kind}}",
                 "delete": "Hapus {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferensi notifikasi"
             },
             "kind": {
+                "test-telemetry": "telemetri uji",
+                "telemetry": "telemetri",
                 "attributes": "atribut",
                 "ADMIN_SETTINGS": "pengaturan admin",
                 "AGENT": "Agent",

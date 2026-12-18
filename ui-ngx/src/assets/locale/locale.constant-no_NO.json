@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Denne SVG-en kan ikke konverteres til et bilde",
     "attachment-over-limit": "Mer enn {{count}} filer",
     "detail": {
+      "generate-telemetry": "Skrev testtelemetri til {{entity}} hver {{interval}}",
+      "save-telemetry": "Lagret telemetri på {{entity}}",
       "check-dashboard-access": "Sjekket hva {{customer}} kan se på {{dashboard}}",
       "check-public-access": "Sjekket hva alle med lenken kan se på {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Skriver testtelemetri",
+        "mid": "skriver testtelemetri",
+        "done": "Skrev testtelemetri"
+      },
+      "save-telemetry": {
+        "run": "Lagrer telemetri",
+        "mid": "lagrer telemetri",
+        "done": "Lagret telemetri"
+      },
       "search-devices": {
         "run": "Søker etter enheter",
         "mid": "søker etter enheter",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Forkast (Esc)",
     "review": {
       "verb": {
+        "write": "Skriv",
+        "save": "Lagre",
         "install": "Installer",
         "restart": "Start på nytt",
         "update": "Oppdater",
@@ -3042,6 +3056,8 @@
         "denied": "Avslått"
       },
       "head-change": {
+        "write": "Skriv {{kind}}",
+        "save": "Lagre {{kind}}",
         "create": "Opprett {{kind}}",
         "update": "Oppdater {{kind}}",
         "delete": "Slett {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Varslingspreferanser"
       },
       "kind": {
+        "test-telemetry": "testtelemetri",
+        "telemetry": "telemetri",
         "attributes": "attributter",
         "ADMIN_SETTINGS": "administratorinnstillingene",
         "AGENT": "en Agent",

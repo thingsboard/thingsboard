@@ -805,6 +805,8 @@
         "attachment-svg-failed": "이 SVG를 이미지로 변환할 수 없습니다",
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
+            "generate-telemetry": "{{entity}}에 {{interval}}마다 테스트 텔레메트리를 기록했습니다",
+            "save-telemetry": "{{entity}}에 텔레메트리를 저장했습니다",
             "check-dashboard-access": "{{customer}} 고객이 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
             "check-public-access": "링크가 있는 누구나 {{dashboard}}에서 볼 수 있는 내용 확인됨",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "테스트 텔레메트리 기록 중",
+                "mid": "테스트 텔레메트리 기록 중",
+                "done": "테스트 텔레메트리 기록됨"
+            },
+            "save-telemetry": {
+                "run": "텔레메트리 저장 중",
+                "mid": "텔레메트리 저장 중",
+                "done": "텔레메트리 저장됨"
+            },
             "search-devices": {
                 "run": "장치 조회 중",
                 "mid": "장치 조회 중",
@@ -3022,6 +3034,8 @@
         "rename-discard": "취소 (Esc)",
         "review": {
             "verb": {
+                "write": "기록",
+                "save": "저장",
                 "install": "설치",
                 "restart": "재시작",
                 "update": "업데이트",
@@ -3042,6 +3056,8 @@
                 "denied": "거부됨"
             },
             "head-change": {
+                "write": "{{kind}} 기록",
+                "save": "{{kind}} 저장",
                 "create": "{{kind}} 생성",
                 "update": "{{kind}} 업데이트",
                 "delete": "{{kind}} 삭제",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "알림 기본 설정"
             },
             "kind": {
+                "test-telemetry": "테스트 텔레메트리",
+                "telemetry": "텔레메트리",
                 "attributes": "속성",
                 "ADMIN_SETTINGS": "관리자 설정",
                 "AGENT": "Agent",

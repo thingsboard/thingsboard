@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Αυτό το SVG δεν μπορεί να μετατραπεί σε εικόνα",
     "attachment-over-limit": "Περισσότερα από {{count}} αρχεία",
     "detail": {
+      "generate-telemetry": "Η δοκιμαστική τηλεμετρία γράφτηκε στο {{entity}} κάθε {{interval}}",
+      "save-telemetry": "Η τηλεμετρία αποθηκεύτηκε στο {{entity}}",
       "check-dashboard-access": "Ελέγχθηκε τι μπορεί να δει ο πελάτης {{customer}} στον πίνακα ελέγχου {{dashboard}}",
       "check-public-access": "Ελέγχθηκε τι μπορεί να δει οποιοσδήποτε με τον σύνδεσμο στο {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Εγγραφή δοκιμαστικής τηλεμετρίας",
+        "mid": "εγγραφή δοκιμαστικής τηλεμετρίας",
+        "done": "Η δοκιμαστική τηλεμετρία γράφτηκε"
+      },
+      "save-telemetry": {
+        "run": "Αποθήκευση τηλεμετρίας",
+        "mid": "αποθήκευση τηλεμετρίας",
+        "done": "Η τηλεμετρία αποθηκεύτηκε"
+      },
       "search-devices": {
         "run": "Αναζήτηση συσκευών",
         "mid": "αναζήτηση συσκευών",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Απόρριψη (Esc)",
     "review": {
       "verb": {
+        "write": "Εγγραφή",
+        "save": "Αποθήκευση",
         "install": "Εγκατάσταση",
         "restart": "Επανεκκίνηση",
         "update": "Ενημέρωση",
@@ -3042,6 +3056,8 @@
         "denied": "Απορρίφθηκε"
       },
       "head-change": {
+        "write": "Εγγραφή {{kind}}",
+        "save": "Αποθήκευση {{kind}}",
         "create": "Δημιουργία {{kind}}",
         "update": "Ενημέρωση {{kind}}",
         "delete": "Διαγραφή {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Προτιμήσεις ειδοποιήσεων"
       },
       "kind": {
+        "test-telemetry": "δοκιμαστικής τηλεμετρίας",
+        "telemetry": "τηλεμετρίας",
         "attributes": "χαρακτηριστικών",
         "ADMIN_SETTINGS": "των ρυθμίσεων διαχειριστή",
         "AGENT": "ένα Agent",

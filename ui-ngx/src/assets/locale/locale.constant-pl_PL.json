@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Nie można przekonwertować tego pliku SVG na obraz",
         "attachment-over-limit": "Liczba plików przekracza {{count}}",
         "detail": {
+            "generate-telemetry": "Zapisano testową telemetrię do {{entity}} co {{interval}}",
+            "save-telemetry": "Zapisano telemetrię na {{entity}}",
             "check-dashboard-access": "Sprawdzono, co klient {{customer}} widzi na pulpicie {{dashboard}}",
             "check-public-access": "Sprawdzono, co zobaczy każdy z linkiem na {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Zapisywanie testowej telemetrii",
+                "mid": "zapisywanie testowej telemetrii",
+                "done": "Zapisano testową telemetrię"
+            },
+            "save-telemetry": {
+                "run": "Zapisywanie telemetrii",
+                "mid": "zapisywanie telemetrii",
+                "done": "Zapisano telemetrię"
+            },
             "search-devices": {
                 "run": "Wyszukiwanie urządzeń",
                 "mid": "wyszukiwanie urządzeń",
@@ -3022,6 +3034,8 @@
         "rename-discard": "Odrzuć (Esc)",
         "review": {
             "verb": {
+                "write": "Zapisz",
+                "save": "Zapisz",
                 "install": "Zainstaluj",
                 "restart": "Uruchom ponownie",
                 "update": "Synchronizuj",
@@ -3042,6 +3056,8 @@
                 "denied": "Odrzucono"
             },
             "head-change": {
+                "write": "Zapisz {{kind}}",
+                "save": "Zapisz {{kind}}",
                 "create": "Utwórz: {{kind}}",
                 "update": "Aktualizuj: {{kind}}",
                 "delete": "Usuń: {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferencje powiadomień"
             },
             "kind": {
+                "test-telemetry": "testową telemetrię",
+                "telemetry": "telemetrię",
                 "attributes": "atrybuty",
                 "ADMIN_SETTINGS": "ustawienia administratora",
                 "AGENT": "Agent",

@@ -805,6 +805,8 @@
     "attachment-svg-failed": "该 SVG 无法转换为图片",
     "attachment-over-limit": "文件数量超过 {{count}} 个",
     "detail": {
+      "generate-telemetry": "已每 {{interval}} 向 {{entity}} 写入测试遥测",
+      "save-telemetry": "已保存 {{entity}} 的遥测",
       "check-dashboard-access": "已检查客户“{{customer}}”在仪表板“{{dashboard}}”上可以看到的内容",
       "check-public-access": "已检查任何持有链接的人在{{dashboard}}上可以看到什么",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "正在写入测试遥测",
+        "mid": "正在写入测试遥测",
+        "done": "已写入测试遥测"
+      },
+      "save-telemetry": {
+        "run": "正在保存遥测",
+        "mid": "正在保存遥测",
+        "done": "已保存遥测"
+      },
       "search-devices": {
         "run": "正在查找设备",
         "mid": "在查找设备",
@@ -3022,6 +3034,8 @@
     "rename-discard": "放弃（Esc）",
     "review": {
       "verb": {
+        "write": "写入",
+        "save": "保存",
         "install": "安装",
         "restart": "重启",
         "update": "同步配置",
@@ -3042,6 +3056,8 @@
         "denied": "已拒绝"
       },
       "head-change": {
+        "write": "写入{{kind}}",
+        "save": "保存{{kind}}",
         "create": "创建{{kind}}",
         "update": "更新{{kind}}",
         "delete": "删除{{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "通知偏好"
       },
       "kind": {
+        "test-telemetry": "测试遥测",
+        "telemetry": "遥测",
         "attributes": "属性",
         "ADMIN_SETTINGS": "管理员设置",
         "AGENT": "Agent",

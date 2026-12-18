@@ -839,6 +839,8 @@
         "attachment-svg-failed": "This SVG can't be converted to an image",
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
+            "generate-telemetry": "Wrote test telemetry to {{entity}} every {{interval}}",
+            "save-telemetry": "Saved telemetry on {{entity}}",
             "check-dashboard-access": "Checked what {{customer}} can see on {{dashboard}}",
             "check-public-access": "Checked what anyone with the link can see on {{dashboard}}",
             "notification-status": {
@@ -1387,6 +1389,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Writing test telemetry",
+                "mid": "writing test telemetry",
+                "done": "Wrote test telemetry"
+            },
+            "save-telemetry": {
+                "run": "Saving telemetry",
+                "mid": "saving telemetry",
+                "done": "Saved telemetry"
+            },
             "search-devices": {
                 "run": "Looking up devices",
                 "mid": "looking up devices",
@@ -3038,6 +3050,8 @@
         "rename-discard": "Discard (Esc)",
         "review": {
             "verb": {
+                "write": "Write",
+                "save": "Save",
                 "install": "Install",
                 "restart": "Restart",
                 "update": "Update",
@@ -3058,6 +3072,8 @@
                 "denied": "Denied"
             },
             "head-change": {
+                "write": "Write {{kind}}",
+                "save": "Save {{kind}}",
                 "create": "Create {{kind}}",
                 "update": "Update {{kind}}",
                 "delete": "Delete {{kind}}",
@@ -3424,6 +3440,8 @@
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
             },
             "kind": {
+                "test-telemetry": "test telemetry",
+                "telemetry": "telemetry",
                 "attributes": "attributes",
                 "ADMIN_SETTINGS": "the admin settings",
                 "AGENT": "an agent",

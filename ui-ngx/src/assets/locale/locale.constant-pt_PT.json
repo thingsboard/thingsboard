@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Não é possível converter este SVG numa imagem",
         "attachment-over-limit": "Mais de {{count}} ficheiros",
         "detail": {
+            "generate-telemetry": "Telemetria de teste gravada em {{entity}} a cada {{interval}}",
+            "save-telemetry": "Telemetria guardada em {{entity}}",
             "check-dashboard-access": "Verificado o que {{customer}} pode ver em {{dashboard}}",
             "check-public-access": "Verificado o que qualquer pessoa com a ligação pode ver em {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "A gravar telemetria de teste",
+                "mid": "a gravar telemetria de teste",
+                "done": "Telemetria de teste gravada"
+            },
+            "save-telemetry": {
+                "run": "A guardar telemetria",
+                "mid": "a guardar telemetria",
+                "done": "Telemetria guardada"
+            },
             "search-devices": {
                 "run": "A consultar dispositivos",
                 "done": "Dispositivos consultados"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Descartar (Esc)",
         "review": {
             "verb": {
+                "write": "Gravar",
+                "save": "Guardar",
                 "install": "Instalar",
                 "restart": "Reiniciar",
                 "update": "Atualizar",
@@ -2798,6 +2812,8 @@
                 "denied": "Rejeitado"
             },
             "head-change": {
+                "write": "Gravar {{kind}}",
+                "save": "Guardar {{kind}}",
                 "create": "Criar {{kind}}",
                 "update": "Atualizar {{kind}}",
                 "delete": "Eliminar {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferências de notificação"
             },
             "kind": {
+                "test-telemetry": "telemetria de teste",
+                "telemetry": "telemetria",
                 "attributes": "atributos",
                 "ADMIN_SETTINGS": "as definições de administração",
                 "AGENT": "um Agent",

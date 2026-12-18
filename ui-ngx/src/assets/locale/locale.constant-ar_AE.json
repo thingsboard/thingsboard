@@ -805,6 +805,8 @@
         "attachment-svg-failed": "لا يمكن تحويل ملف SVG هذا إلى صورة",
         "attachment-over-limit": "عدد الملفات أكثر من {{count}}",
         "detail": {
+            "generate-telemetry": "تمت كتابة القياسات التجريبية إلى {{entity}} كل {{interval}}",
+            "save-telemetry": "تم حفظ القياسات على {{entity}}",
             "check-dashboard-access": "تم التحقق مما يمكن أن يراه {{customer}} في {{dashboard}}",
             "check-public-access": "تم التحقق مما يمكن لأي شخص لديه الرابط رؤيته على {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "جارٍ كتابة القياسات التجريبية",
+                "mid": "كتابة القياسات التجريبية",
+                "done": "تمت كتابة القياسات التجريبية"
+            },
+            "save-telemetry": {
+                "run": "جارٍ حفظ القياسات",
+                "mid": "حفظ القياسات",
+                "done": "تم حفظ القياسات"
+            },
             "search-devices": {
                 "run": "البحث عن الأجهزة",
                 "mid": "البحث عن الأجهزة",
@@ -3022,6 +3034,8 @@
         "rename-discard": "تجاهل (Esc)",
         "review": {
             "verb": {
+                "write": "كتابة",
+                "save": "حفظ",
                 "install": "تثبيت",
                 "restart": "إعادة التشغيل",
                 "update": "تحديث",
@@ -3042,6 +3056,8 @@
                 "denied": "مرفوض"
             },
             "head-change": {
+                "write": "كتابة {{kind}}",
+                "save": "حفظ {{kind}}",
                 "create": "إنشاء {{kind}}",
                 "update": "تحديث {{kind}}",
                 "delete": "حذف {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "تفضيلات الإشعارات"
             },
             "kind": {
+                "test-telemetry": "القياسات التجريبية",
+                "telemetry": "القياسات",
                 "attributes": "السمات",
                 "ADMIN_SETTINGS": "إعدادات المسؤول",
                 "AGENT": "مثيل Agent",

@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Questo SVG non può essere convertito in immagine",
     "attachment-over-limit": "Più di {{count}} file",
     "detail": {
+      "generate-telemetry": "Telemetria di prova scritta in {{entity}} ogni {{interval}}",
+      "save-telemetry": "Telemetria salvata su {{entity}}",
       "check-dashboard-access": "Verificato cosa {{customer}} può vedere in {{dashboard}}",
       "check-public-access": "Verificato cosa può vedere chiunque abbia il link su {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Scrittura della telemetria di prova",
+        "mid": "scrittura della telemetria di prova",
+        "done": "Telemetria di prova scritta"
+      },
+      "save-telemetry": {
+        "run": "Salvataggio della telemetria",
+        "mid": "salvataggio della telemetria",
+        "done": "Telemetria salvata"
+      },
       "search-devices": {
         "run": "Ricerca dei dispositivi",
         "mid": "ricerca dei dispositivi",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Scarta (Esc)",
     "review": {
       "verb": {
+        "write": "Scrivi",
+        "save": "Salva",
         "install": "Installa",
         "restart": "Riavvia",
         "update": "Aggiorna",
@@ -3042,6 +3056,8 @@
         "denied": "Rifiutata"
       },
       "head-change": {
+        "write": "Scrivi {{kind}}",
+        "save": "Salva {{kind}}",
         "create": "Crea {{kind}}",
         "update": "Modifica {{kind}}",
         "delete": "Elimina {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Preferenze di notifica"
       },
       "kind": {
+        "test-telemetry": "telemetria di prova",
+        "telemetry": "telemetria",
         "attributes": "attributi",
         "ADMIN_SETTINGS": "le impostazioni di amministrazione",
         "AGENT": "un Agent",

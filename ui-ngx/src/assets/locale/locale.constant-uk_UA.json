@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Цей SVG не вдалося перетворити на зображення",
     "attachment-over-limit": "Файлів більше ніж {{count}}",
     "detail": {
+      "generate-telemetry": "Тестову телеметрію записано в {{entity}} кожні {{interval}}",
+      "save-telemetry": "Телеметрію збережено для {{entity}}",
       "check-dashboard-access": "Перевірено, що клієнт {{customer}} бачить на дашборді {{dashboard}}",
       "check-public-access": "Перевірено, що бачить будь-хто з посиланням на {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Запис тестової телеметрії",
+        "mid": "запис тестової телеметрії",
+        "done": "Тестову телеметрію записано"
+      },
+      "save-telemetry": {
+        "run": "Збереження телеметрії",
+        "mid": "збереження телеметрії",
+        "done": "Телеметрію збережено"
+      },
       "search-devices": {
         "run": "Пошук пристроїв",
         "mid": "пошук пристроїв",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Скасувати (Esc)",
     "review": {
       "verb": {
+        "write": "Записати",
+        "save": "Зберегти",
         "install": "Встановити",
         "restart": "Перезапустити",
         "update": "Оновити",
@@ -3042,6 +3056,8 @@
         "denied": "Відхилено"
       },
       "head-change": {
+        "write": "Записати {{kind}}",
+        "save": "Зберегти {{kind}}",
         "create": "Створити {{kind}}",
         "update": "Оновити {{kind}}",
         "delete": "Видалити {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Параметри сповіщень"
       },
       "kind": {
+        "test-telemetry": "тестову телеметрію",
+        "telemetry": "телеметрію",
         "attributes": "атрибути",
         "ADMIN_SETTINGS": "налаштування адміністратора",
         "AGENT": "Agent",

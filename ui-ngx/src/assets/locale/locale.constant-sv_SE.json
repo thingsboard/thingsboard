@@ -816,6 +816,8 @@
         "attachment-svg-failed": "Den här SVG-filen kan inte konverteras till en bild",
         "attachment-over-limit": "Fler än {{count}} filer",
         "detail": {
+            "generate-telemetry": "Skrev testtelemetri till {{entity}} var {{interval}}",
+            "save-telemetry": "Sparade telemetri på {{entity}}",
             "check-dashboard-access": "Kontrollerade vad kunden {{customer}} kan se på instrumentpanelen {{dashboard}}",
             "check-public-access": "Kontrollerade vad alla med länken kan se på {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Skriver testtelemetri",
+                "mid": "skriver testtelemetri",
+                "done": "Skrev testtelemetri"
+            },
+            "save-telemetry": {
+                "run": "Sparar telemetri",
+                "mid": "sparar telemetri",
+                "done": "Sparade telemetri"
+            },
             "search-devices": {
                 "run": "Söker efter enheter",
                 "done": "Sökte efter enheter"
@@ -2778,6 +2790,8 @@
         "rename-discard": "Ignorera (Esc)",
         "review": {
             "verb": {
+                "write": "Skriv",
+                "save": "Spara",
                 "install": "Installera",
                 "restart": "Starta om",
                 "update": "Uppdatera",
@@ -2798,6 +2812,8 @@
                 "denied": "Nekad"
             },
             "head-change": {
+                "write": "Skriv {{kind}}",
+                "save": "Spara {{kind}}",
                 "create": "Skapa {{kind}}",
                 "update": "Uppdatera {{kind}}",
                 "delete": "Radera {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "Aviseringsinställningar"
             },
             "kind": {
+                "test-telemetry": "testtelemetri",
+                "telemetry": "telemetri",
                 "attributes": "attribut",
                 "ADMIN_SETTINGS": "administratörsinställningarna",
                 "AGENT": "en Agent-instans",

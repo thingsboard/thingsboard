@@ -805,6 +805,8 @@
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
+      "generate-telemetry": "{{entity}} に {{interval}} ごとのテスト用テレメトリーを書き込みました",
+      "save-telemetry": "{{entity}} のテレメトリーを保存しました",
       "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "check-public-access": "リンクを知っている誰もがダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "テスト用テレメトリーを書き込み中",
+        "mid": "テスト用テレメトリーを書き込み中",
+        "done": "テスト用テレメトリーを書き込みました"
+      },
+      "save-telemetry": {
+        "run": "テレメトリーを保存中",
+        "mid": "テレメトリーを保存中",
+        "done": "テレメトリーを保存しました"
+      },
       "search-devices": {
         "run": "デバイスを検索中",
         "mid": "デバイスを検索中",
@@ -3022,6 +3034,8 @@
     "rename-discard": "破棄（Esc）",
     "review": {
       "verb": {
+        "write": "書き込む",
+        "save": "保存",
         "install": "インストール",
         "restart": "再起動",
         "update": "プロファイルに同期",
@@ -3042,6 +3056,8 @@
         "denied": "拒否"
       },
       "head-change": {
+        "write": "{{kind}}を書き込む",
+        "save": "{{kind}}を保存",
         "create": "{{kind}}を作成",
         "update": "{{kind}}を更新",
         "delete": "{{kind}}を削除",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "通知の環境設定"
       },
       "kind": {
+        "test-telemetry": "テスト用テレメトリー",
+        "telemetry": "テレメトリー",
         "attributes": "属性",
         "ADMIN_SETTINGS": "管理者設定",
         "AGENT": "Agent",

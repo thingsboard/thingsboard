@@ -816,6 +816,8 @@
         "attachment-svg-failed": "לא ניתן להמיר את קובץ ה-SVG הזה לתמונה",
         "attachment-over-limit": "יותר מ-{{count}} קבצים",
         "detail": {
+            "generate-telemetry": "טלמטריית בדיקה נכתבה ל-{{entity}} כל {{interval}}",
+            "save-telemetry": "הטלמטריה נשמרה ב-{{entity}}",
             "check-dashboard-access": "נבדק מה גלוי ל-{{customer}} בלוח המחוונים {{dashboard}}",
             "check-public-access": "נבדק מה כל מי שיש לו את הקישור יכול לראות ב-{{dashboard}}",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "כותב טלמטריית בדיקה",
+                "mid": "כותב טלמטריית בדיקה",
+                "done": "טלמטריית הבדיקה נכתבה"
+            },
+            "save-telemetry": {
+                "run": "שומר טלמטריה",
+                "mid": "שומר טלמטריה",
+                "done": "הטלמטריה נשמרה"
+            },
             "search-devices": {
                 "run": "חיפוש התקנים",
                 "done": "בוצע חיפוש התקנים"
@@ -2778,6 +2790,8 @@
         "rename-discard": "התעלמות (Esc)",
         "review": {
             "verb": {
+                "write": "כתיבה",
+                "save": "שמירה",
                 "install": "התקנה",
                 "restart": "הפעלה מחדש",
                 "update": "עדכון",
@@ -2798,6 +2812,8 @@
                 "denied": "נדחה"
             },
             "head-change": {
+                "write": "כתיבת {{kind}}",
+                "save": "שמירת {{kind}}",
                 "create": "יצירת {{kind}}",
                 "update": "עדכון {{kind}}",
                 "delete": "מחיקת {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "העדפות התראות"
             },
             "kind": {
+                "test-telemetry": "טלמטריית בדיקה",
+                "telemetry": "טלמטריה",
                 "attributes": "מאפיינים",
                 "ADMIN_SETTINGS": "הגדרות הניהול",
                 "AGENT": "מופע Agent",

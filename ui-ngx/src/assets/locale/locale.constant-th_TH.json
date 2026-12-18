@@ -816,6 +816,8 @@
         "attachment-svg-failed": "ไม่สามารถแปลง SVG นี้เป็นรูปภาพได้",
         "attachment-over-limit": "มากกว่า {{count}} ไฟล์",
         "detail": {
+            "generate-telemetry": "เขียนเทเลเมทรีทดสอบไปยัง {{entity}} ทุก {{interval}} แล้ว",
+            "save-telemetry": "บันทึกเทเลเมทรีบน {{entity}} แล้ว",
             "check-dashboard-access": "ตรวจสอบแล้วว่าลูกค้า {{customer}} มองเห็นอะไรบ้างในแดชบอร์ด {{dashboard}}",
             "check-public-access": "ตรวจสอบสิ่งที่ทุกคนที่มีลิงก์มองเห็นบน {{dashboard}} แล้ว",
             "notification-status": {
@@ -1362,6 +1364,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "กำลังเขียนเทเลเมทรีทดสอบ",
+                "mid": "กำลังเขียนเทเลเมทรีทดสอบ",
+                "done": "เขียนเทเลเมทรีทดสอบแล้ว"
+            },
+            "save-telemetry": {
+                "run": "กำลังบันทึกเทเลเมทรี",
+                "mid": "กำลังบันทึกเทเลเมทรี",
+                "done": "บันทึกเทเลเมทรีแล้ว"
+            },
             "search-devices": {
                 "run": "กำลังค้นหาอุปกรณ์",
                 "done": "ค้นหาอุปกรณ์แล้ว"
@@ -2778,6 +2790,8 @@
         "rename-discard": "ละทิ้ง (Esc)",
         "review": {
             "verb": {
+                "write": "เขียน",
+                "save": "บันทึก",
                 "install": "ติดตั้ง",
                 "restart": "รีสตาร์ต",
                 "update": "อัปเดต",
@@ -2798,6 +2812,8 @@
                 "denied": "ปฏิเสธแล้ว"
             },
             "head-change": {
+                "write": "เขียน{{kind}}",
+                "save": "บันทึก{{kind}}",
                 "create": "สร้าง {{kind}}",
                 "update": "อัปเดต {{kind}}",
                 "delete": "ลบ {{kind}}",
@@ -3164,6 +3180,8 @@
                 "NOTIFICATION_PREFERENCES": "ค่ากำหนดการแจ้งเตือน"
             },
             "kind": {
+                "test-telemetry": "เทเลเมทรีทดสอบ",
+                "telemetry": "เทเลเมทรี",
                 "attributes": "แอตทริบิวต์",
                 "ADMIN_SETTINGS": "การตั้งค่าผู้ดูแลระบบ",
                 "AGENT": "Agent",

@@ -805,6 +805,8 @@
     "attachment-svg-failed": "इस SVG को इमेज में कन्वर्ट नहीं किया जा सकता",
     "attachment-over-limit": "{{count}} से अधिक फ़ाइलें",
     "detail": {
+      "generate-telemetry": "{{entity}} में हर {{interval}} पर परीक्षण टेलीमेट्री लिखी गई",
+      "save-telemetry": "{{entity}} पर टेलीमेट्री सहेजी गई",
       "check-dashboard-access": "जाँचा गया कि ग्राहक {{customer}} डैशबोर्ड {{dashboard}} पर क्या देख सकता है",
       "check-public-access": "जाँचा कि लिंक वाला कोई भी {{dashboard}} पर क्या देख सकता है",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "परीक्षण टेलीमेट्री लिखी जा रही है",
+        "mid": "परीक्षण टेलीमेट्री लिखना",
+        "done": "परीक्षण टेलीमेट्री लिखी गई"
+      },
+      "save-telemetry": {
+        "run": "टेलीमेट्री सहेजी जा रही है",
+        "mid": "टेलीमेट्री सहेजना",
+        "done": "टेलीमेट्री सहेजी गई"
+      },
       "search-devices": {
         "run": "डिवाइस खोजे जा रहे हैं",
         "mid": "डिवाइस खोजे जा रहे हैं",
@@ -3022,6 +3034,8 @@
     "rename-discard": "छोड़ें (Esc)",
     "review": {
       "verb": {
+        "write": "लिखें",
+        "save": "सहेजें",
         "install": "इंस्टॉल करें",
         "restart": "रीस्टार्ट करें",
         "update": "अपडेट करें",
@@ -3042,6 +3056,8 @@
         "denied": "अस्वीकार किया गया"
       },
       "head-change": {
+        "write": "{{kind}} लिखें",
+        "save": "{{kind}} सहेजें",
         "create": "{{kind}} बनाएँ",
         "update": "{{kind}} अपडेट करें",
         "delete": "{{kind}} हटाएँ",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "सूचना प्राथमिकताएँ"
       },
       "kind": {
+        "test-telemetry": "परीक्षण टेलीमेट्री",
+        "telemetry": "टेलीमेट्री",
         "attributes": "विशेषताएँ",
         "ADMIN_SETTINGS": "एडमिनिस्ट्रेटर सेटिंग्स",
         "AGENT": "Agent",

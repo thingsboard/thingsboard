@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Šio SVG nepavyksta konvertuoti į paveikslėlį",
     "attachment-over-limit": "Failų daugiau nei {{count}}",
     "detail": {
+      "generate-telemetry": "Bandomoji telemetrija įrašyta į {{entity}} kas {{interval}}",
+      "save-telemetry": "Telemetrija išsaugota {{entity}}",
       "check-dashboard-access": "Patikrinta, ką {{customer}} mato skydelyje {{dashboard}}",
       "check-public-access": "Patikrinta, ką bet kas, turintis nuorodą, mato {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Įrašoma bandomoji telemetrija",
+        "mid": "įrašoma bandomoji telemetrija",
+        "done": "Bandomoji telemetrija įrašyta"
+      },
+      "save-telemetry": {
+        "run": "Išsaugoma telemetrija",
+        "mid": "išsaugoma telemetrija",
+        "done": "Telemetrija išsaugota"
+      },
       "search-devices": {
         "run": "Ieškoma įrenginių",
         "mid": "ieškoma įrenginių",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Atsisakyti (Esc)",
     "review": {
       "verb": {
+        "write": "Įrašyti",
+        "save": "Išsaugoti",
         "install": "Įdiegti",
         "restart": "Paleisti iš naujo",
         "update": "Suderinti",
@@ -3042,6 +3056,8 @@
         "denied": "Atmesta"
       },
       "head-change": {
+        "write": "Įrašyti {{kind}}",
+        "save": "Išsaugoti {{kind}}",
         "create": "Sukurti {{kind}}",
         "update": "Atnaujinti {{kind}}",
         "delete": "Ištrinti {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Pranešimų nuostatos"
       },
       "kind": {
+        "test-telemetry": "bandomąją telemetriją",
+        "telemetry": "telemetriją",
         "attributes": "atributus",
         "ADMIN_SETTINGS": "administratoriaus nustatymus",
         "AGENT": "Agent egzempliorių",

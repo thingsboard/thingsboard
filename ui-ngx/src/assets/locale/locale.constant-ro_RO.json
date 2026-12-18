@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Acest fișier SVG nu poate fi convertit într-o imagine",
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
         "detail": {
+            "generate-telemetry": "Telemetria de test a fost scrisă în {{entity}} la fiecare {{interval}}",
+            "save-telemetry": "Telemetria a fost salvată pe {{entity}}",
             "check-dashboard-access": "S-a verificat ce poate vedea clientul {{customer}} în tabloul de bord {{dashboard}}",
             "check-public-access": "S-a verificat ce poate vedea oricine are linkul pe {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Se scrie telemetria de test",
+                "mid": "scrierea telemetriei de test",
+                "done": "Telemetria de test a fost scrisă"
+            },
+            "save-telemetry": {
+                "run": "Se salvează telemetria",
+                "mid": "salvarea telemetriei",
+                "done": "Telemetria a fost salvată"
+            },
             "search-devices": {
                 "run": "Se caută dispozitive",
                 "mid": "se caută dispozitive",
@@ -3022,6 +3034,8 @@
         "rename-discard": "Abandonează (Esc)",
         "review": {
             "verb": {
+                "write": "Scrie",
+                "save": "Salvează",
                 "install": "Instalează",
                 "restart": "Repornește",
                 "update": "Actualizează",
@@ -3042,6 +3056,8 @@
                 "denied": "Refuzat"
             },
             "head-change": {
+                "write": "Scrie {{kind}}",
+                "save": "Salvează {{kind}}",
                 "create": "Creează {{kind}}",
                 "update": "Actualizează {{kind}}",
                 "delete": "Șterge {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferințe de notificare"
             },
             "kind": {
+                "test-telemetry": "telemetrie de test",
+                "telemetry": "telemetrie",
                 "attributes": "atributele",
                 "ADMIN_SETTINGS": "setările de administrare",
                 "AGENT": "o instanță Agent",

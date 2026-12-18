@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Este SVG no se puede convertir en imagen",
     "attachment-over-limit": "Más de {{count}} archivos",
     "detail": {
+      "generate-telemetry": "Telemetría de prueba escrita en {{entity}} cada {{interval}}",
+      "save-telemetry": "Telemetría guardada en {{entity}}",
       "check-dashboard-access": "Se verificó qué puede ver el cliente {{customer}} en el tablero {{dashboard}}",
       "check-public-access": "Comprobado qué puede ver cualquiera con el enlace en {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Escribiendo telemetría de prueba",
+        "mid": "escribiendo telemetría de prueba",
+        "done": "Telemetría de prueba escrita"
+      },
+      "save-telemetry": {
+        "run": "Guardando telemetría",
+        "mid": "guardando telemetría",
+        "done": "Telemetría guardada"
+      },
       "search-devices": {
         "run": "Buscando dispositivos",
         "mid": "buscando dispositivos",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Descartar (Esc)",
     "review": {
       "verb": {
+        "write": "Escribir",
+        "save": "Guardar",
         "install": "Instalar",
         "restart": "Reiniciar",
         "update": "Actualizar",
@@ -3042,6 +3056,8 @@
         "denied": "Denegado"
       },
       "head-change": {
+        "write": "Escribir {{kind}}",
+        "save": "Guardar {{kind}}",
         "create": "Crear {{kind}}",
         "update": "Modificar {{kind}}",
         "delete": "Eliminar {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Preferencias de notificaciones"
       },
       "kind": {
+        "test-telemetry": "telemetría de prueba",
+        "telemetry": "telemetría",
         "attributes": "atributos",
         "ADMIN_SETTINGS": "la configuración de administración",
         "AGENT": "un Agent",

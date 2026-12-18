@@ -1298,6 +1298,10 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
         blocks: rows.length ? [{type: 'values', rows}, ...generic(result, 'result')] : generic(result, 'result')
       };
     }
+    case 'generate_telemetry':
+      return {hood: text('generate-telemetry', {entity: target, interval: str(values.interval) ?? '—'}), blocks: []};
+    case 'save_telemetry':
+      return {hood: text('save-telemetry', {entity: target}), blocks: []};
     case 'delete_attributes': {
       const keys = Array.isArray(values.keys) ? values.keys.map(String) : [];
       return {hood: text('delete-attributes', {entity: target, scope: K + 'scope.' + (SCOPES[values.scope] ?? 'other')}), blocks: [...(keys.length ? [{type: 'keys', keys} as AiDetailBlock] : []), ...generic(result, 'result')]};

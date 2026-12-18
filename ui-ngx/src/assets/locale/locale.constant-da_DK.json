@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Denne SVG kan ikke konverteres til et billede",
     "attachment-over-limit": "Mere end {{count}} filer",
     "detail": {
+      "generate-telemetry": "Skrev testtelemetri til {{entity}} hver {{interval}}",
+      "save-telemetry": "Gemte telemetri på {{entity}}",
       "check-dashboard-access": "Tjekkede, hvad {{customer}} kan se på {{dashboard}}",
       "check-public-access": "Tjekkede, hvad alle med linket kan se på {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Skriver testtelemetri",
+        "mid": "skriver testtelemetri",
+        "done": "Skrev testtelemetri"
+      },
+      "save-telemetry": {
+        "run": "Gemmer telemetri",
+        "mid": "gemmer telemetri",
+        "done": "Gemte telemetri"
+      },
       "search-devices": {
         "run": "Slår enheder op",
         "mid": "opslag af enheder",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Kassér (Esc)",
     "review": {
       "verb": {
+        "write": "Skriv",
+        "save": "Gem",
         "install": "Installér",
         "restart": "Genstart",
         "update": "Opdatér",
@@ -3042,6 +3056,8 @@
         "denied": "Nægtet"
       },
       "head-change": {
+        "write": "Skriv {{kind}}",
+        "save": "Gem {{kind}}",
         "create": "Opret {{kind}}",
         "update": "Opdatér {{kind}}",
         "delete": "Slet {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Notifikationspræferencer"
       },
       "kind": {
+        "test-telemetry": "testtelemetri",
+        "telemetry": "telemetri",
         "attributes": "attributter",
         "ADMIN_SETTINGS": "administratorindstillingerne",
         "AGENT": "en Agent",

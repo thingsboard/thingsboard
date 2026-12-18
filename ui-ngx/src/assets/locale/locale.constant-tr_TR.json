@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Bu SVG görsele dönüştürülemiyor",
     "attachment-over-limit": "{{count}} dosyadan fazla",
     "detail": {
+      "generate-telemetry": "Test telemetrisi {{entity}} öğesine her {{interval}} yazıldı",
+      "save-telemetry": "Telemetri {{entity}} üzerinde kaydedildi",
       "check-dashboard-access": "{{customer}} müşterisinin {{dashboard}} panosunda neleri görebildiği kontrol edildi",
       "check-public-access": "Bağlantıya sahip herkesin {{dashboard}} üzerinde neler görebileceği kontrol edildi",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Test telemetrisi yazılıyor",
+        "mid": "test telemetrisi yazılıyor",
+        "done": "Test telemetrisi yazıldı"
+      },
+      "save-telemetry": {
+        "run": "Telemetri kaydediliyor",
+        "mid": "telemetri kaydediliyor",
+        "done": "Telemetri kaydedildi"
+      },
       "search-devices": {
         "run": "Cihazlar aranıyor",
         "mid": "cihazlar aranıyor",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Vazgeç (Esc)",
     "review": {
       "verb": {
+        "write": "Yaz",
+        "save": "Kaydet",
         "install": "Kur",
         "restart": "Yeniden başlat",
         "update": "Güncelle",
@@ -3042,6 +3056,8 @@
         "denied": "Reddedildi"
       },
       "head-change": {
+        "write": "{{kind}} yaz",
+        "save": "{{kind}} kaydet",
         "create": "Oluştur: {{kind}}",
         "update": "Güncelle: {{kind}}",
         "delete": "Sil: {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Bildirim tercihleri"
       },
       "kind": {
+        "test-telemetry": "Test telemetrisi",
+        "telemetry": "Telemetri",
         "attributes": "öznitelikler",
         "ADMIN_SETTINGS": "yönetici ayarları",
         "AGENT": "Agent",

@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Tento soubor SVG nelze převést na obrázek",
         "attachment-over-limit": "Počet souborů přesahuje {{count}}",
         "detail": {
+            "generate-telemetry": "Testovací telemetrie zapsána do {{entity}} každých {{interval}}",
+            "save-telemetry": "Telemetrie uložena na {{entity}}",
             "check-dashboard-access": "Zkontrolováno, co zákazník {{customer}} vidí na dashboardu {{dashboard}}",
             "check-public-access": "Zkontrolováno, co uvidí kdokoli s odkazem na {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Zapisuje se testovací telemetrie",
+                "mid": "zapisuje testovací telemetrii",
+                "done": "Testovací telemetrie zapsána"
+            },
+            "save-telemetry": {
+                "run": "Ukládá se telemetrie",
+                "mid": "ukládá telemetrii",
+                "done": "Telemetrie uložena"
+            },
             "search-devices": {
                 "run": "Vyhledávání zařízení",
                 "mid": "vyhledávání zařízení",
@@ -3022,6 +3034,8 @@
         "rename-discard": "Zahodit (Esc)",
         "review": {
             "verb": {
+                "write": "Zapsat",
+                "save": "Uložit",
                 "install": "Instalovat",
                 "restart": "Restartovat",
                 "update": "Aktualizovat",
@@ -3042,6 +3056,8 @@
                 "denied": "Zamítnuto"
             },
             "head-change": {
+                "write": "Zapsat {{kind}}",
+                "save": "Uložit {{kind}}",
                 "create": "Vytvořit {{kind}}",
                 "update": "Aktualizovat {{kind}}",
                 "delete": "Smazat {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "Předvolby oznámení"
             },
             "kind": {
+                "test-telemetry": "testovací telemetrii",
+                "telemetry": "telemetrii",
                 "attributes": "atributy",
                 "ADMIN_SETTINGS": "administrátorská nastavení",
                 "AGENT": "instanci Agent",

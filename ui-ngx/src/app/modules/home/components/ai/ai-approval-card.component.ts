@@ -61,6 +61,11 @@ const DETAIL_TOKENS = new Set(['server-attributes', 'shared-attributes']);
 
 const ATTRIBUTE_TOOLS = new Set(['save_attributes', 'delete_attributes']);
 
+const TELEMETRY_TOOLS: Record<string, {verb: string; kind: string}> = {
+  generate_telemetry: {verb: 'write', kind: 'test-telemetry'},
+  save_telemetry: {verb: 'save', kind: 'telemetry'}
+};
+
 const VALUE_TOKENS: Record<string, string[]> = {
   undo: ['none'],
   defaultDashboard: ['none'],
@@ -75,7 +80,7 @@ const VALUE_TOKENS: Record<string, string[]> = {
 
 const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 
-const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
+const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign', 'write', 'save']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
 const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl']);
@@ -184,6 +189,10 @@ function aiApproveLabel(data: ToolExecutionRequested): string {
   if (review?.verb && REVIEW_VERBS.has(review.verb)) {
     return 'ai-assistant.review.verb.' + review.verb;
   }
+  const telemetry = TELEMETRY_TOOLS[data?.tool];
+  if (telemetry) {
+    return 'ai-assistant.review.verb.' + telemetry.verb;
+  }
   if (data?.destructive) {
     return 'ai-assistant.review.delete';
   }
@@ -214,6 +223,10 @@ function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested)
   const verb = label.split('.').pop();
   if (!HEAD_VERBS.has(verb)) {
     return translate.instant(label);
+  }
+  const telemetry = TELEMETRY_TOOLS[data.tool];
+  if (telemetry) {
+    return translate.instant('ai-assistant.review.head-change.' + verb, {kind: translate.instant('ai-assistant.review.kind.' + telemetry.kind)});
   }
   if (DETAIL_TOKENS.has(review.detail) || ATTRIBUTE_TOOLS.has(data.tool)) {
     const kind = DETAIL_TOKENS.has(review.detail) ? translate.instant('ai-assistant.review.detail.' + review.detail)

@@ -805,6 +805,8 @@
         "attachment-svg-failed": "Te datoteke SVG ni mogoče pretvoriti v sliko",
         "attachment-over-limit": "Število datotek presega {{count}}",
         "detail": {
+            "generate-telemetry": "Preizkusna telemetrija zapisana v {{entity}} vsakih {{interval}}",
+            "save-telemetry": "Telemetrija shranjena na {{entity}}",
             "check-dashboard-access": "Preverjeno, kaj lahko stranka {{customer}} vidi na nadzorni plošči {{dashboard}}",
             "check-public-access": "Preverjeno, kaj lahko vidi vsak s povezavo na {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1355,16 @@
             }
         },
         "action": {
+            "generate-telemetry": {
+                "run": "Zapisovanje preizkusne telemetrije",
+                "mid": "zapisovanje preizkusne telemetrije",
+                "done": "Preizkusna telemetrija zapisana"
+            },
+            "save-telemetry": {
+                "run": "Shranjevanje telemetrije",
+                "mid": "shranjevanje telemetrije",
+                "done": "Telemetrija shranjena"
+            },
             "search-devices": {
                 "run": "Iskanje naprav",
                 "mid": "iskanje naprav",
@@ -3022,6 +3034,8 @@
         "rename-discard": "Zavrzi (Esc)",
         "review": {
             "verb": {
+                "write": "Zapiši",
+                "save": "Shrani",
                 "install": "Namesti",
                 "restart": "Znova zaženi",
                 "update": "Uskladi",
@@ -3042,6 +3056,8 @@
                 "denied": "Zavrnjeno"
             },
             "head-change": {
+                "write": "Zapiši {{kind}}",
+                "save": "Shrani {{kind}}",
                 "create": "Ustvari {{kind}}",
                 "update": "Posodobi {{kind}}",
                 "delete": "Izbriši {{kind}}",
@@ -3401,6 +3417,8 @@
                 "NOTIFICATION_PREFERENCES": "Nastavitve obvestil"
             },
             "kind": {
+                "test-telemetry": "preizkusno telemetrijo",
+                "telemetry": "telemetrijo",
                 "attributes": "atribute",
                 "ADMIN_SETTINGS": "skrbniške nastavitve",
                 "AGENT": "Agenta",

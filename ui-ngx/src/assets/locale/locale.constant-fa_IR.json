@@ -131,10 +131,22 @@
         "message-length": "پیام می‌تواند حداکثر {{max}} نویسه باشد.",
         "message-too-long": "این پیام بیش از {{max}} نویسه است. برای ارسال، آن را کوتاه کنید.",
         "detail": {
+            "generate-telemetry": "تله‌متری آزمایشی در {{entity}} هر {{interval}} نوشته شد",
+            "save-telemetry": "تله‌متری روی {{entity}} ذخیره شد",
             "state-row": "{{name}} · { count, plural, =1 {1 ویجت} other {# ویجت} }",
             "state-row-layout": "{{name}} · { count, plural, =1 {1 ویجت} other {# ویجت} } · {{layout}}"
         },
         "action": {
+            "generate-telemetry": {
+                "run": "در حال نوشتن تله‌متری آزمایشی",
+                "mid": "نوشتن تله‌متری آزمایشی",
+                "done": "تله‌متری آزمایشی نوشته شد"
+            },
+            "save-telemetry": {
+                "run": "در حال ذخیره تله‌متری",
+                "mid": "ذخیره تله‌متری",
+                "done": "تله‌متری ذخیره شد"
+            },
             "search-devices": {
                 "mid": "جست‌وجوی دستگاه‌ها"
             },

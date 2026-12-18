@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Deze SVG kan niet naar een afbeelding worden geconverteerd",
     "attachment-over-limit": "Meer dan {{count}} bestanden",
     "detail": {
+      "generate-telemetry": "Testtelemetrie naar {{entity}} geschreven, elke {{interval}}",
+      "save-telemetry": "Telemetrie op {{entity}} opgeslagen",
       "check-dashboard-access": "Gecontroleerd wat klant {{customer}} kan zien op {{dashboard}}",
       "check-public-access": "Gecontroleerd wat iedereen met de link kan zien op {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Testtelemetrie schrijven",
+        "mid": "testtelemetrie schrijven",
+        "done": "Testtelemetrie geschreven"
+      },
+      "save-telemetry": {
+        "run": "Telemetrie opslaan",
+        "mid": "telemetrie opslaan",
+        "done": "Telemetrie opgeslagen"
+      },
       "search-devices": {
         "run": "Apparaten opzoeken",
         "mid": "apparaten opzoeken",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Verwerpen (Esc)",
     "review": {
       "verb": {
+        "write": "Schrijven",
+        "save": "Opslaan",
         "install": "Installeren",
         "restart": "Herstarten",
         "update": "Bijwerken",
@@ -3042,6 +3056,8 @@
         "denied": "Geweigerd"
       },
       "head-change": {
+        "write": "{{kind}} schrijven",
+        "save": "{{kind}} opslaan",
         "create": "{{kind}} aanmaken",
         "update": "{{kind}} bijwerken",
         "delete": "{{kind}} verwijderen",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Meldingsvoorkeuren"
       },
       "kind": {
+        "test-telemetry": "testtelemetrie",
+        "telemetry": "telemetrie",
         "attributes": "Attributen",
         "ADMIN_SETTINGS": "Beheerdersinstellingen",
         "AGENT": "Agent",

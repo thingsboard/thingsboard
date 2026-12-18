@@ -805,6 +805,8 @@
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
+      "generate-telemetry": "Testa telemetrija ierakstīta {{entity}} ik pēc {{interval}}",
+      "save-telemetry": "Telemetrija saglabāta {{entity}}",
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
       "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1355,16 @@
       }
     },
     "action": {
+      "generate-telemetry": {
+        "run": "Raksta testa telemetriju",
+        "mid": "raksta testa telemetriju",
+        "done": "Testa telemetrija ierakstīta"
+      },
+      "save-telemetry": {
+        "run": "Saglabā telemetriju",
+        "mid": "saglabā telemetriju",
+        "done": "Telemetrija saglabāta"
+      },
       "search-devices": {
         "run": "Iekārtu meklēšana",
         "mid": "iekārtu meklēšana",
@@ -3022,6 +3034,8 @@
     "rename-discard": "Atmest (Esc)",
     "review": {
       "verb": {
+        "write": "Ierakstīt",
+        "save": "Saglabāt",
         "install": "Instalēt",
         "restart": "Restartēt",
         "update": "Atjaunināt",
@@ -3042,6 +3056,8 @@
         "denied": "Noraidīts"
       },
       "head-change": {
+        "write": "Ierakstīt {{kind}}",
+        "save": "Saglabāt {{kind}}",
         "create": "Izveidot {{kind}}",
         "update": "Atjaunināt {{kind}}",
         "delete": "Dzēst {{kind}}",
@@ -3401,6 +3417,8 @@
         "NOTIFICATION_PREFERENCES": "Paziņojumu preferences"
       },
       "kind": {
+        "test-telemetry": "testa telemetriju",
+        "telemetry": "telemetriju",
         "attributes": "atribūtus",
         "ADMIN_SETTINGS": "administratora iestatījumus",
         "AGENT": "Agent eksemplāru",
