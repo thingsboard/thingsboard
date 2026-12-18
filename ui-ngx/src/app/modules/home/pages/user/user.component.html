@@ -38,7 +38,7 @@
       {{'user.resend-activation' | translate }}
     </button>
   }
-  @if ((loginAsUserEnabled$ | async) && resource.USER | hasGenericPermission: operation.IMPERSONATE) {
+  @if ((loginAsUserEnabled$ | async) && (resource.USER | hasGenericPermission: operation.IMPERSONATE) && entity?.authority !== authority.SYS_ADMIN) {
     <button mat-stroked-button color="primary"
       [disabled]="(isLoading$ | async)  || isCurrentUser()"
       (click)="onEntityAction($event, 'loginAsUser')"
@@ -126,7 +126,7 @@
             }
           </mat-select>
         </mat-form-field>
-        @if (entity?.id) {
+        @if (entity?.id && entity?.authority !== authority.SYS_ADMIN) {
           <section class="tb-default-dashboard flex flex-1 flex-col">
             <section class="flex flex-1 flex-col items-baseline gt-sm:flex-row">
               <tb-dashboard-autocomplete

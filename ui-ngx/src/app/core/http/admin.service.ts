@@ -9,6 +9,9 @@ import {
   AdminSettings,
   AutoCommitSettings,
   FeaturesInfo,
+  IpAllowlistCallerInfo,
+  IpAllowlistSettings,
+  IpAllowlistSettingsInfo,
   JwtSettings,
   MailConfigTemplate,
   MailServerSettings,
@@ -61,6 +64,20 @@ export class AdminService {
                               config?: RequestConfig): Observable<SecuritySettings> {
     return this.http.post<SecuritySettings>('/api/admin/securitySettings', securitySettings,
       defaultHttpOptionsFromConfig(config));
+  }
+
+  public getIpAllowlistSettings(config?: RequestConfig): Observable<IpAllowlistSettingsInfo> {
+    return this.http.get<IpAllowlistSettingsInfo>('/api/admin/ipAllowlistSettings', defaultHttpOptionsFromConfig(config));
+  }
+
+  public saveIpAllowlistSettings(ipAllowlistSettings: IpAllowlistSettings, force = false,
+                                 config?: RequestConfig): Observable<IpAllowlistSettingsInfo> {
+    return this.http.post<IpAllowlistSettingsInfo>(`/api/admin/ipAllowlistSettings?force=${force}`, ipAllowlistSettings,
+      defaultHttpOptionsFromConfig(config));
+  }
+
+  public getIpAllowlistCallerInfo(config?: RequestConfig): Observable<IpAllowlistCallerInfo> {
+    return this.http.get<IpAllowlistCallerInfo>('/api/admin/ipAllowlistSettings/callerInfo', defaultHttpOptionsFromConfig(config));
   }
 
   public getJwtSettings(config?: RequestConfig): Observable<JwtSettings> {

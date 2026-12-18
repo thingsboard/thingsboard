@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.controller.plugin;
 
 import jakarta.websocket.RemoteEndpoint;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.adapter.NativeWebSocketSession;
@@ -266,6 +268,7 @@ class TbWebSocketHandlerTest {
         ReflectionTestUtils.setField(handler, "webSocketService", wsService);
         ReflectionTestUtils.setField(handler, "tenantProfileCache", mock(TbTenantProfileCache.class));
         ReflectionTestUtils.setField(handler, "authTimeoutMs", 10000);
+        ReflectionTestUtils.setField(handler, "sysAdminIpAccessService", mock(SysAdminIpAccessService.class));
         ReflectionTestUtils.invokeMethod(handler, "init");
 
         WebSocketSessionRef ref = WebSocketSessionRef.builder()

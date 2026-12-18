@@ -29,6 +29,7 @@ import {
 } from '@shared/models/settings.models';
 import { WhiteLabelingComponent } from '@home/pages/admin/white-labeling.component';
 import { SelfRegistrationComponent } from '@home/pages/admin/self-registration.component';
+import { IpAllowlistSettingsComponent } from '@home/pages/admin/ip-allowlist-settings.component';
 import { HomeSettingsComponent } from '@home/pages/admin/home-settings.component';
 import { EntitiesTableComponent } from '@home/components/entity/entities-table.component';
 import { ResourcesLibraryTableConfigResolver } from '@home/pages/admin/resource/resources-library-table-config.resolve';
@@ -36,6 +37,7 @@ import { EntityDetailsPageComponent } from '@home/components/entity/entity-detai
 import { entityDetailsPageBreadcrumbLabelFunction } from '@home/pages/home-pages.models';
 import { BreadCrumbConfig, BreadCrumbLabelFunction } from '@shared/components/breadcrumb';
 import { QueuesTableConfigResolver } from '@home/pages/admin/queue/queues-table-config.resolver';
+import { UsersTableConfigResolver } from '@home/pages/user/users-table-config.resolver';
 import { RepositoryAdminSettingsComponent } from '@home/pages/admin/repository-admin-settings.component';
 import { AutoCommitAdminSettingsComponent } from '@home/pages/admin/auto-commit-admin-settings.component';
 import { TwoFactorAuthSettingsComponent } from '@home/pages/admin/two-factor-auth-settings.component';
@@ -427,6 +429,45 @@ const routes: Routes = [
         ]
       },
       {
+        path: 'sysadmins',
+        data: {
+          breadcrumb: {
+            menuId: MenuId.sys_admins
+          }
+        },
+        children: [
+          {
+            path: '',
+            component: EntitiesTableComponent,
+            data: {
+              auth: [Authority.SYS_ADMIN],
+              authority: Authority.SYS_ADMIN,
+              title: 'user.sys-admins'
+            },
+            resolve: {
+              entitiesTableConfig: UsersTableConfigResolver
+            }
+          },
+          {
+            path: ':entityId',
+            component: EntityDetailsPageComponent,
+            canDeactivate: [ConfirmOnExitGuard],
+            data: {
+              breadcrumb: {
+                labelFunction: entityDetailsPageBreadcrumbLabelFunction,
+                icon: 'mdi:shield-account-outline'
+              } as BreadCrumbConfig<EntityDetailsPageComponent>,
+              auth: [Authority.SYS_ADMIN],
+              authority: Authority.SYS_ADMIN,
+              title: 'user.sys-admins'
+            },
+            resolve: {
+              entitiesTableConfig: UsersTableConfigResolver
+            }
+          }
+        ]
+      },
+      {
         path: 'home',
         component: HomeSettingsComponent,
         canDeactivate: [ConfirmOnExitGuard],
@@ -554,6 +595,18 @@ const routes: Routes = [
           }
         }
       },
+      {
+        path: 'ip-allowlist',
+        component: IpAllowlistSettingsComponent,
+        canDeactivate: [ConfirmOnExitGuard],
+        data: {
+          auth: [Authority.SYS_ADMIN],
+          title: 'admin.ip-allowlist.ip-allowlist',
+          breadcrumb: {
+            menuId: MenuId.ip_allowlist
+          }
+        }
+      },
       ...oAuth2Routes,
       ...rolesRoutes,
       ...secretsRoutes,
@@ -652,7 +705,8 @@ const routes: Routes = [
   providers: [
     ResourcesLibraryTableConfigResolver,
     JsLibraryTableConfigResolver,
-    QueuesTableConfigResolver
+    QueuesTableConfigResolver,
+    UsersTableConfigResolver
   ]
 })
 export class AdminRoutingModule { }
