@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.actors.ruleChain;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -24,8 +26,12 @@ import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.common.msg.notification.NotificationRuleProcessor;
 import org.thingsboard.server.common.msg.queue.PartitionChangeMsg;
 import org.thingsboard.server.common.msg.queue.ServiceType;
+import org.thingsboard.server.common.msg.queue.TopicPartitionInfo;
 import org.thingsboard.server.dao.rule.RuleChainService;
+import org.thingsboard.server.dao.secret.SecretConfigurationService;
+import org.thingsboard.server.queue.discovery.DiscoveryService;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
+import org.thingsboard.server.service.component.RuleNodeClassInfo;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -40,6 +46,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.longThat;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -58,6 +65,10 @@ class RuleNodeActorMessageProcessorInitRetryTest {
     static final AtomicInteger initFailuresLeft = new AtomicInteger();
     static final AtomicInteger initAttempts = new AtomicInteger();
     static volatile boolean unrecoverableFailure;
+    static volatile String lastInitValue;
+    static volatile String secretValue;
+
+    private static final String SECRET_PLACEHOLDER = "${secret:broker-password;type:TEXT}";
 
     private ActorSystemContext systemContext;
     private TbActorCtx selfActor;
@@ -68,6 +79,8 @@ class RuleNodeActorMessageProcessorInitRetryTest {
         initFailuresLeft.set(0);
         initAttempts.set(0);
         unrecoverableFailure = false;
+        lastInitValue = null;
+        secretValue = "secret-v1";
 
         systemContext = mock(ActorSystemContext.class);
         selfActor = mock(TbActorCtx.class);
@@ -270,6 +283,129 @@ class RuleNodeActorMessageProcessorInitRetryTest {
         verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
     }
 
+    @Test
+    void pendingRetryDoesNotStartNodeSwitchedToSingletonOwnedByAnotherServer() throws Exception {
+        DiscoveryService discoveryService = mock(DiscoveryService.class);
+        when(systemContext.getDiscoveryService()).thenReturn(discoveryService);
+        when(systemContext.resolve(eq(ServiceType.TB_RULE_ENGINE), any(), eq(TENANT_ID), eq(RULE_NODE_ID)))
+                .thenReturn(TopicPartitionInfo.builder().topic("tb_rule_engine.main").myPartition(false).build());
+        initFailuresLeft.set(1);
+        var processor = createProcessor();
+        assertThatThrownBy(() -> processor.onPartitionChangeMsg(PartitionChangeMsg.forAllTenants(ServiceType.TB_RULE_ENGINE)));
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+
+        RuleNode singleton = ruleNodeWithConfig("initial");
+        singleton.setSingletonMode(true);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenReturn(singleton);
+        processor.onUpdate(null); // this server doesn't own the singleton node
+
+        processor.onInitRetryMsg();
+        assertThat(initAttempts.get()).isEqualTo(1); // the retry doesn't start the node from the stale non-singleton config
+        assertNodeInactive(processor);
+    }
+
+    @Test
+    void secretResolutionFailureOnActorStartKeepsTheActorAliveAndIsRetried() throws Exception {
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(mock(NotificationRuleProcessor.class));
+        var secrets = mockSecrets(1);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var actor = createActor(); // the processor is created even though the cache is down
+
+        actor.init(selfActor);
+
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+        var processor = (RuleNodeActorMessageProcessor) ReflectionTestUtils.getField(actor, "processor");
+        assertNodeInactive(processor);
+        assertThat(initAttempts.get()).isZero();
+
+        actor.process(RuleNodeInitRetryMsg.INSTANCE);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(lastInitValue).isEqualTo("secret-v1");
+        verify(secrets, times(2)).replaceSecretUsages(eq(TENANT_ID), any(JsonNode.class));
+    }
+
+    @Test
+    void secretResolutionFailureOnUpdateIsRetriedWithTheNewConfig() throws Exception {
+        var secrets = mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var processor = createProcessor();
+        processor.start(null);
+        assertThat(lastInitValue).isEqualTo("secret-v1");
+
+        // the secret is rotated while the cache is down
+        secretValue = "secret-v2";
+        failSecretResolution(secrets, 2);
+        assertThatThrownBy(() -> processor.onUpdate(null)).isNotInstanceOf(TbRuleNodeUpdateException.class);
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+        assertNodeInactive(processor);
+
+        processor.onInitRetryMsg();
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(lastInitValue).isEqualTo("secret-v2");
+    }
+
+    @Test
+    void changedSecretValueStillRestartsTheNodeOnUpdate() throws Exception {
+        mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var processor = createProcessor();
+        processor.start(null);
+
+        processor.onUpdate(null); // nothing changed
+        assertThat(initAttempts.get()).isEqualTo(1);
+
+        secretValue = "secret-v2";
+        processor.onUpdate(null);
+        assertThat(initAttempts.get()).isEqualTo(2);
+        assertThat(lastInitValue).isEqualTo("secret-v2");
+    }
+
+    @Test
+    void secretResolutionFailureOnUpdateWithRetryDisabledKeepsTheRunningNode() throws Exception {
+        when(systemContext.isRuleNodeInitRetryEnabled()).thenReturn(false);
+        var secrets = mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var processor = createProcessor();
+        processor.start(null);
+
+        failSecretResolution(secrets, 1);
+        assertThatThrownBy(() -> processor.onUpdate(null)).hasMessageContaining("CLUSTERDOWN");
+
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(1);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    // Secret service whose first failures throw like a cache outage, then resolves the placeholder to secretValue
+    private SecretConfigurationService mockSecrets(int failures) {
+        org.thingsboard.rule.engine.api.RuleNode annotation = mock(org.thingsboard.rule.engine.api.RuleNode.class);
+        when(annotation.hasSecrets()).thenReturn(true);
+        RuleNodeClassInfo classInfo = mock(RuleNodeClassInfo.class);
+        when(classInfo.getAnnotation()).thenReturn(annotation);
+        ComponentDiscoveryService componentService = mock(ComponentDiscoveryService.class);
+        when(componentService.getRuleNodeInfo(anyString())).thenReturn(Optional.of(classInfo));
+        when(systemContext.getComponentService()).thenReturn(componentService);
+
+        SecretConfigurationService secrets = mock(SecretConfigurationService.class);
+        when(systemContext.getSecretConfigurationService()).thenReturn(secrets);
+        failSecretResolution(secrets, failures);
+        return secrets;
+    }
+
+    private static void failSecretResolution(SecretConfigurationService secrets, int failures) {
+        AtomicInteger failuresLeft = new AtomicInteger(failures);
+        doAnswer(inv -> {
+            if (failuresLeft.getAndUpdate(v -> Math.max(0, v - 1)) > 0) {
+                throw new RuntimeException("CLUSTERDOWN The cluster is down");
+            }
+            ObjectNode config = inv.getArgument(1);
+            if (SECRET_PLACEHOLDER.equals(config.get("value").asText())) {
+                config.put("value", secretValue);
+            }
+            return null;
+        }).when(secrets).replaceSecretUsages(eq(TENANT_ID), any(JsonNode.class));
+    }
+
     private RuleNodeActor createActor() {
         return (RuleNodeActor) new RuleNodeActor.ActorCreator(systemContext, TENANT_ID, new RuleChainId(UUID.randomUUID()),
                 "Test Rule Chain", RULE_NODE_ID).createActor();
@@ -301,6 +437,7 @@ class RuleNodeActorMessageProcessorInitRetryTest {
         @Override
         public void init(TbContext ctx, TbNodeConfiguration configuration) throws TbNodeException {
             initAttempts.incrementAndGet();
+            lastInitValue = configuration.getData().get("value").asText();
             if (initFailuresLeft.getAndUpdate(v -> Math.max(0, v - 1)) > 0) {
                 throw new TbNodeException("CLUSTERDOWN The cluster is down", unrecoverableFailure);
             }
