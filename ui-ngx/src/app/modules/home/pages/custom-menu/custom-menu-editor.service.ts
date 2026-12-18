@@ -311,7 +311,7 @@ export class CustomMenuEditorService {
       return this.utils.customTranslation(item.name);
     }
     const section = isDefaultMenuItem(item) ? menuSectionMap.get(item.id) : null;
-    // An unnamed item is called as its name field's placeholder, so labels and announcements never lose the name.
+    // Unnamed: the name field placeholder, so labels and announcements always have a name.
     return this.translate.instant(section ? section.name : 'custom-menu.menu-item-name');
   }
 
