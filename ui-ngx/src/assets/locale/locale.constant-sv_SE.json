@@ -816,6 +816,11 @@
         "attachment-svg-failed": "Den här SVG-filen kan inte konverteras till en bild",
         "attachment-over-limit": "Fler än {{count}} filer",
         "detail": {
+            "set-inactivity-timeout": "Ställde in tidsgränsen för inaktivitet för {{entity}} till {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} och dess data är offentliga",
+            "set-time-options": "Ställde in tidsintervallen för {{entity}} till {{options}}",
+            "generate-telemetry": "Skrev testtelemetri till {{entity}} var {{interval}}",
+            "save-telemetry": "Sparade telemetri på {{entity}}",
             "check-dashboard-access": "Kontrollerade vad kunden {{customer}} kan se på instrumentpanelen {{dashboard}}",
             "check-public-access": "Kontrollerade vad alla med länken kan se på {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1367,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Ställer in tidsgräns för inaktivitet",
+                "mid": "ställer in tidsgräns för inaktivitet",
+                "done": "Ställde in tidsgräns för inaktivitet"
+            },
+            "share-dashboard-publicly": {
+                "run": "Delar instrumentpanelen offentligt",
+                "mid": "delar instrumentpanelen offentligt",
+                "done": "Delade instrumentpanelen offentligt"
+            },
+            "set-time-options": {
+                "run": "Ställer in tidsintervallen",
+                "mid": "ställer in tidsintervallen",
+                "done": "Ställde in tidsintervallen"
+            },
+            "generate-telemetry": {
+                "run": "Skriver testtelemetri",
+                "mid": "skriver testtelemetri",
+                "done": "Skrev testtelemetri"
+            },
+            "save-telemetry": {
+                "run": "Sparar telemetri",
+                "mid": "sparar telemetri",
+                "done": "Sparade telemetri"
+            },
             "search-devices": {
                 "run": "Söker efter enheter",
                 "done": "Sökte efter enheter"
@@ -2778,6 +2808,8 @@
         "rename-discard": "Ignorera (Esc)",
         "review": {
             "verb": {
+                "write": "Skriv",
+                "save": "Spara",
                 "install": "Installera",
                 "restart": "Starta om",
                 "update": "Uppdatera",
@@ -2798,6 +2830,8 @@
                 "denied": "Nekad"
             },
             "head-change": {
+                "write": "Skriv {{kind}}",
+                "save": "Spara {{kind}}",
                 "create": "Skapa {{kind}}",
                 "update": "Uppdatera {{kind}}",
                 "delete": "Radera {{kind}}",
@@ -3102,6 +3136,11 @@
                 "proxyPasswordSecret": "Proxylösenord från hemlighet"
             },
             "value": {
+                "size-mode-fit-width": "Anpassa bredd",
+                "size-mode-fit-height": "Anpassa höjd",
+                "size-mode-cover": "Täck",
+                "size-mode-contain": "Innehåll",
+                "size-mode-original": "Originalstorlek",
                 "removeVolumes-yes": "Ja, permanent",
                 "removeVolumes-no": "Nej, behåll",
                 "default-yes": "Ja",
@@ -3164,6 +3203,8 @@
                 "NOTIFICATION_PREFERENCES": "Aviseringsinställningar"
             },
             "kind": {
+                "test-telemetry": "testtelemetri",
+                "telemetry": "telemetri",
                 "attributes": "attribut",
                 "ADMIN_SETTINGS": "administratörsinställningarna",
                 "AGENT": "en Agent-instans",
@@ -6847,9 +6888,9 @@
         "ai-assistant-initial-prompt-placeholder": "Beskriv vad du vill konfigurera...",
         "ai-assistant-example-monitor-device-label": "Övervaka en enhet",
         "ai-assistant-suggestion": "Hur ser läget ut?",
-        "ai-assistant-example-monitor-device-message": "Enheten är ... Jag vill konfigurera den här instrumentpanelen som en vy med ett enda tillstånd för enheten, som visar dess senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
+        "ai-assistant-example-monitor-device-message": "Fråga mig först vilken enhet det gäller. Jag vill konfigurera den här instrumentpanelen som en vy med ett enda tillstånd för enheten, som visar dess senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
         "ai-assistant-example-monitor-fleet-label": "Övervaka en enhetsflotta",
-        "ai-assistant-example-monitor-fleet-message": "Enhetstypen är ... Jag vill konfigurera den här instrumentpanelen med två tillstånd för den. Översiktstillståndet ska lista alla enheter av den typen i en entitetstabell, med en tabell över aktiva larm för de enheterna under den. När en enhet väljs öppnas ett detaljtillstånd som visar enhetens senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
+        "ai-assistant-example-monitor-fleet-message": "Fråga mig först vilken enhetstyp det gäller. Jag vill konfigurera den här instrumentpanelen med två tillstånd för den. Översiktstillståndet ska lista alla enheter av den typen i en entitetstabell, med en tabell över aktiva larm för de enheterna under den. När en enhet väljs öppnas ett detaljtillstånd som visar enhetens senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
         "dashboard-logo-settings": "Logotypinställningar för instrumentpanel",
         "display-dashboard-logo": "Visa logotyp i instrumentpanelens helskärmsläge",
         "dashboard-logo-image": "Logotypbild för instrumentpanel",

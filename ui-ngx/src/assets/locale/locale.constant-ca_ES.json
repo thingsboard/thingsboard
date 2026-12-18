@@ -805,6 +805,11 @@
         "attachment-svg-failed": "Aquest SVG no es pot convertir en una imatge",
         "attachment-over-limit": "Més de {{count}} fitxers",
         "detail": {
+            "set-inactivity-timeout": "S'ha establert el temps d'inactivitat de {{entity}} a {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} i les dades que mostra ara són públics",
+            "set-time-options": "S'han establert els intervals de temps de {{entity}} a {{options}}",
+            "generate-telemetry": "S'ha escrit telemetria de prova a {{entity}} cada {{interval}}",
+            "save-telemetry": "S'ha desat la telemetria a {{entity}}",
             "check-dashboard-access": "S'ha comprovat què pot veure el client {{customer}} al tauler {{dashboard}}",
             "check-public-access": "S'ha comprovat què pot veure qualsevol amb l'enllaç a {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1358,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "S'està establint el temps d'inactivitat",
+                "mid": "establint el temps d'inactivitat",
+                "done": "S'ha establert el temps d'inactivitat"
+            },
+            "share-dashboard-publicly": {
+                "run": "S'està compartint el tauler públicament",
+                "mid": "compartint el tauler públicament",
+                "done": "S'ha compartit el tauler públicament"
+            },
+            "set-time-options": {
+                "run": "S'estan establint els intervals de temps",
+                "mid": "establint els intervals de temps",
+                "done": "S'han establert els intervals de temps"
+            },
+            "generate-telemetry": {
+                "run": "S'està escrivint telemetria de prova",
+                "mid": "escrivint telemetria de prova",
+                "done": "S'ha escrit telemetria de prova"
+            },
+            "save-telemetry": {
+                "run": "S'està desant la telemetria",
+                "mid": "desant la telemetria",
+                "done": "S'ha desat la telemetria"
+            },
             "search-devices": {
                 "run": "S'estan cercant dispositius",
                 "mid": "cercant dispositius",
@@ -3022,6 +3052,8 @@
         "rename-discard": "Descarta (Esc)",
         "review": {
             "verb": {
+                "write": "Escriu",
+                "save": "Desa",
                 "install": "Instal·la",
                 "restart": "Reinicia",
                 "update": "Actualitza",
@@ -3042,6 +3074,8 @@
                 "denied": "Denegat"
             },
             "head-change": {
+                "write": "Escriu {{kind}}",
+                "save": "Desa {{kind}}",
                 "create": "Crea {{kind}}",
                 "update": "Actualitza {{kind}}",
                 "delete": "Suprimeix {{kind}}",
@@ -3339,6 +3373,11 @@
                 "proxyPasswordSecret": "Contrasenya del servidor intermediari des del magatzem de secrets"
             },
             "value": {
+                "size-mode-fit-width": "Ajusta a l'amplada",
+                "size-mode-fit-height": "Ajusta a l'alçada",
+                "size-mode-cover": "Cobreix",
+                "size-mode-contain": "Conté",
+                "size-mode-original": "Mida original",
                 "removeVolumes-yes": "Sí, definitivament",
                 "removeVolumes-no": "No, es conserven",
                 "default-yes": "Sí",
@@ -3401,6 +3440,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferències de notificació"
             },
             "kind": {
+                "test-telemetry": "telemetria de prova",
+                "telemetry": "telemetria",
                 "attributes": "atributs",
                 "ADMIN_SETTINGS": "la configuració d'administració",
                 "AGENT": "un Agent",
@@ -6964,9 +7005,9 @@
         "ai-assistant-initial-prompt-placeholder": "Descriviu què voleu configurar...",
         "ai-assistant-example-monitor-device-label": "Supervisa un dispositiu",
         "ai-assistant-suggestion": "Com va?",
-        "ai-assistant-example-monitor-device-message": "El dispositiu és ... Vull configurar aquest tauler com una vista d'estat únic d'aquest dispositiu, mostrant la seva telemetria més recent com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
+        "ai-assistant-example-monitor-device-message": "Primer pregunta'm quin dispositiu és. Vull configurar aquest tauler com una vista d'estat únic d'aquest dispositiu, mostrant la seva telemetria més recent com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
         "ai-assistant-example-monitor-fleet-label": "Supervisa una flota de dispositius",
-        "ai-assistant-example-monitor-fleet-message": "El tipus de dispositiu és ... Vull configurar aquest tauler amb dos estats per a aquest tipus. L'estat de resum ha de llistar tots els dispositius d'aquest tipus en una taula d'entitats, amb una taula de les alarmes actives d'aquests dispositius a sota. En seleccionar un dispositiu s'obre un estat de detall que mostra la telemetria més recent d'aquest dispositiu com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
+        "ai-assistant-example-monitor-fleet-message": "Primer pregunta'm quin tipus de dispositiu és. Vull configurar aquest tauler amb dos estats per a aquest tipus. L'estat de resum ha de llistar tots els dispositius d'aquest tipus en una taula d'entitats, amb una taula de les alarmes actives d'aquests dispositius a sota. En seleccionar un dispositiu s'obre un estat de detall que mostra la telemetria més recent d'aquest dispositiu com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
         "ai-assistant-example-explain-label": "Què mostra aquest tauler?",
         "ai-assistant-example-explain-message": "Què mostra aquest tauler? Explica'm els seus estats, els ginys i les dades que hi ha al darrere.",
         "ai-assistant-example-change-widget-label": "Canvia un giny",

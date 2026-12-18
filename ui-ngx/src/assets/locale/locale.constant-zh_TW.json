@@ -1383,9 +1383,9 @@
         "ai-assistant-initial-prompt-placeholder": "描述您想設定的內容…",
         "ai-assistant-example-monitor-device-label": "監控單一裝置",
         "ai-assistant-suggestion": "目前運作狀況如何？",
-        "ai-assistant-example-monitor-device-message": "裝置是…。我想將這個儀表板設定為該裝置的單一狀態檢視：頂端以數值卡片顯示最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
+        "ai-assistant-example-monitor-device-message": "請先問我是哪個裝置。。我想將這個儀表板設定為該裝置的單一狀態檢視：頂端以數值卡片顯示最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
         "ai-assistant-example-monitor-fleet-label": "監控裝置群",
-        "ai-assistant-example-monitor-fleet-message": "裝置類型是…。我想為此類型設定具有兩個狀態的儀表板。總覽狀態以實體表格列出此類型的所有裝置，下方顯示這些裝置的作用中警報表格。選取裝置後開啟詳細資料狀態，頂端以數值卡片顯示該裝置的最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
+        "ai-assistant-example-monitor-fleet-message": "請先問我是哪種裝置類型。。我想為此類型設定具有兩個狀態的儀表板。總覽狀態以實體表格列出此類型的所有裝置，下方顯示這些裝置的作用中警報表格。選取裝置後開啟詳細資料狀態，頂端以數值卡片顯示該裝置的最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
         "ai-assistant-example-explain-label": "此儀表板顯示什麼？",
         "ai-assistant-example-explain-message": "此儀表板顯示什麼？請為我說明它的狀態、小工具及其背後的資料。",
         "ai-assistant-example-change-widget-label": "變更小工具",
@@ -13977,6 +13977,11 @@
         "attachment-svg-failed": "此 SVG 無法轉換為圖片",
         "attachment-over-limit": "超過 {{count}} 個檔案",
         "detail": {
+            "set-inactivity-timeout": "已將 {{entity}} 的閒置逾時設為 {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} 及其顯示的資料已公開",
+            "set-time-options": "已將 {{entity}} 的時間範圍設為 {{options}}",
+            "generate-telemetry": "已每 {{interval}} 向 {{entity}} 寫入測試遙測",
+            "save-telemetry": "已儲存 {{entity}} 的遙測",
             "check-dashboard-access": "已檢查客戶 {{customer}} 在儀表板 {{dashboard}} 上可檢視的內容",
             "check-public-access": "已檢查任何持有連結的人在{{dashboard}}上可以看到什麼",
             "notification-status": {
@@ -14525,6 +14530,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "正在設定閒置逾時",
+                "mid": "設定閒置逾時",
+                "done": "已設定閒置逾時"
+            },
+            "share-dashboard-publicly": {
+                "run": "正在公開分享儀表板",
+                "mid": "公開分享儀表板",
+                "done": "已公開分享儀表板"
+            },
+            "set-time-options": {
+                "run": "正在設定時間範圍",
+                "mid": "設定時間範圍",
+                "done": "已設定時間範圍"
+            },
+            "generate-telemetry": {
+                "run": "正在寫入測試遙測",
+                "mid": "正在寫入測試遙測",
+                "done": "已寫入測試遙測"
+            },
+            "save-telemetry": {
+                "run": "正在儲存遙測",
+                "mid": "正在儲存遙測",
+                "done": "已儲存遙測"
+            },
             "search-devices": {
                 "run": "正在查詢裝置",
                 "mid": "在查詢裝置",
@@ -16194,6 +16224,8 @@
         "rename-discard": "捨棄（Esc）",
         "review": {
             "verb": {
+                "write": "寫入",
+                "save": "儲存",
                 "install": "安裝",
                 "restart": "重新啟動",
                 "update": "依設定檔更新",
@@ -16214,6 +16246,8 @@
                 "denied": "已拒絕"
             },
             "head-change": {
+                "write": "寫入{{kind}}",
+                "save": "儲存{{kind}}",
                 "create": "建立{{kind}}",
                 "update": "更新{{kind}}",
                 "delete": "刪除{{kind}}",
@@ -16511,6 +16545,11 @@
                 "proxyPasswordSecret": "機密儲存區中的代理密碼"
             },
             "value": {
+                "size-mode-fit-width": "符合寬度",
+                "size-mode-fit-height": "符合高度",
+                "size-mode-cover": "覆蓋",
+                "size-mode-contain": "包含",
+                "size-mode-original": "原始尺寸",
                 "removeVolumes-yes": "是，永久刪除",
                 "removeVolumes-no": "否，予以保留",
                 "default-yes": "是",
@@ -16573,6 +16612,8 @@
                 "NOTIFICATION_PREFERENCES": "通知偏好設定"
             },
             "kind": {
+                "test-telemetry": "測試遙測",
+                "telemetry": "遙測",
                 "attributes": "屬性",
                 "ADMIN_SETTINGS": "管理設定",
                 "AGENT": "Agent",

@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Denne SVG kan ikke konverteres til et billede",
     "attachment-over-limit": "Mere end {{count}} filer",
     "detail": {
+      "set-inactivity-timeout": "Satte inaktivitetstimeout for {{entity}} til {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} og de data, det viser, er nu offentlige",
+      "set-time-options": "Satte tidsintervallerne for {{entity}} til {{options}}",
+      "generate-telemetry": "Skrev testtelemetri til {{entity}} hver {{interval}}",
+      "save-telemetry": "Gemte telemetri på {{entity}}",
       "check-dashboard-access": "Tjekkede, hvad {{customer}} kan se på {{dashboard}}",
       "check-public-access": "Tjekkede, hvad alle med linket kan se på {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Sætter inaktivitetstimeout",
+        "mid": "sætter inaktivitetstimeout",
+        "done": "Satte inaktivitetstimeout"
+      },
+      "share-dashboard-publicly": {
+        "run": "Deler dashboardet offentligt",
+        "mid": "deler dashboardet offentligt",
+        "done": "Delte dashboardet offentligt"
+      },
+      "set-time-options": {
+        "run": "Sætter tidsintervallerne",
+        "mid": "sætter tidsintervallerne",
+        "done": "Satte tidsintervallerne"
+      },
+      "generate-telemetry": {
+        "run": "Skriver testtelemetri",
+        "mid": "skriver testtelemetri",
+        "done": "Skrev testtelemetri"
+      },
+      "save-telemetry": {
+        "run": "Gemmer telemetri",
+        "mid": "gemmer telemetri",
+        "done": "Gemte telemetri"
+      },
       "search-devices": {
         "run": "Slår enheder op",
         "mid": "opslag af enheder",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Kassér (Esc)",
     "review": {
       "verb": {
+        "write": "Skriv",
+        "save": "Gem",
         "install": "Installér",
         "restart": "Genstart",
         "update": "Opdatér",
@@ -3042,6 +3074,8 @@
         "denied": "Nægtet"
       },
       "head-change": {
+        "write": "Skriv {{kind}}",
+        "save": "Gem {{kind}}",
         "create": "Opret {{kind}}",
         "update": "Opdatér {{kind}}",
         "delete": "Slet {{kind}}",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Proxy-adgangskode fra hemmelighedslager"
       },
       "value": {
+        "size-mode-fit-width": "Tilpas bredde",
+        "size-mode-fit-height": "Tilpas højde",
+        "size-mode-cover": "Dæk",
+        "size-mode-contain": "Indeholdt",
+        "size-mode-original": "Original størrelse",
         "removeVolumes-yes": "Ja, permanent",
         "removeVolumes-no": "Nej, behold dem",
         "default-yes": "Ja",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Notifikationspræferencer"
       },
       "kind": {
+        "test-telemetry": "testtelemetri",
+        "telemetry": "telemetri",
         "attributes": "attributter",
         "ADMIN_SETTINGS": "administratorindstillingerne",
         "AGENT": "en Agent",
@@ -6960,9 +7001,9 @@
     "ai-assistant-initial-prompt-placeholder": "Beskriv, hvad du vil opsætte...",
     "ai-assistant-example-monitor-device-label": "Overvåg en enhed",
     "ai-assistant-suggestion": "Hvordan ser det ud?",
-    "ai-assistant-example-monitor-device-message": "Enheden er ... Jeg vil opsætte dette dashboard som en visning med én tilstand af denne enhed, der viser dens seneste telemetri som værdikort øverst, et tidsseriediagram af den telemetri nedenunder og en tabel over dens aktive alarmer nederst.",
+    "ai-assistant-example-monitor-device-message": "Spørg mig først, hvilken enhed det er. Jeg vil opsætte dette dashboard som en visning med én tilstand af denne enhed, der viser dens seneste telemetri som værdikort øverst, et tidsseriediagram af den telemetri nedenunder og en tabel over dens aktive alarmer nederst.",
     "ai-assistant-example-monitor-fleet-label": "Overvåg en enhedsflåde",
-    "ai-assistant-example-monitor-fleet-message": "Enhedstypen er ... Jeg vil opsætte dette dashboard med to tilstande for den type. Oversigtstilstanden skal vise alle enheder af den type i en entitetstabel med en tabel over de aktive alarmer for disse enheder nedenunder. Når man vælger en enhed, åbnes en detaljetilstand, der viser den enheds seneste telemetri som værdikort øverst, et tidsseriediagram af den telemetri nedenunder og en tabel over dens aktive alarmer nederst.",
+    "ai-assistant-example-monitor-fleet-message": "Spørg mig først, hvilken enhedstype det er. Jeg vil opsætte dette dashboard med to tilstande for den type. Oversigtstilstanden skal vise alle enheder af den type i en entitetstabel med en tabel over de aktive alarmer for disse enheder nedenunder. Når man vælger en enhed, åbnes en detaljetilstand, der viser den enheds seneste telemetri som værdikort øverst, et tidsseriediagram af den telemetri nedenunder og en tabel over dens aktive alarmer nederst.",
     "ai-assistant-example-explain-label": "Hvad viser dette dashboard?",
     "ai-assistant-example-explain-message": "Hvad viser dette dashboard? Gennemgå dets tilstande og widgets og de data, der ligger bag dem.",
     "ai-assistant-example-change-widget-label": "Ændr en widget",

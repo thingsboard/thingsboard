@@ -416,6 +416,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
   autoApprove = computed(() => this.chatId() ? !!this.chat()?.autoApprove : this.newChatAutoApprove());
 
   denyReasons = signal<Record<string, string>>({});
+  approvedByReply = signal<ReadonlySet<string>>(new Set());
 
   stopping = signal<boolean>(false);
   private stoppingWait = false;
@@ -1136,10 +1137,26 @@ export class AiChatComponent implements OnInit, OnDestroy {
     if (event.reason) {
       result.reason = event.reason;
     }
+    if (event.reply) {
+      result.reply = true;
+    }
     this.aiChat.resolveToolApproval(result, {ignoreLoading: true, ignoreErrors: true}).subscribe({
+      next: status => {
+        if (this.chatId() !== chatId) {
+          return;
+        }
+        if (typed && event.reply && !event.approved && status === ToolApprovalResult.APPROVED) {
+          this.denyReasons.update(({[event.executionId]: _, ...rest}) => rest);
+          this.approvedByReply.update(set => new Set(set).add(event.executionId));
+          this.setWork('applying-change');
+        }
+      },
       error: err => {
+        if (this.chatId() !== chatId) {
+          return;
+        }
         if (this.isCardGone(err)) {
-          this.reloadCardAnswered(this.chatId());
+          this.reloadCardAnswered(chatId);
           return;
         }
         this.reopenCard(event.executionId);
@@ -1224,7 +1241,8 @@ export class AiChatComponent implements OnInit, OnDestroy {
     const waiting = this.waitingApproval();
     if (waiting) {
       if (prompt.message.trim()) {
-        this.onApprovalAction({executionId: waiting.data.executionId, approved: false, reason: prompt.message.trim()}, true);
+        this.onApprovalAction({executionId: waiting.data.executionId, approved: false, reason: prompt.message.trim(),
+          reply: !waiting.data.destructive}, true);
       }
       return;
     }
@@ -1312,6 +1330,7 @@ export class AiChatComponent implements OnInit, OnDestroy {
     this.completedExecutions.set({});
     this.toolDurations.set({});
     this.denyReasons.set({});
+    this.approvedByReply.set(new Set());
     this.answeredApprovals.set(new Set());
     this.reopenedCards.set({});
     this.historyLoading.set(!!chatId);

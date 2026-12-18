@@ -805,6 +805,11 @@
         "attachment-svg-failed": "Nie można przekonwertować tego pliku SVG na obraz",
         "attachment-over-limit": "Liczba plików przekracza {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Ustawiono limit czasu bezczynności {{entity}} na {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} i jego dane są publiczne",
+            "set-time-options": "Ustawiono zakresy czasu {{entity}} na {{options}}",
+            "generate-telemetry": "Zapisano testową telemetrię do {{entity}} co {{interval}}",
+            "save-telemetry": "Zapisano telemetrię na {{entity}}",
             "check-dashboard-access": "Sprawdzono, co klient {{customer}} widzi na pulpicie {{dashboard}}",
             "check-public-access": "Sprawdzono, co zobaczy każdy z linkiem na {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1358,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Ustawianie limitu czasu bezczynności",
+                "mid": "ustawianie limitu czasu bezczynności",
+                "done": "Ustawiono limit czasu bezczynności"
+            },
+            "share-dashboard-publicly": {
+                "run": "Publiczne udostępnianie pulpitu",
+                "mid": "publiczne udostępnianie pulpitu",
+                "done": "Pulpit udostępniony publicznie"
+            },
+            "set-time-options": {
+                "run": "Ustawianie zakresów czasu",
+                "mid": "ustawianie zakresów czasu",
+                "done": "Ustawiono zakresy czasu"
+            },
+            "generate-telemetry": {
+                "run": "Zapisywanie testowej telemetrii",
+                "mid": "zapisywanie testowej telemetrii",
+                "done": "Zapisano testową telemetrię"
+            },
+            "save-telemetry": {
+                "run": "Zapisywanie telemetrii",
+                "mid": "zapisywanie telemetrii",
+                "done": "Zapisano telemetrię"
+            },
             "search-devices": {
                 "run": "Wyszukiwanie urządzeń",
                 "mid": "wyszukiwanie urządzeń",
@@ -3022,6 +3052,8 @@
         "rename-discard": "Odrzuć (Esc)",
         "review": {
             "verb": {
+                "write": "Zapisz",
+                "save": "Zapisz",
                 "install": "Zainstaluj",
                 "restart": "Uruchom ponownie",
                 "update": "Synchronizuj",
@@ -3042,6 +3074,8 @@
                 "denied": "Odrzucono"
             },
             "head-change": {
+                "write": "Zapisz {{kind}}",
+                "save": "Zapisz {{kind}}",
                 "create": "Utwórz: {{kind}}",
                 "update": "Aktualizuj: {{kind}}",
                 "delete": "Usuń: {{kind}}",
@@ -3339,6 +3373,11 @@
                 "proxyPasswordSecret": "Hasło proxy z magazynu sekretów"
             },
             "value": {
+                "size-mode-fit-width": "Dopasuj do szerokości",
+                "size-mode-fit-height": "Dopasuj do wysokości",
+                "size-mode-cover": "Wypełnij",
+                "size-mode-contain": "Zmieść",
+                "size-mode-original": "Oryginalny rozmiar",
                 "removeVolumes-yes": "Tak, trwale",
                 "removeVolumes-no": "Nie, zachowaj",
                 "default-yes": "Tak",
@@ -3401,6 +3440,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferencje powiadomień"
             },
             "kind": {
+                "test-telemetry": "testową telemetrię",
+                "telemetry": "telemetrię",
                 "attributes": "atrybuty",
                 "ADMIN_SETTINGS": "ustawienia administratora",
                 "AGENT": "Agent",
@@ -6960,9 +7001,9 @@
         "ai-assistant-initial-prompt-placeholder": "Opisz, co chcesz skonfigurować...",
         "ai-assistant-example-monitor-device-label": "Monitoruj urządzenie",
         "ai-assistant-suggestion": "Jak wygląda sytuacja?",
-        "ai-assistant-example-monitor-device-message": "Urządzenie to ... Chcę skonfigurować ten pulpit jako widok jednego stanu tego urządzenia, pokazujący jego najnowszą telemetrię jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
+        "ai-assistant-example-monitor-device-message": "Najpierw zapytaj mnie, o które urządzenie chodzi. Chcę skonfigurować ten pulpit jako widok jednego stanu tego urządzenia, pokazujący jego najnowszą telemetrię jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
         "ai-assistant-example-monitor-fleet-label": "Monitoruj flotę urządzeń",
-        "ai-assistant-example-monitor-fleet-message": "Typ urządzenia to ... Chcę skonfigurować ten pulpit z dwoma stanami dla tego typu. Stan przeglądu powinien wyświetlać wszystkie urządzenia tego typu w tabeli obiektów, a poniżej tabelę aktywnych alarmów tych urządzeń. Wybranie urządzenia otwiera stan szczegółów pokazujący najnowszą telemetrię tego urządzenia jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
+        "ai-assistant-example-monitor-fleet-message": "Najpierw zapytaj mnie, o który typ urządzenia chodzi. Chcę skonfigurować ten pulpit z dwoma stanami dla tego typu. Stan przeglądu powinien wyświetlać wszystkie urządzenia tego typu w tabeli obiektów, a poniżej tabelę aktywnych alarmów tych urządzeń. Wybranie urządzenia otwiera stan szczegółów pokazujący najnowszą telemetrię tego urządzenia jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
         "ai-assistant-example-explain-label": "Co pokazuje ten pulpit?",
         "ai-assistant-example-explain-message": "Co pokazuje ten pulpit? Omów jego stany, widżety i dane, na których się opierają.",
         "ai-assistant-example-change-widget-label": "Zmień widżet",

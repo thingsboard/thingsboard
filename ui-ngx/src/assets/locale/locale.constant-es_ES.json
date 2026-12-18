@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Este SVG no se puede convertir en imagen",
     "attachment-over-limit": "Más de {{count}} archivos",
     "detail": {
+      "set-inactivity-timeout": "Tiempo de inactividad de {{entity}} establecido en {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} y los datos que muestra son públicos",
+      "set-time-options": "Intervalos de tiempo de {{entity}} establecidos en {{options}}",
+      "generate-telemetry": "Telemetría de prueba escrita en {{entity}} cada {{interval}}",
+      "save-telemetry": "Telemetría guardada en {{entity}}",
       "check-dashboard-access": "Se verificó qué puede ver el cliente {{customer}} en el tablero {{dashboard}}",
       "check-public-access": "Comprobado qué puede ver cualquiera con el enlace en {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Estableciendo el tiempo de inactividad",
+        "mid": "estableciendo el tiempo de inactividad",
+        "done": "Tiempo de inactividad establecido"
+      },
+      "share-dashboard-publicly": {
+        "run": "Compartiendo el panel públicamente",
+        "mid": "compartiendo el panel públicamente",
+        "done": "Panel compartido públicamente"
+      },
+      "set-time-options": {
+        "run": "Estableciendo los intervalos de tiempo",
+        "mid": "estableciendo los intervalos de tiempo",
+        "done": "Intervalos de tiempo establecidos"
+      },
+      "generate-telemetry": {
+        "run": "Escribiendo telemetría de prueba",
+        "mid": "escribiendo telemetría de prueba",
+        "done": "Telemetría de prueba escrita"
+      },
+      "save-telemetry": {
+        "run": "Guardando telemetría",
+        "mid": "guardando telemetría",
+        "done": "Telemetría guardada"
+      },
       "search-devices": {
         "run": "Buscando dispositivos",
         "mid": "buscando dispositivos",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Descartar (Esc)",
     "review": {
       "verb": {
+        "write": "Escribir",
+        "save": "Guardar",
         "install": "Instalar",
         "restart": "Reiniciar",
         "update": "Actualizar",
@@ -3042,6 +3074,8 @@
         "denied": "Denegado"
       },
       "head-change": {
+        "write": "Escribir {{kind}}",
+        "save": "Guardar {{kind}}",
         "create": "Crear {{kind}}",
         "update": "Modificar {{kind}}",
         "delete": "Eliminar {{kind}}",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Contraseña del proxy del almacén de secretos"
       },
       "value": {
+        "size-mode-fit-width": "Ajustar al ancho",
+        "size-mode-fit-height": "Ajustar al alto",
+        "size-mode-cover": "Cubrir",
+        "size-mode-contain": "Contener",
+        "size-mode-original": "Tamaño original",
         "removeVolumes-yes": "Sí, definitivamente",
         "removeVolumes-no": "No, conservarlos",
         "default-yes": "Sí",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Preferencias de notificaciones"
       },
       "kind": {
+        "test-telemetry": "telemetría de prueba",
+        "telemetry": "telemetría",
         "attributes": "atributos",
         "ADMIN_SETTINGS": "la configuración de administración",
         "AGENT": "un Agent",
@@ -6960,9 +7001,9 @@
     "ai-assistant-initial-prompt-placeholder": "Describe lo que quieres configurar...",
     "ai-assistant-example-monitor-device-label": "Supervisar un dispositivo",
     "ai-assistant-suggestion": "¿Cómo va todo?",
-    "ai-assistant-example-monitor-device-message": "El dispositivo es ... Quiero configurar este panel como una vista de estado único de este dispositivo, mostrando su última telemetría como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
+    "ai-assistant-example-monitor-device-message": "Primero pregúntame qué dispositivo es. Quiero configurar este panel como una vista de estado único de este dispositivo, mostrando su última telemetría como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
     "ai-assistant-example-monitor-fleet-label": "Supervisar una flota de dispositivos",
-    "ai-assistant-example-monitor-fleet-message": "El tipo de dispositivo es ... Quiero configurar este panel con dos estados para ese tipo. El estado de resumen debe enumerar todos los dispositivos de ese tipo en una tabla de entidades, con una tabla de las alarmas activas de esos dispositivos debajo. Al seleccionar un dispositivo se abre un estado de detalle que muestra la última telemetría de ese dispositivo como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
+    "ai-assistant-example-monitor-fleet-message": "Primero pregúntame qué tipo de dispositivo es. Quiero configurar este panel con dos estados para ese tipo. El estado de resumen debe enumerar todos los dispositivos de ese tipo en una tabla de entidades, con una tabla de las alarmas activas de esos dispositivos debajo. Al seleccionar un dispositivo se abre un estado de detalle que muestra la última telemetría de ese dispositivo como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
     "ai-assistant-example-explain-label": "¿Qué muestra este tablero?",
     "ai-assistant-example-explain-message": "¿Qué muestra este tablero? Explícame sus estados, sus widgets y los datos que hay detrás.",
     "ai-assistant-example-change-widget-label": "Cambiar un widget",

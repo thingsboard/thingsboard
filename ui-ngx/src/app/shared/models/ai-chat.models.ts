@@ -242,6 +242,7 @@ export interface ApprovalResult {
   approved: boolean;
   autoApprove?: boolean;
   reason?: string;
+  reply?: boolean;
 }
 
 export enum ToolApprovalResult {

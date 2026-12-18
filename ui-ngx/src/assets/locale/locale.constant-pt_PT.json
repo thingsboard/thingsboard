@@ -816,6 +816,11 @@
         "attachment-svg-failed": "Não é possível converter este SVG numa imagem",
         "attachment-over-limit": "Mais de {{count}} ficheiros",
         "detail": {
+            "set-inactivity-timeout": "Tempo de inatividade de {{entity}} definido como {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} e os dados apresentados são públicos",
+            "set-time-options": "Intervalos de tempo de {{entity}} definidos como {{options}}",
+            "generate-telemetry": "Telemetria de teste gravada em {{entity}} a cada {{interval}}",
+            "save-telemetry": "Telemetria guardada em {{entity}}",
             "check-dashboard-access": "Verificado o que {{customer}} pode ver em {{dashboard}}",
             "check-public-access": "Verificado o que qualquer pessoa com a ligação pode ver em {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1367,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "A definir o tempo de inatividade",
+                "mid": "a definir o tempo de inatividade",
+                "done": "Tempo de inatividade definido"
+            },
+            "share-dashboard-publicly": {
+                "run": "A partilhar o painel publicamente",
+                "mid": "a partilhar o painel publicamente",
+                "done": "Painel partilhado publicamente"
+            },
+            "set-time-options": {
+                "run": "A definir os intervalos de tempo",
+                "mid": "a definir os intervalos de tempo",
+                "done": "Intervalos de tempo definidos"
+            },
+            "generate-telemetry": {
+                "run": "A gravar telemetria de teste",
+                "mid": "a gravar telemetria de teste",
+                "done": "Telemetria de teste gravada"
+            },
+            "save-telemetry": {
+                "run": "A guardar telemetria",
+                "mid": "a guardar telemetria",
+                "done": "Telemetria guardada"
+            },
             "search-devices": {
                 "run": "A consultar dispositivos",
                 "done": "Dispositivos consultados"
@@ -2778,6 +2808,8 @@
         "rename-discard": "Descartar (Esc)",
         "review": {
             "verb": {
+                "write": "Gravar",
+                "save": "Guardar",
                 "install": "Instalar",
                 "restart": "Reiniciar",
                 "update": "Atualizar",
@@ -2798,6 +2830,8 @@
                 "denied": "Rejeitado"
             },
             "head-change": {
+                "write": "Gravar {{kind}}",
+                "save": "Guardar {{kind}}",
                 "create": "Criar {{kind}}",
                 "update": "Atualizar {{kind}}",
                 "delete": "Eliminar {{kind}}",
@@ -3102,6 +3136,11 @@
                 "proxyPasswordSecret": "Palavra-passe do proxy do armazenamento de segredos"
             },
             "value": {
+                "size-mode-fit-width": "Ajustar à largura",
+                "size-mode-fit-height": "Ajustar à altura",
+                "size-mode-cover": "Cobrir",
+                "size-mode-contain": "Conter",
+                "size-mode-original": "Tamanho original",
                 "removeVolumes-yes": "Sim, definitivamente",
                 "removeVolumes-no": "Não, manter",
                 "default-yes": "Sim",
@@ -3164,6 +3203,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferências de notificação"
             },
             "kind": {
+                "test-telemetry": "telemetria de teste",
+                "telemetry": "telemetria",
                 "attributes": "atributos",
                 "ADMIN_SETTINGS": "as definições de administração",
                 "AGENT": "um Agent",
@@ -6847,9 +6888,9 @@
         "ai-assistant-initial-prompt-placeholder": "Descreva o que pretende configurar...",
         "ai-assistant-example-monitor-device-label": "Monitorizar um dispositivo",
         "ai-assistant-suggestion": "Como está a correr?",
-        "ai-assistant-example-monitor-device-message": "O dispositivo é ... Pretendo configurar este painel de controlo como uma vista de estado único desse dispositivo, mostrando a sua telemetria mais recente como cartões de valor em cima, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela dos seus alarmes ativos em baixo.",
+        "ai-assistant-example-monitor-device-message": "Primeiro pergunta-me qual é o dispositivo. Pretendo configurar este painel de controlo como uma vista de estado único desse dispositivo, mostrando a sua telemetria mais recente como cartões de valor em cima, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela dos seus alarmes ativos em baixo.",
         "ai-assistant-example-monitor-fleet-label": "Monitorizar uma frota de dispositivos",
-        "ai-assistant-example-monitor-fleet-message": "O tipo de dispositivo é ... Pretendo configurar este painel de controlo com dois estados para ele. O estado de visão geral deve listar todos os dispositivos desse tipo numa tabela de entidades, com uma tabela de alarmes ativos desses dispositivos abaixo dela. Ao selecionar um dispositivo, abre-se um estado de detalhes que mostra a telemetria mais recente desse dispositivo como cartões de valor em cima, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela dos seus alarmes ativos em baixo.",
+        "ai-assistant-example-monitor-fleet-message": "Primeiro pergunta-me qual é o tipo de dispositivo. Pretendo configurar este painel de controlo com dois estados para ele. O estado de visão geral deve listar todos os dispositivos desse tipo numa tabela de entidades, com uma tabela de alarmes ativos desses dispositivos abaixo dela. Ao selecionar um dispositivo, abre-se um estado de detalhes que mostra a telemetria mais recente desse dispositivo como cartões de valor em cima, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela dos seus alarmes ativos em baixo.",
         "dashboard-logo-settings": "Definições do logótipo do painel de controlo",
         "display-dashboard-logo": "Mostrar logótipo no modo de ecrã inteiro do painel de controlo",
         "dashboard-logo-image": "Imagem do logótipo do painel de controlo",

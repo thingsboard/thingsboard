@@ -69,7 +69,7 @@ export interface AiDetailFact {
   entity?: AiDetailEntity;
   mono?: boolean;
   secret?: boolean;
-  images?: {current?: string; value?: string};
+  images?: {current?: string; value?: string; currentText?: string; valueText?: string};
   chip?: {icon?: string; image?: string};
   change?: boolean;
   was?: string;
@@ -1177,6 +1177,12 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       return {hood: text('check-dashboard-access', {dashboard, customer: of(values.customerId, 'CUSTOMER')}), blocks: accessBlocks(result)};
     case 'set_group_public':
       return {blocks: publicGroupBlocks(result)};
+    case 'share_dashboard_publicly':
+      return {hood: text('share-dashboard-publicly', {dashboard}), blocks: isObject(result) ? publicLinkBlocks([result]) : []};
+    case 'set_device_inactivity_timeout': {
+      const timeoutOf = values.deviceId ? of(values.deviceId, 'DEVICE') : of(values.deviceProfileId, 'DEVICE_PROFILE');
+      return {hood: text('set-inactivity-timeout', {entity: timeoutOf, timeout: str(values.timeout) ?? '—'}), blocks: []};
+    }
     case 'change_owner':
     case 'share_entity_group': {
       const outcome = isObject(result) && str(result.result) ? outcomeBlocks(result) : generic(result, 'result');
@@ -1298,6 +1304,10 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
         blocks: rows.length ? [{type: 'values', rows}, ...generic(result, 'result')] : generic(result, 'result')
       };
     }
+    case 'generate_telemetry':
+      return {hood: text('generate-telemetry', {entity: target, interval: str(values.interval) ?? '—'}), blocks: []};
+    case 'save_telemetry':
+      return {hood: text('save-telemetry', {entity: target}), blocks: []};
     case 'delete_attributes': {
       const keys = Array.isArray(values.keys) ? values.keys.map(String) : [];
       return {hood: text('delete-attributes', {entity: target, scope: K + 'scope.' + (SCOPES[values.scope] ?? 'other')}), blocks: [...(keys.length ? [{type: 'keys', keys} as AiDetailBlock] : []), ...generic(result, 'result')]};
@@ -1359,6 +1369,8 @@ function describe(tool: string, values: Values, result: unknown, names: AiDetail
       const id = okId(result);
       return {hood: text('add-state', {name: str(values.name) ?? '—', entity: dashboard}), blocks: id ? [{type: 'facts', rows: [{label: K + 'fact.state-id', value: id, mono: true}]}] : generic(result, 'result')};
     }
+    case 'set_dashboard_time_options':
+      return {hood: text('set-time-options', {entity: dashboard, options: Array.isArray(values.options) ? values.options.join(', ') : '—'}), blocks: []};
     case 'update_dashboard_state':
       return {hood: text('update-state', {state: str(values.stateId) ?? '—', entity: dashboard}), blocks: changes(values, ['dashboardId', 'stateId'], names)};
     case 'add_dashboard_entity_alias':

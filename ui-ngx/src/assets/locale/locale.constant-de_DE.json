@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Dieses SVG kann nicht in ein Bild konvertiert werden",
     "attachment-over-limit": "Mehr als {{count}} Dateien",
     "detail": {
+      "set-inactivity-timeout": "Inaktivitäts-Timeout von {{entity}} auf {{timeout}} gesetzt",
+      "share-dashboard-publicly": "{{dashboard}} und die angezeigten Daten sind öffentlich",
+      "set-time-options": "Zeiträume von {{entity}} auf {{options}} gesetzt",
+      "generate-telemetry": "Testtelemetrie in {{entity}} alle {{interval}} geschrieben",
+      "save-telemetry": "Telemetrie für {{entity}} gespeichert",
       "check-dashboard-access": "Geprüft, was der Kunde {{customer}} auf {{dashboard}} sehen kann",
       "check-public-access": "Geprüft, was jeder mit dem Link auf {{dashboard}} sehen kann",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Inaktivitäts-Timeout wird gesetzt",
+        "mid": "Inaktivitäts-Timeout setzen",
+        "done": "Inaktivitäts-Timeout gesetzt"
+      },
+      "share-dashboard-publicly": {
+        "run": "Dashboard wird öffentlich geteilt",
+        "mid": "Dashboard öffentlich teilen",
+        "done": "Dashboard öffentlich geteilt"
+      },
+      "set-time-options": {
+        "run": "Zeiträume werden gesetzt",
+        "mid": "Zeiträume setzen",
+        "done": "Zeiträume gesetzt"
+      },
+      "generate-telemetry": {
+        "run": "Testtelemetrie wird geschrieben",
+        "mid": "Testtelemetrie schreiben",
+        "done": "Testtelemetrie geschrieben"
+      },
+      "save-telemetry": {
+        "run": "Telemetrie wird gespeichert",
+        "mid": "Telemetrie speichern",
+        "done": "Telemetrie gespeichert"
+      },
       "search-devices": {
         "run": "Geräte werden abgefragt",
         "mid": "Geräte abfragen",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Verwerfen (Esc)",
     "review": {
       "verb": {
+        "write": "Schreiben",
+        "save": "Speichern",
         "install": "Installieren",
         "restart": "Neu starten",
         "update": "Aktualisieren",
@@ -3042,6 +3074,8 @@
         "denied": "Abgelehnt"
       },
       "head-change": {
+        "write": "{{kind}} schreiben",
+        "save": "{{kind}} speichern",
         "create": "{{kind}} erstellen",
         "update": "{{kind}} aktualisieren",
         "delete": "{{kind}} löschen",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Proxy-Passwort aus dem Geheimnisspeicher"
       },
       "value": {
+        "size-mode-fit-width": "Breite anpassen",
+        "size-mode-fit-height": "Höhe anpassen",
+        "size-mode-cover": "Füllen",
+        "size-mode-contain": "Einpassen",
+        "size-mode-original": "Originalgröße",
         "removeVolumes-yes": "Ja, endgültig",
         "removeVolumes-no": "Nein, behalten",
         "default-yes": "Ja",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Benachrichtigungseinstellungen"
       },
       "kind": {
+        "test-telemetry": "Testtelemetrie",
+        "telemetry": "Telemetrie",
         "attributes": "Attribute",
         "ADMIN_SETTINGS": "Admin-Einstellungen",
         "AGENT": "Agent",
@@ -7107,9 +7148,9 @@
     "ai-assistant-initial-prompt-placeholder": "Beschreiben Sie, was Sie einrichten möchten ...",
     "ai-assistant-example-monitor-device-label": "Ein Gerät überwachen",
     "ai-assistant-suggestion": "Wie ist der aktuelle Stand?",
-    "ai-assistant-example-monitor-device-message": "Das Gerät ist ... Ich möchte dieses Dashboard als Ansicht mit einem einzelnen Zustand für dieses Gerät einrichten – mit seinen neuesten Telemetriewerten als Wertkarten oben, einem Zeitreihendiagramm dieser Telemetrie darunter und einer Tabelle seiner aktiven Alarme unten.",
+    "ai-assistant-example-monitor-device-message": "Frag mich zuerst, um welches Gerät es geht. Ich möchte dieses Dashboard als Ansicht mit einem einzelnen Zustand für dieses Gerät einrichten – mit seinen neuesten Telemetriewerten als Wertkarten oben, einem Zeitreihendiagramm dieser Telemetrie darunter und einer Tabelle seiner aktiven Alarme unten.",
     "ai-assistant-example-monitor-fleet-label": "Einen Gerätepark überwachen",
-    "ai-assistant-example-monitor-fleet-message": "Der Gerätetyp ist ... Ich möchte dieses Dashboard mit zwei Zuständen für diesen Typ einrichten. Der Übersichtszustand soll alle Geräte dieses Typs in einer Entitätentabelle auflisten, mit einer Tabelle der aktiven Alarme dieser Geräte darunter. Durch Auswahl eines Geräts öffnet sich ein Detailzustand, der die neuesten Telemetriewerte dieses Geräts als Wertkarten oben, ein Zeitreihendiagramm dieser Telemetrie darunter und eine Tabelle seiner aktiven Alarme unten zeigt.",
+    "ai-assistant-example-monitor-fleet-message": "Frag mich zuerst, um welchen Gerätetyp es geht. Ich möchte dieses Dashboard mit zwei Zuständen für diesen Typ einrichten. Der Übersichtszustand soll alle Geräte dieses Typs in einer Entitätentabelle auflisten, mit einer Tabelle der aktiven Alarme dieser Geräte darunter. Durch Auswahl eines Geräts öffnet sich ein Detailzustand, der die neuesten Telemetriewerte dieses Geräts als Wertkarten oben, ein Zeitreihendiagramm dieser Telemetrie darunter und eine Tabelle seiner aktiven Alarme unten zeigt.",
     "ai-assistant-example-explain-label": "Was zeigt dieses Dashboard?",
     "ai-assistant-example-explain-message": "Was zeigt dieses Dashboard? Erläutern Sie mir seine Zustände, Widgets und die Daten dahinter.",
     "ai-assistant-example-change-widget-label": "Widget ändern",

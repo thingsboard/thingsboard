@@ -805,6 +805,11 @@
         "attachment-svg-failed": "Te datoteke SVG ni mogoče pretvoriti v sliko",
         "attachment-over-limit": "Število datotek presega {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Časovna omejitev neaktivnosti za {{entity}}: {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} in njeni podatki so javni",
+            "set-time-options": "Časovni razponi {{entity}} nastavljeni na {{options}}",
+            "generate-telemetry": "Preizkusna telemetrija zapisana v {{entity}} vsakih {{interval}}",
+            "save-telemetry": "Telemetrija shranjena na {{entity}}",
             "check-dashboard-access": "Preverjeno, kaj lahko stranka {{customer}} vidi na nadzorni plošči {{dashboard}}",
             "check-public-access": "Preverjeno, kaj lahko vidi vsak s povezavo na {{dashboard}}",
             "notification-status": {
@@ -1353,6 +1358,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Nastavljanje časovne omejitve neaktivnosti",
+                "mid": "nastavljanje časovne omejitve neaktivnosti",
+                "done": "Časovna omejitev neaktivnosti nastavljena"
+            },
+            "share-dashboard-publicly": {
+                "run": "Javno deljenje nadzorne plošče",
+                "mid": "javno deljenje nadzorne plošče",
+                "done": "Nadzorna plošča javno deljena"
+            },
+            "set-time-options": {
+                "run": "Nastavljanje časovnih razponov",
+                "mid": "nastavljanje časovnih razponov",
+                "done": "Časovni razponi nastavljeni"
+            },
+            "generate-telemetry": {
+                "run": "Zapisovanje preizkusne telemetrije",
+                "mid": "zapisovanje preizkusne telemetrije",
+                "done": "Preizkusna telemetrija zapisana"
+            },
+            "save-telemetry": {
+                "run": "Shranjevanje telemetrije",
+                "mid": "shranjevanje telemetrije",
+                "done": "Telemetrija shranjena"
+            },
             "search-devices": {
                 "run": "Iskanje naprav",
                 "mid": "iskanje naprav",
@@ -3022,6 +3052,8 @@
         "rename-discard": "Zavrzi (Esc)",
         "review": {
             "verb": {
+                "write": "Zapiši",
+                "save": "Shrani",
                 "install": "Namesti",
                 "restart": "Znova zaženi",
                 "update": "Uskladi",
@@ -3042,6 +3074,8 @@
                 "denied": "Zavrnjeno"
             },
             "head-change": {
+                "write": "Zapiši {{kind}}",
+                "save": "Shrani {{kind}}",
                 "create": "Ustvari {{kind}}",
                 "update": "Posodobi {{kind}}",
                 "delete": "Izbriši {{kind}}",
@@ -3339,6 +3373,11 @@
                 "proxyPasswordSecret": "Geslo posredniškega strežnika iz shrambe skrivnosti"
             },
             "value": {
+                "size-mode-fit-width": "Prilagodi širini",
+                "size-mode-fit-height": "Prilagodi višini",
+                "size-mode-cover": "Pokrij",
+                "size-mode-contain": "Vsebuj",
+                "size-mode-original": "Izvirna velikost",
                 "removeVolumes-yes": "Da, trajno",
                 "removeVolumes-no": "Ne, ohrani",
                 "default-yes": "Da",
@@ -3401,6 +3440,8 @@
                 "NOTIFICATION_PREFERENCES": "Nastavitve obvestil"
             },
             "kind": {
+                "test-telemetry": "preizkusno telemetrijo",
+                "telemetry": "telemetrijo",
                 "attributes": "atribute",
                 "ADMIN_SETTINGS": "skrbniške nastavitve",
                 "AGENT": "Agenta",
@@ -7099,9 +7140,9 @@
         "ai-assistant-initial-prompt-placeholder": "Opišite, kaj želite nastaviti...",
         "ai-assistant-example-monitor-device-label": "Spremljanje naprave",
         "ai-assistant-suggestion": "Kakšno je stanje?",
-        "ai-assistant-example-monitor-device-message": "Naprava je ... To nadzorno ploščo želim nastaviti kot pogled z enim stanjem zanjo, ki na vrhu prikazuje njeno najnovejšo telemetrijo kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
+        "ai-assistant-example-monitor-device-message": "Najprej me vprašaj, za katero napravo gre. To nadzorno ploščo želim nastaviti kot pogled z enim stanjem zanjo, ki na vrhu prikazuje njeno najnovejšo telemetrijo kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
         "ai-assistant-example-monitor-fleet-label": "Spremljanje flote naprav",
-        "ai-assistant-example-monitor-fleet-message": "Vrsta naprave je ... To nadzorno ploščo želim nastaviti z dvema stanjema zanjo. Stanje pregleda naj v tabeli entitet prikaže vse naprave te vrste, pod njo pa tabelo aktivnih alarmov za te naprave. Izbira naprave odpre stanje podrobnosti, ki na vrhu prikazuje najnovejšo telemetrijo te naprave kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
+        "ai-assistant-example-monitor-fleet-message": "Najprej me vprašaj, za katero vrsto naprave gre. To nadzorno ploščo želim nastaviti z dvema stanjema zanjo. Stanje pregleda naj v tabeli entitet prikaže vse naprave te vrste, pod njo pa tabelo aktivnih alarmov za te naprave. Izbira naprave odpre stanje podrobnosti, ki na vrhu prikazuje najnovejšo telemetrijo te naprave kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
         "ai-assistant-example-explain-label": "Kaj prikazuje ta nadzorna plošča?",
         "ai-assistant-example-explain-message": "Kaj prikazuje ta nadzorna plošča? Predstavi mi njena stanja, gradnike in podatke, na katerih temeljijo.",
         "ai-assistant-example-change-widget-label": "Sprememba gradnika",

@@ -805,6 +805,11 @@
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} の非アクティブタイムアウトを {{timeout}} に設定しました",
+      "share-dashboard-publicly": "{{dashboard}} と表示データを公開しました",
+      "set-time-options": "{{entity}} の期間を {{options}} に設定しました",
+      "generate-telemetry": "{{entity}} に {{interval}} ごとのテスト用テレメトリーを書き込みました",
+      "save-telemetry": "{{entity}} のテレメトリーを保存しました",
       "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "check-public-access": "リンクを知っている誰もがダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "非アクティブタイムアウトを設定中",
+        "mid": "非アクティブタイムアウトを設定中",
+        "done": "非アクティブタイムアウトを設定しました"
+      },
+      "share-dashboard-publicly": {
+        "run": "ダッシュボードを公開中",
+        "mid": "ダッシュボードを公開中",
+        "done": "ダッシュボードを公開しました"
+      },
+      "set-time-options": {
+        "run": "期間を設定中",
+        "mid": "期間を設定中",
+        "done": "期間を設定しました"
+      },
+      "generate-telemetry": {
+        "run": "テスト用テレメトリーを書き込み中",
+        "mid": "テスト用テレメトリーを書き込み中",
+        "done": "テスト用テレメトリーを書き込みました"
+      },
+      "save-telemetry": {
+        "run": "テレメトリーを保存中",
+        "mid": "テレメトリーを保存中",
+        "done": "テレメトリーを保存しました"
+      },
       "search-devices": {
         "run": "デバイスを検索中",
         "mid": "デバイスを検索中",
@@ -3022,6 +3052,8 @@
     "rename-discard": "破棄（Esc）",
     "review": {
       "verb": {
+        "write": "書き込む",
+        "save": "保存",
         "install": "インストール",
         "restart": "再起動",
         "update": "プロファイルに同期",
@@ -3042,6 +3074,8 @@
         "denied": "拒否"
       },
       "head-change": {
+        "write": "{{kind}}を書き込む",
+        "save": "{{kind}}を保存",
         "create": "{{kind}}を作成",
         "update": "{{kind}}を更新",
         "delete": "{{kind}}を削除",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "シークレットストレージのプロキシパスワード"
       },
       "value": {
+        "size-mode-fit-width": "幅に合わせる",
+        "size-mode-fit-height": "高さに合わせる",
+        "size-mode-cover": "カバー",
+        "size-mode-contain": "全体を表示",
+        "size-mode-original": "元のサイズ",
         "removeVolumes-yes": "はい、完全に削除",
         "removeVolumes-no": "いいえ、保持",
         "default-yes": "はい",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "通知の環境設定"
       },
       "kind": {
+        "test-telemetry": "テスト用テレメトリー",
+        "telemetry": "テレメトリー",
         "attributes": "属性",
         "ADMIN_SETTINGS": "管理者設定",
         "AGENT": "Agent",
@@ -6960,9 +7001,9 @@
     "ai-assistant-initial-prompt-placeholder": "設定したい内容を説明してください...",
     "ai-assistant-example-monitor-device-label": "デバイスを監視",
     "ai-assistant-suggestion": "状況はどうですか？",
-    "ai-assistant-example-monitor-device-message": "デバイスは ... です。このダッシュボードをこのデバイスの単一ステートのビューとして設定し、上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
+    "ai-assistant-example-monitor-device-message": "まず、どのデバイスか私に聞いてください。です。このダッシュボードをこのデバイスの単一ステートのビューとして設定し、上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
     "ai-assistant-example-monitor-fleet-label": "デバイス群を監視",
-    "ai-assistant-example-monitor-fleet-message": "デバイスタイプは ... です。このダッシュボードをそのタイプ用に2つのステートで設定してください。概要ステートには、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置します。デバイスを選択すると詳細ステートが開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示します。",
+    "ai-assistant-example-monitor-fleet-message": "まず、どのデバイスタイプか私に聞いてください。です。このダッシュボードをそのタイプ用に2つのステートで設定してください。概要ステートには、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置します。デバイスを選択すると詳細ステートが開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示します。",
     "ai-assistant-example-explain-label": "このダッシュボードは何を表示していますか？",
     "ai-assistant-example-explain-message": "このダッシュボードは何を表示していますか？ステート、ウィジェット、その背後にあるデータを順に説明してください。",
     "ai-assistant-example-change-widget-label": "ウィジェットを変更",
