@@ -564,8 +564,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       delete this.modelValue.icon;
     }
     const pages: MenuItem[] = this.menuItemRowFormGroup.get('pages').value;
-    if (pages?.length) {
-      this.modelValue.pages = pages;
+    // An emptied built-in section keeps its page list, so new default pages can join it on load.
+    if (pages?.length || (this.kind === 'section' && this.isDefaultMenuItem)) {
+      this.modelValue.pages = pages ?? [];
     } else {
       delete this.modelValue.pages;
     }

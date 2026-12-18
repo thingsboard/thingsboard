@@ -266,22 +266,9 @@ export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem =
   return menuItem;
 };
 
-const menuItemsIsEqualToReferences = (items: MenuItem[], references: MenuReference[]): boolean => {
-  if (!items?.length && !references?.length) {
-    return true;
-  } else if (items.length !== references.length) {
-    return false;
-  } else {
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      const reference = references[i];
-      if (!menuItemIsEqualToReference(item, reference)) {
-        return false;
-      }
-    }
-    return true;
-  }
-};
+// A section emptied in the editor has no pages, and a page given pages through the API may have no default ones.
+const menuItemsIsEqualToReferences = (items: MenuItem[], references: MenuReference[]): boolean =>
+  (items?.length ?? 0) === (references?.length ?? 0) && (items ?? []).every((item, i) => menuItemIsEqualToReference(item, references[i]));
 
 const menuItemIsEqualToReference = (item: MenuItem, reference: MenuReference): boolean => {
   if (isDefaultMenuItem(item) && item.visible) {
@@ -389,16 +376,28 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
 };
 
 // Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor.
+// A lifted item stays hidden when an ancestor was. Every built-in section gets a page list, so new default pages can join it.
 const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
   const result: MenuItem[] = [];
-  const clean = (parent: MenuItem, lifted: MenuItem[]) => {
+  const clean = (parent: MenuItem, lifted: MenuItem[], hidden: boolean) => {
     if (!parent.pages?.length) {
+      if (isDefaultMenuItem(parent) && cmItemKind(parent) === 'section') {
+        parent.pages = [];
+      }
       return;
     }
+    hidden ||= parent.visible === false;
     const pages: MenuItem[] = [];
     for (const child of parent.pages.filter(page => !!page)) {
-      (canContain(parent, child) ? pages : lifted).push(child);
-      clean(child, lifted);
+      if (canContain(parent, child)) {
+        pages.push(child);
+      } else {
+        if (hidden) {
+          child.visible = false;
+        }
+        lifted.push(child);
+      }
+      clean(child, lifted, hidden);
     }
     if (pages.length || cmItemKind(parent) === 'section') {
       parent.pages = pages;
@@ -408,7 +407,7 @@ const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
   };
   for (const item of items.filter(menuItem => !!menuItem)) {
     const lifted: MenuItem[] = [];
-    clean(item, lifted);
+    clean(item, lifted, false);
     result.push(item, ...lifted);
   }
   return result;
