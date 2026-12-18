@@ -202,21 +202,29 @@ export const isCustomMenuItem = (item: MenuItem): item is CustomMenuItem => {
 
 export type CMItemKind = 'home' | 'section' | 'tabbed' | 'item';
 
-let menuIdsWithDefaultPages: Set<string>;
+let defaultPageIds: Map<string, Set<string>>;
 
-const hasDefaultPages = (id: string): boolean => {
-  if (!menuIdsWithDefaultPages) {
-    menuIdsWithDefaultPages = new Set<string>();
+// The default pages of every built-in item in any scope: the pages of a section and the tabs of a page.
+const defaultPagesById = (): Map<string, Set<string>> => {
+  if (!defaultPageIds) {
+    defaultPageIds = new Map<string, Set<string>>();
     const collect = (references: MenuReference[]) => references.forEach(reference => {
       if (reference.pages?.length) {
-        menuIdsWithDefaultPages.add(reference.id);
+        const ids = defaultPageIds.get(reference.id) ?? new Set<string>();
+        reference.pages.forEach(page => ids.add(page.id));
+        defaultPageIds.set(reference.id, ids);
         collect(reference.pages);
       }
     });
     defaultUserMenuMap.forEach(references => collect(references));
   }
-  return menuIdsWithDefaultPages.has(id);
+  return defaultPageIds;
 };
+
+const defaultPagesOf = (id: string): Set<string> | undefined => defaultPagesById().get(id);
+
+const isTabOfPage = (item: MenuItem): boolean =>
+  [...defaultPagesById()].some(([id, pages]) => menuSectionMap.get(id as MenuId)?.type === 'link' && pages.has(item.id));
 
 export const cmItemKind = (item: MenuItem): CMItemKind => {
   if (isHomeMenuItem(item)) {
@@ -227,7 +235,7 @@ export const cmItemKind = (item: MenuItem): CMItemKind => {
     if (type === 'toggle') {
       return 'section';
     }
-    if (type === 'link' && (hasDefaultPages(item.id) || !!item.pages?.length)) {
+    if (type === 'link' && defaultPagesOf(item.id)) {
       return 'tabbed';
     }
     return 'item';
@@ -243,16 +251,16 @@ export const hasInvalidMenuItem = (item: MenuItem): boolean =>
 
 export const cmItemNameValidators = [Validators.required, Validators.pattern(/(?:.|\s)*\S(&:.|\s)*/)];
 
-// A section holds any page or link but no section or Home; a built-in page holds only built-in tabs.
+// A section holds any page or link but no section, Home or tab; a built-in page holds only its own tabs.
 const canContain = (parent: MenuItem, child: MenuItem): boolean => {
   if (isDroppedMenuItem(parent)) {
     return false;
   }
   if (cmItemKind(parent) === 'section') {
     const kind = cmItemKind(child);
-    return kind !== 'section' && kind !== 'home';
+    return kind !== 'section' && kind !== 'home' && !isTabOfPage(child);
   }
-  return isDefaultMenuItem(parent) && isDefaultMenuItem(child);
+  return !!defaultPagesOf(parent.id)?.has(child.id);
 };
 
 export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, targetParent: MenuItem | null,
@@ -390,8 +398,9 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   return filter(items);
 };
 
-// Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor.
-// A lifted item stays hidden when an ancestor was. Every built-in section gets a page list, so new default pages can join it.
+// Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor,
+// hidden if an ancestor was. A tab away from its page is dropped: it comes back to its page on load.
+// Every built-in section gets a page list, so new default pages can join it.
 const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
   const result: MenuItem[] = [];
   const clean = (parent: MenuItem, lifted: MenuItem[], hidden: boolean) => {
@@ -406,7 +415,7 @@ const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
     for (const child of parent.pages.filter(page => !!page)) {
       if (canContain(parent, child)) {
         pages.push(child);
-      } else {
+      } else if (!isTabOfPage(child)) {
         if (hidden) {
           child.visible = false;
         }
@@ -420,7 +429,7 @@ const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
       delete parent.pages;
     }
   };
-  for (const item of items.filter(menuItem => !!menuItem)) {
+  for (const item of items.filter(menuItem => !!menuItem && !isTabOfPage(menuItem))) {
     const lifted: MenuItem[] = [];
     clean(item, lifted, false);
     result.push(item, ...lifted);
