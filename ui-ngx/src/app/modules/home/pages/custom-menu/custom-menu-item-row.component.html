@@ -61,12 +61,21 @@
               </div>
             }
           </div>
+          @if (notRenderedError; as error) {
+            <mat-icon class="tb-error flex-none" role="img"
+              [attr.aria-label]="error | translate"
+              matTooltipPosition="above"
+              matTooltipClass="tb-error-tooltip"
+              matTooltip="{{ error | translate }}">
+              warning
+            </mat-icon>
+          }
         </div>
       </div>
       <div class="tb-custom-menu-item-input-block xs:!hidden">
         <mat-form-field class="flex tb-suffix-absolute" appearance="outline" subscriptSizing="dynamic">
           <input matInput [required]="isCustomMenuItem" formControlName="name" placeholder="{{ itemNamePlaceholder }}">
-          @if (menuItemRowFormGroup.get('name').hasError('required') && menuItemRowFormGroup.get('name').touched) {
+          @if (menuItemRowFormGroup.get('name').invalid && menuItemRowFormGroup.get('name').touched) {
             <mat-icon matSuffix
               matTooltipPosition="above"
               matTooltipClass="tb-error-tooltip"

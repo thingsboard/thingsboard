@@ -27,6 +27,7 @@ import {
   CustomMenuInfo,
   CustomMenuItem,
   defaultCustomMenuConfig,
+  hasInvalidMenuItem,
   isDefaultMenuConfig,
   isDefaultMenuItem,
   MenuItem
@@ -87,6 +88,10 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   showHiddenItems: FormControl = new FormControl<boolean>(true);
 
   customMenuFormGroup: UntypedFormGroup;
+
+  get hasNotRenderedErrors(): boolean {
+    return this.editor.hasNotRenderedErrors(this.editor.rootContainer());
+  }
 
   get dragEnabled(): boolean {
     return !this.readonly && this.visibleMenuItemsControls().length > 1;
@@ -167,7 +172,7 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
   }
 
   hideAll() {
-    this.editor.hideNotRendered(this.editor.rootContainer(), this.visibleMenuItemsControls());
+    this.editor.hideNotRendered(this.editor.rootContainer());
     this.hideItemsSubject.next();
     if (this.showHiddenItems.value) {
       this.showHiddenItems.setValue(false);
@@ -276,7 +281,9 @@ export class CustomMenuConfigComponent extends PageComponent implements OnInit, 
     items.forEach((item) => {
       menuItemsControls.push(this.fb.control(deepClone(item), []));
     });
-    return this.fb.array(menuItemsControls);
+    // Checked on the values: rows of collapsed or hidden items aren't rendered to check themselves.
+    return this.fb.array(menuItemsControls, (array: AbstractControl) =>
+      array.value.some(hasInvalidMenuItem) ? {invalidMenuItem: true} : null);
   }
 
   private computeMaxIconNameBlockWidth() {

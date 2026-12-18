@@ -24,18 +24,15 @@ import {
 import {
   AbstractControl,
   ControlValueAccessor,
-  NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
   UntypedFormArray,
   UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validator,
-  Validators
+  UntypedFormGroup
 } from '@angular/forms';
 import {
   CMItemKind,
   cmItemKind,
+  cmItemNameValidators,
   CMItemLinkType,
   CMItemType,
   cmLinkTypeTranslations,
@@ -44,7 +41,6 @@ import {
   HomeMenuItem,
   HomeMenuItemType,
   homeMenuItemTypeTranslations,
-  isCustomMenuItem,
   isDefaultMenuItem,
   isHomeMenuItem,
   MenuItem
@@ -77,17 +73,12 @@ import { CMContainer, CMMoveTarget, CustomMenuEditorService } from '@home/pages/
             provide: NG_VALUE_ACCESSOR,
             useExisting: forwardRef(() => CustomMenuItemRowComponent),
             multi: true
-        },
-        {
-            provide: NG_VALIDATORS,
-            useExisting: forwardRef(() => CustomMenuItemRowComponent),
-            multi: true
         }
     ],
     encapsulation: ViewEncapsulation.None,
     standalone: false
 })
-export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit, OnDestroy, Validator, OnChanges {
+export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit, OnDestroy, OnChanges {
 
   homeMenuItemTypeTranslations = homeMenuItemTypeTranslations;
 
@@ -165,6 +156,13 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   get collapsed(): boolean {
     return !!this.control && this.editor.isCollapsed(this.control);
+  }
+
+  get notRenderedError(): string | null {
+    if (!this.pagesContainer || !this.editor.hasNotRenderedErrors(this.pagesContainer)) {
+      return null;
+    }
+    return this.collapsed ? 'custom-menu.collapsed-items-name-required' : 'custom-menu.hidden-items-name-required';
   }
 
   get canReorder(): boolean {
@@ -254,7 +252,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
           );
         }
         if (this.pagesContainer && !this.disabled) {
-          this.editor.hideNotRendered(this.pagesContainer, this.collapsed ? [] : this.pagesContainer.visible());
+          this.editor.hideNotRendered(this.pagesContainer);
         }
       });
     }
@@ -334,9 +332,15 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       if (isHomeMenuItem(this.modelValue)) {
         this.isHomeMenuItem = true;
       }
-    } else if (isCustomMenuItem(this.modelValue)) {
+    } else {
       this.isCustomMenuItem = true;
-      this.menuItemRowFormGroup.get('name').setValidators([Validators.required]);
+      const nameControl = this.menuItemRowFormGroup.get('name');
+      nameControl.setValidators(cmItemNameValidators);
+      nameControl.updateValueAndValidity({emitEvent: false});
+      // A row recreated by a move keeps showing that the name is missing.
+      if (nameControl.invalid) {
+        nameControl.markAsTouched();
+      }
     }
     this.kind = cmItemKind(value);
     this.updatePagesContainer();
@@ -356,15 +360,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       };
       this.editor.register(this.pagesContainer);
     }
-  }
-
-  public validate(_c: UntypedFormControl) {
-    if (!this.menuItemRowFormGroup.valid) {
-      return {
-        invalidMenuItem: true
-      };
-    }
-    return null;
   }
 
   edit($event: Event, matButton: MatIconButton) {

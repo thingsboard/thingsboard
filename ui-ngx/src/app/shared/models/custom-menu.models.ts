@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { defaultUserMenuMap, MenuId, MenuReference, menuSectionMap } from '@core/services/menu.models';
 import { deepClone, isNotEmptyStr } from '@core/utils';
+import { Validators } from '@angular/forms';
 import { BaseData } from '@shared/models/base-data';
 import { CustomMenuId } from '@shared/models/id/custom-menu-id';
 import { TenantId } from '@shared/models/id/tenant-id';
@@ -231,11 +232,22 @@ export const cmItemKind = (item: MenuItem): CMItemKind => {
     }
     return 'item';
   }
-  return isCustomMenuItem(item) && item.menuItemType === CMItemType.SECTION ? 'section' : 'item';
+  return (item as CustomMenuItem).menuItemType === CMItemType.SECTION ? 'section' : 'item';
 };
+
+// Neither a built-in item nor a named custom item: dropped on load, so it can't be saved and holds nothing.
+const isDroppedMenuItem = (item: MenuItem): boolean => !isDefaultMenuItem(item) && !isCustomMenuItem(item);
+
+export const hasInvalidMenuItem = (item: MenuItem): boolean =>
+  isDroppedMenuItem(item) || !!item.pages?.some(hasInvalidMenuItem);
+
+export const cmItemNameValidators = [Validators.required, Validators.pattern(/(?:.|\s)*\S(&:.|\s)*/)];
 
 // A section holds any page or link but no section or Home; a built-in page holds only built-in tabs.
 const canContain = (parent: MenuItem, child: MenuItem): boolean => {
+  if (isDroppedMenuItem(parent)) {
+    return false;
+  }
   if (cmItemKind(parent) === 'section') {
     const kind = cmItemKind(child);
     return kind !== 'section' && kind !== 'home';

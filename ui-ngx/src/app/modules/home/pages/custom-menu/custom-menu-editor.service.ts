@@ -5,7 +5,14 @@ import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { canPlaceMenuItem, cmItemKind, hiddenMenuItem, isDefaultMenuItem, MenuItem } from '@shared/models/custom-menu.models';
+import {
+  canPlaceMenuItem,
+  cmItemKind,
+  hasInvalidMenuItem,
+  hiddenMenuItem,
+  isDefaultMenuItem,
+  MenuItem
+} from '@shared/models/custom-menu.models';
 import { menuSectionMap } from '@core/services/menu.models';
 import { UtilsService } from '@core/services/utils.service';
 import { isEqual } from '@core/utils';
@@ -75,15 +82,25 @@ export class CustomMenuEditorService {
     return this.root;
   }
 
-  // Rows of collapsed or hidden items aren't rendered and miss the hide event, so their values are hidden here.
-  hideNotRendered(container: CMContainer, rendered: AbstractControl[]): void {
-    for (const control of container.array().controls) {
+  // Rows of a collapsed list, and of hidden items while they aren't shown, aren't rendered:
+  // they miss the hide event and can't show their errors, so both are handled on their values.
+  private notRendered(container: CMContainer): AbstractControl[] {
+    const rendered = container.parentControl && this.isCollapsed(container.parentControl) ? [] : container.visible();
+    return container.array().controls.filter(control => !rendered.includes(control));
+  }
+
+  hideNotRendered(container: CMContainer): void {
+    for (const control of this.notRendered(container)) {
       const hidden = hiddenMenuItem(control.value);
-      if (!rendered.includes(control) && !isEqual(hidden, control.value)) {
+      if (!isEqual(hidden, control.value)) {
         control.setValue(hidden);
         this.root.array().markAsDirty();
       }
     }
+  }
+
+  hasNotRenderedErrors(container: CMContainer): boolean {
+    return this.notRendered(container).some(control => hasInvalidMenuItem(control.value));
   }
 
   listId(container: CMContainer): string | null {
