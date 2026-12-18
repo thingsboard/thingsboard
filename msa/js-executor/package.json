@@ -35,7 +35,7 @@
     "@types/node": "~22.20.5",
     "@types/simple-oauth2": "^5.0.8",
     "@types/uuid-parse": "^1.0.2",
-    "@yao-pkg/pkg": "^6.24.0",
+    "@yao-pkg/pkg": "^6.26.3",
     "@yarnpkg/lockfile": "1.1.0",
     "fs-extra": "^11.4.1",
     "normalize-package-data": "8.0.0",
