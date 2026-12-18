@@ -4,7 +4,7 @@ import { computed, DestroyRef, DOCUMENT, inject, Injectable, NgZone, signal } fr
 import { AbstractControl, UntypedFormArray } from '@angular/forms';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateService } from '@ngx-translate/core';
-import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
   canPlaceMenuItem,
   cmItemKind,
@@ -223,27 +223,43 @@ export class CustomMenuEditorService {
   }
 
   move(control: AbstractControl, source: CMContainer, target: CMContainer, toVisibleIndex: number): boolean {
-    const sourceArray = source.array();
-    const fromIndex = sourceArray.controls.indexOf(control);
+    const fromIndex = source.array().controls.indexOf(control);
     if (fromIndex < 0) {
       return false;
     }
+    if (source === target) {
+      return this.reorder(control, target, toVisibleIndex);
+    }
     const targetArray = target.array();
-    const neighbours = target.visible().filter(c => c !== control);
+    const neighbours = target.visible();
     const anchor = neighbours[toVisibleIndex];
-    const withoutItem = targetArray.controls.filter(c => c !== control);
     let toIndex: number;
     if (anchor) {
-      toIndex = withoutItem.indexOf(anchor);
+      toIndex = targetArray.controls.indexOf(anchor);
     } else if (neighbours.length) {
-      toIndex = withoutItem.indexOf(neighbours[neighbours.length - 1]) + 1;
+      toIndex = targetArray.controls.indexOf(neighbours[neighbours.length - 1]) + 1;
     } else {
-      toIndex = withoutItem.length;
-    }
-    if (source === target && toIndex === fromIndex) {
-      return false;
+      toIndex = targetArray.length;
     }
     this.applyMove(control, source, fromIndex, target, toIndex);
+    return true;
+  }
+
+  // Hidden items that aren't shown keep their places and the shown ones are reordered among the places they hold,
+  // so moving an item down and back up restores the order.
+  private reorder(control: AbstractControl, container: CMContainer, toVisibleIndex: number): boolean {
+    const visible = container.visible();
+    const fromVisibleIndex = visible.indexOf(control);
+    if (fromVisibleIndex < 0 || fromVisibleIndex === toVisibleIndex) {
+      return false;
+    }
+    const array = container.array();
+    const places = visible.map(item => array.controls.indexOf(item));
+    const reordered = [...visible];
+    moveItemInArray(reordered, fromVisibleIndex, toVisibleIndex);
+    places.forEach((place, i) => array.setControl(place, reordered[i], {emitEvent: false}));
+    array.updateValueAndValidity();
+    this.afterMove(control, container, container);
     return true;
   }
 
@@ -301,6 +317,10 @@ export class CustomMenuEditorService {
   private applyMove(control: AbstractControl, source: CMContainer, fromIndex: number, target: CMContainer, toIndex: number) {
     source.array().removeAt(fromIndex);
     target.array().insert(toIndex, control);
+    this.afterMove(control, source, target);
+  }
+
+  private afterMove(control: AbstractControl, source: CMContainer, target: CMContainer) {
     this.root.array().markAsDirty();
     if (target.parentControl) {
       this.expand(target.parentControl);
