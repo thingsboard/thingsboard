@@ -132,20 +132,14 @@ interface PrecompressedVariant {
             });
         }
 
-        // UI files carry no Last-Modified, so If-Unmodified-Since must be ignored (RFC 9110 13.1.4); send would answer 412
-        app.use((req, _res, next) => {
-            delete req.headers['if-unmodified-since'];
-            next();
-        });
-
         app.use(historyApiFallback());
 
         const root = path.join(webDir, 'public');
         const files = listFiles(root);
         const contentHashes = hashUnversionedFiles(root, files);
 
-        // Hashed bundles change name with content. Other files keep their name across releases
-        // and share Maven's fixed mtime, so caches must revalidate them against a content ETag.
+        // Hashed bundles change name with content. Other files keep their name across releases: caches revalidate
+        // them against a content ETag, which decides over Last-Modified, the time of the commit that was built.
         const setCacheHeaders = (res: ServerResponse, file: string, encoding?: string) => {
             if (isHashedFile(root, file)) {
                 res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
@@ -169,12 +163,12 @@ interface PrecompressedVariant {
             app.use(precompressedStatic(root, variants, setCacheHeaders));
         }
 
-        const staticServe = express.static(root, {lastModified: false, setHeaders: (res, file) => setCacheHeaders(res, file)});
+        const staticServe = express.static(root, {setHeaders: (res, file) => setCacheHeaders(res, file)});
 
         const indexHtmlFallback: RequestHandler = (req, res, next) => {
           const indexHtml = path.join(root, 'index.html');
           setCacheHeaders(res, indexHtml);
-          res.sendFile(indexHtml, {lastModified: false});
+          res.sendFile(indexHtml);
         };
 
         app.use(staticServe);
@@ -188,8 +182,7 @@ interface PrecompressedVariant {
         // send sets the cache headers before it checks preconditions and ranges: a 412 or 416 must not keep them
         const dropCacheHeadersOnError: ErrorRequestHandler = (err, _req, res, next) => {
             if (!res.headersSent) {
-                res.removeHeader('Cache-Control');
-                res.removeHeader('ETag');
+                removeCacheHeaders(res);
             }
             next(err);
         };
@@ -273,6 +266,12 @@ function listPrecompressedFiles(root: string, files: string[]): PrecompressedVar
     return variants;
 }
 
+function removeCacheHeaders(res: ServerResponse) {
+    res.removeHeader('Cache-Control');
+    res.removeHeader('ETag');
+    res.removeHeader('Last-Modified');
+}
+
 function precompressedStatic(root: string, variants: PrecompressedVariant[],
                              setCacheHeaders: (res: ServerResponse, file: string, encoding?: string) => void): RequestHandler {
     return (req, res, next) => {
@@ -300,7 +299,7 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[],
         res.setHeader('Content-Encoding', variant.encoding);
         setCacheHeaders(res, path.join(root, filePath), variant.encoding);
         res.type(path.extname(filePath));
-        res.sendFile(filePath + variant.ext, {root, lastModified: false}, (err?: NodeJS.ErrnoException & { status?: number }) => {
+        res.sendFile(filePath + variant.ext, {root}, (err?: NodeJS.ErrnoException & { status?: number }) => {
             // the client went away; express.static ignores these too
             if (!err || err.code === 'ECONNABORTED' || err.syscall === 'write') {
                 return;
@@ -309,8 +308,7 @@ function precompressedStatic(root: string, variants: PrecompressedVariant[],
                 return next(err);
             }
             res.removeHeader('Content-Encoding');
-            res.removeHeader('Cache-Control');
-            res.removeHeader('ETag');
+            removeCacheHeaders(res);
             // the copy was removed after startup: fall through to the original
             next(err.status === 404 ? undefined : err);
         });
