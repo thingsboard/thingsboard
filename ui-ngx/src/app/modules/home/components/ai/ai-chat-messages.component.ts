@@ -488,6 +488,9 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
     if (changes.messages || changes.completedExecutions || changes.loading || changes.autoApprove || changes.denyReasons || changes.approvedByReply) {
       this.offerIndex = this.findOffer();
     }
+    if (changes.denyReasons || changes.approvedByReply) {
+      this.waitApproval = !this.autoApprove && this.hasPendingApproval();
+    }
     if (changes.shownFile) {
       const shown = this.shownFileName();
       this.elementRef.nativeElement.querySelectorAll('.art-chip[data-file]').forEach((chip: HTMLElement) => {
@@ -629,7 +632,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   private isAnswered(message: ApprovalChatMessage): boolean {
     const executionId = message.data?.executionId;
-    return !!message.result || this.answeredApprovals.has(executionId) || !!this.completedExecutions?.[executionId];
+    return !!message.result || this.answeredApprovals.has(executionId) || !!this.completedExecutions?.[executionId]
+      || this.approvedByReply.has(executionId) || !!this.denyReasons[executionId];
   }
 
   private hasPendingApproval(): boolean {

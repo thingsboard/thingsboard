@@ -50,6 +50,8 @@ export interface AiReviewRow {
   value: string;
   image?: boolean;
   currentImage?: boolean;
+  imageText?: string;
+  currentImageText?: string;
   swatch?: string;
   currentSwatch?: string;
   code?: boolean;
@@ -187,7 +189,15 @@ const isBlock = (field: AiReviewField): boolean => BLOCK_FIELDS.has(field.id) ||
 
 const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLINK: 'call_made'};
 
-const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/|https?:\/\/)/;
+const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
+
+function imageText(value: string, label: string): string {
+  if (!value || value.startsWith('data:')) {
+    return label;
+  }
+  const path = value.replace(/^tb-image;/, '').split(/[?#]/)[0];
+  return decodeURIComponent(path.substring(path.lastIndexOf('/') + 1)) || label;
+}
 
 const LONG_CHANGE_AT = 36;
 const COMMON_VALUES = new Set(['on', 'off', 'automatic', 'set', 'not set', 'default']);
@@ -239,20 +249,25 @@ function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested)
   if (!HEAD_VERBS.has(verb)) {
     return translate.instant(label);
   }
+  return translate.instant('ai-assistant.review.head-change.' + verb, {kind: aiChangeKind(translate, data)});
+}
+
+function aiChangeKind(translate: TranslateService, data: ToolExecutionRequested): string {
+  const review = data.review;
   const telemetry = TELEMETRY_TOOLS[data.tool];
   if (telemetry) {
-    return translate.instant('ai-assistant.review.head-change.' + verb, {kind: translate.instant('ai-assistant.review.kind.' + telemetry.kind)});
+    return translate.instant('ai-assistant.review.kind.' + telemetry.kind);
   }
-  if (DETAIL_TOKENS.has(review.detail) || ATTRIBUTE_TOOLS.has(data.tool)) {
-    const kind = DETAIL_TOKENS.has(review.detail) ? translate.instant('ai-assistant.review.detail.' + review.detail)
-      : translate.instant('ai-assistant.review.kind.attributes');
-    return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
+  if (DETAIL_TOKENS.has(review.detail)) {
+    return translate.instant('ai-assistant.review.detail.' + review.detail);
+  }
+  if (ATTRIBUTE_TOOLS.has(data.tool)) {
+    return translate.instant('ai-assistant.review.kind.attributes');
   }
   const type = review.detail === 'alarm-rule' ? 'ALARM_RULE' : review.entityType;
   const key = 'ai-assistant.review.kind.' + type;
   const phrase = translate.instant(key);
-  const kind = phrase !== key ? phrase : aiReviewTypeLabel(translate, type);
-  return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
+  return phrase !== key ? phrase : aiReviewTypeLabel(translate, type);
 }
 
 export function aiReviewHead(translate: TranslateService, data: ToolExecutionRequested): string {
@@ -587,17 +602,22 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     const settingLabels = this.review?.entityType === EntityType.DASHBOARD ? SETTING_LABELS : {};
     return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => {
       const setting = settingLabels[field.id] ?? FIELD_LABELS[field.id];
+      const label: string = setting ? this.translate.instant(setting) : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id);
+      const image = IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? '');
+      const currentImage = IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? '');
       return {
-        label: setting ? this.translate.instant(setting) : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
+        label,
         labelCode: !!field.name && !setting,
         valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
         current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
           : prettyJson(field.current) ?? this.value(field, field.current),
         value: prettyJson(field.value) ?? this.value(field, field.value),
-        image: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? ''),
-        currentImage: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? ''),
+        image,
+        currentImage,
+        imageText: image ? imageText(field.value, label) : undefined,
+        currentImageText: currentImage ? imageText(field.current, label) : undefined,
         swatch: this.swatch(field, field.value),
-        currentSwatch: kind === 'CHANGE' ? this.swatch(field, field.current) : undefined,
+        currentSwatch: this.swatch(field, field.current),
         code: isBlock(field),
         lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
         chip: this.chip(field)
