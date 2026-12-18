@@ -29,6 +29,8 @@ import org.thingsboard.server.common.stats.TbApiUsageReportClient;
 import org.thingsboard.server.gen.transport.TransportProtos;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
 
+import java.util.Objects;
+
 /**
  * @author Andrew Shvayka
  */
@@ -45,7 +47,11 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     private final TbActorCtx selfActor;
     private int initRetryAttempt;
     private boolean initRetryScheduled;
-    // Whether ${secret:...} placeholders in self's configuration are already replaced by the secret values
+    // Self's configuration as stored, with its ${secret:...} placeholders; self's own configuration holds the
+    // secret values once they are resolved
+    private JsonNode selfRawConfiguration;
+    // Whether self's configuration holds the current secret values of selfRawConfiguration. False while a running
+    // node keeps its configuration because the secrets could not be resolved on an update: a retry checks them again.
     private boolean selfSecretsResolved;
 
     RuleNodeActorMessageProcessor(TenantId tenantId, String ruleChainName,
@@ -67,6 +73,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         // Secrets are resolved in start(): resolving them reads the cache, and a failure here would happen
         // before the processor exists, out of reach of the init retry
         this.defaultCtx = new DefaultTbContext(systemContext, ruleChainName, new RuleNodeCtx(tenantId, selfActor, ruleNode));
+        this.selfRawConfiguration = ruleNode != null ? ruleNode.getConfiguration() : null;
     }
 
     @Override
@@ -87,13 +94,27 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         RuleNode newRuleNode = systemContext.getRuleChainService().findRuleNodeById(tenantId, entityId);
         if (isMyNodePartition(newRuleNode)) {
             this.info = new RuleNodeInfo(entityId, ruleChainName, getName(newRuleNode));
-            boolean secretsResolved = resolveSecretsOnUpdate(newRuleNode);
+            RuleNode self = defaultCtx.getSelf();
+            JsonNode newRawConfiguration = newRuleNode.getConfiguration();
+            RuntimeException secretsError = resolveSecretsOnUpdate(newRuleNode);
+            boolean sameType = self.getType().equals(newRuleNode.getType());
+            if (secretsError != null && tbNode != null && state == ComponentLifecycleState.ACTIVE
+                    && sameType && Objects.equals(selfRawConfiguration, newRawConfiguration)) {
+                // Nothing in the node's configuration changed: only a secret value may have, and it can't be read
+                // now. Keep the node running with the values it has (every node of a rule chain gets an update when
+                // the rule chain is saved) and check the secrets again later.
+                newRuleNode.setConfiguration(self.getConfiguration());
+                updateSelf(newRuleNode, newRawConfiguration, false);
+                scheduleRetry(secretsError, "Failed to resolve secrets on update, the running node keeps its configuration");
+                return;
+            }
             // the configurations are compared with their secrets resolved, so a changed secret value restarts the node
-            boolean restartRequired = !secretsResolved || state != ComponentLifecycleState.ACTIVE ||
-                    !(defaultCtx.getSelf().getType().equals(newRuleNode.getType()) &&
-                            defaultCtx.getSelf().getConfiguration().equals(newRuleNode.getConfiguration()));
-            updateSelf(newRuleNode, secretsResolved);
-            if (restartRequired) {
+            boolean restartRequired = secretsError != null || state != ComponentLifecycleState.ACTIVE ||
+                    !(sameType && self.getConfiguration().equals(newRuleNode.getConfiguration()));
+            updateSelf(newRuleNode, newRawConfiguration, secretsError == null);
+            if (!restartRequired) {
+                initRetryAttempt = 0; // the node is running with its current configuration: nothing left to retry
+            } else {
                 if (tbNode != null) {
                     stop(context);
                     tbNode = null;
@@ -112,7 +133,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
             // Self is updated on a server that doesn't own the node too: a pending init retry or a later partition
             // change decides from self whether this server runs the node, and must not start it from a stale config
             // (e.g. a node that was just switched to singleton mode).
-            updateSelf(newRuleNode, false);
+            updateSelf(newRuleNode, newRuleNode.getConfiguration(), false);
             if (tbNode != null) {
                 stop(null);
                 tbNode = null;
@@ -120,24 +141,24 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         }
     }
 
-    // Returns false if the secrets could not be resolved now and the update goes on with them unresolved: start()
-    // resolves them again, and a failure there is retried like any other failed initialization.
-    private boolean resolveSecretsOnUpdate(RuleNode ruleNode) {
+    // Returns the error if the secrets could not be resolved now and the update goes on with them unresolved: they are
+    // resolved again later (by start() or the secrets re-check), and a failure there is retried. Returns null if resolved.
+    private RuntimeException resolveSecretsOnUpdate(RuleNode ruleNode) {
         try {
-            ruleNode.setConfiguration(resolveSecrets(ruleNode));
-            return true;
+            ruleNode.setConfiguration(resolveSecrets(ruleNode.getType(), ruleNode.getConfiguration()));
+            return null;
         } catch (RuntimeException e) {
             if (!systemContext.isRuleNodeInitRetryEnabled() || RecoveryAware.isUnrecoverable(e)) {
                 // previous behavior: the update fails, and a running node keeps its current configuration
                 throw e;
             }
-            log.debug("[{}][{}] Failed to resolve secrets on update, the node is restarted once they resolve: {}", tenantId, entityId, e.getMessage());
-            return false;
+            return e;
         }
     }
 
-    private void updateSelf(RuleNode ruleNode, boolean secretsResolved) {
+    private void updateSelf(RuleNode ruleNode, JsonNode rawConfiguration, boolean secretsResolved) {
         defaultCtx.updateSelf(ruleNode);
+        selfRawConfiguration = rawConfiguration;
         selfSecretsResolved = secretsResolved;
     }
 
@@ -170,6 +191,10 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     // initialization is retried with backoff.
     void onInitRetryMsg() throws Exception {
         initRetryScheduled = false;
+        if (tbNode != null && !selfSecretsResolved && isMyNodePartition()) {
+            recheckSecrets();
+            return;
+        }
         if (tbNode != null || !isMyNodePartition()) {
             log.debug("[{}][{}] Skipping init retry: node is already started or does not belong to this partition", tenantId, entityId);
             initRetryAttempt = 0;
@@ -191,8 +216,36 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         }
     }
 
+    // A running node kept its configuration because its secrets could not be resolved on an update. Resolve them now,
+    // and restart the node if a secret value changed meanwhile.
+    private void recheckSecrets() throws Exception {
+        RuleNode self = defaultCtx.getSelf();
+        JsonNode resolved;
+        try {
+            resolved = resolveSecrets(self.getType(), selfRawConfiguration);
+        } catch (RuntimeException e) {
+            scheduleRetry(e, "Failed to resolve secrets of the running node");
+            throw e;
+        }
+        initRetryAttempt = 0;
+        selfSecretsResolved = true;
+        if (Objects.equals(resolved, self.getConfiguration())) {
+            log.debug("[{}][{}] Secrets resolved, the running node's configuration is up to date", tenantId, entityId);
+            return;
+        }
+        log.info("[{}][{}][{}] A secret value changed while the secrets could not be resolved, restarting the node", tenantId, entityId, getComponentName());
+        stop(null);
+        tbNode = null;
+        self.setConfiguration(resolved);
+        startOrScheduleInitRetry();
+    }
+
     // Returns true if an init retry is pending after this failure, false if the failure will not be retried
     boolean scheduleInitRetry(Exception e) {
+        return scheduleRetry(e, "Failed to initialize rule node");
+    }
+
+    private boolean scheduleRetry(Exception e, String failure) {
         if (!systemContext.isRuleNodeInitRetryEnabled() || RecoveryAware.isUnrecoverable(e)) {
             return false;
         }
@@ -204,15 +257,16 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         long delay = Math.min(maxDelay, initialDelay << Math.min(initRetryAttempt, 20));
         initRetryAttempt++;
         initRetryScheduled = true;
-        log.warn("[{}][{}][{}] Failed to initialize rule node, retry #{} in {} ms. Cause: {}",
-                tenantId, entityId, getComponentName(), initRetryAttempt, delay, e.getMessage());
+        log.warn("[{}][{}][{}] {}, retry #{} in {} ms. Cause: {}",
+                tenantId, entityId, getComponentName(), failure, initRetryAttempt, delay, e.getMessage());
         scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, delay);
         return true;
     }
 
-    // True while the node is down after a failed initialization that is going to be (or is being) retried
+    // True while the node is down after a failed initialization that is going to be (or is being) retried.
+    // A running node whose secrets are being re-checked is not down.
     boolean isInitRetryPending() {
-        return initRetryAttempt > 0;
+        return initRetryAttempt > 0 && tbNode == null;
     }
 
     boolean isNodeStarted() {
@@ -342,16 +396,15 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     private void resolveSelfSecrets() {
         RuleNode self = defaultCtx.getSelf();
         if (!selfSecretsResolved && self != null) {
-            self.setConfiguration(resolveSecrets(self));
+            self.setConfiguration(resolveSecrets(self.getType(), selfRawConfiguration));
             selfSecretsResolved = true;
         }
     }
 
     // Resolves the secrets in a copy of the configuration, so a failure halfway (e.g. the cache is down) leaves the
-    // node's configuration with all of its placeholders for the next attempt
-    private JsonNode resolveSecrets(RuleNode ruleNode) {
-        JsonNode configuration = ruleNode.getConfiguration();
-        if (configuration == null || !componentService.getRuleNodeInfo(ruleNode.getType()).map(info -> info.getAnnotation().hasSecrets()).orElse(false)) {
+    // raw configuration with all of its placeholders for the next attempt
+    private JsonNode resolveSecrets(String type, JsonNode configuration) {
+        if (configuration == null || !componentService.getRuleNodeInfo(type).map(info -> info.getAnnotation().hasSecrets()).orElse(false)) {
             return configuration;
         }
         JsonNode resolved = configuration.deepCopy();

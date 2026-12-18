@@ -325,7 +325,30 @@ class RuleNodeActorMessageProcessorInitRetryTest {
     }
 
     @Test
-    void secretResolutionFailureOnUpdateIsRetriedWithTheNewConfig() throws Exception {
+    void ruleChainSaveWhileSecretsCannotBeResolvedKeepsTheUnchangedRunningNode() throws Exception {
+        var secrets = mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var processor = createProcessor();
+        processor.start(null);
+
+        // the rule chain is saved (every node gets an update) while the cache is down
+        failSecretResolution(secrets, 1);
+        processor.onUpdate(null);
+
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(1); // not stopped, not restarted
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+
+        clearInvocations(systemContext);
+        processor.onInitRetryMsg(); // the secrets resolve to the values the node already has
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(1);
+        assertThat(lastInitValue).isEqualTo("secret-v1");
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    @Test
+    void secretRotatedWhileSecretsCannotBeResolvedRestartsTheRunningNodeOnceTheyResolve() throws Exception {
         var secrets = mockSecrets(0);
         when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
         var processor = createProcessor();
@@ -334,14 +357,62 @@ class RuleNodeActorMessageProcessorInitRetryTest {
 
         // the secret is rotated while the cache is down
         secretValue = "secret-v2";
-        failSecretResolution(secrets, 2);
+        failSecretResolution(secrets, 3);
+        processor.onUpdate(null);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE); // keeps running with the old value
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+
+        // the re-check fails while the cache is still down: retried with backoff, the node keeps running
+        assertThatThrownBy(processor::onInitRetryMsg).hasMessageContaining("CLUSTERDOWN");
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 10000L);
+        assertThatThrownBy(processor::onInitRetryMsg).hasMessageContaining("CLUSTERDOWN");
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 20000L);
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(1);
+
+        processor.onInitRetryMsg();
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(2);
+        assertThat(lastInitValue).isEqualTo("secret-v2");
+    }
+
+    @Test
+    void changedConfigWhileSecretsCannotBeResolvedRestartsTheNodeAndIsRetried() throws Exception {
+        var secrets = mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var processor = createProcessor();
+        processor.start(null);
+
+        String changed = "changed " + SECRET_PLACEHOLDER;
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(changed));
+        failSecretResolution(secrets, 2); // on the update and on the restart
         assertThatThrownBy(() -> processor.onUpdate(null)).isNotInstanceOf(TbRuleNodeUpdateException.class);
         verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
         assertNodeInactive(processor);
 
         processor.onInitRetryMsg();
         assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
-        assertThat(lastInitValue).isEqualTo("secret-v2");
+        assertThat(lastInitValue).isEqualTo(changed);
+    }
+
+    @Test
+    void secretsRecheckOfRunningNodeRecordsNoLifecycleEvent() throws Exception {
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(mock(NotificationRuleProcessor.class));
+        var secrets = mockSecrets(0);
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> ruleNodeWithConfig(SECRET_PLACEHOLDER));
+        var actor = createActor();
+        actor.init(selfActor);
+        var processor = (RuleNodeActorMessageProcessor) ReflectionTestUtils.getField(actor, "processor");
+
+        failSecretResolution(secrets, 2);
+        processor.onUpdate(null);
+        clearInvocations(systemContext);
+        actor.process(RuleNodeInitRetryMsg.INSTANCE); // re-check fails, the node keeps running
+        actor.process(RuleNodeInitRetryMsg.INSTANCE); // re-check succeeds
+
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        assertThat(initAttempts.get()).isEqualTo(1);
+        verify(systemContext, never()).persistLifecycleEvent(any(), any(), any(), any());
     }
 
     @Test
