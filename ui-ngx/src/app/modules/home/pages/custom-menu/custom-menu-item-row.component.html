@@ -73,7 +73,7 @@
         </div>
       </div>
       <div class="tb-custom-menu-item-input-block xs:!hidden">
-        <mat-form-field class="flex tb-suffix-absolute" appearance="outline" subscriptSizing="dynamic">
+        <mat-form-field class="tb-suffix-absolute flex" appearance="outline" subscriptSizing="dynamic">
           <input matInput [required]="isCustomMenuItem" formControlName="name" placeholder="{{ itemNamePlaceholder }}">
           @if (menuItemRowFormGroup.get('name').invalid && menuItemRowFormGroup.get('name').touched) {
             <mat-icon matSuffix
@@ -87,7 +87,7 @@
         </mat-form-field>
         @if (isHomeMenuItem || isCustomMenuItem) {
           <mat-form-field
-            class="flex tb-custom-menu-item-info" appearance="outline" subscriptSizing="dynamic">
+            class="tb-custom-menu-item-info flex" appearance="outline" subscriptSizing="dynamic">
             <input matInput readonly [placeholder]="itemInfo">
           </mat-form-field>
         }
