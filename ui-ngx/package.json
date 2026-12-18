@@ -132,6 +132,7 @@
   "resolutions": {
     "esbuild": "0.28.1",
     "rollup": "4.59.0",
+    "vite": "7.3.8",
     "@angular/cli/**/tar": "^8.0.5"
   }
 }
