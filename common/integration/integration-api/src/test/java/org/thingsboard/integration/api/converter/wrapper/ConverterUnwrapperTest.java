@@ -197,6 +197,19 @@ public class ConverterUnwrapperTest {
     }
 
     @Test
+    public void chirpStackConverterWrapperTakesChannelFromStrongestGateway() throws Exception {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.CHIRPSTACK).get();
+        ObjectNode payloadMsg = JacksonUtil.fromString(readPayloadFromFile("ChirpStackPayload.json"), ObjectNode.class);
+        ((ObjectNode) payloadMsg.at("/rxInfo/0")).put("channel", 5);
+        ((ObjectNode) payloadMsg.at("/rxInfo/1")).put("channel", 3);
+
+        Map<String, Object> kvMap = wrapper.unwrap(JacksonUtil.writeValueAsBytes(payloadMsg),
+                new UplinkMetaData<>(ContentType.JSON, Map.of())).getSecond().getKvMap();
+
+        assertThat(kvMap).containsEntry("channel", 3).containsEntry("rssi", -22);
+    }
+
+    @Test
     public void thingsStackConverterWrapperTakesCodingRateFromLoraDataRateAndChannelFromStrongestGateway() throws Exception {
         ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.TTN).get();
         ObjectNode payloadMsg = JacksonUtil.fromString(readPayloadFromFile("ThingsStackPayload.json"), ObjectNode.class);
