@@ -113,6 +113,10 @@ class MainQueueConsumerManagerFailedPartitionsTest {
         await().atMost(5, TimeUnit.SECONDS).until(() -> scheduledRetries.size() == 1);
 
         manager.update(Set.of(P2)); // P1 moved to another service
+        // let the partition update finish before the retry runs: processed in one batch with it, the retry would be
+        // skipped anyway, and the test would pass without the update dropping P1 from the failed partitions
+        await().atMost(5, TimeUnit.SECONDS).until(() -> Set.of(P2).equals(manager.getPartitions()));
+        awaitTasksProcessed();
         runScheduledRetries();
 
         await().pollDelay(300, TimeUnit.MILLISECONDS).atMost(5, TimeUnit.SECONDS)
@@ -193,6 +197,15 @@ class MainQueueConsumerManagerFailedPartitionsTest {
                 .scheduler(scheduler)
                 .taskExecutor(taskExecutor)
                 .build();
+    }
+
+    // the task executor is single-threaded, so once a no-op submitted to it has run, every earlier batch is done
+    private void awaitTasksProcessed() {
+        try {
+            taskExecutor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            throw new AssertionError("Task executor did not finish the pending tasks", e);
+        }
     }
 
     private void runScheduledRetries() {

@@ -96,10 +96,27 @@ public class RuleNodeActor extends RuleEngineComponentActor<RuleNodeId, RuleNode
     }
 
     private void onInitRetryMsg() {
+        boolean recovering = processor.isInitRetryPending();
         try {
             processor.onInitRetryMsg();
         } catch (Exception e) {
             logAndPersist("onInitRetry", e);
+        }
+        logStartedIfRecovered(recovering);
+    }
+
+    @Override
+    protected void onClusterEventMsg(PartitionChangeMsg msg) {
+        boolean recovering = processor.isInitRetryPending();
+        super.onClusterEventMsg(msg);
+        logStartedIfRecovered(recovering);
+    }
+
+    // The failed start or update was recorded as a lifecycle event and notification; record the recovery too,
+    // so the node's events and lifecycle notification rules don't keep reporting a node that is running as failed.
+    private void logStartedIfRecovered(boolean recovering) {
+        if (recovering && processor.isNodeStarted()) {
+            logLifecycleEvent(ComponentLifecycleEvent.STARTED, null);
         }
     }
 

@@ -17,6 +17,7 @@ import org.thingsboard.server.actors.TbRuleNodeUpdateException;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.RuleNodeId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.plugin.ComponentLifecycleEvent;
 import org.thingsboard.server.common.data.plugin.ComponentLifecycleState;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.msg.TbMsg;
@@ -41,6 +42,7 @@ import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -200,6 +202,52 @@ class RuleNodeActorMessageProcessorInitRetryTest {
         actor.process(RuleNodeInitRetryMsg.INSTANCE);
         assertThat(initAttempts.get()).isEqualTo(2);
         assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        // the recovery is recorded, so the node's events and notification rules don't keep reporting the failed start
+        verify(systemContext).persistLifecycleEvent(TENANT_ID, RULE_NODE_ID, ComponentLifecycleEvent.STARTED, null);
+        verify(notificationRuleProcessor, times(2)).process(any());
+    }
+
+    @Test
+    void nodeStartedByPartitionChangeAfterFailedStartRecordsStartedEvent() throws Exception {
+        NotificationRuleProcessor notificationRuleProcessor = mock(NotificationRuleProcessor.class);
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(notificationRuleProcessor);
+        initFailuresLeft.set(1);
+        var actor = createActor();
+        actor.init(selfActor);
+
+        actor.process(PartitionChangeMsg.forAllTenants(ServiceType.TB_RULE_ENGINE));
+
+        assertThat(stateOf((RuleNodeActorMessageProcessor) ReflectionTestUtils.getField(actor, "processor"))).isEqualTo(ComponentLifecycleState.ACTIVE);
+        verify(systemContext).persistLifecycleEvent(TENANT_ID, RULE_NODE_ID, ComponentLifecycleEvent.STARTED, null);
+        verify(notificationRuleProcessor, times(2)).process(any());
+
+        clearInvocations(systemContext, notificationRuleProcessor);
+        actor.process(RuleNodeInitRetryMsg.INSTANCE); // the pending retry finds the node started: nothing more to record
+        actor.process(PartitionChangeMsg.forAllTenants(ServiceType.TB_RULE_ENGINE));
+        verify(systemContext, never()).persistLifecycleEvent(any(), any(), any(), any());
+        verify(notificationRuleProcessor, never()).process(any());
+    }
+
+    @Test
+    void missingNodeClassIsNotRetried() {
+        when(ruleChainService.findRuleNodeById(TENANT_ID, RULE_NODE_ID)).thenAnswer(inv -> {
+            RuleNode ruleNode = ruleNodeWithConfig("initial");
+            ruleNode.setType("org.thingsboard.rule.engine.NoSuchNode");
+            return ruleNode;
+        });
+        var processor = createProcessor();
+
+        assertThatThrownBy(() -> processor.onPartitionChangeMsg(PartitionChangeMsg.forAllTenants(ServiceType.TB_RULE_ENGINE)))
+                .isInstanceOf(TbNodeException.class)
+                .hasCauseInstanceOf(ClassNotFoundException.class);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
+    }
+
+    @Test
+    void unrecoverableCauseWrappedInAnotherExceptionIsNotRetried() {
+        var processor = createProcessor();
+        assertThat(processor.scheduleInitRetry(new RuntimeException(new TbNodeException("bad config", true)))).isFalse();
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), any(), anyLong());
     }
 
     @Test

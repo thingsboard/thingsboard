@@ -8,6 +8,7 @@ import org.thingsboard.common.util.DebugModeUtil;
 import org.thingsboard.common.util.RecoveryAware;
 import org.thingsboard.rule.engine.api.TbNode;
 import org.thingsboard.rule.engine.api.TbNodeConfiguration;
+import org.thingsboard.rule.engine.api.TbNodeException;
 import org.thingsboard.server.actors.ActorSystemContext;
 import org.thingsboard.server.actors.TbActorCtx;
 import org.thingsboard.server.actors.TbRuleNodeUpdateException;
@@ -159,7 +160,7 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
 
     // Returns true if an init retry is pending after this failure, false if the failure will not be retried
     boolean scheduleInitRetry(Exception e) {
-        if (!systemContext.isRuleNodeInitRetryEnabled() || isUnrecoverable(e)) {
+        if (!systemContext.isRuleNodeInitRetryEnabled() || RecoveryAware.isUnrecoverable(e)) {
             return false;
         }
         if (initRetryScheduled) {
@@ -176,14 +177,13 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
         return true;
     }
 
-    private static boolean isUnrecoverable(Throwable t) {
-        while (t != null) {
-            if (t instanceof RecoveryAware recoveryAware && recoveryAware.isUnrecoverable()) {
-                return true;
-            }
-            t = t.getCause();
-        }
-        return false;
+    // True while the node is down after a failed initialization that is going to be (or is being) retried
+    boolean isInitRetryPending() {
+        return initRetryAttempt > 0;
+    }
+
+    boolean isNodeStarted() {
+        return tbNode != null;
     }
 
     public void onRuleToSelfMsg(RuleNodeToSelfMsg msg) throws Exception {
@@ -241,8 +241,13 @@ public class RuleNodeActorMessageProcessor extends ComponentMsgProcessor<RuleNod
     private TbNode initComponent(RuleNode ruleNode) throws Exception {
         TbNode tbNode = null;
         if (ruleNode != null) {
-            Class<?> componentClazz = Class.forName(ruleNode.getType());
-            tbNode = (TbNode) (componentClazz.getDeclaredConstructor().newInstance());
+            try {
+                Class<?> componentClazz = Class.forName(ruleNode.getType());
+                tbNode = (TbNode) (componentClazz.getDeclaredConstructor().newInstance());
+            } catch (ReflectiveOperationException e) {
+                // a missing or non-instantiable node class won't appear on a retry
+                throw new TbNodeException(e, true);
+            }
             tbNode.init(defaultCtx, new TbNodeConfiguration(ruleNode.getConfiguration()));
         }
         return tbNode;
