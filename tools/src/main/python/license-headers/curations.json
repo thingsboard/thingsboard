@@ -1517,7 +1517,7 @@
       "path": "ui-ngx/src/app/modules/home/pages/secret-storage/secret-storage-table-header.component.ts",
       "header": "busl",
       "reason": "PE typed UI adapter secret-storage-table-header.component.ts. Reviewed implementation only registers the PE component, supplies typed framework inputs or constructs its PE configuration form; matching generic Angular/ThingsBoard component hooks are template use. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/admin/oauth2/domains/domain-table-header.component.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob ff947407912f1f20e387908f81b6793f6d63329d). Re-reviewed after adding the button that opens the plain-text credentials check result, which is PE feature code.",
-      "contentHash": "sha256:3a001fb6674f5ad248cefd9a303f750ecc9dd2b1acdb12b247568ef1db15ed92"
+      "contentHash": "sha256:faf47f7b04999a3b8b8f8708198e622c3f5bd955819b30819048e89c6f2b369b"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/task-manager/task-filter-config.component.scss",

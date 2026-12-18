@@ -8,9 +8,9 @@ import { AppState } from '@core/core.state';
 import { PlainTextCredentialsCheckResult, SecretStorage } from '@shared/models/secret-storage.models';
 import { SecretStorageService } from '@core/http/secret-storage.service';
 import { MatDialog, MatDialogRef, MatDialogState } from '@angular/material/dialog';
-import { Observable, of } from 'rxjs';
+import { merge, Observable, of } from 'rxjs';
 import { catchError, filter, switchMap, tap } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationSkipped, NavigationSkippedCode, Router } from '@angular/router';
 import {
   PlainTextCredentialsDialogComponent,
   PlainTextCredentialsDialogData
@@ -42,10 +42,18 @@ export class SecretStorageTableHeaderComponent extends EntityTableHeaderComponen
   ngOnInit(): void {
     super.ngOnInit();
     this.loadPlainTextResult().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
-    // The notification link (?plainText=true) can be followed while this page is already open: the component is
-    // reused and only the query parameter changes, so react to every change instead of reading it once.
-    this.route.queryParamMap.pipe(
-      filter(params => params.get('plainText') === 'true'),
+    // The notification link (?plainText=true) can be followed while this page is already open. Two cases, and the
+    // component is reused in both: the query parameter changes (react to every change, not only the first one), or
+    // the address bar already has the parameter, so the router skips the navigation as "same URL" and only reports
+    // it as skipped.
+    merge(
+      this.route.queryParamMap.pipe(filter(params => params.get('plainText') === 'true')),
+      this.router.events.pipe(
+        filter((event): event is NavigationSkipped =>
+          event instanceof NavigationSkipped && event.code === NavigationSkippedCode.IgnoredSameUrlNavigation),
+        filter(event => this.router.parseUrl(event.url).queryParamMap.get('plainText') === 'true')
+      )
+    ).pipe(
       switchMap(() => this.loadPlainTextResult()),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(result => {

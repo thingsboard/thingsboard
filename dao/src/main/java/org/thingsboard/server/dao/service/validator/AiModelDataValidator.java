@@ -70,9 +70,7 @@ class AiModelDataValidator extends DataValidator<AiModel> {
             } else if (providerConfig instanceof OllamaProviderConfig c) {
                 url = c.baseUrl();
             }
-            // a URL that uses a Secret storage reference (e.g. https://user:${secret:pass;type:TEXT}@host) can't be parsed
-            // before the secrets are replaced: it is validated at use, after replacement (Langchain4jChatModelConfigurerImpl)
-            if (url != null && !url.contains("${secret:")) {
+            if (url != null) {
                 try {
                     SsrfProtectionValidator.validateUri(URI.create(url));
                 } catch (Exception e) {
