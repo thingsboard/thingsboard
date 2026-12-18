@@ -12,12 +12,15 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.rule.engine.api.MailService;
 import org.thingsboard.server.cache.limits.RateLimitService;
@@ -27,6 +30,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
+import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
@@ -40,7 +44,9 @@ import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.exception.IncorrectParameterException;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.entitiy.user.TbUserService;
 import org.thingsboard.server.service.security.auth.mfa.TwoFactorAuthService;
+import org.thingsboard.server.service.security.auth.pat.ApiKeyAuthenticationToken;
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationDetails;
 import org.thingsboard.server.service.security.auth.rest.RestAwareAuthenticationSuccessHandler;
 import org.thingsboard.server.service.security.model.ActivateUserRequest;
@@ -51,6 +57,8 @@ import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
+
+import java.util.List;
 
 @RestController
 @TbCoreComponent
@@ -70,6 +78,7 @@ public class AuthController extends BaseController {
     private final ApplicationEventPublisher eventPublisher;
     private final TwoFactorAuthService twoFactorAuthService;
     private final RestAwareAuthenticationSuccessHandler authenticationSuccessHandler;
+    private final TbUserService tbUserService;
 
     @ApiOperation(value = "Get current User (getUser)",
             notes = "Get the information about the User which credentials are used to perform this REST API call.")
@@ -80,6 +89,34 @@ public class AuthController extends BaseController {
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         checkDashboardInfo(user.getAdditionalInfo());
         return user;
+    }
+
+    @ApiOperation(value = "Delete current User account (deleteCurrentUser)",
+            notes = "Deletes the User which credentials are used to perform this REST API call, its credentials and all the relations (from and to the User). " +
+                    "Does not require any permissions. Not available for public users and API key authentication. " +
+                    "The last system administrator and the last tenant administrator of the tenant can not be deleted.")
+    @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
+    @DeleteMapping("/auth/user")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteCurrentUser() throws ThingsboardException {
+        SecurityUser securityUser = getCurrentUser();
+        if (securityUser.getUserPrincipal().getType() != UserPrincipal.Type.USER_NAME
+                || SecurityContextHolder.getContext().getAuthentication() instanceof ApiKeyAuthenticationToken) {
+            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
+        }
+        User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
+        if (user == null) {
+            throw new ThingsboardException("User not found!", ThingsboardErrorCode.ITEM_NOT_FOUND);
+        }
+        if (user.getAuthority() == Authority.SYS_ADMIN && userService.findSysAdmins(new PageLink(2)).getData().size() < 2) {
+            throw new ThingsboardException("At least one system administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
+        }
+        if (user.getAuthority() == Authority.TENANT_ADMIN && entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))) {
+            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
+        }
+        userPermissionsService.onUserUpdatedOrRemoved(user);
+
+        tbUserService.delete(securityUser.getTenantId(), securityUser.getCustomerId(), user, securityUser);
     }
 
     @ApiOperation(value = "Logout (logout)",
