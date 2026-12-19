@@ -430,6 +430,18 @@ public class VersionControlTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testDashboardVc_sameTenant_unchangedDashboardIsNotUpdated() throws Exception {
+        Dashboard dashboard = createDashboard(null, "Dashboard v1.0");
+        String versionId = createVersion("dashboards", EntityType.DASHBOARD);
+        loadVersion(versionId, EntityType.DASHBOARD);
+        Dashboard loadedDashboard = findDashboard(dashboard.getName());
+
+        loadVersion(versionId, EntityType.DASHBOARD);
+
+        assertThat(findDashboard(dashboard.getName()).getVersion()).isEqualTo(loadedDashboard.getVersion());
+    }
+
+    @Test
     public void testDashboardVc_betweenTenants_withEntityAliases() throws Exception {
         AssetProfile assetProfile = createAssetProfile(null, null, "A");
         Asset asset1 = createAsset(null, assetProfile.getId(), "Asset 1");

@@ -13,6 +13,7 @@ import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.sync.ie.EntityExportData;
 import org.thingsboard.server.dao.dashboard.DashboardService;
+import org.thingsboard.server.dao.service.validator.DashboardDataValidator;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.sync.vc.data.EntitiesImportCtx;
 
@@ -61,6 +62,12 @@ public class DashboardImportService extends BaseEntityImportService<DashboardId,
     @Override
     protected Dashboard saveOrUpdate(EntitiesImportCtx ctx, Dashboard dashboard, EntityExportData<Dashboard> exportData, IdProvider idProvider, CompareResult compareResult) {
         return dashboardService.saveDashboard(dashboard);
+    }
+
+    @Override
+    protected void cleanupForComparison(Dashboard dashboard) {
+        super.cleanupForComparison(dashboard);
+        DashboardDataValidator.fillTenantOwner(dashboard);
     }
 
     @Override

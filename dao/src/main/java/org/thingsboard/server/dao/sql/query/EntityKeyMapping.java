@@ -82,10 +82,13 @@ public class EntityKeyMapping {
     public static final String OWNER_TYPE = "ownerType";
     public static final String LABELED_ENTITY_DISPLAY_NAME_SELECT_QUERY = "COALESCE(NULLIF(TRIM(e." + LABEL + "), ''), e." + NAME + ")";
     public static final String USER_DISPLAY_NAME_SELECT_QUERY  = "COALESCE(NULLIF(TRIM(CONCAT_WS(' ', e.first_name, e.last_name)), ''), e.email)";
-    public static final String OWNER_NAME_SELECT_QUERY = "case when e.customer_id = '" + NULL_UUID + "' " +
+    // A tenant-owned entity stores customer_id as NULL_UUID. A bug saved tenant dashboards created without a customer
+    // with NULL instead; no upgrade fixed those rows, so the DB holds both. Coalesce keeps NULL rows owned by the tenant.
+    private static final String TENANT_OWNED_CONDITION = "coalesce(e.customer_id, '" + NULL_UUID + "') = '" + NULL_UUID + "'";
+    public static final String OWNER_NAME_SELECT_QUERY = "case when " + TENANT_OWNED_CONDITION + " " +
             "then (select title from tenant where id = e.tenant_id) " +
             "else (select title from customer where id = e.customer_id) end";
-    public static final String OWNER_TYPE_SELECT_QUERY = "case when e.customer_id = '" + NULL_UUID + "' " +
+    public static final String OWNER_TYPE_SELECT_QUERY = "case when " + TENANT_OWNED_CONDITION + " " +
             "then 'TENANT' " +
             "else 'CUSTOMER' end";
     public static final String REPORT_FORMAT_SELECT_QUERY = "case when e.format = '0' " +
