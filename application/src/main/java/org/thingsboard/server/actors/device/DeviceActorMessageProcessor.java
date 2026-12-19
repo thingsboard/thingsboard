@@ -218,7 +218,7 @@ public class DeviceActorMessageProcessor extends AbstractContextAwareMsgProcesso
         // registered only after the send decision.
         ToDeviceRpcRequestMsg rpcRequest = createToDeviceRpcRequestMsg(request, requestId);
         boolean sent = false;
-        if (systemContext.isEdgesEnabled() && edgeId != null) {
+        if (shouldSendToEdge()) {
             trySendToEdge(request, requestId);
         } else if (isSendNewRpcAvailable()) {
             sent = sendToSubscriptions(rpcRequest, rpcId, requestId);
@@ -275,7 +275,7 @@ public class DeviceActorMessageProcessor extends AbstractContextAwareMsgProcesso
         sendRpcIdResponse(rpcId);
 
         ToDeviceRpcRequest request = md.getMsg().getMsg();
-        if (systemContext.isEdgesEnabled() && edgeId != null) {
+        if (shouldSendToEdge()) {
             trySendToEdge(request, requestId);
             return;
         }
@@ -301,6 +301,11 @@ public class DeviceActorMessageProcessor extends AbstractContextAwareMsgProcesso
         log.trace("Rpc syncSessionSet [{}] subscription after sent [{}]", syncSessionSet, rpcSubscriptions);
         syncSessionSet.forEach(rpcSubscriptions::remove);
         return sent;
+    }
+
+    // prefer a direct RPC-subscribed session (device fell back to the server) over the edge queue
+    private boolean shouldSendToEdge() {
+        return systemContext.isEdgesEnabled() && edgeId != null && rpcSubscriptions.isEmpty();
     }
 
     private void trySendToEdge(ToDeviceRpcRequest request, int requestId) {
