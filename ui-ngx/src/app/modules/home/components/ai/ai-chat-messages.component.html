@@ -146,6 +146,7 @@
           [durationMs]="toolDurations[msg.data.executionId]"
           [autoApprove]="autoApprove"
           [answered]="!!denyReasons[getApprovalData(msg).executionId]"
+          [approvedByReply]="approvedByReply.has(getApprovalData(msg).executionId)"
           [busy]="loading"
           [reopened]="reopenedCards[msg.data.executionId] ?? 0"
           (approvalAction)="approval($event)"

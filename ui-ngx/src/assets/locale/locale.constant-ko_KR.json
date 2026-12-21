@@ -805,6 +805,11 @@
         "attachment-svg-failed": "이 SVG를 이미지로 변환할 수 없습니다",
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
+            "set-inactivity-timeout": "{{entity}}의 비활성 시간 제한을 {{timeout}}(으)로 설정했습니다",
+            "share-dashboard-publicly": "{{dashboard}}와 표시 데이터가 공개되었습니다",
+            "set-time-options": "{{entity}}의 시간 범위를 {{options}}(으)로 설정했습니다",
+            "generate-telemetry": "{{entity}}에 {{interval}}마다 테스트 텔레메트리를 기록했습니다",
+            "save-telemetry": "{{entity}}에 텔레메트리를 저장했습니다",
             "check-dashboard-access": "{{customer}} 고객이 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
             "check-public-access": "링크가 있는 누구나 {{dashboard}}에서 볼 수 있는 내용 확인됨",
             "notification-status": {
@@ -1353,6 +1358,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "비활성 시간 제한 설정 중",
+                "mid": "비활성 시간 제한 설정 중",
+                "done": "비활성 시간 제한 설정됨"
+            },
+            "share-dashboard-publicly": {
+                "run": "대시보드 공개 공유 중",
+                "mid": "대시보드 공개 공유 중",
+                "done": "대시보드를 공개 공유했습니다"
+            },
+            "set-time-options": {
+                "run": "시간 범위 설정 중",
+                "mid": "시간 범위 설정 중",
+                "done": "시간 범위 설정됨"
+            },
+            "generate-telemetry": {
+                "run": "테스트 텔레메트리 기록 중",
+                "mid": "테스트 텔레메트리 기록 중",
+                "done": "테스트 텔레메트리 기록됨"
+            },
+            "save-telemetry": {
+                "run": "텔레메트리 저장 중",
+                "mid": "텔레메트리 저장 중",
+                "done": "텔레메트리 저장됨"
+            },
             "search-devices": {
                 "run": "장치 조회 중",
                 "mid": "장치 조회 중",
@@ -3022,6 +3052,8 @@
         "rename-discard": "취소 (Esc)",
         "review": {
             "verb": {
+                "write": "기록",
+                "save": "저장",
                 "install": "설치",
                 "restart": "재시작",
                 "update": "업데이트",
@@ -3042,6 +3074,8 @@
                 "denied": "거부됨"
             },
             "head-change": {
+                "write": "{{kind}} 기록",
+                "save": "{{kind}} 저장",
                 "create": "{{kind}} 생성",
                 "update": "{{kind}} 업데이트",
                 "delete": "{{kind}} 삭제",
@@ -3339,6 +3373,11 @@
                 "proxyPasswordSecret": "시크릿 저장소의 프록시 비밀번호"
             },
             "value": {
+                "size-mode-fit-width": "너비에 맞춤",
+                "size-mode-fit-height": "높이에 맞춤",
+                "size-mode-cover": "채우기",
+                "size-mode-contain": "맞추기",
+                "size-mode-original": "원래 크기",
                 "removeVolumes-yes": "예, 영구적으로",
                 "removeVolumes-no": "아니요, 유지",
                 "default-yes": "예",
@@ -3401,6 +3440,8 @@
                 "NOTIFICATION_PREFERENCES": "알림 기본 설정"
             },
             "kind": {
+                "test-telemetry": "테스트 텔레메트리",
+                "telemetry": "텔레메트리",
                 "attributes": "속성",
                 "ADMIN_SETTINGS": "관리자 설정",
                 "AGENT": "Agent",
@@ -6956,9 +6997,9 @@
         "ai-assistant-initial-prompt-placeholder": "설정하려는 내용을 설명해 주세요...",
         "ai-assistant-example-monitor-device-label": "장치 모니터링",
         "ai-assistant-suggestion": "현재 상태는 어떻습니까?",
-        "ai-assistant-example-monitor-device-message": "장치는 ... 입니다. 이 대시보드를 이 장치의 단일 상태 보기로 설정하여 상단에 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시해 주세요.",
+        "ai-assistant-example-monitor-device-message": "먼저 어떤 장치인지 물어봐 주세요. 입니다. 이 대시보드를 이 장치의 단일 상태 보기로 설정하여 상단에 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시해 주세요.",
         "ai-assistant-example-monitor-fleet-label": "장치 플릿 모니터링",
-        "ai-assistant-example-monitor-fleet-message": "장치 유형은 ... 입니다. 이 대시보드를 해당 유형에 대해 두 개의 상태로 설정해 주세요. 개요 상태에는 해당 유형의 모든 장치를 엔티티 테이블에 나열하고 그 아래에 해당 장치들의 활성 알람 테이블을 표시합니다. 장치를 선택하면 세부 정보 상태가 열려 상단에 해당 장치의 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시합니다.",
+        "ai-assistant-example-monitor-fleet-message": "먼저 어떤 장치 유형인지 물어봐 주세요. 입니다. 이 대시보드를 해당 유형에 대해 두 개의 상태로 설정해 주세요. 개요 상태에는 해당 유형의 모든 장치를 엔티티 테이블에 나열하고 그 아래에 해당 장치들의 활성 알람 테이블을 표시합니다. 장치를 선택하면 세부 정보 상태가 열려 상단에 해당 장치의 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시합니다.",
         "ai-assistant-example-explain-label": "이 대시보드는 무엇을 보여 주나요?",
         "ai-assistant-example-explain-message": "이 대시보드는 무엇을 보여 주나요? 상태와 위젯, 그 뒤의 데이터를 차례로 설명해 주세요.",
         "ai-assistant-example-change-widget-label": "위젯 변경",

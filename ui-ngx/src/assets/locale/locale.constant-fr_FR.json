@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Ce SVG ne peut pas être converti en image",
     "attachment-over-limit": "Plus de {{count}} fichiers",
     "detail": {
+      "set-inactivity-timeout": "Délai d'inactivité de {{entity}} défini sur {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} et ses données sont publics",
+      "set-time-options": "Plages de temps de {{entity}} définies sur {{options}}",
+      "generate-telemetry": "Télémétrie de test écrite dans {{entity}} toutes les {{interval}}",
+      "save-telemetry": "Télémétrie enregistrée sur {{entity}}",
       "check-dashboard-access": "Vérification de ce que le client {{customer}} peut voir sur le tableau de bord {{dashboard}}",
       "check-public-access": "Vérifié ce que toute personne disposant du lien peut voir sur {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Définition du délai d'inactivité",
+        "mid": "définition du délai d'inactivité",
+        "done": "Délai d'inactivité défini"
+      },
+      "share-dashboard-publicly": {
+        "run": "Partage public du tableau de bord",
+        "mid": "partage public du tableau de bord",
+        "done": "Tableau de bord partagé publiquement"
+      },
+      "set-time-options": {
+        "run": "Définition des plages de temps",
+        "mid": "définition des plages de temps",
+        "done": "Plages de temps définies"
+      },
+      "generate-telemetry": {
+        "run": "Écriture de la télémétrie de test",
+        "mid": "écriture de la télémétrie de test",
+        "done": "Télémétrie de test écrite"
+      },
+      "save-telemetry": {
+        "run": "Enregistrement de la télémétrie",
+        "mid": "enregistrement de la télémétrie",
+        "done": "Télémétrie enregistrée"
+      },
       "search-devices": {
         "run": "Recherche des appareils",
         "mid": "recherche des appareils",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Ignorer (Échap)",
     "review": {
       "verb": {
+        "write": "Écrire",
+        "save": "Enregistrer",
         "install": "Installer",
         "restart": "Redémarrer",
         "update": "Synchroniser",
@@ -3042,6 +3074,8 @@
         "denied": "Refusé"
       },
       "head-change": {
+        "write": "Écrire {{kind}}",
+        "save": "Enregistrer {{kind}}",
         "create": "Créer {{kind}}",
         "update": "Mettre à jour {{kind}}",
         "delete": "Supprimer {{kind}}",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Mot de passe du proxy issu du stockage des secrets"
       },
       "value": {
+        "size-mode-fit-width": "Ajuster à la largeur",
+        "size-mode-fit-height": "Ajuster à la hauteur",
+        "size-mode-cover": "Couvrir",
+        "size-mode-contain": "Contenir",
+        "size-mode-original": "Taille d'origine",
         "removeVolumes-yes": "Oui, définitivement",
         "removeVolumes-no": "Non, conserver",
         "default-yes": "Oui",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Préférences de notification"
       },
       "kind": {
+        "test-telemetry": "la télémétrie de test",
+        "telemetry": "la télémétrie",
         "attributes": "des attributs",
         "ADMIN_SETTINGS": "les paramètres d’administration",
         "AGENT": "un Agent",
@@ -7107,9 +7148,9 @@
     "ai-assistant-initial-prompt-placeholder": "Décrivez ce que vous souhaitez configurer...",
     "ai-assistant-example-monitor-device-label": "Surveiller un appareil",
     "ai-assistant-suggestion": "Quel est son état ?",
-    "ai-assistant-example-monitor-device-message": "L’appareil est ... Je veux configurer ce tableau de bord comme une vue à état unique de cet appareil, affichant sa dernière télémétrie sous forme de cartes de valeurs en haut, un graphique de séries temporelles de cette télémétrie en dessous, et un tableau de ses alarmes actives en bas.",
+    "ai-assistant-example-monitor-device-message": "Demande-moi d’abord de quel appareil il s’agit. Je veux configurer ce tableau de bord comme une vue à état unique de cet appareil, affichant sa dernière télémétrie sous forme de cartes de valeurs en haut, un graphique de séries temporelles de cette télémétrie en dessous, et un tableau de ses alarmes actives en bas.",
     "ai-assistant-example-monitor-fleet-label": "Surveiller une flotte d’appareils",
-    "ai-assistant-example-monitor-fleet-message": "Le type d’appareil est ... Je veux configurer ce tableau de bord avec deux états pour ce type. L’état de vue d’ensemble doit lister tous les appareils de ce type dans un tableau d’entités, avec un tableau des alarmes actives de ces appareils en dessous. La sélection d’un appareil ouvre un état de détail affichant la dernière télémétrie de cet appareil sous forme de cartes de valeurs en haut, un graphique de séries temporelles de cette télémétrie en dessous, et un tableau de ses alarmes actives en bas.",
+    "ai-assistant-example-monitor-fleet-message": "Demande-moi d’abord de quel type d’appareil il s’agit. Je veux configurer ce tableau de bord avec deux états pour ce type. L’état de vue d’ensemble doit lister tous les appareils de ce type dans un tableau d’entités, avec un tableau des alarmes actives de ces appareils en dessous. La sélection d’un appareil ouvre un état de détail affichant la dernière télémétrie de cet appareil sous forme de cartes de valeurs en haut, un graphique de séries temporelles de cette télémétrie en dessous, et un tableau de ses alarmes actives en bas.",
     "ai-assistant-example-explain-label": "Que montre ce tableau de bord ?",
     "ai-assistant-example-explain-message": "Que montre ce tableau de bord ? Présentez-moi ses états, ses widgets et les données qui les alimentent.",
     "ai-assistant-example-change-widget-label": "Modifier un widget",

@@ -839,6 +839,11 @@
         "attachment-svg-failed": "This SVG can't be converted to an image",
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
+            "set-inactivity-timeout": "Set the inactivity timeout of {{entity}} to {{timeout}}",
+            "share-dashboard-publicly": "Made {{dashboard}} and the data it shows public",
+            "set-time-options": "Set the time ranges of {{entity}} to {{options}}",
+            "generate-telemetry": "Wrote test telemetry to {{entity}} every {{interval}}",
+            "save-telemetry": "Saved telemetry on {{entity}}",
             "check-dashboard-access": "Checked what {{customer}} can see on {{dashboard}}",
             "check-public-access": "Checked what anyone with the link can see on {{dashboard}}",
             "notification-status": {
@@ -1387,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Setting the inactivity timeout",
+                "mid": "setting the inactivity timeout",
+                "done": "Set the inactivity timeout"
+            },
+            "share-dashboard-publicly": {
+                "run": "Sharing the dashboard publicly",
+                "mid": "sharing the dashboard publicly",
+                "done": "Shared the dashboard publicly"
+            },
+            "set-time-options": {
+                "run": "Setting the time ranges",
+                "mid": "setting the time ranges",
+                "done": "Set the time ranges"
+            },
+            "generate-telemetry": {
+                "run": "Writing test telemetry",
+                "mid": "writing test telemetry",
+                "done": "Wrote test telemetry"
+            },
+            "save-telemetry": {
+                "run": "Saving telemetry",
+                "mid": "saving telemetry",
+                "done": "Saved telemetry"
+            },
             "search-devices": {
                 "run": "Looking up devices",
                 "mid": "looking up devices",
@@ -3038,6 +3068,8 @@
         "rename-discard": "Discard (Esc)",
         "review": {
             "verb": {
+                "write": "Write",
+                "save": "Save",
                 "install": "Install",
                 "restart": "Restart",
                 "update": "Update",
@@ -3058,6 +3090,8 @@
                 "denied": "Denied"
             },
             "head-change": {
+                "write": "Write {{kind}}",
+                "save": "Save {{kind}}",
                 "create": "Create {{kind}}",
                 "update": "Update {{kind}}",
                 "delete": "Delete {{kind}}",
@@ -3362,6 +3396,11 @@
                 "proxyPasswordSecret": "Proxy password from secret storage"
             },
             "value": {
+                "size-mode-fit-width": "Fit width",
+                "size-mode-fit-height": "Fit height",
+                "size-mode-cover": "Cover",
+                "size-mode-contain": "Contain",
+                "size-mode-original": "Original size",
                 "removeVolumes-yes": "Yes, for good",
                 "removeVolumes-no": "No, keep it",
                 "default-yes": "Yes",
@@ -3424,6 +3463,8 @@
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
             },
             "kind": {
+                "test-telemetry": "test telemetry",
+                "telemetry": "telemetry",
                 "attributes": "attributes",
                 "ADMIN_SETTINGS": "the admin settings",
                 "AGENT": "an agent",
@@ -6813,9 +6854,9 @@
         "ai-assistant-initial-prompt-placeholder": "Describe what you'd like to set up...",
         "ai-assistant-example-monitor-device-label": "Monitor a device",
         "ai-assistant-suggestion": "How is it doing?",
-        "ai-assistant-example-monitor-device-message": "The device is ... I want to set up this dashboard as a single-state view of it, showing its latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
+        "ai-assistant-example-monitor-device-message": "First ask me which device. I want to set up this dashboard as a single-state view of it, showing its latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
         "ai-assistant-example-monitor-fleet-label": "Monitor a device fleet",
-        "ai-assistant-example-monitor-fleet-message": "The device type is ... I want to set up this dashboard with two states for it. The overview state should list all devices of that type in an entities table, with a table of active alarms for those devices below it. Selecting a device opens a details state showing that device's latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
+        "ai-assistant-example-monitor-fleet-message": "First ask me which device type. I want to set up this dashboard with two states for it. The overview state should list all devices of that type in an entities table, with a table of active alarms for those devices below it. Selecting a device opens a details state showing that device's latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
         "ai-assistant-example-explain-label": "What does this dashboard show?",
         "ai-assistant-example-explain-message": "What does this dashboard show? Walk me through its states and widgets and the data behind them.",
         "ai-assistant-example-change-widget-label": "Change a widget",

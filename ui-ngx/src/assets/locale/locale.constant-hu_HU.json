@@ -816,6 +816,11 @@
         "attachment-svg-failed": "Ez az SVG nem alakítható át képpé",
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
+            "set-inactivity-timeout": "{{entity}} inaktivitási időkorlátja: {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} és adatai nyilvánosak",
+            "set-time-options": "{{entity}} időtartományai beállítva: {{options}}",
+            "generate-telemetry": "Teszttelemetria megírva ide: {{entity}}, {{interval}} időközzel",
+            "save-telemetry": "Telemetria mentve ide: {{entity}}",
             "check-dashboard-access": "Ellenőrizve, mit lát a(z) {{customer}} ügyfél a(z) {{dashboard}} irányítópulton",
             "check-public-access": "Ellenőrizve: mit lát bárki a hivatkozással a(z) {{dashboard}} irányítópulton",
             "notification-status": {
@@ -1362,6 +1367,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Inaktivitási időkorlát beállítása",
+                "mid": "inaktivitási időkorlát beállítása",
+                "done": "Inaktivitási időkorlát beállítva"
+            },
+            "share-dashboard-publicly": {
+                "run": "Irányítópult nyilvános megosztása",
+                "mid": "irányítópult nyilvános megosztása",
+                "done": "Irányítópult nyilvánosan megosztva"
+            },
+            "set-time-options": {
+                "run": "Időtartományok beállítása",
+                "mid": "időtartományok beállítása",
+                "done": "Időtartományok beállítva"
+            },
+            "generate-telemetry": {
+                "run": "Teszttelemetria írása",
+                "mid": "teszttelemetria írása",
+                "done": "Teszttelemetria megírva"
+            },
+            "save-telemetry": {
+                "run": "Telemetria mentése",
+                "mid": "telemetria mentése",
+                "done": "Telemetria mentve"
+            },
             "search-devices": {
                 "run": "Eszközök lekérdezése",
                 "done": "Eszközök lekérdezve"
@@ -2778,6 +2808,8 @@
         "rename-discard": "Elvetés (Esc)",
         "review": {
             "verb": {
+                "write": "Írás",
+                "save": "Mentés",
                 "install": "Telepítés",
                 "restart": "Újraindítás",
                 "update": "Módosítás",
@@ -2798,6 +2830,8 @@
                 "denied": "Elutasítva"
             },
             "head-change": {
+                "write": "{{kind}} írása",
+                "save": "{{kind}} mentése",
                 "create": "Létrehozás: {{kind}}",
                 "update": "Módosítás: {{kind}}",
                 "delete": "Törlés: {{kind}}",
@@ -3102,6 +3136,11 @@
                 "proxyPasswordSecret": "Proxyjelszó titokból"
             },
             "value": {
+                "size-mode-fit-width": "Szélességhez igazítás",
+                "size-mode-fit-height": "Magassághoz igazítás",
+                "size-mode-cover": "Kitöltés",
+                "size-mode-contain": "Beillesztés",
+                "size-mode-original": "Eredeti méret",
                 "removeVolumes-yes": "Igen, véglegesen",
                 "removeVolumes-no": "Nem, megmaradnak",
                 "default-yes": "Igen",
@@ -3164,6 +3203,8 @@
                 "NOTIFICATION_PREFERENCES": "Értesítési beállítások"
             },
             "kind": {
+                "test-telemetry": "Teszttelemetria",
+                "telemetry": "Telemetria",
                 "attributes": "attribútumok",
                 "ADMIN_SETTINGS": "rendszergazdai beállítások",
                 "AGENT": "Agent-példány",
@@ -6847,9 +6888,9 @@
         "ai-assistant-initial-prompt-placeholder": "Írja le, mit szeretne beállítani...",
         "ai-assistant-example-monitor-device-label": "Eszköz monitorozása",
         "ai-assistant-suggestion": "Milyen állapotban van?",
-        "ai-assistant-example-monitor-device-message": "Az eszköz ... Ezt az irányítópultot egyetlen állapotú nézetként szeretném beállítani hozzá: fent mutassa az eszköz legújabb telemetriáját értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
+        "ai-assistant-example-monitor-device-message": "Először kérdezd meg, melyik eszközről van szó. Ezt az irányítópultot egyetlen állapotú nézetként szeretném beállítani hozzá: fent mutassa az eszköz legújabb telemetriáját értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
         "ai-assistant-example-monitor-fleet-label": "Eszközflotta monitorozása",
-        "ai-assistant-example-monitor-fleet-message": "Az eszköztípus ... Ezt az irányítópultot két állapottal szeretném beállítani hozzá. Az áttekintő állapot listázza az adott típusú összes eszközt egy entitástáblázatban, alatta pedig ezen eszközök aktív riasztásainak táblázatát. Egy eszköz kiválasztása megnyit egy részletes állapotot, amely fent az eszköz legújabb telemetriáját mutatja értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
+        "ai-assistant-example-monitor-fleet-message": "Először kérdezd meg, melyik eszköztípusról van szó. Ezt az irányítópultot két állapottal szeretném beállítani hozzá. Az áttekintő állapot listázza az adott típusú összes eszközt egy entitástáblázatban, alatta pedig ezen eszközök aktív riasztásainak táblázatát. Egy eszköz kiválasztása megnyit egy részletes állapotot, amely fent az eszköz legújabb telemetriáját mutatja értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
         "dashboard-logo-settings": "Irányítópult-logó beállításai",
         "display-dashboard-logo": "Logó megjelenítése az irányítópult teljes képernyős módjában",
         "dashboard-logo-image": "Irányítópult-logó képe",

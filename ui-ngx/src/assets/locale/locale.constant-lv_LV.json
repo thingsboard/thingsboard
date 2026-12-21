@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} neaktivitātes taimauts: {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} un tā dati ir publiski",
+      "set-time-options": "{{entity}} laika diapazoni iestatīti: {{options}}",
+      "generate-telemetry": "Testa telemetrija ierakstīta {{entity}} ik pēc {{interval}}",
+      "save-telemetry": "Telemetrija saglabāta {{entity}}",
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
       "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Iestata neaktivitātes taimautu",
+        "mid": "iestata neaktivitātes taimautu",
+        "done": "Neaktivitātes taimauts iestatīts"
+      },
+      "share-dashboard-publicly": {
+        "run": "Publiski kopīgo informācijas paneli",
+        "mid": "publiski kopīgo informācijas paneli",
+        "done": "Informācijas panelis kopīgots publiski"
+      },
+      "set-time-options": {
+        "run": "Iestata laika diapazonus",
+        "mid": "iestata laika diapazonus",
+        "done": "Laika diapazoni iestatīti"
+      },
+      "generate-telemetry": {
+        "run": "Raksta testa telemetriju",
+        "mid": "raksta testa telemetriju",
+        "done": "Testa telemetrija ierakstīta"
+      },
+      "save-telemetry": {
+        "run": "Saglabā telemetriju",
+        "mid": "saglabā telemetriju",
+        "done": "Telemetrija saglabāta"
+      },
       "search-devices": {
         "run": "Iekārtu meklēšana",
         "mid": "iekārtu meklēšana",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Atmest (Esc)",
     "review": {
       "verb": {
+        "write": "Ierakstīt",
+        "save": "Saglabāt",
         "install": "Instalēt",
         "restart": "Restartēt",
         "update": "Atjaunināt",
@@ -3042,6 +3074,8 @@
         "denied": "Noraidīts"
       },
       "head-change": {
+        "write": "Ierakstīt {{kind}}",
+        "save": "Saglabāt {{kind}}",
         "create": "Izveidot {{kind}}",
         "update": "Atjaunināt {{kind}}",
         "delete": "Dzēst {{kind}}",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Starpniekservera parole no noslēpumu krātuves"
       },
       "value": {
+        "size-mode-fit-width": "Pielāgot platumam",
+        "size-mode-fit-height": "Pielāgot augstumam",
+        "size-mode-cover": "Pārklāt",
+        "size-mode-contain": "Ietilpināt",
+        "size-mode-original": "Sākotnējais izmērs",
         "removeVolumes-yes": "Jā, neatgriezeniski",
         "removeVolumes-no": "Nē, paturēt",
         "default-yes": "Jā",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Paziņojumu preferences"
       },
       "kind": {
+        "test-telemetry": "testa telemetriju",
+        "telemetry": "telemetriju",
         "attributes": "atribūtus",
         "ADMIN_SETTINGS": "administratora iestatījumus",
         "AGENT": "Agent eksemplāru",
@@ -6964,9 +7005,9 @@
     "ai-assistant-initial-prompt-placeholder": "Aprakstiet, ko vēlaties iestatīt...",
     "ai-assistant-example-monitor-device-label": "Pārraudzīt iekārtu",
     "ai-assistant-suggestion": "Kāds ir tā stāvoklis?",
-    "ai-assistant-example-monitor-device-message": "Iekārta ir ... Es vēlos iestatīt šo infopaneli kā šīs iekārtas viena stāvokļa skatu, kas augšpusē rāda tās jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-monitor-device-message": "Vispirms pajautā man, kura iekārta tā ir. Es vēlos iestatīt šo infopaneli kā šīs iekārtas viena stāvokļa skatu, kas augšpusē rāda tās jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
     "ai-assistant-example-monitor-fleet-label": "Pārraudzīt iekārtu parku",
-    "ai-assistant-example-monitor-fleet-message": "Iekārtas tips ir ... Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Izvēloties iekārtu, atveras detalizācijas stāvoklis, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-monitor-fleet-message": "Vispirms pajautā man, kurš iekārtas tips tas ir. Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Izvēloties iekārtu, atveras detalizācijas stāvoklis, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
     "ai-assistant-example-explain-label": "Ko rāda šis infopanelis?",
     "ai-assistant-example-explain-message": "Ko rāda šis infopanelis? Izskaidrojiet man tā stāvokļus, logrīkus un datus, uz kuriem tie balstās.",
     "ai-assistant-example-change-widget-label": "Mainīt logrīku",

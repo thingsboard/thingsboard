@@ -816,6 +816,11 @@
         "attachment-svg-failed": "SVG ini tidak dapat dikonversi menjadi gambar",
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
+            "set-inactivity-timeout": "Batas waktu tidak aktif {{entity}} diatur ke {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} dan datanya kini publik",
+            "set-time-options": "Rentang waktu {{entity}} diatur ke {{options}}",
+            "generate-telemetry": "Telemetri uji ditulis ke {{entity}} setiap {{interval}}",
+            "save-telemetry": "Telemetri disimpan di {{entity}}",
             "check-dashboard-access": "Telah memeriksa apa yang dapat dilihat {{customer}} di {{dashboard}}",
             "check-public-access": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan di {{dashboard}}",
             "notification-status": {
@@ -1362,6 +1367,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Mengatur batas waktu tidak aktif",
+                "mid": "mengatur batas waktu tidak aktif",
+                "done": "Batas waktu tidak aktif diatur"
+            },
+            "share-dashboard-publicly": {
+                "run": "Membagikan dasbor secara publik",
+                "mid": "membagikan dasbor secara publik",
+                "done": "Dasbor dibagikan secara publik"
+            },
+            "set-time-options": {
+                "run": "Mengatur rentang waktu",
+                "mid": "mengatur rentang waktu",
+                "done": "Rentang waktu diatur"
+            },
+            "generate-telemetry": {
+                "run": "Menulis telemetri uji",
+                "mid": "menulis telemetri uji",
+                "done": "Telemetri uji ditulis"
+            },
+            "save-telemetry": {
+                "run": "Menyimpan telemetri",
+                "mid": "menyimpan telemetri",
+                "done": "Telemetri disimpan"
+            },
             "search-devices": {
                 "run": "Mencari perangkat",
                 "done": "Perangkat telah dicari"
@@ -2778,6 +2808,8 @@
         "rename-discard": "Buang (Esc)",
         "review": {
             "verb": {
+                "write": "Tulis",
+                "save": "Simpan",
                 "install": "Instal",
                 "restart": "Mulai ulang",
                 "update": "Sinkronkan",
@@ -2798,6 +2830,8 @@
                 "denied": "Ditolak"
             },
             "head-change": {
+                "write": "Tulis {{kind}}",
+                "save": "Simpan {{kind}}",
                 "create": "Buat {{kind}}",
                 "update": "Perbarui {{kind}}",
                 "delete": "Hapus {{kind}}",
@@ -3102,6 +3136,11 @@
                 "proxyPasswordSecret": "Kata sandi proxy dari penyimpanan rahasia"
             },
             "value": {
+                "size-mode-fit-width": "Sesuaikan lebar",
+                "size-mode-fit-height": "Sesuaikan tinggi",
+                "size-mode-cover": "Tutupi",
+                "size-mode-contain": "Muat",
+                "size-mode-original": "Ukuran asli",
                 "removeVolumes-yes": "Ya, secara permanen",
                 "removeVolumes-no": "Tidak, pertahankan",
                 "default-yes": "Ya",
@@ -3164,6 +3203,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferensi notifikasi"
             },
             "kind": {
+                "test-telemetry": "telemetri uji",
+                "telemetry": "telemetri",
                 "attributes": "atribut",
                 "ADMIN_SETTINGS": "pengaturan admin",
                 "AGENT": "Agent",
@@ -6847,9 +6888,9 @@
         "ai-assistant-initial-prompt-placeholder": "Jelaskan apa yang ingin Anda atur...",
         "ai-assistant-example-monitor-device-label": "Pantau perangkat",
         "ai-assistant-suggestion": "Bagaimana kondisinya?",
-        "ai-assistant-example-monitor-device-message": "Perangkatnya adalah ... Atur dasbor ini sebagai tampilan satu halaman untuk perangkat tersebut, yang menampilkan telemetri terkininya sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
+        "ai-assistant-example-monitor-device-message": "Tanyakan dulu perangkat yang mana. Atur dasbor ini sebagai tampilan satu halaman untuk perangkat tersebut, yang menampilkan telemetri terkininya sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
         "ai-assistant-example-monitor-fleet-label": "Pantau armada perangkat",
-        "ai-assistant-example-monitor-fleet-message": "Jenis perangkatnya adalah ... Atur dasbor ini dengan dua halaman untuk jenis tersebut. Halaman ringkasan harus mencantumkan semua perangkat dengan jenis tersebut dalam tabel entitas, dengan tabel alarm aktif untuk perangkat tersebut di bawahnya. Memilih perangkat akan membuka halaman detail yang menampilkan telemetri terkini perangkat tersebut sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
+        "ai-assistant-example-monitor-fleet-message": "Tanyakan dulu jenis perangkat yang mana. Atur dasbor ini dengan dua halaman untuk jenis tersebut. Halaman ringkasan harus mencantumkan semua perangkat dengan jenis tersebut dalam tabel entitas, dengan tabel alarm aktif untuk perangkat tersebut di bawahnya. Memilih perangkat akan membuka halaman detail yang menampilkan telemetri terkini perangkat tersebut sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
         "dashboard-logo-settings": "Pengaturan logo dasbor",
         "display-dashboard-logo": "Tampilkan logo dalam mode layar penuh dasbor",
         "dashboard-logo-image": "Gambar logo dasbor",

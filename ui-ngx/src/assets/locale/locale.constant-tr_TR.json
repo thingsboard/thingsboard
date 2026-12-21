@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Bu SVG görsele dönüştürülemiyor",
     "attachment-over-limit": "{{count}} dosyadan fazla",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} hareketsizlik zaman aşımı {{timeout}} olarak ayarlandı",
+      "share-dashboard-publicly": "{{dashboard}} ve verileri herkese açık",
+      "set-time-options": "{{entity}} zaman aralıkları {{options}} olarak ayarlandı",
+      "generate-telemetry": "Test telemetrisi {{entity}} öğesine her {{interval}} yazıldı",
+      "save-telemetry": "Telemetri {{entity}} üzerinde kaydedildi",
       "check-dashboard-access": "{{customer}} müşterisinin {{dashboard}} panosunda neleri görebildiği kontrol edildi",
       "check-public-access": "Bağlantıya sahip herkesin {{dashboard}} üzerinde neler görebileceği kontrol edildi",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Hareketsizlik zaman aşımı ayarlanıyor",
+        "mid": "hareketsizlik zaman aşımı ayarlanıyor",
+        "done": "Hareketsizlik zaman aşımı ayarlandı"
+      },
+      "share-dashboard-publicly": {
+        "run": "Pano herkese açık paylaşılıyor",
+        "mid": "pano herkese açık paylaşılıyor",
+        "done": "Pano herkese açık paylaşıldı"
+      },
+      "set-time-options": {
+        "run": "Zaman aralıkları ayarlanıyor",
+        "mid": "zaman aralıkları ayarlanıyor",
+        "done": "Zaman aralıkları ayarlandı"
+      },
+      "generate-telemetry": {
+        "run": "Test telemetrisi yazılıyor",
+        "mid": "test telemetrisi yazılıyor",
+        "done": "Test telemetrisi yazıldı"
+      },
+      "save-telemetry": {
+        "run": "Telemetri kaydediliyor",
+        "mid": "telemetri kaydediliyor",
+        "done": "Telemetri kaydedildi"
+      },
       "search-devices": {
         "run": "Cihazlar aranıyor",
         "mid": "cihazlar aranıyor",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Vazgeç (Esc)",
     "review": {
       "verb": {
+        "write": "Yaz",
+        "save": "Kaydet",
         "install": "Kur",
         "restart": "Yeniden başlat",
         "update": "Güncelle",
@@ -3042,6 +3074,8 @@
         "denied": "Reddedildi"
       },
       "head-change": {
+        "write": "{{kind}} yaz",
+        "save": "{{kind}} kaydet",
         "create": "Oluştur: {{kind}}",
         "update": "Güncelle: {{kind}}",
         "delete": "Sil: {{kind}}",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Gizli veriden alınan proxy parolası"
       },
       "value": {
+        "size-mode-fit-width": "Genişliğe sığdır",
+        "size-mode-fit-height": "Yüksekliğe sığdır",
+        "size-mode-cover": "Kapla",
+        "size-mode-contain": "İçine sığdır",
+        "size-mode-original": "Orijinal boyut",
         "removeVolumes-yes": "Evet, kalıcı olarak",
         "removeVolumes-no": "Hayır, koru",
         "default-yes": "Evet",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Bildirim tercihleri"
       },
       "kind": {
+        "test-telemetry": "Test telemetrisi",
+        "telemetry": "Telemetri",
         "attributes": "öznitelikler",
         "ADMIN_SETTINGS": "yönetici ayarları",
         "AGENT": "Agent",
@@ -6960,9 +7001,9 @@
     "ai-assistant-initial-prompt-placeholder": "Neyi ayarlamak istediğinizi açıklayın...",
     "ai-assistant-example-monitor-device-label": "Bir cihazı izle",
     "ai-assistant-suggestion": "Durumu nasıl?",
-    "ai-assistant-example-monitor-device-message": "Cihaz ... . Bu panoyu cihazın tek durumlu görünümü olarak kurmak istiyorum: en üstte en son telemetrisi değer kartları olarak, onların altında bu telemetrinin zaman serisi grafiği, en altta ise etkin alarmlarının tablosu gösterilsin.",
+    "ai-assistant-example-monitor-device-message": "Önce bana hangi cihaz olduğunu sor. . Bu panoyu cihazın tek durumlu görünümü olarak kurmak istiyorum: en üstte en son telemetrisi değer kartları olarak, onların altında bu telemetrinin zaman serisi grafiği, en altta ise etkin alarmlarının tablosu gösterilsin.",
     "ai-assistant-example-monitor-fleet-label": "Bir cihaz filosunu izle",
-    "ai-assistant-example-monitor-fleet-message": "Cihaz türü ... . Bu panoyu bu tür için iki durumlu kurmak istiyorum. Genel bakış durumu, bu türdeki tüm cihazları bir öğe tablosunda listelemeli ve altında bu cihazların etkin alarmlarının bir tablosu olmalı. Bir cihaz seçildiğinde, en üstte o cihazın en son telemetrisini değer kartları olarak, altında bu telemetrinin zaman serisi grafiğini ve en altta etkin alarmlarının bir tablosunu gösteren bir ayrıntı durumu açılır.",
+    "ai-assistant-example-monitor-fleet-message": "Önce bana hangi cihaz türü olduğunu sor. . Bu panoyu bu tür için iki durumlu kurmak istiyorum. Genel bakış durumu, bu türdeki tüm cihazları bir öğe tablosunda listelemeli ve altında bu cihazların etkin alarmlarının bir tablosu olmalı. Bir cihaz seçildiğinde, en üstte o cihazın en son telemetrisini değer kartları olarak, altında bu telemetrinin zaman serisi grafiğini ve en altta etkin alarmlarının bir tablosunu gösteren bir ayrıntı durumu açılır.",
     "ai-assistant-example-explain-label": "Bu pano neyi gösteriyor?",
     "ai-assistant-example-explain-message": "Bu pano neyi gösteriyor? Durumlarını, widget'larını ve arkalarındaki verileri bana adım adım anlat.",
     "ai-assistant-example-change-widget-label": "Bir widget'ı değiştir",

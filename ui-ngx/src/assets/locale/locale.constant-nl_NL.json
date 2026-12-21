@@ -805,6 +805,11 @@
     "attachment-svg-failed": "Deze SVG kan niet naar een afbeelding worden geconverteerd",
     "attachment-over-limit": "Meer dan {{count}} bestanden",
     "detail": {
+      "set-inactivity-timeout": "Inactiviteitstime-out van {{entity}} ingesteld op {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} en de getoonde gegevens zijn openbaar",
+      "set-time-options": "Tijdsbereiken van {{entity}} ingesteld op {{options}}",
+      "generate-telemetry": "Testtelemetrie naar {{entity}} geschreven, elke {{interval}}",
+      "save-telemetry": "Telemetrie op {{entity}} opgeslagen",
       "check-dashboard-access": "Gecontroleerd wat klant {{customer}} kan zien op {{dashboard}}",
       "check-public-access": "Gecontroleerd wat iedereen met de link kan zien op {{dashboard}}",
       "notification-status": {
@@ -1353,6 +1358,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Inactiviteitstime-out instellen",
+        "mid": "inactiviteitstime-out instellen",
+        "done": "Inactiviteitstime-out ingesteld"
+      },
+      "share-dashboard-publicly": {
+        "run": "Dashboard openbaar delen",
+        "mid": "dashboard openbaar delen",
+        "done": "Dashboard openbaar gedeeld"
+      },
+      "set-time-options": {
+        "run": "Tijdsbereiken instellen",
+        "mid": "tijdsbereiken instellen",
+        "done": "Tijdsbereiken ingesteld"
+      },
+      "generate-telemetry": {
+        "run": "Testtelemetrie schrijven",
+        "mid": "testtelemetrie schrijven",
+        "done": "Testtelemetrie geschreven"
+      },
+      "save-telemetry": {
+        "run": "Telemetrie opslaan",
+        "mid": "telemetrie opslaan",
+        "done": "Telemetrie opgeslagen"
+      },
       "search-devices": {
         "run": "Apparaten opzoeken",
         "mid": "apparaten opzoeken",
@@ -3022,6 +3052,8 @@
     "rename-discard": "Verwerpen (Esc)",
     "review": {
       "verb": {
+        "write": "Schrijven",
+        "save": "Opslaan",
         "install": "Installeren",
         "restart": "Herstarten",
         "update": "Bijwerken",
@@ -3042,6 +3074,8 @@
         "denied": "Geweigerd"
       },
       "head-change": {
+        "write": "{{kind}} schrijven",
+        "save": "{{kind}} opslaan",
         "create": "{{kind}} aanmaken",
         "update": "{{kind}} bijwerken",
         "delete": "{{kind}} verwijderen",
@@ -3339,6 +3373,11 @@
         "proxyPasswordSecret": "Proxywachtwoord uit geheimenopslag"
       },
       "value": {
+        "size-mode-fit-width": "Breedte passend",
+        "size-mode-fit-height": "Hoogte passend",
+        "size-mode-cover": "Bedekken",
+        "size-mode-contain": "Passend maken",
+        "size-mode-original": "Oorspronkelijke grootte",
         "removeVolumes-yes": "Ja, definitief",
         "removeVolumes-no": "Nee, behouden",
         "default-yes": "Ja",
@@ -3401,6 +3440,8 @@
         "NOTIFICATION_PREFERENCES": "Meldingsvoorkeuren"
       },
       "kind": {
+        "test-telemetry": "testtelemetrie",
+        "telemetry": "telemetrie",
         "attributes": "Attributen",
         "ADMIN_SETTINGS": "Beheerdersinstellingen",
         "AGENT": "Agent",
@@ -6960,9 +7001,9 @@
     "ai-assistant-initial-prompt-placeholder": "Beschrijf wat je wilt instellen...",
     "ai-assistant-example-monitor-device-label": "Een apparaat bewaken",
     "ai-assistant-suggestion": "Hoe staat het ervoor?",
-    "ai-assistant-example-monitor-device-message": "Het apparaat is ... Ik wil dit dashboard instellen als een weergave met één status van dit apparaat, met de nieuwste telemetrie als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
+    "ai-assistant-example-monitor-device-message": "Vraag me eerst welk apparaat het is. Ik wil dit dashboard instellen als een weergave met één status van dit apparaat, met de nieuwste telemetrie als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
     "ai-assistant-example-monitor-fleet-label": "Een apparaatvloot bewaken",
-    "ai-assistant-example-monitor-fleet-message": "Het apparaattype is ... Ik wil dit dashboard met twee statussen voor dat type instellen. De overzichtsstatus moet alle apparaten van dat type in een entiteitentabel weergeven, met daaronder een tabel met de actieve alarmen van die apparaten. Door een apparaat te selecteren wordt een detailstatus geopend met de nieuwste telemetrie van dat apparaat als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
+    "ai-assistant-example-monitor-fleet-message": "Vraag me eerst welk apparaattype het is. Ik wil dit dashboard met twee statussen voor dat type instellen. De overzichtsstatus moet alle apparaten van dat type in een entiteitentabel weergeven, met daaronder een tabel met de actieve alarmen van die apparaten. Door een apparaat te selecteren wordt een detailstatus geopend met de nieuwste telemetrie van dat apparaat als waardekaarten bovenaan, een tijdreeksgrafiek van die telemetrie daaronder en een tabel met de actieve alarmen onderaan.",
     "ai-assistant-example-explain-label": "Wat toont dit dashboard?",
     "ai-assistant-example-explain-message": "Wat toont dit dashboard? Loop met me door de toestanden en widgets en de gegevens erachter.",
     "ai-assistant-example-change-widget-label": "Een widget wijzigen",

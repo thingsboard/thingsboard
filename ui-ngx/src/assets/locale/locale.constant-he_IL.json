@@ -816,6 +816,11 @@
         "attachment-svg-failed": "לא ניתן להמיר את קובץ ה-SVG הזה לתמונה",
         "attachment-over-limit": "יותר מ-{{count}} קבצים",
         "detail": {
+            "set-inactivity-timeout": "הזמן הקצוב לחוסר פעילות של {{entity}} הוגדר ל-{{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} והנתונים שהוא מציג ציבוריים",
+            "set-time-options": "טווחי הזמן של {{entity}} הוגדרו ל-{{options}}",
+            "generate-telemetry": "טלמטריית בדיקה נכתבה ל-{{entity}} כל {{interval}}",
+            "save-telemetry": "הטלמטריה נשמרה ב-{{entity}}",
             "check-dashboard-access": "נבדק מה גלוי ל-{{customer}} בלוח המחוונים {{dashboard}}",
             "check-public-access": "נבדק מה כל מי שיש לו את הקישור יכול לראות ב-{{dashboard}}",
             "notification-status": {
@@ -1362,6 +1367,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "מגדיר זמן קצוב לחוסר פעילות",
+                "mid": "מגדיר זמן קצוב לחוסר פעילות",
+                "done": "הזמן הקצוב לחוסר פעילות הוגדר"
+            },
+            "share-dashboard-publicly": {
+                "run": "משתף את לוח המחוונים באופן ציבורי",
+                "mid": "משתף את לוח המחוונים באופן ציבורי",
+                "done": "לוח המחוונים שותף באופן ציבורי"
+            },
+            "set-time-options": {
+                "run": "מגדיר טווחי זמן",
+                "mid": "מגדיר טווחי זמן",
+                "done": "טווחי הזמן הוגדרו"
+            },
+            "generate-telemetry": {
+                "run": "כותב טלמטריית בדיקה",
+                "mid": "כותב טלמטריית בדיקה",
+                "done": "טלמטריית הבדיקה נכתבה"
+            },
+            "save-telemetry": {
+                "run": "שומר טלמטריה",
+                "mid": "שומר טלמטריה",
+                "done": "הטלמטריה נשמרה"
+            },
             "search-devices": {
                 "run": "חיפוש התקנים",
                 "done": "בוצע חיפוש התקנים"
@@ -2778,6 +2808,8 @@
         "rename-discard": "התעלמות (Esc)",
         "review": {
             "verb": {
+                "write": "כתיבה",
+                "save": "שמירה",
                 "install": "התקנה",
                 "restart": "הפעלה מחדש",
                 "update": "עדכון",
@@ -2798,6 +2830,8 @@
                 "denied": "נדחה"
             },
             "head-change": {
+                "write": "כתיבת {{kind}}",
+                "save": "שמירת {{kind}}",
                 "create": "יצירת {{kind}}",
                 "update": "עדכון {{kind}}",
                 "delete": "מחיקת {{kind}}",
@@ -3102,6 +3136,11 @@
                 "proxyPasswordSecret": "סיסמת שרת מתווך מאחסון הסודות"
             },
             "value": {
+                "size-mode-fit-width": "התאמה לרוחב",
+                "size-mode-fit-height": "התאמה לגובה",
+                "size-mode-cover": "כיסוי",
+                "size-mode-contain": "הכלה",
+                "size-mode-original": "גודל מקורי",
                 "removeVolumes-yes": "כן, לצמיתות",
                 "removeVolumes-no": "לא, לשמור",
                 "default-yes": "כן",
@@ -3164,6 +3203,8 @@
                 "NOTIFICATION_PREFERENCES": "העדפות התראות"
             },
             "kind": {
+                "test-telemetry": "טלמטריית בדיקה",
+                "telemetry": "טלמטריה",
                 "attributes": "מאפיינים",
                 "ADMIN_SETTINGS": "הגדרות הניהול",
                 "AGENT": "מופע Agent",
@@ -6847,9 +6888,9 @@
         "ai-assistant-initial-prompt-placeholder": "יש לתאר מה ברצונך להגדיר...",
         "ai-assistant-example-monitor-device-label": "ניטור התקן",
         "ai-assistant-suggestion": "מה המצב שלו?",
-        "ai-assistant-example-monitor-device-message": "ההתקן הוא ... אני רוצה להגדיר את לוח המחוונים הזה כתצוגה במצב יחיד עבורו, שמציגה את הטלמטריה האחרונה שלו ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
+        "ai-assistant-example-monitor-device-message": "שאל אותי קודם באיזה התקן מדובר. אני רוצה להגדיר את לוח המחוונים הזה כתצוגה במצב יחיד עבורו, שמציגה את הטלמטריה האחרונה שלו ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
         "ai-assistant-example-monitor-fleet-label": "ניטור צי התקנים",
-        "ai-assistant-example-monitor-fleet-message": "סוג ההתקן הוא ... אני רוצה להגדיר את לוח המחוונים הזה עם שני מצבים עבורו. מצב הסקירה הכללית צריך להציג את כל ההתקנים מסוג זה בטבלת ישויות, ומתחתיה טבלה של האזעקות הפעילות של התקנים אלה. בחירת התקן פותחת מצב פרטים שמציג את הטלמטריה האחרונה של אותו התקן ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
+        "ai-assistant-example-monitor-fleet-message": "שאל אותי קודם באיזה סוג התקן מדובר. אני רוצה להגדיר את לוח המחוונים הזה עם שני מצבים עבורו. מצב הסקירה הכללית צריך להציג את כל ההתקנים מסוג זה בטבלת ישויות, ומתחתיה טבלה של האזעקות הפעילות של התקנים אלה. בחירת התקן פותחת מצב פרטים שמציג את הטלמטריה האחרונה של אותו התקן ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
         "dashboard-logo-settings": "הגדרות הלוגו של לוח המחוונים",
         "display-dashboard-logo": "הצגת הלוגו במצב מסך מלא של לוח המחוונים",
         "dashboard-logo-image": "תמונת הלוגו של לוח המחוונים",
