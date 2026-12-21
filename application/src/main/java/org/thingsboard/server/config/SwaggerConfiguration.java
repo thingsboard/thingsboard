@@ -300,6 +300,7 @@ public class SwaggerConfiguration {
     // springdoc infers the parameter type from the Java type only when @Parameter(schema = @Schema(...))
     // sets neither type nor implementation; otherwise (e.g. schema = @Schema(minimum = "1")) it falls back
     // to "string". Restore integer/int32 or integer/int64 for int and long parameters, keeping the rest of the schema.
+    // The types set must be mutable: springdoc later removes "null" from the types of every path parameter.
     @Bean
     public ParameterCustomizer integerParameterCustomizer() {
         return (parameter, methodParameter) -> {
@@ -311,7 +312,7 @@ public class SwaggerConfiguration {
             String format = integerFormat(methodParameter);
             if (isString && format != null && schema.getFormat() == null) {
                 schema.setType("integer");
-                schema.setTypes(Set.of("integer"));
+                schema.setTypes(new LinkedHashSet<>(Set.of("integer")));
                 schema.setFormat(format);
             }
             return parameter;
