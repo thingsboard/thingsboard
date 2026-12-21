@@ -1,0 +1,23 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="k-cal" role="dialog" [attr.aria-label]="'ai-assistant.question.another-day' | translate"
+     (keydown.escape)="$event.stopPropagation(); popover?.hide()">
+  <mat-calendar [selected]="selected" [startAt]="selected" [minDate]="minDate" (selectedChange)="select($event)"></mat-calendar>
+  <div class="k-cal-t">
+    <span>{{ 'ai-assistant.question.time' | translate }}</span>
+    <input #timeInput type="text" inputmode="numeric" class="k-cal-time" maxlength="5" spellcheck="false" autocomplete="off"
+           [value]="time" [attr.aria-invalid]="timeWrong || null" [attr.aria-label]="'ai-assistant.question.time' | translate"
+           (input)="typeTime(timeInput)" (blur)="settleTime(timeInput)"
+           (keydown.arrowup)="$event.preventDefault(); stepTime(timeInput, 15)" (keydown.arrowdown)="$event.preventDefault(); stepTime(timeInput, -15)"
+           (keydown.enter)="$event.preventDefault(); apply(timeInput)">
+    <span class="tb-spacer"></span>
+    <button mat-flat-button type="button" color="primary" (click)="apply(timeInput)">{{ 'ai-assistant.question.apply' | translate }}</button>
+  </div>
+  @if (timeWrong) {
+    <p class="k-opterr k-cal-err">{{ 'ai-assistant.question.time-wrong' | translate }}</p>
+  }
+</div>

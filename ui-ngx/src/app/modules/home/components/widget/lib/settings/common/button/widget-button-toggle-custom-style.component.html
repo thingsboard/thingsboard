@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <div class="tb-widget-button-custom-style">
@@ -16,7 +17,7 @@
       [disabled]="state === widgetButtonToggleState.disabled">
     </tb-widget-button-toggle>
     @if (modelValue) {
-      <button
+      <button type="button"
         mat-icon-button
         [matTooltip]="'widgets.button.clear-style' | translate"
         matTooltipPosition="above"
@@ -26,7 +27,7 @@
       </button>
     }
   </div>
-  <button mat-icon-button
+  <button type="button" mat-icon-button
           class="tb-mat-32"
           #matIconButton
           (click)="openButtonCustomStylePopup($event, matIconButton)">

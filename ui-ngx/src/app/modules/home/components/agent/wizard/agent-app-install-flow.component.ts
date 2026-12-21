@@ -38,22 +38,28 @@ import {
   buildVirtualAppProfiles,
   VIRTUAL_APP_TYPES
 } from '@home/pages/agent/util/virtual-app-profiles';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { Operation, Resource } from '@shared/models/security.models';
 import { AgentAppWizardLoaderService } from '@home/pages/agent/wizard/agent-app-wizard-loader.service';
 import { AgentAppWizardSubmitService } from '@home/pages/agent/wizard/agent-app-wizard-submit.service';
-import { AgentAppUpgradeResult, AgentAppWizardFinish, AgentTypeCard } from '@home/pages/agent/wizard/agent-app-wizard.models';
+import {
+  AGENT_APP_INSTALL_STEP_LABELS,
+  AgentAppInstallStepKey,
+  AgentAppUpgradeResult,
+  AgentAppWizardFinish,
+  AgentTypeCard
+} from '@home/pages/agent/wizard/agent-app-wizard.models';
 import { EdgeTemplateCompatibilityService } from '@home/pages/agent/util/edge-template-compatibility.service';
 
 @Component({
   selector: 'tb-agent-app-install-flow',
   templateUrl: './agent-app-install-flow.component.html',
   styleUrls: ['./agent-app-install-flow.component.scss'],
-  standalone: false
+  standalone: false,
+  host: {
+    '[class.tb-embedded]': 'embedded'
+  }
 })
 export class AgentAppInstallFlowComponent extends PageComponent implements OnInit {
 
@@ -82,6 +88,9 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
 
   @ViewChild('stepper', { static: false })
   stepper: MatStepper;
+  readonly stepLabels = AGENT_APP_INSTALL_STEP_LABELS;
+  steps: AgentAppInstallStepKey[] = [];
+  selectedIndex = 0;
 
   bindings: StepBinding[] = [];
 
@@ -207,6 +216,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
   }
 
   ngOnInit() {
+    this.steps = this.buildSteps();
     this.relatedEntityId = this.lockedRelatedEntity || null;
     if (this.selectAgent && this.lockedRelatedEntity?.id && this.lockedRelatedEntity?.entityType) {
       this.checkingManaged = true;
@@ -402,12 +412,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
     const appType = this.selectedType || this.lockedType;
     if (!appType) { return; }
     const presetName = this.relatedEntityName ? `${this.relatedEntityName} profile` : undefined;
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: { lockedAppType: appType, presetName }
-      }).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { lockedAppType: appType, presetName }).subscribe(saved => {
         if (saved) {
           this.availableProfiles = [
             ...this.availableProfiles.filter(p => !(isVirtualAppProfile(p) && p.templateVersion === saved.templateVersion)),
@@ -421,12 +426,7 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
 
   openEditProfile() {
     if (!this.selectedProfile || isVirtualAppProfile(this.selectedProfile)) { return; }
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: { profile: this.selectedProfile }
-      }).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { profile: this.selectedProfile }).subscribe(saved => {
         if (saved) {
           this.availableProfiles = this.availableProfiles.map(p => p.id?.id === saved.id?.id ? saved : p);
           this.cacheRealProfiles(saved.appType);
@@ -730,5 +730,56 @@ export class AgentAppInstallFlowComponent extends PageComponent implements OnIni
 
   cancel() {
     this.cancelled.emit(null);
+  }
+
+  currentStep(): AgentAppInstallStepKey | undefined {
+    return this.steps[this.selectedIndex];
+  }
+
+  canGoBack(): boolean {
+    return this.selectedIndex > 0 && !this.installedApplication;
+  }
+
+  canInstall(): boolean {
+    return !this.checkingManaged && !this.managedApp && !this.installedApplication;
+  }
+
+  showNext(): boolean {
+    const hasNext = this.selectedIndex < this.steps.length - 1;
+    return hasNext && (this.currentStep() !== 'summary' || !!this.installedApplication);
+  }
+
+  canGoNext(): boolean {
+    switch (this.currentStep()) {
+      case 'agent':
+        return this.canProceedFromAgent();
+      case 'type':
+        return this.canProceedFromType();
+      case 'config':
+        return this.canSubmit();
+      case 'summary':
+        return !!this.installedApplication;
+      default:
+        return false;
+    }
+  }
+
+  nextStepLabel(): string {
+    return this.stepLabels[this.steps[this.selectedIndex + 1]] ?? '';
+  }
+
+  private buildSteps(): AgentAppInstallStepKey[] {
+    const keys: AgentAppInstallStepKey[] = [];
+    if (this.selectAgent) {
+      keys.push('agent');
+    }
+    if (!this.lockedType) {
+      keys.push('type');
+    }
+    keys.push('config', 'summary');
+    if (this.selectAgent) {
+      keys.push('deploy');
+    }
+    return keys;
   }
 }

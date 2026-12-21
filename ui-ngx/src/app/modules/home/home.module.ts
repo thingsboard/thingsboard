@@ -12,7 +12,7 @@ import { MenuToggleComponent } from '@modules/home/menu/menu-toggle.component';
 import { SideMenuComponent } from '@modules/home/menu/side-menu.component';
 import { NotificationBellModule } from '@home/components/notification/notification-bell.module';
 import { GithubBadgeModule } from '@home/components/github-badge/github-badge.module';
-import { AiModule } from '@home/components/ai/ai.module';
+import { AiCoreModule } from '@home/components/ai/ai-core.module';
 import { GotoMenuComponent } from '@home/menu/goto-menu.component';
 
 @NgModule({
@@ -30,7 +30,7 @@ import { GotoMenuComponent } from '@home/menu/goto-menu.component';
     NotificationBellModule,
     GithubBadgeModule,
     HomeRoutingModule,
-    AiModule
+    AiCoreModule
   ]
 })
 export class HomeModule { }

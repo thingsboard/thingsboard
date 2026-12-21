@@ -14,7 +14,6 @@ import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeoutException;
 
@@ -71,7 +70,7 @@ class TbAiPooledConnectionTest {
     }
 
     @Test
-    void shouldSendHelloWithoutCapabilities_whenSessionOpens() {
+    void shouldSendHelloWithItsCapabilities_whenSessionOpens() {
         // GIVEN
         TbAiPooledConnection connection = connection();
         ChannelSession session = openSession();
@@ -83,10 +82,28 @@ class TbAiPooledConnectionTest {
 
         // THEN
         then(session).should().send(ChannelFrame.of(ChannelProtocol.HELLO,
-                codec.toPayload(new ChannelHello(ChannelProtocol.VERSION, List.of(), "https://tb.example.com", null))));
+                codec.toPayload(new ChannelHello(ChannelProtocol.VERSION, TbAiPooledConnection.CLIENT_CAPABILITIES, "https://tb.example.com", null))));
         then(session).should(never()).close(anyInt(), anyString());
         assertThat(connection.ready()).isCompletedWithValue(connection);
         assertThat(connection.maxFrameBytes()).isEqualTo(1024);
+    }
+
+    @Test
+    void shouldBeStale_whenTheCallerHoldsOtherLimits() {
+        // GIVEN
+        TbAiPooledConnection connection = connection();
+        connection.handshakeLimits("limits-before-the-profile-change");
+
+        // WHEN-THEN
+        assertThat(connection.isStaleFor("limits-after-the-profile-change")).isTrue();
+        assertThat(connection.isStaleFor("limits-before-the-profile-change")).isFalse();
+        assertThat(connection.isStaleFor(null)).isFalse();
+    }
+
+    @Test
+    void shouldNotBeStale_whenItsHandshakeLimitsAreUnknown() {
+        // WHEN-THEN
+        assertThat(connection().isStaleFor("any-limits")).isFalse();
     }
 
     TbAiPooledConnection connection() {

@@ -62,7 +62,9 @@
             noDataText="integration.no-headers-filter"
             keyPlaceholderText="integration.header"
             isStrokedButton="true"
+            showRequiredErrors
             appearance="outline"
+            secretValues
             formControlName="additionalHeadersFilter">
           </tb-key-val-map>
           @if (kpnIntegrationConfigForm.get('additionalHeadersFilter').hasError('securityHeaderDuplicate')) {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedModule } from '@shared/shared.module';
@@ -19,6 +20,7 @@ import { WidgetConfigComponentsModule } from '@home/components/widget/config/wid
 import { GithubBadgeModule } from '@home/components/github-badge/github-badge.module';
 import { NotificationBellModule } from '@home/components/notification/notification-bell.module';
 
+import { AiCoreModule } from '@home/components/ai/ai-core.module';
 @NgModule({
   declarations: [
     WidgetTypeComponent,
@@ -36,6 +38,7 @@ import { NotificationBellModule } from '@home/components/notification/notificati
     CommonModule,
     SharedModule,
     HomeComponentsModule,
+    AiCoreModule,
     GithubBadgeModule,
     NotificationBellModule,
     WidgetConfigComponentsModule,

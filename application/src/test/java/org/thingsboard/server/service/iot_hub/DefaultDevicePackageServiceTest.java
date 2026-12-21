@@ -47,6 +47,7 @@ import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.subscription.SubscriptionErrorCode;
+import org.thingsboard.server.common.data.subscription.SubscriptionEntry;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.rule.engine.api.AttributesSaveRequest;
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
@@ -69,6 +70,7 @@ import org.thingsboard.server.service.entitiy.integration.TbIntegrationService;
 import org.thingsboard.server.service.install.ProjectInfo;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.telemetry.TelemetrySubscriptionService;
+import org.thingsboard.server.exception.EntitiesLimitExceededException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -868,6 +870,32 @@ class DefaultDevicePackageServiceTest {
                 .contains("Check the package again");
         assertThat(DefaultDevicePackageService.userMessage(new IllegalStateException("could not execute statement; SQL [n/a]")))
                 .isEqualTo("Failed to save the device package");
+    }
+
+    @Test
+    void limitOf_givesTheLimitResponseBody_whenAStepHitsASubscriptionLimit() {
+        JsonNode limit = DefaultDevicePackageService.limitOf(new RuntimeException("step failed", new SubscriptionException(
+                "Maximum allowed devices limit reached!", SubscriptionErrorCode.LIMIT_REACHED, SubscriptionEntry.DEVICE_COUNT, 5)));
+
+        assertThat(limit.get("errorCode").asInt()).isEqualTo(40);
+        assertThat(limit.get("message").asText()).isEqualTo("Maximum allowed devices limit reached!");
+        assertThat(limit.get("subscriptionErrorCode").asText()).isEqualTo("LIMIT_REACHED");
+        assertThat(limit.get("subscriptionEntry").asText()).isEqualTo("DEVICE_COUNT");
+        assertThat(limit.at("/subscriptionValue/value").asLong()).isEqualTo(5);
+    }
+
+    @Test
+    void limitOf_givesTheLimitResponseBody_whenAStepHitsATenantProfileLimit() {
+        JsonNode limit = DefaultDevicePackageService.limitOf(new EntitiesLimitExceededException(TenantId.SYS_TENANT_ID, EntityType.DASHBOARD, 10));
+
+        assertThat(limit.get("errorCode").asInt()).isEqualTo(41);
+        assertThat(limit.get("entityType").asText()).isEqualTo("DASHBOARD");
+        assertThat(limit.get("limit").asLong()).isEqualTo(10);
+    }
+
+    @Test
+    void limitOf_givesNothing_whenTheFailureIsNotALimit() {
+        assertThat(DefaultDevicePackageService.limitOf(new DataValidationException("Device with such name already exists!"))).isNull();
     }
 
     @Test

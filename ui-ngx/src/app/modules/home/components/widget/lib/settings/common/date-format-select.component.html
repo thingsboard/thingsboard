@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 100%;">
@@ -11,13 +12,13 @@
     }
   </mat-select>
   @if (dateFormatFormControl.value?.custom) {
-    <button #customFormatButton
+    <button type="button" #customFormatButton
             matSuffix mat-icon-button (click)="openDateFormatSettingsPopup($event, customFormatButton)">
       <tb-icon>edit</tb-icon>
     </button>
   }
   @if (dateFormatFormControl.value?.auto && !dateFormatFormControl.value?.custom) {
-    <button #autoFormatButton
+    <button type="button" #autoFormatButton
             matSuffix mat-icon-button (click)="openAutoFormatSettingsPopup($event, autoFormatButton)">
       <tb-icon>edit</tb-icon>
     </button>

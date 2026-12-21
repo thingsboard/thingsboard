@@ -220,12 +220,11 @@ import { ConverterTestDialogComponent } from '@home/components/converter/convert
 import { UpdatedPayloadPanelComponent } from '@home/components/converter/updated-payload-panel.component';
 import { IntegrationComponentModule } from '@home/components/integration/integration-component.module';
 import { MODULES_MAP } from '@shared/models/constants';
-import { modulesMap } from '@modules/common/modules-map';
+import { lazyModulesMap } from '@modules/common/lazy-modules-map';
 import { AlarmAssigneePanelComponent } from '@home/components/alarm/alarm-assignee-panel.component';
 import { RouterTabsComponent } from '@home/components/router-tabs.component';
 import { AllEntitiesTableConfigService } from '@home/components/entity/all-entities-table-config.service';
 import { SendNotificationButtonComponent } from '@home/components/notification/send-notification-button.component';
-import { AiAssistantAlarmButtonComponent } from '@home/components/alarm/ai-assistant-alarm-button.component';
 import { GroupEntityInfoComponent } from '@home/components/group/group-entity-info.component';
 import { ManageOwnerAndGroupsDialogComponent } from '@home/components/group/manage-owner-and-groups-dialog.component';
 import { OwnerAndGroupsComponent } from '@home/components/group/owner-and-groups.component';
@@ -272,12 +271,14 @@ import {
 import {
   ConverterLibraryModelAutocompleteComponent
 } from '@home/components/converter/converter-library-model-autocomplete.component';
-import { AiModule } from '@home/components/ai/ai.module';
+import { AiCoreModule } from '@home/components/ai/ai-core.module';
 import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack.component';
+import { LicenseHandOffDialogComponent } from '@home/components/license/license-hand-off-dialog.component';
 
 @NgModule({
   declarations:
     [
+      LicenseHandOffDialogComponent,
       RouterTabsComponent,
       EntitiesTableComponent,
       AddEntityDialogComponent,
@@ -447,7 +448,6 @@ import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack
       ConverterTestDialogComponent,
       UpdatedPayloadPanelComponent,
       SendNotificationButtonComponent,
-      AiAssistantAlarmButtonComponent,
       EntityChipsComponent,
       DashboardViewComponent,
       ConverterLibraryComponent,
@@ -487,9 +487,10 @@ import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack
     EntityDebugSettingsButtonComponent,
     NotificationBellModule,
     GithubBadgeModule,
-    AiModule,
+    AiCoreModule,
   ],
   exports: [
+    LicenseHandOffDialogComponent,
     SharedHomeComponentsModule,
     RouterTabsComponent,
     EntitiesTableComponent,
@@ -639,7 +640,6 @@ import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack
     RateLimitsTextComponent,
     IntegrationWizardDialogComponent,
     SendNotificationButtonComponent,
-    AiAssistantAlarmButtonComponent,
     EntityChipsComponent,
     DashboardViewComponent,
     CancelTaskDialogComponent,
@@ -665,7 +665,7 @@ import { RequestPePackComponent } from '@home/components/pe-pack/request-pe-pack
     {provide: COMPLEX_FILTER_PREDICATE_DIALOG_COMPONENT_TOKEN, useValue: ComplexFilterPredicateDialogComponent},
     {provide: DASHBOARD_PAGE_COMPONENT_TOKEN, useValue: DashboardPageComponent},
     {provide: HOME_COMPONENTS_MODULE_TOKEN, useValue: HomeComponentsModule },
-    {provide: MODULES_MAP, useValue: modulesMap}
+    {provide: MODULES_MAP, useValue: lazyModulesMap}
   ]
 })
 export class HomeComponentsModule {

@@ -23,7 +23,11 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -72,13 +76,42 @@ class ChannelTbAiTransportTest {
         assertThat(second).hasSize(3);
         assertThat(server.connections.get()).isEqualTo(1);
         ChannelHello hello = server.codec.fromPayload(server.received(ChannelProtocol.HELLO).getFirst().payload(), ChannelHello.class);
-        assertThat(hello).isEqualTo(new ChannelHello(1, TbAiPooledConnection.CLIENT_CAPABILITIES, "https://tb.example.com", null));
+        assertThat(hello).isEqualTo(new ChannelHello(ChannelProtocol.VERSION, TbAiPooledConnection.CLIENT_CAPABILITIES, "https://tb.example.com", null));
         ChannelFrame send = server.received(ChannelProtocol.CHAT_SEND).getFirst();
         ChatTurnRequest turnRequest = server.codec.fromPayload(send.payload(), ChatTurnRequest.class);
         assertThat(turnRequest.request()).isEqualTo(request);
         assertThat(turnRequest.acceptLanguage()).isEqualTo("de-DE");
         assertThat(server.received(ChannelProtocol.TB_RESPONSE)).extracting(ChannelFrame::op)
                 .containsExactlyElementsOf(server.received(ChannelProtocol.CHAT_SEND).stream().map(ChannelFrame::id).toList());
+    }
+
+    @Test
+    void shouldEndTheTurnAsUnavailable_whenTbAiFallsSilentDuringIt() {
+        // GIVEN
+        server = FakeTbAiServer.start((connection, frame) -> {
+            if (ChannelProtocol.CHAT_SEND.equals(frame.type())) {
+                connection.sendFor(frame, ChannelProtocol.CHAT_EVENT, new ChatEventPayload("assistantDelta",
+                        JacksonUtil.newObjectNode().put("text", "Section 1")));
+            }
+        });
+        AtomicLong now = new AtomicLong(1_000_000_000L);
+        pool = new TbAiChannelPool(server.client(), "4.4.0", 10, 20, Duration.ofSeconds(60), Duration.ofMinutes(10),
+                Duration.ofSeconds(35), now::get, false);
+        List<ServerSentEvent<String>> events = new CopyOnWriteArrayList<>();
+        var done = new CompletableFuture<Void>();
+        new ChannelTbAiTransport(pool, requestExecutor).sendChatMessage(UUID.randomUUID(), request, context, null)
+                .subscribe(events::add, done::completeExceptionally, () -> done.complete(null));
+        await().atMost(Duration.ofSeconds(10)).until(() -> !events.isEmpty());
+
+        // WHEN
+        now.addAndGet(Duration.ofSeconds(36).toNanos());
+        pool.sweep();
+
+        // THEN
+        done.orTimeout(10, TimeUnit.SECONDS).join();
+        assertThat(events).extracting(ServerSentEvent::event).containsExactly("assistantDelta", "error");
+        assertThat(JacksonUtil.toJsonNode(events.getLast().data())).isEqualTo(JacksonUtil.toJsonNode(
+                "{\"message\":\"The AI service is unavailable. Try again.\",\"reason\":\"UNAVAILABLE\"}"));
     }
 
     @Test

@@ -1,7 +1,7 @@
 {
   "name": "thingsboard-js-executor",
   "private": true,
-  "version": "4.4.1",
+  "version": "4.4.2.1",
   "description": "ThingsBoard JavaScript Executor Microservice",
   "main": "server.ts",
   "bin": "server.js",
@@ -35,7 +35,7 @@
     "@types/node": "~22.20.5",
     "@types/simple-oauth2": "^5.0.8",
     "@types/uuid-parse": "^1.0.2",
-    "@yao-pkg/pkg": "^6.24.0",
+    "@yao-pkg/pkg": "^6.26.3",
     "@yarnpkg/lockfile": "1.1.0",
     "fs-extra": "^11.4.1",
     "normalize-package-data": "8.0.0",
@@ -49,5 +49,8 @@
       "node_modules/config/**/*.*",
       "node_modules/@antoniomuso/lz4-napi-*/**/*.node"
     ]
+  },
+  "resolutions": {
+    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }

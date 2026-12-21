@@ -98,6 +98,19 @@ public class AiResourceControllerTest extends AbstractAiControllerTest {
         assertThat(result.getResponse().getContentType()).isEqualTo("image/png");
         assertThat(result.getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION)).isEqualTo("attachment; filename=\"chart.png\"");
         assertThat(result.getResponse().getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+        assertThat(result.getResponse().getHeader(HttpHeaders.CACHE_CONTROL)).isEqualTo("no-cache, no-store, max-age=0, must-revalidate");
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedAndNotCallClient_whenDownloadingWithoutToken() throws Exception {
+        // GIVEN
+        resetTokens();
+
+        // WHEN
+        doGet("/api/ai/resources/" + UUID.randomUUID()).andExpect(status().isUnauthorized());
+
+        // THEN
+        verifyNoAiCalls();
     }
 
     @Test
@@ -191,6 +204,20 @@ public class AiResourceControllerTest extends AbstractAiControllerTest {
 
         // WHEN
         upload("chart.png", "image/png", PNG)
+                .andExpect(status().isForbidden())
+                .andExpect(statusReason(equalTo(msgErrorPermission)));
+
+        // THEN
+        verifyNoAiCalls();
+    }
+
+    @Test
+    public void shouldReturnForbiddenAndNotCallClient_whenCustomerUserDownloads() throws Exception {
+        // GIVEN
+        loginCustomerUser();
+
+        // WHEN
+        doGet("/api/ai/resources/" + UUID.randomUUID())
                 .andExpect(status().isForbidden())
                 .andExpect(statusReason(equalTo(msgErrorPermission)));
 

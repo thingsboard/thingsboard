@@ -1283,3 +1283,19 @@ export const objectRequired = (): ValidatorFn => {
     return null;
   };
 }
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>]/g, ch => ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : '&gt;');
+}
+
+export function escapeHtmlAttr(value: string): string {
+  return value.replace(/[&<>"']/g, ch => {
+    switch (ch) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      default: return '&#39;';
+    }
+  });
+}

@@ -25,7 +25,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Runs a chat turn on a pooled channel and re-emits its events as SSE. A turn the channel did not start (refused, or
  * closed with 1001 before any frame for it) is retried once on a new channel; a channel that cannot be opened fails
- * the turn with "Service unavailable".
+ * the turn with {@link TbAiOperations#unavailableEvent()}. So does a channel that closes abnormally during the turn,
+ * including one the pool drops because TB AI fell silent.
  */
 @Slf4j
 @Component
@@ -153,6 +154,11 @@ class ChannelTbAiTransport implements TbAiTransport {
         }
 
         @Override
+        public boolean expectsHeartbeats() {
+            return true;
+        }
+
+        @Override
         public void onClose(int code, String reason) {
             if (finished.get()) {
                 return;
@@ -166,7 +172,7 @@ class ChannelTbAiTransport implements TbAiTransport {
                 end(null);
             } else {
                 log.warn("[{}] AI channel closed during the turn [{}] {}", chatId, code, reason);
-                end(errorEvent("Service unavailable"));
+                end(TbAiOperations.unavailableEvent());
             }
         }
 

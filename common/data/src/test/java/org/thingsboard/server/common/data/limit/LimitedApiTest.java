@@ -80,7 +80,9 @@ class LimitedApiTest {
                 Map.entry(LimitedApi.INTEGRATION_MSGS_PER_DEVICE, () ->
                         verify(config).getIntegrationMsgsPerDeviceRateLimit()),
                 Map.entry(LimitedApi.INTEGRATION_MSGS_PER_ASSET, () ->
-                        verify(config).getIntegrationMsgsPerAssetRateLimit())
+                        verify(config).getIntegrationMsgsPerAssetRateLimit()),
+                Map.entry(LimitedApi.AI_CHAT_REQUESTS, () ->
+                        verify(config).getAiChatRequestsPerTenantRateLimit())
         );
 
         Set<LimitedApi> expected = verifierMap.keySet();

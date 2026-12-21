@@ -31,7 +31,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.thingsboard.server.common.data.id.IotHubInstalledItemId;
 import org.thingsboard.server.common.data.permission.Operation;
-import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.dao.device.DeviceConnectivityHostSource;
 import org.thingsboard.server.dao.device.DeviceConnectivityService;
 import org.thingsboard.server.dao.iot_hub.IotHubInstalledItemService;
@@ -224,7 +223,7 @@ public class IotHubController extends BaseController {
     }
 
     private void checkAllPermissions() throws ThingsboardException {
-        if (!getCurrentUser().getUserPermissions().hasGenericPermission(Resource.ALL, Operation.ALL)) {
+        if (!getCurrentUser().getUserPermissions().hasGenericPermissionExceptAi(Operation.ALL)) {
             throw new ThingsboardException("You don't have permissions to use solution templates!",
                     ThingsboardErrorCode.PERMISSION_DENIED);
         }

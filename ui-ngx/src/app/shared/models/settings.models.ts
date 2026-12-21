@@ -549,10 +549,3 @@ export interface LicenseInfo {
   plan: string;
 }
 
-export interface LicenseUsageInfo extends LicenseInfo {
-  devicesCount: number;
-  assetsCount: number;
-  edgesCount: number;
-  dashboardsCount: number;
-  integrationsCount: number;
-}

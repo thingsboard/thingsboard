@@ -46,13 +46,17 @@ class ChannelTbAiOperations {
         boolean fresh = false;
         for (int attempt = 1; ; attempt++) {
             TbAiPooledConnection connection = acquire(context, fresh);
+            if (operation.capability() != null && !connection.supports(operation.capability())) {
+                connection.unreserve(System.nanoTime());
+                return failure(HttpStatus.NOT_IMPLEMENTED, "The AI service does not support '" + operation.type() + "'");
+            }
             var call = new OperationCall(operation, context, connection);
             try {
                 return call.run();
             } catch (NotStartedException e) {
                 if (attempt >= 2) {
                     log.warn("AI channel operation '{}' was refused twice: {}", operation.type(), e.getMessage());
-                    return failure("Service unavailable");
+                    return failure(HttpStatus.SERVICE_UNAVAILABLE, TbAiOperations.UNAVAILABLE_MESSAGE);
                 }
                 log.debug("AI channel operation '{}' was not started ({}), retrying on a new channel", operation.type(), e.getMessage());
                 fresh = true;
@@ -76,8 +80,8 @@ class ChannelTbAiOperations {
         }
     }
 
-    static TbAiResponse failure(String message) {
-        return TbAiResponse.builder().success(false).error(message).build();
+    static TbAiResponse failure(HttpStatus status, String message) {
+        return TbAiResponse.builder().success(false).status(status.value()).error(message).build();
     }
 
     static TbAiResponse toResponse(OperationResult result) {
@@ -136,15 +140,15 @@ class ChannelTbAiOperations {
                 return result.get(OPERATION_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                return failure("Request interrupted");
+                return failure(HttpStatus.SERVICE_UNAVAILABLE, "Request interrupted");
             } catch (TimeoutException e) {
-                return failure("Request timed out");
+                return failure(HttpStatus.GATEWAY_TIMEOUT, TbAiOperations.TIMED_OUT_MESSAGE);
             } catch (ExecutionException e) {
                 if (e.getCause() instanceof NotStartedException notStarted) {
                     throw notStarted;
                 }
                 log.warn("AI channel operation '{}' failed: {}", operation.type(), ExceptionUtils.getRootCauseMessage(e));
-                return failure("Service unavailable");
+                return failure(HttpStatus.SERVICE_UNAVAILABLE, TbAiOperations.UNAVAILABLE_MESSAGE);
             } finally {
                 finish();
             }

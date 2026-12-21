@@ -10,7 +10,6 @@ import {
   AgentAppArgument,
   AgentAppProfile,
   AgentApplicationType,
-  AgentAppTemplate,
   agentApplicationTypeTranslationMap,
   AgentAppConfigType,
   dockerComposeConfig
@@ -175,7 +174,7 @@ export class AgentAppProfileComponent extends EntityComponent<AgentAppProfile>
     this.dialog.open<AgentAppProfileUpgradeDialogComponent, AgentAppProfileUpgradeDialogData, AgentAppProfile | null>(
       AgentAppProfileUpgradeDialogComponent, {
         disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
         data: { profile: this.entity }
       }
     ).afterClosed().subscribe(saved => {

@@ -39,7 +39,7 @@
 @if (entity  && (resource.AUDIT_LOG | hasGenericPermission: operation.READ)) {
   <mat-tab
     label="{{ 'audit-log.audit-logs' | translate }}" #auditLogsTab="matTab">
-    <tb-audit-log-table [active]="auditLogsTab.isActive" [auditLogMode]="auditLogModes.USER" [userId]="entity.id" detailsMode="true"></tb-audit-log-table>
+    <tb-audit-log-table [active]="auditLogsTab.isActive" [auditLogMode]="auditLogModes.ENTITY" [entityId]="entity.id" detailsMode="true"></tb-audit-log-table>
   </mat-tab>
 }
 @if (entity && (resource.API_KEY | hasGenericPermission: operation.READ)) {

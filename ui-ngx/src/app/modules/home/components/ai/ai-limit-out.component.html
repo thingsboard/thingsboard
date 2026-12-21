@@ -1,0 +1,31 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+@let current = view();
+<div class="k-notice k-notice-edge warn" role="status">
+  <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon>
+  <span>{{ noticeText() }}</span>
+  @switch (current.action) {
+    @case ('request') {
+      @if (state() === 'sent') {
+        <small class="k-notice-done">{{ 'ai-assistant.limit-out.sent' | translate }}</small>
+      } @else {
+        <button mat-button type="button" [disabled]="state() === 'sending'" (click)="request()">{{ current.requestLabel | translate }}</button>
+      }
+    }
+    @case ('license') {
+      <a mat-button routerLink="/license">{{ 'ai-assistant.limit-out.manage-license' | translate }}</a>
+    }
+    @case ('pricing') {
+      <a mat-button [href]="pricingUrl" target="_blank" rel="noopener">{{ 'subscription.upgrade-plan' | translate }}</a>
+    }
+  }
+  <button mat-icon-button type="button" class="k-notice-x" [matTooltip]="'action.close' | translate" [attr.aria-label]="'action.close' | translate"
+          (click)="dismissed.emit()"><mat-icon>close</mat-icon></button>
+</div>
+@if (state() === 'failed') {
+  <p class="k-notice-err" role="status">{{ 'ai-assistant.limit-out.failed' | translate }}</p>
+}

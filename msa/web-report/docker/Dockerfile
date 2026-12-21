@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 
-FROM thingsboard/node:22.23.4-bookworm-slim
+FROM thingsboard/node:22.23.5-bookworm-slim
 
 ARG TARGETPLATFORM
 ARG DEBIAN_FRONTEND=noninteractive
@@ -33,7 +33,8 @@ RUN apt-get update \
     && chmod a+x /tmp/*.sh \
     && mv /tmp/start-web-report.sh /usr/bin \
     && chown -R node:node ${pkg.installFolder} \
-    && yarn install --production --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all
+    && yarn install --production --frozen-lockfile --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 

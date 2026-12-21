@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.server.common.data.UsageInfo;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.permission.Operation;
-import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.dao.usage.UsageInfoService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 
@@ -30,7 +29,7 @@ public class UsageInfoController extends BaseController {
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
     @GetMapping(value = "/usage")
     public UsageInfo getTenantUsageInfo() throws ThingsboardException {
-        if (!getMergedUserPermissions(getCurrentUser(), false).hasGenericPermission(Resource.ALL, Operation.READ)) {
+        if (!getMergedUserPermissions(getCurrentUser(), false).hasGenericPermissionExceptAi(Operation.READ)) {
             throw new ThingsboardException("You don't have permission to read UsageInfo!", PERMISSION_DENIED);
         }
         return checkNotNull(usageInfoService.getUsageInfo(getCurrentUser().getTenantId()));

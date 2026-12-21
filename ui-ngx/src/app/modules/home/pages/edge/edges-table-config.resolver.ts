@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
@@ -49,14 +49,15 @@ import { CustomerId } from '@shared/models/id/customer-id';
 import { UtilsService } from '@core/services/utils.service';
 import { AddGroupEntityDialogComponent } from '@home/components/group/add-group-entity-dialog.component';
 import { AddGroupEntityDialogData } from '@home/models/group/group-entity-component.models';
-import {
-  AgentAutoProvisionDialogData,
-  AgentAutoProvisionDialogComponent
-} from '@home/components/agent/dialog/agent-auto-provision-dialog.component';
+import { AgentAutoProvisionDialogService } from '@home/components/agent/dialog/agent-auto-provision-dialog.service';
 import { AgentApplicationType } from '@shared/models/agent.models';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 
 @Injectable()
 export class EdgesTableConfigResolver  {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private allEntitiesTableConfigService: AllEntitiesTableConfigService<EdgeInfo>,
               private userPermissionsService: UserPermissionsService,
@@ -70,7 +71,8 @@ export class EdgesTableConfigResolver  {
               private utils: UtilsService,
               private datePipe: DatePipe,
               private router: Router,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private autoProvisionDialogService: AgentAutoProvisionDialogService) {
   }
 
   resolve(route: ActivatedRouteSnapshot): Observable<EntityTableConfig<EdgeInfo>> {
@@ -102,6 +104,7 @@ export class EdgesTableConfigResolver  {
         config.groupActionDescriptors = this.configureGroupActions(config);
         config.addActionDescriptors = this.configureAddActions(config);
         config.addEntity = () => { this.addEdge(config); return of(null); };
+        config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.EDGE_LIST, AiAssistantViewType.EDGE);
         return this.allEntitiesTableConfigService.prepareConfiguration(config);
       })
     );
@@ -292,13 +295,7 @@ export class EdgesTableConfigResolver  {
     if ($event) {
       $event.stopPropagation();
     }
-    this.dialog.open<AgentAutoProvisionDialogComponent, AgentAutoProvisionDialogData, boolean>(
-      AgentAutoProvisionDialogComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
-        data: { appType: AgentApplicationType.EDGE }
-      }
-    ).afterClosed().subscribe(result => {
+    this.autoProvisionDialogService.open(AgentApplicationType.EDGE).subscribe(result => {
       if (result) {
         config.updateData();
       }

@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 @use '@angular/material' as mat;
-@import "../theme/app-theme.scss";
+@import "../theme/app-theme-palette";
 @import '../../../../../scss/constants';
 
 $primary-color: mat.m2-get-color-from-palette($tb-primary);
