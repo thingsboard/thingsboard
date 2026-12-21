@@ -228,9 +228,10 @@
           <mat-hint>{{ 'self-registration.sign-up-title-hint' | translate }}</mat-hint>
         </mat-form-field>
         <div class="tb-sign-up-version-text">
-          <editor [init]="hugeRteOptions" formControlName="text"
+          <editor [init]="signUpHugeRteOptions" formControlName="text"
                   (onPreInit)="signUpEditorStarting(key)" (onInitNgModel)="signUpEditorReady(key)"></editor>
         </div>
+        <div class="tb-legal-hint">{{ 'legal-documents.image-hint' | translate }}</div>
         @if (signUpDocument(key)?.signUp) {
           <mat-checkbox formControlName="requireAgain">{{ 'self-registration.sign-up-require-again' | translate }}</mat-checkbox>
         }

@@ -37,7 +37,7 @@ import {
 } from '@shared/components/legal/legal-document-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { forkJoin, Observable, of } from 'rxjs';
-import { filter, map, mergeMap } from 'rxjs/operators';
+import { filter, finalize, map, mergeMap } from 'rxjs/operators';
 
 interface LegalDocumentModel {
   key: string;
@@ -69,13 +69,15 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     toolbar: 'blocks | bold italic underline strikethrough | link table image | alignleft aligncenter alignright alignjustify ' +
       '| numlist bullist outdent indent | removeformat code | fullscreen',
     height: 360,
-    resize: true
+    resize: true,
+    paste_data_images: false
   });
 
   form: UntypedFormGroup = this.fb.group({useInherited: [false], documents: this.fb.array([])});
   models: LegalDocumentModel[] = [];
   inheritedDocuments: ResolvedLegalDocument[] = [];
   loaded = false;
+  copying = false;
 
   private savedUseInherited = false;
 
@@ -227,7 +229,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     this.form.get('useInherited').valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(useInherited => {
-      if (!useInherited && !this.models.length) {
+      if (!useInherited && !this.models.length && !this.copying) {
         this.copyInheritedDocuments();
       }
       // back to the saved inherited mode: own documents are not sent, so there is nothing to save
@@ -246,7 +248,11 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
     const texts$: Observable<LegalDocumentInfo[]> = this.inheritedDocuments.length
       ? forkJoin(this.inheritedDocuments.map(document => this.legalDocumentsService.getInheritedLegalDocument(document.key)))
       : of([]);
-    texts$.subscribe(infos => {
+    // an own set saved before the copies arrive would be empty and replace the documents above
+    this.copying = true;
+    texts$.pipe(
+      finalize(() => this.copying = false)
+    ).subscribe({next: infos => {
       for (const key of MAIN_LEGAL_DOCUMENTS) {
         const info = infos.find(document => document.key === key);
         this.addModel(this.createModel(key, true, undefined, info?.text ?? '', {title: info?.title ?? '', enabled: !!info}));
@@ -257,7 +263,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
           enabled: true
         })));
       this.form.markAsDirty();
-    });
+    }, error: () => this.form.get('useInherited').setValue(true)});
   }
 
   private addModel(model: LegalDocumentModel) {

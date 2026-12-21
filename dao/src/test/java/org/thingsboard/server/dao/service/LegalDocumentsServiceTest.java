@@ -6,6 +6,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.id.CustomerId;
@@ -22,6 +24,7 @@ import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.wl.WhiteLabelingType;
 import org.thingsboard.server.dao.customer.CustomerService;
 import org.thingsboard.server.dao.legal.LegalDocumentsService;
+import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.exception.DataValidationException;
 
@@ -31,6 +34,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.Mockito.doReturn;
 import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.PRIVACY_POLICY;
 import static org.thingsboard.server.common.data.legal.LegalDocumentsSettings.TERMS_OF_USE;
 
@@ -43,6 +47,8 @@ public class LegalDocumentsServiceTest extends AbstractServiceTest {
     CustomerService customerService;
     @Autowired
     WhiteLabelingService whiteLabelingService;
+    @MockitoSpyBean
+    SubscriptionService subscriptionService;
 
     private Customer customer;
     private Customer subCustomer;
@@ -250,6 +256,23 @@ public class LegalDocumentsServiceTest extends AbstractServiceTest {
         assertThat(sources(subCustomerUser)).containsOnly("CUSTOMER_" + customer.getId().getId());
 
         assertThat(legalDocumentsService.resolveForUser(user(Authority.SYS_ADMIN, null)).getRequiredDocuments()).isEmpty();
+    }
+
+    @Test
+    public void testLevelsWithoutWhiteLabelingAreSkipped() throws Exception {
+        saveSystem(true, main(TERMS_OF_USE, "<p>tou</p>", false), main(PRIVACY_POLICY, "<p>pp</p>", false));
+        save(tenantId, null, main(TERMS_OF_USE, "<p>tenant tou</p>", false), main(PRIVACY_POLICY, "<p>tenant pp</p>", false));
+        save(tenantId, customer.getId(), main(TERMS_OF_USE, "<p>customer tou</p>", false), main(PRIVACY_POLICY, "<p>customer pp</p>", false));
+        User subCustomerUser = user(Authority.CUSTOMER_USER, subCustomer.getId());
+        assertThat(sources(legalDocumentsService.resolveForUser(subCustomerUser))).containsOnly("CUSTOMER_" + customer.getId().getId());
+
+        customer.setAdditionalInfo(JacksonUtil.newObjectNode().put("allowWhiteLabeling", false));
+        customer = customerService.saveCustomer(customer);
+        assertThat(sources(legalDocumentsService.resolveForUser(subCustomerUser))).containsOnly("TENANT_" + tenantId.getId());
+
+        doReturn(false).when(subscriptionService).whiteLabelingEnabled(tenantId);
+        assertThat(sources(legalDocumentsService.resolveForUser(subCustomerUser))).containsOnly("SYSTEM");
+        assertThat(sources(legalDocumentsService.resolveForUser(user(Authority.CUSTOMER_USER, customer.getId())))).containsOnly("SYSTEM");
     }
 
     @Test

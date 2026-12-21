@@ -72,6 +72,9 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
     resize: true
   });
 
+  // sign-up versions are sanitized like the Legal documents, which drop embedded images
+  signUpHugeRteOptions: Partial<EditorOptions> = {...this.hugeRteOptions, paste_data_images: false};
+
   showMainLoadingBar = false;
 
   readonly EntityType = EntityType;

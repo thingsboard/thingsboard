@@ -192,6 +192,16 @@ public class LegalDocumentsControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testTokenForOwnUserIsGated() throws Exception {
+        enableSystemDocuments();
+
+        JwtPair own = doGet("/api/user/" + tenantAdminUserId + "/token", JwtPair.class);
+
+        assertThat(own.getScope()).isEqualTo(Authority.LEGAL_ACCEPTANCE_TOKEN);
+        assertThat(own.getRefreshToken()).isNull();
+    }
+
+    @Test
     public void testCountAffectedUsers() throws Exception {
         long tenantClients = countAffectedUsers(null);
 

@@ -11033,6 +11033,7 @@
         "accept-and-continue": "Accept and continue",
         "accepted-on": "Accepted on {{date}}, revision {{revision}}",
         "app-title-hint": "Use ${appTitle} to insert the platform name of the party users contract with.",
+        "image-hint": "Images are kept only when added by an https link or from the public image gallery.",
         "confirm-title": "Users will be asked to accept documents",
         "create-policy": "Create policy",
         "decline": "Decline",

@@ -166,7 +166,7 @@ export class AuthService {
     return this.http.post('/api/auth/changePassword', {currentPassword, newPassword}, defaultHttpOptionsFromConfig(config)).pipe(
       tap((loginResponse: LoginResponse) => {
           if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
-            this.requireLegalAcceptance(loginResponse);
+            this.requireLegalAcceptance(loginResponse.token);
           } else {
             this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);
           }
@@ -545,7 +545,7 @@ export class AuthService {
           const refreshObservable = this.http.post<LoginResponse>('/api/auth/token', refreshTokenRequest, defaultHttpOptions());
           refreshObservable.subscribe((loginResponse: LoginResponse) => {
             if (loginResponse.scope === Authority.LEGAL_ACCEPTANCE_TOKEN) {
-              this.requireLegalAcceptance(loginResponse);
+              this.requireLegalAcceptance(loginResponse.token);
             } else if (loadUserElseStoreJwtToken) {
               this.setUserFromJwtToken(loginResponse.token, loginResponse.refreshToken, false);
             } else {
@@ -664,11 +664,18 @@ export class AuthService {
   }
 
   // a token minted mid-session (refresh, password change) may require accepting the legal documents first
-  private requireLegalAcceptance(loginResponse: LoginResponse) {
+  private requireLegalAcceptance(token: string) {
     if (!this.redirectUrl) {
       this.redirectUrl = this.router.url;
     }
-    this.setUserFromJwtToken(loginResponse.token, null, true);
+    this.setUserFromJwtToken(token, null, true);
+  }
+
+  // the restricted token may have been stored by another tab: this tab moves to the acceptance page as well
+  public syncLegalAcceptance() {
+    if (getCurrentAuthUser(this.store)?.authority !== Authority.LEGAL_ACCEPTANCE_TOKEN) {
+      this.requireLegalAcceptance(AuthService.getJwtToken());
+    }
   }
 
   private isRestrictedAuthority(authority: Authority): boolean {
