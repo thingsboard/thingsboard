@@ -221,6 +221,58 @@ class RuleNodeActorMessageProcessorInitRetryTest {
     }
 
     @Test
+    void firstFailedStartsAreLeftToTheActorSystemSoMessagesWaitAndNoNotificationIsSent() throws Exception {
+        NotificationRuleProcessor notificationRuleProcessor = mock(NotificationRuleProcessor.class);
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(notificationRuleProcessor);
+        when(systemContext.getRuleNodeHandOverAttempt()).thenReturn(3);
+        when(systemContext.getMaxActorInitAttempts()).thenReturn(10);
+        initFailuresLeft.set(5);
+        var actor = createActor();
+
+        // attempts 1 and 2 fail the actor init: the actor system retries it while the mailbox holds the messages
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), eq(RuleNodeInitRetryMsg.INSTANCE), anyLong());
+        verify(notificationRuleProcessor, never()).process(any());
+
+        // attempt 3: the node takes over, the actor stays alive, and the failure is notified once
+        actor.init(selfActor);
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+        verify(notificationRuleProcessor).process(any());
+        assertThat(initAttempts.get()).isEqualTo(3);
+    }
+
+    @Test
+    void startThatSucceedsWithinTheActorSystemAttemptsIsNotRetriedByTheNode() throws Exception {
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(mock(NotificationRuleProcessor.class));
+        when(systemContext.getRuleNodeHandOverAttempt()).thenReturn(3);
+        when(systemContext.getMaxActorInitAttempts()).thenReturn(10);
+        initFailuresLeft.set(1);
+        var actor = createActor();
+
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        actor.init(selfActor);
+
+        var processor = (RuleNodeActorMessageProcessor) ReflectionTestUtils.getField(actor, "processor");
+        assertThat(stateOf(processor)).isEqualTo(ComponentLifecycleState.ACTIVE);
+        verify(systemContext, never()).scheduleMsgWithDelay(any(), eq(RuleNodeInitRetryMsg.INSTANCE), anyLong());
+    }
+
+    @Test
+    void nodeTakesOverByTheActorSystemsLastAttempt() throws Exception {
+        when(systemContext.getNotificationRuleProcessor()).thenReturn(mock(NotificationRuleProcessor.class));
+        when(systemContext.getRuleNodeHandOverAttempt()).thenReturn(5);
+        when(systemContext.getMaxActorInitAttempts()).thenReturn(2); // the actor system stops the actor after attempt 2
+        initFailuresLeft.set(5);
+        var actor = createActor();
+
+        assertThatThrownBy(() -> actor.init(selfActor)).isInstanceOf(TbActorException.class);
+        actor.init(selfActor);
+
+        verify(systemContext).scheduleMsgWithDelay(selfActor, RuleNodeInitRetryMsg.INSTANCE, 5000L);
+    }
+
+    @Test
     void nodeStartedByPartitionChangeAfterFailedStartRecordsStartedEvent() throws Exception {
         NotificationRuleProcessor notificationRuleProcessor = mock(NotificationRuleProcessor.class);
         when(systemContext.getNotificationRuleProcessor()).thenReturn(notificationRuleProcessor);
