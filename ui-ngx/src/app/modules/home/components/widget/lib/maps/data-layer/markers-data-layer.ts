@@ -503,7 +503,6 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
 
   private marker: TbMarkerLayer;
   private mounted: boolean;
-  private removed = false;
   private visualsStale: boolean;
   private labelOffset: L.PointTuple;
   private boundLabelOffset: L.PointTuple;
@@ -527,10 +526,6 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
 
   public isMounted(): boolean {
     return this.mounted;
-  }
-
-  public isRemoved(): boolean {
-    return this.removed;
   }
 
   public isCullingPinned(): boolean {
@@ -594,7 +589,6 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   }
 
   public remove() {
-    this.removed = true;
     this.markerIconSubscription?.unsubscribe();
     super.remove();
   }
@@ -989,7 +983,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
         console.warn(e);
       }
       items.forEach(item => item.onAddedToContainer());
-    } else if (isMarkerCullingActive(false, this.layerItems.size)) {
+    } else if (isMarkerCullingActive(this.layerItems.size)) {
       this.scheduleDataCulling();
     } else {
       this.mountItems(items as TbMarkerDataLayerItem[]);
@@ -1051,7 +1045,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   }
 
   private checkCullingThreshold() {
-    if (this.isCullingSupported() && isMarkerCullingActive(false, this.layerItems.size) !== this.cullingWasActive) {
+    if (this.isCullingSupported() && isMarkerCullingActive(this.layerItems.size) !== this.cullingWasActive) {
       this.scheduleDataCulling();
     }
   }
@@ -1081,7 +1075,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   }
 
   private updateCulling(items?: TbMarkerDataLayerItem[], dataDriven = false) {
-    const active = isMarkerCullingActive(false, this.layerItems.size);
+    const active = isMarkerCullingActive(this.layerItems.size);
     if (active !== this.cullingWasActive) {
       this.cullingWasActive = active;
       items = undefined;
@@ -1169,7 +1163,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
         break;
       }
       chunk.forEach(item => this.pendingMount.delete(item));
-      this.mountItems(chunk.filter(item => !item.isRemoved() && !item.isMounted()));
+      this.mountItems(chunk);
     }
     if (this.pendingMount.size) {
       this.pendingMountFrame = requestAnimationFrame(() => this.flushPendingMount());
