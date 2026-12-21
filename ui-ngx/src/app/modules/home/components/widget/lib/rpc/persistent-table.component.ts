@@ -528,11 +528,12 @@ class PersistentDatasource implements DataSource<PersistentRpcData> {
         if (!this.executingRpcRequest || rejection.status === 504) {
           this.subscription.rpcRejection = rejection;
           if (rejection.status === 504) {
-            this.subscription.rpcErrorText = this.translate.instant('rpc.error.request-timeout');
+            this.subscription.rpcErrorText = this.translate.instant('rpc.error.device-not-responding');
           } else if (rejection.status === 0) {
             this.subscription.rpcErrorText = this.translate.instant('rpc.error.no-connection');
           } else {
-            this.subscription.rpcErrorText =  'Error : ' + rejection.status + ' - ' + rejection.statusText;
+            this.subscription.rpcErrorText = this.translate.instant('rpc.error.rpc-http-error',
+              {status: rejection.status, statusText: rejection.statusText});
             const error = parseHttpErrorMessage(rejection, this.translate);
             if (error) {
               this.subscription.rpcErrorText += '</br>';

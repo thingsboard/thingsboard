@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Injectable } from '@angular/core';
 import { EMPTY, forkJoin, Observable, of, throwError } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { PageLink, TimePageLink } from '@shared/models/page/page-link';
 import { AliasEntityType, EntityType } from '@shared/models/entity-type.models';
 import { BaseData, HasId } from '@shared/models/base-data';
@@ -1538,12 +1538,19 @@ export class EntityService {
     if (filter.type === AliasFilterType.singleEntity && filter.singleEntity?.id) {
       const entityObservable = this.getEntityObservable(filter.singleEntity.entityType as EntityType, filter.singleEntity.id, config);
       if (entityObservable) {
-        return entityObservable.pipe(map((entity) => isDefinedAndNotNull(entity)));
+        return entityObservable.pipe(
+          map((entity) => isDefinedAndNotNull(entity)),
+          catchError((err: HttpErrorResponse) => of(err?.status !== 404))
+        );
       }
     } else if (filter.type === AliasFilterType.entityList && filter.entityType && filter.entityList?.length) {
       const entitiesObservable = this.getEntitiesObservable(filter.entityType, filter.entityList, config);
       if (entitiesObservable) {
-        return entitiesObservable.pipe(map((entities) => !!entities?.length));
+        const expectedCount = new Set(filter.entityList).size;
+        return entitiesObservable.pipe(
+          map((entities) => (entities?.length ?? 0) >= expectedCount),
+          catchError((err: HttpErrorResponse) => of(err?.status !== 404))
+        );
       }
     }
     return of(true);
