@@ -26,14 +26,12 @@
     @switch (state) {
       @case ('confirm') {
         <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>
-        @if (itemReady) {
-          <tb-iot-hub-whats-new layout="box"
-                                [itemId]="data.itemId"
-                                [installedVersion]="data.installedVersion"
-                                [targetVersion]="data.version"
-                                [item]="item">
-          </tb-iot-hub-whats-new>
-        }
+        <tb-iot-hub-whats-new layout="box"
+                              [itemId]="data.itemId"
+                              [installedVersion]="data.installedVersion"
+                              [targetVersion]="data.version"
+                              [item]="item">
+        </tb-iot-hub-whats-new>
       }
       @case ('updating') {
         <p class="tb-iot-hub-install-desc">{{ updateDescKey | translate }}</p>

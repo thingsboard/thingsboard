@@ -384,7 +384,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
   wizardSteps: WizardStep[] = [];
   wizardStarted = false;
   // Update: the new version changes only texts, so it is applied without the steps
-  private textOnlyUpdate = false;
+  textOnlyUpdate = false;
   reviewMode = false;
   allowAiDashboardGenerate = false;
   /**
@@ -487,7 +487,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       // Update: the package keeps the method it was installed with
       this.selectedInstallMethod = this.data.update.descriptor.selectedInstallMethod;
       await this.loadPreviousVersion();
-      // Applied after What's new, which the user sees first either way
       this.textOnlyUpdate = this.isTextOnlyUpdate();
       this.startWizard();
     } else if (this.availableInstallMethods.length === 1) {
@@ -584,7 +583,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!this.stepper || this.stepper.selectedIndex >= this.wizardSteps.length - 1) {
       return '';
     }
-    return this.wizardSteps[this.stepper.selectedIndex + 1]?.label || '';
+    const next = this.currentWizardStep?.type === 'whats-new' ? this.updateStartIndex() : this.stepper.selectedIndex + 1;
+    return this.wizardSteps[next]?.label || '';
   }
 
   /**
@@ -1120,9 +1120,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
           this.showCompletedEntitySteps(ws);
         }
       }
-    } else if (this.data.update) {
-      // What's new first; Next goes on to where the update starts
-      setTimeout(() => this.onStepActivated(), 0);
     } else {
       // Activate the first step after the stepper renders
       setTimeout(() => this.onStepActivated(), 0);
@@ -1136,7 +1133,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         type: 'whats-new',
         label: this.translate.instant('iot-hub.whats-new'),
         rawSteps: [],
-        completed: true
+        // Until Next, which applies a text-only update or jumps to where the update starts: the stepper header can't skip it
+        completed: false
       });
     }
     if (!this.reviewMode && this.availableInstallMethods.length > 0 && !this.selectedInstallMethod) {
@@ -2192,6 +2190,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       return;
     }
     if (this.textOnlyUpdate) {
+      // Tried once: after a failure, Next only moves on, and the update goes through the wizard with what it holds
+      this.textOnlyUpdate = false;
       // Next and Cancel wait for the server, so the update is neither sent twice nor hidden by closing
       whatsNew.applying = true;
       this.cdr.detectChanges();
@@ -2208,17 +2208,21 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     this.goToUpdateStart();
   }
 
+  /** Configuration when a form changed, otherwise the Update step; never past it, as a form after it doesn't feed the entities. */
+  private updateStartIndex(): number {
+    const changedForm = this.wizardSteps.findIndex(ws => ws.type === 'form' && ws.rawSteps[0] && this.formStepChanged(ws.rawSteps[0]));
+    const update = this.wizardSteps.findIndex(ws => ws.type === 'progress');
+    const target = changedForm >= 0 && (update < 0 || changedForm < update) ? changedForm : update;
+    // With nothing to jump to (no Update step, or the method is still to be chosen), the step after What's new
+    return Math.max(target, 1);
+  }
+
   /**
    * Update: the user doesn't go through the steps again. The update opens Configuration when a form changed,
    * since there may be something new to fill in, and otherwise the Update step. The steps before it count as done.
    */
   private goToUpdateStart(): void {
-    const changedForm = this.wizardSteps.findIndex(ws => ws.type === 'form' && ws.rawSteps[0] && this.formStepChanged(ws.rawSteps[0]));
-    const update = this.wizardSteps.findIndex(ws => ws.type === 'progress');
-    // Never past the Update step: a form after it doesn't feed the entities
-    const target = changedForm >= 0 && (update < 0 || changedForm < update) ? changedForm : update;
-    // With nothing to jump to (no Update step, or the method is still to be chosen), the step after What's new
-    const start = Math.max(target, 1);
+    const start = this.updateStartIndex();
     for (const ws of this.wizardSteps.slice(0, start)) {
       if (ws.type === 'instruction') {
         // Back shows it without activating it

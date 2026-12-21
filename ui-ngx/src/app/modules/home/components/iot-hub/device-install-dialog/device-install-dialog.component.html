@@ -330,7 +330,11 @@
           @case ('whats-new') {
             <ng-container *ngTemplateOutlet="closeOrCancel"></ng-container>
             <button mat-stroked-button color="primary" [disabled]="isBusy" (click)="continueAfterWhatsNew()">
-              {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+              @if (textOnlyUpdate) {
+                {{ 'action.update' | translate }}
+              } @else {
+                {{ 'action.next' | translate }}@if (nextWizardStepLabel) {: {{ nextWizardStepLabel }}}
+              }
             </button>
           }
           @case ('instruction') {

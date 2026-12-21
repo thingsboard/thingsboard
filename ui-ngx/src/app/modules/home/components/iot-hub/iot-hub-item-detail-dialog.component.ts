@@ -12,7 +12,7 @@ import { getItemTypeIcon, isCompactItemType, ItemType, itemTypeTranslations } fr
 import { getInstalledItemUrl, IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { PageLink } from '@shared/models/page/page-link';
-import { EMPTY, expand } from 'rxjs';
+import { EMPTY, expand, reduce, takeUntil } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
 import { SolutionTemplateInstalledItemDescriptor } from '@shared/models/iot-hub/iot-hub-installed-item.models';
@@ -52,7 +52,6 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   readmeContent: string = '';
   installedItem?: IotHubInstalledItem;
   installedItemsCount = 0;
-  // Devices: the oldest installed version behind this one, if any
   oldestOutdatedVersion: string | null = null;
   carouselImages: string[] = [];
   // Pauses carousel autoplay, so the slide behind the open image stays the one it zooms back to
@@ -94,17 +93,19 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     if (this.installedItem || !this.installedItemsCount || this.preview) {
       return;
     }
-    // Every page: a package installed on many devices has more installs than one page holds
+    // Only the installs on another version, which the server filters: usually one page or none
     const config = { ignoreLoading: true, ignoreErrors: true };
-    const versions: string[] = [];
+    const otherVersions = { [this.item.itemId]: this.item.id as string };
     let pageIndex = 0;
-    this.iotHubApiService.getInstalledItems(new PageLink(100), undefined, this.item.itemId, config).pipe(
+    this.iotHubApiService.getInstalledItemsWithUpdates(new PageLink(100), null, otherVersions, config).pipe(
       expand(page => page.hasNext
-        ? this.iotHubApiService.getInstalledItems(new PageLink(100, ++pageIndex), undefined, this.item.itemId, config)
-        : EMPTY)
+        ? this.iotHubApiService.getInstalledItemsWithUpdates(new PageLink(100, ++pageIndex), null, otherVersions, config)
+        : EMPTY),
+      reduce((versions, page) => versions.concat(page.data.map(installed => installed.version)), [] as string[]),
+      // Closing stops the walk, and nothing is written to the closed dialog
+      takeUntil(this.dialogRef.afterClosed())
     ).subscribe({
-      next: page => versions.push(...page.data.map(installed => installed.version)),
-      complete: () => {
+      next: versions => {
         this.oldestOutdatedVersion = versions
           .filter(version => !!version && compareVersions(version, this.item.version) < 0)
           .sort(compareVersions)[0] ?? null;
@@ -204,11 +205,6 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   /** The installed version What's new starts from: this install's, or the oldest outdated device's. */
   get whatsNewSince(): string | null {
     return this.hasUpdate() ? this.installedItem.version || null : this.oldestOutdatedVersion;
-  }
-
-  /** Who has an update sees what it brings; the others keep the latest changelog under the readme. */
-  showWhatsNew(): boolean {
-    return !!this.whatsNewSince;
   }
 
   hasUpdate(): boolean {
