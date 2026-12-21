@@ -10,19 +10,17 @@ const PANELS_ANIMATING_CLASS = 'tb-panels-animating';
 
 const SETTINGS_EXTEND_PROPERTY = '--tb-report-settings-extend';
 
-const FLIP_KINDS = ['page', 'move', 'stretch'] as const;
-
-type FlipKind = typeof FLIP_KINDS[number];
+type FlipKind = 'page' | 'move' | 'stretch';
 
 const FLIP_SELECTOR = '[data-flip]';
 
 export interface PanelsAnimatorElements {
-  container: HTMLElement;
-  content: HTMLElement;
-  layout: HTMLElement;
-  sections: HTMLElement;
-  settings: HTMLElement;
-  library?: HTMLElement;
+  containerEl: HTMLElement;
+  contentEl: HTMLElement;
+  layoutEl: HTMLElement;
+  sectionsEl: HTMLElement;
+  settingsEl: HTMLElement;
+  libraryEl?: HTMLElement;
 }
 
 interface FlipTarget {
@@ -40,7 +38,6 @@ interface PanelsAnimationRun {
 const collectFlipTargets = (root: HTMLElement): FlipTarget[] =>
   Array.from(root.querySelectorAll<HTMLElement>(FLIP_SELECTOR))
     .filter(element => !root.contains(element.parentElement.closest(FLIP_SELECTOR)))
-    .filter(element => (FLIP_KINDS as readonly string[]).includes(element.dataset.flip))
     .map(element => ({
       element,
       kind: element.dataset.flip as FlipKind,
@@ -48,7 +45,7 @@ const collectFlipTargets = (root: HTMLElement): FlipTarget[] =>
     }))
     .filter(target => target.rect.width > 0);
 
-const flipTransform = (target: FlipTarget): string => {
+const flipTransform = (target: FlipTarget): string | null => {
   const rectAfter = target.element.getBoundingClientRect();
   if (!rectAfter.width) {
     return null;
@@ -71,7 +68,7 @@ const flipTransform = (target: FlipTarget): string => {
 
 export class PanelsAnimator {
 
-  private current: PanelsAnimationRun;
+  private current: PanelsAnimationRun | null = null;
 
   constructor(private render: () => void,
               private relayout: () => void) {
@@ -83,7 +80,7 @@ export class PanelsAnimator {
       change();
       return;
     }
-    const {container, content: contentEl, layout: layoutEl, sections: sectionsEl, settings: settingsEl, library: libraryEl} = elements;
+    const {containerEl, contentEl, layoutEl, sectionsEl, settingsEl, libraryEl} = elements;
     const settingsBefore = settingsEl.getBoundingClientRect();
     const libraryTransformBefore = libraryEl ? getComputedStyle(libraryEl).transform : null;
     const targets = collectFlipTargets(sectionsEl);
@@ -95,11 +92,11 @@ export class PanelsAnimator {
     if (Math.abs(settingsAfter.left - settingsBefore.left) < 1) {
       return;
     }
-    const containerRect = container.getBoundingClientRect();
+    const containerRect = containerEl.getBoundingClientRect();
     const contentAfter = contentEl.getBoundingClientRect();
     const libraryTransformAfter = libraryEl ? getComputedStyle(libraryEl).transform : null;
 
-    container.classList.add(PANELS_ANIMATING_CLASS);
+    containerEl.classList.add(PANELS_ANIMATING_CLASS);
     const animatingColumnLeft = contentEl.getBoundingClientRect().left;
     const columnRight = Math.max(settingsBefore.left, settingsAfter.left);
     const columnStyle = getComputedStyle(contentEl);
@@ -125,7 +122,7 @@ export class PanelsAnimator {
       animations: [],
       done: false,
       restore: () => {
-        container.classList.remove(PANELS_ANIMATING_CLASS);
+        containerEl.classList.remove(PANELS_ANIMATING_CLASS);
         contentEl.style.removeProperty('flex');
         contentEl.style.removeProperty('width');
         layoutEl.style.removeProperty('margin-left');

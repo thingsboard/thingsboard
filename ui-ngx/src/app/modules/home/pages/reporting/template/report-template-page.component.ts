@@ -455,15 +455,15 @@ export class ReportTemplatePageComponent extends PageComponent
     if (!this.viewInited) {
       return null;
     }
-    const container = this.reportTemplateContainerEl()?.nativeElement;
-    const content = this.reportTemplateContentEl()?.getElementRef().nativeElement;
-    const layout = this.reportTemplateLayoutEl()?.nativeElement;
-    const sections = this.reportTemplateSectionsEl()?.nativeElement;
-    const settings = this.reportSettingsEl()?.nativeElement;
-    if (!container || !content || !layout || !sections || !settings) {
+    const containerEl = this.reportTemplateContainerEl()?.nativeElement;
+    const contentEl = this.reportTemplateContentEl()?.getElementRef().nativeElement;
+    const layoutEl = this.reportTemplateLayoutEl()?.nativeElement;
+    const sectionsEl = this.reportTemplateSectionsEl()?.nativeElement;
+    const settingsEl = this.reportSettingsEl()?.nativeElement;
+    if (!containerEl || !contentEl || !layoutEl || !sectionsEl || !settingsEl) {
       return null;
     }
-    return {container, content, layout, sections, settings, library: this.reportComponentsLibraryEl()?.nativeElement};
+    return {containerEl, contentEl, layoutEl, sectionsEl, settingsEl, libraryEl: this.reportComponentsLibraryEl()?.nativeElement};
   }
 
   public openFilters($event: Event) {

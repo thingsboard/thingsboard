@@ -47,6 +47,22 @@ export interface IReportComponent {
   componentUpdated(): void;
 }
 
+const borderBoxSize = (element: HTMLElement): { width: number; height: number } => {
+  const style = getComputedStyle(element);
+  let width = parseFloat(style.width);
+  let height = parseFloat(style.height);
+  if (isNaN(width) || isNaN(height)) {
+    return {width: element.offsetWidth, height: element.offsetHeight};
+  }
+  if (style.boxSizing !== 'border-box') {
+    width += parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
+      parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+    height += parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+  }
+  return {width, height};
+};
+
 @Component({
     selector: 'tb-report-component',
     templateUrl: './report-component.component.html',
@@ -123,9 +139,6 @@ export class ReportComponentComponent implements IReportComponent, OnInit, After
 
   @Input()
   scale = 1;
-
-  @Input()
-  parentScale = 1;
 
   @Input()
   pageMarginLeft: number;
@@ -249,10 +262,8 @@ export class ReportComponentComponent implements IReportComponent, OnInit, After
     for (const propName of Object.keys(changes)) {
       const change = changes[propName];
       if (!change.firstChange && change.currentValue !== change.previousValue) {
-        if (['scale', 'parentScale'].includes(propName)) {
-          if (propName === 'scale') {
-            this.reportComponentPreview.scale = this.scale;
-          }
+        if (propName === 'scale') {
+          this.reportComponentPreview.scale = this.scale;
           this.updateComponentLayout();
         }
         if (['pageMarginLeft', 'pageMarginRight'].includes(propName)) {
@@ -321,7 +332,7 @@ export class ReportComponentComponent implements IReportComponent, OnInit, After
   }
 
   private measureHostWidth(): number {
-    return this.elementRef.nativeElement.offsetWidth;
+    return borderBoxSize(this.elementRef.nativeElement).width;
   }
 
   private applyContentWidth(parentWidth: number) {
@@ -334,7 +345,7 @@ export class ReportComponentComponent implements IReportComponent, OnInit, After
   }
 
   private measureContentHeight(): number {
-    const height = this.reportComponentElement().nativeElement.offsetHeight;
+    const height = borderBoxSize(this.reportComponentElement().nativeElement).height;
     return height > 0 ? height * (this.innerComponent ? 1 : this.scale) : this.reportComponentHeight;
   }
 
