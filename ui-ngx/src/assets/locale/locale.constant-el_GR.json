@@ -9957,7 +9957,6 @@
       "open-results": "Άνοιγμα αποτελεσμάτων στο IoT Hub",
       "all-devices": "Όλες οι {{count}} συσκευές",
       "also": "Επίσης στο IoT Hub",
-      "unavailable": "Το IoT Hub δεν είναι διαθέσιμο αυτή τη στιγμή.",
       "templates": "Πρότυπα λύσεων",
       "device-library": "Βιβλιοθήκη συσκευών",
       "widgets": "Widget",

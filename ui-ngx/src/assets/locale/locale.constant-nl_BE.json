@@ -9957,7 +9957,6 @@
             "open-results": "Resultaten openen in IoT Hub",
             "all-devices": "Alle {{count}} apparaten",
             "also": "Ook in IoT Hub",
-            "unavailable": "IoT Hub is momenteel niet beschikbaar.",
             "templates": "Oplossingssjablonen",
             "device-library": "Apparaatbibliotheek",
             "widgets": "Widgets",

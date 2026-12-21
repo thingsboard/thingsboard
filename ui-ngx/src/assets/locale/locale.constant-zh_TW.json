@@ -3246,7 +3246,6 @@
             "open-results": "在 IoT Hub 中開啟結果",
             "all-devices": "全部 {{count}} 個裝置",
             "also": "IoT Hub 中的其他項目",
-            "unavailable": "IoT Hub 目前無法使用。",
             "templates": "解決方案範本",
             "device-library": "裝置庫",
             "widgets": "小工具",

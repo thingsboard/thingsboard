@@ -9957,7 +9957,6 @@
       "open-results": "在 IoT Hub 中打开结果",
       "all-devices": "全部 {{count}} 个设备",
       "also": "IoT Hub 中还有",
-      "unavailable": "IoT Hub 当前不可用。",
       "templates": "解决方案模板",
       "device-library": "设备库",
       "widgets": "部件",

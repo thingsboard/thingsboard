@@ -9949,7 +9949,6 @@
             "open-results": "IoT Hub에서 결과 열기",
             "all-devices": "장치 {{count}}개 모두",
             "also": "IoT Hub에도 있음",
-            "unavailable": "현재 IoT Hub를 사용할 수 없습니다.",
             "templates": "솔루션 템플릿",
             "device-library": "장치 라이브러리",
             "widgets": "위젯",

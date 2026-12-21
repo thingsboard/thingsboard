@@ -9957,7 +9957,6 @@
       "open-results": "Atidaryti rezultatus IoT Hub prekyvietėje",
       "all-devices": "Visi įrenginiai ({{count}})",
       "also": "Taip pat IoT Hub prekyvietėje",
-      "unavailable": "IoT Hub prekyvietė šiuo metu nepasiekiama.",
       "templates": "Sprendimų šablonai",
       "device-library": "Įrenginių biblioteka",
       "widgets": "Valdikliai",

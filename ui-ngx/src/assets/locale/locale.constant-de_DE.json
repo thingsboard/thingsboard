@@ -9957,7 +9957,6 @@
       "open-results": "Ergebnisse in IoT Hub öffnen",
       "all-devices": "Alle {{count}} Geräte",
       "also": "Auch in IoT Hub",
-      "unavailable": "IoT Hub ist derzeit nicht verfügbar.",
       "templates": "Lösungsvorlagen",
       "device-library": "Gerätebibliothek",
       "widgets": "Widgets",

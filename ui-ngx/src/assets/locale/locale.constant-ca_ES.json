@@ -9957,7 +9957,6 @@
             "open-results": "Obre els resultats a l'IoT Hub",
             "all-devices": "Tots els {{count}} dispositius",
             "also": "També a l'IoT Hub",
-            "unavailable": "L'IoT Hub no està disponible ara mateix.",
             "templates": "Plantilles de solució",
             "device-library": "Biblioteca de dispositius",
             "widgets": "Ginys",

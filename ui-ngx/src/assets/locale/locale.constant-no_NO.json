@@ -9957,7 +9957,6 @@
       "open-results": "Åpne resultater i IoT Hub",
       "all-devices": "Alle {{count}} enheter",
       "also": "Også i IoT Hub",
-      "unavailable": "IoT Hub er ikke tilgjengelig akkurat nå.",
       "templates": "Løsningsmaler",
       "device-library": "Enhetsbibliotek",
       "widgets": "Widgeter",

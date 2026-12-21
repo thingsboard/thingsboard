@@ -9957,7 +9957,6 @@
             "open-results": "فتح النتائج في IoT Hub",
             "all-devices": "جميع الأجهزة البالغ عددها {{count}}",
             "also": "أيضًا في IoT Hub",
-            "unavailable": "خدمة IoT Hub غير متاحة حاليًا.",
             "templates": "قوالب الحلول",
             "device-library": "مكتبة الأجهزة",
             "widgets": "الأدوات",

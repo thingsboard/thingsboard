@@ -9957,7 +9957,6 @@
             "open-results": "Deschide rezultatele în IoT Hub",
             "all-devices": "Toate dispozitivele ({{count}})",
             "also": "Și în IoT Hub",
-            "unavailable": "IoT Hub nu este disponibil momentan.",
             "templates": "Șabloane de soluție",
             "device-library": "Bibliotecă de dispozitive",
             "widgets": "Widgeturi",

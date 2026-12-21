@@ -9957,7 +9957,6 @@
       "open-results": "Відкрити результати в IoT Hub",
       "all-devices": "Усі пристрої ({{count}})",
       "also": "Також в IoT Hub",
-      "unavailable": "IoT Hub зараз недоступний.",
       "templates": "Шаблони рішень",
       "device-library": "Бібліотека пристроїв",
       "widgets": "Віджети",

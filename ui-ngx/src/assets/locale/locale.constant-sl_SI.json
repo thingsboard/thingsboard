@@ -9949,7 +9949,6 @@
             "open-results": "Odpri rezultate v IoT Hubu",
             "all-devices": "Vse naprave ({{count}})",
             "also": "Tudi v IoT Hubu",
-            "unavailable": "IoT Hub trenutno ni na voljo.",
             "templates": "Predloge rešitev",
             "device-library": "Knjižnica naprav",
             "widgets": "Gradniki",
