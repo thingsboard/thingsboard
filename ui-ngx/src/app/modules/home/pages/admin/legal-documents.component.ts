@@ -23,6 +23,7 @@ import {
   LegalDocumentContentInfo,
   LegalDocumentEntry,
   LegalDocumentInfo,
+  legalDocumentEditorOptions,
   LegalDocumentsConfig,
   LegalDocumentsUpdateRequest,
   LegalDocumentUpdate,
@@ -70,7 +71,7 @@ export class LegalDocumentsComponent extends PageComponent implements OnInit, Ha
       '| numlist bullist outdent indent | removeformat code | fullscreen',
     height: 360,
     resize: true,
-    paste_data_images: false
+    ...legalDocumentEditorOptions
   });
 
   form: UntypedFormGroup = this.fb.group({useInherited: [false], documents: this.fb.array([])});

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 
+import { EditorOptions } from 'hugerte';
+
 export const TERMS_OF_USE = 'TERMS_OF_USE';
 export const PRIVACY_POLICY = 'PRIVACY_POLICY';
 export const MAIN_LEGAL_DOCUMENTS = [TERMS_OF_USE, PRIVACY_POLICY];
@@ -131,3 +133,11 @@ export interface SignUpLegalDocumentUpdate {
   requireAgain?: boolean;
   reset?: boolean;
 }
+
+// the server keeps only https and public gallery images, so the editors do not take embedded ones
+export const legalDocumentEditorOptions: Partial<EditorOptions> = {
+  paste_data_images: false,
+  paste_preprocess: (_editor, args) => {
+    args.content = args.content.replace(/<img\b[^>]*\bsrc\s*=\s*["']?data:[^>]*>/gi, '');
+  }
+};

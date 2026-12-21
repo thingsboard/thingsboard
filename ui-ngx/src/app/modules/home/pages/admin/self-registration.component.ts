@@ -30,6 +30,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LegalDocumentsService } from '@core/http/legal-documents.service';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import {
+  legalDocumentEditorOptions,
   legalDocumentTitleTranslations,
   MAIN_LEGAL_DOCUMENTS,
   PRIVACY_POLICY,
@@ -72,8 +73,7 @@ export class SelfRegistrationComponent extends PageComponent implements OnInit, 
     resize: true
   });
 
-  // sign-up versions are sanitized like the Legal documents, which drop embedded images
-  signUpHugeRteOptions: Partial<EditorOptions> = {...this.hugeRteOptions, paste_data_images: false};
+  signUpHugeRteOptions: Partial<EditorOptions> = {...this.hugeRteOptions, ...legalDocumentEditorOptions};
 
   showMainLoadingBar = false;
 
