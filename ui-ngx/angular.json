@@ -231,6 +231,11 @@
           "options": {
             "buildTarget": "thingsboard:build",
             "proxyConfig": "proxy.conf.js",
+            "prebundle": {
+              "exclude": [
+                "ace-linters"
+              ]
+            },
             "middlewares": ["./esbuild/tb-html-fallback-middleware.ts"]
           },
           "configurations": {
