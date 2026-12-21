@@ -674,10 +674,10 @@
       "refresh-expiration-time-required": "Se requiere el tiempo de expiración del token de actualización.",
       "refresh-expiration-time-max": "El tiempo máximo permitido es de 2147483647 segundos (68 años).",
       "refresh-expiration-time-min": "El tiempo mínimo es de 900 segundos (15 minutos).",
-      "refresh-expiration-time-less-token": "El tiempo del token de actualización debe ser mayor que el del token.",
+      "refresh-expiration-time-less-token": "El tiempo del token de actualización debe ser mayor que el tiempo del token.",
       "generate-key": "Generar clave",
-      "info-header": "Todos los usuarios tendrán que volver a iniciar sesión",
-      "info-message": "El cambio de la clave de firma JWT invalidará todos los tokens emitidos. Todos los usuarios tendrán que volver a iniciar sesión. Esto también afectará a los scripts que utilizan la API Rest/Websockets."
+      "info-header": "Se cerrará la sesión de todos los usuarios",
+      "info-message": "Cambiar la clave de firma JWT invalidará todos los tokens emitidos. Todos los usuarios deberán iniciar sesión de nuevo. Esto también afectará a los scripts que usan Rest API/Websockets."
     },
     "resources": "Recursos",
     "notifications": "Notificaciones",
@@ -736,7 +736,7 @@
       "message": "Tu mensaje no se envió.",
       "answer": "Tu respuesta no se envió.",
       "again": "La ejecución no se reinició.",
-      "stop": "La ejecución no se detuvo. Pulsa Detener de nuevo."
+      "stop": "La ejecución no se detuvo. Presiona Detener de nuevo."
     },
     "ai-assistant-cue": "Asistente de IA · {{ cue }}",
     "keys": {
@@ -744,10 +744,42 @@
       "composer": "Cuadro de mensaje",
       "chat": "Chat",
       "stop": "Detener el asistente",
+      "stop-or-dictation": "Finalizar el dictado o detener el asistente mientras trabaja",
+      "dictate": "Iniciar o finalizar el dictado desde cualquier lugar de la página",
       "slash": "Ir al cuadro de mensaje o abrir el chat junto a una página",
       "search-chats": "Buscar chats",
       "find": "Buscar en un archivo abierto",
       "close-panel": "Cerrar el panel junto al chat"
+    },
+    "dictation": {
+      "dictate": "Dictar",
+      "dictate-blocked": "Dictar, bloqueado",
+      "done": "Finalizar",
+      "blocked": "Bloqueado",
+      "blocked-hint": "El micrófono volverá a estar disponible en cuanto lo permitas. Haz clic para volver a intentarlo.",
+      "hold-to-talk": "O mantén presionado para hablar",
+      "microphone": "Micrófono",
+      "microphone-is": "Micrófono: {{name}}",
+      "microphones": "Micrófonos",
+      "default-microphone": "El micrófono predeterminado",
+      "names-after-allowed": "Sus nombres y nivel se muestran en cuanto se permite el micrófono.",
+      "waiting": "Esperando el micrófono",
+      "waiting-placeholder": "Esperando el micrófono…",
+      "listening": "Escuchando",
+      "listening-placeholder": "Escuchando…",
+      "held-placeholder": "Escuchando… suelta para detener",
+      "nothing-heard": "No se escuchó nada",
+      "stopped": "Dictado detenido",
+      "microphone-allowed": "El micrófono está permitido",
+      "microphone-connected": "Hay un micrófono conectado",
+      "why-not-allowed": "El navegador bloquea el micrófono aquí. Permítelo en la configuración del navegador para este sitio.",
+      "why-no-microphone": "No se encontró ningún micrófono. Conecta uno.",
+      "why-busy": "Otra aplicación está usando el micrófono.",
+      "why-network": "El dictado necesita una conexión.",
+      "why-no-credits": "No quedan créditos de IA para el dictado.",
+      "why-signed-out": "No se pudo confirmar tu inicio de sesión. Recarga la página para dictar.",
+      "why-running": "El dictado ya se está ejecutando en otra pestaña o ventana.",
+      "why-stopped": "Dictado detenido."
     },
     "new-chat": "Nuevo chat",
     "today": "Hoy",
@@ -766,6 +798,8 @@
       "connection-lost": "Se perdió la conexión con el servicio de IA. Reconectando…",
       "connection-failed": "Se perdió la conexión con el servicio de IA. Vuelve a enviar el mensaje para reintentar.",
       "connected-again": "Conectado de nuevo. La ejecución continúa donde se detuvo.",
+      "service-unavailable": "El servicio de IA no está disponible. Reintentando…",
+      "service-back": "Conectado de nuevo.",
       "reconnect-failed": "No se pudo reconectar. Vuelve a enviar el mensaje para reintentar.",
       "rate-limited": "Demasiadas solicitudes por el momento. Vuelve a enviar el mensaje en un minuto.",
       "credits-used-up": "Los créditos de IA se agotaron. El envío se reanudará cuando se restablezca el límite.",
@@ -777,13 +811,13 @@
       "again-connection": "Se perdió la conexión con el servicio de IA. Inténtalo de nuevo en un momento.",
       "again-unavailable": "El servicio de IA no está disponible. Inténtalo de nuevo en un momento.",
       "again-timed-out": "El servicio de IA no respondió a tiempo. Inténtalo de nuevo en un momento.",
-      "stop-failed": "La ejecución no se detuvo. Pulsa Detener de nuevo.",
+      "stop-failed": "La ejecución no se detuvo. Presiona Detener de nuevo.",
       "sending-again": "Enviando el mensaje de nuevo…",
       "stopping-again": "Deteniendo la ejecución…",
       "send-unavailable-still": "El servicio de IA sigue sin estar disponible. Envía el mensaje de nuevo.",
       "send-timed-out-still": "El servicio de IA sigue sin responder a tiempo. Envía el mensaje de nuevo.",
       "connection-failed-still": "La conexión con el servicio de IA sigue perdida. Vuelve a enviar el mensaje para reintentar.",
-      "stop-failed-still": "La ejecución sigue sin detenerse. Pulsa Detener de nuevo.",
+      "stop-failed-still": "La ejecución sigue sin detenerse. Presiona Detener de nuevo.",
       "card-answered": "Esta tarjeta ya se respondió."
     },
     "ask-the-assistant": "Pregúntale al Asistente de IA",
@@ -800,27 +834,27 @@
     "attachment-failed": "Error en la carga",
     "attachment-load-failed": "No se pudo cargar el archivo",
     "attachment-uploading": "Cargando · {{progress}} %",
-    "attachment-unsupported": "No admitido: solo PDF, archivos de Office, imágenes o texto",
+    "attachment-unsupported": "Archivo no admitido: solo se admiten PDF, archivos de Office, imágenes o texto",
     "attachment-larger-than": "Mayor que {{size}}",
     "attachment-svg-failed": "Este SVG no se puede convertir en imagen",
     "attachment-over-limit": "Más de {{count}} archivos",
     "detail": {
-      "set-inactivity-timeout": "Tiempo de inactividad de {{entity}} establecido en {{timeout}}",
-      "share-dashboard-publicly": "{{dashboard}} y los datos que muestra son públicos",
-      "set-time-options": "Intervalos de tiempo de {{entity}} establecidos en {{options}}",
-      "generate-telemetry": "Telemetría de prueba escrita en {{entity}} cada {{interval}}",
-      "save-telemetry": "Telemetría guardada en {{entity}}",
+      "set-inactivity-timeout": "Se estableció el tiempo de inactividad de {{entity}} en {{timeout}}",
+      "share-dashboard-publicly": "Se hicieron públicos {{dashboard}} y los datos que muestra",
+      "set-time-options": "Se establecieron los intervalos de tiempo de {{entity}} en {{options}}",
+      "generate-telemetry": "Se escribió telemetría de prueba en {{entity}} cada {{interval}}",
+      "save-telemetry": "Se guardó telemetría en {{entity}}",
       "check-dashboard-access": "Se verificó qué puede ver el cliente {{customer}} en el tablero {{dashboard}}",
-      "check-public-access": "Comprobado qué puede ver cualquiera con el enlace en {{dashboard}}",
+      "check-public-access": "Se comprobó qué puede ver en {{dashboard}} cualquiera con el enlace",
       "notification-status": {
         "sent": "Enviado",
         "scheduled": "Programado",
         "processing": "Enviando"
       },
       "not-visible": "{{count}} no visibles para el cliente",
-      "not-visible-public": "{{count}} no visibles para el público",
+      "not-visible-public": "No visibles para el público: {{count}}",
       "all-visible": "El cliente puede ver todas las entidades que muestra este tablero.",
-      "all-visible-public": "Cualquiera con el enlace puede ver todas las entidades que muestra este panel.",
+      "all-visible-public": "Cualquiera con el enlace puede ver todas las entidades que muestra este tablero.",
       "alarm-meta": "{{severity}}, {{status}} · desde {{since}}",
       "asked-for": "Solicitado",
       "several": "varias entidades",
@@ -1197,7 +1231,7 @@
       "delete": "Se eliminó {{entity}}",
       "create-device": "Se creó el dispositivo '{{name}}'",
       "update-device": "Se modificó el dispositivo '{{name}}'",
-      "save": "Se guardó: {{what}} '{{name}}'",
+      "save": "Se guardó: {{what}} «{{name}}»",
       "kind": {
         "calculated-field": "campo calculado",
         "entity-view": "vista de entidad",
@@ -1361,27 +1395,27 @@
       "set-inactivity-timeout": {
         "run": "Estableciendo el tiempo de inactividad",
         "mid": "estableciendo el tiempo de inactividad",
-        "done": "Tiempo de inactividad establecido"
+        "done": "Se estableció el tiempo de inactividad"
       },
       "share-dashboard-publicly": {
-        "run": "Compartiendo el panel públicamente",
-        "mid": "compartiendo el panel públicamente",
-        "done": "Panel compartido públicamente"
+        "run": "Compartiendo el tablero públicamente",
+        "mid": "compartiendo el tablero públicamente",
+        "done": "Se compartió el tablero públicamente"
       },
       "set-time-options": {
         "run": "Estableciendo los intervalos de tiempo",
         "mid": "estableciendo los intervalos de tiempo",
-        "done": "Intervalos de tiempo establecidos"
+        "done": "Se establecieron los intervalos de tiempo"
       },
       "generate-telemetry": {
         "run": "Escribiendo telemetría de prueba",
         "mid": "escribiendo telemetría de prueba",
-        "done": "Telemetría de prueba escrita"
+        "done": "Se escribió telemetría de prueba"
       },
       "save-telemetry": {
         "run": "Guardando telemetría",
         "mid": "guardando telemetría",
-        "done": "Telemetría guardada"
+        "done": "Se guardó telemetría"
       },
       "search-devices": {
         "run": "Buscando dispositivos",
@@ -1495,7 +1529,7 @@
       },
       "search-tenant": {
         "run": "Buscando el inquilino",
-        "mid": "buscando el inquilino",
+        "mid": "buscando en el inquilino",
         "done": "Se buscó el inquilino"
       },
       "read-entity": {
@@ -1525,7 +1559,7 @@
       },
       "save-attributes": {
         "run": "Actualizando los atributos",
-        "mid": "actualizando los atributos",
+        "mid": "modificando los atributos",
         "done": "Se actualizaron los atributos"
       },
       "delete-attributes": {
@@ -1560,7 +1594,7 @@
       },
       "update-dashboard": {
         "run": "Actualizando el tablero",
-        "mid": "actualizando el tablero",
+        "mid": "modificando el tablero",
         "done": "Se actualizó el tablero"
       },
       "add-dashboard-state": {
@@ -1570,7 +1604,7 @@
       },
       "update-dashboard-state": {
         "run": "Actualizando el estado del tablero",
-        "mid": "actualizando el estado del tablero",
+        "mid": "modificando el estado del tablero",
         "done": "Se actualizó el estado del tablero"
       },
       "add-entity-alias": {
@@ -1580,7 +1614,7 @@
       },
       "update-entity-alias": {
         "run": "Actualizando el alias de entidad",
-        "mid": "actualizando el alias de entidad",
+        "mid": "modificando el alias de entidad",
         "done": "Se actualizó el alias de entidad"
       },
       "read-entity-alias": {
@@ -1595,7 +1629,7 @@
       },
       "update-dashboard-filter": {
         "run": "Actualizando el filtro del tablero",
-        "mid": "actualizando el filtro del tablero",
+        "mid": "modificando el filtro del tablero",
         "done": "Se actualizó el filtro del tablero"
       },
       "read-dashboard-filter": {
@@ -1615,7 +1649,7 @@
       },
       "update-device": {
         "run": "Actualizando el dispositivo",
-        "mid": "actualizando el dispositivo",
+        "mid": "modificando el dispositivo",
         "done": "Se actualizó el dispositivo"
       },
       "create-calculated-field": {
@@ -1625,7 +1659,7 @@
       },
       "update-calculated-field": {
         "run": "Actualizando el campo calculado",
-        "mid": "actualizando el campo calculado",
+        "mid": "modificando el campo calculado",
         "done": "Se actualizó el campo calculado"
       },
       "create-alarm-rule": {
@@ -1635,7 +1669,7 @@
       },
       "update-alarm-rule": {
         "run": "Actualizando la regla de alarma",
-        "mid": "actualizando la regla de alarma",
+        "mid": "modificando la regla de alarma",
         "done": "Se actualizó la regla de alarma"
       },
       "create-notification-target": {
@@ -1645,7 +1679,7 @@
       },
       "update-notification-target": {
         "run": "Actualizando los destinatarios de notificaciones",
-        "mid": "actualizando los destinatarios de notificaciones",
+        "mid": "modificando los destinatarios de notificaciones",
         "done": "Se actualizaron los destinatarios de notificaciones"
       },
       "create-notification-template": {
@@ -1655,7 +1689,7 @@
       },
       "update-notification-template": {
         "run": "Actualizando la plantilla de notificación",
-        "mid": "actualizando la plantilla de notificación",
+        "mid": "modificando la plantilla de notificación",
         "done": "Se actualizó la plantilla de notificación"
       },
       "create-notification-rule": {
@@ -1665,7 +1699,7 @@
       },
       "update-notification-rule": {
         "run": "Actualizando la regla de notificación",
-        "mid": "actualizando la regla de notificación",
+        "mid": "modificando la regla de notificación",
         "done": "Se actualizó la regla de notificación"
       },
       "add-widget": {
@@ -1685,7 +1719,7 @@
       },
       "update-widget": {
         "run": "Actualizando el widget",
-        "mid": "actualizando el widget",
+        "mid": "modificando el widget",
         "done": "Se actualizó el widget"
       },
       "place-widgets": {
@@ -1801,7 +1835,7 @@
       },
       "update-asset": {
         "run": "Actualizando el activo",
-        "mid": "actualizando el activo",
+        "mid": "modificando el activo",
         "done": "Se actualizó el activo"
       },
       "delete-asset": {
@@ -1871,7 +1905,7 @@
       },
       "set-rule-chain-template": {
         "run": "Actualizando la cadena de reglas del Edge",
-        "mid": "actualizando la cadena de reglas del Edge",
+        "mid": "modificando la cadena de reglas del Edge",
         "done": "Se actualizó la cadena de reglas del Edge"
       },
       "read-agents": {
@@ -1941,7 +1975,7 @@
       },
       "read-white-labeling": {
         "run": "Leyendo la marca blanca",
-        "mid": "leyendo la marca blanca",
+        "mid": "leyendo la configuración de marca blanca",
         "done": "Se leyó la marca blanca"
       },
       "read-website-brand": {
@@ -1951,7 +1985,7 @@
       },
       "save-white-labeling": {
         "run": "Guardando la marca blanca",
-        "mid": "guardando la marca blanca",
+        "mid": "guardando la configuración de marca blanca",
         "done": "Se guardó la marca blanca"
       },
       "read-mail-templates": {
@@ -2175,8 +2209,8 @@
         "done": "Se leyó el símbolo SCADA"
       },
       "read-scada-symbol-parts": {
-        "run": "Leyendo {{parts}} del símbolo",
-        "mid": "leyendo {{parts}} del símbolo",
+        "run": "Leyendo las partes del símbolo: {{parts}}",
+        "mid": "leyendo las partes del símbolo: {{parts}}",
         "done": "Se leyeron las partes del símbolo: {{parts}}"
       },
       "build-widget": {
@@ -2210,8 +2244,8 @@
         "done": "Se agregó el símbolo a la biblioteca de widgets"
       },
       "read-widget-parts": {
-        "run": "Leyendo {{parts}} del widget",
-        "mid": "leyendo {{parts}} del widget",
+        "run": "Leyendo las partes del widget: {{parts}}",
+        "mid": "leyendo las partes del widget: {{parts}}",
         "done": "Se leyeron las partes del widget: {{parts}}"
       },
       "read-widget-type": {
@@ -2291,7 +2325,7 @@
       },
       "update-entity-view": {
         "run": "Actualizando la vista de entidad",
-        "mid": "actualizando la vista de entidad",
+        "mid": "modificando la vista de entidad",
         "done": "Se actualizó la vista de entidad"
       },
       "create-asset-profile": {
@@ -2301,7 +2335,7 @@
       },
       "update-asset-profile": {
         "run": "Actualizando el perfil de activo",
-        "mid": "actualizando el perfil de activo",
+        "mid": "modificando el perfil de activo",
         "done": "Se actualizó el perfil de activo"
       },
       "create-secret": {
@@ -2311,7 +2345,7 @@
       },
       "update-secret": {
         "run": "Actualizando el secreto",
-        "mid": "actualizando el secreto",
+        "mid": "modificando el secreto",
         "done": "Se actualizó el secreto"
       },
       "create-ai-model": {
@@ -2321,7 +2355,7 @@
       },
       "update-ai-model": {
         "run": "Actualizando el modelo de IA",
-        "mid": "actualizando el modelo de IA",
+        "mid": "modificando el modelo de IA",
         "done": "Se actualizó el modelo de IA"
       },
       "create-resource": {
@@ -2331,7 +2365,7 @@
       },
       "update-resource": {
         "run": "Actualizando el recurso",
-        "mid": "actualizando el recurso",
+        "mid": "modificando el recurso",
         "done": "Se actualizó el recurso"
       },
       "read-platform-settings": {
@@ -2381,7 +2415,7 @@
       },
       "update-device-profile": {
         "run": "Actualizando el perfil de dispositivo",
-        "mid": "actualizando el perfil de dispositivo",
+        "mid": "modificando el perfil de dispositivo",
         "done": "Se actualizó el perfil de dispositivo"
       },
       "create-converter": {
@@ -2391,7 +2425,7 @@
       },
       "update-converter": {
         "run": "Actualizando el convertidor",
-        "mid": "actualizando el convertidor",
+        "mid": "modificando el convertidor",
         "done": "Se actualizó el convertidor"
       },
       "create-integration": {
@@ -2401,7 +2435,7 @@
       },
       "update-integration": {
         "run": "Actualizando la integración",
-        "mid": "actualizando la integración",
+        "mid": "modificando la integración",
         "done": "Se actualizó la integración"
       },
       "delete-device-profile": {
@@ -2481,7 +2515,7 @@
       },
       "delete-notification-target": {
         "run": "Eliminando los destinatarios de la notificación",
-        "mid": "eliminando los destinatarios de la notificación",
+        "mid": "eliminando los destinatarios de notificaciones",
         "done": "Se eliminaron los destinatarios de la notificación"
       },
       "delete-notification-template": {
@@ -2526,7 +2560,7 @@
       },
       "update-customer": {
         "run": "Actualizando el cliente",
-        "mid": "actualizando el cliente",
+        "mid": "modificando el cliente",
         "done": "Se actualizó el cliente"
       },
       "create-user": {
@@ -2536,7 +2570,7 @@
       },
       "update-user": {
         "run": "Actualizando el usuario",
-        "mid": "actualizando el usuario",
+        "mid": "modificando el usuario",
         "done": "Se actualizó el usuario"
       },
       "create-entity-group": {
@@ -2556,7 +2590,7 @@
       },
       "update-role": {
         "run": "Actualizando el rol",
-        "mid": "actualizando el rol",
+        "mid": "modificando el rol",
         "done": "Se actualizó el rol"
       },
       "update-group-members": {
@@ -2590,19 +2624,19 @@
         "done": "Se comprobó lo que puede ver el cliente"
       },
       "check-public-access": {
-          "run": "Comprobando qué puede ver cualquiera con el enlace",
-          "mid": "comprobando qué puede ver cualquiera con el enlace",
-          "done": "Comprobado qué puede ver cualquiera con el enlace"
+        "run": "Comprobando qué puede ver cualquiera con el enlace",
+        "mid": "comprobando qué puede ver cualquiera con el enlace",
+        "done": "Se comprobó qué puede ver cualquiera con el enlace"
       },
       "make-group-public": {
-          "run": "Haciendo público el grupo",
-          "mid": "haciendo público el grupo",
-          "done": "Grupo hecho público"
+        "run": "Haciendo público el grupo",
+        "mid": "haciendo público el grupo",
+        "done": "Se hizo público el grupo"
       },
       "make-group-private": {
-          "run": "Haciendo privado el grupo",
-          "mid": "haciendo privado el grupo",
-          "done": "Grupo hecho privado"
+        "run": "Haciendo privado el grupo",
+        "mid": "haciendo privado el grupo",
+        "done": "Se hizo privado el grupo"
       },
       "delete-customer": {
         "run": "Eliminando el cliente",
@@ -3357,6 +3391,13 @@
         "output": "Salida",
         "severities": "Severidades",
         "clears": "Se resuelve",
+        "rule-critical": "Crítica cuando",
+        "rule-major": "Mayor cuando",
+        "rule-minor": "Menor cuando",
+        "rule-warning": "Advertencia cuando",
+        "rule-indeterminate": "Indeterminada cuando",
+        "clear-rule": "Se resuelve cuando",
+        "filter": "Entidades",
         "undo": "Se puede deshacer",
         "template": "Plantilla",
         "recipients": "Destinatarios",
@@ -3470,7 +3511,7 @@
         "DASHBOARD_STATE": "un estado del tablero",
         "DASHBOARD_WIDGET": "un widget",
         "DEVICE": "un dispositivo",
-        "GATEWAY": "un gateway",
+        "GATEWAY": "un Gateway",
         "DEVICE_PROFILE": "un perfil de dispositivo",
         "DOMAIN": "un dominio",
         "EDGE": "un Edge",
@@ -3573,6 +3614,8 @@
       "going-through-results": "Revisando los resultados",
       "applying-change": "Aplicando el cambio",
       "reading-what-to-change": "Leyendo qué cambiar",
+      "preparing-next-step": "Preparando el siguiente paso",
+      "reconnecting": "Reconectando con el servicio de IA",
       "estimate-minute": "aproximadamente un minuto",
       "taking-longer": "está tardando más de lo habitual",
       "more": "{{words}} y {{count}} más",
@@ -3582,7 +3625,9 @@
         "reading-request": "leyendo la solicitud",
         "going-through-results": "revisando los resultados",
         "applying-change": "aplicando el cambio",
-        "reading-what-to-change": "leyendo qué hay que cambiar"
+        "reading-what-to-change": "leyendo qué hay que cambiar",
+        "preparing-next-step": "preparando el siguiente paso",
+        "reconnecting": "reconectando con el servicio de IA"
       }
     },
     "file-kind": {
@@ -3605,11 +3650,11 @@
     "chats-failed": "Los chats no se cargaron.",
     "action-failed": {
       "rename-chat": "No se cambió el nombre del chat.",
-      "pin-chat": "El chat no se fijó ni se desfijó.",
+      "pin-chat": "El chat no se ancló ni se desancló.",
       "delete-chat": "El chat no se eliminó.",
       "run-again": "El chat no se volvió a ejecutar.",
       "rename-solution": "No se cambió el nombre de la solución.",
-      "pin-solution": "La solución no se fijó ni se desfijó.",
+      "pin-solution": "La solución no se ancló ni se desancló.",
       "delete-solution": "La solución no se eliminó.",
       "uninstall-solution": "La solución no se desinstaló."
     },
@@ -3618,7 +3663,7 @@
     "tour-rows": {
       "cold-room": "Sensores de la cámara frigorífica",
       "meter-jump": "¿Por qué saltó el contador a las 02:00?",
-      "store-freezers": "Congeladores de la tienda 12",
+      "store-freezers": "Congeladores de la sucursal 12",
       "modbus": "Controladores de congeladores en Modbus",
       "door-open": "Alarma cuando una puerta se queda abierta"
     },
@@ -3646,7 +3691,7 @@
       "lead-list": "El chat se abre junto a la lista y ve lo que contiene.",
       "lead-page": "El chat se abre junto a la página y ve lo que contiene.",
       "key-to-ask": "{{key}} para preguntar",
-      "open-chat": "Abrir el chat"
+      "open-chat": "Abrir chat"
     },
     "started-from": "Iniciado desde",
     "page": {
@@ -5942,6 +5987,8 @@
     "type-login": "Inicio de sesión",
     "type-logout": "Cierre de sesión",
     "type-lockout": "Bloqueo",
+    "type-legal-documents-accepted": "Documentos legales aceptados",
+    "type-legal-documents-declined": "Documentos legales rechazados",
     "status-success": "Éxito",
     "status-failure": "Fallo",
     "audit-log-details": "Detalles del registro de auditoría",
@@ -6500,6 +6547,9 @@
     "secrets-are-in-use-text": "No se han eliminado todos los secretos porque están siendo utilizados por otras entidades.</br>Puedes ver las entidades referenciadas haciendo clic en el botón <b>Referencias</b> en la fila correspondiente del secreto.</br>Para eliminar estos secretos, primero elimina su uso en las entidades donde se mencionan.",
     "selected-secrets": "{ count, plural, =1 {1 secreto} other {# secretos} } seleccionados",
     "use-secret-storage": "Usar almacenamiento de secretos",
+    "picker-hint": "Los valores pueden provenir del almacenamiento de secretos: haz clic en el botón de la llave para elegir un secreto, o ingresa el marcador de posición <code>$&#123;secret:name;type:TEXT&#125;</code>, donde 'name' es el nombre del secreto.",
+    "secret-not-found": "No se encontró el secreto \"{{name}}\". El valor queda vacío hasta que se cree el secreto.",
+    "placeholder-hint": "Para usar un valor del almacenamiento de secretos, ingresa el marcador de posición <code>$&#123;secret:name;type:TEXT&#125;</code>, donde 'name' es el nombre del secreto.",
     "dialog-title": "Agregar secreto",
     "use-storage": "Usar almacenamiento",
     "create": {
@@ -6660,6 +6710,8 @@
     "loading": "Cargando...",
     "proceed": "Continuar",
     "open-details-page": "Abrir página de detalles",
+    "new-version-save-changes": "Hay una nueva versión disponible. Guarda o descarta tus cambios y luego vuelve a abrir la página.",
+    "new-version-reload": "Hay una nueva versión disponible. Recarga la página para actualizar.",
     "not-found": "No encontrado",
     "value": "Valor",
     "documentation": "Documentación",
@@ -6876,6 +6928,26 @@
     "return-to-top-level": "Volver al nivel superior"
   },
   "custom-menu": {
+    "pages-of": "Páginas de {{name}}",
+    "edit-item": "Editar {{name}}",
+    "more-actions-for": "Más acciones para {{name}}",
+    "expand-all": "Expandir todo",
+    "collapse-all": "Contraer todo",
+    "pages-count": "{ count, plural, one {# página} other {# páginas} }",
+    "item-kind-section": "Sección",
+    "empty-section-hint": "Las secciones vacías se ocultan en el menú",
+    "drop-items-here": "Suelta los elementos aquí",
+    "reorder-item": "Reordenar {{name}}",
+    "move-to": "Mover a…",
+    "move-up": "Mover arriba",
+    "move-down": "Mover abajo",
+    "move-to-top-level": "Nivel superior",
+    "moved-to": "{{name}} se movió a {{target}}",
+    "moved-to-top-level": "{{name}} se movió al nivel superior",
+    "moved-to-position": "{{name}} se movió a la posición {{position}} de {{count}}",
+    "section-deleted": "Se eliminó la sección \"{{name}}\".",
+    "built-in-pages-moved-to-top-level": "Páginas integradas movidas al nivel superior: {{pages}}.",
+    "custom-items-deleted-with-section": "Elementos eliminados con ella: {{items}}.",
     "custom-menu": "Menú personalizado",
     "custom-menu-config": "Configuración del menú personalizado",
     "no-custom-menus-prompt": "No se encontraron menús personalizados",
@@ -6913,6 +6985,8 @@
     "custom-item": "Elemento personalizado",
     "menu-item-name": "Nombre del elemento del menú",
     "menu-item-name-is-required": "Se requiere el nombre del elemento del menú",
+    "collapsed-items-name-required": "Un elemento interno no tiene nombre. Expándelo para corregirlo.",
+    "hidden-items-name-required": "Un elemento oculto no tiene nombre. Muestra los elementos ocultos para corregirlo.",
     "reset-to-menu-item-defaults": "Restablecer elemento del menú a valores predeterminados",
     "delete-menu-item": "Eliminar elemento del menú",
     "add-subitem": "Agregar subelemento",
@@ -7001,9 +7075,9 @@
     "ai-assistant-initial-prompt-placeholder": "Describe lo que quieres configurar...",
     "ai-assistant-example-monitor-device-label": "Supervisar un dispositivo",
     "ai-assistant-suggestion": "¿Cómo va todo?",
-    "ai-assistant-example-monitor-device-message": "Primero pregúntame qué dispositivo es. Quiero configurar este panel como una vista de estado único de este dispositivo, mostrando su última telemetría como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
+    "ai-assistant-example-monitor-device-message": "Primero pregúntame qué dispositivo es. Quiero configurar este tablero como una vista de estado único de este dispositivo, mostrando su última telemetría como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
     "ai-assistant-example-monitor-fleet-label": "Supervisar una flota de dispositivos",
-    "ai-assistant-example-monitor-fleet-message": "Primero pregúntame qué tipo de dispositivo es. Quiero configurar este panel con dos estados para ese tipo. El estado de resumen debe enumerar todos los dispositivos de ese tipo en una tabla de entidades, con una tabla de las alarmas activas de esos dispositivos debajo. Al seleccionar un dispositivo se abre un estado de detalle que muestra la última telemetría de ese dispositivo como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
+    "ai-assistant-example-monitor-fleet-message": "Primero pregúntame qué tipo de dispositivo es. Quiero configurar este tablero con dos estados para ese tipo. El estado de resumen debe enumerar todos los dispositivos de ese tipo en una tabla de entidades, con una tabla de las alarmas activas de esos dispositivos debajo. Al seleccionar un dispositivo se abre un estado de detalle que muestra la última telemetría de ese dispositivo como tarjetas de valor en la parte superior, un gráfico de series temporales de esa telemetría debajo y una tabla de sus alarmas activas en la parte inferior.",
     "ai-assistant-example-explain-label": "¿Qué muestra este tablero?",
     "ai-assistant-example-explain-message": "¿Qué muestra este tablero? Explícame sus estados, sus widgets y los datos que hay detrás.",
     "ai-assistant-example-change-widget-label": "Cambiar un widget",
@@ -9957,7 +10031,6 @@
       "open-results": "Abrir resultados en IoT Hub",
       "all-devices": "Todos los {{count}} dispositivos",
       "also": "También en IoT Hub",
-      "unavailable": "IoT Hub no está disponible en este momento.",
       "templates": "Plantillas de solución",
       "device-library": "Biblioteca de dispositivos",
       "widgets": "Widgets",
@@ -10007,6 +10080,14 @@
       "system-status": "Sistema",
       "license": "Licencia",
       "install-items": "Instalación"
+    },
+    "load": {
+      "failed": "No se pudo cargar {{name}}.",
+      "retry": "Reintentar",
+      "stale-today": "Sin actualizar desde las {{time}}.",
+      "stale-date": "Sin actualizar desde el {{date}}, {{time}}.",
+      "qr-failed": "No se pudo cargar.",
+      "progress-failed": "No se pudo cargar tu progreso."
     },
     "alarms": {
       "whose": "De quién son las alarmas",
@@ -10246,7 +10327,7 @@
         "text": "Personaliza el logotipo y el esquema de colores de tu empresa o producto sin programar y sin reiniciar el servicio.",
         "not-in-license-license": "Tu licencia no incluye la marca blanca. Todos los planes de pago la incluyen.",
         "not-in-license-development": "La marca blanca no está disponible en modo de desarrollo. Una licencia de producción la incluye.",
-        "not-in-license-grant": "El Professional Pack añade la marca blanca a tu Community Grant.",
+        "not-in-license-grant": "El Professional Pack agrega la marca blanca a tu Community Grant.",
         "action": "Abrir Marca blanca"
       },
       "2fa": {
@@ -11748,6 +11829,47 @@
     "delete-breakpoint-title": "¿Estás seguro de que deseas eliminar el punto de interrupción '{{name}}'?",
     "delete-breakpoint-text": "Ten en cuenta que, después de la confirmación, el punto de interrupción será irrecuperable y la configuración volverá al punto de interrupción predeterminado."
   },
+  "legal-documents": {
+    "accept": "Aceptar",
+    "accept-all-message": "Acepta todos los documentos para registrarte",
+    "accept-and-continue": "Aceptar y continuar",
+    "accepted-on": "Aceptado el {{date}}, revisión {{revision}}",
+    "app-title-hint": "Usa ${appTitle} para insertar el nombre de la plataforma de la parte con la que contratan los usuarios.",
+    "image-hint": "Las imágenes solo se conservan si se agregan mediante un enlace https o desde la galería pública de imágenes.",
+    "confirm-title": "Se pedirá a los usuarios que acepten los documentos",
+    "create-policy": "Crear política",
+    "decline": "Rechazar",
+    "delete-policy": "Eliminar política",
+    "disabled": "Deshabilitado",
+    "enable": "Habilitar",
+    "enable-system-warning": "Se rechazarán los formularios de registro personalizados que no envíen los documentos aceptados. Los inquilinos que tengan sus propios Términos de uso o Política de privacidad de autorregistro mostrarán estos documentos en la página de registro hasta que los personalicen.",
+    "enable-warning": "Se pedirá a hasta {{count}} usuarios que acepten los documentos la próxima vez que inicien sesión o se renueve su sesión. Los usuarios que iniciaron sesión con contraseña desde scripts o la aplicación móvil deben aceptarlos primero en la interfaz web.",
+    "i-accept": "Acepto",
+    "legal-documents": "Documentos legales",
+    "use-inherited": {
+      "tenant": "Usar los documentos legales del sistema",
+      "customer": "Usar los documentos legales del nivel superior"
+    },
+    "no-inherited-documents": "Aún no hay documentos en el nivel superior.",
+    "mode-change-warning": "Se pedirá a hasta {{count}} usuarios que acepten los documentos modificados la próxima vez que inicien sesión o se renueve su sesión.",
+    "move-down": "Mover abajo",
+    "move-up": "Mover arriba",
+    "new-policy": "Nueva política",
+    "no-text": "Sin texto",
+    "not-accepted": "Aún no aceptado",
+    "privacy-policy": "Política de privacidad",
+    "require-again": "Exigir que todos los usuarios vuelvan a aceptar",
+    "require-again-warning": "Se pedirá a hasta {{count}} usuarios que vuelvan a aceptar los documentos la próxima vez que inicien sesión o se renueve su sesión.",
+    "review-and-accept": "Revisar y aceptar",
+    "review-and-accept-text": "Para seguir usando {{appTitle}}, revisa y acepta los documentos a continuación.",
+    "review-and-accept-text-no-title": "Para continuar, revisa y acepta los documentos a continuación.",
+    "saved": "Documentos legales guardados",
+    "terms-of-use": "Términos de uso",
+    "title": "Título",
+    "title-default-hint": "Déjalo vacío para usar el título por defecto.",
+    "title-max-length": "El título debe tener menos de 256 caracteres",
+    "title-required": "Se requiere el título"
+  },
   "legend": {
     "direction": "Dirección",
     "position": "Posición",
@@ -11839,7 +11961,7 @@
     "enable-authenticator-sms-description": "Introduce el código de 6 dígitos que acabamos de enviar a ",
     "enable-authenticator-email": "Activar autenticación por Email",
     "enable-authenticator-email-description": "Se ha enviado un código de seguridad a tu dirección de email en ",
-    "enter-key-manually": "o introduce manualmente esta clave de 32 caracteres:",
+    "enter-key-manually": "o ingresa manualmente esta clave de 32 caracteres:",
     "continue": "Continuar",
     "confirm": "Confirmar",
     "authenticator-app-success": "Aplicación de autenticación activada correctamente",
@@ -11849,7 +11971,7 @@
     "authenticator-email-success": "Autenticación por Email activada correctamente",
     "authenticator-email-success-description": "La próxima vez que inicies sesión, se te pedirá que introduzcas el código de seguridad que se enviará a tu dirección de email",
     "authenticator-backup-code-success": "Código de respaldo activado correctamente",
-    "authenticator-backup-code-success-description": "La próxima vez que inicies sesión, se te pedirá que introduzcas el código de seguridad o que uses uno de los códigos de respaldo.",
+    "authenticator-backup-code-success-description": "La próxima vez que inicies sesión, se te pedirá que ingreses el código de seguridad o que uses uno de tus códigos de respaldo.",
     "add-verification-method": "Agregar método de verificación",
     "get-backup-code": "Obtener código de respaldo",
     "copy-key": "Copiar clave",
@@ -12495,8 +12617,8 @@
       "get-new-code": "Obtener nuevo código",
       "main-2fa-method": "Usar como método principal de autenticación de dos factores",
       "dialog": {
-        "activation-step-description-email": "La próxima vez que inicies sesión, se te pedirá ingresar el código de seguridad que será enviado a tu dirección de correo electrónico.",
-        "activation-step-description-sms": "La próxima vez que inicies sesión, se te pedirá ingresar el código de seguridad que será enviado a tu número de teléfono.",
+        "activation-step-description-email": "La próxima vez que inicies sesión, se te pedirá que ingreses el código de seguridad que se enviará a tu dirección de correo electrónico.",
+        "activation-step-description-sms": "La próxima vez que inicies sesión, se te pedirá que ingreses el código de seguridad que se enviará al número de teléfono.",
         "activation-step-description-totp": "La próxima vez que inicies sesión, deberás proporcionar un código de autenticación de dos factores.",
         "activation-step-label": "Activación",
         "backup-code-description": "Imprime los códigos para tenerlos a mano cuando necesites usarlos para iniciar sesión en tu cuenta. Puedes usar cada código de respaldo una vez.",
@@ -15215,7 +15337,8 @@
       "solutions-title-new": "Crea una solución completa",
       "solutions-text-new": "Haz clic en Nueva solución y describe un caso de uso. Tras unas pocas preguntas, se abre junto al chat un diseño con perfiles, tableros y reglas de alarma para que lo revises e instales.",
       "start-title": "Tu primer chat",
-      "start-text": "Describe lo que estás construyendo o el dispositivo que tienes. O elige un ejemplo a continuación y edítalo antes de enviarlo."
+      "start-text": "Describe lo que estás construyendo o el dispositivo que tienes. O elige un ejemplo a continuación y edítalo antes de enviarlo.",
+      "start-text-voice": "Escribe o di lo que estás construyendo, o el dispositivo que tienes. O elige un ejemplo a continuación y edítalo antes de enviarlo."
     }
   },
   "unit": {
@@ -16553,6 +16676,24 @@
     "mobile-app-host-max-length": "El hostname de URL de la aplicación debe tener menos de 256 caracteres",
     "show-privacy-policy": "Mostrar Política de Privacidad",
     "show-terms-of-use": "Mostrar Términos de Uso",
+    "uses-legal-documents-hint": "La página de registro muestra este documento de Documentos legales. Modifícalo para usar un texto diferente solo en la página de registro.",
+    "inherited-from-system": "Heredado del sistema",
+    "open-legal-documents": "Abrir Documentos legales",
+    "legacy-text-not-used": "Texto de autorregistro (no se usa)",
+    "legacy-text-not-used-hint": "Este texto no se muestra mientras los documentos legales estén habilitados. Se conserva y se volverá a usar si se deshabilitan los documentos legales.",
+    "legal-document-missing-hint": "Este documento está desactivado en Documentos legales, por lo que la página de registro muestra el texto de abajo.",
+    "legal-documents-hint": "Para conservar versiones de este texto y registrar quién lo aceptó, usa Documentos legales.",
+    "mobile-legal-documents-hint": "Los documentos legales están habilitados. Los usuarios que se registran en esta aplicación también deben aceptarlos en la interfaz web.",
+    "your-legal-documents": "Tus Documentos legales",
+    "reset-to-legal-documents": "Restablecer a Documentos legales",
+    "sign-up-version": "Versión para el registro",
+    "not-saved": "Aún no guardado",
+    "sign-up-version-hint": "Solo la página de registro usa esta versión; tus Documentos legales no cambian. Los clientes que se registran aquí la aceptan, también cuando inician sesión más tarde.",
+    "sign-up-title-hint": "Déjalo vacío para usar el título de Documentos legales.",
+    "use-for-sign-up": "Usar para el registro",
+    "sign-up-require-again": "Pedir a los clientes que se registraron aquí que lo acepten de nuevo",
+    "sign-up-version-inactive-hint": "Tu versión para el registro de este documento se usará cuando se habiliten los documentos legales.",
+    "sign-up-version-warning": "A los clientes que se registraron en esta página se les pedirá que acepten los documentos modificados la próxima vez que inicien sesión.",
     "domain-settings": "Configuración de dominio",
     "general-settings": "Configuración general",
     "recaptcha-enterprise-service-account-file": "Archivo JSON de credenciales de cuenta reCAPTCHA Enterprise",
@@ -16612,7 +16753,9 @@
       "no-roles": "No hay roles en este diseño.",
       "nothing-created": "Aún no se ha creado nada.",
       "not-installed": "La solución está creada, pero no instalada. Instálala para crear sus entidades en tu inquilino.",
-      "on": "Aplica a",
+      "on": "Se usa para",
+      "op-all": "Todas las operaciones",
+      "all-resources": "Todos los recursos",
       "op-create": "Crear",
       "op-read": "Leer",
       "op-update": "Modificar",

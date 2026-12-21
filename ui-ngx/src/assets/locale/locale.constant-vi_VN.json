@@ -706,6 +706,8 @@
             "done": "Xong",
             "skip": "Bỏ qua",
             "you-said": "Bạn đã nói",
+            "you-skipped": "Bạn đã bỏ qua",
+            "the-defaults": "các giá trị mặc định",
             "none": "Không có",
             "no-answer": "Không có câu trả lời",
             "your-answer": "Câu trả lời của bạn",
@@ -728,8 +730,14 @@
         "ai-assistant": "Trợ lý AI",
         "configure-with-ai": "Cấu hình bằng AI",
         "follow-up-prompt-placeholder": "Bổ sung thêm, hoặc hỏi điều gì đã xảy ra…",
-        "split-view": "Chia đôi màn hình",
         "loading-chat": "Đang mở cuộc trò chuyện…",
+        "history-failed": "Không tải được cuộc trò chuyện này.",
+        "not-sent": {
+            "message": "Tin nhắn của bạn chưa được gửi.",
+            "answer": "Câu trả lời của bạn chưa được gửi.",
+            "again": "Lượt chạy chưa được bắt đầu lại.",
+            "stop": "Lượt chạy chưa dừng. Nhấn Dừng một lần nữa."
+        },
         "ai-assistant-cue": "Trợ lý AI · {{ cue }}",
         "keys": {
             "title": "Phím tắt",
@@ -773,20 +781,17 @@
             "why-running": "Tính năng nhập bằng giọng nói đang chạy trong một thẻ hoặc cửa sổ khác.",
             "why-stopped": "Đã dừng nhập bằng giọng nói."
         },
-        "back-to-panel": "Quay lại khung",
         "new-chat": "Cuộc trò chuyện mới",
         "today": "Hôm nay",
         "yesterday": "Hôm qua",
         "last-7-days": "7 ngày qua",
         "older": "Cũ hơn",
-        "delete-chat-title": "Bạn có chắc chắn muốn xóa '{{name}}' không?",
-        "delete-chat-text": "Tất cả tin nhắn trong cuộc trò chuyện sẽ bị mất",
-        "delete-chat-confirm": "Có, xóa",
+        "delete-chat-title": "Xóa \"{{name}}\"?",
+        "delete-chat-text": "Chỉ nội dung cuộc trò chuyện bị xóa. Thiết bị, bảng điều khiển và quy tắc mà cuộc trò chuyện đã tạo vẫn được giữ trong đối tượng thuê.",
         "approve": "Phê duyệt",
         "deny": "Từ chối",
         "approved": "Đã xong",
         "error": "Thất bại",
-        "thinking": "Đang suy nghĩ...",
         "stopped-after": "Bạn đã dừng câu trả lời này. Các bước ở trên đã hoàn tất; không có bước nào sau đó được chạy.",
         "stopped-before": "Bạn đã dừng câu trả lời này trước khi thực hiện bất kỳ bước nào. Chưa có gì được thực hiện.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "Đã kết nối lại.",
             "reconnect-failed": "Không thể kết nối lại. Gửi lại tin nhắn để thử lại.",
             "rate-limited": "Tạm thời có quá nhiều yêu cầu. Gửi lại tin nhắn sau một phút.",
-            "credits-used-up": "Đã dùng hết điểm AI. Có thể gửi tiếp khi hạn mức được đặt lại."
+            "credits-used-up": "Đã dùng hết điểm AI. Có thể gửi tiếp khi hạn mức được đặt lại.",
+            "send-unavailable": "Dịch vụ AI không khả dụng. Gửi lại tin nhắn.",
+            "send-timed-out": "Dịch vụ AI không phản hồi kịp thời. Gửi lại tin nhắn.",
+            "answer-connection": "Mất kết nối với dịch vụ AI. Trả lời lại thẻ.",
+            "answer-unavailable": "Dịch vụ AI không khả dụng. Trả lời lại thẻ.",
+            "answer-timed-out": "Dịch vụ AI không phản hồi kịp thời. Trả lời lại thẻ.",
+            "again-connection": "Mất kết nối với dịch vụ AI. Thử lại sau giây lát.",
+            "again-unavailable": "Dịch vụ AI không khả dụng. Thử lại sau giây lát.",
+            "again-timed-out": "Dịch vụ AI không phản hồi kịp thời. Thử lại sau giây lát.",
+            "stop-failed": "Lượt chạy chưa dừng. Nhấn Dừng một lần nữa.",
+            "sending-again": "Đang gửi lại tin nhắn…",
+            "stopping-again": "Đang dừng lượt chạy…",
+            "send-unavailable-still": "Dịch vụ AI vẫn không khả dụng. Gửi lại tin nhắn.",
+            "send-timed-out-still": "Dịch vụ AI vẫn không phản hồi kịp thời. Gửi lại tin nhắn.",
+            "connection-failed-still": "Vẫn mất kết nối với dịch vụ AI. Gửi lại tin nhắn để thử lại.",
+            "stop-failed-still": "Lượt chạy vẫn chưa dừng. Nhấn lại nút Dừng.",
+            "card-answered": "Thẻ này đã được trả lời."
         },
         "ask-the-assistant": "Hỏi Trợ lý AI",
         "send": "Gửi",
+        "message-length": "Tin nhắn có thể dài tối đa {{max}} ký tự.",
+        "message-too-long": "Tin nhắn này dài hơn {{max}} ký tự. Rút ngắn tin nhắn để gửi.",
         "new-line": "Dòng mới",
         "focus-composer": "Chuyển tiêu điểm đến ô nhập",
         "shortcuts": "Phím tắt",
@@ -811,16 +834,16 @@
         "attachment-failed": "Tải lên thất bại",
         "attachment-load-failed": "Không thể tải tệp",
         "attachment-uploading": "Đang tải lên · {{progress}} %",
-        "attachment-unsupported": "Không được hỗ trợ: chỉ chấp nhận PDF, bảng tính, hình ảnh hoặc văn bản",
+        "attachment-unsupported": "Không được hỗ trợ: cần tệp PDF, tệp Office, hình ảnh hoặc văn bản",
         "attachment-larger-than": "Lớn hơn {{size}}",
         "attachment-svg-failed": "Không thể chuyển đổi SVG này thành hình ảnh",
         "attachment-over-limit": "Nhiều hơn {{count}} tệp",
         "detail": {
             "set-inactivity-timeout": "Đã đặt thời gian chờ không hoạt động của {{entity}} thành {{timeout}}",
-            "share-dashboard-publicly": "{{dashboard}} và dữ liệu của nó đã công khai",
+            "share-dashboard-publicly": "Đã công khai {{dashboard}} và dữ liệu hiển thị trên đó",
             "set-time-options": "Đã đặt các khoảng thời gian của {{entity}} thành {{options}}",
-            "generate-telemetry": "Đã ghi dữ liệu đo thử nghiệm vào {{entity}} mỗi {{interval}}",
-            "save-telemetry": "Đã lưu dữ liệu đo trên {{entity}}",
+            "generate-telemetry": "Đã ghi dữ liệu đo từ xa thử nghiệm vào {{entity}} mỗi {{interval}}",
+            "save-telemetry": "Đã lưu dữ liệu đo từ xa cho {{entity}}",
             "check-dashboard-access": "Đã kiểm tra những gì khách hàng {{customer}} có thể xem trên bảng điều khiển {{dashboard}}",
             "check-public-access": "Đã kiểm tra những gì bất kỳ ai có liên kết đều thấy trên {{dashboard}}",
             "notification-status": {
@@ -1200,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} tại {{col}}, {{row}}",
+            "state-row": "{{name}} · {count, plural, other {# tiện ích} }",
+            "state-row-layout": "{{name}} · {count, plural, other {# tiện ích} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} tại {{col}}, {{row}}",
             "set-html-page": "Đã ghi trạng thái '{{state}}' của {{entity}} dưới dạng trang HTML",
             "read-html-page": "Đã đọc trang HTML của trạng thái '{{state}}' của {{entity}}",
@@ -1383,317 +1408,393 @@
                 "done": "Đã đặt các khoảng thời gian"
             },
             "generate-telemetry": {
-                "run": "Đang ghi dữ liệu đo thử nghiệm",
-                "mid": "đang ghi dữ liệu đo thử nghiệm",
-                "done": "Đã ghi dữ liệu đo thử nghiệm"
+                "run": "Đang ghi dữ liệu đo từ xa thử nghiệm",
+                "mid": "đang ghi dữ liệu đo từ xa thử nghiệm",
+                "done": "Đã ghi dữ liệu đo từ xa thử nghiệm"
             },
             "save-telemetry": {
-                "run": "Đang lưu dữ liệu đo",
-                "mid": "đang lưu dữ liệu đo",
-                "done": "Đã lưu dữ liệu đo"
+                "run": "Đang lưu dữ liệu đo từ xa",
+                "mid": "đang lưu dữ liệu đo từ xa",
+                "done": "Đã lưu dữ liệu đo từ xa"
             },
             "search-devices": {
                 "run": "Đang tra cứu thiết bị",
+                "mid": "đang tra cứu thiết bị",
                 "done": "Đã tra cứu thiết bị"
             },
             "search-assets": {
                 "run": "Đang tra cứu tài sản",
+                "mid": "đang tra cứu tài sản",
                 "done": "Đã tra cứu tài sản"
             },
             "search-dashboards": {
                 "run": "Đang tra cứu bảng điều khiển",
+                "mid": "đang tra cứu bảng điều khiển",
                 "done": "Đã tra cứu bảng điều khiển"
             },
             "search-customers": {
                 "run": "Đang tra cứu khách hàng",
+                "mid": "đang tra cứu khách hàng",
                 "done": "Đã tra cứu khách hàng"
             },
             "search-users": {
                 "run": "Đang tra cứu người dùng",
+                "mid": "đang tra cứu người dùng",
                 "done": "Đã tra cứu người dùng"
             },
             "search-entity-views": {
                 "run": "Đang tra cứu khung nhìn thực thể",
+                "mid": "đang tra cứu khung nhìn thực thể",
                 "done": "Đã tra cứu khung nhìn thực thể"
             },
             "search-edges": {
                 "run": "Đang tra cứu bản cài đặt Edge",
+                "mid": "đang tra cứu bản cài đặt Edge",
                 "done": "Đã tra cứu bản cài đặt Edge"
             },
             "search-tenants": {
                 "run": "Đang tra cứu đối tượng thuê",
+                "mid": "đang tra cứu đối tượng thuê",
                 "done": "Đã tra cứu đối tượng thuê"
             },
             "search-device-profiles": {
                 "run": "Đang tra cứu hồ sơ thiết bị",
+                "mid": "đang tra cứu hồ sơ thiết bị",
                 "done": "Đã tra cứu hồ sơ thiết bị"
             },
             "search-asset-profiles": {
                 "run": "Đang tra cứu hồ sơ tài sản",
+                "mid": "đang tra cứu hồ sơ tài sản",
                 "done": "Đã tra cứu hồ sơ tài sản"
             },
             "search-groups": {
                 "run": "Đang tra cứu nhóm",
+                "mid": "đang tra cứu nhóm",
                 "done": "Đã tra cứu nhóm"
             },
             "search-gateways": {
                 "run": "Đang tra cứu thiết bị Gateway",
+                "mid": "đang tra cứu thiết bị Gateway",
                 "done": "Đã tra cứu thiết bị Gateway"
             },
             "search-alarms": {
                 "run": "Đang tìm kiếm cảnh báo",
+                "mid": "đang tìm kiếm cảnh báo",
                 "done": "Đã tìm kiếm cảnh báo"
             },
             "search-alarm-rules": {
                 "run": "Đang tra cứu quy tắc cảnh báo",
+                "mid": "đang tra cứu quy tắc cảnh báo",
                 "done": "Đã tra cứu quy tắc cảnh báo"
             },
             "search-calculated-fields": {
                 "run": "Đang tra cứu trường tính toán",
+                "mid": "đang tra cứu trường tính toán",
                 "done": "Đã tra cứu trường tính toán"
             },
             "search-notification-targets": {
                 "run": "Đang tra cứu người nhận thông báo",
+                "mid": "đang tra cứu người nhận thông báo",
                 "done": "Đã tra cứu người nhận thông báo"
             },
             "search-notification-templates": {
                 "run": "Đang tra cứu mẫu thông báo",
+                "mid": "đang tra cứu mẫu thông báo",
                 "done": "Đã tra cứu mẫu thông báo"
             },
             "search-notification-rules": {
                 "run": "Đang tra cứu quy tắc thông báo",
+                "mid": "đang tra cứu quy tắc thông báo",
                 "done": "Đã tra cứu quy tắc thông báo"
             },
             "search-images": {
                 "run": "Đang tra cứu hình ảnh",
+                "mid": "đang tra cứu hình ảnh",
                 "done": "Đã tra cứu hình ảnh"
             },
             "discover-attribute-keys": {
                 "run": "Đang tìm các khóa thuộc tính",
+                "mid": "đang tìm các khóa thuộc tính",
                 "done": "Đã tìm thấy các khóa thuộc tính"
             },
             "read-connect-commands": {
                 "run": "Đang chuẩn bị các lệnh kết nối của thiết bị",
+                "mid": "đang chuẩn bị các lệnh kết nối của thiết bị",
                 "done": "Đã chuẩn bị các lệnh kết nối của thiết bị"
             },
             "read-billing": {
                 "run": "Đang đọc gói và thông tin thanh toán",
+                "mid": "đang đọc gói và thông tin thanh toán",
                 "done": "Đã đọc gói và thông tin thanh toán"
             },
             "search-tenant": {
                 "run": "Đang tìm kiếm trong đối tượng thuê",
+                "mid": "đang tìm kiếm trong đối tượng thuê",
                 "done": "Đã tìm kiếm trong đối tượng thuê"
             },
             "read-entity": {
                 "run": "Đang đọc bản ghi",
+                "mid": "đang đọc bản ghi",
                 "done": "Đã đọc bản ghi"
             },
             "read-latest-values": {
                 "run": "Đang đọc các giá trị mới nhất",
+                "mid": "đang đọc các giá trị mới nhất",
                 "done": "Đã đọc các giá trị mới nhất"
             },
             "read-history": {
                 "run": "Đang đọc lịch sử",
+                "mid": "đang đọc lịch sử",
                 "done": "Đã đọc lịch sử"
             },
             "read-telemetry-keys": {
                 "run": "Đang đọc các khóa dữ liệu đo từ xa",
+                "mid": "đang đọc các khóa dữ liệu đo từ xa",
                 "done": "Đã đọc các khóa dữ liệu đo từ xa"
             },
             "read-attributes": {
                 "run": "Đang đọc thuộc tính",
+                "mid": "đang đọc thuộc tính",
                 "done": "Đã đọc thuộc tính"
             },
             "save-attributes": {
                 "run": "Đang cập nhật các thuộc tính",
+                "mid": "đang cập nhật các thuộc tính",
                 "done": "Đã cập nhật các thuộc tính"
             },
             "delete-attributes": {
                 "run": "Đang xóa các thuộc tính",
+                "mid": "đang xóa các thuộc tính",
                 "done": "Đã xóa các thuộc tính"
             },
             "read-relations": {
                 "run": "Đang duyệt các quan hệ",
+                "mid": "đang duyệt các quan hệ",
                 "done": "Đã duyệt các quan hệ"
             },
             "read-credentials": {
                 "run": "Đang đọc thông tin xác thực của thiết bị",
+                "mid": "đang đọc thông tin xác thực của thiết bị",
                 "done": "Đã đọc thông tin xác thực của thiết bị"
             },
             "recalculate-history": {
                 "run": "Đang tính lại lịch sử",
+                "mid": "đang tính lại lịch sử",
                 "done": "Đã tính lại lịch sử"
             },
             "create-dashboard": {
                 "run": "Đang tạo bảng điều khiển",
+                "mid": "đang tạo bảng điều khiển",
                 "done": "Đã tạo bảng điều khiển"
             },
             "generate-device-dashboard": {
                 "run": "Đang thiết kế bảng điều khiển",
+                "mid": "đang thiết kế bảng điều khiển",
                 "done": "Đã tạo bảng điều khiển"
             },
             "update-dashboard": {
                 "run": "Đang cập nhật bảng điều khiển",
+                "mid": "đang cập nhật bảng điều khiển",
                 "done": "Đã cập nhật bảng điều khiển"
             },
             "add-dashboard-state": {
                 "run": "Đang thêm trạng thái bảng điều khiển",
+                "mid": "đang thêm trạng thái bảng điều khiển",
                 "done": "Đã thêm trạng thái bảng điều khiển"
             },
             "update-dashboard-state": {
                 "run": "Đang cập nhật trạng thái bảng điều khiển",
+                "mid": "đang cập nhật trạng thái bảng điều khiển",
                 "done": "Đã cập nhật trạng thái bảng điều khiển"
             },
             "add-entity-alias": {
                 "run": "Đang thêm bí danh thực thể",
+                "mid": "đang thêm bí danh thực thể",
                 "done": "Đã thêm bí danh thực thể"
             },
             "update-entity-alias": {
                 "run": "Đang cập nhật bí danh thực thể",
+                "mid": "đang cập nhật bí danh thực thể",
                 "done": "Đã cập nhật bí danh thực thể"
             },
             "read-entity-alias": {
                 "run": "Đang đọc bí danh thực thể",
+                "mid": "đang đọc bí danh thực thể",
                 "done": "Đã đọc bí danh thực thể"
             },
             "add-dashboard-filter": {
                 "run": "Đang thêm bộ lọc bảng điều khiển",
+                "mid": "đang thêm bộ lọc bảng điều khiển",
                 "done": "Đã thêm bộ lọc bảng điều khiển"
             },
             "update-dashboard-filter": {
                 "run": "Đang cập nhật bộ lọc bảng điều khiển",
+                "mid": "đang cập nhật bộ lọc bảng điều khiển",
                 "done": "Đã cập nhật bộ lọc bảng điều khiển"
             },
             "read-dashboard-filter": {
                 "run": "Đang đọc bộ lọc bảng điều khiển",
+                "mid": "đang đọc bộ lọc bảng điều khiển",
                 "done": "Đã đọc bộ lọc bảng điều khiển"
             },
             "read-dashboard": {
                 "run": "Đang đọc bảng điều khiển",
+                "mid": "đang đọc bảng điều khiển",
                 "done": "Đã đọc bảng điều khiển"
             },
             "create-device": {
                 "run": "Đang tạo thiết bị",
+                "mid": "đang tạo thiết bị",
                 "done": "Đã tạo thiết bị"
             },
             "update-device": {
                 "run": "Đang cập nhật thiết bị",
+                "mid": "đang cập nhật thiết bị",
                 "done": "Đã cập nhật thiết bị"
             },
             "create-calculated-field": {
                 "run": "Đang tạo trường tính toán",
+                "mid": "đang tạo trường tính toán",
                 "done": "Đã tạo trường tính toán"
             },
             "update-calculated-field": {
                 "run": "Đang cập nhật trường tính toán",
+                "mid": "đang cập nhật trường tính toán",
                 "done": "Đã cập nhật trường tính toán"
             },
             "create-alarm-rule": {
                 "run": "Đang tạo quy tắc cảnh báo",
+                "mid": "đang tạo quy tắc cảnh báo",
                 "done": "Đã tạo quy tắc cảnh báo"
             },
             "update-alarm-rule": {
                 "run": "Đang cập nhật quy tắc cảnh báo",
+                "mid": "đang cập nhật quy tắc cảnh báo",
                 "done": "Đã cập nhật quy tắc cảnh báo"
             },
             "create-notification-target": {
                 "run": "Đang tạo người nhận thông báo",
+                "mid": "đang tạo người nhận thông báo",
                 "done": "Đã tạo người nhận thông báo"
             },
             "update-notification-target": {
                 "run": "Đang cập nhật người nhận thông báo",
+                "mid": "đang cập nhật người nhận thông báo",
                 "done": "Đã cập nhật người nhận thông báo"
             },
             "create-notification-template": {
                 "run": "Đang tạo mẫu thông báo",
+                "mid": "đang tạo mẫu thông báo",
                 "done": "Đã tạo mẫu thông báo"
             },
             "update-notification-template": {
                 "run": "Đang cập nhật mẫu thông báo",
+                "mid": "đang cập nhật mẫu thông báo",
                 "done": "Đã cập nhật mẫu thông báo"
             },
             "create-notification-rule": {
                 "run": "Đang tạo quy tắc thông báo",
+                "mid": "đang tạo quy tắc thông báo",
                 "done": "Đã tạo quy tắc thông báo"
             },
             "update-notification-rule": {
                 "run": "Đang cập nhật quy tắc thông báo",
+                "mid": "đang cập nhật quy tắc thông báo",
                 "done": "Đã cập nhật quy tắc thông báo"
             },
             "add-widget": {
                 "run": "Đang thêm tiện ích",
+                "mid": "đang thêm tiện ích",
                 "done": "Đã thêm tiện ích"
             },
             "add-widgets": {
                 "run": "Đang thêm các tiện ích",
+                "mid": "đang thêm các tiện ích",
                 "done": "Đã thêm các tiện ích"
             },
             "add-scada-connectors": {
                 "run": "Đang vẽ đường ống",
+                "mid": "đang vẽ đường ống",
                 "done": "Đã vẽ đường ống"
             },
             "update-widget": {
                 "run": "Đang cập nhật tiện ích",
+                "mid": "đang cập nhật tiện ích",
                 "done": "Đã cập nhật tiện ích"
             },
             "place-widgets": {
                 "run": "Đang đặt các tiện ích",
+                "mid": "đang đặt các tiện ích",
                 "done": "Đã đặt các tiện ích"
             },
             "read-widget": {
                 "run": "Đang đọc tiện ích",
+                "mid": "đang đọc tiện ích",
                 "done": "Đã đọc tiện ích"
             },
             "lay-out-dashboard": {
                 "run": "Đang bố trí bảng điều khiển",
+                "mid": "đang bố trí bảng điều khiển",
                 "done": "Đã bố trí bảng điều khiển"
             },
             "read-dashboard-page": {
                 "run": "Đang đọc trang bảng điều khiển",
+                "mid": "đang đọc trang bảng điều khiển",
                 "done": "Đã đọc trang bảng điều khiển"
             },
             "search-iot-hub": {
                 "run": "Đang tìm kiếm trên IoT Hub",
+                "mid": "đang tìm kiếm trên IoT Hub",
                 "done": "Đã tìm kiếm trên IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "Đang đọc mục IoT Hub",
+                "mid": "đang đọc mục IoT Hub",
                 "done": "Đã đọc mục IoT Hub"
             },
             "read-iot-hub-device": {
                 "run": "Đang đọc gói IoT Hub của thiết bị",
+                "mid": "đang đọc gói IoT Hub của thiết bị",
                 "done": "Đã đọc gói IoT Hub của thiết bị"
             },
             "list-installed-iot-hub-items": {
                 "run": "Đang kiểm tra những gì đã được cài đặt từ IoT Hub",
+                "mid": "đang kiểm tra những gì đã được cài đặt từ IoT Hub",
                 "done": "Đã kiểm tra những gì đã được cài đặt từ IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "Đang cài đặt từ IoT Hub",
+                "mid": "đang cài đặt từ IoT Hub",
                 "done": "Đã cài đặt từ IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Đang cài đặt thiết bị từ IoT Hub",
+                "mid": "đang cài đặt thiết bị từ IoT Hub",
                 "done": "Đã cài đặt thiết bị từ IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Đang tra cứu cài đặt kết nối",
+                "mid": "đang tra cứu cài đặt kết nối",
                 "done": "Đã tra cứu cài đặt kết nối"
             },
             "read-api-usage": {
                 "run": "Đang kiểm tra mức sử dụng API",
+                "mid": "đang kiểm tra mức sử dụng API",
                 "done": "Đã kiểm tra mức sử dụng API"
             },
             "read-audit-logs": {
                 "run": "Đang đọc nhật ký kiểm tra",
+                "mid": "đang đọc nhật ký kiểm tra",
                 "done": "Đã đọc nhật ký kiểm tra"
             },
             "read-tasks": {
                 "run": "Đang kiểm tra trình quản lý tác vụ",
+                "mid": "đang kiểm tra trình quản lý tác vụ",
                 "done": "Đã kiểm tra trình quản lý tác vụ"
             },
             "save-image": {
                 "run": "Đang thêm hình ảnh",
+                "mid": "đang thêm hình ảnh",
                 "done": "Đã thêm hình ảnh"
             },
             "update-alarms": {
@@ -1724,642 +1825,802 @@
             },
             "delete-alarm": {
                 "run": "Đang xóa cảnh báo",
+                "mid": "đang xóa cảnh báo",
                 "done": "Đã xóa cảnh báo"
             },
             "create-asset": {
                 "run": "Đang tạo tài sản",
+                "mid": "đang tạo tài sản",
                 "done": "Đã tạo tài sản"
             },
             "update-asset": {
                 "run": "Đang cập nhật tài sản",
+                "mid": "đang cập nhật tài sản",
                 "done": "Đã cập nhật tài sản"
             },
             "delete-asset": {
                 "run": "Đang xóa tài sản",
+                "mid": "đang xóa tài sản",
                 "done": "Đã xóa tài sản"
             },
             "save-relations": {
                 "run": "Đang thay đổi các quan hệ",
+                "mid": "đang thay đổi các quan hệ",
                 "done": "Đã thay đổi các quan hệ"
             },
             "read-versions": {
                 "run": "Đang đọc các phiên bản",
+                "mid": "đang đọc các phiên bản",
                 "done": "Đã đọc các phiên bản"
             },
             "read-gateway-status": {
                 "run": "Đang kiểm tra thiết bị Gateway",
+                "mid": "đang kiểm tra thiết bị Gateway",
                 "done": "Đã kiểm tra thiết bị Gateway"
             },
             "read-ota": {
                 "run": "Đang kiểm tra các bản cập nhật OTA",
+                "mid": "đang kiểm tra các bản cập nhật OTA",
                 "done": "Đã kiểm tra các bản cập nhật OTA"
             },
             "read-edges": {
                 "run": "Đang kiểm tra các bản cài đặt Edge",
+                "mid": "đang kiểm tra các bản cài đặt Edge",
                 "done": "Đã kiểm tra các bản cài đặt Edge"
             },
             "read-edge-events": {
                 "run": "Đang đọc các đường xuống của bản cài đặt Edge",
+                "mid": "đang đọc các đường xuống của bản cài đặt Edge",
                 "done": "Đã đọc các đường xuống của bản cài đặt Edge"
             },
             "read-edge-instructions": {
                 "run": "Đang lấy hướng dẫn cho bản cài đặt Edge",
+                "mid": "đang lấy hướng dẫn cho bản cài đặt Edge",
                 "done": "Đã lấy hướng dẫn cho bản cài đặt Edge"
             },
             "save-edge": {
                 "run": "Đang lưu bản cài đặt Edge",
+                "mid": "đang lưu bản cài đặt Edge",
                 "done": "Đã lưu bản cài đặt Edge"
             },
             "assign-to-edge": {
                 "run": "Đang thay đổi những gì bản cài đặt Edge nhận được",
+                "mid": "đang thay đổi những gì bản cài đặt Edge nhận được",
                 "done": "Đã thay đổi những gì bản cài đặt Edge nhận được"
             },
             "sync-edge": {
                 "run": "Đang đồng bộ hóa bản cài đặt Edge",
+                "mid": "đang đồng bộ hóa bản cài đặt Edge",
                 "done": "Đã bắt đầu đồng bộ hóa bản cài đặt Edge"
             },
             "delete-edge": {
                 "run": "Đang xóa bản cài đặt Edge",
+                "mid": "đang xóa bản cài đặt Edge",
                 "done": "Đã xóa bản cài đặt Edge"
             },
             "read-rule-chain-templates": {
                 "run": "Đang đọc các chuỗi quy tắc của Edge",
+                "mid": "đang đọc các chuỗi quy tắc của Edge",
                 "done": "Đã đọc các chuỗi quy tắc của Edge"
             },
             "set-rule-chain-template": {
                 "run": "Đang cập nhật chuỗi quy tắc của Edge",
+                "mid": "đang cập nhật chuỗi quy tắc của Edge",
                 "done": "Đã cập nhật chuỗi quy tắc của Edge"
             },
             "read-agents": {
                 "run": "Đang kiểm tra các Agent",
+                "mid": "đang kiểm tra các Agent",
                 "done": "Đã kiểm tra các Agent"
             },
             "read-agent-instructions": {
                 "run": "Đang lấy lệnh cho Agent",
+                "mid": "đang lấy lệnh cho Agent",
                 "done": "Đã lấy lệnh cho Agent"
             },
             "save-agent": {
                 "run": "Đang lưu Agent",
+                "mid": "đang lưu Agent",
                 "done": "Đã lưu Agent"
             },
             "install-agent-application": {
                 "run": "Đang cài đặt ứng dụng",
+                "mid": "đang cài đặt ứng dụng",
                 "done": "Đã bắt đầu cài đặt"
             },
             "run-agent-operation": {
                 "run": "Đang bắt đầu thao tác",
+                "mid": "đang bắt đầu thao tác",
                 "done": "Đã bắt đầu thao tác"
             },
             "read-agent-profiles": {
                 "run": "Đang đọc các hồ sơ Agent",
+                "mid": "đang đọc các hồ sơ Agent",
                 "done": "Đã đọc các hồ sơ Agent"
             },
             "save-agent-profile": {
                 "run": "Đang lưu hồ sơ Agent",
+                "mid": "đang lưu hồ sơ Agent",
                 "done": "Đã lưu hồ sơ Agent"
             },
             "save-agent-app-profile": {
                 "run": "Đang lưu hồ sơ ứng dụng",
+                "mid": "đang lưu hồ sơ ứng dụng",
                 "done": "Đã lưu hồ sơ ứng dụng"
             },
             "run-agent-bulk-action": {
                 "run": "Đang bắt đầu thao tác hàng loạt",
+                "mid": "đang bắt đầu thao tác hàng loạt",
                 "done": "Đã bắt đầu thao tác hàng loạt"
             },
             "wait-agent-operation": {
                 "run": "Đang chờ Agent",
+                "mid": "đang chờ Agent",
                 "done": "Agent đã hoàn tất"
             },
             "delete-agent": {
                 "run": "Đang xóa Agent",
+                "mid": "đang xóa Agent",
                 "done": "Đã xóa Agent"
             },
             "delete-agent-profile": {
                 "run": "Đang xóa hồ sơ Agent",
+                "mid": "đang xóa hồ sơ Agent",
                 "done": "Đã xóa hồ sơ Agent"
             },
             "delete-agent-app-profile": {
                 "run": "Đang xóa hồ sơ ứng dụng",
+                "mid": "đang xóa hồ sơ ứng dụng",
                 "done": "Đã xóa hồ sơ ứng dụng"
             },
             "read-white-labeling": {
                 "run": "Đang đọc cấu hình tùy chỉnh thương hiệu",
+                "mid": "đang đọc cấu hình tùy chỉnh thương hiệu",
                 "done": "Đã đọc cấu hình tùy chỉnh thương hiệu"
             },
             "read-website-brand": {
                 "run": "Đang đọc thương hiệu của trang web",
+                "mid": "đang đọc thương hiệu của trang web",
                 "done": "Đã đọc thương hiệu của trang web"
             },
             "save-white-labeling": {
                 "run": "Đang lưu cấu hình tùy chỉnh thương hiệu",
+                "mid": "đang lưu cấu hình tùy chỉnh thương hiệu",
                 "done": "Đã lưu cấu hình tùy chỉnh thương hiệu"
             },
             "read-mail-templates": {
                 "run": "Đang đọc các mẫu email",
+                "mid": "đang đọc các mẫu email",
                 "done": "Đã đọc các mẫu email"
             },
             "save-mail-template": {
                 "run": "Đang thay đổi email",
+                "mid": "đang thay đổi email",
                 "done": "Đã thay đổi email"
             },
             "read-custom-translation": {
                 "run": "Đang đọc bản dịch tùy chỉnh",
+                "mid": "đang đọc bản dịch tùy chỉnh",
                 "done": "Đã đọc bản dịch tùy chỉnh"
             },
             "save-custom-translation": {
                 "run": "Đang thay đổi văn bản",
+                "mid": "đang thay đổi văn bản",
                 "done": "Đã thay đổi văn bản"
             },
             "read-custom-menus": {
                 "run": "Đang đọc các menu tùy chỉnh",
+                "mid": "đang đọc các menu tùy chỉnh",
                 "done": "Đã đọc các menu tùy chỉnh"
             },
             "read-security-settings": {
                 "run": "Đang đọc cài đặt bảo mật",
+                "mid": "đang đọc cài đặt bảo mật",
                 "done": "Đã đọc cài đặt bảo mật"
             },
             "read-mobile-center": {
                 "run": "Đang đọc trung tâm di động",
+                "mid": "đang đọc trung tâm di động",
                 "done": "Đã đọc trung tâm di động"
             },
             "save-mobile-app": {
                 "run": "Đang lưu ứng dụng di động",
+                "mid": "đang lưu ứng dụng di động",
                 "done": "Đã lưu ứng dụng di động"
             },
             "save-mobile-bundle": {
                 "run": "Đang lưu gói di động",
+                "mid": "đang lưu gói di động",
                 "done": "Đã lưu gói di động"
             },
             "save-mobile-qr-code": {
                 "run": "Đang lưu mã QR",
+                "mid": "đang lưu mã QR",
                 "done": "Đã lưu mã QR"
             },
             "read-scheduler-events": {
                 "run": "Đang đọc trình lập lịch",
+                "mid": "đang đọc trình lập lịch",
                 "done": "Đã đọc trình lập lịch"
             },
             "save-scheduler-event": {
                 "run": "Đang lưu sự kiện lập lịch",
+                "mid": "đang lưu sự kiện lập lịch",
                 "done": "Đã lưu sự kiện lập lịch"
             },
             "save-two-factor-settings": {
                 "run": "Đang lưu cài đặt xác thực hai yếu tố",
+                "mid": "đang lưu cài đặt xác thực hai yếu tố",
                 "done": "Đã lưu cài đặt xác thực hai yếu tố"
             },
             "save-oauth2-domain": {
                 "run": "Đang lưu cấu hình đăng nhập của tên miền",
+                "mid": "đang lưu cấu hình đăng nhập của tên miền",
                 "done": "Đã lưu cấu hình đăng nhập của tên miền"
             },
             "read-my-account": {
                 "run": "Đang đọc tài khoản của bạn",
+                "mid": "đang đọc tài khoản của bạn",
                 "done": "Đã đọc tài khoản của bạn"
             },
             "read-mail-server": {
                 "run": "Đang đọc máy chủ thư",
+                "mid": "đang đọc máy chủ thư",
                 "done": "Đã đọc máy chủ thư"
             },
             "save-mail-server": {
                 "run": "Đang lưu máy chủ thư",
+                "mid": "đang lưu máy chủ thư",
                 "done": "Đã lưu máy chủ thư"
             },
             "save-my-profile": {
                 "run": "Đang lưu hồ sơ của bạn",
+                "mid": "đang lưu hồ sơ của bạn",
                 "done": "Đã lưu hồ sơ của bạn"
             },
             "save-my-two-factor": {
                 "run": "Đang lưu các phương thức xác thực hai yếu tố của bạn",
+                "mid": "đang lưu các phương thức xác thực hai yếu tố của bạn",
                 "done": "Đã lưu các phương thức xác thực hai yếu tố của bạn"
             },
             "update-api-key": {
                 "run": "Đang lưu khóa API",
+                "mid": "đang lưu khóa API",
                 "done": "Đã lưu khóa API"
             },
             "save-custom-menu": {
                 "run": "Đang lưu menu tùy chỉnh",
+                "mid": "đang lưu menu tùy chỉnh",
                 "done": "Đã lưu menu tùy chỉnh"
             },
             "save-ota-package": {
                 "run": "Đang tạo gói OTA",
+                "mid": "đang tạo gói OTA",
                 "done": "Đã tạo gói OTA"
             },
             "assign-ota-package": {
                 "run": "Đang gán gói OTA",
+                "mid": "đang gán gói OTA",
                 "done": "Đã gán gói OTA"
             },
             "delete-ota-package": {
                 "run": "Đang xóa gói OTA",
+                "mid": "đang xóa gói OTA",
                 "done": "Đã xóa gói OTA"
             },
             "delete-mobile-app": {
                 "run": "Đang xóa ứng dụng di động",
+                "mid": "đang xóa ứng dụng di động",
                 "done": "Đã xóa ứng dụng di động"
             },
             "delete-mobile-bundle": {
                 "run": "Đang xóa gói di động",
+                "mid": "đang xóa gói di động",
                 "done": "Đã xóa gói di động"
             },
             "delete-scheduler-event": {
                 "run": "Đang xóa sự kiện lập lịch",
+                "mid": "đang xóa sự kiện lập lịch",
                 "done": "Đã xóa sự kiện lập lịch"
             },
             "create-report-template": {
                 "run": "Đang tạo mẫu báo cáo",
+                "mid": "đang tạo mẫu báo cáo",
                 "done": "Đã tạo mẫu báo cáo"
             },
             "update-report-template": {
                 "run": "Đang lưu mẫu báo cáo",
+                "mid": "đang lưu mẫu báo cáo",
                 "done": "Đã lưu mẫu báo cáo"
             },
             "read-report-template": {
                 "run": "Đang đọc mẫu báo cáo",
+                "mid": "đang đọc mẫu báo cáo",
                 "done": "Đã đọc mẫu báo cáo"
             },
             "read-report-component": {
                 "run": "Đang đọc thành phần",
+                "mid": "đang đọc thành phần",
                 "done": "Đã đọc thành phần"
             },
             "add-report-components": {
                 "run": "Đang thêm các thành phần báo cáo",
+                "mid": "đang thêm các thành phần báo cáo",
                 "done": "Đã thêm các thành phần báo cáo"
             },
             "update-report-component": {
                 "run": "Đang thay đổi một thành phần báo cáo",
+                "mid": "đang thay đổi một thành phần báo cáo",
                 "done": "Đã thay đổi một thành phần báo cáo"
             },
             "move-report-component": {
                 "run": "Đang di chuyển một thành phần báo cáo",
+                "mid": "đang di chuyển một thành phần báo cáo",
                 "done": "Đã di chuyển một thành phần báo cáo"
             },
             "save-report-alias": {
                 "run": "Đang lưu bí danh thực thể",
+                "mid": "đang lưu bí danh thực thể",
                 "done": "Đã lưu bí danh thực thể"
             },
             "save-report-filter": {
                 "run": "Đang lưu bộ lọc",
+                "mid": "đang lưu bộ lọc",
                 "done": "Đã lưu bộ lọc"
             },
             "test-report-template": {
                 "run": "Đang tạo báo cáo thử nghiệm",
+                "mid": "đang tạo báo cáo thử nghiệm",
                 "done": "Đã kiểm tra báo cáo"
             },
             "read-reports": {
                 "run": "Đang đọc các báo cáo",
+                "mid": "đang đọc các báo cáo",
                 "done": "Đã đọc các báo cáo"
             },
             "save-scheduled-report": {
                 "run": "Đang lưu báo cáo theo lịch",
+                "mid": "đang lưu báo cáo theo lịch",
                 "done": "Đã lưu báo cáo theo lịch"
             },
             "generate-report": {
                 "run": "Đang tạo báo cáo",
+                "mid": "đang tạo báo cáo",
                 "done": "Đã tạo báo cáo"
             },
             "delete-report": {
                 "run": "Đang xóa báo cáo",
+                "mid": "đang xóa báo cáo",
                 "done": "Đã xóa báo cáo"
             },
             "read-widgets": {
                 "run": "Đang đọc thư viện tiện ích",
+                "mid": "đang đọc thư viện tiện ích",
                 "done": "Đã đọc thư viện tiện ích"
             },
             "read-scada-symbols": {
                 "run": "Đang đọc các ký hiệu SCADA",
+                "mid": "đang đọc các ký hiệu SCADA",
                 "done": "Đã đọc các ký hiệu SCADA"
             },
             "read-scada-symbol": {
                 "run": "Đang đọc ký hiệu SCADA",
+                "mid": "đang đọc ký hiệu SCADA",
                 "done": "Đã đọc ký hiệu SCADA"
             },
             "read-scada-symbol-parts": {
                 "run": "Đang đọc {{parts}} của ký hiệu",
+                "mid": "đang đọc {{parts}} của ký hiệu",
                 "done": "Đã đọc {{parts}} của ký hiệu"
             },
             "build-widget": {
                 "run": "Đang viết tiện ích",
+                "mid": "đang viết tiện ích",
                 "done": "Đã viết tiện ích"
             },
             "build-scada-symbol": {
                 "run": "Đang vẽ ký hiệu SCADA",
+                "mid": "đang vẽ ký hiệu SCADA",
                 "done": "Đã vẽ ký hiệu SCADA"
             },
             "copy-scada-symbol": {
                 "run": "Đang sao chép ký hiệu SCADA",
+                "mid": "đang sao chép ký hiệu SCADA",
                 "done": "Đã sao chép ký hiệu SCADA"
             },
             "update-scada-symbol": {
                 "run": "Đang thay đổi ký hiệu SCADA",
+                "mid": "đang thay đổi ký hiệu SCADA",
                 "done": "Đã thay đổi ký hiệu SCADA"
             },
             "check-scada-symbol": {
                 "run": "Đang chạy ký hiệu SCADA",
+                "mid": "đang chạy ký hiệu SCADA",
                 "done": "Đã chạy ký hiệu SCADA"
             },
             "create-scada-symbol-widget": {
                 "run": "Đang thêm ký hiệu vào thư viện tiện ích",
+                "mid": "đang thêm ký hiệu vào thư viện tiện ích",
                 "done": "Đã thêm ký hiệu vào thư viện tiện ích"
             },
             "read-widget-parts": {
                 "run": "Đang đọc {{parts}} của tiện ích",
+                "mid": "đang đọc {{parts}} của tiện ích",
                 "done": "Đã đọc {{parts}} của tiện ích"
             },
             "read-widget-type": {
                 "run": "Đang đọc tiện ích",
+                "mid": "đang đọc tiện ích",
                 "done": "Đã đọc tiện ích"
             },
             "create-widget": {
                 "run": "Đang tạo tiện ích",
+                "mid": "đang tạo tiện ích",
                 "done": "Đã tạo tiện ích"
             },
             "update-widget-type": {
                 "run": "Đang thay đổi tiện ích",
+                "mid": "đang thay đổi tiện ích",
                 "done": "Đã thay đổi tiện ích"
             },
             "check-widget": {
                 "run": "Đang chạy tiện ích ở chế độ xem trước",
+                "mid": "đang chạy tiện ích ở chế độ xem trước",
                 "done": "Đã chạy tiện ích ở chế độ xem trước"
             },
             "save-widgets-bundle": {
                 "run": "Đang lưu gói tiện ích",
+                "mid": "đang lưu gói tiện ích",
                 "done": "Đã lưu gói tiện ích"
             },
             "delete-widget-type": {
                 "run": "Đang xóa tiện ích",
+                "mid": "đang xóa tiện ích",
                 "done": "Đã xóa tiện ích"
             },
             "delete-widgets-bundle": {
                 "run": "Đang xóa gói tiện ích",
+                "mid": "đang xóa gói tiện ích",
                 "done": "Đã xóa gói tiện ích"
             },
             "delete-report-template": {
                 "run": "Đang xóa mẫu báo cáo",
+                "mid": "đang xóa mẫu báo cáo",
                 "done": "Đã xóa mẫu báo cáo"
             },
             "delete-report-component": {
                 "run": "Đang xóa thành phần báo cáo",
+                "mid": "đang xóa thành phần báo cáo",
                 "done": "Đã xóa thành phần báo cáo"
             },
             "delete-report-alias": {
                 "run": "Đang xóa bí danh thực thể",
+                "mid": "đang xóa bí danh thực thể",
                 "done": "Đã xóa bí danh thực thể"
             },
             "delete-report-filter": {
                 "run": "Đang xóa bộ lọc",
+                "mid": "đang xóa bộ lọc",
                 "done": "Đã xóa bộ lọc"
             },
             "delete-custom-menu": {
                 "run": "Đang xóa menu tùy chỉnh",
+                "mid": "đang xóa menu tùy chỉnh",
                 "done": "Đã xóa menu tùy chỉnh"
             },
             "commit-version": {
                 "run": "Đang lưu phiên bản",
+                "mid": "đang lưu phiên bản",
                 "done": "Đã lưu phiên bản"
             },
             "restore-version": {
                 "run": "Đang khôi phục từ phiên bản",
+                "mid": "đang khôi phục từ phiên bản",
                 "done": "Đã khôi phục từ phiên bản"
             },
             "create-entity-view": {
                 "run": "Đang tạo khung nhìn thực thể",
+                "mid": "đang tạo khung nhìn thực thể",
                 "done": "Đã tạo khung nhìn thực thể"
             },
             "update-entity-view": {
                 "run": "Đang cập nhật khung nhìn thực thể",
+                "mid": "đang cập nhật khung nhìn thực thể",
                 "done": "Đã cập nhật khung nhìn thực thể"
             },
             "create-asset-profile": {
                 "run": "Đang tạo hồ sơ tài sản",
+                "mid": "đang tạo hồ sơ tài sản",
                 "done": "Đã tạo hồ sơ tài sản"
             },
             "update-asset-profile": {
                 "run": "Đang cập nhật hồ sơ tài sản",
+                "mid": "đang cập nhật hồ sơ tài sản",
                 "done": "Đã cập nhật hồ sơ tài sản"
             },
             "create-secret": {
                 "run": "Đang tạo bí mật",
+                "mid": "đang tạo bí mật",
                 "done": "Đã tạo bí mật"
             },
             "update-secret": {
                 "run": "Đang cập nhật bí mật",
+                "mid": "đang cập nhật bí mật",
                 "done": "Đã cập nhật bí mật"
             },
             "create-ai-model": {
                 "run": "Đang kiểm tra và thêm mô hình AI",
+                "mid": "đang kiểm tra và thêm mô hình AI",
                 "done": "Đã thêm mô hình AI"
             },
             "update-ai-model": {
                 "run": "Đang cập nhật mô hình AI",
+                "mid": "đang cập nhật mô hình AI",
                 "done": "Đã cập nhật mô hình AI"
             },
             "create-resource": {
                 "run": "Đang thêm tài nguyên",
+                "mid": "đang thêm tài nguyên",
                 "done": "Đã thêm tài nguyên"
             },
             "update-resource": {
                 "run": "Đang cập nhật tài nguyên",
+                "mid": "đang cập nhật tài nguyên",
                 "done": "Đã cập nhật tài nguyên"
             },
             "read-platform-settings": {
                 "run": "Đang đọc cài đặt nền tảng",
+                "mid": "đang đọc cài đặt nền tảng",
                 "done": "Đã đọc cài đặt nền tảng"
             },
             "save-platform-settings": {
                 "run": "Đang lưu cài đặt nền tảng",
+                "mid": "đang lưu cài đặt nền tảng",
                 "done": "Đã lưu cài đặt nền tảng"
             },
             "delete-image": {
                 "run": "Đang xóa hình ảnh",
+                "mid": "đang xóa hình ảnh",
                 "done": "Đã xóa hình ảnh"
             },
             "delete-entity-view": {
                 "run": "Đang xóa khung nhìn thực thể",
+                "mid": "đang xóa khung nhìn thực thể",
                 "done": "Đã xóa khung nhìn thực thể"
             },
             "delete-asset-profile": {
                 "run": "Đang xóa hồ sơ tài sản",
+                "mid": "đang xóa hồ sơ tài sản",
                 "done": "Đã xóa hồ sơ tài sản"
             },
             "save-credentials": {
                 "run": "Đang thay đổi thông tin xác thực thiết bị",
+                "mid": "đang thay đổi thông tin xác thực thiết bị",
                 "done": "Đã thay đổi thông tin xác thực thiết bị"
             },
             "test-converter": {
                 "run": "Đang kiểm thử bộ chuyển đổi",
+                "mid": "đang kiểm thử bộ chuyển đổi",
                 "done": "Đã kiểm thử bộ chuyển đổi"
             },
             "read-converter-library": {
                 "run": "Đang đọc thư viện bộ chuyển đổi",
+                "mid": "đang đọc thư viện bộ chuyển đổi",
                 "done": "Đã đọc thư viện bộ chuyển đổi"
             },
             "create-device-profile": {
                 "run": "Đang tạo hồ sơ thiết bị",
+                "mid": "đang tạo hồ sơ thiết bị",
                 "done": "Đã tạo hồ sơ thiết bị"
             },
             "update-device-profile": {
                 "run": "Đang cập nhật hồ sơ thiết bị",
+                "mid": "đang cập nhật hồ sơ thiết bị",
                 "done": "Đã cập nhật hồ sơ thiết bị"
             },
             "create-converter": {
                 "run": "Đang tạo bộ chuyển đổi",
+                "mid": "đang tạo bộ chuyển đổi",
                 "done": "Đã tạo bộ chuyển đổi"
             },
             "update-converter": {
                 "run": "Đang cập nhật bộ chuyển đổi",
+                "mid": "đang cập nhật bộ chuyển đổi",
                 "done": "Đã cập nhật bộ chuyển đổi"
             },
             "create-integration": {
                 "run": "Đang tạo tích hợp",
+                "mid": "đang tạo tích hợp",
                 "done": "Đã tạo tích hợp"
             },
             "update-integration": {
                 "run": "Đang cập nhật tích hợp",
+                "mid": "đang cập nhật tích hợp",
                 "done": "Đã cập nhật tích hợp"
             },
             "delete-device-profile": {
                 "run": "Đang xóa hồ sơ thiết bị",
+                "mid": "đang xóa hồ sơ thiết bị",
                 "done": "Đã xóa hồ sơ thiết bị"
             },
             "delete-integration": {
                 "run": "Đang xóa tích hợp",
+                "mid": "đang xóa tích hợp",
                 "done": "Đã xóa tích hợp"
             },
             "delete-converter": {
                 "run": "Đang xóa bộ chuyển đổi",
+                "mid": "đang xóa bộ chuyển đổi",
                 "done": "Đã xóa bộ chuyển đổi"
             },
             "check-connection": {
                 "run": "Đang kiểm tra kết nối",
+                "mid": "đang kiểm tra kết nối",
                 "done": "Đã kiểm tra kết nối"
             },
             "wait-for-data": {
                 "run": "Đang chờ dữ liệu",
+                "mid": "đang chờ dữ liệu",
                 "done": "Đã chờ dữ liệu"
             },
             "delete-secret": {
                 "run": "Đang xóa bí mật",
+                "mid": "đang xóa bí mật",
                 "done": "Đã xóa bí mật"
             },
             "delete-ai-model": {
                 "run": "Đang xóa mô hình AI",
+                "mid": "đang xóa mô hình AI",
                 "done": "Đã xóa mô hình AI"
             },
             "delete-resource": {
                 "run": "Đang xóa tài nguyên",
+                "mid": "đang xóa tài nguyên",
                 "done": "Đã xóa tài nguyên"
             },
             "research-device": {
                 "run": "Đang tìm hiểu thiết bị",
+                "mid": "đang tìm hiểu thiết bị",
                 "done": "Đã tìm hiểu thiết bị"
             },
             "search-web": {
                 "run": "Đang tìm kiếm trên web",
+                "mid": "đang tìm kiếm trên web",
                 "done": "Đã tìm kiếm trên web"
             },
             "read-page": {
                 "run": "Đang đọc trang",
+                "mid": "đang đọc trang",
                 "done": "Đã đọc trang"
             },
             "read-site": {
                 "run": "Đang đọc {{site}}",
+                "mid": "đang đọc {{site}}",
                 "done": "Đã đọc {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Đang xóa trường tính toán",
+                "mid": "đang xóa trường tính toán",
                 "done": "Đã xóa trường tính toán"
             },
             "delete-alarm-rule": {
                 "run": "Đang xóa quy tắc cảnh báo",
+                "mid": "đang xóa quy tắc cảnh báo",
                 "done": "Đã xóa quy tắc cảnh báo"
             },
             "delete-notification-rule": {
                 "run": "Đang xóa quy tắc thông báo",
+                "mid": "đang xóa quy tắc thông báo",
                 "done": "Đã xóa quy tắc thông báo"
             },
             "delete-notification-target": {
                 "run": "Đang xóa người nhận thông báo",
+                "mid": "đang xóa người nhận thông báo",
                 "done": "Đã xóa người nhận thông báo"
             },
             "delete-notification-template": {
                 "run": "Đang xóa mẫu thông báo",
+                "mid": "đang xóa mẫu thông báo",
                 "done": "Đã xóa mẫu thông báo"
             },
             "delete-dashboard": {
                 "run": "Đang xóa bảng điều khiển",
+                "mid": "đang xóa bảng điều khiển",
                 "done": "Đã xóa bảng điều khiển"
             },
             "delete-widget": {
                 "run": "Đang xóa tiện ích",
+                "mid": "đang xóa tiện ích",
                 "done": "Đã xóa tiện ích"
             },
             "delete-dashboard-state": {
                 "run": "Đang xóa trạng thái bảng điều khiển",
+                "mid": "đang xóa trạng thái bảng điều khiển",
                 "done": "Đã xóa trạng thái bảng điều khiển"
             },
             "delete-entity-alias": {
                 "run": "Đang xóa bí danh thực thể",
+                "mid": "đang xóa bí danh thực thể",
                 "done": "Đã xóa bí danh thực thể"
             },
             "delete-dashboard-filter": {
                 "run": "Đang xóa bộ lọc bảng điều khiển",
+                "mid": "đang xóa bộ lọc bảng điều khiển",
                 "done": "Đã xóa bộ lọc bảng điều khiển"
             },
             "delete-device": {
                 "run": "Đang xóa thiết bị",
+                "mid": "đang xóa thiết bị",
                 "done": "Đã xóa thiết bị"
             },
             "create-customer": {
                 "run": "Đang tạo khách hàng",
+                "mid": "đang tạo khách hàng",
                 "done": "Đã tạo khách hàng"
             },
             "update-customer": {
                 "run": "Đang cập nhật khách hàng",
+                "mid": "đang cập nhật khách hàng",
                 "done": "Đã cập nhật khách hàng"
             },
             "create-user": {
                 "run": "Đang tạo người dùng",
+                "mid": "đang tạo người dùng",
                 "done": "Đã tạo người dùng"
             },
             "update-user": {
                 "run": "Đang cập nhật người dùng",
+                "mid": "đang cập nhật người dùng",
                 "done": "Đã cập nhật người dùng"
             },
             "create-entity-group": {
                 "run": "Đang tạo nhóm",
+                "mid": "đang tạo nhóm",
                 "done": "Đã tạo nhóm"
             },
             "update-entity-group": {
                 "run": "Đang đổi tên nhóm",
+                "mid": "đang đổi tên nhóm",
                 "done": "Đã đổi tên nhóm"
             },
             "create-role": {
                 "run": "Đang tạo vai trò",
+                "mid": "đang tạo vai trò",
                 "done": "Đã tạo vai trò"
             },
             "update-role": {
                 "run": "Đang cập nhật vai trò",
+                "mid": "đang cập nhật vai trò",
                 "done": "Đã cập nhật vai trò"
             },
             "update-group-members": {
                 "run": "Đang thay đổi thành viên của nhóm",
+                "mid": "đang thay đổi thành viên của nhóm",
                 "done": "Đã thay đổi thành viên của nhóm"
             },
             "change-owner": {
                 "run": "Đang thay đổi chủ sở hữu",
+                "mid": "đang thay đổi chủ sở hữu",
                 "done": "Đã thay đổi chủ sở hữu"
             },
             "share-group": {
                 "run": "Đang chia sẻ nhóm",
+                "mid": "đang chia sẻ nhóm",
                 "done": "Đã chia sẻ nhóm"
             },
             "grant-role": {
                 "run": "Đang cấp vai trò",
+                "mid": "đang cấp vai trò",
                 "done": "Đã cấp vai trò"
             },
             "read-access": {
                 "run": "Đang đọc ai có thể làm gì",
+                "mid": "đang đọc ai có thể làm gì",
                 "done": "Đã đọc ai có thể làm gì"
             },
             "check-dashboard-access": {
                 "run": "Đang kiểm tra những gì khách hàng có thể xem",
+                "mid": "đang kiểm tra những gì khách hàng có thể xem",
                 "done": "Đã kiểm tra những gì khách hàng có thể xem"
             },
             "check-public-access": {
@@ -2368,77 +2629,93 @@
                 "done": "Đã kiểm tra những gì bất kỳ ai có liên kết đều thấy"
             },
             "make-group-public": {
-                "run": "Đang đặt nhóm thành công khai",
-                "mid": "đang đặt nhóm thành công khai",
-                "done": "Đã đặt nhóm thành công khai"
+                "run": "Đang đặt nhóm ở chế độ công khai",
+                "mid": "đang đặt nhóm ở chế độ công khai",
+                "done": "Đã đặt nhóm ở chế độ công khai"
             },
             "make-group-private": {
-                "run": "Đang đặt nhóm thành riêng tư",
-                "mid": "đang đặt nhóm thành riêng tư",
-                "done": "Đã đặt nhóm thành riêng tư"
+                "run": "Đang đặt nhóm ở chế độ riêng tư",
+                "mid": "đang đặt nhóm ở chế độ riêng tư",
+                "done": "Đã đặt nhóm ở chế độ riêng tư"
             },
             "delete-customer": {
                 "run": "Đang xóa khách hàng",
+                "mid": "đang xóa khách hàng",
                 "done": "Đã xóa khách hàng"
             },
             "delete-user": {
                 "run": "Đang xóa người dùng",
+                "mid": "đang xóa người dùng",
                 "done": "Đã xóa người dùng"
             },
             "delete-entity-group": {
                 "run": "Đang xóa nhóm",
+                "mid": "đang xóa nhóm",
                 "done": "Đã xóa nhóm"
             },
             "delete-role": {
                 "run": "Đang xóa vai trò",
+                "mid": "đang xóa vai trò",
                 "done": "Đã xóa vai trò"
             },
             "delete-grant": {
                 "run": "Đang thu hồi vai trò",
+                "mid": "đang thu hồi vai trò",
                 "done": "Đã thu hồi vai trò"
             },
             "send-notification": {
                 "run": "Đang gửi thông báo",
+                "mid": "đang gửi thông báo",
                 "done": "Đã gửi thông báo"
             },
             "read-notifications": {
                 "run": "Đang đọc thông báo",
+                "mid": "đang đọc thông báo",
                 "done": "Đã đọc thông báo"
             },
             "mark-notifications-read": {
                 "run": "Đang đánh dấu thông báo là đã đọc",
+                "mid": "đang đánh dấu thông báo là đã đọc",
                 "done": "Đã đánh dấu thông báo là đã đọc"
             },
             "save-notification-settings": {
                 "run": "Đang thay đổi cách gửi thông báo",
+                "mid": "đang thay đổi cách gửi thông báo",
                 "done": "Đã thay đổi cách gửi thông báo"
             },
             "save-notification-preferences": {
                 "run": "Đang thay đổi tùy chọn thông báo",
+                "mid": "đang thay đổi tùy chọn thông báo",
                 "done": "Đã thay đổi tùy chọn thông báo"
             },
             "delete-sent-notification": {
                 "run": "Đang xóa thông báo đã gửi",
+                "mid": "đang xóa thông báo đã gửi",
                 "done": "Đã xóa thông báo đã gửi"
             },
             "delete-inbox-notification": {
                 "run": "Đang xóa thông báo",
+                "mid": "đang xóa thông báo",
                 "done": "Đã xóa thông báo"
             },
             "delete-other": {
                 "run": "Đang xóa",
+                "mid": "đang xóa",
                 "done": "Đã xóa"
             },
             "other": {
                 "run": "Đang thực hiện một bước",
+                "mid": "đang thực hiện một bước",
                 "done": "Đã hoàn thành một bước"
             },
             "create-solution": {
                 "run": "Đang tạo giải pháp",
+                "mid": "đang tạo giải pháp",
                 "done": "Giải pháp đã được tạo"
             },
             "install-solution": {
                 "run": "Đang cài đặt giải pháp",
+                "mid": "đang cài đặt giải pháp",
                 "done": "Giải pháp đã được cài đặt"
             },
             "failed": "Thất bại khi {{words}}",
@@ -2592,6 +2869,7 @@
         "create-solution-hint": "Thiết bị, bảng điều khiển và cảnh báo, được thiết lập thành một khối",
         "create-solution-start": "Bắt đầu",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Kết nối với các công cụ lập trình AI của bạn",
@@ -3203,8 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Tùy chọn thông báo"
             },
             "kind": {
-                "test-telemetry": "dữ liệu đo thử nghiệm",
-                "telemetry": "dữ liệu đo",
+                "test-telemetry": "dữ liệu đo từ xa thử nghiệm",
+                "telemetry": "dữ liệu đo từ xa",
                 "attributes": "thuộc tính",
                 "ADMIN_SETTINGS": "cài đặt quản trị",
                 "AGENT": "Agent",
@@ -3336,11 +3614,21 @@
             "going-through-results": "Đang xem xét kết quả",
             "applying-change": "Đang áp dụng thay đổi",
             "reading-what-to-change": "Đang đọc nội dung cần thay đổi",
+            "preparing-next-step": "Đang chuẩn bị bước tiếp theo",
+            "reconnecting": "Đang kết nối lại với dịch vụ AI",
             "estimate-minute": "khoảng một phút",
             "taking-longer": "mất nhiều thời gian hơn bình thường",
             "more": "{{words}} và {{count}} bước khác",
             "still": "Vẫn {{words}}",
-            "stopped": "Đã dừng khi {{words}}"
+            "stopped": "Đã dừng khi {{words}}",
+            "mid": {
+                "reading-request": "đang đọc yêu cầu",
+                "going-through-results": "đang xem xét kết quả",
+                "applying-change": "đang áp dụng thay đổi",
+                "reading-what-to-change": "đang đọc nội dung cần thay đổi",
+                "preparing-next-step": "đang chuẩn bị bước tiếp theo",
+                "reconnecting": "đang kết nối lại với dịch vụ AI"
+            }
         },
         "file-kind": {
             "image": "Hình ảnh",
@@ -3359,6 +3647,26 @@
         "chats-found": "{count, plural, other {# cuộc trò chuyện} }",
         "no-chat-matches": "Không có cuộc trò chuyện nào khớp với “{{query}}”.",
         "chats-show-here": "Các cuộc trò chuyện của bạn sẽ hiển thị ở đây.",
+        "chats-failed": "Không tải được các cuộc trò chuyện.",
+        "action-failed": {
+            "rename-chat": "Không đổi tên được cuộc trò chuyện.",
+            "pin-chat": "Không ghim hoặc bỏ ghim được cuộc trò chuyện.",
+            "delete-chat": "Không xóa được cuộc trò chuyện.",
+            "run-again": "Không chạy lại được cuộc trò chuyện.",
+            "rename-solution": "Không đổi tên được giải pháp.",
+            "pin-solution": "Không ghim hoặc bỏ ghim được giải pháp.",
+            "delete-solution": "Không xóa được giải pháp.",
+            "uninstall-solution": "Không gỡ cài đặt được giải pháp."
+        },
+        "no-chats-title": "Chưa có cuộc trò chuyện",
+        "no-chats-text": "Các cuộc trò chuyện bạn bắt đầu sẽ hiển thị tại đây.",
+        "tour-rows": {
+            "cold-room": "Cảm biến phòng lạnh",
+            "meter-jump": "Vì sao đồng hồ đo tăng vọt lúc 02:00?",
+            "store-freezers": "Tủ đông Cửa hàng 12",
+            "modbus": "Bộ điều khiển tủ đông qua Modbus",
+            "door-open": "Cảnh báo khi cửa vẫn mở"
+        },
         "chat-actions": "Thao tác với cuộc trò chuyện",
         "chat-title": "Tiêu đề cuộc trò chuyện",
         "prompt-placeholder": "Hỏi về thiết bị, bảng điều khiển và cảnh báo của bạn, hoặc kết nối thứ gì đó mới…",
@@ -3369,8 +3677,10 @@
         "new-solution": "Giải pháp mới",
         "edit-design": "Chỉnh sửa bản thiết kế",
         "resize-panel": "Thay đổi kích thước khung Trợ lý AI",
-        "resize-panel-hint": "Kéo để thay đổi kích thước; nhấp đúp để đặt lại",
+        "resize-panel-hint": "Kéo để đổi kích thước; nhấp đúp để chuyển giữa khung bên và chế độ chia màn hình",
+        "release-to-close": "Thả ra để đóng",
         "open-full-screen": "Mở toàn màn hình",
+        "exit-full-screen": "Thoát toàn màn hình",
         "recent-chats": "Cuộc trò chuyện gần đây",
         "on-this-page": "Trên trang này",
         "all-chats": "Tất cả cuộc trò chuyện",
@@ -3378,13 +3688,9 @@
         "panel-line": "Nội dung trên trang, những gì cần thay đổi hoặc điều gì đó mới.",
         "intro": {
             "lead-dashboard": "Cuộc trò chuyện mở bên cạnh bảng điều khiển và thấy nội dung trên đó.",
-            "lead-dashboard-example": "Cuộc trò chuyện mở bên cạnh bảng điều khiển và thấy nội dung trên đó. Thử “{{example}}”.",
             "lead-list": "Cuộc trò chuyện mở bên cạnh danh sách và thấy nội dung trên đó.",
-            "lead-list-example": "Cuộc trò chuyện mở bên cạnh danh sách và thấy nội dung trên đó. Thử “{{example}}”.",
             "lead-page": "Cuộc trò chuyện mở bên cạnh trang và thấy nội dung trên đó.",
-            "lead-page-example": "Cuộc trò chuyện mở bên cạnh trang và thấy nội dung trên đó. Thử “{{example}}”.",
-            "keys": "Nhấn <kbd>/</kbd> trên bất kỳ trang nào để mở cuộc trò chuyện.",
-            "got-it": "Đã hiểu",
+            "key-to-ask": "{{key}} để hỏi",
             "open-chat": "Mở cuộc trò chuyện"
         },
         "started-from": "Bắt đầu từ",
@@ -3445,6 +3751,9 @@
         "status-running": "Đang chạy",
         "status-error": "Thất bại",
         "status-tip-needs": "Đang chờ câu trả lời hoặc phê duyệt của bạn",
+        "status-tip-needs-answer": "Có câu hỏi đang chờ bạn trả lời",
+        "status-tip-needs-approval": "Có thay đổi đang chờ bạn phê duyệt",
+        "status-tip-needs-solution": "Giải pháp đang chờ bạn cho phép tiếp tục",
         "status-tip-nodata": "Chưa nhận được gì từ thiết bị",
         "status-tip-running": "Đang thực hiện",
         "status-tip-error": "Lượt chạy đã dừng",
@@ -3466,7 +3775,6 @@
             "lines": "{ count, plural, other {# dòng} }"
         },
         "accept-suggestion": "Chấp nhận gợi ý",
-        "start-suggestion": "Kết nối một cảm biến nhiệt độ và vẽ biểu đồ số đo của cảm biến trên bảng điều khiển",
         "suggestion-sr": "Gợi ý: {{text}}. Nhấn Tab để chấp nhận.",
         "file": {
             "lines": "{count, plural, other {# dòng} }",
@@ -5679,6 +5987,8 @@
         "type-login": "Đăng nhập",
         "type-logout": "Đăng xuất",
         "type-lockout": "Khóa tài khoản",
+        "type-legal-documents-accepted": "Đã chấp nhận tài liệu pháp lý",
+        "type-legal-documents-declined": "Đã từ chối tài liệu pháp lý",
         "status-success": "Thành công",
         "status-failure": "Thất bại",
         "audit-log-details": "Chi tiết nhật ký kiểm tra",
@@ -6400,6 +6710,8 @@
         "loading": "Đang tải...",
         "proceed": "Tiếp tục",
         "open-details-page": "Mở trang chi tiết",
+        "new-version-save-changes": "Đã có phiên bản mới. Lưu hoặc hủy các thay đổi của bạn, sau đó mở lại trang.",
+        "new-version-reload": "Đã có phiên bản mới. Tải lại trang để cập nhật.",
         "not-found": "Không tìm thấy",
         "value": "Giá trị",
         "documentation": "Tài liệu",
@@ -6616,6 +6928,26 @@
         "return-to-top-level": "Quay lại cấp cao nhất"
     },
     "custom-menu": {
+        "pages-of": "Các trang của {{name}}",
+        "edit-item": "Chỉnh sửa {{name}}",
+        "more-actions-for": "Thao tác khác cho {{name}}",
+        "expand-all": "Mở rộng tất cả",
+        "collapse-all": "Thu gọn tất cả",
+        "pages-count": "{ count, plural, other {# trang} }",
+        "item-kind-section": "Phần",
+        "empty-section-hint": "Các phần trống sẽ bị ẩn trong menu",
+        "drop-items-here": "Thả mục vào đây",
+        "reorder-item": "Sắp xếp lại {{name}}",
+        "move-to": "Di chuyển đến…",
+        "move-up": "Di chuyển lên",
+        "move-down": "Di chuyển xuống",
+        "move-to-top-level": "Cấp cao nhất",
+        "moved-to": "{{name}} đã được di chuyển đến {{target}}",
+        "moved-to-top-level": "{{name}} đã được di chuyển lên cấp cao nhất",
+        "moved-to-position": "{{name}} đã được di chuyển đến vị trí {{position}}/{{count}}",
+        "section-deleted": "Đã xóa phần \"{{name}}\".",
+        "built-in-pages-moved-to-top-level": "Các trang tích hợp sẵn đã được di chuyển lên cấp cao nhất: {{pages}}.",
+        "custom-items-deleted-with-section": "Đã xóa cùng với phần này: {{items}}.",
         "custom-menu": "Menu tùy chỉnh",
         "custom-menu-config": "Cấu hình menu tùy chỉnh",
         "no-custom-menus-prompt": "Không tìm thấy menu tùy chỉnh nào",
@@ -6653,6 +6985,8 @@
         "custom-item": "Mục tùy chỉnh",
         "menu-item-name": "Tên mục menu",
         "menu-item-name-is-required": "Tên mục menu là bắt buộc",
+        "collapsed-items-name-required": "Một mục bên trong mục này chưa có tên. Mở rộng mục này để sửa.",
+        "hidden-items-name-required": "Một mục ẩn chưa có tên. Hiển thị các mục ẩn để sửa.",
         "reset-to-menu-item-defaults": "Đặt lại mục menu về mặc định",
         "delete-menu-item": "Xóa mục menu",
         "add-subitem": "Thêm mục con",
@@ -6891,6 +7225,12 @@
         "ai-assistant-example-monitor-device-message": "Trước tiên hãy hỏi tôi đó là thiết bị nào. Tôi muốn thiết lập bảng điều khiển này thành giao diện theo dõi thiết bị đó với một trạng thái duy nhất, hiển thị dữ liệu đo từ xa mới nhất của nó dưới dạng thẻ giá trị ở trên cùng, biểu đồ chuỗi thời gian của dữ liệu đo từ xa đó bên dưới, và bảng các cảnh báo đang hoạt động của nó ở dưới cùng.",
         "ai-assistant-example-monitor-fleet-label": "Giám sát đội thiết bị",
         "ai-assistant-example-monitor-fleet-message": "Trước tiên hãy hỏi tôi đó là loại thiết bị nào. Tôi muốn thiết lập bảng điều khiển này với hai trạng thái cho loại đó. Trạng thái tổng quan sẽ liệt kê tất cả thiết bị thuộc loại đó trong một bảng thực thể, với bảng các cảnh báo đang hoạt động của các thiết bị đó bên dưới. Khi chọn một thiết bị sẽ mở trạng thái chi tiết, hiển thị dữ liệu đo từ xa mới nhất của thiết bị đó dưới dạng thẻ giá trị ở trên cùng, biểu đồ chuỗi thời gian của dữ liệu đo từ xa đó bên dưới, và bảng các cảnh báo đang hoạt động của thiết bị ở dưới cùng.",
+        "ai-assistant-example-explain-label": "Bảng điều khiển này hiển thị gì?",
+        "ai-assistant-example-explain-message": "Bảng điều khiển này hiển thị gì? Giải thích cho tôi các trạng thái, tiện ích của nó và dữ liệu đằng sau chúng.",
+        "ai-assistant-example-change-widget-label": "Thay đổi một tiện ích",
+        "ai-assistant-example-change-widget-message": "Giúp tôi thay đổi một trong các tiện ích trên bảng điều khiển này.",
+        "ai-assistant-example-share-label": "Chia sẻ với khách hàng",
+        "ai-assistant-example-share-message": "Chia sẻ bảng điều khiển này với một trong các khách hàng của tôi.",
         "dashboard-logo-settings": "Cài đặt logo bảng điều khiển",
         "display-dashboard-logo": "Hiển thị logo ở chế độ toàn màn hình của bảng điều khiển",
         "dashboard-logo-image": "Hình ảnh logo bảng điều khiển",
@@ -9960,6 +10300,9 @@
             "tenants": "{count, plural, =1 {1 đối tượng thuê} other {# đối tượng thuê} }",
             "configured": "Đã cấu hình",
             "skipped": "Đã bỏ qua",
+            "not-in-license-license": "Không có trong giấy phép của bạn",
+            "not-in-license-development": "Không có trong chế độ phát triển",
+            "not-in-license-grant": "Có trong Professional Pack",
             "skip": "Bỏ qua",
             "undo-skip": "Hoàn tác bỏ qua",
             "finished": "Mọi bước đã hoàn tất. Thẻ Bản cài đặt sẽ thay thế vị trí này.",
@@ -9982,6 +10325,9 @@
             "wl": {
                 "title": "Tùy chỉnh thương hiệu",
                 "text": "Tùy chỉnh logo và bảng màu của công ty hoặc sản phẩm của bạn mà không cần lập trình và không cần khởi động lại dịch vụ.",
+                "not-in-license-license": "Giấy phép của bạn không bao gồm tính năng tùy chỉnh thương hiệu. Mọi gói trả phí đều bao gồm tính năng này.",
+                "not-in-license-development": "Tính năng tùy chỉnh thương hiệu không khả dụng ở chế độ phát triển. Giấy phép vận hành chính thức có bao gồm tính năng này.",
+                "not-in-license-grant": "Professional Pack bổ sung tính năng tùy chỉnh thương hiệu vào Community Grant của bạn.",
                 "action": "Mở Tùy chỉnh thương hiệu"
             },
             "2fa": {
@@ -10082,11 +10428,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Bắt đầu với AI",
             "start-device": "Kết nối thiết bị",
-            "start-device-tip": "Trợ lý AI hướng dẫn bạn từng bước kết nối thiết bị",
             "start-solution": "Tạo giải pháp",
-            "start-solution-tip": "Mục Giải pháp mới của Trợ lý AI: mô tả giải pháp hoặc bắt đầu từ một ví dụ",
             "start-cli": "Sử dụng CLI",
-            "start-cli-tip": "Mở hướng dẫn ThingsBoard CLI cho công cụ lập trình AI của bạn",
+            "start-cli-tip": "Dành cho công cụ lập trình AI của bạn",
             "offer-title": "Hỏi từ Trang chủ",
             "offer-text": "Đặt câu hỏi hoặc yêu cầu trợ lý kết nối thiết bị, tạo bảng điều khiển hay thêm quy tắc cảnh báo.",
             "offer-action": "Hỏi",
@@ -11484,6 +11828,47 @@
         "size": "Kích thước",
         "delete-breakpoint-title": "Bạn có chắc chắn muốn xóa cỡ màn hình '{{name}}' không?",
         "delete-breakpoint-text": "Lưu ý: sau khi xác nhận, cỡ màn hình sẽ không thể khôi phục và cài đặt sẽ trở về cỡ màn hình mặc định."
+    },
+    "legal-documents": {
+        "accept": "Chấp nhận",
+        "accept-all-message": "Chấp nhận tất cả tài liệu để đăng ký",
+        "accept-and-continue": "Chấp nhận và tiếp tục",
+        "accepted-on": "Đã chấp nhận vào {{date}}, bản sửa đổi {{revision}}",
+        "app-title-hint": "Sử dụng ${appTitle} để chèn tên nền tảng của bên ký hợp đồng với người dùng.",
+        "image-hint": "Hình ảnh chỉ được giữ lại khi được thêm bằng liên kết https hoặc từ thư viện hình ảnh công khai.",
+        "confirm-title": "Người dùng sẽ được yêu cầu chấp nhận tài liệu",
+        "create-policy": "Tạo chính sách",
+        "decline": "Từ chối",
+        "delete-policy": "Xóa chính sách",
+        "disabled": "Đã vô hiệu hóa",
+        "enable": "Kích hoạt",
+        "enable-system-warning": "Các biểu mẫu đăng ký tùy chỉnh không gửi tài liệu đã chấp nhận sẽ bị từ chối. Các đối tượng thuê có Điều khoản sử dụng hoặc Chính sách quyền riêng tư riêng cho việc tự đăng ký sẽ hiển thị các tài liệu này trên trang đăng ký cho đến khi họ tùy chỉnh chúng.",
+        "enable-warning": "Tối đa {{count}} người dùng sẽ được yêu cầu chấp nhận tài liệu vào lần đăng nhập tiếp theo hoặc khi phiên của họ được làm mới. Người dùng đã đăng nhập bằng mật khẩu từ tập lệnh hoặc ứng dụng di động phải chấp nhận tài liệu trong giao diện web trước.",
+        "i-accept": "Tôi chấp nhận",
+        "legal-documents": "Tài liệu pháp lý",
+        "use-inherited": {
+            "tenant": "Sử dụng tài liệu pháp lý của hệ thống",
+            "customer": "Sử dụng tài liệu pháp lý của cấp trên"
+        },
+        "no-inherited-documents": "Cấp trên chưa có tài liệu nào.",
+        "mode-change-warning": "Tối đa {{count}} người dùng sẽ được yêu cầu chấp nhận các tài liệu đã thay đổi vào lần đăng nhập tiếp theo hoặc khi phiên của họ được làm mới.",
+        "move-down": "Di chuyển xuống",
+        "move-up": "Di chuyển lên",
+        "new-policy": "Chính sách mới",
+        "no-text": "Không có văn bản",
+        "not-accepted": "Chưa chấp nhận",
+        "privacy-policy": "Chính sách quyền riêng tư",
+        "require-again": "Yêu cầu tất cả người dùng chấp nhận lại",
+        "require-again-warning": "Tối đa {{count}} người dùng sẽ được yêu cầu chấp nhận lại tài liệu vào lần đăng nhập tiếp theo hoặc khi phiên của họ được làm mới.",
+        "review-and-accept": "Xem xét và chấp nhận",
+        "review-and-accept-text": "Để tiếp tục sử dụng {{appTitle}}, vui lòng đọc và chấp nhận các tài liệu bên dưới.",
+        "review-and-accept-text-no-title": "Để tiếp tục, xem xét và chấp nhận các tài liệu bên dưới.",
+        "saved": "Đã lưu tài liệu pháp lý",
+        "terms-of-use": "Điều khoản sử dụng",
+        "title": "Tiêu đề",
+        "title-default-hint": "Để trống để sử dụng tiêu đề mặc định.",
+        "title-max-length": "Tiêu đề phải ít hơn 256 ký tự",
+        "title-required": "Tiêu đề là bắt buộc"
     },
     "legend": {
         "direction": "Hướng",
@@ -14828,7 +15213,8 @@
             "show-around": "Hướng dẫn tôi",
             "card-1": {
                 "title": "Bắt đầu tại đây",
-                "lead": "Trang chủ mới mở ra với những gì cần bạn quyết định: cảnh báo nghiêm trọng, thiết bị không còn gửi dữ liệu, cuộc trò chuyện đang chờ bạn. Bạn có thể hỏi về bất kỳ mục nào ngay trên cùng trang."
+                "lead": "Trang chủ mới mở ra với những gì cần bạn quyết định: cảnh báo nghiêm trọng, thiết bị không còn gửi dữ liệu, cuộc trò chuyện đang chờ bạn. Bạn có thể hỏi về bất kỳ mục nào ngay trên cùng trang.",
+                "lead-new": "Trang chủ mở ra với những gì cần bạn quyết định: cảnh báo nghiêm trọng, thiết bị không còn gửi dữ liệu, cuộc trò chuyện đang chờ bạn. Bạn có thể hỏi về bất kỳ mục nào ngay trên trang này."
             },
             "card-2": {
                 "title": "Hỏi trên bất kỳ trang nào",
@@ -16290,6 +16676,24 @@
         "mobile-app-host-max-length": "Tên máy chủ URL ứng dụng phải ít hơn 256 ký tự",
         "show-privacy-policy": "Hiển thị Chính sách quyền riêng tư",
         "show-terms-of-use": "Hiển thị Điều khoản sử dụng",
+        "uses-legal-documents-hint": "Trang đăng ký hiển thị tài liệu này từ Tài liệu pháp lý. Chỉnh sửa tài liệu để dùng văn bản khác chỉ trên trang đăng ký.",
+        "inherited-from-system": "Kế thừa từ hệ thống",
+        "open-legal-documents": "Mở Tài liệu pháp lý",
+        "legacy-text-not-used": "Văn bản tự đăng ký (không được sử dụng)",
+        "legacy-text-not-used-hint": "Văn bản này không được hiển thị khi Tài liệu pháp lý đã được kích hoạt. Văn bản vẫn được giữ lại và sẽ được sử dụng lại nếu Tài liệu pháp lý bị tắt.",
+        "legal-document-missing-hint": "Tài liệu này đã bị tắt trong Tài liệu pháp lý, vì vậy trang đăng ký hiển thị văn bản bên dưới.",
+        "legal-documents-hint": "Dùng Tài liệu pháp lý để lưu các phiên bản của văn bản này và ghi lại người đã chấp nhận.",
+        "mobile-legal-documents-hint": "Tài liệu pháp lý đã được kích hoạt. Người dùng đăng ký trong ứng dụng này cũng phải chấp nhận các tài liệu đó trong giao diện web.",
+        "your-legal-documents": "Tài liệu pháp lý của bạn",
+        "reset-to-legal-documents": "Đặt lại theo Tài liệu pháp lý",
+        "sign-up-version": "Phiên bản đăng ký",
+        "not-saved": "Chưa được lưu",
+        "sign-up-version-hint": "Chỉ trang đăng ký sử dụng phiên bản này; Tài liệu pháp lý của bạn vẫn giữ nguyên. Khách hàng đăng ký tại đây sẽ chấp nhận phiên bản này, kể cả khi họ đăng nhập sau đó.",
+        "sign-up-title-hint": "Để trống để dùng tiêu đề từ Tài liệu pháp lý.",
+        "use-for-sign-up": "Dùng cho đăng ký",
+        "sign-up-require-again": "Yêu cầu khách hàng đã đăng ký tại đây chấp nhận lại",
+        "sign-up-version-inactive-hint": "Phiên bản đăng ký của bạn cho tài liệu này sẽ được sử dụng khi Tài liệu pháp lý được kích hoạt.",
+        "sign-up-version-warning": "Khách hàng đã đăng ký trên trang này sẽ được yêu cầu chấp nhận các tài liệu đã thay đổi vào lần đăng nhập tiếp theo.",
         "domain-settings": "Cài đặt tên miền",
         "general-settings": "Cài đặt chung",
         "recaptcha-enterprise-service-account-file": "Tệp JSON thông tin xác thực tài khoản reCAPTCHA Enterprise",
@@ -16297,11 +16701,23 @@
     },
     "solution-creator": {
         "opening": "Đang mở giải pháp…",
+        "open-failed": "Không thể tải giải pháp này.",
         "stopped": "Bạn đã dừng bước này. Không có gì bị thay đổi.",
         "stopped-build": "Bạn đã dừng việc xây dựng giải pháp. Không có gì được cài đặt.",
         "stopped-install": "Bạn đã dừng quá trình cài đặt. Quá trình đã được hoàn tác: không còn lại gì từ giải pháp.",
         "change-design": "Thay đổi bản thiết kế",
+        "issues-count": {
+            "errors": "{errors, plural, other {# lỗi} }",
+            "warnings": "{warnings, plural, other {# lưu ý} }",
+            "errors-warnings": "{errors, plural, other {# lỗi} }, {warnings, plural, other {# lưu ý} }"
+        },
         "pane": {
+            "dismiss": "Đóng",
+            "json-wait": "JSON sẽ có khi bước này hoàn tất",
+            "json-view": "Xem dưới dạng JSON",
+            "json-back": "Quay lại chế độ xem",
+            "tray-installed": "Đã cài đặt",
+            "unnamed-profile": "Hồ sơ {{type}} {{number}}",
             "alarms": "Cảnh báo",
             "attribute": "thuộc tính",
             "calculated-fields": "Trường tính toán",
@@ -16345,7 +16761,6 @@
             "op-update": "Cập nhật",
             "op-delete": "Xóa",
             "open": "Mở",
-            "opens-section": "Mở {{section}} trong ThingsBoard",
             "operations": "Thao tác",
             "profiles": "Hồ sơ",
             "relations": "{count, plural, other {# quan hệ} }",
@@ -16381,7 +16796,6 @@
             "view-solution": "Giải pháp",
             "view-as": "Xem với tư cách"
         },
-        "view-as-name": "Xem với tư cách {{name}}",
         "connect-devices": "Kết nối thiết bị thực",
         "uninstalled-at": "Đã gỡ cài đặt lúc {{time}}.",
         "uninstalled-note": "Các thực thể đã được gỡ bỏ; bản thiết kế vẫn được giữ lại. Thao tác Tạo giải pháp sẽ cài đặt lại.",
@@ -16392,11 +16806,11 @@
         "limits": "Không có gì được tạo trong đối tượng thuê của bạn cho đến khi bạn phê duyệt bản thiết kế và cài đặt nó.",
         "what-is-solution": "Giải pháp là gì?",
         "about-title": "Giải pháp ThingsBoard",
-        "about-design-title": "Mô tả trở thành bản thiết kế",
+        "about-design-title": "Được thiết kế từ lời bạn mô tả",
         "about-design": "AI soạn thảo kiến trúc: hồ sơ thiết bị và hồ sơ tài sản, quan hệ, vai trò, trường tính toán và quy tắc cảnh báo.",
         "about-approve-title": "Bạn phê duyệt từng bước",
         "about-approve": "Thay đổi bất cứ điều gì trong cuộc trò chuyện, tạo lại, rồi tiếp tục. Không có gì được tạo cho đến khi bạn đồng ý.",
-        "about-dashboards-title": "Kèm theo bảng điều khiển",
+        "about-dashboards-title": "Bảng điều khiển cho từng vai trò",
         "about-dashboards": "Mỗi vai trò có bảng điều khiển riêng; các thiết bị mô phỏng cung cấp dữ liệu cho chúng cho đến khi thiết bị của bạn kết nối.",
         "about-installed-title": "Được cài đặt trong đối tượng thuê của bạn",
         "about-installed": "Thực thể thật, thuộc về bạn: chỉnh sửa bản thiết kế hoặc gỡ cài đặt nó từ cuộc trò chuyện của giải pháp.",
@@ -16442,22 +16856,19 @@
         "delete-alarm-title": "Xóa cảnh báo được đề xuất này?",
         "delete-alarm-text": "Cảnh báo này, được đề xuất dựa trên mô tả của bạn, sẽ không được thêm vào bản dựng giải pháp được đề xuất.<br/>Bạn luôn có thể chỉnh sửa hoặc tạo lại cảnh báo theo cách thủ công sau này. Không thể hoàn tác hành động này.",
         "create-solution": "Tạo giải pháp",
-        "go-dashboard-manager": "Tiếp theo: Thiết kế bảng điều khiển",
         "new-solution": "Giải pháp mới",
         "uninstall-solution": "Gỡ cài đặt",
         "uninstall-solution-dialog-title": "Bạn có chắc chắn muốn gỡ cài đặt ‘{{ name }}’ không?",
         "uninstall-solution-dialog-text": "Tất cả thực thể và bảng điều khiển liên quan sẽ bị xóa khỏi tài khoản của bạn",
         "uninstall-solution-dialog-confirm": "Có, gỡ cài đặt",
-        "delete-solution-title": "Bạn có chắc chắn muốn xóa ‘{{ name }}’ không?",
-        "delete-solution-text": "Tất cả dữ liệu của bạn sẽ bị mất",
-        "delete-solution-confirm": "Có, xóa",
+        "delete-solution-title": "Xóa \"{{ name }}\"?",
+        "delete-solution-text": "Chỉ cuộc trò chuyện bị xóa.",
+        "delete-installed-solution-text": "Chỉ cuộc trò chuyện bị xóa. Các hồ sơ, thiết bị, bảng điều khiển, quy tắc, vai trò và người dùng mà giải pháp đã cài đặt vẫn được giữ lại trong đối tượng thuê; Gỡ cài đặt sẽ gỡ bỏ chúng.",
         "copy-solution": "Sao chép giải pháp",
         "solution-id": "ID giải pháp",
         "solution-id-required": "ID giải pháp là bắt buộc",
         "regenerate": "Tạo lại",
         "skip-interview": "Bỏ qua phỏng vấn",
-        "update-solution": "Cập nhật giải pháp",
-        "finish-edit": "Hoàn tất chỉnh sửa",
         "lorawan-tracking": "Theo dõi LoRaWAN",
         "smart-parking": "Bãi đỗ xe thông minh",
         "weather-monitoring": "Giám sát thời tiết",

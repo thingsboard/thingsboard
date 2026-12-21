@@ -706,6 +706,8 @@
             "done": "Hotovo",
             "skip": "Preskočiť",
             "you-said": "Povedali ste",
+            "you-skipped": "Preskočili ste",
+            "the-defaults": "predvolené hodnoty",
             "none": "Žiadne",
             "no-answer": "Bez odpovede",
             "your-answer": "Vaša odpoveď",
@@ -728,8 +730,14 @@
         "ai-assistant": "Asistent AI",
         "configure-with-ai": "Nakonfigurovať pomocou AI",
         "follow-up-prompt-placeholder": "Doplňte niečo alebo sa opýtajte, čo sa stalo…",
-        "split-view": "Rozdelené zobrazenie",
         "loading-chat": "Otvára sa chat…",
+        "history-failed": "Tento chat sa nenačítal.",
+        "not-sent": {
+            "message": "Vaša správa nebola odoslaná.",
+            "answer": "Vaša odpoveď nebola odoslaná.",
+            "again": "Beh sa znova nespustil.",
+            "stop": "Beh sa nezastavil. Znova stlačte tlačidlo Zastaviť."
+        },
         "ai-assistant-cue": "Asistent AI · {{ cue }}",
         "keys": {
             "title": "Klávesové skratky",
@@ -773,20 +781,17 @@
             "why-running": "Diktovanie už beží na inej karte alebo v inom okne.",
             "why-stopped": "Diktovanie zastavené."
         },
-        "back-to-panel": "Späť na panel",
         "new-chat": "Nový chat",
         "today": "Dnes",
         "yesterday": "Včera",
         "last-7-days": "Posledných 7 dní",
         "older": "Staršie",
-        "delete-chat-title": "Naozaj chcete odstrániť '{{name}}'?",
-        "delete-chat-text": "Všetky správy chatu sa stratia",
-        "delete-chat-confirm": "Áno, odstrániť",
+        "delete-chat-title": "Odstrániť „{{name}}“?",
+        "delete-chat-text": "Odstráni sa iba prepis. Zariadenia, dashboardy a pravidlá, ktoré chat vytvoril, zostanú u tenanta.",
         "approve": "Schváliť",
         "deny": "Zamietnuť",
         "approved": "Hotovo",
         "error": "Neúspešné",
-        "thinking": "Premýšľam...",
         "stopped-after": "Táto odpoveď bola zastavená. Kroky vyššie sú dokončené; nič po nich sa nespustilo.",
         "stopped-before": "Táto odpoveď bola zastavená pred prvým krokom. Nič sa nevykonalo.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "Znova pripojené.",
             "reconnect-failed": "Nepodarilo sa znova pripojiť. Ak to chcete skúsiť znova, odošlite správu ešte raz.",
             "rate-limited": "Momentálne je príliš veľa požiadaviek. Odošlite správu znova o minútu.",
-            "credits-used-up": "Kredity AI sú vyčerpané. Odosielanie bude pokračovať po resetovaní limitu."
+            "credits-used-up": "Kredity AI sú vyčerpané. Odosielanie bude pokračovať po resetovaní limitu.",
+            "send-unavailable": "Služba AI nie je dostupná. Odošlite správu znova.",
+            "send-timed-out": "Služba AI neodpovedala včas. Odošlite správu znova.",
+            "answer-connection": "Pripojenie k službe AI sa stratilo. Odpovedzte na kartu znova.",
+            "answer-unavailable": "Služba AI nie je dostupná. Odpovedzte na kartu znova.",
+            "answer-timed-out": "Služba AI neodpovedala včas. Odpovedzte na kartu znova.",
+            "again-connection": "Pripojenie k službe AI sa stratilo. O chvíľu to skúste znova.",
+            "again-unavailable": "Služba AI nie je dostupná. O chvíľu to skúste znova.",
+            "again-timed-out": "Služba AI neodpovedala včas. O chvíľu to skúste znova.",
+            "stop-failed": "Beh sa nezastavil. Znova stlačte tlačidlo Zastaviť.",
+            "sending-again": "Správa sa odosiela znova…",
+            "stopping-again": "Beh sa zastavuje…",
+            "send-unavailable-still": "Služba AI stále nie je dostupná. Odošlite správu znova.",
+            "send-timed-out-still": "Služba AI stále neodpovedala včas. Odošlite správu znova.",
+            "connection-failed-still": "Pripojenie k službe AI je stále stratené. Ak to chcete skúsiť znova, odošlite správu ešte raz.",
+            "stop-failed-still": "Beh sa stále nezastavil. Znova stlačte tlačidlo Zastaviť.",
+            "card-answered": "Na túto kartu už bolo odpovedané."
         },
         "ask-the-assistant": "Opýtať sa asistenta AI",
         "send": "Odoslať",
+        "message-length": "Správa môže mať najviac {{max}} znakov.",
+        "message-too-long": "Táto správa je dlhšia ako {{max}} znakov. Ak ju chcete odoslať, skráťte ju.",
         "new-line": "Nový riadok",
         "focus-composer": "Prejsť do poľa na správu",
         "shortcuts": "Klávesové skratky",
@@ -811,25 +834,25 @@
         "attachment-failed": "Nahrávanie zlyhalo",
         "attachment-load-failed": "Súbor sa nepodarilo načítať",
         "attachment-uploading": "Nahráva sa · {{progress}} %",
-        "attachment-unsupported": "Nepodporované: nie je to PDF, tabuľka, obrázok ani text",
+        "attachment-unsupported": "Nepodporované: PDF, súbor Office, obrázok alebo text",
         "attachment-larger-than": "Väčší ako {{size}}",
         "attachment-svg-failed": "Tento súbor SVG nie je možné previesť na obrázok",
         "attachment-over-limit": "Viac súborov ako {{count}}",
         "detail": {
-            "set-inactivity-timeout": "Časový limit nečinnosti {{entity}} nastavený na {{timeout}}",
-            "share-dashboard-publicly": "{{dashboard}} a jeho dáta sú verejné",
-            "set-time-options": "Časové rozsahy {{entity}} nastavené na {{options}}",
-            "generate-telemetry": "Testovacia telemetria zapísaná do {{entity}} každých {{interval}}",
-            "save-telemetry": "Telemetria uložená na {{entity}}",
+            "set-inactivity-timeout": "Časový limit nečinnosti pre {{entity}} bol nastavený na {{timeout}}",
+            "share-dashboard-publicly": "Dashboard {{dashboard}} a údaje, ktoré zobrazuje, boli zverejnené",
+            "set-time-options": "Časové rozsahy pre {{entity}} boli nastavené na {{options}}",
+            "generate-telemetry": "Testovacia telemetria bola zapísaná pre {{entity}} s intervalom {{interval}}",
+            "save-telemetry": "Telemetria bola uložená pre {{entity}}",
             "check-dashboard-access": "Skontrolované, čo zákazník {{customer}} vidí na dashboarde {{dashboard}}",
-            "check-public-access": "Skontrolované, čo uvidí ktokoľvek s odkazom na {{dashboard}}",
+            "check-public-access": "Skontrolované, čo uvidí na dashboarde {{dashboard}} ktokoľvek s odkazom",
             "notification-status": {
                 "sent": "Odoslaná",
                 "scheduled": "Naplánovaná",
                 "processing": "Odosiela sa"
             },
             "not-visible": "Neviditeľné pre zákazníka: {{count}}",
-            "not-visible-public": "{{count}} neviditeľných pre verejnosť",
+            "not-visible-public": "Neviditeľné pre verejnosť: {{count}}",
             "all-visible": "Zákazník vidí všetky entity, ktoré tento dashboard zobrazuje.",
             "all-visible-public": "Ktokoľvek s odkazom uvidí každú entitu, ktorú tento dashboard zobrazuje.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
@@ -1200,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} na pozícii {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# widget} few {# widgety} many {# widgetu} other {# widgetov} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# widget} few {# widgety} many {# widgetu} other {# widgetov} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} na pozícii {{col}}, {{row}}",
             "set-html-page": "Stav '{{state}}' ({{entity}}) zapísaný ako stránka HTML",
             "read-html-page": "Prečítaná stránka HTML stavu '{{state}}' ({{entity}})",
@@ -1369,331 +1394,407 @@
         "action": {
             "set-inactivity-timeout": {
                 "run": "Nastavuje sa časový limit nečinnosti",
-                "mid": "nastavuje časový limit nečinnosti",
-                "done": "Časový limit nečinnosti nastavený"
+                "mid": "nastavovanie časového limitu nečinnosti",
+                "done": "Časový limit nečinnosti bol nastavený"
             },
             "share-dashboard-publicly": {
-                "run": "Ovládací panel sa zverejňuje",
-                "mid": "zverejňuje ovládací panel",
-                "done": "Ovládací panel zverejnený"
+                "run": "Zverejňuje sa dashboard",
+                "mid": "zverejňovanie dashboardu",
+                "done": "Dashboard bol zverejnený"
             },
             "set-time-options": {
                 "run": "Nastavujú sa časové rozsahy",
-                "mid": "nastavuje časové rozsahy",
-                "done": "Časové rozsahy nastavené"
+                "mid": "nastavovanie časových rozsahov",
+                "done": "Časové rozsahy boli nastavené"
             },
             "generate-telemetry": {
                 "run": "Zapisuje sa testovacia telemetria",
-                "mid": "zapisuje testovaciu telemetriu",
-                "done": "Testovacia telemetria zapísaná"
+                "mid": "zapisovanie testovacej telemetrie",
+                "done": "Testovacia telemetria bola zapísaná"
             },
             "save-telemetry": {
                 "run": "Ukladá sa telemetria",
-                "mid": "ukladá telemetriu",
-                "done": "Telemetria uložená"
+                "mid": "ukladanie telemetrie",
+                "done": "Telemetria bola uložená"
             },
             "search-devices": {
                 "run": "Vyhľadávajú sa zariadenia",
+                "mid": "vyhľadávanie zariadení",
                 "done": "Zariadenia boli vyhľadané"
             },
             "search-assets": {
                 "run": "Vyhľadávajú sa aktíva",
+                "mid": "vyhľadávanie aktív",
                 "done": "Aktíva boli vyhľadané"
             },
             "search-dashboards": {
                 "run": "Vyhľadávajú sa dashboardy",
+                "mid": "vyhľadávanie dashboardov",
                 "done": "Dashboardy boli vyhľadané"
             },
             "search-customers": {
                 "run": "Vyhľadávajú sa zákazníci",
+                "mid": "vyhľadávanie zákazníkov",
                 "done": "Zákazníci boli vyhľadaní"
             },
             "search-users": {
                 "run": "Vyhľadávajú sa používatelia",
+                "mid": "vyhľadávanie používateľov",
                 "done": "Používatelia boli vyhľadaní"
             },
             "search-entity-views": {
                 "run": "Vyhľadávajú sa pohľady na entity",
+                "mid": "vyhľadávanie pohľadov na entity",
                 "done": "Pohľady na entity boli vyhľadané"
             },
             "search-edges": {
                 "run": "Vyhľadávajú sa inštancie Edge",
+                "mid": "vyhľadávanie inštancií Edge",
                 "done": "Inštancie Edge boli vyhľadané"
             },
             "search-tenants": {
                 "run": "Vyhľadávajú sa tenanti",
+                "mid": "vyhľadávanie tenantov",
                 "done": "Tenanti boli vyhľadaní"
             },
             "search-device-profiles": {
                 "run": "Vyhľadávajú sa profily zariadení",
+                "mid": "vyhľadávanie profilov zariadení",
                 "done": "Profily zariadení boli vyhľadané"
             },
             "search-asset-profiles": {
                 "run": "Vyhľadávajú sa profily aktív",
+                "mid": "vyhľadávanie profilov aktív",
                 "done": "Profily aktív boli vyhľadané"
             },
             "search-groups": {
                 "run": "Vyhľadávajú sa skupiny",
+                "mid": "vyhľadávanie skupín",
                 "done": "Skupiny boli vyhľadané"
             },
             "search-gateways": {
                 "run": "Vyhľadávajú sa zariadenia Gateway",
+                "mid": "vyhľadávanie zariadení Gateway",
                 "done": "Zariadenia Gateway boli vyhľadané"
             },
             "search-alarms": {
                 "run": "Prehľadávajú sa alarmy",
+                "mid": "prehľadávanie alarmov",
                 "done": "Alarmy boli prehľadané"
             },
             "search-alarm-rules": {
                 "run": "Vyhľadávajú sa pravidlá alarmov",
+                "mid": "vyhľadávanie pravidiel alarmov",
                 "done": "Pravidlá alarmov boli vyhľadané"
             },
             "search-calculated-fields": {
                 "run": "Vyhľadávajú sa vypočítané polia",
+                "mid": "vyhľadávanie vypočítaných polí",
                 "done": "Vypočítané polia boli vyhľadané"
             },
             "search-notification-targets": {
                 "run": "Vyhľadávajú sa príjemcovia notifikácií",
+                "mid": "vyhľadávanie príjemcov notifikácií",
                 "done": "Príjemcovia notifikácií boli vyhľadaní"
             },
             "search-notification-templates": {
                 "run": "Vyhľadávajú sa šablóny notifikácií",
+                "mid": "vyhľadávanie šablón notifikácií",
                 "done": "Šablóny notifikácií boli vyhľadané"
             },
             "search-notification-rules": {
                 "run": "Vyhľadávajú sa pravidlá notifikácií",
+                "mid": "vyhľadávanie pravidiel notifikácií",
                 "done": "Pravidlá notifikácií boli vyhľadané"
             },
             "search-images": {
                 "run": "Vyhľadávajú sa obrázky",
+                "mid": "vyhľadávanie obrázkov",
                 "done": "Obrázky boli vyhľadané"
             },
             "discover-attribute-keys": {
                 "run": "Hľadajú sa kľúče atribútov",
+                "mid": "hľadanie kľúčov atribútov",
                 "done": "Kľúče atribútov boli nájdené"
             },
             "read-connect-commands": {
                 "run": "Pripravujú sa príkazy na pripojenie zariadenia",
+                "mid": "príprava príkazov na pripojenie zariadenia",
                 "done": "Príkazy na pripojenie zariadenia boli pripravené"
             },
             "read-billing": {
                 "run": "Číta sa plán a fakturácia",
+                "mid": "čítanie plánu a fakturácie",
                 "done": "Plán a fakturácia boli prečítané"
             },
             "search-tenant": {
                 "run": "Vyhľadáva sa tenant",
+                "mid": "vyhľadávanie tenanta",
                 "done": "Tenant bol vyhľadaný"
             },
             "read-entity": {
                 "run": "Číta sa záznam",
+                "mid": "čítanie záznamu",
                 "done": "Záznam bol prečítaný"
             },
             "read-latest-values": {
                 "run": "Čítajú sa posledné hodnoty",
+                "mid": "čítanie posledných hodnôt",
                 "done": "Posledné hodnoty boli prečítané"
             },
             "read-history": {
                 "run": "Číta sa história",
+                "mid": "čítanie histórie",
                 "done": "História bola prečítaná"
             },
             "read-telemetry-keys": {
                 "run": "Čítajú sa kľúče telemetrie",
+                "mid": "čítanie kľúčov telemetrie",
                 "done": "Kľúče telemetrie boli prečítané"
             },
             "read-attributes": {
                 "run": "Čítajú sa atribúty",
+                "mid": "čítanie atribútov",
                 "done": "Atribúty boli prečítané"
             },
             "save-attributes": {
                 "run": "Aktualizujú sa atribúty",
+                "mid": "aktualizácia atribútov",
                 "done": "Atribúty boli aktualizované"
             },
             "delete-attributes": {
                 "run": "Odstraňujú sa atribúty",
+                "mid": "odstraňovanie atribútov",
                 "done": "Atribúty boli odstránené"
             },
             "read-relations": {
                 "run": "Prechádzajú sa vzťahy",
+                "mid": "prechádzanie vzťahov",
                 "done": "Vzťahy boli prejdené"
             },
             "read-credentials": {
                 "run": "Čítajú sa prihlasovacie údaje zariadenia",
+                "mid": "čítanie prihlasovacích údajov zariadenia",
                 "done": "Prihlasovacie údaje zariadenia boli prečítané"
             },
             "recalculate-history": {
                 "run": "Prepočítava sa história",
+                "mid": "prepočítavanie histórie",
                 "done": "História bola prepočítaná"
             },
             "create-dashboard": {
                 "run": "Vytvára sa dashboard",
+                "mid": "vytváranie dashboardu",
                 "done": "Dashboard bol vytvorený"
             },
             "generate-device-dashboard": {
                 "run": "Navrhuje sa dashboard",
+                "mid": "navrhovanie dashboardu",
                 "done": "Dashboard bol vytvorený"
             },
             "update-dashboard": {
                 "run": "Aktualizuje sa dashboard",
+                "mid": "aktualizácia dashboardu",
                 "done": "Dashboard bol aktualizovaný"
             },
             "add-dashboard-state": {
                 "run": "Pridáva sa stav dashboardu",
+                "mid": "pridávanie stavu dashboardu",
                 "done": "Stav dashboardu bol pridaný"
             },
             "update-dashboard-state": {
                 "run": "Aktualizuje sa stav dashboardu",
+                "mid": "aktualizácia stavu dashboardu",
                 "done": "Stav dashboardu bol aktualizovaný"
             },
             "add-entity-alias": {
                 "run": "Pridáva sa alias entity",
+                "mid": "pridávanie aliasu entity",
                 "done": "Alias entity bol pridaný"
             },
             "update-entity-alias": {
                 "run": "Aktualizuje sa alias entity",
+                "mid": "aktualizácia aliasu entity",
                 "done": "Alias entity bol aktualizovaný"
             },
             "read-entity-alias": {
                 "run": "Číta sa alias entity",
+                "mid": "čítanie aliasu entity",
                 "done": "Alias entity bol prečítaný"
             },
             "add-dashboard-filter": {
                 "run": "Pridáva sa filter dashboardu",
+                "mid": "pridávanie filtra dashboardu",
                 "done": "Filter dashboardu bol pridaný"
             },
             "update-dashboard-filter": {
                 "run": "Aktualizuje sa filter dashboardu",
+                "mid": "aktualizácia filtra dashboardu",
                 "done": "Filter dashboardu bol aktualizovaný"
             },
             "read-dashboard-filter": {
                 "run": "Načítava sa filter dashboardu",
+                "mid": "načítavanie filtra dashboardu",
                 "done": "Filter dashboardu bol načítaný"
             },
             "read-dashboard": {
                 "run": "Načítava sa dashboard",
+                "mid": "načítavanie dashboardu",
                 "done": "Dashboard bol načítaný"
             },
             "create-device": {
                 "run": "Vytvára sa zariadenie",
+                "mid": "vytváranie zariadenia",
                 "done": "Zariadenie bolo vytvorené"
             },
             "update-device": {
                 "run": "Aktualizuje sa zariadenie",
+                "mid": "aktualizácia zariadenia",
                 "done": "Zariadenie bolo aktualizované"
             },
             "create-calculated-field": {
                 "run": "Vytvára sa vypočítané pole",
+                "mid": "vytváranie vypočítaného poľa",
                 "done": "Vypočítané pole bolo vytvorené"
             },
             "update-calculated-field": {
                 "run": "Aktualizuje sa vypočítané pole",
+                "mid": "aktualizácia vypočítaného poľa",
                 "done": "Vypočítané pole bolo aktualizované"
             },
             "create-alarm-rule": {
                 "run": "Vytvára sa pravidlo alarmu",
+                "mid": "vytváranie pravidla alarmu",
                 "done": "Pravidlo alarmu bolo vytvorené"
             },
             "update-alarm-rule": {
                 "run": "Aktualizuje sa pravidlo alarmu",
+                "mid": "aktualizácia pravidla alarmu",
                 "done": "Pravidlo alarmu bolo aktualizované"
             },
             "create-notification-target": {
                 "run": "Vytvárajú sa príjemcovia notifikácie",
+                "mid": "vytváranie príjemcov notifikácie",
                 "done": "Príjemcovia notifikácie boli vytvorení"
             },
             "update-notification-target": {
                 "run": "Aktualizujú sa príjemcovia notifikácie",
+                "mid": "aktualizácia príjemcov notifikácie",
                 "done": "Príjemcovia notifikácie boli aktualizovaní"
             },
             "create-notification-template": {
                 "run": "Vytvára sa šablóna notifikácie",
+                "mid": "vytváranie šablóny notifikácie",
                 "done": "Šablóna notifikácie bola vytvorená"
             },
             "update-notification-template": {
                 "run": "Aktualizuje sa šablóna notifikácie",
+                "mid": "aktualizácia šablóny notifikácie",
                 "done": "Šablóna notifikácie bola aktualizovaná"
             },
             "create-notification-rule": {
                 "run": "Vytvára sa pravidlo notifikácie",
+                "mid": "vytváranie pravidla notifikácie",
                 "done": "Pravidlo notifikácie bolo vytvorené"
             },
             "update-notification-rule": {
                 "run": "Aktualizuje sa pravidlo notifikácie",
+                "mid": "aktualizácia pravidla notifikácie",
                 "done": "Pravidlo notifikácie bolo aktualizované"
             },
             "add-widget": {
                 "run": "Pridáva sa widget",
+                "mid": "pridávanie widgetu",
                 "done": "Widget bol pridaný"
             },
             "add-widgets": {
                 "run": "Pridávajú sa widgety",
+                "mid": "pridávanie widgetov",
                 "done": "Widgety boli pridané"
             },
             "add-scada-connectors": {
                 "run": "Kreslí sa potrubie",
+                "mid": "kreslenie potrubia",
                 "done": "Potrubie bolo nakreslené"
             },
             "update-widget": {
                 "run": "Aktualizuje sa widget",
+                "mid": "aktualizácia widgetu",
                 "done": "Widget bol aktualizovaný"
             },
             "place-widgets": {
                 "run": "Umiestňujú sa widgety",
+                "mid": "umiestňovanie widgetov",
                 "done": "Widgety boli umiestnené"
             },
             "read-widget": {
                 "run": "Číta sa widget",
+                "mid": "čítanie widgetu",
                 "done": "Widget bol prečítaný"
             },
             "lay-out-dashboard": {
                 "run": "Usporadúva sa dashboard",
+                "mid": "usporadúvanie dashboardu",
                 "done": "Dashboard bol usporiadaný"
             },
             "read-dashboard-page": {
                 "run": "Číta sa stránka dashboardu",
+                "mid": "čítanie stránky dashboardu",
                 "done": "Stránka dashboardu bola prečítaná"
             },
             "search-iot-hub": {
                 "run": "Prehľadáva sa IoT Hub",
+                "mid": "prehľadávanie IoT Hub",
                 "done": "IoT Hub bol prehľadaný"
             },
             "read-iot-hub-item": {
                 "run": "Číta sa položka IoT Hub",
+                "mid": "čítanie položky IoT Hub",
                 "done": "Položka IoT Hub bola prečítaná"
             },
             "read-iot-hub-device": {
                 "run": "Načítava sa súprava IoT Hub pre zariadenie",
+                "mid": "načítavanie súpravy IoT Hub pre zariadenie",
                 "done": "Súprava IoT Hub pre zariadenie bola načítaná"
             },
             "list-installed-iot-hub-items": {
                 "run": "Zisťuje sa, čo je nainštalované z IoT Hub",
+                "mid": "zisťovanie, čo je nainštalované z IoT Hub",
                 "done": "Zistilo sa, čo je nainštalované z IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "Inštaluje sa z IoT Hub",
+                "mid": "inštalácia z IoT Hub",
                 "done": "Nainštalované z IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Inštaluje sa zariadenie z IoT Hub",
+                "mid": "inštalácia zariadenia z IoT Hub",
                 "done": "Zariadenie z IoT Hub bolo nainštalované"
             },
             "read-connection-settings": {
                 "run": "Vyhľadávajú sa nastavenia pripojenia",
+                "mid": "vyhľadávanie nastavení pripojenia",
                 "done": "Nastavenia pripojenia boli vyhľadané"
             },
             "read-api-usage": {
                 "run": "Kontroluje sa využitie API",
+                "mid": "kontrola využitia API",
                 "done": "Využitie API bolo skontrolované"
             },
             "read-audit-logs": {
                 "run": "Načítava sa protokol auditu",
+                "mid": "načítavanie protokolu auditu",
                 "done": "Protokol auditu bol načítaný"
             },
             "read-tasks": {
                 "run": "Kontroluje sa správca úloh",
+                "mid": "kontrola správcu úloh",
                 "done": "Správca úloh bol skontrolovaný"
             },
             "save-image": {
                 "run": "Pridáva sa obrázok",
+                "mid": "pridávanie obrázka",
                 "done": "Obrázok bol pridaný"
             },
             "update-alarms": {
@@ -1724,642 +1825,802 @@
             },
             "delete-alarm": {
                 "run": "Odstraňuje sa alarm",
+                "mid": "odstraňovanie alarmu",
                 "done": "Alarm bol odstránený"
             },
             "create-asset": {
                 "run": "Vytvára sa aktívum",
+                "mid": "vytváranie aktíva",
                 "done": "Aktívum bolo vytvorené"
             },
             "update-asset": {
                 "run": "Aktualizuje sa aktívum",
+                "mid": "aktualizácia aktíva",
                 "done": "Aktívum bolo aktualizované"
             },
             "delete-asset": {
                 "run": "Odstraňuje sa aktívum",
+                "mid": "odstraňovanie aktíva",
                 "done": "Aktívum bolo odstránené"
             },
             "save-relations": {
                 "run": "Menia sa vzťahy",
+                "mid": "zmena vzťahov",
                 "done": "Vzťahy boli zmenené"
             },
             "read-versions": {
                 "run": "Čítajú sa verzie",
+                "mid": "čítanie verzií",
                 "done": "Verzie boli prečítané"
             },
             "read-gateway-status": {
                 "run": "Kontroluje sa zariadenie Gateway",
+                "mid": "kontrola zariadenia Gateway",
                 "done": "Zariadenie Gateway bolo skontrolované"
             },
             "read-ota": {
                 "run": "Kontrolujú sa aktualizácie OTA",
+                "mid": "kontrola aktualizácií OTA",
                 "done": "Aktualizácie OTA boli skontrolované"
             },
             "read-edges": {
                 "run": "Kontrolujú sa inštancie Edge",
+                "mid": "kontrola inštancií Edge",
                 "done": "Inštancie Edge boli skontrolované"
             },
             "read-edge-events": {
                 "run": "Čítajú sa downlinky inštancie Edge",
+                "mid": "čítanie downlinkov inštancie Edge",
                 "done": "Downlinky inštancie Edge boli prečítané"
             },
             "read-edge-instructions": {
                 "run": "Získavajú sa pokyny pre inštanciu Edge",
+                "mid": "získavanie pokynov pre inštanciu Edge",
                 "done": "Pokyny pre inštanciu Edge boli získané"
             },
             "save-edge": {
                 "run": "Ukladá sa inštancia Edge",
+                "mid": "ukladanie inštancie Edge",
                 "done": "Inštancia Edge bola uložená"
             },
             "assign-to-edge": {
                 "run": "Mení sa, čo inštancia Edge prijíma",
+                "mid": "zmena toho, čo inštancia Edge prijíma",
                 "done": "Zmenilo sa, čo inštancia Edge prijíma"
             },
             "sync-edge": {
                 "run": "Synchronizuje sa inštancia Edge",
+                "mid": "synchronizácia inštancie Edge",
                 "done": "Synchronizácia inštancie Edge bola spustená"
             },
             "delete-edge": {
                 "run": "Odstraňuje sa inštancia Edge",
+                "mid": "odstraňovanie inštancie Edge",
                 "done": "Inštancia Edge bola odstránená"
             },
             "read-rule-chain-templates": {
                 "run": "Čítajú sa reťazce pravidiel inštancie Edge",
+                "mid": "čítanie reťazcov pravidiel inštancie Edge",
                 "done": "Reťazce pravidiel inštancie Edge boli prečítané"
             },
             "set-rule-chain-template": {
                 "run": "Aktualizuje sa reťazec pravidiel inštancie Edge",
+                "mid": "aktualizácia reťazca pravidiel inštancie Edge",
                 "done": "Reťazec pravidiel inštancie Edge bol aktualizovaný"
             },
             "read-agents": {
                 "run": "Kontrolujú sa inštancie Agent",
+                "mid": "kontrola inštancií Agent",
                 "done": "Inštancie Agent boli skontrolované"
             },
             "read-agent-instructions": {
                 "run": "Získava sa príkaz pre inštanciu Agent",
+                "mid": "získavanie príkazu pre inštanciu Agent",
                 "done": "Príkaz pre inštanciu Agent bol získaný"
             },
             "save-agent": {
                 "run": "Ukladá sa inštancia Agent",
+                "mid": "ukladanie inštancie Agent",
                 "done": "Inštancia Agent bola uložená"
             },
             "install-agent-application": {
                 "run": "Inštaluje sa aplikácia",
+                "mid": "inštalácia aplikácie",
                 "done": "Inštalácia bola spustená"
             },
             "run-agent-operation": {
                 "run": "Spúšťa sa operácia",
+                "mid": "spúšťanie operácie",
                 "done": "Operácia bola spustená"
             },
             "read-agent-profiles": {
                 "run": "Načítavajú sa profily Agent",
+                "mid": "načítavanie profilov Agent",
                 "done": "Profily Agent boli načítané"
             },
             "save-agent-profile": {
                 "run": "Ukladá sa profil Agent",
+                "mid": "ukladanie profilu Agent",
                 "done": "Profil Agent bol uložený"
             },
             "save-agent-app-profile": {
                 "run": "Ukladá sa profil aplikácie",
+                "mid": "ukladanie profilu aplikácie",
                 "done": "Profil aplikácie bol uložený"
             },
             "run-agent-bulk-action": {
                 "run": "Spúšťa sa hromadná akcia",
+                "mid": "spúšťanie hromadnej akcie",
                 "done": "Hromadná akcia bola spustená"
             },
             "wait-agent-operation": {
                 "run": "Čaká sa na inštanciu Agent",
+                "mid": "čakanie na inštanciu Agent",
                 "done": "Inštancia Agent dokončila prácu"
             },
             "delete-agent": {
                 "run": "Odstraňuje sa inštancia Agent",
+                "mid": "odstraňovanie inštancie Agent",
                 "done": "Inštancia Agent bola odstránená"
             },
             "delete-agent-profile": {
                 "run": "Odstraňuje sa profil Agent",
+                "mid": "odstraňovanie profilu Agent",
                 "done": "Profil Agent bol odstránený"
             },
             "delete-agent-app-profile": {
                 "run": "Odstraňuje sa profil aplikácie",
+                "mid": "odstraňovanie profilu aplikácie",
                 "done": "Profil aplikácie bol odstránený"
             },
             "read-white-labeling": {
                 "run": "Načítava sa vlastný branding",
+                "mid": "načítavanie vlastného brandingu",
                 "done": "Vlastný branding bol načítaný"
             },
             "read-website-brand": {
                 "run": "Načítava sa značka webovej stránky",
+                "mid": "načítavanie značky webovej stránky",
                 "done": "Značka webovej stránky bola načítaná"
             },
             "save-white-labeling": {
                 "run": "Ukladá sa vlastný branding",
+                "mid": "ukladanie vlastného brandingu",
                 "done": "Vlastný branding bol uložený"
             },
             "read-mail-templates": {
                 "run": "Načítavajú sa šablóny e-mailov",
+                "mid": "načítavanie šablón e-mailov",
                 "done": "Šablóny e-mailov boli načítané"
             },
             "save-mail-template": {
                 "run": "Menia sa e-maily",
+                "mid": "zmena e-mailov",
                 "done": "E-maily boli zmenené"
             },
             "read-custom-translation": {
                 "run": "Načítava sa vlastný preklad",
+                "mid": "načítavanie vlastného prekladu",
                 "done": "Vlastný preklad bol načítaný"
             },
             "save-custom-translation": {
                 "run": "Menia sa texty",
+                "mid": "zmena textov",
                 "done": "Texty boli zmenené"
             },
             "read-custom-menus": {
                 "run": "Načítavajú sa vlastné menu",
+                "mid": "načítavanie vlastných menu",
                 "done": "Vlastné menu boli načítané"
             },
             "read-security-settings": {
                 "run": "Načítavajú sa nastavenia zabezpečenia",
+                "mid": "načítavanie nastavení zabezpečenia",
                 "done": "Nastavenia zabezpečenia boli načítané"
             },
             "read-mobile-center": {
                 "run": "Načítava sa mobilné centrum",
+                "mid": "načítavanie mobilného centra",
                 "done": "Mobilné centrum bolo načítané"
             },
             "save-mobile-app": {
                 "run": "Ukladá sa mobilná aplikácia",
+                "mid": "ukladanie mobilnej aplikácie",
                 "done": "Mobilná aplikácia bola uložená"
             },
             "save-mobile-bundle": {
                 "run": "Ukladá sa mobilný balík",
+                "mid": "ukladanie mobilného balíka",
                 "done": "Mobilný balík bol uložený"
             },
             "save-mobile-qr-code": {
                 "run": "Ukladá sa QR kód",
+                "mid": "ukladanie QR kódu",
                 "done": "QR kód bol uložený"
             },
             "read-scheduler-events": {
                 "run": "Načítava sa plánovač",
+                "mid": "načítavanie plánovača",
                 "done": "Plánovač bol načítaný"
             },
             "save-scheduler-event": {
                 "run": "Ukladá sa udalosť plánovača",
+                "mid": "ukladanie udalosti plánovača",
                 "done": "Udalosť plánovača bola uložená"
             },
             "save-two-factor-settings": {
                 "run": "Ukladajú sa nastavenia dvojfaktorového overenia",
+                "mid": "ukladanie nastavení dvojfaktorového overenia",
                 "done": "Nastavenia dvojfaktorového overenia boli uložené"
             },
             "save-oauth2-domain": {
                 "run": "Ukladá sa prihlásenie pre doménu",
+                "mid": "ukladanie prihlásenia pre doménu",
                 "done": "Prihlásenie pre doménu bolo uložené"
             },
             "read-my-account": {
                 "run": "Načítava sa váš účet",
+                "mid": "načítavanie vášho účtu",
                 "done": "Váš účet bol načítaný"
             },
             "read-mail-server": {
                 "run": "Načítava sa poštový server",
+                "mid": "načítavanie poštového servera",
                 "done": "Poštový server bol načítaný"
             },
             "save-mail-server": {
                 "run": "Ukladá sa poštový server",
+                "mid": "ukladanie poštového servera",
                 "done": "Poštový server bol uložený"
             },
             "save-my-profile": {
                 "run": "Ukladá sa váš profil",
+                "mid": "ukladanie vášho profilu",
                 "done": "Váš profil bol uložený"
             },
             "save-my-two-factor": {
                 "run": "Ukladajú sa vaše metódy dvojfaktorového overenia",
+                "mid": "ukladanie vašich metód dvojfaktorového overenia",
                 "done": "Vaše metódy dvojfaktorového overenia boli uložené"
             },
             "update-api-key": {
                 "run": "Ukladá sa kľúč API",
+                "mid": "ukladanie kľúča API",
                 "done": "Kľúč API bol uložený"
             },
             "save-custom-menu": {
                 "run": "Ukladá sa vlastné menu",
+                "mid": "ukladanie vlastného menu",
                 "done": "Vlastné menu bolo uložené"
             },
             "save-ota-package": {
                 "run": "Vytvára sa balík OTA",
+                "mid": "vytváranie balíka OTA",
                 "done": "Balík OTA bol vytvorený"
             },
             "assign-ota-package": {
                 "run": "Priraďuje sa balík OTA",
+                "mid": "priraďovanie balíka OTA",
                 "done": "Balík OTA bol priradený"
             },
             "delete-ota-package": {
                 "run": "Odstraňuje sa balík OTA",
+                "mid": "odstraňovanie balíka OTA",
                 "done": "Balík OTA bol odstránený"
             },
             "delete-mobile-app": {
                 "run": "Odstraňuje sa mobilná aplikácia",
+                "mid": "odstraňovanie mobilnej aplikácie",
                 "done": "Mobilná aplikácia bola odstránená"
             },
             "delete-mobile-bundle": {
                 "run": "Odstraňuje sa mobilný balík",
+                "mid": "odstraňovanie mobilného balíka",
                 "done": "Mobilný balík bol odstránený"
             },
             "delete-scheduler-event": {
                 "run": "Odstraňuje sa udalosť plánovača",
+                "mid": "odstraňovanie udalosti plánovača",
                 "done": "Udalosť plánovača bola odstránená"
             },
             "create-report-template": {
                 "run": "Vytvára sa šablóna reportu",
+                "mid": "vytváranie šablóny reportu",
                 "done": "Šablóna reportu bola vytvorená"
             },
             "update-report-template": {
                 "run": "Ukladá sa šablóna reportu",
+                "mid": "ukladanie šablóny reportu",
                 "done": "Šablóna reportu bola uložená"
             },
             "read-report-template": {
                 "run": "Načítava sa šablóna reportu",
+                "mid": "načítavanie šablóny reportu",
                 "done": "Šablóna reportu bola načítaná"
             },
             "read-report-component": {
                 "run": "Načítava sa komponent",
+                "mid": "načítavanie komponentu",
                 "done": "Komponent bol načítaný"
             },
             "add-report-components": {
                 "run": "Pridávajú sa komponenty reportu",
+                "mid": "pridávanie komponentov reportu",
                 "done": "Komponenty reportu boli pridané"
             },
             "update-report-component": {
                 "run": "Mení sa komponent reportu",
+                "mid": "zmena komponentu reportu",
                 "done": "Komponent reportu bol zmenený"
             },
             "move-report-component": {
                 "run": "Presúva sa komponent reportu",
+                "mid": "presúvanie komponentu reportu",
                 "done": "Komponent reportu bol presunutý"
             },
             "save-report-alias": {
                 "run": "Ukladá sa alias entity",
+                "mid": "ukladanie aliasu entity",
                 "done": "Alias entity bol uložený"
             },
             "save-report-filter": {
                 "run": "Ukladá sa filter",
+                "mid": "ukladanie filtra",
                 "done": "Filter bol uložený"
             },
             "test-report-template": {
                 "run": "Generuje sa testovací report",
+                "mid": "generovanie testovacieho reportu",
                 "done": "Report bol skontrolovaný"
             },
             "read-reports": {
                 "run": "Čítajú sa reporty",
+                "mid": "čítanie reportov",
                 "done": "Reporty boli prečítané"
             },
             "save-scheduled-report": {
                 "run": "Ukladá sa naplánovaný report",
+                "mid": "ukladanie naplánovaného reportu",
                 "done": "Naplánovaný report bol uložený"
             },
             "generate-report": {
                 "run": "Generuje sa report",
+                "mid": "generovanie reportu",
                 "done": "Report bol vygenerovaný"
             },
             "delete-report": {
                 "run": "Odstraňuje sa report",
+                "mid": "odstraňovanie reportu",
                 "done": "Report bol odstránený"
             },
             "read-widgets": {
                 "run": "Číta sa knižnica widgetov",
+                "mid": "čítanie knižnice widgetov",
                 "done": "Knižnica widgetov bola prečítaná"
             },
             "read-scada-symbols": {
                 "run": "Čítajú sa symboly SCADA",
+                "mid": "čítanie symbolov SCADA",
                 "done": "Symboly SCADA boli prečítané"
             },
             "read-scada-symbol": {
                 "run": "Číta sa symbol SCADA",
+                "mid": "čítanie symbolu SCADA",
                 "done": "Symbol SCADA bol prečítaný"
             },
             "read-scada-symbol-parts": {
                 "run": "Číta sa zo symbolu: {{parts}}",
+                "mid": "čítanie zo symbolu – {{parts}}",
                 "done": "Prečítané zo symbolu: {{parts}}"
             },
             "build-widget": {
                 "run": "Píše sa widget",
+                "mid": "písanie widgetu",
                 "done": "Widget bol napísaný"
             },
             "build-scada-symbol": {
                 "run": "Kreslí sa symbol SCADA",
+                "mid": "kreslenie symbolu SCADA",
                 "done": "Symbol SCADA bol nakreslený"
             },
             "copy-scada-symbol": {
                 "run": "Kopíruje sa symbol SCADA",
+                "mid": "kopírovanie symbolu SCADA",
                 "done": "Symbol SCADA bol skopírovaný"
             },
             "update-scada-symbol": {
                 "run": "Mení sa symbol SCADA",
+                "mid": "zmena symbolu SCADA",
                 "done": "Symbol SCADA bol zmenený"
             },
             "check-scada-symbol": {
                 "run": "Spúšťa sa symbol SCADA",
+                "mid": "spúšťanie symbolu SCADA",
                 "done": "Symbol SCADA bol spustený"
             },
             "create-scada-symbol-widget": {
                 "run": "Pridáva sa symbol do knižnice widgetov",
+                "mid": "pridávanie symbolu do knižnice widgetov",
                 "done": "Symbol bol pridaný do knižnice widgetov"
             },
             "read-widget-parts": {
                 "run": "Číta sa z widgetu: {{parts}}",
+                "mid": "čítanie z widgetu – {{parts}}",
                 "done": "Prečítané z widgetu: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Číta sa widget",
+                "mid": "čítanie widgetu",
                 "done": "Widget bol prečítaný"
             },
             "create-widget": {
                 "run": "Vytvára sa widget",
+                "mid": "vytváranie widgetu",
                 "done": "Widget bol vytvorený"
             },
             "update-widget-type": {
                 "run": "Mení sa widget",
+                "mid": "zmena widgetu",
                 "done": "Widget bol zmenený"
             },
             "check-widget": {
                 "run": "Spúšťa sa widget v náhľade",
+                "mid": "spúšťanie widgetu v náhľade",
                 "done": "Widget bol spustený v náhľade"
             },
             "save-widgets-bundle": {
                 "run": "Ukladá sa sada widgetov",
+                "mid": "ukladanie sady widgetov",
                 "done": "Sada widgetov bola uložená"
             },
             "delete-widget-type": {
                 "run": "Odstraňuje sa widget",
+                "mid": "odstraňovanie widgetu",
                 "done": "Widget bol odstránený"
             },
             "delete-widgets-bundle": {
                 "run": "Odstraňuje sa sada widgetov",
+                "mid": "odstraňovanie sady widgetov",
                 "done": "Sada widgetov bola odstránená"
             },
             "delete-report-template": {
                 "run": "Odstraňuje sa šablóna reportu",
+                "mid": "odstraňovanie šablóny reportu",
                 "done": "Šablóna reportu bola odstránená"
             },
             "delete-report-component": {
                 "run": "Odstraňuje sa komponent reportu",
+                "mid": "odstraňovanie komponentu reportu",
                 "done": "Komponent reportu bol odstránený"
             },
             "delete-report-alias": {
                 "run": "Odstraňuje sa alias entity",
+                "mid": "odstraňovanie aliasu entity",
                 "done": "Alias entity bol odstránený"
             },
             "delete-report-filter": {
                 "run": "Odstraňuje sa filter",
+                "mid": "odstraňovanie filtra",
                 "done": "Filter bol odstránený"
             },
             "delete-custom-menu": {
                 "run": "Odstraňuje sa vlastné menu",
+                "mid": "odstraňovanie vlastného menu",
                 "done": "Vlastné menu bolo odstránené"
             },
             "commit-version": {
                 "run": "Ukladá sa verzia",
+                "mid": "ukladanie verzie",
                 "done": "Verzia bola uložená"
             },
             "restore-version": {
                 "run": "Obnovuje sa z verzie",
+                "mid": "obnovovanie z verzie",
                 "done": "Obnovené z verzie"
             },
             "create-entity-view": {
                 "run": "Vytvára sa pohľad na entitu",
+                "mid": "vytváranie pohľadu na entitu",
                 "done": "Pohľad na entitu bol vytvorený"
             },
             "update-entity-view": {
                 "run": "Aktualizuje sa pohľad na entitu",
+                "mid": "aktualizácia pohľadu na entitu",
                 "done": "Pohľad na entitu bol aktualizovaný"
             },
             "create-asset-profile": {
                 "run": "Vytvára sa profil aktíva",
+                "mid": "vytváranie profilu aktíva",
                 "done": "Profil aktíva bol vytvorený"
             },
             "update-asset-profile": {
                 "run": "Aktualizuje sa profil aktíva",
+                "mid": "aktualizácia profilu aktíva",
                 "done": "Profil aktíva bol aktualizovaný"
             },
             "create-secret": {
                 "run": "Vytvára sa tajný údaj",
+                "mid": "vytváranie tajného údaja",
                 "done": "Tajný údaj bol vytvorený"
             },
             "update-secret": {
                 "run": "Aktualizuje sa tajný údaj",
+                "mid": "aktualizácia tajného údaja",
                 "done": "Tajný údaj bol aktualizovaný"
             },
             "create-ai-model": {
                 "run": "Testuje sa a pridáva model AI",
+                "mid": "testovanie a pridávanie modelu AI",
                 "done": "Model AI bol pridaný"
             },
             "update-ai-model": {
                 "run": "Aktualizuje sa model AI",
+                "mid": "aktualizácia modelu AI",
                 "done": "Model AI bol aktualizovaný"
             },
             "create-resource": {
                 "run": "Pridáva sa zdroj",
+                "mid": "pridávanie zdroja",
                 "done": "Zdroj bol pridaný"
             },
             "update-resource": {
                 "run": "Aktualizuje sa zdroj",
+                "mid": "aktualizácia zdroja",
                 "done": "Zdroj bol aktualizovaný"
             },
             "read-platform-settings": {
                 "run": "Načítavajú sa nastavenia platformy",
+                "mid": "načítavanie nastavení platformy",
                 "done": "Nastavenia platformy boli načítané"
             },
             "save-platform-settings": {
                 "run": "Ukladajú sa nastavenia platformy",
+                "mid": "ukladanie nastavení platformy",
                 "done": "Nastavenia platformy boli uložené"
             },
             "delete-image": {
                 "run": "Odstraňuje sa obrázok",
+                "mid": "odstraňovanie obrázka",
                 "done": "Obrázok bol odstránený"
             },
             "delete-entity-view": {
                 "run": "Odstraňuje sa pohľad na entitu",
+                "mid": "odstraňovanie pohľadu na entitu",
                 "done": "Pohľad na entitu bol odstránený"
             },
             "delete-asset-profile": {
                 "run": "Odstraňuje sa profil aktíva",
+                "mid": "odstraňovanie profilu aktíva",
                 "done": "Profil aktíva bol odstránený"
             },
             "save-credentials": {
                 "run": "Menia sa prihlasovacie údaje zariadenia",
+                "mid": "zmena prihlasovacích údajov zariadenia",
                 "done": "Prihlasovacie údaje zariadenia boli zmenené"
             },
             "test-converter": {
                 "run": "Testuje sa prevodník",
+                "mid": "testovanie prevodníka",
                 "done": "Prevodník bol otestovaný"
             },
             "read-converter-library": {
                 "run": "Načítava sa knižnica prevodníkov",
+                "mid": "načítavanie knižnice prevodníkov",
                 "done": "Knižnica prevodníkov bola načítaná"
             },
             "create-device-profile": {
                 "run": "Vytvára sa profil zariadenia",
+                "mid": "vytváranie profilu zariadenia",
                 "done": "Profil zariadenia bol vytvorený"
             },
             "update-device-profile": {
                 "run": "Aktualizuje sa profil zariadenia",
+                "mid": "aktualizácia profilu zariadenia",
                 "done": "Profil zariadenia bol aktualizovaný"
             },
             "create-converter": {
                 "run": "Vytvára sa prevodník",
+                "mid": "vytváranie prevodníka",
                 "done": "Prevodník bol vytvorený"
             },
             "update-converter": {
                 "run": "Aktualizuje sa prevodník",
+                "mid": "aktualizácia prevodníka",
                 "done": "Prevodník bol aktualizovaný"
             },
             "create-integration": {
                 "run": "Vytvára sa integrácia",
+                "mid": "vytváranie integrácie",
                 "done": "Integrácia bola vytvorená"
             },
             "update-integration": {
                 "run": "Aktualizuje sa integrácia",
+                "mid": "aktualizácia integrácie",
                 "done": "Integrácia bola aktualizovaná"
             },
             "delete-device-profile": {
                 "run": "Odstraňuje sa profil zariadenia",
+                "mid": "odstraňovanie profilu zariadenia",
                 "done": "Profil zariadenia bol odstránený"
             },
             "delete-integration": {
                 "run": "Odstraňuje sa integrácia",
+                "mid": "odstraňovanie integrácie",
                 "done": "Integrácia bola odstránená"
             },
             "delete-converter": {
                 "run": "Odstraňuje sa prevodník",
+                "mid": "odstraňovanie prevodníka",
                 "done": "Prevodník bol odstránený"
             },
             "check-connection": {
                 "run": "Kontroluje sa pripojenie",
+                "mid": "kontrola pripojenia",
                 "done": "Pripojenie bolo skontrolované"
             },
             "wait-for-data": {
                 "run": "Čaká sa na údaje",
+                "mid": "čakanie na údaje",
                 "done": "Čakanie na údaje bolo dokončené"
             },
             "delete-secret": {
                 "run": "Odstraňuje sa tajný údaj",
+                "mid": "odstraňovanie tajného údaja",
                 "done": "Tajný údaj bol odstránený"
             },
             "delete-ai-model": {
                 "run": "Odstraňuje sa model AI",
+                "mid": "odstraňovanie modelu AI",
                 "done": "Model AI bol odstránený"
             },
             "delete-resource": {
                 "run": "Odstraňuje sa zdroj",
+                "mid": "odstraňovanie zdroja",
                 "done": "Zdroj bol odstránený"
             },
             "research-device": {
                 "run": "Skúma sa zariadenie",
+                "mid": "skúmanie zariadenia",
                 "done": "Zariadenie bolo preskúmané"
             },
             "search-web": {
                 "run": "Prehľadáva sa web",
+                "mid": "prehľadávanie webu",
                 "done": "Web bol prehľadaný"
             },
             "read-page": {
                 "run": "Číta sa stránka",
+                "mid": "čítanie stránky",
                 "done": "Stránka bola prečítaná"
             },
             "read-site": {
                 "run": "Číta sa {{site}}",
+                "mid": "čítanie {{site}}",
                 "done": "Prečítané: {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Odstraňuje sa vypočítané pole",
+                "mid": "odstraňovanie vypočítaného poľa",
                 "done": "Vypočítané pole bolo odstránené"
             },
             "delete-alarm-rule": {
                 "run": "Odstraňuje sa pravidlo alarmu",
+                "mid": "odstraňovanie pravidla alarmu",
                 "done": "Pravidlo alarmu bolo odstránené"
             },
             "delete-notification-rule": {
                 "run": "Odstraňuje sa pravidlo notifikácie",
+                "mid": "odstraňovanie pravidla notifikácie",
                 "done": "Pravidlo notifikácie bolo odstránené"
             },
             "delete-notification-target": {
                 "run": "Odstraňujú sa príjemcovia notifikácie",
+                "mid": "odstraňovanie príjemcov notifikácie",
                 "done": "Príjemcovia notifikácie boli odstránení"
             },
             "delete-notification-template": {
                 "run": "Odstraňuje sa šablóna notifikácie",
+                "mid": "odstraňovanie šablóny notifikácie",
                 "done": "Šablóna notifikácie bola odstránená"
             },
             "delete-dashboard": {
                 "run": "Odstraňuje sa dashboard",
+                "mid": "odstraňovanie dashboardu",
                 "done": "Dashboard bol odstránený"
             },
             "delete-widget": {
                 "run": "Odstraňuje sa widget",
+                "mid": "odstraňovanie widgetu",
                 "done": "Widget bol odstránený"
             },
             "delete-dashboard-state": {
                 "run": "Odstraňuje sa stav dashboardu",
+                "mid": "odstraňovanie stavu dashboardu",
                 "done": "Stav dashboardu bol odstránený"
             },
             "delete-entity-alias": {
                 "run": "Odstraňuje sa alias entity",
+                "mid": "odstraňovanie aliasu entity",
                 "done": "Alias entity bol odstránený"
             },
             "delete-dashboard-filter": {
                 "run": "Odstraňuje sa filter dashboardu",
+                "mid": "odstraňovanie filtra dashboardu",
                 "done": "Filter dashboardu bol odstránený"
             },
             "delete-device": {
                 "run": "Odstraňuje sa zariadenie",
+                "mid": "odstraňovanie zariadenia",
                 "done": "Zariadenie bolo odstránené"
             },
             "create-customer": {
                 "run": "Vytvára sa zákazník",
+                "mid": "vytváranie zákazníka",
                 "done": "Zákazník bol vytvorený"
             },
             "update-customer": {
                 "run": "Aktualizuje sa zákazník",
+                "mid": "aktualizácia zákazníka",
                 "done": "Zákazník bol aktualizovaný"
             },
             "create-user": {
                 "run": "Vytvára sa používateľ",
+                "mid": "vytváranie používateľa",
                 "done": "Používateľ bol vytvorený"
             },
             "update-user": {
                 "run": "Aktualizuje sa používateľ",
+                "mid": "aktualizácia používateľa",
                 "done": "Používateľ bol aktualizovaný"
             },
             "create-entity-group": {
                 "run": "Vytvára sa skupina",
+                "mid": "vytváranie skupiny",
                 "done": "Skupina bola vytvorená"
             },
             "update-entity-group": {
                 "run": "Premenúva sa skupina",
+                "mid": "premenovanie skupiny",
                 "done": "Skupina bola premenovaná"
             },
             "create-role": {
                 "run": "Vytvára sa rola",
+                "mid": "vytváranie roly",
                 "done": "Rola bola vytvorená"
             },
             "update-role": {
                 "run": "Aktualizuje sa rola",
+                "mid": "aktualizácia roly",
                 "done": "Rola bola aktualizovaná"
             },
             "update-group-members": {
                 "run": "Mení sa členstvo v skupine",
+                "mid": "zmena členstva v skupine",
                 "done": "Členstvo v skupine bolo zmenené"
             },
             "change-owner": {
                 "run": "Mení sa vlastník",
+                "mid": "zmena vlastníka",
                 "done": "Vlastník bol zmenený"
             },
             "share-group": {
                 "run": "Zdieľa sa skupina",
+                "mid": "zdieľanie skupiny",
                 "done": "Skupina bola zdieľaná"
             },
             "grant-role": {
                 "run": "Prideľuje sa rola",
+                "mid": "prideľovanie roly",
                 "done": "Rola bola pridelená"
             },
             "read-access": {
                 "run": "Zisťuje sa, kto môže čo robiť",
+                "mid": "zisťovanie, kto môže čo robiť",
                 "done": "Zistené, kto môže čo robiť"
             },
             "check-dashboard-access": {
                 "run": "Kontroluje sa, čo vidí zákazník",
+                "mid": "kontrola, čo vidí zákazník",
                 "done": "Skontrolované, čo vidí zákazník"
             },
             "check-public-access": {
@@ -2368,77 +2629,93 @@
                 "done": "Skontrolované, čo uvidí ktokoľvek s odkazom"
             },
             "make-group-public": {
-                "run": "Skupina sa zverejňuje",
+                "run": "Zverejňuje sa skupina",
                 "mid": "zverejnenie skupiny",
-                "done": "Skupina zverejnená"
+                "done": "Skupina bola zverejnená"
             },
             "make-group-private": {
-                "run": "Skupina sa skrýva",
-                "mid": "skrytie skupiny",
-                "done": "Skupina je súkromná"
+                "run": "Ruší sa zverejnenie skupiny",
+                "mid": "rušenie zverejnenia skupiny",
+                "done": "Zverejnenie skupiny bolo zrušené"
             },
             "delete-customer": {
                 "run": "Odstraňuje sa zákazník",
+                "mid": "odstraňovanie zákazníka",
                 "done": "Zákazník bol odstránený"
             },
             "delete-user": {
                 "run": "Odstraňuje sa používateľ",
+                "mid": "odstraňovanie používateľa",
                 "done": "Používateľ bol odstránený"
             },
             "delete-entity-group": {
                 "run": "Odstraňuje sa skupina",
+                "mid": "odstraňovanie skupiny",
                 "done": "Skupina bola odstránená"
             },
             "delete-role": {
                 "run": "Odstraňuje sa rola",
+                "mid": "odstraňovanie roly",
                 "done": "Rola bola odstránená"
             },
             "delete-grant": {
                 "run": "Odoberá sa rola",
+                "mid": "odoberanie roly",
                 "done": "Rola bola odobratá"
             },
             "send-notification": {
                 "run": "Odosiela sa notifikácia",
+                "mid": "odosielanie notifikácie",
                 "done": "Notifikácia bola odoslaná"
             },
             "read-notifications": {
                 "run": "Načítavajú sa notifikácie",
+                "mid": "načítavanie notifikácií",
                 "done": "Notifikácie boli načítané"
             },
             "mark-notifications-read": {
                 "run": "Notifikácie sa označujú ako prečítané",
+                "mid": "označovanie notifikácií ako prečítaných",
                 "done": "Notifikácie boli označené ako prečítané"
             },
             "save-notification-settings": {
                 "run": "Mení sa doručovanie notifikácií",
+                "mid": "zmena doručovania notifikácií",
                 "done": "Doručovanie notifikácií bolo zmenené"
             },
             "save-notification-preferences": {
                 "run": "Menia sa predvoľby notifikácií",
+                "mid": "zmena predvolieb notifikácií",
                 "done": "Predvoľby notifikácií boli zmenené"
             },
             "delete-sent-notification": {
                 "run": "Odstraňuje sa odoslaná notifikácia",
+                "mid": "odstraňovanie odoslanej notifikácie",
                 "done": "Odoslaná notifikácia bola odstránená"
             },
             "delete-inbox-notification": {
                 "run": "Odstraňuje sa notifikácia",
+                "mid": "odstraňovanie notifikácie",
                 "done": "Notifikácia bola odstránená"
             },
             "delete-other": {
                 "run": "Odstraňuje sa",
+                "mid": "odstraňovanie",
                 "done": "Odstránené"
             },
             "other": {
                 "run": "Prebieha krok",
+                "mid": "vykonávanie kroku",
                 "done": "Krok bol dokončený"
             },
             "create-solution": {
                 "run": "Vytvára sa riešenie",
+                "mid": "vytváranie riešenia",
                 "done": "Riešenie je vytvorené"
             },
             "install-solution": {
                 "run": "Inštaluje sa riešenie",
+                "mid": "inštalácia riešenia",
                 "done": "Riešenie je nainštalované"
             },
             "failed": "Neúspešné počas kroku: {{words}}",
@@ -2592,6 +2869,7 @@
         "create-solution-hint": "Zariadenia, dashboardy a alarmy nastavené ako jeden celok",
         "create-solution-start": "Začať",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Pripojiť sa k vašim programovacím agentom",
@@ -2830,8 +3108,8 @@
                 "denied": "Zamietnuté"
             },
             "head-change": {
-                "write": "Zapísať {{kind}}",
-                "save": "Uložiť {{kind}}",
+                "write": "Zapísať: {{kind}}",
+                "save": "Uložiť: {{kind}}",
                 "create": "Vytvoriť: {{kind}}",
                 "update": "Aktualizovať: {{kind}}",
                 "delete": "Odstrániť: {{kind}}",
@@ -3203,8 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Predvoľby notifikácií"
             },
             "kind": {
-                "test-telemetry": "testovaciu telemetriu",
-                "telemetry": "telemetriu",
+                "test-telemetry": "testovacia telemetria",
+                "telemetry": "telemetria",
                 "attributes": "atribúty",
                 "ADMIN_SETTINGS": "nastavenia správcu",
                 "AGENT": "inštancia Agent",
@@ -3336,11 +3614,21 @@
             "going-through-results": "Prechádzanie výsledkov",
             "applying-change": "Uplatňovanie zmeny",
             "reading-what-to-change": "Zisťovanie, čo zmeniť",
+            "preparing-next-step": "Príprava ďalšieho kroku",
+            "reconnecting": "Opätovné pripájanie k službe AI",
             "estimate-minute": "približne minúta",
             "taking-longer": "trvá to dlhšie ako zvyčajne",
             "more": "{{words}} a ďalšie kroky: {{count}}",
             "still": "Stále prebieha krok: {{words}}",
-            "stopped": "Zastavené počas kroku: {{words}}"
+            "stopped": "Zastavené počas kroku: {{words}}",
+            "mid": {
+                "reading-request": "čítanie požiadavky",
+                "going-through-results": "prechádzanie výsledkov",
+                "applying-change": "uplatňovanie zmeny",
+                "reading-what-to-change": "zisťovanie, čo zmeniť",
+                "preparing-next-step": "príprava ďalšieho kroku",
+                "reconnecting": "opätovné pripájanie k službe AI"
+            }
         },
         "file-kind": {
             "image": "Obrázok",
@@ -3359,6 +3647,26 @@
         "chats-found": "{ count, plural, one {# chat} few {# chaty} many {# chatu} other {# chatov} }",
         "no-chat-matches": "Žiadny chat nezodpovedá „{{query}}“.",
         "chats-show-here": "Tu sa zobrazia vaše chaty.",
+        "chats-failed": "Chaty sa nenačítali.",
+        "action-failed": {
+            "rename-chat": "Chat nebol premenovaný.",
+            "pin-chat": "Chat nebol pripnutý ani odopnutý.",
+            "delete-chat": "Chat nebol odstránený.",
+            "run-again": "Chat sa znova nespustil.",
+            "rename-solution": "Riešenie nebolo premenované.",
+            "pin-solution": "Riešenie nebolo pripnuté ani odopnuté.",
+            "delete-solution": "Riešenie nebolo odstránené.",
+            "uninstall-solution": "Riešenie nebolo odinštalované."
+        },
+        "no-chats-title": "Zatiaľ žiadne chaty",
+        "no-chats-text": "Tu sa zobrazia chaty, ktoré začnete.",
+        "tour-rows": {
+            "cold-room": "Senzory chladiarne",
+            "meter-jump": "Prečo hodnota merača o 02:00 náhle stúpla?",
+            "store-freezers": "Mrazničky v Predajni 12",
+            "modbus": "Regulátory mrazničiek cez Modbus",
+            "door-open": "Alarm, keď dvere zostanú otvorené"
+        },
         "chat-actions": "Akcie chatu",
         "chat-title": "Názov chatu",
         "prompt-placeholder": "Pýtajte sa na svoje zariadenia, dashboardy a alarmy alebo pripojte niečo nové…",
@@ -3369,8 +3677,10 @@
         "new-solution": "Nové riešenie",
         "edit-design": "Upraviť návrh",
         "resize-panel": "Zmeniť veľkosť panela asistenta AI",
-        "resize-panel-hint": "Potiahnutím zmeníte veľkosť; dvojitým kliknutím ju resetujete",
+        "resize-panel-hint": "Potiahnutím zmeníte veľkosť; dvojitým kliknutím prepnete medzi panelom a rozdeleným zobrazením",
+        "release-to-close": "Uvoľnením zatvoríte",
         "open-full-screen": "Otvoriť na celú obrazovku",
+        "exit-full-screen": "Ukončiť režim celej obrazovky",
         "recent-chats": "Nedávne chaty",
         "on-this-page": "Na tejto stránke",
         "all-chats": "Všetky chaty",
@@ -3378,13 +3688,9 @@
         "panel-line": "Čo na nej je, čo zmeniť alebo niečo nové.",
         "intro": {
             "lead-dashboard": "Chat sa otvorí vedľa dashboardu a vidí, čo na ňom je.",
-            "lead-dashboard-example": "Chat sa otvorí vedľa dashboardu a vidí, čo na ňom je. Skúste „{{example}}“.",
             "lead-list": "Chat sa otvorí vedľa zoznamu a vidí, čo v ňom je.",
-            "lead-list-example": "Chat sa otvorí vedľa zoznamu a vidí, čo v ňom je. Skúste „{{example}}“.",
             "lead-page": "Chat sa otvorí vedľa stránky a vidí, čo na nej je.",
-            "lead-page-example": "Chat sa otvorí vedľa stránky a vidí, čo na nej je. Skúste „{{example}}“.",
-            "keys": "Stlačením <kbd>/</kbd> na akejkoľvek stránke otvoríte chat.",
-            "got-it": "Rozumiem",
+            "key-to-ask": "{{key}} – opýtať sa",
             "open-chat": "Otvoriť chat"
         },
         "started-from": "Začaté z",
@@ -3445,6 +3751,9 @@
         "status-running": "Prebieha",
         "status-error": "Neúspešné",
         "status-tip-needs": "Čaká na vašu odpoveď alebo schválenie",
+        "status-tip-needs-answer": "Otázky čakajú na vaše odpovede",
+        "status-tip-needs-approval": "Zmena čaká na vaše schválenie",
+        "status-tip-needs-solution": "Riešenie čaká na váš pokyn",
         "status-tip-nodata": "Zo zariadenia zatiaľ nič neprišlo",
         "status-tip-running": "Prebieha",
         "status-tip-error": "Beh sa zastavil",
@@ -3466,7 +3775,6 @@
             "lines": "{ count, plural, one {# riadok} few {# riadky} many {# riadka} other {# riadkov} }"
         },
         "accept-suggestion": "Prijať návrh",
-        "start-suggestion": "Pripoj teplotný senzor a zobraz jeho namerané hodnoty v grafe na dashboarde",
         "suggestion-sr": "Návrh: {{text}}. Klávesom Tab ho prijmete.",
         "file": {
             "lines": "{ count, plural, one {# riadok} few {# riadky} many {# riadka} other {# riadkov} }",
@@ -5040,7 +5348,7 @@
             "run": "Spustiť",
             "run-step-by-step": "Spustiť krok po kroku",
             "run-auto": "Spustiť a automaticky schvaľovať",
-            "run-tip": "Zmeny prebehnú bez opýtania; mazanie stále čaká na vaše schválenie",
+            "run-tip": "Zmeny prebehnú bez opýtania; odstránenia stále čakajú na vaše schválenie",
             "run-step-by-step-tip": "Každá zmena čaká na vaše schválenie",
             "run-auto-tip": "Zastavenie stále funguje",
             "run-prompt": "Spusť plán.",
@@ -5679,6 +5987,8 @@
         "type-login": "Prihlásenie",
         "type-logout": "Odhlásenie",
         "type-lockout": "Zablokovanie",
+        "type-legal-documents-accepted": "Právne dokumenty prijaté",
+        "type-legal-documents-declined": "Právne dokumenty odmietnuté",
         "status-success": "Úspech",
         "status-failure": "Zlyhanie",
         "audit-log-details": "Podrobnosti protokolu auditu",
@@ -6400,6 +6710,8 @@
         "loading": "Načítava sa...",
         "proceed": "Pokračovať",
         "open-details-page": "Otvoriť stránku s podrobnosťami",
+        "new-version-save-changes": "K dispozícii je nová verzia. Uložte alebo zahoďte zmeny a potom stránku znova otvorte.",
+        "new-version-reload": "K dispozícii je nová verzia. Ak chcete aktualizovať, znova načítajte stránku.",
         "not-found": "Nenájdené",
         "value": "Hodnota",
         "documentation": "Dokumentácia",
@@ -6616,6 +6928,26 @@
         "return-to-top-level": "Vrátiť sa na najvyššiu úroveň"
     },
     "custom-menu": {
+        "pages-of": "Stránky položky {{name}}",
+        "edit-item": "Upraviť {{name}}",
+        "more-actions-for": "Ďalšie akcie pre {{name}}",
+        "expand-all": "Rozbaliť všetko",
+        "collapse-all": "Zbaliť všetko",
+        "pages-count": "{ count, plural, one {# stránka} few {# stránky} many {# stránky} other {# stránok} }",
+        "item-kind-section": "Sekcia",
+        "empty-section-hint": "Prázdne sekcie sú v menu skryté",
+        "drop-items-here": "Presuňte položky sem",
+        "reorder-item": "Zmeniť poradie: {{name}}",
+        "move-to": "Presunúť do…",
+        "move-up": "Posunúť nahor",
+        "move-down": "Posunúť nadol",
+        "move-to-top-level": "Najvyššia úroveň",
+        "moved-to": "Položka {{name}} bola presunutá do sekcie {{target}}",
+        "moved-to-top-level": "Položka {{name}} bola presunutá na najvyššiu úroveň",
+        "moved-to-position": "Položka {{name}} bola presunutá na pozíciu {{position}} z {{count}}",
+        "section-deleted": "Sekcia „{{name}}“ bola odstránená.",
+        "built-in-pages-moved-to-top-level": "Vstavané stránky boli presunuté na najvyššiu úroveň: {{pages}}.",
+        "custom-items-deleted-with-section": "Spolu s ňou boli odstránené: {{items}}.",
         "custom-menu": "Vlastné menu",
         "custom-menu-config": "Konfigurácia vlastného menu",
         "no-custom-menus-prompt": "Nenašli sa žiadne vlastné menu",
@@ -6653,6 +6985,8 @@
         "custom-item": "Vlastná položka",
         "menu-item-name": "Názov položky menu",
         "menu-item-name-is-required": "Názov položky menu je povinný",
+        "collapsed-items-name-required": "Vnorená položka nemá názov. Ak to chcete opraviť, rozbaľte nadradenú položku.",
+        "hidden-items-name-required": "Skrytá položka nemá názov. Ak to chcete opraviť, zobrazte skryté položky.",
         "reset-to-menu-item-defaults": "Resetovať položku menu na predvolené nastavenia",
         "delete-menu-item": "Odstrániť položku menu",
         "add-subitem": "Pridať podpoložku",
@@ -6888,9 +7222,15 @@
         "ai-assistant-initial-prompt-placeholder": "Opíšte, čo chcete nastaviť...",
         "ai-assistant-example-monitor-device-label": "Monitorovať zariadenie",
         "ai-assistant-suggestion": "Aký je jeho stav?",
-        "ai-assistant-example-monitor-device-message": "Najprv sa ma opýtaj, o ktoré zariadenie ide. Chcem nastaviť tento dashboard ako zobrazenie s jedným stavom, ktoré bude zobrazovať jeho poslednú telemetriu ako karty hodnôt hore, graf časového radu tejto telemetrie pod nimi a tabuľku jeho aktívnych alarmov dole.",
+        "ai-assistant-example-monitor-device-message": "Najprv sa ma opýtaj, o ktoré zariadenie ide. Chcem nastaviť tento dashboard ako zobrazenie tohto zariadenia s jedným stavom: hore jeho posledná telemetria ako karty hodnôt, pod nimi graf časového radu tejto telemetrie a dole tabuľka jeho aktívnych alarmov.",
         "ai-assistant-example-monitor-fleet-label": "Monitorovať flotilu zariadení",
         "ai-assistant-example-monitor-fleet-message": "Najprv sa ma opýtaj, o ktorý typ zariadenia ide. Chcem nastaviť tento dashboard s dvoma stavmi. Stav prehľadu by mal v tabuľke entít zobrazovať všetky zariadenia tohto typu a pod ňou tabuľku aktívnych alarmov týchto zariadení. Výberom zariadenia sa otvorí stav podrobností, ktorý zobrazuje poslednú telemetriu daného zariadenia ako karty hodnôt hore, graf časového radu tejto telemetrie pod nimi a tabuľku jeho aktívnych alarmov dole.",
+        "ai-assistant-example-explain-label": "Čo zobrazuje tento dashboard?",
+        "ai-assistant-example-explain-message": "Čo zobrazuje tento dashboard? Vysvetli mi jeho stavy, widgety a údaje, z ktorých vychádzajú.",
+        "ai-assistant-example-change-widget-label": "Zmeniť widget",
+        "ai-assistant-example-change-widget-message": "Pomôž mi zmeniť jeden z widgetov na tomto dashboarde.",
+        "ai-assistant-example-share-label": "Zdieľať so zákazníkom",
+        "ai-assistant-example-share-message": "Zdieľaj tento dashboard s jedným z mojich zákazníkov.",
         "dashboard-logo-settings": "Nastavenia loga dashboardu",
         "display-dashboard-logo": "Zobraziť logo v režime celej obrazovky dashboardu",
         "dashboard-logo-image": "Obrázok loga dashboardu",
@@ -9960,6 +10300,9 @@
             "tenants": "{ count, plural, one {# tenant} few {# tenanti} many {# tenanta} other {# tenantov} }",
             "configured": "Nakonfigurované",
             "skipped": "Preskočené",
+            "not-in-license-license": "Nie je súčasťou vašej licencie",
+            "not-in-license-development": "Nie je k dispozícii vo vývojovom režime",
+            "not-in-license-grant": "S balíkom Professional Pack",
             "skip": "Preskočiť",
             "undo-skip": "Zrušiť preskočenie",
             "finished": "Všetky kroky sú dokončené. Na tomto mieste sa zobrazí karta Inštalácia.",
@@ -9982,6 +10325,9 @@
             "wl": {
                 "title": "Vlastný branding",
                 "text": "Prispôsobte logo a farebnú schému vašej spoločnosti alebo produktu bez programovania a bez reštartovania služby.",
+                "not-in-license-license": "Vaša licencia nezahŕňa funkciu Vlastný branding. Obsahuje ju každý platený plán.",
+                "not-in-license-development": "Funkcia Vlastný branding nie je dostupná vo vývojovom režime. Obsahuje ju produkčná licencia.",
+                "not-in-license-grant": "Balík Professional Pack rozširuje váš Community Grant o funkciu Vlastný branding.",
                 "action": "Otvoriť Vlastný branding"
             },
             "2fa": {
@@ -10082,11 +10428,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Začíname s AI",
             "start-device": "Pripojiť zariadenie",
-            "start-device-tip": "Asistent AI vás krok za krokom prevedie pripojením vášho zariadenia",
             "start-solution": "Vytvoriť riešenie",
-            "start-solution-tip": "Nové riešenie v asistentovi AI: opíšte ho alebo začnite z príkladu",
             "start-cli": "Použiť CLI",
-            "start-cli-tip": "Otvorí sprievodcu ThingsBoard CLI pre vášho programovacieho agenta",
+            "start-cli-tip": "Pre vášho programovacieho agenta",
             "offer-title": "Opýtať sa zo stránky Domov",
             "offer-text": "Položte otázku alebo ho nechajte pripojiť zariadenie, vytvoriť dashboard či pridať pravidlo alarmu.",
             "offer-action": "Opýtať sa",
@@ -11484,6 +11828,47 @@
         "size": "Veľkosť",
         "delete-breakpoint-title": "Naozaj chcete odstrániť breakpoint '{{name}}'?",
         "delete-breakpoint-text": "Upozorňujeme, že po potvrdení nebude možné breakpoint obnoviť a nastavenia sa vrátia k predvolenému breakpointu."
+    },
+    "legal-documents": {
+        "accept": "Prijať",
+        "accept-all-message": "Ak sa chcete zaregistrovať, prijmite všetky dokumenty",
+        "accept-and-continue": "Prijať a pokračovať",
+        "accepted-on": "Prijaté {{date}}, revízia {{revision}}",
+        "app-title-hint": "Použite ${appTitle} na vloženie názvu platformy strany, s ktorou používatelia uzatvárajú zmluvu.",
+        "image-hint": "Obrázky sa zachovajú, len ak sú pridané cez odkaz https alebo z verejnej galérie obrázkov.",
+        "confirm-title": "Používatelia budú vyzvaní na prijatie dokumentov",
+        "create-policy": "Vytvoriť zásady",
+        "decline": "Odmietnuť",
+        "delete-policy": "Odstrániť zásady",
+        "disabled": "Zakázané",
+        "enable": "Povoliť",
+        "enable-system-warning": "Vlastné registračné formuláre, ktoré neodosielajú prijaté dokumenty, budú zamietnuté. Tenanti s vlastnými podmienkami používania alebo zásadami ochrany osobných údajov pre samoobslužnú registráciu budú na stránke registrácie zobrazovať tieto dokumenty, kým ich neprispôsobia.",
+        "enable-warning": "Pri ďalšom prihlásení alebo obnovení relácie budú používatelia (najviac {{count}}) vyzvaní na prijatie dokumentov. Používatelia, ktorí sa prihlásili heslom zo skriptov alebo z mobilnej aplikácie, ich musia najprv prijať vo webovom rozhraní.",
+        "i-accept": "Prijímam",
+        "legal-documents": "Právne dokumenty",
+        "use-inherited": {
+            "tenant": "Použiť systémové právne dokumenty",
+            "customer": "Použiť právne dokumenty z nadradenej úrovne"
+        },
+        "no-inherited-documents": "Na nadradenej úrovni zatiaľ nie sú žiadne dokumenty.",
+        "mode-change-warning": "Pri ďalšom prihlásení alebo obnovení relácie budú používatelia (najviac {{count}}) vyzvaní na prijatie zmenených dokumentov.",
+        "move-down": "Posunúť nadol",
+        "move-up": "Posunúť nahor",
+        "new-policy": "Nové zásady",
+        "no-text": "Žiadny text",
+        "not-accepted": "Zatiaľ neprijaté",
+        "privacy-policy": "Zásady ochrany osobných údajov",
+        "require-again": "Vyžadovať od všetkých používateľov opätovné prijatie",
+        "require-again-warning": "Pri ďalšom prihlásení alebo obnovení relácie budú používatelia (najviac {{count}}) znova vyzvaní na prijatie dokumentov.",
+        "review-and-accept": "Skontrolovať a prijať",
+        "review-and-accept-text": "Ak chcete ďalej používať {{appTitle}}, skontrolujte a prijmite nižšie uvedené dokumenty.",
+        "review-and-accept-text-no-title": "Ak chcete pokračovať, skontrolujte a prijmite nižšie uvedené dokumenty.",
+        "saved": "Právne dokumenty boli uložené",
+        "terms-of-use": "Podmienky používania",
+        "title": "Nadpis",
+        "title-default-hint": "Ak chcete použiť predvolený názov, nechajte pole prázdne.",
+        "title-max-length": "Nadpis by mal mať menej ako 256 znakov",
+        "title-required": "Názov je povinný"
     },
     "legend": {
         "direction": "Smer",
@@ -14828,7 +15213,8 @@
             "show-around": "Previesť ma prostredím",
             "card-1": {
                 "title": "Začnite tu",
-                "lead": "Nová stránka Domov sa otvára tým, čo si vyžaduje rozhodnutie: kritické alarmy, zariadenia, ktoré stíchli, chaty, ktoré na vás čakajú. Na čokoľvek z toho sa môžete opýtať na tej istej stránke."
+                "lead": "Nová stránka Domov sa otvára tým, čo si vyžaduje rozhodnutie: kritické alarmy, zariadenia, ktoré stíchli, chaty, ktoré na vás čakajú. Na čokoľvek z toho sa môžete opýtať na tej istej stránke.",
+                "lead-new": "Stránka Domov sa otvára tým, čo si vyžaduje rozhodnutie: kritické alarmy, zariadenia, ktoré stíchli, chaty, ktoré na vás čakajú. Na čokoľvek z toho sa môžete opýtať na tej istej stránke."
             },
             "card-2": {
                 "title": "Pýtajte sa na akejkoľvek stránke",
@@ -16290,6 +16676,24 @@
         "mobile-app-host-max-length": "Názov hostiteľa adresy URL aplikácie musí mať menej ako 256 znakov",
         "show-privacy-policy": "Zobraziť zásady ochrany osobných údajov",
         "show-terms-of-use": "Zobraziť podmienky používania",
+        "uses-legal-documents-hint": "Stránka registrácie zobrazuje tento dokument zo sekcie Právne dokumenty. Ak chcete použiť iný text iba na stránke registrácie, upravte ho.",
+        "inherited-from-system": "Zdedené zo systému",
+        "open-legal-documents": "Otvoriť Právne dokumenty",
+        "legacy-text-not-used": "Text samoobslužnej registrácie (nepoužíva sa)",
+        "legacy-text-not-used-hint": "Tento text sa nezobrazuje, kým sú Právne dokumenty povolené. Zostáva uložený a znova sa použije, ak sa Právne dokumenty vypnú.",
+        "legal-document-missing-hint": "Tento dokument je v sekcii Právne dokumenty vypnutý, preto stránka registrácie zobrazuje text nižšie.",
+        "legal-documents-hint": "Ak chcete uchovávať verzie tohto textu a zaznamenávať, kto ho prijal, použite Právne dokumenty.",
+        "mobile-legal-documents-hint": "Právne dokumenty sú povolené. Používatelia, ktorí sa zaregistrujú v tejto aplikácii, ich musia prijať aj vo webovom rozhraní.",
+        "your-legal-documents": "Vaše Právne dokumenty",
+        "reset-to-legal-documents": "Resetovať na Právne dokumenty",
+        "sign-up-version": "Verzia pre registráciu",
+        "not-saved": "Zatiaľ neuložené",
+        "sign-up-version-hint": "Túto verziu používa iba stránka registrácie; vaše Právne dokumenty zostanú nezmenené. Zákazníci, ktorí sa tu zaregistrujú, ju prijímajú, a to aj pri neskoršom prihlásení.",
+        "sign-up-title-hint": "Ak chcete použiť názov zo sekcie Právne dokumenty, nechajte pole prázdne.",
+        "use-for-sign-up": "Použiť pre registráciu",
+        "sign-up-require-again": "Požiadať zákazníkov, ktorí sa tu zaregistrovali, aby ho znova prijali",
+        "sign-up-version-inactive-hint": "Vaša verzia tohto dokumentu pre registráciu sa použije, keď budú Právne dokumenty povolené.",
+        "sign-up-version-warning": "Zákazníci, ktorí sa zaregistrovali na tejto stránke, budú pri ďalšom prihlásení požiadaní o prijatie zmenených dokumentov.",
         "domain-settings": "Nastavenia domény",
         "general-settings": "Všeobecné nastavenia",
         "recaptcha-enterprise-service-account-file": "Súbor JSON s prihlasovacími údajmi účtu reCAPTCHA Enterprise",
@@ -16297,11 +16701,23 @@
     },
     "solution-creator": {
         "opening": "Otvára sa riešenie…",
+        "open-failed": "Toto riešenie sa nenačítalo.",
         "stopped": "Tento krok bol zastavený. Nič sa nezmenilo.",
         "stopped-build": "Vytváranie riešenia bolo zastavené. Nič sa nenainštalovalo.",
         "stopped-install": "Inštalácia bola zastavená a vrátená späť: z riešenia nezostalo nič.",
         "change-design": "Zmeniť návrh",
+        "issues-count": {
+            "errors": "{ errors, plural, one {# chyba} few {# chyby} many {# chyby} other {# chýb} }",
+            "warnings": "{ warnings, plural, one {# varovanie} few {# varovania} many {# varovania} other {# varovaní} }",
+            "errors-warnings": "{ errors, plural, one {# chyba} few {# chyby} many {# chyby} other {# chýb} }, { warnings, plural, one {# varovanie} few {# varovania} many {# varovania} other {# varovaní} }"
+        },
         "pane": {
+            "dismiss": "Skryť",
+            "json-wait": "JSON po dokončení tohto kroku",
+            "json-view": "Zobraziť ako JSON",
+            "json-back": "Späť na zobrazenie",
+            "tray-installed": "Nainštalované",
+            "unnamed-profile": "{{type}} – profil {{number}}",
             "alarms": "Alarmy",
             "attribute": "atribút",
             "calculated-fields": "Vypočítané polia",
@@ -16345,7 +16761,6 @@
             "op-update": "Aktualizovať",
             "op-delete": "Odstrániť",
             "open": "Otvoriť",
-            "opens-section": "Otvorí sekciu „{{section}}“ v platforme ThingsBoard",
             "operations": "Operácie",
             "profiles": "Profily",
             "relations": "{ count, plural, one {# vzťah} few {# vzťahy} many {# vzťahu} other {# vzťahov} }",
@@ -16381,7 +16796,6 @@
             "view-solution": "Riešenie",
             "view-as": "Zobraziť ako"
         },
-        "view-as-name": "Zobraziť ako {{name}}",
         "connect-devices": "Pripojiť skutočné zariadenia",
         "uninstalled-at": "Odinštalované {{time}}.",
         "uninstalled-note": "Entity sú odstránené; návrh zostáva zachovaný. Príkaz „Vytvoriť riešenie“ ho znova nainštaluje.",
@@ -16392,11 +16806,11 @@
         "limits": "Vo vašom tenantovi sa nič nevytvorí, kým neschválite návrh a nenainštalujete ho.",
         "what-is-solution": "Čo je riešenie?",
         "about-title": "Riešenia ThingsBoard",
-        "about-design-title": "Z popisu vznikne návrh",
+        "about-design-title": "Navrhnuté podľa vašich slov",
         "about-design": "AI pripraví architektúru: profily zariadení a aktív, vzťahy, roly, vypočítané polia a pravidlá alarmov.",
         "about-approve-title": "Každý krok schvaľujete vy",
         "about-approve": "Čokoľvek zmeňte v chate, vygenerujte znova a pokračujte. Nič sa nevytvorí, kým to nepotvrdíte.",
-        "about-dashboards-title": "Dashboardy sú súčasťou",
+        "about-dashboards-title": "Dashboard pre každú rolu",
         "about-dashboards": "Každá rola dostane svoj dashboard; simulované zariadenia ich napĺňajú údajmi, kým sa nepripoja vaše.",
         "about-installed-title": "Nainštalované vo vašom tenantovi",
         "about-installed": "Skutočné entity, ktoré si ponecháte: návrh môžete upraviť alebo odinštalovať v chate riešenia.",
@@ -16442,22 +16856,19 @@
         "delete-alarm-title": "Odstrániť tento navrhnutý alarm?",
         "delete-alarm-text": "Tento alarm, navrhnutý na základe vášho popisu, nebude pridaný do navrhovaného zostavenia riešenia.<br/>Alarmy môžete kedykoľvek neskôr ručne upraviť alebo znova vytvoriť. Túto akciu nie je možné vrátiť späť.",
         "create-solution": "Vytvoriť riešenie",
-        "go-dashboard-manager": "Ďalej: návrh dashboardu",
         "new-solution": "Nové riešenie",
         "uninstall-solution": "Odinštalovať",
         "uninstall-solution-dialog-title": "Naozaj chcete odinštalovať ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Všetky súvisiace entity a dashboardy budú z vášho účtu odstránené",
         "uninstall-solution-dialog-confirm": "Áno, odinštalovať",
-        "delete-solution-title": "Naozaj chcete odstrániť ‘{{ name }}’?",
-        "delete-solution-text": "Všetky vaše údaje sa stratia",
-        "delete-solution-confirm": "Áno, odstrániť",
+        "delete-solution-title": "Odstrániť „{{ name }}“?",
+        "delete-solution-text": "Odstráni sa iba chat.",
+        "delete-installed-solution-text": "Odstráni sa iba chat. Všetko, čo riešenie nainštalovalo – profily, zariadenia, dashboardy, pravidlá, roly a používatelia – zostane u tenanta; odstráni to akcia Odinštalovať.",
         "copy-solution": "Kopírovať riešenie",
         "solution-id": "ID riešenia",
         "solution-id-required": "ID riešenia je povinné",
         "regenerate": "Znova vygenerovať",
         "skip-interview": "Preskočiť rozhovor",
-        "update-solution": "Aktualizovať riešenie",
-        "finish-edit": "Dokončiť úpravy",
         "lorawan-tracking": "Sledovanie LoRaWAN",
         "smart-parking": "Inteligentné parkovanie",
         "weather-monitoring": "Monitorovanie počasia",
