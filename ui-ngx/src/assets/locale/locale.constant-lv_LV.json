@@ -676,8 +676,8 @@
       "refresh-expiration-time-min": "Minimālais laiks ir 900 sekundes (15 minūtes).",
       "refresh-expiration-time-less-token": "Atsvaidzināšanas tokena laikam jābūt lielākam par tokena laiku.",
       "generate-key": "Ģenerēt atslēgu",
-      "info-header": "Visiem lietotājiem būs jāpierakstās no jauna",
-      "info-message": "JWT parakstīšanas atslēgas maiņa padarīs visus izdotos tokenus nederīgus. Visiem lietotājiem būs jāpierakstās no jauna. Tas ietekmēs arī skriptus, kas izmanto REST API/Websockets."
+      "info-header": "Visi lietotāji tiks izrakstīti",
+      "info-message": "Mainot JWT parakstīšanas atslēgu, visi izsniegtie tokeni kļūs nederīgi. Visiem lietotājiem būs atkārtoti jāpierakstās. Tas ietekmēs arī skriptus, kas izmanto Rest API/Websockets."
     },
     "resources": "Resursi",
     "notifications": "Paziņojumi",
@@ -744,17 +744,49 @@
       "composer": "Ievades lauks",
       "chat": "Saruna",
       "stop": "Apturēt asistentu",
+      "stop-or-dictation": "Beigt diktēšanu vai apturēt asistentu, kamēr tas strādā",
+      "dictate": "Sākt vai beigt diktēšanu no jebkuras lapas vietas",
       "slash": "Pāriet uz ievades lauku vai atvērt sarunu blakus lapai",
       "search-chats": "Meklēt sarunās",
       "find": "Meklēt atvērtā failā",
       "close-panel": "Aizvērt paneli blakus sarunai"
+    },
+    "dictation": {
+      "dictate": "Diktēt",
+      "dictate-blocked": "Diktēt, bloķēts",
+      "done": "Pabeigt",
+      "blocked": "Bloķēts",
+      "blocked-hint": "Mikrofons atkal būs pieejams, tiklīdz tas tiks atļauts. Noklikšķiniet, lai mēģinātu vēlreiz.",
+      "hold-to-talk": "Vai arī turiet nospiestu, lai runātu",
+      "microphone": "Mikrofons",
+      "microphone-is": "Mikrofons: {{name}}",
+      "microphones": "Mikrofoni",
+      "default-microphone": "Noklusējuma mikrofons",
+      "names-after-allowed": "Mikrofonu nosaukumi un līmenis tiks parādīti, tiklīdz mikrofons būs atļauts.",
+      "waiting": "Gaida mikrofonu",
+      "waiting-placeholder": "Gaida mikrofonu…",
+      "listening": "Klausās",
+      "listening-placeholder": "Klausās…",
+      "held-placeholder": "Klausās… atlaidiet, lai apturētu",
+      "nothing-heard": "Nekas nav sadzirdēts",
+      "stopped": "Diktēšana apturēta",
+      "microphone-allowed": "Mikrofons ir atļauts",
+      "microphone-connected": "Mikrofons ir pievienots",
+      "why-not-allowed": "Pārlūkprogramma šeit bloķē mikrofonu. Atļaujiet to pārlūkprogrammas iestatījumos šai vietnei.",
+      "why-no-microphone": "Mikrofons nav atrasts. Pievienojiet mikrofonu.",
+      "why-busy": "Mikrofonu izmanto cita lietojumprogramma.",
+      "why-network": "Diktēšanai ir nepieciešams savienojums.",
+      "why-no-credits": "Diktēšanai nav atlicis MI kredītu.",
+      "why-signed-out": "Neizdevās apstiprināt jūsu pierakstīšanos. Lai diktētu, pārlādējiet lapu.",
+      "why-running": "Diktēšana jau darbojas citā cilnē vai logā.",
+      "why-stopped": "Diktēšana apturēta."
     },
     "new-chat": "Jauna saruna",
     "today": "Šodien",
     "yesterday": "Vakardien",
     "last-7-days": "Pēdējās 7 dienas",
     "older": "Agrāk",
-    "delete-chat-title": "Dzēst “{{name}}”?",
+    "delete-chat-title": "Dzēst \"{{name}}\"?",
     "delete-chat-text": "Tiek dzēsts tikai sarunas ieraksts. Sarunā izveidotās iekārtas, infopaneļi un noteikumi paliek nomniekā.",
     "approve": "Apstiprināt",
     "deny": "Noraidīt",
@@ -766,6 +798,8 @@
       "connection-lost": "Savienojums ar MI pakalpojumu ir zaudēts. Notiek atkārtota savienošana…",
       "connection-failed": "Savienojums ar MI pakalpojumu ir zaudēts. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
       "connected-again": "Savienojums atjaunots. Izpilde turpinās no vietas, kur tā apstājās.",
+      "service-unavailable": "MI pakalpojums nav pieejams. Notiek atkārtots mēģinājums…",
+      "service-back": "Savienojums atjaunots.",
       "reconnect-failed": "Neizdevās atjaunot savienojumu. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
       "rate-limited": "Īslaicīgi pārāk daudz pieprasījumu. Nosūtiet ziņojumu atkārtoti pēc minūtes.",
       "credits-used-up": "MI kredīti ir izlietoti. Sūtīšana atsāksies, kad limits tiks atiestatīts.",
@@ -805,22 +839,22 @@
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
-      "set-inactivity-timeout": "{{entity}} neaktivitātes taimauts: {{timeout}}",
-      "share-dashboard-publicly": "{{dashboard}} un tā dati ir publiski",
+      "set-inactivity-timeout": "{{entity}} neaktivitātes taimauts iestatīts: {{timeout}}",
+      "share-dashboard-publicly": "Infopanelis {{dashboard}} un tajā rādītie dati padarīti publiski",
       "set-time-options": "{{entity}} laika diapazoni iestatīti: {{options}}",
-      "generate-telemetry": "Testa telemetrija ierakstīta {{entity}} ik pēc {{interval}}",
-      "save-telemetry": "Telemetrija saglabāta {{entity}}",
+      "generate-telemetry": "Testa telemetrija ierakstīta entītijai {{entity}} ik pēc {{interval}}",
+      "save-telemetry": "Telemetrija saglabāta entītijai {{entity}}",
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
-      "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt {{dashboard}}",
+      "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt infopanelī {{dashboard}}",
       "notification-status": {
         "sent": "Nosūtīts",
         "scheduled": "Ieplānots",
         "processing": "Sūtīšana"
       },
       "not-visible": "Klientam nav redzami: {{count}}",
-      "not-visible-public": "{{count}} nav redzami publiski",
+      "not-visible-public": "Publiski nav redzami: {{count}}",
       "all-visible": "Klients var redzēt visas entītijas, ko rāda šis infopanelis.",
-      "all-visible-public": "Ikviens ar saiti var redzēt katru entītiju, ko rāda šis informācijas panelis.",
+      "all-visible-public": "Ikviens, kam ir saite, var redzēt katru entītiju, ko rāda šis infopanelis.",
       "alarm-meta": "{{severity}}, {{status}} · kopš {{since}}",
       "asked-for": "Pieprasīts",
       "several": "vairākas entītijas",
@@ -887,7 +921,7 @@
       "search": "Meklēts: {{what}}",
       "search-one": "Uzmeklēts: {{entity}}",
       "search-related-from": "Meklēts: {{what}}, uz ko norāda {{entity}}",
-      "search-related-to": "Meklēts: {{what}}, kas norāda uz {{entity}}",
+      "search-related-to": "Meklēts: {{what}}, kuru attiecības mērķis ir {{entity}}",
       "search-named": "Meklēts: {{what}}, kuru nosaukums ir līdzīgs '{{name}}'",
       "search-typed": "Meklēts: {{what}} ar profilu {{types}}",
       "search-text": "Meklēts: {{what}}, kas atbilst '{{text}}'",
@@ -1189,8 +1223,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} pozīcijā {{col}}, {{row}}",
-      "state-row": "{{name}} · { count, plural, zero {# logrīku} one {# logrīks} other {# logrīki} }",
-      "state-row-layout": "{{name}} · { count, plural, zero {# logrīku} one {# logrīks} other {# logrīki} } · {{layout}}",
+      "state-row": "{{name}} · { count, plural, one {# logrīks} other {# logrīki} }",
+      "state-row-layout": "{{name}} · { count, plural, one {# logrīks} other {# logrīki} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} pozīcijā {{col}}, {{row}}",
       "set-html-page": "Infopaneļa stāvoklis '{{state}}' ({{entity}}) uzrakstīts kā HTML lapa",
       "read-html-page": "Nolasīta infopaneļa stāvokļa '{{state}}' ({{entity}}) HTML lapa",
@@ -1359,28 +1393,28 @@
     },
     "action": {
       "set-inactivity-timeout": {
-        "run": "Iestata neaktivitātes taimautu",
-        "mid": "iestata neaktivitātes taimautu",
+        "run": "Neaktivitātes taimauta iestatīšana",
+        "mid": "neaktivitātes taimauta iestatīšana",
         "done": "Neaktivitātes taimauts iestatīts"
       },
       "share-dashboard-publicly": {
-        "run": "Publiski kopīgo informācijas paneli",
-        "mid": "publiski kopīgo informācijas paneli",
-        "done": "Informācijas panelis kopīgots publiski"
+        "run": "Infopaneļa publiska kopīgošana",
+        "mid": "infopaneļa publiska kopīgošana",
+        "done": "Infopanelis kopīgots publiski"
       },
       "set-time-options": {
-        "run": "Iestata laika diapazonus",
-        "mid": "iestata laika diapazonus",
+        "run": "Laika diapazonu iestatīšana",
+        "mid": "laika diapazonu iestatīšana",
         "done": "Laika diapazoni iestatīti"
       },
       "generate-telemetry": {
-        "run": "Raksta testa telemetriju",
-        "mid": "raksta testa telemetriju",
+        "run": "Testa telemetrijas ierakstīšana",
+        "mid": "testa telemetrijas ierakstīšana",
         "done": "Testa telemetrija ierakstīta"
       },
       "save-telemetry": {
-        "run": "Saglabā telemetriju",
-        "mid": "saglabā telemetriju",
+        "run": "Telemetrijas saglabāšana",
+        "mid": "telemetrijas saglabāšana",
         "done": "Telemetrija saglabāta"
       },
       "search-devices": {
@@ -1710,7 +1744,7 @@
       },
       "search-iot-hub": {
         "run": "Meklēšana IoT Hub",
-        "mid": "meklēšana IoT Hub",
+        "mid": "meklēšana IoT Hub katalogā",
         "done": "Meklēšana IoT Hub pabeigta"
       },
       "read-iot-hub-item": {
@@ -1720,22 +1754,22 @@
       },
       "read-iot-hub-device": {
         "run": "Iekārtas IoT Hub komplekta lasīšana",
-        "mid": "iekārtas IoT Hub komplekta lasīšana",
+        "mid": "iekārtas IoT Hub komplekta nolasīšana",
         "done": "Iekārtas IoT Hub komplekts izlasīts"
       },
       "list-installed-iot-hub-items": {
         "run": "Pārbaude, kas instalēts no IoT Hub",
-        "mid": "pārbaude, kas instalēts no IoT Hub",
+        "mid": "pārbaude, kas instalēts no IoT Hub kataloga",
         "done": "Pārbaudīts, kas instalēts no IoT Hub"
       },
       "install-iot-hub-item": {
         "run": "Instalēšana no IoT Hub",
-        "mid": "instalēšana no IoT Hub",
+        "mid": "instalēšana no IoT Hub kataloga",
         "done": "Instalēts no IoT Hub"
       },
       "install-iot-hub-device": {
         "run": "Iekārtas instalēšana no IoT Hub",
-        "mid": "iekārtas instalēšana no IoT Hub",
+        "mid": "iekārtas instalēšana no IoT Hub kataloga",
         "done": "Iekārta instalēta no IoT Hub"
       },
       "read-connection-settings": {
@@ -2106,7 +2140,7 @@
       },
       "read-report-component": {
         "run": "Komponenta lasīšana",
-        "mid": "komponenta lasīšana",
+        "mid": "komponenta nolasīšana",
         "done": "Komponents nolasīts"
       },
       "add-report-components": {
@@ -2116,7 +2150,7 @@
       },
       "update-report-component": {
         "run": "Atskaites komponenta mainīšana",
-        "mid": "atskaites komponenta mainīšana",
+        "mid": "atskaites komponenta maiņa",
         "done": "Atskaites komponents mainīts"
       },
       "move-report-component": {
@@ -2141,7 +2175,7 @@
       },
       "read-reports": {
         "run": "Atskaišu lasīšana",
-        "mid": "atskaišu lasīšana",
+        "mid": "atskaišu nolasīšana",
         "done": "Atskaites izlasītas"
       },
       "save-scheduled-report": {
@@ -2161,17 +2195,17 @@
       },
       "read-widgets": {
         "run": "Logrīku bibliotēkas lasīšana",
-        "mid": "logrīku bibliotēkas lasīšana",
+        "mid": "logrīku bibliotēkas nolasīšana",
         "done": "Logrīku bibliotēka izlasīta"
       },
       "read-scada-symbols": {
         "run": "SCADA simbolu lasīšana",
-        "mid": "SCADA simbolu lasīšana",
+        "mid": "SCADA simbolu nolasīšana",
         "done": "SCADA simboli izlasīti"
       },
       "read-scada-symbol": {
         "run": "SCADA simbola lasīšana",
-        "mid": "SCADA simbola lasīšana",
+        "mid": "SCADA simbola nolasīšana",
         "done": "SCADA simbols izlasīts"
       },
       "read-scada-symbol-parts": {
@@ -2196,7 +2230,7 @@
       },
       "update-scada-symbol": {
         "run": "SCADA simbola mainīšana",
-        "mid": "SCADA simbola mainīšana",
+        "mid": "SCADA simbola maiņa",
         "done": "SCADA simbols mainīts"
       },
       "check-scada-symbol": {
@@ -2216,7 +2250,7 @@
       },
       "read-widget-type": {
         "run": "Logrīka lasīšana",
-        "mid": "logrīka lasīšana",
+        "mid": "logrīka nolasīšana",
         "done": "Logrīks izlasīts"
       },
       "create-widget": {
@@ -2226,7 +2260,7 @@
       },
       "update-widget-type": {
         "run": "Logrīka mainīšana",
-        "mid": "logrīka mainīšana",
+        "mid": "logrīka maiņa",
         "done": "Logrīks mainīts"
       },
       "check-widget": {
@@ -2371,7 +2405,7 @@
       },
       "read-converter-library": {
         "run": "Datu pārveidotāju bibliotēkas lasīšana",
-        "mid": "datu pārveidotāju bibliotēkas lasīšana",
+        "mid": "datu pārveidotāju bibliotēkas nolasīšana",
         "done": "Datu pārveidotāju bibliotēka izlasīta"
       },
       "create-device-profile": {
@@ -2456,12 +2490,12 @@
       },
       "read-page": {
         "run": "Lapas lasīšana",
-        "mid": "lapas lasīšana",
+        "mid": "lapas nolasīšana",
         "done": "Lapa izlasīta"
       },
       "read-site": {
         "run": "Vietnes {{site}} lasīšana",
-        "mid": "vietnes {{site}} lasīšana",
+        "mid": "vietnes {{site}} nolasīšana",
         "done": "Vietne {{site}} izlasīta"
       },
       "delete-calculated-field": {
@@ -2590,19 +2624,19 @@
         "done": "Pārbaudīts, ko klients var redzēt"
       },
       "check-public-access": {
-          "run": "Pārbauda, ko var redzēt ikviens ar saiti",
-          "mid": "pārbauda, ko var redzēt ikviens ar saiti",
-          "done": "Pārbaudīts, ko var redzēt ikviens ar saiti"
+        "run": "Pārbaude, kas redzams ikvienam, kam ir saite",
+        "mid": "pārbaude, kas redzams ikvienam, kam ir saite",
+        "done": "Pārbaudīts, ko var redzēt ikviens ar saiti"
       },
       "make-group-public": {
-          "run": "Grupa tiek padarīta publiska",
-          "mid": "grupas padarīšana publiskai",
-          "done": "Grupa padarīta publiska"
+        "run": "Grupas padarīšana par publisku",
+        "mid": "grupas padarīšana par publisku",
+        "done": "Grupa padarīta publiska"
       },
       "make-group-private": {
-          "run": "Grupa tiek padarīta privāta",
-          "mid": "grupas padarīšana privātai",
-          "done": "Grupa padarīta privāta"
+        "run": "Grupas padarīšana par privātu",
+        "mid": "grupas padarīšana par privātu",
+        "done": "Grupa padarīta privāta"
       },
       "delete-customer": {
         "run": "Klienta dzēšana",
@@ -2636,7 +2670,7 @@
       },
       "read-notifications": {
         "run": "Paziņojumu lasīšana",
-        "mid": "paziņojumu lasīšana",
+        "mid": "paziņojumu nolasīšana",
         "done": "Paziņojumi izlasīti"
       },
       "mark-notifications-read": {
@@ -2684,7 +2718,7 @@
         "mid": "risinājuma instalēšana",
         "done": "Risinājums ir instalēts"
       },
-      "failed": "Neizdevās {{words}}",
+      "failed": "Neizdevās: {{words}}",
       "details": "Detaļas",
       "took": "Ilga {{time}}",
       "took-auto": "Apstiprināts automātiski, ilga {{time}}",
@@ -2788,7 +2822,7 @@
       "entity-title": "{{entities}}: sasniegts ierobežojums",
       "notice-count": "{{title}}: {{limit}} no {{limit}}.",
       "notice": "{{title}}.",
-      "feature-unavailable-title": "Funkcija “{{feature}}” nav pieejama",
+      "feature-unavailable-title": "Funkcija nav pieejama: {{feature}}",
       "feature": {
         "white-labeling": "Pielāgošana",
         "integrations": "Integrācijas",
@@ -3357,6 +3391,13 @@
         "output": "Izvade",
         "severities": "Smaguma pakāpes",
         "clears": "Atrisina",
+        "rule-critical": "Kritiska, ja",
+        "rule-major": "Augsta, ja",
+        "rule-minor": "Zema, ja",
+        "rule-warning": "Brīdinājums, ja",
+        "rule-indeterminate": "Nenoteikta, ja",
+        "clear-rule": "Atrisināta, ja",
+        "filter": "Entītijas",
         "undo": "Var atsaukt",
         "template": "Veidne",
         "recipients": "Saņēmēji",
@@ -3407,7 +3448,7 @@
         "shared-attributes": "koplietotie atribūti"
       },
       "type": {
-        "GATEWAY": "Vārteja",
+        "GATEWAY": "Gateway",
         "IMAGE": "Attēls",
         "VERSION": "Versija",
         "WHITE_LABELING": "Pielāgošana",
@@ -3470,7 +3511,7 @@
         "DASHBOARD_STATE": "infopaneļa stāvokli",
         "DASHBOARD_WIDGET": "logrīku",
         "DEVICE": "iekārtu",
-        "GATEWAY": "vārteju",
+        "GATEWAY": "Gateway iekārtu",
         "DEVICE_PROFILE": "iekārtas profilu",
         "DOMAIN": "domēnu",
         "EDGE": "Edge eksemplāru",
@@ -3573,6 +3614,8 @@
       "going-through-results": "Rezultātu pārskatīšana",
       "applying-change": "Izmaiņu pielietošana",
       "reading-what-to-change": "Noskaidrošana, ko mainīt",
+      "preparing-next-step": "Nākamā soļa sagatavošana",
+      "reconnecting": "Atkārtota savienojuma izveide ar MI pakalpojumu",
       "estimate-minute": "aptuveni minūte",
       "taking-longer": "notiek ilgāk nekā parasti",
       "more": "{{words}} un vēl {{count}}",
@@ -3580,9 +3623,11 @@
       "stopped": "Apturēts posmā: {{words}}",
       "mid": {
         "reading-request": "pieprasījuma lasīšana",
-        "going-through-results": "rezultātu izskatīšana",
+        "going-through-results": "rezultātu pārskatīšana",
         "applying-change": "izmaiņu pielietošana",
-        "reading-what-to-change": "maināmā satura nolasīšana"
+        "reading-what-to-change": "noskaidrošana, ko mainīt",
+        "preparing-next-step": "nākamā soļa sagatavošana",
+        "reconnecting": "atkārtota savienojuma izveide ar MI pakalpojumu"
       }
     },
     "file-kind": {
@@ -3632,7 +3677,7 @@
     "new-solution": "Jauns risinājums",
     "edit-design": "Rediģēt risinājuma projektu",
     "resize-panel": "Mainīt MI asistenta paneļa izmēru",
-    "resize-panel-hint": "Velciet, lai mainītu izmēru; veiciet dubultklikšķi, lai pārslēgtos starp paneli un dalītu skatu",
+    "resize-panel-hint": "Velciet, lai mainītu izmēru; veiciet dubultklikšķi, lai pārslēgtos starp sānjoslu un dalītu skatu",
     "release-to-close": "Atlaidiet, lai aizvērtu",
     "open-full-screen": "Atvērt pilnekrāna režīmā",
     "exit-full-screen": "Iziet no pilnekrāna režīma",
@@ -5337,7 +5382,7 @@
       "svg": "SVG",
       "metadata": "metadati",
       "functions": "funkcijas",
-      "behavior": "uzvedības",
+      "behavior": "uzvedība",
       "properties": "rekvizīti"
     },
     "part-title": {
@@ -5352,7 +5397,7 @@
       "svg": "SVG",
       "metadata": "Metadati",
       "functions": "Funkcijas",
-      "behavior": "Uzvedības",
+      "behavior": "Uzvedība",
       "properties": "Rekvizīti"
     },
     "duration": {
@@ -5568,6 +5613,9 @@
     "secrets-are-in-use-text": "Ne visi noslēpumi tika dzēsti, jo tos izmanto citas entītijas.</br>Atsauces entītijas varat apskatīt, noklikšķinot uz pogas <b>Atsauces</b> attiecīgā noslēpuma rindā.</br>Lai dzēstu šos noslēpumus, vispirms noņemiet to izmantošanu entītijās, kur tie ir pieminēti.",
     "selected-secrets": "Atlasīts: {count, plural, one {# noslēpums} other {# noslēpumi} }",
     "use-secret-storage": "Izmantot noslēpumu krātuvi",
+    "picker-hint": "Vērtības var iegūt no noslēpumu krātuves: noklikšķiniet uz atslēgas pogas, lai atlasītu noslēpumu, vai ievadiet vietturi <code>$&#123;secret:name;type:TEXT&#125;</code>, kur 'name' ir noslēpuma nosaukums.",
+    "secret-not-found": "Noslēpums \"{{name}}\" nav atrasts. Vērtība būs tukša, līdz noslēpums tiks izveidots.",
+    "placeholder-hint": "Lai izmantotu vērtību no noslēpumu krātuves, ievadiet vietturi <code>$&#123;secret:name;type:TEXT&#125;</code>, kur 'name' ir noslēpuma nosaukums.",
     "dialog-title": "Pievienot noslēpumu",
     "use-storage": "Izmantot krātuvi",
     "create": {
@@ -6583,6 +6631,8 @@
     "type-login": "Pierakstīšanās",
     "type-logout": "Izrakstīšanās",
     "type-lockout": "Bloķēšana",
+    "type-legal-documents-accepted": "Juridiskie dokumenti pieņemti",
+    "type-legal-documents-declined": "Juridiskie dokumenti atmesti",
     "status-success": "Sekmīgi",
     "status-failure": "Neveiksme",
     "audit-log-details": "Audita žurnāla detaļas",
@@ -6660,6 +6710,8 @@
     "loading": "Notiek ielāde...",
     "proceed": "Turpināt",
     "open-details-page": "Atvērt detaļu lapu",
+    "new-version-save-changes": "Ir pieejama jauna versija. Saglabājiet vai atmetiet izmaiņas un pēc tam atveriet lapu vēlreiz.",
+    "new-version-reload": "Ir pieejama jauna versija. Atkārtoti ielādējiet lapu, lai to atjauninātu.",
     "not-found": "Nav atrasts",
     "value": "Vērtība",
     "documentation": "Dokumentācija",
@@ -6876,6 +6928,26 @@
     "return-to-top-level": "Atgriezties augšējā līmenī"
   },
   "custom-menu": {
+    "pages-of": "Lapas: {{name}}",
+    "edit-item": "Rediģēt {{name}}",
+    "more-actions-for": "Citas darbības: {{name}}",
+    "expand-all": "Izvērst visu",
+    "collapse-all": "Sakļaut visu",
+    "pages-count": "{count, plural, one {# lapa} other {# lapas} }",
+    "item-kind-section": "Sadaļa",
+    "empty-section-hint": "Tukšas sadaļas izvēlnē tiek paslēptas",
+    "drop-items-here": "Nometiet vienumus šeit",
+    "reorder-item": "Mainīt secību: {{name}}",
+    "move-to": "Pārvietot uz…",
+    "move-up": "Pārvietot augšup",
+    "move-down": "Pārvietot lejup",
+    "move-to-top-level": "Augstākais līmenis",
+    "moved-to": "Vienums {{name}} pārvietots uz: {{target}}",
+    "moved-to-top-level": "Vienums {{name}} pārvietots uz augstāko līmeni",
+    "moved-to-position": "Vienums {{name}} pārvietots uz {{position}}. pozīciju no {{count}}",
+    "section-deleted": "Sadaļa \"{{name}}\" dzēsta.",
+    "built-in-pages-moved-to-top-level": "Iebūvētās lapas pārvietotas uz augstāko līmeni: {{pages}}.",
+    "custom-items-deleted-with-section": "Kopā ar to dzēsti: {{items}}.",
     "custom-menu": "Pielāgota izvēlne",
     "custom-menu-config": "Pielāgotas izvēlnes konfigurācija",
     "no-custom-menus-prompt": "Pielāgotas izvēlnes nav atrastas",
@@ -6913,6 +6985,8 @@
     "custom-item": "Pielāgots vienums",
     "menu-item-name": "Izvēlnes vienuma nosaukums",
     "menu-item-name-is-required": "Izvēlnes vienuma nosaukums ir nepieciešams.",
+    "collapsed-items-name-required": "Kādam ietvertajam vienumam nav nosaukuma. Izvērsiet to, lai to labotu.",
+    "hidden-items-name-required": "Kādam paslēptam vienumam nav nosaukuma. Parādiet paslēptos vienumus, lai to labotu.",
     "reset-to-menu-item-defaults": "Atiestatīt izvēlnes vienumu uz noklusējuma vērtībām",
     "delete-menu-item": "Dzēst izvēlnes vienumu",
     "add-subitem": "Pievienot apakšvienumu",
@@ -7007,13 +7081,13 @@
     "ai-assistant-suggestion": "Kāds ir tā stāvoklis?",
     "ai-assistant-example-monitor-device-message": "Vispirms pajautā man, kura iekārta tā ir. Es vēlos iestatīt šo infopaneli kā šīs iekārtas viena stāvokļa skatu, kas augšpusē rāda tās jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
     "ai-assistant-example-monitor-fleet-label": "Pārraudzīt iekārtu parku",
-    "ai-assistant-example-monitor-fleet-message": "Vispirms pajautā man, kurš iekārtas tips tas ir. Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Izvēloties iekārtu, atveras detalizācijas stāvoklis, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-monitor-fleet-message": "Vispirms pajautā man, kurš iekārtas tips tas ir. Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Atlasot iekārtu, jāatveras detaļu stāvoklim, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
     "ai-assistant-example-explain-label": "Ko rāda šis infopanelis?",
-    "ai-assistant-example-explain-message": "Ko rāda šis infopanelis? Izskaidrojiet man tā stāvokļus, logrīkus un datus, uz kuriem tie balstās.",
+    "ai-assistant-example-explain-message": "Ko rāda šis infopanelis? Izskaidro man tā stāvokļus, logrīkus un datus, uz kuriem tie balstās.",
     "ai-assistant-example-change-widget-label": "Mainīt logrīku",
-    "ai-assistant-example-change-widget-message": "Palīdziet man mainīt kādu no šī infopaneļa logrīkiem.",
+    "ai-assistant-example-change-widget-message": "Palīdzi man mainīt kādu no šī infopaneļa logrīkiem.",
     "ai-assistant-example-share-label": "Koplietot ar klientu",
-    "ai-assistant-example-share-message": "Koplietojiet šo infopaneli ar kādu no maniem klientiem.",
+    "ai-assistant-example-share-message": "Koplieto šo infopaneli ar kādu no maniem klientiem.",
     "dashboard-logo-settings": "Infopaneļa logotipa iestatījumi",
     "display-dashboard-logo": "Rādīt logotipu infopaneļa pilnekrāna režīmā",
     "dashboard-logo-image": "Infopaneļa logotipa attēls",
@@ -9235,7 +9309,7 @@
     "request-limit-increase": "Pieprasīt ierobežojuma palielinājumu",
     "request-sysadmin-text": "Vai esat sistēmas administrators?",
     "login-here": "Pierakstieties šeit",
-    "to-increase-limit": "lai palielinātu ierobežojumu.",
+    "to-increase-limit": "lai palielinātu limitu.",
     "increase-limit-request-sent-title": "Jūsu sistēmas administratoram ir nosūtīts automātisks pieprasījums palielināt ierobežojumu",
     "increase-limit-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa."
   },
@@ -9957,7 +10031,6 @@
       "open-results": "Atvērt rezultātus vietnē IoT Hub",
       "all-devices": "Visas iekārtas ({{count}})",
       "also": "Arī vietnē IoT Hub",
-      "unavailable": "Vietne IoT Hub pašlaik nav pieejama.",
       "templates": "Risinājumu veidnes",
       "device-library": "Iekārtu bibliotēka",
       "widgets": "Logrīki",
@@ -10007,6 +10080,14 @@
       "system-status": "Sistēma",
       "license": "Licence",
       "install-items": "Instalēt"
+    },
+    "load": {
+      "failed": "Neizdevās ielādēt: {{name}}.",
+      "retry": "Mēģināt vēlreiz",
+      "stale-today": "Atsvaidzināšana nav veikta kopš {{time}}.",
+      "stale-date": "Atsvaidzināšana nav veikta kopš {{date}}, {{time}}.",
+      "qr-failed": "Neizdevās ielādēt.",
+      "progress-failed": "Neizdevās ielādēt jūsu progresu."
     },
     "alarms": {
       "whose": "Kuru trauksmes",
@@ -10246,7 +10327,7 @@
         "text": "Pielāgojiet sava uzņēmuma vai produkta logotipu un krāsu shēmu bez programmēšanas un bez pakalpojuma restartēšanas.",
         "not-in-license-license": "Jūsu licence neietver zīmola pielāgošanu. Tā ir iekļauta katrā maksas plānā.",
         "not-in-license-development": "Zīmola pielāgošana nav pieejama izstrādes režīmā. Tā ir iekļauta produkcijas licencē.",
-        "not-in-license-grant": "Professional Pack pievieno zīmola pielāgošanu jūsu Community Grant.",
+        "not-in-license-grant": "Professional Pack pievieno zīmola pielāgošanu jūsu Community Grant licencei.",
         "action": "Atvērt pielāgošanu"
       },
       "2fa": {
@@ -10349,7 +10430,7 @@
       "start-device": "Pieslēgt iekārtu",
       "start-solution": "Izveidot risinājumu",
       "start-cli": "Izmantot CLI",
-      "start-cli-tip": "Jūsu MI kodēšanas rīkam",
+      "start-cli-tip": "Jūsu kodēšanas rīkam",
       "offer-title": "Jautāt sadaļā Sākums",
       "offer-text": "Uzdodiet jautājumu vai lūdziet tam pieslēgt iekārtu, izveidot infopaneli vai pievienot trauksmes noteikumu.",
       "offer-action": "Jautāt",
@@ -11748,6 +11829,47 @@
     "delete-breakpoint-title": "Vai tiešām vēlaties dzēst ekrāna izmēru '{{name}}'?",
     "delete-breakpoint-text": "Lūdzu, ņemiet vērā, ka pēc apstiprināšanas ekrāna izmērs kļūs neatgūstams un tiks atjaunoti noklusējuma ekrāna izmēra iestatījumi."
   },
+  "legal-documents": {
+    "accept": "Pieņemt",
+    "accept-all-message": "Lai reģistrētos, pieņemiet visus dokumentus",
+    "accept-and-continue": "Pieņemt un turpināt",
+    "accepted-on": "Pieņemts: {{date}}, redakcija {{revision}}",
+    "app-title-hint": "Izmantojiet ${appTitle}, lai ievietotu tās puses platformas nosaukumu, ar kuru lietotāji slēdz līgumu.",
+    "image-hint": "Attēli tiek saglabāti tikai tad, ja tie pievienoti ar https saiti vai no publiskās attēlu galerijas.",
+    "confirm-title": "Lietotāji tiks lūgti pieņemt dokumentus",
+    "create-policy": "Izveidot politiku",
+    "decline": "Atmest",
+    "delete-policy": "Dzēst politiku",
+    "disabled": "Atspējots",
+    "enable": "Iespējot",
+    "enable-system-warning": "Pielāgotās reģistrācijas formas, kas nenosūta pieņemtos dokumentus, tiks noraidītas. Nomniekiem, kuriem ir savi pašreģistrācijas lietošanas noteikumi vai privātuma politika, reģistrācijas lapā tiks rādīti šie dokumenti, līdz viņi tos pielāgos.",
+    "enable-warning": "Nākamajā pierakstīšanās reizē vai pēc sesijas atsvaidzināšanas lietotājiem (līdz {{count}}) tiks lūgts pieņemt dokumentus. Lietotājiem, kuri pierakstījās ar paroli no skriptiem vai mobilās lietotnes, tie vispirms jāpieņem tīmekļa saskarnē.",
+    "i-accept": "Es pieņemu:",
+    "legal-documents": "Juridiskie dokumenti",
+    "use-inherited": {
+      "tenant": "Izmantot sistēmas juridiskos dokumentus",
+      "customer": "Izmantot augstāka līmeņa juridiskos dokumentus"
+    },
+    "no-inherited-documents": "Augstākā līmenī vēl nav dokumentu.",
+    "mode-change-warning": "Nākamajā pierakstīšanās reizē vai pēc sesijas atsvaidzināšanas lietotājiem (līdz {{count}}) tiks lūgts pieņemt mainītos dokumentus.",
+    "move-down": "Pārvietot lejup",
+    "move-up": "Pārvietot augšup",
+    "new-policy": "Jauna politika",
+    "no-text": "Nav teksta",
+    "not-accepted": "Vēl nav pieņemts",
+    "privacy-policy": "Privātuma politika",
+    "require-again": "Pieprasīt, lai visi lietotāji pieņemtu atkārtoti",
+    "require-again-warning": "Nākamajā pierakstīšanās reizē vai pēc sesijas atsvaidzināšanas lietotājiem (līdz {{count}}) tiks lūgts atkārtoti pieņemt dokumentus.",
+    "review-and-accept": "Pārskatīt un pieņemt",
+    "review-and-accept-text": "Lai turpinātu izmantot {{appTitle}}, pārskatiet un pieņemiet tālāk norādītos dokumentus.",
+    "review-and-accept-text-no-title": "Lai turpinātu, pārskatiet un pieņemiet tālāk norādītos dokumentus.",
+    "saved": "Juridiskie dokumenti saglabāti",
+    "terms-of-use": "Lietošanas noteikumi",
+    "title": "Virsraksts",
+    "title-default-hint": "Atstājiet tukšu, lai izmantotu noklusējuma virsrakstu.",
+    "title-max-length": "Virsrakstam jābūt īsākam par 256 rakstzīmēm",
+    "title-required": "Virsraksts ir nepieciešams"
+  },
   "legend": {
     "direction": "Virziens",
     "position": "Pozīcija",
@@ -11832,7 +11954,7 @@
     "two-fa": "Divu faktoru autentifikācija",
     "two-fa-required": "Nepieciešama divu faktoru autentifikācija",
     "set-up-verification-method": "Lai turpinātu, iestatiet apstiprināšanas metodi",
-    "set-up-verification-method-login": "Iestatiet apstiprināšanas metodi vai pierakstieties",
+    "set-up-verification-method-login": "Iestatīt verifikācijas metodi vai pierakstīties",
     "enable-authenticator-app": "Iespējot autentifikatora lietotni",
     "enable-authenticator-app-description": "Lūdzu, ievadiet drošības kodu no savas autentifikatora lietotnes",
     "enable-authenticator-sms": "Iespējot SMS autentifikatoru",
@@ -11849,7 +11971,7 @@
     "authenticator-email-success": "E-pasta autentifikators veiksmīgi iespējots",
     "authenticator-email-success-description": "Nākamajā pierakstīšanās reizē tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi",
     "authenticator-backup-code-success": "Rezerves kods veiksmīgi iespējots",
-    "authenticator-backup-code-success-description": "Nākamajā pierakstīšanās reizē tiks lūgts ievadīt drošības kodu vai izmantot vienu no rezerves kodiem.",
+    "authenticator-backup-code-success-description": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu vai izmantot kādu no rezerves kodiem.",
     "add-verification-method": "Pievienot apstiprināšanas metodi",
     "get-backup-code": "Iegūt rezerves kodu",
     "copy-key": "Kopēt atslēgu",
@@ -12495,9 +12617,9 @@
       "get-new-code": "Saņemt jaunu kodu",
       "main-2fa-method": "Izmantot kā galveno divu faktoru autentifikācijas metodi",
       "dialog": {
-        "activation-step-description-email": "Nākamajā pierakstīšanās reizē jums tiks prasīts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi.",
-        "activation-step-description-sms": "Nākamajā pierakstīšanās reizē jums tiks prasīts ievadīt drošības kodu, kas tiks nosūtīts uz tālruņa numuru.",
-        "activation-step-description-totp": "Nākamajā pierakstīšanās reizē jums būs jāievada divu faktoru autentifikācijas kods.",
+        "activation-step-description-email": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi.",
+        "activation-step-description-sms": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz tālruņa numuru.",
+        "activation-step-description-totp": "Nākamreiz, kad pierakstīsieties, jums būs jānorāda divu faktoru autentifikācijas kods.",
         "activation-step-label": "Aktivizēšana",
         "backup-code-description": "Izdrukājiet kodus, lai tie būtu pie rokas, kad tie būs nepieciešami, lai pierakstītos savā kontā. Katru rezerves kodu var izmantot vienu reizi.",
         "backup-code-warn": "Pēc šīs lapas aizvēršanas šos kodus vairs nevarēs parādīt. Saglabājiet tos drošā vietā, izmantojot tālāk norādītās iespējas.",
@@ -15215,7 +15337,8 @@
       "solutions-title-new": "Izveidojiet pilnu risinājumu",
       "solutions-text-new": "Noklikšķiniet uz Jauns risinājums un aprakstiet lietošanas gadījumu. Pēc dažiem jautājumiem blakus sarunai tiks atvērts profilu, infopaneļu un trauksmes noteikumu projekts, ko pārskatīt un instalēt.",
       "start-title": "Jūsu pirmā saruna",
-      "start-text": "Aprakstiet, ko veidojat, vai iekārtu, kas jums ir. Vai arī atlasiet tālāk redzamo piemēru un rediģējiet to pirms nosūtīšanas."
+      "start-text": "Aprakstiet, ko veidojat, vai iekārtu, kas jums ir. Vai arī atlasiet tālāk redzamo piemēru un rediģējiet to pirms nosūtīšanas.",
+      "start-text-voice": "Ierakstiet vai pasakiet, ko veidojat vai kāda iekārta jums ir. Vai arī atlasiet kādu no tālāk norādītajiem piemēriem un rediģējiet to pirms nosūtīšanas."
     }
   },
   "unit": {
@@ -16553,6 +16676,24 @@
     "mobile-app-host-max-length": "Lietotnes URL resursdatora nosaukumam jābūt īsākam par 256 rakstzīmēm",
     "show-privacy-policy": "Rādīt privātuma politiku",
     "show-terms-of-use": "Rādīt lietošanas noteikumus",
+    "uses-legal-documents-hint": "Reģistrācijas lapā tiek rādīts šis dokuments no sadaļas Juridiskie dokumenti. Rediģējiet to, lai tikai reģistrācijas lapā izmantotu citu tekstu.",
+    "inherited-from-system": "Mantots no sistēmas",
+    "open-legal-documents": "Atvērt juridiskos dokumentus",
+    "legacy-text-not-used": "Pašreģistrācijas teksts (netiek izmantots)",
+    "legacy-text-not-used-hint": "Šis teksts netiek rādīts, kamēr juridiskie dokumenti ir iespējoti. Tas tiek saglabāts un tiks atkal izmantots, ja juridiskie dokumenti tiks atspējoti.",
+    "legal-document-missing-hint": "Šis dokuments ir atspējots sadaļā Juridiskie dokumenti, tāpēc reģistrācijas lapā tiek rādīts tālāk redzamais teksts.",
+    "legal-documents-hint": "Lai saglabātu šī teksta versijas un reģistrētu, kas to ir pieņēmis, izmantojiet sadaļu Juridiskie dokumenti.",
+    "mobile-legal-documents-hint": "Juridiskie dokumenti ir iespējoti. Lietotājiem, kuri reģistrējas šajā lietotnē, tie jāpieņem arī tīmekļa saskarnē.",
+    "your-legal-documents": "Jūsu juridiskie dokumenti",
+    "reset-to-legal-documents": "Atiestatīt atbilstoši sadaļai Juridiskie dokumenti",
+    "sign-up-version": "Reģistrēšanās versija",
+    "not-saved": "Vēl nav saglabāts",
+    "sign-up-version-hint": "Šo versiju izmanto tikai reģistrācijas lapa; jūsu juridiskie dokumenti paliek nemainīgi. Klienti, kuri reģistrējas šeit, pieņem to, arī tad, kad vēlāk pierakstās.",
+    "sign-up-title-hint": "Atstājiet tukšu, lai izmantotu virsrakstu no sadaļas Juridiskie dokumenti.",
+    "use-for-sign-up": "Izmantot reģistrācijas lapā",
+    "sign-up-require-again": "Lūgt klientus, kuri reģistrējās šeit, to pieņemt atkārtoti",
+    "sign-up-version-inactive-hint": "Šī dokumenta jūsu reģistrēšanās versija tiks izmantota, tiklīdz juridiskie dokumenti būs iespējoti.",
+    "sign-up-version-warning": "Klienti, kuri reģistrējās šajā lapā, nākamajā pierakstīšanās reizē tiks lūgti pieņemt mainītos dokumentus.",
     "domain-settings": "Domēna iestatījumi",
     "general-settings": "Vispārīgie iestatījumi",
     "recaptcha-enterprise-service-account-file": "reCAPTCHA Enterprise konta akreditācijas datu JSON fails",
@@ -16566,9 +16707,9 @@
     "stopped-install": "Jūs apturējāt instalēšanu. Tā tika atsaukta: no risinājuma nekas nav palicis.",
     "change-design": "Mainīt projektu",
     "issues-count": {
-      "errors": "{ errors, plural, zero {# kļūdu} one {# kļūda} other {# kļūdas} }",
-      "warnings": "{ warnings, plural, zero {# brīdinājumu} one {# brīdinājums} other {# brīdinājumi} }",
-      "errors-warnings": "{ errors, plural, zero {# kļūdu} one {# kļūda} other {# kļūdas} }, { warnings, plural, zero {# brīdinājumu} one {# brīdinājums} other {# brīdinājumi} }"
+      "errors": "{ errors, plural, one {# kļūda} other {# kļūdas} }",
+      "warnings": "{ warnings, plural, one {# brīdinājums} other {# brīdinājumi} }",
+      "errors-warnings": "{ errors, plural, one {# kļūda} other {# kļūdas} }, { warnings, plural, one {# brīdinājums} other {# brīdinājumi} }"
     },
     "pane": {
       "dismiss": "Aizvērt",
@@ -16576,7 +16717,7 @@
       "json-view": "Skatīt kā JSON",
       "json-back": "Atpakaļ uz skatu",
       "tray-installed": "Instalēts",
-      "unnamed-profile": "{{type}} profils {{number}}",
+      "unnamed-profile": "Profils {{number}} ({{type}})",
       "alarms": "Trauksmes",
       "attribute": "atribūts",
       "calculated-fields": "Aprēķinātie lauki",
@@ -16612,7 +16753,9 @@
       "no-roles": "Šajā risinājuma projektā nav lomu.",
       "nothing-created": "Vēl nekas nav izveidots.",
       "not-installed": "Risinājums ir izveidots, bet nav instalēts. Instalējiet to, lai tā entītijas tiktu izveidotas jūsu nomniekā.",
-      "on": "Attiecas uz",
+      "on": "Lietojums",
+      "op-all": "Visas operācijas",
+      "all-resources": "Visi resursi",
       "op-create": "Izveidot",
       "op-read": "Lasīt",
       "op-update": "Atjaunināt",
@@ -16718,7 +16861,7 @@
     "uninstall-solution-dialog-title": "Vai tiešām vēlaties atinstalēt ‘{{ name }}’?",
     "uninstall-solution-dialog-text": "Visas saistītās entītijas un infopaneļi tiks dzēsti no jūsu konta",
     "uninstall-solution-dialog-confirm": "Jā, atinstalēt",
-    "delete-solution-title": "Dzēst “{{ name }}”?",
+    "delete-solution-title": "Dzēst \"{{ name }}\"?",
     "delete-solution-text": "Tiek dzēsta tikai saruna.",
     "delete-installed-solution-text": "Tiek dzēsta tikai saruna. Risinājuma instalētie profili, iekārtas, infopaneļi, noteikumi, lomas un lietotāji paliek nomniekā; tos noņem darbība Atinstalēt.",
     "copy-solution": "Kopēt risinājumu",
@@ -19483,7 +19626,7 @@
     "package-perpetual": "licences pakotni",
     "go-to-license-portal": "Doties uz licenču portālu",
     "add-license-item-step-first": "Mēs jūs novirzīsim uz licenču portālu.",
-    "add-license-item-step-second": "Kad pierakstīsieties, mēs automātiski atvērsim atbilstošo {{ package }}.",
+    "add-license-item-step-second": "Kad pierakstīsieties, automātiski tiks atvērta atbilstošās pakotnes {{ package }} detalizētā informācija.",
     "add-license-item-step-third": "Papildiniet savu {{ package }} ar \"{{ item }}\".",
     "add-license-item-step-fourth": "Kad tas paveikts, noklikšķiniet zemāk uz \"Atsvaidzināt licences informāciju\", lai nekavējoties atsvaidzinātu {{ package }}.",
     "request-feature-sysadmin-text": "Vai esat sistēmas administrators?",

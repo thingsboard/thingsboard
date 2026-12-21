@@ -706,6 +706,8 @@
             "done": "Klar",
             "skip": "Hoppa över",
             "you-said": "Du sa",
+            "you-skipped": "Du hoppade över",
+            "the-defaults": "standardvärdena",
             "none": "Ingen",
             "no-answer": "Inget svar",
             "your-answer": "Ditt svar",
@@ -728,8 +730,14 @@
         "ai-assistant": "AI-assistent",
         "configure-with-ai": "Konfigurera med AI",
         "follow-up-prompt-placeholder": "Lägg till något, eller fråga vad som hände…",
-        "split-view": "Delad vy",
         "loading-chat": "Öppnar chatten…",
+        "history-failed": "Det gick inte att läsa in den här chatten.",
+        "not-sent": {
+            "message": "Ditt meddelande skickades inte.",
+            "answer": "Ditt svar skickades inte.",
+            "again": "Körningen startade inte igen.",
+            "stop": "Körningen stoppades inte. Tryck på Stoppa igen."
+        },
         "ai-assistant-cue": "AI-assistent · {{ cue }}",
         "keys": {
             "title": "Kortkommandon",
@@ -773,20 +781,17 @@
             "why-running": "Diktering körs redan i en annan flik eller ett annat fönster.",
             "why-stopped": "Dikteringen stoppades."
         },
-        "back-to-panel": "Tillbaka till panelen",
         "new-chat": "Ny chatt",
         "today": "Idag",
         "yesterday": "Igår",
         "last-7-days": "Senaste 7 dagarna",
         "older": "Äldre",
-        "delete-chat-title": "Är du säker på att du vill radera '{{name}}'?",
-        "delete-chat-text": "Alla meddelanden i chatten går förlorade",
-        "delete-chat-confirm": "Ja, radera",
+        "delete-chat-title": "Radera \"{{name}}\"?",
+        "delete-chat-text": "Endast chatthistoriken raderas. Enheter, instrumentpaneler och regler som chatten skapade finns kvar hos hyresgästen.",
         "approve": "Godkänn",
         "deny": "Neka",
         "approved": "Klart",
         "error": "Misslyckades",
-        "thinking": "Tänker...",
         "stopped-after": "Du stoppade det här svaret. Stegen ovan är utförda; inget efter dem kördes.",
         "stopped-before": "Du stoppade det här svaret innan något steg hade körts. Inget har utförts.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "Ansluten igen.",
             "reconnect-failed": "Det gick inte att återansluta. Skicka meddelandet igen för att försöka på nytt.",
             "rate-limited": "För många förfrågningar just nu. Skicka meddelandet igen om en minut.",
-            "credits-used-up": "AI-krediterna är slut. Sändningen återupptas när gränsen återställs."
+            "credits-used-up": "AI-krediterna är slut. Sändningen återupptas när gränsen återställs.",
+            "send-unavailable": "AI-tjänsten är inte tillgänglig. Skicka meddelandet igen.",
+            "send-timed-out": "AI-tjänsten svarade inte i tid. Skicka meddelandet igen.",
+            "answer-connection": "Anslutningen till AI-tjänsten har brutits. Besvara kortet igen.",
+            "answer-unavailable": "AI-tjänsten är inte tillgänglig. Besvara kortet igen.",
+            "answer-timed-out": "AI-tjänsten svarade inte i tid. Besvara kortet igen.",
+            "again-connection": "Anslutningen till AI-tjänsten har brutits. Försök igen om en stund.",
+            "again-unavailable": "AI-tjänsten är inte tillgänglig. Försök igen om en stund.",
+            "again-timed-out": "AI-tjänsten svarade inte i tid. Försök igen om en stund.",
+            "stop-failed": "Körningen stoppades inte. Tryck på Stoppa igen.",
+            "sending-again": "Skickar meddelandet igen…",
+            "stopping-again": "Stoppar körningen…",
+            "send-unavailable-still": "AI-tjänsten är fortfarande inte tillgänglig. Skicka meddelandet igen.",
+            "send-timed-out-still": "AI-tjänsten svarade fortfarande inte i tid. Skicka meddelandet igen.",
+            "connection-failed-still": "Anslutningen till AI-tjänsten är fortfarande bruten. Skicka meddelandet igen för att försöka på nytt.",
+            "stop-failed-still": "Körningen har fortfarande inte stoppats. Tryck på Stoppa igen.",
+            "card-answered": "Det här kortet har redan besvarats."
         },
         "ask-the-assistant": "Fråga AI-assistenten",
         "send": "Skicka",
+        "message-length": "Ett meddelande kan vara upp till {{max}} tecken långt.",
+        "message-too-long": "Det här meddelandet är längre än {{max}} tecken. Korta ner det för att skicka det.",
         "new-line": "Ny rad",
         "focus-composer": "Fokusera skrivfältet",
         "shortcuts": "Kortkommandon",
@@ -811,13 +834,13 @@
         "attachment-failed": "Uppladdningen misslyckades",
         "attachment-load-failed": "Det gick inte att läsa in filen",
         "attachment-uploading": "Laddar upp · {{progress}} %",
-        "attachment-unsupported": "Stöds inte. Använd en PDF, ett kalkylblad, en bild eller text",
+        "attachment-unsupported": "Stöds inte: en PDF-fil, en Office-fil, en bild eller text",
         "attachment-larger-than": "Större än {{size}}",
         "attachment-svg-failed": "Den här SVG-filen kan inte konverteras till en bild",
         "attachment-over-limit": "Fler än {{count}} filer",
         "detail": {
             "set-inactivity-timeout": "Ställde in tidsgränsen för inaktivitet för {{entity}} till {{timeout}}",
-            "share-dashboard-publicly": "{{dashboard}} och dess data är offentliga",
+            "share-dashboard-publicly": "Gjorde {{dashboard}} och de data den visar offentliga",
             "set-time-options": "Ställde in tidsintervallen för {{entity}} till {{options}}",
             "generate-telemetry": "Skrev testtelemetri till {{entity}} var {{interval}}",
             "save-telemetry": "Sparade telemetri på {{entity}}",
@@ -1105,11 +1128,11 @@
             "no-widgets": "Inga widgetar",
             "no-widgets-bundles": "Inga widgetpaket",
             "read-widget-type": "Läste widgeten {{name}}",
-            "read-widget-parts": "Läste {{parts}} för '{{name}}'",
+            "read-widget-parts": "Läste {{parts}} i '{{name}}'",
             "widget-problems": "Problem",
             "read-scada-symbols": "Läste SCADA-symbolerna",
             "read-scada-symbol": "Läste SCADA-symbolen {{name}}",
-            "read-scada-symbol-parts": "Läste {{parts}} för '{{name}}'",
+            "read-scada-symbol-parts": "Läste {{parts}} i '{{name}}'",
             "no-scada-symbols": "Inga SCADA-symboler",
             "create-scada-symbol": "Ritade SCADA-symbolen {{name}}",
             "update-scada-symbol": "Ritade om SCADA-symbolen {{name}}",
@@ -1200,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} på {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, one {# widget} other {# widgetar} }",
+            "state-row-layout": "{{name}} · { count, plural, one {# widget} other {# widgetar} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} på {{col}}, {{row}}",
             "set-html-page": "Skrev tillståndet '{{state}}' i {{entity}} som en HTML-sida",
             "read-html-page": "Läste HTML-sidan för tillståndet '{{state}}' i {{entity}}",
@@ -1394,306 +1419,382 @@
             },
             "search-devices": {
                 "run": "Söker efter enheter",
+                "mid": "söker efter enheter",
                 "done": "Sökte efter enheter"
             },
             "search-assets": {
                 "run": "Söker efter tillgångar",
+                "mid": "söker efter tillgångar",
                 "done": "Sökte efter tillgångar"
             },
             "search-dashboards": {
                 "run": "Söker efter instrumentpaneler",
+                "mid": "söker efter instrumentpaneler",
                 "done": "Sökte efter instrumentpaneler"
             },
             "search-customers": {
                 "run": "Söker efter kunder",
+                "mid": "söker efter kunder",
                 "done": "Sökte efter kunder"
             },
             "search-users": {
                 "run": "Söker efter användare",
+                "mid": "söker efter användare",
                 "done": "Sökte efter användare"
             },
             "search-entity-views": {
                 "run": "Söker efter entitetsvyer",
+                "mid": "söker efter entitetsvyer",
                 "done": "Sökte efter entitetsvyer"
             },
             "search-edges": {
                 "run": "Söker efter Edge-instanser",
+                "mid": "söker efter Edge-instanser",
                 "done": "Sökte efter Edge-instanser"
             },
             "search-tenants": {
                 "run": "Söker efter hyresgäster",
+                "mid": "söker efter hyresgäster",
                 "done": "Sökte efter hyresgäster"
             },
             "search-device-profiles": {
                 "run": "Söker efter enhetsprofiler",
+                "mid": "söker efter enhetsprofiler",
                 "done": "Sökte efter enhetsprofiler"
             },
             "search-asset-profiles": {
                 "run": "Söker efter tillgångsprofiler",
+                "mid": "söker efter tillgångsprofiler",
                 "done": "Sökte efter tillgångsprofiler"
             },
             "search-groups": {
                 "run": "Söker efter grupper",
+                "mid": "söker efter grupper",
                 "done": "Sökte efter grupper"
             },
             "search-gateways": {
                 "run": "Söker efter Gateway-enheter",
+                "mid": "söker efter Gateway-enheter",
                 "done": "Sökte efter Gateway-enheter"
             },
             "search-alarms": {
                 "run": "Söker bland larm",
+                "mid": "söker bland larm",
                 "done": "Sökte bland larm"
             },
             "search-alarm-rules": {
                 "run": "Söker efter larmregler",
+                "mid": "söker efter larmregler",
                 "done": "Sökte efter larmregler"
             },
             "search-calculated-fields": {
                 "run": "Söker efter beräknade fält",
+                "mid": "söker efter beräknade fält",
                 "done": "Sökte efter beräknade fält"
             },
             "search-notification-targets": {
                 "run": "Söker efter aviseringsmottagare",
+                "mid": "söker efter aviseringsmottagare",
                 "done": "Sökte efter aviseringsmottagare"
             },
             "search-notification-templates": {
                 "run": "Söker efter aviseringsmallar",
+                "mid": "söker efter aviseringsmallar",
                 "done": "Sökte efter aviseringsmallar"
             },
             "search-notification-rules": {
                 "run": "Söker efter aviseringsregler",
+                "mid": "söker efter aviseringsregler",
                 "done": "Sökte efter aviseringsregler"
             },
             "search-images": {
                 "run": "Söker efter bilder",
+                "mid": "söker efter bilder",
                 "done": "Sökte efter bilder"
             },
             "discover-attribute-keys": {
                 "run": "Letar efter attributnycklarna",
+                "mid": "letar efter attributnycklarna",
                 "done": "Hittade attributnycklarna"
             },
             "read-connect-commands": {
                 "run": "Förbereder enhetens anslutningskommandon",
+                "mid": "förbereder enhetens anslutningskommandon",
                 "done": "Förberedde enhetens anslutningskommandon"
             },
             "read-billing": {
                 "run": "Läser abonnemang och fakturering",
+                "mid": "läser abonnemang och fakturering",
                 "done": "Läste abonnemang och fakturering"
             },
             "search-tenant": {
                 "run": "Söker i hyresgästen",
+                "mid": "söker i hyresgästen",
                 "done": "Sökte i hyresgästen"
             },
             "read-entity": {
                 "run": "Läser posten",
+                "mid": "läser posten",
                 "done": "Läste posten"
             },
             "read-latest-values": {
                 "run": "Läser de senaste värdena",
+                "mid": "läser de senaste värdena",
                 "done": "Läste de senaste värdena"
             },
             "read-history": {
                 "run": "Läser historiken",
+                "mid": "läser historiken",
                 "done": "Läste historiken"
             },
             "read-telemetry-keys": {
                 "run": "Läser telemetrinycklarna",
+                "mid": "läser telemetrinycklarna",
                 "done": "Läste telemetrinycklarna"
             },
             "read-attributes": {
                 "run": "Läser attribut",
+                "mid": "läser attribut",
                 "done": "Läste attribut"
             },
             "save-attributes": {
                 "run": "Uppdaterar attributen",
+                "mid": "uppdaterar attributen",
                 "done": "Uppdaterade attributen"
             },
             "delete-attributes": {
                 "run": "Raderar attributen",
+                "mid": "raderar attributen",
                 "done": "Raderade attributen"
             },
             "read-relations": {
                 "run": "Följer relationer",
+                "mid": "följer relationer",
                 "done": "Följde relationer"
             },
             "read-credentials": {
                 "run": "Läser enhetens autentiseringsuppgifter",
+                "mid": "läser enhetens autentiseringsuppgifter",
                 "done": "Läste enhetens autentiseringsuppgifter"
             },
             "recalculate-history": {
                 "run": "Beräknar om historik",
+                "mid": "beräknar om historik",
                 "done": "Beräknade om historik"
             },
             "create-dashboard": {
                 "run": "Skapar instrumentpanelen",
+                "mid": "skapar instrumentpanelen",
                 "done": "Skapade instrumentpanelen"
             },
             "generate-device-dashboard": {
                 "run": "Utformar instrumentpanelen",
+                "mid": "utformar instrumentpanelen",
                 "done": "Skapade instrumentpanelen"
             },
             "update-dashboard": {
                 "run": "Uppdaterar instrumentpanelen",
+                "mid": "uppdaterar instrumentpanelen",
                 "done": "Uppdaterade instrumentpanelen"
             },
             "add-dashboard-state": {
                 "run": "Lägger till ett tillstånd i instrumentpanelen",
+                "mid": "lägger till ett tillstånd i instrumentpanelen",
                 "done": "Lade till ett tillstånd i instrumentpanelen"
             },
             "update-dashboard-state": {
                 "run": "Uppdaterar instrumentpanelens tillstånd",
+                "mid": "uppdaterar instrumentpanelens tillstånd",
                 "done": "Uppdaterade instrumentpanelens tillstånd"
             },
             "add-entity-alias": {
                 "run": "Lägger till ett entitetsalias",
+                "mid": "lägger till ett entitetsalias",
                 "done": "Lade till ett entitetsalias"
             },
             "update-entity-alias": {
                 "run": "Uppdaterar entitetsaliaset",
+                "mid": "uppdaterar entitetsaliaset",
                 "done": "Uppdaterade entitetsaliaset"
             },
             "read-entity-alias": {
                 "run": "Läser entitetsaliaset",
+                "mid": "läser entitetsaliaset",
                 "done": "Läste entitetsaliaset"
             },
             "add-dashboard-filter": {
                 "run": "Lägger till ett filter i instrumentpanelen",
+                "mid": "lägger till ett filter i instrumentpanelen",
                 "done": "Lade till ett filter i instrumentpanelen"
             },
             "update-dashboard-filter": {
                 "run": "Uppdaterar instrumentpanelens filter",
+                "mid": "uppdaterar instrumentpanelens filter",
                 "done": "Uppdaterade instrumentpanelens filter"
             },
             "read-dashboard-filter": {
                 "run": "Läser instrumentpanelens filter",
+                "mid": "läser instrumentpanelens filter",
                 "done": "Läste instrumentpanelens filter"
             },
             "read-dashboard": {
                 "run": "Läser instrumentpanelen",
+                "mid": "läser instrumentpanelen",
                 "done": "Läste instrumentpanelen"
             },
             "create-device": {
                 "run": "Skapar enheten",
+                "mid": "skapar enheten",
                 "done": "Skapade enheten"
             },
             "update-device": {
                 "run": "Uppdaterar enheten",
+                "mid": "uppdaterar enheten",
                 "done": "Uppdaterade enheten"
             },
             "create-calculated-field": {
                 "run": "Skapar det beräknade fältet",
+                "mid": "skapar det beräknade fältet",
                 "done": "Skapade det beräknade fältet"
             },
             "update-calculated-field": {
                 "run": "Uppdaterar det beräknade fältet",
+                "mid": "uppdaterar det beräknade fältet",
                 "done": "Uppdaterade det beräknade fältet"
             },
             "create-alarm-rule": {
                 "run": "Skapar larmregeln",
+                "mid": "skapar larmregeln",
                 "done": "Skapade larmregeln"
             },
             "update-alarm-rule": {
                 "run": "Uppdaterar larmregeln",
+                "mid": "uppdaterar larmregeln",
                 "done": "Uppdaterade larmregeln"
             },
             "create-notification-target": {
                 "run": "Skapar aviseringsmottagarna",
+                "mid": "skapar aviseringsmottagarna",
                 "done": "Skapade aviseringsmottagarna"
             },
             "update-notification-target": {
                 "run": "Uppdaterar aviseringsmottagarna",
+                "mid": "uppdaterar aviseringsmottagarna",
                 "done": "Uppdaterade aviseringsmottagarna"
             },
             "create-notification-template": {
                 "run": "Skapar aviseringsmallen",
+                "mid": "skapar aviseringsmallen",
                 "done": "Skapade aviseringsmallen"
             },
             "update-notification-template": {
                 "run": "Uppdaterar aviseringsmallen",
+                "mid": "uppdaterar aviseringsmallen",
                 "done": "Uppdaterade aviseringsmallen"
             },
             "create-notification-rule": {
                 "run": "Skapar aviseringsregeln",
+                "mid": "skapar aviseringsregeln",
                 "done": "Skapade aviseringsregeln"
             },
             "update-notification-rule": {
                 "run": "Uppdaterar aviseringsregeln",
+                "mid": "uppdaterar aviseringsregeln",
                 "done": "Uppdaterade aviseringsregeln"
             },
             "add-widget": {
                 "run": "Lägger till en widget",
+                "mid": "lägger till en widget",
                 "done": "Lade till en widget"
             },
             "add-widgets": {
                 "run": "Lägger till widgetar",
+                "mid": "lägger till widgetar",
                 "done": "Lade till widgetar"
             },
             "add-scada-connectors": {
                 "run": "Ritar rör",
+                "mid": "ritar rör",
                 "done": "Ritade rör"
             },
             "update-widget": {
                 "run": "Uppdaterar widgeten",
+                "mid": "uppdaterar widgeten",
                 "done": "Uppdaterade widgeten"
             },
             "place-widgets": {
                 "run": "Placerar widgetarna",
+                "mid": "placerar widgetarna",
                 "done": "Placerade widgetarna"
             },
             "read-widget": {
                 "run": "Läser widgeten",
+                "mid": "läser widgeten",
                 "done": "Läste widgeten"
             },
             "lay-out-dashboard": {
                 "run": "Ordnar layouten för instrumentpanelen",
+                "mid": "ordnar layouten för instrumentpanelen",
                 "done": "Ordnade layouten för instrumentpanelen"
             },
             "read-dashboard-page": {
                 "run": "Läser instrumentpanelens sida",
+                "mid": "läser instrumentpanelens sida",
                 "done": "Läste instrumentpanelens sida"
             },
             "search-iot-hub": {
                 "run": "Söker i IoT Hub",
+                "mid": "söker i IoT Hub",
                 "done": "Sökte i IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "Läser IoT Hub-objektet",
+                "mid": "läser IoT Hub-objektet",
                 "done": "Läste IoT Hub-objektet"
             },
             "read-iot-hub-device": {
                 "run": "Läser enhetens IoT Hub-paket",
+                "mid": "läser enhetens IoT Hub-paket",
                 "done": "Läste enhetens IoT Hub-paket"
             },
             "list-installed-iot-hub-items": {
                 "run": "Kontrollerar vad som är installerat från IoT Hub",
+                "mid": "kontrollerar vad som är installerat från IoT Hub",
                 "done": "Kontrollerade vad som är installerat från IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "Installerar från IoT Hub",
+                "mid": "installerar från IoT Hub",
                 "done": "Installerade från IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Installerar enheten från IoT Hub",
+                "mid": "installerar enheten från IoT Hub",
                 "done": "Installerade enheten från IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Hämtar anslutningsinställningarna",
+                "mid": "hämtar anslutningsinställningarna",
                 "done": "Hämtade anslutningsinställningarna"
             },
             "read-api-usage": {
                 "run": "Kontrollerar API-användningen",
+                "mid": "kontrollerar API-användningen",
                 "done": "Kontrollerade API-användningen"
             },
             "read-audit-logs": {
                 "run": "Läser revisionsloggen",
+                "mid": "läser revisionsloggen",
                 "done": "Läste revisionsloggen"
             },
             "read-tasks": {
                 "run": "Kontrollerar uppgiftshanteraren",
+                "mid": "kontrollerar uppgiftshanteraren",
                 "done": "Kontrollerade uppgiftshanteraren"
             },
             "save-image": {
                 "run": "Lägger till bilden",
+                "mid": "lägger till bilden",
                 "done": "Lade till bilden"
             },
             "update-alarms": {
@@ -1724,721 +1825,897 @@
             },
             "delete-alarm": {
                 "run": "Raderar larmet",
+                "mid": "raderar larmet",
                 "done": "Raderade larmet"
             },
             "create-asset": {
                 "run": "Skapar tillgången",
+                "mid": "skapar tillgången",
                 "done": "Skapade tillgången"
             },
             "update-asset": {
                 "run": "Uppdaterar tillgången",
+                "mid": "uppdaterar tillgången",
                 "done": "Uppdaterade tillgången"
             },
             "delete-asset": {
                 "run": "Raderar tillgången",
+                "mid": "raderar tillgången",
                 "done": "Raderade tillgången"
             },
             "save-relations": {
                 "run": "Ändrar relationerna",
+                "mid": "ändrar relationerna",
                 "done": "Ändrade relationerna"
             },
             "read-versions": {
                 "run": "Läser versionerna",
+                "mid": "läser versionerna",
                 "done": "Läste versionerna"
             },
             "read-gateway-status": {
                 "run": "Kontrollerar Gateway-enheten",
+                "mid": "kontrollerar Gateway-enheten",
                 "done": "Kontrollerade Gateway-enheten"
             },
             "read-ota": {
                 "run": "Kontrollerar OTA-uppdateringarna",
+                "mid": "kontrollerar OTA-uppdateringarna",
                 "done": "Kontrollerade OTA-uppdateringarna"
             },
             "read-edges": {
                 "run": "Kontrollerar Edge-instanserna",
+                "mid": "kontrollerar Edge-instanserna",
                 "done": "Kontrollerade Edge-instanserna"
             },
             "read-edge-events": {
                 "run": "Läser Downlink-meddelanden för Edge-instansen",
+                "mid": "läser Downlink-meddelanden för Edge-instansen",
                 "done": "Läste Downlink-meddelanden för Edge-instansen"
             },
             "read-edge-instructions": {
                 "run": "Hämtar instruktionerna för Edge-instansen",
+                "mid": "hämtar instruktionerna för Edge-instansen",
                 "done": "Hämtade instruktionerna för Edge-instansen"
             },
             "save-edge": {
                 "run": "Sparar Edge-instansen",
+                "mid": "sparar Edge-instansen",
                 "done": "Sparade Edge-instansen"
             },
             "assign-to-edge": {
                 "run": "Ändrar vad Edge-instansen tar emot",
+                "mid": "ändrar vad Edge-instansen tar emot",
                 "done": "Ändrade vad Edge-instansen tar emot"
             },
             "sync-edge": {
                 "run": "Synkroniserar Edge-instansen",
+                "mid": "synkroniserar Edge-instansen",
                 "done": "Startade synkroniseringen av Edge-instansen"
             },
             "delete-edge": {
                 "run": "Raderar Edge-instansen",
+                "mid": "raderar Edge-instansen",
                 "done": "Raderade Edge-instansen"
             },
             "read-rule-chain-templates": {
                 "run": "Läser Edge-regelkedjorna",
+                "mid": "läser Edge-regelkedjorna",
                 "done": "Läste Edge-regelkedjorna"
             },
             "set-rule-chain-template": {
                 "run": "Uppdaterar Edge-regelkedjan",
+                "mid": "uppdaterar Edge-regelkedjan",
                 "done": "Uppdaterade Edge-regelkedjan"
             },
             "read-agents": {
                 "run": "Kontrollerar Agent-instanserna",
+                "mid": "kontrollerar Agent-instanserna",
                 "done": "Kontrollerade Agent-instanserna"
             },
             "read-agent-instructions": {
                 "run": "Hämtar Agent-kommandot",
+                "mid": "hämtar Agent-kommandot",
                 "done": "Hämtade Agent-kommandot"
             },
             "save-agent": {
                 "run": "Sparar Agent-instansen",
+                "mid": "sparar Agent-instansen",
                 "done": "Sparade Agent-instansen"
             },
             "install-agent-application": {
                 "run": "Installerar applikationen",
+                "mid": "installerar applikationen",
                 "done": "Startade installationen"
             },
             "run-agent-operation": {
                 "run": "Startar operationen",
+                "mid": "startar operationen",
                 "done": "Startade operationen"
             },
             "read-agent-profiles": {
                 "run": "Läser Agent-profilerna",
+                "mid": "läser Agent-profilerna",
                 "done": "Läste Agent-profilerna"
             },
             "save-agent-profile": {
                 "run": "Sparar Agent-profilen",
+                "mid": "sparar Agent-profilen",
                 "done": "Sparade Agent-profilen"
             },
             "save-agent-app-profile": {
                 "run": "Sparar applikationsprofilen",
+                "mid": "sparar applikationsprofilen",
                 "done": "Sparade applikationsprofilen"
             },
             "run-agent-bulk-action": {
                 "run": "Startar massåtgärden",
+                "mid": "startar massåtgärden",
                 "done": "Startade massåtgärden"
             },
             "wait-agent-operation": {
                 "run": "Väntar på Agent-instansen",
+                "mid": "väntar på Agent-instansen",
                 "done": "Agent-instansen är klar"
             },
             "delete-agent": {
                 "run": "Raderar Agent-instansen",
+                "mid": "raderar Agent-instansen",
                 "done": "Raderade Agent-instansen"
             },
             "delete-agent-profile": {
                 "run": "Raderar Agent-profilen",
+                "mid": "raderar Agent-profilen",
                 "done": "Raderade Agent-profilen"
             },
             "delete-agent-app-profile": {
                 "run": "Raderar applikationsprofilen",
+                "mid": "raderar applikationsprofilen",
                 "done": "Raderade applikationsprofilen"
             },
             "read-white-labeling": {
                 "run": "Läser inställningarna för White labeling",
+                "mid": "läser inställningarna för White labeling",
                 "done": "Läste inställningarna för White labeling"
             },
             "read-website-brand": {
                 "run": "Läser webbplatsens varumärke",
+                "mid": "läser webbplatsens varumärke",
                 "done": "Läste webbplatsens varumärke"
             },
             "save-white-labeling": {
                 "run": "Sparar inställningarna för White labeling",
+                "mid": "sparar inställningarna för White labeling",
                 "done": "Sparade inställningarna för White labeling"
             },
             "read-mail-templates": {
                 "run": "Läser e-postmallarna",
+                "mid": "läser e-postmallarna",
                 "done": "Läste e-postmallarna"
             },
             "save-mail-template": {
                 "run": "Ändrar e-postmeddelandena",
+                "mid": "ändrar e-postmeddelandena",
                 "done": "Ändrade e-postmeddelandena"
             },
             "read-custom-translation": {
                 "run": "Läser den anpassade översättningen",
+                "mid": "läser den anpassade översättningen",
                 "done": "Läste den anpassade översättningen"
             },
             "save-custom-translation": {
                 "run": "Ändrar texterna",
+                "mid": "ändrar texterna",
                 "done": "Ändrade texterna"
             },
             "read-custom-menus": {
                 "run": "Läser de anpassade menyerna",
+                "mid": "läser de anpassade menyerna",
                 "done": "Läste de anpassade menyerna"
             },
             "read-security-settings": {
                 "run": "Läser säkerhetsinställningarna",
+                "mid": "läser säkerhetsinställningarna",
                 "done": "Läste säkerhetsinställningarna"
             },
             "read-mobile-center": {
                 "run": "Läser mobilcentret",
+                "mid": "läser mobilcentret",
                 "done": "Läste mobilcentret"
             },
             "save-mobile-app": {
                 "run": "Sparar mobilappen",
+                "mid": "sparar mobilappen",
                 "done": "Sparade mobilappen"
             },
             "save-mobile-bundle": {
                 "run": "Sparar mobilpaketet",
+                "mid": "sparar mobilpaketet",
                 "done": "Sparade mobilpaketet"
             },
             "save-mobile-qr-code": {
                 "run": "Sparar QR-koden",
+                "mid": "sparar QR-koden",
                 "done": "Sparade QR-koden"
             },
             "read-scheduler-events": {
                 "run": "Läser schemaläggaren",
+                "mid": "läser schemaläggaren",
                 "done": "Läste schemaläggaren"
             },
             "save-scheduler-event": {
                 "run": "Sparar schemaläggarhändelsen",
+                "mid": "sparar schemaläggarhändelsen",
                 "done": "Sparade schemaläggarhändelsen"
             },
             "save-two-factor-settings": {
                 "run": "Sparar tvåfaktorsinställningarna",
+                "mid": "sparar tvåfaktorsinställningarna",
                 "done": "Sparade tvåfaktorsinställningarna"
             },
             "save-oauth2-domain": {
                 "run": "Sparar domänens inloggning",
+                "mid": "sparar domänens inloggning",
                 "done": "Sparade domänens inloggning"
             },
             "read-my-account": {
                 "run": "Läser ditt konto",
+                "mid": "läser ditt konto",
                 "done": "Läste ditt konto"
             },
             "read-mail-server": {
                 "run": "Läser e-postservern",
+                "mid": "läser e-postservern",
                 "done": "Läste e-postservern"
             },
             "save-mail-server": {
                 "run": "Sparar e-postservern",
+                "mid": "sparar e-postservern",
                 "done": "Sparade e-postservern"
             },
             "save-my-profile": {
                 "run": "Sparar din profil",
+                "mid": "sparar din profil",
                 "done": "Sparade din profil"
             },
             "save-my-two-factor": {
                 "run": "Sparar dina tvåfaktorsmetoder",
+                "mid": "sparar dina tvåfaktorsmetoder",
                 "done": "Sparade dina tvåfaktorsmetoder"
             },
             "update-api-key": {
                 "run": "Sparar API-nyckeln",
+                "mid": "sparar API-nyckeln",
                 "done": "Sparade API-nyckeln"
             },
             "save-custom-menu": {
                 "run": "Sparar den anpassade menyn",
+                "mid": "sparar den anpassade menyn",
                 "done": "Sparade den anpassade menyn"
             },
             "save-ota-package": {
                 "run": "Skapar OTA-paketet",
+                "mid": "skapar OTA-paketet",
                 "done": "Skapade OTA-paketet"
             },
             "assign-ota-package": {
                 "run": "Tilldelar OTA-paketet",
+                "mid": "tilldelar OTA-paketet",
                 "done": "Tilldelade OTA-paketet"
             },
             "delete-ota-package": {
                 "run": "Raderar OTA-paketet",
+                "mid": "raderar OTA-paketet",
                 "done": "Raderade OTA-paketet"
             },
             "delete-mobile-app": {
                 "run": "Raderar mobilappen",
+                "mid": "raderar mobilappen",
                 "done": "Raderade mobilappen"
             },
             "delete-mobile-bundle": {
                 "run": "Raderar mobilpaketet",
+                "mid": "raderar mobilpaketet",
                 "done": "Raderade mobilpaketet"
             },
             "delete-scheduler-event": {
                 "run": "Raderar schemaläggarhändelsen",
+                "mid": "raderar schemaläggarhändelsen",
                 "done": "Raderade schemaläggarhändelsen"
             },
             "create-report-template": {
                 "run": "Skapar rapportmallen",
+                "mid": "skapar rapportmallen",
                 "done": "Skapade rapportmallen"
             },
             "update-report-template": {
                 "run": "Sparar rapportmallen",
+                "mid": "sparar rapportmallen",
                 "done": "Sparade rapportmallen"
             },
             "read-report-template": {
                 "run": "Läser rapportmallen",
+                "mid": "läser rapportmallen",
                 "done": "Läste rapportmallen"
             },
             "read-report-component": {
                 "run": "Läser komponenten",
+                "mid": "läser komponenten",
                 "done": "Läste komponenten"
             },
             "add-report-components": {
                 "run": "Lägger till rapportkomponenter",
+                "mid": "lägger till rapportkomponenter",
                 "done": "Lade till rapportkomponenter"
             },
             "update-report-component": {
                 "run": "Ändrar en rapportkomponent",
+                "mid": "ändrar en rapportkomponent",
                 "done": "Ändrade en rapportkomponent"
             },
             "move-report-component": {
                 "run": "Flyttar en rapportkomponent",
+                "mid": "flyttar en rapportkomponent",
                 "done": "Flyttade en rapportkomponent"
             },
             "save-report-alias": {
                 "run": "Sparar entitetsaliaset",
+                "mid": "sparar entitetsaliaset",
                 "done": "Sparade entitetsaliaset"
             },
             "save-report-filter": {
                 "run": "Sparar filtret",
+                "mid": "sparar filtret",
                 "done": "Sparade filtret"
             },
             "test-report-template": {
                 "run": "Genererar en testrapport",
+                "mid": "genererar en testrapport",
                 "done": "Kontrollerade rapporten"
             },
             "read-reports": {
                 "run": "Läser rapporterna",
+                "mid": "läser rapporterna",
                 "done": "Läste rapporterna"
             },
             "save-scheduled-report": {
                 "run": "Sparar den schemalagda rapporten",
+                "mid": "sparar den schemalagda rapporten",
                 "done": "Sparade den schemalagda rapporten"
             },
             "generate-report": {
                 "run": "Genererar rapporten",
+                "mid": "genererar rapporten",
                 "done": "Genererade rapporten"
             },
             "delete-report": {
                 "run": "Raderar rapporten",
+                "mid": "raderar rapporten",
                 "done": "Raderade rapporten"
             },
             "read-widgets": {
                 "run": "Läser widgetbiblioteket",
+                "mid": "läser widgetbiblioteket",
                 "done": "Läste widgetbiblioteket"
             },
             "read-scada-symbols": {
                 "run": "Läser SCADA-symbolerna",
+                "mid": "läser SCADA-symbolerna",
                 "done": "Läste SCADA-symbolerna"
             },
             "read-scada-symbol": {
                 "run": "Läser SCADA-symbolen",
+                "mid": "läser SCADA-symbolen",
                 "done": "Läste SCADA-symbolen"
             },
             "read-scada-symbol-parts": {
                 "run": "Läser symbolens {{parts}}",
+                "mid": "läser symbolens {{parts}}",
                 "done": "Läste symbolens {{parts}}"
             },
             "build-widget": {
                 "run": "Skriver widgeten",
+                "mid": "skriver widgeten",
                 "done": "Skrev widgeten"
             },
             "build-scada-symbol": {
                 "run": "Ritar SCADA-symbolen",
+                "mid": "ritar SCADA-symbolen",
                 "done": "Ritade SCADA-symbolen"
             },
             "copy-scada-symbol": {
                 "run": "Kopierar SCADA-symbolen",
+                "mid": "kopierar SCADA-symbolen",
                 "done": "Kopierade SCADA-symbolen"
             },
             "update-scada-symbol": {
                 "run": "Ändrar SCADA-symbolen",
+                "mid": "ändrar SCADA-symbolen",
                 "done": "Ändrade SCADA-symbolen"
             },
             "check-scada-symbol": {
                 "run": "Kör SCADA-symbolen",
+                "mid": "kör SCADA-symbolen",
                 "done": "Körde SCADA-symbolen"
             },
             "create-scada-symbol-widget": {
                 "run": "Lägger till symbolen i widgetbiblioteket",
+                "mid": "lägger till symbolen i widgetbiblioteket",
                 "done": "Lade till symbolen i widgetbiblioteket"
             },
             "read-widget-parts": {
                 "run": "Läser widgetens {{parts}}",
+                "mid": "läser widgetens {{parts}}",
                 "done": "Läste widgetens {{parts}}"
             },
             "read-widget-type": {
                 "run": "Läser widgeten",
+                "mid": "läser widgeten",
                 "done": "Läste widgeten"
             },
             "create-widget": {
                 "run": "Skapar widgeten",
+                "mid": "skapar widgeten",
                 "done": "Skapade widgeten"
             },
             "update-widget-type": {
                 "run": "Ändrar widgeten",
+                "mid": "ändrar widgeten",
                 "done": "Ändrade widgeten"
             },
             "check-widget": {
                 "run": "Kör widgeten i förhandsgranskningen",
+                "mid": "kör widgeten i förhandsgranskningen",
                 "done": "Körde widgeten i förhandsgranskningen"
             },
             "save-widgets-bundle": {
                 "run": "Sparar widgetpaketet",
+                "mid": "sparar widgetpaketet",
                 "done": "Sparade widgetpaketet"
             },
             "delete-widget-type": {
                 "run": "Raderar widgeten",
+                "mid": "raderar widgeten",
                 "done": "Raderade widgeten"
             },
             "delete-widgets-bundle": {
                 "run": "Raderar widgetpaketet",
+                "mid": "raderar widgetpaketet",
                 "done": "Raderade widgetpaketet"
             },
             "delete-report-template": {
                 "run": "Raderar rapportmallen",
+                "mid": "raderar rapportmallen",
                 "done": "Raderade rapportmallen"
             },
             "delete-report-component": {
                 "run": "Raderar rapportkomponenten",
+                "mid": "raderar rapportkomponenten",
                 "done": "Raderade rapportkomponenten"
             },
             "delete-report-alias": {
                 "run": "Raderar entitetsaliaset",
+                "mid": "raderar entitetsaliaset",
                 "done": "Raderade entitetsaliaset"
             },
             "delete-report-filter": {
                 "run": "Raderar filtret",
+                "mid": "raderar filtret",
                 "done": "Raderade filtret"
             },
             "delete-custom-menu": {
                 "run": "Raderar den anpassade menyn",
+                "mid": "raderar den anpassade menyn",
                 "done": "Raderade den anpassade menyn"
             },
             "commit-version": {
                 "run": "Sparar en version",
+                "mid": "sparar en version",
                 "done": "Sparade en version"
             },
             "restore-version": {
                 "run": "Återställer från versionen",
+                "mid": "återställer från versionen",
                 "done": "Återställde från versionen"
             },
             "create-entity-view": {
                 "run": "Skapar entitetsvyn",
+                "mid": "skapar entitetsvyn",
                 "done": "Skapade entitetsvyn"
             },
             "update-entity-view": {
                 "run": "Uppdaterar entitetsvyn",
+                "mid": "uppdaterar entitetsvyn",
                 "done": "Uppdaterade entitetsvyn"
             },
             "create-asset-profile": {
                 "run": "Skapar tillgångsprofilen",
+                "mid": "skapar tillgångsprofilen",
                 "done": "Skapade tillgångsprofilen"
             },
             "update-asset-profile": {
                 "run": "Uppdaterar tillgångsprofilen",
+                "mid": "uppdaterar tillgångsprofilen",
                 "done": "Uppdaterade tillgångsprofilen"
             },
             "create-secret": {
                 "run": "Skapar hemligheten",
+                "mid": "skapar hemligheten",
                 "done": "Skapade hemligheten"
             },
             "update-secret": {
                 "run": "Uppdaterar hemligheten",
+                "mid": "uppdaterar hemligheten",
                 "done": "Uppdaterade hemligheten"
             },
             "create-ai-model": {
                 "run": "Testar och lägger till AI-modellen",
+                "mid": "testar och lägger till AI-modellen",
                 "done": "Lade till AI-modellen"
             },
             "update-ai-model": {
                 "run": "Uppdaterar AI-modellen",
+                "mid": "uppdaterar AI-modellen",
                 "done": "Uppdaterade AI-modellen"
             },
             "create-resource": {
                 "run": "Lägger till resursen",
+                "mid": "lägger till resursen",
                 "done": "Lade till resursen"
             },
             "update-resource": {
                 "run": "Uppdaterar resursen",
+                "mid": "uppdaterar resursen",
                 "done": "Uppdaterade resursen"
             },
             "read-platform-settings": {
                 "run": "Läser plattformsinställningarna",
+                "mid": "läser plattformsinställningarna",
                 "done": "Läste plattformsinställningarna"
             },
             "save-platform-settings": {
                 "run": "Sparar plattformsinställningarna",
+                "mid": "sparar plattformsinställningarna",
                 "done": "Sparade plattformsinställningarna"
             },
             "delete-image": {
                 "run": "Raderar bilden",
+                "mid": "raderar bilden",
                 "done": "Raderade bilden"
             },
             "delete-entity-view": {
                 "run": "Raderar entitetsvyn",
+                "mid": "raderar entitetsvyn",
                 "done": "Raderade entitetsvyn"
             },
             "delete-asset-profile": {
                 "run": "Raderar tillgångsprofilen",
+                "mid": "raderar tillgångsprofilen",
                 "done": "Raderade tillgångsprofilen"
             },
             "save-credentials": {
                 "run": "Ändrar enhetens autentiseringsuppgifter",
+                "mid": "ändrar enhetens autentiseringsuppgifter",
                 "done": "Ändrade enhetens autentiseringsuppgifter"
             },
             "test-converter": {
                 "run": "Testar konverteraren",
+                "mid": "testar konverteraren",
                 "done": "Testade konverteraren"
             },
             "read-converter-library": {
                 "run": "Läser konverterarbiblioteket",
+                "mid": "läser konverterarbiblioteket",
                 "done": "Läste konverterarbiblioteket"
             },
             "create-device-profile": {
                 "run": "Skapar enhetsprofilen",
+                "mid": "skapar enhetsprofilen",
                 "done": "Skapade enhetsprofilen"
             },
             "update-device-profile": {
                 "run": "Uppdaterar enhetsprofilen",
+                "mid": "uppdaterar enhetsprofilen",
                 "done": "Uppdaterade enhetsprofilen"
             },
             "create-converter": {
                 "run": "Skapar konverteraren",
+                "mid": "skapar konverteraren",
                 "done": "Skapade konverteraren"
             },
             "update-converter": {
                 "run": "Uppdaterar konverteraren",
+                "mid": "uppdaterar konverteraren",
                 "done": "Uppdaterade konverteraren"
             },
             "create-integration": {
                 "run": "Skapar integrationen",
+                "mid": "skapar integrationen",
                 "done": "Skapade integrationen"
             },
             "update-integration": {
                 "run": "Uppdaterar integrationen",
+                "mid": "uppdaterar integrationen",
                 "done": "Uppdaterade integrationen"
             },
             "delete-device-profile": {
                 "run": "Raderar enhetsprofilen",
+                "mid": "raderar enhetsprofilen",
                 "done": "Raderade enhetsprofilen"
             },
             "delete-integration": {
                 "run": "Raderar integrationen",
+                "mid": "raderar integrationen",
                 "done": "Raderade integrationen"
             },
             "delete-converter": {
                 "run": "Raderar konverteraren",
+                "mid": "raderar konverteraren",
                 "done": "Raderade konverteraren"
             },
             "check-connection": {
                 "run": "Kontrollerar anslutningen",
+                "mid": "kontrollerar anslutningen",
                 "done": "Kontrollerade anslutningen"
             },
             "wait-for-data": {
                 "run": "Väntar på data",
+                "mid": "väntar på data",
                 "done": "Väntade på data"
             },
             "delete-secret": {
                 "run": "Raderar hemligheten",
+                "mid": "raderar hemligheten",
                 "done": "Raderade hemligheten"
             },
             "delete-ai-model": {
                 "run": "Raderar AI-modellen",
+                "mid": "raderar AI-modellen",
                 "done": "Raderade AI-modellen"
             },
             "delete-resource": {
                 "run": "Raderar resursen",
+                "mid": "raderar resursen",
                 "done": "Raderade resursen"
             },
             "research-device": {
                 "run": "Undersöker enheten",
+                "mid": "undersöker enheten",
                 "done": "Undersökte enheten"
             },
             "search-web": {
                 "run": "Söker på webben",
+                "mid": "söker på webben",
                 "done": "Sökte på webben"
             },
             "read-page": {
                 "run": "Läser sidan",
+                "mid": "läser sidan",
                 "done": "Läste sidan"
             },
             "read-site": {
                 "run": "Läser {{site}}",
+                "mid": "läser {{site}}",
                 "done": "Läste {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Raderar det beräknade fältet",
+                "mid": "raderar det beräknade fältet",
                 "done": "Raderade det beräknade fältet"
             },
             "delete-alarm-rule": {
                 "run": "Raderar larmregeln",
+                "mid": "raderar larmregeln",
                 "done": "Raderade larmregeln"
             },
             "delete-notification-rule": {
                 "run": "Raderar aviseringsregeln",
+                "mid": "raderar aviseringsregeln",
                 "done": "Raderade aviseringsregeln"
             },
             "delete-notification-target": {
                 "run": "Raderar aviseringsmottagarna",
+                "mid": "raderar aviseringsmottagarna",
                 "done": "Raderade aviseringsmottagarna"
             },
             "delete-notification-template": {
                 "run": "Raderar aviseringsmallen",
+                "mid": "raderar aviseringsmallen",
                 "done": "Raderade aviseringsmallen"
             },
             "delete-dashboard": {
                 "run": "Raderar instrumentpanelen",
+                "mid": "raderar instrumentpanelen",
                 "done": "Raderade instrumentpanelen"
             },
             "delete-widget": {
                 "run": "Raderar widgeten",
+                "mid": "raderar widgeten",
                 "done": "Raderade widgeten"
             },
             "delete-dashboard-state": {
                 "run": "Raderar instrumentpanelens tillstånd",
+                "mid": "raderar instrumentpanelens tillstånd",
                 "done": "Raderade instrumentpanelens tillstånd"
             },
             "delete-entity-alias": {
                 "run": "Raderar entitetsaliaset",
+                "mid": "raderar entitetsaliaset",
                 "done": "Raderade entitetsaliaset"
             },
             "delete-dashboard-filter": {
                 "run": "Raderar instrumentpanelens filter",
+                "mid": "raderar instrumentpanelens filter",
                 "done": "Raderade instrumentpanelens filter"
             },
             "delete-device": {
                 "run": "Raderar enheten",
+                "mid": "raderar enheten",
                 "done": "Raderade enheten"
             },
             "create-customer": {
                 "run": "Skapar kunden",
+                "mid": "skapar kunden",
                 "done": "Skapade kunden"
             },
             "update-customer": {
                 "run": "Uppdaterar kunden",
+                "mid": "uppdaterar kunden",
                 "done": "Uppdaterade kunden"
             },
             "create-user": {
                 "run": "Skapar användaren",
+                "mid": "skapar användaren",
                 "done": "Skapade användaren"
             },
             "update-user": {
                 "run": "Uppdaterar användaren",
+                "mid": "uppdaterar användaren",
                 "done": "Uppdaterade användaren"
             },
             "create-entity-group": {
                 "run": "Skapar gruppen",
+                "mid": "skapar gruppen",
                 "done": "Skapade gruppen"
             },
             "update-entity-group": {
                 "run": "Byter namn på gruppen",
+                "mid": "byter namn på gruppen",
                 "done": "Bytte namn på gruppen"
             },
             "create-role": {
                 "run": "Skapar rollen",
+                "mid": "skapar rollen",
                 "done": "Skapade rollen"
             },
             "update-role": {
                 "run": "Uppdaterar rollen",
+                "mid": "uppdaterar rollen",
                 "done": "Uppdaterade rollen"
             },
             "update-group-members": {
                 "run": "Ändrar gruppens medlemmar",
+                "mid": "ändrar gruppens medlemmar",
                 "done": "Ändrade gruppens medlemmar"
             },
             "change-owner": {
                 "run": "Byter ägare",
+                "mid": "byter ägare",
                 "done": "Bytte ägare"
             },
             "share-group": {
                 "run": "Delar gruppen",
+                "mid": "delar gruppen",
                 "done": "Delade gruppen"
             },
             "grant-role": {
                 "run": "Tilldelar rollen",
+                "mid": "tilldelar rollen",
                 "done": "Tilldelade rollen"
             },
             "read-access": {
                 "run": "Läser vem som får göra vad",
+                "mid": "läser vem som får göra vad",
                 "done": "Läste vem som får göra vad"
             },
             "check-dashboard-access": {
                 "run": "Kontrollerar vad kunden kan se",
+                "mid": "kontrollerar vad kunden kan se",
                 "done": "Kontrollerade vad kunden kan se"
             },
             "check-public-access": {
                 "run": "Kontrollerar vad alla med länken kan se",
-                "mid": "kontrollera vad alla med länken kan se",
+                "mid": "kontrollerar vad alla med länken kan se",
                 "done": "Kontrollerade vad alla med länken kan se"
             },
             "make-group-public": {
                 "run": "Gör gruppen offentlig",
-                "mid": "göra gruppen offentlig",
+                "mid": "gör gruppen offentlig",
                 "done": "Gjorde gruppen offentlig"
             },
             "make-group-private": {
                 "run": "Gör gruppen privat",
-                "mid": "göra gruppen privat",
+                "mid": "gör gruppen privat",
                 "done": "Gjorde gruppen privat"
             },
             "delete-customer": {
                 "run": "Raderar kunden",
+                "mid": "raderar kunden",
                 "done": "Raderade kunden"
             },
             "delete-user": {
                 "run": "Raderar användaren",
+                "mid": "raderar användaren",
                 "done": "Raderade användaren"
             },
             "delete-entity-group": {
                 "run": "Raderar gruppen",
+                "mid": "raderar gruppen",
                 "done": "Raderade gruppen"
             },
             "delete-role": {
                 "run": "Raderar rollen",
+                "mid": "raderar rollen",
                 "done": "Raderade rollen"
             },
             "delete-grant": {
                 "run": "Återkallar rollen",
+                "mid": "återkallar rollen",
                 "done": "Återkallade rollen"
             },
             "send-notification": {
                 "run": "Skickar aviseringen",
+                "mid": "skickar aviseringen",
                 "done": "Skickade aviseringen"
             },
             "read-notifications": {
                 "run": "Läser aviseringar",
+                "mid": "läser aviseringar",
                 "done": "Läste aviseringar"
             },
             "mark-notifications-read": {
                 "run": "Markerar aviseringar som lästa",
+                "mid": "markerar aviseringar som lästa",
                 "done": "Markerade aviseringar som lästa"
             },
             "save-notification-settings": {
                 "run": "Ändrar leverans av aviseringar",
+                "mid": "ändrar leverans av aviseringar",
                 "done": "Ändrade leverans av aviseringar"
             },
             "save-notification-preferences": {
                 "run": "Ändrar aviseringspreferenser",
+                "mid": "ändrar aviseringspreferenser",
                 "done": "Ändrade aviseringspreferenser"
             },
             "delete-sent-notification": {
                 "run": "Raderar den skickade aviseringen",
+                "mid": "raderar den skickade aviseringen",
                 "done": "Raderade den skickade aviseringen"
             },
             "delete-inbox-notification": {
                 "run": "Raderar aviseringen",
+                "mid": "raderar aviseringen",
                 "done": "Raderade aviseringen"
             },
             "delete-other": {
                 "run": "Raderar",
+                "mid": "raderar",
                 "done": "Raderade"
             },
             "other": {
                 "run": "Arbetar med ett steg",
+                "mid": "arbetar med ett steg",
                 "done": "Slutförde ett steg"
             },
             "create-solution": {
                 "run": "Skapar lösningen",
+                "mid": "skapar lösningen",
                 "done": "Lösningen har skapats"
             },
             "install-solution": {
                 "run": "Installerar lösningen",
+                "mid": "installerar lösningen",
                 "done": "Lösningen har installerats"
             },
             "failed": "Misslyckades under steget: {{words}}",
@@ -2592,6 +2869,7 @@
         "create-solution-hint": "Enheter, instrumentpaneler och larm, konfigurerade som en helhet",
         "create-solution-start": "Starta",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Anslut till dina kodagenter",
@@ -3136,10 +3414,10 @@
                 "proxyPasswordSecret": "Proxylösenord från hemlighet"
             },
             "value": {
-                "size-mode-fit-width": "Anpassa bredd",
-                "size-mode-fit-height": "Anpassa höjd",
+                "size-mode-fit-width": "Anpassa efter bredd",
+                "size-mode-fit-height": "Anpassa efter höjd",
                 "size-mode-cover": "Täck",
-                "size-mode-contain": "Innehåll",
+                "size-mode-contain": "Passa in",
                 "size-mode-original": "Originalstorlek",
                 "removeVolumes-yes": "Ja, permanent",
                 "removeVolumes-no": "Nej, behåll",
@@ -3255,7 +3533,7 @@
                 "NOTIFICATION_PREFERENCES": "aviseringsinställningarna",
                 "NOTIFICATION_REQUEST": "en aviseringsbegäran",
                 "NOTIFICATION_RULE": "en aviseringsregel",
-                "NOTIFICATION_SETTINGS": "aviseringsleveransen",
+                "NOTIFICATION_SETTINGS": "inställningarna för aviseringsleverans",
                 "NOTIFICATION_TARGET": "en aviseringsmottagare",
                 "NOTIFICATION_TEMPLATE": "en aviseringsmall",
                 "OAUTH2_CLIENT": "en OAuth 2.0-klient",
@@ -3283,7 +3561,7 @@
                 "TWO_FACTOR_SETTINGS": "säkerhetsinställningarna",
                 "USER": "en användare",
                 "VERSION": "en version",
-                "WHITE_LABELING": "White labeling",
+                "WHITE_LABELING": "inställningarna för White labeling",
                 "WIDGETS_BUNDLE": "ett widgetpaket",
                 "WIDGET_TYPE": "en widget"
             },
@@ -3336,11 +3614,21 @@
             "going-through-results": "Går igenom resultaten",
             "applying-change": "Tillämpar ändringen",
             "reading-what-to-change": "Läser vad som ska ändras",
+            "preparing-next-step": "Förbereder nästa steg",
+            "reconnecting": "Återansluter till AI-tjänsten",
             "estimate-minute": "ungefär en minut",
             "taking-longer": "tar längre tid än vanligt",
             "more": "{{words}} och {{count}} steg till",
             "still": "Pågår fortfarande: {{words}}",
-            "stopped": "Stoppades under steget: {{words}}"
+            "stopped": "Stoppades under steget: {{words}}",
+            "mid": {
+                "reading-request": "läser begäran",
+                "going-through-results": "går igenom resultaten",
+                "applying-change": "tillämpar ändringen",
+                "reading-what-to-change": "läser vad som ska ändras",
+                "preparing-next-step": "förbereder nästa steg",
+                "reconnecting": "återansluter till AI-tjänsten"
+            }
         },
         "file-kind": {
             "image": "Bild",
@@ -3359,6 +3647,26 @@
         "chats-found": "{count, plural, one {# chatt} other {# chattar} }",
         "no-chat-matches": "Ingen chatt matchar “{{query}}”.",
         "chats-show-here": "Dina chattar visas här.",
+        "chats-failed": "Det gick inte att läsa in chattarna.",
+        "action-failed": {
+            "rename-chat": "Det gick inte att byta namn på chatten.",
+            "pin-chat": "Det gick inte att fästa eller lossa chatten.",
+            "delete-chat": "Det gick inte att radera chatten.",
+            "run-again": "Det gick inte att köra chatten igen.",
+            "rename-solution": "Det gick inte att byta namn på lösningen.",
+            "pin-solution": "Det gick inte att fästa eller lossa lösningen.",
+            "delete-solution": "Det gick inte att radera lösningen.",
+            "uninstall-solution": "Det gick inte att avinstallera lösningen."
+        },
+        "no-chats-title": "Inga chattar ännu",
+        "no-chats-text": "Chattar du startar visas här.",
+        "tour-rows": {
+            "cold-room": "Sensorer i kylrummet",
+            "meter-jump": "Varför hoppade mätaren kl. 02:00?",
+            "store-freezers": "Frysar i Butik 12",
+            "modbus": "Frysregulatorer via Modbus",
+            "door-open": "Larm när en dörr står öppen"
+        },
         "chat-actions": "Chattåtgärder",
         "chat-title": "Chattens titel",
         "prompt-placeholder": "Fråga om dina enheter, instrumentpaneler och larm, eller anslut något nytt…",
@@ -3369,8 +3677,10 @@
         "new-solution": "Ny lösning",
         "edit-design": "Redigera designen",
         "resize-panel": "Ändra storlek på AI-assistentpanelen",
-        "resize-panel-hint": "Dra för att ändra storlek; dubbelklicka för att återställa",
+        "resize-panel-hint": "Dra för att ändra storlek; dubbelklicka för att växla mellan panelen och delad vy",
+        "release-to-close": "Släpp för att stänga",
         "open-full-screen": "Öppna i helskärm",
+        "exit-full-screen": "Avsluta helskärm",
         "recent-chats": "Senaste chattar",
         "on-this-page": "På den här sidan",
         "all-chats": "Alla chattar",
@@ -3378,13 +3688,9 @@
         "panel-line": "Vad som finns på den, vad som ska ändras eller något nytt.",
         "intro": {
             "lead-dashboard": "Chatten öppnas bredvid instrumentpanelen och ser vad som finns på den.",
-            "lead-dashboard-example": "Chatten öppnas bredvid instrumentpanelen och ser vad som finns på den. Prova “{{example}}”.",
             "lead-list": "Chatten öppnas bredvid listan och ser vad som finns i den.",
-            "lead-list-example": "Chatten öppnas bredvid listan och ser vad som finns i den. Prova “{{example}}”.",
             "lead-page": "Chatten öppnas bredvid sidan och ser vad som finns på den.",
-            "lead-page-example": "Chatten öppnas bredvid sidan och ser vad som finns på den. Prova “{{example}}”.",
-            "keys": "Tryck på <kbd>/</kbd> på valfri sida för att öppna chatten.",
-            "got-it": "Uppfattat",
+            "key-to-ask": "{{key}} för att fråga",
             "open-chat": "Öppna chatten"
         },
         "started-from": "Startad från",
@@ -3445,6 +3751,9 @@
         "status-running": "Körs",
         "status-error": "Misslyckades",
         "status-tip-needs": "Väntar på ditt svar eller godkännande",
+        "status-tip-needs-answer": "Frågor väntar på dina svar",
+        "status-tip-needs-approval": "En ändring väntar på ditt godkännande",
+        "status-tip-needs-solution": "Lösningen väntar på din klarsignal",
         "status-tip-nodata": "Inget har kommit från enheten ännu",
         "status-tip-running": "Pågår",
         "status-tip-error": "Körningen stoppades",
@@ -3466,7 +3775,6 @@
             "lines": "{ count, plural, one {# rad} other {# rader} }"
         },
         "accept-suggestion": "Acceptera förslaget",
-        "start-suggestion": "Anslut en temperaturgivare och visa dess mätvärden i ett diagram på en instrumentpanel",
         "suggestion-sr": "Förslag: {{text}}. Tabb accepterar det.",
         "file": {
             "lines": "{count, plural, one {# rad} other {# rader} }",
@@ -5040,7 +5348,7 @@
             "run": "Kör",
             "run-step-by-step": "Kör steg för steg",
             "run-auto": "Kör med automatiskt godkännande",
-            "run-tip": "Ändringar körs utan att fråga; borttagningar väntar fortfarande på ditt godkännande",
+            "run-tip": "Ändringar körs utan att fråga; raderingar väntar fortfarande på ditt godkännande",
             "run-step-by-step-tip": "Varje ändring väntar på ditt godkännande",
             "run-auto-tip": "Du kan fortfarande stoppa",
             "run-prompt": "Kör planen.",
@@ -5679,6 +5987,8 @@
         "type-login": "Inloggning",
         "type-logout": "Utloggning",
         "type-lockout": "Utelåsning",
+        "type-legal-documents-accepted": "Juridiska dokument godkända",
+        "type-legal-documents-declined": "Juridiska dokument avvisade",
         "status-success": "Lyckades",
         "status-failure": "Misslyckades",
         "audit-log-details": "Detaljer för revisionslogg",
@@ -6400,6 +6710,8 @@
         "loading": "Läser in...",
         "proceed": "Fortsätt",
         "open-details-page": "Öppna detaljsidan",
+        "new-version-save-changes": "En ny version är tillgänglig. Spara eller ignorera dina ändringar och öppna sedan sidan igen.",
+        "new-version-reload": "En ny version är tillgänglig. Läs in sidan igen för att uppdatera.",
         "not-found": "Hittades inte",
         "value": "Värde",
         "documentation": "Dokumentation",
@@ -6616,6 +6928,26 @@
         "return-to-top-level": "Återgå till översta nivån"
     },
     "custom-menu": {
+        "pages-of": "Sidor i {{name}}",
+        "edit-item": "Redigera {{name}}",
+        "more-actions-for": "Fler åtgärder för {{name}}",
+        "expand-all": "Fäll ut alla",
+        "collapse-all": "Fäll ihop alla",
+        "pages-count": "{count, plural, one {# sida} other {# sidor} }",
+        "item-kind-section": "Avsnitt",
+        "empty-section-hint": "Tomma avsnitt döljs i menyn",
+        "drop-items-here": "Släpp objekt här",
+        "reorder-item": "Ändra ordning på {{name}}",
+        "move-to": "Flytta till…",
+        "move-up": "Flytta upp",
+        "move-down": "Flytta ned",
+        "move-to-top-level": "Översta nivån",
+        "moved-to": "{{name}} flyttades till {{target}}",
+        "moved-to-top-level": "{{name}} flyttades till översta nivån",
+        "moved-to-position": "{{name}} flyttades till position {{position}} av {{count}}",
+        "section-deleted": "Avsnittet \"{{name}}\" har raderats.",
+        "built-in-pages-moved-to-top-level": "Inbyggda sidor flyttades till översta nivån: {{pages}}.",
+        "custom-items-deleted-with-section": "Raderades tillsammans med det: {{items}}.",
         "custom-menu": "Anpassad meny",
         "custom-menu-config": "Konfiguration av anpassad meny",
         "no-custom-menus-prompt": "Inga anpassade menyer hittades",
@@ -6653,6 +6985,8 @@
         "custom-item": "Anpassat objekt",
         "menu-item-name": "Namn på menyobjekt",
         "menu-item-name-is-required": "Namn på menyobjekt krävs",
+        "collapsed-items-name-required": "Ett objekt inuti saknar namn. Fäll ut det för att åtgärda det.",
+        "hidden-items-name-required": "Ett dolt objekt saknar namn. Visa dolda objekt för att åtgärda det.",
         "reset-to-menu-item-defaults": "Återställ menyobjektet till standard",
         "delete-menu-item": "Radera menyobjekt",
         "add-subitem": "Lägg till underobjekt",
@@ -6891,6 +7225,12 @@
         "ai-assistant-example-monitor-device-message": "Fråga mig först vilken enhet det gäller. Jag vill konfigurera den här instrumentpanelen som en vy med ett enda tillstånd för enheten, som visar dess senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
         "ai-assistant-example-monitor-fleet-label": "Övervaka en enhetsflotta",
         "ai-assistant-example-monitor-fleet-message": "Fråga mig först vilken enhetstyp det gäller. Jag vill konfigurera den här instrumentpanelen med två tillstånd för den. Översiktstillståndet ska lista alla enheter av den typen i en entitetstabell, med en tabell över aktiva larm för de enheterna under den. När en enhet väljs öppnas ett detaljtillstånd som visar enhetens senaste telemetri som värdekort överst, ett tidsseriediagram över den telemetrin under dem och en tabell över dess aktiva larm nederst.",
+        "ai-assistant-example-explain-label": "Vad visar den här instrumentpanelen?",
+        "ai-assistant-example-explain-message": "Vad visar den här instrumentpanelen? Gå igenom dess tillstånd och widgetar och de data som ligger bakom dem.",
+        "ai-assistant-example-change-widget-label": "Ändra en widget",
+        "ai-assistant-example-change-widget-message": "Hjälp mig att ändra en av widgetarna på den här instrumentpanelen.",
+        "ai-assistant-example-share-label": "Dela med en kund",
+        "ai-assistant-example-share-message": "Dela den här instrumentpanelen med en av mina kunder.",
         "dashboard-logo-settings": "Logotypinställningar för instrumentpanel",
         "display-dashboard-logo": "Visa logotyp i instrumentpanelens helskärmsläge",
         "dashboard-logo-image": "Logotypbild för instrumentpanel",
@@ -9960,6 +10300,9 @@
             "tenants": "{count, plural, one {# hyresgäst} other {# hyresgäster} }",
             "configured": "Konfigurerat",
             "skipped": "Överhoppat",
+            "not-in-license-license": "Ingår inte i din licens",
+            "not-in-license-development": "Ingår inte i utvecklingsläge",
+            "not-in-license-grant": "Med Professional Pack",
             "skip": "Hoppa över",
             "undo-skip": "Ångra överhoppning",
             "finished": "Alla steg är klara. Installationskortet visas här i stället.",
@@ -9982,6 +10325,9 @@
             "wl": {
                 "title": "White labeling",
                 "text": "Anpassa ditt företags eller din produkts logotyp och färgschema utan kodning och utan att starta om tjänsten.",
+                "not-in-license-license": "Din licens omfattar inte White labeling. Det ingår i alla betalda abonnemang.",
+                "not-in-license-development": "White labeling är inte tillgängligt i utvecklingsläge. En produktionslicens omfattar det.",
+                "not-in-license-grant": "Professional Pack lägger till White labeling i ditt Community Grant.",
                 "action": "Öppna White labeling"
             },
             "2fa": {
@@ -10082,11 +10428,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Kom igång med AI",
             "start-device": "Anslut en enhet",
-            "start-device-tip": "AI-assistenten guidar dig steg för steg när du ansluter din enhet",
             "start-solution": "Skapa en lösning",
-            "start-solution-tip": "AI-assistentens Ny lösning: beskriv den, eller börja utifrån ett exempel",
             "start-cli": "Använd CLI",
-            "start-cli-tip": "Öppnar ThingsBoard CLI-guiden för din kodagent",
+            "start-cli-tip": "För din kodagent",
             "offer-title": "Fråga från Hem",
             "offer-text": "Ställ en fråga, eller låt den ansluta en enhet, bygga en instrumentpanel eller lägga till en larmregel.",
             "offer-action": "Fråga",
@@ -11484,6 +11828,47 @@
         "size": "Storlek",
         "delete-breakpoint-title": "Är du säker på att du vill radera brytpunkten '{{name}}'?",
         "delete-breakpoint-text": "Observera att brytpunkten inte kan återskapas efter bekräftelsen, och inställningarna återgår till standardbrytpunkten."
+    },
+    "legal-documents": {
+        "accept": "Godkänn",
+        "accept-all-message": "Godkänn alla dokument för att registrera dig",
+        "accept-and-continue": "Godkänn och fortsätt",
+        "accepted-on": "Godkänt {{date}}, revision {{revision}}",
+        "app-title-hint": "Använd ${appTitle} för att infoga plattformsnamnet för den part som användarna ingår avtal med.",
+        "image-hint": "Bilder behålls endast när de läggs till via en https-länk eller från det offentliga bildgalleriet.",
+        "confirm-title": "Användarna kommer att uppmanas att godkänna dokument",
+        "create-policy": "Skapa policy",
+        "decline": "Avvisa",
+        "delete-policy": "Radera policy",
+        "disabled": "Inaktiverad",
+        "enable": "Aktivera",
+        "enable-system-warning": "Anpassade registreringsformulär som inte skickar de godkända dokumenten kommer att avvisas. Hyresgäster med egna användarvillkor eller en egen integritetspolicy för självregistrering visar dessa dokument på registreringssidan tills de anpassar dem.",
+        "enable-warning": "Upp till {{count}} användare kommer att uppmanas att godkänna dokumenten nästa gång de loggar in eller deras session uppdateras. Användare som har loggat in med lösenord från skript eller mobilappen måste först godkänna dem i webbgränssnittet.",
+        "i-accept": "Jag godkänner",
+        "legal-documents": "Juridiska dokument",
+        "use-inherited": {
+            "tenant": "Använd systemets juridiska dokument",
+            "customer": "Använd juridiska dokument från nivån ovanför"
+        },
+        "no-inherited-documents": "Inga dokument på nivån ovanför ännu.",
+        "mode-change-warning": "Upp till {{count}} användare kommer att uppmanas att godkänna de ändrade dokumenten nästa gång de loggar in eller deras session uppdateras.",
+        "move-down": "Flytta ned",
+        "move-up": "Flytta upp",
+        "new-policy": "Ny policy",
+        "no-text": "Ingen text",
+        "not-accepted": "Inte godkänt ännu",
+        "privacy-policy": "Integritetspolicy",
+        "require-again": "Kräv att alla användare godkänner igen",
+        "require-again-warning": "Upp till {{count}} användare kommer att uppmanas att godkänna dokumenten igen nästa gång de loggar in eller deras session uppdateras.",
+        "review-and-accept": "Granska och godkänn",
+        "review-and-accept-text": "Granska och godkänn dokumenten nedan för att fortsätta använda {{appTitle}}.",
+        "review-and-accept-text-no-title": "Granska och godkänn dokumenten nedan för att fortsätta.",
+        "saved": "Juridiska dokument har sparats",
+        "terms-of-use": "Användarvillkor",
+        "title": "Titel",
+        "title-default-hint": "Lämna tomt för att använda standardtiteln.",
+        "title-max-length": "Titeln måste vara kortare än 256 tecken",
+        "title-required": "Titel krävs"
     },
     "legend": {
         "direction": "Riktning",
@@ -14828,7 +15213,8 @@
             "show-around": "Visa mig runt",
             "card-1": {
                 "title": "Börja här",
-                "lead": "Den nya startsidan öppnas med det som kräver ett beslut: kritiska larm, enheter som har tystnat och chattar som väntar på dig. Fråga om vad som helst av det från samma sida."
+                "lead": "Den nya startsidan öppnas med det som kräver ett beslut: kritiska larm, enheter som har tystnat och chattar som väntar på dig. Fråga om vad som helst av det från samma sida.",
+                "lead-new": "Sidan Hem visar först det som kräver ett beslut: kritiska larm, enheter som har tystnat och chattar som väntar på dig. Fråga om vilket av dem som helst från samma sida."
             },
             "card-2": {
                 "title": "Fråga på vilken sida som helst",
@@ -16290,6 +16676,24 @@
         "mobile-app-host-max-length": "Värdnamnet för applikationens URL måste vara kortare än 256",
         "show-privacy-policy": "Visa integritetspolicy",
         "show-terms-of-use": "Visa användarvillkor",
+        "uses-legal-documents-hint": "Registreringssidan visar det här dokumentet från Juridiska dokument. Redigera det för att använda en annan text endast på registreringssidan.",
+        "inherited-from-system": "Ärvs från systemet",
+        "open-legal-documents": "Öppna Juridiska dokument",
+        "legacy-text-not-used": "Text för självregistrering (används inte)",
+        "legacy-text-not-used-hint": "Den här texten visas inte medan Juridiska dokument är aktiverade. Den sparas och används igen om Juridiska dokument inaktiveras.",
+        "legal-document-missing-hint": "Det här dokumentet är inaktiverat i Juridiska dokument, så registreringssidan visar texten nedan.",
+        "legal-documents-hint": "Använd Juridiska dokument för att spara versioner av den här texten och registrera vem som har godkänt den.",
+        "mobile-legal-documents-hint": "Juridiska dokument är aktiverade. Användare som registrerar sig i den här appen måste också godkänna dem i webbgränssnittet.",
+        "your-legal-documents": "Dina juridiska dokument",
+        "reset-to-legal-documents": "Återställ till Juridiska dokument",
+        "sign-up-version": "Registreringsversion",
+        "not-saved": "Inte sparad ännu",
+        "sign-up-version-hint": "Endast registreringssidan använder den här versionen; dina juridiska dokument förblir oförändrade. Kunder som registrerar sig här godkänner den, även när de loggar in senare.",
+        "sign-up-title-hint": "Lämna tomt för att använda titeln från Juridiska dokument.",
+        "use-for-sign-up": "Använd för registrering",
+        "sign-up-require-again": "Be kunder som har registrerat sig här att godkänna den igen",
+        "sign-up-version-inactive-hint": "Din registreringsversion av det här dokumentet används när Juridiska dokument har aktiverats.",
+        "sign-up-version-warning": "Kunder som har registrerat sig på den här sidan ombeds godkänna de ändrade dokumenten nästa gång de loggar in.",
         "domain-settings": "Domäninställningar",
         "general-settings": "Allmänna inställningar",
         "recaptcha-enterprise-service-account-file": "JSON-fil med autentiseringsuppgifter för reCAPTCHA Enterprise-kontot",
@@ -16297,11 +16701,23 @@
     },
     "solution-creator": {
         "opening": "Öppnar lösningen…",
+        "open-failed": "Det gick inte att läsa in den här lösningen.",
         "stopped": "Du stoppade det här steget. Ingenting ändrades.",
         "stopped-build": "Du stoppade byggandet av lösningen. Ingenting installerades.",
         "stopped-install": "Du stoppade installationen. Den rullades tillbaka: ingenting från lösningen finns kvar.",
         "change-design": "Ändra designen",
+        "issues-count": {
+            "errors": "{errors, plural, one {# fel} other {# fel} }",
+            "warnings": "{warnings, plural, one {# varning} other {# varningar} }",
+            "errors-warnings": "{errors, plural, one {# fel} other {# fel} }, {warnings, plural, one {# varning} other {# varningar} }"
+        },
         "pane": {
+            "dismiss": "Stäng",
+            "json-wait": "JSON när det här steget är klart",
+            "json-view": "Visa som JSON",
+            "json-back": "Tillbaka till vyn",
+            "tray-installed": "Installerad",
+            "unnamed-profile": "{{type}}: profil {{number}}",
             "alarms": "Larm",
             "attribute": "attribut",
             "calculated-fields": "Beräknade fält",
@@ -16345,7 +16761,6 @@
             "op-update": "Uppdatera",
             "op-delete": "Radera",
             "open": "Öppna",
-            "opens-section": "Öppnar {{section}} i ThingsBoard",
             "operations": "Operationer",
             "profiles": "Profiler",
             "relations": "{count, plural, one {# relation} other {# relationer} }",
@@ -16381,7 +16796,6 @@
             "view-solution": "Lösning",
             "view-as": "Visa som"
         },
-        "view-as-name": "Visa som {{name}}",
         "connect-devices": "Anslut riktiga enheter",
         "uninstalled-at": "Avinstallerad {{time}}.",
         "uninstalled-note": "Entiteterna har tagits bort; designen finns kvar. Skapa lösning installerar den igen.",
@@ -16392,11 +16806,11 @@
         "limits": "Inget skapas i din hyresgäst förrän du godkänner designen och installerar den.",
         "what-is-solution": "Vad är en lösning?",
         "about-title": "ThingsBoard-lösningar",
-        "about-design-title": "En beskrivning blir en design",
+        "about-design-title": "Utformad utifrån dina ord",
         "about-design": "AI:n tar fram arkitekturen: enhets- och tillgångsprofiler, relationer, roller, beräknade fält och larmregler.",
         "about-approve-title": "Du godkänner varje steg",
         "about-approve": "Ändra vad som helst i chatten, generera om och fortsätt sedan. Inget skapas förrän du säger till.",
-        "about-dashboards-title": "Instrumentpaneler ingår",
+        "about-dashboards-title": "En instrumentpanel för varje roll",
         "about-dashboards": "Varje roll får sin instrumentpanel; simulerade enheter matar dem tills dina ansluts.",
         "about-installed-title": "Installerad i din hyresgäst",
         "about-installed": "Riktiga entiteter som du behåller: redigera designen eller avinstallera den i lösningens chatt.",
@@ -16442,22 +16856,19 @@
         "delete-alarm-title": "Radera det här föreslagna larmet?",
         "delete-alarm-text": "Det här larmet, som föreslogs utifrån din beskrivning, läggs inte till i den föreslagna lösningen.<br/>Du kan alltid redigera eller återskapa larm manuellt senare. Den här åtgärden kan inte ångras.",
         "create-solution": "Skapa lösning",
-        "go-dashboard-manager": "Nästa: utformning av instrumentpanel",
         "new-solution": "Ny lösning",
         "uninstall-solution": "Avinstallera",
         "uninstall-solution-dialog-title": "Är du säker på att du vill avinstallera ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Alla relaterade entiteter och instrumentpaneler raderas från ditt konto",
         "uninstall-solution-dialog-confirm": "Ja, avinstallera",
-        "delete-solution-title": "Är du säker på att du vill radera ‘{{ name }}’?",
-        "delete-solution-text": "Alla dina data går förlorade",
-        "delete-solution-confirm": "Ja, radera",
+        "delete-solution-title": "Radera \"{{ name }}\"?",
+        "delete-solution-text": "Endast chatten raderas.",
+        "delete-installed-solution-text": "Endast chatten raderas. Profilerna, enheterna, instrumentpanelerna, reglerna, rollerna och användarna som lösningen installerade finns kvar hos hyresgästen; Avinstallera tar bort dem.",
         "copy-solution": "Kopiera lösning",
         "solution-id": "Lösnings-ID",
         "solution-id-required": "Lösnings-ID krävs",
         "regenerate": "Generera om",
         "skip-interview": "Hoppa över intervjun",
-        "update-solution": "Uppdatera lösning",
-        "finish-edit": "Slutför redigering",
         "lorawan-tracking": "LoRaWAN-spårning",
         "smart-parking": "Smart parkering",
         "weather-monitoring": "Väderövervakning",

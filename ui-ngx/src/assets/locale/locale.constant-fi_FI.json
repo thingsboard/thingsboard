@@ -706,6 +706,8 @@
             "done": "Valmis",
             "skip": "Ohita",
             "you-said": "Vastasit",
+            "you-skipped": "Ohitit",
+            "the-defaults": "oletukset",
             "none": "Ei mitään",
             "no-answer": "Ei vastausta",
             "your-answer": "Vastauksesi",
@@ -728,8 +730,14 @@
         "ai-assistant": "Tekoälyavustaja",
         "configure-with-ai": "Määritä tekoälyn avulla",
         "follow-up-prompt-placeholder": "Lisää jotain tai kysy, mitä tapahtui…",
-        "split-view": "Jaettu näkymä",
         "loading-chat": "Avataan keskustelua…",
+        "history-failed": "Tätä keskustelua ei voitu ladata.",
+        "not-sent": {
+            "message": "Viestiäsi ei lähetetty.",
+            "answer": "Vastaustasi ei lähetetty.",
+            "again": "Suoritus ei käynnistynyt uudelleen.",
+            "stop": "Suoritus ei pysähtynyt. Paina Pysäytä uudelleen."
+        },
         "ai-assistant-cue": "Tekoälyavustaja · {{ cue }}",
         "keys": {
             "title": "Pikanäppäimet",
@@ -773,20 +781,17 @@
             "why-running": "Sanelu on jo käynnissä toisessa välilehdessä tai ikkunassa.",
             "why-stopped": "Sanelu pysäytetty."
         },
-        "back-to-panel": "Takaisin paneeliin",
         "new-chat": "Uusi keskustelu",
         "today": "Tänään",
         "yesterday": "Eilen",
         "last-7-days": "Viimeiset 7 päivää",
         "older": "Vanhemmat",
-        "delete-chat-title": "Haluatko varmasti poistaa keskustelun ”{{name}}”?",
-        "delete-chat-text": "Kaikki keskustelun viestit menetetään",
-        "delete-chat-confirm": "Kyllä, poista",
+        "delete-chat-title": "Haluatko poistaa keskustelun ”{{name}}”?",
+        "delete-chat-text": "Vain keskusteluhistoria poistetaan. Keskustelussa luodut laitteet, kojelaudat ja säännöt jäävät vuokraajalle.",
         "approve": "Hyväksy",
         "deny": "Hylkää",
         "approved": "Valmis",
         "error": "Epäonnistui",
-        "thinking": "Mietitään...",
         "stopped-after": "Pysäytit tämän vastauksen. Yllä olevat vaiheet on tehty; niiden jälkeen mitään ei suoritettu.",
         "stopped-before": "Pysäytit tämän vastauksen ennen ensimmäistäkään vaihetta. Mitään ei tehty.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "Yhteys palautettu.",
             "reconnect-failed": "Uudelleenyhdistäminen epäonnistui. Lähetä viesti uudelleen.",
             "rate-limited": "Pyyntöjä on hetkellisesti liikaa. Lähetä viesti uudelleen minuutin kuluttua.",
-            "credits-used-up": "Tekoälykrediitit on käytetty loppuun. Lähettäminen jatkuu, kun raja nollautuu."
+            "credits-used-up": "Tekoälykrediitit on käytetty loppuun. Lähettäminen jatkuu, kun raja nollautuu.",
+            "send-unavailable": "Tekoälypalvelu ei ole käytettävissä. Lähetä viesti uudelleen.",
+            "send-timed-out": "Tekoälypalvelu ei vastannut ajoissa. Lähetä viesti uudelleen.",
+            "answer-connection": "Yhteys tekoälypalveluun katkesi. Vastaa korttiin uudelleen.",
+            "answer-unavailable": "Tekoälypalvelu ei ole käytettävissä. Vastaa korttiin uudelleen.",
+            "answer-timed-out": "Tekoälypalvelu ei vastannut ajoissa. Vastaa korttiin uudelleen.",
+            "again-connection": "Yhteys tekoälypalveluun katkesi. Yritä hetken kuluttua uudelleen.",
+            "again-unavailable": "Tekoälypalvelu ei ole käytettävissä. Yritä hetken kuluttua uudelleen.",
+            "again-timed-out": "Tekoälypalvelu ei vastannut ajoissa. Yritä hetken kuluttua uudelleen.",
+            "stop-failed": "Suoritus ei pysähtynyt. Paina Pysäytä uudelleen.",
+            "sending-again": "Lähetetään viestiä uudelleen…",
+            "stopping-again": "Pysäytetään suoritusta…",
+            "send-unavailable-still": "Tekoälypalvelu ei ole vieläkään käytettävissä. Lähetä viesti uudelleen.",
+            "send-timed-out-still": "Tekoälypalvelu ei vieläkään vastannut ajoissa. Lähetä viesti uudelleen.",
+            "connection-failed-still": "Yhteys tekoälypalveluun on edelleen katkennut. Lähetä viesti uudelleen.",
+            "stop-failed-still": "Suoritus ei vieläkään pysähtynyt. Paina Pysäytä uudelleen.",
+            "card-answered": "Tähän korttiin on jo vastattu."
         },
         "ask-the-assistant": "Kysy tekoälyavustajalta",
         "send": "Lähetä",
+        "message-length": "Viestin enimmäispituus on {{max}} merkkiä.",
+        "message-too-long": "Tämä viesti on yli {{max}} merkkiä pitkä. Lyhennä sitä, jotta voit lähettää sen.",
         "new-line": "Uusi rivi",
         "focus-composer": "Siirry kirjoituskenttään",
         "shortcuts": "Pikanäppäimet",
@@ -811,18 +834,18 @@
         "attachment-failed": "Lähetys epäonnistui",
         "attachment-load-failed": "Tiedostoa ei voitu ladata",
         "attachment-uploading": "Lähetetään · {{progress}} %",
-        "attachment-unsupported": "Ei tuettu. Lisää PDF, laskentataulukko, kuva tai teksti",
+        "attachment-unsupported": "Ei tuettu: PDF, Office-tiedosto, kuva tai teksti",
         "attachment-larger-than": "Suurempi kuin {{size}}",
         "attachment-svg-failed": "Tätä SVG-tiedostoa ei voi muuntaa kuvaksi",
         "attachment-over-limit": "Yli {{count}} tiedostoa",
         "detail": {
-            "set-inactivity-timeout": "Kohteen {{entity}} passiivisuuden aikakatkaisu: {{timeout}}",
-            "share-dashboard-publicly": "{{dashboard}} ja sen tiedot ovat julkisia",
-            "set-time-options": "Kohteen {{entity}} aikavälit asetettu: {{options}}",
-            "generate-telemetry": "Testitelemetria kirjoitettu kohteeseen {{entity}} {{interval}} välein",
-            "save-telemetry": "Telemetria tallennettu kohteeseen {{entity}}",
+            "set-inactivity-timeout": "Entiteetin {{entity}} epäaktiivisuuden aikakatkaisu asetettu: {{timeout}}",
+            "share-dashboard-publicly": "Kojelauta {{dashboard}} ja sen näyttämät tiedot tehty julkisiksi",
+            "set-time-options": "Kojelaudan {{entity}} aikavälit asetettu: {{options}}",
+            "generate-telemetry": "Testitelemetriaa kirjoitettu entiteettiin {{entity}} {{interval}} välein",
+            "save-telemetry": "Telemetria tallennettu entiteettiin {{entity}}",
             "check-dashboard-access": "Tarkistettu, mitä asiakas ”{{customer}}” näkee kojelaudalla ”{{dashboard}}”",
-            "check-public-access": "Tarkistettiin, mitä kuka tahansa linkin saanut näkee kohteessa {{dashboard}}",
+            "check-public-access": "Tarkistettu, mitä kuka tahansa linkin saanut näkee kojelaudalla ”{{dashboard}}”",
             "notification-status": {
                 "sent": "Lähetetty",
                 "scheduled": "Ajastettu",
@@ -831,7 +854,7 @@
             "not-visible": "{{count}} ei näy asiakkaalle",
             "not-visible-public": "{{count}} ei näy julkisesti",
             "all-visible": "Asiakas näkee kaikki tämän kojelaudan näyttämät entiteetit.",
-            "all-visible-public": "Kuka tahansa linkin saanut näkee kaikki tämän koontinäytön näyttämät entiteetit.",
+            "all-visible-public": "Kuka tahansa linkin saanut näkee kaikki tämän kojelaudan näyttämät entiteetit.",
             "alarm-meta": "{{severity}}, {{status}} · {{since}} alkaen",
             "asked-for": "Pyydetty",
             "several": "useita entiteettejä",
@@ -898,7 +921,7 @@
             "search": "Haettiin: {{what}}",
             "search-one": "Haettiin entiteetti {{entity}}",
             "search-related-from": "Haettiin: {{what}}, joihin {{entity}} viittaa",
-            "search-related-to": "Haettiin: {{what}}, jotka viittaavat seuraavaan: {{entity}}",
+            "search-related-to": "Haettiin: {{what}}, jotka viittaavat entiteettiin {{entity}}",
             "search-named": "Haettiin: {{what}}, joiden nimi vastaa hakua ”{{name}}”",
             "search-typed": "Haettiin: {{what}}, joiden profiili on {{types}}",
             "search-text": "Haettiin: {{what}}, hakuehto ”{{text}}”",
@@ -1200,13 +1223,15 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} kohdassa {{col}}, {{row}}",
+            "state-row": "{{name}} · {count, plural, one {# widget} other {# widgettiä} }",
+            "state-row-layout": "{{name}} · {count, plural, one {# widget} other {# widgettiä} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} kohdassa {{col}}, {{row}}",
             "set-html-page": "Kojelaudan {{entity}} tila ”{{state}}” kirjoitettu HTML-sivuksi",
             "read-html-page": "Kojelaudan {{entity}} tilan ”{{state}}” HTML-sivu luettu",
             "delete": "Poistettu: {{entity}}",
             "create-device": "Laite ”{{name}}” luotu",
             "update-device": "Laite ”{{name}}” päivitetty",
-            "save": "Tallennettiin: {{what}} ”{{name}}”",
+            "save": "Tallennettiin {{what}} ”{{name}}”",
             "kind": {
                 "calculated-field": "laskettu kenttä",
                 "entity-view": "entiteettinäkymä",
@@ -1368,14 +1393,14 @@
         },
         "action": {
             "set-inactivity-timeout": {
-                "run": "Asetetaan passiivisuuden aikakatkaisua",
-                "mid": "asetetaan passiivisuuden aikakatkaisua",
-                "done": "Passiivisuuden aikakatkaisu asetettu"
+                "run": "Asetetaan epäaktiivisuuden aikakatkaisua",
+                "mid": "asetetaan epäaktiivisuuden aikakatkaisua",
+                "done": "Epäaktiivisuuden aikakatkaisu asetettu"
             },
             "share-dashboard-publicly": {
-                "run": "Jaetaan koontinäyttöä julkisesti",
-                "mid": "jaetaan koontinäyttöä julkisesti",
-                "done": "Koontinäyttö jaettu julkisesti"
+                "run": "Jaetaan kojelautaa julkisesti",
+                "mid": "jaetaan kojelautaa julkisesti",
+                "done": "Kojelauta jaettu julkisesti"
             },
             "set-time-options": {
                 "run": "Asetetaan aikavälejä",
@@ -1394,306 +1419,382 @@
             },
             "search-devices": {
                 "run": "Haetaan laitteita",
+                "mid": "haetaan laitteita",
                 "done": "Laitteet haettu"
             },
             "search-assets": {
                 "run": "Haetaan kohteita",
+                "mid": "haetaan kohteita",
                 "done": "Kohteet haettu"
             },
             "search-dashboards": {
                 "run": "Haetaan kojelautoja",
+                "mid": "haetaan kojelautoja",
                 "done": "Kojelaudat haettu"
             },
             "search-customers": {
                 "run": "Haetaan asiakkaita",
+                "mid": "haetaan asiakkaita",
                 "done": "Asiakkaat haettu"
             },
             "search-users": {
                 "run": "Haetaan käyttäjiä",
+                "mid": "haetaan käyttäjiä",
                 "done": "Käyttäjät haettu"
             },
             "search-entity-views": {
                 "run": "Haetaan entiteettinäkymiä",
+                "mid": "haetaan entiteettinäkymiä",
                 "done": "Entiteettinäkymät haettu"
             },
             "search-edges": {
                 "run": "Haetaan Edge-instansseja",
+                "mid": "haetaan Edge-instansseja",
                 "done": "Edge-instanssit haettu"
             },
             "search-tenants": {
                 "run": "Haetaan vuokraajia",
+                "mid": "haetaan vuokraajia",
                 "done": "Vuokraajat haettu"
             },
             "search-device-profiles": {
                 "run": "Haetaan laiteprofiileja",
+                "mid": "haetaan laiteprofiileja",
                 "done": "Laiteprofiilit haettu"
             },
             "search-asset-profiles": {
                 "run": "Haetaan kohdeprofiileja",
+                "mid": "haetaan kohdeprofiileja",
                 "done": "Kohdeprofiilit haettu"
             },
             "search-groups": {
                 "run": "Haetaan ryhmiä",
+                "mid": "haetaan ryhmiä",
                 "done": "Ryhmät haettu"
             },
             "search-gateways": {
                 "run": "Haetaan Gateway-laitteita",
+                "mid": "haetaan Gateway-laitteita",
                 "done": "Gateway-laitteet haettu"
             },
             "search-alarms": {
                 "run": "Haetaan hälytyksiä",
+                "mid": "haetaan hälytyksiä",
                 "done": "Hälytykset haettu"
             },
             "search-alarm-rules": {
                 "run": "Haetaan hälytyssääntöjä",
+                "mid": "haetaan hälytyssääntöjä",
                 "done": "Hälytyssäännöt haettu"
             },
             "search-calculated-fields": {
                 "run": "Haetaan laskettuja kenttiä",
+                "mid": "haetaan laskettuja kenttiä",
                 "done": "Lasketut kentät haettu"
             },
             "search-notification-targets": {
                 "run": "Haetaan ilmoitusten vastaanottajia",
+                "mid": "haetaan ilmoitusten vastaanottajia",
                 "done": "Ilmoitusten vastaanottajat haettu"
             },
             "search-notification-templates": {
                 "run": "Haetaan ilmoituspohjia",
+                "mid": "haetaan ilmoituspohjia",
                 "done": "Ilmoituspohjat haettu"
             },
             "search-notification-rules": {
                 "run": "Haetaan ilmoitussääntöjä",
+                "mid": "haetaan ilmoitussääntöjä",
                 "done": "Ilmoitussäännöt haettu"
             },
             "search-images": {
                 "run": "Haetaan kuvia",
+                "mid": "haetaan kuvia",
                 "done": "Kuvat haettu"
             },
             "discover-attribute-keys": {
                 "run": "Etsitään attribuuttiavaimia",
+                "mid": "etsitään attribuuttiavaimia",
                 "done": "Attribuuttiavaimet löydetty"
             },
             "read-connect-commands": {
                 "run": "Valmistellaan laitteen yhteyskomentoja",
+                "mid": "valmistellaan laitteen yhteyskomentoja",
                 "done": "Laitteen yhteyskomennot valmisteltu"
             },
             "read-billing": {
                 "run": "Luetaan paketti- ja laskutustietoja",
+                "mid": "luetaan paketti- ja laskutustietoja",
                 "done": "Paketti- ja laskutustiedot luettu"
             },
             "search-tenant": {
                 "run": "Haetaan vuokraajan tiedoista",
+                "mid": "haetaan vuokraajan tiedoista",
                 "done": "Haettu vuokraajan tiedoista"
             },
             "read-entity": {
                 "run": "Luetaan tietuetta",
+                "mid": "luetaan tietuetta",
                 "done": "Tietue luettu"
             },
             "read-latest-values": {
                 "run": "Luetaan viimeisimpiä arvoja",
+                "mid": "luetaan viimeisimpiä arvoja",
                 "done": "Viimeisimmät arvot luettu"
             },
             "read-history": {
                 "run": "Luetaan historiaa",
+                "mid": "luetaan historiaa",
                 "done": "Historia luettu"
             },
             "read-telemetry-keys": {
                 "run": "Luetaan telemetria-avaimia",
+                "mid": "luetaan telemetria-avaimia",
                 "done": "Telemetria-avaimet luettu"
             },
             "read-attributes": {
                 "run": "Luetaan attribuutteja",
+                "mid": "luetaan attribuutteja",
                 "done": "Attribuutit luettu"
             },
             "save-attributes": {
                 "run": "Päivitetään attribuutteja",
+                "mid": "päivitetään attribuutteja",
                 "done": "Attribuutit päivitetty"
             },
             "delete-attributes": {
                 "run": "Poistetaan attribuutteja",
+                "mid": "poistetaan attribuutteja",
                 "done": "Attribuutit poistettu"
             },
             "read-relations": {
                 "run": "Seurataan relaatioita",
+                "mid": "seurataan relaatioita",
                 "done": "Relaatiot seurattu"
             },
             "read-credentials": {
                 "run": "Luetaan laitteen tunnistetietoja",
+                "mid": "luetaan laitteen tunnistetietoja",
                 "done": "Laitteen tunnistetiedot luettu"
             },
             "recalculate-history": {
                 "run": "Lasketaan historiaa uudelleen",
+                "mid": "lasketaan historiaa uudelleen",
                 "done": "Historia laskettu uudelleen"
             },
             "create-dashboard": {
                 "run": "Luodaan kojelautaa",
+                "mid": "luodaan kojelautaa",
                 "done": "Kojelauta luotu"
             },
             "generate-device-dashboard": {
                 "run": "Suunnitellaan kojelautaa",
+                "mid": "suunnitellaan kojelautaa",
                 "done": "Kojelauta luotu"
             },
             "update-dashboard": {
                 "run": "Päivitetään kojelautaa",
+                "mid": "päivitetään kojelautaa",
                 "done": "Kojelauta päivitetty"
             },
             "add-dashboard-state": {
                 "run": "Lisätään kojelaudan tilaa",
+                "mid": "lisätään kojelaudan tilaa",
                 "done": "Kojelaudan tila lisätty"
             },
             "update-dashboard-state": {
                 "run": "Päivitetään kojelaudan tilaa",
+                "mid": "päivitetään kojelaudan tilaa",
                 "done": "Kojelaudan tila päivitetty"
             },
             "add-entity-alias": {
                 "run": "Lisätään entiteettialiasta",
+                "mid": "lisätään entiteettialiasta",
                 "done": "Entiteettialias lisätty"
             },
             "update-entity-alias": {
                 "run": "Päivitetään entiteettialiasta",
+                "mid": "päivitetään entiteettialiasta",
                 "done": "Entiteettialias päivitetty"
             },
             "read-entity-alias": {
                 "run": "Luetaan entiteettialiasta",
+                "mid": "luetaan entiteettialiasta",
                 "done": "Entiteettialias luettu"
             },
             "add-dashboard-filter": {
                 "run": "Lisätään kojelaudan suodatinta",
+                "mid": "lisätään kojelaudan suodatinta",
                 "done": "Kojelaudan suodatin lisätty"
             },
             "update-dashboard-filter": {
                 "run": "Päivitetään kojelaudan suodatinta",
+                "mid": "päivitetään kojelaudan suodatinta",
                 "done": "Kojelaudan suodatin päivitetty"
             },
             "read-dashboard-filter": {
                 "run": "Luetaan kojelaudan suodatinta",
+                "mid": "luetaan kojelaudan suodatinta",
                 "done": "Kojelaudan suodatin luettu"
             },
             "read-dashboard": {
                 "run": "Luetaan kojelautaa",
+                "mid": "luetaan kojelautaa",
                 "done": "Kojelauta luettu"
             },
             "create-device": {
                 "run": "Luodaan laitetta",
+                "mid": "luodaan laitetta",
                 "done": "Laite luotu"
             },
             "update-device": {
                 "run": "Päivitetään laitetta",
+                "mid": "päivitetään laitetta",
                 "done": "Laite päivitetty"
             },
             "create-calculated-field": {
                 "run": "Luodaan laskettua kenttää",
+                "mid": "luodaan laskettua kenttää",
                 "done": "Laskettu kenttä luotu"
             },
             "update-calculated-field": {
                 "run": "Päivitetään laskettua kenttää",
+                "mid": "päivitetään laskettua kenttää",
                 "done": "Laskettu kenttä päivitetty"
             },
             "create-alarm-rule": {
                 "run": "Luodaan hälytyssääntöä",
+                "mid": "luodaan hälytyssääntöä",
                 "done": "Hälytyssääntö luotu"
             },
             "update-alarm-rule": {
                 "run": "Päivitetään hälytyssääntöä",
+                "mid": "päivitetään hälytyssääntöä",
                 "done": "Hälytyssääntö päivitetty"
             },
             "create-notification-target": {
                 "run": "Luodaan ilmoituksen vastaanottajia",
+                "mid": "luodaan ilmoituksen vastaanottajia",
                 "done": "Ilmoituksen vastaanottajat luotu"
             },
             "update-notification-target": {
                 "run": "Päivitetään ilmoituksen vastaanottajia",
+                "mid": "päivitetään ilmoituksen vastaanottajia",
                 "done": "Ilmoituksen vastaanottajat päivitetty"
             },
             "create-notification-template": {
                 "run": "Luodaan ilmoituspohjaa",
+                "mid": "luodaan ilmoituspohjaa",
                 "done": "Ilmoituspohja luotu"
             },
             "update-notification-template": {
                 "run": "Päivitetään ilmoituspohjaa",
+                "mid": "päivitetään ilmoituspohjaa",
                 "done": "Ilmoituspohja päivitetty"
             },
             "create-notification-rule": {
                 "run": "Luodaan ilmoitussääntöä",
+                "mid": "luodaan ilmoitussääntöä",
                 "done": "Ilmoitussääntö luotu"
             },
             "update-notification-rule": {
                 "run": "Päivitetään ilmoitussääntöä",
+                "mid": "päivitetään ilmoitussääntöä",
                 "done": "Ilmoitussääntö päivitetty"
             },
             "add-widget": {
                 "run": "Lisätään widgetiä",
+                "mid": "lisätään widgetiä",
                 "done": "Widget lisätty"
             },
             "add-widgets": {
                 "run": "Lisätään widgettejä",
+                "mid": "lisätään widgettejä",
                 "done": "Widgetit lisätty"
             },
             "add-scada-connectors": {
                 "run": "Piirretään putkia",
+                "mid": "piirretään putkia",
                 "done": "Putket piirretty"
             },
             "update-widget": {
                 "run": "Päivitetään widgetiä",
+                "mid": "päivitetään widgetiä",
                 "done": "Widget päivitetty"
             },
             "place-widgets": {
                 "run": "Sijoitetaan widgettejä",
+                "mid": "sijoitetaan widgettejä",
                 "done": "Widgetit sijoitettu"
             },
             "read-widget": {
                 "run": "Luetaan widgetiä",
+                "mid": "luetaan widgetiä",
                 "done": "Widget luettu"
             },
             "lay-out-dashboard": {
                 "run": "Asetellaan kojelautaa",
+                "mid": "asetellaan kojelautaa",
                 "done": "Kojelauta aseteltu"
             },
             "read-dashboard-page": {
                 "run": "Luetaan kojelaudan sivua",
+                "mid": "luetaan kojelaudan sivua",
                 "done": "Kojelaudan sivu luettu"
             },
             "search-iot-hub": {
                 "run": "Haetaan IoT Hubista",
+                "mid": "haetaan IoT Hubista",
                 "done": "Haettu IoT Hubista"
             },
             "read-iot-hub-item": {
                 "run": "Luetaan IoT Hub -nimikettä",
+                "mid": "luetaan IoT Hub -nimikettä",
                 "done": "IoT Hub -nimike luettu"
             },
             "read-iot-hub-device": {
                 "run": "Luetaan laitteen IoT Hub -pakettia",
+                "mid": "luetaan laitteen IoT Hub -pakettia",
                 "done": "Laitteen IoT Hub -paketti luettu"
             },
             "list-installed-iot-hub-items": {
                 "run": "Tarkistetaan, mitä IoT Hubista on asennettu",
+                "mid": "tarkistetaan, mitä IoT Hubista on asennettu",
                 "done": "Tarkistettu, mitä IoT Hubista on asennettu"
             },
             "install-iot-hub-item": {
                 "run": "Asennetaan IoT Hubista",
+                "mid": "asennetaan IoT Hubista",
                 "done": "Asennettu IoT Hubista"
             },
             "install-iot-hub-device": {
                 "run": "Asennetaan laitetta IoT Hubista",
+                "mid": "asennetaan laitetta IoT Hubista",
                 "done": "Laite asennettu IoT Hubista"
             },
             "read-connection-settings": {
                 "run": "Haetaan yhteysasetuksia",
+                "mid": "haetaan yhteysasetuksia",
                 "done": "Yhteysasetukset haettu"
             },
             "read-api-usage": {
                 "run": "Tarkistetaan API-käyttöä",
+                "mid": "tarkistetaan API-käyttöä",
                 "done": "API-käyttö tarkistettu"
             },
             "read-audit-logs": {
                 "run": "Luetaan tarkastuslokia",
+                "mid": "luetaan tarkastuslokia",
                 "done": "Tarkastusloki luettu"
             },
             "read-tasks": {
                 "run": "Tarkistetaan tehtävienhallintaa",
+                "mid": "tarkistetaan tehtävienhallintaa",
                 "done": "Tehtävienhallinta tarkistettu"
             },
             "save-image": {
                 "run": "Lisätään kuvaa",
+                "mid": "lisätään kuvaa",
                 "done": "Kuva lisätty"
             },
             "update-alarms": {
@@ -1724,721 +1825,897 @@
             },
             "delete-alarm": {
                 "run": "Poistetaan hälytystä",
+                "mid": "poistetaan hälytystä",
                 "done": "Hälytys poistettu"
             },
             "create-asset": {
                 "run": "Luodaan kohdetta",
+                "mid": "luodaan kohdetta",
                 "done": "Kohde luotu"
             },
             "update-asset": {
                 "run": "Päivitetään kohdetta",
+                "mid": "päivitetään kohdetta",
                 "done": "Kohde päivitetty"
             },
             "delete-asset": {
                 "run": "Poistetaan kohdetta",
+                "mid": "poistetaan kohdetta",
                 "done": "Kohde poistettu"
             },
             "save-relations": {
                 "run": "Muutetaan relaatioita",
+                "mid": "muutetaan relaatioita",
                 "done": "Relaatiot muutettu"
             },
             "read-versions": {
                 "run": "Luetaan versioita",
+                "mid": "luetaan versioita",
                 "done": "Versiot luettu"
             },
             "read-gateway-status": {
                 "run": "Tarkistetaan Gatewayta",
+                "mid": "tarkistetaan Gatewayta",
                 "done": "Gateway tarkistettu"
             },
             "read-ota": {
                 "run": "Tarkistetaan OTA-päivityksiä",
+                "mid": "tarkistetaan OTA-päivityksiä",
                 "done": "OTA-päivitykset tarkistettu"
             },
             "read-edges": {
                 "run": "Tarkistetaan Edge-instansseja",
+                "mid": "tarkistetaan Edge-instansseja",
                 "done": "Edge-instanssit tarkistettu"
             },
             "read-edge-events": {
                 "run": "Luetaan Edgen downlink-viestejä",
+                "mid": "luetaan Edgen downlink-viestejä",
                 "done": "Edgen downlink-viestit luettu"
             },
             "read-edge-instructions": {
                 "run": "Haetaan Edgen ohjeita",
+                "mid": "haetaan Edgen ohjeita",
                 "done": "Edgen ohjeet haettu"
             },
             "save-edge": {
                 "run": "Tallennetaan Edgeä",
+                "mid": "tallennetaan Edgeä",
                 "done": "Edge tallennettu"
             },
             "assign-to-edge": {
                 "run": "Muutetaan Edgeen lähetettäviä tietoja",
+                "mid": "muutetaan Edgeen lähetettäviä tietoja",
                 "done": "Edgeen lähetettävät tiedot muutettu"
             },
             "sync-edge": {
                 "run": "Synkronoidaan Edgeä",
+                "mid": "synkronoidaan Edgeä",
                 "done": "Edgen synkronointi aloitettu"
             },
             "delete-edge": {
                 "run": "Poistetaan Edgeä",
+                "mid": "poistetaan Edgeä",
                 "done": "Edge poistettu"
             },
             "read-rule-chain-templates": {
                 "run": "Luetaan Edgen sääntöketjuja",
+                "mid": "luetaan Edgen sääntöketjuja",
                 "done": "Edgen sääntöketjut luettu"
             },
             "set-rule-chain-template": {
                 "run": "Päivitetään Edgen sääntöketjua",
+                "mid": "päivitetään Edgen sääntöketjua",
                 "done": "Edgen sääntöketju päivitetty"
             },
             "read-agents": {
                 "run": "Tarkistetaan Agent-instansseja",
+                "mid": "tarkistetaan Agent-instansseja",
                 "done": "Agent-instanssit tarkistettu"
             },
             "read-agent-instructions": {
                 "run": "Haetaan Agentin komentoa",
+                "mid": "haetaan Agentin komentoa",
                 "done": "Agentin komento haettu"
             },
             "save-agent": {
                 "run": "Tallennetaan Agentia",
+                "mid": "tallennetaan Agentia",
                 "done": "Agent tallennettu"
             },
             "install-agent-application": {
                 "run": "Asennetaan sovellusta",
+                "mid": "asennetaan sovellusta",
                 "done": "Asennus aloitettu"
             },
             "run-agent-operation": {
                 "run": "Aloitetaan toimenpide",
+                "mid": "aloitetaan toimenpide",
                 "done": "Toimenpide aloitettu"
             },
             "read-agent-profiles": {
                 "run": "Luetaan Agent-profiileja",
+                "mid": "luetaan Agent-profiileja",
                 "done": "Agent-profiilit luettu"
             },
             "save-agent-profile": {
                 "run": "Tallennetaan Agent-profiilia",
+                "mid": "tallennetaan Agent-profiilia",
                 "done": "Agent-profiili tallennettu"
             },
             "save-agent-app-profile": {
                 "run": "Tallennetaan sovellusprofiilia",
+                "mid": "tallennetaan sovellusprofiilia",
                 "done": "Sovellusprofiili tallennettu"
             },
             "run-agent-bulk-action": {
                 "run": "Aloitetaan joukkotoiminto",
+                "mid": "aloitetaan joukkotoiminto",
                 "done": "Joukkotoiminto aloitettu"
             },
             "wait-agent-operation": {
                 "run": "Odotetaan Agentia",
+                "mid": "odotetaan Agentia",
                 "done": "Agent valmis"
             },
             "delete-agent": {
                 "run": "Poistetaan Agentia",
+                "mid": "poistetaan Agentia",
                 "done": "Agent poistettu"
             },
             "delete-agent-profile": {
                 "run": "Poistetaan Agent-profiilia",
+                "mid": "poistetaan Agent-profiilia",
                 "done": "Agent-profiili poistettu"
             },
             "delete-agent-app-profile": {
                 "run": "Poistetaan sovellusprofiilia",
+                "mid": "poistetaan sovellusprofiilia",
                 "done": "Sovellusprofiili poistettu"
             },
             "read-white-labeling": {
                 "run": "Luetaan brändäystä",
+                "mid": "luetaan brändäystä",
                 "done": "Brändäys luettu"
             },
             "read-website-brand": {
                 "run": "Luetaan verkkosivuston brändiä",
+                "mid": "luetaan verkkosivuston brändiä",
                 "done": "Verkkosivuston brändi luettu"
             },
             "save-white-labeling": {
                 "run": "Tallennetaan brändäystä",
+                "mid": "tallennetaan brändäystä",
                 "done": "Brändäys tallennettu"
             },
             "read-mail-templates": {
                 "run": "Luetaan sähköpostipohjia",
+                "mid": "luetaan sähköpostipohjia",
                 "done": "Sähköpostipohjat luettu"
             },
             "save-mail-template": {
                 "run": "Muutetaan sähköposteja",
+                "mid": "muutetaan sähköposteja",
                 "done": "Sähköpostit muutettu"
             },
             "read-custom-translation": {
                 "run": "Luetaan mukautettua käännöstä",
+                "mid": "luetaan mukautettua käännöstä",
                 "done": "Mukautettu käännös luettu"
             },
             "save-custom-translation": {
                 "run": "Muutetaan tekstejä",
+                "mid": "muutetaan tekstejä",
                 "done": "Tekstit muutettu"
             },
             "read-custom-menus": {
                 "run": "Luetaan mukautettuja valikoita",
+                "mid": "luetaan mukautettuja valikoita",
                 "done": "Mukautetut valikot luettu"
             },
             "read-security-settings": {
                 "run": "Luetaan suojausasetuksia",
+                "mid": "luetaan suojausasetuksia",
                 "done": "Suojausasetukset luettu"
             },
             "read-mobile-center": {
                 "run": "Luetaan mobiilikeskusta",
+                "mid": "luetaan mobiilikeskusta",
                 "done": "Mobiilikeskus luettu"
             },
             "save-mobile-app": {
                 "run": "Tallennetaan mobiilisovellusta",
+                "mid": "tallennetaan mobiilisovellusta",
                 "done": "Mobiilisovellus tallennettu"
             },
             "save-mobile-bundle": {
                 "run": "Tallennetaan mobiilipakettia",
+                "mid": "tallennetaan mobiilipakettia",
                 "done": "Mobiilipaketti tallennettu"
             },
             "save-mobile-qr-code": {
                 "run": "Tallennetaan QR-koodia",
+                "mid": "tallennetaan QR-koodia",
                 "done": "QR-koodi tallennettu"
             },
             "read-scheduler-events": {
                 "run": "Luetaan ajastinta",
+                "mid": "luetaan ajastinta",
                 "done": "Ajastin luettu"
             },
             "save-scheduler-event": {
                 "run": "Tallennetaan ajastettua tapahtumaa",
+                "mid": "tallennetaan ajastettua tapahtumaa",
                 "done": "Ajastettu tapahtuma tallennettu"
             },
             "save-two-factor-settings": {
                 "run": "Tallennetaan kaksivaiheisen todennuksen asetuksia",
+                "mid": "tallennetaan kaksivaiheisen todennuksen asetuksia",
                 "done": "Kaksivaiheisen todennuksen asetukset tallennettu"
             },
             "save-oauth2-domain": {
                 "run": "Tallennetaan toimialueen kirjautumisasetuksia",
+                "mid": "tallennetaan toimialueen kirjautumisasetuksia",
                 "done": "Toimialueen kirjautumisasetukset tallennettu"
             },
             "read-my-account": {
                 "run": "Luetaan tiliäsi",
+                "mid": "luetaan tiliäsi",
                 "done": "Tilisi luettu"
             },
             "read-mail-server": {
                 "run": "Luetaan sähköpostipalvelinta",
+                "mid": "luetaan sähköpostipalvelinta",
                 "done": "Sähköpostipalvelin luettu"
             },
             "save-mail-server": {
                 "run": "Tallennetaan sähköpostipalvelinta",
+                "mid": "tallennetaan sähköpostipalvelinta",
                 "done": "Sähköpostipalvelin tallennettu"
             },
             "save-my-profile": {
                 "run": "Tallennetaan omaa profiilia",
+                "mid": "tallennetaan omaa profiilia",
                 "done": "Oma profiili tallennettu"
             },
             "save-my-two-factor": {
                 "run": "Tallennetaan kaksivaiheisen todennuksen menetelmiäsi",
+                "mid": "tallennetaan kaksivaiheisen todennuksen menetelmiäsi",
                 "done": "Kaksivaiheisen todennuksen menetelmäsi tallennettu"
             },
             "update-api-key": {
                 "run": "Tallennetaan API-avainta",
+                "mid": "tallennetaan API-avainta",
                 "done": "API-avain tallennettu"
             },
             "save-custom-menu": {
                 "run": "Tallennetaan mukautettua valikkoa",
+                "mid": "tallennetaan mukautettua valikkoa",
                 "done": "Mukautettu valikko tallennettu"
             },
             "save-ota-package": {
                 "run": "Luodaan OTA-pakettia",
+                "mid": "luodaan OTA-pakettia",
                 "done": "OTA-paketti luotu"
             },
             "assign-ota-package": {
                 "run": "Määritetään OTA-pakettia",
+                "mid": "määritetään OTA-pakettia",
                 "done": "OTA-paketti määritetty"
             },
             "delete-ota-package": {
                 "run": "Poistetaan OTA-pakettia",
+                "mid": "poistetaan OTA-pakettia",
                 "done": "OTA-paketti poistettu"
             },
             "delete-mobile-app": {
                 "run": "Poistetaan mobiilisovellusta",
+                "mid": "poistetaan mobiilisovellusta",
                 "done": "Mobiilisovellus poistettu"
             },
             "delete-mobile-bundle": {
                 "run": "Poistetaan mobiilipakettia",
+                "mid": "poistetaan mobiilipakettia",
                 "done": "Mobiilipaketti poistettu"
             },
             "delete-scheduler-event": {
                 "run": "Poistetaan ajastettua tapahtumaa",
+                "mid": "poistetaan ajastettua tapahtumaa",
                 "done": "Ajastettu tapahtuma poistettu"
             },
             "create-report-template": {
                 "run": "Luodaan raporttipohjaa",
+                "mid": "luodaan raporttipohjaa",
                 "done": "Raporttipohja luotu"
             },
             "update-report-template": {
                 "run": "Tallennetaan raporttipohjaa",
+                "mid": "tallennetaan raporttipohjaa",
                 "done": "Raporttipohja tallennettu"
             },
             "read-report-template": {
                 "run": "Luetaan raporttipohjaa",
+                "mid": "luetaan raporttipohjaa",
                 "done": "Raporttipohja luettu"
             },
             "read-report-component": {
                 "run": "Luetaan raportin osaa",
+                "mid": "luetaan raportin osaa",
                 "done": "Raportin osa luettu"
             },
             "add-report-components": {
                 "run": "Lisätään raportin osia",
+                "mid": "lisätään raportin osia",
                 "done": "Raportin osia lisätty"
             },
             "update-report-component": {
                 "run": "Muutetaan raportin osaa",
+                "mid": "muutetaan raportin osaa",
                 "done": "Raportin osa muutettu"
             },
             "move-report-component": {
                 "run": "Siirretään raportin osaa",
+                "mid": "siirretään raportin osaa",
                 "done": "Raportin osa siirretty"
             },
             "save-report-alias": {
                 "run": "Tallennetaan entiteettialiasta",
+                "mid": "tallennetaan entiteettialiasta",
                 "done": "Entiteettialias tallennettu"
             },
             "save-report-filter": {
                 "run": "Tallennetaan suodatinta",
+                "mid": "tallennetaan suodatinta",
                 "done": "Suodatin tallennettu"
             },
             "test-report-template": {
                 "run": "Luodaan testiraporttia",
+                "mid": "luodaan testiraporttia",
                 "done": "Raportti tarkistettu"
             },
             "read-reports": {
                 "run": "Luetaan raportteja",
+                "mid": "luetaan raportteja",
                 "done": "Raportit luettu"
             },
             "save-scheduled-report": {
                 "run": "Tallennetaan ajastettua raporttia",
+                "mid": "tallennetaan ajastettua raporttia",
                 "done": "Ajastettu raportti tallennettu"
             },
             "generate-report": {
                 "run": "Luodaan raporttia",
+                "mid": "luodaan raporttia",
                 "done": "Raportti luotu"
             },
             "delete-report": {
                 "run": "Poistetaan raporttia",
+                "mid": "poistetaan raporttia",
                 "done": "Raportti poistettu"
             },
             "read-widgets": {
                 "run": "Luetaan widget-kirjastoa",
+                "mid": "luetaan widget-kirjastoa",
                 "done": "Widget-kirjasto luettu"
             },
             "read-scada-symbols": {
                 "run": "Luetaan SCADA-symboleja",
+                "mid": "luetaan SCADA-symboleja",
                 "done": "SCADA-symbolit luettu"
             },
             "read-scada-symbol": {
                 "run": "Luetaan SCADA-symbolia",
+                "mid": "luetaan SCADA-symbolia",
                 "done": "SCADA-symboli luettu"
             },
             "read-scada-symbol-parts": {
                 "run": "Luetaan symbolin osia: {{parts}}",
+                "mid": "luetaan symbolin osia: {{parts}}",
                 "done": "Symbolin osat luettu: {{parts}}"
             },
             "build-widget": {
                 "run": "Kirjoitetaan widgetiä",
+                "mid": "kirjoitetaan widgetiä",
                 "done": "Widget kirjoitettu"
             },
             "build-scada-symbol": {
                 "run": "Piirretään SCADA-symbolia",
+                "mid": "piirretään SCADA-symbolia",
                 "done": "SCADA-symboli piirretty"
             },
             "copy-scada-symbol": {
                 "run": "Kopioidaan SCADA-symbolia",
+                "mid": "kopioidaan SCADA-symbolia",
                 "done": "SCADA-symboli kopioitu"
             },
             "update-scada-symbol": {
                 "run": "Muutetaan SCADA-symbolia",
+                "mid": "muutetaan SCADA-symbolia",
                 "done": "SCADA-symboli muutettu"
             },
             "check-scada-symbol": {
                 "run": "Suoritetaan SCADA-symbolia",
+                "mid": "suoritetaan SCADA-symbolia",
                 "done": "SCADA-symboli suoritettu"
             },
             "create-scada-symbol-widget": {
                 "run": "Lisätään symboli widget-kirjastoon",
+                "mid": "lisätään symbolia widget-kirjastoon",
                 "done": "Symboli lisätty widget-kirjastoon"
             },
             "read-widget-parts": {
                 "run": "Luetaan widgetin osia: {{parts}}",
+                "mid": "luetaan widgetin osia: {{parts}}",
                 "done": "Widgetin osat luettu: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Luetaan widgetiä",
+                "mid": "luetaan widgetiä",
                 "done": "Widget luettu"
             },
             "create-widget": {
                 "run": "Luodaan widgetiä",
+                "mid": "luodaan widgetiä",
                 "done": "Widget luotu"
             },
             "update-widget-type": {
                 "run": "Muutetaan widgetiä",
+                "mid": "muutetaan widgetiä",
                 "done": "Widget muutettu"
             },
             "check-widget": {
                 "run": "Suoritetaan widgetiä esikatselussa",
+                "mid": "suoritetaan widgetiä esikatselussa",
                 "done": "Widget suoritettu esikatselussa"
             },
             "save-widgets-bundle": {
                 "run": "Tallennetaan widget-pakettia",
+                "mid": "tallennetaan widget-pakettia",
                 "done": "Widget-paketti tallennettu"
             },
             "delete-widget-type": {
                 "run": "Poistetaan widgetiä",
+                "mid": "poistetaan widgetiä",
                 "done": "Widget poistettu"
             },
             "delete-widgets-bundle": {
                 "run": "Poistetaan widget-pakettia",
+                "mid": "poistetaan widget-pakettia",
                 "done": "Widget-paketti poistettu"
             },
             "delete-report-template": {
                 "run": "Poistetaan raporttipohjaa",
+                "mid": "poistetaan raporttipohjaa",
                 "done": "Raporttipohja poistettu"
             },
             "delete-report-component": {
                 "run": "Poistetaan raportin osaa",
+                "mid": "poistetaan raportin osaa",
                 "done": "Raportin osa poistettu"
             },
             "delete-report-alias": {
                 "run": "Poistetaan entiteettialiasta",
+                "mid": "poistetaan entiteettialiasta",
                 "done": "Entiteettialias poistettu"
             },
             "delete-report-filter": {
                 "run": "Poistetaan suodatinta",
+                "mid": "poistetaan suodatinta",
                 "done": "Suodatin poistettu"
             },
             "delete-custom-menu": {
                 "run": "Poistetaan mukautettua valikkoa",
+                "mid": "poistetaan mukautettua valikkoa",
                 "done": "Mukautettu valikko poistettu"
             },
             "commit-version": {
                 "run": "Tallennetaan versiota",
+                "mid": "tallennetaan versiota",
                 "done": "Versio tallennettu"
             },
             "restore-version": {
                 "run": "Palautetaan versiosta",
+                "mid": "palautetaan versiosta",
                 "done": "Palautettu versiosta"
             },
             "create-entity-view": {
                 "run": "Luodaan entiteettinäkymää",
+                "mid": "luodaan entiteettinäkymää",
                 "done": "Entiteettinäkymä luotu"
             },
             "update-entity-view": {
                 "run": "Päivitetään entiteettinäkymää",
+                "mid": "päivitetään entiteettinäkymää",
                 "done": "Entiteettinäkymä päivitetty"
             },
             "create-asset-profile": {
                 "run": "Luodaan kohdeprofiilia",
+                "mid": "luodaan kohdeprofiilia",
                 "done": "Kohdeprofiili luotu"
             },
             "update-asset-profile": {
                 "run": "Päivitetään kohdeprofiilia",
+                "mid": "päivitetään kohdeprofiilia",
                 "done": "Kohdeprofiili päivitetty"
             },
             "create-secret": {
                 "run": "Luodaan salaisuutta",
+                "mid": "luodaan salaisuutta",
                 "done": "Salaisuus luotu"
             },
             "update-secret": {
                 "run": "Päivitetään salaisuutta",
+                "mid": "päivitetään salaisuutta",
                 "done": "Salaisuus päivitetty"
             },
             "create-ai-model": {
                 "run": "Testataan ja lisätään tekoälymallia",
+                "mid": "testataan ja lisätään tekoälymallia",
                 "done": "Tekoälymalli lisätty"
             },
             "update-ai-model": {
                 "run": "Päivitetään tekoälymallia",
+                "mid": "päivitetään tekoälymallia",
                 "done": "Tekoälymalli päivitetty"
             },
             "create-resource": {
                 "run": "Lisätään resurssia",
+                "mid": "lisätään resurssia",
                 "done": "Resurssi lisätty"
             },
             "update-resource": {
                 "run": "Päivitetään resurssia",
+                "mid": "päivitetään resurssia",
                 "done": "Resurssi päivitetty"
             },
             "read-platform-settings": {
                 "run": "Luetaan alustan asetuksia",
+                "mid": "luetaan alustan asetuksia",
                 "done": "Alustan asetukset luettu"
             },
             "save-platform-settings": {
                 "run": "Tallennetaan alustan asetuksia",
+                "mid": "tallennetaan alustan asetuksia",
                 "done": "Alustan asetukset tallennettu"
             },
             "delete-image": {
                 "run": "Poistetaan kuvaa",
+                "mid": "poistetaan kuvaa",
                 "done": "Kuva poistettu"
             },
             "delete-entity-view": {
                 "run": "Poistetaan entiteettinäkymää",
+                "mid": "poistetaan entiteettinäkymää",
                 "done": "Entiteettinäkymä poistettu"
             },
             "delete-asset-profile": {
                 "run": "Poistetaan kohdeprofiilia",
+                "mid": "poistetaan kohdeprofiilia",
                 "done": "Kohdeprofiili poistettu"
             },
             "save-credentials": {
                 "run": "Muutetaan laitteen tunnistetietoja",
+                "mid": "muutetaan laitteen tunnistetietoja",
                 "done": "Laitteen tunnistetiedot muutettu"
             },
             "test-converter": {
                 "run": "Testataan muunninta",
+                "mid": "testataan muunninta",
                 "done": "Muunnin testattu"
             },
             "read-converter-library": {
                 "run": "Luetaan muunninkirjastoa",
+                "mid": "luetaan muunninkirjastoa",
                 "done": "Muunninkirjasto luettu"
             },
             "create-device-profile": {
                 "run": "Luodaan laiteprofiilia",
+                "mid": "luodaan laiteprofiilia",
                 "done": "Laiteprofiili luotu"
             },
             "update-device-profile": {
                 "run": "Päivitetään laiteprofiilia",
+                "mid": "päivitetään laiteprofiilia",
                 "done": "Laiteprofiili päivitetty"
             },
             "create-converter": {
                 "run": "Luodaan muunninta",
+                "mid": "luodaan muunninta",
                 "done": "Muunnin luotu"
             },
             "update-converter": {
                 "run": "Päivitetään muunninta",
+                "mid": "päivitetään muunninta",
                 "done": "Muunnin päivitetty"
             },
             "create-integration": {
                 "run": "Luodaan integraatiota",
+                "mid": "luodaan integraatiota",
                 "done": "Integraatio luotu"
             },
             "update-integration": {
                 "run": "Päivitetään integraatiota",
+                "mid": "päivitetään integraatiota",
                 "done": "Integraatio päivitetty"
             },
             "delete-device-profile": {
                 "run": "Poistetaan laiteprofiilia",
+                "mid": "poistetaan laiteprofiilia",
                 "done": "Laiteprofiili poistettu"
             },
             "delete-integration": {
                 "run": "Poistetaan integraatiota",
+                "mid": "poistetaan integraatiota",
                 "done": "Integraatio poistettu"
             },
             "delete-converter": {
                 "run": "Poistetaan muunninta",
+                "mid": "poistetaan muunninta",
                 "done": "Muunnin poistettu"
             },
             "check-connection": {
                 "run": "Tarkistetaan yhteyttä",
+                "mid": "tarkistetaan yhteyttä",
                 "done": "Yhteys tarkistettu"
             },
             "wait-for-data": {
                 "run": "Odotetaan tietoja",
+                "mid": "odotetaan tietoja",
                 "done": "Tietoja odotettu"
             },
             "delete-secret": {
                 "run": "Poistetaan salaisuutta",
+                "mid": "poistetaan salaisuutta",
                 "done": "Salaisuus poistettu"
             },
             "delete-ai-model": {
                 "run": "Poistetaan tekoälymallia",
+                "mid": "poistetaan tekoälymallia",
                 "done": "Tekoälymalli poistettu"
             },
             "delete-resource": {
                 "run": "Poistetaan resurssia",
+                "mid": "poistetaan resurssia",
                 "done": "Resurssi poistettu"
             },
             "research-device": {
                 "run": "Tutkitaan laitetta",
+                "mid": "tutkitaan laitetta",
                 "done": "Laite tutkittu"
             },
             "search-web": {
                 "run": "Haetaan verkosta",
+                "mid": "haetaan verkosta",
                 "done": "Haettu verkosta"
             },
             "read-page": {
                 "run": "Luetaan sivua",
+                "mid": "luetaan sivua",
                 "done": "Sivu luettu"
             },
             "read-site": {
                 "run": "Luetaan sivustoa {{site}}",
+                "mid": "luetaan sivustoa {{site}}",
                 "done": "Sivusto {{site}} luettu"
             },
             "delete-calculated-field": {
                 "run": "Poistetaan laskettua kenttää",
+                "mid": "poistetaan laskettua kenttää",
                 "done": "Laskettu kenttä poistettu"
             },
             "delete-alarm-rule": {
                 "run": "Poistetaan hälytyssääntöä",
+                "mid": "poistetaan hälytyssääntöä",
                 "done": "Hälytyssääntö poistettu"
             },
             "delete-notification-rule": {
                 "run": "Poistetaan ilmoitussääntöä",
+                "mid": "poistetaan ilmoitussääntöä",
                 "done": "Ilmoitussääntö poistettu"
             },
             "delete-notification-target": {
                 "run": "Poistetaan ilmoituksen vastaanottajia",
+                "mid": "poistetaan ilmoituksen vastaanottajia",
                 "done": "Ilmoituksen vastaanottajat poistettu"
             },
             "delete-notification-template": {
                 "run": "Poistetaan ilmoituspohjaa",
+                "mid": "poistetaan ilmoituspohjaa",
                 "done": "Ilmoituspohja poistettu"
             },
             "delete-dashboard": {
                 "run": "Poistetaan kojelautaa",
+                "mid": "poistetaan kojelautaa",
                 "done": "Kojelauta poistettu"
             },
             "delete-widget": {
                 "run": "Poistetaan widgetiä",
+                "mid": "poistetaan widgetiä",
                 "done": "Widget poistettu"
             },
             "delete-dashboard-state": {
                 "run": "Poistetaan kojelaudan tilaa",
+                "mid": "poistetaan kojelaudan tilaa",
                 "done": "Kojelaudan tila poistettu"
             },
             "delete-entity-alias": {
                 "run": "Poistetaan entiteettialiasta",
+                "mid": "poistetaan entiteettialiasta",
                 "done": "Entiteettialias poistettu"
             },
             "delete-dashboard-filter": {
                 "run": "Poistetaan kojelaudan suodatinta",
+                "mid": "poistetaan kojelaudan suodatinta",
                 "done": "Kojelaudan suodatin poistettu"
             },
             "delete-device": {
                 "run": "Poistetaan laitetta",
+                "mid": "poistetaan laitetta",
                 "done": "Laite poistettu"
             },
             "create-customer": {
                 "run": "Luodaan asiakasta",
+                "mid": "luodaan asiakasta",
                 "done": "Asiakas luotu"
             },
             "update-customer": {
                 "run": "Päivitetään asiakasta",
+                "mid": "päivitetään asiakasta",
                 "done": "Asiakas päivitetty"
             },
             "create-user": {
                 "run": "Luodaan käyttäjää",
+                "mid": "luodaan käyttäjää",
                 "done": "Käyttäjä luotu"
             },
             "update-user": {
                 "run": "Päivitetään käyttäjää",
+                "mid": "päivitetään käyttäjää",
                 "done": "Käyttäjä päivitetty"
             },
             "create-entity-group": {
                 "run": "Luodaan ryhmää",
+                "mid": "luodaan ryhmää",
                 "done": "Ryhmä luotu"
             },
             "update-entity-group": {
                 "run": "Nimetään ryhmää uudelleen",
+                "mid": "nimetään ryhmää uudelleen",
                 "done": "Ryhmä nimetty uudelleen"
             },
             "create-role": {
                 "run": "Luodaan roolia",
+                "mid": "luodaan roolia",
                 "done": "Rooli luotu"
             },
             "update-role": {
                 "run": "Päivitetään roolia",
+                "mid": "päivitetään roolia",
                 "done": "Rooli päivitetty"
             },
             "update-group-members": {
                 "run": "Muutetaan ryhmän jäseniä",
+                "mid": "muutetaan ryhmän jäseniä",
                 "done": "Ryhmän jäsenet muutettu"
             },
             "change-owner": {
                 "run": "Vaihdetaan omistajaa",
+                "mid": "vaihdetaan omistajaa",
                 "done": "Omistaja vaihdettu"
             },
             "share-group": {
                 "run": "Jaetaan ryhmää",
+                "mid": "jaetaan ryhmää",
                 "done": "Ryhmä jaettu"
             },
             "grant-role": {
                 "run": "Myönnetään roolia",
+                "mid": "myönnetään roolia",
                 "done": "Rooli myönnetty"
             },
             "read-access": {
                 "run": "Selvitetään, kuka voi tehdä mitä",
+                "mid": "selvitetään, kuka voi tehdä mitä",
                 "done": "Selvitetty, kuka voi tehdä mitä"
             },
             "check-dashboard-access": {
                 "run": "Tarkistetaan, mitä asiakas näkee",
+                "mid": "tarkistetaan, mitä asiakas näkee",
                 "done": "Tarkistettu, mitä asiakas näkee"
             },
             "check-public-access": {
                 "run": "Tarkistetaan, mitä kuka tahansa linkin saanut näkee",
                 "mid": "tarkistetaan, mitä kuka tahansa linkin saanut näkee",
-                "done": "Tarkistettiin, mitä kuka tahansa linkin saanut näkee"
+                "done": "Tarkistettu, mitä kuka tahansa linkin saanut näkee"
             },
             "make-group-public": {
-                "run": "Ryhmää tehdään julkiseksi",
-                "mid": "ryhmän julkistaminen",
-                "done": "Ryhmä tehtiin julkiseksi"
+                "run": "Tehdään ryhmästä julkinen",
+                "mid": "tehdään ryhmästä julkinen",
+                "done": "Ryhmä tehty julkiseksi"
             },
             "make-group-private": {
-                "run": "Ryhmää tehdään yksityiseksi",
-                "mid": "ryhmän yksityistäminen",
-                "done": "Ryhmä tehtiin yksityiseksi"
+                "run": "Tehdään ryhmästä yksityinen",
+                "mid": "tehdään ryhmästä yksityinen",
+                "done": "Ryhmä tehty yksityiseksi"
             },
             "delete-customer": {
                 "run": "Poistetaan asiakasta",
+                "mid": "poistetaan asiakasta",
                 "done": "Asiakas poistettu"
             },
             "delete-user": {
                 "run": "Poistetaan käyttäjää",
+                "mid": "poistetaan käyttäjää",
                 "done": "Käyttäjä poistettu"
             },
             "delete-entity-group": {
                 "run": "Poistetaan ryhmää",
+                "mid": "poistetaan ryhmää",
                 "done": "Ryhmä poistettu"
             },
             "delete-role": {
                 "run": "Poistetaan roolia",
+                "mid": "poistetaan roolia",
                 "done": "Rooli poistettu"
             },
             "delete-grant": {
                 "run": "Perutaan roolin myöntäminen",
+                "mid": "perutaan roolin myöntäminen",
                 "done": "Roolin myöntäminen peruttu"
             },
             "send-notification": {
                 "run": "Lähetetään ilmoitusta",
+                "mid": "lähetetään ilmoitusta",
                 "done": "Ilmoitus lähetetty"
             },
             "read-notifications": {
                 "run": "Luetaan ilmoituksia",
+                "mid": "luetaan ilmoituksia",
                 "done": "Ilmoitukset luettu"
             },
             "mark-notifications-read": {
                 "run": "Merkitään ilmoituksia luetuiksi",
+                "mid": "merkitään ilmoituksia luetuiksi",
                 "done": "Ilmoitukset merkitty luetuiksi"
             },
             "save-notification-settings": {
                 "run": "Muutetaan ilmoitusten toimitusta",
+                "mid": "muutetaan ilmoitusten toimitusta",
                 "done": "Ilmoitusten toimitus muutettu"
             },
             "save-notification-preferences": {
                 "run": "Muutetaan ilmoitusvalintoja",
+                "mid": "muutetaan ilmoitusvalintoja",
                 "done": "Ilmoitusvalinnat muutettu"
             },
             "delete-sent-notification": {
                 "run": "Poistetaan lähetettyä ilmoitusta",
+                "mid": "poistetaan lähetettyä ilmoitusta",
                 "done": "Lähetetty ilmoitus poistettu"
             },
             "delete-inbox-notification": {
                 "run": "Poistetaan ilmoitusta",
+                "mid": "poistetaan ilmoitusta",
                 "done": "Ilmoitus poistettu"
             },
             "delete-other": {
                 "run": "Poistetaan",
+                "mid": "poistetaan",
                 "done": "Poistettu"
             },
             "other": {
                 "run": "Suoritetaan vaihetta",
+                "mid": "suoritetaan vaihetta",
                 "done": "Vaihe suoritettu"
             },
             "create-solution": {
                 "run": "Luodaan ratkaisua",
+                "mid": "luodaan ratkaisua",
                 "done": "Ratkaisu luotu"
             },
             "install-solution": {
                 "run": "Asennetaan ratkaisua",
+                "mid": "asennetaan ratkaisua",
                 "done": "Ratkaisu asennettu"
             },
             "failed": "Epäonnistui: {{words}}",
@@ -2592,6 +2869,7 @@
         "create-solution-hint": "Laitteet, kojelaudat ja hälytykset määritettynä yhtenä kokonaisuutena",
         "create-solution-start": "Aloita",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Yhdistä koodausagentteihisi",
@@ -3138,7 +3416,7 @@
             "value": {
                 "size-mode-fit-width": "Sovita leveyteen",
                 "size-mode-fit-height": "Sovita korkeuteen",
-                "size-mode-cover": "Peitä",
+                "size-mode-cover": "Täytä",
                 "size-mode-contain": "Sovita",
                 "size-mode-original": "Alkuperäinen koko",
                 "removeVolumes-yes": "Kyllä, pysyvästi",
@@ -3336,11 +3614,21 @@
             "going-through-results": "Käydään läpi tuloksia",
             "applying-change": "Tehdään muutosta",
             "reading-what-to-change": "Luetaan, mitä muutetaan",
+            "preparing-next-step": "Valmistellaan seuraavaa vaihetta",
+            "reconnecting": "Yhdistetään uudelleen tekoälypalveluun",
             "estimate-minute": "noin minuutti",
             "taking-longer": "kestää tavallista kauemmin",
             "more": "{{words}} (+{{count}})",
             "still": "Edelleen {{words}}",
-            "stopped": "Pysäytetty kesken: {{words}}"
+            "stopped": "Pysäytetty kesken: {{words}}",
+            "mid": {
+                "reading-request": "luetaan pyyntöä",
+                "going-through-results": "käydään läpi tuloksia",
+                "applying-change": "tehdään muutosta",
+                "reading-what-to-change": "luetaan, mitä muutetaan",
+                "preparing-next-step": "valmistellaan seuraavaa vaihetta",
+                "reconnecting": "yhdistetään uudelleen tekoälypalveluun"
+            }
         },
         "file-kind": {
             "image": "Kuva",
@@ -3359,6 +3647,26 @@
         "chats-found": "{count, plural, one {# keskustelu} other {# keskustelua} }",
         "no-chat-matches": "Mikään keskustelu ei vastaa hakua ”{{query}}”.",
         "chats-show-here": "Keskustelusi näkyvät tässä.",
+        "chats-failed": "Keskusteluja ei voitu ladata.",
+        "action-failed": {
+            "rename-chat": "Keskustelua ei nimetty uudelleen.",
+            "pin-chat": "Keskustelun kiinnitystä ei muutettu.",
+            "delete-chat": "Keskustelua ei poistettu.",
+            "run-again": "Keskustelua ei suoritettu uudelleen.",
+            "rename-solution": "Ratkaisua ei nimetty uudelleen.",
+            "pin-solution": "Ratkaisun kiinnitystä ei muutettu.",
+            "delete-solution": "Ratkaisua ei poistettu.",
+            "uninstall-solution": "Ratkaisun asennusta ei poistettu."
+        },
+        "no-chats-title": "Ei vielä keskusteluja",
+        "no-chats-text": "Aloittamasi keskustelut näkyvät tässä.",
+        "tour-rows": {
+            "cold-room": "Kylmähuoneen anturit",
+            "meter-jump": "Miksi mittarin lukema hyppäsi klo 2.00?",
+            "store-freezers": "Myymälän 12 pakastimet",
+            "modbus": "Pakastinohjaimet Modbus-väylällä",
+            "door-open": "Hälytys, kun ovi jää auki"
+        },
         "chat-actions": "Keskustelun toiminnot",
         "chat-title": "Keskustelun otsikko",
         "prompt-placeholder": "Kysy laitteistasi, kojelaudoistasi ja hälytyksistäsi tai yhdistä jotain uutta…",
@@ -3369,8 +3677,10 @@
         "new-solution": "Uusi ratkaisu",
         "edit-design": "Muokkaa rakennetta",
         "resize-panel": "Muuta tekoälyavustajan paneelin kokoa",
-        "resize-panel-hint": "Muuta kokoa vetämällä; palauta kaksoisnapsauttamalla",
+        "resize-panel-hint": "Muuta kokoa vetämällä; vaihda paneelin ja jaetun näkymän välillä kaksoisnapsauttamalla",
+        "release-to-close": "Sulje päästämällä irti",
         "open-full-screen": "Avaa koko näytössä",
+        "exit-full-screen": "Poistu koko näytön tilasta",
         "recent-chats": "Viimeisimmät keskustelut",
         "on-this-page": "Tällä sivulla",
         "all-chats": "Kaikki keskustelut",
@@ -3378,13 +3688,9 @@
         "panel-line": "Mitä sivulla on, mitä muuttaa tai jotain uutta.",
         "intro": {
             "lead-dashboard": "Keskustelu avautuu kojelaudan viereen ja näkee, mitä siinä on.",
-            "lead-dashboard-example": "Keskustelu avautuu kojelaudan viereen ja näkee, mitä siinä on. Kokeile esimerkiksi ”{{example}}”.",
             "lead-list": "Keskustelu avautuu luettelon viereen ja näkee, mitä siinä on.",
-            "lead-list-example": "Keskustelu avautuu luettelon viereen ja näkee, mitä siinä on. Kokeile esimerkiksi ”{{example}}”.",
             "lead-page": "Keskustelu avautuu sivun viereen ja näkee, mitä sillä on.",
-            "lead-page-example": "Keskustelu avautuu sivun viereen ja näkee, mitä sillä on. Kokeile esimerkiksi ”{{example}}”.",
-            "keys": "Avaa keskustelu painamalla <kbd>/</kbd> millä tahansa sivulla.",
-            "got-it": "Selvä",
+            "key-to-ask": "Kysy painamalla {{key}}",
             "open-chat": "Avaa keskustelu"
         },
         "started-from": "Aloitettu sivulta",
@@ -3445,6 +3751,9 @@
         "status-running": "Käynnissä",
         "status-error": "Epäonnistui",
         "status-tip-needs": "Odottaa vastaustasi tai hyväksyntääsi",
+        "status-tip-needs-answer": "Kysymykset odottavat vastauksiasi",
+        "status-tip-needs-approval": "Muutos odottaa hyväksyntääsi",
+        "status-tip-needs-solution": "Ratkaisu odottaa lähtölupaasi",
         "status-tip-nodata": "Laitteelta ei ole vielä saapunut mitään",
         "status-tip-running": "Käynnissä",
         "status-tip-error": "Suoritus pysähtyi",
@@ -3466,7 +3775,6 @@
             "lines": "{count, plural, one {# tekstirivi} other {# tekstiriviä} }"
         },
         "accept-suggestion": "Hyväksy ehdotus",
-        "start-suggestion": "Yhdistä lämpötila-anturi ja näytä sen lukemat kaaviona kojelaudalla",
         "suggestion-sr": "Ehdotus: {{text}}. Sarkainnäppäin hyväksyy sen.",
         "file": {
             "lines": "{count, plural, one {# rivi} other {# riviä} }",
@@ -5679,6 +5987,8 @@
         "type-login": "Kirjautuminen",
         "type-logout": "Uloskirjautuminen",
         "type-lockout": "Lukitus",
+        "type-legal-documents-accepted": "Oikeudelliset asiakirjat hyväksytty",
+        "type-legal-documents-declined": "Oikeudellisista asiakirjoista kieltäydytty",
         "status-success": "Onnistui",
         "status-failure": "Epäonnistui",
         "audit-log-details": "Tarkastuslokin tiedot",
@@ -6400,6 +6710,8 @@
         "loading": "Ladataan...",
         "proceed": "Jatka",
         "open-details-page": "Avaa tietosivu",
+        "new-version-save-changes": "Uusi versio on saatavilla. Tallenna tai hylkää muutokset ja avaa sivu sitten uudelleen.",
+        "new-version-reload": "Uusi versio on saatavilla. Päivitä lataamalla sivu uudelleen.",
         "not-found": "Ei löytynyt",
         "value": "Arvo",
         "documentation": "Dokumentaatio",
@@ -6616,6 +6928,26 @@
         "return-to-top-level": "Palaa ylimmälle tasolle"
     },
     "custom-menu": {
+        "pages-of": "Osion ”{{name}}” sivut",
+        "edit-item": "Muokkaa valikkokohtaa ”{{name}}”",
+        "more-actions-for": "Valikkokohdan ”{{name}}” lisätoiminnot",
+        "expand-all": "Laajenna kaikki",
+        "collapse-all": "Kutista kaikki",
+        "pages-count": "{count, plural, one {# sivu} other {# sivua} }",
+        "item-kind-section": "Osio",
+        "empty-section-hint": "Tyhjät osiot piilotetaan valikossa",
+        "drop-items-here": "Pudota valikkokohdat tähän",
+        "reorder-item": "Muuta valikkokohdan ”{{name}}” järjestystä",
+        "move-to": "Siirrä…",
+        "move-up": "Siirrä ylös",
+        "move-down": "Siirrä alas",
+        "move-to-top-level": "Ylin taso",
+        "moved-to": "Valikkokohta ”{{name}}” siirretty osioon ”{{target}}”",
+        "moved-to-top-level": "Valikkokohta ”{{name}}” siirretty ylimmälle tasolle",
+        "moved-to-position": "Valikkokohta ”{{name}}” siirretty paikalle {{position}}/{{count}}",
+        "section-deleted": "Osio ”{{name}}” poistettu.",
+        "built-in-pages-moved-to-top-level": "Sisäänrakennetut sivut siirretty ylimmälle tasolle: {{pages}}.",
+        "custom-items-deleted-with-section": "Poistettu samalla: {{items}}.",
         "custom-menu": "Mukautettu valikko",
         "custom-menu-config": "Mukautetun valikon määritys",
         "no-custom-menus-prompt": "Mukautettuja valikoita ei löytynyt",
@@ -6653,6 +6985,8 @@
         "custom-item": "Mukautettu kohta",
         "menu-item-name": "Valikkokohdan nimi",
         "menu-item-name-is-required": "Valikkokohdan nimi vaaditaan",
+        "collapsed-items-name-required": "Sisällä olevalta valikkokohdalta puuttuu nimi. Korjaa se laajentamalla valikkokohta.",
+        "hidden-items-name-required": "Piilotetulta valikkokohdalta puuttuu nimi. Korjaa se näyttämällä piilotetut valikkokohdat.",
         "reset-to-menu-item-defaults": "Palauta valikkokohdan oletusasetukset",
         "delete-menu-item": "Poista valikkokohta",
         "add-subitem": "Lisää alakohta",
@@ -6888,9 +7222,15 @@
         "ai-assistant-initial-prompt-placeholder": "Kuvaile, mitä haluat määrittää...",
         "ai-assistant-example-monitor-device-label": "Valvo laitetta",
         "ai-assistant-suggestion": "Miten sillä menee?",
-        "ai-assistant-example-monitor-device-message": "Kysy ensin minulta, mikä laite on kyseessä. Haluan määrittää tämän kojelaudan laitteen yhden tilan näkymäksi, joka näyttää sen viimeisimmän telemetrian arvokortteina ylhäällä, tämän telemetrian aikasarjakaavion niiden alapuolella ja sen aktiivisten hälytysten taulukon alhaalla.",
+        "ai-assistant-example-monitor-device-message": "Kysy ensin minulta, mikä laite on kyseessä. Haluan määrittää tämän kojelaudan laitteen näkymäksi, jossa on yksi kojelaudan tila ja joka näyttää laitteen viimeisimmän telemetrian arvokortteina ylhäällä, tämän telemetrian aikasarjakaavion niiden alapuolella ja laitteen aktiivisten hälytysten taulukon alhaalla.",
         "ai-assistant-example-monitor-fleet-label": "Valvo laitekantaa",
         "ai-assistant-example-monitor-fleet-message": "Kysy ensin minulta, mikä laitetyyppi on kyseessä. Haluan määrittää tälle kojelaudalle kaksi tilaa sitä varten. Yleiskatsaustilan tulee luetella kaikki kyseisen tyypin laitteet entiteettitaulukossa, ja sen alapuolella on näiden laitteiden aktiivisten hälytysten taulukko. Laitteen valitseminen avaa laitteen tietojen tilan, joka näyttää kyseisen laitteen viimeisimmän telemetrian arvokortteina ylhäällä, tämän telemetrian aikasarjakaavion niiden alapuolella ja laitteen aktiivisten hälytysten taulukon alhaalla.",
+        "ai-assistant-example-explain-label": "Mitä tämä kojelauta näyttää?",
+        "ai-assistant-example-explain-message": "Mitä tämä kojelauta näyttää? Käy läpi sen tilat ja widgetit sekä niiden taustalla olevat tiedot.",
+        "ai-assistant-example-change-widget-label": "Muuta widgetiä",
+        "ai-assistant-example-change-widget-message": "Auta minua muuttamaan yhtä tämän kojelaudan widgeteistä.",
+        "ai-assistant-example-share-label": "Jaa asiakkaalle",
+        "ai-assistant-example-share-message": "Jaa tämä kojelauta yhdelle asiakkaistani.",
         "dashboard-logo-settings": "Kojelaudan logon asetukset",
         "display-dashboard-logo": "Näytä logo kojelaudan koko näytön tilassa",
         "dashboard-logo-image": "Kojelaudan logokuva",
@@ -9960,6 +10300,9 @@
             "tenants": "{count, plural, one {# vuokraaja} other {# vuokraajaa} }",
             "configured": "Määritetty",
             "skipped": "Ohitettu",
+            "not-in-license-license": "Ei sisälly lisenssiin",
+            "not-in-license-development": "Ei kehitystilassa",
+            "not-in-license-grant": "Professional Packilla",
             "skip": "Ohita",
             "undo-skip": "Kumoa ohitus",
             "finished": "Kaikki vaiheet on tehty. Asennuskortti tulee tämän tilalle.",
@@ -9982,6 +10325,9 @@
             "wl": {
                 "title": "Brändäys",
                 "text": "Mukauta yrityksesi tai tuotteesi logoa ja värimaailmaa ilman koodausta ja ilman palvelun uudelleenkäynnistystä.",
+                "not-in-license-license": "Lisenssisi ei sisällä brändäystä. Kaikki maksulliset paketit sisältävät sen.",
+                "not-in-license-development": "Brändäys ei ole käytettävissä kehitystilassa. Tuotantolisenssi sisältää sen.",
+                "not-in-license-grant": "Professional Pack lisää brändäyksen Community Grantiisi.",
                 "action": "Avaa Brändäys"
             },
             "2fa": {
@@ -10082,11 +10428,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Tekoälyn käytön aloitus",
             "start-device": "Yhdistä laite",
-            "start-device-tip": "Tekoälyavustaja opastaa sinua vaihe vaiheelta laitteesi yhdistämisessä",
             "start-solution": "Luo ratkaisu",
-            "start-solution-tip": "Tekoälyavustajan Uusi ratkaisu: kuvaile se tai aloita esimerkistä",
             "start-cli": "Käytä CLI:tä",
-            "start-cli-tip": "Avaa koodausagenttisi ThingsBoard CLI -oppaan",
+            "start-cli-tip": "Koodausagentillesi",
             "offer-title": "Kysy Etusivulta",
             "offer-text": "Esitä kysymys tai pyydä sitä yhdistämään laite, luomaan kojelauta tai lisäämään hälytyssääntö.",
             "offer-action": "Kysy",
@@ -11484,6 +11828,47 @@
         "size": "Koko",
         "delete-breakpoint-title": "Haluatko varmasti poistaa näyttökoon ”{{name}}”?",
         "delete-breakpoint-text": "Huomaa, että vahvistuksen jälkeen näyttökokoa ei voi palauttaa, ja asetukset palautuvat oletusnäyttökoon asetuksiin."
+    },
+    "legal-documents": {
+        "accept": "Hyväksy",
+        "accept-all-message": "Hyväksy kaikki asiakirjat, jotta voit rekisteröityä",
+        "accept-and-continue": "Hyväksy ja jatka",
+        "accepted-on": "Hyväksytty {{date}}, revisio {{revision}}",
+        "app-title-hint": "Käytä paikkamerkkiä ${appTitle} lisätäksesi sen osapuolen alustan nimen, jonka kanssa käyttäjät tekevät sopimuksen.",
+        "image-hint": "Kuvat säilytetään vain, jos ne on lisätty https-linkillä tai julkisesta kuvagalleriasta.",
+        "confirm-title": "Käyttäjiä pyydetään hyväksymään asiakirjat",
+        "create-policy": "Luo käytäntö",
+        "decline": "Kieltäydy",
+        "delete-policy": "Poista käytäntö",
+        "disabled": "Pois käytöstä",
+        "enable": "Ota käyttöön",
+        "enable-system-warning": "Mukautetut rekisteröitymislomakkeet, jotka eivät lähetä hyväksyttyjä asiakirjoja, hylätään. Jos vuokraajalla on omatoimista rekisteröitymistä varten omat käyttöehdot tai tietosuojakäytäntö, sen rekisteröitymissivulla näytetään nämä asiakirjat, kunnes vuokraaja mukauttaa ne.",
+        "enable-warning": "Enintään {{count}} käyttäjää pyydetään hyväksymään asiakirjat, kun he seuraavan kerran kirjautuvat sisään tai heidän istuntonsa päivitetään. Käyttäjien, jotka ovat kirjautuneet salasanalla skripteistä tai mobiilisovelluksesta, on ensin hyväksyttävä ne verkkokäyttöliittymässä.",
+        "i-accept": "Hyväksyn",
+        "legal-documents": "Oikeudelliset asiakirjat",
+        "use-inherited": {
+            "tenant": "Käytä järjestelmän oikeudellisia asiakirjoja",
+            "customer": "Käytä ylemmän tason oikeudellisia asiakirjoja"
+        },
+        "no-inherited-documents": "Ylemmällä tasolla ei ole vielä asiakirjoja.",
+        "mode-change-warning": "Enintään {{count}} käyttäjää pyydetään hyväksymään muuttuneet asiakirjat, kun he seuraavan kerran kirjautuvat sisään tai heidän istuntonsa päivitetään.",
+        "move-down": "Siirrä alas",
+        "move-up": "Siirrä ylös",
+        "new-policy": "Uusi käytäntö",
+        "no-text": "Ei tekstiä",
+        "not-accepted": "Ei vielä hyväksytty",
+        "privacy-policy": "Tietosuojakäytäntö",
+        "require-again": "Vaadi kaikkia käyttäjiä hyväksymään uudelleen",
+        "require-again-warning": "Enintään {{count}} käyttäjää pyydetään hyväksymään asiakirjat uudelleen, kun he seuraavan kerran kirjautuvat sisään tai heidän istuntonsa päivitetään.",
+        "review-and-accept": "Tarkista ja hyväksy",
+        "review-and-accept-text": "Jos haluat jatkaa palvelun {{appTitle}} käyttöä, tarkista ja hyväksy alla olevat asiakirjat.",
+        "review-and-accept-text-no-title": "Jos haluat jatkaa, tarkista ja hyväksy alla olevat asiakirjat.",
+        "saved": "Oikeudelliset asiakirjat tallennettu",
+        "terms-of-use": "Käyttöehdot",
+        "title": "Otsikko",
+        "title-default-hint": "Jätä tyhjäksi, jos haluat käyttää oletusotsikkoa.",
+        "title-max-length": "Otsikon on oltava alle 256 merkkiä",
+        "title-required": "Otsikko vaaditaan"
     },
     "legend": {
         "direction": "Suunta",
@@ -14828,7 +15213,8 @@
             "show-around": "Aloita esittely",
             "card-1": {
                 "title": "Aloita tästä",
-                "lead": "Uusi etusivu avautuu asioihin, jotka vaativat päätöstä: kriittisiin hälytyksiin, hiljaisiksi jääneisiin laitteisiin ja sinua odottaviin keskusteluihin. Kysy mistä tahansa niistä samalla sivulla."
+                "lead": "Uusi etusivu avautuu asioihin, jotka vaativat päätöstä: kriittisiin hälytyksiin, hiljaisiksi jääneisiin laitteisiin ja sinua odottaviin keskusteluihin. Kysy mistä tahansa niistä samalla sivulla.",
+                "lead-new": "Etusivu avautuu asioihin, jotka vaativat päätöstä: kriittisiin hälytyksiin, hiljaisiksi jääneisiin laitteisiin ja sinua odottaviin keskusteluihin. Kysy mistä tahansa niistä samalla sivulla."
             },
             "card-2": {
                 "title": "Kysy millä tahansa sivulla",
@@ -16290,6 +16676,24 @@
         "mobile-app-host-max-length": "Sovelluksen URL-isäntänimen on oltava alle 256 merkkiä",
         "show-privacy-policy": "Näytä tietosuojakäytäntö",
         "show-terms-of-use": "Näytä käyttöehdot",
+        "uses-legal-documents-hint": "Rekisteröitymissivulla näytetään tämä asiakirja osiosta Oikeudelliset asiakirjat. Muokkaa sitä, jos haluat käyttää eri tekstiä vain rekisteröitymissivulla.",
+        "inherited-from-system": "Peritty järjestelmästä",
+        "open-legal-documents": "Avaa Oikeudelliset asiakirjat",
+        "legacy-text-not-used": "Omatoimisen rekisteröitymisen teksti (ei käytössä)",
+        "legacy-text-not-used-hint": "Tätä tekstiä ei näytetä, kun Oikeudelliset asiakirjat ovat käytössä. Teksti säilytetään, ja sitä käytetään taas, jos Oikeudelliset asiakirjat poistetaan käytöstä.",
+        "legal-document-missing-hint": "Tämä asiakirja on poistettu käytöstä osiossa Oikeudelliset asiakirjat, joten rekisteröitymissivulla näytetään alla oleva teksti.",
+        "legal-documents-hint": "Jos haluat säilyttää tämän tekstin versiot ja kirjata, kuka sen on hyväksynyt, käytä Oikeudellisia asiakirjoja.",
+        "mobile-legal-documents-hint": "Oikeudelliset asiakirjat ovat käytössä. Tässä sovelluksessa rekisteröityvien käyttäjien on hyväksyttävä ne myös verkkokäyttöliittymässä.",
+        "your-legal-documents": "Oikeudelliset asiakirjasi",
+        "reset-to-legal-documents": "Palauta Oikeudellisten asiakirjojen versio",
+        "sign-up-version": "Rekisteröitymissivun versio",
+        "not-saved": "Ei vielä tallennettu",
+        "sign-up-version-hint": "Vain rekisteröitymissivu käyttää tätä versiota; Oikeudelliset asiakirjasi pysyvät ennallaan. Täällä rekisteröityvät asiakkaat hyväksyvät sen, myös kirjautuessaan myöhemmin sisään.",
+        "sign-up-title-hint": "Jätä tyhjäksi, jos haluat käyttää otsikkoa osiosta Oikeudelliset asiakirjat.",
+        "use-for-sign-up": "Käytä rekisteröitymiseen",
+        "sign-up-require-again": "Pyydä täällä rekisteröityneitä asiakkaita hyväksymään se uudelleen",
+        "sign-up-version-inactive-hint": "Tämän asiakirjan rekisteröitymissivun versiota käytetään, kun Oikeudelliset asiakirjat otetaan käyttöön.",
+        "sign-up-version-warning": "Tällä sivulla rekisteröityneitä asiakkaita pyydetään hyväksymään muuttuneet asiakirjat, kun he seuraavan kerran kirjautuvat sisään.",
         "domain-settings": "Toimialueasetukset",
         "general-settings": "Yleiset asetukset",
         "recaptcha-enterprise-service-account-file": "reCAPTCHA Enterprise -tilin tunnistetietojen JSON-tiedosto",
@@ -16297,11 +16701,23 @@
     },
     "solution-creator": {
         "opening": "Avataan ratkaisua…",
+        "open-failed": "Tätä ratkaisua ei voitu ladata.",
         "stopped": "Pysäytit tämän vaiheen. Mitään ei muutettu.",
         "stopped-build": "Pysäytit ratkaisun rakentamisen. Mitään ei asennettu.",
         "stopped-install": "Pysäytit asennuksen. Se peruttiin: ratkaisusta ei jäänyt mitään jäljelle.",
         "change-design": "Muuta rakennetta",
+        "issues-count": {
+            "errors": "{errors, plural, one {# virhe} other {# virhettä} }",
+            "warnings": "{warnings, plural, one {# varoitus} other {# varoitusta} }",
+            "errors-warnings": "{errors, plural, one {# virhe} other {# virhettä} }, {warnings, plural, one {# varoitus} other {# varoitusta} }"
+        },
         "pane": {
+            "dismiss": "Sulje",
+            "json-wait": "JSON, kun tämä vaihe on valmis",
+            "json-view": "Näytä JSON-muodossa",
+            "json-back": "Takaisin näkymään",
+            "tray-installed": "Asennettu",
+            "unnamed-profile": "{{type}}: profiili {{number}}",
             "alarms": "Hälytykset",
             "attribute": "attribuutti",
             "calculated-fields": "Lasketut kentät",
@@ -16345,7 +16761,6 @@
             "op-update": "Muokkaus",
             "op-delete": "Poisto",
             "open": "Avaa",
-            "opens-section": "Avaa osion ”{{section}}” ThingsBoardissa",
             "operations": "Toiminnot",
             "profiles": "Profiilit",
             "relations": "{ count, plural, one {# relaatio} other {# relaatiota} }",
@@ -16381,7 +16796,6 @@
             "view-solution": "Ratkaisu",
             "view-as": "Näytä käyttäjänä"
         },
-        "view-as-name": "Näytä käyttäjänä {{name}}",
         "connect-devices": "Yhdistä todelliset laitteet",
         "uninstalled-at": "Asennus poistettu {{time}}.",
         "uninstalled-note": "Entiteetit on poistettu; rakenne säilyy. ”Luo ratkaisu” asentaa sen uudelleen.",
@@ -16392,11 +16806,11 @@
         "limits": "Vuokraajaasi ei luoda mitään ennen kuin hyväksyt rakenteen ja asennat sen.",
         "what-is-solution": "Mikä ratkaisu on?",
         "about-title": "ThingsBoard-ratkaisut",
-        "about-design-title": "Kuvauksesta tulee rakenne",
+        "about-design-title": "Suunniteltu sanojesi pohjalta",
         "about-design": "Tekoäly luonnostelee arkkitehtuurin: laite- ja kohdeprofiilit, relaatiot, roolit, lasketut kentät ja hälytyssäännöt.",
         "about-approve-title": "Hyväksyt jokaisen vaiheen",
         "about-approve": "Muuta mitä tahansa keskustelussa, luo uudelleen ja jatka. Mitään ei luoda ennen kuin annat luvan.",
-        "about-dashboards-title": "Kojelaudat sisältyvät",
+        "about-dashboards-title": "Kojelauta jokaiselle roolille",
         "about-dashboards": "Jokainen rooli saa oman kojelautansa; simuloidut laitteet syöttävät niihin tietoja, kunnes omat laitteesi yhdistyvät.",
         "about-installed-title": "Asennettu vuokraajaasi",
         "about-installed": "Todellisia entiteettejä, jotka jäävät sinulle: muokkaa rakennetta tai poista sen asennus ratkaisun keskustelussa.",
@@ -16442,22 +16856,19 @@
         "delete-alarm-title": "Poistetaanko tämä ehdotettu hälytys?",
         "delete-alarm-text": "Tätä kuvauksesi perusteella ehdotettua hälytystä ei lisätä ehdotettuun ratkaisukokoonpanoon.<br/>Voit aina muokata hälytyksiä tai luoda niitä uudelleen manuaalisesti myöhemmin. Tätä toimintoa ei voi kumota.",
         "create-solution": "Luo ratkaisu",
-        "go-dashboard-manager": "Seuraava: kojelaudan suunnittelu",
         "new-solution": "Uusi ratkaisu",
         "uninstall-solution": "Poista asennus",
         "uninstall-solution-dialog-title": "Haluatko varmasti poistaa ratkaisun ”{{ name }}” asennuksen?",
         "uninstall-solution-dialog-text": "Kaikki liittyvät entiteetit ja kojelaudat poistetaan tililtäsi",
         "uninstall-solution-dialog-confirm": "Kyllä, poista asennus",
-        "delete-solution-title": "Haluatko varmasti poistaa ratkaisun ”{{ name }}”?",
-        "delete-solution-text": "Kaikki tietosi menetetään",
-        "delete-solution-confirm": "Kyllä, poista",
+        "delete-solution-title": "Haluatko poistaa ratkaisun ”{{ name }}”?",
+        "delete-solution-text": "Vain keskustelu poistetaan.",
+        "delete-installed-solution-text": "Vain keskustelu poistetaan. Ratkaisun asentamat profiilit, laitteet, kojelaudat, säännöt, roolit ja käyttäjät jäävät vuokraajalle; ”Poista asennus” poistaa ne.",
         "copy-solution": "Kopioi ratkaisu",
         "solution-id": "Ratkaisun tunnus",
         "solution-id-required": "Ratkaisun tunnus vaaditaan",
         "regenerate": "Luo uudelleen",
         "skip-interview": "Ohita haastattelu",
-        "update-solution": "Päivitä ratkaisu",
-        "finish-edit": "Lopeta muokkaus",
         "lorawan-tracking": "LoRaWAN-seuranta",
         "smart-parking": "Älypysäköinti",
         "weather-monitoring": "Säänseuranta",
