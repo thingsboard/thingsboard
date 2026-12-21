@@ -5,7 +5,11 @@ package org.thingsboard.server.config;
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import org.junit.jupiter.api.Test;
+import org.springdoc.core.utils.SpringDocUtils;
+import org.springframework.core.MethodParameter;
 import org.thingsboard.server.common.data.edge.EdgeInfo;
 import org.thingsboard.server.common.data.report.Report;
 import org.thingsboard.server.common.data.rule.RuleChainMetaData;
@@ -17,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 public class SwaggerConfigurationTest {
 
@@ -44,6 +49,27 @@ public class SwaggerConfigurationTest {
                 .doesNotContain("firstNodeIndex", "connections", "ruleChainConnections")
                 .contains("nodes");
         assertThat(requiredOf(schemas.get("EdgeInfo"))).doesNotContain("edgeLicenseKey").contains("name");
+    }
+
+    // springdoc documents an Integer path parameter that sets @Parameter(schema = @Schema(...)) as a string;
+    // integerParameterCustomizer restores integer, and springdoc later removes "null" from the types of every
+    // path parameter, so the types it leaves must be mutable.
+    @Test
+    public void testIntegerPathParameterSurvivesNullablePathParameterFix() throws NoSuchMethodException {
+        SwaggerConfiguration config = new SwaggerConfiguration();
+        MethodParameter methodParameter = new MethodParameter(
+                SwaggerConfigurationTest.class.getDeclaredMethod("integerPathParameter", Integer.class), 0);
+        Parameter parameter = new Parameter().in("path").name("requestId").schema(new StringSchema());
+
+        config.integerParameterCustomizer().customize(parameter, methodParameter);
+
+        assertThatCode(() -> SpringDocUtils.fixNullablePathParameter(parameter)).doesNotThrowAnyException();
+        assertThat(parameter.getSchema().getTypes()).containsExactly("integer");
+        assertThat(parameter.getSchema().getFormat()).isEqualTo("int32");
+    }
+
+    @SuppressWarnings("unused")
+    private static void integerPathParameter(Integer requestId) {
     }
 
     private static Set<String> requiredOf(Schema<?> schema) {
