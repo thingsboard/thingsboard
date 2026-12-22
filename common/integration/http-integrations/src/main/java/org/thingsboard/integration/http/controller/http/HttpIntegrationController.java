@@ -134,8 +134,7 @@ public class HttpIntegrationController extends BaseIntegrationController {
         ArrayNode fileArrayNode = JacksonUtil.newArrayNode();
         for (MultipartFile multipartFile : multipartFiles) {
             try (InputStream fileIS = multipartFile.getInputStream();) {
-                byte[] fileBytes = new byte[(int) multipartFile.getSize()];
-                fileIS.read(fileBytes, 0, fileBytes.length);
+                byte[] fileBytes = fileIS.readAllBytes();
                 try {
                     JsonNode jsonInterpretation = JacksonUtil.fromBytes(fileBytes);
                     fileArrayNode.add(jsonInterpretation);
