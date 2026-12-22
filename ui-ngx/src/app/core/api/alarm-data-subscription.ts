@@ -16,7 +16,7 @@ import {
   EntityKeyType,
   KeyFilter
 } from '@shared/models/query/query.models';
-import { calculateTsOffset, SubscriptionTimewindow } from '@shared/models/time/time.models';
+import { calculateTsOffset, SubscriptionTimewindow, toDisplayTs } from '@shared/models/time/time.models';
 import { AlarmDataListener } from '@core/api/alarm-data.service';
 import { PageData } from '@shared/models/page/page-data';
 import { deepClone, isDefined, isDefinedAndNotNull, isObject } from '@core/utils';
@@ -55,7 +55,6 @@ export class AlarmDataSubscription {
   private alarmIdToDataIndex: {[id: string]: number};
 
   private subsTw: SubscriptionTimewindow;
-  private readonly tsOffsetFn = (ts: number) => calculateTsOffset(this.subsTw.timezone, ts);
 
   constructor(private listener: AlarmDataListener,
               private telemetryService: TelemetryWebsocketService) {
@@ -122,7 +121,7 @@ export class AlarmDataSubscription {
         this.alarmDataCommand.query.pageLink.timeWindow = this.subsTw.realtimeWindowMs;
       }
 
-      this.subscriber.setTsOffsetFn(this.tsOffsetFn);
+      this.subscriber.setTsOffsetFn(ts => calculateTsOffset(this.subsTw.timezone, ts));
       this.subscriber.subscriptionCommands.push(this.alarmDataCommand);
 
       this.subscriber.alarmData$.subscribe((alarmDataUpdate) => {
@@ -150,8 +149,8 @@ export class AlarmDataSubscription {
 
     } else if (this.datasourceType === DatasourceType.function) {
       const alarm = deepClone(simulatedAlarm);
-      alarm.createdTime += calculateTsOffset(this.subsTw.timezone, alarm.createdTime);
-      alarm.startTs += calculateTsOffset(this.subsTw.timezone, alarm.startTs);
+      alarm.createdTime = toDisplayTs(alarm.createdTime, this.subsTw.timezone);
+      alarm.startTs = toDisplayTs(alarm.startTs, this.subsTw.timezone);
       const pageData: PageData<AlarmData> = {
         data: [{...alarm, entityId: '1', latest: {}}],
         hasNext: false,

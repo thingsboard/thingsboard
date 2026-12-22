@@ -36,10 +36,13 @@ import {
   ComparisonDuration,
   createSubscriptionTimewindow,
   createTimewindowForComparison,
+  getDefaultTimezone,
   isHistoryTypeTimewindow,
   SubscriptionTimewindow,
   Timewindow,
   timewindowTypeChanged,
+  toDisplayTs,
+  toDisplayWindow,
   toHistoryTimewindow,
   toUtcDate,
   WidgetTimewindow
@@ -340,8 +343,7 @@ export class WidgetSubscription implements IWidgetSubscription {
         this.timeWindowConfig = deepClone(options.timeWindowConfig);
       }
       if (this.type === widgetType.latest) {
-        this.timezone = this.useTimewindow ? this.timeWindowConfig.timezone : options.dashboardTimewindow.timezone;
-        this.updateTsOffset();
+        this.updateTimezone(this.useTimewindow ? this.timeWindowConfig.timezone : options.dashboardTimewindow.timezone);
       }
 
       this.subscriptionTimewindow = null;
@@ -717,9 +719,8 @@ export class WidgetSubscription implements IWidgetSubscription {
     if (this.useTimewindow) {
       if (this.useDashboardTimewindow) {
         if (this.type === widgetType.latest) {
-          if (newDashboardTimewindow && this.timezone !== newDashboardTimewindow.timezone) {
-            this.timezone = newDashboardTimewindow.timezone;
-            doUpdate = this.updateTsOffset();
+          if (newDashboardTimewindow) {
+            doUpdate = this.updateTimezone(newDashboardTimewindow.timezone);
           }
         }
         if (!isEqual(this.timeWindowConfig, newDashboardTimewindow) && newDashboardTimewindow) {
@@ -729,9 +730,8 @@ export class WidgetSubscription implements IWidgetSubscription {
         }
       }
     } else if (this.type === widgetType.latest) {
-      if (newDashboardTimewindow && this.timezone !== newDashboardTimewindow.timezone) {
-        this.timezone = newDashboardTimewindow.timezone;
-        doUpdate = this.updateTsOffset();
+      if (newDashboardTimewindow) {
+        doUpdate = this.updateTimezone(newDashboardTimewindow.timezone);
       }
     }
     if (doUpdate) {
@@ -756,9 +756,8 @@ export class WidgetSubscription implements IWidgetSubscription {
   updateTimewindowConfig(newTimewindow: Timewindow): void {
     if (!this.useDashboardTimewindow) {
       if (this.type === widgetType.latest) {
-        if (newTimewindow && this.timezone !== newTimewindow.timezone) {
-          this.timezone = newTimewindow.timezone;
-          this.updateTsOffset();
+        if (newTimewindow) {
+          this.updateTimezone(newTimewindow.timezone);
         }
       }
       const isTimewindowTypeChanged = timewindowTypeChanged(this.timeWindowConfig, newTimewindow);
@@ -999,7 +998,7 @@ export class WidgetSubscription implements IWidgetSubscription {
         configDatasource: datasource,
         configDatasourceIndex: datasourceIndex,
         subscriptionTimewindow: this.subscriptionTimewindow,
-        latestTsOffset: this.tsOffset,
+        latestTimezone: this.timezone || getDefaultTimezone(),
         dataLoaded: (pageData, data1, datasourceIndex1, pageLink1) => {
           this.dataLoaded(pageData, data1, datasourceIndex1, pageLink1, true);
         },
@@ -1078,7 +1077,7 @@ export class WidgetSubscription implements IWidgetSubscription {
           listener.subscriptionTimewindow = this.timewindowForComparison;
         } else {
           listener.subscriptionTimewindow = this.subscriptionTimewindow;
-          listener.latestTsOffset = this.tsOffset;
+          listener.latestTimezone = this.timezone || getDefaultTimezone();
         }
         this.ctx.entityDataService.startSubscription(listener);
       });
@@ -1401,40 +1400,33 @@ export class WidgetSubscription implements IWidgetSubscription {
 
   private updateTimewindow() {
     this.timeWindow.interval = this.subscriptionTimewindow.aggregation.interval || 1000;
-    const timezone = this.subscriptionTimewindow.timezone;
-    this.timeWindow.timezone = timezone;
+    this.timeWindow.timezone = this.subscriptionTimewindow.timezone;
     if (this.subscriptionTimewindow.realtimeWindowMs) {
       if (this.subscriptionTimewindow.quickInterval) {
-        const startEndTime = calculateIntervalStartEndTime(this.subscriptionTimewindow.quickInterval, timezone);
-        this.timeWindow.tsOffset = calculateTsOffset(timezone, startEndTime[0]);
-        this.timeWindow.maxTime = startEndTime[1] + calculateTsOffset(timezone, startEndTime[1]);
-        this.timeWindow.minTime = startEndTime[0] + this.timeWindow.tsOffset;
+        const startEndTime = calculateIntervalStartEndTime(this.subscriptionTimewindow.quickInterval, this.subscriptionTimewindow.timezone);
+        this.setTimeWindowBounds(startEndTime[0], startEndTime[1]);
       } else {
-        const nowTs = moment().valueOf();
-        const offset = calculateTsOffset(timezone, nowTs);
-        const now = nowTs + offset + this.timeWindow.stDiff;
-        if (!this.timeWindow.maxTime || Math.abs(now - this.timeWindow.maxTime) > 500) {
-          this.timeWindow.tsOffset = offset;
-          this.timeWindow.maxTime = now;
-          this.timeWindow.maxTime -= this.timeWindow.maxTime % 1000;
-          this.timeWindow.minTime = this.timeWindow.maxTime - this.subscriptionTimewindow.realtimeWindowMs;
+        const now = moment().valueOf() + this.timeWindow.stDiff;
+        if (!this.timeWindow.maxTime || Math.abs(toDisplayTs(now, this.timeWindow.timezone) - this.timeWindow.maxTime) > 500) {
+          const endTs = now - now % 1000;
+          this.setTimeWindowBounds(endTs - this.subscriptionTimewindow.realtimeWindowMs, endTs);
         }
       }
     } else if (this.subscriptionTimewindow.fixedWindow) {
-      const fixedWindow = this.subscriptionTimewindow.fixedWindow;
-      this.timeWindow.tsOffset = calculateTsOffset(timezone, fixedWindow.startTimeMs);
-      this.timeWindow.maxTime = fixedWindow.endTimeMs + calculateTsOffset(timezone, fixedWindow.endTimeMs);
-      this.timeWindow.minTime = fixedWindow.startTimeMs + this.timeWindow.tsOffset;
+      this.setTimeWindowBounds(this.subscriptionTimewindow.fixedWindow.startTimeMs, this.subscriptionTimewindow.fixedWindow.endTimeMs);
     }
   }
 
-  private updateTsOffset(): boolean {
-    const newOffset = calculateTsOffset(this.timezone, Date.now());
-    if (this.tsOffset !== newOffset) {
-      this.tsOffset = newOffset;
-      return true;
-    }
-    return false;
+  private setTimeWindowBounds(startTs: number, endTs: number) {
+    this.timeWindow.tsOffset = calculateTsOffset(this.timeWindow.timezone, startTs);
+    [this.timeWindow.minTime, this.timeWindow.maxTime] = toDisplayWindow(startTs, endTs, this.timeWindow.timezone);
+  }
+
+  private updateTimezone(timezone: string): boolean {
+    const changed = (this.timezone || getDefaultTimezone()) !== (timezone || getDefaultTimezone());
+    this.timezone = timezone;
+    this.tsOffset = calculateTsOffset(timezone);
+    return changed;
   }
 
   private updateRealtimeSubscription(subscriptionTimewindow?: SubscriptionTimewindow): SubscriptionTimewindow {
@@ -1455,8 +1447,8 @@ export class WidgetSubscription implements IWidgetSubscription {
     if (this.timewindowForComparison.fixedWindow) {
       const timezone = this.timewindowForComparison.timezone;
       const fixedWindow = this.timewindowForComparison.fixedWindow;
-      this.comparisonTimeWindow.maxTime = fixedWindow.endTimeMs + calculateTsOffset(timezone, fixedWindow.endTimeMs);
-      this.comparisonTimeWindow.minTime = fixedWindow.startTimeMs + calculateTsOffset(timezone, fixedWindow.startTimeMs);
+      [this.comparisonTimeWindow.minTime, this.comparisonTimeWindow.maxTime] =
+        toDisplayWindow(fixedWindow.startTimeMs, fixedWindow.endTimeMs, timezone);
     }
   }
 

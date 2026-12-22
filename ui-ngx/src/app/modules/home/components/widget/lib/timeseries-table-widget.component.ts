@@ -1196,12 +1196,15 @@ class TimeseriesDatasource implements DataSource<TimeseriesRow> {
   private convertData(data: DatasourceData[], latestData: DatasourceData[]): Observable<TimeseriesRow[]> {
     return this.init().pipe(
       map(() => {
-        const rowsMap: {[timestamp: number]: TimeseriesRow} = {};
+        const rowsMap: {[rowKey: string]: TimeseriesRow} = {};
         for (let d = 0; d < data.length; d++) {
           const columnData = data[d].data;
+          let maxTimestamp = -Infinity;
           columnData.forEach((cellData) => {
             const timestamp = cellData[0];
-            let row = rowsMap[timestamp];
+            const rowKey = timestamp <= maxTimestamp ? `${timestamp}_repeated` : `${timestamp}`;
+            maxTimestamp = Math.max(maxTimestamp, timestamp);
+            let row = rowsMap[rowKey];
             if (!row) {
               row = {
                 formattedTs: this.datePipe.transform(timestamp, this.dateFormatFilter)
@@ -1221,7 +1224,7 @@ class TimeseriesDatasource implements DataSource<TimeseriesRow> {
               for (let c = 0; c < (data.length + latestData.length); c++) {
                 row[c + 1] = undefined;
               }
-              rowsMap[timestamp] = row;
+              rowsMap[rowKey] = row;
             }
             row[d + 1] = cellData[1];
           });
