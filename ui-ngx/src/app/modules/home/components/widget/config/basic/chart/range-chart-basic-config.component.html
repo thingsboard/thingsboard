@@ -149,6 +149,15 @@
           <mat-form-field class="medium-width number" appearance="outline" subscriptSizing="dynamic">
             <input matInput type="number" formControlName="fillAreaBaselineValue"
                    step="1" placeholder="{{ 'widget-config.set' | translate }}"/>
+            @if (rangeChartWidgetConfigForm.get('fillAreaBaselineValue').hasError('required')) {
+              <mat-icon matSuffix
+                        matTooltipPosition="above"
+                        matTooltipClass="tb-error-tooltip"
+                        [matTooltip]="'widgets.range-chart.fill-area-baseline-value-required' | translate"
+                        class="material-icons tb-suffix-show-always tb-error">
+                warning
+              </mat-icon>
+            }
           </mat-form-field>
         </div>
       }

@@ -12488,6 +12488,7 @@
             "fill-area-opacity": "Fill area opacity",
             "fill-area-baseline": "Fill area baseline",
             "fill-area-baseline-value": "Baseline value",
+            "fill-area-baseline-value-required": "Baseline value is required.",
             "fill-area-baseline-hint": "The level the filled area is measured from. Values above the baseline are filled down to it, values below the baseline are filled up to it.",
             "range-chart-style": "Range chart style"
         },

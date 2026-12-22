@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Injector } from '@angular/core';
 import {
   Datasource,
@@ -106,7 +107,7 @@ export class RangeChartWidgetSettingsComponent extends WidgetSettingsComponent {
       fillArea: [settings.fillArea, []],
       fillAreaOpacity: [settings.fillAreaOpacity, [Validators.min(0), Validators.max(1)]],
       fillAreaBaseline: [settings.fillAreaBaseline, []],
-      fillAreaBaselineValue: [settings.fillAreaBaselineValue, []],
+      fillAreaBaselineValue: [settings.fillAreaBaselineValue, [Validators.required]],
 
       showLine: [settings.showLine, []],
       step: [settings.step, []],

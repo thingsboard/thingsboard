@@ -147,7 +147,7 @@ export class RangeChartBasicConfigComponent extends BasicWidgetConfigComponent {
       fillArea: [settings.fillArea, []],
       fillAreaOpacity: [settings.fillAreaOpacity, [Validators.min(0), Validators.max(1)]],
       fillAreaBaseline: [settings.fillAreaBaseline, []],
-      fillAreaBaselineValue: [settings.fillAreaBaselineValue, []],
+      fillAreaBaselineValue: [settings.fillAreaBaselineValue, [Validators.required]],
 
       showLine: [settings.showLine, []],
       step: [settings.step, []],
