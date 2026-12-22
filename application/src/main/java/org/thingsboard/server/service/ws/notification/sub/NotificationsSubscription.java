@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.ws.notification.sub;
 
 import lombok.Builder;
@@ -31,10 +32,10 @@ public class NotificationsSubscription extends AbstractNotificationSubscription<
     private final Set<NotificationType> notificationTypes;
 
     @Builder
-    public NotificationsSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId,
+    public NotificationsSubscription(String serviceId, String sessionId, int cmdId, TenantId tenantId, EntityId entityId,
                                      BiConsumer<TbSubscription<NotificationsSubscriptionUpdate>, NotificationsSubscriptionUpdate> updateProcessor,
                                      int limit, Set<NotificationType> notificationTypes) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, TbSubscriptionType.NOTIFICATIONS, updateProcessor);
+        super(serviceId, sessionId, cmdId, tenantId, entityId, TbSubscriptionType.NOTIFICATIONS, updateProcessor);
         this.limit = limit;
         this.notificationTypes = notificationTypes;
     }
@@ -45,7 +46,7 @@ public class NotificationsSubscription extends AbstractNotificationSubscription<
 
     public UnreadNotificationsUpdate createFullUpdate() {
         return UnreadNotificationsUpdate.builder()
-                .cmdId(getSubscriptionId())
+                .cmdId(getCmdId())
                 .notifications(getSortedNotifications())
                 .totalUnreadCount(totalUnreadCounter.get())
                 .sequenceNumber(sequence.incrementAndGet())
@@ -60,7 +61,7 @@ public class NotificationsSubscription extends AbstractNotificationSubscription<
 
     public UnreadNotificationsUpdate createPartialUpdate(Notification notification) {
         return UnreadNotificationsUpdate.builder()
-                .cmdId(getSubscriptionId())
+                .cmdId(getCmdId())
                 .update(notification)
                 .totalUnreadCount(totalUnreadCounter.get())
                 .sequenceNumber(sequence.incrementAndGet())
@@ -69,7 +70,7 @@ public class NotificationsSubscription extends AbstractNotificationSubscription<
 
     public UnreadNotificationsUpdate createCountUpdate() {
         return UnreadNotificationsUpdate.builder()
-                .cmdId(getSubscriptionId())
+                .cmdId(getCmdId())
                 .totalUnreadCount(totalUnreadCounter.get())
                 .sequenceNumber(sequence.incrementAndGet())
                 .build();

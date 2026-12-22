@@ -99,18 +99,14 @@ public abstract class TbAbstractSubCtx {
     }
 
     /**
-     * Registers a subscription owned by this context. Refused when the context is stopped or when its websocket
-     * session is no longer registered, so that a subscription cannot outlive the session that created it.
+     * Registers a subscription owned by this context. Refused when the context is stopped, so that a subscription
+     * cannot outlive the context that created it; a closed session is refused by the local subscription service.
      */
     protected void registerSubscription(TbSubscription<?> subscription) {
         lifecycleLock.lock();
         try {
             if (stopped) {
                 log.debug("[{}][{}] Skipping subscription registration for stopped context: {}", getSessionId(), cmdId, subscription);
-                return;
-            }
-            if (!wsService.hasSession(getSessionId())) {
-                log.debug("[{}][{}] Skipping subscription registration for closed session: {}", getSessionId(), cmdId, subscription);
                 return;
             }
             localSubscriptionService.addSubscription(subscription, sessionRef);

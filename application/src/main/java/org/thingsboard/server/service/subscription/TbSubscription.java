@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import lombok.Data;
@@ -17,11 +18,27 @@ public abstract class TbSubscription<T> {
 
     private final String serviceId;
     private final String sessionId;
+    // Unique within the session; negative values are reserved for notification subscriptions.
     private final int subscriptionId;
+    // The cmdId the client addressed the command with; errors must be reported under it.
+    private final int clientId;
     private final TenantId tenantId;
     private final EntityId entityId;
     private final TbSubscriptionType type;
     private final BiConsumer<TbSubscription<T>, T> updateProcessor;
+
+    // Boxed so that a builder call that forgets the client id fails here instead of defaulting to 0.
+    protected TbSubscription(String serviceId, String sessionId, int subscriptionId, Integer clientId, TenantId tenantId,
+                             EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
+        this.serviceId = serviceId;
+        this.sessionId = sessionId;
+        this.subscriptionId = subscriptionId;
+        this.clientId = Objects.requireNonNull(clientId, "clientId");
+        this.tenantId = tenantId;
+        this.entityId = entityId;
+        this.type = type;
+        this.updateProcessor = updateProcessor;
+    }
 
     @Override
     public boolean equals(Object o) {
