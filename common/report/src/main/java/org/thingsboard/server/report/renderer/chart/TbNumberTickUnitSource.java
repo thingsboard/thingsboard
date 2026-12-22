@@ -182,4 +182,9 @@ public class TbNumberTickUnitSource implements TickUnitSource, Serializable {
         }
         return true;
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(formatter, power, factor);
+    }
 }
