@@ -4,6 +4,7 @@
 
 $tb-report-components-library-width: 250px;
 $tb-report-components-library-border-width: 1px;
+$tb-report-components-library-hidden-margin: -($tb-report-components-library-width + $tb-report-components-library-border-width);
 
 .tb-report-template {
   width: 100%;
@@ -57,7 +58,7 @@ $tb-report-components-library-border-width: 1px;
       flex-shrink: 0;
     }
     &.tb-panels-animating > .tb-report-components-library {
-      margin-right: -($tb-report-components-library-width + $tb-report-components-library-border-width);
+      margin-right: $tb-report-components-library-hidden-margin;
     }
   }
   .tb-report-components-library {
@@ -70,7 +71,7 @@ $tb-report-components-library-border-width: 1px;
     border-right: var(--mat-sidenav-container-divider-color) $tb-report-components-library-border-width solid;
     &.tb-close-library {
       transform: translate3d(-100%, 0, 0);
-      margin-right: -($tb-report-components-library-width + $tb-report-components-library-border-width);
+      margin-right: $tb-report-components-library-hidden-margin;
     }
   }
   .tb-report-template-content {
