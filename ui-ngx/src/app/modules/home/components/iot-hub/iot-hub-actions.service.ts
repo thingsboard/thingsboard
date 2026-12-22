@@ -140,12 +140,20 @@ export class IotHubActionsService {
     if (item.type === ItemType.DEVICE) {
       return this.openDeviceInstallDialog(item);
     }
-    return this.dialog.open(TbIotHubInstallDialogComponent, {
+    const openInstallDialog = () => this.dialog.open(TbIotHubInstallDialogComponent, {
       panelClass: ['tb-dialog'],
       disableClose: true,
       autoFocus: false,
       data: { item, skipConfirm } as IotHubInstallDialogData
     }).afterClosed();
+    if (item.type !== ItemType.SOLUTION_TEMPLATE) {
+      return openInstallDialog();
+    }
+    // The global interceptor shows a Trendz refusal in place of the install dialog.
+    return this.iotHubApiService.checkInstallAllowed(item.id as string).pipe(
+      catchError(() => EMPTY),
+      switchMap(() => openInstallDialog())
+    );
   }
 
   updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string): Observable<string | boolean> {

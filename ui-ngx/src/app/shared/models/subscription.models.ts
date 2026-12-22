@@ -12,7 +12,8 @@ export enum SubscriptionEntry {
   ASSET_COUNT = 'ASSET_COUNT',
   EDGE_COUNT = 'EDGE_COUNT',
   WHITE_LABELING = 'WHITE_LABELING',
-  AGENT_COUNT = 'AGENT_COUNT'
+  AGENT_COUNT = 'AGENT_COUNT',
+  TRENDZ = 'TRENDZ'
 }
 
 export interface SubscriptionErrorData {

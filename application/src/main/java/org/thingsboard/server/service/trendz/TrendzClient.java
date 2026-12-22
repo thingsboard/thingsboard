@@ -30,6 +30,8 @@ import org.thingsboard.server.common.data.trendz.TrendzConfiguration;
 import org.thingsboard.server.common.data.trendz.TrendzHealthcheckResult;
 import org.thingsboard.server.common.data.trendz.TrendzPaginationData;
 import org.thingsboard.server.common.data.trendz.TrendzSettings;
+import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallInfo;
+import org.thingsboard.server.common.data.trendz.TrendzSolutionInstallRequest;
 import org.thingsboard.server.common.data.trendz.TrendzSummary;
 import org.thingsboard.server.common.data.trendz.TrendzSynchronizationResult;
 import org.thingsboard.server.common.data.trendz.TrendzSynchronizationResultType;
@@ -70,6 +72,10 @@ public class TrendzClient {
 
     public static final String TRENDZ_SUMMARY_URI = "/apiTrendz/summary";
     public static final String TRENDZ_USAGE_URI = "/apiTrendz/summary/usage";
+
+    public static final String TRENDZ_SOLUTION_INSTALL_URI = "/apiTrendz/solution/install";
+    public static final String TRENDZ_SOLUTION_DELETE_URI = "/apiTrendz/solution/%s";
+    public static final String TRENDZ_SOLUTION_RUN_URI = "/apiTrendz/solution/%s/run";
 
     private static final Set<String> HOP_BY_HOP_HEADERS = Set.of(
             HttpHeaders.TRANSFER_ENCODING.toLowerCase(),
@@ -171,6 +177,56 @@ public class TrendzClient {
                 }, user, "Get Trendz usage", usageRestTemplate);
     }
 
+    public TrendzSolutionInstallInfo installTrendzSolution(TrendzSolutionInstallRequest request, User user) throws ThingsboardException {
+        return sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_INSTALL_URI, Collections.emptyMap(), request,
+                new ParameterizedTypeReference<>() {
+                }, user, "Install Trendz solution");
+    }
+
+    public void deleteTrendzSolution(UUID itemId, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.DELETE, TRENDZ_SOLUTION_DELETE_URI.formatted(itemId), Collections.emptyMap(), null,
+                new ParameterizedTypeReference<Void>() {
+                }, user, "Delete Trendz solution");
+    }
+
+    public void runTrendzSolution(UUID itemId, User user) throws ThingsboardException {
+        sendTrendzRequest(HttpMethod.POST, TRENDZ_SOLUTION_RUN_URI.formatted(itemId), Collections.emptyMap(), null,
+                new ParameterizedTypeReference<Void>() {
+                }, user, "Run Trendz solution tasks");
+    }
+
+    public TrendzAccess checkTrendzAccess(User user) {
+        if (!isSynced() || findTrendzApiKey().isEmpty()) {
+            return TrendzAccess.NOT_SYNCED;
+        }
+        try {
+            getAllTrendzViews(new PageLink(1), user);
+            return TrendzAccess.ACCESSIBLE;
+        } catch (ThingsboardException e) {
+            log.debug("Trendz is not accessible for user {}: {}", user.getId(), e.getMessage());
+            Throwable cause = e.getCause();
+            if (cause instanceof HttpClientErrorException.Unauthorized || cause instanceof HttpClientErrorException.Forbidden) {
+                return TrendzAccess.NOT_SYNCED;
+            }
+            return TrendzAccess.UNREACHABLE;
+        }
+    }
+
+    public enum TrendzAccess {
+        ACCESSIBLE, NOT_SYNCED, UNREACHABLE
+    }
+
+    public Optional<String> findTrendzVersion() {
+        String trendzUrl;
+        try {
+            trendzUrl = getBaseTrendzUrl();
+        } catch (ThingsboardException e) {
+            log.debug("Trendz version is not available: {}", e.getMessage());
+            return Optional.empty();
+        }
+        return Optional.ofNullable(checkTrendzReachability(trendzUrl)).map(info -> info.path("version").asText(null));
+    }
+
     public ResponseEntity<byte[]> sendTrendzProxyRequest(String uriPath, Map<String, String[]> params, HttpMethod method, byte[] body, HttpHeaders headers) throws ThingsboardException {
 
         String trendzUrl = getBaseTrendzUrl();
@@ -266,7 +322,7 @@ public class TrendzClient {
             throw new ThingsboardException("%s. Bad request.".formatted(operationName), ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         } catch (Exception e) {
             log.warn("{} failed at {} [{}]: {}", operationName, trendzUrl, uriPath, e.getMessage(), e);
-            throw new ThingsboardException("%s. Unexpected error during Trendz request.".formatted(operationName), ThingsboardErrorCode.GENERAL);
+            throw new ThingsboardException("%s. Unexpected error during Trendz request.".formatted(operationName), e, ThingsboardErrorCode.GENERAL);
         }
     }
 
@@ -279,9 +335,21 @@ public class TrendzClient {
         return null;
     }
 
+    private Optional<String> findTrendzApiKey() {
+        return Optional.ofNullable(apiKeyService.findInternalApiKeyByDescription(TenantId.SYS_TENANT_ID, TRENDZ_API_KEY_DESCRIPTION))
+                .map(ApiKey::getValue);
+    }
+
+    private boolean isSynced() {
+        return Optional.ofNullable(trendzSettingsService.findTrendzSettings())
+                .map(TrendzSettings::synchronizationResult)
+                .map(TrendzSynchronizationResult::status)
+                .filter(TrendzSynchronizationStatus.SYNCED::equals)
+                .isPresent();
+    }
+
     private HttpHeaders getTrendzAuthHeaders(User user) throws ThingsboardException {
-        String trendzApiKey = Optional.ofNullable(apiKeyService.findInternalApiKeyByDescription(TenantId.SYS_TENANT_ID, TRENDZ_API_KEY_DESCRIPTION))
-                .map(ApiKey::getValue)
+        String trendzApiKey = findTrendzApiKey()
                 .orElseThrow(() -> new ThingsboardException(
                         "Trendz API key is not configured. Please configure the Trendz API key in system settings.", ThingsboardErrorCode.GENERAL
                 ));
@@ -300,13 +368,11 @@ public class TrendzClient {
         if (!trendzEnabled) {
             throw new ThingsboardException("Trendz is disabled.", ThingsboardErrorCode.GENERAL);
         }
-        Optional<TrendzSettings> trendzSettings = Optional.ofNullable(trendzSettingsService.findTrendzSettings());
-        trendzSettings.map(TrendzSettings::synchronizationResult)
-                .map(TrendzSynchronizationResult::status)
-                .orElseThrow(() -> new ThingsboardException(
-                        "Trendz is not synced. Please sync before using it.", ThingsboardErrorCode.GENERAL
-                ));
-        return trendzSettings.map(TrendzSettings::configuration)
+        if (!isSynced()) {
+            throw new ThingsboardException("Trendz is not synced. Please sync before using it.", ThingsboardErrorCode.GENERAL);
+        }
+        return Optional.ofNullable(trendzSettingsService.findTrendzSettings())
+                .map(TrendzSettings::configuration)
                 .map(TrendzConfiguration::trendzUrl)
                 .map(this::normalizeUrl)
                 .orElseThrow(() -> new ThingsboardException(

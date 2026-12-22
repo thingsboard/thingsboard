@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -15,6 +16,7 @@ import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { DialogService } from '@core/services/dialog.service';
 import { TranslateService } from '@ngx-translate/core';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
+import { isHandledByGlobalInterceptor } from '@core/interceptors/interceptor.util';
 
 export interface IotHubUpdateDialogData {
   installedItemId: string;
@@ -105,6 +107,10 @@ export class TbIotHubUpdateDialogComponent extends DialogComponent<TbIotHubUpdat
         }
       },
       error: (err) => {
+        if (isHandledByGlobalInterceptor(err)) {
+          this.dialogRef.close(false);
+          return;
+        }
         this.state = 'error';
         this.errorMessage = err?.error?.message || err?.message || this.translate.instant('iot-hub.update-error', { name: this.data.itemName });
       }

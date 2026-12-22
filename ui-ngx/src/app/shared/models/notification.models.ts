@@ -559,6 +559,7 @@ export enum NotificationType {
   ADDON_ACCESS_REQUEST = 'ADDON_ACCESS_REQUEST',
   ADDON_ACCESS_ERROR = 'ADDON_ACCESS_ERROR',
   PLAN_UPGRADE_REQUEST = 'PLAN_UPGRADE_REQUEST',
+  TRENDZ_UPGRADE_REQUEST = 'TRENDZ_UPGRADE_REQUEST',
   AI_CREDITS_LIMIT_INCREASE_REQUEST = 'AI_CREDITS_LIMIT_INCREASE_REQUEST',
   API_USAGE_LIMIT = 'API_USAGE_LIMIT',
   NEW_PLATFORM_VERSION = 'NEW_PLATFORM_VERSION',
@@ -586,6 +587,7 @@ export const NotificationTypeIcons = new Map<NotificationType, string | null>([
   [NotificationType.ADDON_ACCESS_REQUEST, 'pending_actions'],
   [NotificationType.ADDON_ACCESS_ERROR, 'warning'],
   [NotificationType.PLAN_UPGRADE_REQUEST, 'mdi:file-cog'],
+  [NotificationType.TRENDZ_UPGRADE_REQUEST, 'upgrade'],
   [NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST, 'auto_awesome'],
   [NotificationType.API_USAGE_LIMIT, 'insert_chart'],
   [NotificationType.INTEGRATION_LIFECYCLE_EVENT, 'integration_instructions'],
@@ -680,6 +682,12 @@ export const NotificationTemplateTypeTranslateMap = new Map<NotificationType, No
     {
       name: 'notification.template-type.plan-upgrade-request',
       helpId: 'notification/plan_upgrade_request'
+    }
+  ],
+  [NotificationType.TRENDZ_UPGRADE_REQUEST,
+    {
+      name: 'notification.template-type.trendz-upgrade-request',
+      helpId: 'notification/trendz_upgrade_request'
     }
   ],
   [NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST,
@@ -820,6 +828,7 @@ const sysAdminNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.ADDON_ACCESS_REQUEST,
   NotificationType.ADDON_ACCESS_ERROR,
   NotificationType.PLAN_UPGRADE_REQUEST,
+  NotificationType.TRENDZ_UPGRADE_REQUEST,
   NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST,
   NotificationType.API_USAGE_LIMIT,
   NotificationType.NEW_PLATFORM_VERSION,
@@ -833,6 +842,7 @@ const adminRequestNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.ADDON_ACCESS_REQUEST,
   NotificationType.ADDON_ACCESS_ERROR,
   NotificationType.PLAN_UPGRADE_REQUEST,
+  NotificationType.TRENDZ_UPGRADE_REQUEST,
   NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST
 ]);
 
@@ -854,7 +864,8 @@ export const isNotificationTypeReceivable = (type: NotificationType, authority: 
       }
       break;
     default:
-      if (type === NotificationType.PLAN_UPGRADE_REQUEST || type === NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST) {
+      if (type === NotificationType.PLAN_UPGRADE_REQUEST || type === NotificationType.TRENDZ_UPGRADE_REQUEST ||
+          type === NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST) {
         return false;
       }
   }

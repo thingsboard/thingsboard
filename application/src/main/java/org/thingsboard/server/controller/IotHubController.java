@@ -81,6 +81,13 @@ public class IotHubController extends BaseController {
     }
 
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
+    @GetMapping("/versions/{versionId}/installCheck")
+    public void checkInstallAllowed(@PathVariable String versionId) throws Exception {
+        checkAllPermissions();
+        iotHubService.checkInstallAllowed(getCurrentUser(), versionId);
+    }
+
+    @PreAuthorize("hasAuthority('TENANT_ADMIN')")
     @PostMapping("/installPlan")
     @ResponseBody
     public InstallPlanResult installPlan(@RequestBody InstallPlanRequest body,

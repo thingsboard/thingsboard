@@ -49,6 +49,7 @@ public class SolutionInstallContext {
 
     private final TenantId tenantId;
     private final String solutionId;
+    private final UUID itemId;
     private final Path tempDir;
     private final User user;
     private final TenantSolutionTemplateInstructions solutionInstructions;
@@ -73,9 +74,12 @@ public class SolutionInstallContext {
     private Map<String, EmulatorDefinition> deviceEmulators;
     private Map<String, EmulatorDefinition> assetEmulators;
 
-    public SolutionInstallContext(TenantId tenantId, String solutionId, Path tempDir, User user, TenantSolutionTemplateInstructions solutionInstructions) {
+    private boolean trendzInstalled;
+
+    public SolutionInstallContext(TenantId tenantId, String solutionId, UUID itemId, Path tempDir, User user, TenantSolutionTemplateInstructions solutionInstructions) {
         this.tenantId = tenantId;
         this.solutionId = solutionId;
+        this.itemId = itemId;
         this.tempDir = tempDir;
         this.user = user;
         this.solutionInstructions = solutionInstructions;
