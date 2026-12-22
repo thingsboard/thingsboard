@@ -93,6 +93,9 @@
         <tomcat.version>11.0.30</tomcat.version> <!-- to fix CVE-2026-106012, CVE-2026-116561, CVE-2026-116600, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233, CVE-2026-118436 and CVE-2026-133325. Pinned via the tomcat-embed overrides below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <classgraph.version>4.8.201</classgraph.version> <!-- to fix CVE-2026-145564. Transitive dependency of amazon-kinesis-producer 0.15.12 (via schema-registry-serde); not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer pulls classgraph >= 4.8.201 -->
         <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version> <!-- to fix CVE-2026-92877. Pinned via the jaxb-bom override below: spring-boot-dependencies manages the jaxb artifacts with its own glassfish-jaxb.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <jackson-2-bom.version>2.21.10</jackson-2-bom.version> <!-- to fix CVE-2026-142546. Pinned via the jackson-bom override below: spring-boot-dependencies imports the Jackson 2 jackson-bom with its own jackson-2-bom.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <spring-framework.version>7.0.12</spring-framework.version> <!-- to fix CVE-2026-59451, CVE-2026-59495, CVE-2026-59496 and CVE-2026-123896. Pinned via the spring-framework-bom override below: spring-boot-dependencies imports spring-framework-bom with its own spring-framework.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <spring-integration.version>7.1.4</spring-integration.version> <!-- to fix CVE-2026-59494, CVE-2026-59497 and CVE-2026-123882. Pinned via the spring-integration-bom override below: spring-boot-dependencies imports spring-integration-bom with its own spring-integration.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <jjwt.version>0.13.0</jjwt.version>
         <rat.version>0.10</rat.version> <!-- unused -->
         <metrics.version>4.2.25</metrics.version>
@@ -1532,6 +1535,33 @@
                 <scope>import</scope>
             </dependency>
             <!-- End of netty-bom version override -->
+            <!-- Temporary jackson-bom version override -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson-2-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of jackson-bom version override -->
+            <!-- Temporary spring-framework-bom version override -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of spring-framework-bom version override -->
+            <!-- Temporary spring-integration-bom version override -->
+            <dependency>
+                <groupId>org.springframework.integration</groupId>
+                <artifactId>spring-integration-bom</artifactId>
+                <version>${spring-integration.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of spring-integration-bom version override -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
