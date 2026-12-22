@@ -1535,12 +1535,13 @@ export class EntityService {
 
   private checkAliasFilterEntitiesExist(filter: EntityAliasFilter): Observable<boolean> {
     const config: RequestConfig = {ignoreLoading: true, ignoreErrors: true};
+    const existsUnlessNotFoundOrForbidden = (err: HttpErrorResponse) => of(err?.status !== 404 && err?.status !== 403);
     if (filter.type === AliasFilterType.singleEntity && filter.singleEntity?.id) {
       const entityObservable = this.getEntityObservable(filter.singleEntity.entityType as EntityType, filter.singleEntity.id, config);
       if (entityObservable) {
         return entityObservable.pipe(
           map((entity) => isDefinedAndNotNull(entity)),
-          catchError((err: HttpErrorResponse) => of(err?.status !== 404))
+          catchError(existsUnlessNotFoundOrForbidden)
         );
       }
     } else if (filter.type === AliasFilterType.entityList && filter.entityType && filter.entityList?.length) {
@@ -1549,7 +1550,7 @@ export class EntityService {
         const expectedCount = new Set(filter.entityList).size;
         return entitiesObservable.pipe(
           map((entities) => (entities?.length ?? 0) >= expectedCount),
-          catchError((err: HttpErrorResponse) => of(err?.status !== 404))
+          catchError(existsUnlessNotFoundOrForbidden)
         );
       }
     }
