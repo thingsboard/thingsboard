@@ -64,6 +64,9 @@ public class KpnIntegration<T extends HttpIntegrationMsg<?>> extends BasicHttpIn
     @Override
     public void init(TbIntegrationInitParams params) throws Exception {
         super.init(params);
+        token = null;
+        tokenExpiresIn.set(0);
+        subCustomersRetrievedAccess.clear();
         JsonNode json = configuration.getConfiguration();
         kpnConfiguration = JacksonUtil.fromString(JacksonUtil.toString(configuration.getConfiguration()), KpnConfiguration.class);
         headersFilter.clear();
