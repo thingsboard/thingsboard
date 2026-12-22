@@ -149,13 +149,21 @@ export function getCssLanguageProvider(): Observable<LanguageProvider> {
         if (!cssLanguageProvider) {
           const aceLinters: typeof module = unwrapModule(module);
           const worker = createCssLinterWorker();
-          cssLanguageProvider = aceLinters.LanguageProvider.create(worker, {
+          const provider = aceLinters.LanguageProvider.create(worker, {
             functionality: {
               completion: {
                 overwriteCompleters: false
               }
             }
           });
+          worker.onerror = () => {
+            worker.terminate();
+            if (cssLanguageProvider === provider) {
+              cssLanguageProvider = null;
+            }
+            [...provider.editors].forEach(editor => provider.unregisterEditor(editor, true));
+          };
+          cssLanguageProvider = provider;
         }
         return cssLanguageProvider;
       })
@@ -180,8 +188,9 @@ export function attachCssLinter(editor: Ace.Editor): Observable<never> {
       if (provider) {
         languageProvider = provider;
         const completersEditor = editor as Ace.Editor & { completers: Ace.Completer[] };
-        completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
+        completersEditor.completers = [...completersEditor.completers];
         provider.registerEditor(editor);
+        completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
       }
     });
     return () => {
