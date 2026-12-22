@@ -55,8 +55,10 @@ public interface ConverterRepository extends JpaRepository<ConverterEntity, UUID
     @Query("SELECT externalId FROM ConverterEntity WHERE id = :id")
     UUID getExternalIdById(@Param("id") UUID id);
 
-    @Query("SELECT c.integrationType, c.type FROM ConverterEntity c WHERE c.tenantId = :tenantId GROUP BY c.integrationType, c.type")
-    List<Object[]> findExistingConverterTypes(@Param("tenantId") UUID tenantId);
+    @Query("SELECT c.integrationType, c.type FROM ConverterEntity c WHERE c.tenantId = :tenantId " +
+            "AND c.edgeTemplate = :isEdgeTemplate GROUP BY c.integrationType, c.type")
+    List<Object[]> findExistingConverterTypes(@Param("tenantId") UUID tenantId,
+                                              @Param("isEdgeTemplate") boolean isEdgeTemplate);
 
     @Query("SELECT new org.thingsboard.server.common.data.edqs.fields.ConverterFields(c.id, c.createdTime, c.tenantId, " +
             "c.name, c.version, c.type, c.additionalInfo) FROM ConverterEntity c WHERE c.id > :id ORDER BY c.id")

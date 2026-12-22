@@ -39,5 +39,5 @@ public interface ConverterService extends EntityDaoService {
 
     void deleteConvertersByTenantId(TenantId tenantId);
 
-    Map<IntegrationType, Set<ConverterType>> getExistingConverterTypes(TenantId tenantId);
+    Map<IntegrationType, Set<ConverterType>> getExistingConverterTypes(TenantId tenantId, boolean isEdgeTemplate);
 }

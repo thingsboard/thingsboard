@@ -79,9 +79,9 @@ public class DefaultTbIntegrationService extends AbstractTbEntityService impleme
     }
 
     @Override
-    public Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo(TenantId tenantId) {
+    public Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo(TenantId tenantId, boolean isEdgeTemplate) {
         Map<String, LibraryConvertersInfo> libraryConvertersInfo = converterLibraryService.getConvertersInfo();
-        Map<IntegrationType, Set<ConverterType>> existingConverters = converterService.getExistingConverterTypes(tenantId);
+        Map<IntegrationType, Set<ConverterType>> existingConverters = converterService.getExistingConverterTypes(tenantId, isEdgeTemplate);
         Map<IntegrationType, IntegrationConvertersInfo> result = new HashMap<>();
         for (IntegrationType integrationType : IntegrationType.values()) {
             Set<ConverterType> existing = existingConverters.getOrDefault(integrationType, Collections.emptySet());

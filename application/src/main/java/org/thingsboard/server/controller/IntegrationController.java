@@ -468,9 +468,11 @@ public class IntegrationController extends AutoCommitController {
             notes = "Returns a JSON object containing information about existing tenant converters and converters available in library. " + TENANT_AUTHORITY_PARAGRAPH)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN')")
     @GetMapping(value = "/integrations/converters/info")
-    public Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo() throws ThingsboardException {
+    public Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo(
+            @Parameter(description = "Fetch info about edge template converters")
+            @RequestParam(value = "isEdgeTemplate", required = false, defaultValue = "false") boolean isEdgeTemplate) throws ThingsboardException {
         accessControlService.checkPermission(getCurrentUser(), Resource.CONVERTER, Operation.READ);
-        return tbIntegrationService.getIntegrationsConvertersInfo(getTenantId());
+        return tbIntegrationService.getIntegrationsConvertersInfo(getTenantId(), isEdgeTemplate);
     }
 
     @ApiOperation(value = "Export integration as IoT Hub package",

@@ -120,8 +120,8 @@ public class JpaConverterDao extends JpaAbstractDao<ConverterEntity, Converter> 
     }
 
     @Override
-    public Map<IntegrationType, Set<ConverterType>> findExistingConverterTypes(UUID tenantId) {
-        List<Object[]> rows = converterRepository.findExistingConverterTypes(tenantId);
+    public Map<IntegrationType, Set<ConverterType>> findExistingConverterTypes(UUID tenantId, boolean isEdgeTemplate) {
+        List<Object[]> rows = converterRepository.findExistingConverterTypes(tenantId, isEdgeTemplate);
 
         Set<ConverterType> genericConverters = rows.stream()
                 .filter(row -> row[0] == null && row[1] != null)
