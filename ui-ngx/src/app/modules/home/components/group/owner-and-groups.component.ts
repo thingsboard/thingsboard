@@ -113,8 +113,8 @@ export class OwnerAndGroupsComponent extends PageComponent implements OnInit, Co
     });
     this.ownerAndGroupsFormGroup.valueChanges.pipe(
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe((value: OwnerAndGroupsData) => {
-      if (!value.owner) {
+    ).subscribe(() => {
+      if (!this.ownerAndGroupsFormGroup.get('owner').value) {
         this.ownerAndGroupsFormGroup.get('groups').disable({emitEvent: false});
       } else if (!this.groupsDisabled) {
         this.ownerAndGroupsFormGroup.get('groups').enable({emitEvent: false});
@@ -136,6 +136,12 @@ export class OwnerAndGroupsComponent extends PageComponent implements OnInit, Co
       this.ownerAndGroupsFormGroup.disable({emitEvent: false});
     } else {
       this.ownerAndGroupsFormGroup.enable({emitEvent: false});
+      if (this.ownerDisabled) {
+        this.ownerAndGroupsFormGroup.get('owner').disable({emitEvent: false});
+      }
+      if (this.groupsDisabled) {
+        this.ownerAndGroupsFormGroup.get('groups').disable({emitEvent: false});
+      }
     }
   }
 
@@ -154,7 +160,7 @@ export class OwnerAndGroupsComponent extends PageComponent implements OnInit, Co
   }
 
   private updateModel() {
-    this.modelValue = this.ownerAndGroupsFormGroup.value || {};
+    this.modelValue = this.ownerAndGroupsFormGroup.getRawValue();
     if (this.ownerAndGroupsFormGroup.valid) {
       this.propagateChange(this.modelValue);
     } else {

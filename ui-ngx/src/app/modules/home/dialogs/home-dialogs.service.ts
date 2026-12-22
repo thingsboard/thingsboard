@@ -28,6 +28,7 @@ import {
 } from '@home/dialogs/share-entity-group-dialog.component';
 import { GroupEntityInfo } from '@shared/models/base-data';
 import {
+  MANAGE_OWNER_AND_GROUPS_HINT_ID,
   ManageOwnerAndGroupsDialogComponent,
   ManageOwnerAndGroupsDialogData
 } from '@home/components/group/manage-owner-and-groups-dialog.component';
@@ -131,6 +132,7 @@ export class HomeDialogsService {
       boolean>(ManageOwnerAndGroupsDialogComponent, {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      ariaDescribedBy: Array.isArray(groupEntities) && groupEntities.length > 1 ? MANAGE_OWNER_AND_GROUPS_HINT_ID : null,
       data: {
         groupEntities
       }

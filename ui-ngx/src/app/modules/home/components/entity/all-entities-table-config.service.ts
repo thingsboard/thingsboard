@@ -5,7 +5,9 @@ import { Injectable } from '@angular/core';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { defaultEntityTablePermissions, EntityTableConfig } from '@home/models/entity/entities-table-config.models';
 import { TranslateService } from '@ngx-translate/core';
-import { EntityId } from '@shared/models/id/entity-id';
+import { EntityId, entityIdEquals } from '@shared/models/id/entity-id';
+import { Operation } from '@shared/models/security.models';
+import { DialogService } from '@core/services/dialog.service';
 import { HomeDialogsService } from '@home/dialogs/home-dialogs.service';
 import { Observable } from 'rxjs';
 import { AddGroupEntityDialogComponent } from '@home/components/group/add-group-entity-dialog.component';
@@ -22,6 +24,7 @@ export class AllEntitiesTableConfigService<T extends GroupEntityInfo<EntityId>> 
   constructor(private userPermissionsService: UserPermissionsService,
               private homeDialogs: HomeDialogsService,
               private translate: TranslateService,
+              private dialogService: DialogService,
               private dialog: MatDialog,
               private store: Store<AppState>) {
   }
@@ -60,6 +63,15 @@ export class AllEntitiesTableConfigService<T extends GroupEntityInfo<EntityId>> 
 
   private manageOwnerAndGroups($event: MouseEvent, entities: T[],
                                config: EntityTableConfig<T>) {
+    const mixedOwners = entities.some(entity => !entityIdEquals(entity.ownerId, entities[0].ownerId));
+    if (mixedOwners && !this.userPermissionsService.hasGenericPermissionByEntityGroupType(Operation.CHANGE_OWNER, config.entityType)) {
+      $event?.stopPropagation();
+      this.dialogService.alert(
+        this.translate.instant('entity-group.manage-owner-and-groups'),
+        this.translate.instant('entity-group.mixed-owners-not-allowed-text')
+      );
+      return;
+    }
     this.homeDialogs.manageOwnerAndGroups($event, entities).subscribe(
       (res) => {
         if (res) {

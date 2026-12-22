@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Component, DestroyRef, Inject, OnInit, SkipSelf } from '@angular/core';
+import { Component, Inject, OnInit, SkipSelf } from '@angular/core';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
@@ -24,13 +24,22 @@ import { OwnerAndGroupsData } from '@home/components/group/owner-and-groups.comp
 import { EntityInfoData } from '@shared/models/entity.models';
 import { EntityGroupService } from '@core/http/entity-group.service';
 import { from, Observable, of } from 'rxjs';
-import { catchError, mergeAll, toArray } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, map, mergeMap, toArray } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
+import { DialogService } from '@core/services/dialog.service';
+import { ActionNotificationShow } from '@core/notification/notification.actions';
 
 const REQUEST_CONCURRENCY = 5;
 
+export const MANAGE_OWNER_AND_GROUPS_HINT_ID = 'tb-manage-owner-and-groups-hint';
+
 export interface ManageOwnerAndGroupsDialogData {
   groupEntities: GroupEntityInfo<EntityId> | GroupEntityInfo<EntityId>[];
+}
+
+interface UpdateTask {
+  entityIds: string[];
+  request: Observable<unknown>;
 }
 
 @Component({
@@ -43,19 +52,20 @@ export interface ManageOwnerAndGroupsDialogData {
 export class ManageOwnerAndGroupsDialogComponent extends
   DialogComponent<ManageOwnerAndGroupsDialogComponent, boolean> implements OnInit, ErrorStateMatcher {
 
+  readonly hintId = MANAGE_OWNER_AND_GROUPS_HINT_ID;
+
   ownerAndGroupsFormGroup: UntypedFormGroup;
 
   entities: GroupEntityInfo<EntityId>[];
   entityType: EntityType;
   readonly = false;
-  mixedSelection = false;
   multiSelection = false;
+  mixedGroups = false;
 
   submitted = false;
 
-  private groupsInitiallyUnknown = false;
-  private groupsTouchedByUser = false;
-  private awaitingGroupsReset = false;
+  private canManageGroups = false;
+  private updateAttempted = false;
 
   constructor(protected store: Store<AppState>,
               protected router: Router,
@@ -65,72 +75,30 @@ export class ManageOwnerAndGroupsDialogComponent extends
               public fb: UntypedFormBuilder,
               private userPermissionsService: UserPermissionsService,
               private entityGroupService: EntityGroupService,
-              private destroyRef: DestroyRef) {
+              private dialogService: DialogService,
+              private translate: TranslateService) {
     super(store, router, dialogRef);
     this.entities = Array.isArray(data.groupEntities) ? data.groupEntities : [data.groupEntities];
     this.entityType = this.entities[0].id.entityType as EntityType;
-    if (!this.userPermissionsService.hasGenericPermissionByEntityGroupType(Operation.CHANGE_OWNER, this.entityType) &&
-        !(this.userPermissionsService.hasGenericEntityGroupTypePermission(Operation.ADD_TO_GROUP, this.entityType) ||
-          this.userPermissionsService.hasGenericEntityGroupTypePermission(Operation.REMOVE_FROM_GROUP, this.entityType))) {
-      this.readonly = true;
-    }
+    this.readonly = !this.userPermissionsService.hasManageOwnerAndGroupsPermission(this.entityType);
+    this.canManageGroups = this.userPermissionsService.hasGenericEntityGroupTypePermission(Operation.ADD_TO_GROUP, this.entityType) &&
+      this.userPermissionsService.hasGenericEntityGroupTypePermission(Operation.REMOVE_FROM_GROUP, this.entityType);
   }
 
   ngOnInit(): void {
-    const firstEntity = this.entities[0];
-    const isSameOwner = this.allSameOwner(this.entities);
-    const isSameGroups = this.allSameGroups(this.entities);
+    const { ownerId, ownerName, groups } = this.entities[0];
+    const sameGroups = this.allSameGroups();
     this.multiSelection = this.entities.length > 1;
-    this.mixedSelection = this.multiSelection && (!isSameOwner || !isSameGroups);
-    this.groupsInitiallyUnknown = this.multiSelection && !isSameGroups;
+    this.mixedGroups = !sameGroups;
 
     const ownerAndGroups: OwnerAndGroupsData = {
-      owner: isSameOwner ? this.toOwner(firstEntity) : null,
-      groups: isSameGroups ? firstEntity.groups : null,
+      owner: this.allSameOwner() ? (ownerName ? { id: ownerId, name: ownerName } : ownerId) : null,
+      groups: sameGroups ? groups : null
     };
 
     this.ownerAndGroupsFormGroup = this.fb.group({
       ownerAndGroups: [ownerAndGroups, [Validators.required]]
     });
-
-    let previousValue = ownerAndGroups;
-    this.ownerAndGroupsFormGroup.get('ownerAndGroups').valueChanges.pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe((value: OwnerAndGroupsData) => {
-      const currentValue: OwnerAndGroupsData = value ?? {owner: null, groups: null};
-      const ownerChanged = !entityIdEquals(this.resolveOwnerId(currentValue.owner), this.resolveOwnerId(previousValue.owner));
-      if (ownerChanged) {
-        this.awaitingGroupsReset = true;
-        this.groupsTouchedByUser = false;
-      } else if (this.awaitingGroupsReset) {
-        this.awaitingGroupsReset = false;
-      } else if (!entityIdsEquals((currentValue.groups ?? []).map(group => group.id),
-                                  (previousValue.groups ?? []).map(group => group.id))) {
-        this.groupsTouchedByUser = true;
-      }
-      previousValue = currentValue;
-    });
-  }
-
-  private toOwner(entity: GroupEntityInfo<EntityId>): EntityInfoData | EntityId {
-    return entity.ownerName ? { id: entity.ownerId, name: entity.ownerName } : entity.ownerId;
-  }
-
-  private resolveOwnerId(owner: EntityInfoData | EntityId | null): EntityId | null {
-    if (!owner) {
-      return null;
-    }
-    return (owner as EntityInfoData).name ? (owner as EntityInfoData).id : owner as EntityId;
-  }
-
-  private allSameOwner(entities: GroupEntityInfo<EntityId>[]): boolean {
-    const firstOwnerId = entities[0].ownerId?.id;
-    return entities.every(entity => entity.ownerId?.id === firstOwnerId);
-  }
-
-  private allSameGroups(entities: GroupEntityInfo<EntityId>[]): boolean {
-    const firstGroupIds = (entities[0].groups ?? []).map(group => group.id);
-    return entities.every(entity => entityIdsEquals((entity.groups ?? []).map(group => group.id), firstGroupIds));
   }
 
   isErrorState(control: UntypedFormControl | null, form: FormGroupDirective | NgForm | null): boolean {
@@ -140,68 +108,109 @@ export class ManageOwnerAndGroupsDialogComponent extends
   }
 
   cancel(): void {
-    this.dialogRef.close(false);
+    this.dialogRef.close(this.updateAttempted);
   }
 
   update(): void {
     this.submitted = true;
-    const targetOwnerAndGroups: OwnerAndGroupsData = this.ownerAndGroupsFormGroup.get('ownerAndGroups').value;
-    const targetOwnerId = this.resolveOwnerId(targetOwnerAndGroups.owner);
-    const targetGroupIds = targetOwnerAndGroups.groups?.map(group => group.id) ?? null;
-    const ignoreErrors = this.entities.length > 1;
-    const tasks = this.buildTasks(targetOwnerId, targetGroupIds, ignoreErrors);
+    const { owner, groups }: OwnerAndGroupsData = this.ownerAndGroupsFormGroup.get('ownerAndGroups').value;
+    const targetOwnerId = this.resolveOwnerId(owner);
+    const tasks = this.buildTasks(targetOwnerId, this.toGroupIds(groups));
     if (!tasks.length) {
-      this.dialogRef.close(false);
+      this.dialogRef.close(this.updateAttempted);
       return;
     }
-    const guardedTasks = ignoreErrors ? tasks.map(task => task.pipe(catchError(() => of(null)))) : tasks;
-    from(guardedTasks).pipe(
-      mergeAll(REQUEST_CONCURRENCY),
+    const changeOwnerCount = this.entities.filter(entity => !entityIdEquals(targetOwnerId, entity.ownerId)).length;
+    if (this.multiSelection && changeOwnerCount) {
+      this.dialogService.confirm(
+        this.translate.instant('entity-group.confirm-change-owner-title', {count: changeOwnerCount}),
+        this.translate.instant('entity-group.confirm-change-owner-and-groups-text')
+      ).subscribe(confirmed => {
+        if (confirmed) {
+          this.runTasks(tasks);
+        }
+      });
+    } else {
+      this.runTasks(tasks);
+    }
+  }
+
+  private runTasks(tasks: UpdateTask[]): void {
+    this.updateAttempted = true;
+    from(tasks).pipe(
+      mergeMap(({entityIds, request}) => request.pipe(
+        map((): string[] => []),
+        catchError(() => of(entityIds))
+      ), REQUEST_CONCURRENCY),
       toArray()
-    ).subscribe({
-      next: () => this.dialogRef.close(true),
-      error: () => this.dialogRef.close(false)
+    ).subscribe(results => {
+      const failedCount = new Set(results.flat()).size;
+      if (failedCount && !this.multiSelection) {
+        return;
+      }
+      if (failedCount) {
+        this.store.dispatch(new ActionNotificationShow({
+          message: this.translate.instant('entity-group.manage-owner-and-groups-failed',
+            {failed: failedCount, total: this.entities.length}),
+          type: 'error'
+        }));
+      }
+      this.dialogRef.close(true);
     });
   }
 
-  private buildTasks(targetOwnerId: EntityId, targetGroupIds: EntityId[] | null, ignoreErrors: boolean): Observable<unknown>[] {
-    const tasks: Observable<unknown>[] = [];
-    const addEntityIdsByGroup = new Map<string, { groupId: EntityId; entityIds: string[] }>();
-    const removeEntityIdsByGroup = new Map<string, { groupId: EntityId; entityIds: string[] }>();
+  private buildTasks(targetOwnerId: EntityId, targetGroupIds: EntityId[]): UpdateTask[] {
+    const config = {ignoreErrors: this.multiSelection};
+    const tasks: UpdateTask[] = [];
+    const addEntityIdsByGroup = new Map<string, string[]>();
+    const removeEntityIdsByGroup = new Map<string, string[]>();
+    const keepGroups = !this.canManageGroups || (this.mixedGroups && !targetGroupIds.length);
 
     for (const entity of this.entities) {
-      if (entityIdEquals(targetOwnerId, entity.ownerId)) {
-        if (this.groupsInitiallyUnknown && !this.groupsTouchedByUser) {
-          continue;
-        }
-        const existingGroupIds = (entity.groups ?? []).map(group => group.id);
-        const newGroupIds = targetGroupIds ?? [];
-        if (entityIdsEquals(existingGroupIds, newGroupIds)) {
-          continue;
-        }
-        const addToGroupIds = newGroupIds.filter(groupId => !entityIdsContains(existingGroupIds, groupId));
-        const removeFromGroupIds = existingGroupIds.filter(groupId => !entityIdsContains(newGroupIds, groupId));
-        addToGroupIds.forEach(groupId => this.addEntityIdToGroupBucket(addEntityIdsByGroup, groupId, entity.id.id));
-        removeFromGroupIds.forEach(groupId => this.addEntityIdToGroupBucket(removeEntityIdsByGroup, groupId, entity.id.id));
-      } else {
-        const entityGroupIds = targetGroupIds?.length ? targetGroupIds.map(groupId => groupId.id) : null;
-        tasks.push(this.entityGroupService.changeEntityOwner(targetOwnerId, entity.id, entityGroupIds, {ignoreErrors}));
+      if (!entityIdEquals(targetOwnerId, entity.ownerId)) {
+        const entityGroupIds = targetGroupIds.length ? targetGroupIds.map(groupId => groupId.id) : null;
+        tasks.push({
+          entityIds: [entity.id.id],
+          request: this.entityGroupService.changeEntityOwner(targetOwnerId, entity.id, entityGroupIds, config)
+        });
+      } else if (!keepGroups) {
+        const existingGroupIds = this.toGroupIds(entity.groups);
+        targetGroupIds.filter(groupId => !entityIdsContains(existingGroupIds, groupId))
+          .forEach(groupId => this.addToBucket(addEntityIdsByGroup, groupId.id, entity.id.id));
+        existingGroupIds.filter(groupId => !entityIdsContains(targetGroupIds, groupId))
+          .forEach(groupId => this.addToBucket(removeEntityIdsByGroup, groupId.id, entity.id.id));
       }
     }
-    addEntityIdsByGroup.forEach(({groupId, entityIds}) =>
-      tasks.push(this.entityGroupService.addEntitiesToEntityGroup(groupId.id, entityIds, {ignoreErrors})));
-    removeEntityIdsByGroup.forEach(({groupId, entityIds}) =>
-      tasks.push(this.entityGroupService.removeEntitiesFromEntityGroup(groupId.id, entityIds, {ignoreErrors})));
+    addEntityIdsByGroup.forEach((entityIds, groupId) =>
+      tasks.push({entityIds, request: this.entityGroupService.addEntitiesToEntityGroup(groupId, entityIds, config)}));
+    removeEntityIdsByGroup.forEach((entityIds, groupId) =>
+      tasks.push({entityIds, request: this.entityGroupService.removeEntitiesFromEntityGroup(groupId, entityIds, config)}));
     return tasks;
   }
 
-  private addEntityIdToGroupBucket(bucket: Map<string, { groupId: EntityId; entityIds: string[] }>,
-                                    groupId: EntityId, entityId: string): void {
-    const bucketEntry = bucket.get(groupId.id);
-    if (bucketEntry) {
-      bucketEntry.entityIds.push(entityId);
+  private addToBucket(bucket: Map<string, string[]>, groupId: string, entityId: string): void {
+    const entityIds = bucket.get(groupId);
+    if (entityIds) {
+      entityIds.push(entityId);
     } else {
-      bucket.set(groupId.id, {groupId, entityIds: [entityId]});
+      bucket.set(groupId, [entityId]);
     }
+  }
+
+  private toGroupIds(groups: EntityInfoData[] | null | undefined): EntityId[] {
+    return (groups ?? []).map(group => group.id);
+  }
+
+  private resolveOwnerId(owner: EntityInfoData | EntityId): EntityId {
+    return (owner as EntityInfoData).name ? (owner as EntityInfoData).id : owner as EntityId;
+  }
+
+  private allSameOwner(): boolean {
+    return this.entities.every(entity => entityIdEquals(entity.ownerId, this.entities[0].ownerId));
+  }
+
+  private allSameGroups(): boolean {
+    const firstGroupIds = this.toGroupIds(this.entities[0].groups);
+    return this.entities.every(entity => entityIdsEquals(this.toGroupIds(entity.groups), firstGroupIds));
   }
 }

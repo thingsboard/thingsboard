@@ -24,8 +24,8 @@
     <fieldset [disabled]="isLoading$ | async">
       <section class="flex flex-1 flex-col">
         @if (multiSelection) {
-          <div class="tb-hint">
-            {{ (mixedSelection ? 'entity-group.mixed-owner-and-groups-hint' : 'entity-group.multiple-owner-and-groups-hint')
+          <div class="tb-hint" [id]="hintId">
+            {{ (mixedGroups ? 'entity-group.mixed-owner-and-groups-hint' : 'entity-group.multiple-owner-and-groups-hint')
               | translate: {count: entities.length} }}
           </div>
         }
