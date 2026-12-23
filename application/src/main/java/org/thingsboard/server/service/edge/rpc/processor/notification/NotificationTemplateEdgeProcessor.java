@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.edge.rpc.processor.notification;
 
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +11,7 @@ import org.thingsboard.server.common.data.edge.EdgeEvent;
 import org.thingsboard.server.common.data.edge.EdgeEventType;
 import org.thingsboard.server.common.data.id.NotificationTemplateId;
 import org.thingsboard.server.common.data.notification.template.NotificationTemplate;
+import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.dao.notification.NotificationTemplateService;
 import org.thingsboard.server.gen.edge.v1.DownlinkMsg;
 import org.thingsboard.server.gen.edge.v1.EdgeVersion;
@@ -34,7 +36,8 @@ public class NotificationTemplateEdgeProcessor extends BaseEdgeProcessor {
         switch (edgeEvent.getAction()) {
             case ADDED, UPDATED -> {
                 NotificationTemplate notificationTemplate = notificationTemplateService.findNotificationTemplateById(edgeEvent.getTenantId(), notificationTemplateId);
-                if (notificationTemplate != null) {
+                // the plain-text credentials check runs only on the server, so its template is not needed on Edge
+                if (notificationTemplate != null && notificationTemplate.getNotificationType() != NotificationType.PLAIN_TEXT_CREDENTIALS) {
                     UpdateMsgType msgType = getUpdateMsgType(edgeEvent.getAction());
                     NotificationTemplateUpdateMsg notificationTemplateUpdateMsg = EdgeMsgConstructorUtils.constructNotificationTemplateUpdateMsg(msgType, notificationTemplate);
                     downlinkMsg = DownlinkMsg.newBuilder()

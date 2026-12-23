@@ -34,7 +34,8 @@ import java.util.UUID;
                 @DiscriminatorMapping(value = "RATE_LIMITS", schema = DefaultNotificationRuleRecipientsConfig.RateLimitsRecipientsConfig.class),
                 @DiscriminatorMapping(value = "TASK_PROCESSING_FAILURE", schema = DefaultNotificationRuleRecipientsConfig.TaskProcessingFailureRecipientsConfig.class),
                 @DiscriminatorMapping(value = "RESOURCES_SHORTAGE", schema = DefaultNotificationRuleRecipientsConfig.ResourceShortageRecipientsConfig.class),
-                @DiscriminatorMapping(value = "INTEGRATION_LIFECYCLE_EVENT", schema = DefaultNotificationRuleRecipientsConfig.IntegrationLifecycleEventRecipientsConfig.class)
+                @DiscriminatorMapping(value = "INTEGRATION_LIFECYCLE_EVENT", schema = DefaultNotificationRuleRecipientsConfig.IntegrationLifecycleEventRecipientsConfig.class),
+                @DiscriminatorMapping(value = "PLAIN_TEXT_CREDENTIALS", schema = DefaultNotificationRuleRecipientsConfig.PlainTextCredentialsRecipientsConfig.class)
         })
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "triggerType", include = JsonTypeInfo.As.EXISTING_PROPERTY, defaultImpl = DefaultNotificationRuleRecipientsConfig.class)
@@ -53,7 +54,8 @@ import java.util.UUID;
         @Type(name = "RATE_LIMITS", value = DefaultNotificationRuleRecipientsConfig.RateLimitsRecipientsConfig.class),
         @Type(name = "TASK_PROCESSING_FAILURE", value = DefaultNotificationRuleRecipientsConfig.TaskProcessingFailureRecipientsConfig.class),
         @Type(name = "RESOURCES_SHORTAGE", value = DefaultNotificationRuleRecipientsConfig.ResourceShortageRecipientsConfig.class),
-        @Type(name = "INTEGRATION_LIFECYCLE_EVENT", value = DefaultNotificationRuleRecipientsConfig.IntegrationLifecycleEventRecipientsConfig.class)
+        @Type(name = "INTEGRATION_LIFECYCLE_EVENT", value = DefaultNotificationRuleRecipientsConfig.IntegrationLifecycleEventRecipientsConfig.class),
+        @Type(name = "PLAIN_TEXT_CREDENTIALS", value = DefaultNotificationRuleRecipientsConfig.PlainTextCredentialsRecipientsConfig.class)
 })
 public interface NotificationRuleRecipientsConfig extends Serializable {
 

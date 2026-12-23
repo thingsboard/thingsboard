@@ -45,6 +45,7 @@ import org.thingsboard.server.dao.wl.WhiteLabelingService;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
@@ -261,6 +262,12 @@ public class TenantServiceImpl extends AbstractCachedEntityService<TenantId, Ten
         log.trace("Executing findTenantsIds");
         Validator.validatePageLink(pageLink);
         return tenantDao.findTenantsIds(pageLink);
+    }
+
+    @Override
+    public List<TenantId> findTenantIdsAfter(TenantId lastId, int limit) {
+        log.trace("Executing findTenantIdsAfter [{}]", lastId);
+        return tenantDao.findTenantIdsAfter(lastId != null ? lastId.getId() : new UUID(0, 0), limit);
     }
 
     @Override

@@ -81,3 +81,48 @@ export const  parseSecret = (str: string) => {
   return null;
 }
 
+
+export enum PlainTextCredentialPlace {
+  RULE_NODE = 'RULE_NODE',
+  INTEGRATION = 'INTEGRATION',
+  AI_MODEL = 'AI_MODEL',
+  OAUTH2_CLIENT = 'OAUTH2_CLIENT',
+  MAIL_SETTINGS = 'MAIL_SETTINGS',
+  SMS_SETTINGS = 'SMS_SETTINGS',
+  NOTIFICATION_SETTINGS = 'NOTIFICATION_SETTINGS',
+  VERSION_CONTROL_SETTINGS = 'VERSION_CONTROL_SETTINGS'
+}
+
+export const plainTextCredentialPlaceTranslationMap = new Map<PlainTextCredentialPlace, string>([
+  [PlainTextCredentialPlace.RULE_NODE, 'secret-storage.plain-text.place.rule-node'],
+  [PlainTextCredentialPlace.INTEGRATION, 'secret-storage.plain-text.place.integration'],
+  [PlainTextCredentialPlace.AI_MODEL, 'secret-storage.plain-text.place.ai-model'],
+  [PlainTextCredentialPlace.OAUTH2_CLIENT, 'secret-storage.plain-text.place.oauth2-client'],
+  [PlainTextCredentialPlace.MAIL_SETTINGS, 'secret-storage.plain-text.place.mail-settings'],
+  [PlainTextCredentialPlace.SMS_SETTINGS, 'secret-storage.plain-text.place.sms-settings'],
+  [PlainTextCredentialPlace.NOTIFICATION_SETTINGS, 'secret-storage.plain-text.place.notification-settings'],
+  [PlainTextCredentialPlace.VERSION_CONTROL_SETTINGS, 'secret-storage.plain-text.place.version-control-settings']
+]);
+
+/** Location of a credential saved as plain text; never carries the value. */
+export interface PlainTextCredentialFinding {
+  place: PlainTextCredentialPlace;
+  entityId?: string;
+  entityName?: string;
+  ruleNodeId?: string;
+  ruleNodeName?: string;
+  path: string;
+  /** Edge rule chain or Edge integration template */
+  edgeTemplate?: boolean;
+}
+
+export type PlainTextCredentialUsages = {[place in PlainTextCredentialPlace]?: PlainTextCredentialFinding[]};
+
+/** Result of the last scheduled plain-text credentials check. */
+export interface PlainTextCredentialsCheckResult {
+  /** the scheduled check is enabled on the server and the tenant has an enabled "Plain-text credentials" rule */
+  active: boolean;
+  checkedTs?: number;
+  count: number;
+  findings: PlainTextCredentialUsages;
+}

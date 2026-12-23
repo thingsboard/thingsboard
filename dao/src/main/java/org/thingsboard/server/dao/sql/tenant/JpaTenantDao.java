@@ -80,6 +80,11 @@ public class JpaTenantDao extends JpaAbstractDao<TenantEntity, Tenant> implement
         return DaoUtil.pageToPageData(tenantRepository.findTenantsIds(DaoUtil.toPageable(pageLink))).mapData(TenantId::fromUUID);
     }
 
+    @Override
+    public List<TenantId> findTenantIdsAfter(UUID lastId, int limit) {
+        return tenantRepository.findTenantIdsAfter(lastId, Limit.of(limit)).stream().map(TenantId::fromUUID).toList();
+    }
+
 
     public List<TenantId> findTenantIdsByTenantProfileId(TenantProfileId tenantProfileId) {
         return tenantRepository.findTenantIdsByTenantProfileId(tenantProfileId.getId()).stream()

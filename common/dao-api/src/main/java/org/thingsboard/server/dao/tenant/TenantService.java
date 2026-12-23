@@ -47,4 +47,10 @@ public interface TenantService extends EntityDaoService {
 
     PageData<TenantId> findTenantsIds(PageLink pageLink);
 
+    /**
+     * Keyset page of tenant ids ordered by id, without a count query: {@code id > lastId ORDER BY id LIMIT limit}.
+     * Pass {@code null} for the first page. Use with {@link org.thingsboard.server.common.data.page.KeysetIterable}.
+     */
+    List<TenantId> findTenantIdsAfter(TenantId lastId, int limit);
+
 }

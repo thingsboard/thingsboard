@@ -571,7 +571,8 @@ export enum NotificationType {
   RESOURCES_SHORTAGE = 'RESOURCES_SHORTAGE',
   USER_ACTIVATED = 'USER_ACTIVATED',
   USER_REGISTERED = 'USER_REGISTERED',
-  REPORT_GENERATED = 'REPORT_GENERATED'
+  REPORT_GENERATED = 'REPORT_GENERATED',
+  PLAIN_TEXT_CREDENTIALS = 'PLAIN_TEXT_CREDENTIALS'
 }
 
 export const NotificationTypeIcons = new Map<NotificationType, string | null>([
@@ -591,7 +592,8 @@ export const NotificationTypeIcons = new Map<NotificationType, string | null>([
   [NotificationType.INTEGRATION_LIFECYCLE_EVENT, 'integration_instructions'],
   [NotificationType.TASK_PROCESSING_FAILURE, 'warning'],
   [NotificationType.RESOURCES_SHORTAGE, 'warning'],
-  [NotificationType.REPORT_GENERATED, 'description']
+  [NotificationType.REPORT_GENERATED, 'description'],
+  [NotificationType.PLAIN_TEXT_CREDENTIALS, 'key_off']
 ]);
 
 export enum ActionButtonLinkType {
@@ -759,6 +761,12 @@ export const NotificationTemplateTypeTranslateMap = new Map<NotificationType, No
       name: 'notification.template-type.report-generated',
       helpId: 'notification/report_generated'
     }
+  ],
+  [NotificationType.PLAIN_TEXT_CREDENTIALS,
+    {
+      name: 'notification.template-type.plain-text-credentials',
+      helpId: 'notification/plain_text_credentials'
+    }
   ]
 ]);
 
@@ -777,7 +785,8 @@ export enum TriggerType {
   EDGE_CONNECTION = 'EDGE_CONNECTION',
   EDGE_COMMUNICATION_FAILURE = 'EDGE_COMMUNICATION_FAILURE',
   TASK_PROCESSING_FAILURE = 'TASK_PROCESSING_FAILURE',
-  RESOURCES_SHORTAGE = 'RESOURCES_SHORTAGE'
+  RESOURCES_SHORTAGE = 'RESOURCES_SHORTAGE',
+  PLAIN_TEXT_CREDENTIALS = 'PLAIN_TEXT_CREDENTIALS'
 }
 
 export const TriggerTypeTranslationMap = new Map<TriggerType, string>([
@@ -795,7 +804,8 @@ export const TriggerTypeTranslationMap = new Map<TriggerType, string>([
   [TriggerType.EDGE_CONNECTION, 'notification.trigger.edge-connection'],
   [TriggerType.EDGE_COMMUNICATION_FAILURE, 'notification.trigger.edge-communication-failure'],
   [TriggerType.TASK_PROCESSING_FAILURE, 'notification.trigger.task-processing-failure'],
-  [TriggerType.RESOURCES_SHORTAGE, 'notification.trigger.resources-shortage']
+  [TriggerType.RESOURCES_SHORTAGE, 'notification.trigger.resources-shortage'],
+  [TriggerType.PLAIN_TEXT_CREDENTIALS, 'notification.trigger.plain-text-credentials']
 ]);
 
 export interface NotificationUserSettings {
@@ -841,15 +851,27 @@ const edgeNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.EDGE_COMMUNICATION_FAILURE
 ]);
 
+// available to both the system administrator and tenant administrators
+const systemAndTenantNotificationTypes: ReadonlySet<NotificationType> = new Set([
+  NotificationType.PLAIN_TEXT_CREDENTIALS
+]);
+
 export const isSysAdminNotificationType = (type: NotificationType | TriggerType): boolean =>
   sysAdminNotificationTypes.has(type as NotificationType);
+
+export const isSystemAndTenantNotificationType = (type: NotificationType | TriggerType): boolean =>
+  systemAndTenantNotificationTypes.has(type as NotificationType);
+
+/** Whether rules or templates of the type can be created by the system administrator (true) or by a tenant administrator (false). */
+export const isNotificationTypeAllowed = (type: NotificationType | TriggerType, isSysAdmin: boolean): boolean =>
+  isSystemAndTenantNotificationType(type) || isSysAdminNotificationType(type) === isSysAdmin;
 
 export const isNotificationTypeReceivable = (type: NotificationType, authority: Authority, edgesSupportEnabled: boolean): boolean => {
   switch (authority) {
     case Authority.SYS_ADMIN:
-      return type === NotificationType.GENERAL || sysAdminNotificationTypes.has(type);
+      return type === NotificationType.GENERAL || sysAdminNotificationTypes.has(type) || systemAndTenantNotificationTypes.has(type);
     case Authority.CUSTOMER_USER:
-      if (adminRequestNotificationTypes.has(type)) {
+      if (adminRequestNotificationTypes.has(type) || systemAndTenantNotificationTypes.has(type)) {
         return false;
       }
       break;
