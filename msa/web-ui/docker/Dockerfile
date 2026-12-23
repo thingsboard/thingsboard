@@ -23,7 +23,8 @@ COPY src/server.js ./
 RUN chmod a+x /tmp/*.sh \
     && mv /tmp/start-web-ui.sh /usr/bin \
     && chown -R node:node ${pkg.installFolder} \
-    && yarn install --production --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all
+    && yarn install --production --frozen-lockfile --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 
