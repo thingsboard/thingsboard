@@ -30,6 +30,7 @@ import org.thingsboard.server.common.data.notification.NotificationDeliveryMetho
 import org.thingsboard.server.common.data.notification.NotificationRequest;
 import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
+import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.template.NotificationTemplate;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.pat.ApiKey;
@@ -39,6 +40,7 @@ import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
+import org.thingsboard.server.dao.notification.DefaultNotifications;
 import org.thingsboard.server.dao.notification.NotificationDao;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.user.UserCredentialsDao;
@@ -73,6 +75,9 @@ public class AuthControllerTest extends AbstractControllerTest {
 
     @Autowired
     private NotificationDao notificationDao;
+
+    @Autowired
+    private DefaultNotifications defaultNotifications;
 
     @After
     public void tearDown() throws Exception {
@@ -396,28 +401,69 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testDeleteCurrentUser_notLastSysAdmin() throws Exception {
-        String email = "self-delete-sysadmin@thingsboard.org";
+    public void testDeleteCurrentUser_sysAdminForbidden() throws Exception {
         loginSysAdmin();
-        User user = createUser(newUser(Authority.SYS_ADMIN, email), "testPassword1");
 
-        login(email, "testPassword1");
         doDelete("/api/auth/user")
-                .andExpect(status().isOk());
-
-        loginSysAdmin();
-        doGet("/api/user/" + user.getId())
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isForbidden());
+        assertThat(getCurrentUser().getEmail()).isEqualTo(SYS_ADMIN_EMAIL);
     }
 
     @Test
-    public void testDeleteCurrentUser_lastSysAdmin() throws Exception {
-        loginSysAdmin();
+    public void testDeleteCurrentUser_withoutProfilePermission() throws Exception {
+        String email = "self-delete-no-profile@thingsboard.org";
+        loginTenantAdmin();
+        createAccountDeletionRequestNotificationConfigs();
+        User user = createUser(newUser(Authority.CUSTOMER_USER, email), "testPassword1");
 
+        login(email, "testPassword1");
         doDelete("/api/auth/user")
-                .andExpect(status().isBadRequest())
-                .andExpect(statusReason(containsString("At least one system administrator must remain!")));
-        assertThat(getCurrentUser().getEmail()).isEqualTo(SYS_ADMIN_EMAIL);
+                .andExpect(status().isForbidden());
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isOk());
+
+        Awaitility.await().atMost(30, TimeUnit.SECONDS)
+                .until(() -> !findAccountDeletionRequests(tenantAdminUserId).isEmpty());
+        Notification notification = findAccountDeletionRequests(tenantAdminUserId).get(0);
+        assertThat(notification.getText()).contains(email);
+        assertThat(notification.getAdditionalConfig().get("actionButtonConfig").get("link").asText())
+                .isEqualTo("/users/all/" + user.getId());
+
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isTooManyRequests());
+
+        loginTenantAdmin();
+        doGet("/api/user/" + user.getId())
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testRequestCurrentUserDeletion_requesterIsNotNotified() throws Exception {
+        String email = "self-delete-admin-no-profile@thingsboard.org";
+        loginTenantAdmin();
+        createAccountDeletionRequestNotificationConfigs();
+        User user = createUser(newUser(Authority.TENANT_ADMIN, email), "testPassword1");
+
+        login(email, "testPassword1");
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isOk());
+
+        Awaitility.await().atMost(30, TimeUnit.SECONDS)
+                .until(() -> !findAccountDeletionRequests(tenantAdminUserId).isEmpty());
+        assertThat(findAccountDeletionRequests(user.getId())).isEmpty();
+    }
+
+    @Test
+    public void testRequestCurrentUserDeletion_withProfilePermissionForbidden() throws Exception {
+        loginTenantAdmin();
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isForbidden());
+
+        loginCustomerAdminUser();
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -467,7 +513,8 @@ public class AuthControllerTest extends AbstractControllerTest {
     public void testDeleteCurrentUser_notificationsDeleted() throws Exception {
         String email = "self-delete-notifications@thingsboard.org";
         loginTenantAdmin();
-        User user = createUser(newUser(Authority.CUSTOMER_USER, email), "testPassword1");
+        EntityGroupInfo customerUsers = findGroupByOwnerIdTypeAndName(customerId, EntityType.USER, EntityGroup.GROUP_CUSTOMER_USERS_NAME);
+        User user = createUser(newUser(Authority.CUSTOMER_USER, email), "testPassword1", customerUsers.getId());
 
         NotificationTarget target = createNotificationTarget(user.getId());
         NotificationTemplate template = createNotificationTemplate(NotificationType.GENERAL, "Subject", "Text", NotificationDeliveryMethod.WEB);
@@ -494,6 +541,17 @@ public class AuthControllerTest extends AbstractControllerTest {
         }
         user.setEmail(email);
         return user;
+    }
+
+    private void createAccountDeletionRequestNotificationConfigs() {
+        createNotificationTarget(new TenantAdministratorsFilter());
+        defaultNotifications.create(tenantId, DefaultNotifications.accountDeletionRequest);
+    }
+
+    private List<Notification> findAccountDeletionRequests(UserId userId) {
+        return findNotifications(userId).stream()
+                .filter(notification -> notification.getType() == NotificationType.ACCOUNT_DELETION_REQUEST)
+                .toList();
     }
 
     private List<Notification> findNotifications(UserId userId) {

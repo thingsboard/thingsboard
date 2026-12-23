@@ -25,6 +25,7 @@ import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.servi
 import { filter, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DialogService } from '@core/services/dialog.service';
+import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -133,6 +134,21 @@ export class ProfileComponent extends PageComponent implements OnInit, HasConfir
       filter(Boolean),
       switchMap(() => this.authService.deleteAccount())
     ).subscribe(() => this.authService.logout(false, true));
+  }
+
+  requestAccountDeletion(): void {
+    this.dialogService.confirm(
+      this.translate.instant('profile.request-account-deletion-title'),
+      this.translate.instant('profile.request-account-deletion-text'),
+      this.translate.instant('action.no'),
+      this.translate.instant('action.yes')
+    ).pipe(
+      filter(Boolean),
+      switchMap(() => this.authService.requestAccountDeletion())
+    ).subscribe(() => this.store.dispatch(new ActionNotificationShow({
+      message: this.translate.instant('profile.account-deletion-requested'),
+      type: 'success'
+    })));
   }
 
   private userLoaded(user: User) {

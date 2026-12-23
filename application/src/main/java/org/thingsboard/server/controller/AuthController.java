@@ -23,14 +23,22 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.rule.engine.api.MailService;
+import org.thingsboard.rule.engine.api.NotificationCenter;
 import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.audit.ActionType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.id.CustomerId;
+import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
-import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.notification.NotificationType;
+import org.thingsboard.server.common.data.notification.info.AccountDeletionRequestNotificationInfo;
+import org.thingsboard.server.common.data.notification.info.NotificationInfo;
+import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
+import org.thingsboard.server.common.data.notification.targets.platform.UsersFilterType;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
@@ -40,8 +48,10 @@ import org.thingsboard.server.common.data.security.event.UserSessionInvalidation
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
 import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
+import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.exception.IncorrectParameterException;
+import org.thingsboard.server.dao.notification.NotificationTargetService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.user.TbUserService;
@@ -69,6 +79,8 @@ public class AuthController extends BaseController {
 
     @Value("${server.rest.rate_limits.reset_password_per_user:5:3600}")
     private String defaultLimitsConfiguration;
+    @Value("${server.rest.rate_limits.account_deletion_request_per_user:1:86400}")
+    private String accountDeletionRequestLimitsConfiguration;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenFactory tokenFactory;
     private final MailService mailService;
@@ -79,6 +91,8 @@ public class AuthController extends BaseController {
     private final TwoFactorAuthService twoFactorAuthService;
     private final RestAwareAuthenticationSuccessHandler authenticationSuccessHandler;
     private final TbUserService tbUserService;
+    private final NotificationCenter notificationCenter;
+    private final NotificationTargetService notificationTargetService;
 
     @ApiOperation(value = "Get current User (getUser)",
             notes = "Get the information about the User which credentials are used to perform this REST API call.")
@@ -93,23 +107,18 @@ public class AuthController extends BaseController {
 
     @ApiOperation(value = "Delete current User account (deleteCurrentUser)",
             notes = "Deletes the User which credentials are used to perform this REST API call, its credentials and all the relations (from and to the User). " +
-                    "Does not require any permissions. Not available for public users and API key authentication. " +
-                    "The last system administrator and the last tenant administrator of the tenant can not be deleted.")
-    @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
+                    "Requires the 'WRITE' permission for the 'PROFILE' resource. Not available for system administrators, public users and API key authentication. " +
+                    "The last tenant administrator of the tenant can not be deleted.")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @DeleteMapping("/auth/user")
     @ResponseStatus(HttpStatus.OK)
     public void deleteCurrentUser() throws ThingsboardException {
         SecurityUser securityUser = getCurrentUser();
-        if (securityUser.getUserPrincipal().getType() != UserPrincipal.Type.USER_NAME
-                || SecurityContextHolder.getContext().getAuthentication() instanceof ApiKeyAuthenticationToken) {
-            throw new ThingsboardException("You don't have permission to perform this operation!", ThingsboardErrorCode.PERMISSION_DENIED);
-        }
+        checkOwnAccountOperationAllowed(securityUser);
+        accessControlService.checkPermission(securityUser, Resource.PROFILE, Operation.WRITE);
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         if (user == null) {
             throw new ThingsboardException("User not found!", ThingsboardErrorCode.ITEM_NOT_FOUND);
-        }
-        if (user.getAuthority() == Authority.SYS_ADMIN && userService.findSysAdmins(new PageLink(2)).getData().size() < 2) {
-            throw new ThingsboardException("At least one system administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
         }
         if (user.getAuthority() == Authority.TENANT_ADMIN && entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))) {
             throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
@@ -117,6 +126,44 @@ public class AuthController extends BaseController {
         userPermissionsService.onUserUpdatedOrRemoved(user);
 
         tbUserService.delete(securityUser.getTenantId(), securityUser.getCustomerId(), user, securityUser);
+    }
+
+    @ApiOperation(value = "Request current User account deletion (requestCurrentUserDeletion)",
+            notes = "Sends the account deletion request notification to the tenant administrators on behalf of the User which credentials are used to perform this REST API call. " +
+                    "Available only for users without the 'WRITE' permission for the 'PROFILE' resource, who can not delete the account on their own. " +
+                    "Not available for system administrators, public users and API key authentication.")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
+    @PostMapping("/auth/user/deletionRequest")
+    public void requestCurrentUserDeletion(HttpServletRequest request) throws ThingsboardException {
+        SecurityUser securityUser = getCurrentUser();
+        checkOwnAccountOperationAllowed(securityUser);
+        if (accessControlService.hasPermission(securityUser, Resource.PROFILE, Operation.WRITE)) {
+            throw permissionDenied();
+        }
+        NotificationTarget tenantAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(securityUser.getTenantId(), UsersFilterType.TENANT_ADMINISTRATORS)
+                .stream().findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Notification target for 'Tenant administrators' not found"));
+        if (!rateLimitService.checkRateLimit(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId(), accountDeletionRequestLimitsConfiguration)) {
+            throw new TbRateLimitsException(EntityType.USER);
+        }
+        NotificationInfo info = AccountDeletionRequestNotificationInfo.builder()
+                .userId(securityUser.getId())
+                .userEmail(securityUser.getEmail())
+                .baseUrl(systemSecurityService.getBaseUrl(securityUser.getTenantId(), new CustomerId(EntityId.NULL_UUID), request))
+                .build();
+        try {
+            notificationCenter.sendSystemNotification(securityUser.getTenantId(), tenantAdmins.getId(), NotificationType.ACCOUNT_DELETION_REQUEST, info);
+        } catch (RuntimeException e) {
+            rateLimitService.cleanUp(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId());
+            throw e;
+        }
+    }
+
+    private void checkOwnAccountOperationAllowed(SecurityUser securityUser) throws ThingsboardException {
+        if (securityUser.getUserPrincipal().getType() != UserPrincipal.Type.USER_NAME
+                || SecurityContextHolder.getContext().getAuthentication() instanceof ApiKeyAuthenticationToken) {
+            throw permissionDenied();
+        }
     }
 
     @ApiOperation(value = "Logout (logout)",

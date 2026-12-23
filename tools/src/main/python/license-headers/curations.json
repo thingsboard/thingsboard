@@ -410,6 +410,12 @@
       "contentHash": "sha256:721cdcc847b081d0b06ce949f8431ffc7e6ab0fb7e3eca3d0e11f4420aa2d354"
     },
     {
+      "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/AccountDeletionRequestNotificationInfo.java",
+      "header": "busl",
+      "reason": "Account deletion request notification written for the user profile page. The candidate CE EntitiesLimitIncreaseRequestNotificationInfo.java shares only the NotificationInfo and Lombok boilerplate and carries different fields. Reviewed candidate at 09ba77be839db733e011215f9ae05b04b9b22880 (blob 9595b4414fd87b3740479c730c8c39928d003e7b).",
+      "contentHash": "sha256:60189a72f908e13b250f460df77a59b0ba3d63cc832de8f42382074ac89928e8"
+    },
+    {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/AiCreditsLimitIncreaseRequestNotificationInfo.java",
       "header": "ce-modified",
       "reason": "Copied from the CE EntitiesLimitIncreaseRequestNotificationInfo and adapted: entityType replaced by tenantName and limitDescription, same structure and template data map. Reviewed against CE common/data/src/main/java/org/thingsboard/server/common/data/notification/info/EntitiesLimitIncreaseRequestNotificationInfo.java at 0cfdad792af2a7ab1e292742134dce19f5293b7e (blob 9595b4414fd87b3740479c730c8c39928d003e7b).",

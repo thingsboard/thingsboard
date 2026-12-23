@@ -560,6 +560,7 @@ export enum NotificationType {
   ADDON_ACCESS_ERROR = 'ADDON_ACCESS_ERROR',
   PLAN_UPGRADE_REQUEST = 'PLAN_UPGRADE_REQUEST',
   AI_CREDITS_LIMIT_INCREASE_REQUEST = 'AI_CREDITS_LIMIT_INCREASE_REQUEST',
+  ACCOUNT_DELETION_REQUEST = 'ACCOUNT_DELETION_REQUEST',
   API_USAGE_LIMIT = 'API_USAGE_LIMIT',
   NEW_PLATFORM_VERSION = 'NEW_PLATFORM_VERSION',
   RULE_NODE = 'RULE_NODE',
@@ -587,6 +588,7 @@ export const NotificationTypeIcons = new Map<NotificationType, string | null>([
   [NotificationType.ADDON_ACCESS_ERROR, 'warning'],
   [NotificationType.PLAN_UPGRADE_REQUEST, 'mdi:file-cog'],
   [NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST, 'auto_awesome'],
+  [NotificationType.ACCOUNT_DELETION_REQUEST, 'person_remove'],
   [NotificationType.API_USAGE_LIMIT, 'insert_chart'],
   [NotificationType.INTEGRATION_LIFECYCLE_EVENT, 'integration_instructions'],
   [NotificationType.TASK_PROCESSING_FAILURE, 'warning'],
@@ -686,6 +688,12 @@ export const NotificationTemplateTypeTranslateMap = new Map<NotificationType, No
     {
       name: 'notification.template-type.ai-credits-limit-increase-request',
       helpId: 'notification/ai_credits_limit_increase_request'
+    }
+  ],
+  [NotificationType.ACCOUNT_DELETION_REQUEST,
+    {
+      name: 'notification.template-type.account-deletion-request',
+      helpId: 'notification/account_deletion_request'
     }
   ],
   [NotificationType.API_USAGE_LIMIT,
@@ -811,7 +819,8 @@ export const singleNotificationTypeTemplate = (type: NotificationType) => {
   return type === NotificationType.USER_ACTIVATED ||
          type === NotificationType.USER_REGISTERED ||
          type === NotificationType.ENTITIES_LIMIT_INCREASE_REQUEST ||
-         type === NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST;
+         type === NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST ||
+         type === NotificationType.ACCOUNT_DELETION_REQUEST;
 }
 
 const sysAdminNotificationTypes: ReadonlySet<NotificationType> = new Set([
@@ -821,6 +830,7 @@ const sysAdminNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.ADDON_ACCESS_ERROR,
   NotificationType.PLAN_UPGRADE_REQUEST,
   NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST,
+  NotificationType.ACCOUNT_DELETION_REQUEST,
   NotificationType.API_USAGE_LIMIT,
   NotificationType.NEW_PLATFORM_VERSION,
   NotificationType.RATE_LIMITS,
@@ -833,7 +843,8 @@ const adminRequestNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.ADDON_ACCESS_REQUEST,
   NotificationType.ADDON_ACCESS_ERROR,
   NotificationType.PLAN_UPGRADE_REQUEST,
-  NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST
+  NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST,
+  NotificationType.ACCOUNT_DELETION_REQUEST
 ]);
 
 const edgeNotificationTypes: ReadonlySet<NotificationType> = new Set([

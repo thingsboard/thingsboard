@@ -337,7 +337,11 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
             return;
         }
 
+        UserId excludedRecipientId = Optional.ofNullable(ctx.getRequest().getInfo()).map(NotificationInfo::getExcludedRecipientId).orElse(null);
         for (NotificationRecipient recipient : recipients) {
+            if (excludedRecipientId != null && excludedRecipientId.equals(recipient.getId())) {
+                continue;
+            }
             for (NotificationDeliveryMethod deliveryMethod : deliveryMethods) {
                 try {
                     processForRecipient(deliveryMethod, recipient, ctx);

@@ -12027,6 +12027,7 @@
             "device-activity": "Device activity",
             "entities-limit": "Entities limit",
             "entities-limit-increase-request": "Entities limit increase request",
+            "account-deletion-request": "Account deletion request",
             "addon-access-error": "Add-on/Feature access error",
             "addon-access-request": "Add-on/Feature access request",
             "plan-upgrade-request": "Plan upgrade request",
@@ -12187,7 +12188,11 @@
         "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page.",
         "delete-account": "Delete account",
         "delete-account-title": "Are you sure you want to delete your account?",
-        "delete-account-text": "Be careful, after the confirmation your account and personal data will be deleted and cannot be recovered. Devices, dashboards and other entities will not be deleted. You will be logged out."
+        "delete-account-text": "Be careful, after the confirmation your account and personal data will be deleted and cannot be recovered. Devices, dashboards and other entities will not be deleted. You will be logged out.",
+        "request-account-deletion": "Request account deletion",
+        "request-account-deletion-title": "Are you sure you want to request the deletion of your account?",
+        "request-account-deletion-text": "After the confirmation the administrators will be notified about your request.",
+        "account-deletion-requested": "Account deletion request has been sent"
     },
     "profiles": {
         "profiles": "Profiles"
