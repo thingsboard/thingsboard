@@ -9,7 +9,7 @@ import { AppState } from '@core/core.state';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { BreakpointId, Dashboard, DashboardInfo, DashboardLayoutId } from '@shared/models/dashboard.models';
 import { DatePipe } from '@angular/common';
-import { deepClone, guid, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
+import { deepClone, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
 
 import {
   AliasesInfo,
@@ -1016,11 +1016,11 @@ export class ImportExportService {
         dateFormat = dateFormat.replace(/S/g, '0'); // .000 - milliseconds format in Excel
 
         const rows: Row[] = [];
-        let columns: Array<{width: number}> = [];
+        let maxLengths: number[] = [];
 
         if (data && data.length) {
           const titles: string[] = data[0] instanceof Map ? Array.from(data[0].keys()) : Object.keys(data[0]);
-          const maxLengths = titles.map(title => title.length);
+          maxLengths = titles.map(title => title.length);
           rows.push(titles.map(title => this.toXlsxCell(title)));
 
           data.forEach((item) => {
@@ -1036,7 +1036,6 @@ export class ImportExportService {
               return cell;
             }));
           });
-          columns = maxLengths.map(maxLength => ({width: Math.ceil(maxLength * 1.3)}));
         }
 
         // Counts rows in the FINISHED file, where the notice pushes the header to row 2 - leaving it at 1
@@ -1051,36 +1050,42 @@ export class ImportExportService {
           rows.unshift([NON_PRODUCTION_NOTICE]);
         }
 
-        writeExcelFile(rows, {sheet: 'Export', columns, stickyRowsCount}, {
+        // Excel does not allow columns wider than 255 characters
+        const columns = maxLengths.map(maxLength => ({width: Math.min(255, Math.ceil(maxLength * 1.3))}));
+
+        return writeExcelFile(rows, {sheet: 'Export', columns, stickyRowsCount}, {
           worker,
+          fontFamily: 'Calibri',
+          fontSize: 11,
           features: [meta({
             creator: 'ThingsBoard, Inc.',
             lastModifiedBy: 'ThingsBoard, Inc.',
-            ...(developmentMode ? {subject: NON_PRODUCTION_NOTICE} : {})
+            created: new Date(),
+            modified: new Date(),
+            subject: developmentMode ? NON_PRODUCTION_NOTICE : undefined
           })]
-        }).toArrayBuffer().then((xlsxData) => {
-          this.downloadFile(xlsxData, filename, XLSX_TYPE, normalizeFileName);
-        });
+        }).toArrayBuffer();
+      }).then((xlsxData) => {
+        this.downloadFile(xlsxData, filename, XLSX_TYPE, normalizeFileName);
+      }).catch((error) => {
+        console.error(error);
+        this.store.dispatch(new ActionNotificationShow(
+          {message: this.translate.instant('error.xlsx-export-failed'), type: 'error'}));
       });
     });
   }
 
   // The library compresses large files in a blob: worker and never settles when a Content-Security-Policy blocks it.
   private isBlobWorkerAvailable(): Promise<boolean> {
+    const url = URL.createObjectURL(new Blob(['postMessage(true)'], {type: 'text/javascript'}));
+    let worker: Worker;
     return new Promise<boolean>((resolve) => {
-      const url = URL.createObjectURL(new Blob(['postMessage(true)'], {type: 'text/javascript'}));
-      const finish = (available: boolean, worker?: Worker) => {
-        worker?.terminate();
-        URL.revokeObjectURL(url);
-        resolve(available);
-      };
-      try {
-        const worker = new Worker(url);
-        worker.onmessage = () => finish(true, worker);
-        worker.onerror = () => finish(false, worker);
-      } catch {
-        finish(false);
-      }
+      worker = new Worker(url);
+      worker.onmessage = () => resolve(true);
+      worker.onerror = () => resolve(false);
+    }).catch(() => false).finally(() => {
+      worker?.terminate();
+      URL.revokeObjectURL(url);
     });
   }
 
@@ -1089,14 +1094,11 @@ export class ImportExportService {
     if (isDate(value)) {
       return isNaN(value.getTime()) ? {value: null, borderStyle} : {value, format: dateFormat, borderStyle};
     }
-    if (typeof value === 'number') {
-      return {value: Number.isFinite(value) ? value : null, borderStyle};
+    if (isString(value) || isBoolean(value) || Number.isFinite(value)) {
+      return {value, borderStyle};
     }
-    if (typeof value === 'boolean' || typeof value === 'string') {
-      return {value, borderStyle} as CellObject;
-    }
-    // The library writes other types as '[object Object]'
-    return {value: isUndefined(value) || value === null ? null : JSON.stringify(value), borderStyle};
+    // The library would write objects with String(), i.e. as '[object Object]'
+    return {value: isObject(value) ? JSON.stringify(value) : null, borderStyle};
   }
 
   private formatTimestampColumn(data: ExportRow[], dateFormat: string = 'yyyy-MM-dd HH:mm:ss') {
