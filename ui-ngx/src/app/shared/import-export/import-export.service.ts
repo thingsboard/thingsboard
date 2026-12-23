@@ -1069,8 +1069,7 @@ export class ImportExportService {
         this.downloadFile(xlsxData, filename, XLSX_TYPE, normalizeFileName);
       }).catch((error) => {
         console.error(error);
-        this.store.dispatch(new ActionNotificationShow(
-          {message: this.translate.instant('error.xlsx-export-failed'), type: 'error'}));
+        this.handleExportError(error, 'error.xlsx-export-failed');
       });
     });
   }
