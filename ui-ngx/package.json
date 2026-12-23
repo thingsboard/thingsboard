@@ -61,7 +61,6 @@
     "dayjs": "1.11.23",
     "dompurify": "^3.3.3",
     "echarts": "https://github.com/thingsboard/echarts/archive/5.5.4-TB.tar.gz",
-    "exceljs-hardened": "~5.1.0",
     "flag-icons": "7.6.0",
     "flot": "https://github.com/thingsboard/flot.git#0.9-work",
     "flot.curvedlines": "https://github.com/MichaelZinsmaier/CurvedLines.git#master",
@@ -109,6 +108,7 @@
     "tinycolor2": "^1.6.0",
     "tooltipster": "^4.2.8",
     "tslib": "^2.8.1",
+    "write-excel-file": "4.1.23",
     "yaml": "^2.6.1",
     "zone.js": "~0.15.1"
   },

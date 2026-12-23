@@ -8685,6 +8685,7 @@
     },
     "error": {
         "data-export-failed": "Data export failed: the deployment mode could not be determined. Please try again.",
+        "xlsx-export-failed": "Unable to export data to XLSX. Please try again.",
         "unable-to-connect": "Unable to connect to the server! Please check your internet connection.",
         "unhandled-error-code": "Unhandled error code: {{errorCode}}",
         "unknown-error": "Unknown error"

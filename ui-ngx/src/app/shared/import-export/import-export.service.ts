@@ -9,7 +9,7 @@ import { AppState } from '@core/core.state';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { BreakpointId, Dashboard, DashboardInfo, DashboardLayoutId } from '@shared/models/dashboard.models';
 import { DatePipe } from '@angular/common';
-import { deepClone, guid, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined, unwrapModule } from '@core/utils';
+import { deepClone, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
 
 import {
   AliasesInfo,
@@ -75,7 +75,7 @@ import { selectUserSettingsProperty } from '@core/auth/auth.selectors';
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { ExportableEntity } from '@shared/models/base-data';
 import { EntityId } from '@shared/models/id/entity-id';
-import { Borders, Column, Workbook } from 'exceljs-hardened';
+import type { CellObject, Row } from 'write-excel-file/browser';
 import { Customer } from '@shared/models/customer.model';
 import {
   ExportResourceDialogComponent,
@@ -1007,89 +1007,97 @@ export class ImportExportService {
 
   public exportXlsx(data: ExportRow[], filename: string, dateFormat: string = 'yyyy-MM-dd HH:mm:ss', normalizeFileName = false) {
     this.withDevelopmentMode((developmentMode) => {
-      import('exceljs-hardened').then((exceljs) => {
-        const Excel = unwrapModule(exceljs);
-        const workbook: Workbook = new Excel.Workbook();
-        workbook.creator = 'ThingsBoard, Inc.';
-        workbook.lastModifiedBy = 'ThingsBoard, Inc.';
-        workbook.properties.date1904 = false;
-        if (developmentMode) {
-          // Both a property and a visible row, as a generated PDF is stamped. A spreadsheet needs both: only the
-          // row travels with copied cells, only the property survives a reader who deletes the row and saves.
-          workbook.subject = NON_PRODUCTION_NOTICE;
-        }
-
-        const sheet = workbook.addWorksheet('Export');
-
-        const cellBorderStyle: Partial<Borders> = {
-          top: {style: 'thin'},
-          left: {style: 'thin'},
-          bottom: {style: 'thin'},
-          right: {style: 'thin'}
-        };
-
+      Promise.all([
+        import('write-excel-file/browser'),
+        import('write-excel-file/features'),
+        this.isBlobWorkerAvailable()
+      ]).then(([{ default: writeExcelFile }, { meta }, worker]) => {
         const timestampColumnTitle = this.translate.instant('widgets.table.timestamp-column-name');
         dateFormat = dateFormat.replace(/S/g, '0'); // .000 - milliseconds format in Excel
 
+        const rows: Row[] = [];
+        let maxLengths: number[] = [];
+
         if (data && data.length) {
-          const isMap = data[0] instanceof Map;
-          const titles: string[] = isMap ? Array.from(data[0].keys()) : Object.keys(data[0]);
-          const columnsTable: Array<Partial<Column>> = [];
-          titles.forEach((title) => {
-            columnsTable.push({
-              header: title,
-              key: title,
-              style: {
-                numFmt: title === timestampColumnTitle ? dateFormat : null
-              }
-            });
-          });
-          sheet.columns = columnsTable;
-          sheet.views = [
-            // Counts rows in the FINISHED file, where the notice has pushed the header to row 2 - leaving it at 1
-            // would freeze the notice and let the column headers scroll away.
-            {state: 'frozen', xSplit: 0, ySplit: developmentMode ? 2 : 1, activeCell: 'B1'}
-          ];
-          sheet.getRow(1).eachCell(cell => cell.border = cellBorderStyle);
+          const titles: string[] = data[0] instanceof Map ? Array.from(data[0].keys()) : Object.keys(data[0]);
+          maxLengths = titles.map(title => title.length);
+          rows.push(titles.map(title => this.toXlsxCell(title)));
 
           data.forEach((item) => {
-            const isItemMap = item instanceof Map;
-
-            const rowToAdd = isItemMap ? Object.fromEntries(item) : item;
-            const timestamp = isItemMap
-              ? (item.has(timestampColumnTitle) ? item.get(timestampColumnTitle) : '')
-              : item[timestampColumnTitle];
-            if (timestamp && !isDate(timestamp)) {
-              rowToAdd[timestampColumnTitle] = toUtcDate(timestamp);
-            }
-            sheet.addRow(rowToAdd).eachCell({ includeEmpty: true }, cell => {
-              cell.border = cellBorderStyle;
-            });
+            rows.push(titles.map((title, index) => {
+              let value = item instanceof Map ? item.get(title) : item[title];
+              const isTimestamp = title === timestampColumnTitle;
+              if (isTimestamp && value && !isDate(value)) {
+                value = toUtcDate(value);
+              }
+              const cell = this.toXlsxCell(value, isTimestamp ? dateFormat : undefined);
+              const cellValueLength = isDate(cell.value) ? dateFormat.length : String(cell.value).length;
+              maxLengths[index] = Math.max(maxLengths[index], cellValueLength);
+              return cell;
+            }));
           });
         }
 
-        sheet.columns.forEach((column, _i) => {
-          let maxLength = 0;
-          column.eachCell({ includeEmpty: true }, (cell) => {
-            const cellValueLength = isDate(cell.value) ? dateFormat.length : (String(cell.value)).length;
-            if (cellValueLength > maxLength) {
-              maxLength = cellValueLength;
-            }
-          });
-          column.width = Math.ceil(maxLength * 1.3);
-        });
+        // Counts rows in the FINISHED file, where the notice pushes the header to row 2 - leaving it at 1
+        // would freeze the notice and let the column headers scroll away.
+        const stickyRowsCount = rows.length ? (developmentMode ? 2 : 1) : undefined;
 
         if (developmentMode) {
-          // After the widths are measured, so a sentence longer than any cell does not stretch the first column.
+          // Both a property and a visible row, as a generated PDF is stamped. A spreadsheet needs both: only the
+          // row travels with copied cells, only the property survives a reader who deletes the row and saves.
+          // Added after the widths are measured, so a sentence longer than any cell does not stretch the first column.
           // Left without the data cells' borders, and with empty cells beside it so the text can run across them.
-          sheet.insertRow(1, [NON_PRODUCTION_NOTICE]);
+          rows.unshift([NON_PRODUCTION_NOTICE]);
         }
 
-        workbook.xlsx.writeBuffer().then((xlsxData: any) => {
-          this.downloadFile(xlsxData, filename, XLSX_TYPE, normalizeFileName);
-        });
+        // Excel does not allow columns wider than 255 characters
+        const columns = maxLengths.map(maxLength => ({width: Math.min(255, Math.ceil(maxLength * 1.3))}));
+
+        return writeExcelFile(rows, {sheet: 'Export', columns, stickyRowsCount}, {
+          worker,
+          fontFamily: 'Calibri',
+          fontSize: 11,
+          features: [meta({
+            creator: 'ThingsBoard, Inc.',
+            lastModifiedBy: 'ThingsBoard, Inc.',
+            created: new Date(),
+            modified: new Date(),
+            subject: developmentMode ? NON_PRODUCTION_NOTICE : undefined
+          })]
+        }).toArrayBuffer();
+      }).then((xlsxData) => {
+        this.downloadFile(xlsxData, filename, XLSX_TYPE, normalizeFileName);
+      }).catch((error) => {
+        console.error(error);
+        this.handleExportError(error, 'error.xlsx-export-failed');
       });
     });
+  }
+
+  // The library compresses large files in a blob: worker and never settles when a Content-Security-Policy blocks it.
+  private isBlobWorkerAvailable(): Promise<boolean> {
+    const url = URL.createObjectURL(new Blob(['postMessage(true)'], {type: 'text/javascript'}));
+    let worker: Worker;
+    return new Promise<boolean>((resolve) => {
+      worker = new Worker(url);
+      worker.onmessage = () => resolve(true);
+      worker.onerror = () => resolve(false);
+    }).catch(() => false).finally(() => {
+      worker?.terminate();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  private toXlsxCell(value: any, dateFormat = 'mm-dd-yy'): CellObject {
+    const borderStyle = 'thin';
+    if (isDate(value)) {
+      return isNaN(value.getTime()) ? {value: null, borderStyle} : {value, format: dateFormat, borderStyle};
+    }
+    if (isString(value) || isBoolean(value) || Number.isFinite(value)) {
+      return {value, borderStyle};
+    }
+    // The library would write objects with String(), i.e. as '[object Object]'
+    return {value: isObject(value) ? JSON.stringify(value) : null, borderStyle};
   }
 
   private formatTimestampColumn(data: ExportRow[], dateFormat: string = 'yyyy-MM-dd HH:mm:ss') {
