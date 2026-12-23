@@ -250,6 +250,33 @@ public class DeviceControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testCustomerUserCannotChangeDeviceCustomer() throws Exception {
+        Device device = createCustomerDevice("Customer device");
+        Customer otherCustomer = new Customer();
+        otherCustomer.setTitle("Other customer");
+        otherCustomer = doPost("/api/customer", otherCustomer, Customer.class);
+
+        loginCustomerUser();
+        device = doGet("/api/device/" + device.getId().getId(), Device.class);
+        device.setCustomerId(otherCustomer.getId());
+        device = doPost("/api/device", device, Device.class);
+        assertThat(device.getCustomerId()).isEqualTo(customerId);
+
+        device.setCustomerId(null);
+        device = doPost("/api/device", device, Device.class);
+        assertThat(device.getCustomerId()).isEqualTo(customerId);
+
+        DeviceCredentials credentials = doGet("/api/device/" + device.getId().getId() + "/credentials", DeviceCredentials.class);
+        device.setCustomerId(otherCustomer.getId());
+        device = readResponse(doPost("/api/device-with-credentials", new SaveDeviceWithCredentialsRequest(device, credentials))
+                .andExpect(status().isOk()), Device.class);
+        assertThat(device.getCustomerId()).isEqualTo(customerId);
+
+        loginTenantAdmin();
+        assertThat(doGet("/api/device/" + device.getId().getId(), Device.class).getCustomerId()).isEqualTo(customerId);
+    }
+
+    @Test
     public void testSaveDeviceWithCredentials_CredentialsIsNull() throws Exception {
         Device device = new Device();
         device.setName("My device");

@@ -52,7 +52,7 @@
     "flot.curvedlines": "https://github.com/MichaelZinsmaier/CurvedLines.git#master",
     "font-awesome": "^4.7.0",
     "html2canvas": "^1.4.1",
-    "hugerte": "~1.0.14",
+    "hugerte": "~1.0.15",
     "jquery": "^3.7.1",
     "jquery.terminal": "^2.48.1",
     "js-beautify": "2.0.3",
@@ -133,6 +133,10 @@
   "resolutions": {
     "esbuild": "0.28.1",
     "rollup": "4.59.0",
+    "vite": "7.3.8",
+    "@angular/build/semver": "7.8.6",
+    "@angular/cli/semver": "7.8.6",
+    "angular-eslint/@angular-eslint/schematics/semver": "7.8.6",
     "@angular/cli/**/tar": "^8.0.5"
   }
 }
