@@ -62,8 +62,7 @@ public class DefaultFirebaseService implements FirebaseService {
             apsConfig.setBadge(badge);
         }
 
-        Message message = Message.builder()
-                .setToken(fcmToken)
+        Message message = setTarget(Message.builder(), fcmToken)
                 .setNotification(Notification.builder()
                         .setTitle(title)
                         .setBody(body)
@@ -78,11 +77,28 @@ public class DefaultFirebaseService implements FirebaseService {
                 .build();
         try {
             firebaseContext.getMessaging().send(message);
-            log.trace("[{}] Sent message for FCM token {}", tenantId, fcmToken);
+            log.trace("[{}] Sent message for FCM target {}", tenantId, fcmToken);
         } catch (Throwable t) {
-            log.debug("[{}] Failed to send message for FCM token {}", tenantId, fcmToken, t);
+            log.debug("[{}] Failed to send message for FCM target {}", tenantId, fcmToken, t);
             throw t;
         }
+    }
+
+    /**
+     * Addresses the message to a registration token saved by an older mobile app with the deprecated
+     * {@code setToken}, and to anything else, a Firebase Installation ID (FID), with {@code setFid}.
+     */
+    static Message.Builder setTarget(Message.Builder message, String target) {
+        return isRegistrationToken(target) ? message.setToken(target) : message.setFid(target);
+    }
+
+    /**
+     * A registration token is {@code <FID>:<token>}, or starts with {@code APA91b} when issued by GCM.
+     * A FID never contains ':'. FIDs are not matched by their format, because a FID migrated from
+     * a legacy Instance ID is 11 characters long, not 22.
+     */
+    static boolean isRegistrationToken(String target) {
+        return target.contains(":") || target.startsWith("APA91b");
     }
 
     public static class FirebaseContext {
