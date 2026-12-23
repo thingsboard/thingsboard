@@ -65,7 +65,7 @@ public abstract class ComponentActor<T extends EntityId, P extends ComponentMsgP
         }
     }
 
-    void scheduleStatsPersistTick() {
+    protected void scheduleStatsPersistTick() {
         try {
             this.statsScheduledFuture = processor.scheduleStatsPersistTick(ctx, systemContext.getStatisticsPersistFrequency());
         } catch (Exception e) {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.actors.ruleChain;
 
 import org.thingsboard.server.actors.ActorSystemContext;
@@ -36,7 +37,7 @@ public abstract class RuleEngineComponentActor<T extends EntityId, P extends Com
         }
     }
 
-    private void processNotificationRule(ComponentLifecycleEvent event, Throwable e) {
+    protected void processNotificationRule(ComponentLifecycleEvent event, Throwable e) {
         if (processor == null) {
             return;
         }

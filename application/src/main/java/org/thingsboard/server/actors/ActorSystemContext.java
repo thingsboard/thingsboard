@@ -735,6 +735,26 @@ public class ActorSystemContext {
     @Getter
     private long ruleNodeErrorPersistFrequency;
 
+    @Value("${actors.rule.node.init_retry.enabled:true}")
+    @Getter
+    private boolean ruleNodeInitRetryEnabled;
+
+    @Value("${actors.rule.node.init_retry.initial_delay_ms:5000}")
+    @Getter
+    private long ruleNodeInitRetryInitialDelayMs;
+
+    @Value("${actors.rule.node.init_retry.max_delay_ms:60000}")
+    @Getter
+    private long ruleNodeInitRetryMaxDelayMs;
+
+    @Value("${actors.rule.node.init_retry.rule_node_hand_over_attempt:3}")
+    @Getter
+    private int ruleNodeHandOverAttempt;
+
+    @Value("${actors.system.max_actor_init_attempts:10}")
+    @Getter
+    private int maxActorInitAttempts;
+
     @Value("${actors.statistics.enabled:true}")
     @Getter
     private boolean statisticsEnabled;
