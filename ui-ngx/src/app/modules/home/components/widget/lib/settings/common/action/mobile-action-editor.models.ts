@@ -353,6 +353,9 @@ export const getDefaultHandleEmptyResultFunction = (type: WidgetMobileActionType
     case WidgetMobileActionType.deviceProvision:
       message = 'Device provision was not invoked!';
       break;
+    case WidgetMobileActionType.navigateTo:
+      message = 'Navigation to page was not invoked!';
+      break;
   }
   return handleEmptyResultFunctionTemplate.replace('--MESSAGE--', message);
 };
@@ -392,6 +395,9 @@ export const getDefaultHandleErrorFunction = (type: WidgetMobileActionType): TbF
       break;
     case WidgetMobileActionType.deviceProvision:
       title = 'Failed to make device provision';
+      break;
+    case WidgetMobileActionType.navigateTo:
+      title = 'Failed to navigate to page';
       break;
   }
   return handleErrorFunctionTemplate.replace('--TITLE--', title);
