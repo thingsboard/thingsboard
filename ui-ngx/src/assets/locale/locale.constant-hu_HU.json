@@ -706,6 +706,8 @@
             "done": "Kész",
             "skip": "Kihagyás",
             "you-said": "Ön ezt mondta",
+            "you-skipped": "Kihagyta",
+            "the-defaults": "az alapértelmezett értékek",
             "none": "Nincs",
             "no-answer": "Nincs válasz",
             "your-answer": "Az Ön válasza",
@@ -728,8 +730,14 @@
         "ai-assistant": "AI-asszisztens",
         "configure-with-ai": "Konfigurálás AI segítségével",
         "follow-up-prompt-placeholder": "Írjon hozzá valamit, vagy kérdezze meg, mi történt…",
-        "split-view": "Osztott nézet",
         "loading-chat": "Csevegés megnyitása…",
+        "history-failed": "Ez a csevegés nem töltődött be.",
+        "not-sent": {
+            "message": "Az üzenetét nem sikerült elküldeni.",
+            "answer": "A válaszát nem sikerült elküldeni.",
+            "again": "A futtatás nem indult újra.",
+            "stop": "A futtatás nem állt le. Nyomja meg újra a Leállítás gombot."
+        },
         "ai-assistant-cue": "AI-asszisztens · {{ cue }}",
         "keys": {
             "title": "Billentyűparancsok",
@@ -773,20 +781,17 @@
             "why-running": "A diktálás már fut egy másik lapon vagy ablakban.",
             "why-stopped": "A diktálás leállt."
         },
-        "back-to-panel": "Vissza a panelhez",
         "new-chat": "Új csevegés",
         "today": "Ma",
         "yesterday": "Tegnap",
         "last-7-days": "Elmúlt 7 nap",
         "older": "Régebbi",
         "delete-chat-title": "Biztosan törli a(z) „{{name}}” csevegést?",
-        "delete-chat-text": "A csevegés összes üzenete elvész",
-        "delete-chat-confirm": "Igen, törlés",
+        "delete-chat-text": "Csak az átirat törlődik. A csevegés során létrehozott eszközök, irányítópultok és szabályok a bérlőben maradnak.",
         "approve": "Jóváhagyás",
         "deny": "Elutasítás",
         "approved": "Kész",
         "error": "Sikertelen",
-        "thinking": "Gondolkodás...",
         "stopped-after": "Leállította ezt a választ. A fenti lépések elkészültek; az utánuk következők nem futottak le.",
         "stopped-before": "Ezt a választ az első lépés előtt leállította. Semmi nem történt.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "A kapcsolat helyreállt.",
             "reconnect-failed": "Nem sikerült újracsatlakozni. Az újrapróbálkozáshoz küldje el újra az üzenetet.",
             "rate-limited": "Túl sok kérés érkezett rövid idő alatt. Egy perc múlva küldje el újra az üzenetet.",
-            "credits-used-up": "Az AI-kreditek elfogytak. A küldés a korlát visszaállításakor folytatódik."
+            "credits-used-up": "Az AI-kreditek elfogytak. A küldés a korlát visszaállításakor folytatódik.",
+            "send-unavailable": "Az AI-szolgáltatás nem érhető el. Küldje el újra az üzenetet.",
+            "send-timed-out": "Az AI-szolgáltatás nem válaszolt időben. Küldje el újra az üzenetet.",
+            "answer-connection": "Megszakadt a kapcsolat az AI-szolgáltatással. Válaszoljon újra a kártyára.",
+            "answer-unavailable": "Az AI-szolgáltatás nem érhető el. Válaszoljon újra a kártyára.",
+            "answer-timed-out": "Az AI-szolgáltatás nem válaszolt időben. Válaszoljon újra a kártyára.",
+            "again-connection": "Megszakadt a kapcsolat az AI-szolgáltatással. Próbálja újra néhány pillanat múlva.",
+            "again-unavailable": "Az AI-szolgáltatás nem érhető el. Próbálja újra néhány pillanat múlva.",
+            "again-timed-out": "Az AI-szolgáltatás nem válaszolt időben. Próbálja újra néhány pillanat múlva.",
+            "stop-failed": "A futtatás nem állt le. Nyomja meg újra a Leállítás gombot.",
+            "sending-again": "Az üzenet újraküldése…",
+            "stopping-again": "A futtatás leállítása…",
+            "send-unavailable-still": "Az AI-szolgáltatás továbbra sem érhető el. Küldje el újra az üzenetet.",
+            "send-timed-out-still": "Az AI-szolgáltatás továbbra sem válaszolt időben. Küldje el újra az üzenetet.",
+            "connection-failed-still": "Továbbra sincs kapcsolat az AI-szolgáltatással. Az újrapróbálkozáshoz küldje el újra az üzenetet.",
+            "stop-failed-still": "A futtatás továbbra sem állt le. Nyomja meg újra a Leállítás gombot.",
+            "card-answered": "Erre a kártyára már érkezett válasz."
         },
         "ask-the-assistant": "Kérdezze az AI-asszisztenst",
         "send": "Küldés",
+        "message-length": "Egy üzenet legfeljebb {{max}} karakter hosszú lehet.",
+        "message-too-long": "Ez az üzenet hosszabb, mint {{max}} karakter. A küldéshez rövidítse le.",
         "new-line": "Új sor",
         "focus-composer": "Beviteli mező fókuszálása",
         "shortcuts": "Billentyűparancsok",
@@ -811,20 +834,25 @@
         "attachment-failed": "A feltöltés sikertelen",
         "attachment-load-failed": "A fájlt nem sikerült betölteni",
         "attachment-uploading": "Feltöltés · {{progress}} %",
-        "attachment-unsupported": "Nem támogatott: PDF, táblázat, kép vagy szöveg",
+        "attachment-unsupported": "Nem támogatott: PDF, Office-fájl, kép vagy szöveg",
         "attachment-larger-than": "Nagyobb, mint {{size}}",
         "attachment-svg-failed": "Ez az SVG nem alakítható át képpé",
         "attachment-over-limit": "Több mint {{count}} fájl",
         "detail": {
+            "set-inactivity-timeout": "Inaktivitási időkorlát beállítva erre: {{timeout}} ({{entity}})",
+            "share-dashboard-publicly": "Nyilvánossá téve: a(z) {{dashboard}} irányítópult és a rajta megjelenített adatok",
+            "set-time-options": "A(z) {{entity}} irányítópult időtartományai beállítva: {{options}}",
+            "generate-telemetry": "Teszttelemetria megírva ide: {{entity}}, {{interval}} időközzel",
+            "save-telemetry": "Telemetria mentve ide: {{entity}}",
             "check-dashboard-access": "Ellenőrizve, mit lát a(z) {{customer}} ügyfél a(z) {{dashboard}} irányítópulton",
-            "check-public-access": "Ellenőrizve: mit lát bárki a hivatkozással a(z) {{dashboard}} irányítópulton",
+            "check-public-access": "Ellenőrizve, mit lát a(z) {{dashboard}} irányítópulton bárki, akinek megvan a hivatkozás",
             "notification-status": {
                 "sent": "Elküldve",
                 "scheduled": "Ütemezve",
                 "processing": "Küldés folyamatban"
             },
             "not-visible": "{{count}} elem nem látható az ügyfél számára",
-            "not-visible-public": "{{count}} nem látható nyilvánosan",
+            "not-visible-public": "{{count}} elem nem látható nyilvánosan",
             "all-visible": "Az ügyfél az irányítópulton megjelenített összes entitást látja.",
             "all-visible-public": "Bárki, akinek megvan a hivatkozás, láthatja az irányítópult összes entitását.",
             "alarm-meta": "{{severity}}, {{status}} · kezdete: {{since}}",
@@ -892,8 +920,8 @@
             "iot-hub-install": "A(z) „{{name}}” elem telepítve az IoT Hub-katalógusból",
             "search": "Keresés: {{what}}",
             "search-one": "Megkeresve: {{entity}}",
-            "search-related-from": "Keresés: {{what}}, amelyekre a(z) {{entity}} entitás mutat",
-            "search-related-to": "Keresés: {{what}}, amelyek a(z) {{entity}} entitásra mutatnak",
+            "search-related-from": "Keresés: {{what}}, amelyekre a(z) {{entity}} mutat",
+            "search-related-to": "Keresés: {{what}}, amelyek erre mutatnak: {{entity}}",
             "search-named": "Keresés: {{what}}, név alapján: „{{name}}”",
             "search-typed": "Keresés a(z) {{types}} profilú {{what}} között",
             "search-text": "Keresés a(z) „{{text}}” kifejezésnek megfelelő {{what}} között",
@@ -1195,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}}, pozíció: {{col}}, {{row}}",
+            "state-row": "{{name}} · {count, plural, one {# widget} other {# widget} }",
+            "state-row-layout": "{{name}} · {count, plural, one {# widget} other {# widget} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}}, pozíció: {{col}}, {{row}}",
             "set-html-page": "A(z) „{{state}}” állapot HTML-oldalként megírva ({{entity}})",
             "read-html-page": "A(z) „{{state}}” állapot HTML-oldala beolvasva ({{entity}})",
@@ -1362,308 +1392,409 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Inaktivitási időkorlát beállítása",
+                "mid": "inaktivitási időkorlát beállítása",
+                "done": "Inaktivitási időkorlát beállítva"
+            },
+            "share-dashboard-publicly": {
+                "run": "Irányítópult nyilvános megosztása",
+                "mid": "irányítópult nyilvános megosztása",
+                "done": "Irányítópult nyilvánosan megosztva"
+            },
+            "set-time-options": {
+                "run": "Időtartományok beállítása",
+                "mid": "időtartományok beállítása",
+                "done": "Időtartományok beállítva"
+            },
+            "generate-telemetry": {
+                "run": "Teszttelemetria írása",
+                "mid": "teszttelemetria írása",
+                "done": "Teszttelemetria megírva"
+            },
+            "save-telemetry": {
+                "run": "Telemetria mentése",
+                "mid": "telemetria mentése",
+                "done": "Telemetria mentve"
+            },
             "search-devices": {
                 "run": "Eszközök lekérdezése",
+                "mid": "eszközök lekérdezése",
                 "done": "Eszközök lekérdezve"
             },
             "search-assets": {
                 "run": "Objektumok lekérdezése",
+                "mid": "objektumok lekérdezése",
                 "done": "Objektumok lekérdezve"
             },
             "search-dashboards": {
                 "run": "Irányítópultok lekérdezése",
+                "mid": "irányítópultok lekérdezése",
                 "done": "Irányítópultok lekérdezve"
             },
             "search-customers": {
                 "run": "Ügyfelek lekérdezése",
+                "mid": "ügyfelek lekérdezése",
                 "done": "Ügyfelek lekérdezve"
             },
             "search-users": {
                 "run": "Felhasználók lekérdezése",
+                "mid": "felhasználók lekérdezése",
                 "done": "Felhasználók lekérdezve"
             },
             "search-entity-views": {
                 "run": "Entitásnézetek lekérdezése",
+                "mid": "entitásnézetek lekérdezése",
                 "done": "Entitásnézetek lekérdezve"
             },
             "search-edges": {
                 "run": "Az Edge-példányok lekérdezése",
+                "mid": "Edge-példányok lekérdezése",
                 "done": "Edge-példányok lekérdezve"
             },
             "search-tenants": {
                 "run": "Bérlők lekérdezése",
+                "mid": "bérlők lekérdezése",
                 "done": "Bérlők lekérdezve"
             },
             "search-device-profiles": {
                 "run": "Eszközprofilok lekérdezése",
+                "mid": "eszközprofilok lekérdezése",
                 "done": "Eszközprofilok lekérdezve"
             },
             "search-asset-profiles": {
                 "run": "Objektumprofilok lekérdezése",
+                "mid": "objektumprofilok lekérdezése",
                 "done": "Objektumprofilok lekérdezve"
             },
             "search-groups": {
                 "run": "Csoportok lekérdezése",
+                "mid": "csoportok lekérdezése",
                 "done": "Csoportok lekérdezve"
             },
             "search-gateways": {
                 "run": "A Gateway-eszközök lekérdezése",
+                "mid": "Gateway-eszközök lekérdezése",
                 "done": "Gateway-eszközök lekérdezve"
             },
             "search-alarms": {
                 "run": "Riasztások keresése",
+                "mid": "riasztások keresése",
                 "done": "Riasztások átkeresve"
             },
             "search-alarm-rules": {
                 "run": "Riasztási szabályok lekérdezése",
+                "mid": "riasztási szabályok lekérdezése",
                 "done": "Riasztási szabályok lekérdezve"
             },
             "search-calculated-fields": {
                 "run": "Számított mezők lekérdezése",
+                "mid": "számított mezők lekérdezése",
                 "done": "Számított mezők lekérdezve"
             },
             "search-notification-targets": {
                 "run": "Értesítések címzettjeinek lekérdezése",
+                "mid": "értesítések címzettjeinek lekérdezése",
                 "done": "Értesítések címzettjei lekérdezve"
             },
             "search-notification-templates": {
                 "run": "Értesítési sablonok lekérdezése",
+                "mid": "értesítési sablonok lekérdezése",
                 "done": "Értesítési sablonok lekérdezve"
             },
             "search-notification-rules": {
                 "run": "Értesítési szabályok lekérdezése",
+                "mid": "értesítési szabályok lekérdezése",
                 "done": "Értesítési szabályok lekérdezve"
             },
             "search-images": {
                 "run": "Képek lekérdezése",
+                "mid": "képek lekérdezése",
                 "done": "Képek lekérdezve"
             },
             "discover-attribute-keys": {
                 "run": "Az attribútumkulcsok keresése",
+                "mid": "az attribútumkulcsok keresése",
                 "done": "Az attribútumkulcsok megtalálva"
             },
             "read-connect-commands": {
                 "run": "Az eszköz csatlakozási parancsainak előkészítése",
+                "mid": "az eszköz csatlakozási parancsainak előkészítése",
                 "done": "Az eszköz csatlakozási parancsai előkészítve"
             },
             "read-billing": {
                 "run": "A csomag és a számlázás beolvasása",
+                "mid": "a csomag és a számlázás beolvasása",
                 "done": "A csomag és a számlázás beolvasva"
             },
             "search-tenant": {
                 "run": "Keresés a bérlőben",
+                "mid": "keresés a bérlőben",
                 "done": "A bérlő átkeresve"
             },
             "read-entity": {
                 "run": "A rekord beolvasása",
+                "mid": "a rekord beolvasása",
                 "done": "A rekord beolvasva"
             },
             "read-latest-values": {
                 "run": "A legújabb értékek beolvasása",
+                "mid": "a legújabb értékek beolvasása",
                 "done": "A legújabb értékek beolvasva"
             },
             "read-history": {
                 "run": "Az előzmények beolvasása",
+                "mid": "az előzmények beolvasása",
                 "done": "Az előzmények beolvasva"
             },
             "read-telemetry-keys": {
                 "run": "A telemetriakulcsok beolvasása",
+                "mid": "a telemetriakulcsok beolvasása",
                 "done": "A telemetriakulcsok beolvasva"
             },
             "read-attributes": {
                 "run": "Attribútumok beolvasása",
+                "mid": "attribútumok beolvasása",
                 "done": "Attribútumok beolvasva"
             },
             "save-attributes": {
                 "run": "Az attribútumok módosítása",
+                "mid": "az attribútumok módosítása",
                 "done": "Az attribútumok módosítva"
             },
             "delete-attributes": {
                 "run": "Az attribútumok törlése",
+                "mid": "az attribútumok törlése",
                 "done": "Az attribútumok törölve"
             },
             "read-relations": {
                 "run": "Relációk követése",
+                "mid": "relációk követése",
                 "done": "Relációk követve"
             },
             "read-credentials": {
                 "run": "Az eszköz hitelesítő adatainak beolvasása",
+                "mid": "az eszköz hitelesítő adatainak beolvasása",
                 "done": "Az eszköz hitelesítő adatai beolvasva"
             },
             "recalculate-history": {
                 "run": "Előzmények újraszámítása",
+                "mid": "előzmények újraszámítása",
                 "done": "Előzmények újraszámítva"
             },
             "create-dashboard": {
                 "run": "Irányítópult létrehozása",
+                "mid": "irányítópult létrehozása",
                 "done": "Irányítópult létrehozva"
             },
             "generate-device-dashboard": {
                 "run": "Irányítópult megtervezése",
+                "mid": "irányítópult megtervezése",
                 "done": "Irányítópult létrehozva"
             },
             "update-dashboard": {
                 "run": "Irányítópult módosítása",
+                "mid": "irányítópult módosítása",
                 "done": "Irányítópult módosítva"
             },
             "add-dashboard-state": {
                 "run": "Irányítópult-állapot hozzáadása",
+                "mid": "irányítópult-állapot hozzáadása",
                 "done": "Irányítópult-állapot hozzáadva"
             },
             "update-dashboard-state": {
                 "run": "Irányítópult-állapot módosítása",
+                "mid": "irányítópult-állapot módosítása",
                 "done": "Irányítópult-állapot módosítva"
             },
             "add-entity-alias": {
                 "run": "Entitásalias hozzáadása",
+                "mid": "entitásalias hozzáadása",
                 "done": "Entitásalias hozzáadva"
             },
             "update-entity-alias": {
                 "run": "Entitásalias módosítása",
+                "mid": "entitásalias módosítása",
                 "done": "Entitásalias módosítva"
             },
             "read-entity-alias": {
                 "run": "Entitásalias beolvasása",
+                "mid": "entitásalias beolvasása",
                 "done": "Entitásalias beolvasva"
             },
             "add-dashboard-filter": {
                 "run": "Irányítópult-szűrő hozzáadása",
+                "mid": "irányítópult-szűrő hozzáadása",
                 "done": "Irányítópult-szűrő hozzáadva"
             },
             "update-dashboard-filter": {
                 "run": "Irányítópult-szűrő módosítása",
+                "mid": "irányítópult-szűrő módosítása",
                 "done": "Irányítópult-szűrő módosítva"
             },
             "read-dashboard-filter": {
                 "run": "Irányítópult-szűrő beolvasása",
+                "mid": "irányítópult-szűrő beolvasása",
                 "done": "Irányítópult-szűrő beolvasva"
             },
             "read-dashboard": {
                 "run": "Az irányítópult beolvasása",
+                "mid": "az irányítópult beolvasása",
                 "done": "Az irányítópult beolvasva"
             },
             "create-device": {
                 "run": "Az eszköz létrehozása",
+                "mid": "az eszköz létrehozása",
                 "done": "Az eszköz létrehozva"
             },
             "update-device": {
                 "run": "Az eszköz módosítása",
+                "mid": "az eszköz módosítása",
                 "done": "Az eszköz módosítva"
             },
             "create-calculated-field": {
                 "run": "A számított mező létrehozása",
+                "mid": "a számított mező létrehozása",
                 "done": "A számított mező létrehozva"
             },
             "update-calculated-field": {
                 "run": "A számított mező módosítása",
+                "mid": "a számított mező módosítása",
                 "done": "A számított mező módosítva"
             },
             "create-alarm-rule": {
                 "run": "A riasztási szabály létrehozása",
+                "mid": "a riasztási szabály létrehozása",
                 "done": "A riasztási szabály létrehozva"
             },
             "update-alarm-rule": {
                 "run": "A riasztási szabály módosítása",
+                "mid": "a riasztási szabály módosítása",
                 "done": "A riasztási szabály módosítva"
             },
             "create-notification-target": {
                 "run": "Az értesítés címzettjeinek létrehozása",
+                "mid": "az értesítés címzettjeinek létrehozása",
                 "done": "Az értesítés címzettjei létrehozva"
             },
             "update-notification-target": {
                 "run": "Az értesítés címzettjeinek módosítása",
+                "mid": "az értesítés címzettjeinek módosítása",
                 "done": "Az értesítés címzettjei módosítva"
             },
             "create-notification-template": {
                 "run": "Az értesítési sablon létrehozása",
+                "mid": "az értesítési sablon létrehozása",
                 "done": "Az értesítési sablon létrehozva"
             },
             "update-notification-template": {
                 "run": "Az értesítési sablon módosítása",
+                "mid": "az értesítési sablon módosítása",
                 "done": "Az értesítési sablon módosítva"
             },
             "create-notification-rule": {
                 "run": "Értesítési szabály létrehozása",
+                "mid": "értesítési szabály létrehozása",
                 "done": "Értesítési szabály létrehozva"
             },
             "update-notification-rule": {
                 "run": "Értesítési szabály módosítása",
+                "mid": "értesítési szabály módosítása",
                 "done": "Értesítési szabály módosítva"
             },
             "add-widget": {
                 "run": "Widget hozzáadása",
+                "mid": "widget hozzáadása",
                 "done": "Widget hozzáadva"
             },
             "add-widgets": {
                 "run": "Widgetek hozzáadása",
+                "mid": "widgetek hozzáadása",
                 "done": "Widgetek hozzáadva"
             },
             "add-scada-connectors": {
                 "run": "Csövek rajzolása",
+                "mid": "csövek rajzolása",
                 "done": "Csövek megrajzolva"
             },
             "update-widget": {
                 "run": "Widget módosítása",
+                "mid": "widget módosítása",
                 "done": "Widget módosítva"
             },
             "place-widgets": {
                 "run": "Widgetek elhelyezése",
+                "mid": "widgetek elhelyezése",
                 "done": "Widgetek elhelyezve"
             },
             "read-widget": {
                 "run": "Widget beolvasása",
+                "mid": "widget beolvasása",
                 "done": "Widget beolvasva"
             },
             "lay-out-dashboard": {
                 "run": "Irányítópult elrendezése",
+                "mid": "irányítópult elrendezése",
                 "done": "Irányítópult elrendezve"
             },
             "read-dashboard-page": {
                 "run": "Irányítópult-oldal beolvasása",
+                "mid": "irányítópult-oldal beolvasása",
                 "done": "Irányítópult-oldal beolvasva"
             },
             "search-iot-hub": {
                 "run": "Keresés az IoT Hub-katalógusban",
+                "mid": "keresés az IoT Hub-katalógusban",
                 "done": "IoT Hub-katalógus átkeresve"
             },
             "read-iot-hub-item": {
                 "run": "Az IoT Hub-elem beolvasása",
+                "mid": "az IoT Hub-elem beolvasása",
                 "done": "IoT Hub-elem beolvasva"
             },
             "read-iot-hub-device": {
                 "run": "Az eszköz IoT Hub-csomagjának beolvasása",
+                "mid": "az eszköz IoT Hub-csomagjának beolvasása",
                 "done": "Az eszköz IoT Hub-csomagja beolvasva"
             },
             "list-installed-iot-hub-items": {
                 "run": "A telepített IoT Hub-elemek ellenőrzése",
+                "mid": "a telepített IoT Hub-elemek ellenőrzése",
                 "done": "A telepített IoT Hub-elemek ellenőrizve"
             },
             "install-iot-hub-item": {
                 "run": "Az IoT Hub-elem telepítése",
+                "mid": "az IoT Hub-elem telepítése",
                 "done": "IoT Hub-elem telepítve"
             },
             "install-iot-hub-device": {
                 "run": "Az eszköz telepítése az IoT Hub-katalógusból",
+                "mid": "az eszköz telepítése az IoT Hub-katalógusból",
                 "done": "Az eszköz telepítve az IoT Hub-katalógusból"
             },
             "read-connection-settings": {
                 "run": "A kapcsolati beállítások lekérdezése",
+                "mid": "a kapcsolati beállítások lekérdezése",
                 "done": "A kapcsolati beállítások lekérdezve"
             },
             "read-api-usage": {
                 "run": "Az API-használat ellenőrzése",
+                "mid": "az API-használat ellenőrzése",
                 "done": "Az API-használat ellenőrizve"
             },
             "read-audit-logs": {
                 "run": "Az ellenőrzési napló beolvasása",
+                "mid": "az ellenőrzési napló beolvasása",
                 "done": "Az ellenőrzési napló beolvasva"
             },
             "read-tasks": {
                 "run": "A feladatkezelő ellenőrzése",
+                "mid": "a feladatkezelő ellenőrzése",
                 "done": "A feladatkezelő ellenőrizve"
             },
             "save-image": {
                 "run": "A kép hozzáadása",
+                "mid": "a kép hozzáadása",
                 "done": "A kép hozzáadva"
             },
             "update-alarms": {
@@ -1694,721 +1825,897 @@
             },
             "delete-alarm": {
                 "run": "Riasztás törlése",
+                "mid": "riasztás törlése",
                 "done": "Riasztás törölve"
             },
             "create-asset": {
                 "run": "Objektum létrehozása",
+                "mid": "objektum létrehozása",
                 "done": "Objektum létrehozva"
             },
             "update-asset": {
                 "run": "Objektum módosítása",
+                "mid": "objektum módosítása",
                 "done": "Objektum módosítva"
             },
             "delete-asset": {
                 "run": "Objektum törlése",
+                "mid": "objektum törlése",
                 "done": "Objektum törölve"
             },
             "save-relations": {
                 "run": "Relációk módosítása",
+                "mid": "relációk módosítása",
                 "done": "Relációk módosítva"
             },
             "read-versions": {
                 "run": "Verziók beolvasása",
+                "mid": "verziók beolvasása",
                 "done": "Verziók beolvasva"
             },
             "read-gateway-status": {
                 "run": "A Gateway ellenőrzése",
+                "mid": "a Gateway ellenőrzése",
                 "done": "Gateway ellenőrizve"
             },
             "read-ota": {
                 "run": "Az OTA-frissítések ellenőrzése",
+                "mid": "az OTA-frissítések ellenőrzése",
                 "done": "OTA-frissítések ellenőrizve"
             },
             "read-edges": {
                 "run": "Az Edge-példányok ellenőrzése",
+                "mid": "az Edge-példányok ellenőrzése",
                 "done": "Edge-példányok ellenőrizve"
             },
             "read-edge-events": {
                 "run": "Az Edge-példány downlinkjeinek beolvasása",
+                "mid": "az Edge-példány downlinkjeinek beolvasása",
                 "done": "Edge-példány downlinkjei beolvasva"
             },
             "read-edge-instructions": {
                 "run": "Az Edge-utasítások lekérése",
+                "mid": "az Edge-utasítások lekérése",
                 "done": "Edge-utasítások lekérve"
             },
             "save-edge": {
                 "run": "Az Edge-példány mentése",
+                "mid": "az Edge-példány mentése",
                 "done": "Edge-példány mentve"
             },
             "assign-to-edge": {
                 "run": "Az Edge-példány által fogadott adatok módosítása",
+                "mid": "az Edge-példány által fogadott adatok módosítása",
                 "done": "Edge-példány által fogadott adatok módosítva"
             },
             "sync-edge": {
                 "run": "Az Edge-példány szinkronizálása",
+                "mid": "az Edge-példány szinkronizálása",
                 "done": "Edge-szinkronizálás elindítva"
             },
             "delete-edge": {
                 "run": "Az Edge-példány törlése",
+                "mid": "az Edge-példány törlése",
                 "done": "Edge-példány törölve"
             },
             "read-rule-chain-templates": {
                 "run": "Az Edge-szabályláncok beolvasása",
+                "mid": "az Edge-szabályláncok beolvasása",
                 "done": "Edge-szabályláncok beolvasva"
             },
             "set-rule-chain-template": {
                 "run": "Az Edge-szabálylánc módosítása",
+                "mid": "az Edge-szabálylánc módosítása",
                 "done": "Edge-szabálylánc módosítva"
             },
             "read-agents": {
                 "run": "Az Agent-példányok ellenőrzése",
+                "mid": "az Agent-példányok ellenőrzése",
                 "done": "Agent-példányok ellenőrizve"
             },
             "read-agent-instructions": {
                 "run": "Az Agent-parancs lekérése",
+                "mid": "az Agent-parancs lekérése",
                 "done": "Agent-parancs lekérve"
             },
             "save-agent": {
                 "run": "Az Agent-példány mentése",
+                "mid": "az Agent-példány mentése",
                 "done": "Agent-példány mentve"
             },
             "install-agent-application": {
                 "run": "Alkalmazás telepítése",
+                "mid": "alkalmazás telepítése",
                 "done": "Telepítés elindítva"
             },
             "run-agent-operation": {
                 "run": "Művelet indítása",
+                "mid": "művelet indítása",
                 "done": "Művelet elindítva"
             },
             "read-agent-profiles": {
                 "run": "Az Agent-profilok beolvasása",
+                "mid": "az Agent-profilok beolvasása",
                 "done": "Agent-profilok beolvasva"
             },
             "save-agent-profile": {
                 "run": "Az Agent-profil mentése",
+                "mid": "az Agent-profil mentése",
                 "done": "Agent-profil mentve"
             },
             "save-agent-app-profile": {
                 "run": "Alkalmazásprofil mentése",
+                "mid": "alkalmazásprofil mentése",
                 "done": "Alkalmazásprofil mentve"
             },
             "run-agent-bulk-action": {
                 "run": "Tömeges művelet indítása",
+                "mid": "tömeges művelet indítása",
                 "done": "Tömeges művelet elindítva"
             },
             "wait-agent-operation": {
                 "run": "Várakozás az Agent-példányra",
+                "mid": "várakozás az Agent-példányra",
                 "done": "Az Agent-példány végzett"
             },
             "delete-agent": {
                 "run": "Az Agent-példány törlése",
+                "mid": "az Agent-példány törlése",
                 "done": "Agent-példány törölve"
             },
             "delete-agent-profile": {
                 "run": "Az Agent-profil törlése",
+                "mid": "az Agent-profil törlése",
                 "done": "Agent-profil törölve"
             },
             "delete-agent-app-profile": {
                 "run": "Alkalmazásprofil törlése",
+                "mid": "alkalmazásprofil törlése",
                 "done": "Alkalmazásprofil törölve"
             },
             "read-white-labeling": {
                 "run": "Egyedi arculat beolvasása",
+                "mid": "egyedi arculat beolvasása",
                 "done": "Egyedi arculat beolvasva"
             },
             "read-website-brand": {
                 "run": "Webhely márkaarculatának beolvasása",
+                "mid": "webhely márkaarculatának beolvasása",
                 "done": "Webhely márkaarculata beolvasva"
             },
             "save-white-labeling": {
                 "run": "Egyedi arculat mentése",
+                "mid": "egyedi arculat mentése",
                 "done": "Egyedi arculat mentve"
             },
             "read-mail-templates": {
                 "run": "Levélsablonok beolvasása",
+                "mid": "levélsablonok beolvasása",
                 "done": "Levélsablonok beolvasva"
             },
             "save-mail-template": {
                 "run": "E-mailek módosítása",
+                "mid": "e-mailek módosítása",
                 "done": "E-mailek módosítva"
             },
             "read-custom-translation": {
                 "run": "Egyéni fordítás beolvasása",
+                "mid": "egyéni fordítás beolvasása",
                 "done": "Egyéni fordítás beolvasva"
             },
             "save-custom-translation": {
                 "run": "Szövegek módosítása",
+                "mid": "szövegek módosítása",
                 "done": "Szövegek módosítva"
             },
             "read-custom-menus": {
                 "run": "Egyéni menük beolvasása",
+                "mid": "egyéni menük beolvasása",
                 "done": "Egyéni menük beolvasva"
             },
             "read-security-settings": {
                 "run": "Biztonsági beállítások beolvasása",
+                "mid": "biztonsági beállítások beolvasása",
                 "done": "Biztonsági beállítások beolvasva"
             },
             "read-mobile-center": {
                 "run": "Mobilközpont beolvasása",
+                "mid": "mobilközpont beolvasása",
                 "done": "Mobilközpont beolvasva"
             },
             "save-mobile-app": {
                 "run": "Mobilalkalmazás mentése",
+                "mid": "mobilalkalmazás mentése",
                 "done": "Mobilalkalmazás mentve"
             },
             "save-mobile-bundle": {
                 "run": "Mobilcsomag mentése",
+                "mid": "mobilcsomag mentése",
                 "done": "Mobilcsomag mentve"
             },
             "save-mobile-qr-code": {
                 "run": "QR-kód mentése",
+                "mid": "QR-kód mentése",
                 "done": "QR-kód mentve"
             },
             "read-scheduler-events": {
                 "run": "Ütemező beolvasása",
+                "mid": "ütemező beolvasása",
                 "done": "Ütemező beolvasva"
             },
             "save-scheduler-event": {
                 "run": "Ütemezett esemény mentése",
+                "mid": "ütemezett esemény mentése",
                 "done": "Ütemezett esemény mentve"
             },
             "save-two-factor-settings": {
                 "run": "Kétfaktoros hitelesítési beállítások mentése",
+                "mid": "kétfaktoros hitelesítési beállítások mentése",
                 "done": "Kétfaktoros hitelesítési beállítások mentve"
             },
             "save-oauth2-domain": {
                 "run": "Domain bejelentkezési beállításainak mentése",
+                "mid": "domain bejelentkezési beállításainak mentése",
                 "done": "Domain bejelentkezési beállításai mentve"
             },
             "read-my-account": {
                 "run": "Saját fiók beolvasása",
+                "mid": "saját fiók beolvasása",
                 "done": "Saját fiók beolvasva"
             },
             "read-mail-server": {
                 "run": "Levelezőkiszolgáló beolvasása",
+                "mid": "levelezőkiszolgáló beolvasása",
                 "done": "Levelezőkiszolgáló beolvasva"
             },
             "save-mail-server": {
                 "run": "Levelezőkiszolgáló mentése",
+                "mid": "levelezőkiszolgáló mentése",
                 "done": "Levelezőkiszolgáló mentve"
             },
             "save-my-profile": {
                 "run": "Saját profil mentése",
+                "mid": "saját profil mentése",
                 "done": "Saját profil mentve"
             },
             "save-my-two-factor": {
                 "run": "Saját kétfaktoros hitelesítési módszerek mentése",
+                "mid": "saját kétfaktoros hitelesítési módszerek mentése",
                 "done": "Saját kétfaktoros hitelesítési módszerek mentve"
             },
             "update-api-key": {
                 "run": "Az API-kulcs mentése",
+                "mid": "az API-kulcs mentése",
                 "done": "API-kulcs mentve"
             },
             "save-custom-menu": {
                 "run": "Egyéni menü mentése",
+                "mid": "egyéni menü mentése",
                 "done": "Egyéni menü mentve"
             },
             "save-ota-package": {
                 "run": "Az OTA-csomag létrehozása",
+                "mid": "az OTA-csomag létrehozása",
                 "done": "OTA-csomag létrehozva"
             },
             "assign-ota-package": {
                 "run": "Az OTA-csomag hozzárendelése",
+                "mid": "az OTA-csomag hozzárendelése",
                 "done": "OTA-csomag hozzárendelve"
             },
             "delete-ota-package": {
                 "run": "Az OTA-csomag törlése",
+                "mid": "az OTA-csomag törlése",
                 "done": "OTA-csomag törölve"
             },
             "delete-mobile-app": {
                 "run": "Mobilalkalmazás törlése",
+                "mid": "mobilalkalmazás törlése",
                 "done": "Mobilalkalmazás törölve"
             },
             "delete-mobile-bundle": {
                 "run": "Mobilcsomag törlése",
+                "mid": "mobilcsomag törlése",
                 "done": "Mobilcsomag törölve"
             },
             "delete-scheduler-event": {
                 "run": "Ütemezett esemény törlése",
+                "mid": "ütemezett esemény törlése",
                 "done": "Ütemezett esemény törölve"
             },
             "create-report-template": {
                 "run": "Jelentéssablon létrehozása",
+                "mid": "jelentéssablon létrehozása",
                 "done": "Jelentéssablon létrehozva"
             },
             "update-report-template": {
                 "run": "Jelentéssablon mentése",
+                "mid": "jelentéssablon mentése",
                 "done": "Jelentéssablon mentve"
             },
             "read-report-template": {
                 "run": "Jelentéssablon beolvasása",
+                "mid": "jelentéssablon beolvasása",
                 "done": "Jelentéssablon beolvasva"
             },
             "read-report-component": {
                 "run": "Jelentésösszetevő beolvasása",
+                "mid": "jelentésösszetevő beolvasása",
                 "done": "Jelentésösszetevő beolvasva"
             },
             "add-report-components": {
                 "run": "Jelentésösszetevők hozzáadása",
+                "mid": "jelentésösszetevők hozzáadása",
                 "done": "Jelentésösszetevők hozzáadva"
             },
             "update-report-component": {
                 "run": "Jelentésösszetevő módosítása",
+                "mid": "jelentésösszetevő módosítása",
                 "done": "Jelentésösszetevő módosítva"
             },
             "move-report-component": {
                 "run": "Jelentésösszetevő áthelyezése",
+                "mid": "jelentésösszetevő áthelyezése",
                 "done": "Jelentésösszetevő áthelyezve"
             },
             "save-report-alias": {
                 "run": "Entitásalias mentése",
+                "mid": "entitásalias mentése",
                 "done": "Entitásalias mentve"
             },
             "save-report-filter": {
                 "run": "Szűrő mentése",
+                "mid": "szűrő mentése",
                 "done": "Szűrő mentve"
             },
             "test-report-template": {
                 "run": "Tesztjelentés készítése",
+                "mid": "tesztjelentés készítése",
                 "done": "Jelentés ellenőrizve"
             },
             "read-reports": {
                 "run": "Jelentések beolvasása",
+                "mid": "jelentések beolvasása",
                 "done": "Jelentések beolvasva"
             },
             "save-scheduled-report": {
                 "run": "Ütemezett jelentés mentése",
+                "mid": "ütemezett jelentés mentése",
                 "done": "Ütemezett jelentés mentve"
             },
             "generate-report": {
                 "run": "Jelentés készítése",
+                "mid": "jelentés készítése",
                 "done": "Jelentés elkészítve"
             },
             "delete-report": {
                 "run": "Jelentés törlése",
+                "mid": "jelentés törlése",
                 "done": "Jelentés törölve"
             },
             "read-widgets": {
                 "run": "Widgetkönyvtár beolvasása",
+                "mid": "widgetkönyvtár beolvasása",
                 "done": "Widgetkönyvtár beolvasva"
             },
             "read-scada-symbols": {
                 "run": "A SCADA-szimbólumok beolvasása",
+                "mid": "a SCADA-szimbólumok beolvasása",
                 "done": "SCADA-szimbólumok beolvasva"
             },
             "read-scada-symbol": {
                 "run": "A SCADA-szimbólum beolvasása",
+                "mid": "a SCADA-szimbólum beolvasása",
                 "done": "SCADA-szimbólum beolvasva"
             },
             "read-scada-symbol-parts": {
                 "run": "A szimbólum részeinek beolvasása ({{parts}})",
+                "mid": "a szimbólum részeinek beolvasása ({{parts}})",
                 "done": "A szimbólum részei beolvasva ({{parts}})"
             },
             "build-widget": {
                 "run": "Widget megírása",
+                "mid": "widget megírása",
                 "done": "Widget megírva"
             },
             "build-scada-symbol": {
                 "run": "A SCADA-szimbólum megrajzolása",
+                "mid": "a SCADA-szimbólum megrajzolása",
                 "done": "SCADA-szimbólum megrajzolva"
             },
             "copy-scada-symbol": {
                 "run": "A SCADA-szimbólum másolása",
+                "mid": "a SCADA-szimbólum másolása",
                 "done": "SCADA-szimbólum másolva"
             },
             "update-scada-symbol": {
                 "run": "A SCADA-szimbólum módosítása",
+                "mid": "a SCADA-szimbólum módosítása",
                 "done": "SCADA-szimbólum módosítva"
             },
             "check-scada-symbol": {
                 "run": "A SCADA-szimbólum futtatása",
+                "mid": "a SCADA-szimbólum futtatása",
                 "done": "SCADA-szimbólum lefuttatva"
             },
             "create-scada-symbol-widget": {
                 "run": "Szimbólum hozzáadása a widgetkönyvtárhoz",
+                "mid": "szimbólum hozzáadása a widgetkönyvtárhoz",
                 "done": "Szimbólum hozzáadva a widgetkönyvtárhoz"
             },
             "read-widget-parts": {
                 "run": "A widget részeinek beolvasása ({{parts}})",
+                "mid": "a widget részeinek beolvasása ({{parts}})",
                 "done": "A widget részei beolvasva ({{parts}})"
             },
             "read-widget-type": {
                 "run": "Widget beolvasása",
+                "mid": "widget beolvasása",
                 "done": "Widget beolvasva"
             },
             "create-widget": {
                 "run": "Widget létrehozása",
+                "mid": "widget létrehozása",
                 "done": "Widget létrehozva"
             },
             "update-widget-type": {
                 "run": "Widget módosítása",
+                "mid": "widget módosítása",
                 "done": "Widget módosítva"
             },
             "check-widget": {
                 "run": "Widget futtatása az előnézetben",
+                "mid": "widget futtatása az előnézetben",
                 "done": "Widget lefuttatva az előnézetben"
             },
             "save-widgets-bundle": {
                 "run": "Widgetcsomag mentése",
+                "mid": "widgetcsomag mentése",
                 "done": "Widgetcsomag mentve"
             },
             "delete-widget-type": {
                 "run": "Widget törlése",
+                "mid": "widget törlése",
                 "done": "Widget törölve"
             },
             "delete-widgets-bundle": {
                 "run": "Widgetcsomag törlése",
+                "mid": "widgetcsomag törlése",
                 "done": "Widgetcsomag törölve"
             },
             "delete-report-template": {
                 "run": "Jelentéssablon törlése",
+                "mid": "jelentéssablon törlése",
                 "done": "Jelentéssablon törölve"
             },
             "delete-report-component": {
                 "run": "Jelentésösszetevő törlése",
+                "mid": "jelentésösszetevő törlése",
                 "done": "Jelentésösszetevő törölve"
             },
             "delete-report-alias": {
                 "run": "Entitásalias törlése",
+                "mid": "entitásalias törlése",
                 "done": "Entitásalias törölve"
             },
             "delete-report-filter": {
                 "run": "Szűrő törlése",
+                "mid": "szűrő törlése",
                 "done": "Szűrő törölve"
             },
             "delete-custom-menu": {
                 "run": "Egyéni menü törlése",
+                "mid": "egyéni menü törlése",
                 "done": "Egyéni menü törölve"
             },
             "commit-version": {
                 "run": "Verzió mentése",
+                "mid": "verzió mentése",
                 "done": "Verzió mentve"
             },
             "restore-version": {
                 "run": "Visszaállítás a verzióból",
+                "mid": "visszaállítás a verzióból",
                 "done": "Visszaállítva a verzióból"
             },
             "create-entity-view": {
                 "run": "Entitásnézet létrehozása",
+                "mid": "entitásnézet létrehozása",
                 "done": "Entitásnézet létrehozva"
             },
             "update-entity-view": {
                 "run": "Entitásnézet módosítása",
+                "mid": "entitásnézet módosítása",
                 "done": "Entitásnézet módosítva"
             },
             "create-asset-profile": {
                 "run": "Objektumprofil létrehozása",
+                "mid": "objektumprofil létrehozása",
                 "done": "Objektumprofil létrehozva"
             },
             "update-asset-profile": {
                 "run": "Objektumprofil módosítása",
+                "mid": "objektumprofil módosítása",
                 "done": "Objektumprofil módosítva"
             },
             "create-secret": {
                 "run": "Titok létrehozása",
+                "mid": "titok létrehozása",
                 "done": "Titok létrehozva"
             },
             "update-secret": {
                 "run": "Titok módosítása",
+                "mid": "titok módosítása",
                 "done": "Titok módosítva"
             },
             "create-ai-model": {
                 "run": "Az AI-modell tesztelése és hozzáadása",
+                "mid": "az AI-modell tesztelése és hozzáadása",
                 "done": "AI-modell hozzáadva"
             },
             "update-ai-model": {
                 "run": "Az AI-modell módosítása",
+                "mid": "az AI-modell módosítása",
                 "done": "AI-modell módosítva"
             },
             "create-resource": {
                 "run": "Erőforrás hozzáadása",
+                "mid": "erőforrás hozzáadása",
                 "done": "Erőforrás hozzáadva"
             },
             "update-resource": {
                 "run": "Erőforrás módosítása",
+                "mid": "erőforrás módosítása",
                 "done": "Erőforrás módosítva"
             },
             "read-platform-settings": {
                 "run": "Platformbeállítások beolvasása",
+                "mid": "platformbeállítások beolvasása",
                 "done": "Platformbeállítások beolvasva"
             },
             "save-platform-settings": {
                 "run": "Platformbeállítások mentése",
+                "mid": "platformbeállítások mentése",
                 "done": "Platformbeállítások mentve"
             },
             "delete-image": {
                 "run": "Kép törlése",
+                "mid": "kép törlése",
                 "done": "Kép törölve"
             },
             "delete-entity-view": {
                 "run": "Entitásnézet törlése",
+                "mid": "entitásnézet törlése",
                 "done": "Entitásnézet törölve"
             },
             "delete-asset-profile": {
                 "run": "Objektumprofil törlése",
+                "mid": "objektumprofil törlése",
                 "done": "Objektumprofil törölve"
             },
             "save-credentials": {
                 "run": "Eszköz hitelesítő adatainak módosítása",
+                "mid": "eszköz hitelesítő adatainak módosítása",
                 "done": "Eszköz hitelesítő adatai módosítva"
             },
             "test-converter": {
                 "run": "Konverter tesztelése",
+                "mid": "konverter tesztelése",
                 "done": "Konverter tesztelve"
             },
             "read-converter-library": {
                 "run": "Konverterkönyvtár beolvasása",
+                "mid": "konverterkönyvtár beolvasása",
                 "done": "Konverterkönyvtár beolvasva"
             },
             "create-device-profile": {
                 "run": "Eszközprofil létrehozása",
+                "mid": "eszközprofil létrehozása",
                 "done": "Eszközprofil létrehozva"
             },
             "update-device-profile": {
                 "run": "Eszközprofil módosítása",
+                "mid": "eszközprofil módosítása",
                 "done": "Eszközprofil módosítva"
             },
             "create-converter": {
                 "run": "Konverter létrehozása",
+                "mid": "konverter létrehozása",
                 "done": "Konverter létrehozva"
             },
             "update-converter": {
                 "run": "Konverter módosítása",
+                "mid": "konverter módosítása",
                 "done": "Konverter módosítva"
             },
             "create-integration": {
                 "run": "Integráció létrehozása",
+                "mid": "integráció létrehozása",
                 "done": "Integráció létrehozva"
             },
             "update-integration": {
                 "run": "Integráció módosítása",
+                "mid": "integráció módosítása",
                 "done": "Integráció módosítva"
             },
             "delete-device-profile": {
                 "run": "Eszközprofil törlése",
+                "mid": "eszközprofil törlése",
                 "done": "Eszközprofil törölve"
             },
             "delete-integration": {
                 "run": "Integráció törlése",
+                "mid": "integráció törlése",
                 "done": "Integráció törölve"
             },
             "delete-converter": {
                 "run": "Konverter törlése",
+                "mid": "konverter törlése",
                 "done": "Konverter törölve"
             },
             "check-connection": {
                 "run": "Kapcsolat ellenőrzése",
+                "mid": "kapcsolat ellenőrzése",
                 "done": "Kapcsolat ellenőrizve"
             },
             "wait-for-data": {
                 "run": "Várakozás adatokra",
+                "mid": "várakozás adatokra",
                 "done": "Adatokra várakozás befejezve"
             },
             "delete-secret": {
                 "run": "Titok törlése",
+                "mid": "titok törlése",
                 "done": "Titok törölve"
             },
             "delete-ai-model": {
                 "run": "Az AI-modell törlése",
+                "mid": "az AI-modell törlése",
                 "done": "AI-modell törölve"
             },
             "delete-resource": {
                 "run": "Erőforrás törlése",
+                "mid": "erőforrás törlése",
                 "done": "Erőforrás törölve"
             },
             "research-device": {
                 "run": "Eszközadatok felkutatása",
+                "mid": "eszközadatok felkutatása",
                 "done": "Eszközadatok felkutatva"
             },
             "search-web": {
                 "run": "Keresés a weben",
+                "mid": "keresés a weben",
                 "done": "Keresés a weben elvégezve"
             },
             "read-page": {
                 "run": "Oldal beolvasása",
+                "mid": "oldal beolvasása",
                 "done": "Oldal beolvasva"
             },
             "read-site": {
                 "run": "Beolvasás: {{site}}",
+                "mid": "a(z) {{site}} webhely beolvasása",
                 "done": "Beolvasva: {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Számított mező törlése",
+                "mid": "számított mező törlése",
                 "done": "Számított mező törölve"
             },
             "delete-alarm-rule": {
                 "run": "Riasztási szabály törlése",
+                "mid": "riasztási szabály törlése",
                 "done": "Riasztási szabály törölve"
             },
             "delete-notification-rule": {
                 "run": "Értesítési szabály törlése",
+                "mid": "értesítési szabály törlése",
                 "done": "Értesítési szabály törölve"
             },
             "delete-notification-target": {
                 "run": "Értesítés címzettjeinek törlése",
+                "mid": "értesítés címzettjeinek törlése",
                 "done": "Értesítés címzettjei törölve"
             },
             "delete-notification-template": {
                 "run": "Értesítési sablon törlése",
+                "mid": "értesítési sablon törlése",
                 "done": "Értesítési sablon törölve"
             },
             "delete-dashboard": {
                 "run": "Irányítópult törlése",
+                "mid": "irányítópult törlése",
                 "done": "Irányítópult törölve"
             },
             "delete-widget": {
                 "run": "Widget törlése",
+                "mid": "widget törlése",
                 "done": "Widget törölve"
             },
             "delete-dashboard-state": {
                 "run": "Irányítópult-állapot törlése",
+                "mid": "irányítópult-állapot törlése",
                 "done": "Irányítópult-állapot törölve"
             },
             "delete-entity-alias": {
                 "run": "Entitásalias törlése",
+                "mid": "entitásalias törlése",
                 "done": "Entitásalias törölve"
             },
             "delete-dashboard-filter": {
                 "run": "Irányítópult-szűrő törlése",
+                "mid": "irányítópult-szűrő törlése",
                 "done": "Irányítópult-szűrő törölve"
             },
             "delete-device": {
                 "run": "Eszköz törlése",
+                "mid": "eszköz törlése",
                 "done": "Eszköz törölve"
             },
             "create-customer": {
                 "run": "Ügyfél létrehozása",
+                "mid": "ügyfél létrehozása",
                 "done": "Ügyfél létrehozva"
             },
             "update-customer": {
                 "run": "Ügyfél módosítása",
+                "mid": "ügyfél módosítása",
                 "done": "Ügyfél módosítva"
             },
             "create-user": {
                 "run": "Felhasználó létrehozása",
+                "mid": "felhasználó létrehozása",
                 "done": "Felhasználó létrehozva"
             },
             "update-user": {
                 "run": "Felhasználó módosítása",
+                "mid": "felhasználó módosítása",
                 "done": "Felhasználó módosítva"
             },
             "create-entity-group": {
                 "run": "Csoport létrehozása",
+                "mid": "csoport létrehozása",
                 "done": "Csoport létrehozva"
             },
             "update-entity-group": {
                 "run": "Csoport átnevezése",
+                "mid": "csoport átnevezése",
                 "done": "Csoport átnevezve"
             },
             "create-role": {
                 "run": "Szerepkör létrehozása",
+                "mid": "szerepkör létrehozása",
                 "done": "Szerepkör létrehozva"
             },
             "update-role": {
                 "run": "Szerepkör módosítása",
+                "mid": "szerepkör módosítása",
                 "done": "Szerepkör módosítva"
             },
             "update-group-members": {
                 "run": "Csoporttagok módosítása",
+                "mid": "csoporttagok módosítása",
                 "done": "Csoporttagok módosítva"
             },
             "change-owner": {
                 "run": "Tulajdonos módosítása",
+                "mid": "tulajdonos módosítása",
                 "done": "Tulajdonos módosítva"
             },
             "share-group": {
                 "run": "Csoport megosztása",
+                "mid": "csoport megosztása",
                 "done": "Csoport megosztva"
             },
             "grant-role": {
                 "run": "Szerepkör kiosztása",
+                "mid": "szerepkör kiosztása",
                 "done": "Szerepkör kiosztva"
             },
             "read-access": {
                 "run": "Engedélyek beolvasása",
+                "mid": "engedélyek beolvasása",
                 "done": "Engedélyek beolvasva"
             },
             "check-dashboard-access": {
                 "run": "Annak ellenőrzése, mit láthat az ügyfél",
+                "mid": "annak ellenőrzése, mit láthat az ügyfél",
                 "done": "Ellenőrizve, mit láthat az ügyfél"
             },
             "check-public-access": {
-                "run": "Ellenőrzés: mit lát bárki, akinek megvan a hivatkozás",
-                "mid": "ellenőrzés: mit lát bárki, akinek megvan a hivatkozás",
-                "done": "Ellenőrizve: mit lát bárki, akinek megvan a hivatkozás"
+                "run": "Annak ellenőrzése, mit lát bárki, akinek megvan a hivatkozás",
+                "mid": "annak ellenőrzése, mit lát bárki, akinek megvan a hivatkozás",
+                "done": "Ellenőrizve, mit lát bárki, akinek megvan a hivatkozás"
             },
             "make-group-public": {
                 "run": "Csoport nyilvánossá tétele",
                 "mid": "csoport nyilvánossá tétele",
-                "done": "Csoport nyilvános lett"
+                "done": "Csoport nyilvánossá téve"
             },
             "make-group-private": {
                 "run": "Csoport priváttá tétele",
                 "mid": "csoport priváttá tétele",
-                "done": "Csoport privát lett"
+                "done": "Csoport priváttá téve"
             },
             "delete-customer": {
                 "run": "Ügyfél törlése",
+                "mid": "ügyfél törlése",
                 "done": "Ügyfél törölve"
             },
             "delete-user": {
                 "run": "Felhasználó törlése",
+                "mid": "felhasználó törlése",
                 "done": "Felhasználó törölve"
             },
             "delete-entity-group": {
                 "run": "Csoport törlése",
+                "mid": "csoport törlése",
                 "done": "Csoport törölve"
             },
             "delete-role": {
                 "run": "Szerepkör törlése",
+                "mid": "szerepkör törlése",
                 "done": "Szerepkör törölve"
             },
             "delete-grant": {
                 "run": "Szerepkör visszavonása",
+                "mid": "szerepkör visszavonása",
                 "done": "Szerepkör visszavonva"
             },
             "send-notification": {
                 "run": "Értesítés küldése",
+                "mid": "értesítés küldése",
                 "done": "Értesítés elküldve"
             },
             "read-notifications": {
                 "run": "Értesítések beolvasása",
+                "mid": "értesítések beolvasása",
                 "done": "Értesítések beolvasva"
             },
             "mark-notifications-read": {
                 "run": "Értesítések megjelölése olvasottként",
+                "mid": "értesítések megjelölése olvasottként",
                 "done": "Értesítések olvasottként megjelölve"
             },
             "save-notification-settings": {
                 "run": "Értesítések kézbesítésének módosítása",
+                "mid": "értesítések kézbesítésének módosítása",
                 "done": "Értesítések kézbesítése módosítva"
             },
             "save-notification-preferences": {
                 "run": "Értesítési beállítások módosítása",
+                "mid": "értesítési beállítások módosítása",
                 "done": "Értesítési beállítások módosítva"
             },
             "delete-sent-notification": {
                 "run": "Elküldött értesítés törlése",
+                "mid": "elküldött értesítés törlése",
                 "done": "Elküldött értesítés törölve"
             },
             "delete-inbox-notification": {
                 "run": "Értesítés törlése",
+                "mid": "értesítés törlése",
                 "done": "Értesítés törölve"
             },
             "delete-other": {
                 "run": "Törlés",
+                "mid": "törlés",
                 "done": "Törölve"
             },
             "other": {
                 "run": "Lépés végrehajtása",
+                "mid": "lépés végrehajtása",
                 "done": "Lépés befejezve"
             },
             "create-solution": {
                 "run": "Megoldás létrehozása",
+                "mid": "megoldás létrehozása",
                 "done": "A megoldás létrejött"
             },
             "install-solution": {
                 "run": "Megoldás telepítése",
+                "mid": "megoldás telepítése",
                 "done": "A megoldás telepítve"
             },
             "failed": "Sikertelen: {{words}}",
@@ -2562,6 +2869,7 @@
         "create-solution-hint": "Eszközök, irányítópultok és riasztások egyetlen egységként beállítva",
         "create-solution-start": "Kezdés",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Csatlakozás a kódolóügynökökhöz",
@@ -2778,6 +3086,8 @@
         "rename-discard": "Elvetés (Esc)",
         "review": {
             "verb": {
+                "write": "Írás",
+                "save": "Mentés",
                 "install": "Telepítés",
                 "restart": "Újraindítás",
                 "update": "Módosítás",
@@ -2798,6 +3108,8 @@
                 "denied": "Elutasítva"
             },
             "head-change": {
+                "write": "Írás: {{kind}}",
+                "save": "Mentés: {{kind}}",
                 "create": "Létrehozás: {{kind}}",
                 "update": "Módosítás: {{kind}}",
                 "delete": "Törlés: {{kind}}",
@@ -3102,6 +3414,11 @@
                 "proxyPasswordSecret": "Proxyjelszó titokból"
             },
             "value": {
+                "size-mode-fit-width": "Szélességhez igazítás",
+                "size-mode-fit-height": "Magassághoz igazítás",
+                "size-mode-cover": "Kitöltés",
+                "size-mode-contain": "Igazítás",
+                "size-mode-original": "Eredeti méret",
                 "removeVolumes-yes": "Igen, véglegesen",
                 "removeVolumes-no": "Nem, megmaradnak",
                 "default-yes": "Igen",
@@ -3164,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Értesítési beállítások"
             },
             "kind": {
+                "test-telemetry": "teszttelemetria",
+                "telemetry": "telemetria",
                 "attributes": "attribútumok",
                 "ADMIN_SETTINGS": "rendszergazdai beállítások",
                 "AGENT": "Agent-példány",
@@ -3295,11 +3614,21 @@
             "going-through-results": "Az eredmények áttekintése",
             "applying-change": "A módosítás alkalmazása",
             "reading-what-to-change": "A módosítandó elemek áttekintése",
+            "preparing-next-step": "A következő lépés előkészítése",
+            "reconnecting": "Újracsatlakozás az AI-szolgáltatáshoz",
             "estimate-minute": "körülbelül egy perc",
             "taking-longer": "a szokásosnál tovább tart",
             "more": "{{words}} és további {{count}}",
             "still": "Még folyamatban: {{words}}",
-            "stopped": "Leállítva, folyamatban volt: {{words}}"
+            "stopped": "Leállítva, folyamatban volt: {{words}}",
+            "mid": {
+                "reading-request": "a kérés olvasása",
+                "going-through-results": "az eredmények áttekintése",
+                "applying-change": "a módosítás alkalmazása",
+                "reading-what-to-change": "a módosítandó elemek áttekintése",
+                "preparing-next-step": "a következő lépés előkészítése",
+                "reconnecting": "újracsatlakozás az AI-szolgáltatáshoz"
+            }
         },
         "file-kind": {
             "image": "Kép",
@@ -3311,7 +3640,6 @@
             "text": "Szöveg",
             "file": "Fájl"
         },
-        "export-chat": "Csevegés exportálása",
         "chats": "Csevegések",
         "open-chats": "Csevegések megnyitása",
         "close-chats": "Csevegések bezárása",
@@ -3319,6 +3647,26 @@
         "chats-found": "{count, plural, one {# csevegés} other {# csevegés} }",
         "no-chat-matches": "Nincs a(z) „{{query}}” kifejezésre illeszkedő csevegés.",
         "chats-show-here": "Itt jelennek meg a csevegései.",
+        "chats-failed": "A csevegések nem töltődtek be.",
+        "action-failed": {
+            "rename-chat": "A csevegés átnevezése nem sikerült.",
+            "pin-chat": "A csevegés kitűzése vagy a kitűzés megszüntetése nem sikerült.",
+            "delete-chat": "A csevegést nem sikerült törölni.",
+            "run-again": "A csevegést nem sikerült újra futtatni.",
+            "rename-solution": "A megoldást nem sikerült átnevezni.",
+            "pin-solution": "A megoldás kitűzése vagy a kitűzés megszüntetése nem sikerült.",
+            "delete-solution": "A megoldást nem sikerült törölni.",
+            "uninstall-solution": "A megoldást nem sikerült eltávolítani."
+        },
+        "no-chats-title": "Még nincsenek csevegések",
+        "no-chats-text": "Az Ön által indított csevegések itt jelennek meg.",
+        "tour-rows": {
+            "cold-room": "Hűtőkamra-érzékelők",
+            "meter-jump": "Miért ugrott meg a mérő értéke 02:00-kor?",
+            "store-freezers": "A 12-es üzlet fagyasztói",
+            "modbus": "Fagyasztóvezérlők Modbus protokollon",
+            "door-open": "Riasztás, ha egy ajtó nyitva marad"
+        },
         "chat-actions": "Csevegés műveletei",
         "chat-title": "Csevegés címe",
         "prompt-placeholder": "Kérdezzen az eszközeiről, irányítópultjairól és riasztásairól, vagy csatlakoztasson valami újat…",
@@ -3329,8 +3677,10 @@
         "new-solution": "Új megoldás",
         "edit-design": "Tervezet szerkesztése",
         "resize-panel": "AI-asszisztens-panel átméretezése",
-        "resize-panel-hint": "Húzással átméretezhető; dupla kattintással visszaállítható",
+        "resize-panel-hint": "Húzza az átméretezéshez; kattintson duplán az oldalpanel és az osztott nézet közötti váltáshoz",
+        "release-to-close": "Engedje el a bezáráshoz",
         "open-full-screen": "Megnyitás teljes képernyőn",
+        "exit-full-screen": "Kilépés a teljes képernyős módból",
         "recent-chats": "Legutóbbi csevegések",
         "on-this-page": "Ezen az oldalon",
         "all-chats": "Összes csevegés",
@@ -3338,13 +3688,9 @@
         "panel-line": "Mi van rajta, mit érdemes módosítani, vagy valami új.",
         "intro": {
             "lead-dashboard": "A csevegés az irányítópult mellett nyílik meg, és látja annak tartalmát.",
-            "lead-dashboard-example": "A csevegés az irányítópult mellett nyílik meg, és látja annak tartalmát. Próbálja ki: „{{example}}”.",
             "lead-list": "A csevegés a lista mellett nyílik meg, és látja annak tartalmát.",
-            "lead-list-example": "A csevegés a lista mellett nyílik meg, és látja annak tartalmát. Próbálja ki: „{{example}}”.",
             "lead-page": "A csevegés az oldal mellett nyílik meg, és látja annak tartalmát.",
-            "lead-page-example": "A csevegés az oldal mellett nyílik meg, és látja annak tartalmát. Próbálja ki: „{{example}}”.",
-            "keys": "Bármely oldalon nyomja meg a <kbd>/</kbd> billentyűt a csevegés megnyitásához.",
-            "got-it": "Értem",
+            "key-to-ask": "Kérdezés: {{key}}",
             "open-chat": "Csevegés megnyitása"
         },
         "started-from": "Indítva innen",
@@ -3405,6 +3751,9 @@
         "status-running": "Fut",
         "status-error": "Sikertelen",
         "status-tip-needs": "Az Ön válaszára vagy jóváhagyására vár",
+        "status-tip-needs-answer": "Kérdések várnak az Ön válaszára",
+        "status-tip-needs-approval": "Egy módosítás az Ön jóváhagyására vár",
+        "status-tip-needs-solution": "A megoldás az Ön engedélyére vár",
         "status-tip-nodata": "Még semmi sem érkezett az eszközről",
         "status-tip-running": "Folyamatban",
         "status-tip-error": "A futtatás leállt",
@@ -3426,7 +3775,6 @@
             "lines": "{count, plural, one {# sor} other {# sor} }"
         },
         "accept-suggestion": "Javaslat elfogadása",
-        "start-suggestion": "Csatlakoztass egy hőmérséklet-érzékelőt, és jelenítsd meg a mért értékeit diagramon egy irányítópulton",
         "suggestion-sr": "Javaslat: {{text}}. A Tab billentyűvel elfogadhatja.",
         "file": {
             "lines": "{ count, plural, one {# sor} other {# sor} }",
@@ -5000,7 +5348,8 @@
             "run": "Futtatás",
             "run-step-by-step": "Futtatás lépésenként",
             "run-auto": "Futtatás automatikus jóváhagyással",
-            "run-tip": "Minden módosítás az Ön jóváhagyására vár",
+            "run-tip": "A módosítások kérdés nélkül futnak; a törlések továbbra is az Ön jóváhagyására várnak",
+            "run-step-by-step-tip": "Minden módosítás az Ön jóváhagyására vár",
             "run-auto-tip": "A Leállítás továbbra is működik",
             "run-prompt": "Futtasd a tervet.",
             "leave-out": "{{number}}. lépés kihagyása: {{text}}"
@@ -6359,6 +6708,8 @@
         "loading": "Betöltés...",
         "proceed": "Folytatás",
         "open-details-page": "Részletek oldal megnyitása",
+        "new-version-save-changes": "Új verzió érhető el. Mentse vagy vesse el a módosításait, majd nyissa meg újra az oldalt.",
+        "new-version-reload": "Új verzió érhető el. A frissítéshez töltse be újra az oldalt.",
         "not-found": "Nem található",
         "value": "Érték",
         "documentation": "Dokumentáció",
@@ -6575,6 +6926,26 @@
         "return-to-top-level": "Visszatérés a legfelső szintre"
     },
     "custom-menu": {
+        "pages-of": "Oldalak: {{name}}",
+        "edit-item": "Szerkesztés: {{name}}",
+        "more-actions-for": "További műveletek: {{name}}",
+        "expand-all": "Összes kibontása",
+        "collapse-all": "Összes összecsukása",
+        "pages-count": "{count, plural, one {# oldal} other {# oldal} }",
+        "item-kind-section": "Szakasz",
+        "empty-section-hint": "Az üres szakaszok nem jelennek meg a menüben",
+        "drop-items-here": "Húzza ide az elemeket",
+        "reorder-item": "Átrendezés: {{name}}",
+        "move-to": "Áthelyezés ide…",
+        "move-up": "Mozgatás felfelé",
+        "move-down": "Mozgatás lefelé",
+        "move-to-top-level": "Legfelső szint",
+        "moved-to": "A(z) {{name}} elem áthelyezve ide: {{target}}",
+        "moved-to-top-level": "A(z) {{name}} elem áthelyezve a legfelső szintre",
+        "moved-to-position": "A(z) {{name}} elem új pozíciója: {{position}} / {{count}}",
+        "section-deleted": "A(z) „{{name}}” szakasz törölve.",
+        "built-in-pages-moved-to-top-level": "A legfelső szintre áthelyezett beépített oldalak: {{pages}}.",
+        "custom-items-deleted-with-section": "Vele együtt törölve: {{items}}.",
         "custom-menu": "Egyéni menü",
         "custom-menu-config": "Egyéni menü konfigurációja",
         "no-custom-menus-prompt": "Nem található egyéni menü",
@@ -6612,6 +6983,8 @@
         "custom-item": "Egyéni elem",
         "menu-item-name": "Menüelem neve",
         "menu-item-name-is-required": "A menüelem nevének megadása kötelező",
+        "collapsed-items-name-required": "Egy benne lévő elemnek nincs neve. A javításhoz bontsa ki.",
+        "hidden-items-name-required": "Egy rejtett elemnek nincs neve. A javításhoz jelenítse meg a rejtett elemeket.",
         "reset-to-menu-item-defaults": "Menüelem visszaállítása alapértelmezettre",
         "delete-menu-item": "Menüelem törlése",
         "add-subitem": "Alelem hozzáadása",
@@ -6847,9 +7220,15 @@
         "ai-assistant-initial-prompt-placeholder": "Írja le, mit szeretne beállítani...",
         "ai-assistant-example-monitor-device-label": "Eszköz monitorozása",
         "ai-assistant-suggestion": "Milyen állapotban van?",
-        "ai-assistant-example-monitor-device-message": "Az eszköz ... Ezt az irányítópultot egyetlen állapotú nézetként szeretném beállítani hozzá: fent mutassa az eszköz legújabb telemetriáját értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
+        "ai-assistant-example-monitor-device-message": "Először kérdezd meg, melyik eszközről van szó. Ezt az irányítópultot egyetlen állapotú nézetként szeretném beállítani hozzá: fent mutassa az eszköz legújabb telemetriáját értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
         "ai-assistant-example-monitor-fleet-label": "Eszközflotta monitorozása",
-        "ai-assistant-example-monitor-fleet-message": "Az eszköztípus ... Ezt az irányítópultot két állapottal szeretném beállítani hozzá. Az áttekintő állapot listázza az adott típusú összes eszközt egy entitástáblázatban, alatta pedig ezen eszközök aktív riasztásainak táblázatát. Egy eszköz kiválasztása megnyit egy részletes állapotot, amely fent az eszköz legújabb telemetriáját mutatja értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
+        "ai-assistant-example-monitor-fleet-message": "Először kérdezd meg, melyik eszköztípusról van szó. Ezt az irányítópultot két állapottal szeretném beállítani hozzá. Az áttekintő állapot listázza az adott típusú összes eszközt egy entitástáblázatban, alatta pedig mutassa ezen eszközök aktív riasztásainak táblázatát. Egy eszköz kiválasztása megnyit egy részletes állapotot, amely fent az eszköz legújabb telemetriáját mutatja értékkártyákként, alattuk ennek a telemetriának az idősor-diagramját, lent pedig az aktív riasztásainak táblázatát.",
+        "ai-assistant-example-explain-label": "Mit mutat ez az irányítópult?",
+        "ai-assistant-example-explain-message": "Mit mutat ez az irányítópult? Vezess végig az állapotain és widgetjein, valamint a mögöttük álló adatokon.",
+        "ai-assistant-example-change-widget-label": "Widget módosítása",
+        "ai-assistant-example-change-widget-message": "Segíts módosítani az irányítópult egyik widgetjét.",
+        "ai-assistant-example-share-label": "Megosztás ügyféllel",
+        "ai-assistant-example-share-message": "Oszd meg ezt az irányítópultot az egyik ügyfelemmel.",
         "dashboard-logo-settings": "Irányítópult-logó beállításai",
         "display-dashboard-logo": "Logó megjelenítése az irányítópult teljes képernyős módjában",
         "dashboard-logo-image": "Irányítópult-logó képe",
@@ -9919,6 +10298,9 @@
             "tenants": "{count, plural, one {# bérlő} other {# bérlő} }",
             "configured": "Beállítva",
             "skipped": "Kihagyva",
+            "not-in-license-license": "Nem része a licencének",
+            "not-in-license-development": "Fejlesztői módban nem érhető el",
+            "not-in-license-grant": "A Professional Pack-kiegészítővel",
             "skip": "Kihagyás",
             "undo-skip": "Kihagyás visszavonása",
             "finished": "Minden lépés elkészült. Ennek a helyét a Telepítés kártya veszi át.",
@@ -9941,6 +10323,9 @@
             "wl": {
                 "title": "Egyedi arculat",
                 "text": "Szabja testre cége vagy terméke logóját és színsémáját kódolás és a szolgáltatás újraindítása nélkül.",
+                "not-in-license-license": "Az Ön licence nem tartalmazza az egyedi arculatot. Minden fizetős csomag tartalmazza.",
+                "not-in-license-development": "Az egyedi arculat fejlesztői módban nem érhető el. Az éles licenc tartalmazza.",
+                "not-in-license-grant": "A Professional Pack egyedi arculattal bővíti az Ön Community Grant-támogatását.",
                 "action": "Egyedi arculat megnyitása"
             },
             "2fa": {
@@ -10041,11 +10426,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Első lépések az AI-jal",
             "start-device": "Eszköz csatlakoztatása",
-            "start-device-tip": "Az AI-asszisztens lépésről lépésre végigvezeti Önt az eszköze csatlakoztatásán",
             "start-solution": "Megoldás létrehozása",
-            "start-solution-tip": "Az AI-asszisztens Új megoldás szakasza: írja le, vagy induljon ki egy példából",
             "start-cli": "CLI használata",
-            "start-cli-tip": "Megnyitja a ThingsBoard CLI-útmutatót a kódolóügynöke számára",
+            "start-cli-tip": "Kódolóügynöke számára",
             "offer-title": "Kérdezés a Kezdőlapról",
             "offer-text": "Tegyen fel egy kérdést, vagy kérje meg, hogy csatlakoztasson egy eszközt, készítsen egy irányítópultot vagy adjon hozzá egy riasztási szabályt.",
             "offer-action": "Kérdezés",
@@ -14787,7 +15170,8 @@
             "show-around": "Körbevezetés",
             "card-1": {
                 "title": "Kezdje itt",
-                "lead": "Az új kezdőlap azzal nyit, ami döntést igényel: kritikus riasztások, elnémult eszközök, Önre váró csevegések. Bármelyikükről kérdezhet ugyanarról az oldalról."
+                "lead": "Az új kezdőlap azzal nyit, ami döntést igényel: kritikus riasztások, elnémult eszközök, Önre váró csevegések. Bármelyikükről kérdezhet ugyanarról az oldalról.",
+                "lead-new": "A kezdőlap azzal nyit, ami döntést igényel: kritikus riasztások, elnémult eszközök, Önre váró csevegések. Bármelyikükről kérdezhet ugyanarról az oldalról."
             },
             "card-2": {
                 "title": "Kérdezzen bármely oldalon",
@@ -16256,11 +16640,23 @@
     },
     "solution-creator": {
         "opening": "A megoldás megnyitása…",
+        "open-failed": "Ez a megoldás nem töltődött be.",
         "stopped": "Leállította ezt a lépést. Semmi sem változott.",
         "stopped-build": "Leállította a megoldás összeállítását. Semmi sem települt.",
         "stopped-install": "Leállította a telepítést. Minden visszaállt: a megoldásból semmi sem maradt.",
         "change-design": "Tervezet módosítása",
+        "issues-count": {
+            "errors": "{errors, plural, one {# hiba} other {# hiba} }",
+            "warnings": "{warnings, plural, one {# figyelmeztetés} other {# figyelmeztetés} }",
+            "errors-warnings": "{errors, plural, one {# hiba} other {# hiba} }, {warnings, plural, one {# figyelmeztetés} other {# figyelmeztetés} }"
+        },
         "pane": {
+            "dismiss": "Bezárás",
+            "json-wait": "JSON a lépés befejezése után",
+            "json-view": "Megtekintés JSON-ként",
+            "json-back": "Vissza a nézethez",
+            "tray-installed": "Telepítve",
+            "unnamed-profile": "{{type}}-profil {{number}}",
             "alarms": "Riasztások",
             "attribute": "attribútum",
             "calculated-fields": "Számított mezők",
@@ -16304,7 +16700,6 @@
             "op-update": "Módosítás",
             "op-delete": "Törlés",
             "open": "Megnyitás",
-            "opens-section": "Megnyitja a(z) „{{section}}” szakaszt a ThingsBoard-platformon",
             "operations": "Műveletek",
             "profiles": "Profilok",
             "relations": "{count, plural, one {# reláció} other {# reláció} }",
@@ -16340,7 +16735,6 @@
             "view-solution": "Megoldás",
             "view-as": "Megtekintés így"
         },
-        "view-as-name": "Megtekintés így: {{name}}",
         "connect-devices": "Valós eszközök csatlakoztatása",
         "uninstalled-at": "Eltávolítva: {{time}}.",
         "uninstalled-note": "Az entitások eltávolítva; a tervezet megmarad. A „Megoldás létrehozása” újra telepíti.",
@@ -16351,11 +16745,11 @@
         "limits": "Semmi sem jön létre a bérlőben, amíg jóvá nem hagyja és nem telepíti a tervezetet.",
         "what-is-solution": "Mi az a megoldás?",
         "about-title": "ThingsBoard-megoldások",
-        "about-design-title": "A leírásból tervezet lesz",
+        "about-design-title": "Az Ön szavai alapján tervezve",
         "about-design": "Az AI felvázolja az architektúrát: eszköz- és objektumprofilok, relációk, szerepkörök, számított mezők és riasztási szabályok.",
         "about-approve-title": "Minden lépést Ön hagy jóvá",
         "about-approve": "Módosítson bármit a csevegésben, generálja újra, majd lépjen tovább. Semmi sem jön létre, amíg Ön jóvá nem hagyja.",
-        "about-dashboards-title": "Irányítópultok is járnak hozzá",
+        "about-dashboards-title": "Irányítópult minden szerepkörhöz",
         "about-dashboards": "Minden szerepkör saját irányítópultot kap; a szimulált eszközök látják el őket adatokkal, amíg az Ön eszközei nem csatlakoznak.",
         "about-installed-title": "Telepítve a bérlőben",
         "about-installed": "Valódi entitások, amelyek az Önéi maradnak: a megoldás csevegésében szerkesztheti a tervezetet, vagy eltávolíthatja a megoldás telepítését.",
@@ -16401,22 +16795,19 @@
         "delete-alarm-title": "Törli ezt a javasolt riasztást?",
         "delete-alarm-text": "Ez a leírása alapján javasolt riasztás nem kerül be a javasolt megoldás összeállításába.<br/>A riasztásokat később bármikor manuálisan szerkesztheti vagy újra létrehozhatja. Ez a művelet nem vonható vissza.",
         "create-solution": "Megoldás létrehozása",
-        "go-dashboard-manager": "Tovább: Irányítópult tervezése",
         "new-solution": "Új megoldás",
         "uninstall-solution": "Telepítés eltávolítása",
         "uninstall-solution-dialog-title": "Biztosan eltávolítja a(z) „{{ name }}” megoldást?",
         "uninstall-solution-dialog-text": "Az összes kapcsolódó entitás és irányítópult törlődik a fiókjából",
         "uninstall-solution-dialog-confirm": "Igen, eltávolítás",
         "delete-solution-title": "Biztosan törli a(z) „{{ name }}” megoldást?",
-        "delete-solution-text": "Minden adata elvész",
-        "delete-solution-confirm": "Igen, törlés",
+        "delete-solution-text": "Csak a csevegés törlődik.",
+        "delete-installed-solution-text": "Csak a csevegés törlődik. A megoldás által telepített profilok, eszközök, irányítópultok, szabályok, szerepkörök és felhasználók a bérlőben maradnak; az „Eltávolítás” művelet eltávolítja őket.",
         "copy-solution": "Megoldás másolása",
         "solution-id": "Megoldásazonosító",
         "solution-id-required": "A megoldásazonosító megadása kötelező",
         "regenerate": "Újragenerálás",
         "skip-interview": "Interjú kihagyása",
-        "update-solution": "Megoldás módosítása",
-        "finish-edit": "Szerkesztés befejezése",
         "lorawan-tracking": "LoRaWAN-követés",
         "smart-parking": "Intelligens parkolás",
         "weather-monitoring": "Időjárás-megfigyelés",

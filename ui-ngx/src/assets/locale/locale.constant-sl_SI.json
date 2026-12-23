@@ -673,11 +673,11 @@
             "refresh-expiration-time": "Čas veljavnosti žetona za osvežitev (s)",
             "refresh-expiration-time-required": "Čas veljavnosti žetona za osvežitev je obvezen.",
             "refresh-expiration-time-max": "Najdaljši dovoljeni čas je 2147483647 sekund (68 let).",
-            "refresh-expiration-time-min": "Najkrajši dovoljeni čas je 900 sekund (15 minut).",
-            "refresh-expiration-time-less-token": "Čas veljavnosti žetona za osvežitev mora biti daljši od časa veljavnosti žetona.",
+            "refresh-expiration-time-min": "Najkrajši čas je 900 sekund (15 minut).",
+            "refresh-expiration-time-less-token": "Čas žetona za osvežitev mora biti daljši od časa žetona.",
             "generate-key": "Ustvari ključ",
-            "info-header": "Vsi uporabniki se bodo morali znova prijaviti",
-            "info-message": "Zaradi spremembe ključa za podpisovanje JWT bodo vsi izdani žetoni neveljavni. Vsi uporabniki se bodo morali znova prijaviti. To bo vplivalo tudi na skripte, ki uporabljajo API REST/WebSocket."
+            "info-header": "Vsi uporabniki bodo odjavljeni",
+            "info-message": "Sprememba ključa za podpisovanje JWT bo razveljavila vse izdane žetone. Vsi uporabniki se bodo morali znova prijaviti. To bo vplivalo tudi na skripte, ki uporabljajo Rest API/Websockets."
         },
         "resources": "Viri",
         "notifications": "Obvestila",
@@ -744,10 +744,42 @@
             "composer": "Polje za sporočilo",
             "chat": "Klepet",
             "stop": "Ustavi pomočnika AI",
+            "stop-or-dictation": "Končaj narekovanje ali ustavi pomočnika AI med delom",
+            "dictate": "Začni ali končaj narekovanje kjer koli na strani",
             "slash": "Pojdi v polje za sporočilo ali odpri klepet poleg strani",
             "search-chats": "Išči klepete",
             "find": "Najdi v odprti datoteki",
             "close-panel": "Zapri podokno poleg klepeta"
+        },
+        "dictation": {
+            "dictate": "Narekuj",
+            "dictate-blocked": "Narekuj, blokirano",
+            "done": "Končano",
+            "blocked": "Blokirano",
+            "blocked-hint": "Mikrofon bo znova na voljo, ko bo dovoljen. Kliknite za ponovni poskus.",
+            "hold-to-talk": "Ali pa pridržite in govorite",
+            "microphone": "Mikrofon",
+            "microphone-is": "Mikrofon: {{name}}",
+            "microphones": "Mikrofoni",
+            "default-microphone": "Privzeti mikrofon",
+            "names-after-allowed": "Njihova imena in raven se prikažejo, ko je mikrofon dovoljen.",
+            "waiting": "Čakanje na mikrofon",
+            "waiting-placeholder": "Čakanje na mikrofon…",
+            "listening": "Poslušanje",
+            "listening-placeholder": "Poslušanje…",
+            "held-placeholder": "Poslušanje… spustite za ustavitev",
+            "nothing-heard": "Nič ni bilo slišati",
+            "stopped": "Narekovanje ustavljeno",
+            "microphone-allowed": "Mikrofon je dovoljen",
+            "microphone-connected": "Mikrofon je priključen",
+            "why-not-allowed": "Brskalnik tukaj blokira mikrofon. Dovolite ga v nastavitvah brskalnika za to spletno mesto.",
+            "why-no-microphone": "Mikrofona ni mogoče najti. Priključite ga.",
+            "why-busy": "Mikrofon uporablja druga aplikacija.",
+            "why-network": "Za narekovanje je potrebna povezava.",
+            "why-no-credits": "Za narekovanje ni več kreditov AI.",
+            "why-signed-out": "Vaše prijave ni bilo mogoče potrditi. Za narekovanje znova naložite stran.",
+            "why-running": "Narekovanje že poteka v drugem zavihku ali oknu.",
+            "why-stopped": "Narekovanje ustavljeno."
         },
         "new-chat": "Nov klepet",
         "today": "Danes",
@@ -766,6 +798,8 @@
             "connection-lost": "Povezava s storitvijo AI je prekinjena. Ponovno povezovanje…",
             "connection-failed": "Povezava s storitvijo AI je prekinjena. Za ponovni poskus znova pošljite sporočilo.",
             "connected-again": "Povezava je znova vzpostavljena. Izvajanje se nadaljuje tam, kjer se je ustavilo.",
+            "service-unavailable": "Storitev AI ni na voljo. Ponovni poskus…",
+            "service-back": "Povezava je znova vzpostavljena.",
             "reconnect-failed": "Ponovna povezava ni uspela. Za ponovni poskus znova pošljite sporočilo.",
             "rate-limited": "Trenutno je preveč zahtev. Sporočilo znova pošljite čez minuto.",
             "credits-used-up": "Krediti AI so porabljeni. Pošiljanje se bo nadaljevalo, ko se omejitev ponastavi.",
@@ -778,6 +812,12 @@
             "again-unavailable": "Storitev AI ni na voljo. Poskusite znova čez trenutek.",
             "again-timed-out": "Storitev AI ni odgovorila pravočasno. Poskusite znova čez trenutek.",
             "stop-failed": "Izvajanje se ni ustavilo. Znova pritisnite Ustavi.",
+            "sending-again": "Sporočilo se znova pošilja…",
+            "stopping-again": "Izvajanje se ustavlja…",
+            "send-unavailable-still": "Storitev AI še vedno ni na voljo. Znova pošljite sporočilo.",
+            "send-timed-out-still": "Storitev AI še vedno ni odgovorila pravočasno. Znova pošljite sporočilo.",
+            "connection-failed-still": "Povezava s storitvijo AI je še vedno prekinjena. Za ponovni poskus znova pošljite sporočilo.",
+            "stop-failed-still": "Izvajanje se še vedno ni ustavilo. Znova pritisnite Ustavi.",
             "card-answered": "Na to kartico je bilo že odgovorjeno."
         },
         "ask-the-assistant": "Vprašaj pomočnika AI",
@@ -799,15 +839,20 @@
         "attachment-svg-failed": "Te datoteke SVG ni mogoče pretvoriti v sliko",
         "attachment-over-limit": "Število datotek presega {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Časovna omejitev neaktivnosti za {{entity}} nastavljena na {{timeout}}",
+            "share-dashboard-publicly": "Nadzorna plošča {{dashboard}} in podatki, ki jih prikazuje, so zdaj javni",
+            "set-time-options": "Časovni razponi za {{entity}} nastavljeni na {{options}}",
+            "generate-telemetry": "Preizkusna telemetrija zapisana za {{entity}} vsakih {{interval}}",
+            "save-telemetry": "Telemetrija shranjena za {{entity}}",
             "check-dashboard-access": "Preverjeno, kaj lahko stranka {{customer}} vidi na nadzorni plošči {{dashboard}}",
-            "check-public-access": "Preverjeno, kaj lahko vidi vsak s povezavo na {{dashboard}}",
+            "check-public-access": "Preverjeno, kaj lahko vidi vsak s povezavo na nadzorni plošči {{dashboard}}",
             "notification-status": {
                 "sent": "Poslano",
                 "scheduled": "Načrtovano",
                 "processing": "Pošiljanje"
             },
             "not-visible": "Stranki ni vidnih: {{count}}",
-            "not-visible-public": "{{count}} ni vidnih javnosti",
+            "not-visible-public": "Javnosti ni vidnih: {{count}}",
             "all-visible": "Stranka vidi vse entitete, ki jih prikazuje ta nadzorna plošča.",
             "all-visible-public": "Vsak s povezavo lahko vidi vse entitete, ki jih prikazuje ta nadzorna plošča.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
@@ -873,13 +918,13 @@
             "iot-hub-installed": "Izpisani nameščeni elementi IoT Huba",
             "iot-hub-read": "Prebrano »{{name}}« v IoT Hubu",
             "iot-hub-install": "Nameščeno »{{name}}« iz IoT Huba",
-            "search": "Iskano: {{what}}",
+            "search": "Poiskano: {{what}}",
             "search-one": "Poiskano: {{entity}}",
-            "search-related-from": "Iskano: {{what}}, ki nanje kaže {{entity}}",
-            "search-related-to": "Iskano: {{what}}, ki kažejo na {{entity}}",
-            "search-named": "Iskano: {{what}} z imenom, podobnim »{{name}}«",
-            "search-typed": "Iskano: {{what}} s profilom {{types}}",
-            "search-text": "Iskano: {{what}}, ki ustrezajo »{{text}}«",
+            "search-related-from": "Poiskano: {{what}}, ki nanje kaže {{entity}}",
+            "search-related-to": "Poiskano: {{what}}, ki kažejo na {{entity}}",
+            "search-named": "Poiskano: {{what}} z imenom, podobnim »{{name}}«",
+            "search-typed": "Poiskano: {{what}} s profilom {{types}}",
+            "search-text": "Poiskano: {{what}}, ki ustrezajo »{{text}}«",
             "what": {
                 "devices": "naprave",
                 "assets": "sredstva",
@@ -1347,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Nastavljanje časovne omejitve neaktivnosti",
+                "mid": "nastavljanje časovne omejitve neaktivnosti",
+                "done": "Časovna omejitev neaktivnosti nastavljena"
+            },
+            "share-dashboard-publicly": {
+                "run": "Javno deljenje nadzorne plošče",
+                "mid": "javno deljenje nadzorne plošče",
+                "done": "Nadzorna plošča javno deljena"
+            },
+            "set-time-options": {
+                "run": "Nastavljanje časovnih razponov",
+                "mid": "nastavljanje časovnih razponov",
+                "done": "Časovni razponi nastavljeni"
+            },
+            "generate-telemetry": {
+                "run": "Zapisovanje preizkusne telemetrije",
+                "mid": "zapisovanje preizkusne telemetrije",
+                "done": "Preizkusna telemetrija zapisana"
+            },
+            "save-telemetry": {
+                "run": "Shranjevanje telemetrije",
+                "mid": "shranjevanje telemetrije",
+                "done": "Telemetrija shranjena"
+            },
             "search-devices": {
                 "run": "Iskanje naprav",
                 "mid": "iskanje naprav",
@@ -1459,7 +1529,7 @@
             },
             "search-tenant": {
                 "run": "Preiskovanje najemnika",
-                "mid": "preiskovanje najemnika",
+                "mid": "iskanje po najemniku",
                 "done": "Preiskan najemnik"
             },
             "read-entity": {
@@ -1509,7 +1579,7 @@
             },
             "recalculate-history": {
                 "run": "Ponovna obdelava zgodovine",
-                "mid": "ponovna obdelava zgodovine",
+                "mid": "ponovno obdelovanje zgodovine",
                 "done": "Ponovno obdelana zgodovina"
             },
             "create-dashboard": {
@@ -1594,12 +1664,12 @@
             },
             "create-alarm-rule": {
                 "run": "Ustvarjanje pravila alarma",
-                "mid": "ustvarjanje pravila alarma",
+                "mid": "ustvarjanje pravila za alarm",
                 "done": "Ustvarjeno pravilo alarma"
             },
             "update-alarm-rule": {
                 "run": "Posodabljanje pravila alarma",
-                "mid": "posodabljanje pravila alarma",
+                "mid": "posodabljanje pravila za alarm",
                 "done": "Posodobljeno pravilo alarma"
             },
             "create-notification-target": {
@@ -1664,7 +1734,7 @@
             },
             "lay-out-dashboard": {
                 "run": "Razporejanje nadzorne plošče",
-                "mid": "razporejanje nadzorne plošče",
+                "mid": "urejanje postavitve nadzorne plošče",
                 "done": "Razporejena nadzorna plošča"
             },
             "read-dashboard-page": {
@@ -2435,7 +2505,7 @@
             },
             "delete-alarm-rule": {
                 "run": "Brisanje pravila alarma",
-                "mid": "brisanje pravila alarma",
+                "mid": "brisanje pravila za alarm",
                 "done": "Pravilo alarma izbrisano"
             },
             "delete-notification-rule": {
@@ -2559,14 +2629,14 @@
                 "done": "Preverjeno, kaj lahko vidi vsak s povezavo"
             },
             "make-group-public": {
-                "run": "Skupina postaja javna",
-                "mid": "skupina postaja javna",
-                "done": "Skupina je postala javna"
+                "run": "Nastavljanje skupine kot javne",
+                "mid": "nastavljanje skupine kot javne",
+                "done": "Skupina nastavljena kot javna"
             },
             "make-group-private": {
-                "run": "Skupina postaja zasebna",
-                "mid": "skupina postaja zasebna",
-                "done": "Skupina je postala zasebna"
+                "run": "Nastavljanje skupine kot zasebne",
+                "mid": "nastavljanje skupine kot zasebne",
+                "done": "Skupina nastavljena kot zasebna"
             },
             "delete-customer": {
                 "run": "Brisanje stranke",
@@ -2752,7 +2822,7 @@
             "entity-title": "Dosežena omejitev: {{entities}}",
             "notice-count": "{{title}}: {{limit}} od {{limit}}.",
             "notice": "{{title}}.",
-            "feature-unavailable-title": "Funkcija {{feature}} ni na voljo",
+            "feature-unavailable-title": "Funkcija »{{feature}}« ni na voljo",
             "feature": {
                 "white-labeling": "Prilagajanje znamke",
                 "integrations": "Integracije",
@@ -3016,6 +3086,8 @@
         "rename-discard": "Zavrzi (Esc)",
         "review": {
             "verb": {
+                "write": "Zapiši",
+                "save": "Shrani",
                 "install": "Namesti",
                 "restart": "Znova zaženi",
                 "update": "Uskladi",
@@ -3036,6 +3108,8 @@
                 "denied": "Zavrnjeno"
             },
             "head-change": {
+                "write": "Zapiši {{kind}}",
+                "save": "Shrani {{kind}}",
                 "create": "Ustvari {{kind}}",
                 "update": "Posodobi {{kind}}",
                 "delete": "Izbriši {{kind}}",
@@ -3317,6 +3391,13 @@
                 "output": "Izhod",
                 "severities": "Resnosti",
                 "clears": "Ponastavitev",
+                "rule-critical": "Kritična, ko",
+                "rule-major": "Visoka, ko",
+                "rule-minor": "Nizka, ko",
+                "rule-warning": "Opozorilna, ko",
+                "rule-indeterminate": "Nedoločena, ko",
+                "clear-rule": "Ponastavi se, ko",
+                "filter": "Entitete",
                 "undo": "Možno razveljaviti",
                 "template": "Predloga",
                 "recipients": "Prejemniki",
@@ -3333,6 +3414,11 @@
                 "proxyPasswordSecret": "Geslo posredniškega strežnika iz shrambe skrivnosti"
             },
             "value": {
+                "size-mode-fit-width": "Prilagodi širini",
+                "size-mode-fit-height": "Prilagodi višini",
+                "size-mode-cover": "Pokrij",
+                "size-mode-contain": "Vsebuj",
+                "size-mode-original": "Izvirna velikost",
                 "removeVolumes-yes": "Da, trajno",
                 "removeVolumes-no": "Ne, ohrani",
                 "default-yes": "Da",
@@ -3362,7 +3448,7 @@
                 "shared-attributes": "skupni atributi"
             },
             "type": {
-                "GATEWAY": "Prehod",
+                "GATEWAY": "Gateway",
                 "IMAGE": "Slika",
                 "VERSION": "Različica",
                 "WHITE_LABELING": "Prilagajanje znamke",
@@ -3395,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Nastavitve obvestil"
             },
             "kind": {
+                "test-telemetry": "preizkusno telemetrijo",
+                "telemetry": "telemetrijo",
                 "attributes": "atribute",
                 "ADMIN_SETTINGS": "skrbniške nastavitve",
                 "AGENT": "Agenta",
@@ -3423,7 +3511,7 @@
                 "DASHBOARD_STATE": "stanje nadzorne plošče",
                 "DASHBOARD_WIDGET": "gradnik",
                 "DEVICE": "napravo",
-                "GATEWAY": "prehod",
+                "GATEWAY": "napravo Gateway",
                 "DEVICE_PROFILE": "profil naprave",
                 "DOMAIN": "domeno",
                 "EDGE": "instanco Edge",
@@ -3526,6 +3614,8 @@
             "going-through-results": "Pregledovanje rezultatov",
             "applying-change": "Uveljavljanje spremembe",
             "reading-what-to-change": "Branje, kaj je treba spremeniti",
+            "preparing-next-step": "Pripravljanje naslednjega koraka",
+            "reconnecting": "Ponovno povezovanje s storitvijo AI",
             "estimate-minute": "približno minuto",
             "taking-longer": "traja dlje kot običajno",
             "more": "{{words}} in še {{count}}",
@@ -3535,7 +3625,9 @@
                 "reading-request": "branje zahteve",
                 "going-through-results": "pregledovanje rezultatov",
                 "applying-change": "uveljavljanje spremembe",
-                "reading-what-to-change": "branje, kaj je treba spremeniti"
+                "reading-what-to-change": "branje, kaj je treba spremeniti",
+                "preparing-next-step": "pripravljanje naslednjega koraka",
+                "reconnecting": "ponovno povezovanje s storitvijo AI"
             }
         },
         "file-kind": {
@@ -3548,7 +3640,6 @@
             "text": "Besedilo",
             "file": "Datoteka"
         },
-        "export-chat": "Izvozi klepet",
         "chats": "Klepeti",
         "open-chats": "Odpri klepete",
         "close-chats": "Zapri klepete",
@@ -3572,7 +3663,7 @@
         "tour-rows": {
             "cold-room": "Senzorji v hladilnici",
             "meter-jump": "Zakaj je števec ob 02:00 poskočil?",
-            "store-freezers": "Zamrzovalniki v trgovini 12",
+            "store-freezers": "Zamrzovalniki v prodajalni 12",
             "modbus": "Krmilniki zamrzovalnikov prek protokola Modbus",
             "door-open": "Alarm, ko vrata ostanejo odprta"
         },
@@ -5257,7 +5348,8 @@
             "run": "Zaženi",
             "run-step-by-step": "Zaženi po korakih",
             "run-auto": "Zaženi s samodejno odobritvijo",
-            "run-tip": "Vsaka sprememba čaka na vašo odobritev",
+            "run-tip": "Spremembe se izvedejo brez spraševanja; izbrisi še vedno čakajo na vašo odobritev",
+            "run-step-by-step-tip": "Vsaka sprememba čaka na vašo odobritev",
             "run-auto-tip": "Ustavitev je še vedno mogoča",
             "run-prompt": "Zaženite načrt.",
             "leave-out": "Izpusti korak {{number}}: {{text}}"
@@ -6453,6 +6545,9 @@
         "secrets-are-in-use-text": "Niso bile izbrisane vse skrivnosti, ker jih uporabljajo druge entitete.</br>Entitete, ki se nanje sklicujejo, si lahko ogledate s klikom gumba <b>Sklici</b> v ustrezni vrstici skrivnosti.</br>Če želite izbrisati te skrivnosti, najprej odstranite njihovo uporabo iz entitet, v katerih so omenjene.",
         "selected-secrets": "Izbrano: { count, plural, one {# skrivnost} two {# skrivnosti} few {# skrivnosti} other {# skrivnosti} }",
         "use-secret-storage": "Uporabi shrambo skrivnosti",
+        "picker-hint": "Vrednosti so lahko iz shrambe skrivnosti: kliknite gumb s ključem, da izberete skrivnost, ali vnesite ogrado <code>$&#123;secret:name;type:TEXT&#125;</code>, kjer je 'name' ime skrivnosti.",
+        "secret-not-found": "Skrivnosti »{{name}}« ni mogoče najti. Vrednost ostane prazna, dokler skrivnost ni ustvarjena.",
+        "placeholder-hint": "Če želite uporabiti vrednost iz shrambe skrivnosti, vnesite ogrado <code>$&#123;secret:name;type:TEXT&#125;</code>, kjer je 'name' ime skrivnosti.",
         "dialog-title": "Dodaj skrivnost",
         "use-storage": "Uporabi shrambo",
         "create": {
@@ -6613,6 +6708,8 @@
         "loading": "Nalaganje...",
         "proceed": "Nadaljuj",
         "open-details-page": "Odpri stran s podrobnostmi",
+        "new-version-save-changes": "Na voljo je nova različica. Shranite ali zavrzite spremembe, nato znova odprite stran.",
+        "new-version-reload": "Na voljo je nova različica. Za posodobitev znova naložite stran.",
         "not-found": "Ni najdeno",
         "value": "Vrednost",
         "documentation": "Dokumentacija",
@@ -6821,6 +6918,26 @@
         "return-to-top-level": "Vrni se na najvišjo raven"
     },
     "custom-menu": {
+        "pages-of": "Strani razdelka {{name}}",
+        "edit-item": "Uredi {{name}}",
+        "more-actions-for": "Več dejanj za {{name}}",
+        "expand-all": "Razširi vse",
+        "collapse-all": "Strni vse",
+        "pages-count": "{ count, plural, one {# stran} two {# strani} few {# strani} other {# strani} }",
+        "item-kind-section": "Razdelek",
+        "empty-section-hint": "Prazni razdelki so v meniju skriti",
+        "drop-items-here": "Spustite elemente sem",
+        "reorder-item": "Prerazporedi {{name}}",
+        "move-to": "Premakni v…",
+        "move-up": "Premakni gor",
+        "move-down": "Premakni dol",
+        "move-to-top-level": "Najvišja raven",
+        "moved-to": "Element {{name}} premaknjen v razdelek {{target}}",
+        "moved-to-top-level": "Element {{name}} premaknjen na najvišjo raven",
+        "moved-to-position": "Element {{name}} premaknjen na položaj {{position}} od {{count}}",
+        "section-deleted": "Razdelek »{{name}}« izbrisan.",
+        "built-in-pages-moved-to-top-level": "Vgrajene strani premaknjene na najvišjo raven: {{pages}}.",
+        "custom-items-deleted-with-section": "Z njim izbrisano: {{items}}.",
         "custom-menu": "Meni po meri",
         "custom-menu-config": "Konfiguracija menija po meri",
         "no-custom-menus-prompt": "Ni najdenih menijev po meri",
@@ -6858,6 +6975,8 @@
         "custom-item": "Element po meri",
         "menu-item-name": "Ime elementa menija",
         "menu-item-name-is-required": "Ime elementa menija je obvezno",
+        "collapsed-items-name-required": "Vgnezden element nima imena. Razširite nadrejeni element, da to popravite.",
+        "hidden-items-name-required": "Skrit element nima imena. Prikažite skrite elemente, da to popravite.",
         "reset-to-menu-item-defaults": "Ponastavi element menija na privzete nastavitve",
         "delete-menu-item": "Izbriši element menija",
         "add-subitem": "Dodaj podelement",
@@ -7093,15 +7212,15 @@
         "ai-assistant-initial-prompt-placeholder": "Opišite, kaj želite nastaviti...",
         "ai-assistant-example-monitor-device-label": "Spremljanje naprave",
         "ai-assistant-suggestion": "Kakšno je stanje?",
-        "ai-assistant-example-monitor-device-message": "Naprava je ... To nadzorno ploščo želim nastaviti kot pogled z enim stanjem zanjo, ki na vrhu prikazuje njeno najnovejšo telemetrijo kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
+        "ai-assistant-example-monitor-device-message": "Najprej me vprašajte, za katero napravo gre. To nadzorno ploščo želim nastaviti kot pogled z enim stanjem zanjo, ki na vrhu prikazuje njeno najnovejšo telemetrijo kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
         "ai-assistant-example-monitor-fleet-label": "Spremljanje flote naprav",
-        "ai-assistant-example-monitor-fleet-message": "Vrsta naprave je ... To nadzorno ploščo želim nastaviti z dvema stanjema zanjo. Stanje pregleda naj v tabeli entitet prikaže vse naprave te vrste, pod njo pa tabelo aktivnih alarmov za te naprave. Izbira naprave odpre stanje podrobnosti, ki na vrhu prikazuje najnovejšo telemetrijo te naprave kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
+        "ai-assistant-example-monitor-fleet-message": "Najprej me vprašajte, za katero vrsto naprave gre. To nadzorno ploščo želim nastaviti z dvema stanjema zanjo. Stanje pregleda naj v tabeli entitet prikaže vse naprave te vrste, pod njo pa tabelo aktivnih alarmov za te naprave. Izbira naprave odpre stanje podrobnosti, ki na vrhu prikazuje najnovejšo telemetrijo te naprave kot kartice vrednosti, pod njimi grafikon časovnih serij te telemetrije, na dnu pa tabelo njenih aktivnih alarmov.",
         "ai-assistant-example-explain-label": "Kaj prikazuje ta nadzorna plošča?",
-        "ai-assistant-example-explain-message": "Kaj prikazuje ta nadzorna plošča? Predstavi mi njena stanja, gradnike in podatke, na katerih temeljijo.",
-        "ai-assistant-example-change-widget-label": "Sprememba gradnika",
-        "ai-assistant-example-change-widget-message": "Pomagaj mi spremeniti enega od gradnikov na tej nadzorni plošči.",
-        "ai-assistant-example-share-label": "Skupna raba s stranko",
-        "ai-assistant-example-share-message": "Daj to nadzorno ploščo v skupno rabo eni od mojih strank.",
+        "ai-assistant-example-explain-message": "Kaj prikazuje ta nadzorna plošča? Predstavite mi njena stanja, gradnike in podatke, na katerih temeljijo.",
+        "ai-assistant-example-change-widget-label": "Spremeni gradnik",
+        "ai-assistant-example-change-widget-message": "Pomagajte mi spremeniti enega od gradnikov na tej nadzorni plošči.",
+        "ai-assistant-example-share-label": "Deli s stranko",
+        "ai-assistant-example-share-message": "Dajte to nadzorno ploščo v skupno rabo eni od mojih strank.",
         "dashboard-logo-settings": "Nastavitve logotipa nadzorne plošče",
         "display-dashboard-logo": "Prikaži logotip v celozaslonskem načinu nadzorne plošče",
         "dashboard-logo-image": "Slika logotipa nadzorne plošče",
@@ -9180,7 +9299,7 @@
         "request-limit-increase": "Zahtevaj povečanje omejitve",
         "request-sysadmin-text": "Ali ste sistemski administrator?",
         "login-here": "Prijavite se tukaj",
-        "to-increase-limit": "za povečanje omejitve.",
+        "to-increase-limit": "da povečate omejitev.",
         "increase-limit-request-sent-title": "Vašemu sistemskemu administratorju je bila poslana samodejna zahteva za povečanje omejitve",
         "increase-limit-request-sent-text": "Počakajte nekaj časa, da zahtevo pregledajo in posodobijo nastavitve. Morda boste morali osvežiti to stran, da bodo spremembe vidne."
     },
@@ -9902,7 +10021,6 @@
             "open-results": "Odpri rezultate v IoT Hubu",
             "all-devices": "Vse naprave ({{count}})",
             "also": "Tudi v IoT Hubu",
-            "unavailable": "IoT Hub trenutno ni na voljo.",
             "templates": "Predloge rešitev",
             "device-library": "Knjižnica naprav",
             "widgets": "Gradniki",
@@ -9952,6 +10070,14 @@
             "system-status": "Sistem",
             "license": "Licenca",
             "install-items": "Namestitev"
+        },
+        "load": {
+            "failed": "Nalaganje ni uspelo: {{name}}.",
+            "retry": "Poskusi znova",
+            "stale-today": "Ni osveženo od {{time}}.",
+            "stale-date": "Ni osveženo od {{date}}, {{time}}.",
+            "qr-failed": "Nalaganje ni uspelo.",
+            "progress-failed": "Vašega napredka ni bilo mogoče naložiti."
         },
         "alarms": {
             "whose": "Čigavi alarmi",
@@ -11777,7 +11903,7 @@
         "two-fa": "Dvostopenjska avtentikacija",
         "two-fa-required": "Dvostopenjska avtentikacija je obvezna",
         "set-up-verification-method": "Za nadaljevanje nastavite način preverjanja",
-        "set-up-verification-method-login": "Nastavite način preverjanja ali se prijavite",
+        "set-up-verification-method-login": "Nastavi način preverjanja ali se prijavi",
         "enable-authenticator-app": "Omogoči aplikacijo za avtentikacijo",
         "enable-authenticator-app-description": "Vnesite varnostno kodo iz aplikacije za avtentikacijo",
         "enable-authenticator-sms": "Omogoči avtentikacijo prek SMS-a",
@@ -15242,7 +15368,8 @@
             "solutions-title-new": "Zgradite celotno rešitev",
             "solutions-text-new": "Kliknite Nova rešitev in opišite primer uporabe. Po nekaj vprašanjih se poleg klepeta odpre zasnova profilov, nadzornih plošč in pravil za alarme, ki jo lahko pregledate in namestite.",
             "start-title": "Vaš prvi klepet",
-            "start-text": "Opišite, kaj gradite, ali napravo, ki jo imate. Lahko pa spodaj izberete primer in ga pred pošiljanjem uredite."
+            "start-text": "Opišite, kaj gradite, ali napravo, ki jo imate. Lahko pa spodaj izberete primer in ga pred pošiljanjem uredite.",
+            "start-text-voice": "Vpišite ali povejte, kaj gradite ali katero napravo imate. Lahko pa spodaj izberete primer in ga pred pošiljanjem uredite."
         }
     },
     "unit": {
@@ -16639,7 +16766,9 @@
             "no-roles": "V tej zasnovi ni vlog.",
             "nothing-created": "Nič še ni ustvarjeno.",
             "not-installed": "Rešitev je ustvarjena, vendar ni nameščena. Namestite jo, da ustvarite njene entitete v vašem najemniku.",
-            "on": "Velja za",
+            "on": "Uporablja se za",
+            "op-all": "Vse operacije",
+            "all-resources": "Vsi viri",
             "op-create": "Ustvari",
             "op-read": "Preberi",
             "op-update": "Posodobi",
@@ -19436,7 +19565,7 @@
         "package-perpetual": "licenčni paket",
         "go-to-license-portal": "Pojdi na Portal za licence",
         "add-license-item-step-first": "Preusmerili vas bomo na Portal za licence.",
-        "add-license-item-step-second": "Ko se prijavite, bomo samodejno odprli podrobnosti za {{ package }}.",
+        "add-license-item-step-second": "Ko se prijavite, bomo samodejno odprli ustrezne podrobnosti za {{ package }}.",
         "add-license-item-step-third": "Dodajte »{{ item }}« v {{ package }}.",
         "add-license-item-step-fourth": "Ko končate, spodaj kliknite »Osveži podatke o licenci«, da takoj osvežite {{ package }}.",
         "request-feature-sysadmin-text": "Ali ste sistemski administrator?",

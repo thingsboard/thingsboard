@@ -674,10 +674,10 @@
       "refresh-expiration-time-required": "Atnaujinimo žetono galiojimo laikas yra privalomas.",
       "refresh-expiration-time-max": "Didžiausias leidžiamas laikas – 2147483647 sekundės (68 metai).",
       "refresh-expiration-time-min": "Mažiausias laikas – 900 sekundžių (15 minučių).",
-      "refresh-expiration-time-less-token": "Atnaujinimo žetono laikas turi būti ilgesnis už pagrindinio žetono laiką.",
+      "refresh-expiration-time-less-token": "Atnaujinimo žetono laikas turi būti ilgesnis nei žetono laikas.",
       "generate-key": "Generuoti raktą",
-      "info-header": "Visi naudotojai turės prisijungti iš naujo",
-      "info-message": "JWT pasirašymo rakto pakeitimas panaikins visų išduotų žetonų galiojimą. Visi naudotojai turės prisijungti iš naujo. Tai taip pat paveiks scenarijus, naudojančius Rest API / Websockets."
+      "info-header": "Visi naudotojai bus atjungti",
+      "info-message": "Pakeitus JWT pasirašymo raktą, visi išduoti žetonai taps negaliojantys. Visiems naudotojams reikės prisijungti iš naujo. Tai taip pat paveiks skriptus, kurie naudoja Rest API/Websockets."
     },
     "resources": "Ištekliai",
     "notifications": "Pranešimai",
@@ -744,10 +744,42 @@
       "composer": "Rašymo laukas",
       "chat": "Pokalbis",
       "stop": "Sustabdyti DI asistentą",
+      "stop-or-dictation": "Baigti diktavimą arba sustabdyti DI asistentą, kol jis dirba",
+      "dictate": "Pradėti arba baigti diktavimą iš bet kurios puslapio vietos",
       "slash": "Pereiti į rašymo lauką arba atidaryti pokalbį šalia puslapio",
       "search-chats": "Ieškoti pokalbių",
       "find": "Ieškoti atidarytame faile",
       "close-panel": "Uždaryti polangį šalia pokalbio"
+    },
+    "dictation": {
+      "dictate": "Diktuoti",
+      "dictate-blocked": "Diktuoti, užblokuota",
+      "done": "Baigti",
+      "blocked": "Užblokuota",
+      "blocked-hint": "Mikrofonas vėl veiks, kai tik bus leista jį naudoti. Spustelėkite, kad bandytumėte dar kartą.",
+      "hold-to-talk": "Arba laikykite nuspaudę ir kalbėkite",
+      "microphone": "Mikrofonas",
+      "microphone-is": "Mikrofonas: {{name}}",
+      "microphones": "Mikrofonai",
+      "default-microphone": "Numatytasis mikrofonas",
+      "names-after-allowed": "Jų pavadinimai ir lygis bus rodomi, kai bus leista naudoti mikrofoną.",
+      "waiting": "Laukiama mikrofono",
+      "waiting-placeholder": "Laukiama mikrofono…",
+      "listening": "Klausomasi",
+      "listening-placeholder": "Klausomasi…",
+      "held-placeholder": "Klausomasi… atleiskite, kad sustabdytumėte",
+      "nothing-heard": "Nieko neišgirsta",
+      "stopped": "Diktavimas sustabdytas",
+      "microphone-allowed": "Leista naudoti mikrofoną",
+      "microphone-connected": "Mikrofonas prijungtas",
+      "why-not-allowed": "Naršyklė čia blokuoja mikrofoną. Leiskite jį naudoti šios svetainės naršyklės nustatymuose.",
+      "why-no-microphone": "Mikrofono nerasta. Prijunkite mikrofoną.",
+      "why-busy": "Mikrofoną naudoja kita programa.",
+      "why-network": "Diktavimui reikia ryšio.",
+      "why-no-credits": "Nebeliko DI kreditų diktavimui.",
+      "why-signed-out": "Nepavyko patvirtinti jūsų prisijungimo. Norėdami diktuoti, įkelkite puslapį iš naujo.",
+      "why-running": "Diktavimas jau vykdomas kitame skirtuke arba lange.",
+      "why-stopped": "Diktavimas sustabdytas."
     },
     "new-chat": "Naujas pokalbis",
     "today": "Šiandien",
@@ -766,6 +798,8 @@
       "connection-lost": "Ryšys su DI paslauga nutrūko. Jungiamasi iš naujo…",
       "connection-failed": "Ryšys su DI paslauga nutrūko. Norėdami bandyti dar kartą, išsiųskite žinutę iš naujo.",
       "connected-again": "Ryšys vėl atkurtas. Vykdymas tęsiamas nuo ten, kur sustojo.",
+      "service-unavailable": "DI paslauga nepasiekiama. Bandoma dar kartą…",
+      "service-back": "Ryšys vėl atkurtas.",
       "reconnect-failed": "Nepavyko vėl prisijungti. Norėdami bandyti dar kartą, išsiųskite žinutę iš naujo.",
       "rate-limited": "Šiuo metu per daug užklausų. Išsiųskite žinutę dar kartą po minutės.",
       "credits-used-up": "DI kreditai išnaudoti. Siuntimas bus tęsiamas, kai limitas atsinaujins.",
@@ -778,6 +812,12 @@
       "again-unavailable": "DI paslauga nepasiekiama. Netrukus bandykite dar kartą.",
       "again-timed-out": "DI paslauga laiku neatsakė. Netrukus bandykite dar kartą.",
       "stop-failed": "Vykdymas nesustabdytas. Dar kartą paspauskite „Sustabdyti“.",
+      "sending-again": "Žinutė siunčiama dar kartą…",
+      "stopping-again": "Vykdymas stabdomas…",
+      "send-unavailable-still": "DI paslauga vis dar nepasiekiama. Išsiųskite žinutę dar kartą.",
+      "send-timed-out-still": "DI paslauga vėl laiku neatsakė. Išsiųskite žinutę dar kartą.",
+      "connection-failed-still": "Ryšys su DI paslauga vis dar nutrūkęs. Norėdami bandyti dar kartą, išsiųskite žinutę iš naujo.",
+      "stop-failed-still": "Vykdymas vis dar nesustabdytas. Dar kartą paspauskite „Sustabdyti“.",
       "card-answered": "Į šią kortelę jau atsakyta."
     },
     "ask-the-assistant": "Paklausti DI asistento",
@@ -799,17 +839,22 @@
     "attachment-svg-failed": "Šio SVG nepavyksta konvertuoti į paveikslėlį",
     "attachment-over-limit": "Failų daugiau nei {{count}}",
     "detail": {
+      "set-inactivity-timeout": "Nustatė {{entity}} neaktyvumo laiko limitą: {{timeout}}",
+      "share-dashboard-publicly": "Padarė skydelį {{dashboard}} ir jame rodomus duomenis viešus",
+      "set-time-options": "Nustatė {{entity}} laiko intervalus: {{options}}",
+      "generate-telemetry": "Įrašė {{entity}} bandomąją telemetriją kas {{interval}}",
+      "save-telemetry": "Išsaugojo {{entity}} telemetriją",
       "check-dashboard-access": "Patikrinta, ką {{customer}} mato skydelyje {{dashboard}}",
-      "check-public-access": "Patikrinta, ką bet kas, turintis nuorodą, mato {{dashboard}}",
+      "check-public-access": "Patikrino, ką skydelyje {{dashboard}} mato bet kas, turintis nuorodą",
       "notification-status": {
         "sent": "Išsiųsta",
         "scheduled": "Suplanuota",
         "processing": "Siunčiama"
       },
       "not-visible": "Klientui nematoma: {{count}}",
-      "not-visible-public": "{{count}} nematomi viešai",
+      "not-visible-public": "Viešai nematoma: {{count}}",
       "all-visible": "Klientas mato visus subjektus, rodomus šiame skydelyje.",
-      "all-visible-public": "Bet kas, turintis nuorodą, mato visus šio prietaisų skydelio rodomus objektus.",
+      "all-visible-public": "Bet kas, turintis nuorodą, mato visus šio skydelio rodomus subjektus.",
       "alarm-meta": "{{severity}}, {{status}} · nuo {{since}}",
       "asked-for": "Prašyta",
       "several": "keli subjektai",
@@ -875,8 +920,8 @@
       "iot-hub-install": "Įdiegta „{{name}}“ iš IoT Hub prekyvietės",
       "search": "Ieškota {{what}}",
       "search-one": "Ieškota {{entity}}",
-      "search-related-from": "Ieškota {{what}} pagal ryšius iš {{entity}}",
-      "search-related-to": "Ieškota {{what}} pagal ryšius į {{entity}}",
+      "search-related-from": "Ieškota {{what}} pagal ryšius, kurių šaltinis – {{entity}}",
+      "search-related-to": "Ieškota {{what}} pagal ryšius, kurių tikslas – {{entity}}",
       "search-named": "Ieškota {{what}} pagal pavadinimą, panašų į „{{name}}“",
       "search-typed": "Ieškota {{what}} pagal profilį „{{types}}“",
       "search-text": "Ieškota {{what}} pagal tekstą „{{text}}“",
@@ -1178,27 +1223,27 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} pozicijoje {{col}}, {{row}}",
-      "state-row": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} many {# valdiklio} other {# valdiklių} }",
-      "state-row-layout": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} many {# valdiklio} other {# valdiklių} } · {{layout}}",
+      "state-row": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} other {# valdiklių} }",
+      "state-row-layout": "{{name}} · { count, plural, one {# valdiklis} few {# valdikliai} other {# valdiklių} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} pozicijoje {{col}}, {{row}}",
       "set-html-page": "{{entity}}: būsena „{{state}}“ įrašyta kaip HTML puslapis",
       "read-html-page": "{{entity}}: perskaitytas būsenos „{{state}}“ HTML puslapis",
       "delete": "Ištrinta: {{entity}}",
       "create-device": "Sukurtas įrenginys „{{name}}“",
       "update-device": "Atnaujintas įrenginys „{{name}}“",
-      "save": "Išsaugota: {{what}} „{{name}}“",
+      "save": "Išsaugojo {{what}} „{{name}}“",
       "kind": {
-        "calculated-field": "apskaičiuotas laukas",
-        "entity-view": "subjektų rodinys",
-        "asset": "turtas",
-        "asset-profile": "turto profilis",
-        "secret": "paslaptis",
-        "ai-model": "DI modelis",
-        "resource": "išteklius",
-        "alarm-rule": "įspėjimo taisyklė",
-        "notification-target": "pranešimų gavėjai",
-        "notification-template": "pranešimo šablonas",
-        "notification-rule": "pranešimo taisyklė"
+        "calculated-field": "apskaičiuotą lauką",
+        "entity-view": "subjektų rodinį",
+        "asset": "turtą",
+        "asset-profile": "turto profilį",
+        "secret": "paslaptį",
+        "ai-model": "DI modelį",
+        "resource": "išteklių",
+        "alarm-rule": "įspėjimo taisyklę",
+        "notification-target": "pranešimų gavėjus",
+        "notification-template": "pranešimo šabloną",
+        "notification-rule": "pranešimo taisyklę"
       },
       "reprocess": "Perskaičiuota: {{entity}}, {{from}} – {{to}}",
       "this": "{{what}}",
@@ -1234,7 +1279,7 @@
         "converter": "duomenų keitiklis",
         "integration": "integracija",
         "scheduler-event": "planuoklės įvykis",
-        "blob-entity": "BLOB subjektas",
+        "blob-entity": "Blob subjektas",
         "report-template": "ataskaitos šablonas",
         "report": "ataskaita",
         "role": "rolė",
@@ -1244,7 +1289,7 @@
         "job": "užduotis",
         "rpc": "RPC",
         "queue": "eilė",
-        "queue-stats": "eilės statistika",
+        "queue-stats": "eilių statistika",
         "notification": "pranešimas",
         "notification-request": "pranešimo užklausa",
         "domain": "domenas",
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Nustatomas neaktyvumo laiko limitas",
+        "mid": "nustatomas neaktyvumo laiko limitas",
+        "done": "Neaktyvumo laiko limitas nustatytas"
+      },
+      "share-dashboard-publicly": {
+        "run": "Viešai bendrinamas skydelis",
+        "mid": "bendrinamas skydelis viešai",
+        "done": "Skydelis padarytas viešas"
+      },
+      "set-time-options": {
+        "run": "Nustatomi laiko intervalai",
+        "mid": "nustatomi laiko intervalai",
+        "done": "Laiko intervalai nustatyti"
+      },
+      "generate-telemetry": {
+        "run": "Įrašoma bandomoji telemetrija",
+        "mid": "įrašoma bandomoji telemetrija",
+        "done": "Bandomoji telemetrija įrašyta"
+      },
+      "save-telemetry": {
+        "run": "Išsaugoma telemetrija",
+        "mid": "išsaugoma telemetrija",
+        "done": "Telemetrija išsaugota"
+      },
       "search-devices": {
         "run": "Ieškoma įrenginių",
         "mid": "ieškoma įrenginių",
@@ -1775,12 +1845,12 @@
       },
       "save-relations": {
         "run": "Ryšiai keičiami",
-        "mid": "ryšiai keičiami",
+        "mid": "keičiami ryšiai",
         "done": "Ryšiai pakeisti"
       },
       "read-versions": {
         "run": "Versijos skaitomos",
-        "mid": "versijos skaitomos",
+        "mid": "skaitomos versijos",
         "done": "Versijos perskaitytos"
       },
       "read-gateway-status": {
@@ -1795,7 +1865,7 @@
       },
       "read-edges": {
         "run": "Edge egzemplioriai tikrinami",
-        "mid": "Edge egzemplioriai tikrinami",
+        "mid": "tikrinami Edge egzemplioriai",
         "done": "Edge egzemplioriai patikrinti"
       },
       "read-edge-events": {
@@ -2170,7 +2240,7 @@
       },
       "create-scada-symbol-widget": {
         "run": "Valdiklių galerija papildoma simboliu",
-        "mid": "valdiklių galerija papildoma simboliu",
+        "mid": "pridedamas simbolis į valdiklių galeriją",
         "done": "Valdiklių galerija papildyta simboliu"
       },
       "read-widget-parts": {
@@ -2195,7 +2265,7 @@
       },
       "check-widget": {
         "run": "Valdiklis paleidžiamas peržiūroje",
-        "mid": "valdiklis paleidžiamas peržiūroje",
+        "mid": "paleidžiamas valdiklis peržiūroje",
         "done": "Valdiklis paleistas peržiūroje"
       },
       "save-widgets-bundle": {
@@ -2205,37 +2275,37 @@
       },
       "delete-widget-type": {
         "run": "Ištrinamas valdiklis",
-        "mid": "ištrinamas valdiklis",
+        "mid": "trinamas valdiklis",
         "done": "Valdiklis ištrintas"
       },
       "delete-widgets-bundle": {
         "run": "Ištrinamas valdiklių rinkinys",
-        "mid": "ištrinamas valdiklių rinkinys",
+        "mid": "trinamas valdiklių rinkinys",
         "done": "Valdiklių rinkinys ištrintas"
       },
       "delete-report-template": {
         "run": "Ištrinamas ataskaitos šablonas",
-        "mid": "ištrinamas ataskaitos šablonas",
+        "mid": "trinamas ataskaitos šablonas",
         "done": "Ataskaitos šablonas ištrintas"
       },
       "delete-report-component": {
         "run": "Ištrinamas ataskaitos komponentas",
-        "mid": "ištrinamas ataskaitos komponentas",
+        "mid": "trinamas ataskaitos komponentas",
         "done": "Ataskaitos komponentas ištrintas"
       },
       "delete-report-alias": {
         "run": "Ištrinamas subjekto pseudonimas",
-        "mid": "ištrinamas subjekto pseudonimas",
+        "mid": "trinamas subjekto pseudonimas",
         "done": "Subjekto pseudonimas ištrintas"
       },
       "delete-report-filter": {
         "run": "Ištrinamas filtras",
-        "mid": "ištrinamas filtras",
+        "mid": "trinamas filtras",
         "done": "Filtras ištrintas"
       },
       "delete-custom-menu": {
         "run": "Ištrinamas pasirinktinis meniu",
-        "mid": "ištrinamas pasirinktinis meniu",
+        "mid": "trinamas pasirinktinis meniu",
         "done": "Pasirinktinis meniu ištrintas"
       },
       "commit-version": {
@@ -2554,19 +2624,19 @@
         "done": "Patikrinta, ką gali matyti klientas"
       },
       "check-public-access": {
-          "run": "Tikrinama, ką mato bet kas, turintis nuorodą",
-          "mid": "tikrinama, ką mato bet kas, turintis nuorodą",
-          "done": "Patikrinta, ką mato bet kas, turintis nuorodą"
+        "run": "Tikrinama, ką mato bet kas, turintis nuorodą",
+        "mid": "tikrinama, ką mato bet kas, turintis nuorodą",
+        "done": "Patikrinta, ką mato bet kas, turintis nuorodą"
       },
       "make-group-public": {
-          "run": "Grupė daroma vieša",
-          "mid": "grupės padarymas viešą",
-          "done": "Grupė padaryta vieša"
+        "run": "Grupė daroma vieša",
+        "mid": "grupė daroma vieša",
+        "done": "Grupė padaryta vieša"
       },
       "make-group-private": {
-          "run": "Grupė daroma privati",
-          "mid": "grupės padarymas privačia",
-          "done": "Grupė padaryta privati"
+        "run": "Grupė daroma privati",
+        "mid": "grupė daroma privati",
+        "done": "Grupė padaryta privati"
       },
       "delete-customer": {
         "run": "Trinamas klientas",
@@ -2605,7 +2675,7 @@
       },
       "mark-notifications-read": {
         "run": "Pranešimai žymimi kaip perskaityti",
-        "mid": "pranešimai žymimi kaip perskaityti",
+        "mid": "žymimi kaip perskaityti pranešimai",
         "done": "Pranešimai pažymėti kaip perskaityti"
       },
       "save-notification-settings": {
@@ -2752,7 +2822,7 @@
       "entity-title": "Pasiektas limitas: {{entities}}",
       "notice-count": "{{title}}: {{limit}} iš {{limit}}.",
       "notice": "{{title}}.",
-      "feature-unavailable-title": "Funkcija „{{feature}}“ nepasiekiama",
+      "feature-unavailable-title": "{{feature}} funkcija nepasiekiama",
       "feature": {
         "white-labeling": "Prekės ženklo tinkinimo",
         "integrations": "Integracijų",
@@ -3016,6 +3086,8 @@
     "rename-discard": "Atsisakyti (Esc)",
     "review": {
       "verb": {
+        "write": "Įrašyti",
+        "save": "Išsaugoti",
         "install": "Įdiegti",
         "restart": "Paleisti iš naujo",
         "update": "Suderinti",
@@ -3036,6 +3108,8 @@
         "denied": "Atmesta"
       },
       "head-change": {
+        "write": "Įrašyti {{kind}}",
+        "save": "Išsaugoti {{kind}}",
         "create": "Sukurti {{kind}}",
         "update": "Atnaujinti {{kind}}",
         "delete": "Ištrinti {{kind}}",
@@ -3317,6 +3391,13 @@
         "output": "Išvestis",
         "severities": "Svarbos lygiai",
         "clears": "Išvalymas",
+        "rule-critical": "Kritinė, kai",
+        "rule-major": "Didelė, kai",
+        "rule-minor": "Nedidelė, kai",
+        "rule-warning": "Perspėjimas, kai",
+        "rule-indeterminate": "Nenustatyta, kai",
+        "clear-rule": "Išvalomas, kai",
+        "filter": "Subjektai",
         "undo": "Galima anuliuoti",
         "template": "Šablonas",
         "recipients": "Gavėjai",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "Tarpinio serverio slaptažodis iš paslapčių saugyklos"
       },
       "value": {
+        "size-mode-fit-width": "Pritaikyti plotį",
+        "size-mode-fit-height": "Pritaikyti aukštį",
+        "size-mode-cover": "Uždengti",
+        "size-mode-contain": "Talpinti",
+        "size-mode-original": "Originalus dydis",
         "removeVolumes-yes": "Taip, visam laikui",
         "removeVolumes-no": "Ne, palikti",
         "default-yes": "Taip",
@@ -3362,7 +3448,7 @@
         "shared-attributes": "bendrinami atributai"
       },
       "type": {
-        "GATEWAY": "Šliuzas",
+        "GATEWAY": "Gateway",
         "IMAGE": "Paveikslėlis",
         "VERSION": "Versija",
         "WHITE_LABELING": "Prekės ženklo tinkinimas",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Pranešimų nuostatos"
       },
       "kind": {
+        "test-telemetry": "bandomąją telemetriją",
+        "telemetry": "telemetriją",
         "attributes": "atributus",
         "ADMIN_SETTINGS": "administratoriaus nustatymus",
         "AGENT": "Agent egzempliorių",
@@ -3411,7 +3499,7 @@
         "API_USAGE_STATE": "API naudojimo būseną",
         "ASSET": "turtą",
         "ASSET_PROFILE": "turto profilį",
-        "BLOB_ENTITY": "BLOB subjektą",
+        "BLOB_ENTITY": "Blob subjektą",
         "CALCULATED_FIELD": "apskaičiuotą lauką",
         "CONVERTER": "duomenų keitiklį",
         "CUSTOMER": "klientą",
@@ -3423,7 +3511,7 @@
         "DASHBOARD_STATE": "skydelio būseną",
         "DASHBOARD_WIDGET": "valdiklį",
         "DEVICE": "įrenginį",
-        "GATEWAY": "šliuzą",
+        "GATEWAY": "Gateway įrenginį",
         "DEVICE_PROFILE": "įrenginio profilį",
         "DOMAIN": "domeną",
         "EDGE": "Edge egzempliorių",
@@ -3446,7 +3534,7 @@
         "NOTIFICATION_REQUEST": "pranešimo užklausą",
         "NOTIFICATION_RULE": "pranešimo taisyklę",
         "NOTIFICATION_SETTINGS": "pranešimų pristatymą",
-        "NOTIFICATION_TARGET": "pranešimų gavėją",
+        "NOTIFICATION_TARGET": "pranešimo gavėją",
         "NOTIFICATION_TEMPLATE": "pranešimo šabloną",
         "OAUTH2_CLIENT": "OAuth 2.0 klientą",
         "OTA_PACKAGE": "OTA paketą",
@@ -3526,6 +3614,8 @@
       "going-through-results": "Peržiūrimi rezultatai",
       "applying-change": "Taikomas pakeitimas",
       "reading-what-to-change": "Skaitoma, ką pakeisti",
+      "preparing-next-step": "Ruošiamas kitas žingsnis",
+      "reconnecting": "Jungiamasi iš naujo prie DI paslaugos",
       "estimate-minute": "apie minutę",
       "taking-longer": "užtrunka ilgiau nei įprastai",
       "more": "{{words}} ir dar {{count}}",
@@ -3535,7 +3625,9 @@
         "reading-request": "skaitoma užklausa",
         "going-through-results": "peržiūrimi rezultatai",
         "applying-change": "taikomas pakeitimas",
-        "reading-what-to-change": "skaitoma, ką pakeisti"
+        "reading-what-to-change": "skaitoma, ką pakeisti",
+        "preparing-next-step": "ruošiamas kitas žingsnis",
+        "reconnecting": "jungiamasi iš naujo prie DI paslaugos"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "Tekstas",
       "file": "Failas"
     },
-    "export-chat": "Eksportuoti pokalbį",
     "chats": "Pokalbiai",
     "open-chats": "Atidaryti pokalbius",
     "close-chats": "Uždaryti pokalbius",
@@ -3559,11 +3650,11 @@
     "chats-failed": "Pokalbių įkelti nepavyko.",
     "action-failed": {
       "rename-chat": "Pokalbis nepervadintas.",
-      "pin-chat": "Pokalbis neprisegtas ir neatsegtas.",
+      "pin-chat": "Pokalbio nepavyko prisegti ar atsegti.",
       "delete-chat": "Pokalbis neištrintas.",
       "run-again": "Pokalbis iš naujo nevykdytas.",
       "rename-solution": "Sprendimas nepervadintas.",
-      "pin-solution": "Sprendimas neprisegtas ir neatsegtas.",
+      "pin-solution": "Sprendimo nepavyko prisegti ar atsegti.",
       "delete-solution": "Sprendimas neištrintas.",
       "uninstall-solution": "Sprendimas neišdiegtas."
     },
@@ -5257,7 +5348,8 @@
       "run": "Paleisti",
       "run-step-by-step": "Paleisti žingsnis po žingsnio",
       "run-auto": "Paleisti su automatiniu patvirtinimu",
-      "run-tip": "Kiekvienas pakeitimas laukia jūsų patvirtinimo",
+      "run-tip": "Pakeitimai atliekami neklausiant; ištrynimai vis tiek laukia jūsų patvirtinimo",
+      "run-step-by-step-tip": "Kiekvienas pakeitimas laukia jūsų patvirtinimo",
       "run-auto-tip": "Sustabdyti vis dar galima",
       "run-prompt": "Vykdyk veiksmų planą.",
       "leave-out": "Praleisti žingsnį {{number}}: {{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "Ne visos paslaptys buvo ištrintos, nes jos naudojamos kituose subjektuose.</br>Galite peržiūrėti susijusius subjektus paspausdami mygtuką <b>Nuorodos</b> atitinkamos paslapties eilutėje.</br>Norėdami ištrinti šias paslaptis, pirmiausia pašalinkite jų naudojimą iš subjektų, kuriuose jos minimos.",
     "selected-secrets": "{ count, plural, =1 {Pasirinkta 1 paslaptis} one {Pasirinkta # paslaptis} few {Pasirinktos # paslaptys} other {Pasirinkta # paslapčių} }",
     "use-secret-storage": "Naudoti paslapčių saugyklą",
+    "picker-hint": "Reikšmės gali būti paimtos iš paslapčių saugyklos: spustelėkite rakto mygtuką, kad pasirinktumėte paslaptį, arba įveskite vietos rezervavimo ženklą <code>$&#123;secret:name;type:TEXT&#125;</code>, kur „name“ yra paslapties pavadinimas.",
+    "secret-not-found": "Paslaptis „{{name}}“ nerasta. Kol paslaptis nebus sukurta, reikšmė bus tuščia.",
+    "placeholder-hint": "Norėdami naudoti reikšmę iš paslapčių saugyklos, įveskite vietos rezervavimo ženklą <code>$&#123;secret:name;type:TEXT&#125;</code>, kur „name“ yra paslapties pavadinimas.",
     "dialog-title": "Pridėti paslaptį",
     "use-storage": "Naudoti saugyklą",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "Įkeliama...",
     "proceed": "Tęsti",
     "open-details-page": "Atidaryti informacijos puslapį",
+    "new-version-save-changes": "Yra nauja versija. Išsaugokite pakeitimus arba jų atsisakykite, tada vėl atidarykite puslapį.",
+    "new-version-reload": "Yra nauja versija. Įkelkite puslapį iš naujo, kad jį atnaujintumėte.",
     "not-found": "Nerasta",
     "value": "Reikšmė",
     "documentation": "Dokumentacija",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "Grįžti į aukščiausią lygį"
   },
   "custom-menu": {
+    "pages-of": "„{{name}}“ puslapiai",
+    "edit-item": "Redaguoti „{{name}}“",
+    "more-actions-for": "Daugiau „{{name}}“ veiksmų",
+    "expand-all": "Išskleisti viską",
+    "collapse-all": "Suskleisti viską",
+    "pages-count": "{ count, plural, =1 {1 puslapis} one {# puslapis} few {# puslapiai} other {# puslapių} }",
+    "item-kind-section": "Skyrius",
+    "empty-section-hint": "Tušti skyriai meniu nerodomi",
+    "drop-items-here": "Nutempkite elementus čia",
+    "reorder-item": "Keisti „{{name}}“ tvarką",
+    "move-to": "Perkelti į…",
+    "move-up": "Perkelti aukštyn",
+    "move-down": "Perkelti žemyn",
+    "move-to-top-level": "Aukščiausias lygis",
+    "moved-to": "Elementas „{{name}}“ perkeltas į „{{target}}“",
+    "moved-to-top-level": "Elementas „{{name}}“ perkeltas į aukščiausią lygį",
+    "moved-to-position": "Elementas „{{name}}“ perkeltas į {{position}} poziciją iš {{count}}",
+    "section-deleted": "Skyrius „{{name}}“ ištrintas.",
+    "built-in-pages-moved-to-top-level": "Įtaisytieji puslapiai perkelti į aukščiausią lygį: {{pages}}.",
+    "custom-items-deleted-with-section": "Kartu ištrinta: {{items}}.",
     "custom-menu": "Pasirinktinis meniu",
     "custom-menu-config": "Pasirinktinio meniu konfigūracija",
     "no-custom-menus-prompt": "Pasirinktinių meniu nerasta",
@@ -6866,6 +6983,8 @@
     "custom-item": "Pasirinktinis elementas",
     "menu-item-name": "Meniu elemento pavadinimas",
     "menu-item-name-is-required": "Meniu elemento pavadinimas yra privalomas",
+    "collapsed-items-name-required": "Viename vidiniame elemente nėra pavadinimo. Išskleiskite jį ir pataisykite.",
+    "hidden-items-name-required": "Viename paslėptame elemente nėra pavadinimo. Parodykite paslėptus elementus ir pataisykite.",
     "reset-to-menu-item-defaults": "Atkurti meniu elemento numatytąsias reikšmes",
     "delete-menu-item": "Ištrinti meniu elementą",
     "add-subitem": "Pridėti poelementį",
@@ -6954,15 +7073,15 @@
     "ai-assistant-initial-prompt-placeholder": "Apibūdinkite, ką norite nustatyti...",
     "ai-assistant-example-monitor-device-label": "Stebėti įrenginį",
     "ai-assistant-suggestion": "Kokia padėtis?",
-    "ai-assistant-example-monitor-device-message": "Įrenginys yra ... Noriu nustatyti šį skydelį kaip vienos būsenos rodinį šiam įrenginiui, kuris viršuje rodo naujausią jo telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
+    "ai-assistant-example-monitor-device-message": "Pirmiausia paklausk manęs, kuris tai įrenginys. Noriu nustatyti šį skydelį kaip vienos būsenos rodinį šiam įrenginiui, kuris viršuje rodo naujausią jo telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
     "ai-assistant-example-monitor-fleet-label": "Stebėti įrenginių parką",
-    "ai-assistant-example-monitor-fleet-message": "Įrenginio tipas yra ... Noriu nustatyti šį skydelį su dviem būsenomis šiam tipui. Apžvalgos būsena turėtų išvardyti visus šio tipo įrenginius subjektų lentelėje, o po ja – aktyvių tų įrenginių įspėjimų lentelę. Pasirinkus įrenginį atsidaro išsamios informacijos būsena, kuri viršuje rodo naujausią to įrenginio telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
+    "ai-assistant-example-monitor-fleet-message": "Pirmiausia paklausk manęs, kuris tai įrenginio tipas. Noriu nustatyti šį skydelį su dviem būsenomis šiam tipui. Apžvalgos būsena turėtų išvardyti visus šio tipo įrenginius subjektų lentelėje, o po ja – aktyvių tų įrenginių įspėjimų lentelę. Pasirinkus įrenginį atsidaro išsamios informacijos būsena, kuri viršuje rodo naujausią to įrenginio telemetriją kaip verčių korteles, po jomis tos telemetrijos laiko eilučių diagramą, o apačioje – aktyvių jo įspėjimų lentelę.",
     "ai-assistant-example-explain-label": "Ką rodo šis skydelis?",
-    "ai-assistant-example-explain-message": "Ką rodo šis skydelis? Paaiškinkite jo būsenas, valdiklius ir už jų esančius duomenis.",
+    "ai-assistant-example-explain-message": "Ką rodo šis skydelis? Paaiškink man jo būsenas, valdiklius ir už jų esančius duomenis.",
     "ai-assistant-example-change-widget-label": "Pakeisti valdiklį",
-    "ai-assistant-example-change-widget-message": "Padėkite man pakeisti vieną iš šio skydelio valdiklių.",
+    "ai-assistant-example-change-widget-message": "Padėk man pakeisti vieną iš šio skydelio valdiklių.",
     "ai-assistant-example-share-label": "Bendrinti su klientu",
-    "ai-assistant-example-share-message": "Bendrinkite šį skydelį su vienu iš mano klientų.",
+    "ai-assistant-example-share-message": "Bendrink šį skydelį su vienu iš mano klientų.",
     "all": "Visi",
     "all-dashboards": "Visi skydeliai",
     "groups": "Grupės",
@@ -9188,7 +9307,7 @@
     "request-limit-increase": "Prašyti padidinti limitą",
     "request-sysadmin-text": "Ar esate sistemos administratorius?",
     "login-here": "Prisijunkite čia",
-    "to-increase-limit": "ir padidinkite limitą.",
+    "to-increase-limit": "kad padidintumėte limitą.",
     "increase-limit-request-sent-title": "Išsiuntėme jūsų sistemos administratoriui automatinę užklausą padidinti limitą",
     "increase-limit-request-sent-text": "Skirkite šiek tiek laiko, kol administratorius peržiūrės užklausą ir atnaujins nustatymus. Kad pamatytumėte pakeitimus, gali tekti atnaujinti šį puslapį."
   },
@@ -9910,7 +10029,6 @@
       "open-results": "Atidaryti rezultatus IoT Hub prekyvietėje",
       "all-devices": "Visi įrenginiai ({{count}})",
       "also": "Taip pat IoT Hub prekyvietėje",
-      "unavailable": "IoT Hub prekyvietė šiuo metu nepasiekiama.",
       "templates": "Sprendimų šablonai",
       "device-library": "Įrenginių biblioteka",
       "widgets": "Valdikliai",
@@ -9960,6 +10078,14 @@
       "system-status": "Sistema",
       "license": "Licencija",
       "install-items": "Egzempliorius"
+    },
+    "load": {
+      "failed": "{{name}}: nepavyko įkelti.",
+      "retry": "Bandyti dar kartą",
+      "stale-today": "Neatnaujinta nuo {{time}}.",
+      "stale-date": "Neatnaujinta nuo {{date}}, {{time}}.",
+      "qr-failed": "Nepavyko įkelti.",
+      "progress-failed": "Nepavyko įkelti jūsų pažangos."
     },
     "alarms": {
       "whose": "Kieno įspėjimai",
@@ -10174,7 +10300,7 @@
       "skipped": "Praleista",
       "not-in-license-license": "Neįtraukta į jūsų licenciją",
       "not-in-license-development": "Nepasiekiama kūrimo režimu",
-      "not-in-license-grant": "Su Professional Pack",
+      "not-in-license-grant": "Su Professional Pack priedu",
       "skip": "Praleisti",
       "undo-skip": "Anuliuoti praleidimą",
       "finished": "Visi veiksmai atlikti. Šią vietą užima egzemplioriaus kortelė.",
@@ -10199,7 +10325,7 @@
         "text": "Tinkinkite savo įmonės ar produkto logotipą ir spalvų schemą be programavimo ir nepaleidžiant paslaugos iš naujo.",
         "not-in-license-license": "Jūsų licencija neapima prekės ženklo tinkinimo. Jis įtrauktas į kiekvieną mokamą planą.",
         "not-in-license-development": "Kūrimo režimu prekės ženklo tinkinimas nepasiekiamas. Jis įtrauktas į gamybinę licenciją.",
-        "not-in-license-grant": "Professional Pack papildo jūsų Community Grant prekės ženklo tinkinimu.",
+        "not-in-license-grant": "Professional Pack priedas papildo jūsų Community Grant programą prekės ženklo tinkinimu.",
         "action": "Atidaryti prekės ženklo tinkinimą"
       },
       "2fa": {
@@ -11785,7 +11911,7 @@
     "two-fa": "Dviejų veiksnių autentifikavimas",
     "two-fa-required": "Dviejų veiksnių autentifikavimas yra privalomas",
     "set-up-verification-method": "Norėdami tęsti, nustatykite patvirtinimo būdą",
-    "set-up-verification-method-login": "Nustatykite patvirtinimo būdą arba prisijunkite",
+    "set-up-verification-method-login": "Nustatyti patvirtinimo būdą arba prisijungti",
     "enable-authenticator-app": "Įjungti autentifikavimo programėlę",
     "enable-authenticator-app-description": "Įveskite saugos kodą iš savo autentifikavimo programėlės",
     "enable-authenticator-sms": "Įjungti SMS autentifikatorių",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "El. pašto autentifikatorius sėkmingai įjungtas",
     "authenticator-email-success-description": "Kai kitą kartą prisijungsite, būsite paprašyti įvesti saugos kodą, kuris bus išsiųstas į jūsų el. pašto adresą",
     "authenticator-backup-code-success": "Atsarginis kodas sėkmingai įjungtas",
-    "authenticator-backup-code-success-description": "Kai kitą kartą prisijungsite, būsite paprašyti įvesti saugos kodą arba panaudoti vieną iš atsarginių kodų.",
+    "authenticator-backup-code-success-description": "Kitą kartą prisijungdami būsite paprašyti įvesti saugos kodą arba panaudoti vieną iš savo atsarginių kodų.",
     "add-verification-method": "Pridėti patvirtinimo būdą",
     "get-backup-code": "Gauti atsarginį kodą",
     "copy-key": "Kopijuoti raktą",
@@ -12448,9 +12574,9 @@
       "get-new-code": "Gauti naują kodą",
       "main-2fa-method": "Naudoti kaip pagrindinį dviejų veiksnių autentifikavimo būdą",
       "dialog": {
-        "activation-step-description-email": "Kitą kartą prisijungiant bus prašoma įvesti saugos kodą, kuris bus išsiųstas jūsų el. pašto adresu.",
-        "activation-step-description-sms": "Kitą kartą prisijungiant bus prašoma įvesti saugos kodą, kuris bus išsiųstas jūsų telefono numeriu.",
-        "activation-step-description-totp": "Kitą kartą prisijungiant turėsite pateikti dviejų veiksnių autentifikavimo kodą.",
+        "activation-step-description-email": "Kitą kartą prisijungdami būsite paprašyti įvesti saugos kodą, kuris bus išsiųstas jūsų el. pašto adresu.",
+        "activation-step-description-sms": "Kitą kartą prisijungdami būsite paprašyti įvesti saugos kodą, kuris bus išsiųstas į telefono numerį.",
+        "activation-step-description-totp": "Kitą kartą prisijungdami turėsite pateikti dviejų veiksnių autentifikavimo kodą.",
         "activation-step-label": "Aktyvacija",
         "backup-code-description": "Atsispausdinkite kodus, kad jie būtų po ranka, kai prireiks jais prisijungti prie savo paskyros. Kiekvieną atsarginį kodą galite naudoti vieną kartą.",
         "backup-code-warn": "Kai išeisite iš šio puslapio, šių kodų nebebus galima parodyti dar kartą. Išsaugokite juos saugioje vietoje naudodami toliau pateiktas parinktis.",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "Sukurkite visą sprendimą",
       "solutions-text-new": "Spustelėkite „Naujas sprendimas“ ir aprašykite naudojimo atvejį. Po kelių klausimų šalia pokalbio atsidarys profilių, skydelių ir įspėjimų taisyklių projektas, kurį galėsite peržiūrėti ir įdiegti.",
       "start-title": "Jūsų pirmasis pokalbis",
-      "start-text": "Aprašykite, ką kuriate, arba turimą įrenginį. Arba pasirinkite pavyzdį žemiau ir prieš siųsdami jį redaguokite."
+      "start-text": "Aprašykite, ką kuriate, arba turimą įrenginį. Arba pasirinkite pavyzdį žemiau ir prieš siųsdami jį redaguokite.",
+      "start-text-voice": "Įveskite arba pasakykite, ką kuriate arba kokį įrenginį turite. Arba pasirinkite toliau pateiktą pavyzdį ir prieš siųsdami jį redaguokite."
     }
   },
   "unit": {
@@ -16519,17 +16646,17 @@
     "stopped-install": "Sustabdėte diegimą. Jis buvo atšauktas: iš sprendimo nieko neliko.",
     "change-design": "Keisti projektą",
     "issues-count": {
-      "errors": "{ errors, plural, one {# klaida} few {# klaidos} many {# klaidos} other {# klaidų} }",
-      "warnings": "{ warnings, plural, one {# perspėjimas} few {# perspėjimai} many {# perspėjimo} other {# perspėjimų} }",
-      "errors-warnings": "{ errors, plural, one {# klaida} few {# klaidos} many {# klaidos} other {# klaidų} }, { warnings, plural, one {# perspėjimas} few {# perspėjimai} many {# perspėjimo} other {# perspėjimų} }"
+      "errors": "{ errors, plural, one {# klaida} few {# klaidos} other {# klaidų} }",
+      "warnings": "{ warnings, plural, one {# perspėjimas} few {# perspėjimai} other {# perspėjimų} }",
+      "errors-warnings": "{ errors, plural, one {# klaida} few {# klaidos} other {# klaidų} }, { warnings, plural, one {# perspėjimas} few {# perspėjimai} other {# perspėjimų} }"
     },
     "pane": {
-      "dismiss": "Uždaryti",
+      "dismiss": "Atmesti",
       "json-wait": "JSON bus pasiekiamas, kai šis žingsnis baigsis",
       "json-view": "Peržiūrėti kaip JSON",
       "json-back": "Grįžti į rodinį",
       "tray-installed": "Įdiegta",
-      "unnamed-profile": "{{type}} profilis {{number}}",
+      "unnamed-profile": "Profilis {{number}} ({{type}})",
       "alarms": "Įspėjimai",
       "attribute": "atributas",
       "calculated-fields": "Apskaičiuoti laukai",
@@ -16565,7 +16692,9 @@
       "no-roles": "Šiame projekte rolių nėra.",
       "nothing-created": "Kol kas niekas nesukurta.",
       "not-installed": "Sprendimas sukurtas, bet neįdiegtas. Įdiekite jį, kad jo subjektai būtų sukurti jūsų nuomininko aplinkoje.",
-      "on": "Taikoma",
+      "on": "Kam taikoma",
+      "op-all": "Visos operacijos",
+      "all-resources": "Visi ištekliai",
       "op-create": "Sukurti",
       "op-read": "Skaityti",
       "op-update": "Atnaujinti",
@@ -19436,7 +19565,7 @@
     "package-perpetual": "licencijos paketo",
     "go-to-license-portal": "Eiti į Licencijų portalą",
     "add-license-item-step-first": "Nukreipsime jus į Licencijų portalą.",
-    "add-license-item-step-second": "Jums prisijungus, automatiškai atidarysime atitinkamą {{ package }} informaciją.",
+    "add-license-item-step-second": "Kai prisijungsite, automatiškai atidarysime atitinkamo {{ package }} paketo informaciją.",
     "add-license-item-step-third": "Pridėkite „{{ item }}“ prie savo {{ package }}.",
     "add-license-item-step-fourth": "Baigę spustelėkite toliau esantį „Atnaujinti licencijos informaciją“, kad iš karto atnaujintumėte {{ package }} informaciją.",
     "request-feature-sysadmin-text": "Ar esate sistemos administratorius?",

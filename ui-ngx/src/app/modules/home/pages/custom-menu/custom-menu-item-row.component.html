@@ -24,8 +24,9 @@
                     class="tb-mat-24 -mr-2"
                     [attr.aria-expanded]="!collapsed"
                     [attr.aria-controls]="collapsed ? null : pagesContainer.id"
-                    [attr.aria-label]="'custom-menu.pages-of' | translate: {name: itemName}"
-                    [matTooltip]="'custom-menu.pages-of' | translate: {name: itemName}"
+                    [attr.aria-describedby]="notRenderedError ? pagesContainer.id + '-error' : null"
+                    [attr.aria-label]="'custom-menu.pages-of' | translate: {name: accessibleName}"
+                    [matTooltip]="'custom-menu.pages-of' | translate: {name: accessibleName}"
                     matTooltipPosition="above"
                     (click)="editor.toggle(control)">
               <mat-icon>{{ collapsed ? 'chevron_right' : 'expand_more' }}</mat-icon>
@@ -61,10 +62,19 @@
               </div>
             }
           </div>
+          @if (notRenderedError; as error) {
+            <mat-icon class="tb-error flex-none" role="img" [id]="pagesContainer.id + '-error'"
+              [attr.aria-label]="error | translate"
+              matTooltipPosition="above"
+              matTooltipClass="tb-error-tooltip"
+              matTooltip="{{ error | translate }}">
+              warning
+            </mat-icon>
+          }
         </div>
       </div>
       <div class="tb-custom-menu-item-input-block xs:!hidden">
-        <mat-form-field class="flex tb-suffix-absolute" appearance="outline" subscriptSizing="dynamic">
+        <mat-form-field class="tb-suffix-absolute flex" appearance="outline" subscriptSizing="dynamic">
           <input matInput [required]="isCustomMenuItem" formControlName="name" placeholder="{{ itemNamePlaceholder }}">
           @if (menuItemRowFormGroup.get('name').hasError('required') && menuItemRowFormGroup.get('name').touched) {
             <mat-icon matSuffix
@@ -78,7 +88,7 @@
         </mat-form-field>
         @if (isHomeMenuItem || isCustomMenuItem) {
           <mat-form-field
-            class="flex tb-custom-menu-item-info" appearance="outline" subscriptSizing="dynamic">
+            class="tb-custom-menu-item-info flex" appearance="outline" subscriptSizing="dynamic">
             <input matInput readonly [placeholder]="itemInfo">
           </mat-form-field>
         }
@@ -90,8 +100,8 @@
         mat-icon-button
         #editButton
         (click)="edit($event, editButton)"
-        [attr.aria-label]="'custom-menu.edit-item' | translate: {name: itemName}"
-        matTooltip="{{ 'custom-menu.edit-item' | translate: {name: itemName} }}"
+        [attr.aria-label]="'custom-menu.edit-item' | translate: {name: accessibleName}"
+        matTooltip="{{ 'custom-menu.edit-item' | translate: {name: accessibleName} }}"
         matTooltipPosition="above">
         <mat-icon>edit</mat-icon>
       </button>
@@ -101,7 +111,7 @@
         #actionsButton
         [matMenuTriggerFor]="actionsMenu"
         (menuOpened)="prepareMoveTargets()"
-        [attr.aria-label]="'custom-menu.more-actions-for' | translate: {name: itemName}"
+        [attr.aria-label]="'custom-menu.more-actions-for' | translate: {name: accessibleName}"
         matTooltip="{{ 'action.more' | translate }}"
         matTooltipPosition="above">
         <mat-icon>more_vert</mat-icon>
@@ -166,7 +176,7 @@
           (cdkDropListDropped)="editor.drop($event)"
           [cdkDropListDisabled]="!pagesContainer || disabled">
           @for (pageControl of visiblePagesControls(); track pageControl) {
-            <tb-custom-menu-item-row cdkDrag #pageRow
+            <tb-custom-menu-item-row cdkDrag
               [cdkDragDisabled]="!pagesDragEnabled"
               [cdkDragData]="pageControl"
               (pointerdown)="editor.measureDrag($event)"
@@ -189,7 +199,7 @@
                 <button cdkDragHandle
                   class="tb-mat-40 tb-drag-handle tb-custom-menu-item-row-prefix"
                   mat-icon-button
-                  [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: pageRow.itemName}"
+                  [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: editor.itemName(pageControl.value)}"
                   matTooltip="{{ 'action.drag' | translate }}"
                   matTooltipPosition="above">
                   <tb-icon>drag_indicator</tb-icon>

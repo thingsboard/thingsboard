@@ -706,6 +706,8 @@
             "done": "סיום",
             "skip": "דילוג",
             "you-said": "התשובה שלך",
+            "you-skipped": "דילגת",
+            "the-defaults": "ברירות המחדל",
             "none": "ללא",
             "no-answer": "אין תשובה",
             "your-answer": "התשובה שלך",
@@ -728,8 +730,14 @@
         "ai-assistant": "עוזר AI",
         "configure-with-ai": "הגדרה באמצעות AI",
         "follow-up-prompt-placeholder": "אפשר להוסיף משהו, או לשאול מה קרה…",
-        "split-view": "תצוגה מפוצלת",
         "loading-chat": "פתיחת הצ׳אט…",
+        "history-failed": "הצ׳אט הזה לא נטען.",
+        "not-sent": {
+            "message": "ההודעה שלך לא נשלחה.",
+            "answer": "התשובה שלך לא נשלחה.",
+            "again": "ההרצה לא התחילה מחדש.",
+            "stop": "ההרצה לא נעצרה. יש ללחוץ שוב על עצירה."
+        },
         "ai-assistant-cue": "עוזר AI · {{ cue }}",
         "keys": {
             "title": "קיצורי מקלדת",
@@ -773,20 +781,17 @@
             "why-running": "ההכתבה כבר פועלת בכרטיסייה אחרת או בחלון אחר.",
             "why-stopped": "ההכתבה נעצרה."
         },
-        "back-to-panel": "חזרה לחלונית",
         "new-chat": "צ׳אט חדש",
         "today": "היום",
         "yesterday": "אתמול",
         "last-7-days": "7 הימים האחרונים",
         "older": "ישנים יותר",
-        "delete-chat-title": "האם למחוק את '{{name}}'?",
-        "delete-chat-text": "כל הודעות הצ׳אט יאבדו",
-        "delete-chat-confirm": "כן, מחיקה",
+        "delete-chat-title": "האם למחוק את \"{{name}}\"?",
+        "delete-chat-text": "רק התמליל נמחק. התקנים, לוחות מחוונים וכללים שנוצרו בצ׳אט נשארים אצל הדייר.",
         "approve": "אישור",
         "deny": "דחייה",
         "approved": "בוצע",
         "error": "נכשל",
-        "thinking": "חושב...",
         "stopped-after": "התשובה הזו הופסקה. השלבים שלמעלה בוצעו; שום דבר לאחריהם לא הורץ.",
         "stopped-before": "התשובה הזו הופסקה לפני ביצוע שלב כלשהו. לא בוצע דבר.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "החיבור חודש.",
             "reconnect-failed": "לא ניתן להתחבר מחדש. כדי לנסות שוב, יש לשלוח את ההודעה מחדש.",
             "rate-limited": "יותר מדי בקשות כרגע. יש לשלוח את ההודעה שוב בעוד דקה.",
-            "credits-used-up": "הקרדיטים של AI נוצלו במלואם. השליחה תתחדש כשהמגבלה תתאפס."
+            "credits-used-up": "הקרדיטים של AI נוצלו במלואם. השליחה תתחדש כשהמגבלה תתאפס.",
+            "send-unavailable": "שירות ה-AI אינו זמין. יש לשלוח את ההודעה מחדש.",
+            "send-timed-out": "שירות ה-AI לא ענה בזמן. יש לשלוח את ההודעה מחדש.",
+            "answer-connection": "החיבור לשירות ה-AI אבד. יש לענות שוב על הכרטיס.",
+            "answer-unavailable": "שירות ה-AI אינו זמין. יש לענות שוב על הכרטיס.",
+            "answer-timed-out": "שירות ה-AI לא ענה בזמן. יש לענות שוב על הכרטיס.",
+            "again-connection": "החיבור לשירות ה-AI אבד. יש לנסות שוב בעוד רגע.",
+            "again-unavailable": "שירות ה-AI אינו זמין. יש לנסות שוב בעוד רגע.",
+            "again-timed-out": "שירות ה-AI לא ענה בזמן. יש לנסות שוב בעוד רגע.",
+            "stop-failed": "ההרצה לא נעצרה. יש ללחוץ שוב על עצירה.",
+            "sending-again": "ההודעה נשלחת מחדש…",
+            "stopping-again": "ההרצה נעצרת…",
+            "send-unavailable-still": "שירות ה-AI עדיין אינו זמין. יש לשלוח את ההודעה מחדש.",
+            "send-timed-out-still": "שירות ה-AI עדיין לא השיב בזמן. יש לשלוח את ההודעה מחדש.",
+            "connection-failed-still": "החיבור לשירות ה-AI עדיין מנותק. כדי לנסות שוב, יש לשלוח את ההודעה מחדש.",
+            "stop-failed-still": "ההרצה עדיין לא נעצרה. יש ללחוץ שוב על עצירה.",
+            "card-answered": "הכרטיס הזה כבר נענה."
         },
         "ask-the-assistant": "שאלה לעוזר ה-AI",
         "send": "שליחה",
+        "message-length": "הודעה יכולה להכיל עד {{max}} תווים.",
+        "message-too-long": "ההודעה הזו ארוכה מ-{{max}} תווים. יש לקצר אותה כדי לשלוח.",
         "new-line": "שורה חדשה",
         "focus-composer": "מעבר לתיבת הכתיבה",
         "shortcuts": "קיצורי מקלדת",
@@ -811,11 +834,16 @@
         "attachment-failed": "ההעלאה נכשלה",
         "attachment-load-failed": "לא ניתן לטעון את הקובץ",
         "attachment-uploading": "בהעלאה · {{progress}} %",
-        "attachment-unsupported": "הקובץ לא נתמך. ניתן לצרף קובץ PDF, גיליון אלקטרוני, תמונה או טקסט",
+        "attachment-unsupported": "לא נתמך: PDF, קובץ Office, תמונה או טקסט",
         "attachment-larger-than": "גדול מ-{{size}}",
         "attachment-svg-failed": "לא ניתן להמיר את קובץ ה-SVG הזה לתמונה",
         "attachment-over-limit": "יותר מ-{{count}} קבצים",
         "detail": {
+            "set-inactivity-timeout": "הזמן הקצוב לחוסר פעילות של {{entity}} הוגדר ל-{{timeout}}",
+            "share-dashboard-publicly": "לוח המחוונים {{dashboard}} והנתונים שהוא מציג הפכו לציבוריים",
+            "set-time-options": "טווחי הזמן של {{entity}} הוגדרו ל-{{options}}",
+            "generate-telemetry": "טלמטריית בדיקה נכתבה ל-{{entity}} כל {{interval}}",
+            "save-telemetry": "הטלמטריה נשמרה ב-{{entity}}",
             "check-dashboard-access": "נבדק מה גלוי ל-{{customer}} בלוח המחוונים {{dashboard}}",
             "check-public-access": "נבדק מה כל מי שיש לו את הקישור יכול לראות ב-{{dashboard}}",
             "notification-status": {
@@ -1195,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} במיקום {{col}}, {{row}}",
+            "state-row": "{{name}} · {count, plural, one {וידג׳ט אחד} two {# וידג׳טים} other {# וידג׳טים} }",
+            "state-row-layout": "{{name}} · {count, plural, one {וידג׳ט אחד} two {# וידג׳טים} other {# וידג׳טים} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} במיקום {{col}}, {{row}}",
             "set-html-page": "המצב '{{state}}' של {{entity}} נכתב כדף HTML",
             "read-html-page": "נקרא דף ה-HTML של המצב '{{state}}' של {{entity}}",
@@ -1362,308 +1392,409 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "הגדרת הזמן הקצוב לחוסר פעילות",
+                "mid": "הגדרת הזמן הקצוב לחוסר פעילות",
+                "done": "הזמן הקצוב לחוסר פעילות הוגדר"
+            },
+            "share-dashboard-publicly": {
+                "run": "שיתוף לוח המחוונים באופן ציבורי",
+                "mid": "שיתוף לוח המחוונים באופן ציבורי",
+                "done": "לוח המחוונים שותף באופן ציבורי"
+            },
+            "set-time-options": {
+                "run": "הגדרת טווחי הזמן",
+                "mid": "הגדרת טווחי הזמן",
+                "done": "טווחי הזמן הוגדרו"
+            },
+            "generate-telemetry": {
+                "run": "כתיבת טלמטריית בדיקה",
+                "mid": "כתיבת טלמטריית בדיקה",
+                "done": "טלמטריית הבדיקה נכתבה"
+            },
+            "save-telemetry": {
+                "run": "שמירת טלמטריה",
+                "mid": "שמירת טלמטריה",
+                "done": "הטלמטריה נשמרה"
+            },
             "search-devices": {
                 "run": "חיפוש התקנים",
+                "mid": "חיפוש התקנים",
                 "done": "בוצע חיפוש התקנים"
             },
             "search-assets": {
                 "run": "חיפוש נכסים",
+                "mid": "חיפוש נכסים",
                 "done": "בוצע חיפוש נכסים"
             },
             "search-dashboards": {
                 "run": "חיפוש לוחות מחוונים",
+                "mid": "חיפוש לוחות מחוונים",
                 "done": "בוצע חיפוש לוחות מחוונים"
             },
             "search-customers": {
                 "run": "חיפוש לקוחות",
+                "mid": "חיפוש לקוחות",
                 "done": "בוצע חיפוש לקוחות"
             },
             "search-users": {
                 "run": "חיפוש משתמשים",
+                "mid": "חיפוש משתמשים",
                 "done": "בוצע חיפוש משתמשים"
             },
             "search-entity-views": {
                 "run": "חיפוש תצוגות ישות",
+                "mid": "חיפוש תצוגות ישות",
                 "done": "בוצע חיפוש תצוגות ישות"
             },
             "search-edges": {
                 "run": "חיפוש מופעי Edge",
+                "mid": "חיפוש מופעי Edge",
                 "done": "בוצע חיפוש מופעי Edge"
             },
             "search-tenants": {
                 "run": "חיפוש דיירים",
+                "mid": "חיפוש דיירים",
                 "done": "בוצע חיפוש דיירים"
             },
             "search-device-profiles": {
                 "run": "חיפוש פרופילי התקן",
+                "mid": "חיפוש פרופילי התקן",
                 "done": "בוצע חיפוש פרופילי התקן"
             },
             "search-asset-profiles": {
                 "run": "חיפוש פרופילי נכס",
+                "mid": "חיפוש פרופילי נכס",
                 "done": "בוצע חיפוש פרופילי נכס"
             },
             "search-groups": {
                 "run": "חיפוש קבוצות",
+                "mid": "חיפוש קבוצות",
                 "done": "בוצע חיפוש קבוצות"
             },
             "search-gateways": {
                 "run": "חיפוש מופעי Gateway",
+                "mid": "חיפוש מופעי Gateway",
                 "done": "בוצע חיפוש מופעי Gateway"
             },
             "search-alarms": {
                 "run": "חיפוש אזעקות",
+                "mid": "חיפוש אזעקות",
                 "done": "בוצע חיפוש אזעקות"
             },
             "search-alarm-rules": {
                 "run": "חיפוש כללי אזעקה",
+                "mid": "חיפוש כללי אזעקה",
                 "done": "בוצע חיפוש כללי אזעקה"
             },
             "search-calculated-fields": {
                 "run": "חיפוש שדות מחושבים",
+                "mid": "חיפוש שדות מחושבים",
                 "done": "בוצע חיפוש שדות מחושבים"
             },
             "search-notification-targets": {
                 "run": "חיפוש נמעני התראות",
+                "mid": "חיפוש נמעני התראות",
                 "done": "בוצע חיפוש נמעני התראות"
             },
             "search-notification-templates": {
                 "run": "חיפוש תבניות התראה",
+                "mid": "חיפוש תבניות התראה",
                 "done": "בוצע חיפוש תבניות התראה"
             },
             "search-notification-rules": {
                 "run": "חיפוש כללי התראה",
+                "mid": "חיפוש כללי התראה",
                 "done": "בוצע חיפוש כללי התראה"
             },
             "search-images": {
                 "run": "חיפוש תמונות",
+                "mid": "חיפוש תמונות",
                 "done": "בוצע חיפוש תמונות"
             },
             "discover-attribute-keys": {
                 "run": "איתור מפתחות המאפיינים",
+                "mid": "איתור מפתחות המאפיינים",
                 "done": "מפתחות המאפיינים אותרו"
             },
             "read-connect-commands": {
                 "run": "הכנת פקודות החיבור של ההתקן",
+                "mid": "הכנת פקודות החיבור של ההתקן",
                 "done": "פקודות החיבור של ההתקן הוכנו"
             },
             "read-billing": {
                 "run": "קריאת פרטי המסלול והחיוב",
+                "mid": "קריאת פרטי המסלול והחיוב",
                 "done": "פרטי המסלול והחיוב נקראו"
             },
             "search-tenant": {
                 "run": "חיפוש בדייר",
+                "mid": "חיפוש בדייר",
                 "done": "בוצע חיפוש בדייר"
             },
             "read-entity": {
                 "run": "קריאת הרשומה",
+                "mid": "קריאת הרשומה",
                 "done": "הרשומה נקראה"
             },
             "read-latest-values": {
                 "run": "קריאת הערכים האחרונים",
+                "mid": "קריאת הערכים האחרונים",
                 "done": "הערכים האחרונים נקראו"
             },
             "read-history": {
                 "run": "קריאת ההיסטוריה",
+                "mid": "קריאת ההיסטוריה",
                 "done": "ההיסטוריה נקראה"
             },
             "read-telemetry-keys": {
                 "run": "קריאת מפתחות הטלמטריה",
+                "mid": "קריאת מפתחות הטלמטריה",
                 "done": "מפתחות הטלמטריה נקראו"
             },
             "read-attributes": {
                 "run": "קריאת מאפיינים",
+                "mid": "קריאת מאפיינים",
                 "done": "המאפיינים נקראו"
             },
             "save-attributes": {
                 "run": "עדכון המאפיינים",
+                "mid": "עדכון המאפיינים",
                 "done": "המאפיינים עודכנו"
             },
             "delete-attributes": {
                 "run": "מחיקת המאפיינים",
+                "mid": "מחיקת המאפיינים",
                 "done": "המאפיינים נמחקו"
             },
             "read-relations": {
                 "run": "מעקב אחר קשרים",
+                "mid": "מעקב אחר קשרים",
                 "done": "בוצע מעקב אחר קשרים"
             },
             "read-credentials": {
                 "run": "קריאת פרטי הגישה של ההתקן",
+                "mid": "קריאת פרטי הגישה של ההתקן",
                 "done": "פרטי הגישה של ההתקן נקראו"
             },
             "recalculate-history": {
                 "run": "חישוב מחדש של ההיסטוריה",
+                "mid": "חישוב מחדש של ההיסטוריה",
                 "done": "ההיסטוריה חושבה מחדש"
             },
             "create-dashboard": {
                 "run": "יצירת לוח המחוונים",
+                "mid": "יצירת לוח המחוונים",
                 "done": "לוח המחוונים נוצר"
             },
             "generate-device-dashboard": {
                 "run": "עיצוב לוח המחוונים",
+                "mid": "עיצוב לוח המחוונים",
                 "done": "לוח המחוונים נוצר"
             },
             "update-dashboard": {
                 "run": "עדכון לוח המחוונים",
+                "mid": "עדכון לוח המחוונים",
                 "done": "לוח המחוונים עודכן"
             },
             "add-dashboard-state": {
                 "run": "הוספת מצב ללוח המחוונים",
+                "mid": "הוספת מצב ללוח המחוונים",
                 "done": "נוסף מצב ללוח המחוונים"
             },
             "update-dashboard-state": {
                 "run": "עדכון מצב לוח המחוונים",
+                "mid": "עדכון מצב לוח המחוונים",
                 "done": "מצב לוח המחוונים עודכן"
             },
             "add-entity-alias": {
                 "run": "הוספת כינוי ישות",
+                "mid": "הוספת כינוי ישות",
                 "done": "נוסף כינוי ישות"
             },
             "update-entity-alias": {
                 "run": "עדכון כינוי הישות",
+                "mid": "עדכון כינוי הישות",
                 "done": "כינוי הישות עודכן"
             },
             "read-entity-alias": {
                 "run": "קריאת כינוי הישות",
+                "mid": "קריאת כינוי הישות",
                 "done": "כינוי הישות נקרא"
             },
             "add-dashboard-filter": {
                 "run": "הוספת מסנן ללוח המחוונים",
+                "mid": "הוספת מסנן ללוח המחוונים",
                 "done": "נוסף מסנן ללוח המחוונים"
             },
             "update-dashboard-filter": {
                 "run": "עדכון מסנן לוח המחוונים",
+                "mid": "עדכון מסנן לוח המחוונים",
                 "done": "מסנן לוח המחוונים עודכן"
             },
             "read-dashboard-filter": {
                 "run": "קריאת מסנן לוח המחוונים",
+                "mid": "קריאת מסנן לוח המחוונים",
                 "done": "מסנן לוח המחוונים נקרא"
             },
             "read-dashboard": {
                 "run": "קריאת לוח המחוונים",
+                "mid": "קריאת לוח המחוונים",
                 "done": "לוח המחוונים נקרא"
             },
             "create-device": {
                 "run": "יצירת ההתקן",
+                "mid": "יצירת ההתקן",
                 "done": "ההתקן נוצר"
             },
             "update-device": {
                 "run": "עדכון ההתקן",
+                "mid": "עדכון ההתקן",
                 "done": "ההתקן עודכן"
             },
             "create-calculated-field": {
                 "run": "יצירת השדה המחושב",
+                "mid": "יצירת השדה המחושב",
                 "done": "השדה המחושב נוצר"
             },
             "update-calculated-field": {
                 "run": "עדכון השדה המחושב",
+                "mid": "עדכון השדה המחושב",
                 "done": "השדה המחושב עודכן"
             },
             "create-alarm-rule": {
                 "run": "יצירת כלל האזעקה",
+                "mid": "יצירת כלל האזעקה",
                 "done": "כלל האזעקה נוצר"
             },
             "update-alarm-rule": {
                 "run": "עדכון כלל האזעקה",
+                "mid": "עדכון כלל האזעקה",
                 "done": "כלל האזעקה עודכן"
             },
             "create-notification-target": {
                 "run": "יצירת נמעני ההתראות",
+                "mid": "יצירת נמעני ההתראות",
                 "done": "נמעני ההתראות נוצרו"
             },
             "update-notification-target": {
                 "run": "עדכון נמעני ההתראות",
+                "mid": "עדכון נמעני ההתראות",
                 "done": "נמעני ההתראות עודכנו"
             },
             "create-notification-template": {
                 "run": "יצירת תבנית ההתראה",
+                "mid": "יצירת תבנית ההתראה",
                 "done": "תבנית ההתראה נוצרה"
             },
             "update-notification-template": {
                 "run": "עדכון תבנית ההתראה",
+                "mid": "עדכון תבנית ההתראה",
                 "done": "תבנית ההתראה עודכנה"
             },
             "create-notification-rule": {
                 "run": "יצירת כלל ההתראה",
+                "mid": "יצירת כלל ההתראה",
                 "done": "כלל ההתראה נוצר"
             },
             "update-notification-rule": {
                 "run": "עדכון כלל ההתראה",
+                "mid": "עדכון כלל ההתראה",
                 "done": "כלל ההתראה עודכן"
             },
             "add-widget": {
                 "run": "הוספת וידג׳ט",
+                "mid": "הוספת וידג׳ט",
                 "done": "נוסף וידג׳ט"
             },
             "add-widgets": {
                 "run": "הוספת וידג׳טים",
+                "mid": "הוספת וידג׳טים",
                 "done": "נוספו וידג׳טים"
             },
             "add-scada-connectors": {
                 "run": "שרטוט צינורות",
+                "mid": "שרטוט צינורות",
                 "done": "שורטטו צינורות"
             },
             "update-widget": {
                 "run": "עדכון הווידג׳ט",
+                "mid": "עדכון הווידג׳ט",
                 "done": "הווידג׳ט עודכן"
             },
             "place-widgets": {
                 "run": "מיקום הווידג׳טים",
+                "mid": "מיקום הווידג׳טים",
                 "done": "הווידג׳טים מוקמו"
             },
             "read-widget": {
                 "run": "קריאת הווידג׳ט",
+                "mid": "קריאת הווידג׳ט",
                 "done": "הווידג׳ט נקרא"
             },
             "lay-out-dashboard": {
                 "run": "סידור הפריסה של לוח המחוונים",
+                "mid": "סידור הפריסה של לוח המחוונים",
                 "done": "הפריסה של לוח המחוונים סודרה"
             },
             "read-dashboard-page": {
                 "run": "קריאת דף לוח המחוונים",
+                "mid": "קריאת דף לוח המחוונים",
                 "done": "דף לוח המחוונים נקרא"
             },
             "search-iot-hub": {
                 "run": "חיפוש ב-IoT Hub",
+                "mid": "חיפוש ב-IoT Hub",
                 "done": "בוצע חיפוש ב-IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "קריאת פריט ה-IoT Hub",
+                "mid": "קריאת פריט ה-IoT Hub",
                 "done": "פריט ה-IoT Hub נקרא"
             },
             "read-iot-hub-device": {
                 "run": "קריאת חבילת ה-IoT Hub של ההתקן",
+                "mid": "קריאת חבילת ה-IoT Hub של ההתקן",
                 "done": "חבילת ה-IoT Hub של ההתקן נקראה"
             },
             "list-installed-iot-hub-items": {
                 "run": "בדיקת מה שהותקן מ-IoT Hub",
+                "mid": "בדיקת מה שהותקן מ-IoT Hub",
                 "done": "נבדק מה שהותקן מ-IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "התקנה מ-IoT Hub",
+                "mid": "התקנה מ-IoT Hub",
                 "done": "ההתקנה מ-IoT Hub הושלמה"
             },
             "install-iot-hub-device": {
                 "run": "התקנת ההתקן מ-IoT Hub",
+                "mid": "התקנת ההתקן מ-IoT Hub",
                 "done": "ההתקן הותקן מ-IoT Hub"
             },
             "read-connection-settings": {
                 "run": "איתור הגדרות החיבור",
+                "mid": "איתור הגדרות החיבור",
                 "done": "הגדרות החיבור אותרו"
             },
             "read-api-usage": {
                 "run": "בדיקת השימוש ב-API",
+                "mid": "בדיקת השימוש ב-API",
                 "done": "השימוש ב-API נבדק"
             },
             "read-audit-logs": {
                 "run": "קריאת יומן הביקורת",
+                "mid": "קריאת יומן הביקורת",
                 "done": "יומן הביקורת נקרא"
             },
             "read-tasks": {
                 "run": "בדיקת מנהל המשימות",
+                "mid": "בדיקת מנהל המשימות",
                 "done": "מנהל המשימות נבדק"
             },
             "save-image": {
                 "run": "הוספת התמונה",
+                "mid": "הוספת התמונה",
                 "done": "התמונה נוספה"
             },
             "update-alarms": {
@@ -1694,721 +1825,897 @@
             },
             "delete-alarm": {
                 "run": "מחיקת האזעקה",
+                "mid": "מחיקת האזעקה",
                 "done": "האזעקה נמחקה"
             },
             "create-asset": {
                 "run": "יצירת הנכס",
+                "mid": "יצירת הנכס",
                 "done": "הנכס נוצר"
             },
             "update-asset": {
                 "run": "עדכון הנכס",
+                "mid": "עדכון הנכס",
                 "done": "הנכס עודכן"
             },
             "delete-asset": {
                 "run": "מחיקת הנכס",
+                "mid": "מחיקת הנכס",
                 "done": "הנכס נמחק"
             },
             "save-relations": {
                 "run": "שינוי הקשרים",
+                "mid": "שינוי הקשרים",
                 "done": "הקשרים שונו"
             },
             "read-versions": {
                 "run": "קריאת הגרסאות",
+                "mid": "קריאת הגרסאות",
                 "done": "הגרסאות נקראו"
             },
             "read-gateway-status": {
                 "run": "בדיקת ה-Gateway",
+                "mid": "בדיקת ה-Gateway",
                 "done": "ה-Gateway נבדק"
             },
             "read-ota": {
                 "run": "בדיקת עדכוני ה-OTA",
+                "mid": "בדיקת עדכוני ה-OTA",
                 "done": "עדכוני ה-OTA נבדקו"
             },
             "read-edges": {
                 "run": "בדיקת מופעי ה-Edge",
+                "mid": "בדיקת מופעי ה-Edge",
                 "done": "מופעי ה-Edge נבדקו"
             },
             "read-edge-events": {
                 "run": "קריאת הודעות ה-Downlink של מופע ה-Edge",
+                "mid": "קריאת הודעות ה-Downlink של מופע ה-Edge",
                 "done": "הודעות ה-Downlink של מופע ה-Edge נקראו"
             },
             "read-edge-instructions": {
                 "run": "קבלת ההוראות למופע ה-Edge",
+                "mid": "קבלת ההוראות למופע ה-Edge",
                 "done": "ההוראות למופע ה-Edge התקבלו"
             },
             "save-edge": {
                 "run": "שמירת מופע ה-Edge",
+                "mid": "שמירת מופע ה-Edge",
                 "done": "מופע ה-Edge נשמר"
             },
             "assign-to-edge": {
                 "run": "שינוי הישויות המשויכות למופע ה-Edge",
+                "mid": "שינוי הישויות המשויכות למופע ה-Edge",
                 "done": "הישויות המשויכות למופע ה-Edge שונו"
             },
             "sync-edge": {
                 "run": "סנכרון מופע ה-Edge",
+                "mid": "סנכרון מופע ה-Edge",
                 "done": "סנכרון מופע ה-Edge החל"
             },
             "delete-edge": {
                 "run": "מחיקת מופע ה-Edge",
+                "mid": "מחיקת מופע ה-Edge",
                 "done": "מופע ה-Edge נמחק"
             },
             "read-rule-chain-templates": {
                 "run": "קריאת שרשראות הכללים של Edge",
+                "mid": "קריאת שרשראות הכללים של Edge",
                 "done": "שרשראות הכללים של Edge נקראו"
             },
             "set-rule-chain-template": {
                 "run": "עדכון שרשרת הכללים של Edge",
+                "mid": "עדכון שרשרת הכללים של Edge",
                 "done": "שרשרת הכללים של Edge עודכנה"
             },
             "read-agents": {
                 "run": "בדיקת מופעי ה-Agent",
+                "mid": "בדיקת מופעי ה-Agent",
                 "done": "מופעי ה-Agent נבדקו"
             },
             "read-agent-instructions": {
                 "run": "קבלת הפקודה למופע ה-Agent",
+                "mid": "קבלת הפקודה למופע ה-Agent",
                 "done": "הפקודה למופע ה-Agent התקבלה"
             },
             "save-agent": {
                 "run": "שמירת מופע ה-Agent",
+                "mid": "שמירת מופע ה-Agent",
                 "done": "מופע ה-Agent נשמר"
             },
             "install-agent-application": {
                 "run": "התקנת היישום",
+                "mid": "התקנת היישום",
                 "done": "ההתקנה החלה"
             },
             "run-agent-operation": {
                 "run": "התחלת הפעילות",
+                "mid": "התחלת הפעילות",
                 "done": "הפעילות החלה"
             },
             "read-agent-profiles": {
                 "run": "קריאת פרופילי ה-Agent",
+                "mid": "קריאת פרופילי ה-Agent",
                 "done": "פרופילי ה-Agent נקראו"
             },
             "save-agent-profile": {
                 "run": "שמירת פרופיל ה-Agent",
+                "mid": "שמירת פרופיל ה-Agent",
                 "done": "פרופיל ה-Agent נשמר"
             },
             "save-agent-app-profile": {
                 "run": "שמירת פרופיל היישום",
+                "mid": "שמירת פרופיל היישום",
                 "done": "פרופיל היישום נשמר"
             },
             "run-agent-bulk-action": {
                 "run": "התחלת הפעולה הגורפת",
+                "mid": "התחלת הפעולה הגורפת",
                 "done": "הפעולה הגורפת החלה"
             },
             "wait-agent-operation": {
                 "run": "המתנה למופע ה-Agent",
+                "mid": "המתנה למופע ה-Agent",
                 "done": "מופע ה-Agent סיים"
             },
             "delete-agent": {
                 "run": "מחיקת מופע ה-Agent",
+                "mid": "מחיקת מופע ה-Agent",
                 "done": "מופע ה-Agent נמחק"
             },
             "delete-agent-profile": {
                 "run": "מחיקת פרופיל ה-Agent",
+                "mid": "מחיקת פרופיל ה-Agent",
                 "done": "פרופיל ה-Agent נמחק"
             },
             "delete-agent-app-profile": {
                 "run": "מחיקת פרופיל היישום",
+                "mid": "מחיקת פרופיל היישום",
                 "done": "פרופיל היישום נמחק"
             },
             "read-white-labeling": {
                 "run": "קריאת המיתוג המותאם אישית",
+                "mid": "קריאת המיתוג המותאם אישית",
                 "done": "המיתוג המותאם אישית נקרא"
             },
             "read-website-brand": {
                 "run": "קריאת המותג של האתר",
+                "mid": "קריאת המותג של האתר",
                 "done": "המותג של האתר נקרא"
             },
             "save-white-labeling": {
                 "run": "שמירת המיתוג המותאם אישית",
+                "mid": "שמירת המיתוג המותאם אישית",
                 "done": "המיתוג המותאם אישית נשמר"
             },
             "read-mail-templates": {
                 "run": "קריאת תבניות הדוא״ל",
+                "mid": "קריאת תבניות הדוא״ל",
                 "done": "תבניות הדוא״ל נקראו"
             },
             "save-mail-template": {
                 "run": "שינוי הודעות הדוא״ל",
+                "mid": "שינוי הודעות הדוא״ל",
                 "done": "הודעות הדוא״ל שונו"
             },
             "read-custom-translation": {
                 "run": "קריאת התרגום המותאם אישית",
+                "mid": "קריאת התרגום המותאם אישית",
                 "done": "התרגום המותאם אישית נקרא"
             },
             "save-custom-translation": {
                 "run": "שינוי הטקסטים",
+                "mid": "שינוי הטקסטים",
                 "done": "הטקסטים שונו"
             },
             "read-custom-menus": {
                 "run": "קריאת התפריטים המותאמים אישית",
+                "mid": "קריאת התפריטים המותאמים אישית",
                 "done": "התפריטים המותאמים אישית נקראו"
             },
             "read-security-settings": {
                 "run": "קריאת הגדרות האבטחה",
+                "mid": "קריאת הגדרות האבטחה",
                 "done": "הגדרות האבטחה נקראו"
             },
             "read-mobile-center": {
                 "run": "קריאת מרכז המובייל",
+                "mid": "קריאת מרכז המובייל",
                 "done": "מרכז המובייל נקרא"
             },
             "save-mobile-app": {
                 "run": "שמירת היישום לנייד",
+                "mid": "שמירת היישום לנייד",
                 "done": "היישום לנייד נשמר"
             },
             "save-mobile-bundle": {
                 "run": "שמירת חבילת המובייל",
+                "mid": "שמירת חבילת המובייל",
                 "done": "חבילת המובייל נשמרה"
             },
             "save-mobile-qr-code": {
                 "run": "שמירת קוד ה-QR",
+                "mid": "שמירת קוד ה-QR",
                 "done": "קוד ה-QR נשמר"
             },
             "read-scheduler-events": {
                 "run": "קריאת המתזמן",
+                "mid": "קריאת המתזמן",
                 "done": "המתזמן נקרא"
             },
             "save-scheduler-event": {
                 "run": "שמירת אירוע המתזמן",
+                "mid": "שמירת אירוע המתזמן",
                 "done": "אירוע המתזמן נשמר"
             },
             "save-two-factor-settings": {
                 "run": "שמירת הגדרות האימות הדו-שלבי",
+                "mid": "שמירת הגדרות האימות הדו-שלבי",
                 "done": "הגדרות האימות הדו-שלבי נשמרו"
             },
             "save-oauth2-domain": {
                 "run": "שמירת הגדרות הכניסה של הדומיין",
+                "mid": "שמירת הגדרות הכניסה של הדומיין",
                 "done": "הגדרות הכניסה של הדומיין נשמרו"
             },
             "read-my-account": {
                 "run": "קריאת החשבון שלך",
+                "mid": "קריאת החשבון שלך",
                 "done": "החשבון שלך נקרא"
             },
             "read-mail-server": {
                 "run": "קריאת שרת הדוא״ל",
+                "mid": "קריאת שרת הדוא״ל",
                 "done": "שרת הדוא״ל נקרא"
             },
             "save-mail-server": {
                 "run": "שמירת שרת הדוא״ל",
+                "mid": "שמירת שרת הדוא״ל",
                 "done": "שרת הדוא״ל נשמר"
             },
             "save-my-profile": {
                 "run": "שמירת פרופיל המשתמש שלך",
+                "mid": "שמירת פרופיל המשתמש שלך",
                 "done": "פרופיל המשתמש שלך נשמר"
             },
             "save-my-two-factor": {
                 "run": "שמירת שיטות האימות הדו-שלבי שלך",
+                "mid": "שמירת שיטות האימות הדו-שלבי שלך",
                 "done": "שיטות האימות הדו-שלבי שלך נשמרו"
             },
             "update-api-key": {
                 "run": "שמירת מפתח ה-API",
+                "mid": "שמירת מפתח ה-API",
                 "done": "מפתח ה-API נשמר"
             },
             "save-custom-menu": {
                 "run": "שמירת התפריט המותאם אישית",
+                "mid": "שמירת התפריט המותאם אישית",
                 "done": "התפריט המותאם אישית נשמר"
             },
             "save-ota-package": {
                 "run": "יצירת חבילת ה-OTA",
+                "mid": "יצירת חבילת ה-OTA",
                 "done": "חבילת ה-OTA נוצרה"
             },
             "assign-ota-package": {
                 "run": "שיוך חבילת ה-OTA",
+                "mid": "שיוך חבילת ה-OTA",
                 "done": "חבילת ה-OTA שויכה"
             },
             "delete-ota-package": {
                 "run": "מחיקת חבילת ה-OTA",
+                "mid": "מחיקת חבילת ה-OTA",
                 "done": "חבילת ה-OTA נמחקה"
             },
             "delete-mobile-app": {
                 "run": "מחיקת היישום לנייד",
+                "mid": "מחיקת היישום לנייד",
                 "done": "היישום לנייד נמחק"
             },
             "delete-mobile-bundle": {
                 "run": "מחיקת חבילת המובייל",
+                "mid": "מחיקת חבילת המובייל",
                 "done": "חבילת המובייל נמחקה"
             },
             "delete-scheduler-event": {
                 "run": "מחיקת אירוע המתזמן",
+                "mid": "מחיקת אירוע המתזמן",
                 "done": "אירוע המתזמן נמחק"
             },
             "create-report-template": {
                 "run": "יצירת תבנית הדוח",
+                "mid": "יצירת תבנית הדוח",
                 "done": "תבנית הדוח נוצרה"
             },
             "update-report-template": {
                 "run": "שמירת תבנית הדוח",
+                "mid": "שמירת תבנית הדוח",
                 "done": "תבנית הדוח נשמרה"
             },
             "read-report-template": {
                 "run": "קריאת תבנית הדוח",
+                "mid": "קריאת תבנית הדוח",
                 "done": "תבנית הדוח נקראה"
             },
             "read-report-component": {
                 "run": "קריאת הרכיב",
+                "mid": "קריאת הרכיב",
                 "done": "הרכיב נקרא"
             },
             "add-report-components": {
                 "run": "הוספת רכיבי דוח",
+                "mid": "הוספת רכיבי דוח",
                 "done": "רכיבי דוח נוספו"
             },
             "update-report-component": {
                 "run": "שינוי רכיב דוח",
+                "mid": "שינוי רכיב דוח",
                 "done": "רכיב דוח שונה"
             },
             "move-report-component": {
                 "run": "העברת רכיב דוח",
+                "mid": "העברת רכיב דוח",
                 "done": "רכיב דוח הועבר"
             },
             "save-report-alias": {
                 "run": "שמירת כינוי הישות",
+                "mid": "שמירת כינוי הישות",
                 "done": "כינוי הישות נשמר"
             },
             "save-report-filter": {
                 "run": "שמירת המסנן",
+                "mid": "שמירת המסנן",
                 "done": "המסנן נשמר"
             },
             "test-report-template": {
                 "run": "יצירת דוח בדיקה",
+                "mid": "יצירת דוח בדיקה",
                 "done": "הדוח נבדק"
             },
             "read-reports": {
                 "run": "קריאת הדוחות",
+                "mid": "קריאת הדוחות",
                 "done": "הדוחות נקראו"
             },
             "save-scheduled-report": {
                 "run": "שמירת הדוח המתוזמן",
+                "mid": "שמירת הדוח המתוזמן",
                 "done": "הדוח המתוזמן נשמר"
             },
             "generate-report": {
                 "run": "יצירת הדוח",
+                "mid": "יצירת הדוח",
                 "done": "הדוח נוצר"
             },
             "delete-report": {
                 "run": "מחיקת הדוח",
+                "mid": "מחיקת הדוח",
                 "done": "הדוח נמחק"
             },
             "read-widgets": {
                 "run": "קריאת ספריית הווידג׳טים",
+                "mid": "קריאת ספריית הווידג׳טים",
                 "done": "ספריית הווידג׳טים נקראה"
             },
             "read-scada-symbols": {
                 "run": "קריאת סמלי ה-SCADA",
+                "mid": "קריאת סמלי ה-SCADA",
                 "done": "סמלי ה-SCADA נקראו"
             },
             "read-scada-symbol": {
                 "run": "קריאת סמל ה-SCADA",
+                "mid": "קריאת סמל ה-SCADA",
                 "done": "סמל ה-SCADA נקרא"
             },
             "read-scada-symbol-parts": {
                 "run": "קריאת {{parts}} של הסמל",
+                "mid": "קריאת {{parts}} של הסמל",
                 "done": "קריאת {{parts}} של הסמל הושלמה"
             },
             "build-widget": {
                 "run": "כתיבת הווידג׳ט",
+                "mid": "כתיבת הווידג׳ט",
                 "done": "הווידג׳ט נכתב"
             },
             "build-scada-symbol": {
                 "run": "שרטוט סמל ה-SCADA",
+                "mid": "שרטוט סמל ה-SCADA",
                 "done": "סמל ה-SCADA שורטט"
             },
             "copy-scada-symbol": {
                 "run": "העתקת סמל ה-SCADA",
+                "mid": "העתקת סמל ה-SCADA",
                 "done": "סמל ה-SCADA הועתק"
             },
             "update-scada-symbol": {
                 "run": "שינוי סמל ה-SCADA",
+                "mid": "שינוי סמל ה-SCADA",
                 "done": "סמל ה-SCADA שונה"
             },
             "check-scada-symbol": {
                 "run": "הרצת סמל ה-SCADA",
+                "mid": "הרצת סמל ה-SCADA",
                 "done": "סמל ה-SCADA הורץ"
             },
             "create-scada-symbol-widget": {
                 "run": "הוספת הסמל לספריית הווידג׳טים",
+                "mid": "הוספת הסמל לספריית הווידג׳טים",
                 "done": "הסמל נוסף לספריית הווידג׳טים"
             },
             "read-widget-parts": {
                 "run": "קריאת {{parts}} של הווידג׳ט",
+                "mid": "קריאת {{parts}} של הווידג׳ט",
                 "done": "קריאת {{parts}} של הווידג׳ט הושלמה"
             },
             "read-widget-type": {
                 "run": "קריאת הווידג׳ט",
+                "mid": "קריאת הווידג׳ט",
                 "done": "הווידג׳ט נקרא"
             },
             "create-widget": {
                 "run": "יצירת הווידג׳ט",
+                "mid": "יצירת הווידג׳ט",
                 "done": "הווידג׳ט נוצר"
             },
             "update-widget-type": {
                 "run": "שינוי הווידג׳ט",
+                "mid": "שינוי הווידג׳ט",
                 "done": "הווידג׳ט שונה"
             },
             "check-widget": {
                 "run": "הרצת הווידג׳ט בתצוגה המקדימה",
+                "mid": "הרצת הווידג׳ט בתצוגה המקדימה",
                 "done": "הווידג׳ט הורץ בתצוגה המקדימה"
             },
             "save-widgets-bundle": {
                 "run": "שמירת חבילת הווידג׳טים",
+                "mid": "שמירת חבילת הווידג׳טים",
                 "done": "חבילת הווידג׳טים נשמרה"
             },
             "delete-widget-type": {
                 "run": "מחיקת הווידג׳ט",
+                "mid": "מחיקת הווידג׳ט",
                 "done": "הווידג׳ט נמחק"
             },
             "delete-widgets-bundle": {
                 "run": "מחיקת חבילת הווידג׳טים",
+                "mid": "מחיקת חבילת הווידג׳טים",
                 "done": "חבילת הווידג׳טים נמחקה"
             },
             "delete-report-template": {
                 "run": "מחיקת תבנית הדוח",
+                "mid": "מחיקת תבנית הדוח",
                 "done": "תבנית הדוח נמחקה"
             },
             "delete-report-component": {
                 "run": "מחיקת רכיב הדוח",
+                "mid": "מחיקת רכיב הדוח",
                 "done": "רכיב הדוח נמחק"
             },
             "delete-report-alias": {
                 "run": "מחיקת כינוי הישות",
+                "mid": "מחיקת כינוי הישות",
                 "done": "כינוי הישות נמחק"
             },
             "delete-report-filter": {
                 "run": "מחיקת המסנן",
+                "mid": "מחיקת המסנן",
                 "done": "המסנן נמחק"
             },
             "delete-custom-menu": {
                 "run": "מחיקת התפריט המותאם אישית",
+                "mid": "מחיקת התפריט המותאם אישית",
                 "done": "התפריט המותאם אישית נמחק"
             },
             "commit-version": {
                 "run": "שמירת גרסה",
+                "mid": "שמירת גרסה",
                 "done": "גרסה נשמרה"
             },
             "restore-version": {
                 "run": "שחזור מהגרסה",
+                "mid": "שחזור מהגרסה",
                 "done": "השחזור מהגרסה הושלם"
             },
             "create-entity-view": {
                 "run": "יצירת תצוגת הישות",
+                "mid": "יצירת תצוגת הישות",
                 "done": "תצוגת הישות נוצרה"
             },
             "update-entity-view": {
                 "run": "עדכון תצוגת הישות",
+                "mid": "עדכון תצוגת הישות",
                 "done": "תצוגת הישות עודכנה"
             },
             "create-asset-profile": {
                 "run": "יצירת פרופיל הנכס",
+                "mid": "יצירת פרופיל הנכס",
                 "done": "פרופיל הנכס נוצר"
             },
             "update-asset-profile": {
                 "run": "עדכון פרופיל הנכס",
+                "mid": "עדכון פרופיל הנכס",
                 "done": "פרופיל הנכס עודכן"
             },
             "create-secret": {
                 "run": "יצירת הסוד",
+                "mid": "יצירת הסוד",
                 "done": "הסוד נוצר"
             },
             "update-secret": {
                 "run": "עדכון הסוד",
+                "mid": "עדכון הסוד",
                 "done": "הסוד עודכן"
             },
             "create-ai-model": {
                 "run": "בדיקה והוספה של מודל ה-AI",
+                "mid": "בדיקה והוספה של מודל ה-AI",
                 "done": "מודל ה-AI נוסף"
             },
             "update-ai-model": {
                 "run": "עדכון מודל ה-AI",
+                "mid": "עדכון מודל ה-AI",
                 "done": "מודל ה-AI עודכן"
             },
             "create-resource": {
                 "run": "הוספת המשאב",
+                "mid": "הוספת המשאב",
                 "done": "המשאב נוסף"
             },
             "update-resource": {
                 "run": "עדכון המשאב",
+                "mid": "עדכון המשאב",
                 "done": "המשאב עודכן"
             },
             "read-platform-settings": {
                 "run": "קריאת הגדרות הפלטפורמה",
+                "mid": "קריאת הגדרות הפלטפורמה",
                 "done": "הגדרות הפלטפורמה נקראו"
             },
             "save-platform-settings": {
                 "run": "שמירת הגדרות הפלטפורמה",
+                "mid": "שמירת הגדרות הפלטפורמה",
                 "done": "הגדרות הפלטפורמה נשמרו"
             },
             "delete-image": {
                 "run": "מחיקת התמונה",
+                "mid": "מחיקת התמונה",
                 "done": "התמונה נמחקה"
             },
             "delete-entity-view": {
                 "run": "מחיקת תצוגת הישות",
+                "mid": "מחיקת תצוגת הישות",
                 "done": "תצוגת הישות נמחקה"
             },
             "delete-asset-profile": {
                 "run": "מחיקת פרופיל הנכס",
+                "mid": "מחיקת פרופיל הנכס",
                 "done": "פרופיל הנכס נמחק"
             },
             "save-credentials": {
                 "run": "שינוי פרטי הגישה של ההתקן",
+                "mid": "שינוי פרטי הגישה של ההתקן",
                 "done": "פרטי הגישה של ההתקן שונו"
             },
             "test-converter": {
                 "run": "בדיקת הממיר",
+                "mid": "בדיקת הממיר",
                 "done": "הממיר נבדק"
             },
             "read-converter-library": {
                 "run": "קריאת ספריית הממירים",
+                "mid": "קריאת ספריית הממירים",
                 "done": "ספריית הממירים נקראה"
             },
             "create-device-profile": {
                 "run": "יצירת פרופיל ההתקן",
+                "mid": "יצירת פרופיל ההתקן",
                 "done": "פרופיל ההתקן נוצר"
             },
             "update-device-profile": {
                 "run": "עדכון פרופיל ההתקן",
+                "mid": "עדכון פרופיל ההתקן",
                 "done": "פרופיל ההתקן עודכן"
             },
             "create-converter": {
                 "run": "יצירת הממיר",
+                "mid": "יצירת הממיר",
                 "done": "הממיר נוצר"
             },
             "update-converter": {
                 "run": "עדכון הממיר",
+                "mid": "עדכון הממיר",
                 "done": "הממיר עודכן"
             },
             "create-integration": {
                 "run": "יצירת האינטגרציה",
+                "mid": "יצירת האינטגרציה",
                 "done": "האינטגרציה נוצרה"
             },
             "update-integration": {
                 "run": "עדכון האינטגרציה",
+                "mid": "עדכון האינטגרציה",
                 "done": "האינטגרציה עודכנה"
             },
             "delete-device-profile": {
                 "run": "מחיקת פרופיל ההתקן",
+                "mid": "מחיקת פרופיל ההתקן",
                 "done": "פרופיל ההתקן נמחק"
             },
             "delete-integration": {
                 "run": "מחיקת האינטגרציה",
+                "mid": "מחיקת האינטגרציה",
                 "done": "האינטגרציה נמחקה"
             },
             "delete-converter": {
                 "run": "מחיקת הממיר",
+                "mid": "מחיקת הממיר",
                 "done": "הממיר נמחק"
             },
             "check-connection": {
                 "run": "בדיקת החיבור",
+                "mid": "בדיקת החיבור",
                 "done": "החיבור נבדק"
             },
             "wait-for-data": {
                 "run": "המתנה לנתונים",
+                "mid": "המתנה לנתונים",
                 "done": "ההמתנה לנתונים הסתיימה"
             },
             "delete-secret": {
                 "run": "מחיקת הסוד",
+                "mid": "מחיקת הסוד",
                 "done": "הסוד נמחק"
             },
             "delete-ai-model": {
                 "run": "מחיקת מודל ה-AI",
+                "mid": "מחיקת מודל ה-AI",
                 "done": "מודל ה-AI נמחק"
             },
             "delete-resource": {
                 "run": "מחיקת המשאב",
+                "mid": "מחיקת המשאב",
                 "done": "המשאב נמחק"
             },
             "research-device": {
                 "run": "איסוף מידע על ההתקן",
+                "mid": "איסוף מידע על ההתקן",
                 "done": "איסוף המידע על ההתקן הושלם"
             },
             "search-web": {
                 "run": "חיפוש באינטרנט",
+                "mid": "חיפוש באינטרנט",
                 "done": "החיפוש באינטרנט הושלם"
             },
             "read-page": {
                 "run": "קריאת הדף",
+                "mid": "קריאת הדף",
                 "done": "הדף נקרא"
             },
             "read-site": {
                 "run": "קריאת {{site}}",
+                "mid": "קריאת {{site}}",
                 "done": "{{site}} נקרא"
             },
             "delete-calculated-field": {
                 "run": "מחיקת השדה המחושב",
+                "mid": "מחיקת השדה המחושב",
                 "done": "השדה המחושב נמחק"
             },
             "delete-alarm-rule": {
                 "run": "מחיקת כלל האזעקה",
+                "mid": "מחיקת כלל האזעקה",
                 "done": "כלל האזעקה נמחק"
             },
             "delete-notification-rule": {
                 "run": "מחיקת כלל ההתראה",
+                "mid": "מחיקת כלל ההתראה",
                 "done": "כלל ההתראה נמחק"
             },
             "delete-notification-target": {
                 "run": "מחיקת נמעני ההתראות",
+                "mid": "מחיקת נמעני ההתראות",
                 "done": "נמעני ההתראות נמחקו"
             },
             "delete-notification-template": {
                 "run": "מחיקת תבנית ההתראה",
+                "mid": "מחיקת תבנית ההתראה",
                 "done": "תבנית ההתראה נמחקה"
             },
             "delete-dashboard": {
                 "run": "מחיקת לוח המחוונים",
+                "mid": "מחיקת לוח המחוונים",
                 "done": "לוח המחוונים נמחק"
             },
             "delete-widget": {
                 "run": "מחיקת הווידג׳ט",
+                "mid": "מחיקת הווידג׳ט",
                 "done": "הווידג׳ט נמחק"
             },
             "delete-dashboard-state": {
                 "run": "מחיקת מצב לוח המחוונים",
+                "mid": "מחיקת מצב לוח המחוונים",
                 "done": "מצב לוח המחוונים נמחק"
             },
             "delete-entity-alias": {
                 "run": "מחיקת כינוי הישות",
+                "mid": "מחיקת כינוי הישות",
                 "done": "כינוי הישות נמחק"
             },
             "delete-dashboard-filter": {
                 "run": "מחיקת מסנן לוח המחוונים",
+                "mid": "מחיקת מסנן לוח המחוונים",
                 "done": "מסנן לוח המחוונים נמחק"
             },
             "delete-device": {
                 "run": "מחיקת ההתקן",
+                "mid": "מחיקת ההתקן",
                 "done": "ההתקן נמחק"
             },
             "create-customer": {
                 "run": "יצירת הלקוח",
+                "mid": "יצירת הלקוח",
                 "done": "הלקוח נוצר"
             },
             "update-customer": {
                 "run": "עדכון הלקוח",
+                "mid": "עדכון הלקוח",
                 "done": "הלקוח עודכן"
             },
             "create-user": {
                 "run": "יצירת המשתמש",
+                "mid": "יצירת המשתמש",
                 "done": "המשתמש נוצר"
             },
             "update-user": {
                 "run": "עדכון המשתמש",
+                "mid": "עדכון המשתמש",
                 "done": "המשתמש עודכן"
             },
             "create-entity-group": {
                 "run": "יצירת הקבוצה",
+                "mid": "יצירת הקבוצה",
                 "done": "הקבוצה נוצרה"
             },
             "update-entity-group": {
                 "run": "שינוי שם הקבוצה",
+                "mid": "שינוי שם הקבוצה",
                 "done": "שם הקבוצה שונה"
             },
             "create-role": {
                 "run": "יצירת התפקיד",
+                "mid": "יצירת התפקיד",
                 "done": "התפקיד נוצר"
             },
             "update-role": {
                 "run": "עדכון התפקיד",
+                "mid": "עדכון התפקיד",
                 "done": "התפקיד עודכן"
             },
             "update-group-members": {
                 "run": "שינוי חברי הקבוצה",
+                "mid": "שינוי חברי הקבוצה",
                 "done": "חברי הקבוצה שונו"
             },
             "change-owner": {
                 "run": "שינוי הבעלים",
+                "mid": "שינוי הבעלים",
                 "done": "הבעלים שונו"
             },
             "share-group": {
                 "run": "שיתוף הקבוצה",
+                "mid": "שיתוף הקבוצה",
                 "done": "הקבוצה שותפה"
             },
             "grant-role": {
                 "run": "הענקת התפקיד",
+                "mid": "הענקת התפקיד",
                 "done": "התפקיד הוענק"
             },
             "read-access": {
                 "run": "קריאת ההרשאות: מי רשאי לעשות מה",
+                "mid": "קריאת ההרשאות (מי רשאי לעשות מה)",
                 "done": "ההרשאות נקראו: מי רשאי לעשות מה"
             },
             "check-dashboard-access": {
                 "run": "בדיקה מה הלקוח יכול לראות",
+                "mid": "בדיקה מה הלקוח יכול לראות",
                 "done": "נבדק מה הלקוח יכול לראות"
             },
             "check-public-access": {
-                "run": "בודק מה כל מי שיש לו את הקישור יכול לראות",
-                "mid": "בודק מה כל מי שיש לו את הקישור יכול לראות",
+                "run": "בדיקה מה כל מי שיש לו את הקישור יכול לראות",
+                "mid": "בדיקה מה כל מי שיש לו את הקישור יכול לראות",
                 "done": "נבדק מה כל מי שיש לו את הקישור יכול לראות"
             },
             "make-group-public": {
-                "run": "הופך את הקבוצה לציבורית",
-                "mid": "הופך את הקבוצה לציבורית",
+                "run": "הפיכת הקבוצה לציבורית",
+                "mid": "הפיכת הקבוצה לציבורית",
                 "done": "הקבוצה הפכה לציבורית"
             },
             "make-group-private": {
-                "run": "הופך את הקבוצה לפרטית",
-                "mid": "הופך את הקבוצה לפרטית",
+                "run": "הפיכת הקבוצה לפרטית",
+                "mid": "הפיכת הקבוצה לפרטית",
                 "done": "הקבוצה הפכה לפרטית"
             },
             "delete-customer": {
                 "run": "מחיקת הלקוח",
+                "mid": "מחיקת הלקוח",
                 "done": "הלקוח נמחק"
             },
             "delete-user": {
                 "run": "מחיקת המשתמש",
+                "mid": "מחיקת המשתמש",
                 "done": "המשתמש נמחק"
             },
             "delete-entity-group": {
                 "run": "מחיקת הקבוצה",
+                "mid": "מחיקת הקבוצה",
                 "done": "הקבוצה נמחקה"
             },
             "delete-role": {
                 "run": "מחיקת התפקיד",
+                "mid": "מחיקת התפקיד",
                 "done": "התפקיד נמחק"
             },
             "delete-grant": {
                 "run": "שלילת התפקיד",
+                "mid": "שלילת התפקיד",
                 "done": "התפקיד נשלל"
             },
             "send-notification": {
                 "run": "שליחת ההתראה",
+                "mid": "שליחת ההתראה",
                 "done": "ההתראה נשלחה"
             },
             "read-notifications": {
                 "run": "קריאת התראות",
+                "mid": "קריאת התראות",
                 "done": "ההתראות נקראו"
             },
             "mark-notifications-read": {
                 "run": "סימון התראות כנקראו",
+                "mid": "סימון התראות כנקראו",
                 "done": "ההתראות סומנו כנקראו"
             },
             "save-notification-settings": {
                 "run": "שינוי אופן מסירת ההתראות",
+                "mid": "שינוי אופן מסירת ההתראות",
                 "done": "אופן מסירת ההתראות שונה"
             },
             "save-notification-preferences": {
                 "run": "שינוי העדפות ההתראות",
+                "mid": "שינוי העדפות ההתראות",
                 "done": "העדפות ההתראות שונו"
             },
             "delete-sent-notification": {
                 "run": "מחיקת ההתראה שנשלחה",
+                "mid": "מחיקת ההתראה שנשלחה",
                 "done": "ההתראה שנשלחה נמחקה"
             },
             "delete-inbox-notification": {
                 "run": "מחיקת ההתראה",
+                "mid": "מחיקת ההתראה",
                 "done": "ההתראה נמחקה"
             },
             "delete-other": {
                 "run": "מחיקה",
+                "mid": "מחיקה",
                 "done": "המחיקה בוצעה"
             },
             "other": {
                 "run": "ביצוע שלב",
+                "mid": "ביצוע שלב",
                 "done": "שלב הושלם"
             },
             "create-solution": {
                 "run": "יצירת הפתרון",
+                "mid": "יצירת הפתרון",
                 "done": "הפתרון נוצר"
             },
             "install-solution": {
                 "run": "התקנת הפתרון",
+                "mid": "התקנת הפתרון",
                 "done": "הפתרון הותקן"
             },
             "failed": "הפעולה נכשלה במהלך {{words}}",
@@ -2562,6 +2869,7 @@
         "create-solution-hint": "התקנים, לוחות מחוונים ואזעקות, מוגדרים כיחידה אחת",
         "create-solution-start": "התחלה",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "התחברות לסוכני התכנות שלך",
@@ -2778,6 +3086,8 @@
         "rename-discard": "התעלמות (Esc)",
         "review": {
             "verb": {
+                "write": "כתיבה",
+                "save": "שמירה",
                 "install": "התקנה",
                 "restart": "הפעלה מחדש",
                 "update": "עדכון",
@@ -2798,6 +3108,8 @@
                 "denied": "נדחה"
             },
             "head-change": {
+                "write": "כתיבת {{kind}}",
+                "save": "שמירת {{kind}}",
                 "create": "יצירת {{kind}}",
                 "update": "עדכון {{kind}}",
                 "delete": "מחיקת {{kind}}",
@@ -3102,6 +3414,11 @@
                 "proxyPasswordSecret": "סיסמת שרת מתווך מאחסון הסודות"
             },
             "value": {
+                "size-mode-fit-width": "התאמה לרוחב",
+                "size-mode-fit-height": "התאמה לגובה",
+                "size-mode-cover": "כיסוי",
+                "size-mode-contain": "הכלה",
+                "size-mode-original": "גודל מקורי",
                 "removeVolumes-yes": "כן, לצמיתות",
                 "removeVolumes-no": "לא, לשמור",
                 "default-yes": "כן",
@@ -3164,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "העדפות התראות"
             },
             "kind": {
+                "test-telemetry": "טלמטריית בדיקה",
+                "telemetry": "טלמטריה",
                 "attributes": "מאפיינים",
                 "ADMIN_SETTINGS": "הגדרות הניהול",
                 "AGENT": "מופע Agent",
@@ -3184,8 +3503,8 @@
                 "CALCULATED_FIELD": "שדה מחושב",
                 "CONVERTER": "ממיר נתונים",
                 "CUSTOMER": "לקוח",
-                "CUSTOM_MENU": "התפריט המותאם אישית",
-                "CUSTOM_TRANSLATION": "התרגום המותאם אישית",
+                "CUSTOM_MENU": "תפריט מותאם אישית",
+                "CUSTOM_TRANSLATION": "תרגום מותאם אישית",
                 "DASHBOARD": "לוח מחוונים",
                 "DASHBOARD_ENTITY_ALIAS": "כינוי ישות",
                 "DASHBOARD_FILTER": "מסנן לוח מחוונים",
@@ -3242,7 +3561,7 @@
                 "TWO_FACTOR_SETTINGS": "הגדרות האבטחה",
                 "USER": "משתמש",
                 "VERSION": "גרסה",
-                "WHITE_LABELING": "המיתוג המותאם אישית",
+                "WHITE_LABELING": "מיתוג מותאם אישית",
                 "WIDGETS_BUNDLE": "חבילת וידג׳טים",
                 "WIDGET_TYPE": "וידג׳ט"
             },
@@ -3295,11 +3614,21 @@
             "going-through-results": "מעבר על התוצאות",
             "applying-change": "החלת השינוי",
             "reading-what-to-change": "בירור מה יש לשנות",
+            "preparing-next-step": "הכנת השלב הבא",
+            "reconnecting": "התחברות מחדש לשירות ה-AI",
             "estimate-minute": "כדקה",
             "taking-longer": "לוקח יותר זמן מהרגיל",
             "more": "{{words}} ועוד {{count}}",
             "still": "עדיין בתהליך: {{words}}",
-            "stopped": "הופסק בזמן {{words}}"
+            "stopped": "הופסק בזמן {{words}}",
+            "mid": {
+                "reading-request": "קריאת הבקשה",
+                "going-through-results": "מעבר על התוצאות",
+                "applying-change": "החלת השינוי",
+                "reading-what-to-change": "בירור מה יש לשנות",
+                "preparing-next-step": "הכנת השלב הבא",
+                "reconnecting": "התחברות מחדש לשירות ה-AI"
+            }
         },
         "file-kind": {
             "image": "תמונה",
@@ -3311,7 +3640,6 @@
             "text": "טקסט",
             "file": "קובץ"
         },
-        "export-chat": "ייצוא צ׳אט",
         "chats": "צ׳אטים",
         "open-chats": "פתיחת צ׳אטים",
         "close-chats": "סגירת צ׳אטים",
@@ -3319,6 +3647,26 @@
         "chats-found": "{count, plural, one {צ׳אט אחד} two {# צ׳אטים} other {# צ׳אטים} }",
         "no-chat-matches": "לא נמצא צ׳אט התואם את “{{query}}”.",
         "chats-show-here": "הצ׳אטים שלך יוצגו כאן.",
+        "chats-failed": "הצ׳אטים לא נטענו.",
+        "action-failed": {
+            "rename-chat": "שם הצ׳אט לא שונה.",
+            "pin-chat": "הצמדת הצ׳אט או ביטול ההצמדה לא בוצעו.",
+            "delete-chat": "הצ׳אט לא נמחק.",
+            "run-again": "הצ׳אט לא הורץ שוב.",
+            "rename-solution": "שם הפתרון לא שונה.",
+            "pin-solution": "הצמדת הפתרון או ביטול ההצמדה לא בוצעו.",
+            "delete-solution": "הפתרון לא נמחק.",
+            "uninstall-solution": "הסרת ההתקנה של הפתרון לא בוצעה."
+        },
+        "no-chats-title": "אין עדיין צ׳אטים",
+        "no-chats-text": "הצ׳אטים שלך יופיעו כאן.",
+        "tour-rows": {
+            "cold-room": "חיישני חדר קירור",
+            "meter-jump": "מדוע המונה קפץ ב-02:00?",
+            "store-freezers": "מקפיאי סניף 12",
+            "modbus": "בקרי מקפיאים ב-Modbus",
+            "door-open": "אזעקה כשדלת נשארת פתוחה"
+        },
         "chat-actions": "פעולות צ׳אט",
         "chat-title": "כותרת הצ׳אט",
         "prompt-placeholder": "אפשר לשאול על ההתקנים, לוחות המחוונים והאזעקות שלך, או לחבר משהו חדש…",
@@ -3329,8 +3677,10 @@
         "new-solution": "פתרון חדש",
         "edit-design": "עריכת התכנון",
         "resize-panel": "שינוי גודל החלונית של עוזר ה-AI",
-        "resize-panel-hint": "יש לגרור לשינוי הגודל; לחיצה כפולה לאיפוס",
+        "resize-panel-hint": "יש לגרור כדי לשנות את הגודל; יש ללחוץ לחיצה כפולה כדי לעבור בין החלונית לתצוגה מפוצלת",
+        "release-to-close": "יש לשחרר כדי לסגור",
         "open-full-screen": "פתיחה במסך מלא",
+        "exit-full-screen": "יציאה ממסך מלא",
         "recent-chats": "צ׳אטים אחרונים",
         "on-this-page": "בדף זה",
         "all-chats": "כל הצ׳אטים",
@@ -3338,14 +3688,10 @@
         "panel-line": "מה יש בו, מה לשנות, או משהו חדש.",
         "intro": {
             "lead-dashboard": "הצ׳אט נפתח לצד לוח המחוונים ורואה את מה שמוצג בו.",
-            "lead-dashboard-example": "הצ׳אט נפתח לצד לוח המחוונים ורואה את מה שמוצג בו. אפשר לנסות “{{example}}”.",
             "lead-list": "הצ׳אט נפתח לצד הרשימה ורואה את מה שמוצג בה.",
-            "lead-list-example": "הצ׳אט נפתח לצד הרשימה ורואה את מה שמוצג בה. אפשר לנסות “{{example}}”.",
             "lead-page": "הצ׳אט נפתח לצד הדף ורואה את מה שמוצג בו.",
-            "lead-page-example": "הצ׳אט נפתח לצד הדף ורואה את מה שמוצג בו. אפשר לנסות “{{example}}”.",
-            "keys": "יש להקיש <kbd>/</kbd> בכל דף כדי לפתוח את הצ׳אט.",
-            "got-it": "הבנתי",
-            "open-chat": "פתיחת הצ׳אט"
+            "key-to-ask": "{{key}} כדי לשאול",
+            "open-chat": "פתיחת צ׳אט"
         },
         "started-from": "נפתח מתוך",
         "page": {
@@ -3405,6 +3751,9 @@
         "status-running": "בהרצה",
         "status-error": "נכשל",
         "status-tip-needs": "בהמתנה לתשובה או לאישור שלך",
+        "status-tip-needs-answer": "שאלות ממתינות לתשובות שלך",
+        "status-tip-needs-approval": "שינוי ממתין לאישור שלך",
+        "status-tip-needs-solution": "הפתרון ממתין לאישור שלך להמשך",
         "status-tip-nodata": "עדיין לא התקבל דבר מההתקן",
         "status-tip-running": "בתהליך",
         "status-tip-error": "ההרצה נעצרה",
@@ -3426,7 +3775,6 @@
             "lines": "{ count, plural, one {שורה אחת} two {# שורות} other {# שורות} }"
         },
         "accept-suggestion": "קבלת ההצעה",
-        "start-suggestion": "חבר חיישן טמפרטורה והצג את הקריאות שלו בתרשים בלוח מחוונים",
         "suggestion-sr": "הצעה: {{text}}. ניתן לקבל אותה בהקשה על Tab.",
         "file": {
             "lines": "{count, plural, one {שורה אחת} two {# שורות} other {# שורות} }",
@@ -5000,7 +5348,8 @@
             "run": "הרצה",
             "run-step-by-step": "הרצה שלב אחר שלב",
             "run-auto": "הרצה עם אישור אוטומטי",
-            "run-tip": "כל שינוי ממתין לאישור שלך",
+            "run-tip": "שינויים מתבצעים בלי לשאול; מחיקות עדיין ממתינות לאישור שלך",
+            "run-step-by-step-tip": "כל שינוי ממתין לאישור שלך",
             "run-auto-tip": "לחצן העצירה עדיין פועל",
             "run-prompt": "הרץ את תוכנית הפעולה.",
             "leave-out": "השמטת שלב {{number}}: {{text}}"
@@ -6359,6 +6708,8 @@
         "loading": "טוען...",
         "proceed": "המשך",
         "open-details-page": "פתיחת דף הפרטים",
+        "new-version-save-changes": "גרסה חדשה זמינה. יש לשמור את השינויים או להתעלם מהם, ולאחר מכן לפתוח את הדף מחדש.",
+        "new-version-reload": "גרסה חדשה זמינה. כדי לעדכן, יש לטעון את הדף מחדש.",
         "not-found": "לא נמצא",
         "value": "ערך",
         "documentation": "תיעוד",
@@ -6575,6 +6926,26 @@
         "return-to-top-level": "חזרה לרמה העליונה"
     },
     "custom-menu": {
+        "pages-of": "עמודים של {{name}}",
+        "edit-item": "עריכת {{name}}",
+        "more-actions-for": "פעולות נוספות עבור {{name}}",
+        "expand-all": "הרחבת הכול",
+        "collapse-all": "כיווץ הכול",
+        "pages-count": "{count, plural, one {עמוד אחד} two {# עמודים} other {# עמודים} }",
+        "item-kind-section": "מקטע",
+        "empty-section-hint": "מקטעים ריקים מוסתרים בתפריט",
+        "drop-items-here": "יש לגרור פריטים לכאן",
+        "reorder-item": "שינוי הסדר של {{name}}",
+        "move-to": "העברה אל…",
+        "move-up": "העברה למעלה",
+        "move-down": "העברה למטה",
+        "move-to-top-level": "רמה עליונה",
+        "moved-to": "הפריט {{name}} הועבר אל {{target}}",
+        "moved-to-top-level": "הפריט {{name}} הועבר לרמה העליונה",
+        "moved-to-position": "הפריט {{name}} הועבר למיקום {{position}} מתוך {{count}}",
+        "section-deleted": "המקטע \"{{name}}\" נמחק.",
+        "built-in-pages-moved-to-top-level": "עמודים מובנים הועברו לרמה העליונה: {{pages}}.",
+        "custom-items-deleted-with-section": "נמחקו יחד איתו: {{items}}.",
         "custom-menu": "תפריט מותאם אישית",
         "custom-menu-config": "תצורת תפריט מותאם אישית",
         "no-custom-menus-prompt": "לא נמצאו תפריטים מותאמים אישית",
@@ -6612,6 +6983,8 @@
         "custom-item": "פריט בהתאמה אישית",
         "menu-item-name": "שם פריט התפריט",
         "menu-item-name-is-required": "יש להזין שם פריט תפריט",
+        "collapsed-items-name-required": "לאחד הפריטים הפנימיים אין שם. יש להרחיב כדי לתקן זאת.",
+        "hidden-items-name-required": "לפריט מוסתר אין שם. כדי לתקן זאת, יש להציג את הפריטים המוסתרים.",
         "reset-to-menu-item-defaults": "איפוס פריט התפריט לברירת המחדל",
         "delete-menu-item": "מחיקת פריט תפריט",
         "add-subitem": "הוספת פריט משנה",
@@ -6847,9 +7220,15 @@
         "ai-assistant-initial-prompt-placeholder": "יש לתאר מה ברצונך להגדיר...",
         "ai-assistant-example-monitor-device-label": "ניטור התקן",
         "ai-assistant-suggestion": "מה המצב שלו?",
-        "ai-assistant-example-monitor-device-message": "ההתקן הוא ... אני רוצה להגדיר את לוח המחוונים הזה כתצוגה במצב יחיד עבורו, שמציגה את הטלמטריה האחרונה שלו ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
+        "ai-assistant-example-monitor-device-message": "שאל אותי קודם באיזה התקן מדובר. אני רוצה להגדיר את לוח המחוונים הזה כתצוגה במצב יחיד עבורו, שמציגה את הטלמטריה האחרונה שלו ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
         "ai-assistant-example-monitor-fleet-label": "ניטור צי התקנים",
-        "ai-assistant-example-monitor-fleet-message": "סוג ההתקן הוא ... אני רוצה להגדיר את לוח המחוונים הזה עם שני מצבים עבורו. מצב הסקירה הכללית צריך להציג את כל ההתקנים מסוג זה בטבלת ישויות, ומתחתיה טבלה של האזעקות הפעילות של התקנים אלה. בחירת התקן פותחת מצב פרטים שמציג את הטלמטריה האחרונה של אותו התקן ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
+        "ai-assistant-example-monitor-fleet-message": "שאל אותי קודם באיזה סוג התקן מדובר. אני רוצה להגדיר את לוח המחוונים הזה עם שני מצבים עבורו. מצב הסקירה הכללית צריך להציג את כל ההתקנים מסוג זה בטבלת ישויות, ומתחתיה טבלה של האזעקות הפעילות של התקנים אלה. בחירת התקן פותחת מצב פרטים שמציג את הטלמטריה האחרונה של אותו התקן ככרטיסי ערך בחלק העליון, תרשים סדרת זמן של טלמטריה זו מתחתיהם, וטבלה של האזעקות הפעילות שלו בחלק התחתון.",
+        "ai-assistant-example-explain-label": "מה מציג לוח המחוונים הזה?",
+        "ai-assistant-example-explain-message": "מה מציג לוח המחוונים הזה? הסבר לי את המצבים והווידג׳טים שלו ואת הנתונים שמאחוריהם.",
+        "ai-assistant-example-change-widget-label": "שינוי וידג׳ט",
+        "ai-assistant-example-change-widget-message": "עזור לי לשנות את אחד הווידג׳טים בלוח המחוונים הזה.",
+        "ai-assistant-example-share-label": "שיתוף עם לקוח",
+        "ai-assistant-example-share-message": "שתף את לוח המחוונים הזה עם אחד הלקוחות שלי.",
         "dashboard-logo-settings": "הגדרות הלוגו של לוח המחוונים",
         "display-dashboard-logo": "הצגת הלוגו במצב מסך מלא של לוח המחוונים",
         "dashboard-logo-image": "תמונת הלוגו של לוח המחוונים",
@@ -9919,6 +10298,9 @@
             "tenants": "{count, plural, one {דייר אחד} two {# דיירים} other {# דיירים} }",
             "configured": "הוגדר",
             "skipped": "דולג",
+            "not-in-license-license": "לא כלול ברישיון שלך",
+            "not-in-license-development": "לא כלול במצב פיתוח",
+            "not-in-license-grant": "עם Professional Pack",
             "skip": "דילוג",
             "undo-skip": "ביטול דילוג",
             "finished": "כל השלבים הושלמו. כרטיס המופע יופיע במקום זה.",
@@ -9941,6 +10323,9 @@
             "wl": {
                 "title": "מיתוג מותאם אישית",
                 "text": "התאמה אישית של הלוגו וערכת הצבעים של החברה או המוצר שלך, ללא כתיבת קוד וללא הפעלה מחדש של השירות.",
+                "not-in-license-license": "הרישיון שלך אינו כולל מיתוג מותאם אישית. כל המסלולים בתשלום כוללים אותו.",
+                "not-in-license-development": "מיתוג מותאם אישית אינו זמין במצב פיתוח. רישיון לסביבת ייצור כולל אותו.",
+                "not-in-license-grant": "עם Professional Pack, מיתוג מותאם אישית מתווסף ל-Community Grant שלך.",
                 "action": "פתיחת מיתוג מותאם אישית"
             },
             "2fa": {
@@ -10041,11 +10426,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "תחילת העבודה עם AI",
             "start-device": "חיבור התקן",
-            "start-device-tip": "עוזר ה-AI מנחה צעד אחר צעד בחיבור ההתקן שלך",
             "start-solution": "יצירת פתרון",
-            "start-solution-tip": "פתרון חדש בעוזר AI: יש לתאר אותו, או להתחיל מדוגמה",
             "start-cli": "שימוש ב-CLI",
-            "start-cli-tip": "פותח את המדריך ל-ThingsBoard CLI עבור סוכן התכנות שלך",
+            "start-cli-tip": "עבור סוכן התכנות שלך",
             "offer-title": "שאלות מדף הבית",
             "offer-text": "ניתן לשאול שאלה, או לבקש מעוזר ה-AI לחבר התקן, לבנות לוח מחוונים או להוסיף כלל אזעקה.",
             "offer-action": "שאלה",
@@ -14787,7 +15170,8 @@
             "show-around": "סיור מודרך",
             "card-1": {
                 "title": "ההתחלה כאן",
-                "lead": "דף הבית החדש נפתח במה שדורש החלטה: אזעקות קריטיות, התקנים שהשתתקו, צ׳אטים שממתינים לך. אפשר לשאול על כל אחד מהם מאותו דף."
+                "lead": "דף הבית החדש נפתח במה שדורש החלטה: אזעקות קריטיות, התקנים שהשתתקו, צ׳אטים שממתינים לך. אפשר לשאול על כל אחד מהם מאותו דף.",
+                "lead-new": "דף הבית נפתח במה שדורש החלטה: אזעקות קריטיות, התקנים שהשתתקו, צ׳אטים שממתינים לך. אפשר לשאול על כל אחד מהם מאותו דף."
             },
             "card-2": {
                 "title": "אפשר לשאול בכל דף",
@@ -16256,11 +16640,23 @@
     },
     "solution-creator": {
         "opening": "פתיחת הפתרון…",
+        "open-failed": "פתרון זה לא נטען.",
         "stopped": "שלב זה הופסק. לא בוצעו שינויים.",
         "stopped-build": "בניית הפתרון הופסקה. דבר לא הותקן.",
         "stopped-install": "ההתקנה הופסקה והשינויים בוטלו: לא נותר דבר מהפתרון.",
         "change-design": "שינוי התכנון",
+        "issues-count": {
+            "errors": "{errors, plural, one {שגיאה אחת} two {# שגיאות} other {# שגיאות} }",
+            "warnings": "{warnings, plural, one {אזהרה אחת} two {# אזהרות} other {# אזהרות} }",
+            "errors-warnings": "{errors, plural, one {שגיאה אחת} two {# שגיאות} other {# שגיאות} }, {warnings, plural, one {אזהרה אחת} two {# אזהרות} other {# אזהרות} }"
+        },
         "pane": {
+            "dismiss": "סגירה",
+            "json-wait": "JSON לאחר סיום שלב זה",
+            "json-view": "הצגה כ-JSON",
+            "json-back": "חזרה לתצוגה",
+            "tray-installed": "הותקן",
+            "unnamed-profile": "פרופיל {{type}} {{number}}",
             "alarms": "אזעקות",
             "attribute": "מאפיין",
             "calculated-fields": "שדות מחושבים",
@@ -16304,7 +16700,6 @@
             "op-update": "עדכון",
             "op-delete": "מחיקה",
             "open": "פתיחה",
-            "opens-section": "פתיחת {{section}} ב-ThingsBoard",
             "operations": "פעולות",
             "profiles": "פרופילים",
             "relations": "{count, plural, one {קשר אחד} two {# קשרים} other {# קשרים} }",
@@ -16340,7 +16735,6 @@
             "view-solution": "פתרון",
             "view-as": "צפייה בתור"
         },
-        "view-as-name": "צפייה בתור {{name}}",
         "connect-devices": "חיבור התקנים אמיתיים",
         "uninstalled-at": "ההתקנה הוסרה ב-{{time}}.",
         "uninstalled-note": "הישויות הוסרו; התכנון נשמר. יצירת הפתרון תתקין אותו שוב.",
@@ -16351,11 +16745,11 @@
         "limits": "שום דבר לא נוצר בדייר שלך עד לאישור התכנון ולהתקנתו.",
         "what-is-solution": "מהו פתרון?",
         "about-title": "פתרונות ThingsBoard",
-        "about-design-title": "תיאור הופך לתכנון",
+        "about-design-title": "תוכנן לפי המילים שלך",
         "about-design": "ה-AI יוצר טיוטה של הארכיטקטורה: פרופילי התקנים ונכסים, קשרים, תפקידים, שדות מחושבים וכללי אזעקה.",
         "about-approve-title": "כל שלב דורש את אישורך",
         "about-approve": "אפשר לשנות כל דבר בצ׳אט, ליצור מחדש ואז להמשיך. שום דבר לא נוצר עד לאישורך.",
-        "about-dashboards-title": "לוחות מחוונים כלולים",
+        "about-dashboards-title": "לוח מחוונים לכל תפקיד",
         "about-dashboards": "לכל תפקיד יש לוח מחוונים משלו; התקנים מדומים מזינים אותם בנתונים עד שההתקנים שלך יתחברו.",
         "about-installed-title": "מותקן בדייר שלך",
         "about-installed": "ישויות אמיתיות שנשארות שלך: ניתן לערוך את התכנון או להסיר את ההתקנה מהצ׳אט של הפתרון.",
@@ -16401,22 +16795,19 @@
         "delete-alarm-title": "האם למחוק את האזעקה המוצעת הזו?",
         "delete-alarm-text": "אזעקה זו, שהוצעה על סמך התיאור שלך, לא תתווסף לבניית הפתרון המוצע.<br/>תמיד ניתן לערוך או ליצור מחדש אזעקות באופן ידני בהמשך. לא ניתן לבטל פעולה זו.",
         "create-solution": "יצירת פתרון",
-        "go-dashboard-manager": "הבא: עיצוב לוח המחוונים",
         "new-solution": "פתרון חדש",
         "uninstall-solution": "הסרת התקנה",
         "uninstall-solution-dialog-title": "האם להסיר את ההתקנה של ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "כל הישויות ולוחות המחוונים הקשורים יימחקו מהחשבון שלך",
         "uninstall-solution-dialog-confirm": "כן, הסרת התקנה",
-        "delete-solution-title": "האם למחוק את ‘{{ name }}’?",
-        "delete-solution-text": "כל הנתונים שלך יאבדו",
-        "delete-solution-confirm": "כן, מחיקה",
+        "delete-solution-title": "האם למחוק את \"{{ name }}\"?",
+        "delete-solution-text": "רק הצ׳אט יימחק.",
+        "delete-installed-solution-text": "רק הצ׳אט יימחק. הפרופילים, ההתקנים, לוחות המחוונים, הכללים, התפקידים והמשתמשים שהפתרון התקין יישארו אצל הדייר; הסרת ההתקנה מסירה אותם.",
         "copy-solution": "העתקת פתרון",
         "solution-id": "מזהה פתרון",
         "solution-id-required": "יש להזין מזהה פתרון",
         "regenerate": "יצירה מחדש",
         "skip-interview": "דילוג על הראיון",
-        "update-solution": "עדכון פתרון",
-        "finish-edit": "סיום עריכה",
         "lorawan-tracking": "מעקב LoRaWAN",
         "smart-parking": "חנייה חכמה",
         "weather-monitoring": "ניטור מזג אוויר",

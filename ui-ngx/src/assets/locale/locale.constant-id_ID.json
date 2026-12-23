@@ -706,6 +706,8 @@
             "done": "Selesai",
             "skip": "Lewati",
             "you-said": "Anda menjawab",
+            "you-skipped": "Anda melewati",
+            "the-defaults": "nilai default",
             "none": "Tidak ada",
             "no-answer": "Tidak ada jawaban",
             "your-answer": "Jawaban Anda",
@@ -728,8 +730,14 @@
         "ai-assistant": "Asisten AI",
         "configure-with-ai": "Konfigurasikan dengan AI",
         "follow-up-prompt-placeholder": "Tambahkan sesuatu, atau tanyakan apa yang terjadi…",
-        "split-view": "Tampilan terpisah",
         "loading-chat": "Membuka obrolan…",
+        "history-failed": "Obrolan ini gagal dimuat.",
+        "not-sent": {
+            "message": "Pesan Anda tidak terkirim.",
+            "answer": "Jawaban Anda tidak terkirim.",
+            "again": "Eksekusi tidak dimulai ulang.",
+            "stop": "Eksekusi tidak berhenti. Tekan Hentikan lagi."
+        },
         "ai-assistant-cue": "Asisten AI · {{ cue }}",
         "keys": {
             "title": "Pintasan keyboard",
@@ -773,20 +781,17 @@
             "why-running": "Dikte sudah berjalan di tab atau jendela lain.",
             "why-stopped": "Dikte dihentikan."
         },
-        "back-to-panel": "Kembali ke panel",
         "new-chat": "Obrolan baru",
         "today": "Hari ini",
         "yesterday": "Kemarin",
         "last-7-days": "7 hari terakhir",
         "older": "Lebih lama",
-        "delete-chat-title": "Apakah Anda yakin ingin menghapus '{{name}}'?",
-        "delete-chat-text": "Semua pesan obrolan akan hilang",
-        "delete-chat-confirm": "Ya, hapus",
+        "delete-chat-title": "Hapus \"{{name}}\"?",
+        "delete-chat-text": "Hanya transkrip yang dihapus. Perangkat, dasbor, dan aturan yang dibuat oleh obrolan ini tetap ada di penyewa.",
         "approve": "Setujui",
         "deny": "Tolak",
         "approved": "Selesai",
         "error": "Gagal",
-        "thinking": "Berpikir...",
         "stopped-after": "Anda menghentikan balasan ini. Langkah-langkah di atas sudah selesai; tidak ada yang dijalankan setelahnya.",
         "stopped-before": "Anda menghentikan balasan ini sebelum langkah apa pun. Tidak ada yang dilakukan.",
         "notice": {
@@ -797,10 +802,28 @@
             "service-back": "Terhubung kembali.",
             "reconnect-failed": "Tidak dapat menghubungkan ulang. Kirim pesan lagi untuk mencoba ulang.",
             "rate-limited": "Terlalu banyak permintaan untuk sementara. Kirim pesan lagi dalam satu menit.",
-            "credits-used-up": "Kredit AI sudah habis. Pengiriman dilanjutkan saat batas diatur ulang."
+            "credits-used-up": "Kredit AI sudah habis. Pengiriman dilanjutkan saat batas diatur ulang.",
+            "send-unavailable": "Layanan AI tidak tersedia. Kirim pesan lagi.",
+            "send-timed-out": "Layanan AI tidak menjawab tepat waktu. Kirim pesan lagi.",
+            "answer-connection": "Koneksi ke layanan AI terputus. Jawab kartu lagi.",
+            "answer-unavailable": "Layanan AI tidak tersedia. Jawab kartu lagi.",
+            "answer-timed-out": "Layanan AI tidak menjawab tepat waktu. Jawab kartu lagi.",
+            "again-connection": "Koneksi ke layanan AI terputus. Coba lagi dalam beberapa saat.",
+            "again-unavailable": "Layanan AI tidak tersedia. Coba lagi dalam beberapa saat.",
+            "again-timed-out": "Layanan AI tidak menjawab tepat waktu. Coba lagi dalam beberapa saat.",
+            "stop-failed": "Eksekusi tidak berhenti. Tekan Hentikan lagi.",
+            "sending-again": "Mengirim pesan lagi…",
+            "stopping-again": "Menghentikan eksekusi…",
+            "send-unavailable-still": "Layanan AI masih tidak tersedia. Kirim pesan lagi.",
+            "send-timed-out-still": "Layanan AI masih belum merespons tepat waktu. Kirim pesan lagi.",
+            "connection-failed-still": "Koneksi ke layanan AI masih terputus. Kirim pesan lagi untuk mencoba ulang.",
+            "stop-failed-still": "Eksekusi masih belum berhenti. Tekan Hentikan lagi.",
+            "card-answered": "Kartu ini sudah dijawab."
         },
         "ask-the-assistant": "Tanya Asisten AI",
         "send": "Kirim",
+        "message-length": "Pesan dapat berisi hingga {{max}} karakter.",
+        "message-too-long": "Pesan ini lebih dari {{max}} karakter. Persingkat untuk mengirimnya.",
         "new-line": "Baris baru",
         "focus-composer": "Fokus ke kolom pesan",
         "shortcuts": "Pintasan",
@@ -811,13 +834,18 @@
         "attachment-failed": "Unggahan gagal",
         "attachment-load-failed": "File tidak dapat dimuat",
         "attachment-uploading": "Mengunggah · {{progress}} %",
-        "attachment-unsupported": "Tidak didukung: harus berupa PDF, spreadsheet, gambar, atau teks",
+        "attachment-unsupported": "Tidak didukung: PDF, file Office, gambar, atau teks",
         "attachment-larger-than": "Lebih besar dari {{size}}",
         "attachment-svg-failed": "SVG ini tidak dapat dikonversi menjadi gambar",
         "attachment-over-limit": "Lebih dari {{count}} file",
         "detail": {
+            "set-inactivity-timeout": "Batas waktu ketidakaktifan {{entity}} diatur ke {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} dan data yang ditampilkannya dijadikan publik",
+            "set-time-options": "Rentang waktu {{entity}} diatur ke {{options}}",
+            "generate-telemetry": "Telemetri uji ditulis ke {{entity}} setiap {{interval}}",
+            "save-telemetry": "Telemetri disimpan di {{entity}}",
             "check-dashboard-access": "Telah memeriksa apa yang dapat dilihat {{customer}} di {{dashboard}}",
-            "check-public-access": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan di {{dashboard}}",
+            "check-public-access": "Visibilitas {{dashboard}} bagi siapa pun yang memiliki tautan diperiksa",
             "notification-status": {
                 "sent": "Terkirim",
                 "scheduled": "Dijadwalkan",
@@ -1100,11 +1128,11 @@
             "no-widgets": "Tidak ada widget",
             "no-widgets-bundles": "Tidak ada bundel widget",
             "read-widget-type": "Widget {{name}} dibaca",
-            "read-widget-parts": "Membaca {{parts}} dari '{{name}}'",
+            "read-widget-parts": "Bagian '{{name}}' dibaca: {{parts}}",
             "widget-problems": "Masalah",
             "read-scada-symbols": "Simbol SCADA dibaca",
             "read-scada-symbol": "Simbol SCADA {{name}} dibaca",
-            "read-scada-symbol-parts": "Membaca {{parts}} dari '{{name}}'",
+            "read-scada-symbol-parts": "Bagian '{{name}}' dibaca: {{parts}}",
             "no-scada-symbols": "Tidak ada simbol SCADA",
             "create-scada-symbol": "Simbol SCADA {{name}} digambar",
             "update-scada-symbol": "Simbol SCADA {{name}} digambar ulang",
@@ -1195,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} di {{col}}, {{row}}",
+            "state-row": "{{name}} · {count, plural, other {# widget} }",
+            "state-row-layout": "{{name}} · {count, plural, other {# widget} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} di {{col}}, {{row}}",
             "set-html-page": "Halaman '{{state}}' dari {{entity}} ditulis sebagai halaman HTML",
             "read-html-page": "Halaman HTML untuk halaman '{{state}}' dari {{entity}} dibaca",
@@ -1362,308 +1392,409 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Mengatur batas waktu tidak aktif",
+                "mid": "mengatur batas waktu ketidakaktifan",
+                "done": "Batas waktu ketidakaktifan diatur"
+            },
+            "share-dashboard-publicly": {
+                "run": "Membagikan dasbor secara publik",
+                "mid": "membagikan dasbor secara publik",
+                "done": "Dasbor dibagikan secara publik"
+            },
+            "set-time-options": {
+                "run": "Mengatur rentang waktu",
+                "mid": "mengatur rentang waktu",
+                "done": "Rentang waktu diatur"
+            },
+            "generate-telemetry": {
+                "run": "Menulis telemetri uji",
+                "mid": "menulis telemetri uji",
+                "done": "Telemetri uji ditulis"
+            },
+            "save-telemetry": {
+                "run": "Menyimpan telemetri",
+                "mid": "menyimpan telemetri",
+                "done": "Telemetri disimpan"
+            },
             "search-devices": {
                 "run": "Mencari perangkat",
+                "mid": "mencari perangkat",
                 "done": "Perangkat telah dicari"
             },
             "search-assets": {
                 "run": "Mencari aset",
+                "mid": "mencari aset",
                 "done": "Aset telah dicari"
             },
             "search-dashboards": {
                 "run": "Mencari dasbor",
+                "mid": "mencari dasbor",
                 "done": "Dasbor telah dicari"
             },
             "search-customers": {
                 "run": "Mencari pelanggan",
+                "mid": "mencari pelanggan",
                 "done": "Pelanggan telah dicari"
             },
             "search-users": {
                 "run": "Mencari pengguna",
+                "mid": "mencari pengguna",
                 "done": "Pengguna telah dicari"
             },
             "search-entity-views": {
                 "run": "Mencari tampilan entitas",
+                "mid": "mencari tampilan entitas",
                 "done": "Tampilan entitas telah dicari"
             },
             "search-edges": {
                 "run": "Mencari Edge",
+                "mid": "mencari Edge",
                 "done": "Edge telah dicari"
             },
             "search-tenants": {
                 "run": "Mencari penyewa",
+                "mid": "mencari penyewa",
                 "done": "Penyewa telah dicari"
             },
             "search-device-profiles": {
                 "run": "Mencari profil perangkat",
+                "mid": "mencari profil perangkat",
                 "done": "Profil perangkat telah dicari"
             },
             "search-asset-profiles": {
                 "run": "Mencari profil aset",
+                "mid": "mencari profil aset",
                 "done": "Profil aset telah dicari"
             },
             "search-groups": {
                 "run": "Mencari grup",
+                "mid": "mencari grup",
                 "done": "Grup telah dicari"
             },
             "search-gateways": {
                 "run": "Mencari Gateway",
+                "mid": "mencari Gateway",
                 "done": "Gateway telah dicari"
             },
             "search-alarms": {
                 "run": "Mencari alarm",
+                "mid": "mencari alarm",
                 "done": "Alarm telah dicari"
             },
             "search-alarm-rules": {
                 "run": "Mencari aturan alarm",
+                "mid": "mencari aturan alarm",
                 "done": "Aturan alarm telah dicari"
             },
             "search-calculated-fields": {
                 "run": "Mencari bidang terhitung",
+                "mid": "mencari bidang terhitung",
                 "done": "Bidang terhitung telah dicari"
             },
             "search-notification-targets": {
                 "run": "Mencari penerima notifikasi",
+                "mid": "mencari penerima notifikasi",
                 "done": "Penerima notifikasi telah dicari"
             },
             "search-notification-templates": {
                 "run": "Mencari templat notifikasi",
+                "mid": "mencari templat notifikasi",
                 "done": "Templat notifikasi telah dicari"
             },
             "search-notification-rules": {
                 "run": "Mencari aturan notifikasi",
+                "mid": "mencari aturan notifikasi",
                 "done": "Aturan notifikasi telah dicari"
             },
             "search-images": {
                 "run": "Mencari gambar",
+                "mid": "mencari gambar",
                 "done": "Gambar telah dicari"
             },
             "discover-attribute-keys": {
                 "run": "Mencari kunci atribut",
+                "mid": "mencari kunci atribut",
                 "done": "Kunci atribut ditemukan"
             },
             "read-connect-commands": {
                 "run": "Menyiapkan perintah koneksi perangkat",
+                "mid": "menyiapkan perintah koneksi perangkat",
                 "done": "Perintah koneksi perangkat disiapkan"
             },
             "read-billing": {
                 "run": "Membaca paket dan penagihan",
+                "mid": "membaca paket dan penagihan",
                 "done": "Paket dan penagihan dibaca"
             },
             "search-tenant": {
                 "run": "Mencari di penyewa",
+                "mid": "mencari di penyewa",
                 "done": "Penyewa telah ditelusuri"
             },
             "read-entity": {
                 "run": "Membaca entitas",
+                "mid": "membaca entitas",
                 "done": "Entitas dibaca"
             },
             "read-latest-values": {
                 "run": "Membaca nilai terkini",
+                "mid": "membaca nilai terkini",
                 "done": "Nilai terkini dibaca"
             },
             "read-history": {
                 "run": "Membaca riwayat",
+                "mid": "membaca riwayat",
                 "done": "Riwayat dibaca"
             },
             "read-telemetry-keys": {
                 "run": "Membaca kunci telemetri",
+                "mid": "membaca kunci telemetri",
                 "done": "Kunci telemetri dibaca"
             },
             "read-attributes": {
                 "run": "Membaca atribut",
+                "mid": "membaca atribut",
                 "done": "Atribut dibaca"
             },
             "save-attributes": {
                 "run": "Memperbarui atribut",
+                "mid": "memperbarui atribut",
                 "done": "Atribut diperbarui"
             },
             "delete-attributes": {
                 "run": "Menghapus atribut",
+                "mid": "menghapus atribut",
                 "done": "Atribut dihapus"
             },
             "read-relations": {
                 "run": "Menelusuri relasi",
+                "mid": "menelusuri relasi",
                 "done": "Relasi ditelusuri"
             },
             "read-credentials": {
                 "run": "Membaca kredensial perangkat",
+                "mid": "membaca kredensial perangkat",
                 "done": "Kredensial perangkat dibaca"
             },
             "recalculate-history": {
                 "run": "Menghitung ulang riwayat",
+                "mid": "menghitung ulang riwayat",
                 "done": "Riwayat dihitung ulang"
             },
             "create-dashboard": {
                 "run": "Membuat dasbor",
+                "mid": "membuat dasbor",
                 "done": "Dasbor dibuat"
             },
             "generate-device-dashboard": {
                 "run": "Merancang dasbor",
+                "mid": "merancang dasbor",
                 "done": "Dasbor dibuat"
             },
             "update-dashboard": {
                 "run": "Memperbarui dasbor",
+                "mid": "memperbarui dasbor",
                 "done": "Dasbor diperbarui"
             },
             "add-dashboard-state": {
                 "run": "Menambahkan halaman dasbor",
+                "mid": "menambahkan halaman dasbor",
                 "done": "Halaman dasbor ditambahkan"
             },
             "update-dashboard-state": {
                 "run": "Memperbarui halaman dasbor",
+                "mid": "memperbarui halaman dasbor",
                 "done": "Halaman dasbor diperbarui"
             },
             "add-entity-alias": {
                 "run": "Menambahkan alias entitas",
+                "mid": "menambahkan alias entitas",
                 "done": "Alias entitas ditambahkan"
             },
             "update-entity-alias": {
                 "run": "Memperbarui alias entitas",
+                "mid": "memperbarui alias entitas",
                 "done": "Alias entitas diperbarui"
             },
             "read-entity-alias": {
                 "run": "Membaca alias entitas",
+                "mid": "membaca alias entitas",
                 "done": "Alias entitas dibaca"
             },
             "add-dashboard-filter": {
                 "run": "Menambahkan filter dasbor",
+                "mid": "menambahkan filter dasbor",
                 "done": "Filter dasbor ditambahkan"
             },
             "update-dashboard-filter": {
                 "run": "Memperbarui filter dasbor",
+                "mid": "memperbarui filter dasbor",
                 "done": "Filter dasbor diperbarui"
             },
             "read-dashboard-filter": {
                 "run": "Membaca filter dasbor",
+                "mid": "membaca filter dasbor",
                 "done": "Filter dasbor dibaca"
             },
             "read-dashboard": {
                 "run": "Membaca dasbor",
+                "mid": "membaca dasbor",
                 "done": "Dasbor dibaca"
             },
             "create-device": {
                 "run": "Membuat perangkat",
+                "mid": "membuat perangkat",
                 "done": "Perangkat dibuat"
             },
             "update-device": {
                 "run": "Memperbarui perangkat",
+                "mid": "memperbarui perangkat",
                 "done": "Perangkat diperbarui"
             },
             "create-calculated-field": {
                 "run": "Membuat bidang terhitung",
+                "mid": "membuat bidang terhitung",
                 "done": "Bidang terhitung dibuat"
             },
             "update-calculated-field": {
                 "run": "Memperbarui bidang terhitung",
+                "mid": "memperbarui bidang terhitung",
                 "done": "Bidang terhitung diperbarui"
             },
             "create-alarm-rule": {
                 "run": "Membuat aturan alarm",
+                "mid": "membuat aturan alarm",
                 "done": "Aturan alarm dibuat"
             },
             "update-alarm-rule": {
                 "run": "Memperbarui aturan alarm",
+                "mid": "memperbarui aturan alarm",
                 "done": "Aturan alarm diperbarui"
             },
             "create-notification-target": {
                 "run": "Membuat penerima notifikasi",
+                "mid": "membuat penerima notifikasi",
                 "done": "Penerima notifikasi dibuat"
             },
             "update-notification-target": {
                 "run": "Memperbarui penerima notifikasi",
+                "mid": "memperbarui penerima notifikasi",
                 "done": "Penerima notifikasi diperbarui"
             },
             "create-notification-template": {
                 "run": "Membuat templat notifikasi",
+                "mid": "membuat templat notifikasi",
                 "done": "Templat notifikasi dibuat"
             },
             "update-notification-template": {
                 "run": "Memperbarui templat notifikasi",
+                "mid": "memperbarui templat notifikasi",
                 "done": "Templat notifikasi diperbarui"
             },
             "create-notification-rule": {
                 "run": "Membuat aturan notifikasi",
+                "mid": "membuat aturan notifikasi",
                 "done": "Aturan notifikasi dibuat"
             },
             "update-notification-rule": {
                 "run": "Memperbarui aturan notifikasi",
+                "mid": "memperbarui aturan notifikasi",
                 "done": "Aturan notifikasi diperbarui"
             },
             "add-widget": {
                 "run": "Menambahkan widget",
+                "mid": "menambahkan widget",
                 "done": "Widget ditambahkan"
             },
             "add-widgets": {
                 "run": "Menambahkan beberapa widget",
+                "mid": "menambahkan beberapa widget",
                 "done": "Beberapa widget ditambahkan"
             },
             "add-scada-connectors": {
                 "run": "Menggambar pipa",
+                "mid": "menggambar pipa",
                 "done": "Pipa digambar"
             },
             "update-widget": {
                 "run": "Memperbarui widget",
+                "mid": "memperbarui widget",
                 "done": "Widget diperbarui"
             },
             "place-widgets": {
                 "run": "Menempatkan widget",
+                "mid": "menempatkan widget",
                 "done": "Widget ditempatkan"
             },
             "read-widget": {
                 "run": "Membaca widget",
+                "mid": "membaca widget",
                 "done": "Widget dibaca"
             },
             "lay-out-dashboard": {
                 "run": "Menata dasbor",
+                "mid": "menata dasbor",
                 "done": "Dasbor ditata"
             },
             "read-dashboard-page": {
                 "run": "Membaca halaman dasbor",
+                "mid": "membaca halaman dasbor",
                 "done": "Halaman dasbor dibaca"
             },
             "search-iot-hub": {
                 "run": "Mencari di IoT Hub",
+                "mid": "mencari di IoT Hub",
                 "done": "IoT Hub telah ditelusuri"
             },
             "read-iot-hub-item": {
                 "run": "Membaca item IoT Hub",
+                "mid": "membaca item IoT Hub",
                 "done": "Item IoT Hub dibaca"
             },
             "read-iot-hub-device": {
                 "run": "Membaca paket IoT Hub perangkat",
+                "mid": "membaca paket IoT Hub perangkat",
                 "done": "Paket IoT Hub perangkat dibaca"
             },
             "list-installed-iot-hub-items": {
                 "run": "Memeriksa apa yang terinstal dari IoT Hub",
+                "mid": "memeriksa apa yang terinstal dari IoT Hub",
                 "done": "Item terinstal dari IoT Hub diperiksa"
             },
             "install-iot-hub-item": {
                 "run": "Menginstal dari IoT Hub",
+                "mid": "menginstal dari IoT Hub",
                 "done": "Item diinstal dari IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Menginstal perangkat dari IoT Hub",
+                "mid": "menginstal perangkat dari IoT Hub",
                 "done": "Perangkat diinstal dari IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Mencari pengaturan koneksi",
+                "mid": "mencari pengaturan koneksi",
                 "done": "Pengaturan koneksi diperiksa"
             },
             "read-api-usage": {
                 "run": "Memeriksa penggunaan API",
+                "mid": "memeriksa penggunaan API",
                 "done": "Penggunaan API diperiksa"
             },
             "read-audit-logs": {
                 "run": "Membaca log audit",
+                "mid": "membaca log audit",
                 "done": "Log audit dibaca"
             },
             "read-tasks": {
                 "run": "Memeriksa pengelola tugas",
+                "mid": "memeriksa pengelola tugas",
                 "done": "Pengelola tugas diperiksa"
             },
             "save-image": {
                 "run": "Menambahkan gambar",
+                "mid": "menambahkan gambar",
                 "done": "Gambar ditambahkan"
             },
             "update-alarms": {
@@ -1694,648 +1825,808 @@
             },
             "delete-alarm": {
                 "run": "Menghapus alarm",
+                "mid": "menghapus alarm",
                 "done": "Alarm dihapus"
             },
             "create-asset": {
                 "run": "Membuat aset",
+                "mid": "membuat aset",
                 "done": "Aset dibuat"
             },
             "update-asset": {
                 "run": "Memperbarui aset",
+                "mid": "memperbarui aset",
                 "done": "Aset diperbarui"
             },
             "delete-asset": {
                 "run": "Menghapus aset",
+                "mid": "menghapus aset",
                 "done": "Aset dihapus"
             },
             "save-relations": {
                 "run": "Mengubah relasi",
+                "mid": "mengubah relasi",
                 "done": "Relasi diubah"
             },
             "read-versions": {
                 "run": "Membaca versi",
+                "mid": "membaca versi",
                 "done": "Versi dibaca"
             },
             "read-gateway-status": {
                 "run": "Memeriksa Gateway",
+                "mid": "memeriksa Gateway",
                 "done": "Gateway diperiksa"
             },
             "read-ota": {
                 "run": "Memeriksa pembaruan OTA",
+                "mid": "memeriksa pembaruan OTA",
                 "done": "Pembaruan OTA diperiksa"
             },
             "read-edges": {
                 "run": "Memeriksa Edge",
+                "mid": "memeriksa Edge",
                 "done": "Edge diperiksa"
             },
             "read-edge-events": {
                 "run": "Membaca downlink Edge",
+                "mid": "membaca downlink Edge",
                 "done": "Downlink Edge dibaca"
             },
             "read-edge-instructions": {
                 "run": "Mengambil instruksi Edge",
+                "mid": "mengambil instruksi Edge",
                 "done": "Instruksi Edge diambil"
             },
             "save-edge": {
                 "run": "Menyimpan Edge",
+                "mid": "menyimpan Edge",
                 "done": "Edge disimpan"
             },
             "assign-to-edge": {
                 "run": "Mengubah data yang diterima Edge",
+                "mid": "mengubah data yang diterima Edge",
                 "done": "Data yang diterima Edge diubah"
             },
             "sync-edge": {
                 "run": "Menyinkronkan Edge",
+                "mid": "menyinkronkan Edge",
                 "done": "Sinkronisasi Edge dimulai"
             },
             "delete-edge": {
                 "run": "Menghapus Edge",
+                "mid": "menghapus Edge",
                 "done": "Edge dihapus"
             },
             "read-rule-chain-templates": {
                 "run": "Membaca rantai aturan Edge",
+                "mid": "membaca rantai aturan Edge",
                 "done": "Rantai aturan Edge dibaca"
             },
             "set-rule-chain-template": {
                 "run": "Memperbarui rantai aturan Edge",
+                "mid": "memperbarui rantai aturan Edge",
                 "done": "Rantai aturan Edge diperbarui"
             },
             "read-agents": {
                 "run": "Memeriksa Agent",
+                "mid": "memeriksa Agent",
                 "done": "Agent diperiksa"
             },
             "read-agent-instructions": {
                 "run": "Mengambil perintah Agent",
+                "mid": "mengambil perintah Agent",
                 "done": "Perintah Agent diambil"
             },
             "save-agent": {
                 "run": "Menyimpan Agent",
+                "mid": "menyimpan Agent",
                 "done": "Agent disimpan"
             },
             "install-agent-application": {
                 "run": "Menginstal aplikasi",
+                "mid": "menginstal aplikasi",
                 "done": "Instalasi dimulai"
             },
             "run-agent-operation": {
                 "run": "Memulai operasi",
+                "mid": "memulai operasi",
                 "done": "Operasi dimulai"
             },
             "read-agent-profiles": {
                 "run": "Membaca profil Agent",
+                "mid": "membaca profil Agent",
                 "done": "Profil Agent dibaca"
             },
             "save-agent-profile": {
                 "run": "Menyimpan profil Agent",
+                "mid": "menyimpan profil Agent",
                 "done": "Profil Agent disimpan"
             },
             "save-agent-app-profile": {
                 "run": "Menyimpan profil aplikasi",
+                "mid": "menyimpan profil aplikasi",
                 "done": "Profil aplikasi disimpan"
             },
             "run-agent-bulk-action": {
                 "run": "Memulai tindakan massal",
+                "mid": "memulai tindakan massal",
                 "done": "Tindakan massal dimulai"
             },
             "wait-agent-operation": {
                 "run": "Menunggu Agent",
+                "mid": "menunggu Agent",
                 "done": "Agent selesai"
             },
             "delete-agent": {
                 "run": "Menghapus Agent",
+                "mid": "menghapus Agent",
                 "done": "Agent dihapus"
             },
             "delete-agent-profile": {
                 "run": "Menghapus profil Agent",
+                "mid": "menghapus profil Agent",
                 "done": "Profil Agent dihapus"
             },
             "delete-agent-app-profile": {
                 "run": "Menghapus profil aplikasi",
+                "mid": "menghapus profil aplikasi",
                 "done": "Profil aplikasi dihapus"
             },
             "read-white-labeling": {
                 "run": "Membaca branding kustom",
+                "mid": "membaca branding kustom",
                 "done": "Branding kustom dibaca"
             },
             "read-website-brand": {
                 "run": "Membaca merek situs web",
+                "mid": "membaca merek situs web",
                 "done": "Merek situs web dibaca"
             },
             "save-white-labeling": {
                 "run": "Menyimpan branding kustom",
+                "mid": "menyimpan branding kustom",
                 "done": "Branding kustom disimpan"
             },
             "read-mail-templates": {
                 "run": "Membaca templat email",
+                "mid": "membaca templat email",
                 "done": "Templat email dibaca"
             },
             "save-mail-template": {
                 "run": "Mengubah email",
+                "mid": "mengubah email",
                 "done": "Email diubah"
             },
             "read-custom-translation": {
                 "run": "Membaca terjemahan kustom",
+                "mid": "membaca terjemahan kustom",
                 "done": "Terjemahan kustom dibaca"
             },
             "save-custom-translation": {
                 "run": "Mengubah teks",
+                "mid": "mengubah teks",
                 "done": "Teks diubah"
             },
             "read-custom-menus": {
                 "run": "Membaca menu kustom",
+                "mid": "membaca menu kustom",
                 "done": "Menu kustom dibaca"
             },
             "read-security-settings": {
                 "run": "Membaca pengaturan keamanan",
+                "mid": "membaca pengaturan keamanan",
                 "done": "Pengaturan keamanan dibaca"
             },
             "read-mobile-center": {
                 "run": "Membaca pusat seluler",
+                "mid": "membaca pusat seluler",
                 "done": "Pusat seluler dibaca"
             },
             "save-mobile-app": {
                 "run": "Menyimpan aplikasi seluler",
+                "mid": "menyimpan aplikasi seluler",
                 "done": "Aplikasi seluler disimpan"
             },
             "save-mobile-bundle": {
                 "run": "Menyimpan bundel seluler",
+                "mid": "menyimpan bundel seluler",
                 "done": "Bundel seluler disimpan"
             },
             "save-mobile-qr-code": {
                 "run": "Menyimpan kode QR",
+                "mid": "menyimpan kode QR",
                 "done": "Kode QR disimpan"
             },
             "read-scheduler-events": {
                 "run": "Membaca penjadwal",
+                "mid": "membaca penjadwal",
                 "done": "Penjadwal dibaca"
             },
             "save-scheduler-event": {
                 "run": "Menyimpan acara penjadwal",
+                "mid": "menyimpan acara penjadwal",
                 "done": "Acara penjadwal disimpan"
             },
             "save-two-factor-settings": {
                 "run": "Menyimpan pengaturan autentikasi dua faktor",
+                "mid": "menyimpan pengaturan autentikasi dua faktor",
                 "done": "Pengaturan autentikasi dua faktor disimpan"
             },
             "save-oauth2-domain": {
                 "run": "Menyimpan pengaturan masuk domain",
+                "mid": "menyimpan pengaturan masuk domain",
                 "done": "Pengaturan masuk domain disimpan"
             },
             "read-my-account": {
                 "run": "Membaca akun Anda",
+                "mid": "membaca akun Anda",
                 "done": "Akun Anda dibaca"
             },
             "read-mail-server": {
                 "run": "Membaca server email",
+                "mid": "membaca server email",
                 "done": "Server email dibaca"
             },
             "save-mail-server": {
                 "run": "Menyimpan server email",
+                "mid": "menyimpan server email",
                 "done": "Server email disimpan"
             },
             "save-my-profile": {
                 "run": "Menyimpan profil Anda",
+                "mid": "menyimpan profil Anda",
                 "done": "Profil Anda disimpan"
             },
             "save-my-two-factor": {
                 "run": "Menyimpan metode autentikasi dua faktor Anda",
+                "mid": "menyimpan metode autentikasi dua faktor Anda",
                 "done": "Metode autentikasi dua faktor Anda disimpan"
             },
             "update-api-key": {
                 "run": "Menyimpan kunci API",
+                "mid": "menyimpan kunci API",
                 "done": "Kunci API disimpan"
             },
             "save-custom-menu": {
                 "run": "Menyimpan menu kustom",
+                "mid": "menyimpan menu kustom",
                 "done": "Menu kustom disimpan"
             },
             "save-ota-package": {
                 "run": "Membuat paket OTA",
+                "mid": "membuat paket OTA",
                 "done": "Paket OTA dibuat"
             },
             "assign-ota-package": {
                 "run": "Menetapkan paket OTA",
+                "mid": "menetapkan paket OTA",
                 "done": "Paket OTA ditetapkan"
             },
             "delete-ota-package": {
                 "run": "Menghapus paket OTA",
+                "mid": "menghapus paket OTA",
                 "done": "Paket OTA dihapus"
             },
             "delete-mobile-app": {
                 "run": "Menghapus aplikasi seluler",
+                "mid": "menghapus aplikasi seluler",
                 "done": "Aplikasi seluler dihapus"
             },
             "delete-mobile-bundle": {
                 "run": "Menghapus bundel seluler",
+                "mid": "menghapus bundel seluler",
                 "done": "Bundel seluler dihapus"
             },
             "delete-scheduler-event": {
                 "run": "Menghapus acara penjadwal",
+                "mid": "menghapus acara penjadwal",
                 "done": "Acara penjadwal dihapus"
             },
             "create-report-template": {
                 "run": "Membuat templat laporan",
+                "mid": "membuat templat laporan",
                 "done": "Templat laporan dibuat"
             },
             "update-report-template": {
                 "run": "Menyimpan templat laporan",
+                "mid": "menyimpan templat laporan",
                 "done": "Templat laporan disimpan"
             },
             "read-report-template": {
                 "run": "Membaca templat laporan",
+                "mid": "membaca templat laporan",
                 "done": "Templat laporan dibaca"
             },
             "read-report-component": {
                 "run": "Membaca komponen",
+                "mid": "membaca komponen",
                 "done": "Komponen dibaca"
             },
             "add-report-components": {
                 "run": "Menambahkan komponen laporan",
+                "mid": "menambahkan komponen laporan",
                 "done": "Komponen laporan ditambahkan"
             },
             "update-report-component": {
                 "run": "Mengubah komponen laporan",
+                "mid": "mengubah komponen laporan",
                 "done": "Komponen laporan diubah"
             },
             "move-report-component": {
                 "run": "Memindahkan komponen laporan",
+                "mid": "memindahkan komponen laporan",
                 "done": "Komponen laporan dipindahkan"
             },
             "save-report-alias": {
                 "run": "Menyimpan alias entitas",
+                "mid": "menyimpan alias entitas",
                 "done": "Alias entitas disimpan"
             },
             "save-report-filter": {
                 "run": "Menyimpan filter",
+                "mid": "menyimpan filter",
                 "done": "Filter disimpan"
             },
             "test-report-template": {
                 "run": "Membuat laporan uji",
+                "mid": "membuat laporan uji",
                 "done": "Laporan diperiksa"
             },
             "read-reports": {
                 "run": "Membaca laporan",
+                "mid": "membaca laporan",
                 "done": "Laporan dibaca"
             },
             "save-scheduled-report": {
                 "run": "Menyimpan laporan terjadwal",
+                "mid": "menyimpan laporan terjadwal",
                 "done": "Laporan terjadwal disimpan"
             },
             "generate-report": {
                 "run": "Membuat laporan",
+                "mid": "membuat laporan",
                 "done": "Laporan dibuat"
             },
             "delete-report": {
                 "run": "Menghapus laporan",
+                "mid": "menghapus laporan",
                 "done": "Laporan dihapus"
             },
             "read-widgets": {
                 "run": "Membaca pustaka widget",
+                "mid": "membaca pustaka widget",
                 "done": "Pustaka widget dibaca"
             },
             "read-scada-symbols": {
                 "run": "Membaca simbol SCADA",
+                "mid": "membaca simbol SCADA",
                 "done": "Simbol SCADA dibaca"
             },
             "read-scada-symbol": {
                 "run": "Membaca simbol SCADA",
+                "mid": "membaca simbol SCADA",
                 "done": "Simbol SCADA dibaca"
             },
             "read-scada-symbol-parts": {
                 "run": "Membaca {{parts}} simbol",
+                "mid": "membaca {{parts}} simbol",
                 "done": "Bagian simbol dibaca: {{parts}}"
             },
             "build-widget": {
                 "run": "Menulis widget",
+                "mid": "menulis widget",
                 "done": "Widget ditulis"
             },
             "build-scada-symbol": {
                 "run": "Menggambar simbol SCADA",
+                "mid": "menggambar simbol SCADA",
                 "done": "Simbol SCADA digambar"
             },
             "copy-scada-symbol": {
                 "run": "Menyalin simbol SCADA",
+                "mid": "menyalin simbol SCADA",
                 "done": "Simbol SCADA disalin"
             },
             "update-scada-symbol": {
                 "run": "Mengubah simbol SCADA",
+                "mid": "mengubah simbol SCADA",
                 "done": "Simbol SCADA diubah"
             },
             "check-scada-symbol": {
                 "run": "Menjalankan simbol SCADA",
+                "mid": "menjalankan simbol SCADA",
                 "done": "Simbol SCADA dijalankan"
             },
             "create-scada-symbol-widget": {
                 "run": "Menambahkan simbol ke pustaka widget",
+                "mid": "menambahkan simbol ke pustaka widget",
                 "done": "Simbol ditambahkan ke pustaka widget"
             },
             "read-widget-parts": {
                 "run": "Membaca {{parts}} widget",
+                "mid": "membaca {{parts}} widget",
                 "done": "Bagian widget dibaca: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Membaca widget",
+                "mid": "membaca widget",
                 "done": "Widget dibaca"
             },
             "create-widget": {
                 "run": "Membuat widget",
+                "mid": "membuat widget",
                 "done": "Widget dibuat"
             },
             "update-widget-type": {
                 "run": "Mengubah widget",
+                "mid": "mengubah widget",
                 "done": "Widget diubah"
             },
             "check-widget": {
                 "run": "Menjalankan widget di pratinjau",
+                "mid": "menjalankan widget di pratinjau",
                 "done": "Widget dijalankan di pratinjau"
             },
             "save-widgets-bundle": {
                 "run": "Menyimpan bundel widget",
+                "mid": "menyimpan bundel widget",
                 "done": "Bundel widget disimpan"
             },
             "delete-widget-type": {
                 "run": "Menghapus widget",
+                "mid": "menghapus widget",
                 "done": "Widget dihapus"
             },
             "delete-widgets-bundle": {
                 "run": "Menghapus bundel widget",
+                "mid": "menghapus bundel widget",
                 "done": "Bundel widget dihapus"
             },
             "delete-report-template": {
                 "run": "Menghapus templat laporan",
+                "mid": "menghapus templat laporan",
                 "done": "Templat laporan dihapus"
             },
             "delete-report-component": {
                 "run": "Menghapus komponen laporan",
+                "mid": "menghapus komponen laporan",
                 "done": "Komponen laporan dihapus"
             },
             "delete-report-alias": {
                 "run": "Menghapus alias entitas",
+                "mid": "menghapus alias entitas",
                 "done": "Alias entitas dihapus"
             },
             "delete-report-filter": {
                 "run": "Menghapus filter",
+                "mid": "menghapus filter",
                 "done": "Filter dihapus"
             },
             "delete-custom-menu": {
                 "run": "Menghapus menu kustom",
+                "mid": "menghapus menu kustom",
                 "done": "Menu kustom dihapus"
             },
             "commit-version": {
                 "run": "Menyimpan versi",
+                "mid": "menyimpan versi",
                 "done": "Versi disimpan"
             },
             "restore-version": {
                 "run": "Memulihkan dari versi",
+                "mid": "memulihkan dari versi",
                 "done": "Dipulihkan dari versi"
             },
             "create-entity-view": {
                 "run": "Membuat tampilan entitas",
+                "mid": "membuat tampilan entitas",
                 "done": "Tampilan entitas dibuat"
             },
             "update-entity-view": {
                 "run": "Memperbarui tampilan entitas",
+                "mid": "memperbarui tampilan entitas",
                 "done": "Tampilan entitas diperbarui"
             },
             "create-asset-profile": {
                 "run": "Membuat profil aset",
+                "mid": "membuat profil aset",
                 "done": "Profil aset dibuat"
             },
             "update-asset-profile": {
                 "run": "Memperbarui profil aset",
+                "mid": "memperbarui profil aset",
                 "done": "Profil aset diperbarui"
             },
             "create-secret": {
                 "run": "Membuat rahasia",
+                "mid": "membuat rahasia",
                 "done": "Rahasia dibuat"
             },
             "update-secret": {
                 "run": "Memperbarui rahasia",
+                "mid": "memperbarui rahasia",
                 "done": "Rahasia diperbarui"
             },
             "create-ai-model": {
                 "run": "Menguji dan menambahkan model AI",
+                "mid": "menguji dan menambahkan model AI",
                 "done": "Model AI ditambahkan"
             },
             "update-ai-model": {
                 "run": "Memperbarui model AI",
+                "mid": "memperbarui model AI",
                 "done": "Model AI diperbarui"
             },
             "create-resource": {
                 "run": "Menambahkan sumber daya",
+                "mid": "menambahkan sumber daya",
                 "done": "Sumber daya ditambahkan"
             },
             "update-resource": {
                 "run": "Memperbarui sumber daya",
+                "mid": "memperbarui sumber daya",
                 "done": "Sumber daya diperbarui"
             },
             "read-platform-settings": {
                 "run": "Membaca pengaturan platform",
+                "mid": "membaca pengaturan platform",
                 "done": "Pengaturan platform dibaca"
             },
             "save-platform-settings": {
                 "run": "Menyimpan pengaturan platform",
+                "mid": "menyimpan pengaturan platform",
                 "done": "Pengaturan platform disimpan"
             },
             "delete-image": {
                 "run": "Menghapus gambar",
+                "mid": "menghapus gambar",
                 "done": "Gambar dihapus"
             },
             "delete-entity-view": {
                 "run": "Menghapus tampilan entitas",
+                "mid": "menghapus tampilan entitas",
                 "done": "Tampilan entitas dihapus"
             },
             "delete-asset-profile": {
                 "run": "Menghapus profil aset",
+                "mid": "menghapus profil aset",
                 "done": "Profil aset dihapus"
             },
             "save-credentials": {
                 "run": "Mengubah kredensial perangkat",
+                "mid": "mengubah kredensial perangkat",
                 "done": "Kredensial perangkat diubah"
             },
             "test-converter": {
                 "run": "Menguji konverter",
+                "mid": "menguji konverter",
                 "done": "Konverter diuji"
             },
             "read-converter-library": {
                 "run": "Membaca pustaka konverter",
+                "mid": "membaca pustaka konverter",
                 "done": "Pustaka konverter dibaca"
             },
             "create-device-profile": {
                 "run": "Membuat profil perangkat",
+                "mid": "membuat profil perangkat",
                 "done": "Profil perangkat dibuat"
             },
             "update-device-profile": {
                 "run": "Memperbarui profil perangkat",
+                "mid": "memperbarui profil perangkat",
                 "done": "Profil perangkat diperbarui"
             },
             "create-converter": {
                 "run": "Membuat konverter",
+                "mid": "membuat konverter",
                 "done": "Konverter dibuat"
             },
             "update-converter": {
                 "run": "Memperbarui konverter",
+                "mid": "memperbarui konverter",
                 "done": "Konverter diperbarui"
             },
             "create-integration": {
                 "run": "Membuat integrasi",
+                "mid": "membuat integrasi",
                 "done": "Integrasi dibuat"
             },
             "update-integration": {
                 "run": "Memperbarui integrasi",
+                "mid": "memperbarui integrasi",
                 "done": "Integrasi diperbarui"
             },
             "delete-device-profile": {
                 "run": "Menghapus profil perangkat",
+                "mid": "menghapus profil perangkat",
                 "done": "Profil perangkat dihapus"
             },
             "delete-integration": {
                 "run": "Menghapus integrasi",
+                "mid": "menghapus integrasi",
                 "done": "Integrasi dihapus"
             },
             "delete-converter": {
                 "run": "Menghapus konverter",
+                "mid": "menghapus konverter",
                 "done": "Konverter dihapus"
             },
             "check-connection": {
                 "run": "Memeriksa koneksi",
+                "mid": "memeriksa koneksi",
                 "done": "Koneksi diperiksa"
             },
             "wait-for-data": {
                 "run": "Menunggu data",
+                "mid": "menunggu data",
                 "done": "Selesai menunggu data"
             },
             "delete-secret": {
                 "run": "Menghapus rahasia",
+                "mid": "menghapus rahasia",
                 "done": "Rahasia dihapus"
             },
             "delete-ai-model": {
                 "run": "Menghapus model AI",
+                "mid": "menghapus model AI",
                 "done": "Model AI dihapus"
             },
             "delete-resource": {
                 "run": "Menghapus sumber daya",
+                "mid": "menghapus sumber daya",
                 "done": "Sumber daya dihapus"
             },
             "research-device": {
                 "run": "Meneliti perangkat",
+                "mid": "meneliti perangkat",
                 "done": "Perangkat diteliti"
             },
             "search-web": {
                 "run": "Mencari di web",
+                "mid": "mencari di web",
                 "done": "Web telah dicari"
             },
             "read-page": {
                 "run": "Membaca halaman",
+                "mid": "membaca halaman",
                 "done": "Halaman dibaca"
             },
             "read-site": {
                 "run": "Membaca {{site}}",
+                "mid": "membaca {{site}}",
                 "done": "{{site}} dibaca"
             },
             "delete-calculated-field": {
                 "run": "Menghapus bidang terhitung",
+                "mid": "menghapus bidang terhitung",
                 "done": "Bidang terhitung dihapus"
             },
             "delete-alarm-rule": {
                 "run": "Menghapus aturan alarm",
+                "mid": "menghapus aturan alarm",
                 "done": "Aturan alarm dihapus"
             },
             "delete-notification-rule": {
                 "run": "Menghapus aturan notifikasi",
+                "mid": "menghapus aturan notifikasi",
                 "done": "Aturan notifikasi dihapus"
             },
             "delete-notification-target": {
                 "run": "Menghapus penerima notifikasi",
+                "mid": "menghapus penerima notifikasi",
                 "done": "Penerima notifikasi dihapus"
             },
             "delete-notification-template": {
                 "run": "Menghapus templat notifikasi",
+                "mid": "menghapus templat notifikasi",
                 "done": "Templat notifikasi dihapus"
             },
             "delete-dashboard": {
                 "run": "Menghapus dasbor",
+                "mid": "menghapus dasbor",
                 "done": "Dasbor dihapus"
             },
             "delete-widget": {
                 "run": "Menghapus widget",
+                "mid": "menghapus widget",
                 "done": "Widget dihapus"
             },
             "delete-dashboard-state": {
                 "run": "Menghapus halaman dasbor",
+                "mid": "menghapus halaman dasbor",
                 "done": "Halaman dasbor dihapus"
             },
             "delete-entity-alias": {
                 "run": "Menghapus alias entitas",
+                "mid": "menghapus alias entitas",
                 "done": "Alias entitas dihapus"
             },
             "delete-dashboard-filter": {
                 "run": "Menghapus filter dasbor",
+                "mid": "menghapus filter dasbor",
                 "done": "Filter dasbor dihapus"
             },
             "delete-device": {
                 "run": "Menghapus perangkat",
+                "mid": "menghapus perangkat",
                 "done": "Perangkat dihapus"
             },
             "create-customer": {
                 "run": "Membuat pelanggan",
+                "mid": "membuat pelanggan",
                 "done": "Pelanggan dibuat"
             },
             "update-customer": {
                 "run": "Memperbarui pelanggan",
+                "mid": "memperbarui pelanggan",
                 "done": "Pelanggan diperbarui"
             },
             "create-user": {
                 "run": "Membuat pengguna",
+                "mid": "membuat pengguna",
                 "done": "Pengguna dibuat"
             },
             "update-user": {
                 "run": "Memperbarui pengguna",
+                "mid": "memperbarui pengguna",
                 "done": "Pengguna diperbarui"
             },
             "create-entity-group": {
                 "run": "Membuat grup",
+                "mid": "membuat grup",
                 "done": "Grup dibuat"
             },
             "update-entity-group": {
                 "run": "Mengganti nama grup",
+                "mid": "mengganti nama grup",
                 "done": "Nama grup diganti"
             },
             "create-role": {
                 "run": "Membuat peran",
+                "mid": "membuat peran",
                 "done": "Peran dibuat"
             },
             "update-role": {
                 "run": "Memperbarui peran",
+                "mid": "memperbarui peran",
                 "done": "Peran diperbarui"
             },
             "update-group-members": {
                 "run": "Mengubah anggota grup",
+                "mid": "mengubah anggota grup",
                 "done": "Anggota grup diubah"
             },
             "change-owner": {
                 "run": "Mengubah pemilik",
+                "mid": "mengubah pemilik",
                 "done": "Pemilik diubah"
             },
             "share-group": {
                 "run": "Membagikan grup",
+                "mid": "membagikan grup",
                 "done": "Grup dibagikan"
             },
             "grant-role": {
                 "run": "Memberikan peran",
+                "mid": "memberikan peran",
                 "done": "Peran diberikan"
             },
             "read-access": {
                 "run": "Membaca siapa yang dapat melakukan apa",
+                "mid": "membaca siapa yang dapat melakukan apa",
                 "done": "Telah membaca siapa yang dapat melakukan apa"
             },
             "check-dashboard-access": {
                 "run": "Memeriksa apa yang dapat dilihat pelanggan",
+                "mid": "memeriksa apa yang dapat dilihat pelanggan",
                 "done": "Telah memeriksa apa yang dapat dilihat pelanggan"
             },
             "check-public-access": {
                 "run": "Memeriksa apa yang bisa dilihat siapa pun yang punya tautan",
                 "mid": "memeriksa apa yang bisa dilihat siapa pun yang punya tautan",
-                "done": "Sudah diperiksa apa yang bisa dilihat siapa pun yang punya tautan"
+                "done": "Visibilitas bagi siapa pun yang memiliki tautan diperiksa"
             },
             "make-group-public": {
                 "run": "Menjadikan grup publik",
@@ -2349,66 +2640,82 @@
             },
             "delete-customer": {
                 "run": "Menghapus pelanggan",
+                "mid": "menghapus pelanggan",
                 "done": "Pelanggan dihapus"
             },
             "delete-user": {
                 "run": "Menghapus pengguna",
+                "mid": "menghapus pengguna",
                 "done": "Pengguna dihapus"
             },
             "delete-entity-group": {
                 "run": "Menghapus grup",
+                "mid": "menghapus grup",
                 "done": "Grup dihapus"
             },
             "delete-role": {
                 "run": "Menghapus peran",
+                "mid": "menghapus peran",
                 "done": "Peran dihapus"
             },
             "delete-grant": {
                 "run": "Mencabut peran",
+                "mid": "mencabut peran",
                 "done": "Peran dicabut"
             },
             "send-notification": {
                 "run": "Mengirim notifikasi",
+                "mid": "mengirim notifikasi",
                 "done": "Notifikasi dikirim"
             },
             "read-notifications": {
                 "run": "Membaca notifikasi",
+                "mid": "membaca notifikasi",
                 "done": "Notifikasi dibaca"
             },
             "mark-notifications-read": {
                 "run": "Menandai notifikasi sebagai telah dibaca",
+                "mid": "menandai notifikasi sebagai telah dibaca",
                 "done": "Notifikasi ditandai sebagai telah dibaca"
             },
             "save-notification-settings": {
                 "run": "Mengubah pengiriman notifikasi",
+                "mid": "mengubah pengiriman notifikasi",
                 "done": "Pengiriman notifikasi diubah"
             },
             "save-notification-preferences": {
                 "run": "Mengubah preferensi notifikasi",
+                "mid": "mengubah preferensi notifikasi",
                 "done": "Preferensi notifikasi diubah"
             },
             "delete-sent-notification": {
                 "run": "Menghapus notifikasi terkirim",
+                "mid": "menghapus notifikasi terkirim",
                 "done": "Notifikasi terkirim dihapus"
             },
             "delete-inbox-notification": {
                 "run": "Menghapus notifikasi",
+                "mid": "menghapus notifikasi",
                 "done": "Notifikasi dihapus"
             },
             "delete-other": {
                 "run": "Menghapus",
+                "mid": "menghapus",
                 "done": "Dihapus"
             },
             "other": {
                 "run": "Mengerjakan satu langkah",
+                "mid": "mengerjakan satu langkah",
                 "done": "Satu langkah selesai"
             },
             "create-solution": {
                 "run": "Membuat solusi",
+                "mid": "membuat solusi",
                 "done": "Solusi telah dibuat"
             },
             "install-solution": {
                 "run": "Menginstal solusi",
+                "mid": "menginstal solusi",
                 "done": "Solusi telah diinstal"
             },
             "failed": "Gagal saat {{words}}",
@@ -2562,6 +2869,7 @@
         "create-solution-hint": "Perangkat, dasbor, dan alarm, disiapkan sekaligus",
         "create-solution-start": "Mulai",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Hubungkan ke agen pemrograman Anda",
@@ -2778,6 +3086,8 @@
         "rename-discard": "Buang (Esc)",
         "review": {
             "verb": {
+                "write": "Tulis",
+                "save": "Simpan",
                 "install": "Instal",
                 "restart": "Mulai ulang",
                 "update": "Sinkronkan",
@@ -2798,6 +3108,8 @@
                 "denied": "Ditolak"
             },
             "head-change": {
+                "write": "Tulis {{kind}}",
+                "save": "Simpan {{kind}}",
                 "create": "Buat {{kind}}",
                 "update": "Perbarui {{kind}}",
                 "delete": "Hapus {{kind}}",
@@ -3102,6 +3414,11 @@
                 "proxyPasswordSecret": "Kata sandi proxy dari penyimpanan rahasia"
             },
             "value": {
+                "size-mode-fit-width": "Sesuaikan lebar",
+                "size-mode-fit-height": "Sesuaikan tinggi",
+                "size-mode-cover": "Tutupi",
+                "size-mode-contain": "Muat",
+                "size-mode-original": "Ukuran asli",
                 "removeVolumes-yes": "Ya, secara permanen",
                 "removeVolumes-no": "Tidak, pertahankan",
                 "default-yes": "Ya",
@@ -3164,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferensi notifikasi"
             },
             "kind": {
+                "test-telemetry": "telemetri uji",
+                "telemetry": "telemetri",
                 "attributes": "atribut",
                 "ADMIN_SETTINGS": "pengaturan admin",
                 "AGENT": "Agent",
@@ -3295,11 +3614,21 @@
             "going-through-results": "Memeriksa hasil",
             "applying-change": "Menerapkan perubahan",
             "reading-what-to-change": "Membaca apa yang perlu diubah",
+            "preparing-next-step": "Menyiapkan langkah berikutnya",
+            "reconnecting": "Menghubungkan kembali ke layanan AI",
             "estimate-minute": "sekitar satu menit",
             "taking-longer": "memakan waktu lebih lama dari biasanya",
             "more": "{{words}} dan {{count}} lainnya",
             "still": "Masih {{words}}",
-            "stopped": "Dihentikan saat {{words}}"
+            "stopped": "Dihentikan saat {{words}}",
+            "mid": {
+                "reading-request": "membaca permintaan",
+                "going-through-results": "memeriksa hasil",
+                "applying-change": "menerapkan perubahan",
+                "reading-what-to-change": "membaca apa yang perlu diubah",
+                "preparing-next-step": "menyiapkan langkah berikutnya",
+                "reconnecting": "menghubungkan kembali ke layanan AI"
+            }
         },
         "file-kind": {
             "image": "Gambar",
@@ -3311,7 +3640,6 @@
             "text": "Teks",
             "file": "File"
         },
-        "export-chat": "Ekspor obrolan",
         "chats": "Obrolan",
         "open-chats": "Buka obrolan",
         "close-chats": "Tutup obrolan",
@@ -3319,6 +3647,26 @@
         "chats-found": "{count, plural, other {# obrolan} }",
         "no-chat-matches": "Tidak ada obrolan yang cocok dengan “{{query}}”.",
         "chats-show-here": "Obrolan Anda muncul di sini.",
+        "chats-failed": "Obrolan gagal dimuat.",
+        "action-failed": {
+            "rename-chat": "Nama obrolan tidak diubah.",
+            "pin-chat": "Obrolan tidak disematkan atau dilepas sematannya.",
+            "delete-chat": "Obrolan tidak dihapus.",
+            "run-again": "Obrolan tidak dijalankan ulang.",
+            "rename-solution": "Nama solusi tidak diubah.",
+            "pin-solution": "Solusi tidak disematkan atau dilepas sematannya.",
+            "delete-solution": "Solusi tidak dihapus.",
+            "uninstall-solution": "Instalasi solusi tidak dihapus."
+        },
+        "no-chats-title": "Belum ada obrolan",
+        "no-chats-text": "Obrolan yang Anda mulai muncul di sini.",
+        "tour-rows": {
+            "cold-room": "Sensor ruang pendingin",
+            "meter-jump": "Mengapa meteran melonjak pada pukul 02:00?",
+            "store-freezers": "Freezer Toko 12",
+            "modbus": "Pengontrol freezer melalui Modbus",
+            "door-open": "Alarm saat pintu tetap terbuka"
+        },
         "chat-actions": "Tindakan obrolan",
         "chat-title": "Judul obrolan",
         "prompt-placeholder": "Tanyakan tentang perangkat, dasbor, dan alarm Anda, atau hubungkan sesuatu yang baru…",
@@ -3329,8 +3677,10 @@
         "new-solution": "Solusi baru",
         "edit-design": "Edit rancangan",
         "resize-panel": "Ubah ukuran panel Asisten AI",
-        "resize-panel-hint": "Seret untuk mengubah ukuran; klik dua kali untuk mengatur ulang",
+        "resize-panel-hint": "Seret untuk mengubah ukuran; klik dua kali untuk beralih antara panel dan tampilan terbagi",
+        "release-to-close": "Lepaskan untuk menutup",
         "open-full-screen": "Buka layar penuh",
+        "exit-full-screen": "Keluar dari layar penuh",
         "recent-chats": "Obrolan terbaru",
         "on-this-page": "Di halaman ini",
         "all-chats": "Semua obrolan",
@@ -3338,13 +3688,9 @@
         "panel-line": "Apa isinya, apa yang perlu diubah, atau sesuatu yang baru.",
         "intro": {
             "lead-dashboard": "Obrolan terbuka di samping dasbor dan melihat isinya.",
-            "lead-dashboard-example": "Obrolan terbuka di samping dasbor dan melihat isinya. Coba “{{example}}”.",
             "lead-list": "Obrolan terbuka di samping daftar dan melihat isinya.",
-            "lead-list-example": "Obrolan terbuka di samping daftar dan melihat isinya. Coba “{{example}}”.",
             "lead-page": "Obrolan terbuka di samping halaman dan melihat isinya.",
-            "lead-page-example": "Obrolan terbuka di samping halaman dan melihat isinya. Coba “{{example}}”.",
-            "keys": "Tekan <kbd>/</kbd> di halaman mana pun untuk membuka obrolan.",
-            "got-it": "Mengerti",
+            "key-to-ask": "{{key}} untuk bertanya",
             "open-chat": "Buka obrolan"
         },
         "started-from": "Dimulai dari",
@@ -3405,6 +3751,9 @@
         "status-running": "Berjalan",
         "status-error": "Gagal",
         "status-tip-needs": "Menunggu dijawab atau disetujui oleh Anda",
+        "status-tip-needs-answer": "Pertanyaan menunggu jawaban Anda",
+        "status-tip-needs-approval": "Perubahan menunggu persetujuan Anda",
+        "status-tip-needs-solution": "Solusi menunggu aba-aba Anda",
         "status-tip-nodata": "Belum ada yang diterima dari perangkat",
         "status-tip-running": "Sedang berlangsung",
         "status-tip-error": "Eksekusi berhenti",
@@ -3426,7 +3775,6 @@
             "lines": "{ count, plural, other {# baris} }"
         },
         "accept-suggestion": "Terima saran",
-        "start-suggestion": "Hubungkan sensor suhu dan tampilkan grafik pembacaannya di dasbor",
         "suggestion-sr": "Saran: {{text}}. Tab untuk menerimanya.",
         "file": {
             "lines": "{count, plural, other {# baris} }",
@@ -5000,7 +5348,8 @@
             "run": "Jalankan",
             "run-step-by-step": "Jalankan langkah demi langkah",
             "run-auto": "Jalankan dengan persetujuan otomatis",
-            "run-tip": "Setiap perubahan menunggu untuk Anda setujui",
+            "run-tip": "Perubahan dijalankan tanpa bertanya; penghapusan tetap menunggu persetujuan Anda",
+            "run-step-by-step-tip": "Setiap perubahan menunggu persetujuan Anda",
             "run-auto-tip": "Hentikan tetap berfungsi",
             "run-prompt": "Jalankan rencana.",
             "leave-out": "Hilangkan langkah {{number}}: {{text}}"
@@ -6359,6 +6708,8 @@
         "loading": "Memuat...",
         "proceed": "Lanjutkan",
         "open-details-page": "Buka halaman detail",
+        "new-version-save-changes": "Versi baru tersedia. Simpan atau buang perubahan Anda, lalu buka halaman lagi.",
+        "new-version-reload": "Versi baru tersedia. Muat ulang halaman untuk memperbarui.",
         "not-found": "Tidak ditemukan",
         "value": "Nilai",
         "documentation": "Dokumentasi",
@@ -6575,6 +6926,26 @@
         "return-to-top-level": "Kembali ke tingkat teratas"
     },
     "custom-menu": {
+        "pages-of": "Halaman {{name}}",
+        "edit-item": "Edit {{name}}",
+        "more-actions-for": "Tindakan lainnya untuk {{name}}",
+        "expand-all": "Perluas semua",
+        "collapse-all": "Ciutkan semua",
+        "pages-count": "{ count, plural, other {# halaman} }",
+        "item-kind-section": "Bagian",
+        "empty-section-hint": "Bagian kosong disembunyikan di menu",
+        "drop-items-here": "Letakkan item di sini",
+        "reorder-item": "Ubah urutan {{name}}",
+        "move-to": "Pindahkan ke…",
+        "move-up": "Pindahkan ke atas",
+        "move-down": "Pindahkan ke bawah",
+        "move-to-top-level": "Tingkat teratas",
+        "moved-to": "{{name}} dipindahkan ke {{target}}",
+        "moved-to-top-level": "{{name}} dipindahkan ke tingkat teratas",
+        "moved-to-position": "{{name}} dipindahkan ke posisi {{position}} dari {{count}}",
+        "section-deleted": "Bagian \"{{name}}\" dihapus.",
+        "built-in-pages-moved-to-top-level": "Halaman bawaan dipindahkan ke tingkat teratas: {{pages}}.",
+        "custom-items-deleted-with-section": "Ikut dihapus: {{items}}.",
         "custom-menu": "Menu kustom",
         "custom-menu-config": "Konfigurasi menu kustom",
         "no-custom-menus-prompt": "Menu kustom tidak ditemukan",
@@ -6612,6 +6983,8 @@
         "custom-item": "Item kustom",
         "menu-item-name": "Nama item menu",
         "menu-item-name-is-required": "Nama item menu wajib diisi",
+        "collapsed-items-name-required": "Ada item di dalamnya yang tidak memiliki nama. Perluas untuk memperbaikinya.",
+        "hidden-items-name-required": "Ada item tersembunyi yang tidak memiliki nama. Tampilkan item tersembunyi untuk memperbaikinya.",
         "reset-to-menu-item-defaults": "Atur ulang item menu ke default",
         "delete-menu-item": "Hapus item menu",
         "add-subitem": "Tambahkan subitem",
@@ -6847,9 +7220,15 @@
         "ai-assistant-initial-prompt-placeholder": "Jelaskan apa yang ingin Anda atur...",
         "ai-assistant-example-monitor-device-label": "Pantau perangkat",
         "ai-assistant-suggestion": "Bagaimana kondisinya?",
-        "ai-assistant-example-monitor-device-message": "Perangkatnya adalah ... Atur dasbor ini sebagai tampilan satu halaman untuk perangkat tersebut, yang menampilkan telemetri terkininya sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
+        "ai-assistant-example-monitor-device-message": "Tanyakan dulu perangkat yang mana. Atur dasbor ini sebagai tampilan satu halaman untuk perangkat tersebut, yang menampilkan telemetri terkininya sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
         "ai-assistant-example-monitor-fleet-label": "Pantau armada perangkat",
-        "ai-assistant-example-monitor-fleet-message": "Jenis perangkatnya adalah ... Atur dasbor ini dengan dua halaman untuk jenis tersebut. Halaman ringkasan harus mencantumkan semua perangkat dengan jenis tersebut dalam tabel entitas, dengan tabel alarm aktif untuk perangkat tersebut di bawahnya. Memilih perangkat akan membuka halaman detail yang menampilkan telemetri terkini perangkat tersebut sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
+        "ai-assistant-example-monitor-fleet-message": "Tanyakan dulu jenis perangkat yang mana. Atur dasbor ini dengan dua halaman untuk jenis tersebut. Halaman ringkasan harus mencantumkan semua perangkat dengan jenis tersebut dalam tabel entitas, dengan tabel alarm aktif untuk perangkat tersebut di bawahnya. Memilih perangkat akan membuka halaman detail yang menampilkan telemetri terkini perangkat tersebut sebagai kartu nilai di bagian atas, grafik deret waktu telemetri tersebut di bawahnya, dan tabel alarm aktifnya di bagian bawah.",
+        "ai-assistant-example-explain-label": "Apa yang ditampilkan dasbor ini?",
+        "ai-assistant-example-explain-message": "Apa yang ditampilkan dasbor ini? Jelaskan kepada saya halaman dasbor, widget, dan data di baliknya.",
+        "ai-assistant-example-change-widget-label": "Ubah widget",
+        "ai-assistant-example-change-widget-message": "Bantu saya mengubah salah satu widget di dasbor ini.",
+        "ai-assistant-example-share-label": "Bagikan dengan pelanggan",
+        "ai-assistant-example-share-message": "Bagikan dasbor ini dengan salah satu pelanggan saya.",
         "dashboard-logo-settings": "Pengaturan logo dasbor",
         "display-dashboard-logo": "Tampilkan logo dalam mode layar penuh dasbor",
         "dashboard-logo-image": "Gambar logo dasbor",
@@ -9919,6 +10298,9 @@
             "tenants": "{count, plural, other {# penyewa} }",
             "configured": "Dikonfigurasi",
             "skipped": "Dilewati",
+            "not-in-license-license": "Tidak termasuk dalam lisensi Anda",
+            "not-in-license-development": "Tidak tersedia di mode pengembangan",
+            "not-in-license-grant": "Dengan Professional Pack",
             "skip": "Lewati",
             "undo-skip": "Urungkan pelewatan",
             "finished": "Semua langkah selesai. Kartu Instalasi menggantikan tempat ini.",
@@ -9941,6 +10323,9 @@
             "wl": {
                 "title": "Branding kustom",
                 "text": "Sesuaikan logo dan skema warna perusahaan atau produk Anda tanpa menulis kode dan tanpa memulai ulang layanan.",
+                "not-in-license-license": "Lisensi Anda tidak mencakup Branding kustom. Setiap paket berbayar mencakupnya.",
+                "not-in-license-development": "Branding kustom tidak tersedia di mode pengembangan. Lisensi produksi mencakupnya.",
+                "not-in-license-grant": "Professional Pack menambahkan Branding kustom ke Community Grant Anda.",
                 "action": "Buka Branding kustom"
             },
             "2fa": {
@@ -10041,11 +10426,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Mulai dengan AI",
             "start-device": "Hubungkan perangkat",
-            "start-device-tip": "Asisten AI memandu Anda langkah demi langkah dalam menghubungkan perangkat Anda",
             "start-solution": "Buat solusi",
-            "start-solution-tip": "Solusi baru di Asisten AI: jelaskan, atau mulai dari contoh",
             "start-cli": "Gunakan CLI",
-            "start-cli-tip": "Membuka panduan ThingsBoard CLI untuk agen pemrograman Anda",
+            "start-cli-tip": "Untuk agen pemrograman Anda",
             "offer-title": "Bertanya dari Beranda",
             "offer-text": "Ajukan pertanyaan, atau minta asisten untuk menghubungkan perangkat, membuat dasbor, atau menambahkan aturan alarm.",
             "offer-action": "Tanya",
@@ -14787,7 +15170,8 @@
             "show-around": "Ajak saya berkeliling",
             "card-1": {
                 "title": "Mulai di sini",
-                "lead": "Beranda yang baru langsung menampilkan hal yang perlu diputuskan: alarm kritis, perangkat yang tidak lagi mengirim data, obrolan yang menunggu Anda. Tanyakan tentang semuanya dari halaman yang sama."
+                "lead": "Beranda yang baru langsung menampilkan hal yang perlu diputuskan: alarm kritis, perangkat yang tidak lagi mengirim data, obrolan yang menunggu Anda. Tanyakan tentang semuanya dari halaman yang sama.",
+                "lead-new": "Beranda langsung menampilkan hal yang perlu diputuskan: alarm kritis, perangkat yang tidak lagi mengirim data, obrolan yang menunggu Anda. Tanyakan tentang semuanya dari halaman yang sama."
             },
             "card-2": {
                 "title": "Tanyakan di halaman mana pun",
@@ -16256,11 +16640,23 @@
     },
     "solution-creator": {
         "opening": "Membuka solusi…",
+        "open-failed": "Solusi ini gagal dimuat.",
         "stopped": "Anda menghentikan langkah ini. Tidak ada yang diubah.",
         "stopped-build": "Anda menghentikan pembuatan solusi. Tidak ada yang diinstal.",
         "stopped-install": "Anda menghentikan instalasi. Semua perubahan dikembalikan: tidak ada yang tersisa dari solusi.",
         "change-design": "Ubah rancangan",
+        "issues-count": {
+            "errors": "{errors, plural, other {# kesalahan} }",
+            "warnings": "{warnings, plural, other {# peringatan} }",
+            "errors-warnings": "{errors, plural, other {# kesalahan} }, {warnings, plural, other {# peringatan} }"
+        },
         "pane": {
+            "dismiss": "Tutup",
+            "json-wait": "JSON tersedia setelah langkah ini selesai",
+            "json-view": "Lihat sebagai JSON",
+            "json-back": "Kembali ke tampilan",
+            "tray-installed": "Diinstal",
+            "unnamed-profile": "Profil {{type}} {{number}}",
             "alarms": "Alarm",
             "attribute": "atribut",
             "calculated-fields": "Bidang terhitung",
@@ -16304,7 +16700,6 @@
             "op-update": "Ubah",
             "op-delete": "Hapus",
             "open": "Buka",
-            "opens-section": "Membuka {{section}} di ThingsBoard",
             "operations": "Operasi",
             "profiles": "Profil",
             "relations": "{count, plural, =1 {1 relasi} other {# relasi} }",
@@ -16340,7 +16735,6 @@
             "view-solution": "Solusi",
             "view-as": "Lihat sebagai"
         },
-        "view-as-name": "Lihat sebagai {{name}}",
         "connect-devices": "Hubungkan perangkat nyata",
         "uninstalled-at": "Dihapus instalasinya pada {{time}}.",
         "uninstalled-note": "Entitas dihapus; rancangan tetap disimpan. \"Buat solusi\" akan menginstalnya kembali.",
@@ -16351,11 +16745,11 @@
         "limits": "Tidak ada yang dibuat di penyewa Anda sampai rancangannya Anda setujui dan instal.",
         "what-is-solution": "Apa itu solusi?",
         "about-title": "Solusi ThingsBoard",
-        "about-design-title": "Deskripsi menjadi rancangan",
+        "about-design-title": "Dirancang dari kata-kata Anda",
         "about-design": "AI menyusun arsitekturnya: profil perangkat dan aset, relasi, peran, bidang terhitung, dan aturan alarm.",
         "about-approve-title": "Setiap langkah harus Anda setujui",
         "about-approve": "Ubah apa saja di obrolan, buat ulang, lalu lanjutkan. Tidak ada yang dibuat sampai Anda memintanya.",
-        "about-dashboards-title": "Dasbor sudah termasuk",
+        "about-dashboards-title": "Dasbor untuk setiap peran",
         "about-dashboards": "Setiap peran mendapatkan dasbornya; perangkat simulasi mengisinya sampai perangkat Anda terhubung.",
         "about-installed-title": "Diinstal di penyewa Anda",
         "about-installed": "Entitas nyata, milik Anda: edit rancangan atau hapus instalasinya dari obrolan solusi.",
@@ -16401,22 +16795,19 @@
         "delete-alarm-title": "Hapus alarm yang disarankan ini?",
         "delete-alarm-text": "Alarm ini, yang disarankan berdasarkan deskripsi Anda, tidak akan ditambahkan ke build solusi yang diusulkan.<br/>Anda selalu dapat mengedit atau membuat ulang alarm secara manual nanti. Tindakan ini tidak dapat diurungkan.",
         "create-solution": "Buat solusi",
-        "go-dashboard-manager": "Berikutnya: rancangan dasbor",
         "new-solution": "Solusi baru",
         "uninstall-solution": "Hapus instalasi",
         "uninstall-solution-dialog-title": "Apakah Anda yakin ingin mencopot pemasangan ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Semua entitas dan dasbor terkait akan dihapus dari akun Anda",
         "uninstall-solution-dialog-confirm": "Ya, hapus instalasi",
-        "delete-solution-title": "Apakah Anda yakin ingin menghapus ‘{{ name }}’?",
-        "delete-solution-text": "Semua data Anda akan hilang",
-        "delete-solution-confirm": "Ya, hapus",
+        "delete-solution-title": "Hapus \"{{ name }}\"?",
+        "delete-solution-text": "Hanya obrolan yang dihapus.",
+        "delete-installed-solution-text": "Hanya obrolan yang dihapus. Profil, perangkat, dasbor, aturan, peran, dan pengguna yang diinstal oleh solusi tetap ada di penyewa; Hapus instalasi akan menghapusnya.",
         "copy-solution": "Salin solusi",
         "solution-id": "ID solusi",
         "solution-id-required": "ID solusi wajib diisi",
         "regenerate": "Buat ulang",
         "skip-interview": "Lewati wawancara",
-        "update-solution": "Perbarui solusi",
-        "finish-edit": "Selesai mengedit",
         "lorawan-tracking": "Pelacakan LoRaWAN",
         "smart-parking": "Parkir pintar",
         "weather-monitoring": "Pemantauan cuaca",

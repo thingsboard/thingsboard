@@ -24,27 +24,25 @@ import {
 import {
   AbstractControl,
   ControlValueAccessor,
-  NG_VALIDATORS,
   NG_VALUE_ACCESSOR,
   UntypedFormArray,
   UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validator,
-  Validators
+  UntypedFormGroup
 } from '@angular/forms';
 import {
   CMItemKind,
   cmItemKind,
-  CMItemLinkType,
+  cmItemNameValidator,
+  isCustomizedDefaultMenuItem,
+  keepsEmptyPageList,
+  resetDefaultMenuItem,
+  setMenuItemTarget,
   CMItemType,
   cmLinkTypeTranslations,
   CMScope,
   CustomMenuItem,
   HomeMenuItem,
-  HomeMenuItemType,
   homeMenuItemTypeTranslations,
-  isCustomMenuItem,
   isDefaultMenuItem,
   isHomeMenuItem,
   MenuItem
@@ -77,17 +75,12 @@ import { CMContainer, CMMoveTarget, CustomMenuEditorService } from '@home/pages/
             provide: NG_VALUE_ACCESSOR,
             useExisting: forwardRef(() => CustomMenuItemRowComponent),
             multi: true
-        },
-        {
-            provide: NG_VALIDATORS,
-            useExisting: forwardRef(() => CustomMenuItemRowComponent),
-            multi: true
         }
     ],
     encapsulation: ViewEncapsulation.None,
     standalone: false
 })
-export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit, OnDestroy, Validator, OnChanges {
+export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit, OnDestroy, OnChanges {
 
   homeMenuItemTypeTranslations = homeMenuItemTypeTranslations;
 
@@ -159,12 +152,24 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
     return this.isDefaultMenuItem ? this.defaultItemName : this.customTranslate.transform(this.menuItemRowFormGroup.get('name').value);
   }
 
+  // For labels and announcements: unlike itemName, an unnamed item gets the name field placeholder.
+  get accessibleName(): string {
+    return this.editor.itemName(this.modelValue);
+  }
+
   get itemNamePlaceholder(): string {
     return this.isDefaultMenuItem ? this.defaultItemName : this.translate.instant('custom-menu.menu-item-name');
   }
 
   get collapsed(): boolean {
     return !!this.control && this.editor.isCollapsed(this.control);
+  }
+
+  get notRenderedError(): string | null {
+    if (!this.pagesContainer || !this.editor.hasNotRenderedErrors(this.pagesContainer)) {
+      return null;
+    }
+    return this.collapsed ? 'custom-menu.collapsed-items-name-required' : 'custom-menu.hidden-items-name-required';
   }
 
   get canReorder(): boolean {
@@ -253,6 +258,9 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
             {visible: false}, {emitEvent: true}
           );
         }
+        if (this.pagesContainer && !this.disabled) {
+          this.editor.hideNotRendered(this.pagesContainer);
+        }
       });
     }
   }
@@ -331,9 +339,15 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       if (isHomeMenuItem(this.modelValue)) {
         this.isHomeMenuItem = true;
       }
-    } else if (isCustomMenuItem(this.modelValue)) {
+    } else {
       this.isCustomMenuItem = true;
-      this.menuItemRowFormGroup.get('name').setValidators([Validators.required]);
+      const nameControl = this.menuItemRowFormGroup.get('name');
+      nameControl.setValidators(cmItemNameValidator);
+      nameControl.updateValueAndValidity({emitEvent: false});
+      // A row recreated by a move keeps showing that the name is missing.
+      if (nameControl.invalid) {
+        nameControl.markAsTouched();
+      }
     }
     this.kind = cmItemKind(value);
     this.updatePagesContainer();
@@ -353,15 +367,6 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       };
       this.editor.register(this.pagesContainer);
     }
-  }
-
-  public validate(_c: UntypedFormControl) {
-    if (!this.menuItemRowFormGroup.valid) {
-      return {
-        invalidMenuItem: true
-      };
-    }
-    return null;
   }
 
   edit($event: Event, matButton: MatIconButton) {
@@ -416,14 +421,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         name: null
       }, {emitEvent: false}
     );
-    this.modelValue.visible = true;
-    delete this.modelValue.icon;
-    delete this.modelValue.name;
-    if (this.isHomeMenuItem) {
-      (this.modelValue as HomeMenuItem).homeType = HomeMenuItemType.DEFAULT;
-      delete (this.modelValue as HomeMenuItem).dashboardId;
-      delete (this.modelValue as HomeMenuItem).hideDashboardToolbar;
-    }
+    resetDefaultMenuItem(this.modelValue);
     this.updateModel();
   }
 
@@ -475,33 +473,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
         name: menuItem.name
       }, {emitEvent: false}
     );
-    if (this.isHomeMenuItem) {
-      const homeMenuItem = menuItem as HomeMenuItem;
-      (this.modelValue as HomeMenuItem).homeType = homeMenuItem.homeType;
-      if (homeMenuItem.homeType === HomeMenuItemType.DEFAULT) {
-        delete (this.modelValue as HomeMenuItem).dashboardId;
-        delete (this.modelValue as HomeMenuItem).hideDashboardToolbar;
-      } else {
-        (this.modelValue as HomeMenuItem).dashboardId = homeMenuItem.dashboardId;
-        (this.modelValue as HomeMenuItem).hideDashboardToolbar = homeMenuItem.hideDashboardToolbar;
-      }
-    } else if (this.isCustomMenuItem) {
-      const customMenuItem = menuItem as CustomMenuItem;
-      if (customMenuItem.menuItemType === CMItemType.LINK) {
-        (this.modelValue as CustomMenuItem).linkType = customMenuItem.linkType;
-        if (customMenuItem.linkType === CMItemLinkType.URL) {
-          (this.modelValue as CustomMenuItem).url = customMenuItem.url;
-          (this.modelValue as CustomMenuItem).setAccessToken = customMenuItem.setAccessToken;
-          delete (this.modelValue as CustomMenuItem).dashboardId;
-          delete (this.modelValue as CustomMenuItem).hideDashboardToolbar;
-        } else {
-          (this.modelValue as CustomMenuItem).dashboardId = customMenuItem.dashboardId;
-          (this.modelValue as CustomMenuItem).hideDashboardToolbar = customMenuItem.hideDashboardToolbar;
-          delete (this.modelValue as CustomMenuItem).url;
-          delete (this.modelValue as CustomMenuItem).setAccessToken;
-        }
-      }
-    }
+    setMenuItemTarget(this.modelValue, menuItem);
     this.updateModel();
   }
 
@@ -522,10 +494,7 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
 
   private updateCleanupState() {
     if (this.isDefaultMenuItem) {
-      this.isCleanupEnabled = !this.modelValue.visible ||
-        !!this.modelValue.name ||
-        !!this.modelValue.icon ||
-        (this.isHomeMenuItem && (this.modelValue as HomeMenuItem).homeType !== HomeMenuItemType.DEFAULT);
+      this.isCleanupEnabled = isCustomizedDefaultMenuItem(this.modelValue);
     }
   }
 
@@ -564,8 +533,8 @@ export class CustomMenuItemRowComponent implements ControlValueAccessor, OnInit,
       delete this.modelValue.icon;
     }
     const pages: MenuItem[] = this.menuItemRowFormGroup.get('pages').value;
-    if (pages?.length) {
-      this.modelValue.pages = pages;
+    if (pages?.length || keepsEmptyPageList(this.modelValue)) {
+      this.modelValue.pages = pages ?? [];
     } else {
       delete this.modelValue.pages;
     }

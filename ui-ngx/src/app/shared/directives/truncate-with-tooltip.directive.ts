@@ -1,10 +1,18 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { booleanAttribute, Directive, ElementRef, input, OnInit, Renderer2 } from '@angular/core';
+import {
+  AfterViewInit,
+  booleanAttribute,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  input,
+  NgZone,
+  OnInit,
+  Renderer2
+} from '@angular/core';
 import { MatTooltip, TooltipPosition } from '@angular/material/tooltip';
-import { ContentObserver } from '@angular/cdk/observers';
-import { merge } from 'rxjs';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 @Directive({
@@ -15,7 +23,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
         }],
     standalone: false
 })
-export class TruncateWithTooltipDirective implements OnInit {
+export class TruncateWithTooltipDirective implements OnInit, AfterViewInit {
 
   text = input<string>(undefined, {alias: 'tbTruncateWithTooltip'});
 
@@ -27,19 +35,40 @@ export class TruncateWithTooltipDirective implements OnInit {
     private elementRef: ElementRef<HTMLElement>,
     private renderer: Renderer2,
     private tooltip: MatTooltip,
-    private contentObserver: ContentObserver
+    private ngZone: NgZone,
+    private destroyRef: DestroyRef
   ) {
-    merge(toObservable(this.text), this.contentObserver.observe(this.elementRef)).pipe(
+    toObservable(this.text).pipe(
       takeUntilDestroyed()
-    ).subscribe(() => {
-      this.tooltip.message = this.text() || this.elementRef.nativeElement.textContent.trim()
-    })
+    ).subscribe(() => this.updateMessage());
   }
 
   ngOnInit(): void {
     this.applyTruncationStyles();
     this.tooltip.position = this.position();
     this.showTooltipOnOverflow();
+  }
+
+  ngAfterViewInit(): void {
+    this.updateMessage();
+    // Watched outside Angular: an observer in the zone would run change detection for every instance as it renders.
+    this.ngZone.runOutsideAngular(() => {
+      const observer = new MutationObserver(() => {
+        if (this.message() !== this.tooltip.message) {
+          this.ngZone.run(() => this.updateMessage());
+        }
+      });
+      observer.observe(this.elementRef.nativeElement, {characterData: true, childList: true, subtree: true});
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  private message(): string {
+    return (this.text() || this.elementRef.nativeElement.textContent).trim();
+  }
+
+  private updateMessage(): void {
+    this.tooltip.message = this.message();
   }
 
   private showTooltipOnOverflow() {

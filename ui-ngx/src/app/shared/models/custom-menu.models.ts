@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { defaultUserMenuMap, MenuId, MenuReference, menuSectionMap } from '@core/services/menu.models';
 import { deepClone, isNotEmptyStr } from '@core/utils';
+import { ValidatorFn } from '@angular/forms';
 import { BaseData } from '@shared/models/base-data';
 import { CustomMenuId } from '@shared/models/id/custom-menu-id';
 import { TenantId } from '@shared/models/id/tenant-id';
@@ -187,6 +188,9 @@ export const isDefaultMenuItem = (item: MenuItem): item is DefaultMenuItem => {
   return isNotEmptyStr(id) && !!MenuId[id];
 };
 
+export const hiddenMenuItem = (item: MenuItem): MenuItem =>
+  ({...item, visible: false, ...(item.pages ? {pages: item.pages.map(hiddenMenuItem)} : {})});
+
 export const isHomeMenuItem = (item: MenuItem): item is HomeMenuItem =>
   (item as DefaultMenuItem).id === MenuId.home;
 
@@ -198,21 +202,39 @@ export const isCustomMenuItem = (item: MenuItem): item is CustomMenuItem => {
 
 export type CMItemKind = 'home' | 'section' | 'tabbed' | 'item';
 
-let menuIdsWithDefaultPages: Set<string>;
+interface DefaultPages {
+  byId: Map<string, Set<string>>;
+  tabIds: Set<string>;
+}
 
-const hasDefaultPages = (id: string): boolean => {
-  if (!menuIdsWithDefaultPages) {
-    menuIdsWithDefaultPages = new Set<string>();
-    const collect = (references: MenuReference[]) => references.forEach(reference => {
-      if (reference.pages?.length) {
-        menuIdsWithDefaultPages.add(reference.id);
-        collect(reference.pages);
-      }
-    });
-    defaultUserMenuMap.forEach(references => collect(references));
-  }
-  return menuIdsWithDefaultPages.has(id);
+let defaultPages: DefaultPages;
+
+// Default pages of every built-in item in any scope, and the ids that are tabs of a page.
+const collectDefaultPages = (): DefaultPages => {
+  const result: DefaultPages = {byId: new Map(), tabIds: new Set()};
+  const collect = (references: MenuReference[]) => references.forEach(reference => {
+    if (reference.pages?.length) {
+      const ids = result.byId.get(reference.id) ?? new Set<string>();
+      const isPage = menuSectionMap.get(reference.id as MenuId)?.type === 'link';
+      reference.pages.forEach(page => {
+        ids.add(page.id);
+        if (isPage) {
+          result.tabIds.add(page.id);
+        }
+      });
+      result.byId.set(reference.id, ids);
+      collect(reference.pages);
+    }
+  });
+  defaultUserMenuMap.forEach(references => collect(references));
+  return result;
 };
+
+const getDefaultPages = (): DefaultPages => defaultPages ??= collectDefaultPages();
+
+const defaultPagesOf = (id: string): Set<string> | undefined => getDefaultPages().byId.get(id);
+
+const isTabOfPage = (item: MenuItem): boolean => getDefaultPages().tabIds.has(item.id);
 
 export const cmItemKind = (item: MenuItem): CMItemKind => {
   if (isHomeMenuItem(item)) {
@@ -223,21 +245,95 @@ export const cmItemKind = (item: MenuItem): CMItemKind => {
     if (type === 'toggle') {
       return 'section';
     }
-    if (type === 'link' && (hasDefaultPages(item.id) || !!item.pages?.length)) {
+    if (type === 'link' && defaultPagesOf(item.id)) {
       return 'tabbed';
     }
     return 'item';
   }
-  return isCustomMenuItem(item) && item.menuItemType === CMItemType.SECTION ? 'section' : 'item';
+  return (item as CustomMenuItem).menuItemType === CMItemType.SECTION ? 'section' : 'item';
 };
 
-// A section holds any page or link but no section or Home; a built-in page holds only built-in tabs.
+// Neither a built-in item nor a named custom item: dropped on load, so it can't be saved and holds nothing.
+const isDroppedMenuItem = (item: MenuItem): boolean => !isDefaultMenuItem(item) && !isCustomMenuItem(item);
+
+export const hasInvalidMenuItem = (item: MenuItem): boolean =>
+  isDroppedMenuItem(item) || !!item.pages?.some(hasInvalidMenuItem);
+
+// An emptied built-in section keeps its page list, so new default pages can join it on load.
+export const keepsEmptyPageList = (item: MenuItem): boolean => isDefaultMenuItem(item) && cmItemKind(item) === 'section';
+
+// Built-in pages can't be deleted, so they take the place of their deleted section, as hidden as it was.
+export const pagesKeptOnDelete = (section: MenuItem): MenuItem[] => (section.pages ?? [])
+  .filter(page => isDefaultMenuItem(page))
+  .map(page => section.visible !== false ? page : {...page, visible: false});
+
+export const cmItemNameValidator: ValidatorFn = control => isNotEmptyStr(control.value) ? null : {required: true};
+
+export const isCustomizedDefaultMenuItem = (item: MenuItem): boolean =>
+  !item.visible || !!item.name || !!item.icon ||
+  (isHomeMenuItem(item) && item.homeType !== HomeMenuItemType.DEFAULT);
+
+type DashboardTarget = Pick<CustomMenuItem, 'dashboardId' | 'hideDashboardToolbar'>;
+type UrlTarget = Pick<CustomMenuItem, 'url' | 'setAccessToken'>;
+
+const setDashboardTarget = (item: DashboardTarget, source: DashboardTarget | null) => {
+  if (source) {
+    item.dashboardId = source.dashboardId;
+    item.hideDashboardToolbar = source.hideDashboardToolbar;
+  } else {
+    delete item.dashboardId;
+    delete item.hideDashboardToolbar;
+  }
+};
+
+const setUrlTarget = (item: UrlTarget, source: UrlTarget | null) => {
+  if (source) {
+    item.url = source.url;
+    item.setAccessToken = source.setAccessToken;
+  } else {
+    delete item.url;
+    delete item.setAccessToken;
+  }
+};
+
+// Takes what the item opens from source and drops the fields its type doesn't use.
+export const setMenuItemTarget = (item: MenuItem, target: MenuItem | Pick<HomeMenuItem, 'homeType'>): void => {
+  const source = target as Partial<HomeMenuItem & CustomMenuItem>;
+  if (isHomeMenuItem(item)) {
+    item.homeType = source.homeType;
+    setDashboardTarget(item, source.homeType !== HomeMenuItemType.DEFAULT ? source : null);
+  } else if (!isDefaultMenuItem(item)) {
+    const custom = item as CustomMenuItem;
+    if (custom.menuItemType === CMItemType.SECTION) {
+      delete custom.linkType;
+      setUrlTarget(custom, null);
+      setDashboardTarget(custom, null);
+    } else {
+      custom.linkType = source.linkType;
+      const isUrl = source.linkType === CMItemLinkType.URL;
+      setUrlTarget(custom, isUrl ? source : null);
+      setDashboardTarget(custom, isUrl ? null : source);
+    }
+  }
+};
+
+export const resetDefaultMenuItem = (item: MenuItem): void => {
+  item.visible = true;
+  delete item.icon;
+  delete item.name;
+  setMenuItemTarget(item, {homeType: HomeMenuItemType.DEFAULT});
+};
+
+// A section holds any page or link but no section, Home or tab; a built-in page holds only its own tabs.
 const canContain = (parent: MenuItem, child: MenuItem): boolean => {
+  if (isDroppedMenuItem(parent)) {
+    return false;
+  }
   if (cmItemKind(parent) === 'section') {
     const kind = cmItemKind(child);
-    return kind !== 'section' && kind !== 'home';
+    return kind !== 'section' && kind !== 'home' && !isTabOfPage(child);
   }
-  return isDefaultMenuItem(parent) && isDefaultMenuItem(child);
+  return !!defaultPagesOf(parent.id)?.has(child.id);
 };
 
 export const canPlaceMenuItem = (item: MenuItem, sourceParent: MenuItem | null, targetParent: MenuItem | null,
@@ -266,22 +362,9 @@ export const referenceToMenuItem = (reference: MenuReference): DefaultMenuItem =
   return menuItem;
 };
 
-const menuItemsIsEqualToReferences = (items: MenuItem[], references: MenuReference[]): boolean => {
-  if (!items?.length && !references?.length) {
-    return true;
-  } else if (items.length !== references.length) {
-    return false;
-  } else {
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      const reference = references[i];
-      if (!menuItemIsEqualToReference(item, reference)) {
-        return false;
-      }
-    }
-    return true;
-  }
-};
+// A section emptied in the editor has no pages, and a page given pages through the API may have no default ones.
+const menuItemsIsEqualToReferences = (items: MenuItem[], references: MenuReference[]): boolean =>
+  (items?.length ?? 0) === (references?.length ?? 0) && (items ?? []).every((item, i) => menuItemIsEqualToReference(item, references[i]));
 
 const menuItemIsEqualToReference = (item: MenuItem, reference: MenuReference): boolean => {
   if (isDefaultMenuItem(item) && item.visible) {
@@ -352,8 +435,26 @@ const forEachMenuItem = (items: MenuItem[], fn: (item: MenuItem) => void) => {
 // Real menus settle in two or three passes. The cap stops a menu whose winners keep changing, keeping the last pass.
 const MAX_DEDUPE_PASSES = 10;
 
-// A visible copy wins over a hidden one, then a copy with its tabs over one without.
-const dedupeRank = (item: MenuItem): number => (item.visible ? 2 : 0) + (item.pages?.length ? 1 : 0);
+// A copy users see wins over a hidden one or one in a hidden section, then a copy with its tabs over one without.
+const dedupeRank = (item: MenuItem, shown: boolean): number => (shown && item.visible ? 2 : 0) + (item.pages?.length ? 1 : 0);
+
+// Copies of a built-in section become the one that wins, holding the pages of all of them, so none is lost.
+const mergeSectionCopies = (items: MenuItem[]): MenuItem[] => {
+  const copies = new Map<string, MenuItem[]>();
+  for (const item of items) {
+    if (isDefaultMenuItem(item) && cmItemKind(item) === 'section') {
+      copies.set(item.id, [...(copies.get(item.id) ?? []), item]);
+    }
+  }
+  return items.flatMap(item => {
+    const sectionCopies = isDefaultMenuItem(item) ? copies.get(item.id) : undefined;
+    if (!sectionCopies || sectionCopies.length < 2) {
+      return [item];
+    }
+    const kept = sectionCopies.reduce((winner, copy) => dedupeRank(copy, true) > dedupeRank(winner, true) ? copy : winner);
+    return item === kept ? [{...kept, pages: [kept, ...sectionCopies.filter(copy => copy !== kept)].flatMap(copy => copy.pages ?? [])}] : [];
+  });
+};
 
 export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   // Only items under kept ancestors compete, so tabs of a dropped duplicate never displace the tabs of the copy
@@ -364,11 +465,13 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   do {
     previous = kept;
     kept = new Map<string, MenuItem>();
-    const pick = (list: MenuItem[]) => {
+    const ranks = new Map<MenuItem, number>();
+    const pick = (list: MenuItem[], shown: boolean) => {
       for (const item of list) {
         if (isDefaultMenuItem(item)) {
           const current = kept.get(item.id);
-          if (!current || dedupeRank(item) > dedupeRank(current)) {
+          ranks.set(item, dedupeRank(item, shown));
+          if (!current || ranks.get(item) > ranks.get(current)) {
             kept.set(item.id, item);
           }
         }
@@ -376,11 +479,11 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
       for (const item of list) {
         const dropped = isDefaultMenuItem(item) && previous.size && previous.get(item.id) !== item;
         if (item.pages && !dropped) {
-          pick(item.pages);
+          pick(item.pages, shown && item.visible);
         }
       }
     };
-    pick(items);
+    pick(items, true);
   } while (++passes < MAX_DEDUPE_PASSES && (previous.size !== kept.size || [...kept].some(([id, item]) => previous.get(id) !== item)));
   const filter = (list: MenuItem[]): MenuItem[] => list
     .filter(item => !isDefaultMenuItem(item) || kept.get(item.id) === item)
@@ -388,17 +491,29 @@ export const dedupeMenuItems = (items: MenuItem[]): MenuItem[] => {
   return filter(items);
 };
 
-// Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor.
+// Drops empty items and moves every item its parent can't hold to the top level, right after its top-level ancestor,
+// hidden if an ancestor was. A tab away from its page is dropped: it comes back to its page on load.
 const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
   const result: MenuItem[] = [];
-  const clean = (parent: MenuItem, lifted: MenuItem[]) => {
+  const clean = (parent: MenuItem, lifted: MenuItem[], hidden: boolean) => {
     if (!parent.pages?.length) {
+      if (keepsEmptyPageList(parent)) {
+        parent.pages = [];
+      }
       return;
     }
+    hidden ||= parent.visible === false;
     const pages: MenuItem[] = [];
     for (const child of parent.pages.filter(page => !!page)) {
-      (canContain(parent, child) ? pages : lifted).push(child);
-      clean(child, lifted);
+      if (canContain(parent, child)) {
+        pages.push(child);
+      } else if (!isTabOfPage(child)) {
+        if (hidden) {
+          child.visible = false;
+        }
+        lifted.push(child);
+      }
+      clean(child, lifted, hidden);
     }
     if (pages.length || cmItemKind(parent) === 'section') {
       parent.pages = pages;
@@ -406,9 +521,9 @@ const liftMisplacedItems = (items: MenuItem[]): MenuItem[] => {
       delete parent.pages;
     }
   };
-  for (const item of items.filter(menuItem => !!menuItem)) {
+  for (const item of items.filter(menuItem => !!menuItem && !isTabOfPage(menuItem))) {
     const lifted: MenuItem[] = [];
-    clean(item, lifted);
+    clean(item, lifted, false);
     result.push(item, ...lifted);
   }
   return result;
@@ -419,7 +534,7 @@ export const normalizeCustomMenuConfig = (config: CustomMenuConfig): CustomMenuC
   if (!config?.items) {
     return config;
   }
-  return {...config, items: dedupeMenuItems(liftMisplacedItems(withCurrentMenuIds(config.items)))};
+  return {...config, items: dedupeMenuItems(mergeSectionCopies(liftMisplacedItems(withCurrentMenuIds(config.items))))};
 };
 
 const withoutPresentItems = (item: MenuItem, presentIds: Set<string>): MenuItem => {

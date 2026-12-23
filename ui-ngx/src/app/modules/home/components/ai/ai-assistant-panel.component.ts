@@ -3,6 +3,8 @@
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { Component, computed, effect, ElementRef, inject, NgZone, signal, untracked, ViewChild } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatDialog } from '@angular/material/dialog';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AiAssistantPanelService, AiComposedPrompt } from '@core/services/ai-assistant-panel.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiChatComponent } from '@home/components/ai/ai-chat.component';
@@ -109,6 +111,29 @@ export class AiAssistantPanelComponent {
     onCleanup(() => document.documentElement.classList.remove('tb-ai-docked'));
   });
 
+  private dialog = inject(MatDialog);
+
+  private dialogOpen = signal(this.dialog.openDialogs.length > 0);
+
+  private wide = signal(window.innerWidth > AiAssistantPanelComponent.SHEET_MAX_WINDOW);
+
+  private hiddenBesideDialog = new Map<Element, {hidden: string | null; inert: boolean}>();
+
+  private shownRoot: Element | null = null;
+
+  private rootObserver: MutationObserver | null = null;
+
+  private besideDialogEffect = effect(onCleanup => {
+    if (!this.dialogOpen() || !this.panelService.open() || !this.wide()) {
+      return;
+    }
+    const timer = setTimeout(() => this.showBesideDialog());
+    onCleanup(() => {
+      clearTimeout(timer);
+      this.hideBesideDialog();
+    });
+  });
+
   private wasOpen = false;
 
   private openEffect = effect(() => {
@@ -184,6 +209,15 @@ export class AiAssistantPanelComponent {
   });
 
   constructor() {
+    this.dialog.afterOpened.pipe(takeUntilDestroyed()).subscribe(ref => {
+      this.dialogOpen.set(true);
+      ref.beforeClosed().subscribe(() => {
+        if (this.dialog.openDialogs.every(open => open === ref)) {
+          this.liftInertBesideDialog();
+        }
+      });
+    });
+    this.dialog.afterAllClosed.pipe(takeUntilDestroyed()).subscribe(() => this.dialogOpen.set(false));
     let stored = 0;
     stored = Number(readStored(AiAssistantPanelComponent.WIDTH_KEY)) || 0;
     this.wanted = stored || this.defaultWidth;
@@ -201,7 +235,60 @@ export class AiAssistantPanelComponent {
     setTimeout(() => this.fit());
   }
 
+  private showBesideDialog(): void {
+    let node: Element = this.elementRef.nativeElement;
+    while (node.parentElement && node.parentElement !== document.body) {
+      for (const sibling of Array.from(node.parentElement.children)) {
+        if (sibling !== node && sibling.nodeName !== 'SCRIPT' && sibling.nodeName !== 'STYLE' && !this.hiddenBesideDialog.has(sibling)) {
+          this.hiddenBesideDialog.set(sibling, {hidden: sibling.getAttribute('aria-hidden'), inert: sibling.hasAttribute('inert')});
+          sibling.setAttribute('aria-hidden', 'true');
+          sibling.setAttribute('inert', '');
+        }
+      }
+      node = node.parentElement;
+    }
+    const root = node;
+    const show = () => {
+      if (root.getAttribute('aria-hidden') === 'true') {
+        this.shownRoot = root;
+        root.removeAttribute('aria-hidden');
+      }
+    };
+    show();
+    this.rootObserver = new MutationObserver(show);
+    this.rootObserver.observe(root, {attributes: true, attributeFilter: ['aria-hidden']});
+  }
+
+  private liftInertBesideDialog(): void {
+    this.hiddenBesideDialog.forEach(({inert}, element) => {
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
+  }
+
+  private hideBesideDialog(): void {
+    this.rootObserver?.disconnect();
+    this.rootObserver = null;
+    this.hiddenBesideDialog.forEach(({hidden, inert}, element) => {
+      if (hidden === null) {
+        element.removeAttribute('aria-hidden');
+      } else {
+        element.setAttribute('aria-hidden', hidden);
+      }
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
+    this.hiddenBesideDialog.clear();
+    if (this.shownRoot && this.dialog.openDialogs.length) {
+      this.shownRoot.setAttribute('aria-hidden', 'true');
+    }
+    this.shownRoot = null;
+  }
+
   fit(): void {
+    this.wide.set(window.innerWidth > AiAssistantPanelComponent.SHEET_MAX_WINDOW);
     this.room.set(this.elementRef.nativeElement.parentElement?.clientWidth ?? window.innerWidth);
     // A closed panel takes no room: the width is applied again when it opens.
     if (this.isOpen) {

@@ -673,11 +673,11 @@
       "refresh-expiration-time": "Utløpstid for oppfriskingstoken (sek)",
       "refresh-expiration-time-required": "Utløpstid for oppfriskingstoken er påkrevd.",
       "refresh-expiration-time-max": "Maksimalt tillatt tid er 2147483647 sekunder (68 år).",
-      "refresh-expiration-time-min": "Minimum tid er 900 sekunder (15 minutter).",
-      "refresh-expiration-time-less-token": "Oppfriskingstoken må ha lengre varighet enn token.",
+      "refresh-expiration-time-min": "Minimumstiden er 900 sekunder (15 minutter).",
+      "refresh-expiration-time-less-token": "Tiden for oppdateringstokenet må være lengre enn tokentiden.",
       "generate-key": "Generer nøkkel",
-      "info-header": "Alle brukere må logge inn på nytt",
-      "info-message": "Endring av JWT-signeringsnøkkelen vil ugyldiggjøre alle utstedte tokener. Alle brukere må logge inn på nytt. Dette vil også påvirke skript som bruker Rest API/Websockets."
+      "info-header": "Alle brukere blir logget ut",
+      "info-message": "Endring av JWT-signeringsnøkkelen vil gjøre alle utstedte tokener ugyldige. Alle brukere må logge inn på nytt. Dette påvirker også skript som bruker Rest API/Websockets."
     },
     "resources": "Ressurser",
     "notifications": "Varsler",
@@ -744,10 +744,42 @@
       "composer": "Skrivefelt",
       "chat": "Chat",
       "stop": "Stopp AI-assistenten",
+      "stop-or-dictation": "Avslutt dikteringen, eller stopp AI-assistenten mens den arbeider",
+      "dictate": "Start eller avslutt dikteringen fra hvor som helst på siden",
       "slash": "Gå til skrivefeltet, eller åpne chatten ved siden av en side",
       "search-chats": "Søk i chatter",
       "find": "Søk i en åpen fil",
       "close-panel": "Lukk panelet ved siden av chatten"
+    },
+    "dictation": {
+      "dictate": "Diktering",
+      "dictate-blocked": "Diktering, blokkert",
+      "done": "Ferdig",
+      "blocked": "Blokkert",
+      "blocked-hint": "Mikrofonen blir tilgjengelig igjen når den er tillatt. Klikk for å prøve igjen.",
+      "hold-to-talk": "Eller hold inne for å snakke",
+      "microphone": "Mikrofon",
+      "microphone-is": "Mikrofon: {{name}}",
+      "microphones": "Mikrofoner",
+      "default-microphone": "Standardmikrofonen",
+      "names-after-allowed": "Navnene og nivået deres vises når mikrofonen er tillatt.",
+      "waiting": "Venter på mikrofonen",
+      "waiting-placeholder": "Venter på mikrofonen…",
+      "listening": "Lytter",
+      "listening-placeholder": "Lytter…",
+      "held-placeholder": "Lytter… slipp for å stoppe",
+      "nothing-heard": "Hørte ingenting",
+      "stopped": "Diktering stoppet",
+      "microphone-allowed": "Mikrofonen er tillatt",
+      "microphone-connected": "En mikrofon er tilkoblet",
+      "why-not-allowed": "Nettleseren blokkerer mikrofonen her. Tillat den i nettleserens innstillinger for dette nettstedet.",
+      "why-no-microphone": "Fant ingen mikrofon. Koble til en.",
+      "why-busy": "En annen app bruker mikrofonen.",
+      "why-network": "Diktering krever en tilkobling.",
+      "why-no-credits": "Ingen AI-kreditter igjen til diktering.",
+      "why-signed-out": "Innloggingen din kunne ikke bekreftes. Last inn siden på nytt for å diktere.",
+      "why-running": "Diktering kjører allerede i en annen fane eller et annet vindu.",
+      "why-stopped": "Diktering stoppet."
     },
     "new-chat": "Ny chat",
     "today": "I dag",
@@ -766,6 +798,8 @@
       "connection-lost": "Forbindelsen til AI-tjenesten er brutt. Kobler til på nytt…",
       "connection-failed": "Forbindelsen til AI-tjenesten er brutt. Send meldingen på nytt for å prøve igjen.",
       "connected-again": "Tilkoblet igjen. Kjøringen fortsetter der den stoppet.",
+      "service-unavailable": "AI-tjenesten er utilgjengelig. Prøver igjen…",
+      "service-back": "Tilkoblet igjen.",
       "reconnect-failed": "Kunne ikke koble til på nytt. Send meldingen på nytt for å prøve igjen.",
       "rate-limited": "For mange forespørsler akkurat nå. Send meldingen på nytt om et minutt.",
       "credits-used-up": "AI-kredittene er brukt opp. Sendingen fortsetter når grensen tilbakestilles.",
@@ -778,6 +812,12 @@
       "again-unavailable": "AI-tjenesten er utilgjengelig. Prøv igjen om et øyeblikk.",
       "again-timed-out": "AI-tjenesten svarte ikke i tide. Prøv igjen om et øyeblikk.",
       "stop-failed": "Kjøringen stoppet ikke. Trykk Stopp igjen.",
+      "sending-again": "Sender meldingen på nytt…",
+      "stopping-again": "Stopper kjøringen…",
+      "send-unavailable-still": "AI-tjenesten er fortsatt utilgjengelig. Send meldingen på nytt.",
+      "send-timed-out-still": "AI-tjenesten svarte fortsatt ikke i tide. Send meldingen på nytt.",
+      "connection-failed-still": "Tilkoblingen til AI-tjenesten er fortsatt brutt. Send meldingen på nytt for å prøve igjen.",
+      "stop-failed-still": "Kjøringen stoppet fortsatt ikke. Trykk Stopp igjen.",
       "card-answered": "Dette kortet er allerede besvart."
     },
     "ask-the-assistant": "Spør AI-assistenten",
@@ -799,6 +839,11 @@
     "attachment-svg-failed": "Denne SVG-en kan ikke konverteres til et bilde",
     "attachment-over-limit": "Mer enn {{count}} filer",
     "detail": {
+      "set-inactivity-timeout": "Satte inaktivitetstidsavbruddet for {{entity}} til {{timeout}}",
+      "share-dashboard-publicly": "Gjorde {{dashboard}} og dataene det viser offentlige",
+      "set-time-options": "Satte tidsområdene for {{entity}} til {{options}}",
+      "generate-telemetry": "Skrev testtelemetri til {{entity}} med intervall på {{interval}}",
+      "save-telemetry": "Lagret telemetri på {{entity}}",
       "check-dashboard-access": "Sjekket hva {{customer}} kan se på {{dashboard}}",
       "check-public-access": "Sjekket hva alle med lenken kan se på {{dashboard}}",
       "notification-status": {
@@ -807,9 +852,9 @@
         "processing": "Sender"
       },
       "not-visible": "{{count}} er skjult for kunden",
-      "not-visible-public": "{{count}} ikke synlige for offentligheten",
+      "not-visible-public": "{{count}} er skjult for offentligheten",
       "all-visible": "Kunden kan se alle entiteter som dette dashbordet viser.",
-      "all-visible-public": "Alle med lenken kan se alle enheter dette dashbordet viser.",
+      "all-visible-public": "Alle med lenken kan se alle entiteter dette dashbordet viser.",
       "alarm-meta": "{{severity}}, {{status}} · siden {{since}}",
       "asked-for": "Spurte etter",
       "several": "flere entiteter",
@@ -1083,11 +1128,11 @@
       "no-widgets": "Ingen widgeter",
       "no-widgets-bundles": "Ingen widgetpakker",
       "read-widget-type": "Leste widgeten {{name}}",
-      "read-widget-parts": "Leste {{parts}} for '{{name}}'",
+      "read-widget-parts": "Leste {{parts}} i '{{name}}'",
       "widget-problems": "Problemer",
       "read-scada-symbols": "Leste SCADA-symbolene",
       "read-scada-symbol": "Leste SCADA-symbolet {{name}}",
-      "read-scada-symbol-parts": "Leste {{parts}} for '{{name}}'",
+      "read-scada-symbol-parts": "Leste {{parts}} i '{{name}}'",
       "no-scada-symbols": "Ingen SCADA-symboler",
       "create-scada-symbol": "Tegnet SCADA-symbolet {{name}}",
       "update-scada-symbol": "Tegnet SCADA-symbolet {{name}} på nytt",
@@ -1188,17 +1233,17 @@
       "update-device": "Oppdaterte enheten '{{name}}'",
       "save": "Lagret {{what}} '{{name}}'",
       "kind": {
-        "calculated-field": "beregnet felt",
-        "entity-view": "entitetsvisning",
-        "asset": "eiendel",
-        "asset-profile": "eiendelsprofil",
-        "secret": "hemmelighet",
-        "ai-model": "AI-modell",
-        "resource": "ressurs",
-        "alarm-rule": "alarmregel",
-        "notification-target": "varslingsmottakere",
-        "notification-template": "varslingsmal",
-        "notification-rule": "varslingsregel"
+        "calculated-field": "det beregnede feltet",
+        "entity-view": "entitetsvisningen",
+        "asset": "eiendelen",
+        "asset-profile": "eiendelsprofilen",
+        "secret": "hemmeligheten",
+        "ai-model": "AI-modellen",
+        "resource": "ressursen",
+        "alarm-rule": "alarmregelen",
+        "notification-target": "varslingsmottakerne",
+        "notification-template": "varslingsmalen",
+        "notification-rule": "varslingsregelen"
       },
       "reprocess": "Beregnet {{entity}} på nytt, {{from}} – {{to}}",
       "this": "gjeldende {{what}}",
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Setter inaktivitetstidsavbruddet",
+        "mid": "setter inaktivitetstidsavbruddet",
+        "done": "Satte inaktivitetstidsavbruddet"
+      },
+      "share-dashboard-publicly": {
+        "run": "Deler dashbordet offentlig",
+        "mid": "deler dashbordet offentlig",
+        "done": "Delte dashbordet offentlig"
+      },
+      "set-time-options": {
+        "run": "Setter tidsområdene",
+        "mid": "setter tidsområdene",
+        "done": "Satte tidsområdene"
+      },
+      "generate-telemetry": {
+        "run": "Skriver testtelemetri",
+        "mid": "skriver testtelemetri",
+        "done": "Skrev testtelemetri"
+      },
+      "save-telemetry": {
+        "run": "Lagrer telemetri",
+        "mid": "lagrer telemetri",
+        "done": "Lagret telemetri"
+      },
       "search-devices": {
         "run": "Søker etter enheter",
         "mid": "søker etter enheter",
@@ -1454,7 +1524,7 @@
       },
       "read-billing": {
         "run": "Leser planen og faktureringen",
-        "mid": "leser planen og faktureringen",
+        "mid": "leser abonnementet og faktureringen",
         "done": "Leste planen og faktureringen"
       },
       "search-tenant": {
@@ -1509,7 +1579,7 @@
       },
       "recalculate-history": {
         "run": "Beregner historikk på nytt",
-        "mid": "beregner historikk på nytt",
+        "mid": "behandler historikken på nytt",
         "done": "Beregnet historikk på nytt"
       },
       "create-dashboard": {
@@ -2554,19 +2624,19 @@
         "done": "Sjekket hva kunden kan se"
       },
       "check-public-access": {
-          "run": "Sjekker hva alle med lenken kan se",
-          "mid": "sjekke hva alle med lenken kan se",
-          "done": "Sjekket hva alle med lenken kan se"
+        "run": "Sjekker hva alle med lenken kan se",
+        "mid": "sjekker hva alle med lenken kan se",
+        "done": "Sjekket hva alle med lenken kan se"
       },
       "make-group-public": {
-          "run": "Gjør gruppen offentlig",
-          "mid": "gjøre gruppen offentlig",
-          "done": "Gjorde gruppen offentlig"
+        "run": "Gjør gruppen offentlig",
+        "mid": "gjør gruppen offentlig",
+        "done": "Gjorde gruppen offentlig"
       },
       "make-group-private": {
-          "run": "Gjør gruppen privat",
-          "mid": "gjøre gruppen privat",
-          "done": "Gjorde gruppen privat"
+        "run": "Gjør gruppen privat",
+        "mid": "gjør gruppen privat",
+        "done": "Gjorde gruppen privat"
       },
       "delete-customer": {
         "run": "Sletter kunden",
@@ -2752,7 +2822,7 @@
       "entity-title": "{{entities}}: grensen er nådd",
       "notice-count": "{{title}}: {{limit}} av {{limit}}.",
       "notice": "{{title}}.",
-      "feature-unavailable-title": "{{feature}} er ikke tilgjengelig",
+      "feature-unavailable-title": "{{feature}}: ikke tilgjengelig",
       "feature": {
         "white-labeling": "White labeling",
         "integrations": "Integrasjoner",
@@ -3016,6 +3086,8 @@
     "rename-discard": "Forkast (Esc)",
     "review": {
       "verb": {
+        "write": "Skriv",
+        "save": "Lagre",
         "install": "Installer",
         "restart": "Start på nytt",
         "update": "Oppdater",
@@ -3036,6 +3108,8 @@
         "denied": "Avslått"
       },
       "head-change": {
+        "write": "Skriv {{kind}}",
+        "save": "Lagre {{kind}}",
         "create": "Opprett {{kind}}",
         "update": "Oppdater {{kind}}",
         "delete": "Slett {{kind}}",
@@ -3317,6 +3391,13 @@
         "output": "Utdata",
         "severities": "Alvorlighetsgrader",
         "clears": "Nullstilles",
+        "rule-critical": "Kritisk når",
+        "rule-major": "Alvorlig når",
+        "rule-minor": "Mindre alvorlig når",
+        "rule-warning": "Advarsel når",
+        "rule-indeterminate": "Ubestemt når",
+        "clear-rule": "Nullstilles når",
+        "filter": "Entiteter",
         "undo": "Kan angres",
         "template": "Mal",
         "recipients": "Mottakere",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "Proxy-passord fra hemmelighetslager"
       },
       "value": {
+        "size-mode-fit-width": "Tilpass bredde",
+        "size-mode-fit-height": "Tilpass høyde",
+        "size-mode-cover": "Fyll",
+        "size-mode-contain": "Vis hele",
+        "size-mode-original": "Opprinnelig størrelse",
         "removeVolumes-yes": "Ja, permanent",
         "removeVolumes-no": "Nei, behold dataene",
         "default-yes": "Ja",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Varslingspreferanser"
       },
       "kind": {
+        "test-telemetry": "testtelemetri",
+        "telemetry": "telemetri",
         "attributes": "attributter",
         "ADMIN_SETTINGS": "administratorinnstillingene",
         "AGENT": "en Agent",
@@ -3526,6 +3614,8 @@
       "going-through-results": "Går gjennom resultatene",
       "applying-change": "Utfører endringen",
       "reading-what-to-change": "Leser hva som skal endres",
+      "preparing-next-step": "Forbereder neste steg",
+      "reconnecting": "Kobler til AI-tjenesten på nytt",
       "estimate-minute": "omtrent ett minutt",
       "taking-longer": "tar lengre tid enn vanlig",
       "more": "{{words}} og {{count}} til",
@@ -3535,7 +3625,9 @@
         "reading-request": "leser forespørselen",
         "going-through-results": "går gjennom resultatene",
         "applying-change": "utfører endringen",
-        "reading-what-to-change": "leser hva som skal endres"
+        "reading-what-to-change": "leser hva som skal endres",
+        "preparing-next-step": "forbereder neste steg",
+        "reconnecting": "kobler til AI-tjenesten på nytt"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "Tekst",
       "file": "Fil"
     },
-    "export-chat": "Eksporter chat",
     "chats": "Chatter",
     "open-chats": "Åpne chatter",
     "close-chats": "Lukk chatter",
@@ -5257,7 +5348,8 @@
       "run": "Kjør",
       "run-step-by-step": "Kjør trinn for trinn",
       "run-auto": "Kjør og godkjenn automatisk",
-      "run-tip": "Hver endring venter på godkjenningen din",
+      "run-tip": "Endringer utføres uten å spørre; slettinger venter fortsatt på godkjenningen din",
+      "run-step-by-step-tip": "Hver endring venter på godkjenningen din",
       "run-auto-tip": "Stopp fungerer fortsatt",
       "run-prompt": "Kjør handlingsplanen.",
       "leave-out": "Utelat trinn {{number}}: {{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "Ikke alle hemmeligheter ble slettet fordi de brukes av andre entiteter.</br>Du kan se refererte entiteter ved å klikke på <b>Referanser</b>-knappen i den tilsvarende hemmelighetsraden.</br>For å slette disse hemmelighetene må du først fjerne bruken deres fra entitetene der de er nevnt.",
     "selected-secrets": "{ count, plural, =1 {1 hemmelighet} other {# hemmeligheter} } valgt",
     "use-secret-storage": "Bruk hemmelighetslagring",
+    "picker-hint": "Verdier kan hentes fra hemmelighetslagring: klikk på nøkkelknappen for å velge en hemmelighet, eller skriv inn plassholderen <code>$&#123;secret:name;type:TEXT&#125;</code>, der 'name' er navnet på hemmeligheten.",
+    "secret-not-found": "Fant ikke hemmeligheten «{{name}}». Verdien blir tom til hemmeligheten er opprettet.",
+    "placeholder-hint": "For å bruke en verdi fra hemmelighetslagring, skriv inn plassholderen <code>$&#123;secret:name;type:TEXT&#125;</code>, der 'name' er navnet på hemmeligheten.",
     "dialog-title": "Legg til hemmelighet",
     "use-storage": "Bruk lagring",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "Laster...",
     "proceed": "Fortsett",
     "open-details-page": "Åpne detaljside",
+    "new-version-save-changes": "En ny versjon er tilgjengelig. Lagre eller forkast endringene dine, og åpne deretter siden på nytt.",
+    "new-version-reload": "En ny versjon er tilgjengelig. Last inn siden på nytt for å oppdatere.",
     "not-found": "Ikke funnet",
     "value": "Verdi",
     "documentation": "Dokumentasjon",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "Gå tilbake til øverste nivå"
   },
   "custom-menu": {
+    "pages-of": "Sider i {{name}}",
+    "edit-item": "Rediger {{name}}",
+    "more-actions-for": "Flere handlinger for {{name}}",
+    "expand-all": "Utvid alle",
+    "collapse-all": "Skjul alle",
+    "pages-count": "{ count, plural, =1 {1 side} other {# sider} }",
+    "item-kind-section": "Seksjon",
+    "empty-section-hint": "Tomme seksjoner skjules i menyen",
+    "drop-items-here": "Slipp elementer her",
+    "reorder-item": "Endre rekkefølge på {{name}}",
+    "move-to": "Flytt til…",
+    "move-up": "Flytt opp",
+    "move-down": "Flytt ned",
+    "move-to-top-level": "Toppnivå",
+    "moved-to": "{{name}} flyttet til {{target}}",
+    "moved-to-top-level": "{{name}} flyttet til toppnivået",
+    "moved-to-position": "{{name}} flyttet til posisjon {{position}} av {{count}}",
+    "section-deleted": "Seksjonen «{{name}}» er slettet.",
+    "built-in-pages-moved-to-top-level": "Innebygde sider flyttet til toppnivået: {{pages}}.",
+    "custom-items-deleted-with-section": "Slettet sammen med den: {{items}}.",
     "custom-menu": "Egendefinert meny",
     "custom-menu-config": "Konfigurasjon av egendefinert meny",
     "no-custom-menus-prompt": "Ingen egendefinerte menyer funnet",
@@ -6866,6 +6983,8 @@
     "custom-item": "Egendefinert element",
     "menu-item-name": "Navn på menyelement",
     "menu-item-name-is-required": "Navn på menyelement er påkrevd",
+    "collapsed-items-name-required": "Et element her inne har ikke noe navn. Utvid det for å rette opp.",
+    "hidden-items-name-required": "Et skjult element har ikke noe navn. Vis skjulte elementer for å rette opp.",
     "reset-to-menu-item-defaults": "Tilbakestill menyelement til standard",
     "delete-menu-item": "Slett menyelement",
     "add-subitem": "Legg til undermenyelement",
@@ -6954,9 +7073,9 @@
     "ai-assistant-initial-prompt-placeholder": "Beskriv hva du vil sette opp...",
     "ai-assistant-example-monitor-device-label": "Overvåk en enhet",
     "ai-assistant-suggestion": "Hvordan går det med dette dashbordet?",
-    "ai-assistant-example-monitor-device-message": "Enheten er ... Jeg vil sette opp dette dashbordet som en visning med én tilstand av denne enheten, som viser den nyeste telemetrien som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
+    "ai-assistant-example-monitor-device-message": "Spør meg først hvilken enhet det er. Jeg vil sette opp dette dashbordet som en visning med én tilstand av denne enheten, som viser den nyeste telemetrien som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
     "ai-assistant-example-monitor-fleet-label": "Overvåk en enhetsflåte",
-    "ai-assistant-example-monitor-fleet-message": "Enhetstypen er ... Jeg vil sette opp dette dashbordet med to tilstander for den typen. Oversiktstilstanden skal liste opp alle enheter av den typen i en entitetstabell, med en tabell over de aktive alarmene til disse enhetene under den. Når man velger en enhet, åpnes en detaljtilstand som viser den enhetens nyeste telemetri som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
+    "ai-assistant-example-monitor-fleet-message": "Spør meg først hvilken enhetstype det er. Jeg vil sette opp dette dashbordet med to tilstander for den typen. Oversiktstilstanden skal liste opp alle enheter av den typen i en entitetstabell, med en tabell over de aktive alarmene til disse enhetene under den. Når man velger en enhet, åpnes en detaljtilstand som viser den enhetens nyeste telemetri som verdikort øverst, et tidsseriediagram av den telemetrien under dem og en tabell over de aktive alarmene nederst.",
     "ai-assistant-example-explain-label": "Hva viser dette dashbordet?",
     "ai-assistant-example-explain-message": "Hva viser dette dashbordet? Gå gjennom tilstandene og widgetene og dataene bak dem.",
     "ai-assistant-example-change-widget-label": "Endre en widget",
@@ -9910,7 +10029,6 @@
       "open-results": "Åpne resultater i IoT Hub",
       "all-devices": "Alle {{count}} enheter",
       "also": "Også i IoT Hub",
-      "unavailable": "IoT Hub er ikke tilgjengelig akkurat nå.",
       "templates": "Løsningsmaler",
       "device-library": "Enhetsbibliotek",
       "widgets": "Widgeter",
@@ -9960,6 +10078,14 @@
       "system-status": "System",
       "license": "Lisens",
       "install-items": "Installasjon"
+    },
+    "load": {
+      "failed": "{{name}} ble ikke lastet inn.",
+      "retry": "Prøv på nytt",
+      "stale-today": "Ikke oppdatert siden {{time}}.",
+      "stale-date": "Ikke oppdatert siden {{date}}, {{time}}.",
+      "qr-failed": "Ble ikke lastet inn.",
+      "progress-failed": "Fremdriften din ble ikke lastet inn."
     },
     "alarms": {
       "whose": "Hvis alarmer",
@@ -10173,7 +10299,7 @@
       "configured": "Konfigurert",
       "skipped": "Hoppet over",
       "not-in-license-license": "Ikke inkludert i lisensen din",
-      "not-in-license-development": "Ikke i utviklingsmodus",
+      "not-in-license-development": "Ikke tilgjengelig i utviklingsmodus",
       "not-in-license-grant": "Med Professional Pack",
       "skip": "Hopp over",
       "undo-skip": "Angre overhopping",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "E-postautentisering ble aktivert",
     "authenticator-email-success-description": "Neste gang du logger inn, blir du bedt om å angi sikkerhetskoden som sendes til e-postadressen din",
     "authenticator-backup-code-success": "Reservekode ble aktivert",
-    "authenticator-backup-code-success-description": "Neste gang du logger inn, blir du bedt om å angi sikkerhetskoden eller bruke én av reservekodene.",
+    "authenticator-backup-code-success-description": "Neste gang du logger inn, blir du bedt om å angi sikkerhetskoden eller bruke en av reservekodene dine.",
     "add-verification-method": "Legg til verifiseringsmetode",
     "get-backup-code": "Hent reservekode",
     "copy-key": "Kopier nøkkel",
@@ -12448,9 +12574,9 @@
       "get-new-code": "Få ny kode",
       "main-2fa-method": "Bruk som hovedmetode for tofaktorautentisering",
       "dialog": {
-        "activation-step-description-email": "Neste gang du logger inn, vil du bli bedt om å oppgi sikkerhetskoden som sendes til e-postadressen din.",
-        "activation-step-description-sms": "Neste gang du logger inn, vil du bli bedt om å oppgi sikkerhetskoden som sendes til telefonnummeret.",
-        "activation-step-description-totp": "Neste gang du logger inn, må du oppgi en tofaktorautentiseringskode.",
+        "activation-step-description-email": "Neste gang du logger inn, blir du bedt om å angi sikkerhetskoden som sendes til e-postadressen din.",
+        "activation-step-description-sms": "Neste gang du logger inn, blir du bedt om å angi sikkerhetskoden som sendes til telefonnummeret.",
+        "activation-step-description-totp": "Neste gang du logger inn, må du oppgi en kode for tofaktorautentisering.",
         "activation-step-label": "Aktivering",
         "backup-code-description": "Skriv ut kodene slik at du har dem tilgjengelig når du trenger dem for å logge inn på kontoen din. Du kan bruke hver reservekode én gang.",
         "backup-code-warn": "Når du forlater denne siden, kan disse kodene ikke vises igjen. Oppbevar dem trygt ved å bruke alternativene nedenfor.",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "Bygg en hel løsning",
       "solutions-text-new": "Klikk på Ny løsning og beskriv et bruksområde. Etter noen spørsmål åpnes et design med profiler, dashbord og alarmregler ved siden av chatten, klart til gjennomgang og installasjon.",
       "start-title": "Din første chat",
-      "start-text": "Beskriv hva du bygger, eller enheten du har. Eller velg et eksempel nedenfor og rediger det før du sender."
+      "start-text": "Beskriv hva du bygger, eller enheten du har. Eller velg et eksempel nedenfor og rediger det før du sender.",
+      "start-text-voice": "Skriv eller si hva du bygger, eller hvilken enhet du har. Eller velg et eksempel nedenfor og rediger det før du sender."
     }
   },
   "unit": {
@@ -16565,7 +16692,9 @@
       "no-roles": "Ingen roller i dette designet.",
       "nothing-created": "Ingenting er opprettet ennå.",
       "not-installed": "Løsningen er opprettet, men ikke installert. Installer den for å opprette entitetene dens hos leietakeren din.",
-      "on": "Gjelder",
+      "on": "Brukes til",
+      "op-all": "Alle operasjoner",
+      "all-resources": "Alle ressurser",
       "op-create": "Opprett",
       "op-read": "Les",
       "op-update": "Oppdater",
@@ -19436,7 +19565,7 @@
     "package-perpetual": "lisenspakken",
     "go-to-license-portal": "Gå til lisensportalen",
     "add-license-item-step-first": "Vi sender deg videre til lisensportalen.",
-    "add-license-item-step-second": "Når du har logget inn, åpner vi automatisk detaljene for {{ package }}.",
+    "add-license-item-step-second": "Når du har logget inn, åpner vi automatisk de tilsvarende detaljene for {{ package }}.",
     "add-license-item-step-third": "Legg til \"{{ item }}\" i {{ package }}.",
     "add-license-item-step-fourth": "Når du er ferdig, klikker du på \"Oppdater lisensinformasjon\" nedenfor for å oppdatere {{ package }} med en gang.",
     "request-feature-sysadmin-text": "Er du systemadministrator?",

@@ -106,9 +106,11 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   @Input() toolDurations: Record<string, number> = {};
   @Input() autoApprove = false;
+  @Input() planStarting = false;
   @Input() scrollContainer: HTMLElement;
   @Input() initialScroll: 'lastUserMessage' | 'bottom' = 'lastUserMessage';
   @Input() denyReasons: Record<string, string> = {};
+  @Input() approvedByReply: ReadonlySet<string> = new Set();
 
   @Input() reopenedCards: Record<string, number> = {};
   @Input() work: AiWorkState | undefined;
@@ -157,7 +159,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   @Output() changePlan = new EventEmitter<void>();
   @Output() openFile = new EventEmitter<AiFile>();
   @Output() prompt = new EventEmitter<string>();
-  @Output() stopRun = new EventEmitter<void>();
+  @Output() stopWait = new EventEmitter<void>();
 
   @Output() compose = new EventEmitter<string>();
   @Output() answer = new EventEmitter<{message: string; secrets?: Record<string, string>; skipped?: boolean}>();
@@ -483,8 +485,11 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
       this.refreshDayLines();
       this.detailNames = aiDetailNames(this.messages as Array<{from: string; data?: any; references?: Array<{id: string; name: string; entityType: string}>}>, this.detailNames);
     }
-    if (changes.messages || changes.completedExecutions || changes.loading || changes.autoApprove || changes.denyReasons) {
+    if (changes.messages || changes.completedExecutions || changes.loading || changes.autoApprove || changes.denyReasons || changes.approvedByReply) {
       this.offerIndex = this.findOffer();
+    }
+    if (changes.denyReasons || changes.approvedByReply) {
+      this.waitApproval = !this.autoApprove && this.hasPendingApproval();
     }
     if (changes.shownFile) {
       const shown = this.shownFileName();
@@ -597,8 +602,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   private findOffer(): number {
     const last = this.messages.length - 1;
     const pending = this.messages[last];
-    if (this.autoApprove || pending?.from !== 'APPROVAL' || !pending.data.needsApproval || pending.data.autoApproved
-      || this.approvalResult(pending) || this.denyReasons[pending.data.executionId]) {
+    if (this.autoApprove || pending?.from !== 'APPROVAL' || !pending.data.needsApproval || pending.data.autoApproved || this.isAnswered(pending)) {
       return -1;
     }
     const start = this.turnStart(last);
@@ -627,7 +631,8 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
 
   private isAnswered(message: ApprovalChatMessage): boolean {
     const executionId = message.data?.executionId;
-    return !!message.result || this.answeredApprovals.has(executionId) || !!this.completedExecutions?.[executionId];
+    return !!message.result || this.answeredApprovals.has(executionId) || !!this.completedExecutions?.[executionId]
+      || this.approvedByReply.has(executionId) || !!this.denyReasons[executionId];
   }
 
   private hasPendingApproval(): boolean {
@@ -638,6 +643,7 @@ export class AiChatMessagesComponent implements OnChanges, OnDestroy {
   approval($event: ApprovalResult) {
     this.answeredApprovals.add($event.executionId);
     this.waitApproval = !this.autoApprove && this.hasPendingApproval();
+    this.offerIndex = this.findOffer();
     this.approvalAction.emit($event);
   }
 

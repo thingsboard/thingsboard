@@ -676,8 +676,8 @@
             "refresh-expiration-time-min": "Timpul minim este de 900 de secunde (15 minute).",
             "refresh-expiration-time-less-token": "Timpul tokenului de reîmprospătare trebuie să fie mai mare decât timpul tokenului.",
             "generate-key": "Generează cheia",
-            "info-header": "Toți utilizatorii vor trebui să se reconecteze",
-            "info-message": "Modificarea cheii de semnare JWT va face ca toate tokenurile emise să devină nevalide. Toți utilizatorii vor trebui să se reconecteze. Acest lucru va afecta și scripturile care folosesc Rest API/Websockets."
+            "info-header": "Toți utilizatorii vor fi deconectați",
+            "info-message": "Modificarea cheii de semnare JWT va invalida toate tokenurile emise. Toți utilizatorii vor trebui să se conecteze din nou. Acest lucru va afecta și scripturile care utilizează Rest API/Websockets."
         },
         "resources": "Resurse",
         "notifications": "Notificări",
@@ -744,10 +744,42 @@
             "composer": "Câmp de mesaj",
             "chat": "Conversație",
             "stop": "Oprește răspunsul asistentului",
+            "stop-or-dictation": "Încheie dictarea sau oprește asistentul în timp ce lucrează",
+            "dictate": "Pornește sau încheie dictarea, de oriunde de pe pagină",
             "slash": "Accesează câmpul de mesaj sau deschide conversația alături de o pagină",
             "search-chats": "Caută conversații",
             "find": "Caută într-un fișier deschis",
             "close-panel": "Închide panoul de lângă conversație"
+        },
+        "dictation": {
+            "dictate": "Dictează",
+            "dictate-blocked": "Dictează, blocat",
+            "done": "Gata",
+            "blocked": "Blocat",
+            "blocked-hint": "Microfonul revine după ce accesul este permis. Faceți clic pentru a încerca din nou.",
+            "hold-to-talk": "Sau țineți apăsat pentru a vorbi",
+            "microphone": "Microfon",
+            "microphone-is": "Microfon: {{name}}",
+            "microphones": "Microfoane",
+            "default-microphone": "Microfonul implicit",
+            "names-after-allowed": "Numele și nivelul lor se afișează după ce accesul la microfon este permis.",
+            "waiting": "Se așteaptă microfonul",
+            "waiting-placeholder": "Se așteaptă microfonul…",
+            "listening": "Se ascultă",
+            "listening-placeholder": "Se ascultă…",
+            "held-placeholder": "Se ascultă… eliberați pentru a opri",
+            "nothing-heard": "Nu s-a auzit nimic",
+            "stopped": "Dictare oprită",
+            "microphone-allowed": "Accesul la microfon este permis",
+            "microphone-connected": "Un microfon este conectat",
+            "why-not-allowed": "Browserul blochează microfonul aici. Permiteți accesul în setările browserului pentru acest site.",
+            "why-no-microphone": "Nu a fost găsit niciun microfon. Conectați unul.",
+            "why-busy": "O altă aplicație utilizează microfonul.",
+            "why-network": "Dictarea necesită o conexiune.",
+            "why-no-credits": "Nu mai aveți credite IA pentru dictare.",
+            "why-signed-out": "Conectarea dumneavoastră nu a putut fi confirmată. Reîncărcați pagina pentru a dicta.",
+            "why-running": "Dictarea rulează deja într-o altă filă sau fereastră.",
+            "why-stopped": "Dictarea s-a oprit."
         },
         "new-chat": "Conversație nouă",
         "today": "Astăzi",
@@ -755,7 +787,7 @@
         "last-7-days": "Ultimele 7 zile",
         "older": "Mai vechi",
         "delete-chat-title": "Ștergeți „{{name}}”?",
-        "delete-chat-text": "Se șterge doar transcrierea. Dispozitivele, tablourile de bord și regulile create de conversație rămân în chiriaș.",
+        "delete-chat-text": "Se șterge doar transcrierea. Dispozitivele, tablourile de bord și regulile create de conversație rămân la chiriaș.",
         "approve": "Aprobă",
         "deny": "Refuză",
         "approved": "Terminat",
@@ -766,6 +798,8 @@
             "connection-lost": "Conexiunea la serviciul IA s-a pierdut. Se reconectează…",
             "connection-failed": "Conexiunea la serviciul IA s-a pierdut. Trimiteți din nou mesajul pentru a reîncerca.",
             "connected-again": "Conexiunea a fost restabilită. Rularea continuă de unde s-a oprit.",
+            "service-unavailable": "Serviciul IA nu este disponibil. Se reîncearcă…",
+            "service-back": "Conexiunea a fost restabilită.",
             "reconnect-failed": "Reconectarea nu a reușit. Trimiteți din nou mesajul pentru a reîncerca.",
             "rate-limited": "Prea multe solicitări momentan. Trimiteți din nou mesajul peste un minut.",
             "credits-used-up": "Creditele IA au fost epuizate. Trimiterea se reia când limita se resetează.",
@@ -778,12 +812,18 @@
             "again-unavailable": "Serviciul IA nu este disponibil. Încercați din nou peste câteva momente.",
             "again-timed-out": "Serviciul IA nu a răspuns la timp. Încercați din nou peste câteva momente.",
             "stop-failed": "Rularea nu s-a oprit. Apăsați din nou Oprește.",
+            "sending-again": "Mesajul se trimite din nou…",
+            "stopping-again": "Rularea se oprește…",
+            "send-unavailable-still": "Serviciul IA este în continuare indisponibil. Trimiteți din nou mesajul.",
+            "send-timed-out-still": "Serviciul IA tot nu a răspuns la timp. Trimiteți din nou mesajul.",
+            "connection-failed-still": "Conexiunea cu serviciul IA este în continuare întreruptă. Trimiteți din nou mesajul pentru a reîncerca.",
+            "stop-failed-still": "Rularea tot nu s-a oprit. Apăsați din nou Oprește.",
             "card-answered": "S-a răspuns deja la acest card."
         },
         "ask-the-assistant": "Întrebați Asistentul IA",
         "send": "Trimite",
-        "message-length": "Un mesaj poate avea cel mult {{max}} caractere.",
-        "message-too-long": "Acest mesaj depășește {{max}} caractere. Scurtați-l pentru a-l putea trimite.",
+        "message-length": "Un mesaj poate avea cel mult {{max}} de caractere.",
+        "message-too-long": "Acest mesaj depășește {{max}} de caractere. Scurtați-l pentru a-l putea trimite.",
         "new-line": "Rând nou",
         "focus-composer": "Focalizează câmpul de mesaj",
         "shortcuts": "Comenzi rapide",
@@ -799,15 +839,20 @@
         "attachment-svg-failed": "Acest fișier SVG nu poate fi convertit într-o imagine",
         "attachment-over-limit": "Numărul de fișiere depășește {{count}}",
         "detail": {
+            "set-inactivity-timeout": "S-a setat timpul de inactivitate pentru {{entity}} la {{timeout}}",
+            "share-dashboard-publicly": "S-a făcut public {{dashboard}}, împreună cu datele pe care le afișează",
+            "set-time-options": "S-au setat intervalele de timp pentru {{entity}} la {{options}}",
+            "generate-telemetry": "S-a scris telemetrie de test în {{entity}} la fiecare {{interval}}",
+            "save-telemetry": "S-a salvat telemetria pentru {{entity}}",
             "check-dashboard-access": "S-a verificat ce poate vedea clientul {{customer}} în tabloul de bord {{dashboard}}",
-            "check-public-access": "S-a verificat ce poate vedea oricine are linkul pe {{dashboard}}",
+            "check-public-access": "S-a verificat ce poate vedea în {{dashboard}} oricine are linkul",
             "notification-status": {
                 "sent": "Trimisă",
                 "scheduled": "Programată",
                 "processing": "Se trimite"
             },
             "not-visible": "Nevizibile pentru client: {{count}}",
-            "not-visible-public": "{{count}} nu sunt vizibile public",
+            "not-visible-public": "Nevizibile pentru public: {{count}}",
             "all-visible": "Clientul poate vedea toate entitățile afișate de acest tablou de bord.",
             "all-visible-public": "Oricine are linkul poate vedea fiecare entitate afișată de acest tablou de bord.",
             "alarm-meta": "{{severity}}, {{status}} · de la {{since}}",
@@ -1246,7 +1291,7 @@
                 "queue": "coada",
                 "queue-stats": "statisticile cozii",
                 "notification": "notificarea",
-                "notification-request": "cererea de notificare",
+                "notification-request": "solicitarea de notificare",
                 "domain": "domeniul",
                 "oauth2-client": "clientul OAuth 2.0",
                 "mobile-app": "aplicația mobilă",
@@ -1347,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Se setează timpul de inactivitate",
+                "mid": "se setează timpul de inactivitate",
+                "done": "S-a setat timpul de inactivitate"
+            },
+            "share-dashboard-publicly": {
+                "run": "Se partajează public tabloul de bord",
+                "mid": "se partajează public tabloul de bord",
+                "done": "S-a partajat public tabloul de bord"
+            },
+            "set-time-options": {
+                "run": "Se setează intervalele de timp",
+                "mid": "se setează intervalele de timp",
+                "done": "S-au setat intervalele de timp"
+            },
+            "generate-telemetry": {
+                "run": "Se scrie telemetria de test",
+                "mid": "se scrie telemetria de test",
+                "done": "S-a scris telemetria de test"
+            },
+            "save-telemetry": {
+                "run": "Se salvează telemetria",
+                "mid": "se salvează telemetria",
+                "done": "S-a salvat telemetria"
+            },
             "search-devices": {
                 "run": "Se caută dispozitive",
                 "mid": "se caută dispozitive",
@@ -1408,7 +1478,7 @@
                 "done": "S-au căutat dispozitivele Gateway"
             },
             "search-alarms": {
-                "run": "Se caută alarmele",
+                "run": "Se caută alarme",
                 "mid": "se caută alarmele",
                 "done": "S-au căutat alarmele"
             },
@@ -1544,12 +1614,12 @@
             },
             "update-entity-alias": {
                 "run": "Se actualizează pseudonimul entității",
-                "mid": "se actualizează pseudonimul entității",
+                "mid": "se actualizează pseudonimul de entitate",
                 "done": "S-a actualizat pseudonimul de entitate"
             },
             "read-entity-alias": {
                 "run": "Se citește pseudonimul entității",
-                "mid": "se citește pseudonimul entității",
+                "mid": "se citește pseudonimul de entitate",
                 "done": "S-a citit pseudonimul entității"
             },
             "add-dashboard-filter": {
@@ -1985,7 +2055,7 @@
             },
             "save-oauth2-domain": {
                 "run": "Se salvează conectarea pentru domeniu",
-                "mid": "se salvează conectarea pentru domeniu",
+                "mid": "se salvează setările de conectare pentru domeniu",
                 "done": "S-a salvat conectarea pentru domeniu"
             },
             "read-my-account": {
@@ -2090,7 +2160,7 @@
             },
             "save-report-alias": {
                 "run": "Se salvează pseudonimul entității",
-                "mid": "se salvează pseudonimul entității",
+                "mid": "se salvează pseudonimul de entitate",
                 "done": "S-a salvat pseudonimul entității"
             },
             "save-report-filter": {
@@ -2139,9 +2209,9 @@
                 "done": "S-a citit simbolul SCADA"
             },
             "read-scada-symbol-parts": {
-                "run": "Se citește conținutul simbolului: {{parts}}",
-                "mid": "se citește conținutul simbolului: {{parts}}",
-                "done": "S-a citit conținutul simbolului: {{parts}}"
+                "run": "Se citește conținutul simbolului ({{parts}})",
+                "mid": "se citește conținutul simbolului ({{parts}})",
+                "done": "S-a citit conținutul simbolului ({{parts}})"
             },
             "build-widget": {
                 "run": "Se scrie widgetul",
@@ -2174,9 +2244,9 @@
                 "done": "S-a adăugat simbolul în biblioteca de widgeturi"
             },
             "read-widget-parts": {
-                "run": "Se citește conținutul widgetului: {{parts}}",
-                "mid": "se citește conținutul widgetului: {{parts}}",
-                "done": "S-a citit conținutul widgetului: {{parts}}"
+                "run": "Se citește conținutul widgetului ({{parts}})",
+                "mid": "se citește conținutul widgetului ({{parts}})",
+                "done": "S-a citit conținutul widgetului ({{parts}})"
             },
             "read-widget-type": {
                 "run": "Se citește widgetul",
@@ -2555,18 +2625,18 @@
             },
             "check-public-access": {
                 "run": "Se verifică ce poate vedea oricine are linkul",
-                "mid": "verificarea a ce poate vedea oricine are linkul",
+                "mid": "se verifică ce poate vedea oricine are linkul",
                 "done": "S-a verificat ce poate vedea oricine are linkul"
             },
             "make-group-public": {
-                "run": "Grupul devine public",
-                "mid": "grupul devine public",
-                "done": "Grupul a devenit public"
+                "run": "Se face public grupul",
+                "mid": "se face public grupul",
+                "done": "S-a făcut public grupul"
             },
             "make-group-private": {
-                "run": "Grupul devine privat",
-                "mid": "grupul devine privat",
-                "done": "Grupul a devenit privat"
+                "run": "Se face privat grupul",
+                "mid": "se face privat grupul",
+                "done": "S-a făcut privat grupul"
             },
             "delete-customer": {
                 "run": "Se șterge clientul",
@@ -2752,7 +2822,7 @@
             "entity-title": "Limita pentru {{entities}} a fost atinsă",
             "notice-count": "{{title}}: {{limit}} din {{limit}}.",
             "notice": "{{title}}.",
-            "feature-unavailable-title": "{{feature}}: indisponibil",
+            "feature-unavailable-title": "Funcție indisponibilă: {{feature}}",
             "feature": {
                 "white-labeling": "Personalizare marcă",
                 "integrations": "Integrări",
@@ -3016,6 +3086,8 @@
         "rename-discard": "Abandonează (Esc)",
         "review": {
             "verb": {
+                "write": "Scrie",
+                "save": "Salvează",
                 "install": "Instalează",
                 "restart": "Repornește",
                 "update": "Actualizează",
@@ -3036,6 +3108,8 @@
                 "denied": "Refuzat"
             },
             "head-change": {
+                "write": "Scrie {{kind}}",
+                "save": "Salvează {{kind}}",
                 "create": "Creează {{kind}}",
                 "update": "Actualizează {{kind}}",
                 "delete": "Șterge {{kind}}",
@@ -3317,6 +3391,13 @@
                 "output": "Ieșire",
                 "severities": "Severități",
                 "clears": "Rezolvare",
+                "rule-critical": "Critică când",
+                "rule-major": "Majoră când",
+                "rule-minor": "Minoră când",
+                "rule-warning": "Avertizare când",
+                "rule-indeterminate": "Nedeterminată când",
+                "clear-rule": "Se rezolvă când",
+                "filter": "Entități",
                 "undo": "Se poate anula",
                 "template": "Șablon",
                 "recipients": "Destinatari",
@@ -3333,6 +3414,11 @@
                 "proxyPasswordSecret": "Parolă proxy din stocarea de secrete"
             },
             "value": {
+                "size-mode-fit-width": "Potrivire la lățime",
+                "size-mode-fit-height": "Potrivire la înălțime",
+                "size-mode-cover": "Acoperire",
+                "size-mode-contain": "Încadrare",
+                "size-mode-original": "Dimensiune originală",
                 "removeVolumes-yes": "Da, definitiv",
                 "removeVolumes-no": "Nu, se păstrează",
                 "default-yes": "Da",
@@ -3395,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferințe de notificare"
             },
             "kind": {
+                "test-telemetry": "telemetrie de test",
+                "telemetry": "telemetrie",
                 "attributes": "atributele",
                 "ADMIN_SETTINGS": "setările de administrare",
                 "AGENT": "o instanță Agent",
@@ -3408,7 +3496,7 @@
                 "ALARM": "o alarmă",
                 "ALARM_RULE": "o regulă de alarmă",
                 "API_KEY": "o cheie API",
-                "API_USAGE_STATE": "starea utilizării API",
+                "API_USAGE_STATE": "starea de utilizare API",
                 "ASSET": "un activ",
                 "ASSET_PROFILE": "un profil de activ",
                 "BLOB_ENTITY": "o entitate blob",
@@ -3423,7 +3511,7 @@
                 "DASHBOARD_STATE": "o stare a tabloului de bord",
                 "DASHBOARD_WIDGET": "un widget",
                 "DEVICE": "un dispozitiv",
-                "GATEWAY": "un gateway",
+                "GATEWAY": "un dispozitiv Gateway",
                 "DEVICE_PROFILE": "un profil de dispozitiv",
                 "DOMAIN": "un domeniu",
                 "EDGE": "o instanță Edge",
@@ -3526,6 +3614,8 @@
             "going-through-results": "Se parcurg rezultatele",
             "applying-change": "Se aplică modificarea",
             "reading-what-to-change": "Se citește ce trebuie modificat",
+            "preparing-next-step": "Se pregătește pasul următor",
+            "reconnecting": "Se restabilește conexiunea cu serviciul IA",
             "estimate-minute": "aproximativ un minut",
             "taking-longer": "durează mai mult decât de obicei",
             "more": "{{words}} și încă {{count}}",
@@ -3535,7 +3625,9 @@
                 "reading-request": "se citește solicitarea",
                 "going-through-results": "se parcurg rezultatele",
                 "applying-change": "se aplică modificarea",
-                "reading-what-to-change": "se citește ce trebuie modificat"
+                "reading-what-to-change": "se citește ce trebuie modificat",
+                "preparing-next-step": "se pregătește pasul următor",
+                "reconnecting": "se restabilește conexiunea cu serviciul IA"
             }
         },
         "file-kind": {
@@ -3548,7 +3640,6 @@
             "text": "Text",
             "file": "Fișier"
         },
-        "export-chat": "Exportă conversația",
         "chats": "Conversații",
         "open-chats": "Deschide conversațiile",
         "close-chats": "Închide conversațiile",
@@ -3586,10 +3677,10 @@
         "new-solution": "Soluție nouă",
         "edit-design": "Editează arhitectura",
         "resize-panel": "Redimensionează panoul Asistentului IA",
-        "resize-panel-hint": "Trageți pentru a redimensiona; faceți dublu clic pentru a comuta între panou și ecranul divizat",
+        "resize-panel-hint": "Trageți pentru a redimensiona; faceți dublu clic pentru a comuta între panoul lateral și ecranul divizat",
         "release-to-close": "Eliberați pentru a închide",
         "open-full-screen": "Deschide pe tot ecranul",
-        "exit-full-screen": "Ieșire din ecran complet",
+        "exit-full-screen": "Ieși din ecran complet",
         "recent-chats": "Conversații recente",
         "on-this-page": "Pe această pagină",
         "all-chats": "Toate conversațiile",
@@ -3660,9 +3751,9 @@
         "status-running": "În execuție",
         "status-error": "Eșuat",
         "status-tip-needs": "Așteaptă răspunsul sau aprobarea dumneavoastră",
-        "status-tip-needs-answer": "Întrebările așteaptă răspunsurile dvs.",
-        "status-tip-needs-approval": "O modificare așteaptă aprobarea dvs.",
-        "status-tip-needs-solution": "Soluția așteaptă confirmarea dvs.",
+        "status-tip-needs-answer": "Întrebările așteaptă răspunsurile dumneavoastră.",
+        "status-tip-needs-approval": "O modificare așteaptă aprobarea dumneavoastră.",
+        "status-tip-needs-solution": "Soluția așteaptă confirmarea dumneavoastră.",
         "status-tip-nodata": "Încă nu s-a primit nimic de la dispozitiv",
         "status-tip-running": "În curs",
         "status-tip-error": "Rularea s-a oprit",
@@ -5257,7 +5348,8 @@
             "run": "Rulează",
             "run-step-by-step": "Rulează pas cu pas",
             "run-auto": "Rulează cu aprobare automată",
-            "run-tip": "Fiecare modificare așteaptă aprobarea dumneavoastră",
+            "run-tip": "Modificările se fac fără să vă întrebăm; ștergerile așteaptă în continuare aprobarea dumneavoastră",
+            "run-step-by-step-tip": "Fiecare modificare așteaptă aprobarea dumneavoastră",
             "run-auto-tip": "Puteți opri în continuare",
             "run-prompt": "Rulează planul de acțiune.",
             "leave-out": "Omite pasul {{number}}: {{text}}"
@@ -5521,6 +5613,9 @@
         "secrets-are-in-use-text": "Nu toate secretele au fost șterse, deoarece sunt utilizate de alte entități.</br>Puteți vedea entitățile care le folosesc făcând clic pe butonul <b>Referințe</b> din rândul secretului corespunzător.</br>Pentru a șterge aceste secrete, eliminați mai întâi utilizările lor din entitățile în care sunt menționate.",
         "selected-secrets": "{ count, plural, one {# secret selectat} few {# secrete selectate} other {# de secrete selectate} }",
         "use-secret-storage": "Utilizează stocarea de secrete",
+        "picker-hint": "Valorile pot proveni din stocarea secretelor: faceți clic pe butonul cu cheie și selectați un secret sau introduceți substituentul <code>$&#123;secret:name;type:TEXT&#125;</code>, unde 'name' este numele secretului.",
+        "secret-not-found": "Secretul „{{name}}” nu a fost găsit. Valoarea rămâne goală până la crearea secretului.",
+        "placeholder-hint": "Pentru a utiliza o valoare din stocarea secretelor, introduceți substituentul <code>$&#123;secret:name;type:TEXT&#125;</code>, unde 'name' este numele secretului.",
         "dialog-title": "Adaugă secret",
         "use-storage": "Utilizează stocarea",
         "create": {
@@ -6613,6 +6708,8 @@
         "loading": "Se încarcă...",
         "proceed": "Continuă",
         "open-details-page": "Deschide pagina de detalii",
+        "new-version-save-changes": "Este disponibilă o versiune nouă. Salvați sau abandonați modificările, apoi deschideți din nou pagina.",
+        "new-version-reload": "Este disponibilă o versiune nouă. Reîncărcați pagina pentru a actualiza.",
         "not-found": "Nu a fost găsit",
         "value": "Valoare",
         "documentation": "Documentație",
@@ -6829,6 +6926,26 @@
         "return-to-top-level": "Revino la nivelul superior"
     },
     "custom-menu": {
+        "pages-of": "Paginile din {{name}}",
+        "edit-item": "Editează {{name}}",
+        "more-actions-for": "Mai multe acțiuni pentru {{name}}",
+        "expand-all": "Extinde tot",
+        "collapse-all": "Restrânge tot",
+        "pages-count": "{ count, plural, one {# pagină} few {# pagini} other {# de pagini} }",
+        "item-kind-section": "Secțiune",
+        "empty-section-hint": "Secțiunile goale sunt ascunse în meniu",
+        "drop-items-here": "Plasați elementele aici",
+        "reorder-item": "Reordonează {{name}}",
+        "move-to": "Mută în…",
+        "move-up": "Mută în sus",
+        "move-down": "Mută în jos",
+        "move-to-top-level": "Nivel superior",
+        "moved-to": "S-a mutat {{name}} în {{target}}",
+        "moved-to-top-level": "S-a mutat {{name}} la nivelul superior",
+        "moved-to-position": "S-a mutat {{name}} pe poziția {{position}} din {{count}}",
+        "section-deleted": "Secțiunea „{{name}}” a fost ștearsă.",
+        "built-in-pages-moved-to-top-level": "S-au mutat la nivelul superior paginile predefinite: {{pages}}.",
+        "custom-items-deleted-with-section": "S-au șters odată cu aceasta: {{items}}.",
         "custom-menu": "Meniu personalizat",
         "custom-menu-config": "Configurație meniu personalizat",
         "no-custom-menus-prompt": "Nu s-au găsit meniuri personalizate",
@@ -6866,6 +6983,8 @@
         "custom-item": "Element personalizat",
         "menu-item-name": "Numele elementului de meniu",
         "menu-item-name-is-required": "Numele elementului de meniu este obligatoriu",
+        "collapsed-items-name-required": "Un element din interior nu are nume. Extindeți-l pentru a corecta problema.",
+        "hidden-items-name-required": "Un element ascuns nu are nume. Afișați elementele ascunse pentru a corecta problema.",
         "reset-to-menu-item-defaults": "Resetează elementul de meniu la valorile implicite",
         "delete-menu-item": "Șterge elementul de meniu",
         "add-subitem": "Adaugă subelement",
@@ -6958,9 +7077,9 @@
         "ai-assistant-initial-prompt-placeholder": "Descrieți ce doriți să configurați...",
         "ai-assistant-example-monitor-device-label": "Monitorizează un dispozitiv",
         "ai-assistant-suggestion": "Care este starea lui?",
-        "ai-assistant-example-monitor-device-message": "Dispozitivul este ... Vreau să configurez acest tablou de bord ca o vizualizare cu o singură stare a acestui dispozitiv, afișând cea mai recentă telemetrie a sa sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
+        "ai-assistant-example-monitor-device-message": "Întreabă-mă mai întâi despre ce dispozitiv este vorba. Vreau să configurez acest tablou de bord ca o vizualizare cu o singură stare a acestui dispozitiv, afișând cea mai recentă telemetrie a sa sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
         "ai-assistant-example-monitor-fleet-label": "Monitorizează o flotă de dispozitive",
-        "ai-assistant-example-monitor-fleet-message": "Tipul de dispozitiv este ... Vreau să configurez acest tablou de bord cu două stări pentru acest tip. Starea de prezentare generală ar trebui să listeze toate dispozitivele de acest tip într-un tabel de entități, cu un tabel al alarmelor active ale acelor dispozitive dedesubt. Selectarea unui dispozitiv deschide o stare de detalii care afișează cea mai recentă telemetrie a acelui dispozitiv sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
+        "ai-assistant-example-monitor-fleet-message": "Întreabă-mă mai întâi despre ce tip de dispozitiv este vorba. Vreau să configurez acest tablou de bord cu două stări pentru acest tip. Starea de prezentare generală ar trebui să listeze toate dispozitivele de acest tip într-un tabel de entități, cu un tabel al alarmelor active ale acelor dispozitive dedesubt. Selectarea unui dispozitiv deschide o stare de detalii care afișează cea mai recentă telemetrie a acelui dispozitiv sub formă de carduri de valoare în partea de sus, un grafic de serii temporale al acelei telemetrii dedesubt și un tabel cu alarmele sale active în partea de jos.",
         "ai-assistant-example-explain-label": "Ce arată acest tablou de bord?",
         "ai-assistant-example-explain-message": "Ce arată acest tablou de bord? Prezintă-mi stările și widgeturile sale și datele din spatele lor.",
         "ai-assistant-example-change-widget-label": "Modifică un widget",
@@ -9910,7 +10029,6 @@
             "open-results": "Deschide rezultatele în IoT Hub",
             "all-devices": "Toate dispozitivele ({{count}})",
             "also": "Și în IoT Hub",
-            "unavailable": "IoT Hub nu este disponibil momentan.",
             "templates": "Șabloane de soluție",
             "device-library": "Bibliotecă de dispozitive",
             "widgets": "Widgeturi",
@@ -9960,6 +10078,14 @@
             "system-status": "Sistem",
             "license": "Licență",
             "install-items": "Instanță"
+        },
+        "load": {
+            "failed": "{{name}} nu s-a încărcat.",
+            "retry": "Reîncearcă",
+            "stale-today": "Nu s-a mai reîmprospătat de la {{time}}.",
+            "stale-date": "Nu s-a mai reîmprospătat de la {{date}}, {{time}}.",
+            "qr-failed": "Nu s-a încărcat.",
+            "progress-failed": "Progresul dumneavoastră nu s-a încărcat."
         },
         "alarms": {
             "whose": "Ale cui alarme",
@@ -10197,9 +10323,9 @@
             "wl": {
                 "title": "Personalizare marcă",
                 "text": "Personalizați logo-ul și schema de culori ale companiei sau ale produsului dumneavoastră fără programare și fără repornirea serviciului.",
-                "not-in-license-license": "Licența dumneavoastră nu include Personalizare marcă. Toate planurile plătite o includ.",
-                "not-in-license-development": "Personalizare marcă nu este disponibilă în modul de dezvoltare. O licență de producție o include.",
-                "not-in-license-grant": "Professional Pack adaugă Personalizare marcă la Community Grant.",
+                "not-in-license-license": "Licența dumneavoastră nu include personalizarea mărcii. Toate planurile plătite o includ.",
+                "not-in-license-development": "Personalizarea mărcii nu este disponibilă în modul de dezvoltare. O licență de producție o include.",
+                "not-in-license-grant": "Professional Pack adaugă personalizarea mărcii la Community Grant.",
                 "action": "Deschide Personalizare marcă"
             },
             "2fa": {
@@ -11802,7 +11928,7 @@
         "authenticator-email-success": "Autentificarea prin e-mail a fost activată cu succes",
         "authenticator-email-success-description": "La următoarea conectare, vi se va solicita să introduceți codul de securitate care va fi trimis la adresa dumneavoastră de e-mail",
         "authenticator-backup-code-success": "Codul de rezervă a fost activat cu succes",
-        "authenticator-backup-code-success-description": "La următoarea conectare, vi se va solicita să introduceți codul de securitate sau să utilizați unul dintre codurile de rezervă.",
+        "authenticator-backup-code-success-description": "Data viitoare când vă conectați, vi se va solicita să introduceți codul de securitate sau să utilizați unul dintre codurile de rezervă.",
         "add-verification-method": "Adaugă o metodă de verificare",
         "get-backup-code": "Obține codul de rezervă",
         "copy-key": "Copiază cheia",
@@ -15168,7 +15294,8 @@
             "solutions-title-new": "Construiți o soluție completă",
             "solutions-text-new": "Faceți clic pe Soluție nouă și descrieți un caz de utilizare. După câteva întrebări, alături de conversație se deschide o arhitectură cu profiluri, tablouri de bord și reguli de alarmă, pe care o puteți examina și instala.",
             "start-title": "Prima dumneavoastră conversație",
-            "start-text": "Descrieți ce construiți sau dispozitivul pe care îl aveți. Sau alegeți un exemplu de mai jos și editați-l înainte de a-l trimite."
+            "start-text": "Descrieți ce construiți sau dispozitivul pe care îl aveți. Sau alegeți un exemplu de mai jos și editați-l înainte de a-l trimite.",
+            "start-text-voice": "Tastați sau rostiți ce construiți sau dispozitivul pe care îl aveți. Sau alegeți un exemplu de mai jos și editați-l înainte de a-l trimite."
         }
     },
     "unit": {
@@ -16526,10 +16653,10 @@
         "pane": {
             "dismiss": "Închide",
             "json-wait": "JSON după finalizarea acestui pas",
-            "json-view": "Vizualizează ca JSON",
+            "json-view": "Afișează în format JSON",
             "json-back": "Înapoi la vizualizare",
             "tray-installed": "Instalat",
-            "unnamed-profile": "Profil {{type}} {{number}}",
+            "unnamed-profile": "Profil de {{type}} {{number}}",
             "alarms": "Alarme",
             "attribute": "atribut",
             "calculated-fields": "Câmpuri calculate",
@@ -16565,7 +16692,9 @@
             "no-roles": "Niciun rol în această arhitectură.",
             "nothing-created": "Încă nu a fost creat nimic.",
             "not-installed": "Soluția este creată, dar nu este instalată. Instalați-o pentru a crea entitățile acesteia în chiriașul dumneavoastră.",
-            "on": "Se aplică la",
+            "on": "Utilizat pentru",
+            "op-all": "Toate operațiunile",
+            "all-resources": "Toate resursele",
             "op-create": "Creează",
             "op-read": "Citește",
             "op-update": "Actualizează",
@@ -16616,7 +16745,7 @@
         "limits": "Nimic nu este creat în chiriașul dumneavoastră până când nu aprobați arhitectura și nu o instalați.",
         "what-is-solution": "Ce este o soluție?",
         "about-title": "Soluții ThingsBoard",
-        "about-design-title": "Proiectată din cuvintele dumneavoastră",
+        "about-design-title": "Concepută pe baza cuvintelor dumneavoastră",
         "about-design": "IA schițează arhitectura: profiluri de dispozitiv și de activ, relații, roluri, câmpuri calculate și reguli de alarmă.",
         "about-approve-title": "Aprobați fiecare pas",
         "about-approve": "Modificați orice în conversație, regenerați, apoi continuați. Nu se creează nimic până nu confirmați.",
@@ -16673,7 +16802,7 @@
         "uninstall-solution-dialog-confirm": "Da, dezinstalează",
         "delete-solution-title": "Ștergeți „{{ name }}”?",
         "delete-solution-text": "Se șterge doar conversația.",
-        "delete-installed-solution-text": "Se șterge doar conversația. Profilurile, dispozitivele, tablourile de bord, regulile, rolurile și utilizatorii instalați de soluție rămân în chiriaș; Dezinstalează îi elimină.",
+        "delete-installed-solution-text": "Se șterge doar conversația. Profilurile, dispozitivele, tablourile de bord, regulile, rolurile și utilizatorii instalați de soluție rămân la chiriaș; Dezinstalează îi elimină.",
         "copy-solution": "Copiază soluția",
         "solution-id": "ID soluție",
         "solution-id-required": "ID-ul soluției este obligatoriu",
@@ -19436,7 +19565,7 @@
         "package-perpetual": "pachetul de licențe",
         "go-to-license-portal": "Accesează Portalul de licențe",
         "add-license-item-step-first": "Vă vom redirecționa către Portalul de licențe.",
-        "add-license-item-step-second": "După ce vă conectați, vom deschide automat detaliile pentru {{ package }} corespunzător.",
+        "add-license-item-step-second": "După ce vă conectați, vom deschide automat detaliile corespunzătoare pentru {{ package }}.",
         "add-license-item-step-third": "Adăugați „{{ item }}” la {{ package }}.",
         "add-license-item-step-fourth": "După finalizare, faceți clic pe „Reîmprospătează informațiile despre licență” de mai jos pentru a reîmprospăta imediat {{ package }}.",
         "request-feature-sysadmin-text": "Sunteți administrator de sistem?",

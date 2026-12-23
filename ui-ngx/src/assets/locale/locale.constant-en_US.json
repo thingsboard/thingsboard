@@ -812,6 +812,12 @@
             "again-unavailable": "The AI service is unavailable. Try again in a moment.",
             "again-timed-out": "The AI service did not answer in time. Try again in a moment.",
             "stop-failed": "The run did not stop. Press Stop again.",
+            "sending-again": "Sending the message again…",
+            "stopping-again": "Stopping the run…",
+            "send-unavailable-still": "The AI service is still unavailable. Send the message again.",
+            "send-timed-out-still": "The AI service still did not answer in time. Send the message again.",
+            "connection-failed-still": "The connection to the AI service is still lost. Send the message again to retry.",
+            "stop-failed-still": "The run still did not stop. Press Stop again.",
             "card-answered": "This card was already answered."
         },
         "ask-the-assistant": "Ask the AI Assistant",
@@ -833,6 +839,11 @@
         "attachment-svg-failed": "This SVG can't be converted to an image",
         "attachment-over-limit": "More than {{count}} files",
         "detail": {
+            "set-inactivity-timeout": "Set the inactivity timeout of {{entity}} to {{timeout}}",
+            "share-dashboard-publicly": "Made {{dashboard}} and the data it shows public",
+            "set-time-options": "Set the time ranges of {{entity}} to {{options}}",
+            "generate-telemetry": "Wrote test telemetry to {{entity}} every {{interval}}",
+            "save-telemetry": "Saved telemetry on {{entity}}",
             "check-dashboard-access": "Checked what {{customer}} can see on {{dashboard}}",
             "check-public-access": "Checked what anyone with the link can see on {{dashboard}}",
             "notification-status": {
@@ -1381,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Setting the inactivity timeout",
+                "mid": "setting the inactivity timeout",
+                "done": "Set the inactivity timeout"
+            },
+            "share-dashboard-publicly": {
+                "run": "Sharing the dashboard publicly",
+                "mid": "sharing the dashboard publicly",
+                "done": "Shared the dashboard publicly"
+            },
+            "set-time-options": {
+                "run": "Setting the time ranges",
+                "mid": "setting the time ranges",
+                "done": "Set the time ranges"
+            },
+            "generate-telemetry": {
+                "run": "Writing test telemetry",
+                "mid": "writing test telemetry",
+                "done": "Wrote test telemetry"
+            },
+            "save-telemetry": {
+                "run": "Saving telemetry",
+                "mid": "saving telemetry",
+                "done": "Saved telemetry"
+            },
             "search-devices": {
                 "run": "Looking up devices",
                 "mid": "looking up devices",
@@ -3032,6 +3068,8 @@
         "rename-discard": "Discard (Esc)",
         "review": {
             "verb": {
+                "write": "Write",
+                "save": "Save",
                 "install": "Install",
                 "restart": "Restart",
                 "update": "Update",
@@ -3052,6 +3090,8 @@
                 "denied": "Denied"
             },
             "head-change": {
+                "write": "Write {{kind}}",
+                "save": "Save {{kind}}",
                 "create": "Create {{kind}}",
                 "update": "Update {{kind}}",
                 "delete": "Delete {{kind}}",
@@ -3356,6 +3396,11 @@
                 "proxyPasswordSecret": "Proxy password from secret storage"
             },
             "value": {
+                "size-mode-fit-width": "Fit width",
+                "size-mode-fit-height": "Fit height",
+                "size-mode-cover": "Cover",
+                "size-mode-contain": "Contain",
+                "size-mode-original": "Original size",
                 "removeVolumes-yes": "Yes, for good",
                 "removeVolumes-no": "No, keep it",
                 "default-yes": "Yes",
@@ -3418,6 +3463,8 @@
                 "NOTIFICATION_PREFERENCES": "Notification preferences"
             },
             "kind": {
+                "test-telemetry": "test telemetry",
+                "telemetry": "telemetry",
                 "attributes": "attributes",
                 "ADMIN_SETTINGS": "the admin settings",
                 "AGENT": "an agent",
@@ -3575,7 +3622,6 @@
             "text": "Text",
             "file": "File"
         },
-        "export-chat": "Export chat",
         "chats": "Chats",
         "open-chats": "Open chats",
         "close-chats": "Close chats",
@@ -4936,7 +4982,8 @@
             "run": "Run",
             "run-step-by-step": "Run step by step",
             "run-auto": "Run with auto-approve",
-            "run-tip": "Each change waits for your approval",
+            "run-tip": "Changes run without asking; deletions still wait for your approval",
+            "run-step-by-step-tip": "Each change waits for your approval",
             "run-auto-tip": "Stop still works",
             "run-prompt": "Run the plan.",
             "leave-out": "Leave out step {{number}}: {{text}}"
@@ -6295,6 +6342,8 @@
         "loading": "Loading...",
         "proceed": "Proceed",
         "open-details-page": "Open details page",
+        "new-version-save-changes": "A new version is available. Save or discard your changes, then open the page again.",
+        "new-version-reload": "A new version is available. Reload the page to update.",
         "not-found": "Not found",
         "value": "Value",
         "documentation": "Documentation",
@@ -6568,6 +6617,8 @@
         "custom-item": "Custom item",
         "menu-item-name": "Menu item name",
         "menu-item-name-is-required": "Menu item name is required",
+        "collapsed-items-name-required": "An item inside has no name. Expand it to fix it.",
+        "hidden-items-name-required": "A hidden item has no name. Show hidden items to fix it.",
         "reset-to-menu-item-defaults": "Reset menu item back to default",
         "delete-menu-item": "Delete menu item",
         "add-subitem": "Add subitem",
@@ -6803,9 +6854,9 @@
         "ai-assistant-initial-prompt-placeholder": "Describe what you'd like to set up...",
         "ai-assistant-example-monitor-device-label": "Monitor a device",
         "ai-assistant-suggestion": "How is it doing?",
-        "ai-assistant-example-monitor-device-message": "The device is ... I want to set up this dashboard as a single-state view of it, showing its latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
+        "ai-assistant-example-monitor-device-message": "First ask me which device. I want to set up this dashboard as a single-state view of it, showing its latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
         "ai-assistant-example-monitor-fleet-label": "Monitor a device fleet",
-        "ai-assistant-example-monitor-fleet-message": "The device type is ... I want to set up this dashboard with two states for it. The overview state should list all devices of that type in an entities table, with a table of active alarms for those devices below it. Selecting a device opens a details state showing that device's latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
+        "ai-assistant-example-monitor-fleet-message": "First ask me which device type. I want to set up this dashboard with two states for it. The overview state should list all devices of that type in an entities table, with a table of active alarms for those devices below it. Selecting a device opens a details state showing that device's latest telemetry as value cards at the top, a time series chart of that telemetry below them, and a table of its active alarms at the bottom.",
         "ai-assistant-example-explain-label": "What does this dashboard show?",
         "ai-assistant-example-explain-message": "What does this dashboard show? Walk me through its states and widgets and the data behind them.",
         "ai-assistant-example-change-widget-label": "Change a widget",

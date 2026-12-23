@@ -161,7 +161,7 @@
         "phone-number-pattern-twilio": "格式無效。請輸入 E.164 格式的電話號碼、電話號碼 SID 或訊息服務 SID，例如 +19995550123/PNXXX/MGXXX。",
         "sms-message": "簡訊內容",
         "sms-message-required": "簡訊內容為必填項。",
-        "sms-message-max-length": "簡訊內容不能超過 1600 個字元",
+        "sms-message-max-length": "簡訊長度不得超過 1600 個字元",
         "twilio-account-sid": "Twilio 帳戶 SID",
         "twilio-account-sid-required": "Twilio 帳戶 SID 為必填項",
         "twilio-account-token": "Twilio 帳戶權杖",
@@ -550,11 +550,11 @@
             "refresh-expiration-time": "更新權杖過期時間（秒）",
             "refresh-expiration-time-required": "更新權杖過期時間為必填項。",
             "refresh-expiration-time-max": "最大允許時間為 2147483647 秒（68 年）。",
-            "refresh-expiration-time-min": "最小時間為 900 秒（15 分鐘）。",
-            "refresh-expiration-time-less-token": "更新權杖的有效期限必須大於存取權杖的有效期限。",
+            "refresh-expiration-time-min": "最短時間為 900 秒（15 分鐘）。",
+            "refresh-expiration-time-less-token": "重新整理權杖的時間必須大於權杖的時間。",
             "generate-key": "產生金鑰",
-            "info-header": "所有使用者將需要重新登入",
-            "info-message": "變更 JWT 簽章金鑰將導致所有已簽發的權杖失效。所有使用者都需要重新登入。這也將影響使用 Rest API/Websockets 的指令碼。"
+            "info-header": "所有使用者都將被登出",
+            "info-message": "變更 JWT 簽章金鑰將導致所有已簽發的權杖失效。所有使用者都需要重新登入。這也會影響使用 Rest API/Websockets 的指令碼。"
         },
         "resources": "資源",
         "notifications": "通知",
@@ -1035,6 +1035,8 @@
         "loading": "載入中…",
         "proceed": "繼續",
         "open-details-page": "開啟詳細資料頁",
+        "new-version-save-changes": "有新版本可用。請儲存或捨棄您的變更，然後重新開啟頁面。",
+        "new-version-reload": "有新版本可用。請重新載入頁面以進行更新。",
         "name": "名稱",
         "type": "類型",
         "general": "通用",
@@ -1383,9 +1385,9 @@
         "ai-assistant-initial-prompt-placeholder": "描述您想設定的內容…",
         "ai-assistant-example-monitor-device-label": "監控單一裝置",
         "ai-assistant-suggestion": "目前運作狀況如何？",
-        "ai-assistant-example-monitor-device-message": "裝置是…。我想將這個儀表板設定為該裝置的單一狀態檢視：頂端以數值卡片顯示最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
+        "ai-assistant-example-monitor-device-message": "請先問我是哪個裝置。我想將這個儀表板設定為該裝置的單一狀態檢視：頂端以數值卡片顯示最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的未清除警報表格。",
         "ai-assistant-example-monitor-fleet-label": "監控裝置群",
-        "ai-assistant-example-monitor-fleet-message": "裝置類型是…。我想為此類型設定具有兩個狀態的儀表板。總覽狀態以實體表格列出此類型的所有裝置，下方顯示這些裝置的作用中警報表格。選取裝置後開啟詳細資料狀態，頂端以數值卡片顯示該裝置的最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的作用中警報表格。",
+        "ai-assistant-example-monitor-fleet-message": "請先問我是哪種裝置類型。我想為此類型將這個儀表板設定為兩個狀態。總覽狀態以實體表格列出此類型的所有裝置，下方顯示這些裝置的未清除警報表格。選取裝置後開啟詳細資料狀態，頂端以數值卡片顯示該裝置的最新遙測資料，下方顯示對應的時間序列圖表，底部顯示該裝置的未清除警報表格。",
         "ai-assistant-example-explain-label": "此儀表板顯示什麼？",
         "ai-assistant-example-explain-message": "此儀表板顯示什麼？請為我說明它的狀態、小工具及其背後的資料。",
         "ai-assistant-example-change-widget-label": "變更小工具",
@@ -2629,7 +2631,7 @@
         "request-limit-increase": "請求增加上限",
         "request-sysadmin-text": "您是系統管理員嗎？",
         "login-here": "在此登入",
-        "to-increase-limit": "以增加上限。",
+        "to-increase-limit": "以提高上限。",
         "increase-limit-request-sent-title": "我們已向您的系統管理員傳送了自動請求以增加上限",
         "increase-limit-request-sent-text": "請等候管理員審查要求並更新設定。您可能需要重新整理此頁面才能看到變更。",
         "unable-delete-entity-alias-text-components": "無法刪除實體別名「{{entityAlias}}」，因為下列元件正在使用此別名：<br/>{{widgetsList}}",
@@ -3246,7 +3248,6 @@
             "open-results": "在 IoT Hub 中開啟結果",
             "all-devices": "全部 {{count}} 個裝置",
             "also": "IoT Hub 中的其他項目",
-            "unavailable": "IoT Hub 目前無法使用。",
             "templates": "解決方案範本",
             "device-library": "裝置庫",
             "widgets": "小工具",
@@ -3296,6 +3297,14 @@
             "system-status": "系統",
             "license": "授權",
             "install-items": "執行個體"
+        },
+        "load": {
+            "failed": "{{name}}無法載入。",
+            "retry": "重試",
+            "stale-today": "自 {{time}} 起未重新整理。",
+            "stale-date": "自 {{date}} {{time}} 起未重新整理。",
+            "qr-failed": "無法載入。",
+            "progress-failed": "無法載入您的進度。"
         },
         "alarms": {
             "whose": "誰的警報",
@@ -3927,7 +3936,7 @@
         "authenticator-email-success": "電子郵件驗證已成功啟用",
         "authenticator-email-success-description": "下次登入時，系統將提示您輸入傳送到您電子郵件地址的安全碼",
         "authenticator-backup-code-success": "備用驗證碼已成功啟用",
-        "authenticator-backup-code-success-description": "下次登入時，系統將提示您輸入安全碼或使用備用驗證碼之一。",
+        "authenticator-backup-code-success-description": "下次登入時，系統會提示您輸入安全碼或使用其中一個備用驗證碼。",
         "add-verification-method": "新增驗證方式",
         "get-backup-code": "取得備用驗證碼",
         "copy-key": "複製金鑰",
@@ -4057,8 +4066,8 @@
             "get-new-code": "取得新驗證碼",
             "main-2fa-method": "設為主要雙因素驗證方式",
             "dialog": {
-                "activation-step-description-email": "下次登入時，系統將提示您輸入傳送到您電子郵件地址的安全碼。",
-                "activation-step-description-sms": "下次登入時，系統將提示您輸入傳送到該手機號碼的安全碼。",
+                "activation-step-description-email": "下次登入時，系統會提示您輸入傳送至您電子郵件地址的安全碼。",
+                "activation-step-description-sms": "下次登入時，系統會提示您輸入傳送至該電話號碼的安全碼。",
                 "activation-step-description-totp": "下次登入時，您需要提供雙因素驗證碼。",
                 "activation-step-label": "啟用",
                 "backup-code-description": "請列印這些驗證碼，以便在需要登入帳戶時使用。每個備用驗證碼只能使用一次。",
@@ -11529,7 +11538,8 @@
             "solutions-title-new": "建立完整的解決方案",
             "solutions-text-new": "點選「新增解決方案」並描述使用案例。回答幾個問題後，對話旁會開啟包含設定檔、儀表板與警報規則的設計，供您檢閱並安裝。",
             "start-title": "您的第一個對話",
-            "start-text": "描述您正在建置的內容或您擁有的裝置。或從下方選擇一個範例，並在傳送前加以編輯。"
+            "start-text": "描述您正在建置的內容或您擁有的裝置。或從下方選擇一個範例，並在傳送前加以編輯。",
+            "start-text-voice": "輸入或說出您正在建置的內容，或您擁有的裝置。也可以從下方選擇一個範例，編輯後再傳送。"
         }
     },
     "unit": {
@@ -12151,10 +12161,42 @@
             "composer": "輸入框",
             "chat": "對話",
             "stop": "停止 AI 助理",
+            "stop-or-dictation": "結束聽寫，或停止正在運作的 AI 助理",
+            "dictate": "在頁面任何位置開始或結束聽寫",
             "slash": "前往輸入框，或在頁面旁開啟對話",
             "search-chats": "搜尋對話",
             "find": "在開啟的檔案中尋找",
             "close-panel": "關閉對話旁的面板"
+        },
+        "dictation": {
+            "dictate": "聽寫",
+            "dictate-blocked": "聽寫，已封鎖",
+            "done": "完成",
+            "blocked": "已封鎖",
+            "blocked-hint": "允許使用麥克風後即可恢復。點選即可重試。",
+            "hold-to-talk": "或按住說話",
+            "microphone": "麥克風",
+            "microphone-is": "麥克風：{{name}}",
+            "microphones": "麥克風",
+            "default-microphone": "預設麥克風",
+            "names-after-allowed": "允許使用麥克風後，將顯示其名稱與音量。",
+            "waiting": "正在等待麥克風",
+            "waiting-placeholder": "正在等待麥克風…",
+            "listening": "正在聆聽",
+            "listening-placeholder": "正在聆聽…",
+            "held-placeholder": "正在聆聽…放開即停止",
+            "nothing-heard": "未聽到任何聲音",
+            "stopped": "聽寫已停止",
+            "microphone-allowed": "已允許使用麥克風",
+            "microphone-connected": "已連接麥克風",
+            "why-not-allowed": "瀏覽器已封鎖此處的麥克風。請在瀏覽器中此網站的設定裡允許使用。",
+            "why-no-microphone": "找不到麥克風。請連接麥克風。",
+            "why-busy": "另一個應用程式正在使用麥克風。",
+            "why-network": "聽寫需要網路連線。",
+            "why-no-credits": "沒有剩餘的 AI 點數可用於聽寫。",
+            "why-signed-out": "無法確認您的登入狀態。請重新載入頁面以進行聽寫。",
+            "why-running": "聽寫已在另一個分頁或視窗中執行。",
+            "why-stopped": "聽寫已停止。"
         },
         "new-chat": "新對話",
         "today": "今天",
@@ -12173,6 +12215,8 @@
             "connection-lost": "與 AI 服務的連線已中斷。正在重新連線…",
             "connection-failed": "與 AI 服務的連線已中斷。請重新傳送訊息以重試。",
             "connected-again": "已重新連線。執行將從中斷處繼續。",
+            "service-unavailable": "AI 服務目前無法使用。正在重試…",
+            "service-back": "已重新連線。",
             "reconnect-failed": "無法重新連線。請重新傳送訊息以重試。",
             "rate-limited": "目前請求過多。請在 1 分鐘後重新傳送訊息。",
             "credits-used-up": "AI 點數已用完。限額重設後即可恢復傳送。",
@@ -12185,9 +12229,14 @@
             "again-unavailable": "AI 服務無法使用。請稍後再試。",
             "again-timed-out": "AI 服務未及時回應。請稍後再試。",
             "stop-failed": "執行未停止。請再按一次「停止」。",
+            "sending-again": "正在重新傳送訊息…",
+            "stopping-again": "正在停止執行…",
+            "send-unavailable-still": "AI 服務仍無法使用。請重新傳送訊息。",
+            "send-timed-out-still": "AI 服務仍未及時回應。請重新傳送訊息。",
+            "connection-failed-still": "與 AI 服務的連線仍處於中斷狀態。請重新傳送訊息以重試。",
+            "stop-failed-still": "執行仍未停止。請再按一次「停止」。",
             "card-answered": "此卡片已回答過。"
         },
-        "export-chat": "匯出對話",
         "chats": "對話",
         "open-chats": "開啟對話",
         "close-chats": "關閉對話",
@@ -12228,7 +12277,7 @@
         "resize-panel-hint": "拖曳以調整大小；按兩下可在面板與分割檢視之間切換",
         "release-to-close": "放開即可關閉",
         "open-full-screen": "以全螢幕開啟",
-        "exit-full-screen": "退出全螢幕",
+        "exit-full-screen": "結束全螢幕",
         "recent-chats": "最近的對話",
         "on-this-page": "此頁面上",
         "all-chats": "所有對話",
@@ -13896,7 +13945,8 @@
             "run": "執行",
             "run-step-by-step": "逐步執行",
             "run-auto": "以自動核准執行",
-            "run-tip": "每項變更都會等待您核准",
+            "run-tip": "變更會直接執行，不再詢問；刪除操作仍會等待您核准",
+            "run-step-by-step-tip": "每項變更都會等待您核准",
             "run-auto-tip": "仍可使用「停止」",
             "run-prompt": "執行計畫。",
             "leave-out": "略過第 {{number}} 步：{{text}}"
@@ -13971,15 +14021,20 @@
         "attachment-svg-failed": "此 SVG 無法轉換為圖片",
         "attachment-over-limit": "超過 {{count}} 個檔案",
         "detail": {
+            "set-inactivity-timeout": "已將 {{entity}} 的閒置逾時設為 {{timeout}}",
+            "share-dashboard-publicly": "{{dashboard}} 及其顯示的資料已公開",
+            "set-time-options": "已將 {{entity}} 的時間範圍設為 {{options}}",
+            "generate-telemetry": "已向 {{entity}} 每 {{interval}} 寫入一次測試遙測",
+            "save-telemetry": "已儲存 {{entity}} 的遙測",
             "check-dashboard-access": "已檢查客戶 {{customer}} 在儀表板 {{dashboard}} 上可檢視的內容",
-            "check-public-access": "已檢查任何持有連結的人在{{dashboard}}上可以看到什麼",
+            "check-public-access": "已檢查任何持有連結的人在儀表板 {{dashboard}} 上可檢視的內容",
             "notification-status": {
                 "sent": "已傳送",
                 "scheduled": "已排程",
                 "processing": "傳送中"
             },
             "not-visible": "{{count}} 個項目對客戶不可見",
-            "not-visible-public": "{{count}}個對公眾不可見",
+            "not-visible-public": "{{count}} 個項目對公眾不可見",
             "all-visible": "客戶可檢視此儀表板顯示的所有實體。",
             "all-visible-public": "任何持有連結的人都可以看到此儀表板顯示的每個實體。",
             "alarm-meta": "{{severity}}，{{status}} · 自 {{since}} 起",
@@ -14519,6 +14574,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "正在設定閒置逾時",
+                "mid": "在設定閒置逾時",
+                "done": "已設定閒置逾時"
+            },
+            "share-dashboard-publicly": {
+                "run": "正在公開分享儀表板",
+                "mid": "在公開分享儀表板",
+                "done": "已公開分享儀表板"
+            },
+            "set-time-options": {
+                "run": "正在設定時間範圍",
+                "mid": "在設定時間範圍",
+                "done": "已設定時間範圍"
+            },
+            "generate-telemetry": {
+                "run": "正在寫入測試遙測",
+                "mid": "在寫入測試遙測",
+                "done": "已寫入測試遙測"
+            },
+            "save-telemetry": {
+                "run": "正在儲存遙測",
+                "mid": "在儲存遙測",
+                "done": "已儲存遙測"
+            },
             "search-devices": {
                 "run": "正在查詢裝置",
                 "mid": "在查詢裝置",
@@ -14596,7 +14676,7 @@
             },
             "search-notification-targets": {
                 "run": "正在查詢通知收件者",
-                "mid": "在查詢通知收件者",
+                "mid": "在查詢通知收件者群組",
                 "done": "已查詢通知收件者"
             },
             "search-notification-templates": {
@@ -14681,7 +14761,7 @@
             },
             "recalculate-history": {
                 "run": "正在重新計算歷史資料",
-                "mid": "在重新計算歷史資料",
+                "mid": "在重新處理歷史資料",
                 "done": "已重新計算歷史資料"
             },
             "create-dashboard": {
@@ -14776,12 +14856,12 @@
             },
             "create-notification-target": {
                 "run": "正在建立通知收件者",
-                "mid": "在建立通知收件者",
+                "mid": "在建立通知收件者群組",
                 "done": "已建立通知收件者"
             },
             "update-notification-target": {
                 "run": "正在更新通知收件者",
-                "mid": "在更新通知收件者",
+                "mid": "在更新通知收件者群組",
                 "done": "已更新通知收件者"
             },
             "create-notification-template": {
@@ -15267,7 +15347,7 @@
             },
             "save-report-filter": {
                 "run": "正在儲存篩選條件",
-                "mid": "在儲存篩選條件",
+                "mid": "在儲存篩選器",
                 "done": "已儲存篩選條件"
             },
             "test-report-template": {
@@ -15402,7 +15482,7 @@
             },
             "delete-report-filter": {
                 "run": "正在刪除篩選",
-                "mid": "在刪除篩選",
+                "mid": "在刪除篩選器",
                 "done": "已刪除篩選"
             },
             "delete-custom-menu": {
@@ -15617,7 +15697,7 @@
             },
             "delete-notification-target": {
                 "run": "正在刪除通知收件者",
-                "mid": "在刪除通知收件者",
+                "mid": "在刪除通知收件者群組",
                 "done": "已刪除通知收件者"
             },
             "delete-notification-template": {
@@ -15647,7 +15727,7 @@
             },
             "delete-dashboard-filter": {
                 "run": "正在刪除儀表板篩選",
-                "mid": "在刪除儀表板篩選",
+                "mid": "在刪除儀表板篩選器",
                 "done": "已刪除儀表板篩選"
             },
             "delete-device": {
@@ -15702,12 +15782,12 @@
             },
             "change-owner": {
                 "run": "正在變更擁有者",
-                "mid": "在變更擁有者",
+                "mid": "在變更所有者",
                 "done": "已變更擁有者"
             },
             "share-group": {
                 "run": "正在分享群組",
-                "mid": "在分享群組",
+                "mid": "在共用群組",
                 "done": "已分享群組"
             },
             "grant-role": {
@@ -15726,18 +15806,18 @@
                 "done": "已檢查客戶可檢視的內容"
             },
             "check-public-access": {
-                "run": "正在檢查任何持有連結的人可以看到什麼",
-                "mid": "正在檢查任何持有連結的人可以看到什麼",
-                "done": "已檢查任何持有連結的人可以看到什麼"
+                "run": "正在檢查任何持有連結的人可檢視的內容",
+                "mid": "在檢查任何持有連結的人可檢視的內容",
+                "done": "已檢查任何持有連結的人可檢視的內容"
             },
             "make-group-public": {
                 "run": "正在公開群組",
-                "mid": "正在公開群組",
+                "mid": "在公開群組",
                 "done": "已公開群組"
             },
             "make-group-private": {
                 "run": "正在將群組設為私人",
-                "mid": "正在將群組設為私人",
+                "mid": "在將群組設為私人",
                 "done": "已將群組設為私人"
             },
             "delete-customer": {
@@ -16188,6 +16268,8 @@
         "rename-discard": "捨棄（Esc）",
         "review": {
             "verb": {
+                "write": "寫入",
+                "save": "儲存",
                 "install": "安裝",
                 "restart": "重新啟動",
                 "update": "依設定檔更新",
@@ -16208,6 +16290,8 @@
                 "denied": "已拒絕"
             },
             "head-change": {
+                "write": "寫入{{kind}}",
+                "save": "儲存{{kind}}",
                 "create": "建立{{kind}}",
                 "update": "更新{{kind}}",
                 "delete": "刪除{{kind}}",
@@ -16489,6 +16573,13 @@
                 "output": "輸出",
                 "severities": "嚴重程度",
                 "clears": "清除條件",
+                "rule-critical": "嚴重條件",
+                "rule-major": "重要條件",
+                "rule-minor": "次要條件",
+                "rule-warning": "警告條件",
+                "rule-indeterminate": "不確定條件",
+                "clear-rule": "清除條件",
+                "filter": "實體",
                 "undo": "可復原",
                 "template": "範本",
                 "recipients": "收件者",
@@ -16505,6 +16596,11 @@
                 "proxyPasswordSecret": "機密儲存區中的代理密碼"
             },
             "value": {
+                "size-mode-fit-width": "符合寬度",
+                "size-mode-fit-height": "符合高度",
+                "size-mode-cover": "填滿",
+                "size-mode-contain": "完整顯示",
+                "size-mode-original": "原始尺寸",
                 "removeVolumes-yes": "是，永久刪除",
                 "removeVolumes-no": "否，予以保留",
                 "default-yes": "是",
@@ -16534,7 +16630,7 @@
                 "shared-attributes": "共用屬性"
             },
             "type": {
-                "GATEWAY": "閘道",
+                "GATEWAY": "Gateway",
                 "IMAGE": "圖片",
                 "VERSION": "版本",
                 "WHITE_LABELING": "白標",
@@ -16567,6 +16663,8 @@
                 "NOTIFICATION_PREFERENCES": "通知偏好設定"
             },
             "kind": {
+                "test-telemetry": "測試遙測",
+                "telemetry": "遙測",
                 "attributes": "屬性",
                 "ADMIN_SETTINGS": "管理設定",
                 "AGENT": "Agent",
@@ -16595,7 +16693,7 @@
                 "DASHBOARD_STATE": "儀表板狀態",
                 "DASHBOARD_WIDGET": "小工具",
                 "DEVICE": "裝置",
-                "GATEWAY": "閘道",
+                "GATEWAY": "Gateway",
                 "DEVICE_PROFILE": "裝置設定檔",
                 "DOMAIN": "網域",
                 "EDGE": "Edge",
@@ -16645,7 +16743,7 @@
                 "TWO_FACTOR_SETTINGS": "安全性設定",
                 "USER": "使用者",
                 "VERSION": "版本",
-                "WHITE_LABELING": "白標",
+                "WHITE_LABELING": "白標設定",
                 "WIDGETS_BUNDLE": "小工具套件",
                 "WIDGET_TYPE": "小工具"
             },
@@ -16698,6 +16796,8 @@
             "going-through-results": "正在檢視結果",
             "applying-change": "正在套用變更",
             "reading-what-to-change": "正在讀取要變更的內容",
+            "preparing-next-step": "正在準備下一步",
+            "reconnecting": "正在重新連線至 AI 服務",
             "estimate-minute": "約 1 分鐘",
             "taking-longer": "耗時比平常久",
             "more": "{{words}}，以及另外 {{count}} 項",
@@ -16707,7 +16807,9 @@
                 "reading-request": "在讀取請求",
                 "going-through-results": "在檢視結果",
                 "applying-change": "在套用變更",
-                "reading-what-to-change": "在讀取要變更的內容"
+                "reading-what-to-change": "在讀取要變更的內容",
+                "preparing-next-step": "在準備下一步",
+                "reconnecting": "在重新連線至 AI 服務"
             }
         },
         "file-kind": {
@@ -18504,7 +18606,9 @@
             "no-roles": "此設計中沒有角色。",
             "nothing-created": "尚未建立任何項目。",
             "not-installed": "解決方案已建立，但尚未安裝。安裝後即可在您的租戶中建立其實體。",
-            "on": "適用對象",
+            "on": "用於",
+            "op-all": "所有操作",
+            "all-resources": "所有資源",
             "op-create": "建立",
             "op-read": "讀取",
             "op-update": "更新",
@@ -18793,6 +18897,9 @@
         "secrets-are-in-use-text": "部分機密仍由其他實體使用，因此未能全部刪除。</br>您可以點選對應機密列中的<b>參照</b>按鈕，查看參照此機密的實體。</br>若要刪除這些機密，請先從使用它們的實體中移除參照。",
         "selected-secrets": "已選擇 { count, plural, =1 {1 筆機密} other {# 筆機密} }",
         "use-secret-storage": "使用機密儲存庫",
+        "picker-hint": "值可以來自機密儲存庫：點選鑰匙按鈕以選取機密，或輸入預留位置 <code>$&#123;secret:name;type:TEXT&#125;</code>，其中「name」為機密名稱。",
+        "secret-not-found": "找不到機密「{{name}}」。在建立該機密之前，此值將解析為空值。",
+        "placeholder-hint": "若要使用機密儲存庫中的值，請輸入預留位置 <code>$&#123;secret:name;type:TEXT&#125;</code>，其中「name」為機密名稱。",
         "dialog-title": "新增機密",
         "use-storage": "使用儲存庫",
         "create": {
@@ -18818,6 +18925,26 @@
         "return-to-top-level": "返回最上層"
     },
     "custom-menu": {
+        "pages-of": "{{name}} 的頁面",
+        "edit-item": "編輯 {{name}}",
+        "more-actions-for": "{{name}} 的更多動作",
+        "expand-all": "全部展開",
+        "collapse-all": "全部收合",
+        "pages-count": "{ count, plural, =1 {1 個頁面} other {# 個頁面} }",
+        "item-kind-section": "區段",
+        "empty-section-hint": "空白區段不會顯示在選單中",
+        "drop-items-here": "將項目拖放至此",
+        "reorder-item": "重新排序 {{name}}",
+        "move-to": "移至…",
+        "move-up": "上移",
+        "move-down": "下移",
+        "move-to-top-level": "最上層",
+        "moved-to": "已將 {{name}} 移至 {{target}}",
+        "moved-to-top-level": "已將 {{name}} 移至最上層",
+        "moved-to-position": "已將 {{name}} 移至第 {{position}} 個位置（共 {{count}} 個）",
+        "section-deleted": "已刪除區段「{{name}}」。",
+        "built-in-pages-moved-to-top-level": "內建頁面已移至最上層：{{pages}}。",
+        "custom-items-deleted-with-section": "已一併刪除：{{items}}。",
         "custom-menu": "自訂選單",
         "custom-menu-config": "自訂選單設定",
         "no-custom-menus-prompt": "找不到自訂選單",
@@ -18855,6 +18982,8 @@
         "custom-item": "自訂項目",
         "menu-item-name": "選單項目名稱",
         "menu-item-name-is-required": "選單項目名稱為必填項",
+        "collapsed-items-name-required": "此項目內有子項目沒有名稱。請展開此項目以修正。",
+        "hidden-items-name-required": "有隱藏項目沒有名稱。請顯示隱藏項目以修正。",
         "reset-to-menu-item-defaults": "將選單項目重設為預設值",
         "delete-menu-item": "刪除選單項目",
         "add-subitem": "新增子項目",
@@ -19503,7 +19632,7 @@
         "package-perpetual": "授權套件",
         "go-to-license-portal": "前往授權入口網站",
         "add-license-item-step-first": "系統將導向授權入口網站。",
-        "add-license-item-step-second": "登入後，系統會自動開啟對應的{{ package }}詳細資料。",
+        "add-license-item-step-second": "登入後，我們將自動開啟對應的{{ package }}詳細資料。",
         "add-license-item-step-third": "將「{{ item }}」加入您的{{ package }}。",
         "add-license-item-step-fourth": "完成後，請按一下下方的「重新整理授權資訊」，立即更新{{ package }}。",
         "request-feature-sysadmin-text": "您是系統管理員嗎？",

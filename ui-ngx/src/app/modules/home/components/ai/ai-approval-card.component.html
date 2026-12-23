@@ -28,7 +28,7 @@
         <dl class="k-fields">
           @for (fact of facts; track $index) {
             <dt>@if (fact.labelCode) { <code>{{ fact.label }}</code> } @else { {{ fact.label }} }</dt>
-            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { {{ fact.value }} }</dd>
+            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="fact.imageText"> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { @if (fact.swatch) { <span class="k-swatch" [style.background]="fact.swatch" aria-hidden="true"></span> }{{ fact.value }} }</dd>
           }
         </dl>
       }
@@ -44,10 +44,10 @@
             <div class="k-diff-f" [class.long]="isLongChange(change)">
               <div class="k-diff-l">@if (change.labelCode) { <code>{{ change.label }}</code> } @else { {{ change.label }} }</div>
               <div class="k-diff-v" [class.pics]="change.image || change.currentImage">
-                <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }</span>
+                <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="change.currentImageText"> } @else { @if (change.currentSwatch) { <span class="k-swatch" [style.background]="change.currentSwatch" aria-hidden="true"></span> }{{ change.current }} }</span>
                 <span class="k-diff-to" aria-hidden="true">→</span>
                 <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
-                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.value }} }</span>
+                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="change.imageText"> } @else { @if (change.swatch) { <span class="k-swatch" [style.background]="change.swatch" aria-hidden="true"></span> }{{ change.value }} }</span>
               </div>
             </div>
           }

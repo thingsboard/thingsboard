@@ -57,6 +57,7 @@ export class AiAssistantPanelService implements OnDestroy {
   readonly detailsOpen = this._detailsOpen.asReadonly();
 
   private _clientContext = signal<AiChatClientContext | null>(null);
+  private _pageContext = signal<AiChatClientContext | null>(null);
   readonly clientContext = this._clientContext.asReadonly();
 
   private _sentClientContextByChat = new Map<string, AiChatClientContext>();
@@ -272,79 +273,12 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  // Identifies the assistant "session" a chat belongs to. List and entity-detail views of the
-  // same domain collapse to a single key (they are one master-detail page), so focusing an entity
-  // does not switch the chat. Dashboards are keyed per id, since each is a separate full-page context.
   readonly contextKey = computed<string | null>(() => {
-    const view = this._clientContext()?.view;
+    const view = this._pageContext()?.view;
     if (!view) {
       return null;
     }
-    switch (view.type) {
-      case AiAssistantViewType.DASHBOARD:
-        return view.entityId ? `DASHBOARD:${view.entityId.id}` : 'DASHBOARD';
-      case AiAssistantViewType.ALARM_RULE:
-      case AiAssistantViewType.ALARM_RULE_LIST:
-      case AiAssistantViewType.ALARM_LIST:
-      case AiAssistantViewType.ALARM:
-        return 'ALARM_RULE';
-      case AiAssistantViewType.CALCULATED_FIELD:
-      case AiAssistantViewType.CALCULATED_FIELD_LIST:
-        return 'CALCULATED_FIELD';
-      case AiAssistantViewType.DEVICE:
-      case AiAssistantViewType.DEVICE_LIST:
-        return 'DEVICE';
-      case AiAssistantViewType.DEVICE_GROUP:
-      case AiAssistantViewType.DEVICE_GROUP_LIST:
-        return 'DEVICE_GROUP';
-      case AiAssistantViewType.ASSET:
-      case AiAssistantViewType.ASSET_LIST:
-        return 'ASSET';
-      case AiAssistantViewType.ASSET_GROUP:
-      case AiAssistantViewType.ASSET_GROUP_LIST:
-        return 'ASSET_GROUP';
-      case AiAssistantViewType.ENTITY_VIEW:
-      case AiAssistantViewType.ENTITY_VIEW_LIST:
-        return 'ENTITY_VIEW';
-      case AiAssistantViewType.ENTITY_VIEW_GROUP:
-      case AiAssistantViewType.ENTITY_VIEW_GROUP_LIST:
-        return 'ENTITY_VIEW_GROUP';
-      case AiAssistantViewType.DASHBOARD_GROUP:
-      case AiAssistantViewType.DASHBOARD_GROUP_LIST:
-        return 'DASHBOARD_GROUP';
-      case AiAssistantViewType.DEVICE_PROFILE:
-      case AiAssistantViewType.DEVICE_PROFILE_LIST:
-        return 'DEVICE_PROFILE';
-      case AiAssistantViewType.ASSET_PROFILE:
-      case AiAssistantViewType.ASSET_PROFILE_LIST:
-        return 'ASSET_PROFILE';
-      case AiAssistantViewType.CUSTOMER:
-      case AiAssistantViewType.CUSTOMER_LIST:
-        return 'CUSTOMER';
-      case AiAssistantViewType.USER:
-      case AiAssistantViewType.USER_LIST:
-        return 'USER';
-      case AiAssistantViewType.RULE_CHAIN:
-      case AiAssistantViewType.RULE_CHAIN_LIST:
-        return 'RULE_CHAIN';
-      case AiAssistantViewType.INTEGRATION:
-      case AiAssistantViewType.INTEGRATION_LIST:
-        return 'INTEGRATION';
-      case AiAssistantViewType.CONVERTER:
-      case AiAssistantViewType.CONVERTER_LIST:
-        return 'CONVERTER';
-      case AiAssistantViewType.NOTIFICATION_INBOX:
-      case AiAssistantViewType.SENT_NOTIFICATION_LIST:
-      case AiAssistantViewType.NOTIFICATION_TEMPLATE_LIST:
-      case AiAssistantViewType.NOTIFICATION_RECIPIENT_LIST:
-      case AiAssistantViewType.NOTIFICATION_RULE_LIST:
-      case AiAssistantViewType.NOTIFICATION_TEMPLATE:
-      case AiAssistantViewType.NOTIFICATION_RULE:
-      case AiAssistantViewType.NOTIFICATION_RECIPIENT:
-        return 'NOTIFICATION';
-      default:
-        return view.type;
-    }
+    return view.entityId?.id ? `${view.type}:${view.entityId.id}` : view.type;
   });
 
   private static readonly STARTED_KEY = 'tb-ai-panel-started';
@@ -465,6 +399,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private _focus: {context: AiChatClientContext; previous: AiChatClientContext; previousName: string | null} | null = null;
 
   setClientContext(ctx: AiChatClientContext | null): void {
+    this._pageContext.set(ctx);
     if (this._focus && ctx) {
       this._focus.previous = ctx;
       return;
@@ -569,6 +504,7 @@ export class AiAssistantPanelService implements OnDestroy {
     this._detailsOpen.set(false);
     this._focus = null;
     this._clientContext.set(null);
+    this._pageContext.set(null);
     this._viewName.set(null);
     this._sentClientContextByChat.clear();
     this._teardownTimer = setTimeout(() => {

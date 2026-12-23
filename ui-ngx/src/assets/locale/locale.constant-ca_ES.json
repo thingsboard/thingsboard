@@ -304,7 +304,7 @@
         "phone-number-pattern-twilio": "El número de telèfon no és vàlid. Ha d'estar en format E.164/SID del número de telèfon/SID del servei de missatgeria, p. ex. +19995550123/PNXXX/MGXXX.",
         "sms-message": "Missatge SMS",
         "sms-message-required": "El missatge SMS és obligatori.",
-        "sms-message-max-length": "Els SMS no poden ser més llargs de 1600 caràcters",
+        "sms-message-max-length": "El missatge SMS no pot superar els 1600 caràcters",
         "twilio-account-sid": "SID de compte Twilio",
         "twilio-account-sid-required": "L'SID del compte de Twilio és obligatori",
         "twilio-account-token": "Token de compte Twilio",
@@ -676,8 +676,8 @@
             "refresh-expiration-time-min": "El temps mínim és de 900 segons (15 minuts).",
             "refresh-expiration-time-less-token": "El temps del token d'actualització ha de ser superior al temps del token.",
             "generate-key": "Genera una clau",
-            "info-header": "Tots els usuaris hauran de tornar a iniciar la sessió",
-            "info-message": "El canvi de la clau de signatura JWT invalidarà tots els tokens emesos. Tots els usuaris hauran de tornar a iniciar la sessió. Això també afectarà els scripts que utilitzen Rest API/Websockets."
+            "info-header": "Es tancarà la sessió de tots els usuaris",
+            "info-message": "El canvi de la clau de signatura de JWT farà que tots els tokens emesos deixin de ser vàlids. Tots els usuaris hauran de tornar a iniciar la sessió. Això també afectarà els scripts que utilitzen l'API REST/WebSockets."
         },
         "resources": "Recursos",
         "notifications": "Notificacions",
@@ -707,7 +707,7 @@
             "skip": "Omet",
             "you-said": "Heu dit",
             "you-skipped": "Heu omès",
-            "the-defaults": "els valors predeterminats",
+            "the-defaults": "els valors per defecte",
             "none": "Cap",
             "no-answer": "Sense resposta",
             "your-answer": "La vostra resposta",
@@ -744,17 +744,49 @@
             "composer": "Camp de redacció",
             "chat": "Xat",
             "stop": "Atura la resposta",
+            "stop-or-dictation": "Finalitza el dictat o atura la resposta en curs",
+            "dictate": "Inicia o finalitza el dictat des de qualsevol punt de la pàgina",
             "slash": "Ves al camp de redacció o obre el xat al costat d'una pàgina",
             "search-chats": "Cerca xats",
             "find": "Cerca en un fitxer obert",
             "close-panel": "Tanca la subfinestra del costat del xat"
+        },
+        "dictation": {
+            "dictate": "Dicta",
+            "dictate-blocked": "Dicta, bloquejat",
+            "done": "Fet",
+            "blocked": "Bloquejat",
+            "blocked-hint": "El micròfon tornarà a funcionar quan se'n permeti l'accés. Feu clic per tornar-ho a provar.",
+            "hold-to-talk": "O mantingueu premut per parlar",
+            "microphone": "Micròfon",
+            "microphone-is": "Micròfon: {{name}}",
+            "microphones": "Micròfons",
+            "default-microphone": "El micròfon per defecte",
+            "names-after-allowed": "Els noms i el nivell es mostraran quan es permeti l'accés al micròfon.",
+            "waiting": "S'està esperant el micròfon",
+            "waiting-placeholder": "S'està esperant el micròfon…",
+            "listening": "S'està escoltant",
+            "listening-placeholder": "S'està escoltant…",
+            "held-placeholder": "S'està escoltant… deixeu anar per aturar",
+            "nothing-heard": "No s'ha sentit res",
+            "stopped": "Dictat aturat",
+            "microphone-allowed": "Es permet l'accés al micròfon",
+            "microphone-connected": "Hi ha un micròfon connectat",
+            "why-not-allowed": "El navegador bloqueja el micròfon aquí. Permeteu-ne l'accés a la configuració del navegador per a aquest lloc.",
+            "why-no-microphone": "No s'ha trobat cap micròfon. Connecteu-ne un.",
+            "why-busy": "Una altra aplicació està utilitzant el micròfon.",
+            "why-network": "El dictat necessita connexió.",
+            "why-no-credits": "No queden crèdits d'IA per al dictat.",
+            "why-signed-out": "No s'ha pogut confirmar l'inici de sessió. Torneu a carregar la pàgina per dictar.",
+            "why-running": "El dictat ja s'està executant en una altra pestanya o finestra.",
+            "why-stopped": "Dictat aturat."
         },
         "new-chat": "Nou xat",
         "today": "Avui",
         "yesterday": "Ahir",
         "last-7-days": "Últims 7 dies",
         "older": "Més antics",
-        "delete-chat-title": "Voleu suprimir «{{name}}»?",
+        "delete-chat-title": "Voleu suprimir \"{{name}}\"?",
         "delete-chat-text": "Només se suprimeix la transcripció. Els dispositius, taulers i regles que ha creat el xat es queden a l'inquilí.",
         "approve": "Aprova",
         "deny": "Denega",
@@ -766,6 +798,8 @@
             "connection-lost": "S'ha perdut la connexió amb el servei d'IA. S'està reconnectant…",
             "connection-failed": "S'ha perdut la connexió amb el servei d'IA. Torneu a enviar el missatge per tornar-ho a provar.",
             "connected-again": "S'ha restablert la connexió. L'execució continua des d'on s'havia aturat.",
+            "service-unavailable": "El servei d'IA no està disponible. S'està tornant a provar…",
+            "service-back": "S'ha restablert la connexió.",
             "reconnect-failed": "No s'ha pogut tornar a connectar. Torneu a enviar el missatge per tornar-ho a provar.",
             "rate-limited": "Massa sol·licituds en aquest moment. Torneu a enviar el missatge d'aquí a un minut.",
             "credits-used-up": "S'han esgotat els crèdits d'IA. L'enviament es reprendrà quan es restableixi el límit.",
@@ -778,6 +812,12 @@
             "again-unavailable": "El servei d'IA no està disponible. Torneu-ho a provar d'aquí a un moment.",
             "again-timed-out": "El servei d'IA no ha respost a temps. Torneu-ho a provar d'aquí a un moment.",
             "stop-failed": "L'execució no s'ha aturat. Torneu a prémer Atura.",
+            "sending-again": "S'està tornant a enviar el missatge…",
+            "stopping-again": "S'està aturant l'execució…",
+            "send-unavailable-still": "El servei d'IA encara no està disponible. Torneu a enviar el missatge.",
+            "send-timed-out-still": "El servei d'IA encara no ha respost a temps. Torneu a enviar el missatge.",
+            "connection-failed-still": "La connexió amb el servei d'IA encara està perduda. Torneu a enviar el missatge per tornar-ho a provar.",
+            "stop-failed-still": "L'execució encara no s'ha aturat. Torneu a prémer Atura.",
             "card-answered": "Aquesta targeta ja s'ha respost."
         },
         "ask-the-assistant": "Pregunteu a l'assistent d'IA",
@@ -799,6 +839,11 @@
         "attachment-svg-failed": "Aquest SVG no es pot convertir en una imatge",
         "attachment-over-limit": "Més de {{count}} fitxers",
         "detail": {
+            "set-inactivity-timeout": "S'ha establert el temps d'espera d'inactivitat de {{entity}} a {{timeout}}",
+            "share-dashboard-publicly": "S'han fet públics {{dashboard}} i les dades que mostra",
+            "set-time-options": "S'han establert els intervals de temps de {{entity}} a {{options}}",
+            "generate-telemetry": "S'ha escrit telemetria de prova a {{entity}} cada {{interval}}",
+            "save-telemetry": "S'ha desat la telemetria a {{entity}}",
             "check-dashboard-access": "S'ha comprovat què pot veure el client {{customer}} al tauler {{dashboard}}",
             "check-public-access": "S'ha comprovat què pot veure qualsevol amb l'enllaç a {{dashboard}}",
             "notification-status": {
@@ -807,7 +852,7 @@
                 "processing": "S'està enviant"
             },
             "not-visible": "{{count}} no visibles per al client",
-            "not-visible-public": "{{count}} no visibles per al públic",
+            "not-visible-public": "No visibles per al públic: {{count}}",
             "all-visible": "El client pot veure totes les entitats que mostra aquest tauler.",
             "all-visible-public": "Qualsevol amb l'enllaç pot veure totes les entitats que mostra aquest tauler.",
             "alarm-meta": "{{severity}}, {{status}} · des de {{since}}",
@@ -1347,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "S'està establint el temps d'inactivitat",
+                "mid": "establint el temps d'espera d'inactivitat",
+                "done": "S'ha establert el temps d'espera d'inactivitat"
+            },
+            "share-dashboard-publicly": {
+                "run": "S'està compartint el tauler públicament",
+                "mid": "compartint el tauler públicament",
+                "done": "S'ha compartit el tauler públicament"
+            },
+            "set-time-options": {
+                "run": "S'estan establint els intervals de temps",
+                "mid": "establint els intervals de temps",
+                "done": "S'han establert els intervals de temps"
+            },
+            "generate-telemetry": {
+                "run": "S'està escrivint telemetria de prova",
+                "mid": "escrivint telemetria de prova",
+                "done": "S'ha escrit telemetria de prova"
+            },
+            "save-telemetry": {
+                "run": "S'està desant la telemetria",
+                "mid": "desant la telemetria",
+                "done": "S'ha desat la telemetria"
+            },
             "search-devices": {
                 "run": "S'estan cercant dispositius",
                 "mid": "cercant dispositius",
@@ -2554,18 +2624,18 @@
                 "done": "S'ha comprovat què pot veure el client"
             },
             "check-public-access": {
-                "run": "Comprovant què pot veure qualsevol amb l'enllaç",
-                "mid": "comprovar què pot veure qualsevol amb l'enllaç",
+                "run": "S'està comprovant què pot veure qualsevol amb l'enllaç",
+                "mid": "comprovant què pot veure qualsevol amb l'enllaç",
                 "done": "S'ha comprovat què pot veure qualsevol amb l'enllaç"
             },
             "make-group-public": {
-                "run": "Fent públic el grup",
-                "mid": "fer públic el grup",
+                "run": "S'està fent públic el grup",
+                "mid": "fent públic el grup",
                 "done": "S'ha fet públic el grup"
             },
             "make-group-private": {
-                "run": "Fent privat el grup",
-                "mid": "fer privat el grup",
+                "run": "S'està fent privat el grup",
+                "mid": "fent privat el grup",
                 "done": "S'ha fet privat el grup"
             },
             "delete-customer": {
@@ -2648,7 +2718,7 @@
                 "mid": "instal·lant la solució",
                 "done": "S'ha instal·lat la solució"
             },
-            "failed": "Error mentre {{words}}",
+            "failed": "Ha fallat mentre estava {{words}}",
             "details": "Detalls",
             "took": "Ha trigat {{time}}",
             "took-auto": "Aprovat automàticament, ha trigat {{time}}",
@@ -3016,6 +3086,8 @@
         "rename-discard": "Descarta (Esc)",
         "review": {
             "verb": {
+                "write": "Escriu",
+                "save": "Desa",
                 "install": "Instal·la",
                 "restart": "Reinicia",
                 "update": "Actualitza",
@@ -3036,6 +3108,8 @@
                 "denied": "Denegat"
             },
             "head-change": {
+                "write": "Escriu {{kind}}",
+                "save": "Desa {{kind}}",
                 "create": "Crea {{kind}}",
                 "update": "Actualitza {{kind}}",
                 "delete": "Suprimeix {{kind}}",
@@ -3317,6 +3391,13 @@
                 "output": "Sortida",
                 "severities": "Gravetats",
                 "clears": "Resol",
+                "rule-critical": "Crítica quan",
+                "rule-major": "Greu quan",
+                "rule-minor": "Lleu quan",
+                "rule-warning": "Avís quan",
+                "rule-indeterminate": "Indeterminada quan",
+                "clear-rule": "Es resol quan",
+                "filter": "Entitats",
                 "undo": "Es pot desfer",
                 "template": "Plantilla",
                 "recipients": "Destinataris",
@@ -3333,6 +3414,11 @@
                 "proxyPasswordSecret": "Contrasenya del servidor intermediari des del magatzem de secrets"
             },
             "value": {
+                "size-mode-fit-width": "Ajusta a l'amplada",
+                "size-mode-fit-height": "Ajusta a l'alçada",
+                "size-mode-cover": "Cobreix",
+                "size-mode-contain": "Conté",
+                "size-mode-original": "Mida original",
                 "removeVolumes-yes": "Sí, definitivament",
                 "removeVolumes-no": "No, es conserven",
                 "default-yes": "Sí",
@@ -3362,7 +3448,7 @@
                 "shared-attributes": "atributs compartits"
             },
             "type": {
-                "GATEWAY": "Passarel·la",
+                "GATEWAY": "Gateway",
                 "IMAGE": "Imatge",
                 "VERSION": "Versió",
                 "WHITE_LABELING": "Marca blanca",
@@ -3395,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferències de notificació"
             },
             "kind": {
+                "test-telemetry": "telemetria de prova",
+                "telemetry": "telemetria",
                 "attributes": "atributs",
                 "ADMIN_SETTINGS": "la configuració d'administració",
                 "AGENT": "un Agent",
@@ -3423,7 +3511,7 @@
                 "DASHBOARD_STATE": "un estat del tauler",
                 "DASHBOARD_WIDGET": "un giny",
                 "DEVICE": "un dispositiu",
-                "GATEWAY": "una passarel·la",
+                "GATEWAY": "un Gateway",
                 "DEVICE_PROFILE": "un perfil de dispositiu",
                 "DOMAIN": "un domini",
                 "EDGE": "un Edge",
@@ -3506,7 +3594,7 @@
             "installs": "{shown} {count, plural, one {instal·lació} other {instal·lacions} }",
             "open-on-iot-hub": "Obre a l'IoT Hub, en una pestanya nova",
             "open-new-tab": "Obre en una pestanya nova: {{type}}",
-            "open-type": "Obre {{type}}",
+            "open-type": "Obre: {{type}}",
             "entity": "entitat",
             "install": "Instal·la",
             "install-on": "Instal·la a…",
@@ -3526,16 +3614,20 @@
             "going-through-results": "S'estan revisant els resultats",
             "applying-change": "S'està aplicant el canvi",
             "reading-what-to-change": "S'està llegint què cal canviar",
+            "preparing-next-step": "S'està preparant el pas següent",
+            "reconnecting": "S'està tornant a connectar al servei d'IA",
             "estimate-minute": "aproximadament un minut",
             "taking-longer": "està trigant més del normal",
             "more": "{{words}} i {{count}} més",
-            "still": "Encara {{words}}",
-            "stopped": "Aturat mentre {{words}}",
+            "still": "Encara està {{words}}",
+            "stopped": "S'ha aturat mentre estava {{words}}",
             "mid": {
                 "reading-request": "llegint la sol·licitud",
                 "going-through-results": "revisant els resultats",
                 "applying-change": "aplicant el canvi",
-                "reading-what-to-change": "llegint què cal canviar"
+                "reading-what-to-change": "llegint què cal canviar",
+                "preparing-next-step": "preparant el pas següent",
+                "reconnecting": "tornant a connectar al servei d'IA"
             }
         },
         "file-kind": {
@@ -3548,7 +3640,6 @@
             "text": "Text",
             "file": "Fitxer"
         },
-        "export-chat": "Exporta el xat",
         "chats": "Xats",
         "open-chats": "Obre els xats",
         "close-chats": "Tanca els xats",
@@ -3572,7 +3663,7 @@
         "tour-rows": {
             "cold-room": "Sensors de la cambra frigorífica",
             "meter-jump": "Per què ha saltat el comptador a les 02:00?",
-            "store-freezers": "Congeladors de la botiga 12",
+            "store-freezers": "Congeladors de la Botiga 12",
             "modbus": "Controladors de congeladors amb Modbus",
             "door-open": "Alarma quan una porta es queda oberta"
         },
@@ -3586,7 +3677,7 @@
         "new-solution": "Solució nova",
         "edit-design": "Edita el disseny",
         "resize-panel": "Canvia la mida del plafó de l'Assistent d'IA",
-        "resize-panel-hint": "Arrossegueu per canviar la mida; feu doble clic per alternar entre el panell i la vista dividida",
+        "resize-panel-hint": "Arrossegueu per canviar la mida; feu doble clic per alternar entre la subfinestra lateral i la vista dividida",
         "release-to-close": "Deixeu anar per tancar",
         "open-full-screen": "Obre a pantalla completa",
         "exit-full-screen": "Surt de la pantalla completa",
@@ -3660,9 +3751,9 @@
         "status-running": "En execució",
         "status-error": "Fallada",
         "status-tip-needs": "Espera la vostra resposta o aprovació",
-        "status-tip-needs-answer": "Hi ha preguntes que esperen les teves respostes",
-        "status-tip-needs-approval": "Un canvi espera la teva aprovació",
-        "status-tip-needs-solution": "La solució espera la teva confirmació",
+        "status-tip-needs-answer": "Hi ha preguntes que esperen les vostres respostes",
+        "status-tip-needs-approval": "Un canvi espera la vostra aprovació",
+        "status-tip-needs-solution": "La solució espera la vostra confirmació",
         "status-tip-nodata": "Encara no ha arribat res del dispositiu",
         "status-tip-running": "En curs",
         "status-tip-error": "L'execució s'ha aturat",
@@ -5257,7 +5348,8 @@
             "run": "Executa",
             "run-step-by-step": "Executa pas a pas",
             "run-auto": "Executa i aprova automàticament",
-            "run-tip": "Cada canvi espera que l'aproveu",
+            "run-tip": "Els canvis s'apliquen sense preguntar; les supressions encara esperen que les aproveu",
+            "run-step-by-step-tip": "Cada canvi espera que l'aproveu",
             "run-auto-tip": "Encara podeu aturar l'execució del pla d'acció",
             "run-prompt": "Executa el pla d'acció.",
             "leave-out": "Omet el pas {{number}}: {{text}}"
@@ -5521,6 +5613,9 @@
         "secrets-are-in-use-text": "No s'han suprimit tots els secrets perquè els utilitzen altres entitats.</br>Podeu veure les entitats referenciades fent clic al botó <b>Referències</b> de la fila del secret corresponent.</br>Per suprimir aquests secrets, primer elimineu-ne l'ús de les entitats on s'esmenten.",
         "selected-secrets": "{count, plural, one {# secret seleccionat} other {# secrets seleccionats} }",
         "use-secret-storage": "Utilitza l'emmagatzematge de secrets",
+        "picker-hint": "Els valors poden provenir del magatzem de secrets: feu clic al botó de la clau per triar un secret o introduïu el marcador de posició <code>$&#123;secret:name;type:TEXT&#125;</code>, on 'name' és el nom del secret.",
+        "secret-not-found": "No s'ha trobat el secret \"{{name}}\". El valor serà buit fins que es creï el secret.",
+        "placeholder-hint": "Per utilitzar un valor del magatzem de secrets, introduïu el marcador de posició <code>$&#123;secret:name;type:TEXT&#125;</code>, on 'name' és el nom del secret.",
         "dialog-title": "Afegeix un secret",
         "use-storage": "Utilitza l'emmagatzematge",
         "create": {
@@ -6613,6 +6708,8 @@
         "loading": "S'està carregant...",
         "proceed": "Continua",
         "open-details-page": "Obre la pàgina de detalls",
+        "new-version-save-changes": "Hi ha una versió nova disponible. Deseu o descarteu els canvis i torneu a obrir la pàgina.",
+        "new-version-reload": "Hi ha una versió nova disponible. Torneu a carregar la pàgina per actualitzar-la.",
         "not-found": "No s'ha trobat",
         "value": "Valor",
         "documentation": "Documentació",
@@ -6829,6 +6926,26 @@
         "return-to-top-level": "Torna al nivell superior"
     },
     "custom-menu": {
+        "pages-of": "Pàgines de {{name}}",
+        "edit-item": "Edita {{name}}",
+        "more-actions-for": "Més accions per a {{name}}",
+        "expand-all": "Desplega-ho tot",
+        "collapse-all": "Plega-ho tot",
+        "pages-count": "{count, plural, one {# pàgina} other {# pàgines} }",
+        "item-kind-section": "Secció",
+        "empty-section-hint": "Les seccions buides s'amaguen al menú",
+        "drop-items-here": "Deixeu anar els elements aquí",
+        "reorder-item": "Reordena {{name}}",
+        "move-to": "Mou a…",
+        "move-up": "Mou amunt",
+        "move-down": "Mou avall",
+        "move-to-top-level": "Nivell superior",
+        "moved-to": "{{name}} s'ha mogut a {{target}}",
+        "moved-to-top-level": "{{name}} s'ha mogut al nivell superior",
+        "moved-to-position": "{{name}} s'ha mogut a la posició {{position}} de {{count}}",
+        "section-deleted": "S'ha suprimit la secció \"{{name}}\".",
+        "built-in-pages-moved-to-top-level": "S'han mogut les pàgines integrades al nivell superior: {{pages}}.",
+        "custom-items-deleted-with-section": "També s'han suprimit: {{items}}.",
         "custom-menu": "Menú personalitzat",
         "custom-menu-config": "Configuració del menú personalitzat",
         "no-custom-menus-prompt": "No s'ha trobat cap menú personalitzat",
@@ -6866,6 +6983,8 @@
         "custom-item": "Element personalitzat",
         "menu-item-name": "Nom de l'element de menú",
         "menu-item-name-is-required": "El nom de l'element de menú és obligatori",
+        "collapsed-items-name-required": "Un element de dins no té nom. Desplegueu-lo per corregir-ho.",
+        "hidden-items-name-required": "Un element amagat no té nom. Mostreu els elements amagats per corregir-ho.",
         "reset-to-menu-item-defaults": "Restableix l'element de menú als valors per defecte",
         "delete-menu-item": "Suprimeix l'element de menú",
         "add-subitem": "Afegeix un subelement",
@@ -6958,15 +7077,15 @@
         "ai-assistant-initial-prompt-placeholder": "Descriviu què voleu configurar...",
         "ai-assistant-example-monitor-device-label": "Supervisa un dispositiu",
         "ai-assistant-suggestion": "Com va?",
-        "ai-assistant-example-monitor-device-message": "El dispositiu és ... Vull configurar aquest tauler com una vista d'estat únic d'aquest dispositiu, mostrant la seva telemetria més recent com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
+        "ai-assistant-example-monitor-device-message": "Primer pregunteu-me quin dispositiu és. Vull configurar aquest tauler com una vista d'un sol estat d'aquest dispositiu, que mostri la seva telemetria més recent com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
         "ai-assistant-example-monitor-fleet-label": "Supervisa una flota de dispositius",
-        "ai-assistant-example-monitor-fleet-message": "El tipus de dispositiu és ... Vull configurar aquest tauler amb dos estats per a aquest tipus. L'estat de resum ha de llistar tots els dispositius d'aquest tipus en una taula d'entitats, amb una taula de les alarmes actives d'aquests dispositius a sota. En seleccionar un dispositiu s'obre un estat de detall que mostra la telemetria més recent d'aquest dispositiu com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
+        "ai-assistant-example-monitor-fleet-message": "Primer pregunteu-me quin tipus de dispositiu és. Vull configurar aquest tauler amb dos estats per a aquest tipus. L'estat de resum ha de llistar tots els dispositius d'aquest tipus en una taula d'entitats, amb una taula de les alarmes actives d'aquests dispositius a sota. En seleccionar un dispositiu s'obre un estat de detall que mostra la telemetria més recent d'aquest dispositiu com a targetes de valor a la part superior, un gràfic de sèries temporals d'aquesta telemetria a sota i una taula de les seves alarmes actives a la part inferior.",
         "ai-assistant-example-explain-label": "Què mostra aquest tauler?",
-        "ai-assistant-example-explain-message": "Què mostra aquest tauler? Explica'm els seus estats, els ginys i les dades que hi ha al darrere.",
+        "ai-assistant-example-explain-message": "Què mostra aquest tauler? Expliqueu-me els seus estats, els ginys i les dades que hi ha al darrere.",
         "ai-assistant-example-change-widget-label": "Canvia un giny",
-        "ai-assistant-example-change-widget-message": "Ajuda'm a canviar un dels ginys d'aquest tauler.",
+        "ai-assistant-example-change-widget-message": "Ajudeu-me a canviar un dels ginys d'aquest tauler.",
         "ai-assistant-example-share-label": "Comparteix amb un client",
-        "ai-assistant-example-share-message": "Comparteix aquest tauler amb un dels meus clients.",
+        "ai-assistant-example-share-message": "Compartiu aquest tauler amb un dels meus clients.",
         "dashboard": "Tauler",
         "dashboards": "Taulers",
         "management": "Gestió de taulers",
@@ -9910,7 +10029,6 @@
             "open-results": "Obre els resultats a l'IoT Hub",
             "all-devices": "Tots els {{count}} dispositius",
             "also": "També a l'IoT Hub",
-            "unavailable": "L'IoT Hub no està disponible ara mateix.",
             "templates": "Plantilles de solució",
             "device-library": "Biblioteca de dispositius",
             "widgets": "Ginys",
@@ -9960,6 +10078,14 @@
             "system-status": "Sistema",
             "license": "Llicència",
             "install-items": "Instal·lació"
+        },
+        "load": {
+            "failed": "{{name}} no s'ha carregat.",
+            "retry": "Torna-ho a provar",
+            "stale-today": "No s'ha actualitzat des de {{time}}.",
+            "stale-date": "No s'ha actualitzat des de {{date}}, {{time}}.",
+            "qr-failed": "No s'ha carregat.",
+            "progress-failed": "El vostre progrés no s'ha carregat."
         },
         "alarms": {
             "whose": "De qui són les alarmes",
@@ -10302,7 +10428,7 @@
             "start-device": "Connecta un dispositiu",
             "start-solution": "Crea una solució",
             "start-cli": "Utilitza la CLI",
-            "start-cli-tip": "Per al vostre Agent de programació",
+            "start-cli-tip": "Per al vostre agent de programació",
             "offer-title": "Pregunteu des de l'Inici",
             "offer-text": "Feu una pregunta o demaneu-li que connecti un dispositiu, creï un tauler o afegeixi una regla d'alarma.",
             "offer-action": "Pregunta",
@@ -11802,7 +11928,7 @@
         "authenticator-email-success": "L'autenticador per correu electrònic s'ha activat correctament",
         "authenticator-email-success-description": "La propera vegada que inicieu la sessió, se us demanarà que introduïu el codi de seguretat que s'enviarà a la vostra adreça de correu electrònic",
         "authenticator-backup-code-success": "El codi de reserva s'ha activat correctament",
-        "authenticator-backup-code-success-description": "La propera vegada que inicieu la sessió, se us demanarà que introduïu el codi de seguretat o que utilitzeu un dels codis de reserva.",
+        "authenticator-backup-code-success-description": "La propera vegada que inicieu la sessió, se us demanarà que introduïu el codi de seguretat o que utilitzeu un dels vostres codis de reserva.",
         "add-verification-method": "Afegeix un mètode de verificació",
         "get-backup-code": "Obtén el codi de reserva",
         "copy-key": "Copia la clau",
@@ -15168,7 +15294,8 @@
             "solutions-title-new": "Creeu una solució completa",
             "solutions-text-new": "Feu clic a Nova solució i descriviu un cas d'ús. Després d'unes quantes preguntes, s'obre al costat del xat un disseny de perfils, taulers i regles d'alarma per revisar-lo i instal·lar-lo.",
             "start-title": "El vostre primer xat",
-            "start-text": "Descriviu què esteu construint o el dispositiu que teniu. O trieu un exemple de sota i editeu-lo abans d'enviar-lo."
+            "start-text": "Descriviu què esteu construint o el dispositiu que teniu. O trieu un exemple de sota i editeu-lo abans d'enviar-lo.",
+            "start-text-voice": "Escriviu o digueu què esteu construint, o el dispositiu que teniu. O trieu un exemple de sota i editeu-lo abans d'enviar-lo."
         }
     },
     "unit": {
@@ -16565,7 +16692,9 @@
             "no-roles": "No hi ha rols en aquest disseny.",
             "nothing-created": "Encara no s'ha creat res.",
             "not-installed": "La solució s'ha creat però no s'ha instal·lat. Instal·leu-la per crear-ne les entitats al vostre inquilí.",
-            "on": "Àmbit",
+            "on": "S'utilitza per a",
+            "op-all": "Totes les operacions",
+            "all-resources": "Tots els recursos",
             "op-create": "Crea",
             "op-read": "Llegeix",
             "op-update": "Actualitza",
@@ -16671,7 +16800,7 @@
         "uninstall-solution-dialog-title": "Esteu segur que voleu desinstal·lar ‘{{ name }}’?",
         "uninstall-solution-dialog-text": "Totes les entitats i els taulers relacionats se suprimiran del vostre compte",
         "uninstall-solution-dialog-confirm": "Sí, desinstal·la",
-        "delete-solution-title": "Voleu suprimir «{{ name }}»?",
+        "delete-solution-title": "Voleu suprimir \"{{ name }}\"?",
         "delete-solution-text": "Només se suprimeix el xat.",
         "delete-installed-solution-text": "Només se suprimeix el xat. Els perfils, dispositius, taulers, regles, rols i usuaris que ha instal·lat la solució es queden a l'inquilí; Desinstal·la els elimina.",
         "copy-solution": "Copia la solució",
@@ -19436,7 +19565,7 @@
         "package-perpetual": "el paquet de llicències",
         "go-to-license-portal": "Ves al Portal de llicències",
         "add-license-item-step-first": "Us redirigirem al Portal de llicències.",
-        "add-license-item-step-second": "Un cop hàgiu iniciat la sessió, obrirem automàticament {{ package }} corresponent amb tots els detalls.",
+        "add-license-item-step-second": "Un cop hàgiu iniciat la sessió, obrirem automàticament els detalls corresponents de {{ package }}.",
         "add-license-item-step-third": "Incloeu \"{{ item }}\" en {{ package }}.",
         "add-license-item-step-fourth": "Un cop fet, feu clic a \"Actualitza la informació de la llicència\" a continuació per actualitzar {{ package }} immediatament.",
         "request-feature-sysadmin-text": "Sou l'administrador del sistema?",

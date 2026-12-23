@@ -304,7 +304,7 @@
         "phone-number-pattern-twilio": "잘못된 전화번호입니다. E.164 형식/전화번호 SID/메시징 서비스 SID이어야 합니다. 예: +19995550123/PNXXX/MGXXX",
         "sms-message": "SMS 메시지",
         "sms-message-required": "SMS 메시지를 입력하세요.",
-        "sms-message-max-length": "SMS 메시지는 1600자를 넘을 수 없습니다.",
+        "sms-message-max-length": "SMS 메시지는 1600자를 초과할 수 없습니다",
         "twilio-account-sid": "Twilio 계정 SID",
         "twilio-account-sid-required": "Twilio 계정 SID를 입력하세요",
         "twilio-account-token": "Twilio 계정 토큰",
@@ -674,10 +674,10 @@
             "refresh-expiration-time-required": "새로고침 토큰 만료 시간은 필수 항목입니다.",
             "refresh-expiration-time-max": "최대 허용 시간은 2147483647초 (68년)입니다.",
             "refresh-expiration-time-min": "최소 시간은 900초 (15분)입니다.",
-            "refresh-expiration-time-less-token": "새로고침 토큰 시간은 토큰 시간보다 커야 합니다.",
+            "refresh-expiration-time-less-token": "갱신 토큰 시간은 토큰 시간보다 커야 합니다.",
             "generate-key": "키 생성",
-            "info-header": "모든 사용자가 다시 로그인해야 합니다",
-            "info-message": "JWT 서명 키 변경 시 발급된 모든 토큰이 무효화됩니다. 모든 사용자가 다시 로그인해야 합니다. REST API/WebSocket을 사용하는 스크립트에도 영향을 미칩니다."
+            "info-header": "모든 사용자가 로그아웃됩니다",
+            "info-message": "JWT 서명 키를 변경하면 발급된 모든 토큰이 무효화됩니다. 모든 사용자가 다시 로그인해야 합니다. Rest API/Websockets를 사용하는 스크립트에도 영향을 줍니다."
         },
         "resources": "리소스",
         "notifications": "알림",
@@ -744,17 +744,49 @@
             "composer": "입력란",
             "chat": "채팅",
             "stop": "AI 어시스턴트 중지",
+            "stop-or-dictation": "받아쓰기 종료 또는 작업 중인 AI 어시스턴트 중지",
+            "dictate": "페이지 어디에서나 받아쓰기 시작 또는 종료",
             "slash": "입력란으로 이동 또는 페이지 옆에 채팅 열기",
             "search-chats": "채팅 검색",
             "find": "열린 파일에서 찾기",
             "close-panel": "채팅 옆 패널 닫기"
+        },
+        "dictation": {
+            "dictate": "받아쓰기",
+            "dictate-blocked": "받아쓰기, 차단됨",
+            "done": "완료",
+            "blocked": "차단됨",
+            "blocked-hint": "마이크가 허용되면 다시 사용할 수 있습니다. 클릭하면 다시 시도합니다.",
+            "hold-to-talk": "또는 길게 눌러 말하기",
+            "microphone": "마이크",
+            "microphone-is": "마이크: {{name}}",
+            "microphones": "마이크 목록",
+            "default-microphone": "기본 마이크",
+            "names-after-allowed": "마이크가 허용되면 이름과 레벨이 표시됩니다.",
+            "waiting": "마이크 대기 중",
+            "waiting-placeholder": "마이크 대기 중…",
+            "listening": "듣는 중",
+            "listening-placeholder": "듣는 중…",
+            "held-placeholder": "듣는 중… 중지하려면 손을 떼세요",
+            "nothing-heard": "인식된 음성 없음",
+            "stopped": "받아쓰기 중지됨",
+            "microphone-allowed": "마이크 허용됨",
+            "microphone-connected": "마이크 연결됨",
+            "why-not-allowed": "이 페이지에서 브라우저가 마이크를 차단하고 있습니다. 브라우저 설정에서 이 사이트에 마이크를 허용하세요.",
+            "why-no-microphone": "마이크를 찾을 수 없습니다. 마이크를 연결하세요.",
+            "why-busy": "다른 애플리케이션이 마이크를 사용 중입니다.",
+            "why-network": "받아쓰기에는 네트워크 연결이 필요합니다.",
+            "why-no-credits": "받아쓰기에 사용할 AI 크레딧이 남아 있지 않습니다.",
+            "why-signed-out": "로그인을 확인할 수 없습니다. 받아쓰기를 사용하려면 페이지를 다시 로드하세요.",
+            "why-running": "받아쓰기가 이미 다른 탭이나 창에서 실행 중입니다.",
+            "why-stopped": "받아쓰기가 중지되었습니다."
         },
         "new-chat": "새 채팅",
         "today": "오늘",
         "yesterday": "어제",
         "last-7-days": "지난 7일",
         "older": "이전",
-        "delete-chat-title": "'{{name}}'을(를) 삭제하시겠습니까?",
+        "delete-chat-title": "\"{{name}}\"을(를) 삭제하시겠습니까?",
         "delete-chat-text": "대화 기록만 삭제됩니다. 채팅에서 만든 장치, 대시보드, 규칙은 테넌트에 남습니다.",
         "approve": "승인",
         "deny": "거부",
@@ -766,6 +798,8 @@
             "connection-lost": "AI 서비스와의 연결이 끊어졌습니다. 다시 연결하는 중…",
             "connection-failed": "AI 서비스와의 연결이 끊어졌습니다. 다시 시도하려면 메시지를 다시 보내세요.",
             "connected-again": "다시 연결되었습니다. 실행이 중단된 지점부터 계속됩니다.",
+            "service-unavailable": "AI 서비스를 사용할 수 없습니다. 다시 시도하는 중…",
+            "service-back": "다시 연결되었습니다.",
             "reconnect-failed": "다시 연결할 수 없습니다. 다시 시도하려면 메시지를 다시 보내세요.",
             "rate-limited": "일시적으로 요청이 너무 많습니다. 1분 후에 메시지를 다시 보내세요.",
             "credits-used-up": "AI 크레딧을 모두 사용했습니다. 한도가 재설정되면 전송이 재개됩니다.",
@@ -778,6 +812,12 @@
             "again-unavailable": "AI 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
             "again-timed-out": "AI 서비스가 제시간에 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
             "stop-failed": "실행이 중지되지 않았습니다. 중지를 다시 누르세요.",
+            "sending-again": "메시지를 다시 보내는 중…",
+            "stopping-again": "실행을 중지하는 중…",
+            "send-unavailable-still": "AI 서비스를 여전히 사용할 수 없습니다. 메시지를 다시 보내세요.",
+            "send-timed-out-still": "AI 서비스가 이번에도 제시간에 응답하지 않았습니다. 메시지를 다시 보내세요.",
+            "connection-failed-still": "AI 서비스와의 연결이 여전히 끊어져 있습니다. 다시 시도하려면 메시지를 다시 보내세요.",
+            "stop-failed-still": "실행이 여전히 중지되지 않았습니다. 중지를 다시 누르세요.",
             "card-answered": "이미 답변한 카드입니다."
         },
         "ask-the-assistant": "AI 어시스턴트에게 질문",
@@ -799,17 +839,22 @@
         "attachment-svg-failed": "이 SVG를 이미지로 변환할 수 없습니다",
         "attachment-over-limit": "파일 {{count}}개 초과",
         "detail": {
+            "set-inactivity-timeout": "{{entity}}의 비활성 시간 제한을 {{timeout}}(으)로 설정했습니다",
+            "share-dashboard-publicly": "{{dashboard}} 및 표시되는 데이터를 공개했습니다",
+            "set-time-options": "{{entity}}의 시간 범위를 {{options}}(으)로 설정했습니다",
+            "generate-telemetry": "{{entity}}에 {{interval}}마다 테스트 텔레메트리를 기록했습니다",
+            "save-telemetry": "{{entity}}에 텔레메트리를 저장했습니다",
             "check-dashboard-access": "{{customer}} 고객이 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
-            "check-public-access": "링크가 있는 누구나 {{dashboard}}에서 볼 수 있는 내용 확인됨",
+            "check-public-access": "링크가 있는 누구나 {{dashboard}}에서 볼 수 있는 항목을 확인했습니다",
             "notification-status": {
                 "sent": "전송됨",
                 "scheduled": "예약됨",
                 "processing": "전송 중"
             },
             "not-visible": "고객에게 표시되지 않는 항목 {{count}}개",
-            "not-visible-public": "{{count}}개는 공개되지 않음",
+            "not-visible-public": "공개되지 않은 항목 {{count}}개",
             "all-visible": "고객은 이 대시보드에 표시되는 모든 엔티티를 볼 수 있습니다.",
-            "all-visible-public": "링크가 있는 누구나 이 대시보드에 표시되는 모든 엔터티를 볼 수 있습니다.",
+            "all-visible-public": "링크가 있는 누구나 이 대시보드에 표시되는 모든 엔티티를 볼 수 있습니다.",
             "alarm-meta": "{{severity}}, {{status}} · {{since}}부터",
             "asked-for": "요청 내용",
             "several": "여러 엔티티",
@@ -1347,6 +1392,31 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "비활성 제한 시간 설정 중",
+                "mid": "비활성 시간 제한 설정 중",
+                "done": "비활성 제한 시간 설정 완료"
+            },
+            "share-dashboard-publicly": {
+                "run": "대시보드 공개 공유 중",
+                "mid": "대시보드 공개 공유 중",
+                "done": "대시보드 공개 공유 완료"
+            },
+            "set-time-options": {
+                "run": "시간 범위 설정 중",
+                "mid": "시간 범위 설정 중",
+                "done": "시간 범위 설정 완료"
+            },
+            "generate-telemetry": {
+                "run": "테스트 텔레메트리 기록 중",
+                "mid": "테스트 텔레메트리 기록 중",
+                "done": "테스트 텔레메트리 기록 완료"
+            },
+            "save-telemetry": {
+                "run": "텔레메트리 저장 중",
+                "mid": "텔레메트리 저장 중",
+                "done": "텔레메트리 저장 완료"
+            },
             "search-devices": {
                 "run": "장치 조회 중",
                 "mid": "장치 조회 중",
@@ -2180,7 +2250,7 @@
             },
             "read-widget-type": {
                 "run": "위젯 읽는 중",
-                "mid": "위젯 읽는 중",
+                "mid": "위젯 조회 중",
                 "done": "위젯 읽기 완료"
             },
             "create-widget": {
@@ -2554,19 +2624,19 @@
                 "done": "고객이 볼 수 있는 항목 점검 완료"
             },
             "check-public-access": {
-                "run": "링크가 있는 누구나 볼 수 있는 내용 확인 중",
-                "mid": "링크가 있는 누구나 볼 수 있는 내용 확인 중",
-                "done": "링크가 있는 누구나 볼 수 있는 내용 확인됨"
+                "run": "링크가 있는 누구나 볼 수 있는 항목 점검 중",
+                "mid": "링크가 있는 누구나 볼 수 있는 항목 점검 중",
+                "done": "링크가 있는 누구나 볼 수 있는 항목 점검 완료"
             },
             "make-group-public": {
-                "run": "그룹을 공개로 전환 중",
-                "mid": "그룹을 공개로 전환 중",
-                "done": "그룹을 공개로 전환함"
+                "run": "그룹 공개 전환 중",
+                "mid": "그룹 공개 전환 중",
+                "done": "그룹 공개 전환 완료"
             },
             "make-group-private": {
-                "run": "그룹을 비공개로 전환 중",
-                "mid": "그룹을 비공개로 전환 중",
-                "done": "그룹을 비공개로 전환함"
+                "run": "그룹 비공개 전환 중",
+                "mid": "그룹 비공개 전환 중",
+                "done": "그룹 비공개 전환 완료"
             },
             "delete-customer": {
                 "run": "고객 삭제 중",
@@ -2605,7 +2675,7 @@
             },
             "mark-notifications-read": {
                 "run": "알림을 읽음으로 표시 중",
-                "mid": "알림을 읽음으로 표시 중",
+                "mid": "알림 읽음 표시 중",
                 "done": "알림 읽음 표시 완료"
             },
             "save-notification-settings": {
@@ -3016,6 +3086,8 @@
         "rename-discard": "취소 (Esc)",
         "review": {
             "verb": {
+                "write": "기록",
+                "save": "저장",
                 "install": "설치",
                 "restart": "재시작",
                 "update": "업데이트",
@@ -3036,6 +3108,8 @@
                 "denied": "거부됨"
             },
             "head-change": {
+                "write": "{{kind}} 기록",
+                "save": "{{kind}} 저장",
                 "create": "{{kind}} 생성",
                 "update": "{{kind}} 업데이트",
                 "delete": "{{kind}} 삭제",
@@ -3317,6 +3391,13 @@
                 "output": "출력",
                 "severities": "심각도",
                 "clears": "해제",
+                "rule-critical": "심각 조건",
+                "rule-major": "주요 조건",
+                "rule-minor": "경미 조건",
+                "rule-warning": "경고 조건",
+                "rule-indeterminate": "알 수 없음 조건",
+                "clear-rule": "해제 조건",
+                "filter": "엔티티",
                 "undo": "실행 취소 가능",
                 "template": "템플릿",
                 "recipients": "수신자",
@@ -3333,6 +3414,11 @@
                 "proxyPasswordSecret": "시크릿 저장소의 프록시 비밀번호"
             },
             "value": {
+                "size-mode-fit-width": "너비에 맞춤",
+                "size-mode-fit-height": "높이에 맞춤",
+                "size-mode-cover": "채우기",
+                "size-mode-contain": "맞추기",
+                "size-mode-original": "원래 크기",
                 "removeVolumes-yes": "예, 영구적으로",
                 "removeVolumes-no": "아니요, 유지",
                 "default-yes": "예",
@@ -3362,7 +3448,7 @@
                 "shared-attributes": "공유 속성"
             },
             "type": {
-                "GATEWAY": "게이트웨이",
+                "GATEWAY": "Gateway",
                 "IMAGE": "이미지",
                 "VERSION": "버전",
                 "WHITE_LABELING": "화이트 라벨링",
@@ -3395,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "알림 기본 설정"
             },
             "kind": {
+                "test-telemetry": "테스트 텔레메트리",
+                "telemetry": "텔레메트리",
                 "attributes": "속성",
                 "ADMIN_SETTINGS": "관리자 설정",
                 "AGENT": "Agent",
@@ -3423,7 +3511,7 @@
                 "DASHBOARD_STATE": "대시보드 상태",
                 "DASHBOARD_WIDGET": "위젯",
                 "DEVICE": "장치",
-                "GATEWAY": "게이트웨이",
+                "GATEWAY": "Gateway",
                 "DEVICE_PROFILE": "장치 프로필",
                 "DOMAIN": "도메인",
                 "EDGE": "Edge",
@@ -3526,6 +3614,8 @@
             "going-through-results": "결과 검토 중",
             "applying-change": "변경 사항 적용 중",
             "reading-what-to-change": "변경할 내용 확인 중",
+            "preparing-next-step": "다음 단계 준비 중",
+            "reconnecting": "AI 서비스에 재연결 중",
             "estimate-minute": "약 1분",
             "taking-longer": "평소보다 오래 걸리는 중",
             "more": "{{words}} (외 {{count}}개)",
@@ -3535,7 +3625,9 @@
                 "reading-request": "요청 읽는 중",
                 "going-through-results": "결과 검토 중",
                 "applying-change": "변경 사항 적용 중",
-                "reading-what-to-change": "변경할 내용 확인 중"
+                "reading-what-to-change": "변경할 내용 확인 중",
+                "preparing-next-step": "다음 단계 준비 중",
+                "reconnecting": "AI 서비스에 재연결 중"
             }
         },
         "file-kind": {
@@ -3548,7 +3640,6 @@
             "text": "텍스트",
             "file": "파일"
         },
-        "export-chat": "채팅 내보내기",
         "chats": "채팅",
         "open-chats": "채팅 열기",
         "close-chats": "채팅 닫기",
@@ -3559,11 +3650,11 @@
         "chats-failed": "채팅을 불러오지 못했습니다.",
         "action-failed": {
             "rename-chat": "채팅 이름이 변경되지 않았습니다.",
-            "pin-chat": "채팅이 고정되거나 고정 해제되지 않았습니다.",
+            "pin-chat": "채팅을 고정하거나 고정 해제하지 못했습니다.",
             "delete-chat": "채팅이 삭제되지 않았습니다.",
             "run-again": "채팅이 다시 실행되지 않았습니다.",
             "rename-solution": "솔루션 이름이 변경되지 않았습니다.",
-            "pin-solution": "솔루션이 고정되거나 고정 해제되지 않았습니다.",
+            "pin-solution": "솔루션을 고정하거나 고정 해제하지 못했습니다.",
             "delete-solution": "솔루션이 삭제되지 않았습니다.",
             "uninstall-solution": "솔루션이 제거되지 않았습니다."
         },
@@ -3571,7 +3662,7 @@
         "no-chats-text": "시작한 채팅이 여기에 표시됩니다.",
         "tour-rows": {
             "cold-room": "냉장실 센서",
-            "meter-jump": "02:00에 계량기 값이 왜 급증했나요?",
+            "meter-jump": "02:00에 계량기 값이 왜 급증했습니까?",
             "store-freezers": "12번 매장 냉동고",
             "modbus": "Modbus 냉동고 컨트롤러",
             "door-open": "문이 계속 열려 있으면 알람"
@@ -5257,7 +5348,8 @@
             "run": "실행",
             "run-step-by-step": "단계별 실행",
             "run-auto": "자동 승인으로 실행",
-            "run-tip": "각 변경 사항은 승인을 기다립니다",
+            "run-tip": "변경 사항은 묻지 않고 실행되며, 삭제는 여전히 승인을 기다립니다",
+            "run-step-by-step-tip": "각 변경 사항은 승인을 기다립니다",
             "run-auto-tip": "중지 기능은 계속 사용할 수 있습니다",
             "run-prompt": "계획을 실행해 주세요.",
             "leave-out": "{{number}}단계 제외: {{text}}"
@@ -5521,6 +5613,9 @@
         "secrets-are-in-use-text": "일부 시크릿은 다른 엔티티에서 사용 중이므로 삭제되지 않았습니다.</br>해당 시크릿 행의 <b>참조</b> 버튼을 클릭하면 참조하는 엔티티를 볼 수 있습니다.</br>이 시크릿을 삭제하려면 먼저 해당 시크릿이 언급된 엔티티에서 사용을 제거하세요.",
         "selected-secrets": "{ count, plural, =1 {시크릿 1개} other {시크릿 #개} } 선택됨",
         "use-secret-storage": "시크릿 저장소 사용",
+        "picker-hint": "값은 시크릿 저장소에서 가져올 수 있습니다. 키 버튼을 클릭하여 시크릿을 선택하거나 자리 표시자 <code>$&#123;secret:name;type:TEXT&#125;</code>을(를) 입력하세요. 여기서 'name'은 시크릿 이름입니다.",
+        "secret-not-found": "시크릿 \"{{name}}\"을(를) 찾을 수 없습니다. 시크릿이 생성될 때까지 값은 빈 값으로 처리됩니다.",
+        "placeholder-hint": "시크릿 저장소의 값을 사용하려면 자리 표시자 <code>$&#123;secret:name;type:TEXT&#125;</code>을(를) 입력하세요. 여기서 'name'은 시크릿 이름입니다.",
         "dialog-title": "시크릿 추가",
         "use-storage": "저장소 사용",
         "create": {
@@ -6613,6 +6708,8 @@
         "loading": "불러오는 중...",
         "proceed": "계속",
         "open-details-page": "세부 정보 페이지 열기",
+        "new-version-save-changes": "새 버전을 사용할 수 있습니다. 변경 사항을 저장하거나 폐기한 후 페이지를 다시 여세요.",
+        "new-version-reload": "새 버전을 사용할 수 있습니다. 업데이트하려면 페이지를 새로 고치세요.",
         "not-found": "찾을 수 없음",
         "value": "값",
         "documentation": "문서",
@@ -6821,6 +6918,26 @@
         "return-to-top-level": "최상위 수준으로 이동"
     },
     "custom-menu": {
+        "pages-of": "{{name}}의 페이지",
+        "edit-item": "{{name}} 편집",
+        "more-actions-for": "{{name}}의 추가 액션",
+        "expand-all": "모두 펼치기",
+        "collapse-all": "모두 접기",
+        "pages-count": "{ count, plural, =1 {페이지 1개} other {페이지 #개} }",
+        "item-kind-section": "섹션",
+        "empty-section-hint": "빈 섹션은 메뉴에 표시되지 않습니다",
+        "drop-items-here": "여기에 항목을 놓으세요",
+        "reorder-item": "{{name}} 순서 변경",
+        "move-to": "이동…",
+        "move-up": "위로 이동",
+        "move-down": "아래로 이동",
+        "move-to-top-level": "최상위 수준",
+        "moved-to": "{{name}}을(를) {{target}}(으)로 이동했습니다",
+        "moved-to-top-level": "{{name}}을(를) 최상위 수준으로 이동했습니다",
+        "moved-to-position": "{{name}}을(를) {{count}}개 중 {{position}}번째 위치로 이동했습니다",
+        "section-deleted": "섹션 \"{{name}}\"이(가) 삭제되었습니다.",
+        "built-in-pages-moved-to-top-level": "기본 제공 페이지를 최상위 수준으로 이동했습니다: {{pages}}.",
+        "custom-items-deleted-with-section": "함께 삭제된 항목: {{items}}.",
         "custom-menu": "사용자 지정 메뉴",
         "custom-menu-config": "사용자 지정 메뉴 구성",
         "no-custom-menus-prompt": "사용자 지정 메뉴가 없습니다",
@@ -6858,6 +6975,8 @@
         "custom-item": "사용자 지정 항목",
         "menu-item-name": "메뉴 항목 이름",
         "menu-item-name-is-required": "메뉴 항목 이름은 필수 항목입니다.",
+        "collapsed-items-name-required": "내부 항목에 이름이 없습니다. 항목을 펼쳐 수정하세요.",
+        "hidden-items-name-required": "숨겨진 항목에 이름이 없습니다. 숨겨진 항목을 표시하여 수정하세요.",
         "reset-to-menu-item-defaults": "메뉴 항목을 기본값으로 재설정",
         "delete-menu-item": "메뉴 항목 삭제",
         "add-subitem": "하위 항목 추가",
@@ -6950,15 +7069,15 @@
         "ai-assistant-initial-prompt-placeholder": "설정하려는 내용을 설명해 주세요...",
         "ai-assistant-example-monitor-device-label": "장치 모니터링",
         "ai-assistant-suggestion": "현재 상태는 어떻습니까?",
-        "ai-assistant-example-monitor-device-message": "장치는 ... 입니다. 이 대시보드를 이 장치의 단일 상태 보기로 설정하여 상단에 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시해 주세요.",
+        "ai-assistant-example-monitor-device-message": "먼저 어떤 장치인지 물어봐 주세요. 이 대시보드를 이 장치의 단일 상태 보기로 설정하여 상단에 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 이 장치의 활성 알람 테이블을 표시해 주세요.",
         "ai-assistant-example-monitor-fleet-label": "장치 플릿 모니터링",
-        "ai-assistant-example-monitor-fleet-message": "장치 유형은 ... 입니다. 이 대시보드를 해당 유형에 대해 두 개의 상태로 설정해 주세요. 개요 상태에는 해당 유형의 모든 장치를 엔티티 테이블에 나열하고 그 아래에 해당 장치들의 활성 알람 테이블을 표시합니다. 장치를 선택하면 세부 정보 상태가 열려 상단에 해당 장치의 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 활성 알람 테이블을 표시합니다.",
-        "ai-assistant-example-explain-label": "이 대시보드는 무엇을 보여 주나요?",
-        "ai-assistant-example-explain-message": "이 대시보드는 무엇을 보여 주나요? 상태와 위젯, 그 뒤의 데이터를 차례로 설명해 주세요.",
+        "ai-assistant-example-monitor-fleet-message": "먼저 어떤 장치 유형인지 물어봐 주세요. 이 대시보드를 해당 유형에 대해 두 개의 상태로 설정해 주세요. 개요 상태에는 해당 유형의 모든 장치를 엔티티 테이블에 나열하고, 그 아래에 해당 장치들의 활성 알람 테이블을 표시해 주세요. 장치를 선택하면 세부 정보 상태가 열리고, 상단에 해당 장치의 최신 텔레메트리를 값 카드로, 그 아래에 해당 텔레메트리의 시계열 차트를, 하단에 해당 장치의 활성 알람 테이블을 표시하도록 해 주세요.",
+        "ai-assistant-example-explain-label": "이 대시보드는 무엇을 보여 줍니까?",
+        "ai-assistant-example-explain-message": "이 대시보드는 무엇을 보여 줍니까? 상태와 위젯, 그 뒤의 데이터를 차례로 설명해 주세요.",
         "ai-assistant-example-change-widget-label": "위젯 변경",
         "ai-assistant-example-change-widget-message": "이 대시보드의 위젯 하나를 변경하도록 도와주세요.",
         "ai-assistant-example-share-label": "고객과 공유",
-        "ai-assistant-example-share-message": "이 대시보드를 내 고객 중 한 명과 공유해 주세요.",
+        "ai-assistant-example-share-message": "이 대시보드를 내 고객 중 하나와 공유해 주세요.",
         "dashboard": "대시보드",
         "dashboards": "대시보드",
         "management": "대시보드 관리",
@@ -9179,7 +9298,7 @@
         "limit-reached-text": "<b>{{ entities }}</b>의 한도에 도달했습니다. 더 추가하려면 시스템 관리자에게 {{ entity }} 한도 증가를 요청하세요.",
         "request-limit-increase": "한도 증가 요청",
         "request-sysadmin-text": "시스템 관리자입니까?",
-        "login-here": "여기에 로그인",
+        "login-here": "여기에서 로그인",
         "to-increase-limit": "하여 한도를 늘리세요.",
         "increase-limit-request-sent-title": "시스템 관리자에게 한도 증가를 요청하는 자동 요청을 보냈습니다",
         "increase-limit-request-sent-text": "관리자가 요청을 검토하고 설정을 업데이트할 때까지 잠시 기다려 주세요. 변경 사항을 보려면 이 페이지를 새로고침해야 할 수 있습니다."
@@ -9902,7 +10021,6 @@
             "open-results": "IoT Hub에서 결과 열기",
             "all-devices": "장치 {{count}}개 모두",
             "also": "IoT Hub에도 있음",
-            "unavailable": "현재 IoT Hub를 사용할 수 없습니다.",
             "templates": "솔루션 템플릿",
             "device-library": "장치 라이브러리",
             "widgets": "위젯",
@@ -9952,6 +10070,14 @@
             "system-status": "시스템",
             "license": "라이선스",
             "install-items": "인스턴스"
+        },
+        "load": {
+            "failed": "{{name}}을(를) 불러오지 못했습니다.",
+            "retry": "다시 시도",
+            "stale-today": "{{time}} 이후 새로고침되지 않았습니다.",
+            "stale-date": "{{date}}, {{time}} 이후 새로고침되지 않았습니다.",
+            "qr-failed": "불러오지 못했습니다.",
+            "progress-failed": "진행 상황을 불러오지 못했습니다."
         },
         "alarms": {
             "whose": "알람 범위",
@@ -11777,14 +11903,14 @@
         "two-fa": "2단계 인증",
         "two-fa-required": "2단계 인증이 필요합니다",
         "set-up-verification-method": "계속하려면 확인 방법을 설정하세요",
-        "set-up-verification-method-login": "확인 방법을 설정하거나 로그인하세요",
+        "set-up-verification-method-login": "인증 방법 설정 또는 로그인",
         "enable-authenticator-app": "인증기 앱 활성화",
         "enable-authenticator-app-description": "인증기 앱에서 보안 코드를 입력하세요",
         "enable-authenticator-sms": "SMS 인증기 활성화",
         "enable-authenticator-sms-description": "방금 전송된 6자리 코드를 입력하세요: ",
         "enable-authenticator-email": "이메일 인증기 활성화",
         "enable-authenticator-email-description": "보안 코드가 이메일 주소로 전송되었습니다: ",
-        "enter-key-manually": "또는 이 32자리 키를 직접 입력하세요:",
+        "enter-key-manually": "또는 이 32자 키를 직접 입력하세요:",
         "continue": "계속",
         "confirm": "확인",
         "authenticator-app-success": "인증기 앱이 활성화되었습니다",
@@ -12522,9 +12648,9 @@
             "get-new-code": "새 코드 받기",
             "main-2fa-method": "기본 2단계 인증 방법으로 사용",
             "dialog": {
-                "activation-step-description-email": "다음에 로그인할 때 이메일 주소로 전송될 보안 코드를 입력하라는 메시지가 표시됩니다.",
-                "activation-step-description-sms": "다음에 로그인할 때 전화번호로 전송될 보안 코드를 입력하라는 메시지가 표시됩니다.",
-                "activation-step-description-totp": "다음에 로그인할 때 2단계 인증 코드를 제공해야 합니다.",
+                "activation-step-description-email": "다음에 로그인할 때 이메일 주소로 전송되는 보안 코드를 입력하라는 메시지가 표시됩니다.",
+                "activation-step-description-sms": "다음에 로그인할 때 전화번호로 전송되는 보안 코드를 입력하라는 메시지가 표시됩니다.",
+                "activation-step-description-totp": "다음에 로그인할 때 2단계 인증 코드를 입력해야 합니다.",
                 "activation-step-label": "활성화",
                 "backup-code-description": "계정에 로그인할 때 바로 사용할 수 있도록 코드를 인쇄해 두세요. 각 백업 코드는 한 번만 사용할 수 있습니다.",
                 "backup-code-warn": "이 페이지를 떠나면 이 코드를 다시 볼 수 없습니다. 아래 옵션을 사용하여 안전하게 보관하세요.",
@@ -15242,7 +15368,8 @@
             "solutions-title-new": "완전한 솔루션 구축",
             "solutions-text-new": "새 솔루션을 클릭하고 사용 사례를 설명하세요. 몇 가지 질문 후 프로필, 대시보드, 알람 규칙의 설계가 채팅 옆에 열리며, 이를 검토하고 설치할 수 있습니다.",
             "start-title": "첫 채팅",
-            "start-text": "만들고 있는 것이나 보유한 장치를 설명하세요. 또는 아래 예시를 선택하고 보내기 전에 편집하세요."
+            "start-text": "만들고 있는 것이나 보유한 장치를 설명하세요. 또는 아래 예시를 선택하고 보내기 전에 편집하세요.",
+            "start-text-voice": "만들고 있는 것이나 보유한 장치를 입력하거나 말하세요. 또는 아래 예시를 선택하고 보내기 전에 편집하세요."
         }
     },
     "unit": {
@@ -16639,7 +16766,9 @@
             "no-roles": "이 설계에는 역할이 없습니다.",
             "nothing-created": "아직 생성된 항목이 없습니다.",
             "not-installed": "솔루션이 생성되었지만 설치되지 않았습니다. 테넌트에 엔티티를 만들려면 솔루션을 설치하세요.",
-            "on": "대상",
+            "on": "용도",
+            "op-all": "모든 작업",
+            "all-resources": "모든 리소스",
             "op-create": "생성",
             "op-read": "읽기",
             "op-update": "업데이트",
@@ -16745,7 +16874,7 @@
         "uninstall-solution-dialog-title": "‘{{ name }}’을(를) 제거하시겠습니까?",
         "uninstall-solution-dialog-text": "관련된 모든 엔티티와 대시보드가 계정에서 삭제됩니다",
         "uninstall-solution-dialog-confirm": "예, 제거",
-        "delete-solution-title": "‘{{ name }}’을(를) 삭제하시겠습니까?",
+        "delete-solution-title": "\"{{ name }}\"을(를) 삭제하시겠습니까?",
         "delete-solution-text": "채팅만 삭제됩니다.",
         "delete-installed-solution-text": "채팅만 삭제됩니다. 솔루션이 설치한 프로필, 장치, 대시보드, 규칙, 역할, 사용자는 테넌트에 남으며, 제거를 실행하면 삭제됩니다.",
         "copy-solution": "솔루션 복사",

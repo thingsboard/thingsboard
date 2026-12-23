@@ -676,8 +676,8 @@
       "refresh-expiration-time-min": "O tempo mínimo é de 900 segundos (15 minutos).",
       "refresh-expiration-time-less-token": "O tempo do token de atualização deve ser maior que o tempo do token.",
       "generate-key": "Gerar chave",
-      "info-header": "Todos os usuários precisarão fazer login novamente",
-      "info-message": "A alteração da chave de assinatura JWT fará com que todos os tokens emitidos se tornem inválidos. Todos os usuários precisarão fazer login novamente. Isso também afetará scripts que utilizam a API REST/Websockets."
+      "info-header": "Todos os usuários serão desconectados",
+      "info-message": "A alteração da chave de assinatura JWT tornará inválidos todos os tokens emitidos. Todos os usuários precisarão fazer login novamente. Isso também afetará os scripts que usam Rest API/Websockets."
     },
     "resources": "Recursos",
     "notifications": "Notificações",
@@ -736,7 +736,7 @@
       "message": "Sua mensagem não foi enviada.",
       "answer": "Sua resposta não foi enviada.",
       "again": "A execução não foi reiniciada.",
-      "stop": "A execução não parou. Pressione Parar novamente."
+      "stop": "A execução não parou. Clique em «Parar» novamente."
     },
     "ai-assistant-cue": "Assistente de IA · {{ cue }}",
     "keys": {
@@ -744,10 +744,42 @@
       "composer": "Campo de mensagem",
       "chat": "Chat",
       "stop": "Interromper a resposta",
+      "stop-or-dictation": "Encerrar o ditado ou interromper a resposta em andamento",
+      "dictate": "Iniciar ou encerrar o ditado, de qualquer lugar da página",
       "slash": "Ir para o campo de mensagem ou abrir o chat ao lado de uma página",
       "search-chats": "Pesquisar chats",
       "find": "Localizar em um arquivo aberto",
       "close-panel": "Fechar o painel ao lado do chat"
+    },
+    "dictation": {
+      "dictate": "Ditar",
+      "dictate-blocked": "Ditar, bloqueado",
+      "done": "Concluir",
+      "blocked": "Bloqueado",
+      "blocked-hint": "O microfone volta assim que for permitido. Clique para tentar novamente.",
+      "hold-to-talk": "Ou mantenha pressionado para falar",
+      "microphone": "Microfone",
+      "microphone-is": "Microfone: {{name}}",
+      "microphones": "Microfones",
+      "default-microphone": "O microfone padrão",
+      "names-after-allowed": "Os nomes e o nível aparecem assim que o microfone for permitido.",
+      "waiting": "Aguardando o microfone",
+      "waiting-placeholder": "Aguardando o microfone…",
+      "listening": "Ouvindo",
+      "listening-placeholder": "Ouvindo…",
+      "held-placeholder": "Ouvindo… solte para parar",
+      "nothing-heard": "Nada foi ouvido",
+      "stopped": "Ditado interrompido",
+      "microphone-allowed": "O microfone está permitido",
+      "microphone-connected": "Um microfone está conectado",
+      "why-not-allowed": "O navegador bloqueia o microfone aqui. Permita-o nas configurações do navegador para este site.",
+      "why-no-microphone": "Nenhum microfone encontrado. Conecte um.",
+      "why-busy": "Outro aplicativo está usando o microfone.",
+      "why-network": "O ditado precisa de uma conexão.",
+      "why-no-credits": "Não há créditos de IA restantes para o ditado.",
+      "why-signed-out": "Não foi possível confirmar seu login. Recarregue a página para ditar.",
+      "why-running": "O ditado já está em execução em outra aba ou janela.",
+      "why-stopped": "Ditado interrompido."
     },
     "new-chat": "Novo chat",
     "today": "Hoje",
@@ -766,19 +798,27 @@
       "connection-lost": "A conexão com o serviço de IA foi perdida. Reconectando…",
       "connection-failed": "A conexão com o serviço de IA foi perdida. Envie a mensagem novamente para tentar de novo.",
       "connected-again": "Conectado novamente. A execução continua de onde parou.",
+      "service-unavailable": "O serviço de IA está indisponível. Tentando novamente…",
+      "service-back": "Conectado novamente.",
       "reconnect-failed": "Não foi possível reconectar. Envie a mensagem novamente para tentar de novo.",
       "rate-limited": "Muitas solicitações no momento. Envie a mensagem novamente em um minuto.",
       "credits-used-up": "Os créditos de IA se esgotaram. O envio será retomado quando o limite for redefinido.",
       "send-unavailable": "O serviço de IA está indisponível. Envie a mensagem novamente.",
       "send-timed-out": "O serviço de IA não respondeu a tempo. Envie a mensagem novamente.",
-      "answer-connection": "A conexão com o serviço de IA foi perdida. Responda ao cartão novamente.",
-      "answer-unavailable": "O serviço de IA está indisponível. Responda ao cartão novamente.",
-      "answer-timed-out": "O serviço de IA não respondeu a tempo. Responda ao cartão novamente.",
+      "answer-connection": "A conexão com o serviço de IA foi perdida. Responda ao card novamente.",
+      "answer-unavailable": "O serviço de IA está indisponível. Responda ao card novamente.",
+      "answer-timed-out": "O serviço de IA não respondeu a tempo. Responda ao card novamente.",
       "again-connection": "A conexão com o serviço de IA foi perdida. Tente novamente em instantes.",
       "again-unavailable": "O serviço de IA está indisponível. Tente novamente em instantes.",
       "again-timed-out": "O serviço de IA não respondeu a tempo. Tente novamente em instantes.",
-      "stop-failed": "A execução não parou. Pressione Parar novamente.",
-      "card-answered": "Este cartão já foi respondido."
+      "stop-failed": "A execução não parou. Clique em «Parar» novamente.",
+      "sending-again": "Enviando a mensagem novamente…",
+      "stopping-again": "Parando a execução…",
+      "send-unavailable-still": "O serviço de IA continua indisponível. Envie a mensagem novamente.",
+      "send-timed-out-still": "O serviço de IA ainda não respondeu a tempo. Envie a mensagem novamente.",
+      "connection-failed-still": "A conexão com o serviço de IA continua perdida. Envie a mensagem novamente para tentar de novo.",
+      "stop-failed-still": "A execução ainda não parou. Pressione Parar novamente.",
+      "card-answered": "Este card já foi respondido."
     },
     "ask-the-assistant": "Pergunte ao assistente de IA",
     "send": "Enviar",
@@ -799,6 +839,11 @@
     "attachment-svg-failed": "Este SVG não pode ser convertido em imagem",
     "attachment-over-limit": "Mais de {{count}} arquivos",
     "detail": {
+      "set-inactivity-timeout": "Tempo limite de inatividade de {{entity}} definido como {{timeout}}",
+      "share-dashboard-publicly": "{{dashboard}} e os dados exibidos são públicos",
+      "set-time-options": "Intervalos de tempo de {{entity}} definidos como {{options}}",
+      "generate-telemetry": "Telemetria de teste gravada em {{entity}} a cada {{interval}}",
+      "save-telemetry": "Telemetria salva em {{entity}}",
       "check-dashboard-access": "Verificou o que {{customer}} pode ver em {{dashboard}}",
       "check-public-access": "Verificado o que qualquer pessoa com o link pode ver em {{dashboard}}",
       "notification-status": {
@@ -809,7 +854,7 @@
       "not-visible": "{{count}} não visíveis para o cliente",
       "not-visible-public": "{{count}} não visíveis ao público",
       "all-visible": "O cliente pode ver todas as entidades exibidas neste dashboard.",
-      "all-visible-public": "Qualquer pessoa com o link pode ver todas as entidades que este painel mostra.",
+      "all-visible-public": "Qualquer pessoa com o link pode ver todas as entidades que este dashboard mostra.",
       "alarm-meta": "{{severity}}, {{status}} · desde {{since}}",
       "asked-for": "Solicitado",
       "several": "várias entidades",
@@ -1230,7 +1275,7 @@
         "entity-group": "grupo de entidades",
         "api-usage-state": "estado de uso de API",
         "widget-type": "widget",
-        "widgets-bundle": "pacote de widgets",
+        "widgets-bundle": "conjunto de widgets",
         "converter": "conversor de dados",
         "integration": "integração",
         "scheduler-event": "evento do agendador",
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Definindo o tempo limite de inatividade",
+        "mid": "definindo o tempo limite de inatividade",
+        "done": "Tempo limite de inatividade definido"
+      },
+      "share-dashboard-publicly": {
+        "run": "Compartilhando o dashboard publicamente",
+        "mid": "compartilhando o dashboard publicamente",
+        "done": "Dashboard compartilhado publicamente"
+      },
+      "set-time-options": {
+        "run": "Definindo os intervalos de tempo",
+        "mid": "definindo os intervalos de tempo",
+        "done": "Intervalos de tempo definidos"
+      },
+      "generate-telemetry": {
+        "run": "Gravando telemetria de teste",
+        "mid": "gravando telemetria de teste",
+        "done": "Telemetria de teste gravada"
+      },
+      "save-telemetry": {
+        "run": "Salvando telemetria",
+        "mid": "salvando telemetria",
+        "done": "Telemetria salva"
+      },
       "search-devices": {
         "run": "Pesquisando dispositivos",
         "mid": "pesquisando dispositivos",
@@ -1388,12 +1458,12 @@
         "done": "Locatários pesquisados"
       },
       "search-device-profiles": {
-        "run": "Pesquisando perfis de dispositivo",
+        "run": "Pesquisando perfis do dispositivo",
         "mid": "pesquisando perfis de dispositivo",
         "done": "Perfis de dispositivo pesquisados"
       },
       "search-asset-profiles": {
-        "run": "Pesquisando perfis de ativo",
+        "run": "Pesquisando perfis do ativo",
         "mid": "pesquisando perfis de ativo",
         "done": "Perfis de ativo pesquisados"
       },
@@ -1604,12 +1674,12 @@
       },
       "create-notification-target": {
         "run": "Criando os destinatários da notificação",
-        "mid": "criando os destinatários da notificação",
+        "mid": "criando os destinatários de notificação",
         "done": "Destinatários da notificação criados"
       },
       "update-notification-target": {
         "run": "Atualizando os destinatários da notificação",
-        "mid": "atualizando os destinatários da notificação",
+        "mid": "atualizando os destinatários de notificação",
         "done": "Destinatários da notificação atualizados"
       },
       "create-notification-template": {
@@ -2200,7 +2270,7 @@
       },
       "save-widgets-bundle": {
         "run": "Salvando o pacote de widgets",
-        "mid": "salvando o pacote de widgets",
+        "mid": "salvando o conjunto de widgets",
         "done": "Pacote de widgets salvo"
       },
       "delete-widget-type": {
@@ -2210,7 +2280,7 @@
       },
       "delete-widgets-bundle": {
         "run": "Excluindo o pacote de widgets",
-        "mid": "excluindo o pacote de widgets",
+        "mid": "excluindo o conjunto de widgets",
         "done": "Pacote de widgets excluído"
       },
       "delete-report-template": {
@@ -2445,7 +2515,7 @@
       },
       "delete-notification-target": {
         "run": "Excluindo os destinatários da notificação",
-        "mid": "excluindo os destinatários da notificação",
+        "mid": "excluindo os destinatários de notificação",
         "done": "Destinatários da notificação excluídos"
       },
       "delete-notification-template": {
@@ -2554,19 +2624,19 @@
         "done": "Verificado o que o cliente pode ver"
       },
       "check-public-access": {
-          "run": "Verificando o que qualquer pessoa com o link pode ver",
-          "mid": "verificando o que qualquer pessoa com o link pode ver",
-          "done": "Verificado o que qualquer pessoa com o link pode ver"
+        "run": "Verificando o que qualquer pessoa com o link pode ver",
+        "mid": "verificando o que qualquer pessoa com o link pode ver",
+        "done": "Verificado o que qualquer pessoa com o link pode ver"
       },
       "make-group-public": {
-          "run": "Tornando o grupo público",
-          "mid": "tornando o grupo público",
-          "done": "Grupo tornado público"
+        "run": "Tornando o grupo público",
+        "mid": "tornando o grupo público",
+        "done": "Grupo tornado público"
       },
       "make-group-private": {
-          "run": "Tornando o grupo privado",
-          "mid": "tornando o grupo privado",
-          "done": "Grupo tornado privado"
+        "run": "Tornando o grupo privado",
+        "mid": "tornando o grupo privado",
+        "done": "Grupo tornado privado"
       },
       "delete-customer": {
         "run": "Excluindo o cliente",
@@ -2752,7 +2822,7 @@
       "entity-title": "Limite de {{entities}} atingido",
       "notice-count": "{{title}}: {{limit}} de {{limit}}.",
       "notice": "{{title}}.",
-      "feature-unavailable-title": "{{feature}}: indisponível",
+      "feature-unavailable-title": "Recurso indisponível: {{feature}}",
       "feature": {
         "white-labeling": "Personalização de marca",
         "integrations": "Integrações",
@@ -3016,6 +3086,8 @@
     "rename-discard": "Descartar (Esc)",
     "review": {
       "verb": {
+        "write": "Gravar",
+        "save": "Salvar",
         "install": "Instalar",
         "restart": "Reiniciar",
         "update": "Sincronizar com o perfil",
@@ -3036,6 +3108,8 @@
         "denied": "Negada"
       },
       "head-change": {
+        "write": "Gravar {{kind}}",
+        "save": "Salvar {{kind}}",
         "create": "Criar {{kind}}",
         "update": "Atualizar {{kind}}",
         "delete": "Excluir {{kind}}",
@@ -3317,6 +3391,13 @@
         "output": "Saída",
         "severities": "Severidades",
         "clears": "Resolve",
+        "rule-critical": "Crítico quando",
+        "rule-major": "Maior quando",
+        "rule-minor": "Menor quando",
+        "rule-warning": "Aviso quando",
+        "rule-indeterminate": "Indeterminado quando",
+        "clear-rule": "Resolve quando",
+        "filter": "Entidades",
         "undo": "Pode ser desfeito",
         "template": "Modelo",
         "recipients": "Destinatários",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "Senha do proxy do armazenamento de segredos"
       },
       "value": {
+        "size-mode-fit-width": "Ajustar à largura",
+        "size-mode-fit-height": "Ajustar à altura",
+        "size-mode-cover": "Cobrir",
+        "size-mode-contain": "Conter",
+        "size-mode-original": "Tamanho original",
         "removeVolumes-yes": "Sim, permanentemente",
         "removeVolumes-no": "Não, manter",
         "default-yes": "Sim",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Preferências de notificação"
       },
       "kind": {
+        "test-telemetry": "telemetria de teste",
+        "telemetry": "telemetria",
         "attributes": "atributos",
         "ADMIN_SETTINGS": "configurações de administração",
         "AGENT": "um Agent",
@@ -3410,7 +3498,7 @@
         "API_KEY": "uma chave de API",
         "API_USAGE_STATE": "estado de uso de API",
         "ASSET": "um ativo",
-        "ASSET_PROFILE": "um perfil de ativo",
+        "ASSET_PROFILE": "um perfil do ativo",
         "BLOB_ENTITY": "uma entidade blob",
         "CALCULATED_FIELD": "um campo calculado",
         "CONVERTER": "um conversor de dados",
@@ -3423,8 +3511,8 @@
         "DASHBOARD_STATE": "um estado do dashboard",
         "DASHBOARD_WIDGET": "um widget",
         "DEVICE": "um dispositivo",
-        "GATEWAY": "um gateway",
-        "DEVICE_PROFILE": "um perfil de dispositivo",
+        "GATEWAY": "um Gateway",
+        "DEVICE_PROFILE": "um perfil do dispositivo",
         "DOMAIN": "um domínio",
         "EDGE": "um Edge",
         "ENTITY_GROUP": "um grupo de entidades",
@@ -3469,12 +3557,12 @@
         "SECRET": "um segredo",
         "TB_RESOURCE": "um recurso",
         "TENANT": "um locatário",
-        "TENANT_PROFILE": "um perfil de locatário",
+        "TENANT_PROFILE": "um perfil do locatário",
         "TWO_FACTOR_SETTINGS": "configurações de segurança",
         "USER": "um usuário",
         "VERSION": "uma versão",
         "WHITE_LABELING": "personalização de marca",
-        "WIDGETS_BUNDLE": "um pacote de widgets",
+        "WIDGETS_BUNDLE": "um conjunto de widgets",
         "WIDGET_TYPE": "um widget"
       },
       "white-labeling-target": {
@@ -3526,6 +3614,8 @@
       "going-through-results": "Analisando os resultados",
       "applying-change": "Aplicando a alteração",
       "reading-what-to-change": "Lendo o que alterar",
+      "preparing-next-step": "Preparando a próxima etapa",
+      "reconnecting": "Reconectando ao serviço de IA",
       "estimate-minute": "cerca de um minuto",
       "taking-longer": "demorando mais que o normal",
       "more": "{{words}} e mais {{count}}",
@@ -3535,7 +3625,9 @@
         "reading-request": "lendo a solicitação",
         "going-through-results": "analisando os resultados",
         "applying-change": "aplicando a alteração",
-        "reading-what-to-change": "lendo o que alterar"
+        "reading-what-to-change": "lendo o que alterar",
+        "preparing-next-step": "preparando a próxima etapa",
+        "reconnecting": "reconectando ao serviço de IA"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "Texto",
       "file": "Arquivo"
     },
-    "export-chat": "Exportar chat",
     "chats": "Chats",
     "open-chats": "Abrir chats",
     "close-chats": "Fechar chats",
@@ -3572,7 +3663,7 @@
     "tour-rows": {
       "cold-room": "Sensores da câmara fria",
       "meter-jump": "Por que o medidor saltou às 02:00?",
-      "store-freezers": "Freezers da loja 12",
+      "store-freezers": "Freezers da Loja 12",
       "modbus": "Controladores de freezer via Modbus",
       "door-open": "Alarme quando uma porta fica aberta"
     },
@@ -5257,7 +5348,8 @@
       "run": "Executar",
       "run-step-by-step": "Executar etapa por etapa",
       "run-auto": "Executar com aprovação automática",
-      "run-tip": "Cada alteração aguarda a sua aprovação",
+      "run-tip": "As alterações são feitas sem perguntar; exclusões ainda aguardam a sua aprovação",
+      "run-step-by-step-tip": "Cada alteração aguarda a sua aprovação",
       "run-auto-tip": "Você ainda pode parar a execução",
       "run-prompt": "Execute o plano de ação.",
       "leave-out": "Omitir a etapa {{number}}: {{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "Nem todos os segredos foram excluídos porque estão sendo usados por outras entidades.</br>Você pode visualizar as entidades referenciadas clicando no botão <b>Referências</b> na linha do segredo correspondente.</br>Para excluir esses segredos, primeiro remova seu uso das entidades onde são mencionados.",
     "selected-secrets": "{ count, plural, =1 {1 segredo} other {# segredos} } selecionado(s)",
     "use-secret-storage": "Usar armazenamento de segredos",
+    "picker-hint": "Os valores podem vir do Armazenamento de segredos: clique no botão de chave para escolher um segredo ou insira o placeholder <code>$&#123;secret:name;type:TEXT&#125;</code>, onde 'name' é o nome do segredo.",
+    "secret-not-found": "Segredo \"{{name}}\" não encontrado. O valor permanece vazio até que o segredo seja criado.",
+    "placeholder-hint": "Para usar um valor do Armazenamento de segredos, insira o placeholder <code>$&#123;secret:name;type:TEXT&#125;</code>, onde 'name' é o nome do segredo.",
     "dialog-title": "Adicionar segredo",
     "use-storage": "Usar armazenamento",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "Carregando...",
     "proceed": "Prosseguir",
     "open-details-page": "Abrir página de detalhes",
+    "new-version-save-changes": "Uma nova versão está disponível. Salve ou descarte suas alterações e abra a página novamente.",
+    "new-version-reload": "Uma nova versão está disponível. Recarregue a página para atualizar.",
     "not-found": "Não encontrado",
     "value": "Valor",
     "documentation": "Documentação",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "Retornar ao nível superior"
   },
   "custom-menu": {
+    "pages-of": "Páginas de {{name}}",
+    "edit-item": "Editar {{name}}",
+    "more-actions-for": "Mais ações para {{name}}",
+    "expand-all": "Expandir tudo",
+    "collapse-all": "Recolher tudo",
+    "pages-count": "{ count, plural, =1 {1 página} one {# página} other {# páginas} }",
+    "item-kind-section": "Seção",
+    "empty-section-hint": "Seções vazias ficam ocultas no menu",
+    "drop-items-here": "Solte os itens aqui",
+    "reorder-item": "Reordenar {{name}}",
+    "move-to": "Mover para…",
+    "move-up": "Mover para cima",
+    "move-down": "Mover para baixo",
+    "move-to-top-level": "Nível superior",
+    "moved-to": "Item {{name}} movido para {{target}}",
+    "moved-to-top-level": "Item {{name}} movido para o nível superior",
+    "moved-to-position": "Item {{name}} movido para a posição {{position}} de {{count}}",
+    "section-deleted": "Seção \"{{name}}\" excluída.",
+    "built-in-pages-moved-to-top-level": "Páginas integradas movidas para o nível superior: {{pages}}.",
+    "custom-items-deleted-with-section": "Excluídos junto com ela: {{items}}.",
     "custom-menu": "Menu personalizado",
     "custom-menu-config": "Configuração do menu personalizado",
     "no-custom-menus-prompt": "Nenhum menu personalizado encontrado",
@@ -6866,6 +6983,8 @@
     "custom-item": "Item personalizado",
     "menu-item-name": "Nome do item de menu",
     "menu-item-name-is-required": "O nome do item de menu é obrigatório",
+    "collapsed-items-name-required": "Um item interno não tem nome. Expanda-o para corrigir.",
+    "hidden-items-name-required": "Um item oculto não tem nome. Mostre os itens ocultos para corrigir.",
     "reset-to-menu-item-defaults": "Redefinir item de menu para o padrão",
     "delete-menu-item": "Excluir item de menu",
     "add-subitem": "Adicionar subitem",
@@ -6954,9 +7073,9 @@
     "ai-assistant-initial-prompt-placeholder": "Descreva o que você gostaria de configurar...",
     "ai-assistant-example-monitor-device-label": "Monitorar um dispositivo",
     "ai-assistant-suggestion": "Como está a situação?",
-    "ai-assistant-example-monitor-device-message": "O dispositivo é ... Quero configurar este dashboard como uma visualização de estado único deste dispositivo, mostrando sua telemetria mais recente como cartões de valor na parte superior, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela de seus alarmes ativos na parte inferior.",
+    "ai-assistant-example-monitor-device-message": "Primeiro me pergunte qual é o dispositivo. Quero configurar este dashboard como uma visualização de estado único deste dispositivo, mostrando sua telemetria mais recente como cartões de valor na parte superior, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela de seus alarmes ativos na parte inferior.",
     "ai-assistant-example-monitor-fleet-label": "Monitorar uma frota de dispositivos",
-    "ai-assistant-example-monitor-fleet-message": "O tipo de dispositivo é ... Quero configurar este dashboard com dois estados para esse tipo. O estado de visão geral deve listar todos os dispositivos desse tipo em uma tabela de entidades, com uma tabela dos alarmes ativos desses dispositivos abaixo dela. Selecionar um dispositivo abre um estado de detalhes que mostra a telemetria mais recente desse dispositivo como cartões de valor na parte superior, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela de seus alarmes ativos na parte inferior.",
+    "ai-assistant-example-monitor-fleet-message": "Primeiro me pergunte qual é o tipo de dispositivo. Quero configurar este dashboard com dois estados para esse tipo. O estado de visão geral deve listar todos os dispositivos desse tipo em uma tabela de entidades, com uma tabela dos alarmes ativos desses dispositivos abaixo dela. Selecionar um dispositivo abre um estado de detalhes que mostra a telemetria mais recente desse dispositivo como cartões de valor na parte superior, um gráfico de séries temporais dessa telemetria abaixo deles e uma tabela de seus alarmes ativos na parte inferior.",
     "ai-assistant-example-explain-label": "O que este dashboard mostra?",
     "ai-assistant-example-explain-message": "O que este dashboard mostra? Explique seus estados, widgets e os dados por trás deles.",
     "ai-assistant-example-change-widget-label": "Alterar um widget",
@@ -9910,7 +10029,6 @@
       "open-results": "Abrir resultados no IoT Hub",
       "all-devices": "Todos os {{count}} dispositivos",
       "also": "Também no IoT Hub",
-      "unavailable": "O IoT Hub não está disponível no momento.",
       "templates": "Modelos de solução",
       "device-library": "Biblioteca de dispositivos",
       "widgets": "Widgets",
@@ -9960,6 +10078,14 @@
       "system-status": "Sistema",
       "license": "Licença",
       "install-items": "Instância"
+    },
+    "load": {
+      "failed": "Não foi possível carregar {{name}}.",
+      "retry": "Tentar novamente",
+      "stale-today": "Sem atualização desde {{time}}.",
+      "stale-date": "Sem atualização desde {{date}}, {{time}}.",
+      "qr-failed": "Não foi possível carregar.",
+      "progress-failed": "Não foi possível carregar seu progresso."
     },
     "alarms": {
       "whose": "De quem são os alarmes",
@@ -11785,7 +11911,7 @@
     "two-fa": "Autenticação de dois fatores",
     "two-fa-required": "A autenticação de dois fatores é obrigatória",
     "set-up-verification-method": "Configurar um método de verificação para continuar",
-    "set-up-verification-method-login": "Configurar um método de verificação ou fazer login",
+    "set-up-verification-method-login": "Configure um método de verificação ou faça login",
     "enable-authenticator-app": "Habilitar aplicativo autenticador",
     "enable-authenticator-app-description": "Insira o código de segurança do seu aplicativo autenticador",
     "enable-authenticator-sms": "Habilitar autenticador SMS",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "Autenticador de e-mail habilitado com sucesso",
     "authenticator-email-success-description": "Na próxima vez que fizer login, será solicitado que insira o código de segurança que será enviado para o seu endereço de e-mail",
     "authenticator-backup-code-success": "Código de backup habilitado com sucesso",
-    "authenticator-backup-code-success-description": "Na próxima vez que fizer login, será solicitado que insira o código de segurança ou use um dos códigos de backup.",
+    "authenticator-backup-code-success-description": "Na próxima vez que você fizer login, será solicitado que você insira o código de segurança ou use um dos seus códigos de backup.",
     "add-verification-method": "Adicionar método de verificação",
     "get-backup-code": "Obter código de backup",
     "copy-key": "Copiar chave",
@@ -12448,9 +12574,9 @@
       "get-new-code": "Obter novo código",
       "main-2fa-method": "Usar como método principal de autenticação de dois fatores",
       "dialog": {
-        "activation-step-description-email": "Na próxima vez que fizer login, será solicitado que insira o código de segurança que será enviado para seu endereço de e-mail.",
-        "activation-step-description-sms": "Na próxima vez que fizer login, será solicitado que insira o código de segurança que será enviado para o número de telefone.",
-        "activation-step-description-totp": "Na próxima vez que fizer login, será necessário fornecer um código de autenticação de dois fatores.",
+        "activation-step-description-email": "Na próxima vez que você fizer login, será solicitado que você insira o código de segurança que será enviado para o seu endereço de e-mail.",
+        "activation-step-description-sms": "Na próxima vez que você fizer login, será solicitado que você insira o código de segurança que será enviado para o número de telefone.",
+        "activation-step-description-totp": "Na próxima vez que você fizer login, precisará fornecer um código de autenticação de dois fatores.",
         "activation-step-label": "Ativação",
         "backup-code-description": "Imprima os códigos para tê-los à mão quando precisar usá-los para fazer login em sua conta. Você pode usar cada código de backup uma vez.",
         "backup-code-warn": "Ao sair desta página, esses códigos não poderão ser exibidos novamente. Armazene-os com segurança usando as opções abaixo.",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "Crie uma solução completa",
       "solutions-text-new": "Clique em Nova solução e descreva um caso de uso. Após algumas perguntas, uma arquitetura de perfis, dashboards e regras de alarme é aberta ao lado do chat para revisão e instalação.",
       "start-title": "Seu primeiro chat",
-      "start-text": "Descreva o que você está construindo ou o dispositivo que você tem. Ou escolha um exemplo abaixo e edite-o antes de enviar."
+      "start-text": "Descreva o que você está construindo ou o dispositivo que você tem. Ou escolha um exemplo abaixo e edite-o antes de enviar.",
+      "start-text-voice": "Digite ou diga o que você está criando ou qual dispositivo você tem. Ou escolha um exemplo abaixo e edite-o antes de enviar."
     }
   },
   "unit": {
@@ -16565,7 +16692,9 @@
       "no-roles": "Nenhuma função nesta arquitetura.",
       "nothing-created": "Nada foi criado ainda.",
       "not-installed": "A solução foi criada, mas não instalada. Instale-a para criar as entidades dela no seu locatário.",
-      "on": "Aplica-se a",
+      "on": "Usado para",
+      "op-all": "Todas as operações",
+      "all-resources": "Todos os recursos",
       "op-create": "Criar",
       "op-read": "Ler",
       "op-update": "Atualizar",
@@ -16673,7 +16802,7 @@
     "uninstall-solution-dialog-confirm": "Sim, desinstalar",
     "delete-solution-title": "Excluir \"{{ name }}\"?",
     "delete-solution-text": "Apenas o chat é excluído.",
-    "delete-installed-solution-text": "Apenas o chat é excluído. Os perfis, dispositivos, dashboards, regras, funções e usuários que a solução instalou permanecem no locatário; Desinstalar os remove.",
+    "delete-installed-solution-text": "Apenas o chat é excluído. Os perfis, dispositivos, dashboards, regras, funções e usuários que a solução instalou permanecem no locatário; para removê-los, use «Desinstalar».",
     "copy-solution": "Copiar solução",
     "solution-id": "ID da solução",
     "solution-id-required": "O ID da solução é obrigatório",
@@ -19436,7 +19565,7 @@
     "package-perpetual": "seu pacote de licenças",
     "go-to-license-portal": "Ir para o Portal de licenças",
     "add-license-item-step-first": "Redirecionaremos você para o Portal de licenças.",
-    "add-license-item-step-second": "Assim que você fizer login, abriremos automaticamente os detalhes de {{ package }}.",
+    "add-license-item-step-second": "Depois que você fizer login, abriremos automaticamente os detalhes correspondentes de {{ package }}.",
     "add-license-item-step-third": "Adicione \"{{ item }}\" a {{ package }}.",
     "add-license-item-step-fourth": "Após concluir, clique em \"Atualizar informações da licença\" abaixo para atualizar {{ package }} imediatamente.",
     "request-feature-sysadmin-text": "Você é o administrador do sistema?",

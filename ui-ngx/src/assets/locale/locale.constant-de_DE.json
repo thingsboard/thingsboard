@@ -668,16 +668,16 @@
       "signings-key-base64": "Signierschlüssel muss im Base64-Format vorliegen.",
       "expiration-time": "Ablaufzeit des Tokens (Sek.)",
       "expiration-time-required": "Ablaufzeit ist erforderlich.",
-      "expiration-time-max": "Maximal zulässige Zeit ist 2147483647 Sekunden (68 Jahre).",
+      "expiration-time-max": "Die maximal zulässige Zeit beträgt 2147483647 Sekunden (68 Jahre).",
       "expiration-time-min": "Mindestzeit beträgt 60 Sekunden (1 Minute).",
       "refresh-expiration-time": "Ablaufzeit des Refresh-Tokens (Sek.)",
       "refresh-expiration-time-required": "Ablaufzeit des Refresh-Tokens ist erforderlich.",
       "refresh-expiration-time-max": "Maximal zulässige Zeit ist 2147483647 Sekunden (68 Jahre).",
-      "refresh-expiration-time-min": "Mindestzeit beträgt 900 Sekunden (15 Minuten).",
-      "refresh-expiration-time-less-token": "Refresh-Token-Zeit muss größer als die Token-Zeit sein.",
+      "refresh-expiration-time-min": "Die Mindestzeit beträgt 900 Sekunden (15 Minuten).",
+      "refresh-expiration-time-less-token": "Die Zeit des Refresh-Tokens muss größer sein als die Zeit des Tokens.",
       "generate-key": "Schlüssel generieren",
-      "info-header": "Alle Benutzer müssen sich neu anmelden",
-      "info-message": "Die Änderung des JWT-Signierschlüssels macht alle ausgegebenen Tokens ungültig. Alle Benutzer müssen sich erneut anmelden. Dies betrifft auch Skripte, die die REST-API/Websockets verwenden."
+      "info-header": "Alle Benutzer werden abgemeldet",
+      "info-message": "Eine Änderung des JWT-Signierschlüssels führt dazu, dass alle ausgestellten Tokens ungültig werden. Alle Benutzer müssen sich erneut anmelden. Dies betrifft auch Skripte, die die REST-API/Websockets verwenden."
     },
     "resources": "Ressourcen",
     "notifications": "Benachrichtigungen",
@@ -731,7 +731,7 @@
     "configure-with-ai": "Mit KI konfigurieren",
     "follow-up-prompt-placeholder": "Ergänzen Sie etwas oder fragen Sie, was passiert ist…",
     "loading-chat": "Chat wird geöffnet…",
-    "history-failed": "Dieser Chat wurde nicht geladen.",
+    "history-failed": "Dieser Chat konnte nicht geladen werden.",
     "not-sent": {
       "message": "Ihre Nachricht wurde nicht gesendet.",
       "answer": "Ihre Antwort wurde nicht gesendet.",
@@ -744,10 +744,42 @@
       "composer": "Eingabefeld",
       "chat": "Chat",
       "stop": "KI-Assistenten stoppen",
+      "stop-or-dictation": "Diktat beenden oder den KI-Assistenten während der Arbeit stoppen",
+      "dictate": "Diktat starten oder beenden, von überall auf der Seite",
       "slash": "Zum Eingabefeld wechseln oder den Chat neben einer Seite öffnen",
       "search-chats": "Chats durchsuchen",
       "find": "In einer geöffneten Datei suchen",
       "close-panel": "Bereich neben dem Chat schließen"
+    },
+    "dictation": {
+      "dictate": "Diktieren",
+      "dictate-blocked": "Diktieren, blockiert",
+      "done": "Fertig",
+      "blocked": "Blockiert",
+      "blocked-hint": "Das Mikrofon ist wieder verfügbar, sobald der Zugriff erlaubt ist. Klicken Sie, um es erneut zu versuchen.",
+      "hold-to-talk": "Oder zum Sprechen gedrückt halten",
+      "microphone": "Mikrofon",
+      "microphone-is": "Mikrofon: {{name}}",
+      "microphones": "Mikrofone",
+      "default-microphone": "Das Standardmikrofon",
+      "names-after-allowed": "Namen und Pegel der Mikrofone werden angezeigt, sobald der Mikrofonzugriff erlaubt ist.",
+      "waiting": "Warten auf das Mikrofon",
+      "waiting-placeholder": "Warten auf das Mikrofon…",
+      "listening": "Hört zu",
+      "listening-placeholder": "Hört zu…",
+      "held-placeholder": "Hört zu… zum Stoppen loslassen",
+      "nothing-heard": "Nichts gehört",
+      "stopped": "Diktat gestoppt",
+      "microphone-allowed": "Der Mikrofonzugriff ist erlaubt",
+      "microphone-connected": "Ein Mikrofon ist angeschlossen",
+      "why-not-allowed": "Der Browser blockiert hier das Mikrofon. Erlauben Sie es in den Browser-Einstellungen für diese Website.",
+      "why-no-microphone": "Kein Mikrofon gefunden. Schließen Sie eines an.",
+      "why-busy": "Eine andere App verwendet das Mikrofon.",
+      "why-network": "Das Diktat benötigt eine Verbindung.",
+      "why-no-credits": "Keine KI-Credits mehr für das Diktat verfügbar.",
+      "why-signed-out": "Ihre Anmeldung konnte nicht bestätigt werden. Laden Sie die Seite neu, um zu diktieren.",
+      "why-running": "Das Diktat läuft bereits in einem anderen Tab oder Fenster.",
+      "why-stopped": "Diktat gestoppt."
     },
     "new-chat": "Neuer Chat",
     "today": "Heute",
@@ -766,6 +798,8 @@
       "connection-lost": "Die Verbindung zum KI-Dienst ist unterbrochen. Verbindung wird wiederhergestellt…",
       "connection-failed": "Die Verbindung zum KI-Dienst ist unterbrochen. Senden Sie die Nachricht erneut, um es noch einmal zu versuchen.",
       "connected-again": "Wieder verbunden. Die Ausführung wird dort fortgesetzt, wo sie angehalten wurde.",
+      "service-unavailable": "Der KI-Dienst ist nicht verfügbar. Erneuter Versuch…",
+      "service-back": "Wieder verbunden.",
       "reconnect-failed": "Erneute Verbindung fehlgeschlagen. Senden Sie die Nachricht erneut, um es noch einmal zu versuchen.",
       "rate-limited": "Vorübergehend zu viele Anfragen. Senden Sie die Nachricht in einer Minute erneut.",
       "credits-used-up": "Die KI-Credits sind aufgebraucht. Das Senden wird fortgesetzt, sobald das Limit zurückgesetzt wird.",
@@ -778,6 +812,12 @@
       "again-unavailable": "Der KI-Dienst ist nicht verfügbar. Versuchen Sie es gleich noch einmal.",
       "again-timed-out": "Der KI-Dienst hat nicht rechtzeitig geantwortet. Versuchen Sie es gleich noch einmal.",
       "stop-failed": "Die Ausführung wurde nicht angehalten. Klicken Sie erneut auf „Stoppen“.",
+      "sending-again": "Die Nachricht wird erneut gesendet…",
+      "stopping-again": "Die Ausführung wird angehalten…",
+      "send-unavailable-still": "Der KI-Dienst ist weiterhin nicht verfügbar. Senden Sie die Nachricht erneut.",
+      "send-timed-out-still": "Der KI-Dienst hat wieder nicht rechtzeitig geantwortet. Senden Sie die Nachricht erneut.",
+      "connection-failed-still": "Die Verbindung zum KI-Dienst ist weiterhin unterbrochen. Senden Sie die Nachricht erneut, um es noch einmal zu versuchen.",
+      "stop-failed-still": "Die Ausführung wurde immer noch nicht angehalten. Klicken Sie erneut auf „Stoppen“.",
       "card-answered": "Diese Karte wurde bereits beantwortet."
     },
     "ask-the-assistant": "KI-Assistenten fragen",
@@ -794,11 +834,16 @@
     "attachment-failed": "Upload fehlgeschlagen",
     "attachment-load-failed": "Die Datei konnte nicht geladen werden",
     "attachment-uploading": "Wird hochgeladen · {{progress}} %",
-    "attachment-unsupported": "Nicht unterstützt: erlaubt sind PDFs, Office-Dateien, Bilder oder Text",
+    "attachment-unsupported": "Nicht unterstützt: Erlaubt sind PDFs, Office-Dateien, Bilder oder Text",
     "attachment-larger-than": "Größer als {{size}}",
     "attachment-svg-failed": "Dieses SVG kann nicht in ein Bild konvertiert werden",
     "attachment-over-limit": "Mehr als {{count}} Dateien",
     "detail": {
+      "set-inactivity-timeout": "Inaktivitäts-Timeout von {{entity}} auf {{timeout}} gesetzt",
+      "share-dashboard-publicly": "{{dashboard}} und die darin angezeigten Daten öffentlich gemacht",
+      "set-time-options": "Zeiträume von {{entity}} auf {{options}} gesetzt",
+      "generate-telemetry": "Testtelemetrie für {{entity}} alle {{interval}} geschrieben",
+      "save-telemetry": "Telemetrie für {{entity}} gespeichert",
       "check-dashboard-access": "Geprüft, was der Kunde {{customer}} auf {{dashboard}} sehen kann",
       "check-public-access": "Geprüft, was jeder mit dem Link auf {{dashboard}} sehen kann",
       "notification-status": {
@@ -807,7 +852,7 @@
         "processing": "Wird gesendet"
       },
       "not-visible": "{{count}} für den Kunden nicht sichtbar",
-      "not-visible-public": "{{count}} öffentlich nicht sichtbar",
+      "not-visible-public": "{{count}} für die Öffentlichkeit nicht sichtbar",
       "all-visible": "Der Kunde kann jede Entität sehen, die dieses Dashboard anzeigt.",
       "all-visible-public": "Jeder mit dem Link kann jede Entität sehen, die dieses Dashboard anzeigt.",
       "alarm-meta": "{{severity}}, {{status}} · seit {{since}}",
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Inaktivitäts-Timeout wird gesetzt",
+        "mid": "Inaktivitäts-Timeout setzen",
+        "done": "Inaktivitäts-Timeout gesetzt"
+      },
+      "share-dashboard-publicly": {
+        "run": "Dashboard wird öffentlich geteilt",
+        "mid": "Dashboard öffentlich teilen",
+        "done": "Dashboard öffentlich geteilt"
+      },
+      "set-time-options": {
+        "run": "Zeiträume werden gesetzt",
+        "mid": "Zeiträume setzen",
+        "done": "Zeiträume gesetzt"
+      },
+      "generate-telemetry": {
+        "run": "Testtelemetrie wird geschrieben",
+        "mid": "Testtelemetrie schreiben",
+        "done": "Testtelemetrie geschrieben"
+      },
+      "save-telemetry": {
+        "run": "Telemetrie wird gespeichert",
+        "mid": "Telemetrie speichern",
+        "done": "Telemetrie gespeichert"
+      },
       "search-devices": {
         "run": "Geräte werden abgefragt",
         "mid": "Geräte abfragen",
@@ -1454,17 +1524,17 @@
       },
       "read-billing": {
         "run": "Plan und Abrechnung werden gelesen",
-        "mid": "Plan und Abrechnung lesen",
+        "mid": "Tarif und Abrechnung lesen",
         "done": "Plan und Abrechnung gelesen"
       },
       "search-tenant": {
         "run": "Mandant wird durchsucht",
-        "mid": "Mandant durchsuchen",
+        "mid": "Mandanten durchsuchen",
         "done": "Mandant durchsucht"
       },
       "read-entity": {
         "run": "Datensatz wird gelesen",
-        "mid": "Datensatz lesen",
+        "mid": "Entität lesen",
         "done": "Datensatz gelesen"
       },
       "read-latest-values": {
@@ -2139,9 +2209,9 @@
         "done": "SCADA-Symbol gelesen"
       },
       "read-scada-symbol-parts": {
-        "run": "Symbol wird gelesen: {{parts}}",
+        "run": "Symbol wird gelesen ({{parts}})",
         "mid": "Symbol lesen ({{parts}})",
-        "done": "Symbol gelesen: {{parts}}"
+        "done": "Symbol gelesen ({{parts}})"
       },
       "build-widget": {
         "run": "Widget-Code wird geschrieben",
@@ -2174,9 +2244,9 @@
         "done": "Symbol zur Widget-Bibliothek hinzugefügt"
       },
       "read-widget-parts": {
-        "run": "Widget wird gelesen: {{parts}}",
+        "run": "Widget wird gelesen ({{parts}})",
         "mid": "Widget lesen ({{parts}})",
-        "done": "Widget gelesen: {{parts}}"
+        "done": "Widget gelesen ({{parts}})"
       },
       "read-widget-type": {
         "run": "Widget wird gelesen",
@@ -2220,7 +2290,7 @@
       },
       "delete-report-component": {
         "run": "Berichtskomponente wird gelöscht",
-        "mid": "Berichtskomponente löschen",
+        "mid": "Komponente löschen",
         "done": "Berichtskomponente gelöscht"
       },
       "delete-report-alias": {
@@ -2485,12 +2555,12 @@
       },
       "create-customer": {
         "run": "Kunde wird erstellt",
-        "mid": "Kunde erstellen",
+        "mid": "Kunden erstellen",
         "done": "Kunde erstellt"
       },
       "update-customer": {
         "run": "Kunde wird aktualisiert",
-        "mid": "Kunde aktualisieren",
+        "mid": "Kunden aktualisieren",
         "done": "Kunde aktualisiert"
       },
       "create-user": {
@@ -2554,23 +2624,23 @@
         "done": "Geprüft, was der Kunde sehen kann"
       },
       "check-public-access": {
-          "run": "Es wird geprüft, was jeder mit dem Link sehen kann",
-          "mid": "prüfen, was jeder mit dem Link sehen kann",
-          "done": "Geprüft, was jeder mit dem Link sehen kann"
+        "run": "Es wird geprüft, was jeder mit dem Link sehen kann",
+        "mid": "prüfen, was jeder mit dem Link sehen kann",
+        "done": "Geprüft, was jeder mit dem Link sehen kann"
       },
       "make-group-public": {
-          "run": "Gruppe wird öffentlich gemacht",
-          "mid": "Gruppe öffentlich machen",
-          "done": "Gruppe öffentlich gemacht"
+        "run": "Gruppe wird öffentlich gemacht",
+        "mid": "Gruppe öffentlich machen",
+        "done": "Gruppe öffentlich gemacht"
       },
       "make-group-private": {
-          "run": "Gruppe wird privat gemacht",
-          "mid": "Gruppe privat machen",
-          "done": "Gruppe privat gemacht"
+        "run": "Gruppe wird privat gemacht",
+        "mid": "Gruppe privat machen",
+        "done": "Gruppe privat gemacht"
       },
       "delete-customer": {
         "run": "Kunde wird gelöscht",
-        "mid": "Kunde löschen",
+        "mid": "Kunden löschen",
         "done": "Kunde gelöscht"
       },
       "delete-user": {
@@ -3016,11 +3086,13 @@
     "rename-discard": "Verwerfen (Esc)",
     "review": {
       "verb": {
+        "write": "Schreiben",
+        "save": "Speichern",
         "install": "Installieren",
         "restart": "Neu starten",
         "update": "Aktualisieren",
-        "upgrade": "Upgrade",
-        "upgrade-agent": "Upgrade des Agenten",
+        "upgrade": "Upgrade durchführen",
+        "upgrade-agent": "Agent-Upgrade durchführen",
         "delete": "Löschen",
         "cancel": "Vorgang abbrechen",
         "sync": "Synchronisieren",
@@ -3036,6 +3108,8 @@
         "denied": "Abgelehnt"
       },
       "head-change": {
+        "write": "{{kind}} schreiben",
+        "save": "{{kind}} speichern",
         "create": "{{kind}} erstellen",
         "update": "{{kind}} aktualisieren",
         "delete": "{{kind}} löschen",
@@ -3043,7 +3117,7 @@
         "acknowledge": "{{kind}} bestätigen",
         "clear": "{{kind}} zurücksetzen",
         "assign": "{{kind}} zuweisen",
-        "unassign": "{{kind}}: Zuweisung aufheben"
+        "unassign": "Zuweisung für {{kind}} aufheben"
       },
       "current": "Aktuell",
       "new": "Neu",
@@ -3317,6 +3391,13 @@
         "output": "Ausgabe",
         "severities": "Schweregrade",
         "clears": "Wird zurückgesetzt",
+        "rule-critical": "Kritisch, wenn",
+        "rule-major": "Schwerwiegend, wenn",
+        "rule-minor": "Geringfügig, wenn",
+        "rule-warning": "Warnung, wenn",
+        "rule-indeterminate": "Unbestimmt, wenn",
+        "clear-rule": "Zurückgesetzt, wenn",
+        "filter": "Entitäten",
         "undo": "Kann rückgängig gemacht werden",
         "template": "Vorlage",
         "recipients": "Empfänger",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "Proxy-Passwort aus dem Geheimnisspeicher"
       },
       "value": {
+        "size-mode-fit-width": "An Breite anpassen",
+        "size-mode-fit-height": "An Höhe anpassen",
+        "size-mode-cover": "Füllen",
+        "size-mode-contain": "Einpassen",
+        "size-mode-original": "Originalgröße",
         "removeVolumes-yes": "Ja, endgültig",
         "removeVolumes-no": "Nein, behalten",
         "default-yes": "Ja",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Benachrichtigungseinstellungen"
       },
       "kind": {
+        "test-telemetry": "Testtelemetrie",
+        "telemetry": "Telemetrie",
         "attributes": "Attribute",
         "ADMIN_SETTINGS": "Admin-Einstellungen",
         "AGENT": "Agent",
@@ -3464,7 +3552,7 @@
         "RULE_CHAIN": "Regelkette",
         "RULE_NODE": "Regelknoten",
         "SCADA_SYMBOL": "SCADA-Symbol",
-        "SCHEDULED_REPORT": "Geplanten Bericht",
+        "SCHEDULED_REPORT": "Geplanter Bericht",
         "SCHEDULER_EVENT": "Zeitplanereignis",
         "SECRET": "Geheimnis",
         "TB_RESOURCE": "Ressource",
@@ -3526,16 +3614,20 @@
       "going-through-results": "Durchsehen der Ergebnisse",
       "applying-change": "Anwenden der Änderung",
       "reading-what-to-change": "Lesen der gewünschten Änderungen",
+      "preparing-next-step": "Vorbereiten des nächsten Schritts",
+      "reconnecting": "Erneutes Verbinden mit dem KI-Dienst",
       "estimate-minute": "etwa eine Minute",
       "taking-longer": "dauert länger als üblich",
-      "more": "{{words}} und {{count}} weitere",
+      "more": "{{words}} (+{{count}} weitere)",
       "still": "Läuft noch: {{words}}",
       "stopped": "Angehalten: {{words}}",
       "mid": {
         "reading-request": "Anfrage lesen",
         "going-through-results": "Ergebnisse durchgehen",
         "applying-change": "Änderung anwenden",
-        "reading-what-to-change": "lesen, was geändert werden soll"
+        "reading-what-to-change": "lesen, was geändert werden soll",
+        "preparing-next-step": "nächsten Schritt vorbereiten",
+        "reconnecting": "erneut mit dem KI-Dienst verbinden"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "Text",
       "file": "Datei"
     },
-    "export-chat": "Chat exportieren",
     "chats": "Chats",
     "open-chats": "Chats öffnen",
     "close-chats": "Chats schließen",
@@ -3556,14 +3647,14 @@
     "chats-found": "{ count, plural, one {# Chat} other {# Chats} }",
     "no-chat-matches": "Kein Chat entspricht „{{query}}“.",
     "chats-show-here": "Hier werden Ihre Chats angezeigt.",
-    "chats-failed": "Chats wurden nicht geladen.",
+    "chats-failed": "Die Chats konnten nicht geladen werden.",
     "action-failed": {
       "rename-chat": "Der Chat wurde nicht umbenannt.",
-      "pin-chat": "Der Chat wurde weder angeheftet noch losgelöst.",
+      "pin-chat": "Der Chat konnte nicht angeheftet bzw. gelöst werden.",
       "delete-chat": "Der Chat wurde nicht gelöscht.",
       "run-again": "Der Chat wurde nicht erneut ausgeführt.",
       "rename-solution": "Die Lösung wurde nicht umbenannt.",
-      "pin-solution": "Die Lösung wurde weder angeheftet noch losgelöst.",
+      "pin-solution": "Die Lösung konnte nicht angeheftet bzw. gelöst werden.",
       "delete-solution": "Die Lösung wurde nicht gelöscht.",
       "uninstall-solution": "Die Lösung wurde nicht deinstalliert."
     },
@@ -3662,7 +3753,7 @@
     "status-tip-needs": "Wartet auf Ihre Antwort oder Genehmigung",
     "status-tip-needs-answer": "Fragen warten auf Ihre Antworten",
     "status-tip-needs-approval": "Eine Änderung wartet auf Ihre Genehmigung",
-    "status-tip-needs-solution": "Die Lösung wartet auf Ihr Go",
+    "status-tip-needs-solution": "Die Lösung wartet auf Ihre Freigabe",
     "status-tip-nodata": "Vom Gerät ist noch nichts eingegangen",
     "status-tip-running": "In Bearbeitung",
     "status-tip-error": "Die Ausführung wurde gestoppt",
@@ -5257,7 +5348,8 @@
       "run": "Ausführen",
       "run-step-by-step": "Schrittweise ausführen",
       "run-auto": "Mit automatischer Genehmigung ausführen",
-      "run-tip": "Jede Änderung wartet auf Ihre Genehmigung",
+      "run-tip": "Änderungen werden ohne Rückfrage ausgeführt; Löschungen warten weiterhin auf Ihre Genehmigung",
+      "run-step-by-step-tip": "Jede Änderung wartet auf Ihre Genehmigung",
       "run-auto-tip": "Stoppen ist weiterhin möglich",
       "run-prompt": "Den Plan ausführen.",
       "leave-out": "Schritt {{number}} auslassen: {{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "Nicht alle Geheimnisse wurden gelöscht, da sie von anderen Entitäten verwendet werden.</br>Sie können die referenzierten Entitäten über den Button <b>Referenzen</b> in der jeweiligen Zeile einsehen.</br>Um diese Geheimnisse zu löschen, entfernen Sie deren Verwendung in den referenzierten Entitäten.",
     "selected-secrets": "{ count, plural, one {# Geheimnis} other {# Geheimnisse} } ausgewählt",
     "use-secret-storage": "Geheimnisspeicher verwenden",
+    "picker-hint": "Werte können aus dem Geheimnisspeicher stammen: Klicken Sie auf die Schlüssel-Schaltfläche, um ein Geheimnis auszuwählen, oder geben Sie den Platzhalter <code>$&#123;secret:name;type:TEXT&#125;</code> ein, wobei 'name' der Name des Geheimnisses ist.",
+    "secret-not-found": "Geheimnis „{{name}}“ nicht gefunden. Der Wert bleibt leer, bis das Geheimnis erstellt wird.",
+    "placeholder-hint": "Um einen Wert aus dem Geheimnisspeicher zu verwenden, geben Sie den Platzhalter <code>$&#123;secret:name;type:TEXT&#125;</code> ein, wobei 'name' der Name des Geheimnisses ist.",
     "dialog-title": "Geheimnis hinzufügen",
     "use-storage": "Speicher verwenden",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "Wird geladen...",
     "proceed": "Fortfahren",
     "open-details-page": "Detailseite öffnen",
+    "new-version-save-changes": "Eine neue Version ist verfügbar. Speichern oder verwerfen Sie Ihre Änderungen und öffnen Sie die Seite dann erneut.",
+    "new-version-reload": "Eine neue Version ist verfügbar. Laden Sie die Seite neu, um sie zu aktualisieren.",
     "not-found": "Nicht gefunden",
     "value": "Wert",
     "documentation": "Dokumentation",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "Zur obersten Ebene zurückkehren"
   },
   "custom-menu": {
+    "pages-of": "Seiten von {{name}}",
+    "edit-item": "{{name}} bearbeiten",
+    "more-actions-for": "Weitere Aktionen für {{name}}",
+    "expand-all": "Alle aufklappen",
+    "collapse-all": "Alle zuklappen",
+    "pages-count": "{ count, plural, one {# Seite} other {# Seiten} }",
+    "item-kind-section": "Abschnitt",
+    "empty-section-hint": "Leere Abschnitte werden im Menü ausgeblendet",
+    "drop-items-here": "Elemente hier ablegen",
+    "reorder-item": "{{name}} neu anordnen",
+    "move-to": "Verschieben nach…",
+    "move-up": "Nach oben verschieben",
+    "move-down": "Nach unten verschieben",
+    "move-to-top-level": "Oberste Ebene",
+    "moved-to": "{{name}} nach {{target}} verschoben",
+    "moved-to-top-level": "{{name}} auf die oberste Ebene verschoben",
+    "moved-to-position": "{{name}} an Position {{position}} von {{count}} verschoben",
+    "section-deleted": "Abschnitt „{{name}}“ gelöscht.",
+    "built-in-pages-moved-to-top-level": "Integrierte Seiten auf die oberste Ebene verschoben: {{pages}}.",
+    "custom-items-deleted-with-section": "Ebenfalls gelöscht: {{items}}.",
     "custom-menu": "Benutzerdefiniertes Menü",
     "custom-menu-config": "Konfiguration benutzerdefiniertes Menü",
     "no-custom-menus-prompt": "Keine benutzerdefinierten Menüs gefunden",
@@ -6866,6 +6983,8 @@
     "custom-item": "Benutzerdefiniertes Element",
     "menu-item-name": "Menüpunktname",
     "menu-item-name-is-required": "Menüpunktname ist erforderlich",
+    "collapsed-items-name-required": "Ein Unterelement hat keinen Namen. Klappen Sie dieses Element auf, um das zu beheben.",
+    "hidden-items-name-required": "Ein ausgeblendetes Element hat keinen Namen. Blenden Sie ausgeblendete Elemente ein, um das zu beheben.",
     "reset-to-menu-item-defaults": "Menüpunkt auf Standard zurücksetzen",
     "delete-menu-item": "Menüpunkt löschen",
     "add-subitem": "Unterpunkt hinzufügen",
@@ -7101,15 +7220,15 @@
     "ai-assistant-initial-prompt-placeholder": "Beschreiben Sie, was Sie einrichten möchten ...",
     "ai-assistant-example-monitor-device-label": "Ein Gerät überwachen",
     "ai-assistant-suggestion": "Wie ist der aktuelle Stand?",
-    "ai-assistant-example-monitor-device-message": "Das Gerät ist ... Ich möchte dieses Dashboard als Ansicht mit einem einzelnen Zustand für dieses Gerät einrichten – mit seinen neuesten Telemetriewerten als Wertkarten oben, einem Zeitreihendiagramm dieser Telemetrie darunter und einer Tabelle seiner aktiven Alarme unten.",
+    "ai-assistant-example-monitor-device-message": "Frag mich zuerst, um welches Gerät es geht. Ich möchte dieses Dashboard als Ansicht mit einem einzelnen Zustand für dieses Gerät einrichten – mit seinen neuesten Telemetriewerten als Wertkarten oben, einem Zeitreihendiagramm dieser Telemetrie darunter und einer Tabelle seiner aktiven Alarme unten.",
     "ai-assistant-example-monitor-fleet-label": "Einen Gerätepark überwachen",
-    "ai-assistant-example-monitor-fleet-message": "Der Gerätetyp ist ... Ich möchte dieses Dashboard mit zwei Zuständen für diesen Typ einrichten. Der Übersichtszustand soll alle Geräte dieses Typs in einer Entitätentabelle auflisten, mit einer Tabelle der aktiven Alarme dieser Geräte darunter. Durch Auswahl eines Geräts öffnet sich ein Detailzustand, der die neuesten Telemetriewerte dieses Geräts als Wertkarten oben, ein Zeitreihendiagramm dieser Telemetrie darunter und eine Tabelle seiner aktiven Alarme unten zeigt.",
+    "ai-assistant-example-monitor-fleet-message": "Frag mich zuerst, um welchen Gerätetyp es geht. Ich möchte dieses Dashboard mit zwei Zuständen für diesen Typ einrichten. Der Übersichtszustand soll alle Geräte dieses Typs in einer Entitätentabelle auflisten, mit einer Tabelle der aktiven Alarme dieser Geräte darunter. Durch Auswahl eines Geräts öffnet sich ein Detailzustand, der die neuesten Telemetriewerte dieses Geräts als Wertkarten oben, ein Zeitreihendiagramm dieser Telemetrie darunter und eine Tabelle seiner aktiven Alarme unten zeigt.",
     "ai-assistant-example-explain-label": "Was zeigt dieses Dashboard?",
-    "ai-assistant-example-explain-message": "Was zeigt dieses Dashboard? Erläutern Sie mir seine Zustände, Widgets und die Daten dahinter.",
+    "ai-assistant-example-explain-message": "Was zeigt dieses Dashboard? Erkläre mir seine Zustände, Widgets und die Daten dahinter.",
     "ai-assistant-example-change-widget-label": "Widget ändern",
-    "ai-assistant-example-change-widget-message": "Helfen Sie mir, eines der Widgets auf diesem Dashboard zu ändern.",
+    "ai-assistant-example-change-widget-message": "Hilf mir, eines der Widgets auf diesem Dashboard zu ändern.",
     "ai-assistant-example-share-label": "Mit einem Kunden teilen",
-    "ai-assistant-example-share-message": "Teilen Sie dieses Dashboard mit einem meiner Kunden.",
+    "ai-assistant-example-share-message": "Teile dieses Dashboard mit einem meiner Kunden.",
     "dashboard-logo-settings": "Dashboard-Logo-Einstellungen",
     "display-dashboard-logo": "Logo im Vollbildmodus anzeigen",
     "dashboard-logo-image": "Dashboard-Logo-Bild",
@@ -9910,7 +10029,6 @@
       "open-results": "Ergebnisse in IoT Hub öffnen",
       "all-devices": "Alle {{count}} Geräte",
       "also": "Auch in IoT Hub",
-      "unavailable": "IoT Hub ist derzeit nicht verfügbar.",
       "templates": "Lösungsvorlagen",
       "device-library": "Gerätebibliothek",
       "widgets": "Widgets",
@@ -9960,6 +10078,14 @@
       "system-status": "System",
       "license": "Lizenz",
       "install-items": "Installation"
+    },
+    "load": {
+      "failed": "{{name}}: Laden fehlgeschlagen.",
+      "retry": "Wiederholen",
+      "stale-today": "Seit {{time}} nicht aktualisiert.",
+      "stale-date": "Seit {{date}}, {{time}} nicht aktualisiert.",
+      "qr-failed": "Konnte nicht geladen werden.",
+      "progress-failed": "Ihr Fortschritt konnte nicht geladen werden."
     },
     "alarms": {
       "whose": "Wessen Alarme",
@@ -11785,7 +11911,7 @@
     "two-fa": "Zwei-Faktor-Authentifizierung",
     "two-fa-required": "Zwei-Faktor-Authentifizierung ist erforderlich",
     "set-up-verification-method": "Richten Sie eine Verifizierungsmethode ein, um fortzufahren",
-    "set-up-verification-method-login": "Richten Sie eine Verifizierungsmethode ein oder melden Sie sich an",
+    "set-up-verification-method-login": "Verifizierungsmethode einrichten oder anmelden",
     "enable-authenticator-app": "Authenticator-App aktivieren",
     "enable-authenticator-app-description": "Bitte geben Sie den Sicherheitscode aus Ihrer Authenticator-App ein",
     "enable-authenticator-sms": "SMS-Authenticator aktivieren",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "E-Mail-Authenticator erfolgreich aktiviert",
     "authenticator-email-success-description": "Beim nächsten Anmelden werden Sie aufgefordert, den Sicherheitscode einzugeben, der an Ihre E-Mail-Adresse gesendet wird",
     "authenticator-backup-code-success": "Backup-Code erfolgreich aktiviert",
-    "authenticator-backup-code-success-description": "Beim nächsten Anmelden werden Sie aufgefordert, den Sicherheitscode einzugeben oder einen der Backup-Codes zu verwenden.",
+    "authenticator-backup-code-success-description": "Bei Ihrer nächsten Anmeldung werden Sie aufgefordert, den Sicherheitscode einzugeben oder einen Ihrer Backup-Codes zu verwenden.",
     "add-verification-method": "Verifizierungsmethode hinzufügen",
     "get-backup-code": "Backup-Code abrufen",
     "copy-key": "Schlüssel kopieren",
@@ -12448,9 +12574,9 @@
       "get-new-code": "Neuen Code erhalten",
       "main-2fa-method": "Als primäre Zwei-Faktor-Methode verwenden",
       "dialog": {
-        "activation-step-description-email": "Beim nächsten Login müssen Sie den Sicherheitscode eingeben, der an Ihre E-Mail-Adresse gesendet wird.",
-        "activation-step-description-sms": "Beim nächsten Login müssen Sie den Sicherheitscode eingeben, der an die Telefonnummer gesendet wird.",
-        "activation-step-description-totp": "Beim nächsten Login müssen Sie einen Zwei-Faktor-Authentifizierungscode angeben.",
+        "activation-step-description-email": "Bei Ihrer nächsten Anmeldung werden Sie aufgefordert, den Sicherheitscode einzugeben, der an Ihre E-Mail-Adresse gesendet wird.",
+        "activation-step-description-sms": "Bei Ihrer nächsten Anmeldung werden Sie aufgefordert, den Sicherheitscode einzugeben, der an die Telefonnummer gesendet wird.",
+        "activation-step-description-totp": "Bei Ihrer nächsten Anmeldung müssen Sie einen Code für die Zwei-Faktor-Authentifizierung angeben.",
         "activation-step-label": "Aktivierung",
         "backup-code-description": "Drucken Sie die Codes aus, um sie griffbereit zu haben, wenn Sie sich bei Ihrem Konto anmelden. Jeder Backup-Code kann einmal verwendet werden.",
         "backup-code-warn": "Sobald Sie diese Seite verlassen, können diese Codes nicht erneut angezeigt werden. Bewahren Sie sie sicher auf, indem Sie die folgenden Optionen verwenden.",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "Eine komplette Lösung erstellen",
       "solutions-text-new": "Klicken Sie auf „Neue Lösung“ und beschreiben Sie einen Anwendungsfall. Nach einigen Fragen öffnet sich neben dem Chat ein Entwurf aus Profilen, Dashboards und Alarmregeln zum Prüfen und Installieren.",
       "start-title": "Ihr erster Chat",
-      "start-text": "Beschreiben Sie, was Sie bauen, oder das Gerät, das Sie haben. Oder wählen Sie unten ein Beispiel und bearbeiten Sie es vor dem Senden."
+      "start-text": "Beschreiben Sie, was Sie bauen, oder das Gerät, das Sie haben. Oder wählen Sie unten ein Beispiel und bearbeiten Sie es vor dem Senden.",
+      "start-text-voice": "Tippen oder sagen Sie, was Sie bauen oder welches Gerät Sie haben. Oder wählen Sie unten ein Beispiel aus und bearbeiten Sie es vor dem Senden."
     }
   },
   "unit": {
@@ -16513,7 +16640,7 @@
   },
   "solution-creator": {
     "opening": "Lösung wird geöffnet…",
-    "open-failed": "Diese Lösung wurde nicht geladen.",
+    "open-failed": "Diese Lösung konnte nicht geladen werden.",
     "stopped": "Sie haben diesen Schritt abgebrochen. Es wurde nichts geändert.",
     "stopped-build": "Sie haben die Erstellung der Lösung abgebrochen. Es wurde nichts installiert.",
     "stopped-install": "Sie haben die Installation abgebrochen. Sie wurde zurückgesetzt: Von der Lösung ist nichts übrig geblieben.",
@@ -16565,7 +16692,9 @@
       "no-roles": "Keine Rollen in diesem Entwurf.",
       "nothing-created": "Noch nichts erstellt.",
       "not-installed": "Die Lösung ist erstellt, aber nicht installiert. Installieren Sie sie, um ihre Entitäten in Ihrem Mandanten anzulegen.",
-      "on": "Gilt für",
+      "on": "Verwendet für",
+      "op-all": "Alle Operationen",
+      "all-resources": "Alle Ressourcen",
       "op-create": "Erstellen",
       "op-read": "Lesen",
       "op-update": "Aktualisieren",
@@ -19436,11 +19565,11 @@
     "package-perpetual": "Lizenzpaket",
     "go-to-license-portal": "Zum Lizenzportal",
     "add-license-item-step-first": "Wir leiten Sie zum Lizenzportal weiter.",
-    "add-license-item-step-second": "Sobald Sie sich anmelden, öffnen wir automatisch die Details zu Ihrem {{ package }}.",
+    "add-license-item-step-second": "Sobald Sie sich angemeldet haben, öffnen wir automatisch die entsprechenden Details zu {{ package }}.",
     "add-license-item-step-third": "Fügen Sie „{{ item }}“ zu Ihrem {{ package }} hinzu.",
     "add-license-item-step-fourth": "Klicken Sie anschließend unten auf „Lizenzinfos aktualisieren“, um Ihr {{ package }} sofort zu aktualisieren.",
     "request-feature-sysadmin-text": "Sind Sie der Systemadministrator?",
-    "login-here": "Melden Sie sich hier an",
+    "login-here": "Hier anmelden",
     "to-get-addon": "und erhalten Sie das Add-on.",
     "request-edge-title": "Halten Sie Ihre Standorte am Laufen, auch wenn das Netzwerk ausfällt",
     "request-edge-text": "Setzen Sie Edge-Instanzen ein, um Verarbeitung und Analyse auf Ihre Infrastruktur zu verteilen. Wichtige Funktionen:",

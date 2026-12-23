@@ -668,16 +668,16 @@
       "signings-key-base64": "署名キーはbase64形式である必要があります。",
       "expiration-time": "トークン有効期限 (秒)",
       "expiration-time-required": "トークン有効期限は必須です。",
-      "expiration-time-max": "最大許容時間は2147483647秒(68年)です。",
+      "expiration-time-max": "最大許容時間は2147483647秒（68年）です。",
       "expiration-time-min": "最小時間は60秒 (1分)です。",
       "refresh-expiration-time": "リフレッシュトークン有効期限 (秒)",
       "refresh-expiration-time-required": "リフレッシュトークン有効期限は必須です。",
       "refresh-expiration-time-max": "最大許容時間は2147483647秒 (68年)です。",
-      "refresh-expiration-time-min": "最小時間は900秒 (15分)です。",
-      "refresh-expiration-time-less-token": "リフレッシュトークンの時間はトークンの時間より大きい必要があります。",
+      "refresh-expiration-time-min": "最小時間は900秒（15分）です。",
+      "refresh-expiration-time-less-token": "リフレッシュトークンの有効期間は、トークンの有効期間より長くする必要があります。",
       "generate-key": "キーを生成",
-      "info-header": "すべてのユーザーは再ログインが必要になります",
-      "info-message": "JWT署名キーを変更すると、発行済みのすべてのトークンが無効になります。すべてのユーザーは再ログインが必要になります。これはRest API/Websocketsを使用するスクリプトにも影響します。"
+      "info-header": "すべてのユーザーがログアウトされます",
+      "info-message": "JWT署名キーを変更すると、発行済みのすべてのトークンが無効になります。すべてのユーザーが再度ログインする必要があります。これはRest API/Websocketsを使用するスクリプトにも影響します。"
     },
     "resources": "リソース",
     "notifications": "通知",
@@ -744,10 +744,42 @@
       "composer": "入力欄",
       "chat": "チャット",
       "stop": "AIアシスタントを停止",
+      "stop-or-dictation": "音声入力を終了、または動作中のAIアシスタントを停止",
+      "dictate": "ページ上のどこからでも音声入力を開始または終了",
       "slash": "入力欄に移動、またはページの横にチャットを開く",
       "search-chats": "チャットを検索",
       "find": "開いているファイル内を検索",
       "close-panel": "チャットの横のパネルを閉じる"
+    },
+    "dictation": {
+      "dictate": "音声入力",
+      "dictate-blocked": "音声入力、ブロック中",
+      "done": "完了",
+      "blocked": "ブロック中",
+      "blocked-hint": "許可されるとマイクが使用可能になります。クリックすると再試行します。",
+      "hold-to-talk": "または長押しして話す",
+      "microphone": "マイク",
+      "microphone-is": "マイク: {{name}}",
+      "microphones": "マイク一覧",
+      "default-microphone": "デフォルトのマイク",
+      "names-after-allowed": "マイクが許可されると、名前と音量レベルが表示されます。",
+      "waiting": "マイクの準備を待っています",
+      "waiting-placeholder": "マイクの準備を待っています…",
+      "listening": "聞き取り中",
+      "listening-placeholder": "聞き取り中…",
+      "held-placeholder": "聞き取り中…離すと停止します",
+      "nothing-heard": "音声が検出されませんでした",
+      "stopped": "音声入力が停止しました",
+      "microphone-allowed": "マイクは許可されています",
+      "microphone-connected": "マイクが接続されています",
+      "why-not-allowed": "このページではブラウザーがマイクをブロックしています。このサイトのブラウザー設定で許可してください。",
+      "why-no-microphone": "マイクが見つかりません。マイクを接続してください。",
+      "why-busy": "別のアプリケーションがマイクを使用しています。",
+      "why-network": "音声入力にはネットワーク接続が必要です。",
+      "why-no-credits": "音声入力に使用できるAIクレジットが残っていません。",
+      "why-signed-out": "サインインを確認できませんでした。音声入力するにはページを再読み込みしてください。",
+      "why-running": "音声入力は別のタブまたはウィンドウですでに実行中です。",
+      "why-stopped": "音声入力が停止しました。"
     },
     "new-chat": "新しいチャット",
     "today": "今日",
@@ -766,6 +798,8 @@
       "connection-lost": "AIサービスへの接続が切断されました。再接続しています…",
       "connection-failed": "AIサービスへの接続が切断されました。再試行するには、メッセージを再送信してください。",
       "connected-again": "再接続しました。実行は停止した時点から再開されます。",
+      "service-unavailable": "AIサービスを利用できません。再試行しています…",
+      "service-back": "再接続しました。",
       "reconnect-failed": "再接続できませんでした。再試行するには、メッセージを再送信してください。",
       "rate-limited": "一時的にリクエストが多すぎます。1分後にメッセージを再送信してください。",
       "credits-used-up": "AIクレジットを使い切りました。上限がリセットされると送信が再開されます。",
@@ -778,6 +812,12 @@
       "again-unavailable": "AIサービスを利用できません。しばらくしてからもう一度お試しください。",
       "again-timed-out": "AIサービスが時間内に応答しませんでした。しばらくしてからもう一度お試しください。",
       "stop-failed": "実行は停止しませんでした。もう一度［停止］を押してください。",
+      "sending-again": "メッセージを再送信しています…",
+      "stopping-again": "実行を停止しています…",
+      "send-unavailable-still": "AIサービスはまだ利用できません。メッセージを再送信してください。",
+      "send-timed-out-still": "AIサービスは今回も時間内に応答しませんでした。メッセージを再送信してください。",
+      "connection-failed-still": "AIサービスへの接続はまだ切断されています。再試行するには、メッセージを再送信してください。",
+      "stop-failed-still": "実行はまだ停止していません。もう一度［停止］を押してください。",
       "card-answered": "このカードには既に回答済みです。"
     },
     "ask-the-assistant": "AI アシスタントに質問",
@@ -799,6 +839,11 @@
     "attachment-svg-failed": "この SVG は画像に変換できません",
     "attachment-over-limit": "ファイル数が {{count}} 個を超えています",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} の非アクティブタイムアウトを {{timeout}} に設定しました",
+      "share-dashboard-publicly": "{{dashboard}} と表示データを公開しました",
+      "set-time-options": "{{entity}} の期間を {{options}} に設定しました",
+      "generate-telemetry": "{{entity}} に {{interval}} ごとのテスト用テレメトリを書き込みました",
+      "save-telemetry": "{{entity}} のテレメトリを保存しました",
       "check-dashboard-access": "顧客{{customer}}がダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "check-public-access": "リンクを知っている誰もがダッシュボード{{dashboard}}で閲覧できる内容を確認しました",
       "notification-status": {
@@ -809,7 +854,7 @@
       "not-visible": "{{count}}件は顧客に表示されません",
       "not-visible-public": "{{count}}件は一般公開されていません",
       "all-visible": "顧客はこのダッシュボードに表示されるすべてのエンティティを閲覧できます。",
-      "all-visible-public": "リンクを知っている誰もが、このダッシュボードに表示されるすべてのエンティティを閲覧できます。",
+      "all-visible-public": "リンクを知っている人は誰でも、このダッシュボードに表示されるすべてのエンティティを閲覧できます。",
       "alarm-meta": "{{severity}}、{{status}} · {{since}}以降",
       "asked-for": "要求内容",
       "several": "複数のエンティティ",
@@ -919,8 +964,8 @@
       },
       "read-entity": "{{entity}}を読み取りました",
       "read-relations": "{{entity}}のリレーションを読み取りました",
-      "relation-from": "{{type}}、このエンティティから",
-      "relation-to": "{{type}}、このエンティティへ",
+      "relation-from": "{{type}}（このエンティティから）",
+      "relation-to": "{{type}}（このエンティティへ）",
       "read-latest": "{{entity}}の最新の値を読み取りました",
       "read-latest-keys": "{{entity}}の最新の{{keys}}を読み取りました",
       "read-history": "{{entity}}の{{from}} – {{to}}の履歴を読み取りました",
@@ -1178,8 +1223,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}}（位置: {{col}}, {{row}}）",
-      "state-row": "{{name}} · { count, plural, other {#個のウィジェット} }",
-      "state-row-layout": "{{name}} · { count, plural, other {#個のウィジェット} } · {{layout}}",
+      "state-row": "{{name}} · { count, plural, =1 {1 個のウィジェット} other {# 個のウィジェット} }",
+      "state-row-layout": "{{name}} · { count, plural, =1 {1 個のウィジェット} other {# 個のウィジェット} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}}（位置: {{col}}, {{row}}）",
       "set-html-page": "{{entity}}の状態'{{state}}'をHTMLページとして書き込みました",
       "read-html-page": "{{entity}}の状態'{{state}}'のHTMLページを読み取りました",
@@ -1196,7 +1241,7 @@
         "ai-model": "AIモデル",
         "resource": "リソース",
         "alarm-rule": "アラームルール",
-        "notification-target": "通知の受信者",
+        "notification-target": "通知受信者",
         "notification-template": "通知テンプレート",
         "notification-rule": "通知ルール"
       },
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "非アクティブタイムアウトを設定中",
+        "mid": "非アクティブタイムアウトを設定中",
+        "done": "非アクティブタイムアウトを設定しました"
+      },
+      "share-dashboard-publicly": {
+        "run": "ダッシュボードを公開中",
+        "mid": "ダッシュボードを公開中",
+        "done": "ダッシュボードを公開しました"
+      },
+      "set-time-options": {
+        "run": "期間を設定中",
+        "mid": "期間を設定中",
+        "done": "期間を設定しました"
+      },
+      "generate-telemetry": {
+        "run": "テスト用テレメトリを書き込み中",
+        "mid": "テスト用テレメトリを書き込み中",
+        "done": "テスト用テレメトリを書き込みました"
+      },
+      "save-telemetry": {
+        "run": "テレメトリを保存中",
+        "mid": "テレメトリを保存中",
+        "done": "テレメトリを保存しました"
+      },
       "search-devices": {
         "run": "デバイスを検索中",
         "mid": "デバイスを検索中",
@@ -2335,7 +2405,7 @@
       },
       "read-converter-library": {
         "run": "コンバーターライブラリを読み込み中",
-        "mid": "コンバーターライブラリを読み込み中",
+        "mid": "コンバーターライブラリを読み取り中",
         "done": "コンバーターライブラリを読み込みました"
       },
       "create-device-profile": {
@@ -2554,19 +2624,19 @@
         "done": "顧客が閲覧できる内容を確認しました"
       },
       "check-public-access": {
-          "run": "リンクを知っている誰もが閲覧できる内容を確認中",
-          "mid": "リンクを知っている誰もが閲覧できる内容を確認中",
-          "done": "リンクを知っている誰もが閲覧できる内容を確認しました"
+        "run": "リンクを知っている誰もが閲覧できる内容を確認中",
+        "mid": "リンクを知っている誰もが閲覧できる内容を確認中",
+        "done": "リンクを知っている誰もが閲覧できる内容を確認しました"
       },
       "make-group-public": {
-          "run": "グループを公開中",
-          "mid": "グループを公開中",
-          "done": "グループを公開しました"
+        "run": "グループを公開中",
+        "mid": "グループを公開中",
+        "done": "グループを公開しました"
       },
       "make-group-private": {
-          "run": "グループを非公開にしています",
-          "mid": "グループを非公開にしています",
-          "done": "グループを非公開にしました"
+        "run": "グループを非公開に設定中",
+        "mid": "グループを非公開に設定中",
+        "done": "グループを非公開にしました"
       },
       "delete-customer": {
         "run": "顧客を削除中",
@@ -2600,7 +2670,7 @@
       },
       "read-notifications": {
         "run": "通知を読み込み中",
-        "mid": "通知を読み込み中",
+        "mid": "通知を読み取り中",
         "done": "通知を読み込みました"
       },
       "mark-notifications-read": {
@@ -3016,6 +3086,8 @@
     "rename-discard": "破棄（Esc）",
     "review": {
       "verb": {
+        "write": "書き込み",
+        "save": "保存",
         "install": "インストール",
         "restart": "再起動",
         "update": "プロファイルに同期",
@@ -3036,6 +3108,8 @@
         "denied": "拒否"
       },
       "head-change": {
+        "write": "{{kind}}を書き込み",
+        "save": "{{kind}}を保存",
         "create": "{{kind}}を作成",
         "update": "{{kind}}を更新",
         "delete": "{{kind}}を削除",
@@ -3317,6 +3391,13 @@
         "output": "出力",
         "severities": "重大度",
         "clears": "クリア",
+        "rule-critical": "致命的となる条件",
+        "rule-major": "重大となる条件",
+        "rule-minor": "軽微となる条件",
+        "rule-warning": "警告となる条件",
+        "rule-indeterminate": "未確定となる条件",
+        "clear-rule": "クリアされる条件",
+        "filter": "エンティティ",
         "undo": "取り消し可能",
         "template": "テンプレート",
         "recipients": "受信者",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "シークレットストレージのプロキシパスワード"
       },
       "value": {
+        "size-mode-fit-width": "幅に合わせる",
+        "size-mode-fit-height": "高さに合わせる",
+        "size-mode-cover": "カバー",
+        "size-mode-contain": "全体を表示",
+        "size-mode-original": "元のサイズ",
         "removeVolumes-yes": "はい、完全に削除",
         "removeVolumes-no": "いいえ、保持",
         "default-yes": "はい",
@@ -3362,7 +3448,7 @@
         "shared-attributes": "共有属性"
       },
       "type": {
-        "GATEWAY": "ゲートウェイ",
+        "GATEWAY": "Gateway",
         "IMAGE": "画像",
         "VERSION": "バージョン",
         "WHITE_LABELING": "ホワイトラベリング",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "通知の環境設定"
       },
       "kind": {
+        "test-telemetry": "テスト用テレメトリ",
+        "telemetry": "テレメトリ",
         "attributes": "属性",
         "ADMIN_SETTINGS": "管理者設定",
         "AGENT": "Agent",
@@ -3423,7 +3511,7 @@
         "DASHBOARD_STATE": "ダッシュボードの状態",
         "DASHBOARD_WIDGET": "ウィジェット",
         "DEVICE": "デバイス",
-        "GATEWAY": "ゲートウェイ",
+        "GATEWAY": "Gateway",
         "DEVICE_PROFILE": "デバイスプロファイル",
         "DOMAIN": "ドメイン",
         "EDGE": "Edge",
@@ -3445,8 +3533,8 @@
         "NOTIFICATION_PREFERENCES": "通知の環境設定",
         "NOTIFICATION_REQUEST": "通知リクエスト",
         "NOTIFICATION_RULE": "通知ルール",
-        "NOTIFICATION_SETTINGS": "通知の配信",
-        "NOTIFICATION_TARGET": "通知の受信者",
+        "NOTIFICATION_SETTINGS": "通知の配信設定",
+        "NOTIFICATION_TARGET": "通知受信者",
         "NOTIFICATION_TEMPLATE": "通知テンプレート",
         "OAUTH2_CLIENT": "OAuth 2.0クライアント",
         "OTA_PACKAGE": "OTAパッケージ",
@@ -3526,6 +3614,8 @@
       "going-through-results": "結果を確認中",
       "applying-change": "変更を適用中",
       "reading-what-to-change": "変更内容を読み取り中",
+      "preparing-next-step": "次のステップを準備中",
+      "reconnecting": "AIサービスに再接続中",
       "estimate-minute": "約1分",
       "taking-longer": "通常より時間がかかっています",
       "more": "{{words}}、他{{count}}件",
@@ -3535,7 +3625,9 @@
         "reading-request": "リクエストを読み取り中",
         "going-through-results": "結果を確認中",
         "applying-change": "変更を適用中",
-        "reading-what-to-change": "変更内容を確認中"
+        "reading-what-to-change": "変更内容を確認中",
+        "preparing-next-step": "次のステップを準備中",
+        "reconnecting": "AIサービスに再接続中"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "テキスト",
       "file": "ファイル"
     },
-    "export-chat": "チャットをエクスポート",
     "chats": "チャット",
     "open-chats": "チャットを開く",
     "close-chats": "チャットを閉じる",
@@ -3571,7 +3662,7 @@
     "no-chats-text": "開始したチャットはここに表示されます。",
     "tour-rows": {
       "cold-room": "冷蔵室のセンサー",
-      "meter-jump": "02:00にメーターが急に上がったのはなぜ？",
+      "meter-jump": "02:00にメーターの値が急上昇したのはなぜですか？",
       "store-freezers": "12号店の冷凍庫",
       "modbus": "Modbus接続の冷凍庫コントローラー",
       "door-open": "ドアが開いたままのときにアラーム"
@@ -3660,9 +3751,9 @@
     "status-running": "実行中",
     "status-error": "失敗",
     "status-tip-needs": "回答または承認を待っています",
-    "status-tip-needs-answer": "質問があなたの回答を待っています",
-    "status-tip-needs-approval": "変更があなたの承認を待っています",
-    "status-tip-needs-solution": "ソリューションがあなたのゴーサインを待っています",
+    "status-tip-needs-answer": "回答待ちの質問があります",
+    "status-tip-needs-approval": "承認待ちの変更があります",
+    "status-tip-needs-solution": "ソリューションは続行の指示を待っています",
     "status-tip-nodata": "デバイスからまだ何も届いていません",
     "status-tip-running": "進行中",
     "status-tip-error": "実行が停止しました",
@@ -5257,7 +5348,8 @@
       "run": "実行",
       "run-step-by-step": "ステップごとに実行",
       "run-auto": "自動承認で実行",
-      "run-tip": "変更ごとにあなたの承認を待ちます",
+      "run-tip": "変更は確認なしで実行されます。削除は引き続き承認を待ちます",
+      "run-step-by-step-tip": "変更ごとに承認を待ちます",
       "run-auto-tip": "停止は引き続き可能です",
       "run-prompt": "計画を実行してください。",
       "leave-out": "ステップ{{number}}を除外してください: {{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "他のエンティティで使用されているため、すべてのシークレットが削除されたわけではありません。</br>該当するシークレット行の<b>参照</b>ボタンをクリックすると、参照元エンティティを表示できます。</br>これらのシークレットを削除するには、まず言及されているエンティティから使用箇所を削除してください。",
     "selected-secrets": "{ count, plural, =1 {1 件のシークレット} other {# 件のシークレット} } を選択",
     "use-secret-storage": "シークレットストレージを使用",
+    "picker-hint": "値はシークレットストレージから取得できます。鍵アイコンのボタンをクリックしてシークレットを選択するか、プレースホルダー<code>$&#123;secret:name;type:TEXT&#125;</code>を入力してください（'name'はシークレット名です）。",
+    "secret-not-found": "シークレット「{{name}}」が見つかりません。シークレットが作成されるまで、値は空になります。",
+    "placeholder-hint": "シークレットストレージの値を使用するには、プレースホルダー<code>$&#123;secret:name;type:TEXT&#125;</code>を入力してください（'name'はシークレット名です）。",
     "dialog-title": "シークレットを追加",
     "use-storage": "ストレージを使用",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "読み込み中...",
     "proceed": "続行",
     "open-details-page": "詳細ページを開く",
+    "new-version-save-changes": "新しいバージョンが利用可能です。変更を保存または破棄してから、ページを再度開いてください。",
+    "new-version-reload": "新しいバージョンが利用可能です。更新するにはページを再読み込みしてください。",
     "not-found": "見つかりません",
     "value": "値",
     "documentation": "ドキュメント",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "最上位に戻る"
   },
   "custom-menu": {
+    "pages-of": "{{name}}のページ",
+    "edit-item": "{{name}}を編集",
+    "more-actions-for": "{{name}}のその他の操作",
+    "expand-all": "すべて展開",
+    "collapse-all": "すべて折りたたむ",
+    "pages-count": "{ count, plural, =1 {1 ページ} other {# ページ} }",
+    "item-kind-section": "セクション",
+    "empty-section-hint": "空のセクションはメニューに表示されません",
+    "drop-items-here": "ここに項目をドロップ",
+    "reorder-item": "{{name}}を並べ替え",
+    "move-to": "移動先…",
+    "move-up": "上へ移動",
+    "move-down": "下へ移動",
+    "move-to-top-level": "最上位",
+    "moved-to": "{{name}}を{{target}}に移動しました",
+    "moved-to-top-level": "{{name}}を最上位に移動しました",
+    "moved-to-position": "{{name}}を{{count}}件中{{position}}番目に移動しました",
+    "section-deleted": "セクション「{{name}}」を削除しました。",
+    "built-in-pages-moved-to-top-level": "組み込みページを最上位に移動しました: {{pages}}。",
+    "custom-items-deleted-with-section": "併せて削除された項目: {{items}}。",
     "custom-menu": "カスタムメニュー",
     "custom-menu-config": "カスタムメニュー設定",
     "no-custom-menus-prompt": "カスタムメニューが見つかりません",
@@ -6866,6 +6983,8 @@
     "custom-item": "カスタム項目",
     "menu-item-name": "メニュー項目名",
     "menu-item-name-is-required": "メニュー項目名は必須です",
+    "collapsed-items-name-required": "折りたたまれた項目内に名前のない項目があります。展開して修正してください。",
+    "hidden-items-name-required": "非表示の項目に名前がありません。非表示の項目を表示して修正してください。",
     "reset-to-menu-item-defaults": "メニュー項目をデフォルトに戻す",
     "delete-menu-item": "メニュー項目を削除",
     "add-subitem": "サブ項目を追加",
@@ -6954,15 +7073,15 @@
     "ai-assistant-initial-prompt-placeholder": "設定したい内容を説明してください...",
     "ai-assistant-example-monitor-device-label": "デバイスを監視",
     "ai-assistant-suggestion": "状況はどうですか？",
-    "ai-assistant-example-monitor-device-message": "デバイスは ... です。このダッシュボードをこのデバイスの単一ステートのビューとして設定し、上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
+    "ai-assistant-example-monitor-device-message": "まず、どのデバイスかを私に確認してください。このダッシュボードを、そのデバイスの単一状態のビューとして設定したいです。上部に最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示してください。",
     "ai-assistant-example-monitor-fleet-label": "デバイス群を監視",
-    "ai-assistant-example-monitor-fleet-message": "デバイスタイプは ... です。このダッシュボードをそのタイプ用に2つのステートで設定してください。概要ステートには、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置します。デバイスを選択すると詳細ステートが開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にアクティブなアラームの表を表示します。",
+    "ai-assistant-example-monitor-fleet-message": "まず、どのデバイスタイプかを私に確認してください。このダッシュボードを、そのタイプ用に2つの状態で設定したいです。「概要」状態には、そのタイプのすべてのデバイスをエンティティテーブルに一覧表示し、その下にそれらのデバイスのアクティブなアラームの表を配置してください。デバイスを選択すると「詳細」状態が開き、上部にそのデバイスの最新のテレメトリを値カードで、その下にそのテレメトリの時系列チャートを、最下部にそのデバイスのアクティブなアラームの表を表示します。",
     "ai-assistant-example-explain-label": "このダッシュボードは何を表示していますか？",
-    "ai-assistant-example-explain-message": "このダッシュボードは何を表示していますか？ステート、ウィジェット、その背後にあるデータを順に説明してください。",
+    "ai-assistant-example-explain-message": "このダッシュボードは何を表示していますか？状態、ウィジェット、その背後にあるデータを順に説明してください。",
     "ai-assistant-example-change-widget-label": "ウィジェットを変更",
-    "ai-assistant-example-change-widget-message": "このダッシュボードのウィジェットの1つを変更するのを手伝ってください。",
+    "ai-assistant-example-change-widget-message": "このダッシュボードのウィジェットを1つ変更するのを手伝ってください。",
     "ai-assistant-example-share-label": "顧客と共有",
-    "ai-assistant-example-share-message": "このダッシュボードを私の顧客の1人と共有してください。",
+    "ai-assistant-example-share-message": "このダッシュボードをいずれかの顧客と共有してください。",
     "all": "すべて",
     "all-dashboards": "すべてのダッシュボード",
     "groups": "グループ",
@@ -9187,7 +9306,7 @@
     "limit-reached-text": "<b>{{ entities }}</b> の上限に達しました。さらに追加するには、システム管理者に {{ entity }} の上限引き上げを依頼してください。",
     "request-limit-increase": "上限引き上げを依頼",
     "request-sysadmin-text": "システム管理者ですか？",
-    "login-here": "ここでログイン",
+    "login-here": "こちらからログイン",
     "to-increase-limit": "して上限を引き上げてください。",
     "increase-limit-request-sent-title": "上限を引き上げるための自動リクエストをシステム管理者に送信しました",
     "increase-limit-request-sent-text": "リクエストの確認と設定更新まで少し時間がかかる場合があります。変更を確認するには、このページを更新する必要がある場合があります。"
@@ -9910,7 +10029,6 @@
       "open-results": "IoT Hubで結果を開く",
       "all-devices": "全{{count}}台のデバイス",
       "also": "IoT Hubのその他の項目",
-      "unavailable": "現在IoT Hubは利用できません。",
       "templates": "ソリューションテンプレート",
       "device-library": "デバイスライブラリ",
       "widgets": "ウィジェット",
@@ -9960,6 +10078,14 @@
       "system-status": "システム",
       "license": "ライセンス",
       "install-items": "インスタンス"
+    },
+    "load": {
+      "failed": "{{name}}を読み込めませんでした。",
+      "retry": "再試行",
+      "stale-today": "{{time}}以降更新されていません。",
+      "stale-date": "{{date}} {{time}}以降更新されていません。",
+      "qr-failed": "読み込めませんでした。",
+      "progress-failed": "進捗状況を読み込めませんでした。"
     },
     "alarms": {
       "whose": "表示するアラーム",
@@ -11792,7 +11918,7 @@
     "enable-authenticator-sms-description": "次に送信した 6 桁のコードを入力してください: ",
     "enable-authenticator-email": "メール認証を有効化",
     "enable-authenticator-email-description": "セキュリティコードを次のメールアドレスに送信しました: ",
-    "enter-key-manually": "または、この 32 文字のキーを手動で入力してください:",
+    "enter-key-manually": "または、この32文字のキーを手動で入力してください:",
     "continue": "続行",
     "confirm": "確認",
     "authenticator-app-success": "認証アプリを有効化しました",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "メール認証を有効化しました",
     "authenticator-email-success-description": "次回ログイン時に、メールアドレスに送信されるセキュリティコードの入力を求められます",
     "authenticator-backup-code-success": "バックアップコードを有効化しました",
-    "authenticator-backup-code-success-description": "次回ログイン時に、セキュリティコードの入力、またはバックアップコードのいずれか 1 つの使用を求められます。",
+    "authenticator-backup-code-success-description": "次回ログイン時に、セキュリティコードの入力またはバックアップコードの使用を求められます。",
     "add-verification-method": "認証方法を追加",
     "get-backup-code": "バックアップコードを取得",
     "copy-key": "キーをコピー",
@@ -12448,9 +12574,9 @@
       "get-new-code": "新しいコードを取得",
       "main-2fa-method": "主要な二段階認証方法として使用",
       "dialog": {
-        "activation-step-description-email": "次回ログイン時に、あなたのメールアドレスに送信されたセキュリティコードを入力するよう求められます。",
-        "activation-step-description-sms": "次回ログイン時に、あなたの電話番号に送信されたセキュリティコードを入力するよう求められます。",
-        "activation-step-description-totp": "次回ログイン時に、二段階認証コードを入力する必要があります。",
+        "activation-step-description-email": "次回ログイン時に、メールアドレスに送信されるセキュリティコードの入力を求められます。",
+        "activation-step-description-sms": "次回ログイン時に、電話番号に送信されるセキュリティコードの入力を求められます。",
+        "activation-step-description-totp": "次回ログイン時に、二要素認証コードの入力が必要になります。",
         "activation-step-label": "アクティベーション",
         "backup-code-description": "コードを印刷しておくと、アカウントにログインする際に便利です。各バックアップコードは1回のみ使用できます。",
         "backup-code-warn": "このページを離れると、これらのコードは再度表示できなくなります。以下のオプションで安全に保存してください。",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "ソリューション全体を構築",
       "solutions-text-new": "「新しいソリューション」をクリックして、ユースケースを説明してください。いくつかの質問の後、プロファイル、ダッシュボード、アラームルールの設計がチャットの横に開き、確認してインストールできます。",
       "start-title": "最初のチャット",
-      "start-text": "構築しているものや、お持ちのデバイスについて説明してください。または、下の例を選択し、送信前に編集してください。"
+      "start-text": "構築しているものや、お持ちのデバイスについて説明してください。または、下の例を選択し、送信前に編集してください。",
+      "start-text-voice": "作成しているものやお持ちのデバイスを、入力または音声で伝えてください。または、以下の例を選択し、送信前に編集してください。"
     }
   },
   "unit": {
@@ -16519,9 +16646,9 @@
     "stopped-install": "インストールを停止しました。ロールバックされたため、ソリューションの内容は何も残っていません。",
     "change-design": "設計を変更",
     "issues-count": {
-      "errors": "{ errors, plural, other {#件のエラー} }",
-      "warnings": "{ warnings, plural, other {#件の警告} }",
-      "errors-warnings": "{ errors, plural, other {#件のエラー} }、{ warnings, plural, other {#件の警告} }"
+      "errors": "{ errors, plural, =1 {1 件のエラー} other {# 件のエラー} }",
+      "warnings": "{ warnings, plural, =1 {1 件の警告} other {# 件の警告} }",
+      "errors-warnings": "{ errors, plural, =1 {1 件のエラー} other {# 件のエラー} }、{ warnings, plural, =1 {1 件の警告} other {# 件の警告} }"
     },
     "pane": {
       "dismiss": "閉じる",
@@ -16565,7 +16692,9 @@
       "no-roles": "この設計にはロールがありません。",
       "nothing-created": "まだ何も作成されていません。",
       "not-installed": "ソリューションは作成されましたが、インストールされていません。テナントにエンティティを作成するには、インストールしてください。",
-      "on": "対象",
+      "on": "用途",
+      "op-all": "すべての操作",
+      "all-resources": "すべてのリソース",
       "op-create": "作成",
       "op-read": "読み取り",
       "op-update": "更新",
@@ -19436,7 +19565,7 @@
     "package-perpetual": "ライセンスパッケージ",
     "go-to-license-portal": "ライセンスポータルへ移動",
     "add-license-item-step-first": "ライセンスポータルにリダイレクトします。",
-    "add-license-item-step-second": "ログインすると、該当する{{ package }}の詳細が自動的に開きます。",
+    "add-license-item-step-second": "ログインすると、対応する{{ package }}の詳細が自動的に開きます。",
     "add-license-item-step-third": "{{ package }}に「{{ item }}」を追加してください。",
     "add-license-item-step-fourth": "完了したら、下の「ライセンス情報を更新」をクリックして、{{ package }}をすぐに更新してください。",
     "request-feature-sysadmin-text": "システム管理者の方ですか？",

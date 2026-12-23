@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 :is(.mat-mdc-snack-bar-container, tb-snack-bar-component).tb-dark-toast.tb-dark-toast {
   .tb-toast.tb-toast.tb-toast {
+    align-items: flex-start;
     gap: 4px;
     box-sizing: border-box;
     max-width: min(480px, calc(100vw - 16px));
@@ -19,7 +20,7 @@
     flex: none;
     width: 20px;
     height: 20px;
-    margin: 0 8px 0 -4px;
+    margin: 6px 8px 0 -4px;
     font-family: 'Material Icons Round';
     font-size: 20px;
     font-weight: normal;
@@ -47,7 +48,7 @@
   .tb-toast .toast-text.toast-text {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 4px 8px 4px 0;
+    padding: 6px 8px 6px 0;
     font: inherit;
     letter-spacing: inherit;
     color: inherit;

@@ -304,7 +304,7 @@
     "phone-number-pattern-twilio": "电话号码无效。应使用 E.164 格式/Phone Number's SID/Messaging Service SID，例如 +19995550123/PNXXX/MGXXX。",
     "sms-message": "短信消息",
     "sms-message-required": "短信消息为必填项。",
-    "sms-message-max-length": "短信消息不能超过 1600 个字符",
+    "sms-message-max-length": "短信长度不能超过 1600 个字符",
     "twilio-account-sid": "Twilio Account SID",
     "twilio-account-sid-required": "Twilio Account SID 为必填项",
     "twilio-account-token": "Twilio Account Token",
@@ -673,11 +673,11 @@
       "refresh-expiration-time": "刷新 Token 过期时间（秒）",
       "refresh-expiration-time-required": "刷新 Token 过期时间为必填项。",
       "refresh-expiration-time-max": "最大允许时间为 2147483647 秒（68 年）。",
-      "refresh-expiration-time-min": "最小时间为 900 秒（15 分钟）。",
-      "refresh-expiration-time-less-token": "刷新 Token 时间必须大于 Token 时间。",
+      "refresh-expiration-time-min": "最短时间为 900 秒（15 分钟）。",
+      "refresh-expiration-time-less-token": "刷新令牌时间必须大于令牌时间。",
       "generate-key": "生成密钥",
-      "info-header": "所有用户将需要重新登录",
-      "info-message": "更改 JWT 签名密钥将导致所有已签发的 Token 失效。所有用户都需要重新登录。这也将影响使用 Rest API/Websockets 的脚本。"
+      "info-header": "所有用户都将退出登录",
+      "info-message": "更改 JWT 签名密钥将导致所有已签发的令牌失效。所有用户都需要重新登录。这也会影响使用 REST API/WebSocket 的脚本。"
     },
     "resources": "资源",
     "notifications": "通知",
@@ -744,10 +744,42 @@
       "composer": "输入框",
       "chat": "对话",
       "stop": "停止 AI 助手",
+      "stop-or-dictation": "结束听写，或在 AI 助手工作时将其停止",
+      "dictate": "在页面任意位置开始或结束听写",
       "slash": "转到输入框，或在页面旁打开对话",
       "search-chats": "搜索对话",
       "find": "在打开的文件中查找",
       "close-panel": "关闭对话旁的面板"
+    },
+    "dictation": {
+      "dictate": "听写",
+      "dictate-blocked": "听写，已被阻止",
+      "done": "完成",
+      "blocked": "已阻止",
+      "blocked-hint": "允许使用麦克风后即可恢复。点击可重试。",
+      "hold-to-talk": "或按住说话",
+      "microphone": "麦克风",
+      "microphone-is": "麦克风：{{name}}",
+      "microphones": "麦克风",
+      "default-microphone": "默认麦克风",
+      "names-after-allowed": "允许使用麦克风后，将显示其名称和音量。",
+      "waiting": "正在等待麦克风",
+      "waiting-placeholder": "正在等待麦克风…",
+      "listening": "正在聆听",
+      "listening-placeholder": "正在聆听…",
+      "held-placeholder": "正在聆听…松开即停止",
+      "nothing-heard": "未听到声音",
+      "stopped": "听写已停止",
+      "microphone-allowed": "已允许使用麦克风",
+      "microphone-connected": "已连接麦克风",
+      "why-not-allowed": "浏览器已在此处阻止麦克风。请在浏览器的网站设置中为此网站允许使用麦克风。",
+      "why-no-microphone": "未找到麦克风。请连接一个麦克风。",
+      "why-busy": "另一个应用正在使用麦克风。",
+      "why-network": "听写需要网络连接。",
+      "why-no-credits": "没有剩余的 AI 额度可用于听写。",
+      "why-signed-out": "无法确认您的登录状态。请重新加载页面以使用听写。",
+      "why-running": "听写已在另一个标签页或窗口中运行。",
+      "why-stopped": "听写已停止。"
     },
     "new-chat": "新对话",
     "today": "今天",
@@ -766,6 +798,8 @@
       "connection-lost": "与 AI 服务的连接已断开。正在重新连接…",
       "connection-failed": "与 AI 服务的连接已断开。请重新发送消息以重试。",
       "connected-again": "已重新连接。运行将从中断处继续。",
+      "service-unavailable": "AI 服务不可用。正在重试…",
+      "service-back": "已重新连接。",
       "reconnect-failed": "无法重新连接。请重新发送消息以重试。",
       "rate-limited": "请求暂时过多。请在 1 分钟后重新发送消息。",
       "credits-used-up": "AI 额度已用完。限额重置后将恢复发送。",
@@ -778,6 +812,12 @@
       "again-unavailable": "AI 服务不可用。请稍后重试。",
       "again-timed-out": "AI 服务未及时响应。请稍后重试。",
       "stop-failed": "运行未停止。请再次点击“停止”。",
+      "sending-again": "正在重新发送消息…",
+      "stopping-again": "正在停止运行…",
+      "send-unavailable-still": "AI 服务仍不可用。请重新发送消息。",
+      "send-timed-out-still": "AI 服务仍未及时响应。请重新发送消息。",
+      "connection-failed-still": "与 AI 服务的连接仍处于断开状态。请重新发送消息以重试。",
+      "stop-failed-still": "运行仍未停止。请再次点击“停止”。",
       "card-answered": "此卡片已回答。"
     },
     "ask-the-assistant": "询问 AI 助手",
@@ -799,15 +839,20 @@
     "attachment-svg-failed": "该 SVG 无法转换为图片",
     "attachment-over-limit": "文件数量超过 {{count}} 个",
     "detail": {
+      "set-inactivity-timeout": "已将 {{entity}} 的不活动超时设为 {{timeout}}",
+      "share-dashboard-publicly": "已公开仪表板“{{dashboard}}”及其显示的数据",
+      "set-time-options": "已将 {{entity}} 的时间范围设为 {{options}}",
+      "generate-telemetry": "已向 {{entity}} 写入测试遥测，每 {{interval}} 一次",
+      "save-telemetry": "已保存 {{entity}} 的遥测",
       "check-dashboard-access": "已检查客户“{{customer}}”在仪表板“{{dashboard}}”上可以看到的内容",
-      "check-public-access": "已检查任何持有链接的人在{{dashboard}}上可以看到什么",
+      "check-public-access": "已检查任何持有链接的人在仪表板“{{dashboard}}”上可以看到的内容",
       "notification-status": {
         "sent": "已发送",
         "scheduled": "已计划",
         "processing": "发送中"
       },
       "not-visible": "{{count}} 个对客户不可见",
-      "not-visible-public": "{{count}}个对公众不可见",
+      "not-visible-public": "{{count}} 个对公众不可见",
       "all-visible": "客户可以看到此仪表板显示的所有实体。",
       "all-visible-public": "任何持有链接的人都可以看到此仪表板显示的每个实体。",
       "alarm-meta": "{{severity}}，{{status}} · 自 {{since}} 起",
@@ -1210,7 +1255,7 @@
         "alarm-rule": "告警规则",
         "calculated-field": "计算字段",
         "notification-rule": "通知规则",
-        "notification-target": "收件人列表",
+        "notification-target": "通知收件人",
         "notification-template": "通知模板",
         "entity": "实体",
         "tenant": "租户",
@@ -1347,6 +1392,31 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "正在设置不活动超时",
+        "mid": "在设置不活动超时",
+        "done": "已设置不活动超时"
+      },
+      "share-dashboard-publicly": {
+        "run": "正在公开分享仪表板",
+        "mid": "在公开分享仪表板",
+        "done": "已公开分享仪表板"
+      },
+      "set-time-options": {
+        "run": "正在设置时间范围",
+        "mid": "在设置时间范围",
+        "done": "已设置时间范围"
+      },
+      "generate-telemetry": {
+        "run": "正在写入测试遥测",
+        "mid": "在写入测试遥测",
+        "done": "已写入测试遥测"
+      },
+      "save-telemetry": {
+        "run": "正在保存遥测",
+        "mid": "在保存遥测",
+        "done": "已保存遥测"
+      },
       "search-devices": {
         "run": "正在查找设备",
         "mid": "在查找设备",
@@ -1424,7 +1494,7 @@
       },
       "search-notification-targets": {
         "run": "正在查找通知接收者",
-        "mid": "在查找通知接收者",
+        "mid": "在查找通知收件人",
         "done": "已查找通知接收者"
       },
       "search-notification-templates": {
@@ -1604,12 +1674,12 @@
       },
       "create-notification-target": {
         "run": "正在创建通知接收者",
-        "mid": "在创建通知接收者",
+        "mid": "在创建通知收件人",
         "done": "已创建通知接收者"
       },
       "update-notification-target": {
         "run": "正在更新通知接收者",
-        "mid": "在更新通知接收者",
+        "mid": "在更新通知收件人",
         "done": "已更新通知接收者"
       },
       "create-notification-template": {
@@ -1915,7 +1985,7 @@
       },
       "save-white-labeling": {
         "run": "正在保存白标",
-        "mid": "在保存白标",
+        "mid": "在保存白标设置",
         "done": "已保存白标"
       },
       "read-mail-templates": {
@@ -2445,7 +2515,7 @@
       },
       "delete-notification-target": {
         "run": "正在删除通知接收者",
-        "mid": "在删除通知接收者",
+        "mid": "在删除通知收件人",
         "done": "已删除通知接收者"
       },
       "delete-notification-template": {
@@ -2554,19 +2624,19 @@
         "done": "已检查客户可以查看的内容"
       },
       "check-public-access": {
-          "run": "正在检查任何持有链接的人可以看到什么",
-          "mid": "正在检查任何持有链接的人可以看到什么",
-          "done": "已检查任何持有链接的人可以看到什么"
+        "run": "正在检查任何持有链接的人可以看到什么",
+        "mid": "在检查任何持有链接的人可以看到什么",
+        "done": "已检查任何持有链接的人可以看到什么"
       },
       "make-group-public": {
-          "run": "正在公开分组",
-          "mid": "正在公开分组",
-          "done": "已公开分组"
+        "run": "正在将分组设为公开",
+        "mid": "在将分组设为公开",
+        "done": "已将分组设为公开"
       },
       "make-group-private": {
-          "run": "正在将分组设为私有",
-          "mid": "正在将分组设为私有",
-          "done": "已将分组设为私有"
+        "run": "正在将分组设为私有",
+        "mid": "在将分组设为私有",
+        "done": "已将分组设为私有"
       },
       "delete-customer": {
         "run": "正在删除客户",
@@ -3016,6 +3086,8 @@
     "rename-discard": "放弃（Esc）",
     "review": {
       "verb": {
+        "write": "写入",
+        "save": "保存",
         "install": "安装",
         "restart": "重启",
         "update": "同步配置",
@@ -3036,6 +3108,8 @@
         "denied": "已拒绝"
       },
       "head-change": {
+        "write": "写入{{kind}}",
+        "save": "保存{{kind}}",
         "create": "创建{{kind}}",
         "update": "更新{{kind}}",
         "delete": "删除{{kind}}",
@@ -3317,6 +3391,13 @@
         "output": "输出",
         "severities": "级别",
         "clears": "清除",
+        "rule-critical": "严重级别条件",
+        "rule-major": "重要级别条件",
+        "rule-minor": "次要级别条件",
+        "rule-warning": "警告级别条件",
+        "rule-indeterminate": "不确定级别条件",
+        "clear-rule": "清除条件",
+        "filter": "实体",
         "undo": "可撤销",
         "template": "模板",
         "recipients": "接收者",
@@ -3333,6 +3414,11 @@
         "proxyPasswordSecret": "密钥存储中的代理密码"
       },
       "value": {
+        "size-mode-fit-width": "适应宽度",
+        "size-mode-fit-height": "适应高度",
+        "size-mode-cover": "覆盖",
+        "size-mode-contain": "包含",
+        "size-mode-original": "原始尺寸",
         "removeVolumes-yes": "是，永久删除",
         "removeVolumes-no": "否，保留",
         "default-yes": "是",
@@ -3362,7 +3448,7 @@
         "shared-attributes": "共享属性"
       },
       "type": {
-        "GATEWAY": "网关",
+        "GATEWAY": "Gateway",
         "IMAGE": "图片",
         "VERSION": "版本",
         "WHITE_LABELING": "白标",
@@ -3395,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "通知偏好"
       },
       "kind": {
+        "test-telemetry": "测试遥测",
+        "telemetry": "遥测",
         "attributes": "属性",
         "ADMIN_SETTINGS": "管理员设置",
         "AGENT": "Agent",
@@ -3423,7 +3511,7 @@
         "DASHBOARD_STATE": "仪表板状态",
         "DASHBOARD_WIDGET": "部件",
         "DEVICE": "设备",
-        "GATEWAY": "网关",
+        "GATEWAY": "Gateway",
         "DEVICE_PROFILE": "设备配置",
         "DOMAIN": "域名",
         "EDGE": "Edge",
@@ -3526,6 +3614,8 @@
       "going-through-results": "正在查看结果",
       "applying-change": "正在应用更改",
       "reading-what-to-change": "正在读取要更改的内容",
+      "preparing-next-step": "正在准备下一步",
+      "reconnecting": "正在重新连接 AI 服务",
       "estimate-minute": "约 1 分钟",
       "taking-longer": "耗时比平常更长",
       "more": "{{words}}，另有 {{count}} 项",
@@ -3535,7 +3625,9 @@
         "reading-request": "在读取请求",
         "going-through-results": "在查看结果",
         "applying-change": "在应用更改",
-        "reading-what-to-change": "在读取要更改的内容"
+        "reading-what-to-change": "在读取要更改的内容",
+        "preparing-next-step": "在准备下一步",
+        "reconnecting": "在重新连接 AI 服务"
       }
     },
     "file-kind": {
@@ -3548,7 +3640,6 @@
       "text": "文本",
       "file": "文件"
     },
-    "export-chat": "导出对话",
     "chats": "对话",
     "open-chats": "打开对话列表",
     "close-chats": "关闭对话列表",
@@ -5257,7 +5348,8 @@
       "run": "运行",
       "run-step-by-step": "逐步运行",
       "run-auto": "以自动批准方式运行",
-      "run-tip": "每项更改都需等待您的批准",
+      "run-tip": "更改将直接执行，无需询问；删除操作仍需等待您的批准",
+      "run-step-by-step-tip": "每项更改都需等待您的批准",
       "run-auto-tip": "仍可停止",
       "run-prompt": "运行计划。",
       "leave-out": "跳过第 {{number}} 步：{{text}}"
@@ -6453,6 +6545,9 @@
     "secrets-are-in-use-text": "并非所有密钥都已删除，因为它们正被其他实体使用。</br>您可以通过点击对应密钥行中的<b>引用</b>按钮查看引用的实体。</br>要删除这些密钥，请先从引用它们的实体中移除其使用。",
     "selected-secrets": "已选择{ count, plural, =1 {1 个密钥} other {# 个密钥} }",
     "use-secret-storage": "使用密钥存储",
+    "picker-hint": "值可以来自密钥存储：点击密钥按钮选择密钥，或输入占位符 <code>$&#123;secret:name;type:TEXT&#125;</code>，其中“name”为密钥名称。",
+    "secret-not-found": "未找到密钥“{{name}}”。在创建该密钥之前，该值将解析为空。",
+    "placeholder-hint": "要使用密钥存储中的值，请输入占位符 <code>$&#123;secret:name;type:TEXT&#125;</code>，其中“name”为密钥名称。",
     "dialog-title": "添加密钥",
     "use-storage": "使用存储",
     "create": {
@@ -6613,6 +6708,8 @@
     "loading": "加载中...",
     "proceed": "继续",
     "open-details-page": "打开详情页",
+    "new-version-save-changes": "有新版本可用。请保存或放弃您的更改，然后重新打开页面。",
+    "new-version-reload": "有新版本可用。请重新加载页面以更新。",
     "not-found": "未找到",
     "value": "值",
     "documentation": "文档",
@@ -6829,6 +6926,26 @@
     "return-to-top-level": "返回顶层"
   },
   "custom-menu": {
+    "pages-of": "“{{name}}”的页面",
+    "edit-item": "编辑“{{name}}”",
+    "more-actions-for": "“{{name}}”的更多操作",
+    "expand-all": "全部展开",
+    "collapse-all": "全部折叠",
+    "pages-count": "{ count, plural, =1 {1 页} other {# 页} }",
+    "item-kind-section": "分区",
+    "empty-section-hint": "空分区不会在菜单中显示",
+    "drop-items-here": "将项目拖放到此处",
+    "reorder-item": "调整“{{name}}”的顺序",
+    "move-to": "移动到…",
+    "move-up": "上移",
+    "move-down": "下移",
+    "move-to-top-level": "顶层",
+    "moved-to": "“{{name}}”已移动到“{{target}}”",
+    "moved-to-top-level": "“{{name}}”已移动到顶层",
+    "moved-to-position": "“{{name}}”已移动到第 {{position}} 位（共 {{count}} 位）",
+    "section-deleted": "分区“{{name}}”已删除。",
+    "built-in-pages-moved-to-top-level": "内置页面已移动到顶层：{{pages}}。",
+    "custom-items-deleted-with-section": "已一并删除：{{items}}。",
     "custom-menu": "自定义菜单",
     "custom-menu-config": "自定义菜单配置",
     "no-custom-menus-prompt": "未找到自定义菜单",
@@ -6866,6 +6983,8 @@
     "custom-item": "自定义项",
     "menu-item-name": "菜单项名称",
     "menu-item-name-is-required": "菜单项名称为必填项",
+    "collapsed-items-name-required": "其中有子项目未命名。请展开此项目进行修正。",
+    "hidden-items-name-required": "有隐藏项目未命名。请显示隐藏项目进行修正。",
     "reset-to-menu-item-defaults": "将菜单项重置为默认值",
     "delete-menu-item": "删除菜单项",
     "add-subitem": "添加子项",
@@ -6954,9 +7073,9 @@
     "ai-assistant-initial-prompt-placeholder": "描述您想要设置的内容...",
     "ai-assistant-example-monitor-device-label": "监控一台设备",
     "ai-assistant-suggestion": "运行情况如何？",
-    "ai-assistant-example-monitor-device-message": "设备是 ...。我想把这个仪表板设置为该设备的单状态视图，在顶部以值卡片显示它的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
+    "ai-assistant-example-monitor-device-message": "请先问我是哪个设备。我想把这个仪表板设置为该设备的单状态视图，在顶部以值卡片显示它的最新遥测数据，下方显示该遥测数据的时间序列图表，底部显示其活动告警表格。",
     "ai-assistant-example-monitor-fleet-label": "监控设备群",
-    "ai-assistant-example-monitor-fleet-message": "设备类型是 ...。我想为该类型设置一个具有两个状态的仪表板。概览状态应在实体表格中列出该类型的所有设备，下方显示这些设备的活动告警表格。选择某台设备会打开详情状态，在顶部以值卡片显示该设备的最新遥测数据，下方显示该遥测数据的时序图表，底部显示其活动告警表格。",
+    "ai-assistant-example-monitor-fleet-message": "请先问我是哪种设备类型。我想把这个仪表板设置为该类型设备的双状态视图。概览状态应在实体表格中列出该类型的所有设备，下方显示这些设备的活动告警表格。选择某台设备会打开详情状态，在顶部以值卡片显示该设备的最新遥测数据，下方显示该遥测数据的时间序列图表，底部显示其活动告警表格。",
     "ai-assistant-example-explain-label": "此仪表板显示什么？",
     "ai-assistant-example-explain-message": "此仪表板显示什么？请为我讲解它的状态、部件及其背后的数据。",
     "ai-assistant-example-change-widget-label": "更改部件",
@@ -9188,7 +9307,7 @@
     "request-limit-increase": "请求增加上限",
     "request-sysadmin-text": "您是系统管理员吗？",
     "login-here": "在此登录",
-    "to-increase-limit": "以增加上限。",
+    "to-increase-limit": "以提高限额。",
     "increase-limit-request-sent-title": "我们已向您的系统管理员发送了自动请求以增加上限",
     "increase-limit-request-sent-text": "请等待他们审核请求并更新设置。您可能需要刷新此页面以查看更改。"
   },
@@ -9910,7 +10029,6 @@
       "open-results": "在 IoT Hub 中打开结果",
       "all-devices": "全部 {{count}} 个设备",
       "also": "IoT Hub 中还有",
-      "unavailable": "IoT Hub 当前不可用。",
       "templates": "解决方案模板",
       "device-library": "设备库",
       "widgets": "部件",
@@ -9960,6 +10078,14 @@
       "system-status": "系统",
       "license": "许可证",
       "install-items": "实例"
+    },
+    "load": {
+      "failed": "{{name}}加载失败。",
+      "retry": "重试",
+      "stale-today": "自 {{time}} 起未刷新。",
+      "stale-date": "自 {{date}} {{time}} 起未刷新。",
+      "qr-failed": "加载失败。",
+      "progress-failed": "您的进度加载失败。"
     },
     "alarms": {
       "whose": "告警归属",
@@ -11802,7 +11928,7 @@
     "authenticator-email-success": "邮箱验证已成功启用",
     "authenticator-email-success-description": "下次登录时，系统将提示您输入发送到您邮箱的安全码",
     "authenticator-backup-code-success": "备用验证码已成功启用",
-    "authenticator-backup-code-success-description": "下次登录时，系统将提示您输入安全码或使用备用验证码之一。",
+    "authenticator-backup-code-success-description": "下次登录时，系统将提示您输入安全码或使用一个备用验证码。",
     "add-verification-method": "添加验证方式",
     "get-backup-code": "获取备用验证码",
     "copy-key": "复制密钥",
@@ -12448,7 +12574,7 @@
       "get-new-code": "获取新验证码",
       "main-2fa-method": "设为主要双因素认证方式",
       "dialog": {
-        "activation-step-description-email": "下次登录时，系统将提示您输入发送到您邮箱的安全码。",
+        "activation-step-description-email": "下次登录时，系统将提示您输入发送到您邮箱地址的安全码。",
         "activation-step-description-sms": "下次登录时，系统将提示您输入发送到该手机号码的安全码。",
         "activation-step-description-totp": "下次登录时，您需要提供双因素认证码。",
         "activation-step-label": "激活",
@@ -15168,7 +15294,8 @@
       "solutions-title-new": "构建完整的解决方案",
       "solutions-text-new": "点击“新建解决方案”并描述用例。回答几个问题后，包含设备和资产配置、仪表板和告警规则的设计方案将在对话旁打开，供您审阅并安装。",
       "start-title": "您的第一个对话",
-      "start-text": "描述您正在构建的内容或您拥有的设备。也可以在下方选择一个示例，编辑后再发送。"
+      "start-text": "描述您正在构建的内容或您拥有的设备。也可以在下方选择一个示例，编辑后再发送。",
+      "start-text-voice": "输入或说出您正在构建的内容或您拥有的设备。也可以选择下方的示例，编辑后再发送。"
     }
   },
   "unit": {
@@ -16526,7 +16653,7 @@
     "pane": {
       "dismiss": "关闭",
       "json-wait": "此步骤完成后可查看 JSON",
-      "json-view": "以 JSON 查看",
+      "json-view": "以 JSON 格式查看",
       "json-back": "返回视图",
       "tray-installed": "已安装",
       "unnamed-profile": "{{type}} 配置 {{number}}",
@@ -16565,7 +16692,9 @@
       "no-roles": "此设计方案中没有角色。",
       "nothing-created": "尚未创建任何内容。",
       "not-installed": "解决方案已创建但尚未安装。安装后将在您的租户中创建其实体。",
-      "on": "作用对象",
+      "on": "用于",
+      "op-all": "所有操作",
+      "all-resources": "所有资源",
       "op-create": "创建",
       "op-read": "读取",
       "op-update": "更新",

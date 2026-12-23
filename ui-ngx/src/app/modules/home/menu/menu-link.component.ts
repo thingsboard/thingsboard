@@ -57,7 +57,7 @@ export class MenuLinkComponent implements OnInit {
         this.chats.menuCountShown(shown);
       }
     });
-    afterNextRender(() => observer.observe(this.elementRef.nativeElement.querySelector('a') ?? this.elementRef.nativeElement),
+    afterNextRender(() => observer.observe(this.elementRef.nativeElement.closest('mat-sidenav') ?? this.elementRef.nativeElement),
       {injector: this.injector});
     this.destroyRef.onDestroy(() => {
       observer.disconnect();

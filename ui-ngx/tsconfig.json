@@ -12,7 +12,7 @@
     "moduleResolution": "node",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "es2020",
+    "module": "esnext",
     "emitDecoratorMetadata": true,
     "resolveJsonModule": true,
     "typeRoots": [

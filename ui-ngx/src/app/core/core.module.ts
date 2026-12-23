@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
-import { NgModule } from '@angular/core';
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import { inject, NgModule, provideAppInitializer } from '@angular/core';
 import { CommonModule, IMAGE_CONFIG } from '@angular/common';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
@@ -23,6 +24,7 @@ import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig, MatDialogModule } from '@a
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslateDefaultCompiler } from '@core/translate/translate-default-compiler';
 import { WINDOW_PROVIDERS } from '@core/services/window.service';
+import { AppUpdateService } from '@core/services/app-update.service';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { TranslateDefaultParser } from '@core/translate/translate-default-parser';
 import { TranslateDefaultLoader } from '@core/translate/translate-default-loader';
@@ -85,6 +87,9 @@ import { EntityConflictInterceptor } from '@core/interceptors/entity-conflict.in
             }
         },
         WINDOW_PROVIDERS,
+        provideAppInitializer(() => {
+            inject(AppUpdateService);
+        }),
         provideHttpClient(withInterceptorsFromDi()),
        {
             provide: IMAGE_CONFIG,

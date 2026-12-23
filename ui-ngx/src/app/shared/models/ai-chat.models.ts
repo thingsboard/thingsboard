@@ -174,6 +174,8 @@ export interface AiNotice {
   kind: 'info' | 'warn' | 'block';
   icon: string;
   text: string;
+  key?: string;
+  renew?: boolean;
 }
 
 export interface ChatTitleGeneratedEvent extends BaseChatEvent {
@@ -240,6 +242,7 @@ export interface ApprovalResult {
   approved: boolean;
   autoApprove?: boolean;
   reason?: string;
+  reply?: boolean;
 }
 
 export enum ToolApprovalResult {
@@ -478,6 +481,7 @@ export interface AiChatClientContext {
   os?: string;
   handOver?: {title: string; ticked: string[]; steps: number};
   skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 export function aiClientOs(): string | undefined {
@@ -544,6 +548,7 @@ export interface AiPromptMessage {
   quote?: AiLinesQuote;
   secrets?: Record<string, string>;
   skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 const QUOTE_PATTERN = /^About lines? (\d+)(?:–(\d+))? of (.+?):\n```([\w+-]*)\n([\s\S]*?)\n```\n*/;
