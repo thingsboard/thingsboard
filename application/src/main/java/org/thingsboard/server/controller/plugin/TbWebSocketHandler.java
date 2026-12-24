@@ -46,6 +46,8 @@ import org.thingsboard.server.service.security.auth.pat.ApiKeyAuthenticationProv
 import org.thingsboard.server.service.security.exception.JwtExpiredTokenException;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
+import org.thingsboard.server.service.security.system.RequestSource;
+import org.thingsboard.server.service.security.system.SysAdminIpAccessService;
 import org.thingsboard.server.service.subscription.SubscriptionErrorCode;
 import org.thingsboard.server.service.ws.AuthCmd;
 import org.thingsboard.server.service.ws.SessionEvent;
@@ -96,6 +98,8 @@ public class TbWebSocketHandler extends TextWebSocketHandler implements WebSocke
     private JwtAuthenticationProvider authenticationProvider;
     @Autowired
     private ApiKeyAuthenticationProvider apiKeyAuthenticationProvider;
+    @Autowired
+    private SysAdminIpAccessService sysAdminIpAccessService;
 
     @Value("${server.ws.send_timeout:5000}")
     private long sendTimeout;
@@ -192,8 +196,9 @@ public class TbWebSocketHandler extends TextWebSocketHandler implements WebSocke
             try {
                 if (StringUtils.isNotEmpty(authCmd.getApiKey())) {
                     securityCtx = apiKeyAuthenticationProvider.authenticate(authCmd.getApiKey());
+                    checkIpAccess(securityCtx, sessionMd.session);
                 } else {
-                    securityCtx = authenticate(authCmd.getToken());
+                    securityCtx = authenticate(authCmd.getToken(), sessionMd.session);
                 }
             } catch (Exception e) {
                 close(sessionRef, CloseStatus.BAD_DATA.withReason(e.getMessage()));
@@ -332,7 +337,7 @@ public class TbWebSocketHandler extends TextWebSocketHandler implements WebSocke
         if (query != null) {
             String token = extractQueryParam(query, "token");
             if (StringUtils.isNotEmpty(token)) {
-                securityCtx = authenticate(token);
+                securityCtx = authenticate(token, session);
             }
         }
         return WebSocketSessionRef.builder()
@@ -353,12 +358,19 @@ public class TbWebSocketHandler extends TextWebSocketHandler implements WebSocke
         return null;
     }
 
-    private SecurityUser authenticate(String token) {
+    private SecurityUser authenticate(String token, WebSocketSession session) {
         SecurityUser securityUser = authenticationProvider.authenticate(token);
         if (!USER_AUTHORITIES.contains(securityUser.getAuthority())) {
             throw new BadCredentialsException("Token is invalid");
         }
+        checkIpAccess(securityUser, session);
         return securityUser;
+    }
+
+    // a missing source (no handshake interceptor ran) resolves to no client IP, which a restricted allowlist rejects
+    private void checkIpAccess(SecurityUser securityUser, WebSocketSession session) {
+        RequestSource source = session.getAttributes().get(RequestSource.ATTRIBUTE) instanceof RequestSource s ? s : null;
+        sysAdminIpAccessService.checkAccess(securityUser, source, SysAdminIpAccessService.Denial.EXPLAINED);
     }
 
     private SessionMetaData getSessionMd(String internalSessionId) {

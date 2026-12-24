@@ -130,6 +130,7 @@ public interface UserDao extends Dao<User>, TenantEntityDao<User>, ExportableEnt
 
     PageData<User> findAll(PageLink pageLink);
 
+    // the page link's textSearch matches the email only
     PageData<User> findAllByAuthority(Authority authority, PageLink pageLink);
 
     boolean existsByAuthority(Authority authority);
