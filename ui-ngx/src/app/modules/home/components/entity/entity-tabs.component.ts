@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { BaseData, HasId } from '@shared/models/base-data';
 import { PageComponent } from '@shared/components/page.component';
 import { AfterViewInit, Directive, inject, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
@@ -18,6 +19,7 @@ import { AttributeScope, LatestTelemetry } from '@shared/models/telemetry/teleme
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { UntypedFormGroup } from '@angular/forms';
 import { PageLink } from '@shared/models/page/page-link';
+import { HomePermissionsService } from '@home/pages/home-page/home-permissions.service';
 
 @Directive()
 // eslint-disable-next-line @angular-eslint/directive-class-suffix
@@ -87,6 +89,7 @@ export abstract class EntityTabsComponent<T extends BaseData<HasId>,
   entityTabsChanged = this.entityTabsSubject.asObservable();
 
   protected store: Store<AppState> = inject(Store<AppState>);
+  protected homePermissions = inject(HomePermissionsService);
 
   protected constructor(...args: unknown[]) {
     super();

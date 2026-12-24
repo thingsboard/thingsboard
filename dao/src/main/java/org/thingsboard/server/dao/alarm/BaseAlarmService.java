@@ -210,11 +210,11 @@ public class BaseAlarmService extends AbstractCachedEntityService<TenantId, Page
     }
 
     @Override
-    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
+    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
                                                                AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
         validateId(tenantId, id -> INCORRECT_TENANT_ID + id);
         validateEntityDataPageLink(query.getPageLink());
-        return alarmDao.findAlarmDataByQueryForEntities(tenantId, mergedUserPermissions, query, orderedEntityIds);
+        return alarmDao.findAlarmDataByQueryForEntities(tenantId, customerId, mergedUserPermissions, query, orderedEntityIds);
     }
 
     @Override
@@ -435,17 +435,29 @@ public class BaseAlarmService extends AbstractCachedEntityService<TenantId, Page
     @Override
     public AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, EntityId entityId, AlarmSearchStatus alarmSearchStatus,
                                                   AlarmStatus alarmStatus, String assigneeId) {
-        AlarmStatusFilter asf;
-        if (alarmSearchStatus != null) {
-            asf = AlarmStatusFilter.from(alarmSearchStatus);
-        } else if (alarmStatus != null) {
-            asf = AlarmStatusFilter.from(alarmStatus);
-        } else {
-            asf = AlarmStatusFilter.empty();
-        }
+        AlarmStatusFilter asf = toStatusFilter(alarmSearchStatus, alarmStatus);
+        return highest(alarmDao.findAlarmSeverities(tenantId, entityId, asf, assigneeId));
+    }
 
-        Set<AlarmSeverity> alarmSeverities = alarmDao.findAlarmSeverities(tenantId, entityId, asf, assigneeId);
-        return alarmSeverities.stream().min(AlarmSeverity::compareTo).orElse(null);
+    @Override
+    public AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                                  EntityId entityId, AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus, String assigneeId) {
+        AlarmStatusFilter asf = toStatusFilter(alarmSearchStatus, alarmStatus);
+        return highest(alarmDao.findAlarmSeverities(tenantId, customerId, mergedUserPermissions, entityId, asf, assigneeId));
+    }
+
+    private static AlarmStatusFilter toStatusFilter(AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus) {
+        if (alarmSearchStatus != null) {
+            return AlarmStatusFilter.from(alarmSearchStatus);
+        } else if (alarmStatus != null) {
+            return AlarmStatusFilter.from(alarmStatus);
+        }
+        return AlarmStatusFilter.empty();
+    }
+
+    // CRITICAL is the first severity
+    private static AlarmSeverity highest(Set<AlarmSeverity> severities) {
+        return severities.stream().min(AlarmSeverity::compareTo).orElse(null);
     }
 
     @Override

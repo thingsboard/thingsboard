@@ -4,6 +4,7 @@
 package org.thingsboard.server.dao.sql.query;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -16,10 +17,9 @@ import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.page.PageData;
+import org.thingsboard.server.common.data.permission.AlarmReadPermissions;
 import org.thingsboard.server.common.data.permission.MergedUserPermissions;
-import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.QueryContext;
-import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.query.AlarmCountQuery;
 import org.thingsboard.server.common.data.query.AlarmData;
 import org.thingsboard.server.common.data.query.AlarmDataPageLink;
@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -136,6 +137,10 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
     private final DefaultQueryLogComponent queryLog;
     private final CitusSettings citusSettings;
 
+    // The cap the entity query applies to a recursion resolved up front under Citus (DefaultEntityQueryRepository)
+    @Value("${database.citus.relation_query.max_resolved_entities:1000000}")
+    int maxResolvedEntities;
+
     public DefaultAlarmQueryRepository(NamedParameterJdbcTemplate jdbcTemplate, TransactionTemplate transactionTemplate,
                                        DefaultQueryLogComponent queryLog, CitusSettings citusSettings) {
         this.jdbcTemplate = jdbcTemplate;
@@ -145,21 +150,27 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
     }
 
     @Override
-    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
+    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
                                                                AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
-        return findAlarmData(tenantId, null, mergedUserPermissions, query, orderedEntityIds);
+        return findAlarmData(tenantId, null, customerId, mergedUserPermissions, query, orderedEntityIds);
     }
 
     @Override
     public PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query) {
-        return findAlarmData(tenantId, customerId, mergedUserPermissions, query, null);
+        return findAlarmData(tenantId, customerId, customerId, mergedUserPermissions, query, null);
     }
 
-    private PageData<AlarmData> findAlarmData(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+    /**
+     * @param customerId     the owner to scope an owner-scoped query ({@code orderedEntityIds == null}) to
+     * @param userCustomerId the customer of the user the query runs for, null for a tenant-level user: it decides which
+     *                       originators a user who reads alarms only by originator can read
+     */
+    private PageData<AlarmData> findAlarmData(TenantId tenantId, CustomerId customerId, CustomerId userCustomerId, MergedUserPermissions mergedUserPermissions,
                                               AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
-        if (!mergedUserPermissions.hasGenericPermission(Resource.ALARM, Operation.READ)) {
+        if (!AlarmReadPermissions.canReadAlarms(mergedUserPermissions)) {
             return PageData.emptyPageData();
         }
+        boolean readByOriginatorOnly = AlarmReadPermissions.isReadByOriginatorOnly(mergedUserPermissions);
         boolean ownerScoped = orderedEntityIds == null;
         return transactionTemplate.execute(trStatus -> {
             AlarmDataPageLink pageLink = query.getPageLink();
@@ -179,13 +190,20 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                     ctx.addUuidParameter("owner_customer_id", customerId.getId());
                     wherePart.append(" and a.customer_id = :owner_customer_id");
                 }
+                if (readByOriginatorOnly) {
+                    wherePart.append(" and ").append(AlarmOriginatorPermissionSql.build(ctx, jdbcTemplate, maxResolvedEntities, "a", tenantId, userCustomerId, mergedUserPermissions));
+                }
                 addAnd = true;
             } else if (searchPropagatedAlarms) {
                 selectPart.append(" ea.entity_id as entity_id ");
                 fromPart.append(JOIN_ENTITY_ALARMS);
                 wherePart.append(buildPermissionsQuery(tenantId, ctx, mergedUserPermissions));
+                if (readByOriginatorOnly) {
+                    wherePart.append(" and ").append(AlarmOriginatorPermissionSql.build(ctx, jdbcTemplate, maxResolvedEntities, "a", tenantId, userCustomerId, mergedUserPermissions));
+                }
                 addAnd = true;
             } else {
+                // The originators are the given entities, which the entity query already checked the user can read
                 selectPart.append(" a.originator_id as entity_id ");
             }
             if (!ownerScoped) {
@@ -396,6 +414,9 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                     ctx.addUuidParameter("customerId", customerId.getId());
                 }
             }
+            if (AlarmReadPermissions.isReadByOriginatorOnly(mergedUserPermissions)) {
+                ctx.append(" and " + AlarmOriginatorPermissionSql.build(ctx, jdbcTemplate, maxResolvedEntities, "a", tenantId, customerId, mergedUserPermissions));
+            }
         } else {
             ctx.append("select count(id) from alarm_info a ");
             if (orderedEntityIds != null) {
@@ -403,6 +424,7 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                     return 0;
                 }
                 ctx.addUuidListParameter("entity_filter_entity_ids", orderedEntityIds.stream().map(EntityId::getId).collect(Collectors.toList()));
+                // No originator filter: the originators are the given entities, which the entity query already checked
                 ctx.append("where a.originator_id in (:entity_filter_entity_ids)");
             } else {
                 ctx.append("where a.tenant_id = :tenantId");
@@ -410,6 +432,9 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 if (customerId != null && !customerId.isNullUid()) {
                     ctx.append(" and a.customer_id = :customerId");
                     ctx.addUuidParameter("customerId", customerId.getId());
+                }
+                if (AlarmReadPermissions.isReadByOriginatorOnly(mergedUserPermissions)) {
+                    ctx.append(" and " + AlarmOriginatorPermissionSql.build(ctx, jdbcTemplate, maxResolvedEntities, "a", tenantId, customerId, mergedUserPermissions));
                 }
             }
         }
@@ -478,6 +503,46 @@ public class DefaultAlarmQueryRepository implements AlarmQueryRepository {
                 queryLog.logQuery(ctx, ctx.getQuery(), System.currentTimeMillis() - queryTs);
             }
         });
+    }
+
+    @Override
+    public Set<AlarmSeverity> findAlarmSeverities(TenantId tenantId, CustomerId userCustomerId, MergedUserPermissions mergedUserPermissions,
+                                                  EntityId entityId, AlarmStatusFilter asf, UUID assigneeId) {
+        if (!AlarmReadPermissions.canReadAlarms(mergedUserPermissions)) {
+            return Collections.emptySet();
+        }
+        // The severities of the alarms propagated to the entity, as AlarmRepository#findAlarmSeverities finds them
+        SqlQueryContext ctx = new SqlQueryContext(new QueryContext(tenantId, userCustomerId, EntityType.ALARM, mergedUserPermissions, null), citusSettings.isEnabled());
+        ctx.append("select distinct a.severity from alarm a ");
+        ctx.append(JOIN_ENTITY_ALARMS);
+        ctx.append("where a.tenant_id = :severities_tenant_id and ea.tenant_id = :severities_tenant_id"
+                + " and ea.entity_id = :severities_entity_id and ea.entity_type = :severities_entity_type");
+        ctx.addUuidParameter("severities_tenant_id", tenantId.getId());
+        ctx.addUuidParameter("severities_entity_id", entityId.getId());
+        ctx.addStringParameter("severities_entity_type", entityId.getEntityType().name());
+        if (asf.hasClearFilter()) {
+            ctx.append(" and a.cleared = :clearStatus");
+            ctx.addBooleanParameter("clearStatus", asf.getClearFilter());
+        }
+        if (asf.hasAckFilter()) {
+            ctx.append(" and a.acknowledged = :ackStatus");
+            ctx.addBooleanParameter("ackStatus", asf.getAckFilter());
+        }
+        if (assigneeId != null) {
+            ctx.append(" and a.assignee_id = :assigneeId");
+            ctx.addUuidParameter("assigneeId", assigneeId);
+        }
+        if (AlarmReadPermissions.isReadByOriginatorOnly(mergedUserPermissions)) {
+            ctx.append(" and " + AlarmOriginatorPermissionSql.build(ctx, jdbcTemplate, maxResolvedEntities, "a", tenantId, userCustomerId, mergedUserPermissions));
+        }
+        long queryTs = System.currentTimeMillis();
+        try {
+            return jdbcTemplate.queryForList(ctx.getQuery(), ctx, String.class).stream()
+                    .map(AlarmSeverity::valueOf)
+                    .collect(Collectors.toSet());
+        } finally {
+            queryLog.logQuery(ctx, ctx.getQuery(), System.currentTimeMillis() - queryTs);
+        }
     }
 
     private String buildTextSearchQuery(SqlQueryContext ctx, List<EntityKey> selectionMapping, String searchText) {

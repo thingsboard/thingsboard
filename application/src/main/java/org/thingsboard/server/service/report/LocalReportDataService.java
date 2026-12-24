@@ -104,7 +104,7 @@ public class LocalReportDataService implements ReportDataService {
     @Override
     public PageData<AlarmData> findAlarmDataByQueryForEntities(AlarmDataQuery query, Collection<EntityId> entityIds, TbReportCtx ctx) {
         SecurityUser securityUser = getSecurityUser(ctx);
-        return alarmService.findAlarmDataByQueryForEntities(securityUser.getTenantId(), securityUser.getUserPermissions(), query, entityIds);
+        return alarmService.findAlarmDataByQueryForEntities(securityUser.getTenantId(), securityUser.getCustomerId(), securityUser.getUserPermissions(), query, entityIds);
     }
 
     @Override

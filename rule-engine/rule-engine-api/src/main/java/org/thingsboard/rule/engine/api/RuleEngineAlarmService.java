@@ -100,7 +100,29 @@ public interface RuleEngineAlarmService {
 
     AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, EntityId entityId, AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus, String assigneeId);
 
+    /**
+     * The highest severity among the alarms propagated to the entity that the user reads: for a user who reads alarms
+     * only by originator, only those whose originator they can read.
+     *
+     * @param customerId the customer of the user the query runs for, null for a tenant-level user
+     */
+    AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                           EntityId entityId, AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus, String assigneeId);
+
+    /**
+     * Tenant-level: for a user who reads alarms only by originator, the originators are those a tenant-level user with
+     * the given permissions can read. A query on behalf of a customer user passes the user's customer to
+     * {@link #findAlarmDataByQueryForEntities(TenantId, CustomerId, MergedUserPermissions, AlarmDataQuery, Collection)}.
+     */
     PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query, Collection<EntityId> orderedEntityIds);
+
+    /**
+     * @param customerId the customer of the user the query runs for, null for a tenant-level user
+     */
+    PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                                        AlarmDataQuery query, Collection<EntityId> orderedEntityIds);
+
+    PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query);
 
     List<Long> findAlarmCounts(TenantId tenantId, AlarmQuery query, List<AlarmFilter> filters);
 
