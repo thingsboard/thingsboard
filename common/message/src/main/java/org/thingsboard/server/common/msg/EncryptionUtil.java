@@ -72,10 +72,14 @@ public class EncryptionUtil {
 
     // For a certificate in Base64 DER, with or without the PEM armor
     public static String getCertificateTbsHash(String certificate) throws CertificateException {
+        return getCertificateTbsHash(readCertificate(certificate));
+    }
+
+    public static X509Certificate readCertificate(String certificate) throws CertificateException {
         try {
             byte[] encoded = Base64.getDecoder().decode(certTrimNewLines(certificate).trim());
-            return getCertificateTbsHash((X509Certificate) CertificateFactory.getInstance("X.509")
-                    .generateCertificate(new ByteArrayInputStream(encoded)));
+            return (X509Certificate) CertificateFactory.getInstance("X.509")
+                    .generateCertificate(new ByteArrayInputStream(encoded));
         } catch (IllegalArgumentException | ClassCastException e) {
             throw new CertificateException("Not an X.509 certificate", e);
         }

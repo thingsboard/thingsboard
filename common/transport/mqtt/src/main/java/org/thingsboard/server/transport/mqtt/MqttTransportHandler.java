@@ -1134,7 +1134,8 @@ public class MqttTransportHandler extends ChannelInboundHandlerAdapter implement
             String strCert = SslUtil.getCertificateString(cert);
             String sha3Hash = EncryptionUtil.getSha3Hash(strCert);
             String certificateChain = SslUtil.getCertificateChainString(sslHandler.engine().getSession().getPeerCertificates());
-            transportService.process(DeviceTransportType.MQTT, ValidateOrCreateDeviceX509CertRequestMsg.newBuilder().setCertificateChain(certificateChain).build(),
+            transportService.process(DeviceTransportType.MQTT, ValidateOrCreateDeviceX509CertRequestMsg.newBuilder().setCertificateChain(certificateChain)
+                            .setSkipValidityCheck(context.isSkipValidityCheckForClientCert()).build(),
                     new TransportServiceCallback<>() {
                         @Override
                         public void onSuccess(ValidateDeviceCredentialsResponse msg) {
