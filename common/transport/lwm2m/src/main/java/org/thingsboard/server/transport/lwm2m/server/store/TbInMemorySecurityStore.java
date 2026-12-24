@@ -10,8 +10,11 @@ import org.eclipse.leshan.server.security.NonUniqueSecurityInfoException;
 import org.eclipse.leshan.server.security.SecurityInfo;
 import org.thingsboard.server.transport.lwm2m.secure.TbLwM2MSecurityInfo;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -117,6 +120,33 @@ public class TbInMemorySecurityStore implements TbEditableSecurityStore {
             }
         } finally {
             writeLock.unlock();
+        }
+    }
+
+    @Override
+    public void removeByDeviceId(UUID deviceId) {
+        if (deviceId == null) {
+            return;
+        }
+        List<String> endpointsToRemove = new ArrayList<>();
+        readLock.lock();
+        try {
+            for (Map.Entry<String, TbLwM2MSecurityInfo> entry : securityByEp.entrySet()) {
+                TbLwM2MSecurityInfo info = entry.getValue();
+                // Check getDeviceId() for null to prevent NPE when device info is incomplete
+                if (info != null && info.getMsg() != null
+                        && info.getMsg().getDeviceInfo() != null
+                        && info.getMsg().getDeviceInfo().getDeviceId() != null
+                        && deviceId.equals(info.getMsg().getDeviceInfo().getDeviceId().getId())) {
+                    endpointsToRemove.add(entry.getKey());
+                }
+            }
+        } finally {
+            readLock.unlock();
+        }
+        // Remove outside of readLock to avoid deadlock when acquiring writeLock inside remove()
+        for (String endpoint : endpointsToRemove) {
+            remove(endpoint);
         }
     }
 
