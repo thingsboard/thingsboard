@@ -1,49 +1,47 @@
-// Encode downlink data from incoming Rule Engine message
-// Shared by the TTN and TTI integrations (The Things Stack).
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device's downlink payload formatter in The Things Stack.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
 
-// msg - JSON message payload downlink message json
-// msgType - type of message, for ex. 'ATTRIBUTES_UPDATED', 'POST_TELEMETRY_REQUEST', etc.
-// metadata - list of key-value pairs with additional data about the message
-// integrationMetadata - list of key-value pairs with additional data defined in Integration executing this converter
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
 
-/** Encoder **/
+// The End device ID comes from metadata.devId or from the client attribute deviceId, added by an Originator attributes node.
+var devId = (metadata.devId != null && metadata.devId != "") ? metadata.devId : metadata.cs_deviceId;
+if (devId == null || devId == "") {
+    throw new Error("No End device ID for the downlink. Add an Originator attributes node before the integration downlink node with the client attribute deviceId, or set metadata.devId.");
+}
+if (devId.length > 36 || !/^[a-z0-9](?:-?[a-z0-9]){2,}$/.test(devId)) {
+    throw new Error("End device ID '" + devId + "' is not a valid The Things Stack device ID: use lowercase letters, digits and single dashes, 3-36 characters. Check metadata.devId or the client attribute deviceId.");
+}
 
-// Target device identifier used to build the TTN/TTI downlink topic (devId is assumed to be added via Originator fields rule node)
-var devId = metadata.devId;
-// LoRaWAN frame port the downlink is scheduled on (cs_fPort is assumed to be added via Originator attributes rule node, prefix 'cs_' (client-side) is added by rule node)
-// Default port to 1 when the device fPort attribute is missing or empty. parseInt keeps f_port a number, as the TTN/TTI API expects.
-var fPort = (metadata.cs_fPort != null && metadata.cs_fPort != '')
-    ? parseInt(metadata.cs_fPort)
-    : 1;
+// LoRaWAN application ports are 1-223. Without an entry the payload formatter or The Things Stack picks the port.
+var fPort = null;
+if (metadata.cs_brandId != null && metadata.cs_brandId != "" && metadata.cs_modelId != null && metadata.cs_modelId != "") {
+    var model = metadata.cs_brandId + "-" + metadata.cs_modelId;
+    var portEntry = integrationMetadata["downlinkFPort." + model];
+    if (portEntry != null && portEntry != "") {
+        if (!/^[0-9]{1,9}$/.test(portEntry) || parseInt(portEntry) < 1 || parseInt(portEntry) > 223) {
+            throw new Error("Integration metadata downlinkFPort." + model + " must be a number from 1 to 223, got '" + portEntry + "'.");
+        }
+        fPort = parseInt(portEntry);
+    }
+}
 
-// EXAMPLE — replace this: it encodes a single field ('powerState') from the downlink message.
-// Swap 'powerState' (and the 'unspecified' fallback) for the field(s) and encoding your device expects;
-// as written, any downlink without a 'powerState' field sends the constant value 'unspecified'.
-var base64Payload = (msg.powerState != null)
-    ? btoa(msg.powerState)          // if powerState is present, encode it to base64
-    : btoa('unspecified');          // fall back to 'unspecified' when absent
+// The downlink payload formatter of the device in The Things Stack turns decoded_payload into bytes.
+var entry = {};
+entry.decoded_payload = msg;
+if (fPort != null) {
+    entry.f_port = fPort;
+}
+entry.priority = "NORMAL";
 
-// The Things Stack (TTN/TTI) expects a 'downlinks' array; each entry is a single scheduled downlink.
-var data = {
-  downlinks: [{
-    // Frame port to deliver the payload on (must match the device's expected port).
-    f_port: fPort,
-    // false - best-effort downlink; set to true to request an acknowledgement from the device.
-    confirmed: false,
-    // Downlink payload, base64-encoded as required by the TTN/TTI API.
-    frm_payload: base64Payload,
-    // Scheduling priority for the network server: LOWEST, LOW, BELOW_NORMAL, NORMAL, ABOVE_NORMAL, HIGH, HIGHEST.
-    priority: "NORMAL"
-  }]
+return {
+    contentType: "JSON",
+    data: JSON.stringify({downlinks: [entry]}),
+    metadata: {
+        devId: devId
+    }
 };
-
-// Result object with encoded downlink payload
-var result = {
-  contentType: "JSON",
-  data: JSON.stringify(data),
-  metadata: {
-    devId: devId
-  }
-};
-
-return result;
