@@ -222,7 +222,7 @@ export class OwnerAutocompleteComponent implements ControlValueAccessor, OnInit,
     if (this.modelValue !== value) {
       this.modelValue = value;
       if (this.useOwnerInfoValue) {
-        this.propagateChange(this.selectOwnerFormGroup.get('owner').value);
+        this.propagateChange(value ? this.selectOwnerFormGroup.get('owner').value : null);
       } else {
         this.propagateChange(this.modelValue);
       }
