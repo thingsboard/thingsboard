@@ -116,8 +116,15 @@ public class UserControllerTest extends AbstractControllerTest {
         foundUser.setAdditionalInfo(savedUser.getAdditionalInfo());
         Assert.assertEquals(foundUser, savedUser);
 
+        EntityGroup tenantAdmins = entityGroupService.findOrCreateTenantAdminsGroup(savedUser.getTenantId());
+        String savedUserId = savedUser.getId().toString();
+        String tenantAdminsId = tenantAdmins.getId().toString();
         testNotifyManyEntityManyTimeMsgToEdgeServiceEntityEqAny(user.getTenantId(), foundUser, foundUser,
-                SYSTEM_TENANT, customerNUULId, null, SYS_ADMIN_EMAIL, ActionType.ADDED_TO_ENTITY_GROUP, 1, 0, 2);
+                SYSTEM_TENANT, customerNUULId, null, SYS_ADMIN_EMAIL, ActionType.ADDED_TO_ENTITY_GROUP, 1, 0, 2,
+                savedUserId, tenantAdminsId, tenantAdmins.getName());
+        Mockito.verify(auditLogService).logEntityAction(Mockito.eq(SYSTEM_TENANT), any(), any(), Mockito.eq(SYS_ADMIN_EMAIL),
+                Mockito.eq(savedUser.getId()), any(), Mockito.eq(ActionType.ADDED_TO_ENTITY_GROUP), Mockito.isNull(),
+                Mockito.eq(savedUserId), Mockito.eq(tenantAdminsId), Mockito.eq(EntityGroup.GROUP_TENANT_ADMINS_NAME));
         testNotifyManyEntityManyTimeMsgToEdgeServiceEntityEqAny(user.getTenantId(), foundUser, foundUser,
                 SYSTEM_TENANT, customerNUULId, null, SYS_ADMIN_EMAIL, ActionType.ADDED, 1, 1, 2);
         Mockito.reset(tbClusterService, auditLogService);
