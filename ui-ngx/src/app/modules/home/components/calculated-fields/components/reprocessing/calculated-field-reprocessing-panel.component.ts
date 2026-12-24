@@ -5,7 +5,6 @@ import { TbPopoverComponent } from '@shared/components/popover.component';
 import { EntityId } from '@shared/models/id/entity-id';
 import { CalculatedFieldsService } from '@core/http/calculated-fields.service';
 import {
-  calculateTsOffset,
   DAY,
   getTimePageLinkInterval,
   historyInterval,
@@ -122,8 +121,7 @@ export class CalculatedFieldReprocessingPanelComponent implements OnInit {
     if (!this.job()) {
       this.startProgress('submitProgress', this.submitDuration);
       const interval = getTimePageLinkInterval(this.timeWindow);
-      const tsOffset = calculateTsOffset(this.timeWindow.timezone);
-      this.calculatedFieldsService.reprocessCalculatedField(this.entityId.id, interval.startTime + tsOffset, interval.endTime + tsOffset, {ignoreLoading: true, ignoreErrors: true})
+      this.calculatedFieldsService.reprocessCalculatedField(this.entityId.id, interval.startTime, interval.endTime, {ignoreLoading: true, ignoreErrors: true})
         .subscribe({
           next: () => {
             this.completeProgress('submitProgress');

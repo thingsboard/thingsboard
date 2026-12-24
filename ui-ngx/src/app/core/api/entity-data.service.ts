@@ -22,7 +22,7 @@ export interface EntityDataListener {
   subscriptionType: widgetType;
   useTimewindow?: boolean;
   subscriptionTimewindow?: SubscriptionTimewindow;
-  latestTsOffset?: number;
+  latestTimezone?: string;
   configDatasource: Datasource;
   configDatasourceIndex: number;
   dataLoaded: (pageData: PageData<EntityData>,
@@ -105,7 +105,7 @@ export class EntityDataService {
         listener.subscriptionOptions.subscriptionTimewindow = deepClone(listener.subscriptionTimewindow);
       }
       if (listener.subscriptionType === widgetType.timeseries || listener.subscriptionType === widgetType.latest) {
-        listener.subscriptionOptions.latestTsOffset = listener.latestTsOffset;
+        listener.subscriptionOptions.latestTimezone = listener.latestTimezone;
       }
       listener.subscription.start();
     }
@@ -134,7 +134,7 @@ export class EntityDataService {
       listener.subscriptionOptions.subscriptionTimewindow = deepClone(listener.subscriptionTimewindow);
     }
     if (listener.subscriptionType === widgetType.timeseries || listener.subscriptionType === widgetType.latest) {
-      listener.subscriptionOptions.latestTsOffset = listener.latestTsOffset;
+      listener.subscriptionOptions.latestTimezone = listener.latestTimezone;
     }
     return listener.subscription.subscribe();
   }

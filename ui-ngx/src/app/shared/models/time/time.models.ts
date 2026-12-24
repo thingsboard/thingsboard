@@ -670,14 +670,60 @@ export const historyDefaultAggInterval = (timewindow: Timewindow,
 
 export const getTimezone = (tz: string): moment_.Moment => moment.tz(tz);
 
-export const calculateTsOffset = (timezone?: string): number => {
-  if (timezone) {
-    const tz = getTimezone(timezone);
-    const localOffset = moment().utcOffset();
-    return (tz.utcOffset() - localOffset) * 60 * 1000;
-  } else {
+const zoneCache = new Map<string, moment_.MomentZone>();
+
+const getZone = (timezone: string): moment_.MomentZone => {
+  let zone = zoneCache.get(timezone);
+  if (isUndefined(zone)) {
+    zone = moment.tz.zone(timezone);
+    zoneCache.set(timezone, zone);
+  }
+  return zone;
+};
+
+const isBrowserTimezone = (timezone: string): boolean => !timezone || timezone === getDefaultTimezone();
+
+export const calculateTsOffset = (timezone?: string, ts: number = Date.now()): number => {
+  if (isBrowserTimezone(timezone)) {
     return 0;
   }
+  const zone = getZone(timezone);
+  return zone ? (new Date(ts).getTimezoneOffset() - zone.utcOffset(ts)) * MINUTE : 0;
+};
+
+export const toDisplayTs = (ts: number, timezone: string): number => ts + calculateTsOffset(timezone, ts);
+
+export const toDisplayInterval = ([startTs, endTs]: [number, number], timezone: string): [number, number] => {
+  const displayStartTs = toDisplayTs(startTs, timezone);
+  return [displayStartTs, endTs > startTs ? toDisplayTs(endTs - 1, timezone) + 1 : displayStartTs];
+};
+
+export const toDisplayWindow = (startTs: number, endTs: number, timezone: string): [number, number] => {
+  const startOffset = calculateTsOffset(timezone, startTs);
+  const endOffset = calculateTsOffset(timezone, endTs);
+  const displayStartTs = startTs + startOffset;
+  const displayEndTs = endTs + endOffset;
+  if (endOffset >= startOffset) {
+    return [displayStartTs, displayEndTs];
+  }
+  let beforeTs = startTs;
+  let transitionTs = endTs;
+  while (transitionTs - beforeTs > 1) {
+    const middleTs = Math.floor((beforeTs + transitionTs) / 2);
+    if (calculateTsOffset(timezone, middleTs) === endOffset) {
+      transitionTs = middleTs;
+    } else {
+      beforeTs = middleTs;
+    }
+  }
+  return [Math.min(displayStartTs, transitionTs + endOffset), Math.max(displayEndTs, transitionTs + startOffset)];
+};
+
+export const resolveRealTsFromDisplayTs = (displayTs: number, timezone: string): number => {
+  if (isBrowserTimezone(timezone) || !getZone(timezone)) {
+    return displayTs;
+  }
+  return moment.tz(moment(displayTs).format('YYYY-MM-DDTHH:mm:ss.SSS'), timezone).valueOf();
 };
 
 export const toUtcDate = (ts: number | string): Date => moment(ts).utcOffset(0, true).toDate();
@@ -918,9 +964,10 @@ export const createSubscriptionTimewindow = (timewindow: Timewindow, stDiff: num
       aggTimewindow = subscriptionTimewindow.fixedWindow.endTimeMs - subscriptionTimewindow.fixedWindow.startTimeMs;
       subscriptionTimewindow.quickInterval = timewindow.history.quickInterval;
     } else {
+      const fixedTimewindow = timewindow.history.fixedTimewindow;
       subscriptionTimewindow.fixedWindow = {
-        startTimeMs: timewindow.history.fixedTimewindow.startTimeMs - subscriptionTimewindow.tsOffset,
-        endTimeMs: timewindow.history.fixedTimewindow.endTimeMs - subscriptionTimewindow.tsOffset
+        startTimeMs: resolveRealTsFromDisplayTs(fixedTimewindow.startTimeMs, timewindow.timezone),
+        endTimeMs: resolveRealTsFromDisplayTs(fixedTimewindow.endTimeMs, timewindow.timezone)
       };
       aggTimewindow = subscriptionTimewindow.fixedWindow.endTimeMs - subscriptionTimewindow.fixedWindow.startTimeMs;
     }
@@ -1484,9 +1531,12 @@ export const calculateAggIntervalWithSubscriptionTimeWindow
 };
 
 export const calculateAggIntervalWithWidgetTimeWindow
-  = (widgetTimeWindow: WidgetTimewindow, timestamp: number): [number, number] =>
-  calculateInterval(widgetTimeWindow.minTime - widgetTimeWindow.tsOffset,
-    widgetTimeWindow.maxTime, widgetTimeWindow.interval, widgetTimeWindow.tsOffset, widgetTimeWindow.timezone, timestamp);
+  = (widgetTimeWindow: WidgetTimewindow, timestamp: number): [number, number] => {
+  const {minTime, maxTime, interval, timezone} = widgetTimeWindow;
+  const realInterval = calculateInterval(resolveRealTsFromDisplayTs(minTime, timezone),
+    resolveRealTsFromDisplayTs(maxTime, timezone), interval, 0, timezone, resolveRealTsFromDisplayTs(timestamp, timezone));
+  return toDisplayInterval(realInterval, timezone);
+};
 
 export const calculateInterval = (startTime: number, endTime: number,
                                   interval: Interval, tsOffset: number, timezone: string, timestamp: number): [number, number] => {
@@ -1523,11 +1573,11 @@ export const getTimePageLinkInterval = (timewindow: Timewindow): {startTime?: nu
       interval.endTime = currentTime;
       break;
     case HistoryWindowType.FIXED:
-      interval.startTime = timewindow.history.fixedTimewindow.startTimeMs;
-      interval.endTime = timewindow.history.fixedTimewindow.endTimeMs;
+      interval.startTime = resolveRealTsFromDisplayTs(timewindow.history.fixedTimewindow.startTimeMs, timewindow.timezone);
+      interval.endTime = resolveRealTsFromDisplayTs(timewindow.history.fixedTimewindow.endTimeMs, timewindow.timezone);
       break;
     case HistoryWindowType.INTERVAL:
-      const startEndTime = calculateIntervalStartEndTime(timewindow.history.quickInterval);
+      const startEndTime = calculateIntervalStartEndTime(timewindow.history.quickInterval, timewindow.timezone);
       interval.startTime = startEndTime[0];
       interval.endTime = startEndTime[1];
       break;
