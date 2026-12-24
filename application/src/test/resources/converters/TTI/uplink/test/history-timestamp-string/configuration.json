@@ -1,0 +1,13 @@
+{
+  "type": "DEVICE",
+  "name": "$deviceId",
+  "label": "",
+  "profile": "$applicationId",
+  "customer": "",
+  "group": "",
+  "attributes": [
+    "eui",
+    "fPort",
+    "devAddr"
+  ]
+}
