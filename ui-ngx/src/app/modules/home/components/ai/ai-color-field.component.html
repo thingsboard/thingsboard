@@ -1,0 +1,46 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="k-colours" role="radiogroup" [attr.aria-label]="question().question">
+  @for (option of question().options; track option.label) {
+    <button type="button" role="radio" class="k-colour" [attr.aria-checked]="value() === option.label"
+            (click)="pick(option.label)">
+      <span class="k-sw" [style.background]="colorOf(option.label)" aria-hidden="true"></span>
+      <span class="k-colour-t"><b>{{ option.hint || colorOf(option.label)?.toUpperCase() }}</b>@if (option.hint) {<small>{{ colorOf(option.label)?.toUpperCase() }}</small>}</span>
+    </button>
+  }
+  <button type="button" role="radio" class="k-colour" [attr.aria-checked]="other()" (click)="openHex()">
+    @if (hex(); as color) {
+      <span class="k-sw" [style.background]="color" aria-hidden="true"></span>
+      <span class="k-colour-t"><b>{{ 'ai-assistant.question.other-color-short' | translate }}</b><small>{{ color }}</small></span>
+    } @else {
+      <span class="k-sw other" aria-hidden="true"><mat-icon class="tb-mat-16">palette</mat-icon></span>
+      <span class="k-colour-t"><b>{{ (other() ? 'ai-assistant.question.other-color-short' : 'ai-assistant.question.other-color') | translate }}</b></span>
+    }
+  </button>
+</div>
+@if (other()) {
+  <div class="k-hexf">
+    <span class="k-hexf-f">
+      <span class="k-hexf-hash" aria-hidden="true">#</span>
+      <input #hexInput class="k-hex-in" type="text" maxlength="7" placeholder="00897B" spellcheck="false" autocomplete="off"
+             [value]="digits()" [attr.aria-invalid]="wrong() || null"
+             [attr.aria-label]="'ai-assistant.question.hex-label' | translate: {question: question().question, label: ('ai-assistant.question.other-color-short' | translate)}"
+             (input)="typeHex(hexInput)" (blur)="checkHex(hexInput)" (keydown.enter)="hexEnter($event, hexInput)">
+      <span class="k-hexf-pick">
+        <button mat-icon-button type="button"
+                [matTooltip]="'ai-assistant.question.pick-color' | translate" matTooltipPosition="above"
+                [attr.aria-label]="'ai-assistant.question.pick-color' | translate"
+                (click)="openPicker(picker, hexInput)"><mat-icon>colorize</mat-icon></button>
+        <input #picker type="color" tabindex="-1" aria-hidden="true" [value]="hex() ?? '#000000'"
+               (input)="pickColor(picker, hexInput)">
+      </span>
+    </span>
+  </div>
+  @if (wrong()) {
+    <p class="k-opterr row" role="alert">{{ 'ai-assistant.question.hex-error' | translate }}</p>
+  }
+}

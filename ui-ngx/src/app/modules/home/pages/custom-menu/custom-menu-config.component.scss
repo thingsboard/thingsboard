@@ -1,21 +1,24 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 @import "constants";
+@import "mixins";
+
+$tb-cm-list-gap: 4px;
+$tb-cm-add-button-height: 24px;
+$tb-cm-add-button-space: $tb-cm-add-button-height + $tb-cm-list-gap;
 
 tb-custom-menu-config {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .tb-custom-menu-config-card {
+  @include tb-content-card;
   padding: 0;
-  margin: 8px;
-  height: calc(100% - 16px);
-
-  @media #{$mat-gt-sm} {
-    width: 700px;
-    margin: 8px auto;
-  }
-
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 
@@ -48,6 +51,7 @@ tb-custom-menu-config {
   }
 
   .mat-mdc-card-content {
+    position: relative;
     flex: 1;
     padding: 16px;
     min-height: 0;
@@ -79,7 +83,7 @@ tb-custom-menu-config {
 .tb-custom-menu-items-container {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: $tb-cm-list-gap;
   min-height: 0;
   overflow: auto;
   padding-top: 8px;
@@ -93,9 +97,28 @@ tb-custom-menu-config {
 }
 
 .tb-custom-menu-item-row-container {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  // The add button sits in the bottom padding, so a slot next to the row is spaced like a row.
+  gap: $tb-cm-add-button-space + $tb-cm-list-gap;
+  &:has(> .tb-add-custom-menu-item-button) {
+    padding-bottom: $tb-cm-add-button-space;
+  }
+  > .tb-add-custom-menu-item-button {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  // Left with only its add button while the item is in another list; CDK's anchor holds the space instead.
+  &:not(:has(> .cdk-drag, > .cdk-drag-placeholder)) {
+    display: none;
+  }
+  // The last row has no add button, so a slot CDK appends to the list after it gets that space itself.
+  &:has(> .cdk-drag):not(:has(> .tb-add-custom-menu-item-button)) + .cdk-drag-placeholder {
+    margin-top: $tb-cm-add-button-space;
+  }
 }
 
 .tb-custom-menu-item-row {
@@ -126,7 +149,7 @@ tb-custom-menu-config {
 }
 
 .mat-mdc-button.mat-mdc-button-base.tb-add-custom-menu-item-button {
-  height: 24px;
+  height: $tb-cm-add-button-height;
   opacity: 0;
   transition: opacity 200ms;
   &:hover {
@@ -177,12 +200,35 @@ tb-custom-menu-config {
   padding-left: 12px;
   white-space: nowrap;
 }
-.tb-custom-menu-button.mdc-button {
-  min-width: 120px;
-  tb-icon {
-    min-width: 18px;
+
+.tb-cm-drop-slot {
+  // A slot at the end of a scrolling flex list would otherwise shrink to nothing.
+  flex-shrink: 0;
+  border-radius: 10px;
+  outline: 1px dashed var(--tb-primary-500);
+  outline-offset: -1px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 10%, transparent);
+}
+
+// The copy CDK leaves where the item came from only holds its space, so rows below don't jump.
+.tb-cm-drop-slot.cdk-drag-anchor {
+  visibility: hidden;
+}
+
+.tb-cm-can-drop {
+  border-radius: 8px;
+  outline: 1px dashed var(--tb-primary-500);
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, var(--tb-primary-500) 4%, transparent);
+}
+
+@media (forced-colors: active) {
+  // Forced colors drop the background, so the slot gets a stronger system-colour outline.
+  .tb-cm-drop-slot {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
-  .mdc-button__label {
-    overflow: hidden;
+  .tb-cm-can-drop {
+    outline-color: Highlight;
   }
 }

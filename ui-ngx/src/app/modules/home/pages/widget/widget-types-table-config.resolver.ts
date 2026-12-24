@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
 
 import { Router } from '@angular/router';
 import {
@@ -19,7 +20,8 @@ import { WidgetService } from '@app/core/http/widget.service';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
-import { getCurrentAuthUser } from '@app/core/auth/auth.selectors';
+import { getCurrentAuthState, getCurrentAuthUser } from '@app/core/auth/auth.selectors';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 import { Authority } from '@shared/models/authority.enum';
 import { ImportExportService } from '@shared/import-export/import-export.service';
 import { Direction } from '@shared/models/page/sort-order';
@@ -45,6 +47,8 @@ export class WidgetTypesTableConfigResolver  {
   private readonly config: EntityTableConfig<WidgetTypeInfo | WidgetTypeDetails> =
     new EntityTableConfig<WidgetTypeInfo | WidgetTypeDetails>();
 
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
+
   constructor(private store: Store<AppState>,
               private dialog: MatDialog,
               private widgetsService: WidgetService,
@@ -56,6 +60,7 @@ export class WidgetTypesTableConfigResolver  {
               private iotHubActions: IotHubActionsService) {
 
     this.config.entityType = EntityType.WIDGETS_BUNDLE;
+    this.config.aiReloadEntityType = EntityType.WIDGET_TYPE;
     this.config.entityComponent = WidgetTypeComponent;
     this.config.entityTabsComponent = WidgetTypeTabsComponent;
     this.config.entityTranslations = entityTypeTranslations.get(EntityType.WIDGET_TYPE);
@@ -110,7 +115,6 @@ export class WidgetTypesTableConfigResolver  {
     this.config.deleteEntitiesTitle = count => this.translate.instant('widget.delete-widgets-title', {count});
     this.config.deleteEntitiesContent = () => this.translate.instant('widget.delete-widgets-text');
 
-
     this.config.loadEntity = id => this.widgetsService.getWidgetTypeById(id.id);
     this.config.saveEntity = widgetType => this.widgetsService.saveWidgetType(widgetType as WidgetTypeDetails);
     this.config.deleteEntity = id => this.widgetsService.deleteWidgetType(id.id);
@@ -143,6 +147,15 @@ export class WidgetTypesTableConfigResolver  {
         onAction: ($event) => this.importWidgetType($event)
       }
     ];
+    if (this.aiAvailable()) {
+      this.config.aiAssistantConfig = {
+        view: {listView: AiAssistantViewType.WIDGET_TYPE_LIST, entityView: AiAssistantViewType.WIDGET_TYPE},
+        initialPromptPlaceholder: this.translate.instant('widget.ai-assistant-initial-prompt-placeholder')
+      };
+      this.config.addActionDescriptors.push(...this.aiAssistantConfigService.configureAction($event => this.configureWithAi($event)));
+    } else {
+      this.config.aiAssistantConfig = null;
+    }
     if (authUser.authority === Authority.TENANT_ADMIN && this.userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL))  {
       this.config.addActionDescriptors.push(
         {
@@ -187,6 +200,19 @@ export class WidgetTypesTableConfigResolver  {
         }
       }
     );
+  }
+
+  private aiAvailable(): boolean {
+    const authState = getCurrentAuthState(this.store);
+    return this.userPermissionsService.isAiAvailable();
+  }
+
+  configureWithAi($event: Event): void {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    this.router.navigateByUrl(this.router.createUrlTree(['resources/widgets-library/widget-types', WidgetDataType.static],
+      {queryParams: {action: 'aiAssistant'}}));
   }
 
   addWidgetFromIotHub() {

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
   DateEntityTableColumn,
@@ -23,13 +23,14 @@ import { AgentService } from '@core/http/agent.service';
 import { AgentAppProfileComponent } from '@home/pages/agent/agent-app-profile.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogService } from '@core/services/dialog.service';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
 
 @Injectable()
 export class AgentAppProfilesTableConfigResolver {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   private readonly config: EntityTableConfig<AgentAppProfile> = new EntityTableConfig<AgentAppProfile>();
   private templateCache = new Map<string, AgentAppTemplate>();
@@ -79,6 +80,7 @@ export class AgentAppProfilesTableConfigResolver {
         this.config.entitiesDeleteEnabled = authUser.authority === Authority.TENANT_ADMIN;
         this.config.deleteEnabled = () => authUser.authority === Authority.TENANT_ADMIN;
         this.config.detailsReadonly = () => authUser.authority !== Authority.TENANT_ADMIN;
+        this.config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.AGENT_APP_PROFILE_LIST, AiAssistantViewType.AGENT_APP_PROFILE);
         return this.config;
       })
     );
@@ -130,13 +132,7 @@ export class AgentAppProfilesTableConfigResolver {
   }
 
   private openProfileWizard(): Observable<AgentAppProfile | null> {
-    return this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: {}
-      }
-    ).afterClosed().pipe(
+    return openAgentAppProfileWizard(this.dialog, {}, false).pipe(
       tap(saved => {
         if (saved) {
           this.templateCache.clear();

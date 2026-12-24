@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import org.thingsboard.server.common.data.id.SecretId;
 
 import java.io.Serial;
@@ -22,9 +23,11 @@ public class Secret extends SecretInfo {
     private static final long serialVersionUID = 3671364019778017637L;
 
     @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     private String value;
 
     @JsonIgnore
+    @ToString.Exclude
     private byte[] encryptedValue;
 
     @JsonGetter("encryptedValue")

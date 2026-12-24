@@ -55,7 +55,14 @@ import {
   isString,
   mergeDeep
 } from '@core/utils';
-import { DataKey, Datasource, DatasourceType, FormattedData, widgetType } from '@shared/models/widget.models';
+import {
+  compareLegendDataKeys,
+  DataKey,
+  Datasource,
+  DatasourceType,
+  FormattedData,
+  widgetType
+} from '@shared/models/widget.models';
 import * as echarts from 'echarts/core';
 import { CallbackDataParams, PiecewiseVisualMapOption } from 'echarts/types/dist/shared';
 import { Renderer2 } from '@angular/core';
@@ -134,6 +141,8 @@ export class TbTimeSeriesChart {
   private dataZoomResetting = false;
   private dataZoomUpdatePending = false;
   private dataZoomDebounce: ReturnType<typeof setTimeout> | null = null;
+  private barsAnimationResume: ReturnType<typeof setTimeout> | null = null;
+  private pausedBarItems: TimeSeriesChartDataItem[] = [];
   private lastDataZoomStart = 0;
   private lastDataZoomEnd = 100;
   private timewindowChanged = false;
@@ -163,6 +172,8 @@ export class TbTimeSeriesChart {
   private latestData: FormattedData[] = [];
 
   private onParentScroll = this._onParentScroll.bind(this);
+  private onPixelRatioChange = this._onPixelRatioChange.bind(this);
+  private pixelRatioQuery: MediaQueryList = null;
 
   private unitService: UnitService;
 
@@ -231,6 +242,9 @@ export class TbTimeSeriesChart {
         }
       });
       this.darkModeObserver.observe(dashboardPageElement[0], {attributes: true});
+    }
+    if (this.ctx.dashboard?.gridster) {
+      this.ctx.dashboard.gridster.el.addEventListener('scroll', this.onParentScroll);
     }
   }
 
@@ -393,6 +407,10 @@ export class TbTimeSeriesChart {
       clearTimeout(this.dataZoomDebounce);
       this.dataZoomDebounce = null;
     }
+    if (this.barsAnimationResume !== null) {
+      clearTimeout(this.barsAnimationResume);
+      this.barsAnimationResume = null;
+    }
     if (this.shapeResize$) {
       this.shapeResize$.disconnect();
     }
@@ -402,6 +420,8 @@ export class TbTimeSeriesChart {
     this.yMinSubject.complete();
     this.yMaxSubject.complete();
     this.darkModeObserver?.disconnect();
+    this.pixelRatioQuery?.removeEventListener('change', this.onPixelRatioChange);
+    this.pixelRatioQuery = null;
     if (this.ctx.dashboard?.gridster) {
       this.ctx.dashboard.gridster.el.removeEventListener('scroll', this.onParentScroll);
     }
@@ -506,6 +526,9 @@ export class TbTimeSeriesChart {
           });
         }
       }
+    }
+    if (this.settings.sortSeries) {
+      this.dataItems.sort((a, b) => compareLegendDataKeys(a.dataKey, b.dataKey));
     }
   }
 
@@ -802,11 +825,13 @@ export class TbTimeSeriesChart {
   private drawChart() {
     echartsModule.init();
     this.renderer.setStyle(this.chartElement, 'letterSpacing', 'normal');
+    const canvasRenderer = !!this.ctx.dashboard && !this.ctx.reportService?.reportView;
     this.timeSeriesChart = echarts.init(this.chartElement,  null, {
-      renderer: 'svg'
+      renderer: canvasRenderer ? 'canvas' : 'svg',
+      devicePixelRatio: this.devicePixelRatio()
     });
-    if (this.ctx.dashboard?.gridster) {
-      this.ctx.dashboard.gridster.el.addEventListener('scroll', this.onParentScroll);
+    if (canvasRenderer) {
+      this.watchPixelRatio();
     }
     this.timeSeriesChartOptions = {
       darkMode: this.darkMode,
@@ -1117,6 +1142,34 @@ export class TbTimeSeriesChart {
     }
   }
 
+  private watchPixelRatio() {
+    this.pixelRatioQuery?.removeEventListener('change', this.onPixelRatioChange);
+    this.pixelRatioQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    this.pixelRatioQuery.addEventListener('change', this.onPixelRatioChange);
+  }
+
+  private devicePixelRatio(): number {
+    return Math.max(window.devicePixelRatio || 1, 1);
+  }
+
+  private _onPixelRatioChange() {
+    if (!this.timeSeriesChart || this.timeSeriesChart.isDisposed()) {
+      return;
+    }
+    if (this.timeSeriesChart.getDevicePixelRatio() === this.devicePixelRatio()) {
+      this.watchPixelRatio();
+      return;
+    }
+    const dataZoom = (this.timeSeriesChart.getOption().dataZoom as {start: number; end: number}[])
+      ?.map(zoom => ({start: zoom.start, end: zoom.end}));
+    this.timeSeriesChart.dispose();
+    this.drawChart();
+    if (dataZoom?.length) {
+      this.timeSeriesChart.setOption({dataZoom});
+      this.updateAxes();
+    }
+  }
+
   private onResize() {
     const shapeWidth = this.chartElement.offsetWidth;
     const shapeHeight = this.chartElement.offsetHeight;
@@ -1127,18 +1180,11 @@ export class TbTimeSeriesChart {
         const width = this.timeSeriesChart.getWidth();
         const height = this.timeSeriesChart.getHeight();
         if (width !== shapeWidth || height !== shapeHeight) {
-          let barItems: TimeSeriesChartDataItem[];
           if (this.animationEnabled()) {
-            barItems =
-              this.dataItems.filter(d => d.enabled && d.data.length &&
-                dataKeySeriesType(d.dataKey.settings) === TimeSeriesChartSeriesType.bar);
-            this.updateBarsAnimation(barItems, false);
+            this.pauseBarsAnimation();
           }
           this.timeSeriesChart.resize();
           this.updateAxes();
-          if (this.animationEnabled()) {
-            this.updateBarsAnimation(barItems, true);
-          }
         }
       }
     }
@@ -1146,6 +1192,24 @@ export class TbTimeSeriesChart {
 
   private animationEnabled(): boolean {
     return this.ctx.reportService?.reportView ? false : this.settings.animation.animation;
+  }
+
+  private pauseBarsAnimation() {
+    if (this.barsAnimationResume === null) {
+      this.pausedBarItems = this.dataItems.filter(d => d.enabled && d.data.length &&
+        dataKeySeriesType(d.dataKey.settings) === TimeSeriesChartSeriesType.bar);
+      this.updateBarsAnimation(this.pausedBarItems, false);
+    } else {
+      clearTimeout(this.barsAnimationResume);
+    }
+    this.barsAnimationResume = setTimeout(() => {
+      this.barsAnimationResume = null;
+      const pausedBarItems = this.pausedBarItems;
+      this.pausedBarItems = [];
+      if (this.timeSeriesChart && !this.timeSeriesChart.isDisposed()) {
+        this.updateBarsAnimation(pausedBarItems, true);
+      }
+    }, 300);
   }
 
   private updateBarsAnimation(barItems: TimeSeriesChartDataItem[], animation: boolean) {

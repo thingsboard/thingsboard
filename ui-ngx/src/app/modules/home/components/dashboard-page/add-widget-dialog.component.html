@@ -6,6 +6,8 @@
 
 -->
 <form class="tb-add-widget-dialog" [formGroup]="widgetFormGroup">
+  <!-- Disabled default button: stops Enter in a field from submitting the form -->
+  <button type="submit" disabled hidden></button>
   <mat-toolbar color="tb-primary" class="tb-bottom-border">
     <div class="tb-add-widget-toolbar">
       <h2>{{'widget.add' | translate}}:</h2>
@@ -52,6 +54,7 @@
                          [previewHeight]="widgetConfig.typeParameters.previewHeight">
         <div class="tb-preview-panel-content">
           <button mat-button
+                  type="button"
                   (click)="previewMode = false">
             <mat-icon>chevron_left</mat-icon>
             {{ 'action.back' | translate }}
@@ -79,6 +82,7 @@
         </button>
       }
       <button mat-raised-button color="primary"
+              type="button"
               (click)="add()"
               [disabled]="!widgetFormGroup.valid">
         {{ 'action.add' | translate }}

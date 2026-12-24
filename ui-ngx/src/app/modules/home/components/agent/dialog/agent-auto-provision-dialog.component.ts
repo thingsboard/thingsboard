@@ -58,6 +58,7 @@ export class AgentAutoProvisionDialogComponent
 
   searchText = '';
   loading = false;
+  selectedIndex = 0;
 
   @ViewChild('stepper', { static: false }) stepper: MatStepper;
   @ViewChild(MatAutocompleteTrigger) private autocompleteTrigger: MatAutocompleteTrigger;
@@ -221,7 +222,7 @@ export class AgentAutoProvisionDialogComponent
         return this.dialog.open<AgentProfileAssignProfileDialogComponent, AgentProfileAssignProfileDialogData, string[]>(
           AgentProfileAssignProfileDialogComponent, {
             disableClose: true,
-            panelClass: ['tb-dialog'],
+            panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-wide-dialog'],
             data: { selectedIds, lockedAppType: this.appType }
           }
         ).afterClosed();

@@ -1,20 +1,38 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import express from 'express';
 import config from 'config';
 import { _logger}  from './config/logger';
 import path from 'path';
 import http, { ServerResponse } from 'http';
 import httpProxy from 'http-proxy';
-import compression from 'compression';
+import fs from 'fs';
+import crypto from 'crypto';
 import historyApiFallback from 'connect-history-api-fallback';
 import { Socket } from 'net';
-import { RequestHandler } from 'express';
+import Negotiator from 'negotiator';
+import { ErrorRequestHandler, RequestHandler } from 'express';
 
 const logger = _logger('main');
 
 let server: http.Server | null;
 let connections: Socket[] = [];
+
+// in server preference order; must match the encoders in ui-ngx/compress-build.js
+const precompressedEncodings = [
+    {encoding: 'br', ext: '.br'},
+    {encoding: 'gzip', ext: '.gz'}
+];
+
+// Angular outputHashing "all": content-hashed bundles are written to the top level of public only
+const hashedFileName = /-[A-Z0-9]{8}\.[a-z0-9]+$/;
+
+interface PrecompressedVariant {
+    encoding: string;
+    ext: string;
+    files: Set<string>;
+}
 
 (async() => {
     try {
@@ -115,16 +133,42 @@ let connections: Socket[] = [];
         }
 
         app.use(historyApiFallback());
-        if (compressionEnabled) {
-            app.use(compression());
-        }
 
         const root = path.join(webDir, 'public');
+        const files = listFiles(root);
+        const contentHashes = hashUnversionedFiles(root, files);
 
-        const staticServe = express.static(root);
+        // Hashed bundles change name with content. Other files keep their name across releases: caches revalidate
+        // them against a content ETag, which decides over Last-Modified, the time of the commit that was built.
+        const setCacheHeaders = (res: ServerResponse, file: string, encoding?: string) => {
+            if (isHashedFile(root, file)) {
+                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            } else {
+                res.setHeader('Cache-Control', 'no-cache');
+                const hash = contentHashes.get(file);
+                if (hash) {
+                    res.setHeader('ETag', `W/"${hash}${encoding ? '-' + encoding : ''}"`);
+                }
+            }
+        };
+
+        // No per-request compression: zlib/brotli fragment native memory that glibc never returns, until OOM
+        if (compressionEnabled) {
+            const variants = listPrecompressedFiles(root, files);
+            if (variants.some(({files}) => files.size)) {
+                logger.info('Pre-compressed files: %s', variants.map(({encoding, files}) => `${encoding} ${files.size}`).join(', '));
+            } else {
+                logger.warn('No pre-compressed (.br/.gz) UI files in %s: UI files are served uncompressed', root);
+            }
+            app.use(precompressedStatic(root, variants, setCacheHeaders));
+        }
+
+        const staticServe = express.static(root, {setHeaders: (res, file) => setCacheHeaders(res, file)});
 
         const indexHtmlFallback: RequestHandler = (req, res, next) => {
-          res.sendFile(path.join(root, 'index.html'));
+          const indexHtml = path.join(root, 'index.html');
+          setCacheHeaders(res, indexHtml);
+          res.sendFile(indexHtml);
         };
 
         app.use(staticServe);
@@ -134,6 +178,15 @@ let connections: Socket[] = [];
         ];
 
         app.use(indexHtmlFallbackPaths, indexHtmlFallback);
+
+        // send sets the cache headers before it checks preconditions and ranges: a 412 or 416 must not keep them
+        const dropCacheHeadersOnError: ErrorRequestHandler = (err, _req, res, next) => {
+            if (!res.headersSent) {
+                removeCacheHeaders(res);
+            }
+            next(err);
+        };
+        app.use(dropCacheHeadersOnError);
 
         server.listen(bindPort, bindAddress, () => {
             logger.info('==> 🌎  Listening on port %s.', bindPort);
@@ -166,6 +219,101 @@ let connections: Socket[] = [];
 process.on('exit', async (code: number) => {
     logger.info(`ThingsBoard Web UI Microservice has been stopped. Exit code: ${code}.`);
 });
+
+// absolute paths of the regular files under root
+function listFiles(root: string): string[] {
+    if (!fs.existsSync(root)) {
+        return [];
+    }
+    return fs.readdirSync(root, {recursive: true, withFileTypes: true})
+        .filter(entry => entry.isFile())
+        .map(entry => path.join(entry.parentPath, entry.name));
+}
+
+function isHashedFile(root: string, file: string): boolean {
+    return path.dirname(file) === root && hashedFileName.test(file);
+}
+
+// content hash of every non-hashed original, read through one reused buffer to keep startup memory flat
+function hashUnversionedFiles(root: string, files: string[]): Map<string, string> {
+    const hashes = new Map<string, string>();
+    const buffer = Buffer.alloc(64 * 1024);
+    for (const file of files) {
+        if (isHashedFile(root, file) || precompressedEncodings.some(({ext}) => file.endsWith(ext))) {
+            continue;
+        }
+        const hash = crypto.createHash('sha256');
+        const fd = fs.openSync(file, 'r');
+        try {
+            let bytesRead: number;
+            while ((bytesRead = fs.readSync(fd, buffer)) > 0) {
+                hash.update(buffer.subarray(0, bytesRead));
+            }
+        } finally {
+            fs.closeSync(fd);
+        }
+        hashes.set(file, hash.digest('base64url'));
+    }
+    return hashes;
+}
+
+function listPrecompressedFiles(root: string, files: string[]): PrecompressedVariant[] {
+    const variants = precompressedEncodings.map(encoding => ({...encoding, files: new Set<string>()}));
+    for (const file of files) {
+        const variant = variants.find(({ext}) => file.endsWith(ext));
+        variant?.files.add('/' + path.relative(root, file).slice(0, -variant.ext.length).split(path.sep).join('/'));
+    }
+    return variants;
+}
+
+function removeCacheHeaders(res: ServerResponse) {
+    res.removeHeader('Cache-Control');
+    res.removeHeader('ETag');
+    res.removeHeader('Last-Modified');
+}
+
+function precompressedStatic(root: string, variants: PrecompressedVariant[],
+                             setCacheHeaders: (res: ServerResponse, file: string, encoding?: string) => void): RequestHandler {
+    return (req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+            return next();
+        }
+        let filePath: string;
+        try {
+            filePath = decodeURIComponent(req.path);
+        } catch {
+            return next();
+        }
+        const available = variants.filter(({files}) => files.has(filePath));
+        if (!available.length) {
+            return next();
+        }
+        res.vary('Accept-Encoding');
+        // highest q wins; on a tie the server's order does, as browsers list gzip before br
+        const encodings = available.map(({encoding}) => encoding);
+        const best = new Negotiator(req).encoding([...encodings, 'identity'], {preferred: encodings});
+        const variant = available.find(({encoding}) => encoding === best);
+        if (!variant) {
+            return next();
+        }
+        res.setHeader('Content-Encoding', variant.encoding);
+        setCacheHeaders(res, path.join(root, filePath), variant.encoding);
+        res.type(path.extname(filePath));
+        res.sendFile(filePath + variant.ext, {root}, (err?: NodeJS.ErrnoException & { status?: number }) => {
+            // the client went away; express.static ignores these too
+            if (!err || err.code === 'ECONNABORTED' || err.syscall === 'write') {
+                return;
+            }
+            if (res.headersSent) {
+                return next(err);
+            }
+            res.removeHeader('Content-Encoding');
+            removeCacheHeaders(res);
+            // the copy was removed after startup: fall through to the original
+            next(err.status === 404 ? undefined : err);
+        });
+    };
+}
 
 async function exit(status: number) {
     logger.info('Exiting with status: %d ...', status);

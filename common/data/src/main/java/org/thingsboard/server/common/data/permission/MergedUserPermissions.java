@@ -12,6 +12,7 @@ import org.thingsboard.server.common.data.id.EntityGroupId;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +40,8 @@ public final class MergedUserPermissions implements Serializable {
     private final Map<Resource, MergedGroupTypePermissionInfo> readAttrPermissions;
     @Schema(description = "Map of read entity time-series permissions per resource. Used on the UI to enable/disable certain tabs.")
     private final Map<Resource, MergedGroupTypePermissionInfo> readTsPermissions;
+
+    public static final Set<Resource> AI_RESOURCES = Set.of(Resource.AI, Resource.AI_MODEL);
 
     public static final MergedUserPermissions ALL = new MergedUserPermissions(Map.of(Resource.ALL, Set.of(Operation.ALL)), Collections.emptyMap());
 
@@ -132,6 +135,32 @@ public final class MergedUserPermissions implements Serializable {
 
     public boolean hasGenericPermission(Resource resource, Operation operation) {
         return hasGenericResourcePermission(resource, operation) || hasGenericAllPermission(operation);
+    }
+
+    /**
+     * True when the user has the operation on every resource except the AI ones ({@link #AI_RESOURCES}): either through
+     * {@link Resource#ALL}, or resource by resource, as a role that allows everything but excludes AI is merged.
+     */
+    public boolean hasGenericPermissionExceptAi(Operation operation) {
+        if (hasGenericAllPermission(operation)) {
+            return true;
+        }
+        return Arrays.stream(Resource.values())
+                .filter(resource -> resource != Resource.ALL && !AI_RESOURCES.contains(resource))
+                .allMatch(resource -> hasEveryOperation(resource, operation));
+    }
+
+    private boolean hasEveryOperation(Resource resource, Operation operation) {
+        Set<Operation> valid = Resource.operationsByResource.get(resource);
+        if (valid == null) {
+            return true;
+        }
+        if (operation != Operation.ALL) {
+            return !valid.contains(operation) || hasGenericResourcePermission(resource, operation);
+        }
+        List<Operation> required = valid.stream().filter(op -> op != Operation.ALL).toList();
+        return required.isEmpty() ? hasGenericResourcePermission(resource, Operation.ALL)
+                : required.stream().allMatch(op -> hasGenericResourcePermission(resource, op));
     }
 
     private boolean hasGenericAllPermission(Operation operation) {

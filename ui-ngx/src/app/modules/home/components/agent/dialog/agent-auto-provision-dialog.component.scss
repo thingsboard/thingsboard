@@ -2,14 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 @use '../wizard/agent-wizard' as *;
 
-@include wizard-chrome;
-
-:host {
-  display: block;
-  width: min(800px, 95vw);
-  min-width: 0;
-  max-width: 95vw;
-}
+@include wizard-stepper-dialog(800px);
 
 .select-form {
   display: block;
@@ -115,36 +108,6 @@
         color: inherit;
       }
     }
-  }
-}
-
-.tb-info-box {
-  @include agent-info-box;
-  margin: 0 0 16px;
-
-  p {
-    margin: 0 0 6px;
-    font-size: inherit;
-    line-height: inherit;
-    &:last-child { margin-bottom: 0; }
-  }
-
-  .info-title {
-    font-weight: 500;
-  }
-
-  &.info {
-    background: $agent-info-surface;
-    color: $agent-color-info;
-
-    mat-icon { color: $agent-color-info; }
-  }
-
-  &.invalid {
-    background: $agent-error-surface;
-    color: $agent-color-error;
-
-    mat-icon { color: $agent-color-error; }
   }
 }
 

@@ -1,0 +1,61 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+@if (folded()) {
+  <button type="button" class="k-plan-fold" [attr.aria-expanded]="open()" (click)="toggleFold()">
+    @if (replacedAfter() !== null) {
+      <span class="k-stage-ring" aria-hidden="true"></span>
+    } @else {
+      <mat-icon class="k-mark" aria-hidden="true">check</mat-icon>
+    }
+    <span class="k-plan-fold-t">{{ foldText() }}</span>
+    <svg class="k-plan-fold-chev" [class.open]="open()" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5.25 3.25 9 7l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+}
+@if (!folded() || open()) {
+<div class="k-plan min" [class.gate]="gate()" [class.in-fold]="folded()">
+  <div class="k-plan-head">
+    <span>{{ 'ai-assistant.plan.title' | translate }}</span>
+    <span class="k-plan-count">{{ gate() || !progress() ? ('ai-assistant.plan.steps' | translate: {count: counted()}) : ('ai-assistant.plan.done-of' | translate: {done: done(), count: counted()}) }}</span>
+    <span class="tb-spacer"></span>
+    @if (gate()) {
+      <button type="button" class="k-iconbtn" (click)="changeRequested.emit()" [matTooltip]="'ai-assistant.plan.change' | translate"
+              matTooltipPosition="above" [attr.aria-label]="'ai-assistant.plan.change' | translate">
+        <mat-icon class="tb-mat-18" aria-hidden="true">edit</mat-icon>
+      </button>
+    }
+  </div>
+  <ol>
+    @for (step of steps(); track $index) {
+      <li [class]="(step.by === 'user' ? 'you ' : 'ai ') + marks()[$index]" [class.unchecked]="gate() && step.optional && !checked($index)">
+        @if (gate() && step.optional) {
+          <input type="checkbox" class="k-check" [checked]="checked($index)" (change)="toggle($index)"
+                 [attr.aria-label]="step.text">
+        } @else {
+          <tb-ai-step-mark [mark]="marks()[$index]"></tb-ai-step-mark>
+        }
+        <span class="k-what">@if (step.by === 'user') {<span class="k-you">{{ 'ai-assistant.plan.you' | translate }}</span>}@for (part of parts(step.text); track $index) {@if (part.code) {<code>{{ part.text }}</code>} @else {{{ part.text }}}}@if (step.by === 'user' && step.needs) {<span class="k-need"> {{ 'ai-assistant.plan.needs.' + step.needs | translate }}</span>}</span>
+      </li>
+    }
+  </ol>
+  @if (gate()) {
+    <div class="k-actions k-plan-foot">
+      @if (autoApprove()) {
+        <button mat-flat-button type="button" [disabled]="starting()" (click)="start('auto')" [matTooltip]="'ai-assistant.plan.run-auto-tip' | translate" matTooltipPosition="above">
+          <mat-icon>bolt</mat-icon>{{ 'ai-assistant.plan.run-auto' | translate }}
+        </button>
+      } @else {
+        <button mat-flat-button type="button" [disabled]="starting()" (click)="start('plan')" [matTooltip]="'ai-assistant.plan.run-tip' | translate" matTooltipPosition="above">
+          <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run' | translate }}
+        </button>
+      }
+      <button mat-stroked-button type="button" [disabled]="starting()" (click)="start('stepByStep')" [matTooltip]="'ai-assistant.plan.run-step-by-step-tip' | translate" matTooltipPosition="above">
+        <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run-step-by-step' | translate }}
+      </button>
+    </div>
+  }
+</div>
+}

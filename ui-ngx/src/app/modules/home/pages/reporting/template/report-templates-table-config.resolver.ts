@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
 
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
@@ -19,14 +20,18 @@ import { EntityType, entityTypeResources, entityTypeTranslations } from '@shared
 import { EntityAction } from '@home/models/entity/entity-component.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import {
+  defaultPdfReportTemplateConfig,
   ReportConfig,
   ReportTemplate,
   ReportTemplateFilter,
   ReportTemplateInfo,
   ReportTemplateQuery,
   ReportTemplateType,
-  reportTemplateTypeTranslationMap
+  reportTemplateTypeTranslationMap,
+  TbReportFormat
 } from '@shared/models/report.models';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
+import { deepClone } from '@core/utils';
 import { ReportTemplateService } from '@core/http/report-template.service';
 import { mergeMap } from 'rxjs/operators';
 import { UtilsService } from '@core/services/utils.service';
@@ -58,6 +63,8 @@ import {
 
 @Injectable()
 export class ReportTemplatesTableConfigResolver  {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private store: Store<AppState>,
               private reportTemplateService: ReportTemplateService,
@@ -101,6 +108,12 @@ export class ReportTemplatesTableConfigResolver  {
     };
 
     config.columns = this.configureColumns(authUser, config);
+    if (this.aiAvailable()) {
+      config.aiAssistantConfig = {
+        view: {listView: AiAssistantViewType.REPORT_TEMPLATE_LIST, entityView: AiAssistantViewType.REPORT_TEMPLATE},
+        initialPromptPlaceholder: this.translate.instant('report-template.ai-assistant-initial-prompt-placeholder')
+      };
+    }
     this.configureEntityFunctions(config);
     config.cellActionDescriptors = this.configureCellActions(config);
     config.groupActionDescriptors = this.configureGroupActions(config);
@@ -231,7 +244,31 @@ export class ReportTemplatesTableConfigResolver  {
         onAction: ($event) => this.importReportTemplate($event, config)
       }
     );
+    actions.push(...this.aiAssistantConfigService.configureAction($event => this.configureWithAi($event, config)));
     return actions;
+  }
+
+  private aiAvailable(): boolean {
+    return this.userPermissionsService.isAiAvailable();
+  }
+
+  configureWithAi($event: Event, config: EntityTableConfig<ReportTemplateInfo>) {
+    if ($event) {
+      $event.stopPropagation();
+    }
+    const reportTemplate = {
+      name: this.translate.instant('report-template.new-report-template-name'),
+      format: TbReportFormat.PDF,
+      type: ReportTemplateType.REPORT,
+      configuration: deepClone(defaultPdfReportTemplateConfig)
+    } as ReportTemplate;
+    this.reportTemplateService.saveReportTemplate(reportTemplate).subscribe((saved) => {
+      const url = this.router.createUrlTree([saved.id.id], {
+        relativeTo: config.getTable().route,
+        queryParams: {action: 'aiAssistant'}
+      });
+      this.router.navigateByUrl(url);
+    });
   }
 
   openReportTemplate($event: Event, reportTemplate: ReportTemplateInfo, config: EntityTableConfig<ReportTemplateInfo>) {
@@ -331,6 +368,5 @@ export class ReportTemplatesTableConfigResolver  {
     }
     return false;
   }
-
 
 }
