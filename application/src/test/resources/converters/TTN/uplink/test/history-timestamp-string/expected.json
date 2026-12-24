@@ -1,0 +1,22 @@
+{
+  "entityType": "DEVICE",
+  "name": "eui-1000000000000001",
+  "profile": "milesight-iot-am308",
+  "telemetry": {
+    "ts": 1684474415641,
+    "values": {
+      "temperature": 24.5,
+      "history": [
+        {
+          "timestamp": "1793170000",
+          "temperature": 24.1
+        }
+      ]
+    }
+  },
+  "attributes": {
+    "devAddr": "20000001",
+    "fPort": 85,
+    "eui": "1000000000000001"
+  }
+}
