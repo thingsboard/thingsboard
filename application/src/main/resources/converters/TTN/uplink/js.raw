@@ -1,5 +1,6 @@
 // The Things Stack adds decoded_payload for a device registered from the LoRaWAN Device Repository, and the payload
-// is then that JSON: its keys become telemetry. A Milesight-style history list (records with timestamp in seconds) keeps each record's time; any other history is stored as it is.
+// is then that JSON: its keys become telemetry. A Milesight-style history list (records with timestamp in seconds)
+// keeps each record's time; any other history is stored as it is.
 // Such a device gets the profile <brand_id>-<model_id>, so all devices of one model share it,
 // or the name the integration metadata gives it under profile.<brand_id>-<model_id>.
 // A device that is not in the Repository can name its model in decoded_payload: its payload formatter adds

@@ -1,3 +1,3 @@
 {
-  "error": "End device ID 'My/Device' is not a valid"
+  "error": "End device ID 'My/Device' is not a valid The Things Stack device ID: use lowercase letters, digits and single dashes, 3-36 characters. Check metadata.devId or the client attribute deviceId."
 }

@@ -1,3 +1,3 @@
 {
-  "error": "must be a number from 1 to 223, got '300'"
+  "error": "Integration metadata downlinkFPort.milesight-iot-em300-th must be a number from 1 to 223, got '300'."
 }
