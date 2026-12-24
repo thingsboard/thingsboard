@@ -75,9 +75,11 @@ public class DeviceCertificateRevocationController extends BaseController {
     }
 
     @ApiOperation(value = "Revoke certificate (revokeCertificate)",
-            notes = "Revokes a single X.509 device certificate given by its PEM: it can no longer authenticate or be bound to a device " +
+            notes = "Revokes a single X.509 certificate given by its PEM: it can no longer authenticate or be bound to a device " +
                     "by X.509 certificate chain provisioning, also when it is not the certificate a device currently uses. " +
-                    "Active sessions of the device the certificate is bound to are closed. CA certificates can't be revoked." +
+                    "Active sessions of the device the certificate is bound to are closed. " +
+                    "Revoking an intermediate CA certificate stops provisioning of the device certificates issued by it; certificates already bound to devices stay valid. " +
+                    "The certificate of a device profile can't be revoked: change it on the device profile instead." +
                     TENANT_AUTHORITY_PARAGRAPH + RBAC_WRITE_CREDENTIALS_CHECK)
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
     @PostMapping(value = "/deviceCertificateRevocation")

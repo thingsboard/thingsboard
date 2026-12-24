@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.thingsboard.common.util.SslUtil;
 import org.thingsboard.server.common.data.Device;
+import org.thingsboard.server.common.data.DeviceProfile;
+import org.thingsboard.server.common.data.DeviceProfileProvisionType;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.id.DeviceCertificateRevocationId;
 import org.thingsboard.server.common.data.id.DeviceId;
@@ -46,6 +48,7 @@ public class DeviceCertificateRevocationServiceImpl extends AbstractCachedEntity
     private final DeviceCertificateRevocationDao revocationDao;
     private final DeviceCertificateRevocationDataValidator revocationValidator;
     private final DeviceCredentialsService deviceCredentialsService;
+    private final DeviceProfileService deviceProfileService;
     private final DeviceService deviceService;
 
     // Not a plain evict: with Redis, it doesn't stop a concurrent lookup from caching the value it read before the change
@@ -62,9 +65,8 @@ public class DeviceCertificateRevocationServiceImpl extends AbstractCachedEntity
         X509Certificate certificate = parseCertificate(certificatePem);
         String certificateHash = getCertificateHash(certificate);
         DeviceId boundDeviceId = deviceId != null ? deviceId : findBoundDeviceId(tenantId, certificateHash);
-        // A self-signed device certificate is often a CA certificate as well: "openssl req -x509" makes one by default
-        if (certificate.getBasicConstraints() != -1 && boundDeviceId == null) {
-            throw new DataValidationException("CA certificates can't be revoked! To stop trusting a CA, change the certificate on the device profile.");
+        if (boundDeviceId == null && isDeviceProfileCertificate(tenantId, certificateHash)) {
+            throw new DataValidationException("Certificate of a device profile can't be revoked! To stop trusting it, change the certificate on the device profile.");
         }
         DeviceCertificateRevocation revocation = new DeviceCertificateRevocation();
         revocation.setTenantId(tenantId);
@@ -162,6 +164,12 @@ public class DeviceCertificateRevocationServiceImpl extends AbstractCachedEntity
         }
         Device device = deviceService.findDeviceById(tenantId, credentials.getDeviceId());
         return device != null && tenantId.equals(device.getTenantId()) ? device.getId() : null;
+    }
+
+    private boolean isDeviceProfileCertificate(TenantId tenantId, String certificateHash) {
+        DeviceProfile deviceProfile = deviceProfileService.findDeviceProfileByProvisionDeviceKey(certificateHash);
+        return deviceProfile != null && tenantId.equals(deviceProfile.getTenantId())
+                && DeviceProfileProvisionType.X509_CERTIFICATE_CHAIN.equals(deviceProfile.getProvisionType());
     }
 
     private static X509Certificate parseCertificate(String certificatePem) {

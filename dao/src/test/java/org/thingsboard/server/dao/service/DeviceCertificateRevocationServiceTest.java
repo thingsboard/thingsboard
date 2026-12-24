@@ -12,7 +12,10 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.thingsboard.server.common.data.Device;
+import org.thingsboard.server.common.data.DeviceProfile;
+import org.thingsboard.server.common.data.DeviceProfileProvisionType;
 import org.thingsboard.server.common.data.Tenant;
+import org.thingsboard.server.common.data.device.profile.X509CertificateChainProvisionConfiguration;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
@@ -22,6 +25,7 @@ import org.thingsboard.server.common.data.security.DeviceCredentialsType;
 import org.thingsboard.server.common.msg.EncryptionUtil;
 import org.thingsboard.server.dao.device.DeviceCertificateRevocationService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
+import org.thingsboard.server.dao.device.DeviceProfileService;
 import org.thingsboard.server.dao.device.DeviceService;
 import org.thingsboard.server.exception.DataValidationException;
 
@@ -47,6 +51,9 @@ public class DeviceCertificateRevocationServiceTest extends AbstractServiceTest 
 
     @Autowired
     DeviceCredentialsService deviceCredentialsService;
+
+    @Autowired
+    DeviceProfileService deviceProfileService;
 
     @Test
     public void testRevokeStoresCertificateDetailsAndHashMatchingTransports() throws Exception {
@@ -137,13 +144,43 @@ public class DeviceCertificateRevocationServiceTest extends AbstractServiceTest 
     }
 
     @Test
+    public void testIntermediateCaCertificateCanBeRevoked() throws Exception {
+        X509Certificate certificate = generateCertificate("CN=Intermediate CA", true, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1));
+
+        DeviceCertificateRevocation revocation = revocationService.revokeCertificate(tenantId, toPem(certificate), null, null, null);
+
+        assertThat(revocation.getDeviceId()).isNull();
+        assertThat(revocationService.isRevoked(tenantId, EncryptionUtil.getCertificateTbsHash(certificate))).isTrue();
+    }
+
+    @Test
+    public void testDeviceProfileCertificateCanNotBeRevokedByItsTenant() throws Exception {
+        String pem = toPem(generateCertificate("CN=Device profile CA", true, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)));
+        X509CertificateChainProvisionConfiguration configuration = new X509CertificateChainProvisionConfiguration();
+        configuration.setProvisionDeviceSecret(pem);
+        configuration.setCertificateRegExPattern("([^@]+)");
+        DeviceProfile deviceProfile = createDeviceProfile(tenantId, "X.509 chain profile");
+        deviceProfile.setProvisionType(DeviceProfileProvisionType.X509_CERTIFICATE_CHAIN);
+        deviceProfile.getProfileData().setProvisionConfiguration(configuration);
+        deviceProfileService.saveDeviceProfile(deviceProfile);
+
+        assertThatThrownBy(() -> revocationService.revokeCertificate(tenantId, pem, null, null, null))
+                .isInstanceOf(DataValidationException.class)
+                .hasMessageStartingWith("Certificate of a device profile can't be revoked!");
+
+        Tenant otherTenant = createTenant();
+        try {
+            assertThat(revocationService.revokeCertificate(otherTenant.getId(), pem, null, null, null).getId()).isNotNull();
+        } finally {
+            tenantService.deleteTenant(otherTenant.getId());
+        }
+    }
+
+    @Test
     public void testInvalidInputIsRejected() throws Exception {
         String caPem = toPem(generateCertificate("CN=Intermediate CA", true, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)));
         String leafPem = toPem(generateCertificate("CN=device-6", false, System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)));
 
-        assertThatThrownBy(() -> revocationService.revokeCertificate(tenantId, caPem, null, null, null))
-                .isInstanceOf(DataValidationException.class)
-                .hasMessageStartingWith("CA certificates can't be revoked!");
         assertThatThrownBy(() -> revocationService.revokeCertificate(tenantId, leafPem + caPem, null, null, null))
                 .isInstanceOf(DataValidationException.class)
                 .hasMessage("Specify a single certificate, not a certificate chain!");

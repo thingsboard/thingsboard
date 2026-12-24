@@ -183,15 +183,21 @@ public class DeviceCertificateRevocationControllerTest extends AbstractControlle
     }
 
     @Test
+    public void testRevokeIntermediateCaCertificate() throws Exception {
+        String pem = toPem(generateCertificate("CN=Intermediate CA", true));
+
+        DeviceCertificateRevocation revocation = revokeCertificate(pem, null);
+
+        assertThat(revocation.getDeviceId()).isNull();
+        assertThat(getRevocations().getData()).extracting(DeviceCertificateRevocation::getId).containsExactly(revocation.getId());
+    }
+
+    @Test
     public void testInvalidRevocationsAreRejected() throws Exception {
         Device device = createDevice("device-with-token");
         doPost("/api/device/" + device.getId() + "/credentials/revoke", request(null, null))
                 .andExpect(status().isBadRequest())
                 .andExpect(statusReason(containsString("Device credentials don't hold an X.509 certificate!")));
-
-        doPost("/api/deviceCertificateRevocation", request(toPem(generateCertificate("CN=Intermediate CA", true)), null))
-                .andExpect(status().isBadRequest())
-                .andExpect(statusReason(containsString("CA certificates can't be revoked!")));
     }
 
     @Test

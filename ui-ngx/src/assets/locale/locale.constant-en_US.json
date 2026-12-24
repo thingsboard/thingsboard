@@ -7139,7 +7139,7 @@
             "reason-value": "Reason: {{reason}}",
             "revoked-time": "Revoked",
             "revoke-device-certificate-hint": "The device is disconnected and can't connect with this certificate any more. After a leak, compare the serial number with the device's certificate: the stored certificate is the one that connected last.",
-            "revoke-certificate-hint": "Revoke a certificate that is not stored in device credentials, for example the previous certificate of a device or the certificate of an LwM2M client in trust mode. Devices can't connect with it any more.",
+            "revoke-certificate-hint": "Revoke a certificate that is not stored in device credentials, for example the previous certificate of a device or the certificate of an LwM2M client in trust mode. Devices can't connect with it any more. After an intermediate CA certificate is revoked, device certificates issued by it can't be provisioned; certificates already bound to devices stay valid.",
             "drop-certificate-file-or": "Drag and drop a certificate file (.pem, .crt, .cer) or",
             "certificate-revoked": "Certificate revoked",
             "certificate-revoked-on": "Certificate revoked on {{date}}",
