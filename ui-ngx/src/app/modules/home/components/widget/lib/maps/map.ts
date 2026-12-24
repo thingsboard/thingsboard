@@ -1299,7 +1299,9 @@ export abstract class TbMap<S extends BaseMapSettings> {
   public getMarkersPane(markersLayerIndex: number): string {
     const name = `tb-markers-pane-${markersLayerIndex}`;
     if (!this.map.getPane(name)) {
-      this.map.createPane(name).style.zIndex = String(markersPaneZIndex(markersLayerIndex));
+      const pane = this.map.createPane(name);
+      pane.classList.add('tb-markers-pane');
+      pane.style.zIndex = String(markersPaneZIndex(markersLayerIndex));
     }
     return name;
   }

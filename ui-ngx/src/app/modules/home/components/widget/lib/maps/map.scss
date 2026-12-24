@@ -208,8 +208,18 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
         }
       }
     }
-    .leaflet-map-pane.leaflet-zoom-anim .leaflet-tooltip-pane {
-      visibility: hidden;
+    .tb-labels-pane-backdrop {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.004);
+    }
+    .leaflet-map-pane.leaflet-zoom-anim {
+      .leaflet-tooltip-pane, .leaflet-marker-pane, .tb-markers-pane {
+        visibility: hidden;
+      }
+      .leaflet-marker-icon {
+        transition: none;
+      }
     }
     .leaflet-map-pane:not(.leaflet-zoom-anim) {
       .leaflet-marker-icon {

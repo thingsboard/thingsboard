@@ -246,10 +246,7 @@ const createColorMarkerShape = (iconRegistry: MatIconRegistry, domSanitizer: Dom
 export const createColorMarkerShapeURI = (iconRegistry: MatIconRegistry, domSanitizer: DomSanitizer, shape: MarkerShape, color: tinycolor.Instance): Observable<string> => {
   const assetUrl = markerShapeMap.get(shape);
   return createColorMarkerShape(iconRegistry, domSanitizer, assetUrl, color).pipe(
-    map((svgElement) => {
-      const svg = svgElement.outerHTML;
-      return 'data:image/svg+xml;base64,' + btoa(svg);
-    })
+    map(svgElement => svgElementToDataURI(svgElement))
   );
 }
 

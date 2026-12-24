@@ -1075,6 +1075,26 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
   }
 }
 
+class FlatMarker extends L.Marker implements L.TB.FlatMarker {
+
+  _setPos(pos: L.Point) {
+    const icon: HTMLElement = (this as any)._icon;
+    const shadow: HTMLElement = (this as any)._shadow;
+    if (icon) {
+      setFlatPosition(icon, pos);
+    }
+    if (shadow) {
+      setFlatPosition(shadow, pos);
+    }
+    (this as any)._zIndex = pos.y + this.options.zIndexOffset;
+    (this as any)._resetZIndex();
+  }
+}
+
+const flatMarker = (latlng: L.LatLngExpression, options?: L.MarkerOptions): L.TB.FlatMarker => {
+  return new FlatMarker(latlng, options);
+}
+
 class LabelsPaneBackdrop {
 
   private readonly element: HTMLElement;
@@ -1082,7 +1102,6 @@ class LabelsPaneBackdrop {
 
   constructor(private map: L.Map, pane: HTMLElement) {
     this.element = L.DomUtil.create('div', 'tb-labels-pane-backdrop');
-    this.element.style.cssText = 'position: absolute; pointer-events: none; background: rgba(0, 0, 0, 0.004);';
     pane.insertBefore(this.element, pane.firstChild);
     map.on('load moveend zoomend viewreset resize', this.update, this);
     map.on('move', this.onMove, this);
@@ -1600,6 +1619,8 @@ L.TB = L.TB || {
   PatternImage,
   LabelTooltip,
   labelTooltip,
+  FlatMarker,
+  flatMarker,
   sidebar,
   sidebarPane,
   layers,

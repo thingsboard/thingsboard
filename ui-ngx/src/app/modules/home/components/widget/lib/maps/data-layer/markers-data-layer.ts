@@ -147,7 +147,7 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
 
   public createColoredMarkerShape(shape: MarkerShape, color: tinycolor.Instance, rotationAngle = 0, size = 34): Observable<MarkerIconInfo> {
     const assetKey = `shape|${shape}|${color.toHex8()}|${size}|${markerRasterScale()}`;
-    return this.cachedMarkerIcon(assetKey, rotationAngle, size,
+    return this.cachedMarkerIcon(assetKey, rotationAngle,
       () => createColorMarkerShapeBitmapURI(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
         this.dataLayer.getCtx().$injector.get(DomSanitizer), shape, color, size),
       (iconUrl: string) => this.buildColoredMarkerShape(iconUrl, rotationAngle, size));
@@ -159,17 +159,17 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
       this.dataLayer.getCtx().$injector.get(DomSanitizer), iconContainer, icon, color);
     if (rotationAngle === 0 && !this.isRotatableMarker() && isSvgIcon(icon)) {
       const bitmapAssetKey = `iconBitmap|${iconContainer}|${icon}|${color.toHex8()}|${size}|${markerRasterScale()}`;
-      return this.cachedMarkerIcon(bitmapAssetKey, rotationAngle, size,
+      return this.cachedMarkerIcon(bitmapAssetKey, 0,
         () => loadElement().pipe(
           switchMap((element) => rasterizeSvgElement(element, size).pipe(
             map((bitmapUri): MarkerIconBitmapAsset => ({element, bitmapUri}))
           ))
         ),
         (asset: MarkerIconBitmapAsset) => asset.bitmapUri ? this.buildBitmapMarkerIcon(asset.bitmapUri, size)
-          : this.buildColoredMarkerIcon(asset.element, rotationAngle, size));
+          : this.buildColoredMarkerIcon(asset.element, 0, size));
     }
-    const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}`;
-    return this.cachedMarkerIcon(assetKey, rotationAngle, size, loadElement,
+    const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}|${size}`;
+    return this.cachedMarkerIcon(assetKey, rotationAngle, loadElement,
       (element: SVGElement) => this.buildColoredMarkerIcon(element, rotationAngle, size));
   }
 
@@ -177,11 +177,10 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     return (this.settings as Partial<TripsDataLayerSettings>).rotateMarker === true;
   }
 
-  private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number, size: number,
+  private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number,
                               loadAsset: () => Observable<T>,
                               buildIcon: (asset: T) => MarkerIconInfo): Observable<MarkerIconInfo> {
-    const iconKey = `${assetKey}|${size}`;
-    const cachedIcon = rotationAngle === 0 ? this.lruGet(this.markerIconCache, iconKey) : undefined;
+    const cachedIcon = rotationAngle === 0 ? this.lruGet(this.markerIconCache, assetKey) : undefined;
     let result: Observable<MarkerIconInfo>;
     if (cachedIcon) {
       result = of(cachedIcon);
@@ -204,7 +203,7 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
         map((asset) => {
           const iconInfo = buildIcon(asset);
           if (rotationAngle === 0) {
-            this.lruSet(this.markerIconCache, iconKey, iconInfo);
+            this.lruSet(this.markerIconCache, assetKey, iconInfo);
           }
           return iconInfo;
         })
@@ -232,21 +231,10 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   private buildColoredMarkerShape(iconUrl: string, rotationAngle: number, size: number): MarkerIconInfo {
     let icon: L.Icon<L.BaseIconOptions>;
     if (rotationAngle === 0) {
-      icon = L.icon({
-        iconUrl,
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      });
+      icon = L.icon({iconUrl, ...this.iconGeometry(size)});
     } else {
       const style = `background-image: url(${iconUrl}); background-size: contain; transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
-      icon = L.divIcon({
-        html: `<div style="${style}"></div>`,
-        className: 'tb-marker-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      });
+      icon = this.buildDivIcon(`<div style="${style}"></div>`, size);
     }
     return {
       size: [size, size],
@@ -257,13 +245,8 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   private buildBitmapMarkerIcon(bitmapUri: string, size: number): MarkerIconInfo {
     return {
       size: [size, size],
-      icon: L.divIcon({
-        html: `<img class="tb-marker-icon-image" src="${bitmapUri}" alt="" draggable="false" style="width: ${size}px; height: ${size}px;">`,
-        className: 'tb-marker-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      })
+      icon: this.buildDivIcon(
+        `<img class="tb-marker-icon-image" src="${bitmapUri}" alt="" draggable="false" style="width: ${size}px; height: ${size}px;">`, size)
     };
   }
 
@@ -276,13 +259,19 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     }
     return {
       size: [size, size],
-      icon: L.divIcon({
-        html,
-        className: 'tb-marker-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      })
+      icon: this.buildDivIcon(html, size)
+    };
+  }
+
+  private buildDivIcon(html: string, size: number): L.DivIcon {
+    return L.divIcon({html, className: 'tb-marker-div-icon', ...this.iconGeometry(size)});
+  }
+
+  private iconGeometry(size: number): Required<Pick<L.BaseIconOptions, 'iconSize' | 'iconAnchor' | 'popupAnchor'>> {
+    return {
+      iconSize: [size, size],
+      iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
+      popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
     };
   }
 }
@@ -614,7 +603,7 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     this.dragEnd = this._dragEnd.bind(this);
     this.mounted = !this.dataLayer.isCullingSupported();
     this.visualsStale = false;
-    this.marker = L.marker(location, {
+    this.marker = L.TB.flatMarker(location, {
       icon: createPlaceholderMarkerIcon(),
       tbMarkerData: data,
       snapIgnore: !this.dataLayer.isSnappable(),
