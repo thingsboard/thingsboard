@@ -174,7 +174,12 @@ module.exports = {
     'gt-md:justify-center'
   ],
   corePlugins: {
-    preflight: false
+    preflight: false,
+    space: false,
+    divideWidth: false,
+    divideStyle: false,
+    divideColor: false,
+    divideOpacity: false
   },
   plugins: [],
   experimental: {
