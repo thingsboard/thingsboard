@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Migration for version {@code 4.4.2.1}.
+ * Migration for version {@code 4.4.3.0}.
  * <p>
  * Rule engine REST API calls now need RULE_ENGINE_CALL or WRITE on the originator. A generic role with excluded
  * permissions expands ALL into every operation of each resource before subtracting the excluded ones, so a role
@@ -49,7 +49,7 @@ import java.util.UUID;
 @Slf4j
 @Component
 @TbCoreComponent
-public class V4_4_2_1Migration implements Migration {
+public class V4_4_3_0Migration implements Migration {
 
     // Keyset-paginated: the next batch of roles of a type whose excluded permissions match a pattern, after the cursor
     // id. The type and the pattern are bound from the enums, so renaming a constant fails the build instead of matching
@@ -70,7 +70,7 @@ public class V4_4_2_1Migration implements Migration {
 
     /**
      * Permission keys under which excluding WRITE used to deny rule engine REST API calls: every resource that can be
-     * the originator of {@code /api/rule-engine/...} as of 4.4.2.1, and ALL. Listed explicitly rather than derived from
+     * the originator of {@code /api/rule-engine/...} as of 4.4.3.0, and ALL. Listed explicitly rather than derived from
      * {@link Resource#operationsByResource}: a migration fixes the data of its own version, so a later release that
      * gives RULE_ENGINE_CALL to another resource must not change what this one rewrites; it needs a migration of its own.
      */
@@ -89,12 +89,12 @@ public class V4_4_2_1Migration implements Migration {
     private final int batchSize;
 
     @Autowired
-    public V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService) {
+    public V4_4_3_0Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService) {
         this(jdbcTemplate, roleService, userPermissionsService, BATCH_SIZE);
     }
 
     // Tests use a smaller batch to walk several keyset windows
-    V4_4_2_1Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService, int batchSize) {
+    V4_4_3_0Migration(JdbcTemplate jdbcTemplate, RoleService roleService, ObjectProvider<UserPermissionsService> userPermissionsService, int batchSize) {
         this.jdbcTemplate = jdbcTemplate;
         this.roleService = roleService;
         this.userPermissionsService = userPermissionsService;
@@ -103,7 +103,7 @@ public class V4_4_2_1Migration implements Migration {
 
     @Override
     public String getVersion() {
-        return "4.4.2.1";
+        return "4.4.3.0";
     }
 
     @Override
