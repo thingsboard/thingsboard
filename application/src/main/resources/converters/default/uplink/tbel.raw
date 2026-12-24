@@ -40,6 +40,9 @@ if (deviceName == null) {
 var timestamp = -1;
 if (data.ts != null) {
     timestamp = data.ts;
+} else if (data.timestamp instanceof Number) {
+    // Unix milliseconds
+    timestamp = data.timestamp.longValue();
 } else if (data.timestamp != null) {
     var timestampText = data.timestamp.toString();
     if (timestampText.matches("[A-Za-z]{3}, .*")) {

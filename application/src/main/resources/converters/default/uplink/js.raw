@@ -40,6 +40,9 @@ if (deviceName == null) {
 var timestamp = -1;
 if (data.ts != null) {
     timestamp = data.ts;
+} else if (typeof data.timestamp === 'number') {
+    // Unix milliseconds
+    timestamp = new Date(data.timestamp).getTime();
 } else if (data.timestamp != null) {
     // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
     var iso = String(data.timestamp).replace(/\.(\d+)/, function (m, f) { return '.' + (f + '00').substring(0, 3); });
