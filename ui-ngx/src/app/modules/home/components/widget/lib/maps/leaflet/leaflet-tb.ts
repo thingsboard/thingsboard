@@ -1014,6 +1014,11 @@ class PatternImage extends PatternElement<L.TB.PatternImageOptions> implements L
 
 const tooltipProto = L.Tooltip.prototype as any;
 
+const setFlatPosition = (el: HTMLElement, point: L.Point) => {
+  (el as any)._leaflet_pos = point;
+  el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+};
+
 const LABEL_DIRECTIONS: {[direction: string]: [number, number]} = {
   top: [0.5, 1],
   bottom: [0.5, 0],
@@ -1025,6 +1030,21 @@ const LABEL_DIRECTIONS: {[direction: string]: [number, number]} = {
 class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
 
   private labelDirection: string;
+
+  onAdd(map: L.Map): this {
+    labelsPaneBackdrop(map, this.getPane());
+    return super.onAdd(map);
+  }
+
+  onRemove(map: L.Map): this {
+    const fadeAnimated = (map as any)._fadeAnimated;
+    (map as any)._fadeAnimated = false;
+    try {
+      return super.onRemove(map);
+    } finally {
+      (map as any)._fadeAnimated = fadeAnimated;
+    }
+  }
 
   _animateZoom(e: L.ZoomAnimEvent) {
     if (e.zoom === this._map.getZoom()) {
@@ -1051,7 +1071,79 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
       container.style.translate = `round(${-fx * 100}%, 1px) round(${-fy * 100}%, 1px)`;
       this.labelDirection = direction;
     }
-    L.DomUtil.setPosition(container, pos.add(L.point(this.options.offset as L.PointTuple)).add(tooltipProto._getAnchor.call(this)));
+    setFlatPosition(container, pos.add(L.point(this.options.offset as L.PointTuple)).add(tooltipProto._getAnchor.call(this)));
+  }
+}
+
+class FlatMarker extends L.Marker implements L.TB.FlatMarker {
+
+  _setPos(pos: L.Point) {
+    const icon: HTMLElement = (this as any)._icon;
+    const shadow: HTMLElement = (this as any)._shadow;
+    if (icon) {
+      setFlatPosition(icon, pos);
+    }
+    if (shadow) {
+      setFlatPosition(shadow, pos);
+    }
+    (this as any)._zIndex = pos.y + this.options.zIndexOffset;
+    (this as any)._resetZIndex();
+  }
+}
+
+const flatMarker = (latlng: L.LatLngExpression, options?: L.MarkerOptions): L.TB.FlatMarker => {
+  return new FlatMarker(latlng, options);
+}
+
+class LabelsPaneBackdrop {
+
+  private readonly element: HTMLElement;
+  private covered: L.Point = null;
+
+  constructor(private map: L.Map, pane: HTMLElement) {
+    this.element = L.DomUtil.create('div', 'tb-labels-pane-backdrop');
+    pane.insertBefore(this.element, pane.firstChild);
+    map.on('load moveend zoomend viewreset resize', this.update, this);
+    map.on('move', this.onMove, this);
+    map.once('unload', this.onUnload, this);
+    this.update();
+  }
+
+  private onMove() {
+    if (!this.covered) {
+      return;
+    }
+    const size = this.map.getSize();
+    const topLeft = this.map.containerPointToLayerPoint([0, 0]);
+    if (Math.abs(topLeft.x - this.covered.x) > size.x / 2 || Math.abs(topLeft.y - this.covered.y) > size.y / 2) {
+      this.update();
+    }
+  }
+
+  private update() {
+    const map = this.map as any;
+    if (!map._loaded || !map._mapPane) {
+      return;
+    }
+    const size = this.map.getSize();
+    const topLeft = this.map.containerPointToLayerPoint([0, 0]);
+    const style = this.element.style;
+    style.left = `${topLeft.x - size.x}px`;
+    style.top = `${topLeft.y - size.y}px`;
+    style.width = `${size.x * 3}px`;
+    style.height = `${size.y * 3}px`;
+    this.covered = topLeft;
+  }
+
+  private onUnload() {
+    this.map.off('load moveend zoomend viewreset resize', this.update, this);
+    this.map.off('move', this.onMove, this);
+  }
+}
+
+const labelsPaneBackdrop = (map: L.Map, pane: HTMLElement): void => {
+  if (pane && !(pane as any)._tbLabelsPaneBackdrop) {
+    (pane as any)._tbLabelsPaneBackdrop = new LabelsPaneBackdrop(map, pane);
   }
 }
 
@@ -1527,6 +1619,8 @@ L.TB = L.TB || {
   PatternImage,
   LabelTooltip,
   labelTooltip,
+  FlatMarker,
+  flatMarker,
   sidebar,
   sidebarPane,
   layers,
