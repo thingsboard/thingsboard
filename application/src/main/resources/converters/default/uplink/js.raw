@@ -43,6 +43,10 @@ if (data.ts != null) {
 } else if (data.timestamp != null) {
     // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
     var iso = String(data.timestamp).replace(/\.(\d+)/, function (m, f) { return '.' + (f + '00').substring(0, 3); });
+    // A short offset such as "+02" becomes "+02:00".
+    if (/T.*[+-]\d{2}$/.test(iso)) {
+        iso = iso + ':00';
+    }
     timestamp = new Date(iso).getTime();
     if (isNaN(timestamp)) {
         throw new Error("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
