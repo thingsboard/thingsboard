@@ -68,8 +68,6 @@ import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
-import java.util.List;
-
 @RestController
 @TbCoreComponent
 @RequestMapping("/api")
@@ -79,7 +77,7 @@ public class AuthController extends BaseController {
 
     @Value("${server.rest.rate_limits.reset_password_per_user:5:3600}")
     private String defaultLimitsConfiguration;
-    @Value("${server.rest.rate_limits.account_deletion_request_per_user:1:86400}")
+    @Value("${server.rest.rate_limits.account_deletion_request_per_user:1:7200}")
     private String accountDeletionRequestLimitsConfiguration;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenFactory tokenFactory;
@@ -120,11 +118,6 @@ public class AuthController extends BaseController {
         if (user == null) {
             throw new ThingsboardException("User not found!", ThingsboardErrorCode.ITEM_NOT_FOUND);
         }
-        if (user.getAuthority() == Authority.TENANT_ADMIN && entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))) {
-            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
-        }
-        userPermissionsService.onUserUpdatedOrRemoved(user);
-
         tbUserService.delete(securityUser.getTenantId(), securityUser.getCustomerId(), user, securityUser);
     }
 

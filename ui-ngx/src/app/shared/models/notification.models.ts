@@ -858,6 +858,9 @@ export const isSysAdminNotificationType = (type: NotificationType | TriggerType)
 export const isNotificationTypeReceivable = (type: NotificationType, authority: Authority, edgesSupportEnabled: boolean): boolean => {
   switch (authority) {
     case Authority.SYS_ADMIN:
+      if (type === NotificationType.ACCOUNT_DELETION_REQUEST) {
+        return false;
+      }
       return type === NotificationType.GENERAL || sysAdminNotificationTypes.has(type);
     case Authority.CUSTOMER_USER:
       if (adminRequestNotificationTypes.has(type)) {
