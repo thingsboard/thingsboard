@@ -246,12 +246,72 @@ const createColorMarkerShape = (iconRegistry: MatIconRegistry, domSanitizer: Dom
 export const createColorMarkerShapeURI = (iconRegistry: MatIconRegistry, domSanitizer: DomSanitizer, shape: MarkerShape, color: tinycolor.Instance): Observable<string> => {
   const assetUrl = markerShapeMap.get(shape);
   return createColorMarkerShape(iconRegistry, domSanitizer, assetUrl, color).pipe(
-    map((svgElement) => {
-      const svg = svgElement.outerHTML;
-      return 'data:image/svg+xml;base64,' + btoa(svg);
-    })
+    map(svgElement => svgElementToDataURI(svgElement))
   );
 }
+
+export const createColorMarkerShapeBitmapURI = (iconRegistry: MatIconRegistry, domSanitizer: DomSanitizer, shape: MarkerShape,
+                                                color: tinycolor.Instance, size: number): Observable<string> => {
+  const assetUrl = markerShapeMap.get(shape);
+  return createColorMarkerShape(iconRegistry, domSanitizer, assetUrl, color).pipe(
+    switchMap((svgElement) => rasterizeSvgElement(svgElement, size).pipe(
+      map(bitmapUri => bitmapUri ?? svgElementToDataURI(svgElement))
+    ))
+  );
+}
+
+const svgElementToDataURI = (svgElement: SVGElement): string =>
+  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svgElement))
+    .replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+
+export const markerRasterScale = (): number => Math.max(2, Math.ceil(window.devicePixelRatio || 1));
+
+export const rasterizeSvgElement = (svgElement: SVGElement, size: number): Observable<string | null> => {
+  const pixelSize = Math.max(1, Math.round(size * markerRasterScale()));
+  let svgUri: string;
+  try {
+    const sized = svgElement.cloneNode(true) as SVGElement;
+    sized.setAttribute('width', `${pixelSize}`);
+    sized.setAttribute('height', `${pixelSize}`);
+    svgUri = svgElementToDataURI(sized);
+  } catch (e) {
+    return of(null);
+  }
+  return rasterizeSvgURI(svgUri, pixelSize);
+}
+
+let rasterCanvas: HTMLCanvasElement = null;
+
+const rasterizeSvgURI = (svgUri: string, pixelSize: number): Observable<string | null> =>
+  new Observable<string | null>(subscriber => {
+    const image = new Image();
+    image.onload = () => {
+      let result: string = null;
+      try {
+        rasterCanvas = rasterCanvas ?? document.createElement('canvas');
+        const canvas = rasterCanvas;
+        canvas.width = pixelSize;
+        canvas.height = pixelSize;
+        const context = canvas.getContext('2d');
+        context.clearRect(0, 0, pixelSize, pixelSize);
+        context.drawImage(image, 0, 0, pixelSize, pixelSize);
+        result = canvas.toDataURL('image/png');
+      } catch (e) {
+        result = null;
+      }
+      subscriber.next(result);
+      subscriber.complete();
+    };
+    image.onerror = () => {
+      subscriber.next(null);
+      subscriber.complete();
+    };
+    image.src = svgUri;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  });
 
 const createIconElement = (iconRegistry: MatIconRegistry, icon: string, size: number, iconColor: tinycolor.Instance, iconAlpha: number): Observable<Element> => {
   const isSvg = isSvgIcon(icon);
