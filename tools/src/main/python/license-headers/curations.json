@@ -455,13 +455,13 @@
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/permission/Operation.java",
       "header": "ce-modified",
       "reason": "Reviewed relocation from application/src/main/java/org/thingsboard/server/service/security/permission/Operation.java in PE commit d97b2f71224e96c27fbdf287f592a08b6fa0407b. The source exists in shared CE ancestry 4c2aa4a60368318eafc2dea155b93721668654c4. The relocated CE permission enum has PE permission/group extensions. Compared with CE fa82445a7078506defbaadc5bea07227dc1b016d (blob b481176e53d5d4e1460882c578b4e4c00f895b3b); a move alone does not imply PE authorship.",
-      "contentHash": "sha256:f4f1447de9a6e5aa68a90ea1c06b3bf4b8ade679c82d8d3968d300e3a8191599"
+      "contentHash": "sha256:2ebd079d5732c81796b5b31b7f9787e28c93e23b32a9cdd987d1da519e98c4f5"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/permission/Resource.java",
       "header": "ce-modified",
       "reason": "Reviewed relocation from application/src/main/java/org/thingsboard/server/service/security/permission/Resource.java in PE commit d97b2f71224e96c27fbdf287f592a08b6fa0407b. The source exists in shared CE ancestry 4c2aa4a60368318eafc2dea155b93721668654c4. The relocated CE permission enum has PE permission/group extensions. Compared with CE fa82445a7078506defbaadc5bea07227dc1b016d (blob d8b4dd8f4ef95df06ba22fd584813f437a8b453a); a move alone does not imply PE authorship.",
-      "contentHash": "sha256:1dbf42b31d009e2f5fb012db47966f7ec8b1f6d81f1cd07ee3ba61aa92ab47ee"
+      "contentHash": "sha256:74cd4ab5c2f3463094e4353a88154521546bef1420805661de29fd875d6bce01"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/query/EntityGroupNameFilter.java",
@@ -1421,7 +1421,7 @@
       "path": "ui-ngx/src/app/modules/home/pages/integration/integration-tabs.component.html",
       "header": "busl",
       "reason": "PE view template integration-tabs.component.html. Reviewed form fields, bindings and entity/component selection implement the PE feature; the candidate shares standard Material dialog/form/tab scaffolding rather than a CE feature implementation. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/rulechain/rulechain-tabs.component.html at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob cd93367fc0cf1a7b4cdb66a7b2cbdebf54c6b9c4).",
-      "contentHash": "sha256:04789ea4b1719b43a5a2d6e2a99732ca15f0e383e4ba9f0efd13f8f4fe8b5f22"
+      "contentHash": "sha256:ccd70895b243db5ba7acd30152a2d1365eb38dd014c3d340252e4621764d9240"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/integration/integrations-center.module.ts",
@@ -1463,7 +1463,7 @@
       "path": "ui-ngx/src/app/modules/home/pages/role/role-tabs.component.html",
       "header": "busl",
       "reason": "PE view template role-tabs.component.html. Reviewed form fields, bindings and entity/component selection implement the PE feature; the candidate shares standard Material dialog/form/tab scaffolding rather than a CE feature implementation. Reviewed CE candidate ui-ngx/src/app/modules/home/pages/rulechain/rulechain-tabs.component.html at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob cd93367fc0cf1a7b4cdb66a7b2cbdebf54c6b9c4).",
-      "contentHash": "sha256:b2ae43c7b2ab71c5d5df9cd75ce6a1ff953e385309b7af81a9c600a38831d3c6"
+      "contentHash": "sha256:36de7bee181dd84e7796d6ecac88fe74fd3cbb3d935c65f17ce37cda7fce88fb"
     },
     {
       "path": "ui-ngx/src/app/modules/home/pages/role/role-tabs.component.ts",
