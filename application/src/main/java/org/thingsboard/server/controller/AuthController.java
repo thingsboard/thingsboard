@@ -25,18 +25,23 @@ import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.rule.engine.api.MailService;
 import org.thingsboard.rule.engine.api.NotificationCenter;
 import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.audit.ActionType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.group.EntityGroup;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.common.data.notification.info.AccountDeletionRequestNotificationInfo;
 import org.thingsboard.server.common.data.notification.info.NotificationInfo;
-import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
-import org.thingsboard.server.common.data.notification.targets.platform.UsersFilterType;
+import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.UserGroupListFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.UsersFilter;
+import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
@@ -49,7 +54,6 @@ import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
 import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.exception.IncorrectParameterException;
-import org.thingsboard.server.dao.notification.NotificationTargetService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.user.TbUserService;
@@ -65,6 +69,8 @@ import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
+
+import java.util.List;
 
 @RestController
 @TbCoreComponent
@@ -88,7 +94,6 @@ public class AuthController extends BaseController {
     private final RestAwareAuthenticationSuccessHandler authenticationSuccessHandler;
     private final TbUserService tbUserService;
     private final NotificationCenter notificationCenter;
-    private final NotificationTargetService notificationTargetService;
 
     @ApiOperation(value = "Get current User (getUser)",
             notes = "Get the information about the User which credentials are used to perform this REST API call.")
@@ -120,7 +125,8 @@ public class AuthController extends BaseController {
     }
 
     @ApiOperation(value = "Request current User account deletion (requestCurrentUserDeletion)",
-            notes = "Sends the account deletion request notification to the tenant administrators on behalf of the User which credentials are used to perform this REST API call. " +
+            notes = "Sends the account deletion request notification on behalf of the User which credentials are used to perform this REST API call. " +
+                    "The recipients are the administrators of the User's customer. If there are none, the parent customers are checked, and then the tenant administrators are notified. " +
                     "Available only for users without the 'WRITE' permission for the 'PROFILE' resource, who can not delete the account on their own. " +
                     "Not available for system administrators, public users and API key authentication.")
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
@@ -131,9 +137,6 @@ public class AuthController extends BaseController {
         if (accessControlService.hasPermission(securityUser, Resource.PROFILE, Operation.WRITE)) {
             throw permissionDenied();
         }
-        NotificationTarget tenantAdmins = notificationTargetService.findNotificationTargetsByTenantIdAndUsersFilterType(securityUser.getTenantId(), UsersFilterType.TENANT_ADMINISTRATORS)
-                .stream().findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Notification target for 'Tenant administrators' not found"));
         if (!rateLimitService.checkRateLimit(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId(), accountDeletionRequestLimitsConfiguration)) {
             throw new TbRateLimitsException(EntityType.USER);
         }
@@ -142,11 +145,38 @@ public class AuthController extends BaseController {
                 .userEmail(securityUser.getEmail())
                 .build();
         try {
-            notificationCenter.sendSystemNotification(securityUser.getTenantId(), tenantAdmins.getId(), NotificationType.ACCOUNT_DELETION_REQUEST, info);
+            notificationCenter.sendSystemNotification(securityUser.getTenantId(), findNearestAdministrators(securityUser), NotificationType.ACCOUNT_DELETION_REQUEST, info);
         } catch (RuntimeException e) {
             rateLimitService.cleanUp(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId());
             throw e;
         }
+    }
+
+    private UsersFilter findNearestAdministrators(User user) {
+        TenantId tenantId = user.getTenantId();
+        CustomerId customerId = user.getCustomerId();
+        while (customerId != null && !customerId.isNullUid()) {
+            EntityGroup customerAdmins = entityGroupService.findEntityGroupByTypeAndName(tenantId, customerId, EntityType.USER, EntityGroup.GROUP_CUSTOMER_ADMINS_NAME).orElse(null);
+            if (customerAdmins != null && hasUserAbleToDelete(customerAdmins, user)) {
+                UserGroupListFilter filter = new UserGroupListFilter();
+                filter.setGroupsIds(List.of(customerAdmins.getUuidId()));
+                return filter;
+            }
+            Customer customer = customerService.findCustomerById(tenantId, customerId);
+            customerId = customer != null ? customer.getParentCustomerId() : null;
+        }
+        return new TenantAdministratorsFilter();
+    }
+
+    private boolean hasUserAbleToDelete(EntityGroup userGroup, User user) {
+        for (User member : new PageDataIterable<>(pageLink -> userService.findUsersByEntityGroupId(userGroup.getId(), pageLink), 100)) {
+            if (!member.getId().equals(user.getId())
+                    && userService.findUserCredentialsByUserId(user.getTenantId(), member.getId()).isEnabled()
+                    && getMergedUserPermissions(member, false).hasGenericPermission(Resource.USER, Operation.DELETE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void checkOwnAccountOperationAllowed(SecurityUser securityUser) throws ThingsboardException {

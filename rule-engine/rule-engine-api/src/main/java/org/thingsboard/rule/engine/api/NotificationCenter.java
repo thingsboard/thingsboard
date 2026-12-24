@@ -28,6 +28,8 @@ public interface NotificationCenter {
 
     void sendSystemNotification(TenantId tenantId, NotificationTargetId targetId, NotificationType type, NotificationInfo info);
 
+    void sendSystemNotification(TenantId tenantId, UsersFilter recipients, NotificationType type, NotificationInfo info);
+
     void deleteNotificationRequest(TenantId tenantId, NotificationRequestId notificationRequestId);
 
     void markNotificationAsRead(TenantId tenantId, UserId recipientId, NotificationId notificationId);

@@ -843,8 +843,7 @@ const adminRequestNotificationTypes: ReadonlySet<NotificationType> = new Set([
   NotificationType.ADDON_ACCESS_REQUEST,
   NotificationType.ADDON_ACCESS_ERROR,
   NotificationType.PLAN_UPGRADE_REQUEST,
-  NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST,
-  NotificationType.ACCOUNT_DELETION_REQUEST
+  NotificationType.AI_CREDITS_LIMIT_INCREASE_REQUEST
 ]);
 
 const edgeNotificationTypes: ReadonlySet<NotificationType> = new Set([

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.assertj.core.data.Offset;
 import org.awaitility.Awaitility;
@@ -23,6 +24,8 @@ import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.group.EntityGroupInfo;
+import org.thingsboard.server.common.data.id.CustomerId;
+import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.notification.Notification;
@@ -30,11 +33,11 @@ import org.thingsboard.server.common.data.notification.NotificationDeliveryMetho
 import org.thingsboard.server.common.data.notification.NotificationRequest;
 import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
-import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
 import org.thingsboard.server.common.data.notification.template.NotificationTemplate;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.pat.ApiKey;
 import org.thingsboard.server.common.data.pat.ApiKeyInfo;
+import org.thingsboard.server.common.data.permission.GroupPermissionInfo;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
@@ -415,7 +418,7 @@ public class AuthControllerTest extends AbstractControllerTest {
     public void testDeleteCurrentUser_withoutProfilePermission() throws Exception {
         String email = "self-delete-no-profile@thingsboard.org";
         loginTenantAdmin();
-        createAccountDeletionRequestNotificationConfigs();
+        createAccountDeletionRequestTemplate();
         User user = createUser(newUser(Authority.CUSTOMER_USER, email), "testPassword1");
 
         login(email, "testPassword1");
@@ -425,8 +428,9 @@ public class AuthControllerTest extends AbstractControllerTest {
                 .andExpect(status().isOk());
 
         Awaitility.await().atMost(30, TimeUnit.SECONDS)
-                .until(() -> !findAccountDeletionRequests(tenantAdminUserId).isEmpty());
-        Notification notification = findAccountDeletionRequests(tenantAdminUserId).get(0);
+                .until(() -> !findAccountDeletionRequests(customerAdminUserId).isEmpty());
+        assertThat(findAccountDeletionRequests(tenantAdminUserId)).isEmpty();
+        Notification notification = findAccountDeletionRequests(customerAdminUserId).get(0);
         assertThat(notification.getText()).contains(email);
         assertThat(notification.getAdditionalConfig().get("actionButtonConfig").get("link").asText())
                 .isEqualTo("/users/all/" + user.getId());
@@ -440,10 +444,35 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testRequestCurrentUserDeletion_nearestAdministratorsNotified() throws Exception {
+        loginTenantAdmin();
+        createAccountDeletionRequestTemplate();
+
+        requestSubCustomerUserDeletion("self-delete-sub-customer-1@thingsboard.org");
+        awaitAccountDeletionRequests(subCustomerAdminUserId, 1);
+        assertThat(findAccountDeletionRequests(customerAdminUserId)).isEmpty();
+        assertThat(findAccountDeletionRequests(tenantAdminUserId)).isEmpty();
+
+        // no active administrators in the sub-customer
+        disableUser(subCustomerAdminUserId);
+        requestSubCustomerUserDeletion("self-delete-sub-customer-2@thingsboard.org");
+        awaitAccountDeletionRequests(customerAdminUserId, 1);
+        assertThat(findAccountDeletionRequests(tenantAdminUserId)).isEmpty();
+
+        // the customer administrators are not allowed to delete users
+        deleteCustomerAdminsPermissions(customerId);
+        requestSubCustomerUserDeletion("self-delete-sub-customer-3@thingsboard.org");
+        awaitAccountDeletionRequests(tenantAdminUserId, 1);
+
+        assertThat(findAccountDeletionRequests(subCustomerAdminUserId)).hasSize(1);
+        assertThat(findAccountDeletionRequests(customerAdminUserId)).hasSize(1);
+    }
+
+    @Test
     public void testRequestCurrentUserDeletion_requesterIsNotNotified() throws Exception {
         String email = "self-delete-admin-no-profile@thingsboard.org";
         loginTenantAdmin();
-        createAccountDeletionRequestNotificationConfigs();
+        createAccountDeletionRequestTemplate();
         User user = createUser(newUser(Authority.TENANT_ADMIN, email), "testPassword1");
 
         login(email, "testPassword1");
@@ -543,9 +572,39 @@ public class AuthControllerTest extends AbstractControllerTest {
         return user;
     }
 
-    private void createAccountDeletionRequestNotificationConfigs() {
-        createNotificationTarget(new TenantAdministratorsFilter());
+    private void createAccountDeletionRequestTemplate() {
         defaultNotifications.create(tenantId, DefaultNotifications.accountDeletionRequest);
+    }
+
+    private void requestSubCustomerUserDeletion(String email) throws Exception {
+        loginTenantAdmin();
+        User user = newUser(Authority.CUSTOMER_USER, email);
+        user.setCustomerId(subCustomerId);
+        createUser(user, "testPassword1");
+        login(email, "testPassword1");
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isOk());
+    }
+
+    private void disableUser(UserId userId) throws Exception {
+        loginTenantAdmin();
+        doPost("/api/user/" + userId + "/userCredentialsEnabled?userCredentialsEnabled=false")
+                .andExpect(status().isOk());
+    }
+
+    private void deleteCustomerAdminsPermissions(CustomerId customerId) throws Exception {
+        loginTenantAdmin();
+        EntityGroupId userGroupId = findCustomerAdminsGroup(customerId).getId();
+        List<GroupPermissionInfo> permissions = doGetTyped("/api/userGroup/" + userGroupId + "/groupPermissions?", new TypeReference<>() {});
+        for (GroupPermissionInfo permission : permissions) {
+            doDelete("/api/groupPermission/" + permission.getId())
+                    .andExpect(status().isOk());
+        }
+    }
+
+    private void awaitAccountDeletionRequests(UserId userId, int count) {
+        Awaitility.await().atMost(30, TimeUnit.SECONDS)
+                .until(() -> findAccountDeletionRequests(userId).size() == count);
     }
 
     private List<Notification> findAccountDeletionRequests(UserId userId) {
