@@ -78,7 +78,7 @@ export const tbelDefaultConvertersV2Url = new Map<ConverterType, string>([
   [ConverterType.DOWNLINK, '/assets/converters/default/downlink/tbel.raw'],
 ]);
 
-export const DefaultUpdateOnlyKeysValue = ['manufacturer'];
+export const DefaultUpdateOnlyKeysValue: string[] = [];
 export type DefaultUpdateOnlyKeys = {[key in IntegrationType]?: Array<string>};
 
 export const converterTypeTranslationMap = new Map<ConverterType, string>(

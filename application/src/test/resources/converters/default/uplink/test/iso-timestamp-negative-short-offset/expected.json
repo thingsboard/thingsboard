@@ -1,0 +1,10 @@
+{
+  "deviceName": "Thermostat-01",
+  "deviceType": "thermostat",
+  "telemetry": {
+    "ts": 1791892800000,
+    "values": {
+      "temperature": 25.5
+    }
+  }
+}
