@@ -893,7 +893,12 @@ abstract public class AbstractEdgeTest extends AbstractControllerTest {
     }
 
     protected void changeEdgeOwnerFromTenantToSubCustomer(Customer parentCustomer, Customer customer) throws Exception {
-        edgeImitator.expectMessageAmount(11);
+        changeEdgeOwnerFromTenantToSubCustomer(parentCustomer, customer, 4);
+    }
+
+    protected void changeEdgeOwnerFromTenantToSubCustomer(Customer parentCustomer, Customer customer, int expectedRoleCount) throws Exception {
+        // 2 customers + 4 entity groups (admins + users of each) + 1 edge configuration, plus one message per role
+        edgeImitator.expectMessageAmount(7 + expectedRoleCount);
         doPost("/api/owner/CUSTOMER/" + customer.getId().getId() + "/EDGE/" + edge.getId().getId());
         Assert.assertTrue(edgeImitator.waitForMessages());
         List<CustomerUpdateMsg> customerUpdateMsgs = edgeImitator.findAllMessagesByType(CustomerUpdateMsg.class);
@@ -917,7 +922,7 @@ abstract public class AbstractEdgeTest extends AbstractControllerTest {
         Assert.assertEquals(parentCustomer.getId(), customerMsg.getOwnerId());
 
         List<RoleProto> roleProtos = edgeImitator.findAllMessagesByType(RoleProto.class);
-        Assert.assertEquals(4, roleProtos.size());
+        Assert.assertEquals(expectedRoleCount, roleProtos.size());
 
         List<EntityGroupUpdateMsg> entityGroupUpdateMsgs = edgeImitator.findAllMessagesByType(EntityGroupUpdateMsg.class);
         Assert.assertEquals(4, entityGroupUpdateMsgs.size());

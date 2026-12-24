@@ -32,10 +32,7 @@ import {
   AlarmRuleExpressionType
 } from '@shared/models/alarm-rule.models';
 import { CalculatedFieldFormService } from '@core/services/calculated-field-form.service';
-import { AssetInfo } from '@shared/models/asset.models';
-import { DeviceInfo } from '@shared/models/device.models';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
-import { EntityService } from '@core/http/entity.service';
 
 @Component({
     selector: 'tb-alarm-rules',
@@ -65,8 +62,7 @@ export class AlarmRulesComponent extends EntityComponent<AlarmRuleTableEntity> {
               @Inject('entity') protected entityValue: CalculatedFieldAlarmRuleInfo,
               @Inject('entitiesTableConfig') protected entitiesTableConfigValue: AlarmRulesTableConfig,
               protected fb: FormBuilder,
-              protected cd: ChangeDetectorRef,
-              private entityService: EntityService) {
+              protected cd: ChangeDetectorRef) {
     super(store, fb, entityValue, entitiesTableConfigValue, cd);
   }
 
@@ -123,7 +119,7 @@ export class AlarmRulesComponent extends EntityComponent<AlarmRuleTableEntity> {
       if (this.isEditValue) {
         this.entityForm.enable({emitEvent: false});
         this.entityForm.get('entityId').disable({emitEvent: false});
-        this.getOwnerId(this.entityId);
+        this.cfFormService.resolveOwnerId(this.entityId).subscribe(ownerId => this.ownerId = ownerId);
       } else {
         this.entityForm.disable({emitEvent: false});
       }
@@ -161,17 +157,5 @@ export class AlarmRulesComponent extends EntityComponent<AlarmRuleTableEntity> {
       alarmDetails: null
     };
     this.configFormGroup.patchValue({clearRule: clearAlarmRule});
-  }
-
-  getOwnerId(entityId: EntityId) {
-    if (entityId?.entityType === EntityType.DEVICE || entityId?.entityType === EntityType.ASSET) {
-      this.entityService.getEntity(entityId.entityType, entityId.id, { ignoreLoading: true, ignoreErrors: true }).subscribe(
-        (entity: AssetInfo | DeviceInfo) => {
-          if (entity.ownerId) {
-            this.ownerId = entity.ownerId;
-          }
-        }
-      );
-    }
   }
 }

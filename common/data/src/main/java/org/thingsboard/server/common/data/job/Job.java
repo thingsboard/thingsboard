@@ -56,7 +56,7 @@ public class Job extends BaseData<JobId> implements TenantEntity, HasOwnerId {
     private JobResult result;
 
     public static final Set<EntityType> SUPPORTED_ENTITY_TYPES = Set.of(
-            EntityType.DEVICE, EntityType.ASSET, EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE,
+            EntityType.DEVICE, EntityType.ASSET, EntityType.CUSTOMER, EntityType.DEVICE_PROFILE, EntityType.ASSET_PROFILE,
             EntityType.REPORT_TEMPLATE
     );
 
