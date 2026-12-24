@@ -33,7 +33,8 @@ public enum Operation {
     READ_CALCULATED_FIELD(true),
     WRITE_CALCULATED_FIELD(true),
     INVOKE,
-    RULE_ENGINE_CALL(true);
+    RULE_ENGINE_CALL(true),
+    READ_BY_ORIGINATOR;
 
     public static Set<Operation> defaultEntityOperations = new HashSet<>(Arrays.asList(ALL, READ, WRITE,
             CREATE, DELETE, READ_ATTRIBUTES, WRITE_ATTRIBUTES, READ_TELEMETRY, WRITE_TELEMETRY, CHANGE_OWNER));

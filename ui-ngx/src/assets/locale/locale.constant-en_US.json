@@ -13269,7 +13269,8 @@
                 "READ_CALCULATED_FIELD": "Read Calculated Field and Alarm Rules",
                 "WRITE_CALCULATED_FIELD": "Write Calculated Field and Alarm Rules",
                 "INVOKE": "Invoke",
-                "RULE_ENGINE_CALL": "Rule Engine Call"
+                "RULE_ENGINE_CALL": "Rule Engine Call",
+                "READ_BY_ORIGINATOR": "Read by Originator"
             }
         }
     },

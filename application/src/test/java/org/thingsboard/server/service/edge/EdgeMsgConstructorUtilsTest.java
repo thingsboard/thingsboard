@@ -565,6 +565,22 @@ public class EdgeMsgConstructorUtilsTest {
         }
     }
 
+    @Test
+    public void testConstructRoleProto_readByOriginatorLeftOutForEdgeOlderThan4421() {
+        Role role = roleWithPermissions(RoleType.GENERIC, "{\"ALARM\":[\"READ_BY_ORIGINATOR\",\"WRITE\"]}");
+        role.setExcludedPermissions(JacksonUtil.toJsonNode("{\"ALL\":[\"READ\",\"READ_BY_ORIGINATOR\"]}"));
+
+        JsonNode olderEdge = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
+                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_4_2).getEntity());
+        Assertions.assertEquals(JacksonUtil.toJsonNode("{\"ALARM\":[\"WRITE\"]}"), olderEdge.get("permissions"));
+        Assertions.assertEquals(JacksonUtil.toJsonNode("{\"ALL\":[\"READ\"]}"), olderEdge.get("excludedPermissions"));
+
+        JsonNode newerEdge = JacksonUtil.toJsonNode(EdgeMsgConstructorUtils.constructRoleProto(
+                UpdateMsgType.ENTITY_UPDATED_RPC_MESSAGE, role, EdgeVersion.V_4_4_2_1).getEntity());
+        Assertions.assertEquals(role.getPermissions(), newerEdge.get("permissions"));
+        Assertions.assertEquals(role.getExcludedPermissions(), newerEdge.get("excludedPermissions"));
+    }
+
     private static Role roleWithPermissions(RoleType type, String permissions) {
         Role role = new Role();
         role.setId(new RoleId(UUID.randomUUID()));

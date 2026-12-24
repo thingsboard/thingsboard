@@ -36,11 +36,16 @@ import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.page.TimePageLink;
+import org.thingsboard.server.common.data.permission.AlarmReadPermissions;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
+import org.thingsboard.server.common.data.query.AlarmData;
+import org.thingsboard.server.common.data.query.AlarmDataQuery;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.entitiy.alarm.ReadByOriginatorAlarmQueries;
 import org.thingsboard.server.service.entitiy.alarm.TbAlarmService;
+import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,7 +65,7 @@ import static org.thingsboard.server.controller.ControllerConstants.PAGE_DATA_PA
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_NUMBER_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.PAGE_SIZE_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.RBAC_DELETE_CHECK;
-import static org.thingsboard.server.controller.ControllerConstants.RBAC_READ_CHECK;
+import static org.thingsboard.server.controller.ControllerConstants.RBAC_ALARM_READ_CHECK;
 import static org.thingsboard.server.controller.ControllerConstants.RBAC_WRITE_CHECK;
 import static org.thingsboard.server.controller.ControllerConstants.SORT_ORDER_DESCRIPTION;
 import static org.thingsboard.server.controller.ControllerConstants.SORT_PROPERTY_DESCRIPTION;
@@ -92,7 +97,7 @@ public class AlarmController extends BaseController {
 
     @ApiOperation(value = "Get Alarm (getAlarmById)",
             notes = "Fetch the Alarm object based on the provided Alarm Id. "
-                    + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
+                    + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_ALARM_READ_CHECK)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping(value = "/alarm/{alarmId}")
     public Alarm getAlarmById(@Parameter(description = ALARM_ID_PARAM_DESCRIPTION)
@@ -104,7 +109,7 @@ public class AlarmController extends BaseController {
 
     @ApiOperation(value = "Get Alarm Info (getAlarmInfoById)",
             notes = "Fetch the Alarm Info object based on the provided Alarm Id. " + ALARM_INFO_DESCRIPTION +
-                    TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
+                    TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_ALARM_READ_CHECK)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping(value = "/alarm/info/{alarmId}")
     public AlarmInfo getAlarmInfoById(@Parameter(description = ALARM_ID_PARAM_DESCRIPTION)
@@ -223,7 +228,7 @@ public class AlarmController extends BaseController {
 
     @ApiOperation(value = "Get Alarms (getAlarmsByEntity)",
             notes = "Returns a page of alarms for the selected entity. Specifying both parameters 'searchStatus' and 'status' at the same time will cause an error. "
-                    + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
+                    + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_ALARM_READ_CHECK)
     @PreAuthorize("hasAnyAuthority('SYS_ADMIN', 'TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping(value = "/alarm/{entityType}/{entityId}")
     public PageData<AlarmInfo> getAlarmsByEntity(
@@ -268,7 +273,11 @@ public class AlarmController extends BaseController {
         UserId assigneeUserId = checkAssigneeId(assigneeId);
         TimePageLink pageLink = createTimePageLink(pageSize, page, textSearch, sortProperty, sortOrder, startTime, endTime);
 
-        return checkNotNull(alarmService.findAlarms(getCurrentUser().getTenantId(), new AlarmQuery(entityId, pageLink, alarmSearchStatus, alarmStatus, assigneeUserId, fetchOriginator)));
+        AlarmQuery query = new AlarmQuery(entityId, pageLink, alarmSearchStatus, alarmStatus, assigneeUserId, fetchOriginator);
+        if (isAlarmReadByOriginatorOnly()) {
+            return checkNotNull(findAlarmsFilteredByOriginatorPermission(entityId, ReadByOriginatorAlarmQueries.toAlarmDataQuery(query, true)));
+        }
+        return checkNotNull(alarmService.findAlarms(getCurrentUser().getTenantId(), query));
     }
 
     @ApiOperation(value = "Get All Alarms (getAllAlarms)",
@@ -276,7 +285,7 @@ public class AlarmController extends BaseController {
                     "If the user has the authority of 'Tenant Administrator', the server returns alarms that belongs to the tenant of current user. " +
                     "If the user has the authority of 'Customer User', the server returns alarms that belongs to the customer of current user. " +
                     "Specifying both parameters 'searchStatus' and 'status' at the same time will cause an error. " +
-                    PAGE_DATA_PARAMETERS + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
+                    PAGE_DATA_PARAMETERS + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_ALARM_READ_CHECK)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping(value = "/alarms")
     public PageData<AlarmInfo> getAllAlarms(
@@ -313,10 +322,14 @@ public class AlarmController extends BaseController {
         TimePageLink pageLink = createTimePageLink(pageSize, page, textSearch, sortProperty, sortOrder, startTime, endTime);
 
         accessControlService.checkPermission(getCurrentUser(), Resource.ALARM, Operation.READ);
+        AlarmQuery query = new AlarmQuery(null, pageLink, alarmSearchStatus, alarmStatus, assigneeUserId, fetchOriginator);
+        if (isAlarmReadByOriginatorOnly()) {
+            return checkNotNull(findAlarmsFilteredByOriginatorPermission(null, ReadByOriginatorAlarmQueries.toAlarmDataQuery(query, false)));
+        }
         if (getCurrentUser().isCustomerUser()) {
-            return checkNotNull(alarmService.findCustomerAlarms(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(), new AlarmQuery(null, pageLink, alarmSearchStatus, alarmStatus, assigneeUserId, fetchOriginator)));
+            return checkNotNull(alarmService.findCustomerAlarms(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(), query));
         } else {
-            return checkNotNull(alarmService.findAlarms(getCurrentUser().getTenantId(), new AlarmQuery(null, pageLink, alarmSearchStatus, alarmStatus, assigneeUserId, fetchOriginator)));
+            return checkNotNull(alarmService.findAlarms(getCurrentUser().getTenantId(), query));
         }
     }
 
@@ -378,7 +391,11 @@ public class AlarmController extends BaseController {
         checkEntityId(entityId, Operation.READ);
         UserId assigneeUserId = checkAssigneeId(assigneeId);
         TimePageLink pageLink = createTimePageLink(pageSize, page, textSearch, sortProperty, sortOrder, startTime, endTime);
-        return checkNotNull(alarmService.findAlarmsV2(getCurrentUser().getTenantId(), new AlarmQueryV2(entityId, pageLink, alarmTypeList, alarmStatusList, alarmSeverityList, assigneeUserId)));
+        AlarmQueryV2 query = new AlarmQueryV2(entityId, pageLink, alarmTypeList, alarmStatusList, alarmSeverityList, assigneeUserId);
+        if (isAlarmReadByOriginatorOnly()) {
+            return checkNotNull(findAlarmsFilteredByOriginatorPermission(entityId, ReadByOriginatorAlarmQueries.toAlarmDataQuery(query, true)));
+        }
+        return checkNotNull(alarmService.findAlarmsV2(getCurrentUser().getTenantId(), query));
     }
 
     @ApiOperation(value = "Get All Alarms (getAllAlarmsV2)",
@@ -433,16 +450,20 @@ public class AlarmController extends BaseController {
         UserId assigneeUserId = checkAssigneeId(assigneeId);
         TimePageLink pageLink = createTimePageLink(pageSize, page, textSearch, sortProperty, sortOrder, startTime, endTime);
 
+        AlarmQueryV2 query = new AlarmQueryV2(null, pageLink, alarmTypeList, alarmStatusList, alarmSeverityList, assigneeUserId);
+        if (isAlarmReadByOriginatorOnly()) {
+            return checkNotNull(findAlarmsFilteredByOriginatorPermission(null, ReadByOriginatorAlarmQueries.toAlarmDataQuery(query, false)));
+        }
         if (getCurrentUser().isCustomerUser()) {
-            return checkNotNull(alarmService.findCustomerAlarmsV2(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(), new AlarmQueryV2(null, pageLink, alarmTypeList, alarmStatusList, alarmSeverityList, assigneeUserId)));
+            return checkNotNull(alarmService.findCustomerAlarmsV2(getCurrentUser().getTenantId(), getCurrentUser().getCustomerId(), query));
         } else {
-            return checkNotNull(alarmService.findAlarmsV2(getCurrentUser().getTenantId(), new AlarmQueryV2(null, pageLink, alarmTypeList, alarmStatusList, alarmSeverityList, assigneeUserId)));
+            return checkNotNull(alarmService.findAlarmsV2(getCurrentUser().getTenantId(), query));
         }
     }
 
     @ApiOperation(value = "Get Highest Alarm Severity (getHighestAlarmSeverity)",
             notes = "Search the alarms by originator ('entityType' and entityId') and optional 'status' or 'searchStatus' filters and returns the highest AlarmSeverity(CRITICAL, MAJOR, MINOR, WARNING or INDETERMINATE). " +
-                    "Specifying both parameters 'searchStatus' and 'status' at the same time will cause an error." + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
+                    "Specifying both parameters 'searchStatus' and 'status' at the same time will cause an error." + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_ALARM_READ_CHECK)
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @GetMapping(value = "/alarm/highestSeverity/{entityType}/{entityId}")
     public AlarmSeverity getHighestAlarmSeverity(
@@ -468,8 +489,27 @@ public class AlarmController extends BaseController {
         }
         accessControlService.checkPermission(getCurrentUser(), Resource.ALARM, Operation.READ);
         checkEntityId(entityId, Operation.READ);
+        if (isAlarmReadByOriginatorOnly()) {
+            SecurityUser user = getCurrentUser();
+            return alarmService.findHighestAlarmSeverity(user.getTenantId(), user.getCustomerId(), user.getUserPermissions(), entityId,
+                    alarmSearchStatus, alarmStatus, assigneeId);
+        }
         return alarmService.findHighestAlarmSeverity(getCurrentUser().getTenantId(), entityId, alarmSearchStatus,
                 alarmStatus, assigneeId);
+    }
+
+    // A user who reads alarms only by originator gets the alarm data queries, which keep only the alarms whose originator they can read
+    private boolean isAlarmReadByOriginatorOnly() throws ThingsboardException {
+        return AlarmReadPermissions.isReadByOriginatorOnly(getCurrentUser().getUserPermissions());
+    }
+
+    // The alarms propagated to the entity, or the alarms of the user's owner when the entity is null
+    private PageData<AlarmInfo> findAlarmsFilteredByOriginatorPermission(EntityId entityId, AlarmDataQuery query) throws ThingsboardException {
+        SecurityUser user = getCurrentUser();
+        PageData<AlarmData> alarms = entityId != null
+                ? alarmService.findAlarmDataByQueryForEntities(user.getTenantId(), user.getCustomerId(), user.getUserPermissions(), query, List.of(entityId))
+                : alarmService.findAlarmDataByQuery(user.getTenantId(), user.getCustomerId(), user.getUserPermissions(), query);
+        return ReadByOriginatorAlarmQueries.toAlarmInfoPage(alarms);
     }
 
     @ApiOperation(value = "Get Alarm Types (getAlarmTypes)",

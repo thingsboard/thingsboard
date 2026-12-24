@@ -142,8 +142,8 @@ class V4_4_2_1MigrationTest {
             refs.add(new V4_4_2_1Migration.RoleRef(TENANT_ID, role.getId(), role.getName(), role.getExcludedPermissions().toString()));
             lenient().when(roleService.findRoleById(TENANT_ID, role.getId())).thenReturn(role);
         }
-        doReturn(refs).when(jdbcTemplate).query(eq(V4_4_2_1Migration.ROLES_EXCLUDING_WRITE_SQL), any(RowMapper.class),
-                any(), eq(RoleType.GENERIC.name()), eq("%\"WRITE\"%"), any());
+        doReturn(refs).when(jdbcTemplate).query(eq(V4_4_2_1Migration.ROLES_EXCLUDING_WRITE_OR_READ_SQL), any(RowMapper.class),
+                any(), eq(RoleType.GENERIC.name()), eq("%\"WRITE\"%"), eq("%\"READ\"%"), any());
         return List.of(roles);
     }
 
@@ -205,5 +205,55 @@ class V4_4_2_1MigrationTest {
     void noExcludedPermissionsMeansNothingToDo() {
         assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(null)).isFalse();
         assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(JacksonUtil.newObjectNode())).isFalse();
+        assertThat(V4_4_2_1Migration.excludeNewOperations(null)).isFalse();
+        assertThat(V4_4_2_1Migration.excludeNewOperations(JacksonUtil.newObjectNode())).isFalse();
+    }
+
+    @Test
+    void savesARoleThatExcludesAlarmRead() throws Exception {
+        Role role = givenRoles(role("Excludes alarm read", "{\"ALARM\":[\"READ\"]}")).get(0);
+        Role saved = role("saved", "{}");
+        when(roleService.saveRole(eq(TENANT_ID), any(Role.class))).thenReturn(saved);
+
+        migration.applyAfterCommit();
+
+        verify(roleService).saveRole(eq(TENANT_ID), argThat(r -> r.getId().equals(role.getId())
+                && r.getExcludedPermissions().equals(JacksonUtil.toJsonNode("{\"ALARM\":[\"READ\",\"READ_BY_ORIGINATOR\"]}"))));
+        verify(userPermissionsService).onRoleUpdated(saved);
+    }
+
+    @Test
+    void alarmReadResourcesArePinnedToThoseOf4421() {
+        assertThat(V4_4_2_1Migration.ALARM_READ_RESOURCES).containsExactlyInAnyOrder(Resource.ALL, Resource.ALARM);
+        assertThat(Resource.operationsByResource.get(Resource.ALARM)).contains(Operation.READ_BY_ORIGINATOR);
+    }
+
+    @Test
+    void excludedReadOnAlarmsAlsoExcludesReadByOriginator() {
+        JsonNode excluded = JacksonUtil.toJsonNode("""
+                {"ALARM":["READ"],"ALL":["READ","DELETE"],"DEVICE":["READ"],"ASSET":["READ_ATTRIBUTES"]}""");
+
+        assertThat(V4_4_2_1Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isTrue();
+
+        assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("""
+                {"ALARM":["READ","READ_BY_ORIGINATOR"],"ALL":["READ","DELETE","READ_BY_ORIGINATOR"],
+                 "DEVICE":["READ"],"ASSET":["READ_ATTRIBUTES"]}"""));
+    }
+
+    @Test
+    void excludesBothNewOperationsInOnePass() {
+        JsonNode excluded = JacksonUtil.toJsonNode("{\"ALL\":[\"READ\",\"WRITE\"]}");
+
+        assertThat(V4_4_2_1Migration.excludeNewOperations(excluded)).isTrue();
+        assertThat(V4_4_2_1Migration.excludeNewOperations(excluded)).isFalse();
+
+        assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("{\"ALL\":[\"READ\",\"WRITE\",\"RULE_ENGINE_CALL\",\"READ_BY_ORIGINATOR\"]}"));
+    }
+
+    @Test
+    void alarmListThatExcludesAllOperationsIsLeftAsIs() {
+        JsonNode excluded = JacksonUtil.toJsonNode("{\"ALARM\":[\"ALL\"]}");
+
+        assertThat(V4_4_2_1Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isFalse();
     }
 }

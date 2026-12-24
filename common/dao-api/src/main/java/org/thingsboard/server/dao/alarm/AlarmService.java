@@ -102,11 +102,23 @@ public interface AlarmService extends EntityDaoService {
     AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, EntityId entityId, AlarmSearchStatus alarmSearchStatus,
                                            AlarmStatus alarmStatus, String assigneeId);
 
+    /**
+     * The highest severity among the alarms propagated to the entity that the user reads: for a user who reads alarms
+     * only by originator, only those whose originator they can read.
+     *
+     * @param customerId the customer of the user the query runs for, null for a tenant-level user
+     */
+    AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                           EntityId entityId, AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus, String assigneeId);
+
     Alarm findLatestActiveByOriginatorAndType(TenantId tenantId, EntityId originator, String type);
 
     FluentFuture<Alarm> findLatestActiveByOriginatorAndTypeAsync(TenantId tenantId, EntityId originator, String type);
 
-    PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
+    /**
+     * @param customerId the customer of the user the query runs for, null for a tenant-level user
+     */
+    PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
                                                         AlarmDataQuery query, Collection<EntityId> orderedEntityIds);
 
     PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query);

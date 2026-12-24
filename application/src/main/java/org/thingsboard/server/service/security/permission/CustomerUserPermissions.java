@@ -21,16 +21,15 @@ import org.thingsboard.server.common.data.id.AlarmId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.GroupPermissionId;
-import org.thingsboard.server.common.data.id.HasId;
 import org.thingsboard.server.common.data.id.ReportTemplateId;
 import org.thingsboard.server.common.data.id.TbResourceId;
 import org.thingsboard.server.common.data.menu.CustomMenuInfo;
 import org.thingsboard.server.common.data.pat.ApiKeyInfo;
+import org.thingsboard.server.common.data.permission.AlarmReadPermissions;
 import org.thingsboard.server.common.data.permission.GroupPermission;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.report.BaseReportTemplate;
-import org.thingsboard.server.dao.entity.EntityDaoService;
 import org.thingsboard.server.dao.entity.EntityServiceRegistry;
 import org.thingsboard.server.dao.group.EntityGroupService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
@@ -98,35 +97,42 @@ public class CustomerUserPermissions extends AbstractPermissions {
         put(Resource.AI_MODEL, aiModelPermissionChecker);
     }
 
-    private final PermissionChecker<AlarmId, Alarm> customerAlarmPermissionChecker = new PermissionChecker<>() {
+    private final PermissionChecker<AlarmId, Alarm> customerAlarmPermissionChecker = new AlarmPermissionChecker() {
 
         @Override
-        public boolean hasPermission(SecurityUser user, Resource resource, Operation operation) {
-            return user.getUserPermissions().hasGenericPermission(resource, operation);
+        protected Permissions permissions() {
+            return CustomerUserPermissions.this;
         }
 
         @Override
-        @SuppressWarnings("unchecked")
+        protected EntityServiceRegistry entityServiceRegistry() {
+            return entityServiceRegistry;
+        }
+
+        @Override
         public boolean hasPermission(SecurityUser user, Operation operation, AlarmId alarmId, Alarm alarm) throws ThingsboardException {
             if (!user.getTenantId().equals(alarm.getTenantId())) {
                 return false;
             }
-            if (!(user.getUserPermissions().hasGenericPermission(Resource.ALARM, operation))) {
+            if (!hasPermission(user, Resource.ALARM, operation)) {
                 return false;
-            } else if (user.getCustomerId().equals(alarm.getCustomerId())) {
-                return true;
-            } else {
-                EntityId originatorId = alarm.getOriginator();
-                if (alarm.getOriginator() != null) {
-                    Resource originatorResource = Resource.resourceFromEntityType(originatorId.getEntityType());
-                    EntityDaoService entityDaoService = entityServiceRegistry.getServiceByEntityType(originatorId.getEntityType());
-                    Optional<HasId<?>> entityOpt = entityDaoService.findEntity(user.getTenantId(), originatorId);
-                    if (entityOpt.isPresent()) {
-                        return CustomerUserPermissions.this.get(originatorResource).hasPermission(user, operation, originatorId, (TenantEntity) entityOpt.get());
-                    }
-                }
             }
-            return false;
+            boolean ownCustomer = user.getCustomerId().equals(alarm.getCustomerId());
+            boolean readByOriginatorOnly = AlarmReadPermissions.isReadByOriginatorOnly(user.getUserPermissions());
+            if (ownCustomer && !readByOriginatorOnly) {
+                return true;
+            }
+            // Loaded once for both checks below
+            Optional<TenantEntity> originator = findOriginator(user, alarm);
+            // A user who reads alarms only by originator may read or act on an alarm only if they can read its originator
+            if (readByOriginatorOnly && !hasOriginatorPermission(user, Operation.READ, alarm, originator)) {
+                return false;
+            }
+            // The alarm of another customer needs the operation on its originator; READ was just checked
+            if (ownCustomer || readByOriginatorOnly && operation == Operation.READ) {
+                return true;
+            }
+            return hasOriginatorPermission(user, operation, alarm, originator);
         }
     };
 

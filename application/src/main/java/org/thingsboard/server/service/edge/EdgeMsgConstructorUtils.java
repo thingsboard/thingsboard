@@ -956,7 +956,8 @@ public class EdgeMsgConstructorUtils {
     // version that introduced it. Such an edge still checks the operations it knows (e.g. WRITE for rule engine REST API
     // calls), so it loses nothing it could use.
     static final Map<Operation, EdgeVersion> EDGE_VERSION_BY_OPERATION = Map.of(
-            Operation.RULE_ENGINE_CALL, EdgeVersion.V_4_4_2_1
+            Operation.RULE_ENGINE_CALL, EdgeVersion.V_4_4_2_1,
+            Operation.READ_BY_ORIGINATOR, EdgeVersion.V_4_4_2_1
     );
 
     private static String sanitizeRoleForLegacyEdgeVersion(Role role, EdgeVersion edgeVersion) {

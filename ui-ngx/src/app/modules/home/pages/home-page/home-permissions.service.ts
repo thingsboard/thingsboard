@@ -63,7 +63,8 @@ export class HomePermissionsService {
   }
 
   canReadAlarms(): boolean {
-    return this.userPermissions.hasReadGenericPermission(Resource.ALARM);
+    return this.userPermissions.hasReadGenericPermission(Resource.ALARM) ||
+      this.userPermissions.hasGenericPermission(Resource.ALARM, Operation.READ_BY_ORIGINATOR);
   }
 
   canWriteAlarms(): boolean {
