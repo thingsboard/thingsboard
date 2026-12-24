@@ -10,6 +10,7 @@ import org.apache.commons.lang3.Strings;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 import static org.thingsboard.server.common.data.StringUtils.removeStart;
 
@@ -123,7 +124,7 @@ public enum EntityType {
     EntityType(int protoNumber, boolean groupEntityType) {
         this.protoNumber = protoNumber;
         this.groupEntityType = groupEntityType;
-        this.tableName = name().toLowerCase();
+        this.tableName = name().toLowerCase(Locale.ROOT);
     }
 
     EntityType(int protoNumber, String tableName) {
