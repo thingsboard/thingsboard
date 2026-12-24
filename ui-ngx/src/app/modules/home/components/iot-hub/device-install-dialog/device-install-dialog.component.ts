@@ -833,7 +833,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     }
     this.aiDashboardGenerationService.askInChat({
       deviceId,
-      noTelemetry: { hideSendTelemetry: true },
       beforeCompose: () => this.done()
     });
   }
@@ -1075,14 +1074,14 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     this.installedEntityOutputs().forEach((output, alias) => this.entityOutputs.set(alias, output));
   }
 
-  /** The outputs of the installed package's entity steps, by alias, as its install state records them. */
+  /** The outputs of the installed package's entity steps, by alias, with the URL review mode opens them at. */
   private installedEntityOutputs(): Map<string, EntityStepOutput> {
     const outputs = new Map<string, EntityStepOutput>();
     for (const step of this.packageInfo.installSteps[this.selectedInstallMethod] || []) {
       const alias = stepTypeAliasMap[step.type];
       const output = alias ? this.storedStateOf(step)?.state.entityOutput : undefined;
       if (output) {
-        outputs.set(alias, output);
+        outputs.set(alias, this.withEntityUrl(step, output));
       }
     }
     return outputs;

@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use './home-shimmer' as shimmer;
+
 :host {
   display: block;
   min-width: 0;
@@ -29,8 +31,7 @@
 }
 
 .tb-ai-start-skeleton {
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.09) 50%, rgba(0, 0, 0, 0.05) 100%) 0 0 / 200% 100%;
-  animation: tb-ai-start-shimmer 1.4s ease-in-out infinite;
+  @include shimmer.placeholder;
 }
 
 .tb-ai-start-line {
@@ -39,17 +40,8 @@
   border-radius: 4px;
 }
 
-@keyframes tb-ai-start-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .tb-ai-start-block.appear, .tb-ai-start-skeleton {
+  .tb-ai-start-block.appear {
     animation: none;
   }
 }

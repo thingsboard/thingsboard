@@ -39,7 +39,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class V4_4_2_1MigrationTest {
+class V4_4_3_0MigrationTest {
 
     private static final TenantId TENANT_ID = TenantId.fromUUID(UUID.randomUUID());
 
@@ -50,11 +50,11 @@ class V4_4_2_1MigrationTest {
     @Mock
     private UserPermissionsService userPermissionsService;
 
-    private V4_4_2_1Migration migration;
+    private V4_4_3_0Migration migration;
 
     @BeforeEach
     void setUp() {
-        migration = new V4_4_2_1Migration(jdbcTemplate, roleService, provider(userPermissionsService), 1000);
+        migration = new V4_4_3_0Migration(jdbcTemplate, roleService, provider(userPermissionsService), 1000);
     }
 
     @Test
@@ -118,7 +118,7 @@ class V4_4_2_1MigrationTest {
 
     @Test
     void savesRolesWithoutUserPermissionsServiceInInstallMode() throws Exception {
-        V4_4_2_1Migration installMode = new V4_4_2_1Migration(jdbcTemplate, roleService, provider(null), 1000);
+        V4_4_3_0Migration installMode = new V4_4_3_0Migration(jdbcTemplate, roleService, provider(null), 1000);
         givenRoles(role("Install mode", "{\"DEVICE\":[\"WRITE\"]}"));
         when(roleService.saveRole(eq(TENANT_ID), any(Role.class))).thenReturn(role("saved", "{}"));
 
@@ -137,12 +137,12 @@ class V4_4_2_1MigrationTest {
     }
 
     private List<Role> givenRoles(Role... roles) {
-        List<V4_4_2_1Migration.RoleRef> refs = new ArrayList<>();
+        List<V4_4_3_0Migration.RoleRef> refs = new ArrayList<>();
         for (Role role : roles) {
-            refs.add(new V4_4_2_1Migration.RoleRef(TENANT_ID, role.getId(), role.getName(), role.getExcludedPermissions().toString()));
+            refs.add(new V4_4_3_0Migration.RoleRef(TENANT_ID, role.getId(), role.getName(), role.getExcludedPermissions().toString()));
             lenient().when(roleService.findRoleById(TENANT_ID, role.getId())).thenReturn(role);
         }
-        doReturn(refs).when(jdbcTemplate).query(eq(V4_4_2_1Migration.ROLES_EXCLUDING_WRITE_OR_READ_SQL), any(RowMapper.class),
+        doReturn(refs).when(jdbcTemplate).query(eq(V4_4_3_0Migration.ROLES_EXCLUDING_WRITE_OR_READ_SQL), any(RowMapper.class),
                 any(), eq(RoleType.GENERIC.name()), eq("%\"WRITE\"%"), eq("%\"READ\"%"), any());
         return List.of(roles);
     }
@@ -158,8 +158,8 @@ class V4_4_2_1MigrationTest {
     }
 
     @Test
-    void originatorResourcesArePinnedToThoseOf4421() {
-        assertThat(V4_4_2_1Migration.RULE_ENGINE_ORIGINATOR_RESOURCES).containsExactlyInAnyOrder(Resource.ALL,
+    void originatorResourcesArePinnedToThoseOf4430() {
+        assertThat(V4_4_3_0Migration.RULE_ENGINE_ORIGINATOR_RESOURCES).containsExactlyInAnyOrder(Resource.ALL,
                 Resource.DEVICE, Resource.ASSET, Resource.ENTITY_VIEW, Resource.CUSTOMER, Resource.EDGE,
                 Resource.TENANT, Resource.USER, Resource.DEVICE_PROFILE, Resource.ASSET_PROFILE, Resource.AGENT);
     }
@@ -168,7 +168,7 @@ class V4_4_2_1MigrationTest {
     // If it does, roles that exclude WRITE on those resources gain the operation too, and need a migration of their own.
     @Test
     void everyPinnedResourceAllowsRuleEngineCall() {
-        for (Resource resource : V4_4_2_1Migration.RULE_ENGINE_ORIGINATOR_RESOURCES) {
+        for (Resource resource : V4_4_3_0Migration.RULE_ENGINE_ORIGINATOR_RESOURCES) {
             assertThat(Resource.operationsByResource.get(resource)).as("operations of %s", resource).contains(Operation.RULE_ENGINE_CALL);
         }
     }
@@ -178,7 +178,7 @@ class V4_4_2_1MigrationTest {
         JsonNode excluded = JacksonUtil.toJsonNode("""
                 {"DEVICE":["WRITE"],"ALL":["WRITE","DELETE"],"DASHBOARD":["WRITE"],"ASSET":["WRITE_ATTRIBUTES"]}""");
 
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isTrue();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isTrue();
 
         assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("""
                 {"DEVICE":["WRITE","RULE_ENGINE_CALL"],"ALL":["WRITE","DELETE","RULE_ENGINE_CALL"],
@@ -189,8 +189,8 @@ class V4_4_2_1MigrationTest {
     void isIdempotent() {
         JsonNode excluded = JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\"]}");
 
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isTrue();
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isTrue();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isFalse();
         assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"));
     }
 
@@ -198,15 +198,15 @@ class V4_4_2_1MigrationTest {
     void listThatExcludesAllOperationsIsLeftAsIs() {
         JsonNode excluded = JacksonUtil.toJsonNode("{\"DEVICE\":[\"ALL\",\"WRITE\"]}");
 
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(excluded)).isFalse();
     }
 
     @Test
     void noExcludedPermissionsMeansNothingToDo() {
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(null)).isFalse();
-        assertThat(V4_4_2_1Migration.excludeRuleEngineCallWhereWriteIsExcluded(JacksonUtil.newObjectNode())).isFalse();
-        assertThat(V4_4_2_1Migration.excludeNewOperations(null)).isFalse();
-        assertThat(V4_4_2_1Migration.excludeNewOperations(JacksonUtil.newObjectNode())).isFalse();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(null)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeRuleEngineCallWhereWriteIsExcluded(JacksonUtil.newObjectNode())).isFalse();
+        assertThat(V4_4_3_0Migration.excludeNewOperations(null)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeNewOperations(JacksonUtil.newObjectNode())).isFalse();
     }
 
     @Test
@@ -223,8 +223,8 @@ class V4_4_2_1MigrationTest {
     }
 
     @Test
-    void alarmReadResourcesArePinnedToThoseOf4421() {
-        assertThat(V4_4_2_1Migration.ALARM_READ_RESOURCES).containsExactlyInAnyOrder(Resource.ALL, Resource.ALARM);
+    void alarmReadResourcesArePinnedToThoseOf4430() {
+        assertThat(V4_4_3_0Migration.ALARM_READ_RESOURCES).containsExactlyInAnyOrder(Resource.ALL, Resource.ALARM);
         assertThat(Resource.operationsByResource.get(Resource.ALARM)).contains(Operation.READ_BY_ORIGINATOR);
     }
 
@@ -233,7 +233,7 @@ class V4_4_2_1MigrationTest {
         JsonNode excluded = JacksonUtil.toJsonNode("""
                 {"ALARM":["READ"],"ALL":["READ","DELETE"],"DEVICE":["READ"],"ASSET":["READ_ATTRIBUTES"]}""");
 
-        assertThat(V4_4_2_1Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isTrue();
+        assertThat(V4_4_3_0Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isTrue();
 
         assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("""
                 {"ALARM":["READ","READ_BY_ORIGINATOR"],"ALL":["READ","DELETE","READ_BY_ORIGINATOR"],
@@ -244,8 +244,8 @@ class V4_4_2_1MigrationTest {
     void excludesBothNewOperationsInOnePass() {
         JsonNode excluded = JacksonUtil.toJsonNode("{\"ALL\":[\"READ\",\"WRITE\"]}");
 
-        assertThat(V4_4_2_1Migration.excludeNewOperations(excluded)).isTrue();
-        assertThat(V4_4_2_1Migration.excludeNewOperations(excluded)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeNewOperations(excluded)).isTrue();
+        assertThat(V4_4_3_0Migration.excludeNewOperations(excluded)).isFalse();
 
         assertThat(excluded).isEqualTo(JacksonUtil.toJsonNode("{\"ALL\":[\"READ\",\"WRITE\",\"RULE_ENGINE_CALL\",\"READ_BY_ORIGINATOR\"]}"));
     }
@@ -254,6 +254,6 @@ class V4_4_2_1MigrationTest {
     void alarmListThatExcludesAllOperationsIsLeftAsIs() {
         JsonNode excluded = JacksonUtil.toJsonNode("{\"ALARM\":[\"ALL\"]}");
 
-        assertThat(V4_4_2_1Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isFalse();
+        assertThat(V4_4_3_0Migration.excludeReadByOriginatorWhereReadIsExcluded(excluded)).isFalse();
     }
 }

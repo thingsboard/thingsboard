@@ -44,7 +44,12 @@ export interface ChatInfo extends ChatConfiguration {
   status?: ChatStatus;
   statusReason?: string;
   updatedTime?: number;
+  waitingFor?: ChatWait;
 }
+
+export const CHAT_WAITS = ['ANSWER', 'APPROVAL'] as const;
+
+export type ChatWait = typeof CHAT_WAITS[number];
 
 export type ChatStatus = 'RUNNING' | 'NEEDS_YOU' | 'NO_DATA' | 'FAILED';
 
@@ -160,7 +165,7 @@ export interface ErrorEvent extends BaseChatEvent {
   data: {
     message: string;
     code?: 'CREDITS_USED_UP' | 'RATE_LIMITED';
-    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED';
+    reason?: 'NO_REPLY' | 'TIMED_OUT' | 'MODEL_ERROR' | 'FAILED' | 'CARD_ANSWERED';
     wrote?: boolean;
   };
 }
@@ -169,6 +174,8 @@ export interface AiNotice {
   kind: 'info' | 'warn' | 'block';
   icon: string;
   text: string;
+  key?: string;
+  renew?: boolean;
 }
 
 export interface ChatTitleGeneratedEvent extends BaseChatEvent {
@@ -235,6 +242,7 @@ export interface ApprovalResult {
   approved: boolean;
   autoApprove?: boolean;
   reason?: string;
+  reply?: boolean;
 }
 
 export enum ToolApprovalResult {
@@ -472,6 +480,8 @@ export interface AiChatClientContext {
   timeZone?: string;
   os?: string;
   handOver?: {title: string; ticked: string[]; steps: number};
+  skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 export function aiClientOs(): string | undefined {
@@ -492,7 +502,7 @@ export interface SendChatMessageRequest {
   reason?: string;
 }
 
-export type AiRunAgain = 'retry' | 'resume' | 'listen' | 'approve' | 'deny';
+export type AiRunAgain = 'retry' | 'resume' | 'listen' | 'arrived' | 'approve' | 'deny';
 
 export interface AiResourceFacts {
   pages?: number;
@@ -514,6 +524,13 @@ export interface AiResourceConfig {
   maxPerMessage: number;
   mediaTypes: string[];
   extensions: string[];
+  maxMessageLength?: number;
+}
+
+const AI_EARLIER_MAX_REASON_LENGTH = 2000;
+
+export function aiMaxReasonLength(config: AiResourceConfig | null): number {
+  return config?.maxMessageLength ?? AI_EARLIER_MAX_REASON_LENGTH;
 }
 
 export interface AiLinesQuote {
@@ -530,6 +547,8 @@ export interface AiPromptMessage {
   resources: AiResourceInfo[];
   quote?: AiLinesQuote;
   secrets?: Record<string, string>;
+  skippedQuestions?: boolean;
+  planRun?: boolean;
 }
 
 const QUOTE_PATTERN = /^About lines? (\d+)(?:–(\d+))? of (.+?):\n```([\w+-]*)\n([\s\S]*?)\n```\n*/;

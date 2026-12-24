@@ -12,6 +12,8 @@
     color-mix(in oklab, var(--ai-light-teal) 42%, var(--tb-surface)) 0%,
     color-mix(in oklab, var(--ai-light-aqua) 26%, var(--tb-surface)) 48%,
     var(--tb-surface) 100%);
+  margin-bottom: 12px;
+  animation: art-view-in var(--motion-base) var(--ease-enter) both;
 }
 
 .sol-done-mark {
@@ -84,7 +86,7 @@
   }
 
   td.act {
-    width: 170px;
+    width: 190px;
   }
 
   td.stc {
@@ -99,17 +101,31 @@
 
 .sol-acts {
   display: inline-flex;
-  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 14px 2px;
+  max-width: 100%;
 }
 
 .sol-act.mat-mdc-button {
-  height: 36px;
+  height: auto;
+  min-height: 36px;
   margin: -8px 0 -6px;
   padding: 0 8px;
   gap: 8px;
   border: 1px solid transparent;
   line-height: 36px;
+  max-width: 100%;
+  min-width: 0;
   --mat-button-text-label-text-color: var(--tb-ink-76);
+
+  ::ng-deep .mdc-button__label {
+    min-width: 0;
+    padding: 8px 0;
+    white-space: normal;
+    text-align: start;
+    line-height: 18px;
+  }
 
   .mat-icon {
     font-size: 18px;

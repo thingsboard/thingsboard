@@ -10,7 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.thingsboard</groupId>
     <artifactId>thingsboard</artifactId>
-    <version>4.4.2.1-SNAPSHOT</version>
+    <version>4.4.2.2-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>ThingsBoard</name>
@@ -40,10 +40,12 @@
         <pkg.process-resources.phase>none</pkg.process-resources.phase>
         <pkg.package.phase>none</pkg.package.phase>
         <sbom.package.phase>none</sbom.package.phase>
-        <!-- The time of the release, written to the SBOMs as their timestamp. Set it together with the release version:
-             mvn versions:set-property -Dproperty=project.build.outputTimestamp -DnewVersion=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-             Maven also gives the files inside the jars this time, so that a build can be repeated. -->
-        <project.build.outputTimestamp>2026-11-10T11:40:00Z</project.build.outputTimestamp>
+        <!-- The time of the commit that is built: the time of the files in the jars and the timestamp of the SBOMs.
+             git-commit-id-maven-plugin (execution head-commit-time, below) reads it from git in every module.
+             Do not define head.commit.time in a POM: Maven would resolve it once, and the value from git would be ignored.
+             Without a git repository the files keep the times they have on disk: pass -Dproject.build.outputTimestamp
+             to set one. In a linked worktree (git worktree add) the plugin reads the commit of the main checkout. -->
+        <project.build.outputTimestamp>${head.commit.time}</project.build.outputTimestamp>
         <!-- SBOMs are made only on request: build with -Dsbom.skip=false. It turns on the SBOMs of the jars and packages
              and, in a build that pushes the multi-architecture Docker images (see msa/pom.xml), those of the images.
              No profile turns them on: activating a profile of this POM would switch off the packaging profile,
@@ -81,17 +83,21 @@
         <pkg.unixLogFolder>/var/log/${pkg.name}</pkg.unixLogFolder>
         <pkg.installFolder>/usr/share/${pkg.name}</pkg.installFolder>
         <pkg.controlScriptsFolder>control</pkg.controlScriptsFolder>
-        <thingsboard.ai.version>2.1.11-SNAPSHOT</thingsboard.ai.version>
+        <thingsboard.ai.version>2.1.14-SNAPSHOT</thingsboard.ai.version>
         <thingsboard.client.version>4.4.0</thingsboard.client.version>
         <spring-boot.version>4.1.3</spring-boot.version>
-        <netty.version>4.2.20.Final</netty.version> <!-- must match spring-boot-dependencies -->
-        <netty-tcnative.version>2.0.85.Final</netty-tcnative.version> <!-- must match netty-bom -->
+        <netty.version>4.2.22.Final</netty.version> <!-- to fix CVE-2026-147403, CVE-2026-147406, CVE-2026-147407, CVE-2026-147409, CVE-2026-147410, CVE-2026-147411, CVE-2026-147420, CVE-2026-147423, CVE-2026-147430 and CVE-2026-147431. Pinned via the netty-bom override below: spring-boot-dependencies imports netty-bom as a BOM with its own netty.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <netty-tcnative.version>2.0.86.Final</netty-tcnative.version> <!-- must match netty-bom -->
         <lz4-java.version>1.11.4</lz4-java.version> <!-- to fix CVE-2026-59949, CVE-2026-106450 and CVE-2026-106451. Transitive dependency of amazon-kinesis-producer 0.15.12 and kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer and kafka-clients pull lz4-java >= 1.11.4 -->
         <zstd-jni.version>1.5.7-14</zstd-jni.version> <!-- to fix CVE-2026-87795, CVE-2026-87823, CVE-2026-87824, CVE-2026-87825, CVE-2026-87877, CVE-2026-90560 and CVE-2026-90852. Transitive dependency of kafka-clients 3.9.2; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once kafka-clients pulls zstd-jni >= 1.5.7-14 -->
         <conscrypt.version>2.10.0</conscrypt.version> <!-- to fix CVE-2026-132784. Transitive dependency of google-cloud-pubsub; not managed by any BOM, so the override below is the sole source of the version. TODO: remove once google-cloud-pubsub pulls conscrypt-openjdk-uber >= 2.10.0 -->
         <postgresql.version>42.7.15</postgresql.version> <!-- to fix CVE-2026-134841, CVE-2026-134842, CVE-2026-134843, CVE-2026-134844, CVE-2026-134845, CVE-2026-134846 and CVE-2026-134848. Pinned via the postgresql override below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
-        <tomcat.version>11.0.29</tomcat.version> <!-- to fix CVE-2026-106012, CVE-2026-116561, CVE-2026-116600, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233 and CVE-2026-118436. Pinned via the tomcat-embed overrides below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <tomcat.version>11.0.30</tomcat.version> <!-- to fix CVE-2026-106012, CVE-2026-116561, CVE-2026-116600, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233, CVE-2026-118436 and CVE-2026-133325. Pinned via the tomcat-embed overrides below: spring-boot-dependencies is imported as a BOM, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <classgraph.version>4.8.201</classgraph.version> <!-- to fix CVE-2026-145564. Transitive dependency of amazon-kinesis-producer 0.15.12 (via schema-registry-serde); not managed by any BOM, so the override below is the sole source of the version. TODO: remove once amazon-kinesis-producer pulls classgraph >= 4.8.201 -->
+        <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version> <!-- to fix CVE-2026-92877. Pinned via the jaxb-bom override below: spring-boot-dependencies manages the jaxb artifacts with its own glassfish-jaxb.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <jackson-2-bom.version>2.21.10</jackson-2-bom.version> <!-- to fix CVE-2026-142546. Pinned via the jackson-bom override below: spring-boot-dependencies imports the Jackson 2 jackson-bom with its own jackson-2-bom.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <spring-framework.version>7.0.12</spring-framework.version> <!-- to fix CVE-2026-59451, CVE-2026-59495, CVE-2026-59496 and CVE-2026-123896. Pinned via the spring-framework-bom override below: spring-boot-dependencies imports spring-framework-bom with its own spring-framework.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
+        <spring-integration.version>7.1.4</spring-integration.version> <!-- to fix CVE-2026-59494, CVE-2026-59497 and CVE-2026-123882. Pinned via the spring-integration-bom override below: spring-boot-dependencies imports spring-integration-bom with its own spring-integration.version, so this property alone would not win. TODO: remove when fixed in spring-boot-dependencies -->
         <jjwt.version>0.13.0</jjwt.version>
         <rat.version>0.10</rat.version> <!-- unused -->
         <metrics.version>4.2.25</metrics.version>
@@ -1159,28 +1165,34 @@
                     <groupId>io.github.git-commit-id</groupId>
                     <artifactId>git-commit-id-maven-plugin</artifactId>
                     <version>10.0.1</version>
-                    <executions>
-                        <execution>
-                            <id>get-the-git-infos</id>
-                            <goals>
-                                <goal>revision</goal>
-                            </goals>
-                            <phase>initialize</phase>
-                        </execution>
-                    </executions>
-                    <configuration>
-                        <generateGitPropertiesFile>true</generateGitPropertiesFile>
-                        <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
-<!--                        <includeOnlyProperties>-->
-<!--                            <includeOnlyProperty>^git.build.(time|version)$</includeOnlyProperty>-->
-<!--                            <includeOnlyProperty>^git.commit.id.(abbrev|full)$</includeOnlyProperty>-->
-<!--                        </includeOnlyProperties>-->
-                        <commitIdGenerationMode>full</commitIdGenerationMode>
-                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
         <plugins>
+            <plugin>
+                <groupId>io.github.git-commit-id</groupId>
+                <artifactId>git-commit-id-maven-plugin</artifactId>
+                <executions>
+                    <!-- It has its own prefix so that the execution of the application module, which sets
+                         all git.* properties in the local time zone, cannot replace head.commit.time. -->
+                    <execution>
+                        <id>head-commit-time</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                        <configuration>
+                            <prefix>head</prefix>
+                            <includeOnlyProperties>
+                                <includeOnlyProperty>^head\.commit\.time$</includeOnlyProperty>
+                            </includeOnlyProperties>
+                            <dateFormatTimeZone>UTC</dateFormatTimeZone>
+                            <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                            <!-- the modules with pom packaging make packages, Docker images and SBOMs too -->
+                            <skipPoms>false</skipPoms>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
@@ -1513,6 +1525,51 @@
                 <version>${classgraph.version}</version>
             </dependency>
             <!-- End of classgraph version override -->
+            <!-- Temporary jaxb-bom version override -->
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-bom</artifactId>
+                <version>${glassfish-jaxb.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of jaxb-bom version override -->
+            <!-- Temporary netty-bom version override -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of netty-bom version override -->
+            <!-- Temporary jackson-bom version override -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson-2-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of jackson-bom version override -->
+            <!-- Temporary spring-framework-bom version override -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of spring-framework-bom version override -->
+            <!-- Temporary spring-integration-bom version override -->
+            <dependency>
+                <groupId>org.springframework.integration</groupId>
+                <artifactId>spring-integration-bom</artifactId>
+                <version>${spring-integration.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- End of spring-integration-bom version override -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>

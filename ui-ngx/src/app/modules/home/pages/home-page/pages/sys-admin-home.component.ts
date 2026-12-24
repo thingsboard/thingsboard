@@ -8,9 +8,14 @@ import { selectHomeCards, selectMobileQrEnabled } from '@core/auth/auth.selector
 import { HomeCardId } from '@shared/models/user-settings.models';
 import { isHomeCardShown } from '@home/pages/home-page/home-cards.models';
 import { SysAdminHomeService } from '@home/pages/home-page/sys-admin-home.service';
+import { HomeLoadService } from '@home/pages/home-page/home-load.service';
+import { getStartedSysAdminPlace } from '@home/pages/home-page/components/get-started-sys-admin-home.component';
 
 const MAIN_CARDS = [HomeCardId.GET_STARTED_SYS_ADMIN, HomeCardId.SYSTEM_STATUS, HomeCardId.LICENSE, HomeCardId.ACTIVITY];
-const SIDE_CARDS = [HomeCardId.NOTIFICATIONS, HomeCardId.INSTALL_ITEMS, HomeCardId.QUICK_LINKS, HomeCardId.MOBILE_APP];
+const SIDE_CARDS = [HomeCardId.NOTIFICATIONS, HomeCardId.GET_STARTED_SYS_ADMIN, HomeCardId.INSTALL_ITEMS, HomeCardId.QUICK_LINKS,
+  HomeCardId.MOBILE_APP];
+
+type GetStartedPlace = 'main' | 'side' | 'off';
 
 @Component({
   selector: 'tb-sys-admin-home',
@@ -79,23 +84,32 @@ export class SysAdminHomeComponent {
 
   private readonly mobileQrEnabled = toSignal(this.store.select(selectMobileQrEnabled), {initialValue: false});
 
-  readonly getStartedShown = computed(() => isHomeCardShown(this.settings(), HomeCardId.GET_STARTED_SYS_ADMIN));
+  private readonly getStartedPlace: GetStartedPlace = getStartedSysAdminPlace(inject(HomeLoadService));
 
-  readonly cards = computed(() => [...MAIN_CARDS, ...SIDE_CARDS].filter(id => this.available(id)));
+  readonly getStartedShown = computed(() => this.getStartedPlace !== 'off'
+    && isHomeCardShown(this.settings(), HomeCardId.GET_STARTED_SYS_ADMIN));
 
-  readonly mainCards = computed(() => MAIN_CARDS.filter(id => this.shown(id)));
+  readonly cards = computed(() => [...new Set([...MAIN_CARDS, ...SIDE_CARDS])].filter(id => this.available(id)));
 
-  readonly sideCards = computed(() => SIDE_CARDS.filter(id => this.shown(id)));
+  readonly mainCards = computed(() => MAIN_CARDS.filter(id => this.shown(id, 'main')));
+
+  readonly sideCards = computed(() => SIDE_CARDS.filter(id => this.shown(id, 'side')));
 
   constructor() {
     inject(SysAdminHomeService).featuresInfo$.subscribe();
   }
 
   private available(id: HomeCardId): boolean {
+    if (id === HomeCardId.GET_STARTED_SYS_ADMIN) {
+      return this.getStartedPlace !== 'off';
+    }
     return id !== HomeCardId.MOBILE_APP || this.mobileQrEnabled();
   }
 
-  private shown(id: HomeCardId): boolean {
+  private shown(id: HomeCardId, column: GetStartedPlace): boolean {
+    if (id === HomeCardId.GET_STARTED_SYS_ADMIN) {
+      return this.getStartedShown() && this.getStartedPlace === column;
+    }
     return this.available(id) && isHomeCardShown(this.settings(), id);
   }
 }

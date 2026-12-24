@@ -62,15 +62,15 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     private static final long V_4_2_2_3 = 4_002_002_003L;
     private static final long V_4_3_1_4 = 4_003_001_004L;
     private static final long V_4_4_2_0 = 4_004_002_000L;
-    private static final long V_4_4_2_1 = 4_004_002_001L;
+    private static final long V_4_4_3_0 = 4_004_003_000L;
     private static final String OBSOLETE_ALIAS = "air_quality";
     private static final String SCHEMA_UPDATE_SQL = "schema_update.sql";
 
     // Versions with a registered bean but no schema_update.sql, because their whole change is programmatic:
-    // 4.3.1.5 rewrites one JSON column through the DAO, 4.4.2.0 adds a notification template, 4.4.2.1 updates the
+    // 4.3.1.5 rewrites one JSON column through the DAO, 4.4.2.0 adds a notification template, 4.4.3.0 updates the
     // excluded permissions of some roles through the service. Entries here opt out of the dir/bean check below,
     // so add one only when the version genuinely ships no SQL.
-    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5", "4.4.2.0", "4.4.2.1");
+    private static final Set<String> SQL_LESS_ALLOWED = Set.of("4.3.1.5", "4.4.2.0", "4.4.3.0");
 
     @Autowired
     private MigrationService migrationService;
@@ -606,7 +606,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     }
 
     @Test
-    public void v4421ExcludesRuleEngineCallWhereWriteIsExcludedAcrossKeysetWindowsAndReRunIsNoOp() {
+    public void v4430ExcludesRuleEngineCallWhereWriteIsExcludedAcrossKeysetWindowsAndReRunIsNoOp() {
         // Generic roles that grant ALL but exclude WRITE on an originator resource
         UUID excludesDeviceWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\"]}");
         UUID excludesAllWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"ALL\":[\"WRITE\"],\"ASSET\":[\"DELETE\"]}");
@@ -618,7 +618,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
         UUID alreadyExcludesRuleEngineCall = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}");
         UUID excludesAllOnDevice = insertRole("{\"ALL\":[\"ALL\"]}", "{\"DEVICE\":[\"ALL\",\"WRITE\"]}");
         // A batch of one, so the keyset walk crosses several windows; a separate instance, so the shared bean is untouched
-        V4_4_2_1Migration migration = new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1);
+        V4_4_3_0Migration migration = new V4_4_3_0Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1);
         try {
             migration.applyAfterCommit();
 
@@ -642,14 +642,14 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     }
 
     @Test
-    public void v4421RunsThroughTheMigrationRunnerAndRecordsItsVersion() {
+    public void v4430RunsThroughTheMigrationRunnerAndRecordsItsVersion() {
         UUID excludesAssetWrite = insertRole("{\"ALL\":[\"ALL\"]}", "{\"ASSET\":[\"WRITE\"]}");
         jdbcTemplate.execute("UPDATE tb_schema_settings SET schema_version = " + V_4_4_2_0);
         try {
-            migrationService.recordVersions(migrationService.applyMigrations("4.4.2.0", "4.4.2.1", false, () -> {}));
+            migrationService.recordVersions(migrationService.applyMigrations("4.4.2.2", "4.4.3.0", false, () -> {}));
 
             assertEquals(JacksonUtil.toJsonNode("{\"ASSET\":[\"WRITE\",\"RULE_ENGINE_CALL\"]}"), excludedPermissions(excludesAssetWrite));
-            assertEquals(Long.valueOf(V_4_4_2_1),
+            assertEquals(Long.valueOf(V_4_4_3_0),
                     jdbcTemplate.queryForObject("SELECT schema_version FROM tb_schema_settings", Long.class));
         } finally {
             deleteRoles(excludesAssetWrite);
@@ -657,7 +657,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
     }
 
     @Test
-    public void v4421RemovesTheGainedRuleEngineCallFromUsersCachedPermissions() throws Exception {
+    public void v4430RemovesTheGainedRuleEngineCallFromUsersCachedPermissions() throws Exception {
         loginTenantAdmin();
         // ALL operations on ALL resources except WRITE on devices: the ALL expansion grants RULE_ENGINE_CALL on devices
         User user = loginAsRestrictedTenantAdmin(tenantId,
@@ -670,7 +670,7 @@ public class MigrationIntegrationTest extends AbstractControllerTest {
             // Computed and cached before the migration: the user holds the gained operation
             assertTrue(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));
 
-            new V4_4_2_1Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1000).applyAfterCommit();
+            new V4_4_3_0Migration(jdbcTemplate, roleService, userPermissionsServiceProvider, 1000).applyAfterCommit();
 
             // Read again: the cached entry was evicted, so the new excluded permissions apply
             assertFalse(userPermissionsService.getMergedPermissions(user, false).hasGenericPermission(Resource.DEVICE, Operation.RULE_ENGINE_CALL));

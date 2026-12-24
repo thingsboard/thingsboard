@@ -304,7 +304,7 @@
         "phone-number-pattern-twilio": "Nieprawidłowy numer telefonu. Powinien być w formacie E.164/identyfikator SID numeru telefonu/SID usługi przesyłania wiadomości, np. +19995550123/PNXXX/MGXXX",
         "sms-message": "Wiadomość SMS",
         "sms-message-required": "Wiadomość SMS jest wymagana.",
-        "sms-message-max-length": "Wiadomość SMS nie może mieć więcej niż 1600 znaków",
+        "sms-message-max-length": "Wiadomość SMS nie może być dłuższa niż 1600 znaków",
         "twilio-account-sid": "Identyfikator SID konta Twilio",
         "twilio-account-sid-required": "Identyfikator SID konta Twilio jest wymagany",
         "twilio-account-token": "Token konta Twilio",
@@ -674,10 +674,10 @@
             "refresh-expiration-time-required": "Czas ważności tokena odświeżania jest wymagany.",
             "refresh-expiration-time-max": "Maksymalny dozwolony czas to 2147483647 sekund (68 lat).",
             "refresh-expiration-time-min": "Minimalny czas to 900 sekund (15 minut).",
-            "refresh-expiration-time-less-token": "Czas ważności tokena odświeżania musi być dłuższy niż czas ważności tokena.",
+            "refresh-expiration-time-less-token": "Czas tokenu odświeżania musi być dłuższy niż czas tokenu.",
             "generate-key": "Wygeneruj klucz",
-            "info-header": "Wszyscy użytkownicy będą musieli się ponownie zalogować",
-            "info-message": "Zmiana klucza podpisującego JWT spowoduje, że wszystkie wydane tokeny staną się nieważne. Wszyscy użytkownicy będą musieli zalogować się ponownie. Dotyczy to również skryptów korzystających z REST API/WebSocket."
+            "info-header": "Wszyscy użytkownicy zostaną wylogowani",
+            "info-message": "Zmiana klucza podpisującego JWT spowoduje unieważnienie wszystkich wydanych tokenów. Wszyscy użytkownicy będą musieli zalogować się ponownie. Wpłynie to również na skrypty korzystające z Rest API/Websockets."
         },
         "resources": "Biblioteki",
         "notifications": "Powiadomienia",
@@ -706,6 +706,8 @@
             "done": "Gotowe",
             "skip": "Pomiń",
             "you-said": "Twoja odpowiedź",
+            "you-skipped": "Pominięto",
+            "the-defaults": "wartości domyślne",
             "none": "Brak",
             "no-answer": "Brak odpowiedzi",
             "your-answer": "Twoja odpowiedź",
@@ -728,45 +730,100 @@
         "ai-assistant": "Asystent AI",
         "configure-with-ai": "Skonfiguruj z AI",
         "follow-up-prompt-placeholder": "Dodaj coś lub zapytaj, co się stało…",
-        "split-view": "Widok podzielony",
         "loading-chat": "Otwieranie czatu…",
+        "history-failed": "Nie udało się wczytać tego czatu.",
+        "not-sent": {
+            "message": "Twoja wiadomość nie została wysłana.",
+            "answer": "Twoja odpowiedź nie została wysłana.",
+            "again": "Przebieg nie został uruchomiony ponownie.",
+            "stop": "Przebieg nie został zatrzymany. Naciśnij ponownie „Zatrzymaj”."
+        },
         "ai-assistant-cue": "Asystent AI · {{ cue }}",
         "keys": {
             "title": "Skróty klawiaturowe",
             "composer": "Pole wiadomości",
             "chat": "Czat",
             "stop": "Zatrzymaj Asystenta AI",
+            "stop-or-dictation": "Zakończ dyktowanie lub zatrzymaj Asystenta AI podczas pracy",
+            "dictate": "Rozpocznij lub zakończ dyktowanie z dowolnego miejsca na stronie",
             "slash": "Przejdź do pola wiadomości lub otwórz czat obok strony",
             "search-chats": "Szukaj czatów",
             "find": "Znajdź w otwartym pliku",
             "close-panel": "Zamknij panel obok czatu"
         },
-        "back-to-panel": "Wróć do panelu",
+        "dictation": {
+            "dictate": "Dyktuj",
+            "dictate-blocked": "Dyktuj, zablokowano",
+            "done": "Gotowe",
+            "blocked": "Zablokowane",
+            "blocked-hint": "Mikrofon będzie dostępny po zezwoleniu na jego użycie. Kliknięcie ponawia próbę.",
+            "hold-to-talk": "Lub przytrzymaj, aby mówić",
+            "microphone": "Mikrofon",
+            "microphone-is": "Mikrofon: {{name}}",
+            "microphones": "Mikrofony",
+            "default-microphone": "Domyślny mikrofon",
+            "names-after-allowed": "Ich nazwy i poziom będą widoczne po zezwoleniu na użycie mikrofonu.",
+            "waiting": "Oczekiwanie na mikrofon",
+            "waiting-placeholder": "Oczekiwanie na mikrofon…",
+            "listening": "Słucham",
+            "listening-placeholder": "Słucham…",
+            "held-placeholder": "Słucham… puść, aby zatrzymać",
+            "nothing-heard": "Nic nie usłyszano",
+            "stopped": "Zatrzymano dyktowanie",
+            "microphone-allowed": "Zezwolono na użycie mikrofonu",
+            "microphone-connected": "Mikrofon jest podłączony",
+            "why-not-allowed": "Przeglądarka blokuje tutaj mikrofon. Zezwól na jego użycie w ustawieniach przeglądarki dla tej witryny.",
+            "why-no-microphone": "Nie znaleziono mikrofonu. Podłącz mikrofon.",
+            "why-busy": "Inna aplikacja używa mikrofonu.",
+            "why-network": "Dyktowanie wymaga połączenia.",
+            "why-no-credits": "Brak kredytów AI na dyktowanie.",
+            "why-signed-out": "Nie udało się potwierdzić Twojego logowania. Odśwież stronę, aby dyktować.",
+            "why-running": "Dyktowanie jest już uruchomione na innej karcie lub w innym oknie.",
+            "why-stopped": "Zatrzymano dyktowanie."
+        },
         "new-chat": "Nowy czat",
         "today": "Dzisiaj",
         "yesterday": "Wczoraj",
         "last-7-days": "Ostatnie 7 dni",
         "older": "Starsze",
-        "delete-chat-title": "Czy na pewno chcesz usunąć „{{name}}”?",
-        "delete-chat-text": "Wszystkie wiadomości czatu zostaną utracone",
-        "delete-chat-confirm": "Tak, usuń",
+        "delete-chat-title": "Czy na pewno chcesz usunąć czat „{{name}}”?",
+        "delete-chat-text": "Usuwany jest tylko zapis rozmowy. Urządzenia, pulpity i reguły utworzone przez czat pozostają w tenancie.",
         "approve": "Zatwierdź",
         "deny": "Odrzuć",
         "approved": "Gotowe",
         "error": "Niepowodzenie",
-        "thinking": "Myślę...",
         "stopped-after": "Zatrzymano tę odpowiedź. Powyższe kroki zostały wykonane; nic po nich nie zostało uruchomione.",
         "stopped-before": "Zatrzymano tę odpowiedź przed wykonaniem jakiegokolwiek kroku. Nic nie zostało zrobione.",
         "notice": {
             "connection-lost": "Utracono połączenie z usługą AI. Ponowne łączenie…",
             "connection-failed": "Utracono połączenie z usługą AI. Wyślij wiadomość ponownie, aby spróbować jeszcze raz.",
             "connected-again": "Ponownie połączono. Przebieg jest kontynuowany od miejsca, w którym się zatrzymał.",
+            "service-unavailable": "Usługa AI jest niedostępna. Ponawianie próby…",
+            "service-back": "Ponownie połączono.",
             "reconnect-failed": "Nie udało się ponownie połączyć. Wyślij wiadomość ponownie, aby spróbować jeszcze raz.",
             "rate-limited": "Zbyt wiele żądań w krótkim czasie. Wyślij wiadomość ponownie za minutę.",
-            "credits-used-up": "Kredyty AI zostały wykorzystane. Wysyłanie zostanie wznowione po zresetowaniu limitu."
+            "credits-used-up": "Kredyty AI zostały wykorzystane. Wysyłanie zostanie wznowione po zresetowaniu limitu.",
+            "send-unavailable": "Usługa AI jest niedostępna. Wyślij wiadomość ponownie.",
+            "send-timed-out": "Usługa AI nie odpowiedziała na czas. Wyślij wiadomość ponownie.",
+            "answer-connection": "Utracono połączenie z usługą AI. Odpowiedz na kartę ponownie.",
+            "answer-unavailable": "Usługa AI jest niedostępna. Odpowiedz na kartę ponownie.",
+            "answer-timed-out": "Usługa AI nie odpowiedziała na czas. Odpowiedz na kartę ponownie.",
+            "again-connection": "Utracono połączenie z usługą AI. Spróbuj ponownie za chwilę.",
+            "again-unavailable": "Usługa AI jest niedostępna. Spróbuj ponownie za chwilę.",
+            "again-timed-out": "Usługa AI nie odpowiedziała na czas. Spróbuj ponownie za chwilę.",
+            "stop-failed": "Przebieg nie został zatrzymany. Naciśnij ponownie „Zatrzymaj”.",
+            "sending-again": "Ponowne wysyłanie wiadomości…",
+            "stopping-again": "Zatrzymywanie przebiegu…",
+            "send-unavailable-still": "Usługa AI jest nadal niedostępna. Wyślij wiadomość ponownie.",
+            "send-timed-out-still": "Usługa AI znów nie odpowiedziała na czas. Wyślij wiadomość ponownie.",
+            "connection-failed-still": "Połączenie z usługą AI jest nadal utracone. Wyślij wiadomość ponownie, aby spróbować jeszcze raz.",
+            "stop-failed-still": "Przebieg nadal nie został zatrzymany. Naciśnij ponownie „Zatrzymaj”.",
+            "card-answered": "Na tę kartę już odpowiedziano."
         },
         "ask-the-assistant": "Zapytaj asystenta AI",
         "send": "Wyślij",
+        "message-length": "Wiadomość może mieć maksymalnie {{max}} znaków.",
+        "message-too-long": "Ta wiadomość ma więcej niż {{max}} znaków. Skróć ją, aby ją wysłać.",
         "new-line": "Nowy wiersz",
         "focus-composer": "Przejdź do pola wiadomości",
         "shortcuts": "Skróty klawiszowe",
@@ -777,19 +834,27 @@
         "attachment-failed": "Przesyłanie nie powiodło się",
         "attachment-load-failed": "Nie udało się wczytać pliku",
         "attachment-uploading": "Przesyłanie · {{progress}} %",
-        "attachment-unsupported": "Nieobsługiwany format: dozwolony jest plik PDF, arkusz kalkulacyjny, obraz lub tekst",
+        "attachment-unsupported": "Nieobsługiwany format: dozwolony jest plik PDF, plik Office, obraz lub tekst",
         "attachment-larger-than": "Większy niż {{size}}",
         "attachment-svg-failed": "Nie można przekonwertować tego pliku SVG na obraz",
         "attachment-over-limit": "Liczba plików przekracza {{count}}",
         "detail": {
+            "set-inactivity-timeout": "Ustawiono limit czasu bezczynności dla {{entity}} na {{timeout}}",
+            "share-dashboard-publicly": "Udostępniono publicznie pulpit {{dashboard}} i wyświetlane na nim dane",
+            "set-time-options": "Ustawiono zakresy czasu pulpitu {{entity}}: {{options}}",
+            "generate-telemetry": "Zapisano testową telemetrię dla {{entity}} co {{interval}}",
+            "save-telemetry": "Zapisano telemetrię dla {{entity}}",
             "check-dashboard-access": "Sprawdzono, co klient {{customer}} widzi na pulpicie {{dashboard}}",
+            "check-public-access": "Sprawdzono, co zobaczy każdy z linkiem na pulpicie {{dashboard}}",
             "notification-status": {
                 "sent": "Wysłano",
                 "scheduled": "Zaplanowano",
                 "processing": "Wysyłanie"
             },
             "not-visible": "Niewidoczne dla klienta: {{count}}",
+            "not-visible-public": "Niewidoczne publicznie: {{count}}",
             "all-visible": "Klient widzi każdy obiekt wyświetlany na tym pulpicie.",
+            "all-visible-public": "Każdy, kto ma link, zobaczy wszystkie obiekty, które pokazuje ten pulpit.",
             "alarm-meta": "{{severity}}, {{status}} · od {{since}}",
             "asked-for": "Zapytano o",
             "several": "kilka obiektów",
@@ -1158,6 +1223,8 @@
             },
             "widget-size": "{{width}} × {{height}}",
             "widget-size-at": "{{width}} × {{height}} na pozycji {{col}}, {{row}}",
+            "state-row": "{{name}} · { count, plural, =1 {1 widżet} one {# widżet} few {# widżety} many {# widżetów} other {# widżetu} }",
+            "state-row-layout": "{{name}} · { count, plural, =1 {1 widżet} one {# widżet} few {# widżety} many {# widżetów} other {# widżetu} } · {{layout}}",
             "widget-placed": "{{name}} · {{width}} × {{height}} na pozycji {{col}}, {{row}}",
             "set-html-page": "Zapisano stan „{{state}}” pulpitu {{entity}} jako stronę HTML",
             "read-html-page": "Odczytano stronę HTML stanu „{{state}}” pulpitu {{entity}}",
@@ -1325,308 +1392,409 @@
             }
         },
         "action": {
+            "set-inactivity-timeout": {
+                "run": "Ustawianie limitu czasu bezczynności",
+                "mid": "ustawianie limitu czasu bezczynności",
+                "done": "Ustawiono limit czasu bezczynności"
+            },
+            "share-dashboard-publicly": {
+                "run": "Upublicznianie pulpitu",
+                "mid": "publiczne udostępnianie pulpitu",
+                "done": "Udostępniono pulpit publicznie"
+            },
+            "set-time-options": {
+                "run": "Ustawianie zakresów czasu",
+                "mid": "ustawianie zakresów czasu",
+                "done": "Ustawiono zakresy czasu"
+            },
+            "generate-telemetry": {
+                "run": "Zapisywanie testowej telemetrii",
+                "mid": "zapisywanie testowej telemetrii",
+                "done": "Zapisano testową telemetrię"
+            },
+            "save-telemetry": {
+                "run": "Zapisywanie telemetrii",
+                "mid": "zapisywanie telemetrii",
+                "done": "Zapisano telemetrię"
+            },
             "search-devices": {
                 "run": "Wyszukiwanie urządzeń",
+                "mid": "wyszukiwanie urządzeń",
                 "done": "Wyszukano urządzenia"
             },
             "search-assets": {
                 "run": "Wyszukiwanie zasobów",
+                "mid": "wyszukiwanie zasobów",
                 "done": "Wyszukano zasoby"
             },
             "search-dashboards": {
                 "run": "Wyszukiwanie pulpitów",
+                "mid": "wyszukiwanie pulpitów",
                 "done": "Wyszukano pulpity"
             },
             "search-customers": {
                 "run": "Wyszukiwanie klientów",
+                "mid": "wyszukiwanie klientów",
                 "done": "Wyszukano klientów"
             },
             "search-users": {
                 "run": "Wyszukiwanie użytkowników",
+                "mid": "wyszukiwanie użytkowników",
                 "done": "Wyszukano użytkowników"
             },
             "search-entity-views": {
                 "run": "Wyszukiwanie widoków obiektów",
+                "mid": "wyszukiwanie widoków obiektów",
                 "done": "Wyszukano widoki obiektów"
             },
             "search-edges": {
                 "run": "Wyszukiwanie instancji Edge",
+                "mid": "wyszukiwanie instancji Edge",
                 "done": "Wyszukano instancje Edge"
             },
             "search-tenants": {
                 "run": "Wyszukiwanie tenantów",
+                "mid": "wyszukiwanie tenantów",
                 "done": "Wyszukano tenanty"
             },
             "search-device-profiles": {
                 "run": "Wyszukiwanie profili urządzeń",
+                "mid": "wyszukiwanie profili urządzeń",
                 "done": "Wyszukano profile urządzeń"
             },
             "search-asset-profiles": {
                 "run": "Wyszukiwanie profili zasobów",
+                "mid": "wyszukiwanie profili zasobów",
                 "done": "Wyszukano profile zasobów"
             },
             "search-groups": {
                 "run": "Wyszukiwanie grup",
+                "mid": "wyszukiwanie grup",
                 "done": "Wyszukano grupy"
             },
             "search-gateways": {
                 "run": "Wyszukiwanie urządzeń Gateway",
+                "mid": "wyszukiwanie urządzeń Gateway",
                 "done": "Wyszukano urządzenia Gateway"
             },
             "search-alarms": {
                 "run": "Wyszukiwanie alarmów",
+                "mid": "wyszukiwanie alarmów",
                 "done": "Wyszukano alarmy"
             },
             "search-alarm-rules": {
                 "run": "Wyszukiwanie reguł alarmów",
+                "mid": "wyszukiwanie reguł alarmów",
                 "done": "Wyszukano reguły alarmów"
             },
             "search-calculated-fields": {
                 "run": "Wyszukiwanie pól obliczeniowych",
+                "mid": "wyszukiwanie pól obliczeniowych",
                 "done": "Wyszukano pola obliczeniowe"
             },
             "search-notification-targets": {
                 "run": "Wyszukiwanie odbiorców powiadomień",
+                "mid": "wyszukiwanie odbiorców powiadomień",
                 "done": "Wyszukano odbiorców powiadomień"
             },
             "search-notification-templates": {
                 "run": "Wyszukiwanie szablonów powiadomień",
+                "mid": "wyszukiwanie szablonów powiadomień",
                 "done": "Wyszukano szablony powiadomień"
             },
             "search-notification-rules": {
                 "run": "Wyszukiwanie reguł powiadomień",
+                "mid": "wyszukiwanie reguł powiadomień",
                 "done": "Wyszukano reguły powiadomień"
             },
             "search-images": {
                 "run": "Wyszukiwanie obrazów",
+                "mid": "wyszukiwanie obrazów",
                 "done": "Wyszukano obrazy"
             },
             "discover-attribute-keys": {
                 "run": "Wyszukiwanie kluczy atrybutów",
+                "mid": "wyszukiwanie kluczy atrybutów",
                 "done": "Znaleziono klucze atrybutów"
             },
             "read-connect-commands": {
                 "run": "Przygotowywanie poleceń połączenia urządzenia",
+                "mid": "przygotowywanie poleceń połączenia urządzenia",
                 "done": "Przygotowano polecenia połączenia urządzenia"
             },
             "read-billing": {
                 "run": "Odczytywanie planu i płatności",
+                "mid": "odczytywanie planu i płatności",
                 "done": "Odczytano plan i płatności"
             },
             "search-tenant": {
                 "run": "Przeszukiwanie tenanta",
+                "mid": "przeszukiwanie tenanta",
                 "done": "Przeszukano tenanta"
             },
             "read-entity": {
                 "run": "Odczytywanie rekordu",
+                "mid": "odczytywanie rekordu",
                 "done": "Odczytano rekord"
             },
             "read-latest-values": {
                 "run": "Odczytywanie najnowszych wartości",
+                "mid": "odczytywanie najnowszych wartości",
                 "done": "Odczytano najnowsze wartości"
             },
             "read-history": {
                 "run": "Odczytywanie historii",
+                "mid": "odczytywanie historii",
                 "done": "Odczytano historię"
             },
             "read-telemetry-keys": {
                 "run": "Odczytywanie kluczy telemetrii",
+                "mid": "odczytywanie kluczy telemetrii",
                 "done": "Odczytano klucze telemetrii"
             },
             "read-attributes": {
                 "run": "Odczytywanie atrybutów",
+                "mid": "odczytywanie atrybutów",
                 "done": "Odczytano atrybuty"
             },
             "save-attributes": {
                 "run": "Aktualizowanie atrybutów",
+                "mid": "aktualizowanie atrybutów",
                 "done": "Zaktualizowano atrybuty"
             },
             "delete-attributes": {
                 "run": "Usuwanie atrybutów",
+                "mid": "usuwanie atrybutów",
                 "done": "Usunięto atrybuty"
             },
             "read-relations": {
                 "run": "Śledzenie relacji",
+                "mid": "śledzenie relacji",
                 "done": "Prześledzono relacje"
             },
             "read-credentials": {
                 "run": "Odczytywanie danych uwierzytelniających urządzenia",
+                "mid": "odczytywanie danych uwierzytelniających urządzenia",
                 "done": "Odczytano dane uwierzytelniające urządzenia"
             },
             "recalculate-history": {
                 "run": "Ponowne przetwarzanie historii",
+                "mid": "ponowne przetwarzanie historii",
                 "done": "Ponownie przetworzono historię"
             },
             "create-dashboard": {
                 "run": "Tworzenie pulpitu",
+                "mid": "tworzenie pulpitu",
                 "done": "Utworzono pulpit"
             },
             "generate-device-dashboard": {
                 "run": "Projektowanie pulpitu",
+                "mid": "projektowanie pulpitu",
                 "done": "Utworzono pulpit"
             },
             "update-dashboard": {
                 "run": "Aktualizowanie pulpitu",
+                "mid": "aktualizowanie pulpitu",
                 "done": "Zaktualizowano pulpit"
             },
             "add-dashboard-state": {
                 "run": "Dodawanie stanu pulpitu",
+                "mid": "dodawanie stanu pulpitu",
                 "done": "Dodano stan pulpitu"
             },
             "update-dashboard-state": {
                 "run": "Aktualizowanie stanu pulpitu",
+                "mid": "aktualizowanie stanu pulpitu",
                 "done": "Zaktualizowano stan pulpitu"
             },
             "add-entity-alias": {
                 "run": "Dodawanie aliasu obiektu",
+                "mid": "dodawanie aliasu obiektu",
                 "done": "Dodano alias obiektu"
             },
             "update-entity-alias": {
                 "run": "Aktualizowanie aliasu obiektu",
+                "mid": "aktualizowanie aliasu obiektu",
                 "done": "Zaktualizowano alias obiektu"
             },
             "read-entity-alias": {
                 "run": "Odczytywanie aliasu obiektu",
+                "mid": "odczytywanie aliasu obiektu",
                 "done": "Odczytano alias obiektu"
             },
             "add-dashboard-filter": {
                 "run": "Dodawanie filtra pulpitu",
+                "mid": "dodawanie filtra pulpitu",
                 "done": "Dodano filtr pulpitu"
             },
             "update-dashboard-filter": {
                 "run": "Aktualizowanie filtra pulpitu",
+                "mid": "aktualizowanie filtra pulpitu",
                 "done": "Zaktualizowano filtr pulpitu"
             },
             "read-dashboard-filter": {
                 "run": "Odczytywanie filtra pulpitu",
+                "mid": "odczytywanie filtra pulpitu",
                 "done": "Odczytano filtr pulpitu"
             },
             "read-dashboard": {
                 "run": "Odczytywanie pulpitu",
+                "mid": "odczytywanie pulpitu",
                 "done": "Odczytano pulpit"
             },
             "create-device": {
                 "run": "Tworzenie urządzenia",
+                "mid": "tworzenie urządzenia",
                 "done": "Utworzono urządzenie"
             },
             "update-device": {
                 "run": "Aktualizowanie urządzenia",
+                "mid": "aktualizowanie urządzenia",
                 "done": "Zaktualizowano urządzenie"
             },
             "create-calculated-field": {
                 "run": "Tworzenie pola obliczeniowego",
+                "mid": "tworzenie pola obliczeniowego",
                 "done": "Utworzono pole obliczeniowe"
             },
             "update-calculated-field": {
                 "run": "Aktualizowanie pola obliczeniowego",
+                "mid": "aktualizowanie pola obliczeniowego",
                 "done": "Zaktualizowano pole obliczeniowe"
             },
             "create-alarm-rule": {
                 "run": "Tworzenie reguły alarmu",
+                "mid": "tworzenie reguły alarmu",
                 "done": "Utworzono regułę alarmu"
             },
             "update-alarm-rule": {
                 "run": "Aktualizowanie reguły alarmu",
+                "mid": "aktualizowanie reguły alarmu",
                 "done": "Zaktualizowano regułę alarmu"
             },
             "create-notification-target": {
                 "run": "Tworzenie odbiorców powiadomień",
+                "mid": "tworzenie odbiorców powiadomień",
                 "done": "Utworzono odbiorców powiadomień"
             },
             "update-notification-target": {
                 "run": "Aktualizowanie odbiorców powiadomień",
+                "mid": "aktualizowanie odbiorców powiadomień",
                 "done": "Zaktualizowano odbiorców powiadomień"
             },
             "create-notification-template": {
                 "run": "Tworzenie szablonu powiadomienia",
+                "mid": "tworzenie szablonu powiadomienia",
                 "done": "Utworzono szablon powiadomienia"
             },
             "update-notification-template": {
                 "run": "Aktualizowanie szablonu powiadomienia",
+                "mid": "aktualizowanie szablonu powiadomienia",
                 "done": "Zaktualizowano szablon powiadomienia"
             },
             "create-notification-rule": {
                 "run": "Tworzenie reguły powiadomień",
+                "mid": "tworzenie reguły powiadomień",
                 "done": "Utworzono regułę powiadomień"
             },
             "update-notification-rule": {
                 "run": "Aktualizowanie reguły powiadomień",
+                "mid": "aktualizowanie reguły powiadomień",
                 "done": "Zaktualizowano regułę powiadomień"
             },
             "add-widget": {
                 "run": "Dodawanie widżetu",
+                "mid": "dodawanie widżetu",
                 "done": "Dodano widżet"
             },
             "add-widgets": {
                 "run": "Dodawanie widżetów",
+                "mid": "dodawanie widżetów",
                 "done": "Dodano widżety"
             },
             "add-scada-connectors": {
                 "run": "Rysowanie rur",
+                "mid": "rysowanie rur",
                 "done": "Narysowano rury"
             },
             "update-widget": {
                 "run": "Aktualizowanie widżetu",
+                "mid": "aktualizowanie widżetu",
                 "done": "Zaktualizowano widżet"
             },
             "place-widgets": {
                 "run": "Rozmieszczanie widżetów",
+                "mid": "rozmieszczanie widżetów",
                 "done": "Rozmieszczono widżety"
             },
             "read-widget": {
                 "run": "Odczytywanie widżetu",
+                "mid": "odczytywanie widżetu",
                 "done": "Odczytano widżet"
             },
             "lay-out-dashboard": {
                 "run": "Tworzenie układu pulpitu",
+                "mid": "tworzenie układu pulpitu",
                 "done": "Utworzono układ pulpitu"
             },
             "read-dashboard-page": {
                 "run": "Odczytywanie strony pulpitu",
+                "mid": "odczytywanie strony pulpitu",
                 "done": "Odczytano stronę pulpitu"
             },
             "search-iot-hub": {
                 "run": "Przeszukiwanie IoT Hub",
+                "mid": "przeszukiwanie IoT Hub",
                 "done": "Przeszukano IoT Hub"
             },
             "read-iot-hub-item": {
                 "run": "Odczytywanie elementu IoT Hub",
+                "mid": "odczytywanie elementu IoT Hub",
                 "done": "Odczytano element IoT Hub"
             },
             "read-iot-hub-device": {
                 "run": "Odczytywanie pakietu IoT Hub urządzenia",
+                "mid": "odczytywanie pakietu IoT Hub urządzenia",
                 "done": "Odczytano pakiet IoT Hub urządzenia"
             },
             "list-installed-iot-hub-items": {
                 "run": "Sprawdzanie, co zainstalowano z IoT Hub",
+                "mid": "sprawdzanie, co zainstalowano z IoT Hub",
                 "done": "Sprawdzono, co zainstalowano z IoT Hub"
             },
             "install-iot-hub-item": {
                 "run": "Instalowanie z IoT Hub",
+                "mid": "instalowanie z IoT Hub",
                 "done": "Zainstalowano z IoT Hub"
             },
             "install-iot-hub-device": {
                 "run": "Instalowanie urządzenia z IoT Hub",
+                "mid": "instalowanie urządzenia z IoT Hub",
                 "done": "Zainstalowano urządzenie z IoT Hub"
             },
             "read-connection-settings": {
                 "run": "Wyszukiwanie ustawień połączenia",
+                "mid": "wyszukiwanie ustawień połączenia",
                 "done": "Wyszukano ustawienia połączenia"
             },
             "read-api-usage": {
                 "run": "Sprawdzanie użycia API",
+                "mid": "sprawdzanie użycia API",
                 "done": "Sprawdzono użycie API"
             },
             "read-audit-logs": {
                 "run": "Odczytywanie dziennika audytu",
+                "mid": "odczytywanie dziennika audytu",
                 "done": "Odczytano dziennik audytu"
             },
             "read-tasks": {
                 "run": "Sprawdzanie menedżera zadań",
+                "mid": "sprawdzanie menedżera zadań",
                 "done": "Sprawdzono menedżera zadań"
             },
             "save-image": {
                 "run": "Dodawanie obrazu",
+                "mid": "dodawanie obrazu",
                 "done": "Dodano obraz"
             },
             "update-alarms": {
@@ -1657,706 +1825,897 @@
             },
             "delete-alarm": {
                 "run": "Usuwanie alarmu",
+                "mid": "usuwanie alarmu",
                 "done": "Usunięto alarm"
             },
             "create-asset": {
                 "run": "Tworzenie zasobu",
+                "mid": "tworzenie zasobu",
                 "done": "Utworzono zasób"
             },
             "update-asset": {
                 "run": "Aktualizowanie zasobu",
+                "mid": "aktualizowanie zasobu",
                 "done": "Zaktualizowano zasób"
             },
             "delete-asset": {
                 "run": "Usuwanie zasobu",
+                "mid": "usuwanie zasobu",
                 "done": "Usunięto zasób"
             },
             "save-relations": {
                 "run": "Zmienianie relacji",
+                "mid": "zmienianie relacji",
                 "done": "Zmieniono relacje"
             },
             "read-versions": {
                 "run": "Odczytywanie wersji",
+                "mid": "odczytywanie wersji",
                 "done": "Odczytano wersje"
             },
             "read-gateway-status": {
                 "run": "Sprawdzanie urządzenia Gateway",
+                "mid": "sprawdzanie urządzenia Gateway",
                 "done": "Sprawdzono urządzenie Gateway"
             },
             "read-ota": {
                 "run": "Sprawdzanie aktualizacji OTA",
+                "mid": "sprawdzanie aktualizacji OTA",
                 "done": "Sprawdzono aktualizacje OTA"
             },
             "read-edges": {
                 "run": "Sprawdzanie instancji Edge",
+                "mid": "sprawdzanie instancji Edge",
                 "done": "Sprawdzono instancje Edge"
             },
             "read-edge-events": {
                 "run": "Odczytywanie wiadomości downlink instancji Edge",
+                "mid": "odczytywanie wiadomości downlink instancji Edge",
                 "done": "Odczytano wiadomości downlink instancji Edge"
             },
             "read-edge-instructions": {
                 "run": "Pobieranie instrukcji dla instancji Edge",
+                "mid": "pobieranie instrukcji dla instancji Edge",
                 "done": "Pobrano instrukcje dla instancji Edge"
             },
             "save-edge": {
                 "run": "Zapisywanie instancji Edge",
+                "mid": "zapisywanie instancji Edge",
                 "done": "Zapisano instancję Edge"
             },
             "assign-to-edge": {
                 "run": "Zmienianie tego, co otrzymuje instancja Edge",
+                "mid": "zmienianie tego, co otrzymuje instancja Edge",
                 "done": "Zmieniono to, co otrzymuje instancja Edge"
             },
             "sync-edge": {
                 "run": "Synchronizowanie instancji Edge",
+                "mid": "synchronizowanie instancji Edge",
                 "done": "Uruchomiono synchronizację instancji Edge"
             },
             "delete-edge": {
                 "run": "Usuwanie instancji Edge",
+                "mid": "usuwanie instancji Edge",
                 "done": "Usunięto instancję Edge"
             },
             "read-rule-chain-templates": {
                 "run": "Odczytywanie łańcuchów reguł Edge",
+                "mid": "odczytywanie łańcuchów reguł Edge",
                 "done": "Odczytano łańcuchy reguł Edge"
             },
             "set-rule-chain-template": {
                 "run": "Aktualizowanie łańcucha reguł Edge",
+                "mid": "aktualizowanie łańcucha reguł Edge",
                 "done": "Zaktualizowano łańcuch reguł Edge"
             },
             "read-agents": {
                 "run": "Sprawdzanie instancji Agent",
+                "mid": "sprawdzanie instancji Agent",
                 "done": "Sprawdzono instancje Agent"
             },
             "read-agent-instructions": {
                 "run": "Pobieranie polecenia dla instancji Agent",
+                "mid": "pobieranie polecenia dla instancji Agent",
                 "done": "Pobrano polecenie dla instancji Agent"
             },
             "save-agent": {
                 "run": "Zapisywanie instancji Agent",
+                "mid": "zapisywanie instancji Agent",
                 "done": "Zapisano instancję Agent"
             },
             "install-agent-application": {
                 "run": "Instalowanie aplikacji",
+                "mid": "instalowanie aplikacji",
                 "done": "Rozpoczęto instalację"
             },
             "run-agent-operation": {
                 "run": "Uruchamianie operacji",
+                "mid": "uruchamianie operacji",
                 "done": "Uruchomiono operację"
             },
             "read-agent-profiles": {
                 "run": "Odczytywanie profili Agent",
+                "mid": "odczytywanie profili Agent",
                 "done": "Odczytano profile Agent"
             },
             "save-agent-profile": {
                 "run": "Zapisywanie profilu Agent",
+                "mid": "zapisywanie profilu Agent",
                 "done": "Zapisano profil Agent"
             },
             "save-agent-app-profile": {
                 "run": "Zapisywanie profilu aplikacji",
+                "mid": "zapisywanie profilu aplikacji",
                 "done": "Zapisano profil aplikacji"
             },
             "run-agent-bulk-action": {
                 "run": "Uruchamianie akcji zbiorczej",
+                "mid": "uruchamianie akcji zbiorczej",
                 "done": "Rozpoczęto akcję zbiorczą"
             },
             "wait-agent-operation": {
                 "run": "Oczekiwanie na instancję Agent",
+                "mid": "oczekiwanie na instancję Agent",
                 "done": "Instancja Agent zakończyła działanie"
             },
             "delete-agent": {
                 "run": "Usuwanie instancji Agent",
+                "mid": "usuwanie instancji Agent",
                 "done": "Usunięto instancję Agent"
             },
             "delete-agent-profile": {
                 "run": "Usuwanie profilu Agent",
+                "mid": "usuwanie profilu Agent",
                 "done": "Usunięto profil Agent"
             },
             "delete-agent-app-profile": {
                 "run": "Usuwanie profilu aplikacji",
+                "mid": "usuwanie profilu aplikacji",
                 "done": "Usunięto profil aplikacji"
             },
             "read-white-labeling": {
                 "run": "Odczytywanie ustawień brandingu",
+                "mid": "odczytywanie ustawień brandingu",
                 "done": "Odczytano ustawienia brandingu"
             },
             "read-website-brand": {
                 "run": "Odczytywanie marki witryny",
+                "mid": "odczytywanie marki witryny",
                 "done": "Odczytano markę witryny"
             },
             "save-white-labeling": {
                 "run": "Zapisywanie brandingu",
+                "mid": "zapisywanie brandingu",
                 "done": "Zapisano branding"
             },
             "read-mail-templates": {
                 "run": "Odczytywanie szablonów wiadomości",
+                "mid": "odczytywanie szablonów wiadomości",
                 "done": "Odczytano szablony wiadomości"
             },
             "save-mail-template": {
                 "run": "Zmienianie wiadomości e-mail",
+                "mid": "zmienianie wiadomości e-mail",
                 "done": "Zmieniono wiadomości e-mail"
             },
             "read-custom-translation": {
                 "run": "Odczytywanie tłumaczenia niestandardowego",
+                "mid": "odczytywanie tłumaczenia niestandardowego",
                 "done": "Odczytano tłumaczenie niestandardowe"
             },
             "save-custom-translation": {
                 "run": "Zmienianie tekstów",
+                "mid": "zmienianie tekstów",
                 "done": "Zmieniono teksty"
             },
             "read-custom-menus": {
                 "run": "Odczytywanie niestandardowych menu",
+                "mid": "odczytywanie niestandardowych menu",
                 "done": "Odczytano niestandardowe menu"
             },
             "read-security-settings": {
                 "run": "Odczytywanie ustawień bezpieczeństwa",
+                "mid": "odczytywanie ustawień bezpieczeństwa",
                 "done": "Odczytano ustawienia bezpieczeństwa"
             },
             "read-mobile-center": {
                 "run": "Odczytywanie centrum mobilnego",
+                "mid": "odczytywanie centrum mobilnego",
                 "done": "Odczytano centrum mobilne"
             },
             "save-mobile-app": {
                 "run": "Zapisywanie aplikacji mobilnej",
+                "mid": "zapisywanie aplikacji mobilnej",
                 "done": "Zapisano aplikację mobilną"
             },
             "save-mobile-bundle": {
                 "run": "Zapisywanie pakietu mobilnego",
+                "mid": "zapisywanie pakietu mobilnego",
                 "done": "Zapisano pakiet mobilny"
             },
             "save-mobile-qr-code": {
                 "run": "Zapisywanie kodu QR",
+                "mid": "zapisywanie kodu QR",
                 "done": "Zapisano kod QR"
             },
             "read-scheduler-events": {
                 "run": "Odczytywanie harmonogramu",
+                "mid": "odczytywanie harmonogramu",
                 "done": "Odczytano harmonogram"
             },
             "save-scheduler-event": {
                 "run": "Zapisywanie zdarzenia harmonogramu",
+                "mid": "zapisywanie zdarzenia harmonogramu",
                 "done": "Zapisano zdarzenie harmonogramu"
             },
             "save-two-factor-settings": {
                 "run": "Zapisywanie ustawień uwierzytelniania dwuskładnikowego",
+                "mid": "zapisywanie ustawień uwierzytelniania dwuskładnikowego",
                 "done": "Zapisano ustawienia uwierzytelniania dwuskładnikowego"
             },
             "save-oauth2-domain": {
                 "run": "Zapisywanie ustawień logowania domeny",
+                "mid": "zapisywanie ustawień logowania domeny",
                 "done": "Zapisano ustawienia logowania domeny"
             },
             "read-my-account": {
                 "run": "Odczytywanie Twojego konta",
+                "mid": "odczytywanie Twojego konta",
                 "done": "Odczytano Twoje konto"
             },
             "read-mail-server": {
                 "run": "Odczytywanie serwera poczty",
+                "mid": "odczytywanie serwera poczty",
                 "done": "Odczytano serwer poczty"
             },
             "save-mail-server": {
                 "run": "Zapisywanie serwera poczty",
+                "mid": "zapisywanie serwera poczty",
                 "done": "Zapisano serwer poczty"
             },
             "save-my-profile": {
                 "run": "Zapisywanie Twojego profilu",
+                "mid": "zapisywanie Twojego profilu",
                 "done": "Zapisano Twój profil"
             },
             "save-my-two-factor": {
                 "run": "Zapisywanie Twoich metod uwierzytelniania dwuskładnikowego",
+                "mid": "zapisywanie Twoich metod uwierzytelniania dwuskładnikowego",
                 "done": "Zapisano Twoje metody uwierzytelniania dwuskładnikowego"
             },
             "update-api-key": {
                 "run": "Zapisywanie klucza API",
+                "mid": "zapisywanie klucza API",
                 "done": "Zapisano klucz API"
             },
             "save-custom-menu": {
                 "run": "Zapisywanie niestandardowego menu",
+                "mid": "zapisywanie niestandardowego menu",
                 "done": "Zapisano niestandardowe menu"
             },
             "save-ota-package": {
                 "run": "Tworzenie pakietu OTA",
+                "mid": "tworzenie pakietu OTA",
                 "done": "Utworzono pakiet OTA"
             },
             "assign-ota-package": {
                 "run": "Przypisywanie pakietu OTA",
+                "mid": "przypisywanie pakietu OTA",
                 "done": "Przypisano pakiet OTA"
             },
             "delete-ota-package": {
                 "run": "Usuwanie pakietu OTA",
+                "mid": "usuwanie pakietu OTA",
                 "done": "Usunięto pakiet OTA"
             },
             "delete-mobile-app": {
                 "run": "Usuwanie aplikacji mobilnej",
+                "mid": "usuwanie aplikacji mobilnej",
                 "done": "Usunięto aplikację mobilną"
             },
             "delete-mobile-bundle": {
                 "run": "Usuwanie pakietu mobilnego",
+                "mid": "usuwanie pakietu mobilnego",
                 "done": "Usunięto pakiet mobilny"
             },
             "delete-scheduler-event": {
                 "run": "Usuwanie zdarzenia harmonogramu",
+                "mid": "usuwanie zdarzenia harmonogramu",
                 "done": "Usunięto zdarzenie harmonogramu"
             },
             "create-report-template": {
                 "run": "Tworzenie szablonu raportu",
+                "mid": "tworzenie szablonu raportu",
                 "done": "Utworzono szablon raportu"
             },
             "update-report-template": {
                 "run": "Zapisywanie szablonu raportu",
+                "mid": "zapisywanie szablonu raportu",
                 "done": "Zapisano szablon raportu"
             },
             "read-report-template": {
                 "run": "Odczytywanie szablonu raportu",
+                "mid": "odczytywanie szablonu raportu",
                 "done": "Odczytano szablon raportu"
             },
             "read-report-component": {
                 "run": "Odczytywanie komponentu",
+                "mid": "odczytywanie komponentu",
                 "done": "Odczytano komponent"
             },
             "add-report-components": {
                 "run": "Dodawanie komponentów raportu",
+                "mid": "dodawanie komponentów raportu",
                 "done": "Dodano komponenty raportu"
             },
             "update-report-component": {
                 "run": "Zmienianie komponentu raportu",
+                "mid": "zmienianie komponentu raportu",
                 "done": "Zmieniono komponent raportu"
             },
             "move-report-component": {
                 "run": "Przenoszenie komponentu raportu",
+                "mid": "przenoszenie komponentu raportu",
                 "done": "Przeniesiono komponent raportu"
             },
             "save-report-alias": {
                 "run": "Zapisywanie aliasu obiektu",
+                "mid": "zapisywanie aliasu obiektu",
                 "done": "Zapisano alias obiektu"
             },
             "save-report-filter": {
                 "run": "Zapisywanie filtra",
+                "mid": "zapisywanie filtra",
                 "done": "Zapisano filtr"
             },
             "test-report-template": {
                 "run": "Generowanie raportu testowego",
+                "mid": "generowanie raportu testowego",
                 "done": "Sprawdzono raport"
             },
             "read-reports": {
                 "run": "Odczytywanie raportów",
+                "mid": "odczytywanie raportów",
                 "done": "Odczytano raporty"
             },
             "save-scheduled-report": {
                 "run": "Zapisywanie raportu okresowego",
+                "mid": "zapisywanie raportu okresowego",
                 "done": "Zapisano raport okresowy"
             },
             "generate-report": {
                 "run": "Generowanie raportu",
+                "mid": "generowanie raportu",
                 "done": "Wygenerowano raport"
             },
             "delete-report": {
                 "run": "Usuwanie raportu",
+                "mid": "usuwanie raportu",
                 "done": "Usunięto raport"
             },
             "read-widgets": {
                 "run": "Odczytywanie biblioteki widżetów",
+                "mid": "odczytywanie biblioteki widżetów",
                 "done": "Odczytano bibliotekę widżetów"
             },
             "read-scada-symbols": {
                 "run": "Odczytywanie symboli SCADA",
+                "mid": "odczytywanie symboli SCADA",
                 "done": "Odczytano symbole SCADA"
             },
             "read-scada-symbol": {
                 "run": "Odczytywanie symbolu SCADA",
+                "mid": "odczytywanie symbolu SCADA",
                 "done": "Odczytano symbol SCADA"
             },
             "read-scada-symbol-parts": {
                 "run": "Odczytywanie części symbolu: {{parts}}",
+                "mid": "odczytywanie części symbolu: {{parts}}",
                 "done": "Odczytano części symbolu: {{parts}}"
             },
             "build-widget": {
                 "run": "Pisanie kodu widżetu",
+                "mid": "pisanie kodu widżetu",
                 "done": "Napisano kod widżetu"
             },
             "build-scada-symbol": {
                 "run": "Rysowanie symbolu SCADA",
+                "mid": "rysowanie symbolu SCADA",
                 "done": "Narysowano symbol SCADA"
             },
             "copy-scada-symbol": {
                 "run": "Kopiowanie symbolu SCADA",
+                "mid": "kopiowanie symbolu SCADA",
                 "done": "Skopiowano symbol SCADA"
             },
             "update-scada-symbol": {
                 "run": "Zmienianie symbolu SCADA",
+                "mid": "zmienianie symbolu SCADA",
                 "done": "Zmieniono symbol SCADA"
             },
             "check-scada-symbol": {
                 "run": "Uruchamianie symbolu SCADA",
+                "mid": "uruchamianie symbolu SCADA",
                 "done": "Uruchomiono symbol SCADA"
             },
             "create-scada-symbol-widget": {
                 "run": "Dodawanie symbolu do biblioteki widżetów",
+                "mid": "dodawanie symbolu do biblioteki widżetów",
                 "done": "Dodano symbol do biblioteki widżetów"
             },
             "read-widget-parts": {
                 "run": "Odczytywanie części widżetu: {{parts}}",
+                "mid": "odczytywanie części widżetu: {{parts}}",
                 "done": "Odczytano części widżetu: {{parts}}"
             },
             "read-widget-type": {
                 "run": "Odczytywanie widżetu",
+                "mid": "odczytywanie widżetu",
                 "done": "Odczytano widżet"
             },
             "create-widget": {
                 "run": "Tworzenie widżetu",
+                "mid": "tworzenie widżetu",
                 "done": "Utworzono widżet"
             },
             "update-widget-type": {
                 "run": "Zmienianie widżetu",
+                "mid": "zmienianie widżetu",
                 "done": "Zmieniono widżet"
             },
             "check-widget": {
                 "run": "Uruchamianie widżetu w podglądzie",
+                "mid": "uruchamianie widżetu w podglądzie",
                 "done": "Uruchomiono widżet w podglądzie"
             },
             "save-widgets-bundle": {
                 "run": "Zapisywanie pakietu widżetów",
+                "mid": "zapisywanie pakietu widżetów",
                 "done": "Zapisano pakiet widżetów"
             },
             "delete-widget-type": {
                 "run": "Usuwanie widżetu",
+                "mid": "usuwanie widżetu",
                 "done": "Usunięto widżet"
             },
             "delete-widgets-bundle": {
                 "run": "Usuwanie pakietu widżetów",
+                "mid": "usuwanie pakietu widżetów",
                 "done": "Usunięto pakiet widżetów"
             },
             "delete-report-template": {
                 "run": "Usuwanie szablonu raportu",
+                "mid": "usuwanie szablonu raportu",
                 "done": "Usunięto szablon raportu"
             },
             "delete-report-component": {
                 "run": "Usuwanie komponentu raportu",
+                "mid": "usuwanie komponentu raportu",
                 "done": "Usunięto komponent raportu"
             },
             "delete-report-alias": {
                 "run": "Usuwanie aliasu obiektu",
+                "mid": "usuwanie aliasu obiektu",
                 "done": "Usunięto alias obiektu"
             },
             "delete-report-filter": {
                 "run": "Usuwanie filtra",
+                "mid": "usuwanie filtra",
                 "done": "Usunięto filtr"
             },
             "delete-custom-menu": {
                 "run": "Usuwanie niestandardowego menu",
+                "mid": "usuwanie niestandardowego menu",
                 "done": "Usunięto niestandardowe menu"
             },
             "commit-version": {
                 "run": "Zapisywanie wersji",
+                "mid": "zapisywanie wersji",
                 "done": "Zapisano wersję"
             },
             "restore-version": {
                 "run": "Przywracanie z wersji",
+                "mid": "przywracanie z wersji",
                 "done": "Przywrócono z wersji"
             },
             "create-entity-view": {
                 "run": "Tworzenie widoku obiektu",
+                "mid": "tworzenie widoku obiektu",
                 "done": "Utworzono widok obiektu"
             },
             "update-entity-view": {
                 "run": "Aktualizowanie widoku obiektu",
+                "mid": "aktualizowanie widoku obiektu",
                 "done": "Zaktualizowano widok obiektu"
             },
             "create-asset-profile": {
                 "run": "Tworzenie profilu zasobu",
+                "mid": "tworzenie profilu zasobu",
                 "done": "Utworzono profil zasobu"
             },
             "update-asset-profile": {
                 "run": "Aktualizowanie profilu zasobu",
+                "mid": "aktualizowanie profilu zasobu",
                 "done": "Zaktualizowano profil zasobu"
             },
             "create-secret": {
                 "run": "Tworzenie sekretu",
+                "mid": "tworzenie sekretu",
                 "done": "Utworzono sekret"
             },
             "update-secret": {
                 "run": "Aktualizowanie sekretu",
+                "mid": "aktualizowanie sekretu",
                 "done": "Zaktualizowano sekret"
             },
             "create-ai-model": {
                 "run": "Testowanie i dodawanie modelu AI",
+                "mid": "testowanie i dodawanie modelu AI",
                 "done": "Dodano model AI"
             },
             "update-ai-model": {
                 "run": "Aktualizowanie modelu AI",
+                "mid": "aktualizowanie modelu AI",
                 "done": "Zaktualizowano model AI"
             },
             "create-resource": {
                 "run": "Dodawanie pliku",
+                "mid": "dodawanie pliku",
                 "done": "Dodano plik"
             },
             "update-resource": {
                 "run": "Aktualizowanie pliku",
+                "mid": "aktualizowanie pliku",
                 "done": "Zaktualizowano plik"
             },
             "read-platform-settings": {
                 "run": "Odczytywanie ustawień platformy",
+                "mid": "odczytywanie ustawień platformy",
                 "done": "Odczytano ustawienia platformy"
             },
             "save-platform-settings": {
                 "run": "Zapisywanie ustawień platformy",
+                "mid": "zapisywanie ustawień platformy",
                 "done": "Zapisano ustawienia platformy"
             },
             "delete-image": {
                 "run": "Usuwanie obrazu",
+                "mid": "usuwanie obrazu",
                 "done": "Usunięto obraz"
             },
             "delete-entity-view": {
                 "run": "Usuwanie widoku obiektu",
+                "mid": "usuwanie widoku obiektu",
                 "done": "Usunięto widok obiektu"
             },
             "delete-asset-profile": {
                 "run": "Usuwanie profilu zasobu",
+                "mid": "usuwanie profilu zasobu",
                 "done": "Usunięto profil zasobu"
             },
             "save-credentials": {
                 "run": "Zmienianie danych uwierzytelniających urządzenia",
+                "mid": "zmienianie danych uwierzytelniających urządzenia",
                 "done": "Zmieniono dane uwierzytelniające urządzenia"
             },
             "test-converter": {
                 "run": "Testowanie konwertera",
+                "mid": "testowanie konwertera",
                 "done": "Przetestowano konwerter"
             },
             "read-converter-library": {
                 "run": "Odczytywanie biblioteki konwerterów",
+                "mid": "odczytywanie biblioteki konwerterów",
                 "done": "Odczytano bibliotekę konwerterów"
             },
             "create-device-profile": {
                 "run": "Tworzenie profilu urządzenia",
+                "mid": "tworzenie profilu urządzenia",
                 "done": "Utworzono profil urządzenia"
             },
             "update-device-profile": {
                 "run": "Aktualizowanie profilu urządzenia",
+                "mid": "aktualizowanie profilu urządzenia",
                 "done": "Zaktualizowano profil urządzenia"
             },
             "create-converter": {
                 "run": "Tworzenie konwertera",
+                "mid": "tworzenie konwertera",
                 "done": "Utworzono konwerter"
             },
             "update-converter": {
                 "run": "Aktualizowanie konwertera",
+                "mid": "aktualizowanie konwertera",
                 "done": "Zaktualizowano konwerter"
             },
             "create-integration": {
                 "run": "Tworzenie integracji",
+                "mid": "tworzenie integracji",
                 "done": "Utworzono integrację"
             },
             "update-integration": {
                 "run": "Aktualizowanie integracji",
+                "mid": "aktualizowanie integracji",
                 "done": "Zaktualizowano integrację"
             },
             "delete-device-profile": {
                 "run": "Usuwanie profilu urządzenia",
+                "mid": "usuwanie profilu urządzenia",
                 "done": "Usunięto profil urządzenia"
             },
             "delete-integration": {
                 "run": "Usuwanie integracji",
+                "mid": "usuwanie integracji",
                 "done": "Usunięto integrację"
             },
             "delete-converter": {
                 "run": "Usuwanie konwertera",
+                "mid": "usuwanie konwertera",
                 "done": "Usunięto konwerter"
             },
             "check-connection": {
                 "run": "Sprawdzanie połączenia",
+                "mid": "sprawdzanie połączenia",
                 "done": "Sprawdzono połączenie"
             },
             "wait-for-data": {
                 "run": "Oczekiwanie na dane",
+                "mid": "oczekiwanie na dane",
                 "done": "Oczekiwano na dane"
             },
             "delete-secret": {
                 "run": "Usuwanie sekretu",
+                "mid": "usuwanie sekretu",
                 "done": "Usunięto sekret"
             },
             "delete-ai-model": {
                 "run": "Usuwanie modelu AI",
+                "mid": "usuwanie modelu AI",
                 "done": "Usunięto model AI"
             },
             "delete-resource": {
                 "run": "Usuwanie pliku",
+                "mid": "usuwanie pliku",
                 "done": "Usunięto plik"
             },
             "research-device": {
                 "run": "Wyszukiwanie informacji o urządzeniu",
+                "mid": "wyszukiwanie informacji o urządzeniu",
                 "done": "Wyszukano informacje o urządzeniu"
             },
             "search-web": {
                 "run": "Przeszukiwanie internetu",
+                "mid": "przeszukiwanie internetu",
                 "done": "Przeszukano internet"
             },
             "read-page": {
                 "run": "Odczytywanie strony",
+                "mid": "odczytywanie strony",
                 "done": "Odczytano stronę"
             },
             "read-site": {
                 "run": "Odczytywanie {{site}}",
+                "mid": "odczytywanie {{site}}",
                 "done": "Odczytano {{site}}"
             },
             "delete-calculated-field": {
                 "run": "Usuwanie pola obliczeniowego",
+                "mid": "usuwanie pola obliczeniowego",
                 "done": "Usunięto pole obliczeniowe"
             },
             "delete-alarm-rule": {
                 "run": "Usuwanie reguły alarmu",
+                "mid": "usuwanie reguły alarmu",
                 "done": "Usunięto regułę alarmu"
             },
             "delete-notification-rule": {
                 "run": "Usuwanie reguły powiadomień",
+                "mid": "usuwanie reguły powiadomień",
                 "done": "Usunięto regułę powiadomień"
             },
             "delete-notification-target": {
                 "run": "Usuwanie odbiorców powiadomień",
+                "mid": "usuwanie odbiorców powiadomień",
                 "done": "Usunięto odbiorców powiadomień"
             },
             "delete-notification-template": {
                 "run": "Usuwanie szablonu powiadomienia",
+                "mid": "usuwanie szablonu powiadomienia",
                 "done": "Usunięto szablon powiadomienia"
             },
             "delete-dashboard": {
                 "run": "Usuwanie pulpitu",
+                "mid": "usuwanie pulpitu",
                 "done": "Usunięto pulpit"
             },
             "delete-widget": {
                 "run": "Usuwanie widżetu",
+                "mid": "usuwanie widżetu",
                 "done": "Usunięto widżet"
             },
             "delete-dashboard-state": {
                 "run": "Usuwanie stanu pulpitu",
+                "mid": "usuwanie stanu pulpitu",
                 "done": "Usunięto stan pulpitu"
             },
             "delete-entity-alias": {
                 "run": "Usuwanie aliasu obiektu",
+                "mid": "usuwanie aliasu obiektu",
                 "done": "Usunięto alias obiektu"
             },
             "delete-dashboard-filter": {
                 "run": "Usuwanie filtra pulpitu",
+                "mid": "usuwanie filtra pulpitu",
                 "done": "Usunięto filtr pulpitu"
             },
             "delete-device": {
                 "run": "Usuwanie urządzenia",
+                "mid": "usuwanie urządzenia",
                 "done": "Usunięto urządzenie"
             },
             "create-customer": {
                 "run": "Tworzenie klienta",
+                "mid": "tworzenie klienta",
                 "done": "Utworzono klienta"
             },
             "update-customer": {
                 "run": "Aktualizowanie klienta",
+                "mid": "aktualizowanie klienta",
                 "done": "Zaktualizowano klienta"
             },
             "create-user": {
                 "run": "Tworzenie użytkownika",
+                "mid": "tworzenie użytkownika",
                 "done": "Utworzono użytkownika"
             },
             "update-user": {
                 "run": "Aktualizowanie użytkownika",
+                "mid": "aktualizowanie użytkownika",
                 "done": "Zaktualizowano użytkownika"
             },
             "create-entity-group": {
                 "run": "Tworzenie grupy",
+                "mid": "tworzenie grupy",
                 "done": "Utworzono grupę"
             },
             "update-entity-group": {
                 "run": "Zmienianie nazwy grupy",
+                "mid": "zmienianie nazwy grupy",
                 "done": "Zmieniono nazwę grupy"
             },
             "create-role": {
                 "run": "Tworzenie roli",
+                "mid": "tworzenie roli",
                 "done": "Utworzono rolę"
             },
             "update-role": {
                 "run": "Aktualizowanie roli",
+                "mid": "aktualizowanie roli",
                 "done": "Zaktualizowano rolę"
             },
             "update-group-members": {
                 "run": "Zmienianie członków grupy",
+                "mid": "zmienianie członków grupy",
                 "done": "Zmieniono członków grupy"
             },
             "change-owner": {
                 "run": "Zmienianie właściciela",
+                "mid": "zmienianie właściciela",
                 "done": "Zmieniono właściciela"
             },
             "share-group": {
                 "run": "Udostępnianie grupy",
+                "mid": "udostępnianie grupy",
                 "done": "Udostępniono grupę"
             },
             "grant-role": {
                 "run": "Nadawanie roli",
+                "mid": "nadawanie roli",
                 "done": "Nadano rolę"
             },
             "read-access": {
                 "run": "Odczytywanie, kto co może robić",
+                "mid": "odczytywanie, kto co może robić",
                 "done": "Odczytano, kto co może robić"
             },
             "check-dashboard-access": {
                 "run": "Sprawdzanie, co może zobaczyć klient",
+                "mid": "sprawdzanie, co może zobaczyć klient",
                 "done": "Sprawdzono, co może zobaczyć klient"
+            },
+            "check-public-access": {
+                "run": "Sprawdzanie, co zobaczy każdy z linkiem",
+                "mid": "sprawdzanie, co zobaczy każdy z linkiem",
+                "done": "Sprawdzono, co zobaczy każdy z linkiem"
+            },
+            "make-group-public": {
+                "run": "Upublicznianie grupy",
+                "mid": "upublicznianie grupy",
+                "done": "Upubliczniono grupę"
+            },
+            "make-group-private": {
+                "run": "Ustawianie grupy jako prywatnej",
+                "mid": "ustawianie grupy jako prywatnej",
+                "done": "Ustawiono grupę jako prywatną"
             },
             "delete-customer": {
                 "run": "Usuwanie klienta",
+                "mid": "usuwanie klienta",
                 "done": "Usunięto klienta"
             },
             "delete-user": {
                 "run": "Usuwanie użytkownika",
+                "mid": "usuwanie użytkownika",
                 "done": "Usunięto użytkownika"
             },
             "delete-entity-group": {
                 "run": "Usuwanie grupy",
+                "mid": "usuwanie grupy",
                 "done": "Usunięto grupę"
             },
             "delete-role": {
                 "run": "Usuwanie roli",
+                "mid": "usuwanie roli",
                 "done": "Usunięto rolę"
             },
             "delete-grant": {
                 "run": "Odbieranie roli",
+                "mid": "odbieranie roli",
                 "done": "Odebrano rolę"
             },
             "send-notification": {
                 "run": "Wysyłanie powiadomienia",
+                "mid": "wysyłanie powiadomienia",
                 "done": "Wysłano powiadomienie"
             },
             "read-notifications": {
                 "run": "Odczytywanie powiadomień",
+                "mid": "odczytywanie powiadomień",
                 "done": "Odczytano powiadomienia"
             },
             "mark-notifications-read": {
                 "run": "Oznaczanie powiadomień jako przeczytane",
+                "mid": "oznaczanie powiadomień jako przeczytanych",
                 "done": "Oznaczono powiadomienia jako przeczytane"
             },
             "save-notification-settings": {
                 "run": "Zmienianie sposobu dostarczania powiadomień",
+                "mid": "zmienianie sposobu dostarczania powiadomień",
                 "done": "Zmieniono sposób dostarczania powiadomień"
             },
             "save-notification-preferences": {
                 "run": "Zmienianie preferencji powiadomień",
+                "mid": "zmienianie preferencji powiadomień",
                 "done": "Zmieniono preferencje powiadomień"
             },
             "delete-sent-notification": {
                 "run": "Usuwanie wysłanego powiadomienia",
+                "mid": "usuwanie wysłanego powiadomienia",
                 "done": "Usunięto wysłane powiadomienie"
             },
             "delete-inbox-notification": {
                 "run": "Usuwanie powiadomienia",
+                "mid": "usuwanie powiadomienia",
                 "done": "Usunięto powiadomienie"
             },
             "delete-other": {
                 "run": "Usuwanie",
+                "mid": "usuwanie",
                 "done": "Usunięto"
             },
             "other": {
                 "run": "Wykonywanie kroku",
+                "mid": "wykonywanie kroku",
                 "done": "Zakończono krok"
             },
             "create-solution": {
                 "run": "Tworzenie rozwiązania",
+                "mid": "tworzenie rozwiązania",
                 "done": "Utworzono rozwiązanie"
             },
             "install-solution": {
                 "run": "Instalowanie rozwiązania",
+                "mid": "instalowanie rozwiązania",
                 "done": "Zainstalowano rozwiązanie"
             },
             "failed": "Niepowodzenie: {{words}}",
@@ -2420,6 +2779,7 @@
             "send-test": "Wyślij wartość testową",
             "send-test-tip": "Oznaczono jako test",
             "test-sent": "Wysłano wartość testową o {{time}}; jest widoczna w najnowszej telemetrii. Oczekiwanie na samo urządzenie trwa nadal.",
+            "test-sent-stopped": "Wysłano wartość testową o {{time}}; jest w najnowszej telemetrii.",
             "test-failed": "Nie udało się przesłać wartości testowej: {{error}}.",
             "needs-you": "Wymaga Twojej uwagi",
             "fold": "Zwiń",
@@ -2462,7 +2822,7 @@
             "entity-title": "{{entities}} — osiągnięto limit",
             "notice-count": "{{title}}: {{limit}} z {{limit}}.",
             "notice": "{{title}}.",
-            "feature-unavailable-title": "Funkcja {{feature}} jest niedostępna",
+            "feature-unavailable-title": "Funkcja „{{feature}}” jest niedostępna",
             "feature": {
                 "white-labeling": "Branding",
                 "integrations": "Integracje",
@@ -2509,6 +2869,7 @@
         "create-solution-hint": "Urządzenia, pulpity i alarmy skonfigurowane jako całość",
         "create-solution-start": "Rozpocznij",
         "cli": {
+            "brand": "ThingsBoard CLI",
             "title": "ThingsBoard CLI",
             "kicker": "ThingsBoard CLI",
             "connect-agents": "Połącz się ze swoimi agentami kodującymi",
@@ -2725,6 +3086,8 @@
         "rename-discard": "Odrzuć (Esc)",
         "review": {
             "verb": {
+                "write": "Zapisz",
+                "save": "Zapisz",
                 "install": "Zainstaluj",
                 "restart": "Uruchom ponownie",
                 "update": "Synchronizuj",
@@ -2745,6 +3108,8 @@
                 "denied": "Odrzucono"
             },
             "head-change": {
+                "write": "Zapisz: {{kind}}",
+                "save": "Zapisz: {{kind}}",
                 "create": "Utwórz: {{kind}}",
                 "update": "Aktualizuj: {{kind}}",
                 "delete": "Usuń: {{kind}}",
@@ -3026,6 +3391,13 @@
                 "output": "Wyjście",
                 "severities": "Ważność",
                 "clears": "Wyczyszczenie",
+                "rule-critical": "Krytyczny, gdy",
+                "rule-major": "Poważny, gdy",
+                "rule-minor": "Drobny, gdy",
+                "rule-warning": "Ostrzeżenie, gdy",
+                "rule-indeterminate": "Nieokreślony, gdy",
+                "clear-rule": "Wyczyszczony, gdy",
+                "filter": "Obiekty",
                 "undo": "Można cofnąć",
                 "template": "Szablon",
                 "recipients": "Odbiorcy",
@@ -3042,6 +3414,11 @@
                 "proxyPasswordSecret": "Hasło proxy z magazynu sekretów"
             },
             "value": {
+                "size-mode-fit-width": "Dopasuj do szerokości",
+                "size-mode-fit-height": "Dopasuj do wysokości",
+                "size-mode-cover": "Wypełnij",
+                "size-mode-contain": "Zmieść",
+                "size-mode-original": "Oryginalny rozmiar",
                 "removeVolumes-yes": "Tak, trwale",
                 "removeVolumes-no": "Nie, zachowaj",
                 "default-yes": "Tak",
@@ -3071,7 +3448,7 @@
                 "shared-attributes": "atrybuty współdzielone"
             },
             "type": {
-                "GATEWAY": "Bramka",
+                "GATEWAY": "Gateway",
                 "IMAGE": "Obraz",
                 "VERSION": "Wersja",
                 "WHITE_LABELING": "Branding",
@@ -3104,6 +3481,8 @@
                 "NOTIFICATION_PREFERENCES": "Preferencje powiadomień"
             },
             "kind": {
+                "test-telemetry": "testowa telemetria",
+                "telemetry": "telemetria",
                 "attributes": "atrybuty",
                 "ADMIN_SETTINGS": "ustawienia administratora",
                 "AGENT": "Agent",
@@ -3132,7 +3511,7 @@
                 "DASHBOARD_STATE": "stan pulpitu",
                 "DASHBOARD_WIDGET": "widżet",
                 "DEVICE": "urządzenie",
-                "GATEWAY": "bramkę",
+                "GATEWAY": "urządzenie Gateway",
                 "DEVICE_PROFILE": "profil urządzenia",
                 "DOMAIN": "domena",
                 "EDGE": "instancja Edge",
@@ -3235,11 +3614,21 @@
             "going-through-results": "Przeglądanie wyników",
             "applying-change": "Wprowadzanie zmiany",
             "reading-what-to-change": "Ustalanie, co zmienić",
+            "preparing-next-step": "Przygotowywanie kolejnego kroku",
+            "reconnecting": "Ponowne łączenie z usługą AI",
             "estimate-minute": "około minuty",
             "taking-longer": "trwa dłużej niż zwykle",
             "more": "{{words}} i jeszcze {{count}}",
             "still": "Nadal trwa {{words}}",
-            "stopped": "Zatrzymano w trakcie: {{words}}"
+            "stopped": "Zatrzymano w trakcie: {{words}}",
+            "mid": {
+                "reading-request": "odczytywanie zapytania",
+                "going-through-results": "przeglądanie wyników",
+                "applying-change": "wprowadzanie zmiany",
+                "reading-what-to-change": "ustalanie, co zmienić",
+                "preparing-next-step": "przygotowywanie kolejnego kroku",
+                "reconnecting": "ponowne łączenie z usługą AI"
+            }
         },
         "file-kind": {
             "image": "Obraz",
@@ -3251,7 +3640,6 @@
             "text": "Tekst",
             "file": "Plik"
         },
-        "export-chat": "Eksportuj czat",
         "chats": "Czaty",
         "open-chats": "Otwórz czaty",
         "close-chats": "Zamknij czaty",
@@ -3259,6 +3647,26 @@
         "chats-found": "{ count, plural, =1 {1 czat} one {# czat} few {# czaty} other {# czatów} }",
         "no-chat-matches": "Żaden czat nie pasuje do „{{query}}”.",
         "chats-show-here": "Tutaj pojawią się Twoje czaty.",
+        "chats-failed": "Nie udało się wczytać czatów.",
+        "action-failed": {
+            "rename-chat": "Nie zmieniono nazwy czatu.",
+            "pin-chat": "Nie przypięto ani nie odpięto czatu.",
+            "delete-chat": "Czat nie został usunięty.",
+            "run-again": "Czat nie został uruchomiony ponownie.",
+            "rename-solution": "Nie zmieniono nazwy rozwiązania.",
+            "pin-solution": "Nie przypięto ani nie odpięto rozwiązania.",
+            "delete-solution": "Rozwiązanie nie zostało usunięte.",
+            "uninstall-solution": "Rozwiązanie nie zostało odinstalowane."
+        },
+        "no-chats-title": "Nie ma jeszcze czatów",
+        "no-chats-text": "Tutaj pojawią się rozpoczęte przez Ciebie czaty.",
+        "tour-rows": {
+            "cold-room": "Czujniki chłodni",
+            "meter-jump": "Dlaczego licznik skoczył o 02:00?",
+            "store-freezers": "Zamrażarki w sklepie 12",
+            "modbus": "Sterowniki zamrażarek na Modbus",
+            "door-open": "Alarm, gdy drzwi pozostają otwarte"
+        },
         "chat-actions": "Akcje czatu",
         "chat-title": "Tytuł czatu",
         "prompt-placeholder": "Zapytaj o swoje urządzenia, pulpity i alarmy lub podłącz coś nowego…",
@@ -3269,8 +3677,10 @@
         "new-solution": "Nowe rozwiązanie",
         "edit-design": "Edytuj projekt",
         "resize-panel": "Zmień rozmiar panelu Asystenta AI",
-        "resize-panel-hint": "Przeciągnij, aby zmienić rozmiar; kliknij dwukrotnie, aby zresetować",
+        "resize-panel-hint": "Przeciągnij, aby zmienić rozmiar; kliknij dwukrotnie, aby przełączyć między panelem a widokiem podzielonym",
+        "release-to-close": "Puść, aby zamknąć",
         "open-full-screen": "Otwórz na pełnym ekranie",
+        "exit-full-screen": "Zamknij pełny ekran",
         "recent-chats": "Ostatnie czaty",
         "on-this-page": "Na tej stronie",
         "all-chats": "Wszystkie czaty",
@@ -3278,13 +3688,9 @@
         "panel-line": "Co na niej jest, co zmienić lub coś nowego.",
         "intro": {
             "lead-dashboard": "Czat otwiera się obok pulpitu i widzi, co się na nim znajduje.",
-            "lead-dashboard-example": "Czat otwiera się obok pulpitu i widzi, co się na nim znajduje. Wypróbuj „{{example}}”.",
             "lead-list": "Czat otwiera się obok listy i widzi, co się na niej znajduje.",
-            "lead-list-example": "Czat otwiera się obok listy i widzi, co się na niej znajduje. Wypróbuj „{{example}}”.",
             "lead-page": "Czat otwiera się obok strony i widzi, co się na niej znajduje.",
-            "lead-page-example": "Czat otwiera się obok strony i widzi, co się na niej znajduje. Wypróbuj „{{example}}”.",
-            "keys": "Naciśnij <kbd>/</kbd> na dowolnej stronie, aby otworzyć czat.",
-            "got-it": "Rozumiem",
+            "key-to-ask": "Naciśnij {{key}}, aby zapytać",
             "open-chat": "Otwórz czat"
         },
         "started-from": "Rozpoczęto na stronie",
@@ -3345,14 +3751,15 @@
         "status-running": "W toku",
         "status-error": "Niepowodzenie",
         "status-tip-needs": "Czeka na Twoją odpowiedź lub zatwierdzenie",
+        "status-tip-needs-answer": "Pytania czekają na Twoje odpowiedzi",
+        "status-tip-needs-approval": "Zmiana czeka na Twoje zatwierdzenie",
+        "status-tip-needs-solution": "Rozwiązanie czeka na Twoją zgodę",
         "status-tip-nodata": "Z urządzenia nie dotarły jeszcze żadne dane",
         "status-tip-running": "W toku",
         "status-tip-error": "Przebieg został przerwany",
         "waiting-one": "Otwórz czat „{{ title }}”, który na Ciebie czeka",
         "waiting-one-tip": "{{ title }}: {{ status }}",
         "waiting-many": "{ count, plural, =1 {1 czat czeka na Ciebie} one {# czat czeka na Ciebie} few {# czaty czekają na Ciebie} other {# czatów czeka na Ciebie} }",
-        "running-one-tip": "Czat „{{ title }}” jest w toku",
-        "running-many": "{ count, plural, =1 {1 czat jest w toku} one {# czat jest w toku} few {# czaty są w toku} other {# czatów jest w toku} }",
         "stop": "Zatrzymaj",
         "stopped": "Zatrzymano tę odpowiedź. Nie wykonano żadnych dalszych działań.",
         "auto-approve": "Automatyczne zatwierdzanie",
@@ -3368,7 +3775,6 @@
             "lines": "{ count, plural, one {# linia} few {# linie} other {# linii} }"
         },
         "accept-suggestion": "Zaakceptuj sugestię",
-        "start-suggestion": "Podłącz czujnik temperatury i przedstaw jego odczyty na wykresie na pulpicie",
         "suggestion-sr": "Sugestia: {{text}}. Zaakceptuj klawiszem Tab.",
         "file": {
             "lines": "{ count, plural, one {# linia} few {# linie} other {# linii} }",
@@ -4942,7 +5348,8 @@
             "run": "Uruchom",
             "run-step-by-step": "Uruchom krok po kroku",
             "run-auto": "Uruchom z automatycznym zatwierdzaniem",
-            "run-tip": "Każda zmiana czeka na Twoje zatwierdzenie",
+            "run-tip": "Zmiany są wprowadzane bez pytania; usunięcia nadal czekają na Twoje zatwierdzenie",
+            "run-step-by-step-tip": "Każda zmiana czeka na Twoje zatwierdzenie",
             "run-auto-tip": "Nadal możesz zatrzymać przebieg",
             "run-prompt": "Wykonaj plan.",
             "leave-out": "Pomiń krok {{number}}: {{text}}"
@@ -5206,6 +5613,9 @@
         "secrets-are-in-use-text": "Nie wszystkie sekrety zostały usunięte, ponieważ są używane przez inne obiekty.</br>Aby wyświetlić powiązane obiekty, kliknij przycisk <b>Odwołania</b> w odpowiednim wierszu sekretu.</br>Aby usunąć te sekrety, najpierw usuń ich użycie z obiektów, w których są wymienione.",
         "selected-secrets": "Wybrano { count, plural, =1 {1 sekret} one {# sekret} few {# sekrety} other {# sekretów} }",
         "use-secret-storage": "Użyj magazynu sekretów",
+        "picker-hint": "Wartości mogą pochodzić z magazynu sekretów: kliknij przycisk klucza, aby wybrać sekret, lub wprowadź symbol zastępczy <code>$&#123;secret:name;type:TEXT&#125;</code>, gdzie „name” to nazwa sekretu.",
+        "secret-not-found": "Nie znaleziono sekretu „{{name}}”. Wartość będzie pusta, dopóki sekret nie zostanie utworzony.",
+        "placeholder-hint": "Aby użyć wartości z magazynu sekretów, wprowadź symbol zastępczy <code>$&#123;secret:name;type:TEXT&#125;</code>, gdzie „name” to nazwa sekretu.",
         "dialog-title": "Dodaj sekret",
         "use-storage": "Użyj magazynu",
         "create": {
@@ -6298,6 +6708,8 @@
         "loading": "Ładowanie...",
         "proceed": "Kontynuuj",
         "open-details-page": "Otwórz stronę szczegółów",
+        "new-version-save-changes": "Dostępna jest nowa wersja. Zapisz lub odrzuć zmiany, a następnie ponownie otwórz stronę.",
+        "new-version-reload": "Dostępna jest nowa wersja. Odśwież stronę, aby zaktualizować.",
         "not-found": "Nie znaleziono",
         "value": "Wartość",
         "documentation": "Dokumentacja",
@@ -6514,6 +6926,26 @@
         "return-to-top-level": "Wróć na najwyższy poziom"
     },
     "custom-menu": {
+        "pages-of": "Strony: {{name}}",
+        "edit-item": "Edytuj {{name}}",
+        "more-actions-for": "Więcej akcji: {{name}}",
+        "expand-all": "Rozwiń wszystkie",
+        "collapse-all": "Zwiń wszystkie",
+        "pages-count": "{ count, plural, one {# strona} few {# strony} other {# stron} }",
+        "item-kind-section": "Sekcja",
+        "empty-section-hint": "Puste sekcje są ukryte w menu",
+        "drop-items-here": "Upuść elementy tutaj",
+        "reorder-item": "Zmień kolejność: {{name}}",
+        "move-to": "Przenieś do…",
+        "move-up": "Przenieś w górę",
+        "move-down": "Przenieś w dół",
+        "move-to-top-level": "Najwyższy poziom",
+        "moved-to": "Przeniesiono „{{name}}” do „{{target}}”",
+        "moved-to-top-level": "Przeniesiono „{{name}}” na najwyższy poziom",
+        "moved-to-position": "Przeniesiono „{{name}}” na pozycję {{position}} z {{count}}",
+        "section-deleted": "Usunięto sekcję „{{name}}”.",
+        "built-in-pages-moved-to-top-level": "Przeniesiono wbudowane strony na najwyższy poziom: {{pages}}.",
+        "custom-items-deleted-with-section": "Usunięto wraz z nią: {{items}}.",
         "custom-menu": "Niestandardowe menu",
         "custom-menu-config": "Konfiguracja niestandardowego menu",
         "no-custom-menus-prompt": "Nie znaleziono niestandardowych menu",
@@ -6551,6 +6983,8 @@
         "custom-item": "Niestandardowy element",
         "menu-item-name": "Nazwa elementu menu",
         "menu-item-name-is-required": "Nazwa elementu menu jest wymagana",
+        "collapsed-items-name-required": "Jeden z elementów wewnątrz nie ma nazwy. Rozwiń, aby to poprawić.",
+        "hidden-items-name-required": "Ukryty element nie ma nazwy. Pokaż ukryte elementy, aby to poprawić.",
         "reset-to-menu-item-defaults": "Resetuj element menu do ustawień domyślnych",
         "delete-menu-item": "Usuń element menu",
         "add-subitem": "Dodaj podelement",
@@ -6639,9 +7073,15 @@
         "ai-assistant-initial-prompt-placeholder": "Opisz, co chcesz skonfigurować...",
         "ai-assistant-example-monitor-device-label": "Monitoruj urządzenie",
         "ai-assistant-suggestion": "Jak wygląda sytuacja?",
-        "ai-assistant-example-monitor-device-message": "Urządzenie to ... Chcę skonfigurować ten pulpit jako widok jednego stanu tego urządzenia, pokazujący jego najnowszą telemetrię jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
+        "ai-assistant-example-monitor-device-message": "Najpierw zapytaj mnie, o które urządzenie chodzi. Chcę skonfigurować ten pulpit z jednym stanem jako widok tego urządzenia, pokazujący jego najnowszą telemetrię jako karty wartości u góry, wykres szeregów czasowych tej telemetrii pod nimi oraz tabelę jego aktywnych alarmów na dole.",
         "ai-assistant-example-monitor-fleet-label": "Monitoruj flotę urządzeń",
-        "ai-assistant-example-monitor-fleet-message": "Typ urządzenia to ... Chcę skonfigurować ten pulpit z dwoma stanami dla tego typu. Stan przeglądu powinien wyświetlać wszystkie urządzenia tego typu w tabeli obiektów, a poniżej tabelę aktywnych alarmów tych urządzeń. Wybranie urządzenia otwiera stan szczegółów pokazujący najnowszą telemetrię tego urządzenia jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
+        "ai-assistant-example-monitor-fleet-message": "Najpierw zapytaj mnie, o który typ urządzenia chodzi. Chcę skonfigurować ten pulpit z dwoma stanami dla tego typu. Stan przeglądu powinien wyświetlać wszystkie urządzenia tego typu w tabeli obiektów, a poniżej tabelę aktywnych alarmów tych urządzeń. Wybranie urządzenia otwiera stan szczegółów pokazujący najnowszą telemetrię tego urządzenia jako karty wartości u góry, wykres szeregów czasowych tej telemetrii poniżej oraz tabelę jego aktywnych alarmów na dole.",
+        "ai-assistant-example-explain-label": "Co pokazuje ten pulpit?",
+        "ai-assistant-example-explain-message": "Co pokazuje ten pulpit? Omów jego stany, widżety i dane, na których się opierają.",
+        "ai-assistant-example-change-widget-label": "Zmień widżet",
+        "ai-assistant-example-change-widget-message": "Pomóż mi zmienić jeden z widżetów na tym pulpicie.",
+        "ai-assistant-example-share-label": "Udostępnij klientowi",
+        "ai-assistant-example-share-message": "Udostępnij ten pulpit jednemu z moich klientów.",
         "all": "Wszystkie",
         "all-dashboards": "Wszystkie pulpity",
         "groups": "Grupy",
@@ -8867,7 +9307,7 @@
         "request-limit-increase": "Poproś o zwiększenie limitu",
         "request-sysadmin-text": "Czy jesteś administratorem systemu?",
         "login-here": "Zaloguj się tutaj",
-        "to-increase-limit": "aby zwiększyć limit.",
+        "to-increase-limit": "i zwiększ limit.",
         "increase-limit-request-sent-title": "Wysłaliśmy do administratora systemu automatyczną prośbę o zwiększenie limitu",
         "increase-limit-request-sent-text": "Daj administratorowi trochę czasu na rozpatrzenie prośby i zaktualizowanie ustawień. Aby zobaczyć zmiany, może być konieczne odświeżenie tej strony."
     },
@@ -9589,7 +10029,6 @@
             "open-results": "Otwórz wyniki w IoT Hub",
             "all-devices": "Wszystkie urządzenia ({{count}})",
             "also": "Również w IoT Hub",
-            "unavailable": "IoT Hub jest obecnie niedostępny.",
             "templates": "Szablony rozwiązań",
             "device-library": "Biblioteka urządzeń",
             "widgets": "Widżety",
@@ -9639,6 +10078,14 @@
             "system-status": "System",
             "license": "Licencja",
             "install-items": "Instancja"
+        },
+        "load": {
+            "failed": "Nie udało się załadować: {{name}}.",
+            "retry": "Ponów",
+            "stale-today": "Nie odświeżono od {{time}}.",
+            "stale-date": "Nie odświeżono od {{date}}, {{time}}.",
+            "qr-failed": "Nie udało się wczytać.",
+            "progress-failed": "Nie udało się wczytać Twoich postępów."
         },
         "alarms": {
             "whose": "Czyje alarmy",
@@ -9851,6 +10298,9 @@
             "tenants": "{ count, plural, one {# tenant} few {# tenanty} other {# tenantów} }",
             "configured": "Skonfigurowane",
             "skipped": "Pominięte",
+            "not-in-license-license": "Brak w Twojej licencji",
+            "not-in-license-development": "Niedostępne w trybie deweloperskim",
+            "not-in-license-grant": "W ramach Professional Pack",
             "skip": "Pomiń",
             "undo-skip": "Cofnij pominięcie",
             "finished": "Wszystkie kroki zostały wykonane. W tym miejscu pojawi się karta „Instancja”.",
@@ -9873,6 +10323,9 @@
             "wl": {
                 "title": "Branding",
                 "text": "Dostosuj logo i schemat kolorów Twojej firmy lub produktu bez programowania i bez ponownego uruchamiania usługi.",
+                "not-in-license-license": "Twoja licencja nie obejmuje brandingu. Obejmuje go każdy płatny plan.",
+                "not-in-license-development": "Branding nie jest dostępny w trybie deweloperskim. Obejmuje go licencja produkcyjna.",
+                "not-in-license-grant": "Professional Pack dodaje branding do Twojego Community Grant.",
                 "action": "Otwórz Branding"
             },
             "2fa": {
@@ -9973,11 +10426,9 @@
             "waiting-tip": "{{tip}}, {{ago}}",
             "start-title": "Pierwsze kroki z AI",
             "start-device": "Podłącz urządzenie",
-            "start-device-tip": "Pierwsze kroki w Asystencie AI: jedno urządzenie na podstawie przykładu",
             "start-solution": "Utwórz rozwiązanie",
-            "start-solution-tip": "Nowe rozwiązanie w Asystencie AI: opisz je lub zacznij od przykładu",
             "start-cli": "Użyj CLI",
-            "start-cli-tip": "Otwiera przewodnik po ThingsBoard CLI dla Twojego agenta kodowania",
+            "start-cli-tip": "Dla Twojego agenta kodowania",
             "offer-title": "Zapytaj ze strony głównej",
             "offer-text": "Zadaj pytanie lub poproś o podłączenie urządzenia, utworzenie pulpitu albo dodanie reguły alarmu.",
             "offer-action": "Zapytaj",
@@ -11477,7 +11928,7 @@
         "authenticator-email-success": "Uwierzytelnianie e-mail zostało pomyślnie włączone",
         "authenticator-email-success-description": "Przy następnym logowaniu pojawi się prośba o wprowadzenie kodu zabezpieczającego, który zostanie wysłany na Twój adres e-mail",
         "authenticator-backup-code-success": "Kod zapasowy został pomyślnie włączony",
-        "authenticator-backup-code-success-description": "Przy następnym logowaniu pojawi się prośba o wprowadzenie kodu zabezpieczającego lub użycie jednego z kodów zapasowych.",
+        "authenticator-backup-code-success-description": "Przy następnym logowaniu pojawi się prośba o wprowadzenie kodu zabezpieczającego lub użycie jednego z Twoich kodów zapasowych.",
         "add-verification-method": "Dodaj metodę weryfikacji",
         "get-backup-code": "Uzyskaj kod zapasowy",
         "copy-key": "Kopiuj klucz",
@@ -12123,9 +12574,9 @@
             "get-new-code": "Uzyskaj nowy kod",
             "main-2fa-method": "Użyj jako głównej metody uwierzytelniania dwuskładnikowego",
             "dialog": {
-                "activation-step-description-email": "Przy następnym logowaniu pojawi się prośba o podanie kodu zabezpieczającego, który zostanie wysłany na Twój adres e-mail.",
-                "activation-step-description-sms": "Przy następnym logowaniu pojawi się prośba o podanie kodu zabezpieczającego, który zostanie wysłany na numer telefonu.",
-                "activation-step-description-totp": "Przy następnym logowaniu konieczne będzie podanie dwuskładnikowego kodu uwierzytelniającego.",
+                "activation-step-description-email": "Przy następnym logowaniu pojawi się prośba o wprowadzenie kodu zabezpieczającego, który zostanie wysłany na Twój adres e-mail.",
+                "activation-step-description-sms": "Przy następnym logowaniu pojawi się prośba o wprowadzenie kodu zabezpieczającego, który zostanie wysłany na numer telefonu.",
+                "activation-step-description-totp": "Przy następnym logowaniu konieczne będzie podanie kodu uwierzytelniania dwuskładnikowego.",
                 "activation-step-label": "Aktywacja",
                 "backup-code-description": "Wydrukuj kody, aby mieć je pod ręką, gdy będą potrzebne do zalogowania się na konto. Każdego kodu zapasowego możesz użyć tylko raz.",
                 "backup-code-warn": "Po opuszczeniu tej strony nie będzie można ponownie wyświetlić tych kodów. Przechowuj je w bezpiecznym miejscu, korzystając z poniższych opcji.",
@@ -14719,7 +15170,8 @@
             "show-around": "Oprowadź mnie",
             "card-1": {
                 "title": "Zacznij tutaj",
-                "lead": "Nowa strona główna zaczyna od tego, co wymaga decyzji: krytycznych alarmów, urządzeń, które ucichły, i czatów czekających na Ciebie. Zapytaj o każdą z tych rzeczy bez opuszczania strony."
+                "lead": "Nowa strona główna zaczyna od tego, co wymaga decyzji: krytycznych alarmów, urządzeń, które ucichły, i czatów czekających na Ciebie. Zapytaj o każdą z tych rzeczy bez opuszczania strony.",
+                "lead-new": "Strona główna zaczyna od tego, co wymaga decyzji: krytycznych alarmów, urządzeń, które ucichły, i czatów czekających na Ciebie. Zapytaj o każdą z tych rzeczy bez opuszczania strony."
             },
             "card-2": {
                 "title": "Pytaj na dowolnej stronie",
@@ -14842,7 +15294,8 @@
             "solutions-title-new": "Zbuduj całe rozwiązanie",
             "solutions-text-new": "Kliknij „Nowe rozwiązanie” i opisz przypadek użycia. Po kilku pytaniach obok czatu otworzy się projekt profili, pulpitów i reguł alarmów do przejrzenia i zainstalowania.",
             "start-title": "Twój pierwszy czat",
-            "start-text": "Opisz, co budujesz, lub urządzenie, które masz. Możesz też wybrać przykład poniżej i edytować go przed wysłaniem."
+            "start-text": "Opisz, co budujesz, lub urządzenie, które masz. Możesz też wybrać przykład poniżej i edytować go przed wysłaniem.",
+            "start-text-voice": "Wpisz lub powiedz, co budujesz albo jakie masz urządzenie. Możesz też wybrać przykład poniżej i edytować go przed wysłaniem."
         }
     },
     "unit": {
@@ -16187,11 +16640,23 @@
     },
     "solution-creator": {
         "opening": "Otwieranie rozwiązania…",
+        "open-failed": "Nie udało się wczytać tego rozwiązania.",
         "stopped": "Zatrzymano ten krok. Niczego nie zmieniono.",
         "stopped-build": "Zatrzymano tworzenie rozwiązania. Niczego nie zainstalowano.",
         "stopped-install": "Zatrzymano instalację. Została wycofana: z rozwiązania nic nie pozostało.",
         "change-design": "Zmień projekt",
+        "issues-count": {
+            "errors": "{ errors, plural, =1 {1 błąd} one {# błąd} few {# błędy} many {# błędów} other {# błędu} }",
+            "warnings": "{ warnings, plural, =1 {1 ostrzeżenie} one {# ostrzeżenie} few {# ostrzeżenia} many {# ostrzeżeń} other {# ostrzeżenia} }",
+            "errors-warnings": "{ errors, plural, =1 {1 błąd} one {# błąd} few {# błędy} many {# błędów} other {# błędu} }, { warnings, plural, =1 {1 ostrzeżenie} one {# ostrzeżenie} few {# ostrzeżenia} many {# ostrzeżeń} other {# ostrzeżenia} }"
+        },
         "pane": {
+            "dismiss": "Zamknij",
+            "json-wait": "JSON po zakończeniu tego kroku",
+            "json-view": "Wyświetl jako JSON",
+            "json-back": "Powrót do widoku",
+            "tray-installed": "Zainstalowano",
+            "unnamed-profile": "Profil {{type}} {{number}}",
             "alarms": "Alarmy",
             "attribute": "atrybut",
             "calculated-fields": "Pola obliczeniowe",
@@ -16227,13 +16692,14 @@
             "no-roles": "Brak ról w tym projekcie.",
             "nothing-created": "Nic jeszcze nie utworzono.",
             "not-installed": "Rozwiązanie zostało utworzone, ale nie jest zainstalowane. Zainstaluj je, aby utworzyć jego obiekty w Twoim tenancie.",
-            "on": "Dotyczy",
+            "on": "Używane do",
+            "op-all": "Wszystkie operacje",
+            "all-resources": "Wszystkie elementy",
             "op-create": "Utwórz",
             "op-read": "Odczytaj",
             "op-update": "Aktualizuj",
             "op-delete": "Usuń",
             "open": "Otwórz",
-            "opens-section": "Otwiera {{section}} w ThingsBoard",
             "operations": "Operacje",
             "profiles": "Profile",
             "relations": "{ count, plural, one {# relacja} few {# relacje} other {# relacji} }",
@@ -16269,7 +16735,6 @@
             "view-solution": "Rozwiązanie",
             "view-as": "Wyświetl jako"
         },
-        "view-as-name": "Wyświetl jako {{name}}",
         "connect-devices": "Podłącz rzeczywiste urządzenia",
         "uninstalled-at": "Odinstalowano: {{time}}.",
         "uninstalled-note": "Obiekty zostały usunięte; projekt został zachowany. Opcja „Utwórz rozwiązanie” instaluje go ponownie.",
@@ -16280,11 +16745,11 @@
         "limits": "Nic nie zostanie utworzone w Twoim tenancie, dopóki nie zatwierdzisz projektu i go nie zainstalujesz.",
         "what-is-solution": "Czym jest rozwiązanie?",
         "about-title": "Rozwiązania ThingsBoard",
-        "about-design-title": "Opis staje się projektem",
+        "about-design-title": "Zaprojektowane na podstawie Twoich słów",
         "about-design": "AI przygotowuje szkic architektury: profile urządzeń i zasobów, relacje, role, pola obliczeniowe i reguły alarmów.",
         "about-approve-title": "Zatwierdzasz każdy krok",
         "about-approve": "Zmień dowolny element w czacie, wygeneruj ponownie i przejdź dalej. Nic nie zostanie utworzone, dopóki tego nie potwierdzisz.",
-        "about-dashboards-title": "Pulpity w zestawie",
+        "about-dashboards-title": "Pulpit dla każdej roli",
         "about-dashboards": "Każda rola otrzymuje własny pulpit; symulowane urządzenia dostarczają do nich dane, dopóki nie podłączysz własnych.",
         "about-installed-title": "Zainstalowane w Twoim tenancie",
         "about-installed": "Rzeczywiste obiekty, które pozostają Twoje: edytuj projekt lub odinstaluj go z czatu rozwiązania.",
@@ -16330,22 +16795,19 @@
         "delete-alarm-title": "Czy chcesz usunąć ten sugerowany alarm?",
         "delete-alarm-text": "Ten alarm, zasugerowany na podstawie Twojego opisu, nie zostanie dodany do proponowanej wersji rozwiązania.<br/>Alarmy możesz zawsze później edytować lub ręcznie utworzyć ponownie. Tej akcji nie można cofnąć.",
         "create-solution": "Utwórz rozwiązanie",
-        "go-dashboard-manager": "Dalej: projekt pulpitu",
         "new-solution": "Nowe rozwiązanie",
         "uninstall-solution": "Odinstaluj",
         "uninstall-solution-dialog-title": "Czy na pewno chcesz odinstalować „{{ name }}”?",
         "uninstall-solution-dialog-text": "Wszystkie powiązane obiekty i pulpity zostaną usunięte z Twojego konta",
         "uninstall-solution-dialog-confirm": "Tak, odinstaluj",
-        "delete-solution-title": "Czy na pewno chcesz usunąć „{{ name }}”?",
-        "delete-solution-text": "Wszystkie Twoje dane zostaną utracone",
-        "delete-solution-confirm": "Tak, usuń",
+        "delete-solution-title": "Czy na pewno chcesz usunąć rozwiązanie „{{ name }}”?",
+        "delete-solution-text": "Usuwany jest tylko czat.",
+        "delete-installed-solution-text": "Usuwany jest tylko czat. Profile, urządzenia, pulpity, reguły, role i użytkownicy zainstalowani przez rozwiązanie pozostają w tenancie; usuwa je opcja „Odinstaluj”.",
         "copy-solution": "Kopiuj rozwiązanie",
         "solution-id": "ID rozwiązania",
         "solution-id-required": "ID rozwiązania jest wymagane",
         "regenerate": "Wygeneruj ponownie",
         "skip-interview": "Pomiń wywiad",
-        "update-solution": "Aktualizuj rozwiązanie",
-        "finish-edit": "Zakończ edycję",
         "lorawan-tracking": "Śledzenie LoRaWAN",
         "smart-parking": "Inteligentny parking",
         "weather-monitoring": "Monitorowanie pogody",
@@ -16367,9 +16829,6 @@
         "condition": "Warunek",
         "generate-dashboard": "Wygeneruj pulpit",
         "generate-dashboard-with-ai": "Wygeneruj pulpit za pomocą AI",
-        "no-telemetry-title": "Nie znaleziono danych telemetrii",
-        "no-telemetry-message": "To urządzenie nie wysłało jeszcze żadnej telemetrii.\nNajpierw wyślij telemetrię z urządzenia, a następnie wygeneruj pulpit.",
-        "send-telemetry": "Wyślij telemetrię",
         "step-loading-updating-entities": "Aktualizowanie obiektów…",
         "step-loading-restructuring-roles": "Restrukturyzowanie ról…",
         "step-loading-rebuilding-alarm-rules": "Przebudowywanie reguł alarmów…",

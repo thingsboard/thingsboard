@@ -6,7 +6,7 @@
 -->
 @switch (action().status) {
   @case ('RUNNING') {
-    <tb-ai-work-line [words]="action().progress ? runWords() : running()" [kind]="words().kind" [since]="action().startedAt"></tb-ai-work-line>
+    <tb-ai-work-line [words]="action().progress ? runWords() : running()" [mid]="more() > 0 || action().progress ? null : midWords()" [kind]="words().kind" [since]="action().startedAt"></tb-ai-work-line>
     @if (action().progress) {
       <ul class="k-stages" role="list">
         @for (stage of action().stages ?? []; track $index) {
@@ -17,7 +17,7 @@
     }
   }
   @case ('STOPPED') {
-    <tb-ai-work-line [words]="running()" kind="stop" [held]="true"></tb-ai-work-line>
+    <tb-ai-work-line [words]="stoppedWords()" kind="stop" [held]="true"></tb-ai-work-line>
   }
   @default {
     <div class="k-out" [class.opens]="hasDetails()" (click)="lineClicked($event)">

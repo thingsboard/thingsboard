@@ -30,6 +30,14 @@
     <tb-ai-spin kind="think"></tb-ai-spin>
     <span>{{ 'solution-creator.opening' | translate }}</span>
   </div>
+} @else if (openFailed(); as failed) {
+  <div class="sol-open-failed" role="alert">
+    <b>{{ 'solution-creator.open-failed' | translate }}</b>
+    @if (failed.reason) {
+      <span>{{ failed.reason }}</span>
+    }
+    <button type="button" class="tb-ai-retry" (click)="retryOpen()">{{ 'action.retry' | translate }}</button>
+  </div>
 } @else if (isInitialEmpty()) {
   <div class="sol-hero">
     <div class="sol-hero-scroll">
@@ -44,7 +52,7 @@
           <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
         </div>
       }
-      <tb-ai-prompt-input class="sol-hero-input"
+      <tb-ai-prompt-input class="sol-hero-input" toastTarget="solution-creator"
                           [placeholder]="activePlaceholder() | translate"
                           [loading]="loading()"
                           [blocked]="!!creditsOut()"
@@ -184,7 +192,7 @@
             <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon><span>{{ current.text }}</span>
           </div>
         }
-        <tb-ai-prompt-input
+        <tb-ai-prompt-input toastTarget="solution-creator-chat"
           [placeholder]="activePlaceholder() | translate"
           [loading]="loading() || isGenerating() || making() === 'solution'"
           [stoppable]="!!info()?.id"
@@ -217,7 +225,7 @@
             <div artHead class="art-head-r sol-json-tools">
               <div class="art-tools">
                 @if (!jsonView.body().editing()) {
-                  <button type="button" class="art-tool icon-only" (click)="jsonView.body().openFind()"
+                  <button type="button" class="art-tool icon-only" [class.on]="jsonView.body().finding()" (click)="jsonView.body().openFind()"
                           [matTooltip]="'ai-assistant.file.find' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.find' | translate">
                     <mat-icon class="tb-mat-18" aria-hidden="true">search</mat-icon>
                   </button>
@@ -226,27 +234,33 @@
                         [matTooltip]="'ai-assistant.file.wrap' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.wrap' | translate">
                   <mat-icon class="tb-mat-18" aria-hidden="true">wrap_text</mat-icon>
                 </button>
-                <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="jsonOptions"
+                <button type="button" class="art-tool icon-only" [matMenuTriggerFor]="jsonOptions" #jsonMore="matMenuTrigger" [class.on]="jsonMore.menuOpen"
+                        [class.copied]="jsonCopied() && pane?.narrow()"
                         [matTooltip]="'ai-assistant.file.more' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.more' | translate">
-                  <mat-icon class="tb-mat-18" aria-hidden="true">more_vert</mat-icon>
+                  <mat-icon class="tb-mat-18" aria-hidden="true">{{ jsonCopied() && pane?.narrow() ? 'check' : 'more_vert' }}</mat-icon>
                 </button>
               </div>
+              <span class="tb-ai-sr-only" aria-live="polite">{{ jsonCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
+              @if (!pane?.narrow()) {
               <div class="art-tools">
                 <button type="button" class="art-tool icon-only art-copy" [class.copied]="jsonCopied()" (click)="copyJson()"
                         [matTooltip]="(jsonCopied() ? 'ai-assistant.copied' : 'ai-assistant.file.copy') | translate" matTooltipPosition="below"
                         [attr.aria-label]="'ai-assistant.file.copy' | translate">
                   <mat-icon class="tb-mat-18" aria-hidden="true">{{ jsonCopied() ? 'check' : 'content_copy' }}</mat-icon>
                 </button>
-                <span class="tb-ai-sr-only" aria-live="polite">{{ jsonCopied() ? ('ai-assistant.copied' | translate) : '' }}</span>
                 <button type="button" class="art-tool icon-only" (click)="downloadJson()"
                         [matTooltip]="'ai-assistant.file.download' | translate" matTooltipPosition="below" [attr.aria-label]="'ai-assistant.file.download' | translate">
                   <mat-icon class="tb-mat-18" aria-hidden="true">download</mat-icon>
                 </button>
               </div>
+              }
             </div>
           }
           @if (jsonAvailable()) {
-            <button artHead type="button" class="sol-tool" [class.on]="json()" [attr.aria-pressed]="json()" (click)="toggleJson()">
+            <button artHead type="button" class="sol-tool" [class.on]="json() && !jsonWaiting()" [class.waiting]="jsonWaiting()"
+                    [attr.aria-pressed]="json() && !jsonWaiting()" [attr.aria-disabled]="jsonWaiting() || null"
+                    [matTooltip]="(jsonWaiting() ? 'solution-creator.pane.json-wait' : json() ? 'solution-creator.pane.json-back' : 'solution-creator.pane.json-view') | translate"
+                    matTooltipPosition="below" (click)="jsonWaiting() || toggleJson()">
               <mat-icon aria-hidden="true">data_object</mat-icon><span>JSON</span>
             </button>
           }
@@ -362,7 +376,7 @@
               <mat-icon>refresh</mat-icon>{{ 'solution-creator.regenerate' | translate }}
             </button>
             <button mat-flat-button type="button" [disabled]="loading()" (click)="nextStep()">
-              {{ nextButtonLabel | translate }}
+              {{ 'solution-creator.create-solution' | translate }}
             </button>
           }
         </footer>
@@ -402,6 +416,16 @@
 </mat-menu>
 
 <mat-menu #jsonOptions="matMenu" xPosition="before" class="tb-ai-chat-menu art-opts">
+  @if (pane?.narrow()) {
+    <button mat-menu-item (click)="copyJson()">
+      <mat-icon fontSet="material-icons-round">content_copy</mat-icon>
+      <span>{{ 'ai-assistant.file.copy' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="downloadJson()">
+      <mat-icon fontSet="material-icons-round">download</mat-icon>
+      <span>{{ 'ai-assistant.file.download' | translate }}</span>
+    </button>
+  }
   @if (!jsonView?.body()?.editing()) {
     <button mat-menu-item role="menuitemcheckbox" [attr.aria-checked]="jsonWhitespace()" (click)="$event.stopPropagation(); toggleJsonWhitespace()">
       <mat-icon fontSet="material-icons-round">space_bar</mat-icon>

@@ -89,9 +89,10 @@ export class TourLauncher implements TourLauncherApi {
     const tree = this.router.parseUrl(this.router.url);
     const path = this.router.url.split(/[?#]/)[0];
     if (path !== AI_PAGE || tree.queryParamMap.has('chatId') || tree.queryParamMap.has('solutionId')) {
-      await this.router.navigateByUrl(AI_PAGE);
+      await this.router.navigateByUrl(AI_PAGE + '?getStarted=true');
     }
     await this.until(() => this.composer(), 6000);
+    await this.openGetStarted();
     const before = this.person() === 'before';
     const t = (key: string) => this.translate.instant('tour.assistant.' + key);
     this.play([
@@ -117,10 +118,14 @@ export class TourLauncher implements TourLauncherApi {
         target: () => this.composer(),
         side: 'above', radius: 20, interactive: true,
         title: t('start-title'),
-        text: () => t('start-text'),
-        enter: async () => this.openGetStarted()
+        text: () => t(this.composerHasMic() ? 'start-text-voice' : 'start-text')
       }
     ]);
+  }
+
+  private composerHasMic(): boolean {
+    const mic = this.composer()?.querySelector<HTMLElement>('.composer-mic');
+    return !!mic?.offsetParent;
   }
 
   private play(stops: TourStop[]): void {
@@ -131,12 +136,14 @@ export class TourLauncher implements TourLauncherApi {
     let over = false;
     let popup: TourPopupRef | null = null;
     let cleanup: (() => void) | null = null;
-    const clear = () => {
+    const clear = (keepSpot = false) => {
       cleanup?.();
       cleanup = null;
       popup?.close();
       popup = null;
-      host.instance.spot.set(null);
+      if (!keepSpot) {
+        host.instance.spot.set(null);
+      }
     };
     const end = (done: boolean) => {
       if (over) {
@@ -160,7 +167,7 @@ export class TourLauncher implements TourLauncherApi {
     };
     document.addEventListener('keydown', onKey, true);
     const go = async (to: number) => {
-      clear();
+      clear(true);
       let n = to;
       while (n < stops.length && !stops[n].target()) {
         n++;

@@ -5,6 +5,7 @@ export interface SceneContext {
   t: (key: string, params?: Record<string, unknown>) => string;
   locale: string;
   still: boolean;
+  mic?: boolean;
 }
 
 type Child = Node | string | null | undefined | false | Child[];
@@ -20,7 +21,9 @@ const ENTITY: Record<string, [string, string]> = {
 
 const TONES = [null, 'sky', 'aqua', 'teal', 'amber', 'lilac'];
 
-const POINTER = '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L16 19l-2.6 1.2-3.1-6.3L5 18z"/></svg>';
+const POINTER = '<i class="rq-ripple"></i><svg viewBox="0 0 24 24"><path d="M4.5 2.8v16.4c0 .6.7.9 1.1.5l3.9-3.8 2.6 5.9c.2.4.7.6 1.1.4l2-.9c.4-.2.6-.7.4-1.1l-2.6-5.8h5.5c.6 0 .9-.7.5-1.1L5.6 2.3c-.4-.4-1.1-.1-1.1.5z"/></svg>';
+
+const PACE = 0.9;
 
 const CHART = '<svg viewBox="0 0 240 80" preserveAspectRatio="none"><line class="lim" x1="0" y1="30" x2="240" y2="30"/>'
   + '<g class="plot"><path class="ln" d="M0 60 C 20 58, 30 62, 50 59 S 80 56, 100 60 S 130 62, 150 58 S 172 60, 184 52 S 198 14, 210 12 '
@@ -86,7 +89,7 @@ function story(root: HTMLElement, ctx: SceneContext, steps: Step[]): void {
     }
     for (const [ms, step] of steps) {
       if (!ctx.still) {
-        await delay(ms);
+        await delay(ms * PACE);
       }
       if (!root.isConnected) {
         return;
@@ -117,18 +120,32 @@ async function pointAt(cursor: HTMLElement, el: HTMLElement, still: boolean): Pr
   const rect = el.getBoundingClientRect();
   cursor.classList.add('on');
   cursor.style.transform = `translate(${Math.round(rect.left - host.left + rect.width / 2)}px, ${Math.round(rect.top - host.top + rect.height / 2)}px)`;
-  await delay(560);
+  await delay(430);
   cursor.classList.add('press');
   el.classList.add('rq-pressed');
-  await delay(170);
+  const ring = cursor.querySelector('.rq-ripple');
+  if (ring) {
+    ring.classList.remove('go');
+    void (ring as HTMLElement).offsetWidth;
+    ring.classList.add('go');
+  }
+  await delay(140);
   cursor.classList.remove('press');
   el.classList.remove('rq-pressed');
 }
 
-function composer(words: HTMLElement, o: { focus?: boolean; compact?: boolean; docked?: boolean; empty?: boolean } = {}): HTMLElement {
+function sendCorner(send: HTMLElement, mic: boolean, docked = false): HTMLElement {
+  if (!mic) {
+    return send;
+  }
+  return h('span', {class: 'rq-slot'}, h('span', {class: 'rq-mic'}, icon('mic')),
+    docked ? null : h('span', {class: 'rq-mic-pick'}, icon('expand_more')), send);
+}
+
+function composer(words: HTMLElement, o: { focus?: boolean; compact?: boolean; docked?: boolean; empty?: boolean; mic?: boolean } = {}): HTMLElement {
   return q('rq-term' + (o.focus ? ' focus' : '') + (o.compact ? ' compact' : '') + (o.docked ? ' docked' : ''),
     q('rq-term-in', icon('chevron_right', 'rq-pre'), h('span', {class: 'rq-term-words'}, words),
-      h('span', {class: 'rq-send' + (o.empty ? ' off' : '')}, icon('keyboard_return'))),
+      sendCorner(h('span', {class: 'rq-send' + (o.empty ? ' off' : '')}, icon('keyboard_return')), !!o.mic, o.docked)),
     q('rq-term-foot', h('span', {class: 'rq-tool'}, icon('attach_file')), h('span', {class: 'rq-sp'}),
       h('span', {class: 'rq-tool'}, icon('keyboard'))));
 }
@@ -229,7 +246,7 @@ function sceneCover(ctx: SceneContext, words: CoverWords): HTMLElement[] {
   return [q('rq-hero',
     h('span', {class: 'iv-version'}, icon('auto_awesome'), words.pill),
     h('b', {class: 'rq-hero-t'}, h('span', null, words.news), h('span', {class: 'iv-grad'}, words.title)),
-    chat.log, composer(chat.words, {focus: true}))];
+    chat.log, composer(chat.words, {focus: true, mic: ctx.mic}))];
 }
 
 function sceneHome(ctx: SceneContext): HTMLElement[] {
@@ -244,7 +261,7 @@ function sceneHome(ctx: SceneContext): HTMLElement[] {
   const caret = h('i', {class: 'rq-caret', 'aria-hidden': 'true'});
   const box = h('span', {class: 'rq-typing'}, placeholder);
   const row = q('rq-hrow',
-    q('rq-hfield', icon('chevron_right', 'rq-pre'), box, h('kbd', {class: 'rq-hkey'}, '/'), h('span', {class: 'rq-send'}, icon('keyboard_return'))),
+    q('rq-hfield', icon('chevron_right', 'rq-pre'), box, h('kbd', {class: 'rq-hkey'}, '/'), sendCorner(h('span', {class: 'rq-send'}, icon('keyboard_return')), !!ctx.mic)),
     h('span', {class: 'rq-hchats'}, icon('forum'), h('span', null, t('chats')), icon('chevron_right')));
   const chat = (title: string, meta: string) => h('span', {class: 'rq-hchat'}, h('i', null), h('b', null, title), h('small', null, meta));
   const waits = wait(q('rq-hwait', h('small', null, t('waiting')), q('rq-hchatrow', chat(t('chat-1'), '12m'), chat(t('chat-2'), '2h'))));
@@ -288,7 +305,7 @@ function sceneAnyPage(ctx: SceneContext): HTMLElement[] {
     q('iv-sk-page', q('rq-ptop', h('b', null, t('page')), h('small', null, t('range'))),
       q('rq-dash', q('iv-sk-row', load, tile(t('today'), '96', 'kWh')), chart, alarm)),
     q('rq-companion', q('rq-chead', h('b', null, t('new-chat')), h('span', {class: 'rq-sp'}), icon('close')), body,
-      composer(h('span', {class: 'rq-ph'}, t('title')), {compact: true, empty: true, docked: true})));
+      composer(h('span', {class: 'rq-ph'}, t('title')), {compact: true, empty: true, docked: true, mic: ctx.mic})));
   story(win, ctx, [
     [800, () => chart.classList.add('drawn')],
     [640, () => {

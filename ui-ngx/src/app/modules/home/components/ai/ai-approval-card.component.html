@@ -28,7 +28,7 @@
         <dl class="k-fields">
           @for (fact of facts; track $index) {
             <dt>@if (fact.labelCode) { <code>{{ fact.label }}</code> } @else { {{ fact.label }} }</dt>
-            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { {{ fact.value }} }</dd>
+            <dd>@if (fact.chip; as chip) { <span class="k-fact-chip">@if (chip.image) { <img [src]="chip.image" alt="" aria-hidden="true"> } @else if (chip.icon) { <tb-icon class="tb-mat-16" aria-hidden="true">{{ chip.icon }}</tb-icon> }{{ fact.value }}</span> } @else if (fact.image) { <img tbAiFadeIn class="k-img" [src]="fact.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="fact.imageText"> } @else if (fact.valueCode) { <code>{{ fact.value }}</code> } @else { @if (fact.swatch) { <span class="k-swatch" [style.background]="fact.swatch" aria-hidden="true"></span> }{{ fact.value }} }</dd>
           }
         </dl>
       }
@@ -44,10 +44,10 @@
             <div class="k-diff-f" [class.long]="isLongChange(change)">
               <div class="k-diff-l">@if (change.labelCode) { <code>{{ change.label }}</code> } @else { {{ change.label }} }</div>
               <div class="k-diff-v" [class.pics]="change.image || change.currentImage">
-                <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.current }} }</span>
+                <span class="k-diff-was">@if (change.currentImage) { <img tbAiFadeIn class="k-img was" [src]="change.current | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="change.currentImageText"> } @else { @if (change.currentSwatch) { <span class="k-swatch" [style.background]="change.currentSwatch" aria-hidden="true"></span> }{{ change.current }} }</span>
                 <span class="k-diff-to" aria-hidden="true">→</span>
                 <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
-                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" alt=""> } @else { {{ change.value }} }</span>
+                <span>@if (change.image) { <img tbAiFadeIn class="k-img" [src]="change.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="change.imageText"> } @else { @if (change.swatch) { <span class="k-swatch" [style.background]="change.swatch" aria-hidden="true"></span> }{{ change.value }} }</span>
               </div>
             </div>
           }
@@ -68,21 +68,28 @@
       }
       <div class="k-actions">
         <button mat-flat-button type="button" [class.warn]="isDestructive" [disabled]="state === 'waiting' && busy" (click)="approve()">
-          <mat-icon>{{ isDestructive ? 'delete' : 'check' }}</mat-icon>
+          <mat-icon>{{ approveIcon }}</mat-icon>
           {{ approveLabel | translate }}
         </button>
-        <button mat-button type="button" [disabled]="state === 'waiting' && busy" (click)="deny()">
+        <button mat-button type="button" [disabled]="(state === 'waiting' && busy) || (denying && denyTooLong)" (click)="deny()">
           <mat-icon>close</mat-icon>
           {{ 'ai-assistant.deny' | translate }}
         </button>
       </div>
       @if (denying) {
         <div class="k-deny">
-          <input #denyInput class="k-deny-in" type="text" maxlength="2000" spellcheck="false"
+          <input #denyInput class="k-deny-in" type="text" spellcheck="false" [value]="denyDraft"
                  [placeholder]="'ai-assistant.what-should-be-different' | translate"
                  [attr.aria-label]="'ai-assistant.what-should-be-different' | translate"
+                 [attr.aria-invalid]="denyTooLong || null"
+                 [attr.aria-describedby]="showsDenyLength ? denyLengthId : null"
                  (keydown.enter)="$event.preventDefault(); sendDeny(denyInput.value)"
+                 (input)="denyLength = denyInput.value.trim().length"
                  (keydown.escape)="$event.stopPropagation(); closeDeny()">
+          @if (showsDenyLength) {
+            <span class="k-deny-len" [class.full]="denyTooLong" [id]="denyLengthId">{{ denyLength | number }} / {{ maxReasonLength() | number }}<span class="tb-ai-sr-only"> {{ (denyTooLong ? 'ai-assistant.message-too-long' : 'ai-assistant.message-length') | translate: {max: (maxReasonLength() | number)} }}</span></span>
+          }
+          <span class="tb-ai-sr-only" aria-live="polite">{{ denyTooLong ? ('ai-assistant.message-too-long' | translate: {max: (maxReasonLength() | number)}) : '' }}</span>
         </div>
       }
   } @else if (state === 'denied') {

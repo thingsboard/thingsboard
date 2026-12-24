@@ -34,7 +34,7 @@ public class ResourceTest {
     }
 
     // Exactly the resources AccessValidator.validate can check as a rule engine originator, and ALL; every other
-    // resource must not offer the operation. V4_4_2_1Migration pins the same list for the roles it rewrites.
+    // resource must not offer the operation. V4_4_3_0Migration pins the same list for the roles it rewrites.
     @Test
     public void ruleEngineCallIsGrantableOnExactlyTheRuleEngineOriginatorResources() {
         Set<Resource> withRuleEngineCall = Resource.operationsByResource.entrySet().stream()
