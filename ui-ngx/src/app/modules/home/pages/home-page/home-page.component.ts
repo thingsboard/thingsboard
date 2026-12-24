@@ -15,7 +15,7 @@ const DEFAULT_PRIMARY = '#00695c';
 @Component({
   selector: 'tb-home-page',
   templateUrl: './home-page.component.html',
-  styleUrls: ['./home-page.component.scss', './components/home-toast.scss', './components/home-menu.scss'],
+  styleUrls: ['./home-page.component.scss', './components/home-menu.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,

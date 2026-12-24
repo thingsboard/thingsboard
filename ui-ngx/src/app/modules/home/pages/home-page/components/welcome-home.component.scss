@@ -39,11 +39,23 @@
 }
 
 @media (max-width: 959px) {
+  .tb-greeting {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
   .tb-greeting .tb-greet-spark {
     --m: 34px;
   }
 
   .tb-greeting.with-spark {
     gap: 8px;
+  }
+}
+
+@media (max-width: 599px) {
+  .tb-greeting {
+    font-size: 22px;
+    line-height: 28px;
   }
 }

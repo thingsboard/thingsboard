@@ -674,10 +674,10 @@
       "refresh-expiration-time-required": "Il tempo di scadenza del token di aggiornamento è obbligatorio.",
       "refresh-expiration-time-max": "Il tempo massimo consentito è di 2147483647 secondi (68 anni).",
       "refresh-expiration-time-min": "Il tempo minimo è di 900 secondi (15 minuti).",
-      "refresh-expiration-time-less-token": "Il tempo del token di aggiornamento deve essere maggiore di quello del token.",
+      "refresh-expiration-time-less-token": "La durata del token di aggiornamento deve essere maggiore della durata del token.",
       "generate-key": "Genera chiave",
-      "info-header": "Tutti gli utenti dovranno effettuare nuovamente il login",
-      "info-message": "La modifica della chiave di firma JWT invaliderà tutti i token emessi. Tutti gli utenti dovranno effettuare nuovamente l'accesso. Questo influenzerà anche gli script che utilizzano l'API REST/Websockets."
+      "info-header": "Tutti gli utenti verranno disconnessi",
+      "info-message": "La modifica della chiave di firma JWT renderà non validi tutti i token emessi. Tutti gli utenti dovranno accedere di nuovo. Ciò influirà anche sugli script che usano Rest API/WebSocket."
     },
     "resources": "Risorse",
     "notifications": "Notifiche",
@@ -706,6 +706,8 @@
       "done": "Fatto",
       "skip": "Salta",
       "you-said": "Hai detto",
+      "you-skipped": "Hai saltato",
+      "the-defaults": "i valori predefiniti",
       "none": "Nessuno",
       "no-answer": "Nessuna risposta",
       "your-answer": "La tua risposta",
@@ -728,45 +730,100 @@
     "ai-assistant": "Assistente IA",
     "configure-with-ai": "Configura con l'IA",
     "follow-up-prompt-placeholder": "Aggiungi qualcosa o chiedi cosa è successo…",
-    "split-view": "Vista divisa",
     "loading-chat": "Apertura della chat…",
+    "history-failed": "Impossibile caricare questa chat.",
+    "not-sent": {
+      "message": "Il messaggio non è stato inviato.",
+      "answer": "La risposta non è stata inviata.",
+      "again": "L'esecuzione non è ripartita.",
+      "stop": "L'esecuzione non si è interrotta. Premi di nuovo Interrompi."
+    },
     "ai-assistant-cue": "Assistente IA · {{ cue }}",
     "keys": {
       "title": "Scorciatoie da tastiera",
       "composer": "Campo di scrittura",
       "chat": "Chat",
       "stop": "Ferma l'assistente",
+      "stop-or-dictation": "Termina la dettatura o ferma l'assistente mentre lavora",
+      "dictate": "Avvia o termina la dettatura da qualsiasi punto della pagina",
       "slash": "Vai al campo di scrittura o apri la chat accanto a una pagina",
       "search-chats": "Cerca chat",
       "find": "Cerca in un file aperto",
       "close-panel": "Chiudi il pannello accanto alla chat"
     },
-    "back-to-panel": "Torna al pannello",
+    "dictation": {
+      "dictate": "Detta",
+      "dictate-blocked": "Detta, bloccato",
+      "done": "Termina",
+      "blocked": "Bloccato",
+      "blocked-hint": "Il microfono tornerà disponibile non appena sarà consentito. Fai clic per riprovare.",
+      "hold-to-talk": "Oppure tieni premuto per parlare",
+      "microphone": "Microfono",
+      "microphone-is": "Microfono: {{name}}",
+      "microphones": "Microfoni",
+      "default-microphone": "Il microfono predefinito",
+      "names-after-allowed": "I loro nomi e il livello vengono mostrati una volta consentito il microfono.",
+      "waiting": "In attesa del microfono",
+      "waiting-placeholder": "In attesa del microfono…",
+      "listening": "In ascolto",
+      "listening-placeholder": "In ascolto…",
+      "held-placeholder": "In ascolto… rilascia per interrompere",
+      "nothing-heard": "Nessun suono rilevato",
+      "stopped": "Dettatura interrotta",
+      "microphone-allowed": "Il microfono è consentito",
+      "microphone-connected": "È collegato un microfono",
+      "why-not-allowed": "Il browser blocca il microfono qui. Consentilo nelle impostazioni del browser per questo sito.",
+      "why-no-microphone": "Nessun microfono trovato. Collegane uno.",
+      "why-busy": "Un'altra app sta usando il microfono.",
+      "why-network": "La dettatura richiede una connessione.",
+      "why-no-credits": "Nessun credito IA rimasto per la dettatura.",
+      "why-signed-out": "Non è stato possibile confermare il tuo accesso. Ricarica la pagina per dettare.",
+      "why-running": "La dettatura è già in corso in un'altra scheda o finestra.",
+      "why-stopped": "Dettatura interrotta."
+    },
     "new-chat": "Nuova chat",
     "today": "Oggi",
     "yesterday": "Ieri",
     "last-7-days": "Ultimi 7 giorni",
     "older": "Più vecchi",
-    "delete-chat-title": "Sei sicuro di voler eliminare '{{name}}'?",
-    "delete-chat-text": "Tutti i messaggi della chat andranno persi",
-    "delete-chat-confirm": "Sì, elimina",
+    "delete-chat-title": "Eliminare \"{{name}}\"?",
+    "delete-chat-text": "Viene eliminata solo la trascrizione. I dispositivi, le dashboard e le regole creati dalla chat restano nel tenant.",
     "approve": "Approva",
     "deny": "Nega",
     "approved": "Fatto",
     "error": "Non riuscito",
-    "thinking": "Sto pensando...",
     "stopped-after": "Hai interrotto questa risposta. I passaggi precedenti sono stati completati; nulla di successivo è stato eseguito.",
     "stopped-before": "Hai interrotto questa risposta prima di qualsiasi passaggio. Non è stato fatto nulla.",
     "notice": {
       "connection-lost": "La connessione al servizio di IA si è interrotta. Riconnessione in corso…",
       "connection-failed": "La connessione al servizio di IA si è interrotta. Invia di nuovo il messaggio per riprovare.",
       "connected-again": "Connessione ristabilita. L'esecuzione riprende da dove si era interrotta.",
+      "service-unavailable": "Il servizio di IA non è disponibile. Nuovo tentativo in corso…",
+      "service-back": "Connessione ristabilita.",
       "reconnect-failed": "Impossibile riconnettersi. Invia di nuovo il messaggio per riprovare.",
       "rate-limited": "Troppe richieste al momento. Invia di nuovo il messaggio tra un minuto.",
-      "credits-used-up": "I crediti IA sono esauriti. L'invio riprenderà quando il limite verrà reimpostato."
+      "credits-used-up": "I crediti IA sono esauriti. L'invio riprenderà quando il limite verrà reimpostato.",
+      "send-unavailable": "Il servizio di IA non è disponibile. Invia di nuovo il messaggio.",
+      "send-timed-out": "Il servizio di IA non ha risposto in tempo. Invia di nuovo il messaggio.",
+      "answer-connection": "La connessione al servizio di IA si è interrotta. Rispondi di nuovo alla scheda.",
+      "answer-unavailable": "Il servizio di IA non è disponibile. Rispondi di nuovo alla scheda.",
+      "answer-timed-out": "Il servizio di IA non ha risposto in tempo. Rispondi di nuovo alla scheda.",
+      "again-connection": "La connessione al servizio di IA si è interrotta. Riprova tra poco.",
+      "again-unavailable": "Il servizio di IA non è disponibile. Riprova tra poco.",
+      "again-timed-out": "Il servizio di IA non ha risposto in tempo. Riprova tra poco.",
+      "stop-failed": "L'esecuzione non si è interrotta. Premi di nuovo Interrompi.",
+      "sending-again": "Nuovo invio del messaggio…",
+      "stopping-again": "Interruzione dell'esecuzione…",
+      "send-unavailable-still": "Il servizio di IA continua a non essere disponibile. Invia di nuovo il messaggio.",
+      "send-timed-out-still": "Anche questa volta il servizio di IA non ha risposto in tempo. Invia di nuovo il messaggio.",
+      "connection-failed-still": "La connessione al servizio di IA è ancora interrotta. Invia di nuovo il messaggio per riprovare.",
+      "stop-failed-still": "L'esecuzione non si è ancora interrotta. Premi di nuovo Interrompi.",
+      "card-answered": "Hai già risposto a questa scheda."
     },
     "ask-the-assistant": "Chiedi all'Assistente IA",
     "send": "Invia",
+    "message-length": "Un messaggio può contenere al massimo {{max}} caratteri.",
+    "message-too-long": "Questo messaggio supera i {{max}} caratteri. Accorcialo per inviarlo.",
     "new-line": "Nuova riga",
     "focus-composer": "Attiva il campo di scrittura",
     "shortcuts": "Scorciatoie",
@@ -777,19 +834,27 @@
     "attachment-failed": "Caricamento non riuscito",
     "attachment-load-failed": "Impossibile caricare il file",
     "attachment-uploading": "Caricamento in corso · {{progress}} %",
-    "attachment-unsupported": "Non supportato: deve essere un PDF, un foglio di calcolo, un'immagine o un testo",
+    "attachment-unsupported": "Non supportato: deve essere un PDF, un file Office, un'immagine o un testo",
     "attachment-larger-than": "Più grande di {{size}}",
     "attachment-svg-failed": "Questo SVG non può essere convertito in immagine",
     "attachment-over-limit": "Più di {{count}} file",
     "detail": {
+      "set-inactivity-timeout": "Timeout di inattività di {{entity}} impostato su {{timeout}}",
+      "share-dashboard-publicly": "Resi pubblici {{dashboard}} e i dati che mostra",
+      "set-time-options": "Intervalli di tempo di {{entity}} impostati su {{options}}",
+      "generate-telemetry": "Telemetria di prova scritta in {{entity}} ogni {{interval}}",
+      "save-telemetry": "Telemetria salvata su {{entity}}",
       "check-dashboard-access": "Verificato cosa {{customer}} può vedere in {{dashboard}}",
+      "check-public-access": "Verificato cosa può vedere su {{dashboard}} chiunque abbia il link",
       "notification-status": {
         "sent": "Inviata",
         "scheduled": "Pianificata",
         "processing": "Invio in corso"
       },
       "not-visible": "{{count}} non visibili al cliente",
+      "not-visible-public": "Non visibili al pubblico: {{count}}",
       "all-visible": "Il cliente può vedere tutte le entità mostrate da questa dashboard.",
+      "all-visible-public": "Chiunque abbia il link può vedere ogni entità mostrata da questa dashboard.",
       "alarm-meta": "{{severity}}, {{status}} · da {{since}}",
       "asked-for": "Richiesto",
       "several": "diverse entità",
@@ -1158,6 +1223,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} in posizione {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, =1 {1 widget} other {# widget} }",
+      "state-row-layout": "{{name}} · { count, plural, =1 {1 widget} other {# widget} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} in posizione {{col}}, {{row}}",
       "set-html-page": "Fatto scrivere lo stato '{{state}}' di {{entity}} come pagina HTML",
       "read-html-page": "Letta la pagina HTML dello stato '{{state}}' di {{entity}}",
@@ -1179,7 +1246,7 @@
         "notification-rule": "regola di notifica"
       },
       "reprocess": "Ricalcolato {{entity}}, {{from}} – {{to}}",
-      "this": "{{what}} corrente",
+      "this": "questo elemento ({{what}})",
       "thing": {
         "widget": "widget",
         "state": "stato",
@@ -1325,308 +1392,409 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Impostazione del timeout di inattività",
+        "mid": "impostazione del timeout di inattività",
+        "done": "Timeout di inattività impostato"
+      },
+      "share-dashboard-publicly": {
+        "run": "Condivisione pubblica della dashboard",
+        "mid": "condivisione pubblica della dashboard",
+        "done": "Dashboard condivisa pubblicamente"
+      },
+      "set-time-options": {
+        "run": "Impostazione degli intervalli di tempo",
+        "mid": "impostazione degli intervalli di tempo",
+        "done": "Intervalli di tempo impostati"
+      },
+      "generate-telemetry": {
+        "run": "Scrittura della telemetria di prova",
+        "mid": "scrittura della telemetria di prova",
+        "done": "Telemetria di prova scritta"
+      },
+      "save-telemetry": {
+        "run": "Salvataggio della telemetria",
+        "mid": "salvataggio della telemetria",
+        "done": "Telemetria salvata"
+      },
       "search-devices": {
         "run": "Ricerca dei dispositivi",
+        "mid": "ricerca dei dispositivi",
         "done": "Ricerca dei dispositivi completata"
       },
       "search-assets": {
         "run": "Ricerca degli asset",
+        "mid": "ricerca degli asset",
         "done": "Ricerca degli asset completata"
       },
       "search-dashboards": {
         "run": "Ricerca delle dashboard",
+        "mid": "ricerca delle dashboard",
         "done": "Ricerca delle dashboard completata"
       },
       "search-customers": {
         "run": "Ricerca dei clienti",
+        "mid": "ricerca dei clienti",
         "done": "Ricerca dei clienti completata"
       },
       "search-users": {
         "run": "Ricerca degli utenti",
+        "mid": "ricerca degli utenti",
         "done": "Ricerca degli utenti completata"
       },
       "search-entity-views": {
         "run": "Ricerca delle viste entità",
+        "mid": "ricerca delle viste entità",
         "done": "Ricerca delle viste entità completata"
       },
       "search-edges": {
         "run": "Ricerca degli Edge",
+        "mid": "ricerca degli Edge",
         "done": "Ricerca degli Edge completata"
       },
       "search-tenants": {
         "run": "Ricerca dei tenant",
+        "mid": "ricerca dei tenant",
         "done": "Ricerca dei tenant completata"
       },
       "search-device-profiles": {
         "run": "Ricerca dei profili dispositivo",
+        "mid": "ricerca dei profili dispositivo",
         "done": "Ricerca dei profili dispositivo completata"
       },
       "search-asset-profiles": {
         "run": "Ricerca dei profili asset",
+        "mid": "ricerca dei profili asset",
         "done": "Ricerca dei profili asset completata"
       },
       "search-groups": {
         "run": "Ricerca dei gruppi",
+        "mid": "ricerca dei gruppi",
         "done": "Ricerca dei gruppi completata"
       },
       "search-gateways": {
         "run": "Ricerca dei Gateway",
+        "mid": "ricerca dei Gateway",
         "done": "Ricerca dei Gateway completata"
       },
       "search-alarms": {
         "run": "Ricerca degli allarmi",
+        "mid": "ricerca degli allarmi",
         "done": "Ricerca degli allarmi completata"
       },
       "search-alarm-rules": {
         "run": "Ricerca delle regole di allarme",
+        "mid": "ricerca delle regole di allarme",
         "done": "Ricerca delle regole di allarme completata"
       },
       "search-calculated-fields": {
         "run": "Ricerca dei campi calcolati",
+        "mid": "ricerca dei campi calcolati",
         "done": "Ricerca dei campi calcolati completata"
       },
       "search-notification-targets": {
         "run": "Ricerca dei destinatari delle notifiche",
+        "mid": "ricerca dei destinatari delle notifiche",
         "done": "Ricerca dei destinatari delle notifiche completata"
       },
       "search-notification-templates": {
         "run": "Ricerca dei modelli di notifica",
+        "mid": "ricerca dei modelli di notifica",
         "done": "Ricerca dei modelli di notifica completata"
       },
       "search-notification-rules": {
         "run": "Ricerca delle regole di notifica",
+        "mid": "ricerca delle regole di notifica",
         "done": "Ricerca delle regole di notifica completata"
       },
       "search-images": {
         "run": "Ricerca delle immagini",
+        "mid": "ricerca delle immagini",
         "done": "Ricerca delle immagini completata"
       },
       "discover-attribute-keys": {
         "run": "Individuazione delle chiavi degli attributi",
+        "mid": "individuazione delle chiavi degli attributi",
         "done": "Chiavi degli attributi individuate"
       },
       "read-connect-commands": {
         "run": "Preparazione dei comandi di connessione del dispositivo",
+        "mid": "preparazione dei comandi di connessione del dispositivo",
         "done": "Comandi di connessione del dispositivo preparati"
       },
       "read-billing": {
         "run": "Lettura del piano e della fatturazione",
+        "mid": "lettura del piano e della fatturazione",
         "done": "Lettura del piano e della fatturazione completata"
       },
       "search-tenant": {
         "run": "Ricerca nel tenant",
+        "mid": "ricerca nel tenant",
         "done": "Ricerca nel tenant completata"
       },
       "read-entity": {
         "run": "Lettura del record",
+        "mid": "lettura del record",
         "done": "Lettura del record completata"
       },
       "read-latest-values": {
         "run": "Lettura degli ultimi valori",
+        "mid": "lettura degli ultimi valori",
         "done": "Lettura degli ultimi valori completata"
       },
       "read-history": {
         "run": "Lettura della cronologia",
+        "mid": "lettura della cronologia",
         "done": "Lettura della cronologia completata"
       },
       "read-telemetry-keys": {
         "run": "Lettura delle chiavi di telemetria",
+        "mid": "lettura delle chiavi di telemetria",
         "done": "Lettura delle chiavi di telemetria completata"
       },
       "read-attributes": {
         "run": "Lettura degli attributi",
+        "mid": "lettura degli attributi",
         "done": "Attributi letti"
       },
       "save-attributes": {
         "run": "Aggiornamento degli attributi",
+        "mid": "aggiornamento degli attributi",
         "done": "Attributi aggiornati"
       },
       "delete-attributes": {
         "run": "Eliminazione degli attributi",
+        "mid": "eliminazione degli attributi",
         "done": "Attributi eliminati"
       },
       "read-relations": {
         "run": "Esplorazione delle relazioni",
+        "mid": "esplorazione delle relazioni",
         "done": "Relazioni esplorate"
       },
       "read-credentials": {
         "run": "Lettura delle credenziali del dispositivo",
+        "mid": "lettura delle credenziali del dispositivo",
         "done": "Credenziali del dispositivo lette"
       },
       "recalculate-history": {
         "run": "Rielaborazione della cronologia",
+        "mid": "rielaborazione della cronologia",
         "done": "Cronologia rielaborata"
       },
       "create-dashboard": {
         "run": "Creazione della dashboard",
+        "mid": "creazione della dashboard",
         "done": "Dashboard creata"
       },
       "generate-device-dashboard": {
         "run": "Progettazione della dashboard",
+        "mid": "progettazione della dashboard",
         "done": "Dashboard creata"
       },
       "update-dashboard": {
         "run": "Aggiornamento della dashboard",
+        "mid": "aggiornamento della dashboard",
         "done": "Dashboard aggiornata"
       },
       "add-dashboard-state": {
         "run": "Aggiunta di uno stato della dashboard",
+        "mid": "aggiunta di uno stato della dashboard",
         "done": "Stato della dashboard aggiunto"
       },
       "update-dashboard-state": {
         "run": "Aggiornamento dello stato della dashboard",
+        "mid": "aggiornamento dello stato della dashboard",
         "done": "Stato della dashboard aggiornato"
       },
       "add-entity-alias": {
         "run": "Aggiunta di un alias dell'entità",
+        "mid": "aggiunta di un alias dell'entità",
         "done": "Alias dell'entità aggiunto"
       },
       "update-entity-alias": {
         "run": "Aggiornamento dell'alias dell'entità",
+        "mid": "aggiornamento dell'alias dell'entità",
         "done": "Alias dell'entità aggiornato"
       },
       "read-entity-alias": {
         "run": "Lettura dell'alias dell'entità",
+        "mid": "lettura dell'alias dell'entità",
         "done": "Alias dell'entità letto"
       },
       "add-dashboard-filter": {
         "run": "Aggiunta di un filtro della dashboard",
+        "mid": "aggiunta di un filtro della dashboard",
         "done": "Filtro della dashboard aggiunto"
       },
       "update-dashboard-filter": {
         "run": "Aggiornamento del filtro della dashboard",
+        "mid": "aggiornamento del filtro della dashboard",
         "done": "Filtro della dashboard aggiornato"
       },
       "read-dashboard-filter": {
         "run": "Lettura del filtro della dashboard",
+        "mid": "lettura del filtro della dashboard",
         "done": "Filtro della dashboard letto"
       },
       "read-dashboard": {
         "run": "Lettura della dashboard",
+        "mid": "lettura della dashboard",
         "done": "Dashboard letta"
       },
       "create-device": {
         "run": "Creazione del dispositivo",
+        "mid": "creazione del dispositivo",
         "done": "Dispositivo creato"
       },
       "update-device": {
         "run": "Aggiornamento del dispositivo",
+        "mid": "aggiornamento del dispositivo",
         "done": "Dispositivo aggiornato"
       },
       "create-calculated-field": {
         "run": "Creazione del campo calcolato",
+        "mid": "creazione del campo calcolato",
         "done": "Campo calcolato creato"
       },
       "update-calculated-field": {
         "run": "Aggiornamento del campo calcolato",
+        "mid": "aggiornamento del campo calcolato",
         "done": "Campo calcolato aggiornato"
       },
       "create-alarm-rule": {
         "run": "Creazione della regola di allarme",
+        "mid": "creazione della regola di allarme",
         "done": "Regola di allarme creata"
       },
       "update-alarm-rule": {
         "run": "Aggiornamento della regola di allarme",
+        "mid": "aggiornamento della regola di allarme",
         "done": "Regola di allarme aggiornata"
       },
       "create-notification-target": {
         "run": "Creazione dei destinatari delle notifiche",
+        "mid": "creazione dei destinatari delle notifiche",
         "done": "Destinatari delle notifiche creati"
       },
       "update-notification-target": {
         "run": "Aggiornamento dei destinatari delle notifiche",
+        "mid": "aggiornamento dei destinatari delle notifiche",
         "done": "Destinatari delle notifiche aggiornati"
       },
       "create-notification-template": {
         "run": "Creazione del modello di notifica",
+        "mid": "creazione del modello di notifica",
         "done": "Modello di notifica creato"
       },
       "update-notification-template": {
         "run": "Aggiornamento del modello di notifica",
+        "mid": "aggiornamento del modello di notifica",
         "done": "Modello di notifica aggiornato"
       },
       "create-notification-rule": {
         "run": "Creazione della regola di notifica",
+        "mid": "creazione della regola di notifica",
         "done": "Regola di notifica creata"
       },
       "update-notification-rule": {
         "run": "Aggiornamento della regola di notifica",
+        "mid": "aggiornamento della regola di notifica",
         "done": "Regola di notifica aggiornata"
       },
       "add-widget": {
         "run": "Aggiunta di un widget",
+        "mid": "aggiunta di un widget",
         "done": "Widget aggiunto"
       },
       "add-widgets": {
         "run": "Aggiunta di widget",
+        "mid": "aggiunta di widget",
         "done": "Widget aggiunti"
       },
       "add-scada-connectors": {
         "run": "Disegno dei tubi",
+        "mid": "disegno dei tubi",
         "done": "Tubi disegnati"
       },
       "update-widget": {
         "run": "Aggiornamento del widget",
+        "mid": "aggiornamento del widget",
         "done": "Widget aggiornato"
       },
       "place-widgets": {
         "run": "Posizionamento dei widget",
+        "mid": "posizionamento dei widget",
         "done": "Widget posizionati"
       },
       "read-widget": {
         "run": "Lettura del widget",
+        "mid": "lettura del widget",
         "done": "Widget letto"
       },
       "lay-out-dashboard": {
         "run": "Organizzazione del layout della dashboard",
+        "mid": "organizzazione del layout della dashboard",
         "done": "Layout della dashboard organizzato"
       },
       "read-dashboard-page": {
         "run": "Lettura della pagina della dashboard",
+        "mid": "lettura della pagina della dashboard",
         "done": "Pagina della dashboard letta"
       },
       "search-iot-hub": {
         "run": "Ricerca in IoT Hub",
+        "mid": "ricerca in IoT Hub",
         "done": "Ricerca in IoT Hub completata"
       },
       "read-iot-hub-item": {
         "run": "Lettura dell'elemento di IoT Hub",
+        "mid": "lettura dell'elemento di IoT Hub",
         "done": "Elemento di IoT Hub letto"
       },
       "read-iot-hub-device": {
         "run": "Lettura del pacchetto IoT Hub del dispositivo",
+        "mid": "lettura del pacchetto IoT Hub del dispositivo",
         "done": "Pacchetto IoT Hub del dispositivo letto"
       },
       "list-installed-iot-hub-items": {
         "run": "Verifica degli elementi installati da IoT Hub",
+        "mid": "verifica degli elementi installati da IoT Hub",
         "done": "Elementi installati da IoT Hub verificati"
       },
       "install-iot-hub-item": {
         "run": "Installazione da IoT Hub",
+        "mid": "installazione da IoT Hub",
         "done": "Installazione da IoT Hub completata"
       },
       "install-iot-hub-device": {
         "run": "Installazione del dispositivo da IoT Hub",
+        "mid": "installazione del dispositivo da IoT Hub",
         "done": "Dispositivo installato da IoT Hub"
       },
       "read-connection-settings": {
         "run": "Recupero delle impostazioni di connessione",
+        "mid": "recupero delle impostazioni di connessione",
         "done": "Impostazioni di connessione recuperate"
       },
       "read-api-usage": {
         "run": "Verifica dell'utilizzo API",
+        "mid": "verifica dell'utilizzo API",
         "done": "Utilizzo API verificato"
       },
       "read-audit-logs": {
         "run": "Lettura del log di audit",
+        "mid": "lettura del log di audit",
         "done": "Log di audit letto"
       },
       "read-tasks": {
         "run": "Verifica del gestore attività",
+        "mid": "verifica del gestore attività",
         "done": "Gestore attività verificato"
       },
       "save-image": {
         "run": "Aggiunta dell'immagine",
+        "mid": "aggiunta dell'immagine",
         "done": "Immagine aggiunta"
       },
       "update-alarms": {
@@ -1657,706 +1825,897 @@
       },
       "delete-alarm": {
         "run": "Eliminazione dell'allarme",
+        "mid": "eliminazione dell'allarme",
         "done": "Allarme eliminato"
       },
       "create-asset": {
         "run": "Creazione dell'asset",
+        "mid": "creazione dell'asset",
         "done": "Asset creato"
       },
       "update-asset": {
         "run": "Aggiornamento dell'asset",
+        "mid": "aggiornamento dell'asset",
         "done": "Asset aggiornato"
       },
       "delete-asset": {
         "run": "Eliminazione dell'asset",
+        "mid": "eliminazione dell'asset",
         "done": "Asset eliminato"
       },
       "save-relations": {
         "run": "Modifica delle relazioni",
+        "mid": "modifica delle relazioni",
         "done": "Relazioni modificate"
       },
       "read-versions": {
         "run": "Lettura delle versioni",
+        "mid": "lettura delle versioni",
         "done": "Versioni lette"
       },
       "read-gateway-status": {
         "run": "Verifica del Gateway",
+        "mid": "verifica del Gateway",
         "done": "Gateway verificato"
       },
       "read-ota": {
         "run": "Verifica degli aggiornamenti OTA",
+        "mid": "verifica degli aggiornamenti OTA",
         "done": "Aggiornamenti OTA verificati"
       },
       "read-edges": {
         "run": "Verifica degli Edge",
+        "mid": "verifica degli Edge",
         "done": "Edge verificati"
       },
       "read-edge-events": {
         "run": "Lettura dei downlink dell'Edge",
+        "mid": "lettura dei downlink dell'Edge",
         "done": "Downlink dell'Edge letti"
       },
       "read-edge-instructions": {
         "run": "Recupero delle istruzioni dell'Edge",
+        "mid": "recupero delle istruzioni dell'Edge",
         "done": "Istruzioni dell'Edge recuperate"
       },
       "save-edge": {
         "run": "Salvataggio dell'Edge",
+        "mid": "salvataggio dell'Edge",
         "done": "Edge salvato"
       },
       "assign-to-edge": {
         "run": "Modifica delle entità assegnate all'Edge",
+        "mid": "modifica delle entità assegnate all'Edge",
         "done": "Entità assegnate all'Edge modificate"
       },
       "sync-edge": {
         "run": "Sincronizzazione dell'Edge",
+        "mid": "sincronizzazione dell'Edge",
         "done": "Sincronizzazione dell'Edge avviata"
       },
       "delete-edge": {
         "run": "Eliminazione dell'Edge",
+        "mid": "eliminazione dell'Edge",
         "done": "Edge eliminato"
       },
       "read-rule-chain-templates": {
         "run": "Lettura delle catene di regole dell'Edge",
+        "mid": "lettura delle catene di regole dell'Edge",
         "done": "Catene di regole dell'Edge lette"
       },
       "set-rule-chain-template": {
         "run": "Aggiornamento della catena di regole dell'Edge",
+        "mid": "aggiornamento della catena di regole dell'Edge",
         "done": "Catena di regole dell'Edge aggiornata"
       },
       "read-agents": {
         "run": "Verifica degli Agent",
+        "mid": "verifica degli Agent",
         "done": "Agent verificati"
       },
       "read-agent-instructions": {
         "run": "Recupero del comando dell'Agent",
+        "mid": "recupero del comando dell'Agent",
         "done": "Comando dell'Agent recuperato"
       },
       "save-agent": {
         "run": "Salvataggio dell'Agent",
+        "mid": "salvataggio dell'Agent",
         "done": "Agent salvato"
       },
       "install-agent-application": {
         "run": "Installazione dell'applicazione",
+        "mid": "installazione dell'applicazione",
         "done": "Installazione avviata"
       },
       "run-agent-operation": {
         "run": "Avvio dell'operazione",
+        "mid": "avvio dell'operazione",
         "done": "Operazione avviata"
       },
       "read-agent-profiles": {
         "run": "Lettura dei profili Agent",
+        "mid": "lettura dei profili Agent",
         "done": "Profili Agent letti"
       },
       "save-agent-profile": {
         "run": "Salvataggio del profilo Agent",
+        "mid": "salvataggio del profilo Agent",
         "done": "Profilo Agent salvato"
       },
       "save-agent-app-profile": {
         "run": "Salvataggio del profilo applicazione",
+        "mid": "salvataggio del profilo applicazione",
         "done": "Profilo applicazione salvato"
       },
       "run-agent-bulk-action": {
         "run": "Avvio dell'azione in blocco",
+        "mid": "avvio dell'azione in blocco",
         "done": "Azione in blocco avviata"
       },
       "wait-agent-operation": {
         "run": "In attesa dell'Agent",
+        "mid": "attesa dell'Agent",
         "done": "Operazione dell'Agent terminata"
       },
       "delete-agent": {
         "run": "Eliminazione dell'Agent",
+        "mid": "eliminazione dell'Agent",
         "done": "Agent eliminato"
       },
       "delete-agent-profile": {
         "run": "Eliminazione del profilo Agent",
+        "mid": "eliminazione del profilo Agent",
         "done": "Profilo Agent eliminato"
       },
       "delete-agent-app-profile": {
         "run": "Eliminazione del profilo applicazione",
+        "mid": "eliminazione del profilo applicazione",
         "done": "Profilo applicazione eliminato"
       },
       "read-white-labeling": {
         "run": "Lettura del white labeling",
+        "mid": "lettura del white labeling",
         "done": "White labeling letto"
       },
       "read-website-brand": {
         "run": "Lettura del brand del sito web",
+        "mid": "lettura del brand del sito web",
         "done": "Brand del sito web letto"
       },
       "save-white-labeling": {
         "run": "Salvataggio del white labeling",
+        "mid": "salvataggio del white labeling",
         "done": "White labeling salvato"
       },
       "read-mail-templates": {
         "run": "Lettura dei modelli di mail",
+        "mid": "lettura dei modelli di mail",
         "done": "Modelli di mail letti"
       },
       "save-mail-template": {
         "run": "Modifica delle email",
+        "mid": "modifica delle email",
         "done": "Email modificate"
       },
       "read-custom-translation": {
         "run": "Lettura della traduzione personalizzata",
+        "mid": "lettura della traduzione personalizzata",
         "done": "Traduzione personalizzata letta"
       },
       "save-custom-translation": {
         "run": "Modifica dei testi",
+        "mid": "modifica dei testi",
         "done": "Testi modificati"
       },
       "read-custom-menus": {
         "run": "Lettura dei menu personalizzati",
+        "mid": "lettura dei menu personalizzati",
         "done": "Menu personalizzati letti"
       },
       "read-security-settings": {
         "run": "Lettura delle impostazioni di sicurezza",
+        "mid": "lettura delle impostazioni di sicurezza",
         "done": "Impostazioni di sicurezza lette"
       },
       "read-mobile-center": {
         "run": "Lettura del centro mobile",
+        "mid": "lettura del centro mobile",
         "done": "Centro mobile letto"
       },
       "save-mobile-app": {
         "run": "Salvataggio dell'app mobile",
+        "mid": "salvataggio dell'app mobile",
         "done": "App mobile salvata"
       },
       "save-mobile-bundle": {
         "run": "Salvataggio del bundle mobile",
+        "mid": "salvataggio del bundle mobile",
         "done": "Bundle mobile salvato"
       },
       "save-mobile-qr-code": {
         "run": "Salvataggio del codice QR",
+        "mid": "salvataggio del codice QR",
         "done": "Codice QR salvato"
       },
       "read-scheduler-events": {
         "run": "Lettura del pianificatore",
+        "mid": "lettura del pianificatore",
         "done": "Pianificatore letto"
       },
       "save-scheduler-event": {
         "run": "Salvataggio dell'evento del pianificatore",
+        "mid": "salvataggio dell'evento del pianificatore",
         "done": "Evento del pianificatore salvato"
       },
       "save-two-factor-settings": {
         "run": "Salvataggio delle impostazioni di autenticazione a due fattori",
+        "mid": "salvataggio delle impostazioni di autenticazione a due fattori",
         "done": "Impostazioni di autenticazione a due fattori salvate"
       },
       "save-oauth2-domain": {
         "run": "Salvataggio delle impostazioni di accesso del dominio",
+        "mid": "salvataggio delle impostazioni di accesso del dominio",
         "done": "Impostazioni di accesso del dominio salvate"
       },
       "read-my-account": {
         "run": "Lettura del tuo account",
+        "mid": "lettura del tuo account",
         "done": "Lettura del tuo account completata"
       },
       "read-mail-server": {
         "run": "Lettura del server di posta",
+        "mid": "lettura del server di posta",
         "done": "Server di posta letto"
       },
       "save-mail-server": {
         "run": "Salvataggio del server di posta",
+        "mid": "salvataggio del server di posta",
         "done": "Server di posta salvato"
       },
       "save-my-profile": {
         "run": "Salvataggio del tuo profilo",
+        "mid": "salvataggio del tuo profilo",
         "done": "Salvataggio del tuo profilo completato"
       },
       "save-my-two-factor": {
         "run": "Salvataggio dei tuoi metodi di autenticazione a due fattori",
+        "mid": "salvataggio dei tuoi metodi di autenticazione a due fattori",
         "done": "Salvataggio dei tuoi metodi di autenticazione a due fattori completato"
       },
       "update-api-key": {
         "run": "Salvataggio della chiave API",
+        "mid": "salvataggio della chiave API",
         "done": "Chiave API salvata"
       },
       "save-custom-menu": {
         "run": "Salvataggio del menu personalizzato",
+        "mid": "salvataggio del menu personalizzato",
         "done": "Menu personalizzato salvato"
       },
       "save-ota-package": {
         "run": "Creazione del pacchetto OTA",
+        "mid": "creazione del pacchetto OTA",
         "done": "Pacchetto OTA creato"
       },
       "assign-ota-package": {
         "run": "Assegnazione del pacchetto OTA",
+        "mid": "assegnazione del pacchetto OTA",
         "done": "Pacchetto OTA assegnato"
       },
       "delete-ota-package": {
         "run": "Eliminazione del pacchetto OTA",
+        "mid": "eliminazione del pacchetto OTA",
         "done": "Pacchetto OTA eliminato"
       },
       "delete-mobile-app": {
         "run": "Eliminazione dell'app mobile",
+        "mid": "eliminazione dell'app mobile",
         "done": "App mobile eliminata"
       },
       "delete-mobile-bundle": {
         "run": "Eliminazione del bundle mobile",
+        "mid": "eliminazione del bundle mobile",
         "done": "Bundle mobile eliminato"
       },
       "delete-scheduler-event": {
         "run": "Eliminazione dell'evento del pianificatore",
+        "mid": "eliminazione dell'evento del pianificatore",
         "done": "Evento del pianificatore eliminato"
       },
       "create-report-template": {
         "run": "Creazione del modello di report",
+        "mid": "creazione del modello di report",
         "done": "Modello di report creato"
       },
       "update-report-template": {
         "run": "Salvataggio del modello di report",
+        "mid": "salvataggio del modello di report",
         "done": "Modello di report salvato"
       },
       "read-report-template": {
         "run": "Lettura del modello di report",
+        "mid": "lettura del modello di report",
         "done": "Modello di report letto"
       },
       "read-report-component": {
         "run": "Lettura del componente",
+        "mid": "lettura del componente",
         "done": "Componente letto"
       },
       "add-report-components": {
         "run": "Aggiunta dei componenti del report",
+        "mid": "aggiunta dei componenti del report",
         "done": "Componenti del report aggiunti"
       },
       "update-report-component": {
         "run": "Modifica di un componente del report",
+        "mid": "modifica di un componente del report",
         "done": "Componente del report modificato"
       },
       "move-report-component": {
         "run": "Spostamento di un componente del report",
+        "mid": "spostamento di un componente del report",
         "done": "Componente del report spostato"
       },
       "save-report-alias": {
         "run": "Salvataggio dell'alias dell'entità",
+        "mid": "salvataggio dell'alias dell'entità",
         "done": "Alias dell'entità salvato"
       },
       "save-report-filter": {
         "run": "Salvataggio del filtro",
+        "mid": "salvataggio del filtro",
         "done": "Filtro salvato"
       },
       "test-report-template": {
         "run": "Generazione di un report di prova",
+        "mid": "generazione di un report di prova",
         "done": "Report verificato"
       },
       "read-reports": {
         "run": "Lettura dei report",
+        "mid": "lettura dei report",
         "done": "Report letti"
       },
       "save-scheduled-report": {
         "run": "Salvataggio del report pianificato",
+        "mid": "salvataggio del report pianificato",
         "done": "Report pianificato salvato"
       },
       "generate-report": {
         "run": "Generazione del report",
+        "mid": "generazione del report",
         "done": "Report generato"
       },
       "delete-report": {
         "run": "Eliminazione del report",
+        "mid": "eliminazione del report",
         "done": "Report eliminato"
       },
       "read-widgets": {
         "run": "Lettura della libreria di widget",
+        "mid": "lettura della libreria di widget",
         "done": "Libreria di widget letta"
       },
       "read-scada-symbols": {
         "run": "Lettura dei simboli SCADA",
+        "mid": "lettura dei simboli SCADA",
         "done": "Simboli SCADA letti"
       },
       "read-scada-symbol": {
         "run": "Lettura del simbolo SCADA",
+        "mid": "lettura del simbolo SCADA",
         "done": "Simbolo SCADA letto"
       },
       "read-scada-symbol-parts": {
         "run": "Lettura del simbolo ({{parts}})",
+        "mid": "lettura del simbolo ({{parts}})",
         "done": "Lettura del simbolo completata ({{parts}})"
       },
       "build-widget": {
         "run": "Scrittura del widget",
+        "mid": "scrittura del widget",
         "done": "Widget scritto"
       },
       "build-scada-symbol": {
         "run": "Disegno del simbolo SCADA",
+        "mid": "disegno del simbolo SCADA",
         "done": "Simbolo SCADA disegnato"
       },
       "copy-scada-symbol": {
         "run": "Copia del simbolo SCADA",
+        "mid": "copia del simbolo SCADA",
         "done": "Simbolo SCADA copiato"
       },
       "update-scada-symbol": {
         "run": "Modifica del simbolo SCADA",
+        "mid": "modifica del simbolo SCADA",
         "done": "Simbolo SCADA modificato"
       },
       "check-scada-symbol": {
         "run": "Esecuzione del simbolo SCADA",
+        "mid": "esecuzione del simbolo SCADA",
         "done": "Simbolo SCADA eseguito"
       },
       "create-scada-symbol-widget": {
         "run": "Aggiunta del simbolo alla libreria di widget",
+        "mid": "aggiunta del simbolo alla libreria di widget",
         "done": "Simbolo aggiunto alla libreria di widget"
       },
       "read-widget-parts": {
         "run": "Lettura del widget ({{parts}})",
+        "mid": "lettura del widget ({{parts}})",
         "done": "Lettura del widget completata ({{parts}})"
       },
       "read-widget-type": {
         "run": "Lettura del widget",
+        "mid": "lettura del widget",
         "done": "Widget letto"
       },
       "create-widget": {
         "run": "Creazione del widget",
+        "mid": "creazione del widget",
         "done": "Widget creato"
       },
       "update-widget-type": {
         "run": "Modifica del widget",
+        "mid": "modifica del widget",
         "done": "Widget modificato"
       },
       "check-widget": {
         "run": "Esecuzione del widget nell'anteprima",
+        "mid": "esecuzione del widget nell'anteprima",
         "done": "Widget eseguito nell'anteprima"
       },
       "save-widgets-bundle": {
         "run": "Salvataggio del bundle di widget",
+        "mid": "salvataggio del bundle di widget",
         "done": "Bundle di widget salvato"
       },
       "delete-widget-type": {
         "run": "Eliminazione del widget",
+        "mid": "eliminazione del widget",
         "done": "Widget eliminato"
       },
       "delete-widgets-bundle": {
         "run": "Eliminazione del bundle di widget",
+        "mid": "eliminazione del bundle di widget",
         "done": "Bundle di widget eliminato"
       },
       "delete-report-template": {
         "run": "Eliminazione del modello di report",
+        "mid": "eliminazione del modello di report",
         "done": "Modello di report eliminato"
       },
       "delete-report-component": {
         "run": "Eliminazione del componente del report",
+        "mid": "eliminazione del componente del report",
         "done": "Componente del report eliminato"
       },
       "delete-report-alias": {
         "run": "Eliminazione dell'alias dell'entità",
+        "mid": "eliminazione dell'alias dell'entità",
         "done": "Alias dell'entità eliminato"
       },
       "delete-report-filter": {
         "run": "Eliminazione del filtro",
+        "mid": "eliminazione del filtro",
         "done": "Filtro eliminato"
       },
       "delete-custom-menu": {
         "run": "Eliminazione del menu personalizzato",
+        "mid": "eliminazione del menu personalizzato",
         "done": "Menu personalizzato eliminato"
       },
       "commit-version": {
         "run": "Salvataggio di una versione",
+        "mid": "salvataggio di una versione",
         "done": "Versione salvata"
       },
       "restore-version": {
         "run": "Ripristino dalla versione",
+        "mid": "ripristino dalla versione",
         "done": "Ripristinato dalla versione"
       },
       "create-entity-view": {
         "run": "Creazione della vista entità",
+        "mid": "creazione della vista entità",
         "done": "Vista entità creata"
       },
       "update-entity-view": {
         "run": "Aggiornamento della vista entità",
+        "mid": "aggiornamento della vista entità",
         "done": "Vista entità aggiornata"
       },
       "create-asset-profile": {
         "run": "Creazione del profilo asset",
+        "mid": "creazione del profilo asset",
         "done": "Profilo asset creato"
       },
       "update-asset-profile": {
         "run": "Aggiornamento del profilo asset",
+        "mid": "aggiornamento del profilo asset",
         "done": "Profilo asset aggiornato"
       },
       "create-secret": {
         "run": "Creazione del segreto",
+        "mid": "creazione del segreto",
         "done": "Segreto creato"
       },
       "update-secret": {
         "run": "Aggiornamento del segreto",
+        "mid": "aggiornamento del segreto",
         "done": "Segreto aggiornato"
       },
       "create-ai-model": {
         "run": "Test e aggiunta del modello IA",
+        "mid": "test e aggiunta del modello IA",
         "done": "Modello IA aggiunto"
       },
       "update-ai-model": {
         "run": "Aggiornamento del modello IA",
+        "mid": "aggiornamento del modello IA",
         "done": "Modello IA aggiornato"
       },
       "create-resource": {
         "run": "Aggiunta della risorsa",
+        "mid": "aggiunta della risorsa",
         "done": "Risorsa aggiunta"
       },
       "update-resource": {
         "run": "Aggiornamento della risorsa",
+        "mid": "aggiornamento della risorsa",
         "done": "Risorsa aggiornata"
       },
       "read-platform-settings": {
         "run": "Lettura delle impostazioni della piattaforma",
+        "mid": "lettura delle impostazioni della piattaforma",
         "done": "Impostazioni della piattaforma lette"
       },
       "save-platform-settings": {
         "run": "Salvataggio delle impostazioni della piattaforma",
+        "mid": "salvataggio delle impostazioni della piattaforma",
         "done": "Impostazioni della piattaforma salvate"
       },
       "delete-image": {
         "run": "Eliminazione dell'immagine",
+        "mid": "eliminazione dell'immagine",
         "done": "Immagine eliminata"
       },
       "delete-entity-view": {
         "run": "Eliminazione della vista entità",
+        "mid": "eliminazione della vista entità",
         "done": "Vista entità eliminata"
       },
       "delete-asset-profile": {
         "run": "Eliminazione del profilo asset",
+        "mid": "eliminazione del profilo asset",
         "done": "Profilo asset eliminato"
       },
       "save-credentials": {
         "run": "Modifica delle credenziali del dispositivo",
+        "mid": "modifica delle credenziali del dispositivo",
         "done": "Credenziali del dispositivo modificate"
       },
       "test-converter": {
         "run": "Test del convertitore",
+        "mid": "test del convertitore",
         "done": "Convertitore testato"
       },
       "read-converter-library": {
         "run": "Lettura della libreria di convertitori",
+        "mid": "lettura della libreria di convertitori",
         "done": "Libreria di convertitori letta"
       },
       "create-device-profile": {
         "run": "Creazione del profilo dispositivo",
+        "mid": "creazione del profilo dispositivo",
         "done": "Profilo dispositivo creato"
       },
       "update-device-profile": {
         "run": "Aggiornamento del profilo dispositivo",
+        "mid": "aggiornamento del profilo dispositivo",
         "done": "Profilo dispositivo aggiornato"
       },
       "create-converter": {
         "run": "Creazione del convertitore",
+        "mid": "creazione del convertitore",
         "done": "Convertitore creato"
       },
       "update-converter": {
         "run": "Aggiornamento del convertitore",
+        "mid": "aggiornamento del convertitore",
         "done": "Convertitore aggiornato"
       },
       "create-integration": {
         "run": "Creazione dell'integrazione",
+        "mid": "creazione dell'integrazione",
         "done": "Integrazione creata"
       },
       "update-integration": {
         "run": "Aggiornamento dell'integrazione",
+        "mid": "aggiornamento dell'integrazione",
         "done": "Integrazione aggiornata"
       },
       "delete-device-profile": {
         "run": "Eliminazione del profilo dispositivo",
+        "mid": "eliminazione del profilo dispositivo",
         "done": "Profilo dispositivo eliminato"
       },
       "delete-integration": {
         "run": "Eliminazione dell'integrazione",
+        "mid": "eliminazione dell'integrazione",
         "done": "Integrazione eliminata"
       },
       "delete-converter": {
         "run": "Eliminazione del convertitore",
+        "mid": "eliminazione del convertitore",
         "done": "Convertitore eliminato"
       },
       "check-connection": {
         "run": "Verifica della connessione",
+        "mid": "verifica della connessione",
         "done": "Connessione verificata"
       },
       "wait-for-data": {
         "run": "Attesa dei dati",
+        "mid": "attesa dei dati",
         "done": "Attesa dei dati terminata"
       },
       "delete-secret": {
         "run": "Eliminazione del segreto",
+        "mid": "eliminazione del segreto",
         "done": "Segreto eliminato"
       },
       "delete-ai-model": {
         "run": "Eliminazione del modello IA",
+        "mid": "eliminazione del modello IA",
         "done": "Modello IA eliminato"
       },
       "delete-resource": {
         "run": "Eliminazione della risorsa",
+        "mid": "eliminazione della risorsa",
         "done": "Risorsa eliminata"
       },
       "research-device": {
         "run": "Ricerca di informazioni sul dispositivo",
+        "mid": "ricerca di informazioni sul dispositivo",
         "done": "Informazioni sul dispositivo raccolte"
       },
       "search-web": {
         "run": "Ricerca sul web",
+        "mid": "ricerca sul web",
         "done": "Ricerca sul web completata"
       },
       "read-page": {
         "run": "Lettura della pagina",
+        "mid": "lettura della pagina",
         "done": "Pagina letta"
       },
       "read-site": {
         "run": "Lettura di {{site}}",
+        "mid": "lettura di {{site}}",
         "done": "Lettura di {{site}} completata"
       },
       "delete-calculated-field": {
         "run": "Eliminazione del campo calcolato",
+        "mid": "eliminazione del campo calcolato",
         "done": "Campo calcolato eliminato"
       },
       "delete-alarm-rule": {
         "run": "Eliminazione della regola di allarme",
+        "mid": "eliminazione della regola di allarme",
         "done": "Regola di allarme eliminata"
       },
       "delete-notification-rule": {
         "run": "Eliminazione della regola di notifica",
+        "mid": "eliminazione della regola di notifica",
         "done": "Regola di notifica eliminata"
       },
       "delete-notification-target": {
         "run": "Eliminazione dei destinatari delle notifiche",
+        "mid": "eliminazione dei destinatari delle notifiche",
         "done": "Destinatari delle notifiche eliminati"
       },
       "delete-notification-template": {
         "run": "Eliminazione del modello di notifica",
+        "mid": "eliminazione del modello di notifica",
         "done": "Modello di notifica eliminato"
       },
       "delete-dashboard": {
         "run": "Eliminazione della dashboard",
+        "mid": "eliminazione della dashboard",
         "done": "Dashboard eliminata"
       },
       "delete-widget": {
         "run": "Eliminazione del widget",
+        "mid": "eliminazione del widget",
         "done": "Widget eliminato"
       },
       "delete-dashboard-state": {
         "run": "Eliminazione dello stato della dashboard",
+        "mid": "eliminazione dello stato della dashboard",
         "done": "Stato della dashboard eliminato"
       },
       "delete-entity-alias": {
         "run": "Eliminazione dell'alias dell'entità",
+        "mid": "eliminazione dell'alias dell'entità",
         "done": "Alias dell'entità eliminato"
       },
       "delete-dashboard-filter": {
         "run": "Eliminazione del filtro della dashboard",
+        "mid": "eliminazione del filtro della dashboard",
         "done": "Filtro della dashboard eliminato"
       },
       "delete-device": {
         "run": "Eliminazione del dispositivo",
+        "mid": "eliminazione del dispositivo",
         "done": "Dispositivo eliminato"
       },
       "create-customer": {
         "run": "Creazione del cliente",
+        "mid": "creazione del cliente",
         "done": "Cliente creato"
       },
       "update-customer": {
         "run": "Aggiornamento del cliente",
+        "mid": "aggiornamento del cliente",
         "done": "Cliente aggiornato"
       },
       "create-user": {
         "run": "Creazione dell'utente",
+        "mid": "creazione dell'utente",
         "done": "Utente creato"
       },
       "update-user": {
         "run": "Aggiornamento dell'utente",
+        "mid": "aggiornamento dell'utente",
         "done": "Utente aggiornato"
       },
       "create-entity-group": {
         "run": "Creazione del gruppo",
+        "mid": "creazione del gruppo",
         "done": "Gruppo creato"
       },
       "update-entity-group": {
         "run": "Ridenominazione del gruppo",
+        "mid": "ridenominazione del gruppo",
         "done": "Gruppo rinominato"
       },
       "create-role": {
         "run": "Creazione del ruolo",
+        "mid": "creazione del ruolo",
         "done": "Ruolo creato"
       },
       "update-role": {
         "run": "Aggiornamento del ruolo",
+        "mid": "aggiornamento del ruolo",
         "done": "Ruolo aggiornato"
       },
       "update-group-members": {
         "run": "Modifica dei membri del gruppo",
+        "mid": "modifica dei membri del gruppo",
         "done": "Membri del gruppo modificati"
       },
       "change-owner": {
         "run": "Modifica del proprietario",
+        "mid": "modifica del proprietario",
         "done": "Proprietario modificato"
       },
       "share-group": {
         "run": "Condivisione del gruppo",
+        "mid": "condivisione del gruppo",
         "done": "Gruppo condiviso"
       },
       "grant-role": {
         "run": "Assegnazione del ruolo",
+        "mid": "assegnazione del ruolo",
         "done": "Ruolo assegnato"
       },
       "read-access": {
         "run": "Lettura dei permessi",
+        "mid": "lettura dei permessi",
         "done": "Permessi letti"
       },
       "check-dashboard-access": {
         "run": "Verifica di cosa può vedere il cliente",
+        "mid": "verifica di cosa può vedere il cliente",
         "done": "Verificato cosa può vedere il cliente"
+      },
+      "check-public-access": {
+        "run": "Verifica di cosa può vedere chiunque abbia il link",
+        "mid": "verifica di cosa può vedere chiunque abbia il link",
+        "done": "Verificato cosa può vedere chiunque abbia il link"
+      },
+      "make-group-public": {
+        "run": "Impostazione del gruppo come pubblico",
+        "mid": "impostazione del gruppo come pubblico",
+        "done": "Gruppo reso pubblico"
+      },
+      "make-group-private": {
+        "run": "Impostazione del gruppo come privato",
+        "mid": "impostazione del gruppo come privato",
+        "done": "Gruppo reso privato"
       },
       "delete-customer": {
         "run": "Eliminazione del cliente",
+        "mid": "eliminazione del cliente",
         "done": "Cliente eliminato"
       },
       "delete-user": {
         "run": "Eliminazione dell'utente",
+        "mid": "eliminazione dell'utente",
         "done": "Utente eliminato"
       },
       "delete-entity-group": {
         "run": "Eliminazione del gruppo",
+        "mid": "eliminazione del gruppo",
         "done": "Gruppo eliminato"
       },
       "delete-role": {
         "run": "Eliminazione del ruolo",
+        "mid": "eliminazione del ruolo",
         "done": "Ruolo eliminato"
       },
       "delete-grant": {
         "run": "Revoca del ruolo",
+        "mid": "revoca del ruolo",
         "done": "Ruolo revocato"
       },
       "send-notification": {
         "run": "Invio della notifica",
+        "mid": "invio della notifica",
         "done": "Notifica inviata"
       },
       "read-notifications": {
         "run": "Lettura delle notifiche",
+        "mid": "lettura delle notifiche",
         "done": "Notifiche lette"
       },
       "mark-notifications-read": {
         "run": "Contrassegno delle notifiche come lette",
+        "mid": "marcatura delle notifiche come lette",
         "done": "Notifiche contrassegnate come lette"
       },
       "save-notification-settings": {
         "run": "Modifica della consegna delle notifiche",
+        "mid": "modifica della consegna delle notifiche",
         "done": "Consegna delle notifiche modificata"
       },
       "save-notification-preferences": {
         "run": "Modifica delle preferenze di notifica",
+        "mid": "modifica delle preferenze di notifica",
         "done": "Preferenze di notifica modificate"
       },
       "delete-sent-notification": {
         "run": "Eliminazione della notifica inviata",
+        "mid": "eliminazione della notifica inviata",
         "done": "Notifica inviata eliminata"
       },
       "delete-inbox-notification": {
         "run": "Eliminazione della notifica",
+        "mid": "eliminazione della notifica",
         "done": "Notifica eliminata"
       },
       "delete-other": {
         "run": "Eliminazione",
+        "mid": "eliminazione",
         "done": "Eliminato"
       },
       "other": {
         "run": "Esecuzione di un passaggio",
+        "mid": "esecuzione di un passaggio",
         "done": "Passaggio completato"
       },
       "create-solution": {
         "run": "Creazione della soluzione",
+        "mid": "creazione della soluzione",
         "done": "Soluzione creata"
       },
       "install-solution": {
         "run": "Installazione della soluzione",
+        "mid": "installazione della soluzione",
         "done": "Soluzione installata"
       },
       "failed": "Operazione non riuscita: {{words}}",
@@ -2420,6 +2779,7 @@
       "send-test": "Invia un valore di test",
       "send-test-tip": "Contrassegnato come test",
       "test-sent": "Valore di test inviato alle {{time}}; compare nell'ultima telemetria. Si continua ad attendere il dispositivo vero e proprio.",
+      "test-sent-stopped": "Valore di test inviato alle {{time}}; compare nell'ultima telemetria.",
       "test-failed": "Il valore di test non è andato a buon fine: {{error}}.",
       "needs-you": "Richiede il tuo intervento",
       "fold": "Comprimi",
@@ -2509,6 +2869,7 @@
     "create-solution-hint": "Dispositivi, dashboard e allarmi, configurati insieme",
     "create-solution-start": "Inizia",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "Connettiti ai tuoi agenti di programmazione",
@@ -2725,6 +3086,8 @@
     "rename-discard": "Scarta (Esc)",
     "review": {
       "verb": {
+        "write": "Scrivi",
+        "save": "Salva",
         "install": "Installa",
         "restart": "Riavvia",
         "update": "Aggiorna",
@@ -2745,6 +3108,8 @@
         "denied": "Rifiutata"
       },
       "head-change": {
+        "write": "Scrivi {{kind}}",
+        "save": "Salva {{kind}}",
         "create": "Crea {{kind}}",
         "update": "Modifica {{kind}}",
         "delete": "Elimina {{kind}}",
@@ -2752,7 +3117,7 @@
         "acknowledge": "Conferma {{kind}}",
         "clear": "Risolvi {{kind}}",
         "assign": "Assegna {{kind}}",
-        "unassign": "Rimuovi l'assegnazione di {{kind}}"
+        "unassign": "Rimuovi l'assegnazione per {{kind}}"
       },
       "current": "Corrente",
       "new": "Nuovo",
@@ -3026,6 +3391,13 @@
         "output": "Output",
         "severities": "Gravità",
         "clears": "Risolve",
+        "rule-critical": "Critico quando",
+        "rule-major": "Maggiore quando",
+        "rule-minor": "Minore quando",
+        "rule-warning": "Avviso quando",
+        "rule-indeterminate": "Indeterminato quando",
+        "clear-rule": "Si risolve quando",
+        "filter": "Entità",
         "undo": "Annullabile",
         "template": "Modello",
         "recipients": "Destinatari",
@@ -3042,6 +3414,11 @@
         "proxyPasswordSecret": "Password del proxy dall'archivio dei segreti"
       },
       "value": {
+        "size-mode-fit-width": "Adatta alla larghezza",
+        "size-mode-fit-height": "Adatta all'altezza",
+        "size-mode-cover": "Copri",
+        "size-mode-contain": "Contieni",
+        "size-mode-original": "Dimensione originale",
         "removeVolumes-yes": "Sì, definitivamente",
         "removeVolumes-no": "No, conservali",
         "default-yes": "Sì",
@@ -3104,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Preferenze di notifica"
       },
       "kind": {
+        "test-telemetry": "telemetria di prova",
+        "telemetry": "telemetria",
         "attributes": "attributi",
         "ADMIN_SETTINGS": "le impostazioni di amministrazione",
         "AGENT": "un Agent",
@@ -3132,7 +3511,7 @@
         "DASHBOARD_STATE": "uno stato della dashboard",
         "DASHBOARD_WIDGET": "un widget",
         "DEVICE": "un dispositivo",
-        "GATEWAY": "un gateway",
+        "GATEWAY": "un Gateway",
         "DEVICE_PROFILE": "un profilo dispositivo",
         "DOMAIN": "un dominio",
         "EDGE": "un Edge",
@@ -3235,11 +3614,21 @@
       "going-through-results": "Analisi dei risultati",
       "applying-change": "Applicazione della modifica",
       "reading-what-to-change": "Lettura di cosa modificare",
+      "preparing-next-step": "Preparazione del passaggio successivo",
+      "reconnecting": "Riconnessione al servizio di IA",
       "estimate-minute": "circa un minuto",
       "taking-longer": "ci vuole più tempo del solito",
       "more": "{{words}} (+{{count}})",
       "still": "Ancora in corso: {{words}}",
-      "stopped": "Operazione interrotta: {{words}}"
+      "stopped": "Operazione interrotta: {{words}}",
+      "mid": {
+        "reading-request": "lettura della richiesta",
+        "going-through-results": "analisi dei risultati",
+        "applying-change": "applicazione della modifica",
+        "reading-what-to-change": "lettura di cosa modificare",
+        "preparing-next-step": "preparazione del passaggio successivo",
+        "reconnecting": "riconnessione al servizio di IA"
+      }
     },
     "file-kind": {
       "image": "Immagine",
@@ -3251,7 +3640,6 @@
       "text": "Testo",
       "file": "File"
     },
-    "export-chat": "Esporta chat",
     "chats": "Chat",
     "open-chats": "Apri chat",
     "close-chats": "Chiudi chat",
@@ -3259,6 +3647,26 @@
     "chats-found": "{count, plural, one {# chat} other {# chat} }",
     "no-chat-matches": "Nessuna chat corrisponde a “{{query}}”.",
     "chats-show-here": "Le tue chat appaiono qui.",
+    "chats-failed": "Impossibile caricare le chat.",
+    "action-failed": {
+      "rename-chat": "La chat non è stata rinominata.",
+      "pin-chat": "Impossibile fissare o non fissare più la chat.",
+      "delete-chat": "La chat non è stata eliminata.",
+      "run-again": "L'esecuzione della chat non è ripartita.",
+      "rename-solution": "La soluzione non è stata rinominata.",
+      "pin-solution": "Impossibile fissare o non fissare più la soluzione.",
+      "delete-solution": "La soluzione non è stata eliminata.",
+      "uninstall-solution": "La soluzione non è stata disinstallata."
+    },
+    "no-chats-title": "Ancora nessuna chat",
+    "no-chats-text": "Le chat che avvii compaiono qui.",
+    "tour-rows": {
+      "cold-room": "Sensori della cella frigorifera",
+      "meter-jump": "Perché il contatore è salito di colpo alle 02:00?",
+      "store-freezers": "Congelatori del negozio 12",
+      "modbus": "Controller dei congelatori su Modbus",
+      "door-open": "Allarme quando una porta resta aperta"
+    },
     "chat-actions": "Azioni chat",
     "chat-title": "Titolo della chat",
     "prompt-placeholder": "Chiedi informazioni su dispositivi, dashboard e allarmi o collega qualcosa di nuovo…",
@@ -3269,8 +3677,10 @@
     "new-solution": "Nuova soluzione",
     "edit-design": "Modifica il progetto",
     "resize-panel": "Ridimensiona il pannello dell'assistente IA",
-    "resize-panel-hint": "Trascina per ridimensionare; fai doppio clic per ripristinare",
+    "resize-panel-hint": "Trascina per ridimensionare; fai doppio clic per passare dal pannello alla vista divisa",
+    "release-to-close": "Rilascia per chiudere",
     "open-full-screen": "Apri a schermo intero",
+    "exit-full-screen": "Esci da schermo intero",
     "recent-chats": "Chat recenti",
     "on-this-page": "In questa pagina",
     "all-chats": "Tutte le chat",
@@ -3278,14 +3688,10 @@
     "panel-line": "Cosa contiene, cosa modificare o qualcosa di nuovo.",
     "intro": {
       "lead-dashboard": "La chat si apre accanto alla dashboard e vede cosa contiene.",
-      "lead-dashboard-example": "La chat si apre accanto alla dashboard e vede cosa contiene. Prova “{{example}}”.",
       "lead-list": "La chat si apre accanto all'elenco e vede cosa contiene.",
-      "lead-list-example": "La chat si apre accanto all'elenco e vede cosa contiene. Prova “{{example}}”.",
       "lead-page": "La chat si apre accanto alla pagina e vede cosa contiene.",
-      "lead-page-example": "La chat si apre accanto alla pagina e vede cosa contiene. Prova “{{example}}”.",
-      "keys": "Premi <kbd>/</kbd> in qualsiasi pagina per aprire la chat.",
-      "got-it": "Ho capito",
-      "open-chat": "Apri la chat"
+      "key-to-ask": "{{key}} per chiedere",
+      "open-chat": "Apri chat"
     },
     "started-from": "Avviata da",
     "page": {
@@ -3345,14 +3751,15 @@
     "status-running": "In esecuzione",
     "status-error": "Fallito",
     "status-tip-needs": "In attesa della tua risposta o approvazione",
+    "status-tip-needs-answer": "Alcune domande attendono le tue risposte",
+    "status-tip-needs-approval": "Una modifica attende la tua approvazione",
+    "status-tip-needs-solution": "La soluzione attende il tuo via libera",
     "status-tip-nodata": "Dal dispositivo non è ancora arrivato nulla",
     "status-tip-running": "In corso",
     "status-tip-error": "L'esecuzione si è interrotta",
     "waiting-one": "Apri {{ title }}, che ti sta aspettando",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{count, plural, one {# chat richiede il tuo intervento} other {# chat richiedono il tuo intervento} }",
-    "running-one-tip": "{{ title }} è in esecuzione",
-    "running-many": "{count, plural, one {# chat è in esecuzione} other {# chat sono in esecuzione} }",
     "stop": "Interrompi",
     "stopped": "Hai interrotto questa risposta. Non è stato fatto nient'altro.",
     "auto-approve": "Approvazione automatica",
@@ -3368,7 +3775,6 @@
       "lines": "{count, plural, one {# riga} other {# righe} }"
     },
     "accept-suggestion": "Accetta il suggerimento",
-    "start-suggestion": "Collega un sensore di temperatura e visualizza le sue letture in un grafico su una dashboard",
     "suggestion-sr": "Suggerimento: {{text}}. Premi Tab per accettarlo.",
     "file": {
       "lines": "{count, plural, one {# riga} other {# righe} }",
@@ -4942,7 +5348,8 @@
       "run": "Esegui",
       "run-step-by-step": "Esegui passo per passo",
       "run-auto": "Esegui con approvazione automatica",
-      "run-tip": "Ogni modifica attende la tua approvazione",
+      "run-tip": "Le modifiche vengono eseguite senza chiedere; le eliminazioni attendono comunque la tua approvazione",
+      "run-step-by-step-tip": "Ogni modifica attende la tua approvazione",
       "run-auto-tip": "Puoi comunque interrompere",
       "run-prompt": "Esegui il piano d'azione.",
       "leave-out": "Ometti il passaggio {{number}}: {{text}}"
@@ -4970,7 +5377,7 @@
       "resources": "risorse",
       "settingsForm": "modulo impostazioni",
       "dataKeySettingsForm": "modulo impostazioni chiavi dati",
-      "latestDataKeySettingsForm": "modulo impostazioni chiave dati recenti",
+      "latestDataKeySettingsForm": "modulo impostazioni chiavi dati recenti",
       "defaultConfig": "configurazione predefinita",
       "svg": "SVG",
       "metadata": "metadati",
@@ -4985,7 +5392,7 @@
       "resources": "Risorse",
       "settingsForm": "Modulo impostazioni",
       "dataKeySettingsForm": "Modulo impostazioni chiavi dati",
-      "latestDataKeySettingsForm": "Modulo impostazioni chiave dati recenti",
+      "latestDataKeySettingsForm": "Modulo impostazioni chiavi dati recenti",
       "defaultConfig": "Configurazione predefinita",
       "svg": "SVG",
       "metadata": "Metadati",
@@ -6138,6 +6545,9 @@
     "secrets-are-in-use-text": "Non tutti i segreti sono stati eliminati perché sono utilizzati da altre entità.</br>Puoi visualizzare le entità di riferimento facendo clic sul pulsante <b>Riferimenti</b> nella riga corrispondente al segreto.</br>Per eliminare questi segreti, rimuovi prima il loro utilizzo dalle entità in cui sono menzionati.",
     "selected-secrets": "{ count, plural, =1 {1 segreto} other {# segreti} } selezionati",
     "use-secret-storage": "Usa archivio segreti",
+    "picker-hint": "I valori possono provenire dall'archivio dei segreti: fai clic sul pulsante della chiave per scegliere un segreto oppure inserisci il segnaposto <code>$&#123;secret:name;type:TEXT&#125;</code>, dove 'name' è il nome del segreto.",
+    "secret-not-found": "Segreto \"{{name}}\" non trovato. Il valore resta vuoto finché il segreto non viene creato.",
+    "placeholder-hint": "Per usare un valore dall'archivio dei segreti, inserisci il segnaposto <code>$&#123;secret:name;type:TEXT&#125;</code>, dove 'name' è il nome del segreto.",
     "dialog-title": "Aggiungi segreto",
     "use-storage": "Usa archivio",
     "create": {
@@ -6298,6 +6708,8 @@
     "loading": "Caricamento...",
     "proceed": "Procedi",
     "open-details-page": "Apri pagina dettagli",
+    "new-version-save-changes": "È disponibile una nuova versione. Salva o annulla le modifiche, quindi riapri la pagina.",
+    "new-version-reload": "È disponibile una nuova versione. Ricarica la pagina per aggiornare.",
     "not-found": "Non trovato",
     "value": "Valore",
     "documentation": "Documentazione",
@@ -6514,6 +6926,26 @@
     "return-to-top-level": "Torna al livello superiore"
   },
   "custom-menu": {
+    "pages-of": "Pagine di {{name}}",
+    "edit-item": "Modifica {{name}}",
+    "more-actions-for": "Altre azioni per {{name}}",
+    "expand-all": "Espandi tutto",
+    "collapse-all": "Comprimi tutto",
+    "pages-count": "{count, plural, one {# pagina} other {# pagine} }",
+    "item-kind-section": "Sezione",
+    "empty-section-hint": "Le sezioni vuote sono nascoste nel menu",
+    "drop-items-here": "Rilascia gli elementi qui",
+    "reorder-item": "Riordina {{name}}",
+    "move-to": "Sposta in…",
+    "move-up": "Sposta su",
+    "move-down": "Sposta giù",
+    "move-to-top-level": "Livello principale",
+    "moved-to": "Voce {{name}} spostata in {{target}}",
+    "moved-to-top-level": "Voce {{name}} spostata al livello principale",
+    "moved-to-position": "Voce {{name}} spostata nella posizione {{position}} di {{count}}",
+    "section-deleted": "Sezione \"{{name}}\" eliminata.",
+    "built-in-pages-moved-to-top-level": "Pagine predefinite spostate al livello principale: {{pages}}.",
+    "custom-items-deleted-with-section": "Voci eliminate insieme alla sezione: {{items}}.",
     "custom-menu": "Menu personalizzato",
     "custom-menu-config": "Configurazione menu personalizzato",
     "no-custom-menus-prompt": "Nessun menu personalizzato trovato",
@@ -6551,6 +6983,8 @@
     "custom-item": "Voce personalizzata",
     "menu-item-name": "Nome voce di menu",
     "menu-item-name-is-required": "Il nome della voce di menu è obbligatorio",
+    "collapsed-items-name-required": "Un elemento al suo interno non ha un nome. Espandilo per correggerlo.",
+    "hidden-items-name-required": "Un elemento nascosto non ha un nome. Mostra gli elementi nascosti per correggerlo.",
     "reset-to-menu-item-defaults": "Ripristina voce menu ai valori predefiniti",
     "delete-menu-item": "Elimina voce di menu",
     "add-subitem": "Aggiungi sotto-voce",
@@ -6639,9 +7073,15 @@
     "ai-assistant-initial-prompt-placeholder": "Descrivi cosa vuoi configurare...",
     "ai-assistant-example-monitor-device-label": "Monitora un dispositivo",
     "ai-assistant-suggestion": "Come sta andando?",
-    "ai-assistant-example-monitor-device-message": "Il dispositivo è ... Voglio configurare questa dashboard come una vista a stato singolo di questo dispositivo, che mostri la sua ultima telemetria come schede di valore in alto, un grafico a serie temporali di quella telemetria sotto di esse e una tabella dei suoi allarmi attivi in basso.",
+    "ai-assistant-example-monitor-device-message": "Prima chiedimi di quale dispositivo si tratta. Voglio configurare questa dashboard come una vista a stato singolo di questo dispositivo, che mostri la sua ultima telemetria come schede di valore in alto, un grafico a serie temporali di quella telemetria sotto di esse e una tabella dei suoi allarmi attivi in basso.",
     "ai-assistant-example-monitor-fleet-label": "Monitora una flotta di dispositivi",
-    "ai-assistant-example-monitor-fleet-message": "Il tipo di dispositivo è ... Voglio configurare questa dashboard con due stati per quel tipo. Lo stato di panoramica deve elencare tutti i dispositivi di quel tipo in una tabella di entità, con una tabella degli allarmi attivi di quei dispositivi sotto di essa. La selezione di un dispositivo apre uno stato di dettaglio che mostra l'ultima telemetria di quel dispositivo come schede di valore in alto, un grafico a serie temporali di quella telemetria sotto di esse e una tabella dei suoi allarmi attivi in basso.",
+    "ai-assistant-example-monitor-fleet-message": "Prima chiedimi di quale tipo di dispositivo si tratta. Voglio configurare questa dashboard con due stati per quel tipo. Lo stato di panoramica deve elencare tutti i dispositivi di quel tipo in una tabella di entità, con una tabella degli allarmi attivi di quei dispositivi sotto di essa. La selezione di un dispositivo apre uno stato di dettaglio che mostra l'ultima telemetria di quel dispositivo come schede di valore in alto, un grafico a serie temporali di quella telemetria sotto di esse e una tabella dei suoi allarmi attivi in basso.",
+    "ai-assistant-example-explain-label": "Cosa mostra questa dashboard?",
+    "ai-assistant-example-explain-message": "Cosa mostra questa dashboard? Illustrami i suoi stati, i widget e i dati su cui si basano.",
+    "ai-assistant-example-change-widget-label": "Modifica un widget",
+    "ai-assistant-example-change-widget-message": "Aiutami a modificare uno dei widget di questa dashboard.",
+    "ai-assistant-example-share-label": "Condividi con un cliente",
+    "ai-assistant-example-share-message": "Condividi questa dashboard con uno dei miei clienti.",
     "all": "Tutti",
     "all-dashboards": "Tutte le dashboard",
     "groups": "Gruppi",
@@ -9589,7 +10029,6 @@
       "open-results": "Apri i risultati in IoT Hub",
       "all-devices": "Tutti i {{count}} dispositivi",
       "also": "Anche in IoT Hub",
-      "unavailable": "IoT Hub non è disponibile al momento.",
       "templates": "Modelli di soluzione",
       "device-library": "Libreria di dispositivi",
       "widgets": "Widget",
@@ -9639,6 +10078,14 @@
       "system-status": "Sistema",
       "license": "Licenza",
       "install-items": "Istanza"
+    },
+    "load": {
+      "failed": "Impossibile caricare {{name}}.",
+      "retry": "Riprova",
+      "stale-today": "Nessun aggiornamento dalle {{time}}.",
+      "stale-date": "Nessun aggiornamento dal {{date}}, {{time}}.",
+      "qr-failed": "Caricamento non riuscito.",
+      "progress-failed": "Impossibile caricare i tuoi progressi."
     },
     "alarms": {
       "whose": "Quali allarmi",
@@ -9851,6 +10298,9 @@
       "tenants": "{ count, plural, many {# di tenant} other {# tenant} }",
       "configured": "Configurate",
       "skipped": "Saltate",
+      "not-in-license-license": "Non incluso nella tua licenza",
+      "not-in-license-development": "Non disponibile in modalità di sviluppo",
+      "not-in-license-grant": "Con il Professional Pack",
       "skip": "Salta",
       "undo-skip": "Annulla salto",
       "finished": "Tutti i passaggi sono completati. Al loro posto compare il riquadro Istanza.",
@@ -9873,6 +10323,9 @@
       "wl": {
         "title": "White labeling",
         "text": "Personalizza il logo e la combinazione di colori della tua azienda o del tuo prodotto senza scrivere codice e senza riavviare il servizio.",
+        "not-in-license-license": "La tua licenza non include il White labeling. È incluso in tutti i piani a pagamento.",
+        "not-in-license-development": "Il White labeling non è disponibile in modalità di sviluppo. È incluso in una licenza di produzione.",
+        "not-in-license-grant": "Il Professional Pack aggiunge il White labeling al tuo Community Grant.",
         "action": "Apri White labeling"
       },
       "2fa": {
@@ -9973,11 +10426,9 @@
       "waiting-tip": "{{tip}}, {{ago}}",
       "start-title": "Per iniziare con l'IA",
       "start-device": "Connetti un dispositivo",
-      "start-device-tip": "La sezione Per iniziare dell'assistente IA: un dispositivo, partendo da un esempio",
       "start-solution": "Crea una soluzione",
-      "start-solution-tip": "Nuova soluzione nell'assistente IA: descrivila o parti da un esempio",
       "start-cli": "Usa la CLI",
-      "start-cli-tip": "Apre la guida della ThingsBoard CLI per il tuo agente di programmazione",
+      "start-cli-tip": "Per il tuo agente di programmazione",
       "offer-title": "Chiedi dalla Home",
       "offer-text": "Fai una domanda, oppure chiedigli di connettere un dispositivo, creare una dashboard o aggiungere una regola di allarme.",
       "offer-action": "Chiedi",
@@ -11477,7 +11928,7 @@
     "authenticator-email-success": "Autenticatore email abilitato con successo",
     "authenticator-email-success-description": "La prossima volta che effettuerai l'accesso, ti verrà richiesto di inserire il codice di sicurezza che verrà inviato al tuo indirizzo email",
     "authenticator-backup-code-success": "Codice di backup abilitato con successo",
-    "authenticator-backup-code-success-description": "La prossima volta che effettuerai l'accesso, ti verrà richiesto di inserire il codice di sicurezza o utilizzare uno dei codici di backup.",
+    "authenticator-backup-code-success-description": "Al prossimo accesso ti verrà chiesto di inserire il codice di sicurezza o di usare uno dei tuoi codici di backup.",
     "add-verification-method": "Aggiungi metodo di verifica",
     "get-backup-code": "Ottieni codice di backup",
     "copy-key": "Copia chiave",
@@ -12123,9 +12574,9 @@
       "get-new-code": "Ottieni nuovo codice",
       "main-2fa-method": "Usa come metodo principale di autenticazione a due fattori",
       "dialog": {
-        "activation-step-description-email": "La prossima volta che accederai, ti verrà chiesto di inserire il codice di sicurezza inviato al tuo indirizzo email.",
-        "activation-step-description-sms": "La prossima volta che accederai, ti verrà chiesto di inserire il codice di sicurezza inviato al numero di telefono.",
-        "activation-step-description-totp": "La prossima volta che accederai, dovrai fornire un codice di autenticazione a due fattori.",
+        "activation-step-description-email": "Al prossimo accesso ti verrà chiesto di inserire il codice di sicurezza che verrà inviato al tuo indirizzo email.",
+        "activation-step-description-sms": "Al prossimo accesso ti verrà chiesto di inserire il codice di sicurezza che verrà inviato al numero di telefono.",
+        "activation-step-description-totp": "Al prossimo accesso dovrai fornire un codice di autenticazione a due fattori.",
         "activation-step-label": "Attivazione",
         "backup-code-description": "Stampa i codici per averli a portata di mano quando dovrai accedere al tuo account. Ogni codice può essere utilizzato una sola volta.",
         "backup-code-warn": "Una volta lasciata questa pagina, i codici non potranno essere visualizzati di nuovo. Conservali in modo sicuro usando le opzioni sotto.",
@@ -14719,7 +15170,8 @@
       "show-around": "Mostrami come funziona",
       "card-1": {
         "title": "Inizia da qui",
-        "lead": "La nuova Home si apre su ciò che richiede una decisione: allarmi critici, dispositivi che non comunicano più, chat che ti aspettano. Chiedi qualsiasi cosa al riguardo dalla stessa pagina."
+        "lead": "La nuova Home si apre su ciò che richiede una decisione: allarmi critici, dispositivi che non comunicano più, chat che ti aspettano. Chiedi qualsiasi cosa al riguardo dalla stessa pagina.",
+        "lead-new": "La Home si apre su ciò che richiede una decisione: allarmi critici, dispositivi che non comunicano più, chat che ti aspettano. Chiedi qualsiasi cosa al riguardo dalla stessa pagina."
       },
       "card-2": {
         "title": "Chiedi da qualsiasi pagina",
@@ -14842,7 +15294,8 @@
       "solutions-title-new": "Crea una soluzione completa",
       "solutions-text-new": "Fai clic su Nuova soluzione e descrivi un caso d'uso. Dopo alcune domande, accanto alla chat si apre un progetto con profili, dashboard e regole di allarme, da rivedere e installare.",
       "start-title": "La tua prima chat",
-      "start-text": "Descrivi cosa stai realizzando o il dispositivo che hai. Oppure scegli un esempio qui sotto e modificalo prima di inviarlo."
+      "start-text": "Descrivi cosa stai realizzando o il dispositivo che hai. Oppure scegli un esempio qui sotto e modificalo prima di inviarlo.",
+      "start-text-voice": "Scrivi o detta cosa stai realizzando o quale dispositivo hai. Oppure scegli un esempio qui sotto e modificalo prima di inviarlo."
     }
   },
   "unit": {
@@ -16187,11 +16640,23 @@
   },
   "solution-creator": {
     "opening": "Apertura della soluzione…",
+    "open-failed": "Impossibile caricare questa soluzione.",
     "stopped": "Hai interrotto questo passaggio. Non è stato modificato nulla.",
     "stopped-build": "Hai interrotto la creazione della soluzione. Non è stato installato nulla.",
     "stopped-install": "Hai interrotto l'installazione. Le modifiche sono state annullate: non rimane nulla della soluzione.",
     "change-design": "Modifica il progetto",
+    "issues-count": {
+      "errors": "{ errors, plural, =1 {1 errore} other {# errori} }",
+      "warnings": "{ warnings, plural, =1 {1 avviso} other {# avvisi} }",
+      "errors-warnings": "{ errors, plural, =1 {1 errore} other {# errori} }, { warnings, plural, =1 {1 avviso} other {# avvisi} }"
+    },
     "pane": {
+      "dismiss": "Chiudi",
+      "json-wait": "JSON al termine di questo passaggio",
+      "json-view": "Visualizza come JSON",
+      "json-back": "Torna alla vista",
+      "tray-installed": "Installata",
+      "unnamed-profile": "Profilo {{type}} {{number}}",
       "alarms": "Allarmi",
       "attribute": "attributo",
       "calculated-fields": "Campi calcolati",
@@ -16227,13 +16692,14 @@
       "no-roles": "Nessun ruolo in questo progetto.",
       "nothing-created": "Non è ancora stato creato nulla.",
       "not-installed": "La soluzione è stata creata ma non installata. Installala per creare le sue entità nel tuo tenant.",
-      "on": "Si applica a",
+      "on": "Usato per",
+      "op-all": "Tutte le operazioni",
+      "all-resources": "Tutte le risorse",
       "op-create": "Crea",
       "op-read": "Leggi",
       "op-update": "Modifica",
       "op-delete": "Elimina",
       "open": "Apri",
-      "opens-section": "Apre {{section}} in ThingsBoard",
       "operations": "Operazioni",
       "profiles": "Profili",
       "relations": "{ count, plural, =1 {1 relazione} one {# relazione} other {# relazioni} }",
@@ -16269,7 +16735,6 @@
       "view-solution": "Soluzione",
       "view-as": "Visualizza come"
     },
-    "view-as-name": "Visualizza come {{name}}",
     "connect-devices": "Connetti dispositivi reali",
     "uninstalled-at": "Disinstallata il {{time}}.",
     "uninstalled-note": "Le entità sono state rimosse; il progetto è stato mantenuto. Con Crea soluzione viene installata di nuovo.",
@@ -16280,11 +16745,11 @@
     "limits": "Nulla viene creato nel tuo tenant finché non approvi il progetto e lo installi.",
     "what-is-solution": "Cos'è una soluzione?",
     "about-title": "Soluzioni ThingsBoard",
-    "about-design-title": "Una descrizione diventa un progetto",
+    "about-design-title": "Progettata a partire dalle tue parole",
     "about-design": "L'IA elabora l'architettura: profili di dispositivo e di asset, relazioni, ruoli, campi calcolati e regole di allarme.",
     "about-approve-title": "Approvi ogni passaggio",
     "about-approve": "Modifica qualsiasi cosa nella chat, rigenera, poi prosegui. Nulla viene creato finché non lo dici tu.",
-    "about-dashboards-title": "Le dashboard sono incluse",
+    "about-dashboards-title": "Una dashboard per ogni ruolo",
     "about-dashboards": "Ogni ruolo ha la sua dashboard; i dispositivi simulati le alimentano finché non si connettono i tuoi.",
     "about-installed-title": "Installata nel tuo tenant",
     "about-installed": "Entità reali, che restano tue: modifica il progetto o disinstalla la soluzione dalla sua chat.",
@@ -16330,22 +16795,19 @@
     "delete-alarm-title": "Eliminare questo allarme suggerito?",
     "delete-alarm-text": "Questo allarme, suggerito in base alla tua descrizione, non verrà aggiunto alla soluzione proposta.<br/>Puoi sempre modificare o ricreare gli allarmi manualmente in seguito. Questa azione non può essere annullata.",
     "create-solution": "Crea soluzione",
-    "go-dashboard-manager": "Avanti: progettazione della dashboard",
     "new-solution": "Nuova soluzione",
     "uninstall-solution": "Disinstalla",
     "uninstall-solution-dialog-title": "Sei sicuro di voler disinstallare ‘{{ name }}’?",
     "uninstall-solution-dialog-text": "Tutte le entità e le dashboard correlate verranno eliminate dal tuo account",
     "uninstall-solution-dialog-confirm": "Sì, disinstalla",
-    "delete-solution-title": "Sei sicuro di voler eliminare ‘{{ name }}’?",
-    "delete-solution-text": "Tutti i tuoi dati andranno persi",
-    "delete-solution-confirm": "Sì, elimina",
+    "delete-solution-title": "Eliminare \"{{ name }}\"?",
+    "delete-solution-text": "Viene eliminata solo la chat.",
+    "delete-installed-solution-text": "Viene eliminata solo la chat. I profili, i dispositivi, le dashboard, le regole, i ruoli e gli utenti installati dalla soluzione restano nel tenant; Disinstalla li rimuove.",
     "copy-solution": "Copia soluzione",
     "solution-id": "ID soluzione",
     "solution-id-required": "L'ID soluzione è obbligatorio",
     "regenerate": "Rigenera",
     "skip-interview": "Salta intervista",
-    "update-solution": "Aggiorna soluzione",
-    "finish-edit": "Termina modifica",
     "lorawan-tracking": "Tracciamento LoRaWAN",
     "smart-parking": "Parcheggio intelligente",
     "weather-monitoring": "Monitoraggio meteo",
@@ -16367,9 +16829,6 @@
     "condition": "Condizione",
     "generate-dashboard": "Genera dashboard",
     "generate-dashboard-with-ai": "Genera dashboard con l'IA",
-    "no-telemetry-title": "Nessun dato di telemetria trovato",
-    "no-telemetry-message": "Questo dispositivo non ha ancora inviato alcuna telemetria.\nInvia prima la telemetria dal dispositivo, poi genera la dashboard.",
-    "send-telemetry": "Invia telemetria",
     "step-loading-updating-entities": "Aggiornamento delle entità…",
     "step-loading-restructuring-roles": "Ristrutturazione dei ruoli…",
     "step-loading-rebuilding-alarm-rules": "Ricostruzione delle regole di allarme…",
@@ -19106,7 +19565,7 @@
     "package-perpetual": "pacchetto di licenze",
     "go-to-license-portal": "Vai al portale licenze",
     "add-license-item-step-first": "Ti reindirizzeremo al portale licenze.",
-    "add-license-item-step-second": "Dopo l'accesso, apriremo automaticamente i dettagli corrispondenti del tuo {{ package }}.",
+    "add-license-item-step-second": "Dopo l'accesso, apriremo automaticamente i dettagli del tuo {{ package }}.",
     "add-license-item-step-third": "Aggiungi \"{{ item }}\" al tuo {{ package }}.",
     "add-license-item-step-fourth": "Al termine, fai clic su \"Aggiorna informazioni sulla licenza\" qui sotto per aggiornare subito il tuo {{ package }}.",
     "request-feature-sysadmin-text": "Sei l'amministratore di sistema?",

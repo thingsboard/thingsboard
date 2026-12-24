@@ -171,6 +171,32 @@
       color: var(--tb-ok);
     }
 
+    &:has(> .copy-ok) {
+      position: relative;
+    }
+
+    > .copy-glyph, > .copy-ok {
+      transition: opacity var(--motion-base) ease, transform var(--motion-base) var(--ease-standard);
+    }
+
+    > .copy-ok {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      opacity: 0;
+      transform: scale(.5);
+    }
+
+    &.done > .copy-glyph {
+      opacity: 0;
+      transform: scale(.5);
+    }
+
+    &.done > .copy-ok {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     &[aria-pressed="true"] {
       color: var(--ai-selected);
     }
@@ -293,54 +319,8 @@
       min-width: 0;
     }
 
-    .tb-ai-mark {
-      --m: var(--chat-mark);
-    }
-
     font-size: var(--chat-line);
     line-height: var(--chat-line-lh);
-    transition: all 0.3s ease-in-out;
-
-    .glow-container {
-      color: transparent;
-      overflow: hidden;
-      position: relative;
-      background: linear-gradient(90deg, var(--tb-ink-76) -40.76%, var(--tb-ink-38) -23.64%, var(--tb-ink-76) -6.52%);
-      background-clip: text;
-      animation: fadeInScale 0.3s ease-in-out forwards;
-      opacity: 0;
-      transform: scale(0.95);
-
-      &:before {
-        content: "";
-        display: block;
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 16px;
-        height: 100%;
-        flex-shrink: 0;
-        opacity: 0.5;
-        background: var(--tb-surface);
-        filter: blur(2px);
-        transform: skewX(-25deg);
-        animation: glow-move 3s ease-in-out infinite;
-        pointer-events: none;
-      }
-    }
-
-    @keyframes glow-move {
-      0% {
-        left: -100%;
-      }
-      66% {
-        left: -24px;
-      }
-      100% {
-        left: 100%;
-      }
-    }
-
   }
 
   .user .msg-foot time {
@@ -416,12 +396,14 @@
       }
 
       strong, b {
-        font-weight: 500;
+        font-weight: 600;
       }
 
       code:not([class*=language-]):not(.k-ent):not(pre code) {
         display: inline-block;
-        white-space: nowrap;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
         padding: var(--chat-chip-pad, 1px) 7px;
         border-radius: 5px;
         background: rgba(0, 0, 0, 0.06);
@@ -437,20 +419,36 @@
       }
 
       code.k-ent {
+        position: relative;
         display: inline-block;
         max-width: 100%;
         box-sizing: border-box;
-        padding: var(--chat-chip-pad, 1px) 7px;
+        padding: var(--chat-chip-pad, 1px) 7px var(--chat-chip-pad, 1px) 26px;
         border-radius: 5px;
         background: var(--tb-surface);
         box-shadow: inset 0 0 0 1px var(--tb-line);
         font: 400 var(--chat-chip, 14px)/var(--chat-chip-lh, 18px) var(--tb-font);
         color: var(--tb-ink);
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      code.k-ent > .k-ent-ic {
+        position: absolute;
+        left: 5px;
+        top: calc(var(--chat-chip-pad, 1px) + 1px);
+        margin: 0;
       }
 
       a.tb-chiplink > code.k-ent {
-        padding-right: 2px;
+        padding-right: 15px;
+      }
+
+      a.tb-chiplink > code.k-ent > .tb-chip-go {
+        position: absolute;
+        right: 2px;
+        bottom: calc(var(--chat-chip-pad, 1px) + 2px);
+        margin: 0;
       }
 
       a.tb-chiplink:hover > code.k-ent, a.tb-chiplink:focus-visible > code.k-ent {
@@ -476,14 +474,60 @@
       a:not(.tb-chiplink) {
         font-weight: 400;
         color: var(--ai-link);
-        text-decoration: none;
-        border-bottom: 1px solid transparent;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--ai-link-line);
         word-break: break-word;
 
         &:hover {
-          color: var(--ai-link-strong);
-          text-decoration: none;
-          border-bottom-color: currentColor;
+          text-decoration-color: currentColor;
+        }
+      }
+
+      p:has(> a.k-link-act) {
+        margin-bottom: 16px;
+      }
+
+      a.k-link-act {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: var(--chat-control);
+        padding: 0 14px;
+        box-sizing: border-box;
+        border: 1px solid var(--tb-line);
+        border-radius: 16px;
+        background: var(--tb-surface);
+        font-weight: 500;
+        word-break: normal;
+        transition: background-color .15s, border-color .15s;
+
+        &:hover {
+          border-color: var(--ai-link);
+          background: var(--ai-selected-wash);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--ai-focus);
+          outline-offset: 1px;
+        }
+
+        &.k-link-act-danger {
+          color: var(--tb-crit);
+
+          &:hover {
+            border-color: var(--tb-crit);
+            background: var(--tb-crit-tint);
+            color: var(--tb-crit);
+          }
+        }
+
+        > .mat-icon {
+          width: 18px;
+          height: 18px;
+          font-size: 18px;
+          line-height: 18px;
         }
       }
 
@@ -549,6 +593,10 @@
           min-width: 16em;
         }
 
+        &.k-alarms td.long {
+          min-width: 0;
+        }
+
         th[align="right"], td[align="right"] {
           text-align: right;
         }
@@ -557,8 +605,17 @@
           text-align: center;
         }
 
+        th code, td code, th code.k-ent, td code.k-ent {
+          white-space: nowrap;
+        }
+
+        td code.k-ent > .k-ent-ic {
+          left: -2px;
+          top: 1px;
+        }
+
         td code.k-ent {
-          padding: 0;
+          padding: 0 0 0 19px;
           background: none;
           box-shadow: none;
           font-weight: 400;
@@ -573,7 +630,7 @@
         }
 
         td a.tb-chiplink > code.k-ent {
-          padding: 0;
+          padding: 0 0 0 19px;
           text-decoration: underline;
           text-decoration-thickness: 1px;
           text-underline-offset: 3px;
@@ -611,6 +668,24 @@
             width: max-content;
             max-width: 172px;
             vertical-align: top;
+          }
+
+          td:first-child code, td:first-child code:not(.k-ent):not([class*="language-"]) {
+            white-space: normal;
+            overflow-wrap: break-word;
+          }
+
+          &.k-alarms {
+            th:first-child, td:first-child {
+              position: static;
+              border-right: 0;
+            }
+
+            td:first-child > .k-md-lead {
+              display: inline;
+              width: auto;
+              max-width: none;
+            }
           }
         }
       }

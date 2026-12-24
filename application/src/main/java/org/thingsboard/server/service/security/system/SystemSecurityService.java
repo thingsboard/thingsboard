@@ -41,6 +41,11 @@ public interface SystemSecurityService {
 
     AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId) throws ThingsboardException;
 
+    /**
+     * Mints an access token for the user's existing session, as a refresh does: refuses a user whose credentials are disabled.
+     */
+    AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId) throws ThingsboardException;
+
     AccessJwtToken createUserAccessTokenFromPublicId(TenantId tenantId, String publicId) throws ThingsboardException;
 
 }

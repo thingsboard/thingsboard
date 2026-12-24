@@ -116,14 +116,14 @@
                 @if (change.images; as pair) {
                   <div class="k-diff-v k-img">
                     @if (pair.current) {
-                      <img tbAiFadeIn [src]="pair.current | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                      <img tbAiFadeIn [src]="pair.current | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="pair.currentText ?? ''">
                     } @else {
                       <span class="k-img-none"></span>
                     }
                     <mat-icon class="tb-mat-18" aria-hidden="true">arrow_forward</mat-icon>
                     <span class="tb-ai-sr-only">{{ 'ai-assistant.review.changes-to' | translate }}</span>
                     @if (pair.value) {
-                      <img tbAiFadeIn [src]="pair.value | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                      <img tbAiFadeIn [src]="pair.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="pair.valueText ?? ''">
                     } @else {
                       <span class="k-img-none"></span>
                     }
@@ -149,11 +149,11 @@
             @if (fact.images; as pair) {
               <span class="k-detail-images">
                 @if (pair.current) {
-                  <img tbAiFadeIn class="k-detail-img was" [src]="pair.current | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                  <img tbAiFadeIn class="k-detail-img was" [src]="pair.current | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="pair.currentText ?? ''">
                   <mat-icon class="tb-mat-16" aria-hidden="true">arrow_forward</mat-icon>
                 }
                 @if (pair.value) {
-                  <img tbAiFadeIn class="k-detail-img" [src]="pair.value | image: {preview: true, ignoreLoadingImage: true} | async" alt="">
+                  <img tbAiFadeIn class="k-detail-img" [src]="pair.value | image: {preview: true, ignoreLoadingImage: true} | async" [alt]="pair.valueText ?? ''">
                 } @else {
                   {{ 'ai-assistant.review.not-set' | translate }}
                 }

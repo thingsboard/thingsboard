@@ -47,6 +47,7 @@
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) auto;
   column-gap: 16px;
+  row-gap: 1px;
   align-items: start;
   padding: 8px 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
@@ -111,6 +112,8 @@
 }
 
 .tb-notification-icon {
+  grid-column: 1;
+  grid-row: 1;
   width: 20px;
   height: 20px;
   font-size: 20px;
@@ -130,14 +133,14 @@
 }
 
 .tb-notification-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
+  display: contents;
   letter-spacing: 0.2px;
 }
 
 .tb-notification-title {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
   overflow: hidden;
   font: 500 14px/20px var(--tb-font, Roboto, sans-serif);
   letter-spacing: 0.2px;
@@ -147,6 +150,9 @@
 }
 
 .tb-notification-message {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  min-width: 0;
   overflow: hidden;
   font: 400 13px/18px var(--tb-font, Roboto, sans-serif);
   letter-spacing: 0.2px;
@@ -156,6 +162,8 @@
 }
 
 .tb-notification-meta {
+  grid-column: 3;
+  grid-row: 1;
   position: relative;
   display: flex;
   justify-content: flex-end;
@@ -198,6 +206,7 @@
 
 @media (hover: none) {
   .tb-notification-meta {
+    grid-row: 1 / span 2;
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
@@ -213,12 +222,18 @@
     pointer-events: auto;
   }
 
+  .tb-notification-message {
+    grid-column: 2;
+  }
+
   .tb-notification:hover .tb-notification-time, .tb-notification:focus-within .tb-notification-time {
     visibility: visible;
   }
 }
 
 .tb-notification-detail {
+  grid-column: 2 / -1;
+  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

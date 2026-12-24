@@ -22,40 +22,48 @@
           <div tb-help="customMenu"></div>
         </div>
         <div class="title-row min-h-10">
-          <mat-slide-toggle class="tb-custom-menu-show-hidden-items" [formControl]="showHiddenItems">{{ 'custom-menu.show-hidden-items' | translate }}</mat-slide-toggle>
+          <mat-slide-toggle class="tb-custom-menu-show-hidden-items" [formControl]="showHiddenItems"
+            [aria-describedby]="hasNotRenderedErrors ? 'tb-custom-menu-hidden-items-error' : null">{{ 'custom-menu.show-hidden-items' | translate }}</mat-slide-toggle>
+          @if (hasNotRenderedErrors) {
+            <mat-icon id="tb-custom-menu-hidden-items-error" class="tb-error" role="img"
+              [attr.aria-label]="'custom-menu.hidden-items-name-required' | translate"
+              matTooltipPosition="above"
+              matTooltipClass="tb-error-tooltip"
+              matTooltip="{{ 'custom-menu.hidden-items-name-required' | translate }}">
+              warning
+            </mat-icon>
+          }
           <span class="flex-1"></span>
+          <button
+            type="button"
+            mat-stroked-button
+            class="tb-box-button"
+            [attr.aria-label]="'custom-menu.expand-all' | translate"
+            matTooltip="{{ 'custom-menu.expand-all' | translate }}"
+            matTooltipPosition="above"
+            (click)="editor.expandAll()">
+            <tb-icon color="primary" matButtonIcon>unfold_more</tb-icon>
+          </button>
+          <button
+            type="button"
+            mat-stroked-button
+            class="tb-box-button"
+            [attr.aria-label]="'custom-menu.collapse-all' | translate"
+            matTooltip="{{ 'custom-menu.collapse-all' | translate }}"
+            matTooltipPosition="above"
+            (click)="editor.collapseAll()">
+            <tb-icon color="primary" matButtonIcon>unfold_less</tb-icon>
+          </button>
           @if (!readonly) {
-            <button class="tb-custom-menu-button xs:!hidden"
-                    mat-stroked-button
-                    color="primary"
-                    (click)="hideAll()">
-              <tb-icon matButtonIcon>visibility_off</tb-icon>
-              <div tbTruncateWithTooltip>{{'custom-menu.hide-all-menu-items' | translate}}</div>
-            </button>
-            <button class="tb-custom-menu-button xs:!hidden"
-                    mat-stroked-button
-                    color="primary"
-                    (click)="resetToDefault()">
-              <tb-icon matButtonIcon>mdi:broom</tb-icon>
-              <div tbTruncateWithTooltip>{{'custom-menu.reset-to-default-menu' | translate}}</div>
-            </button>
             <button
               type="button"
               mat-stroked-button
-              class="tb-box-button gt-xs:!hidden"
+              class="tb-box-button"
+              [attr.aria-label]="'custom-menu.hide-all-menu-items' | translate"
               matTooltip="{{ 'custom-menu.hide-all-menu-items' | translate }}"
               matTooltipPosition="above"
               (click)="hideAll()">
               <tb-icon color="primary" matButtonIcon>visibility_off</tb-icon>
-            </button>
-            <button
-              type="button"
-              mat-stroked-button
-              class="tb-box-button gt-xs:!hidden"
-              matTooltip="{{ 'custom-menu.reset-to-default-menu' | translate }}"
-              matTooltipPosition="above"
-              (click)="resetToDefault()">
-              <tb-icon color="primary" matButtonIcon>mdi:broom</tb-icon>
             </button>
           }
         </div>
@@ -73,14 +81,26 @@
     <div #menuItemsContainer class="tb-drop-list tb-custom-menu-items-container"
       cdkScrollable
       cdkDropList
+      [id]="editor.rootContainer().id"
+      [cdkDropListData]="editor.rootContainer()"
+      [cdkDropListConnectedTo]="editor.dropListIds()"
+      [cdkDropListEnterPredicate]="editor.enterPredicate"
+      [cdkDropListSortPredicate]="editor.sortPredicate"
+      cdkDropListHasAnchor
+      [class.tb-cm-can-drop]="editor.canDropInto(editor.rootContainer())"
       cdkDropListOrientation="vertical"
       cdkDropListAutoScrollStep="20"
-      (cdkDropListDropped)="menuItemDrop($event)"
+      (cdkDropListDropped)="editor.drop($event)"
       [cdkDropListDisabled]="!dragEnabled">
       @for (menuItemControl of visibleMenuItemsControls(); track menuItemControl; let isLast = $last) {
         <div class="tb-custom-menu-item-row-container">
           <div cdkDrag [cdkDragDisabled]="!dragEnabled"
+            [cdkDragData]="menuItemControl"
+            (pointerdown)="editor.measureDrag($event)"
+            (cdkDragStarted)="editor.startDrag(menuItemControl, editor.rootContainer())"
+            (cdkDragEnded)="editor.dragging.set(null)"
             class="tb-draggable tb-custom-menu-item-row">
+            <div class="tb-cm-drop-slot" [style.height.px]="editor.dragHeight()" *cdkDragPlaceholder></div>
             @if (isCustom(menuItemControl)) {
               <div class="tb-custom-menu-item-label">
                 {{ 'custom-menu.custom-item' | translate }}
@@ -89,14 +109,17 @@
             @if (dragEnabled) {
               <button cdkDragHandle
                 mat-icon-button
+                [attr.aria-label]="'custom-menu.reorder-item' | translate: {name: editor.itemName(menuItemControl.value)}"
                 matTooltip="{{ 'action.drag' | translate }}"
                 matTooltipPosition="above"
-                class="tb-mat-40 tb-drag-handle">
+                class="tb-mat-40 tb-drag-handle mt-2 self-start">
                 <tb-icon>drag_indicator</tb-icon>
               </button>
             }
             <tb-custom-menu-item-row style="flex: 1; min-width: 0;"
               [formControl]="menuItemControl"
+              [control]="menuItemControl"
+              [container]="editor.rootContainer()"
               [scope]="customMenu.scope"
               [showHidden]="showHiddenItems.value"
               [maxIconNameBlockWidth]="maxIconNameBlockWidth"
@@ -128,9 +151,18 @@
         <span translate>custom-menu.add-custom-menu-item</span>
       </button>
     }
+    <div tb-toast toastTarget="customMenuConfig" class="pointer-events-none absolute inset-0"></div>
   </mat-card-content>
   <mat-card-actions>
     @if (!readonly) {
+      <button mat-button color="primary"
+        [attr.aria-label]="'custom-menu.reset-to-default-menu' | translate"
+        (click)="resetToDefault()">
+        <tb-icon matButtonIcon>mdi:broom</tb-icon>
+        <span class="xs:!hidden">{{ 'custom-menu.reset-to-default-menu' | translate }}</span>
+        <span class="gt-xs:!hidden">{{ 'action.reset' | translate }}</span>
+      </button>
+      <span class="min-w-4 flex-1"></span>
       <button mat-button color="primary"
         [disabled]="(isLoading$ | async) || !customMenuFormGroup.dirty"
         (click)="cancel()">

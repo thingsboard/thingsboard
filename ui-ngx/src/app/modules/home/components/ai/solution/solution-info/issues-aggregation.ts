@@ -57,12 +57,9 @@ export function aggregateByName(entityType: EntityType, entries: EntityResult[] 
 
 /** Renders e.g. "1 error", "3 errors", "1 error, 2 warnings". */
 export function issuesCountSummary(errors: EntityResult[], warnings: EntityResult[], translate: TranslateService): string {
-  const parts: string[] = [];
-  if (errors.length) {
-    parts.push(errors.length === 1 ? `1 ${translate.instant('event.error')}` : `${errors.length} ${translate.instant('event.errors')}`);
+  if (!errors.length && !warnings.length) {
+    return '';
   }
-  if (warnings.length) {
-    parts.push(warnings.length === 1 ? `1 ${translate.instant('event.warning')}` : `${warnings.length} ${translate.instant('event.warnings')}`);
-  }
-  return parts.join(', ');
+  const key = errors.length && warnings.length ? 'errors-warnings' : errors.length ? 'errors' : 'warnings';
+  return translate.instant('solution-creator.issues-count.' + key, {errors: errors.length, warnings: warnings.length});
 }

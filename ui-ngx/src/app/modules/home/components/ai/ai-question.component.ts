@@ -74,6 +74,8 @@ export class AiQuestionComponent {
 
   questions = input.required<AiQuestion[]>();
   answered = input<AiQuestionAnswer[] | null>(null);
+
+  skipped = input(false);
   time = input<number | undefined>(undefined);
 
   @Output() done = new EventEmitter<AiQuestionAnswer[]>();

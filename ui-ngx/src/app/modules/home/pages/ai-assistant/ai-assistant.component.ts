@@ -29,6 +29,8 @@ import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { aiToast } from '@home/components/ai/ai-toast.models';
+import { AiServiceStatusService } from '@home/components/ai/ai-service-status.service';
 import { isNotEmptyStr, parseHttpErrorMessage } from '@core/utils';
 import { ChatInfo, ChatLevel } from '@shared/models/ai-chat.models';
 import { DAY, WEEK } from '@shared/models/time/time.models';
@@ -41,6 +43,7 @@ export interface AiRailRow {
   id: string;
   title: string;
   createdTime: number;
+  activeTime: number;
   pinned: boolean;
   pinnedTime?: number;
   prompt?: string;
@@ -97,6 +100,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   cli = signal(false);
 
+  chatsFailed = signal<{reason: string | null} | null>(null);
+
+  reloading = signal(false);
+
   aiChats = inject(AiChatsService);
 
   private aiChat = inject(AiChatService);
@@ -105,12 +112,14 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   rows = computed<AiRailRow[]>(() => [
     ...this.aiChats.chats().map(chat => ({
-      id: chat.id, title: chat.title, createdTime: chat.createdTime, pinned: !!chat.pinned, pinnedTime: chat.pinnedTime, prompt: chat.prompt, prompts: chat.prompts, chat
+      id: chat.id, title: chat.title, createdTime: chat.createdTime, activeTime: Math.max(chat.updatedTime ?? 0, chat.createdTime),
+      pinned: !!chat.pinned, pinnedTime: chat.pinnedTime, prompt: chat.prompt, prompts: chat.prompts, chat
     })),
     ...this.aiSolutions.solutions().map(solution => ({
-      id: solution.id, title: this.aiSolutions.titleOf(solution), createdTime: solution.createdTime ?? 0, pinned: !!solution.pinned, solution
+      id: solution.id, title: this.aiSolutions.titleOf(solution), createdTime: solution.createdTime ?? 0,
+      activeTime: Math.max(solution.updatedTime ?? 0, solution.createdTime ?? 0), pinned: !!solution.pinned, solution
     }))
-  ].sort((a, b) => b.createdTime - a.createdTime));
+  ].sort((a, b) => b.activeTime - a.activeTime));
 
   groups = computed<AiChatsGroup[]>(() => {
     const query = this.query().trim().toLowerCase();
@@ -131,23 +140,21 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       {label: this.translate.instant('ai-assistant.older'), chats: []}
     ];
     for (const chat of chats) {
-      const index = chat.pinned ? 0 : chat.createdTime >= today ? 1 : chat.createdTime >= today - DAY ? 2 : chat.createdTime >= today - WEEK ? 3 : 4;
+      const index = chat.pinned ? 0 : chat.activeTime >= today ? 1 : chat.activeTime >= today - DAY ? 2 : chat.activeTime >= today - WEEK ? 3 : 4;
       groups[index].chats.push(chat);
     }
-    const needsFirst = (row: AiRailRow) => {
-      const level = row.chat ? this.aiChats.levelOf(row.chat, true) : this.aiSolutions.levelOf(row.solution);
-      return level === 'needs' || level === 'error' ? 0 : 1;
-    };
-    groups.forEach(group => group.chats.sort((a, b) => needsFirst(a) - needsFirst(b)));
+    const worstFirst = (row: AiRailRow) =>
+      AiAssistantComponent.attentionRank(row.chat ? this.aiChats.levelOf(row.chat, true) : this.aiSolutions.levelOf(row.solution));
+    groups.forEach(group => group.chats.sort((a, b) => worstFirst(a) - worstFirst(b) || b.activeTime - a.activeTime));
     groups[0].chats.sort((a, b) => (b.pinnedTime ?? b.createdTime) - (a.pinnedTime ?? a.createdTime));
     return groups.filter(group => group.chats.length);
   });
 
   waiting = computed<AiRailRow[]>(() => {
-    const rank = (row: AiRailRow) => this.levelOf(row) === 'needs' ? 0 : 1;
     return this.rows()
       .filter(row => this.needsAttention(row))
-      .sort((a, b) => rank(a) - rank(b) || b.createdTime - a.createdTime);
+      .sort((a, b) => AiAssistantComponent.attentionRank(this.levelOf(a)) - AiAssistantComponent.attentionRank(this.levelOf(b))
+        || b.activeTime - a.activeTime);
   });
 
   waitItem = computed<{count: number; tip: string; label: string} | null>(() => {
@@ -177,6 +184,20 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   private tourService = inject(TourService);
 
+  touring = computed(() => this.tourService.active());
+
+  readonly tourRows: {group: string; rows: {title: string; level?: 'needs'; solution?: boolean}[]}[] = [
+    {group: 'ai-assistant.today', rows: [
+      {title: 'ai-assistant.tour-rows.cold-room', level: 'needs'},
+      {title: 'ai-assistant.tour-rows.meter-jump'},
+      {title: 'ai-assistant.tour-rows.store-freezers', solution: true}
+    ]},
+    {group: 'ai-assistant.yesterday', rows: [
+      {title: 'ai-assistant.tour-rows.modbus'},
+      {title: 'ai-assistant.tour-rows.door-open'}
+    ]}
+  ];
+
   private initialSelection = (() => {
     const params = this.route.snapshot.queryParamMap;
     const solutionId = params.get('solutionId');
@@ -198,6 +219,23 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   private pendingEdit: string | null = null;
 
   private ready = signal(false);
+  private readonly serviceStatus = inject(AiServiceStatusService);
+
+  serviceDown = this.serviceStatus.down;
+
+  private wasServiceDown = false;
+
+  private serviceWatch = effect(() => {
+    const down = this.serviceDown();
+    untracked(() => {
+      if (down) {
+        this.wasServiceDown = true;
+      } else if (this.wasServiceDown) {
+        this.wasServiceDown = false;
+        this.reloadChats();
+      }
+    });
+  });
 
   private urlEffect = effect(() => {
     const chatId = this.chatId() ?? null;
@@ -222,10 +260,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     const composed = this.panelService.composed();
     if (composed && this.ready() && this.panelService.suppressed()) {
       untracked(() => {
-        const text = this.panelService.takeComposed();
+        const {text, send} = this.panelService.takeComposed();
         this.chat?.keepDraftForCompose();
         this.newChat();
-        setTimeout(() => this.chat?.composeText(text));
+        setTimeout(() => send ? this.chat?.sendComposed(text) : this.chat?.composeText(text));
       });
     }
   });
@@ -270,9 +308,10 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.chatsFailed.set(null);
     forkJoin([
       this.aiSolutions.load().pipe(catchError(err => {
-        this.showErrorMessage(err);
+        this.loadFailed(err);
         return of([]);
       })),
       this.aiChats.load()
@@ -289,6 +328,8 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
         }
         if (params.get('chats') === 'closed') {
           this.landFolded();
+        } else if (params.get('chats') === 'open') {
+          this.landOpen();
         }
         if (handOff) {
           this.newChat();
@@ -297,9 +338,34 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.ready.set(true);
-        this.showErrorMessage(err);
+        this.loadFailed(err);
       }
     });
+  }
+
+  reloadChats(): void {
+    if (this.reloading()) {
+      return;
+    }
+    this.reloading.set(true);
+    this.chatsFailed.set(null);
+    forkJoin([
+      this.aiSolutions.load().pipe(catchError(err => {
+        this.loadFailed(err);
+        return of([]);
+      })),
+      this.aiChats.load()
+    ]).subscribe({
+      next: () => this.reloading.set(false),
+      error: err => {
+        this.reloading.set(false);
+        this.loadFailed(err);
+      }
+    });
+  }
+
+  private loadFailed(error: any): void {
+    this.chatsFailed.set({reason: this.serviceStatus.report(error) ? null : this.reasonOf(error)});
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -402,7 +468,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
     this.aiChat.getChatMessages(chat.id, {ignoreLoading: true}).subscribe({
       next: messages => start((messages.find(message => message.from === 'USER') as {content?: string} | undefined)?.content),
-      error: err => this.showErrorMessage(err)
+      error: err => this.showErrorMessage(err, 'run-again')
     });
   }
 
@@ -483,7 +549,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
           this.solutionChat?.updatedSolution(info);
         }
       },
-      error: err => this.showErrorMessage(err)
+      error: err => this.showErrorMessage(err, 'uninstall-solution')
     });
   }
 
@@ -494,7 +560,7 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
           this.solutionId.set(undefined);
         }
       },
-      error: err => this.showErrorMessage(err)
+      error: err => this.showErrorMessage(err, 'delete-solution')
     });
   }
 
@@ -515,11 +581,29 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
 
   needsAttention(row: AiRailRow): boolean {
     const level = this.levelOf(row);
-    return level === 'needs' || level === 'error';
+    return level === 'needs' || level === 'error' || level === 'nodata';
+  }
+
+  canRunAgain(chat: ChatInfo): boolean {
+    const level = this.aiChats.levelOf(chat, true);
+    return !level || level === 'error';
+  }
+
+  private static attentionRank(level: string | null | undefined): number {
+    switch (level) {
+      case 'error':
+        return 0;
+      case 'nodata':
+        return 1;
+      case 'needs':
+        return 2;
+      default:
+        return 3;
+    }
   }
 
   togglePinnedSolution(solution: SolutionInfo): void {
-    this.aiSolutions.setPinned(solution, !solution.pinned).subscribe({error: err => this.showErrorMessage(err)});
+    this.aiSolutions.setPinned(solution, !solution.pinned).subscribe({error: err => this.showErrorMessage(err, 'pin-solution')});
   }
 
   openWaiting(): void {
@@ -577,19 +661,19 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
             this.solutionChat?.updatedSolution(info);
           }
         },
-        error: err => this.showErrorMessage(err)
+        error: err => this.showErrorMessage(err, 'rename-solution')
       });
     } else {
-      this.aiChats.rename(row.id, title).subscribe({error: err => this.showErrorMessage(err)});
+      this.aiChats.rename(row.id, title).subscribe({error: err => this.showErrorMessage(err, 'rename-chat')});
     }
   }
 
   togglePinned(chat: ChatInfo): void {
-    this.aiChats.setPinned(chat.id, !chat.pinned).subscribe({error: err => this.showErrorMessage(err)});
+    this.aiChats.setPinned(chat.id, !chat.pinned).subscribe({error: err => this.showErrorMessage(err, 'pin-chat')});
   }
 
   deleteChat(chat: ChatInfo): void {
-    this.aiChats.confirmAndDelete(chat).subscribe({error: err => this.showErrorMessage(err)});
+    this.aiChats.confirmAndDelete(chat).subscribe({error: err => this.showErrorMessage(err, 'delete-chat')});
   }
 
   private openFromUrl(chatId: string | null, solutionId: string | null, chats = this.aiChats.chats(), getStarted = false, cli = false): void {
@@ -608,13 +692,19 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
       this.solutionId.set(nextSolution);
     }
     const known = !nextSolution && !!chatId && chats.some(chat => chat.id === chatId);
-    const next = known ? chatId : undefined;
+    const unread = !nextSolution && !!chatId && (this.serviceDown() || !!this.chatsFailed());
+    const next = known || unread ? chatId : undefined;
     if (next !== this.chatId()) {
       this.chatId.set(next);
     }
     const showCli = cli && !nextSolution && !next;
     this.cli.set(showCli);
     this.getStarted.set(getStarted && !showCli && !nextSolution && !next);
+  }
+
+  private landOpen(): void {
+    this.setRailOpen(true);
+    this.router.navigate([], {relativeTo: this.route, queryParams: {chats: null}, queryParamsHandling: 'merge', replaceUrl: true});
   }
 
   private landFolded(): void {
@@ -658,15 +748,17 @@ export class AiAssistantComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showErrorMessage(error: any): void {
+  private reasonOf(error: any): string | null {
+    if (!error || error.status === 0) {
+      return null;
+    }
     const responseType = isNotEmptyStr(error?.error) ? 'text' : undefined;
-    this.store.dispatch(new ActionNotificationShow({
-      message: parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message,
-      target: this.toastTarget,
-      modern: true,
-      type: 'error',
-      verticalPosition: 'bottom',
-      horizontalPosition: 'center'
-    }));
+    return parseHttpErrorMessage(error, this.translate, responseType, this.sanitizer).message || null;
+  }
+
+  private showErrorMessage(error: any, action?: string): void {
+    const reason = this.reasonOf(error);
+    const message = reason ?? (action ? this.translate.instant('ai-assistant.action-failed.' + action) : this.translate.instant('ai-assistant.notice.again-connection'));
+    this.store.dispatch(new ActionNotificationShow(aiToast(message, 'error', this.toastTarget)));
   }
 }

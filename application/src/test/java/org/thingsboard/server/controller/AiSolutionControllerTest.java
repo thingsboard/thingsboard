@@ -220,19 +220,18 @@ public class AiSolutionControllerTest extends AbstractAiControllerTest {
     }
 
     @Test
-    public void shouldReturnSolution_whenStartNewAndAiCreditsExhausted() throws Exception {
-        // GIVEN — starting a solution is exempt from the credit check (checkCredits=false)
+    public void shouldReturnTooManyRequestsAndNotCallClient_whenStartNewAndAiCreditsExhausted() throws Exception {
+        // GIVEN — starting a solution is credit-metered (process is called with checkCredits=true)
         loginTenantAdmin();
         givenAiCreditsExhausted();
-        ObjectNode solution = solutionResponse(UUID.randomUUID(), "Energy Monitoring", false, false);
-        givenOperation(ChannelProtocol.SOLUTION_START, null, success(solution));
 
         // WHEN
-        JsonNode result = readResponse(doPost("/api/ai/solution/start").andExpect(status().isOk()), JsonNode.class);
+        doPost("/api/ai/solution/start")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(statusReason(equalTo(MSG_OUT_OF_CREDITS)));
 
         // THEN
-        assertThat(result).isEqualTo(solution);
-        verifyOperation(ChannelProtocol.SOLUTION_START, null);
+        verifyNoAiCalls();
     }
 
     // ------------------------------------------------------------------------
