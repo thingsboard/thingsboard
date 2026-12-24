@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,6 +45,7 @@ import org.thingsboard.server.service.entitiy.cf.TbCalculatedFieldService;
 import org.thingsboard.server.service.security.model.SecurityUser;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -157,7 +159,9 @@ public class AlarmRuleController extends BaseController {
                                                            @Parameter(description = SORT_PROPERTY_DESCRIPTION, schema = @Schema(allowableValues = {"createdTime", "name"}))
                                                            @RequestParam(required = false) String sortProperty,
                                                            @Parameter(description = SORT_ORDER_DESCRIPTION, schema = @Schema(allowableValues = {"ASC", "DESC"}))
-                                                           @RequestParam(required = false) String sortOrder) throws ThingsboardException {
+                                                           @RequestParam(required = false) String sortOrder,
+                                                           @Parameter(hidden = true)
+                                                           @RequestParam MultiValueMap<String, String> params) throws ThingsboardException {
         PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
         SecurityUser user = getCurrentUser();
 
@@ -183,6 +187,7 @@ public class AlarmRuleController extends BaseController {
                 .types(EnumSet.of(CalculatedFieldType.ALARM))
                 .entityTypes(entityTypes)
                 .entityIds(entities)
+                .names(Optional.ofNullable(params.get("name")).map(HashSet::new).orElse(null))
                 .build();
         PageData<CalculatedFieldInfo> result = calculatedFieldService.findCalculatedFieldsByTenantIdAndFilter(user.getTenantId(), filter, pageLink);
         return result.mapData(AlarmRuleDefinitionInfo::fromCalculatedFieldInfo);
