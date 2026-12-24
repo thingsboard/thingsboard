@@ -1516,8 +1516,8 @@
     {
       "path": "ui-ngx/src/app/modules/home/pages/task-manager/task-manager-header.component.scss",
       "header": "busl",
-      "reason": "PE task manager page header stylesheet added in 61d991bde83. The candidate CE audit-log-header.component.scss matches only on generic host layout properties. Reviewed candidate at 317a75614137ab5ddd1aecef1abd4c2fcdcb8710 (blob 0d057f16ca9).",
-      "contentHash": "sha256:c97d917157cdbed82ac411d7e6a69a1c8590ac8dedace15ad8b1959f917cb6bf"
+      "reason": "PE task manager page header stylesheet added in 61d991bde83. The candidate CE audit-log-header.component.scss matches only on generic host layout properties. Reviewed candidate at 317a75614137ab5ddd1aecef1abd4c2fcdcb8710 (blob 0d057f16ca9). Re-reviewed after e3706d9910 added only max-width: 100% to :host.",
+      "contentHash": "sha256:122b7ed6dbc6b26bf2f970936f9797094d33a80b4ffd5385fde2810d2d09cfd5"
     },
     {
       "path": "ui-ngx/src/app/modules/signup/pages/signup/signup-dialog.component.scss",
