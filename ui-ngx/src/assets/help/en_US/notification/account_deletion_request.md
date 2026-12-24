@@ -11,7 +11,6 @@ Available template parameters:
 
 * `userEmail` - email of the user who requests the deletion of the account;
 * `userId` - id of the user, used to construct the link to the user page;
-* `baseUrl` - used to construct the full URL of the link in email notifications;
 * `recipientTitle` - title of the recipient (first and last name if specified, email otherwise);
 * `recipientEmail` - email of the recipient;
 * `recipientFirstName` - first name of the recipient;

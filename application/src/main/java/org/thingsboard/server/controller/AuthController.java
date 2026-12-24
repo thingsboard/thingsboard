@@ -30,8 +30,6 @@ import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.audit.ActionType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
-import org.thingsboard.server.common.data.id.CustomerId;
-import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.common.data.notification.NotificationType;
@@ -127,7 +125,7 @@ public class AuthController extends BaseController {
                     "Not available for system administrators, public users and API key authentication.")
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @PostMapping("/auth/user/deletionRequest")
-    public void requestCurrentUserDeletion(HttpServletRequest request) throws ThingsboardException {
+    public void requestCurrentUserDeletion() throws ThingsboardException {
         SecurityUser securityUser = getCurrentUser();
         checkOwnAccountOperationAllowed(securityUser);
         if (accessControlService.hasPermission(securityUser, Resource.PROFILE, Operation.WRITE)) {
@@ -142,7 +140,6 @@ public class AuthController extends BaseController {
         NotificationInfo info = AccountDeletionRequestNotificationInfo.builder()
                 .userId(securityUser.getId())
                 .userEmail(securityUser.getEmail())
-                .baseUrl(systemSecurityService.getBaseUrl(securityUser.getTenantId(), new CustomerId(EntityId.NULL_UUID), request))
                 .build();
         try {
             notificationCenter.sendSystemNotification(securityUser.getTenantId(), tenantAdmins.getId(), NotificationType.ACCOUNT_DELETION_REQUEST, info);

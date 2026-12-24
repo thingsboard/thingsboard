@@ -20,14 +20,12 @@ public class AccountDeletionRequestNotificationInfo implements NotificationInfo 
 
     private UserId userId;
     private String userEmail;
-    private String baseUrl;
 
     @Override
     public Map<String, String> getTemplateData() {
         return mapOf(
                 "userId", userId.toString(),
-                "userEmail", userEmail,
-                "baseUrl", baseUrl
+                "userEmail", userEmail
         );
     }
 
