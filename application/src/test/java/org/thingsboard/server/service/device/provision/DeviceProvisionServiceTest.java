@@ -20,6 +20,7 @@ import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.DeviceProfileProvisionType;
 import org.thingsboard.server.common.data.Tenant;
+import org.thingsboard.server.common.data.audit.ActionType;
 import org.thingsboard.server.common.data.device.credentials.ProvisionDeviceCredentialsData;
 import org.thingsboard.server.common.data.device.profile.DeviceProfileData;
 import org.thingsboard.server.common.data.device.profile.X509CertificateChainProvisionConfiguration;
@@ -58,6 +59,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -139,6 +142,8 @@ public class DeviceProvisionServiceTest {
         verify(deviceService, times(1)).findDeviceByTenantIdAndName(any(), any());
         verify(deviceCredentialsService, times(1)).findDeviceCredentialsByDeviceId(any(), any());
         verify(deviceCredentialsService, times(1)).updateDeviceCredentials(any(), any());
+        verify(auditLogService).logEntityAction(eq(tenant.getId()), eq(device.getCustomerId()), any(), any(), eq(device.getId()), eq(device),
+                eq(ActionType.PROVISION_SUCCESS), isNull(), any(ProvisionRequest.class));
 
         Assertions.assertThat(response.getResponseStatus()).isEqualTo(ProvisionResponseStatus.SUCCESS);
         Assertions.assertThat(response.getDeviceCredentials()).isEqualTo(deviceCredentials);

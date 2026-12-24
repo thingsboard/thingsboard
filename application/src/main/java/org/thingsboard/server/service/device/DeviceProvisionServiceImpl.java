@@ -120,6 +120,7 @@ public class DeviceProvisionServiceImpl implements DeviceProvisionService {
                 String updatedDeviceCertificateValue = provisionRequest.getCredentialsData().getX509CertHash();
                 deviceCredentials = updateDeviceCredentials(targetDevice.getTenantId(), deviceCredentials,
                         updatedDeviceCertificateValue, DeviceCredentialsType.X509_CERTIFICATE);
+                logAction(targetDevice.getTenantId(), targetDevice.getCustomerId(), targetDevice, true, provisionRequest);
             }
             return new ProvisionResponse(deviceCredentials, ProvisionResponseStatus.SUCCESS);
         } else if (x509Configuration.isAllowCreateNewDevicesByX509Certificate()) {
