@@ -22,11 +22,11 @@ var deviceType = data.deviceType != null &&
 
 // Reject messages without a valid device name.
 if (deviceName == null) {
-    raiseError("Device name is missing. Provide deviceName in the payload.");
+    raiseError("Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field.");
 }
 
-// var customerName = 'Customer C';
-// var groupName = 'thermostat devices';
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Building 1"
 
 // use assetName and assetType instead of deviceName and deviceType
 // to automatically create assets instead of devices.
@@ -41,7 +41,21 @@ var timestamp = -1;
 if (data.ts != null) {
     timestamp = data.ts;
 } else if (data.timestamp != null) {
-    timestamp = new Date(data.timestamp).getTime();
+    var timestampText = data.timestamp.toString();
+    if (timestampText.matches("[A-Za-z]{3}, .*")) {
+        // RFC 1123, for example "Tue, 13 Oct 2026 12:00:00 GMT"
+        timestampText = new Date(timestampText).toISOString();
+    }
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = timestampText.replaceFirst("\\.(\\d+)", ".$100").replaceFirst("\\.(\\d{3})\\d*", ".$1");
+    // A short offset such as "+02" becomes "+02:00".
+    if (iso.matches(".*T.*[+-]\\d{2}")) {
+        iso = iso + ":00";
+    }
+    timestamp = Date.parse(iso);
+    if (timestamp == -1) {
+        raiseError("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
 }
 if (timestamp == -1) {
     timestamp = Date.now();

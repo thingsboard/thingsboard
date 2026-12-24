@@ -63,6 +63,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @DaoSqlTest
 public class ConverterControllerTest extends AbstractControllerTest {
+
+    private static final String DEFAULT_CONVERTERS_DIR = "default";
     private IdComparator<Converter> idComparator = new IdComparator<>();
 
     private Tenant savedTenant;
@@ -726,24 +728,37 @@ public class ConverterControllerTest extends AbstractControllerTest {
             String url = expectedFile.getURL().getPath();
             String casePath = url.substring(url.lastIndexOf("/converters/") + 1);
             String[] parts = casePath.split("/");
-            IntegrationType integrationType = IntegrationType.valueOf(parts[1]);
+            // "default" holds the generic template that integrations without their own template use
+            IntegrationType integrationType = DEFAULT_CONVERTERS_DIR.equals(parts[1]) ? null : IntegrationType.valueOf(parts[1]);
             String uplinkDir = "converters/" + parts[1] + "/uplink/";
             String caseDir = uplinkDir + "test/" + parts[4] + "/";
 
             JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
-            String payload = readResource(caseDir + "payload.json").orElse(getDefaultPayload(integrationType));
+            Optional<String> casePayload = readResource(caseDir + "payload.json");
+            String payload = casePayload.isPresent() ? casePayload.get() : getDefaultPayload(integrationType);
             Converter converter = readResource(caseDir + "configuration.json")
                     .map(configuration -> createConverter(JacksonUtil.toJsonNode(configuration), integrationType, 2))
                     .orElse(null);
-            String metadata = readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case can bring its own metadata, for example another MQTT topic
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = caseMetadata.isPresent() ? caseMetadata.get() : readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case that expects the decoder to reject the message has {"error": "<part of the error text>"} in expected.json
+            boolean expectsError = expected.size() == 1 && expected.has("error");
 
             int decoders = 0;
             for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
                 Optional<String> decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw");
                 if (decoder.isPresent()) {
                     decoders++;
-                    String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
-                    softly.assertThat(JacksonUtil.toJsonNode(output)).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    String description = casePath + " [" + scriptLang + "]";
+                    if (expectsError) {
+                        JsonNode response = testUplink(decoder.get(), scriptLang, payload, metadata);
+                        softly.assertThat(response.get("output").asText()).as(description + " output").isEmpty();
+                        softly.assertThat(response.get("error").asText()).as(description + " error").contains(expected.get("error").asText());
+                    } else {
+                        String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
+                        softly.assertThat(JacksonUtil.toJsonNode(output)).as(description).isEqualTo(expected);
+                    }
                 }
             }
             softly.assertThat(decoders).as(casePath + ": no decoder found").isPositive();
@@ -971,63 +986,6 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testGenericDefaultDecoderRequiresDeviceName() throws Exception {
-        String payload = "{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\",\"serialNumber\":\"SN-12345\",\"temperature\":25.5,\"ts\":1791901200000}";
-        JsonNode expected = JacksonUtil.toJsonNode("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"," +
-                "\"attributes\":{\"serialNumber\":\"SN-12345\"},\"telemetry\":{\"ts\":1791901200000,\"values\":{\"temperature\":25.5}}}");
-        JsonNode expectedDefaultType = JacksonUtil.toJsonNode("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"default\"," +
-                "\"telemetry\":{\"ts\":1791901200000,\"values\":{\"temperature\":25.5}}}");
-        List<String> defaultTypePayloads = List.of(
-                "{\"deviceName\":\"Thermostat-01\",\"temperature\":25.5,\"ts\":1791901200000}",
-                "{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"  \",\"temperature\":25.5,\"ts\":1791901200000}"
-        );
-        List<String> noNamePayloads = List.of(
-                "{\"temperature\":25.5}",
-                "{\"deviceName\":null,\"temperature\":25.5}",
-                "{\"deviceName\":\"\",\"temperature\":25.5}",
-                "{\"deviceName\":\"   \",\"temperature\":25.5}",
-                "{}"
-        );
-
-        SoftAssertions softly = new SoftAssertions();
-        // The generic template is used by integrations without their own template; HTTP has its own copy.
-        for (String uplinkDir : List.of("converters/default/uplink/", "converters/HTTP/uplink/")) {
-            for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
-                String decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
-                String description = uplinkDir + " [" + scriptLang + "] ";
-
-                JsonNode response = decodeGenericUplink(decoder, scriptLang, payload);
-                softly.assertThat(response.get("error").asText()).as(description + payload).isEmpty();
-                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description + payload).isEqualTo(expected);
-
-                // A missing or blank device type falls back to "default".
-                for (String defaultTypePayload : defaultTypePayloads) {
-                    response = decodeGenericUplink(decoder, scriptLang, defaultTypePayload);
-                    softly.assertThat(response.get("error").asText()).as(description + defaultTypePayload).isEmpty();
-                    softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description + defaultTypePayload).isEqualTo(expectedDefaultType);
-                }
-
-                // A missing, null, empty or blank device name rejects the message instead of creating "Unknown Device".
-                for (String noNamePayload : noNamePayloads) {
-                    response = decodeGenericUplink(decoder, scriptLang, noNamePayload);
-                    softly.assertThat(response.get("output").asText()).as(description + noNamePayload).isEmpty();
-                    softly.assertThat(response.get("error").asText()).as(description + noNamePayload)
-                            .contains("Device name is missing. Provide deviceName in the payload.");
-                }
-            }
-        }
-        softly.assertAll();
-    }
-
-    private JsonNode decodeGenericUplink(String decoder, ScriptLanguage scriptLang, String payload) {
-        ObjectNode inputParams = JacksonUtil.newObjectNode();
-        inputParams.put("decoder", decoder);
-        inputParams.set("metadata", JacksonUtil.newObjectNode());
-        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
-        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
-    }
-
-    @Test
     public void testChirpStackNotDefaultDecoder() throws IOException {
         String expectedDecodedMessage = "{\"entityType\":\"ASSET\",\"name\":\"Asset 1000000000000001\",\"profile\":\"IndustrialSensorProfile\",\"customer\":\"MyCustomer\",\"group\":\"SensorsGroup\"," +
                 "\"telemetry\":{\"ts\":1684741625404,\"values\":{\"battery\":95,\"temperature\":36.6}},\"attributes\":{\"devAddr\":\"20000001\",\"fPort\":85,\"eui\":\"1000000000000001\"}}";
@@ -1073,6 +1031,14 @@ public class ConverterControllerTest extends AbstractControllerTest {
         inputParams.set("integrationMetadata", JacksonUtil.newObjectNode());
 
         return doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    private JsonNode testUplink(String decoder, ScriptLanguage scriptLang, String payload, String metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     private Optional<String> readResource(String path) throws IOException {

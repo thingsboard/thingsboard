@@ -1,0 +1,11 @@
+{
+  "deviceName": "Термостат-01",
+  "deviceType": "thermostat",
+  "telemetry": {
+    "ts": 1791901200000,
+    "values": {
+      "city": "Київ",
+      "note": "é°€"
+    }
+  }
+}

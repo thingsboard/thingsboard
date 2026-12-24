@@ -18,7 +18,6 @@ export enum ConverterType {
 export const IntegrationTbelDefaultDecodersUrl = new Map<IntegrationType, string>([
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/uplink/tbel.raw'],
   [IntegrationType.LORIOT, '/assets/converters/LORIOT/uplink/tbel.raw'],
-  [IntegrationType.HTTP, '/assets/converters/HTTP/uplink/tbel.raw'],
   [IntegrationType.TTI,'/assets/converters/TTI/uplink/tbel.raw'],
   [IntegrationType.TTN, '/assets/converters/TTN/uplink/tbel.raw'],
   [IntegrationType.SIGFOX, '/assets/converters/SIGFOX/uplink/tbel.raw'],
@@ -35,7 +34,6 @@ export const IntegrationTbelDefaultDecodersUrl = new Map<IntegrationType, string
 export const IntegrationJSDefaultDecodersUrl = new Map<IntegrationType, string>([
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/uplink/js.raw'],
   [IntegrationType.LORIOT, '/assets/converters/LORIOT/uplink/js.raw'],
-  [IntegrationType.HTTP, '/assets/converters/HTTP/uplink/js.raw'],
   [IntegrationType.TTI,'/assets/converters/TTI/uplink/js.raw'],
   [IntegrationType.TTN, '/assets/converters/TTN/uplink/js.raw'],
   [IntegrationType.THINGPARK, '/assets/converters/THINGPARK/uplink/js.raw'],
@@ -80,7 +78,7 @@ export const tbelDefaultConvertersV2Url = new Map<ConverterType, string>([
   [ConverterType.DOWNLINK, '/assets/converters/default/downlink/tbel.raw'],
 ]);
 
-export const DefaultUpdateOnlyKeysValue = ['manufacturer'];
+export const DefaultUpdateOnlyKeysValue: string[] = [];
 export type DefaultUpdateOnlyKeys = {[key in IntegrationType]?: Array<string>};
 
 export const converterTypeTranslationMap = new Map<ConverterType, string>(
