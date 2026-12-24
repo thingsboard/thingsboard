@@ -28,7 +28,8 @@ class ConverterDefaultsResourcesTest {
     private static final Set<String> DIRECTIONS = Set.of("uplink", "downlink");
     private static final Set<String> DEFAULT_FILES = Set.of("tbel.raw", "js.raw", "js-v2.raw");
     private static final Set<String> INTEGRATION_FILES = Set.of("tbel.raw", "js.raw", "payload.json", "metadata.json", "msgType.txt");
-    private static final Set<String> TEST_CASE_FILES = Set.of("expected.json", "configuration.json", "payload.json");
+    private static final Set<String> TEST_CASE_FILES = Set.of("expected.json", "configuration.json", "payload.json", "metadata.json",
+            "integrationMetadata.json", "msgType.txt");
 
     @Test
     void converterResourcesFollowLayout() throws IOException {
