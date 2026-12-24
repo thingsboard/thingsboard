@@ -30,6 +30,7 @@ import org.thingsboard.server.dao.sql.JpaAbstractDao;
 import org.thingsboard.server.dao.user.UserDao;
 import org.thingsboard.server.dao.util.SqlDao;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -250,6 +251,21 @@ public class JpaUserDao extends JpaAbstractDao<UserEntity, User> implements User
     @Override
     public Long countByTenantId(TenantId tenantId) {
         return userRepository.countByTenantId(tenantId.getId());
+    }
+
+    @Override
+    public long countByAuthorities(Collection<Authority> authorities) {
+        return userRepository.countByAuthorityIn(authorities);
+    }
+
+    @Override
+    public long countByTenantIdAndAuthority(TenantId tenantId, Authority authority) {
+        return userRepository.countByTenantIdAndAuthority(tenantId.getId(), authority);
+    }
+
+    @Override
+    public long countSubCustomerUsers(TenantId tenantId, CustomerId customerId) {
+        return userRepository.countSubCustomerUsers(tenantId.getId(), customerId.getId());
     }
 
     @Override

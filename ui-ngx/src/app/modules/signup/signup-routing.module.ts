@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { inject, NgModule } from '@angular/core';
+import { ResolveFn, RouterModule, Routes } from '@angular/router';
 
 import { AuthGuard } from '@core/guards/auth.guard';
 import { SignupComponent } from '@modules/signup/pages/signup/signup.component';
@@ -9,6 +9,15 @@ import { EmailVerificationComponent } from '@modules/signup/pages/signup/email-v
 import { EmailVerifiedComponent } from '@modules/signup/pages/signup/email-verified.component';
 import { TbRecaptchaComponent } from '@modules/signup/pages/signup/tb-recaptcha.component';
 import { passwordPolicyResolver } from '@modules/login/login-routing.module';
+import { LegalDocumentsService } from '@core/http/legal-documents.service';
+import { LegalDocumentsInfo } from '@shared/models/legal-documents.models';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+export const signUpLegalDocumentsResolver: ResolveFn<LegalDocumentsInfo> = () =>
+  inject(LegalDocumentsService).getSignUpLegalDocuments({ignoreErrors: true}).pipe(
+    catchError(() => of({active: false, documents: []}))
+  );
 
 const routes: Routes = [
   {
@@ -20,7 +29,8 @@ const routes: Routes = [
     },
     canActivate: [AuthGuard],
     resolve: {
-      passwordPolicy: passwordPolicyResolver
+      passwordPolicy: passwordPolicyResolver,
+      legalDocuments: signUpLegalDocumentsResolver
     }
   },
   {

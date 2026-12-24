@@ -19,6 +19,20 @@ import { SignupDialogComponent, SignupDialogData } from '@modules/signup/pages/s
 import { from } from 'rxjs';
 import { UserPasswordPolicy } from '@shared/models/settings.models';
 import { passwordStrengthValidator } from '@shared/models/password.models';
+import { LegalDocumentsService } from '@core/http/legal-documents.service';
+import {
+  LegalDocumentInfo,
+  LegalDocumentsInfo,
+  legalDocumentTitleTranslations,
+  PRIVACY_POLICY,
+  TERMS_OF_USE
+} from '@shared/models/legal-documents.models';
+import {
+  LegalDocumentDialogComponent,
+  LegalDocumentDialogData
+} from '@shared/components/legal/legal-document-dialog.component';
+import { map } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'tb-signup',
@@ -41,6 +55,8 @@ export class SignupComponent {
   acceptAll: boolean;
   signupParams = this.selfRegistrationService.signUpParams;
   passwordPolicy: UserPasswordPolicy;
+  legalDocuments: LegalDocumentInfo[] = [];
+  acceptedLegalDocuments: {[key: string]: boolean} = {};
 
   isLoading = false;
 
@@ -57,8 +73,10 @@ export class SignupComponent {
               private translate: TranslateService,
               private reCaptchaV3Service: ReCaptchaV3Service,
               private dialog: MatDialog,
+              private legalDocumentsService: LegalDocumentsService,
               private fb: FormBuilder) {
     this.passwordPolicy = this.route.snapshot.data['passwordPolicy'];
+    this.setLegalDocuments(this.route.snapshot.data['legalDocuments']);
     this.signup.get('fields.PASSWORD').setValidators(passwordStrengthValidator(this.passwordPolicy));
   }
 
@@ -90,8 +108,57 @@ export class SignupComponent {
     }
   }
 
+  get showLegacyPrivacyPolicy(): boolean {
+    return this.signupParams.showPrivacyPolicy && !this.hasLegalDocument(PRIVACY_POLICY);
+  }
+
+  get showLegacyTermsOfUse(): boolean {
+    return this.signupParams.showTermsOfUse && !this.hasLegalDocument(TERMS_OF_USE);
+  }
+
+  legalDocumentTitle(document: LegalDocumentInfo): string {
+    return document.title ?? this.translate.instant(legalDocumentTitleTranslations.get(document.key));
+  }
+
+  openLegalDocument($event: Event, document: LegalDocumentInfo) {
+    $event.stopPropagation();
+    $event.preventDefault();
+    this.dialog.open<LegalDocumentDialogComponent, LegalDocumentDialogData, boolean>(LegalDocumentDialogComponent, {
+      disableClose: false,
+      panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+      data: {
+        title: this.legalDocumentTitle(document),
+        text$: this.legalDocumentsService.getSignUpLegalDocument(document.key).pipe(map(info => info.text)),
+        acceptable: true
+      }
+    }).afterClosed().subscribe(accepted => {
+      if (accepted) {
+        this.acceptedLegalDocuments[document.key] = true;
+      }
+    });
+  }
+
+  private hasLegalDocument(key: string): boolean {
+    return this.legalDocuments.some(document => document.key === key);
+  }
+
+  private setLegalDocuments(info: LegalDocumentsInfo) {
+    this.legalDocuments = info?.active ? info.documents ?? [] : [];
+    this.acceptedLegalDocuments = {};
+  }
+
+  private reloadLegalDocuments() {
+    this.legalDocumentsService.getSignUpLegalDocuments({ignoreErrors: true}).subscribe(
+      info => this.setLegalDocuments(info)
+    );
+  }
+
   private executeSignup(signupRequest: SignupRequestValues): void {
     this.isLoading = true;
+    if (this.legalDocuments.length) {
+      signupRequest.acceptedLegalDocuments = this.legalDocuments.map(document =>
+        ({key: document.key, revision: document.revision, hash: document.hash}));
+    }
     this.signupService.signup(signupRequest).subscribe({
       next: (signupResult) => {
         if (signupResult === SignUpResult.INACTIVE_USER_EXISTS) {
@@ -104,10 +171,13 @@ export class SignupComponent {
           this.router.navigateByUrl(`/signup/emailVerification?email=${this.emailToURLParam}`).then(() => {});
         }
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.isLoading = false;
         if (this.recaptchaComponent) {
           this.recaptchaComponent.resetCaptcha();
+        }
+        if (error?.status === 409) {
+          this.reloadLegalDocuments();
         }
       }
     });
@@ -137,7 +207,14 @@ export class SignupComponent {
         type: 'error' }));
       return false;
     }
-    if (this.signupParams.showPrivacyPolicy && this.signupParams.showTermsOfUse) {
+    if (this.legalDocuments.some(document => !this.acceptedLegalDocuments[document.key])) {
+      this.store.dispatch(new ActionNotificationShow({
+        message: this.translate.instant('legal-documents.accept-all-message'),
+        type: 'error'
+      }));
+      return false;
+    }
+    if (this.showLegacyPrivacyPolicy && this.showLegacyTermsOfUse) {
       if (!this.acceptAll) {
         this.store.dispatch(new ActionNotificationShow({
           message: this.translate.instant('signup.accept-privacy-policy-and-terms-of-use-message'),
@@ -145,7 +222,7 @@ export class SignupComponent {
         }));
         return false;
       }
-    } else if (this.signupParams.showPrivacyPolicy) {
+    } else if (this.showLegacyPrivacyPolicy) {
       if (!this.acceptPrivacyPolicy) {
         this.store.dispatch(new ActionNotificationShow({
           message: this.translate.instant('signup.accept-privacy-policy-message'),
@@ -153,7 +230,7 @@ export class SignupComponent {
         }));
         return false;
       }
-    } else if (this.signupParams.showTermsOfUse) {
+    } else if (this.showLegacyTermsOfUse) {
       if (!this.acceptTermsOfUse) {
         this.store.dispatch(new ActionNotificationShow({
           message: this.translate.instant('signup.accept-terms-of-use-message'),
@@ -182,7 +259,7 @@ export class SignupComponent {
       .subscribe((res) => {
         if (res) {
           this.acceptPrivacyPolicy = true;
-          if (this.signupParams.showTermsOfUse && this.acceptTermsOfUse) {
+          if (this.showLegacyTermsOfUse && this.acceptTermsOfUse) {
             this.acceptAll = true;
           }
         }
@@ -206,7 +283,7 @@ export class SignupComponent {
       .subscribe((res) => {
         if (res) {
           this.acceptTermsOfUse = true;
-          if (this.signupParams.showPrivacyPolicy && this.acceptPrivacyPolicy) {
+          if (this.showLegacyPrivacyPolicy && this.acceptPrivacyPolicy) {
             this.acceptAll = true;
           }
         }

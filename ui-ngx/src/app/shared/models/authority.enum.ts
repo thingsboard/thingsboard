@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 export enum Authority {
   SYS_ADMIN = 'SYS_ADMIN',
   TENANT_ADMIN = 'TENANT_ADMIN',
@@ -7,5 +8,6 @@ export enum Authority {
   REFRESH_TOKEN = 'REFRESH_TOKEN',
   ANONYMOUS = 'ANONYMOUS',
   PRE_VERIFICATION_TOKEN = 'PRE_VERIFICATION_TOKEN',
-  MFA_CONFIGURATION_TOKEN = 'MFA_CONFIGURATION_TOKEN'
+  MFA_CONFIGURATION_TOKEN = 'MFA_CONFIGURATION_TOKEN',
+  LEGAL_ACCEPTANCE_TOKEN = 'LEGAL_ACCEPTANCE_TOKEN'
 }

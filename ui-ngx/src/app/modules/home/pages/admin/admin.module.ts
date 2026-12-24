@@ -16,6 +16,7 @@ import { PaletteComponent } from '@home/pages/admin/palette.component';
 import { PaletteDialogComponent } from '@home/pages/admin/palette-dialog.component';
 import { CustomCssDialogComponent } from '@home/pages/admin/custom-css-dialog.component';
 import { SelfRegistrationComponent } from '@home/pages/admin/self-registration.component';
+import { LegalDocumentsComponent } from '@home/pages/admin/legal-documents.component';
 import { SmsProviderComponent } from '@home/pages/admin/sms-provider.component';
 import { SendTestSmsDialogComponent } from '@home/pages/admin/send-test-sms-dialog.component';
 import { HomeSettingsComponent } from '@home/pages/admin/home-settings.component';
@@ -47,6 +48,7 @@ import { AddLicenseItemDialogComponent } from '@home/pages/admin/add-license-ite
       PaletteDialogComponent,
       CustomCssDialogComponent,
       SelfRegistrationComponent,
+      LegalDocumentsComponent,
       SecuritySettingsComponent,
       HomeSettingsComponent,
       ResourceTabsComponent,

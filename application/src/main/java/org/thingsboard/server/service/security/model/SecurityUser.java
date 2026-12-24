@@ -31,6 +31,8 @@ public class SecurityUser extends User {
     private String sessionId = UUID.randomUUID().toString();
     @Getter @Setter
     private String clientAddress;
+    @Getter @Setter
+    private UserId impersonatedBy;
 
     public SecurityUser() {
         super();
