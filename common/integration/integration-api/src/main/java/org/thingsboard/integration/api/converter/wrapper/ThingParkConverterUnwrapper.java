@@ -8,7 +8,9 @@ import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.binary.Hex;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.integration.api.data.ContentType;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.util.TbPair;
+import org.thingsboard.server.exception.ThingsboardRuntimeException;
 
 public class ThingParkConverterUnwrapper extends AbstractConverterUnwrapper {
 
@@ -63,6 +65,9 @@ public class ThingParkConverterUnwrapper extends AbstractConverterUnwrapper {
     @Override
     protected TbPair<byte[], ContentType> getPayload(JsonNode payloadJson) throws DecoderException {
         var uplink = payloadJson.get("DevEUI_uplink");
+        if (uplink == null || !uplink.isObject()) {
+            throw new ThingsboardRuntimeException("ThingPark message has no DevEUI_uplink. The integration accepts only uplinks.", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
         if (uplink.has("payload")) {
             var decoded = uplink.get("payload");
             return TbPair.of(JacksonUtil.writeValueAsBytes(decoded), ContentType.JSON);
