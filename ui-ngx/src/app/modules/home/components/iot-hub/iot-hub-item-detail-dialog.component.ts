@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, Inject, Type } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -10,11 +11,14 @@ import { MpItemVersionView, cfTypeTranslations, cfTypeIcons, ruleChainTypeTransl
 import { getItemTypeIcon, isCompactItemType, ItemType, itemTypeTranslations } from '@shared/models/iot-hub/iot-hub-item.models';
 import { getInstalledItemUrl, IotHubInstalledItem } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
+import { PageLink } from '@shared/models/page/page-link';
+import { EMPTY, expand, reduce, takeUntil } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
 import { SolutionTemplateInstalledItemDescriptor } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubActionsService } from '@home/components/iot-hub/iot-hub-actions.service';
 import {
+  compareVersions,
   iotHubItemActionLabel,
   iotHubItemActionMode,
   isBuiltInItem
@@ -48,6 +52,7 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   readmeContent: string = '';
   installedItem?: IotHubInstalledItem;
   installedItemsCount = 0;
+  oldestOutdatedVersion: string | null = null;
   carouselImages: string[] = [];
   // Pauses carousel autoplay, so the slide behind the open image stays the one it zooms back to
   lightboxOpen = false;
@@ -77,6 +82,36 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
       : `v ${this.item.version}`;
     this.buildCarouselImages();
     this.loadReadme();
+    this.loadOutdatedInstalls();
+  }
+
+  /**
+   * A device is installed once per connected device, so the dialog gets only their count:
+   * What's new starts from the oldest of them that is behind this version.
+   */
+  private loadOutdatedInstalls(): void {
+    if (this.installedItem || !this.installedItemsCount || this.preview) {
+      return;
+    }
+    // Only the installs on another version, which the server filters: usually one page or none
+    const config = { ignoreLoading: true, ignoreErrors: true };
+    const otherVersions = { [this.item.itemId]: this.item.id as string };
+    let pageIndex = 0;
+    this.iotHubApiService.getInstalledItemsWithUpdates(new PageLink(100), null, otherVersions, config).pipe(
+      expand(page => page.hasNext
+        ? this.iotHubApiService.getInstalledItemsWithUpdates(new PageLink(100, ++pageIndex), null, otherVersions, config)
+        : EMPTY),
+      reduce((versions, page) => versions.concat(page.data.map(installed => installed.version)), [] as string[]),
+      // Closing stops the walk, and nothing is written to the closed dialog
+      takeUntil(this.dialogRef.afterClosed())
+    ).subscribe({
+      next: versions => {
+        this.oldestOutdatedVersion = versions
+          .filter(version => !!version && compareVersions(version, this.item.version) < 0)
+          .sort(compareVersions)[0] ?? null;
+      },
+      error: () => {}
+    });
   }
 
   // The counter and the separator that would otherwise dangle next to it share this boolean.
@@ -167,6 +202,11 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     return !!changelog && changelog !== 'Initial release';
   }
 
+  /** The installed version What's new starts from: this install's, or the oldest outdated device's. */
+  get whatsNewSince(): string | null {
+    return this.hasUpdate() ? this.installedItem.version || null : this.oldestOutdatedVersion;
+  }
+
   hasUpdate(): boolean {
     return this.installedItem != null
       && this.installedItem.itemVersionId !== this.item.id;
@@ -207,7 +247,7 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
   }
 
   updateItem(): void {
-    this.iotHubActions.updateItem(this.installedItem, this.item.version, this.item.id as string).subscribe(result => {
+    this.iotHubActions.updateItem(this.installedItem, this.item.version, this.item.id as string, this.item).subscribe(result => {
       if (result === 'updated') {
         this.dialogRef.close('updated');
       }
