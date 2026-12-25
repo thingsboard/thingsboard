@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.device;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -26,6 +27,7 @@ import org.thingsboard.server.common.data.kv.StringDataEntry;
 import org.thingsboard.server.common.data.msg.TbMsgType;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.security.DeviceCredentialsType;
+import org.thingsboard.server.common.msg.EncryptionUtil;
 import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.common.msg.TbMsgMetaData;
 import org.thingsboard.server.common.msg.queue.ServiceType;
@@ -33,6 +35,7 @@ import org.thingsboard.server.common.msg.queue.TopicPartitionInfo;
 import org.thingsboard.server.common.transport.util.SslUtil;
 import org.thingsboard.server.dao.attributes.AttributesService;
 import org.thingsboard.server.dao.audit.AuditLogService;
+import org.thingsboard.server.dao.device.DeviceCertificateRevocationService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
 import org.thingsboard.server.dao.device.DeviceProfileService;
 import org.thingsboard.server.dao.device.DeviceProvisionService;
@@ -50,6 +53,7 @@ import org.thingsboard.server.queue.discovery.PartitionService;
 import org.thingsboard.server.queue.provider.TbQueueProducerProvider;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 
+import java.security.cert.CertificateException;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.regex.Matcher;
@@ -69,15 +73,17 @@ public class DeviceProvisionServiceImpl implements DeviceProvisionService {
     private final DeviceProfileService deviceProfileService;
     private final DeviceService deviceService;
     private final DeviceCredentialsService deviceCredentialsService;
+    private final DeviceCertificateRevocationService deviceCertificateRevocationService;
     private final AttributesService attributesService;
     private final AuditLogService auditLogService;
     private final PartitionService partitionService;
 
-    public DeviceProvisionServiceImpl(TbQueueProducerProvider producerProvider, DeviceProfileService deviceProfileService, DeviceService deviceService, DeviceCredentialsService deviceCredentialsService, AttributesService attributesService, AuditLogService auditLogService, PartitionService partitionService) {
+    public DeviceProvisionServiceImpl(TbQueueProducerProvider producerProvider, DeviceProfileService deviceProfileService, DeviceService deviceService, DeviceCredentialsService deviceCredentialsService, DeviceCertificateRevocationService deviceCertificateRevocationService, AttributesService attributesService, AuditLogService auditLogService, PartitionService partitionService) {
         ruleEngineMsgProducer = producerProvider.getRuleEngineMsgProducer();
         this.deviceProfileService = deviceProfileService;
         this.deviceService = deviceService;
         this.deviceCredentialsService = deviceCredentialsService;
+        this.deviceCertificateRevocationService = deviceCertificateRevocationService;
         this.attributesService = attributesService;
         this.auditLogService = auditLogService;
         this.partitionService = partitionService;
@@ -93,6 +99,15 @@ public class DeviceProvisionServiceImpl implements DeviceProvisionService {
         }
         X509CertificateChainProvisionConfiguration configuration = (X509CertificateChainProvisionConfiguration) targetProfile.getProfileData().getProvisionConfiguration();
         String certificateValue = provisionRequest.getCredentialsData().getX509CertHash();
+        String certificateTbsHash;
+        try {
+            certificateTbsHash = EncryptionUtil.getCertificateTbsHash(certificateValue);
+        } catch (CertificateException e) {
+            throw new ProvisionFailedException("Device certificate is invalid!");
+        }
+        if (deviceCertificateRevocationService.isRevoked(targetProfile.getTenantId(), certificateTbsHash)) {
+            throw new ProvisionFailedException("Device certificate is revoked!");
+        }
         String certificateRegEx = configuration.getCertificateRegExPattern();
         String commonName = getCNFromX509Certificate(targetProfile, certificateValue);
         String deviceName = extractDeviceNameFromCNByRegEx(targetProfile, commonName, certificateRegEx);
@@ -105,6 +120,7 @@ public class DeviceProvisionServiceImpl implements DeviceProvisionService {
                 String updatedDeviceCertificateValue = provisionRequest.getCredentialsData().getX509CertHash();
                 deviceCredentials = updateDeviceCredentials(targetDevice.getTenantId(), deviceCredentials,
                         updatedDeviceCertificateValue, DeviceCredentialsType.X509_CERTIFICATE);
+                logAction(targetDevice.getTenantId(), targetDevice.getCustomerId(), targetDevice, true, provisionRequest);
             }
             return new ProvisionResponse(deviceCredentials, ProvisionResponseStatus.SUCCESS);
         } else if (x509Configuration.isAllowCreateNewDevicesByX509Certificate()) {
