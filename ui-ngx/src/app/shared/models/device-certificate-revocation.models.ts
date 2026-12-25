@@ -22,6 +22,7 @@ export interface DeviceCertificateRevocation extends BaseData<DeviceCertificateR
 
 export interface DeviceCertificateRevocationInfo extends DeviceCertificateRevocation {
   deviceName?: string;
+  deviceDeleted?: boolean;
 }
 
 export interface DeviceCertificateRevocationRequest {

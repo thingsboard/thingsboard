@@ -6,6 +6,7 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { finalize } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { DeviceService } from '@core/http/device.service';
@@ -34,6 +35,7 @@ export class RevokeDeviceCertificateDialogComponent extends
 
   revokeFormGroup: UntypedFormGroup;
   certificateInfo: DeviceCertificateInfo;
+  revoking = false;
 
   constructor(protected store: Store<AppState>,
               protected router: Router,
@@ -69,6 +71,10 @@ export class RevokeDeviceCertificateDialogComponent extends
   }
 
   revoke(): void {
+    if (this.revoking) {
+      return;
+    }
+    this.revoking = true;
     const value = this.revokeFormGroup.value;
     const request: DeviceCertificateRevocationRequest = {
       reason: value.reason?.trim() || null
@@ -80,6 +86,8 @@ export class RevokeDeviceCertificateDialogComponent extends
     const revocation$ = this.certificateInfo
       ? this.deviceService.revokeDeviceCertificate(this.data.deviceId, request)
       : this.revocationService.revokeCertificate(request);
-    revocation$.subscribe(revocation => this.dialogRef.close(revocation));
+    revocation$.pipe(
+      finalize(() => this.revoking = false)
+    ).subscribe(revocation => this.dialogRef.close(revocation));
   }
 }

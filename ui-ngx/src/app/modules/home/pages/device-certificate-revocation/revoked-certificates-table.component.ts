@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { Component, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
+import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, filter, map, mergeMap } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, tap } from 'rxjs/operators';
 import {
   CellActionDescriptorType,
   DateEntityTableColumn,
@@ -14,7 +16,10 @@ import {
   EntityTableConfig
 } from '@home/models/entity/entities-table-config.models';
 import { EntityType, EntityTypeResource } from '@shared/models/entity-type.models';
-import { getEntityDetailsPageURL } from '@core/utils';
+import { AppState } from '@core/core.state';
+import { ActionNotificationShow } from '@core/notification/notification.actions';
+import { NotificationType } from '@core/notification/notification.models';
+import { getEntityDetailsPageURL, parseHttpErrorMessage } from '@core/utils';
 import { Direction } from '@shared/models/page/sort-order';
 import { PageLink } from '@shared/models/page/page-link';
 import { PageData } from '@shared/models/page/page-data';
@@ -49,7 +54,8 @@ export class RevokedCertificatesTableComponent implements OnInit {
 
   readonly revokedCertificatesTableConfig = new EntityTableConfig<DeviceCertificateRevocationInfo>();
 
-  constructor(private revocationService: DeviceCertificateRevocationService,
+  constructor(private store: Store<AppState>,
+              private revocationService: DeviceCertificateRevocationService,
               private deviceService: DeviceService,
               private userPermissionsService: UserPermissionsService,
               private translate: TranslateService,
@@ -106,11 +112,10 @@ export class RevokedCertificatesTableComponent implements OnInit {
         revocation => revocation.expired ? {color: 'rgba(0, 0, 0, 0.38)'} : {}, true, () => ({}),
         revocation => revocation.expired ? this.translate.instant('device.certificate-revocation.expired-hint',
           {date: this.datePipe.transform(revocation.notAfter, 'yyyy-MM-dd')}) : undefined),
-      new EntityLinkTableColumn<DeviceCertificateRevocationInfo>('deviceName', 'device.certificate-revocation.device', '20%',
-        revocation => revocation.deviceName ? escapeHtml(revocation.deviceName) :
-          this.translate.instant('device.certificate-revocation.no-device'),
+      new EntityLinkTableColumn<DeviceCertificateRevocationInfo>('deviceName', 'device.certificate-revocation.device', '30%',
+        revocation => this.deviceCellContent(revocation),
         revocation => revocation.deviceName ? getEntityDetailsPageURL(revocation.deviceId.id, EntityType.DEVICE) : '', false),
-      new EntityTableColumn<DeviceCertificateRevocationInfo>('reason', 'device.certificate-revocation.reason', '40%',
+      new EntityTableColumn<DeviceCertificateRevocationInfo>('reason', 'device.certificate-revocation.reason', '30%',
         revocation => escapeHtml(this.truncatePipe.transform(revocation.reason, true, REASON_MAX_LENGTH, '…')),
         () => ({}), true, () => ({}),
         revocation => revocation.reason?.length > REASON_MAX_LENGTH ? revocation.reason : undefined)
@@ -130,6 +135,17 @@ export class RevokedCertificatesTableComponent implements OnInit {
     });
   }
 
+  private deviceCellContent(revocation: DeviceCertificateRevocationInfo): string {
+    if (revocation.deviceName) {
+      return escapeHtml(revocation.deviceName);
+    }
+    if (!revocation.deviceId) {
+      return this.translate.instant('device.certificate-revocation.no-device');
+    }
+    return this.translate.instant(revocation.deviceDeleted ?
+      'device.certificate-revocation.device-deleted' : 'device.certificate-revocation.device-unavailable');
+  }
+
   private fetchRevocations(pageLink: PageLink): Observable<PageData<DeviceCertificateRevocationInfo>> {
     return this.revocationService.getRevocations(pageLink).pipe(
       mergeMap(pageData => {
@@ -139,14 +155,17 @@ export class RevokedCertificatesTableComponent implements OnInit {
           return of(pageData);
         }
         return this.deviceService.getDevices(deviceIds, {ignoreErrors: true}).pipe(
-          catchError(() => of([] as Device[])),
+          catchError(() => of(null as Device[])),
           map(devices => {
-            const deviceNames = new Map(devices.map(device => [device.id.id, device.name]));
+            const deviceNames = new Map((devices ?? []).map(device => [device.id.id, device.name]));
+            // Without the generic read permission, a missing device may just be hidden from the user
+            const canDetectDeleted = !!devices && this.userPermissionsService.hasGenericPermission(Resource.DEVICE, Operation.READ);
             return {
               ...pageData,
               data: pageData.data.map(revocation => ({
                 ...revocation,
-                deviceName: revocation.deviceId ? deviceNames.get(revocation.deviceId.id) : undefined
+                deviceName: revocation.deviceId ? deviceNames.get(revocation.deviceId.id) : undefined,
+                deviceDeleted: canDetectDeleted && !!revocation.deviceId && !deviceNames.has(revocation.deviceId.id)
               }))
             };
           })
@@ -161,7 +180,13 @@ export class RevokedCertificatesTableComponent implements OnInit {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
       data: {}
-    }).afterClosed();
+    }).afterClosed().pipe(
+      tap(revocation => {
+        if (revocation) {
+          this.showNotification(this.translate.instant('device.certificate-revocation.certificate-revoked'), 'success');
+        }
+      })
+    );
   }
 
   private restore($event: Event, revocations: DeviceCertificateRevocationInfo[]) {
@@ -177,7 +202,31 @@ export class RevokedCertificatesTableComponent implements OnInit {
     const content = this.translate.instant('device.certificate-revocation.restore-certificate-text');
     this.dialogService.confirm(title, content, this.translate.instant('action.no'), this.translate.instant('action.yes')).pipe(
       filter(result => result),
-      mergeMap(() => forkJoin(revocations.map(revocation => this.revocationService.deleteRevocation(revocation.id.id))))
-    ).subscribe(() => this.revokedCertificatesTableConfig.updateData());
+      mergeMap(() => forkJoin(revocations.map(revocation =>
+        this.revocationService.deleteRevocation(revocation.id.id, {ignoreErrors: true}).pipe(
+          map(() => null as HttpErrorResponse),
+          // 404: already restored by another user
+          catchError((error: HttpErrorResponse) => of(error.status === 404 ? null : error))
+        )
+      )))
+    ).subscribe(errors => {
+      const error = errors.find(value => !!value);
+      if (error) {
+        const message = error.status > 0 ? parseHttpErrorMessage(error, this.translate).message :
+          this.translate.instant('error.unable-to-connect');
+        this.showNotification(message, 'error');
+      } else {
+        this.showNotification(this.translate.instant('device.certificate-revocation.certificates-restored',
+          {count: revocations.length}), 'success');
+      }
+      this.revokedCertificatesTableConfig.updateData();
+    });
+  }
+
+  private showNotification(message: string, type: NotificationType) {
+    this.store.dispatch(new ActionNotificationShow({
+      message,
+      type
+    }));
   }
 }

@@ -70,7 +70,7 @@
     </button>
     <button mat-raised-button color="warn"
             type="submit"
-            [disabled]="(isLoading$ | async) || revokeFormGroup.invalid">
+            [disabled]="(isLoading$ | async) || revoking || revokeFormGroup.invalid">
       {{ 'device.certificate-revocation.revoke' | translate }}
     </button>
   </div>
