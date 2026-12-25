@@ -63,6 +63,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -583,7 +584,7 @@ public class BaseResourceService extends AbstractCachedEntityService<ResourceInf
             TenantId resourceTenantId;
             try {
                 String[] parts = removeStart(link, "/api/resource/").split("/");
-                resourceType = ResourceType.valueOf(parts[0].toUpperCase());
+                resourceType = ResourceType.valueOf(parts[0].toUpperCase(Locale.ROOT));
                 String scope = parts[1];
                 resourceKey = parts[2];
                 resourceTenantId = scope.equals("system") ? TenantId.SYS_TENANT_ID : tenantId;
