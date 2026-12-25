@@ -21,6 +21,7 @@ import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.TbTransportService;
 
 import java.net.InetSocketAddress;
+import java.util.Locale;
 
 @Service("MqttTransportService")
 @TbMqttTransportComponent
@@ -62,7 +63,7 @@ public class MqttTransportService implements TbTransportService {
     @PostConstruct
     public void init() throws Exception {
         log.info("Setting resource leak detector level to {}", leakDetectorLevel);
-        ResourceLeakDetector.setLevel(ResourceLeakDetector.Level.valueOf(leakDetectorLevel.toUpperCase()));
+        ResourceLeakDetector.setLevel(ResourceLeakDetector.Level.valueOf(leakDetectorLevel.toUpperCase(Locale.ROOT)));
 
         log.info("Starting MQTT transport...");
         try {
