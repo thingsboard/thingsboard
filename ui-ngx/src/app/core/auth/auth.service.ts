@@ -167,6 +167,14 @@ export class AuthService {
       ));
   }
 
+  public deleteAccount(config?: RequestConfig) {
+    return this.http.delete('/api/auth/user', defaultHttpOptionsFromConfig(config));
+  }
+
+  public requestAccountDeletion(config?: RequestConfig) {
+    return this.http.post('/api/auth/user/deletionRequest', null, defaultHttpOptionsFromConfig(config));
+  }
+
   public getUserPasswordPolicy(config?: RequestConfig) {
     return this.http.get<UserPasswordPolicy>(`/api/noauth/userPasswordPolicy`, defaultHttpOptionsFromConfig(config));
   }

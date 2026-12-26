@@ -12,21 +12,36 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.thingsboard.rule.engine.api.MailService;
+import org.thingsboard.rule.engine.api.NotificationCenter;
 import org.thingsboard.server.cache.limits.RateLimitService;
+import org.thingsboard.server.common.data.Customer;
+import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.audit.ActionType;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.group.EntityGroup;
+import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
+import org.thingsboard.server.common.data.notification.NotificationType;
+import org.thingsboard.server.common.data.notification.info.AccountDeletionRequestNotificationInfo;
+import org.thingsboard.server.common.data.notification.info.NotificationInfo;
+import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.UserGroupListFilter;
+import org.thingsboard.server.common.data.notification.targets.platform.UsersFilter;
+import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
 import org.thingsboard.server.common.data.security.Authority;
@@ -36,11 +51,14 @@ import org.thingsboard.server.common.data.security.event.UserSessionInvalidation
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
 import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
+import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.exception.IncorrectParameterException;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.entitiy.user.TbUserService;
 import org.thingsboard.server.service.security.auth.mfa.TwoFactorAuthService;
+import org.thingsboard.server.service.security.auth.pat.ApiKeyAuthenticationToken;
 import org.thingsboard.server.service.security.auth.rest.RestAuthenticationDetails;
 import org.thingsboard.server.service.security.auth.rest.RestAwareAuthenticationSuccessHandler;
 import org.thingsboard.server.service.security.model.ActivateUserRequest;
@@ -52,6 +70,8 @@ import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
+import java.util.List;
+
 @RestController
 @TbCoreComponent
 @RequestMapping("/api")
@@ -61,6 +81,8 @@ public class AuthController extends BaseController {
 
     @Value("${server.rest.rate_limits.reset_password_per_user:5:3600}")
     private String defaultLimitsConfiguration;
+    @Value("${server.rest.rate_limits.account_deletion_request_per_user:1:7200}")
+    private String accountDeletionRequestLimitsConfiguration;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenFactory tokenFactory;
     private final MailService mailService;
@@ -70,6 +92,8 @@ public class AuthController extends BaseController {
     private final ApplicationEventPublisher eventPublisher;
     private final TwoFactorAuthService twoFactorAuthService;
     private final RestAwareAuthenticationSuccessHandler authenticationSuccessHandler;
+    private final TbUserService tbUserService;
+    private final NotificationCenter notificationCenter;
 
     @ApiOperation(value = "Get current User (getUser)",
             notes = "Get the information about the User which credentials are used to perform this REST API call.")
@@ -80,6 +104,86 @@ public class AuthController extends BaseController {
         User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
         checkDashboardInfo(user.getAdditionalInfo());
         return user;
+    }
+
+    @ApiOperation(value = "Delete current User account (deleteCurrentUser)",
+            notes = "Deletes the User which credentials are used to perform this REST API call, its credentials and all the relations (from and to the User). " +
+                    "Requires the 'WRITE' permission for the 'PROFILE' resource. Not available for system administrators, public users and API key authentication. " +
+                    "The last tenant administrator of the tenant can not be deleted.")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
+    @DeleteMapping("/auth/user")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteCurrentUser() throws ThingsboardException {
+        SecurityUser securityUser = getCurrentUser();
+        checkOwnAccountOperationAllowed(securityUser);
+        accessControlService.checkPermission(securityUser, Resource.PROFILE, Operation.WRITE);
+        User user = userService.findUserById(securityUser.getTenantId(), securityUser.getId());
+        if (user == null) {
+            throw new ThingsboardException("User not found!", ThingsboardErrorCode.ITEM_NOT_FOUND);
+        }
+        tbUserService.delete(securityUser.getTenantId(), securityUser.getCustomerId(), user, securityUser);
+    }
+
+    @ApiOperation(value = "Request current User account deletion (requestCurrentUserDeletion)",
+            notes = "Sends the account deletion request notification on behalf of the User which credentials are used to perform this REST API call. " +
+                    "The recipients are the administrators of the User's customer. If there are none, the parent customers are checked, and then the tenant administrators are notified. " +
+                    "Available only for users without the 'WRITE' permission for the 'PROFILE' resource, who can not delete the account on their own. " +
+                    "Not available for system administrators, public users and API key authentication.")
+    @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
+    @PostMapping("/auth/user/deletionRequest")
+    public void requestCurrentUserDeletion() throws ThingsboardException {
+        SecurityUser securityUser = getCurrentUser();
+        checkOwnAccountOperationAllowed(securityUser);
+        if (accessControlService.hasPermission(securityUser, Resource.PROFILE, Operation.WRITE)) {
+            throw permissionDenied();
+        }
+        if (!rateLimitService.checkRateLimit(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId(), accountDeletionRequestLimitsConfiguration)) {
+            throw new TbRateLimitsException(EntityType.USER);
+        }
+        NotificationInfo info = AccountDeletionRequestNotificationInfo.builder()
+                .userId(securityUser.getId())
+                .userEmail(securityUser.getEmail())
+                .build();
+        try {
+            notificationCenter.sendSystemNotification(securityUser.getTenantId(), findNearestAdministrators(securityUser), NotificationType.ACCOUNT_DELETION_REQUEST, info);
+        } catch (RuntimeException e) {
+            rateLimitService.cleanUp(LimitedApi.ACCOUNT_DELETION_REQUEST, securityUser.getId());
+            throw e;
+        }
+    }
+
+    private UsersFilter findNearestAdministrators(User user) {
+        TenantId tenantId = user.getTenantId();
+        CustomerId customerId = user.getCustomerId();
+        while (customerId != null && !customerId.isNullUid()) {
+            EntityGroup customerAdmins = entityGroupService.findEntityGroupByTypeAndName(tenantId, customerId, EntityType.USER, EntityGroup.GROUP_CUSTOMER_ADMINS_NAME).orElse(null);
+            if (customerAdmins != null && hasUserAbleToDelete(customerAdmins, user)) {
+                UserGroupListFilter filter = new UserGroupListFilter();
+                filter.setGroupsIds(List.of(customerAdmins.getUuidId()));
+                return filter;
+            }
+            Customer customer = customerService.findCustomerById(tenantId, customerId);
+            customerId = customer != null ? customer.getParentCustomerId() : null;
+        }
+        return new TenantAdministratorsFilter();
+    }
+
+    private boolean hasUserAbleToDelete(EntityGroup userGroup, User user) {
+        for (User member : new PageDataIterable<>(pageLink -> userService.findUsersByEntityGroupId(userGroup.getId(), pageLink), 100)) {
+            if (!member.getId().equals(user.getId())
+                    && userService.findUserCredentialsByUserId(user.getTenantId(), member.getId()).isEnabled()
+                    && getMergedUserPermissions(member, false).hasGenericPermission(Resource.USER, Operation.DELETE)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void checkOwnAccountOperationAllowed(SecurityUser securityUser) throws ThingsboardException {
+        if (securityUser.getUserPrincipal().getType() != UserPrincipal.Type.USER_NAME
+                || SecurityContextHolder.getContext().getAuthentication() instanceof ApiKeyAuthenticationToken) {
+            throw permissionDenied();
+        }
     }
 
     @ApiOperation(value = "Logout (logout)",

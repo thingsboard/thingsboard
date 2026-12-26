@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.sql.notification;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import org.thingsboard.server.dao.sql.JpaPartitionedAbstractDao;
 import org.thingsboard.server.dao.sqlts.insert.sql.SqlPartitioningRepository;
 import org.thingsboard.server.dao.util.SqlDao;
 
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -91,7 +93,8 @@ public class JpaNotificationDao extends JpaPartitionedAbstractDao<NotificationEn
 
     @Override
     public void deleteByRecipientId(TenantId tenantId, UserId recipientId) {
-        notificationRepository.deleteByRecipientId(recipientId.getId());
+        // delivery_method leads the recipient index of the partitioned notification table
+        notificationRepository.deleteByDeliveryMethodsAndRecipientId(EnumSet.allOf(NotificationDeliveryMethod.class), recipientId.getId());
     }
 
     @Override

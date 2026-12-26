@@ -128,6 +128,14 @@ public class DefaultNotifications {
                             </table>""")
                     .build())
             .build();
+    public static final DefaultNotification accountDeletionRequest = DefaultNotification.builder()
+            .name("Account deletion request")
+            .type(NotificationType.ACCOUNT_DELETION_REQUEST)
+            .subject("Account deletion request")
+            .text("${userEmail} is requesting the deletion of their account.")
+            .icon("person_remove")
+            .button("Go to user").link("/users/all/${userId}")
+            .build();
     public static final DefaultNotification addonAccessRequest = DefaultNotification.builder()
             .name("Add-on access request")
             .type(NotificationType.ADDON_ACCESS_REQUEST)

@@ -105,6 +105,10 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
 
     @Override
     public NotificationRequest processNotificationRequest(TenantId tenantId, NotificationRequest request, FutureCallback<NotificationRequestStats> callback) {
+        return processNotificationRequest(tenantId, request, null, callback);
+    }
+
+    private NotificationRequest processNotificationRequest(TenantId tenantId, NotificationRequest request, NotificationTarget unsavedTarget, FutureCallback<NotificationRequestStats> callback) {
         if (request.getRuleId() == null) {
             if (!rateLimitService.checkRateLimit(LimitedApi.NOTIFICATION_REQUESTS, tenantId)) {
                 throw new TbRateLimitsException(EntityType.TENANT);
@@ -126,15 +130,7 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
         NotificationType notificationType = notificationTemplate.getNotificationType();
 
         Set<NotificationDeliveryMethod> deliveryMethods = new HashSet<>();
-        List<NotificationTarget> targets = new ArrayList<>();
-        for (UUID targetId : request.getTargets()) {
-            NotificationTarget target = notificationTargetService.findNotificationTargetById(tenantId, new NotificationTargetId(targetId));
-            if (target != null && tenantId.equals(target.getTenantId())) {
-                targets.add(target);
-            } else {
-                log.debug("Unknown notification target {} in request {}", targetId, request);
-            }
-        }
+        List<NotificationTarget> targets = unsavedTarget != null ? List.of(unsavedTarget) : findTargets(tenantId, request);
         if (targets.isEmpty()) {
             throw new IllegalArgumentException("No recipients chosen");
         }
@@ -216,13 +212,22 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
         return request;
     }
 
+    private List<NotificationTarget> findTargets(TenantId tenantId, NotificationRequest request) {
+        List<NotificationTarget> targets = new ArrayList<>();
+        for (UUID targetId : request.getTargets()) {
+            NotificationTarget target = notificationTargetService.findNotificationTargetById(tenantId, new NotificationTargetId(targetId));
+            if (target != null && tenantId.equals(target.getTenantId())) {
+                targets.add(target);
+            } else {
+                log.debug("Unknown notification target {} in request {}", targetId, request);
+            }
+        }
+        return targets;
+    }
+
     @Override
     public void sendGeneralWebNotification(TenantId tenantId, UsersFilter recipients, NotificationTemplate template, GeneralNotificationInfo info) {
-        NotificationTarget target = new NotificationTarget();
-        target.setTenantId(tenantId);
-        PlatformUsersNotificationTargetConfig targetConfig = new PlatformUsersNotificationTargetConfig();
-        targetConfig.setUsersFilter(recipients);
-        target.setConfiguration(targetConfig);
+        NotificationTarget target = newUnsavedTarget(tenantId, recipients);
 
         NotificationRequest notificationRequest = NotificationRequest.builder()
                 .tenantId(tenantId)
@@ -249,16 +254,35 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
     @Override
     public void sendSystemNotification(TenantId tenantId, NotificationTargetId targetId, NotificationType type, NotificationInfo info) {
         log.debug("[{}] Sending {} system notification to {}: {}", tenantId, type, targetId, info);
+        sendSystemNotification(tenantId, targetId.getId(), null, type, info);
+    }
+
+    @Override
+    public void sendSystemNotification(TenantId tenantId, UsersFilter recipients, NotificationType type, NotificationInfo info) {
+        log.debug("[{}] Sending {} system notification to {}: {}", tenantId, type, recipients, info);
+        sendSystemNotification(tenantId, EntityId.NULL_UUID, newUnsavedTarget(tenantId, recipients), type, info);
+    }
+
+    private void sendSystemNotification(TenantId tenantId, UUID targetId, NotificationTarget unsavedTarget, NotificationType type, NotificationInfo info) {
         NotificationTemplate notificationTemplate = notificationTemplateService.findTenantOrSystemNotificationTemplate(tenantId, type)
                 .orElseThrow(() -> new IllegalArgumentException("No notification template found for type " + type));
         NotificationRequest notificationRequest = NotificationRequest.builder()
                 .tenantId(tenantId)
-                .targets(List.of(targetId.getId()))
+                .targets(List.of(targetId))
                 .templateId(notificationTemplate.getId())
                 .info(info)
                 .originatorEntityId(TenantId.SYS_TENANT_ID)
                 .build();
-        processNotificationRequest(tenantId, notificationRequest, null);
+        processNotificationRequest(tenantId, notificationRequest, unsavedTarget, null);
+    }
+
+    private NotificationTarget newUnsavedTarget(TenantId tenantId, UsersFilter recipients) {
+        NotificationTarget target = new NotificationTarget();
+        target.setTenantId(tenantId);
+        PlatformUsersNotificationTargetConfig targetConfig = new PlatformUsersNotificationTargetConfig();
+        targetConfig.setUsersFilter(recipients);
+        target.setConfiguration(targetConfig);
+        return target;
     }
 
     private void processNotificationRequestAsync(NotificationProcessingContext ctx, List<NotificationTarget> targets, FutureCallback<NotificationRequestStats> callback) {
@@ -337,7 +361,11 @@ public class DefaultNotificationCenter extends AbstractSubscriptionService imple
             return;
         }
 
+        UserId excludedRecipientId = Optional.ofNullable(ctx.getRequest().getInfo()).map(NotificationInfo::getExcludedRecipientId).orElse(null);
         for (NotificationRecipient recipient : recipients) {
+            if (excludedRecipientId != null && excludedRecipientId.equals(recipient.getId())) {
+                continue;
+            }
             for (NotificationDeliveryMethod deliveryMethod : deliveryMethods) {
                 try {
                     processForRecipient(deliveryMethod, recipient, ctx);
