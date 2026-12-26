@@ -130,15 +130,16 @@ public class LwM2mTransportCoapResource extends AbstractLwM2mTransportResource {
             if (exchange.getRequestOptions().getBlock2() != null) {
                 int szx = exchange.getRequestOptions().getBlock2().getSzx();
                 int chunkSize = exchange.getRequestOptions().getBlock2().getSize();
-                boolean lastFlag = otaData.length <= chunkSize;
-                response.getOptions().setBlock2(szx, lastFlag, 0);
-                log.trace("With block2 Send currentId: [{}], length: [{}], chunkSize [{}], szx [{}], moreFlag [{}]", currentId, otaData.length, chunkSize, szx, lastFlag);
+                boolean moreFlag = otaData.length > chunkSize;
+                response.getOptions().setBlock2(szx, moreFlag, 0);
+                log.trace("With block2 Send currentId: [{}], length: [{}], chunkSize [{}], szx [{}], moreFlag [{}]", currentId, otaData.length, chunkSize, szx, moreFlag);
             } else {
                 log.trace("With block1 Send currentId: [{}], length: [{}], ", currentId, otaData.length);
             }
             exchange.respond(response);
         } else {
             log.trace("Ota packaged currentId: [{}] is not found.", currentId);
+            exchange.respond(CoAP.ResponseCode.NOT_FOUND);
         }
     }
 
