@@ -18,6 +18,7 @@ if (devId.length > 36 || !/^[a-z0-9](?:-?[a-z0-9]){2,}$/.test(devId)) {
 }
 
 // LoRaWAN application ports are 1-223. Without an entry the payload formatter or The Things Stack picks the port.
+// The entry is found by the client attributes brandId and modelId, added by the same Originator attributes node.
 var fPort = null;
 if (metadata.cs_brandId != null && metadata.cs_brandId != "" && metadata.cs_modelId != null && metadata.cs_modelId != "") {
     var model = metadata.cs_brandId + "-" + metadata.cs_modelId;
@@ -27,6 +28,13 @@ if (metadata.cs_brandId != null && metadata.cs_brandId != "" && metadata.cs_mode
             throw new Error("Integration metadata downlinkFPort." + model + " must be a number from 1 to 223, got '" + portEntry + "'.");
         }
         fPort = parseInt(portEntry);
+    }
+} else {
+    var keys = Object.keys(integrationMetadata);
+    for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf("downlinkFPort.") == 0) {
+            throw new Error("Integration metadata has downlinkFPort entries, but the message has no client attributes brandId and modelId. Add them to the Originator attributes node.");
+        }
     }
 }
 
