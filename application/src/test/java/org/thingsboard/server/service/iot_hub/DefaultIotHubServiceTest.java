@@ -21,6 +21,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.LoggerFactory;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Device;
+import org.thingsboard.server.common.data.alarm.AlarmInfo;
+import org.thingsboard.server.common.data.alarm.AlarmQueryV2;
+import org.thingsboard.server.common.data.alarm.AlarmSearchStatus;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
 import org.thingsboard.server.common.data.cf.configuration.AlarmCalculatedFieldConfiguration;
@@ -35,6 +38,7 @@ import org.thingsboard.server.common.data.cf.configuration.geofencing.EntityCoor
 import org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingReportStrategy;
 import org.thingsboard.server.common.data.cf.configuration.geofencing.ZoneGroupConfiguration;
+import org.thingsboard.server.common.data.id.AlarmId;
 import org.thingsboard.server.common.data.id.CalculatedFieldId;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.DeviceId;
@@ -44,6 +48,7 @@ import org.thingsboard.server.common.data.id.IntegrationId;
 import org.thingsboard.server.common.data.id.IotHubInstalledItemId;
 import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.rule.RuleChain;
+import org.thingsboard.server.dao.alarm.AlarmService;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.integration.Integration;
@@ -65,6 +70,7 @@ import org.thingsboard.server.dao.device.DeviceService;
 import org.thingsboard.server.dao.entity.EntityService;
 import org.thingsboard.server.dao.integration.IntegrationService;
 import org.thingsboard.server.dao.iot_hub.IotHubInstalledItemService;
+import org.thingsboard.server.service.entitiy.alarm.TbAlarmService;
 import org.thingsboard.server.service.entitiy.cf.TbCalculatedFieldService;
 import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.service.entitiy.dashboard.TbDashboardService;
@@ -93,6 +99,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -136,6 +143,11 @@ class DefaultIotHubServiceTest {
     private RuleChainService ruleChainService;
     @Mock
     private TbRuleChainService tbRuleChainService;
+
+    @Mock
+    private AlarmService alarmService;
+    @Mock
+    private TbAlarmService tbAlarmService;
 
     @Spy
     @InjectMocks
@@ -1164,6 +1176,103 @@ class DefaultIotHubServiceTest {
         // The delete goes on either way
         verify(iotHubInstalledItemService).deleteById(tenantId, deleted.getId());
         return appender.list;
+    }
+
+    @Test
+    void deleteInstalledItem_devicePackage_deletesTheAlarmRuleBeforeItsProfile() throws Exception {
+        mockTenant();
+        DeviceProfile profile = new DeviceProfile(new DeviceProfileId(UUID.randomUUID()));
+        profile.setTenantId(tenantId);
+        CalculatedField rule = packageAlarmRule(profile.getId());
+        when(deviceProfileService.findDeviceProfileById(tenantId, profile.getId())).thenReturn(profile);
+        noDevices(profile.getId());
+
+        // In reverse order of creation the profile would go first
+        deletePackage(devicePackage(rule.getId(), profile.getId()));
+
+        InOrder order = inOrder(tbCalculatedFieldService, tbDeviceProfileService);
+        order.verify(tbCalculatedFieldService).delete(rule, user);
+        order.verify(tbDeviceProfileService).delete(profile, user);
+        verify(tbAlarmService, never()).clear(any(), any());
+    }
+
+    @Test
+    void deleteInstalledItem_devicePackage_clearsTheAlarmsOfItsRuleOnTheDevicesThatStay() throws Exception {
+        mockTenant();
+        DeviceProfileId profileId = new DeviceProfileId(UUID.randomUUID());
+        CalculatedField rule = packageAlarmRule(profileId);
+        Device ofProfile = device(tenantId);
+        ofProfile.setDeviceProfileId(profileId);
+        Device ofAnotherProfile = device(tenantId);
+        ofAnotherProfile.setDeviceProfileId(new DeviceProfileId(UUID.randomUUID()));
+        when(deviceService.findDeviceById(tenantId, ofProfile.getId())).thenReturn(ofProfile);
+        when(deviceService.findDeviceById(tenantId, ofAnotherProfile.getId())).thenReturn(ofAnotherProfile);
+        when(deviceService.findDeviceIdsByTenantIdAndDeviceProfileId(eq(tenantId), eq(profileId), any()))
+                .thenReturn(new PageData<>(List.of(ofProfile.getId()), 1, 1, false));
+        AlarmInfo first = alarmOf(ofProfile.getId());
+        AlarmInfo other = alarmOf(ofAnotherProfile.getId());
+        AlarmInfo second = alarmOf(ofProfile.getId());
+        when(alarmService.findAlarmsV2(eq(tenantId), any()))
+                .thenReturn(new PageData<>(List.of(first, other), 2, 3, true))
+                .thenReturn(new PageData<>(List.of(second), 2, 3, false));
+        // One that someone cleared meanwhile doesn't stop the rest
+        when(tbAlarmService.clear(first, user)).thenThrow(new IllegalStateException("Alarm was already cleared!"));
+
+        deletePackage(devicePackage(profileId, rule.getId()));
+
+        verify(tbCalculatedFieldService).delete(rule, user);
+        ArgumentCaptor<AlarmQueryV2> query = ArgumentCaptor.forClass(AlarmQueryV2.class);
+        verify(alarmService, times(2)).findAlarmsV2(eq(tenantId), query.capture());
+        assertThat(query.getValue().getTypeList()).containsExactly("Low battery");
+        assertThat(query.getValue().getStatusList()).containsExactly(AlarmSearchStatus.ACTIVE);
+        verify(tbAlarmService).clear(first, user);
+        verify(tbAlarmService).clear(second, user);
+        verify(tbAlarmService, never()).clear(other, user);
+        verify(tbDeviceProfileService, never()).delete(any(), any());
+    }
+
+    @Test
+    void deleteInstalledItem_devicePackage_keepsTheAlarmOfTheDevicesOwnRule() throws Exception {
+        mockTenant();
+        DeviceProfileId profileId = new DeviceProfileId(UUID.randomUUID());
+        CalculatedField rule = packageAlarmRule(profileId);
+        Device device = device(tenantId);
+        device.setDeviceProfileId(profileId);
+        when(deviceService.findDeviceById(tenantId, device.getId())).thenReturn(device);
+        when(deviceService.findDeviceIdsByTenantIdAndDeviceProfileId(eq(tenantId), eq(profileId), any()))
+                .thenReturn(new PageData<>(List.of(device.getId()), 1, 1, false));
+        when(alarmService.findAlarmsV2(eq(tenantId), any())).thenReturn(new PageData<>(List.of(alarmOf(device.getId())), 1, 1, false));
+        when(calculatedFieldService.findByEntityIdAndTypeAndName(device.getId(), CalculatedFieldType.ALARM, "Low battery"))
+                .thenReturn(new CalculatedField(new CalculatedFieldId(UUID.randomUUID())));
+
+        deletePackage(devicePackage(profileId, rule.getId()));
+
+        verify(tbCalculatedFieldService).delete(rule, user);
+        verify(tbAlarmService, never()).clear(any(), any());
+    }
+
+    private void deletePackage(IotHubInstalledItem deleted) {
+        when(iotHubInstalledItemService.findById(tenantId, deleted.getId())).thenReturn(deleted);
+        when(iotHubInstalledItemService.findByTenantId(eq(tenantId), eq(List.of("DEVICE")), isNull(), any()))
+                .thenReturn(new PageData<>(List.of(deleted), 1, 1, false));
+        service.deleteInstalledItem(user, deleted.getId());
+    }
+
+    private CalculatedField packageAlarmRule(DeviceProfileId profileId) {
+        CalculatedField rule = new CalculatedField(new CalculatedFieldId(UUID.randomUUID()));
+        rule.setTenantId(tenantId);
+        rule.setEntityId(profileId);
+        rule.setType(CalculatedFieldType.ALARM);
+        rule.setName("Low battery");
+        when(calculatedFieldService.findById(tenantId, rule.getId())).thenReturn(rule);
+        return rule;
+    }
+
+    private static AlarmInfo alarmOf(DeviceId deviceId) {
+        AlarmInfo alarm = new AlarmInfo();
+        alarm.setId(new AlarmId(UUID.randomUUID()));
+        alarm.setOriginator(deviceId);
+        return alarm;
     }
 
     private void noDevices(DeviceProfileId profileId) {

@@ -6,6 +6,7 @@ package org.thingsboard.server.service.iot_hub;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.id.IotHubInstalledItemId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
@@ -22,6 +23,9 @@ public interface IotHubService {
     void deleteInstalledItem(SecurityUser user, IotHubInstalledItemId installedItemId);
 
     InstalledItemKeptEntities findKeptEntities(TenantId tenantId, IotHubInstalledItemId installedItemId);
+
+    /** Clears the active alarms a deleted alarm rule of a device package left on the devices of its profile. */
+    void clearAlarmsOfDeletedRule(TenantId tenantId, CalculatedField alarmRule, SecurityUser user);
 
     InstallPlan resolveInstallPlan(SecurityUser user, String versionId);
 

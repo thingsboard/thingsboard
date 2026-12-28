@@ -19,6 +19,9 @@ import org.thingsboard.server.common.data.DeviceProfile;
 import org.thingsboard.server.common.data.HasTenantId;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.asset.AssetProfile;
+import org.thingsboard.server.common.data.alarm.AlarmInfo;
+import org.thingsboard.server.common.data.alarm.AlarmQueryV2;
+import org.thingsboard.server.common.data.alarm.AlarmSearchStatus;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
 import org.thingsboard.server.common.data.cf.configuration.ArgumentsBasedCalculatedFieldConfiguration;
@@ -54,6 +57,7 @@ import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.exception.EntitiesLimitExceededException;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.page.TimePageLink;
 import org.thingsboard.server.service.solutions.SolutionService;
 import org.thingsboard.server.service.solutions.data.solution.SolutionInstallResponse;
 import org.thingsboard.server.common.data.permission.Operation;
@@ -63,6 +67,7 @@ import org.thingsboard.server.common.data.rule.RuleChainMetaData;
 import org.thingsboard.server.common.data.rule.RuleNode;
 import org.thingsboard.server.common.data.widget.WidgetTypeDetails;
 import org.thingsboard.server.dao.asset.AssetProfileService;
+import org.thingsboard.server.dao.alarm.AlarmService;
 import org.thingsboard.server.dao.cf.CalculatedFieldService;
 import org.thingsboard.server.dao.converter.ConverterService;
 import org.thingsboard.server.dao.customer.CustomerService;
@@ -77,6 +82,7 @@ import org.thingsboard.server.dao.rule.RuleChainService;
 import org.thingsboard.server.dao.widget.WidgetTypeService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.asset.profile.TbAssetProfileService;
+import org.thingsboard.server.service.entitiy.alarm.TbAlarmService;
 import org.thingsboard.server.service.entitiy.cf.TbCalculatedFieldService;
 import org.thingsboard.server.service.entitiy.converter.TbConverterService;
 import org.thingsboard.server.service.entitiy.dashboard.TbDashboardService;
@@ -148,6 +154,8 @@ public class DefaultIotHubService implements IotHubService {
     private final TbConverterService tbConverterService;
     private final ProjectInfo projectInfo;
     private final DevicePackageEntities devicePackageEntities;
+    private final AlarmService alarmService;
+    private final TbAlarmService tbAlarmService;
 
     // Field names of the marketplace version JSON payload. Both the install path and the
     // install-plan resolver parse the same shape, so the contract lives here in one place.
@@ -569,14 +577,15 @@ public class DefaultIotHubService implements IotHubService {
         tbCalculatedFieldService.save(existing, user);
     }
 
-    private void mapTenantReferences(CalculatedField calculatedField, TenantId tenantId) {
+    static void mapTenantReferences(CalculatedField calculatedField, TenantId tenantId) {
         if (calculatedField.getConfiguration() instanceof GeofencingCalculatedFieldConfiguration geofencingCfg) {
             geofencingCfg.getZoneGroups().values().forEach(zoneGroupConfiguration -> {
                 if (zoneGroupConfiguration.getRefEntityId() != null && zoneGroupConfiguration.getRefEntityId().getEntityType() == EntityType.TENANT) {
                     zoneGroupConfiguration.setRefEntityId(tenantId);
                 }
             });
-        } else if (calculatedField.getConfiguration() instanceof ArgumentsBasedCalculatedFieldConfiguration argBasedConfig) {
+        } else if (calculatedField.getConfiguration() instanceof ArgumentsBasedCalculatedFieldConfiguration argBasedConfig
+                && argBasedConfig.getArguments() != null) {
             argBasedConfig.getArguments().values().forEach(argument -> {
                 if (argument.getRefEntityId() != null && argument.getRefEntityId().getEntityType() == EntityType.TENANT) {
                     argument.setRefEntityId(tenantId);
@@ -747,8 +756,8 @@ public class DefaultIotHubService implements IotHubService {
         }
     }
 
-    private static final Map<EntityType, Integer> DELETE_ORDER = Map.of(EntityType.DEVICE, 0, EntityType.DEVICE_PROFILE, 1,
-            EntityType.DASHBOARD, 2, EntityType.RULE_CHAIN, 3, EntityType.INTEGRATION, 4, EntityType.CONVERTER, 5);
+    private static final Map<EntityType, Integer> DELETE_ORDER = Map.of(EntityType.DEVICE, 0, EntityType.CALCULATED_FIELD, 1,
+            EntityType.DEVICE_PROFILE, 2, EntityType.DASHBOARD, 3, EntityType.RULE_CHAIN, 4, EntityType.INTEGRATION, 5, EntityType.CONVERTER, 6);
 
     /**
      * Deletes what a device package created, except the entities another installed device package
@@ -767,8 +776,8 @@ public class DefaultIotHubService implements IotHubService {
         Set<UUID> usedExisting = descriptor.getUsedExistingEntityIdsIncludingLegacy().stream().map(EntityId::getId).collect(Collectors.toSet());
         List<DeviceInstalledItemDescriptor> otherPackages = new ArrayList<>();
         Map<UUID, Set<IotHubInstalledItemId>> usedByOtherPackages = findEntitiesOfOtherDevicePackages(tenantId, installedItemId, otherPackages);
-        // An entity goes before what it refers to: a device before its profile, a profile before its default dashboard
-        // and rule chain, an integration before its converters. Within a type, the reverse of the creation order.
+        // An entity goes before what it refers to: a device and an alarm rule before their profile, a profile before its
+        // default dashboard and rule chain, an integration before its converters. Within a type, the reverse of the creation order.
         List<EntityId> ordered = new ArrayList<>(createdEntityIds);
         Collections.reverse(ordered);
         ordered.sort(Comparator.comparingInt(id -> DELETE_ORDER.getOrDefault(id.getEntityType(), DELETE_ORDER.size())));
@@ -1006,6 +1015,7 @@ public class DefaultIotHubService implements IotHubService {
             case RULE_CHAIN -> ruleChainService.findRuleChainById(tenantId, new RuleChainId(entityId.getId()));
             case INTEGRATION -> integrationService.findIntegrationById(tenantId, new IntegrationId(entityId.getId()));
             case CONVERTER -> converterService.findConverterById(tenantId, new ConverterId(entityId.getId()));
+            case CALCULATED_FIELD -> calculatedFieldService.findById(tenantId, new CalculatedFieldId(entityId.getId()));
             default -> null;
         };
         return entity != null && tenantId.equals(entity.getTenantId()) ? entity : null;
@@ -1025,9 +1035,60 @@ public class DefaultIotHubService implements IotHubService {
             integrationService.deleteIntegration(tenantId, integration.getId());
         } else if (entity instanceof Converter converter) {
             tbConverterService.delete(converter, user);
+        } else if (entity instanceof CalculatedField alarmRule) {
+            tbCalculatedFieldService.delete(alarmRule, user);
+            clearAlarmsOfDeletedRule(tenantId, alarmRule, user);
         } else {
             log.warn("[{}] Skipped device package entity {}: not found", tenantId, entityId);
         }
+    }
+
+    /**
+     * Clears the active alarms the deleted rule left on the devices of its profile that stay, e.g. the ones a LoRaWAN
+     * integration created: with the rule gone, no later value clears them. A device that has a rule of that name of its
+     * own keeps its alarm, which that rule raises and clears too.
+     */
+    @Override
+    public void clearAlarmsOfDeletedRule(TenantId tenantId, CalculatedField alarmRule, SecurityUser user) {
+        try {
+            if (countProfileDevices(tenantId, alarmRule.getEntityId(), Set.of()) == 0) {
+                return;
+            }
+            // Collected first: clearing an alarm moves the next ones to an earlier page
+            List<AlarmInfo> alarms = new ArrayList<>();
+            TimePageLink pageLink = new TimePageLink(100);
+            PageData<AlarmInfo> page;
+            do {
+                page = alarmService.findAlarmsV2(tenantId, AlarmQueryV2.builder()
+                        .typeList(List.of(alarmRule.getName()))
+                        .statusList(List.of(AlarmSearchStatus.ACTIVE))
+                        .pageLink(pageLink)
+                        .build());
+                page.getData().stream()
+                        .filter(alarm -> isProfileDevice(tenantId, alarm.getOriginator(), alarmRule.getEntityId()))
+                        .filter(alarm -> calculatedFieldService.findByEntityIdAndTypeAndName(alarm.getOriginator(), CalculatedFieldType.ALARM, alarmRule.getName()) == null)
+                        .forEach(alarms::add);
+                pageLink = pageLink.nextPageLink();
+            } while (page.hasNext());
+            for (AlarmInfo alarm : alarms) {
+                try {
+                    tbAlarmService.clear(alarm, user);
+                } catch (Exception e) {
+                    log.warn("[{}] Failed to clear alarm {} of the deleted alarm rule {}", tenantId, alarm.getId(), alarmRule.getId(), e);
+                }
+            }
+        } catch (Exception e) {
+            // The rule is deleted by now: its alarms must not stop the delete or update of the package
+            log.warn("[{}] Failed to clear the alarms of the deleted alarm rule {}", tenantId, alarmRule.getId(), e);
+        }
+    }
+
+    private boolean isProfileDevice(TenantId tenantId, EntityId entityId, EntityId profileId) {
+        if (entityId.getEntityType() != EntityType.DEVICE) {
+            return false;
+        }
+        Device device = deviceService.findDeviceById(tenantId, new DeviceId(entityId.getId()));
+        return device != null && profileId.equals(device.getDeviceProfileId());
     }
 
     @Override

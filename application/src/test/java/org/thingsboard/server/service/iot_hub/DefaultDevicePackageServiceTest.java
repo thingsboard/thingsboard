@@ -28,9 +28,13 @@ import org.thingsboard.server.common.data.HasName;
 import org.thingsboard.server.common.data.User;
 import org.thingsboard.server.common.data.AttributeScope;
 import org.thingsboard.server.common.data.audit.ActionType;
+import org.thingsboard.server.common.data.cf.CalculatedField;
+import org.thingsboard.server.common.data.cf.CalculatedFieldType;
+import org.thingsboard.server.common.data.cf.configuration.AlarmCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.converter.Converter;
 import org.thingsboard.server.common.data.debug.DebugSettings;
 import org.thingsboard.server.common.data.exception.EntityVersionMismatchException;
+import org.thingsboard.server.common.data.id.CalculatedFieldId;
 import org.thingsboard.server.common.data.id.ConverterId;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DashboardId;
@@ -52,6 +56,7 @@ import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.rule.engine.api.AttributesSaveRequest;
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
 import org.thingsboard.server.common.data.iot_hub.IotHubInstalledItem;
+import org.thingsboard.server.dao.cf.CalculatedFieldService;
 import org.thingsboard.server.dao.converter.ConverterService;
 import org.thingsboard.server.dao.customer.CustomerService;
 import org.thingsboard.server.dao.dashboard.DashboardService;
@@ -125,6 +130,8 @@ class DefaultDevicePackageServiceTest {
     private ConverterService converterService;
     @Mock
     private IntegrationService integrationService;
+    @Mock
+    private CalculatedFieldService calculatedFieldService;
     @Mock
     private TransactionTemplate transactionTemplate;
     @Mock
@@ -1258,6 +1265,220 @@ class DefaultDevicePackageServiceTest {
         assertThat(dashboard.getValue().getOwnerId()).isEqualTo(tenantId);
         verify(entityGroupService).addEntityToEntityGroup(tenantId, group.getId(), deviceId);
         verify(logEntityActionService).logEntityAction(eq(tenantId), eq(deviceId), any(Device.class), eq(groupCustomer), eq(ActionType.ADDED), eq(user));
+    }
+
+    @Test
+    void createsTheAlarmRuleOnThePackagesProfile() {
+        when(deviceProfileService.findDeviceProfileById(tenantId, profileId)).thenReturn(profile(3L, "AM308"));
+        CalculatedFieldId ruleId = new CalculatedFieldId(UUID.randomUUID());
+        when(calculatedFieldService.save(any())).thenAnswer(i -> {
+            CalculatedField saved = new CalculatedField(i.<CalculatedField>getArgument(0));
+            saved.setId(ruleId);
+            return saved;
+        });
+        // Exported from another instance, where it belonged to another profile
+        ObjectNode template = alarmRule("Low battery");
+        template.putObject("entityId").put("entityType", "DEVICE_PROFILE").put("id", UUID.randomUUID().toString());
+
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(
+                keep("AM308 profile", "DEVICE_PROFILE", profileId), create("Low battery", "ALARM_RULE", template)));
+
+        assertThat(result.isSuccess()).isTrue();
+        ArgumentCaptor<CalculatedField> saved = ArgumentCaptor.forClass(CalculatedField.class);
+        verify(calculatedFieldService).save(saved.capture());
+        assertThat(saved.getValue().getEntityId()).isEqualTo(profileId);
+        assertThat(saved.getValue().getTenantId()).isEqualTo(tenantId);
+        assertThat(saved.getValue().getId()).isNull();
+        DeviceInstalledItemDescriptor descriptor = (DeviceInstalledItemDescriptor) installedItem.getDescriptor();
+        assertThat(descriptor.getCreatedEntityIds()).contains(ruleId);
+        assertThat(descriptor.getInstallState().get("ALARM_RULE:Low battery").get("checksum").asText()).isNotBlank();
+    }
+
+    @Test
+    void overwritesTheAlarmRule_keepingItsProfileAndTheNameTheUserGave() {
+        CalculatedField current = existingAlarmRule(profileId);
+        when(calculatedFieldService.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        DevicePackageRequest.Step step = overwrite("Low battery", "ALARM_RULE", current.getId(), 4L, alarmRule("Low battery"));
+        step.setConfirmed(true);
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(step));
+
+        assertThat(result.isSuccess()).isTrue();
+        ArgumentCaptor<CalculatedField> saved = ArgumentCaptor.forClass(CalculatedField.class);
+        verify(calculatedFieldService).save(saved.capture());
+        assertThat(saved.getValue().getId()).isEqualTo(current.getId());
+        assertThat(saved.getValue().getEntityId()).isEqualTo(profileId);
+        assertThat(saved.getValue().getName()).isEqualTo("Battery, renamed");
+        assertThat(saved.getValue().getVersion()).isEqualTo(4L);
+    }
+
+    @Test
+    void keptAlarmRule_isNotSaved() {
+        CalculatedField current = existingAlarmRule(profileId);
+
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(keep("Low battery", "ALARM_RULE", current.getId())));
+
+        assertThat(result.isSuccess()).isTrue();
+        verify(calculatedFieldService, never()).save(any());
+    }
+
+    @Test
+    void alarmRuleWithoutAProfileStep_fails() {
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(create("Low battery", "ALARM_RULE", alarmRule("Low battery"))));
+
+        assertThat(result.isSuccess()).isFalse();
+        assertThat(result.getFailedStep()).isEqualTo("ALARM_RULE:Low battery");
+        verify(calculatedFieldService, never()).save(any());
+    }
+
+    @Test
+    void alarmRuleOfAnotherProfile_isNotOverwritten() {
+        when(deviceProfileService.findDeviceProfileById(tenantId, profileId)).thenReturn(profile(3L, "AM308"));
+        CalculatedField current = existingAlarmRule(new DeviceProfileId(UUID.randomUUID()));
+        DevicePackageRequest.Step step = overwrite("Low battery", "ALARM_RULE", current.getId(), 4L, alarmRule("Low battery"));
+        step.setConfirmed(true);
+
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(keep("AM308 profile", "DEVICE_PROFILE", profileId), step));
+
+        assertThat(result.isSuccess()).isFalse();
+        verify(calculatedFieldService, never()).save(any());
+    }
+
+    @Test
+    void anotherCalculatedFieldAsAnAlarmRule_fails() {
+        when(deviceProfileService.findDeviceProfileById(tenantId, profileId)).thenReturn(profile(3L, "AM308"));
+        ObjectNode template = JacksonUtil.newObjectNode().put("type", "SIMPLE").put("name", "Dew point");
+        template.putObject("configuration").put("type", "SIMPLE");
+
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(
+                keep("AM308 profile", "DEVICE_PROFILE", profileId), create("Dew point", "ALARM_RULE", template)));
+
+        assertThat(result.isSuccess()).isFalse();
+        verify(calculatedFieldService, never()).save(any());
+    }
+
+    @Test
+    void droppedAlarmRule_isDeletedAndItsAlarmsCleared() {
+        CalculatedField rule = packageAlarmRule("created");
+
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(keep("AM308", "DEVICE", deviceId), remove(rule)));
+
+        assertThat(result.isSuccess()).isTrue();
+        verify(calculatedFieldService).deleteCalculatedField(tenantId, rule.getId());
+        verify(iotHubService).clearAlarmsOfDeletedRule(tenantId, rule, user);
+        assertThat(result.getDescriptor().getCreatedEntityIds()).doesNotContain(rule.getId());
+        assertThat(result.getDescriptor().getInstallState()).doesNotContainKey("ALARM_RULE:Low battery");
+    }
+
+    @Test
+    void droppedAlarmRuleAnotherPackageHas_stays() {
+        CalculatedField rule = packageAlarmRule("created");
+        otherPackageWith(rule, "use-existing", true);
+
+        assertThat(stateOfRule(rule).getRemovable()).isFalse();
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(keep("AM308", "DEVICE", deviceId), remove(rule)));
+
+        assertThat(result.isSuccess()).isFalse();
+        assertThat(result.getErrorMessage()).contains("used by another package");
+        verify(calculatedFieldService, never()).deleteCalculatedField(any(), any());
+    }
+
+    @Test
+    void droppedAlarmRuleAnotherPackageDroppedBefore_isDeleted() {
+        // This package uses the rule the other one created; the other one's version doesn't have it any more
+        CalculatedField rule = packageAlarmRule("use-existing");
+        otherPackageWith(rule, "created", false);
+
+        assertThat(stateOfRule(rule).getRemovable()).isTrue();
+        assertThat(service.update(user, installedItem.getId(), request(keep("AM308", "DEVICE", deviceId), remove(rule))).isSuccess()).isTrue();
+
+        verify(calculatedFieldService).deleteCalculatedField(tenantId, rule.getId());
+    }
+
+    @Test
+    void alarmRuleOfTheUser_isNotRemoved() {
+        CalculatedField rule = packageAlarmRule("use-existing");
+
+        assertThat(service.check(user, installedItem.getId())).noneMatch(state -> rule.getId().equals(state.getEntityId()));
+        DevicePackageResult result = service.update(user, installedItem.getId(), request(keep("AM308", "DEVICE", deviceId), remove(rule)));
+
+        assertThat(result.isSuccess()).isFalse();
+        verify(calculatedFieldService, never()).deleteCalculatedField(any(), any());
+    }
+
+    @Test
+    void droppedAlarmRuleChangedSinceTheCheck_isNotRemoved() {
+        CalculatedField rule = packageAlarmRule("created");
+        DevicePackageRequest.Step step = remove(rule);
+        step.setExpectedVersion(3L);
+
+        assertThat(service.update(user, installedItem.getId(), request(keep("AM308", "DEVICE", deviceId), step)).isSuccess()).isFalse();
+        verify(calculatedFieldService, never()).deleteCalculatedField(any(), any());
+    }
+
+    @Test
+    void onlyAnAlarmRuleNoOtherStepUses_canBeRemoved() {
+        CalculatedField rule = packageAlarmRule("created");
+        DevicePackageRequest.Step dashboard = remove(rule);
+        dashboard.setType("DASHBOARD");
+        dashboard.setEntityId(dashboardId.getId());
+
+        assertThat(service.update(user, installedItem.getId(), request(dashboard)).isSuccess()).isFalse();
+        assertThat(service.update(user, installedItem.getId(),
+                request(keep("Battery", "ALARM_RULE", rule.getId()), remove(rule))).isSuccess()).isFalse();
+        verify(calculatedFieldService, never()).deleteCalculatedField(any(), any());
+    }
+
+    /** A rule the installed version has a step for. */
+    private CalculatedField packageAlarmRule(String resolution) {
+        CalculatedField rule = existingAlarmRule(profileId);
+        DeviceInstalledItemDescriptor descriptor = (DeviceInstalledItemDescriptor) installedItem.getDescriptor();
+        descriptor.setCreatedEntityIds(List.of(profileId, deviceId, rule.getId()));
+        descriptor.setUsedExistingEntityIds("use-existing".equals(resolution) ? List.of(rule.getId()) : List.of());
+        descriptor.setInstallState(Map.of("Profile", stateOf(profileId, "created"), "AM308", stateOf(deviceId, "created"),
+                "ALARM_RULE:Low battery", stateOf(rule.getId(), resolution)));
+        when(entityService.fetchEntity(tenantId, rule.getId())).thenReturn(Optional.of(rule));
+        when(packageEntities.load(tenantId, rule.getId())).thenReturn(new DevicePackageEntities.Snapshot(rule, null));
+        when(iotHubService.findKeptEntities(any(), any())).thenReturn(new InstalledItemKeptEntities(List.of(), 0, 0, List.of()));
+        return rule;
+    }
+
+    private void otherPackageWith(CalculatedField rule, String resolution, boolean hasStep) {
+        IotHubInstalledItem other = otherPackage(hasStep ? Map.of("ALARM_RULE:Low battery", stateOf(rule.getId(), resolution)) : Map.of());
+        DeviceInstalledItemDescriptor descriptor = (DeviceInstalledItemDescriptor) other.getDescriptor();
+        descriptor.setCreatedEntityIds(List.of(rule.getId()));
+        descriptor.setUsedExistingEntityIds("use-existing".equals(resolution) ? List.of(rule.getId()) : List.of());
+        when(installedItemService.findByTenantId(any(), any(), any(), any())).thenReturn(new PageData<>(List.of(installedItem, other), 1, 2, false));
+    }
+
+    private DevicePackageEntityState stateOfRule(CalculatedField rule) {
+        return service.check(user, installedItem.getId()).stream().filter(state -> rule.getId().equals(state.getEntityId())).findFirst().orElseThrow();
+    }
+
+    private static DevicePackageRequest.Step remove(CalculatedField rule) {
+        DevicePackageRequest.Step step = step(rule.getName(), "ALARM_RULE", DevicePackageRequest.Action.REMOVE);
+        step.setId(rule.getId().toString());
+        step.setEntityId(rule.getUuidId());
+        step.setExpectedVersion(rule.getVersion());
+        return step;
+    }
+
+    private CalculatedField existingAlarmRule(DeviceProfileId ruleProfileId) {
+        CalculatedField rule = JacksonUtil.treeToValue(alarmRule("Battery, renamed"), CalculatedField.class);
+        rule.setId(new CalculatedFieldId(UUID.randomUUID()));
+        rule.setTenantId(tenantId);
+        rule.setEntityId(ruleProfileId);
+        rule.setVersion(4L);
+        when(calculatedFieldService.findById(tenantId, rule.getId())).thenReturn(rule);
+        return rule;
+    }
+
+    private static ObjectNode alarmRule(String name) {
+        CalculatedField rule = new CalculatedField();
+        rule.setType(CalculatedFieldType.ALARM);
+        rule.setName(name);
+        rule.setConfiguration(new AlarmCalculatedFieldConfiguration());
+        return (ObjectNode) JacksonUtil.valueToTree(rule);
     }
 
     private CustomerId customerOf(TenantId owner) {

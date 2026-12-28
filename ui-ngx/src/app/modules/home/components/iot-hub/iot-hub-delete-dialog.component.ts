@@ -12,6 +12,8 @@ import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ResourceReferences } from '@shared/models/resource.models';
 import { EntityId } from '@shared/models/id/entity-id';
+import { CalculatedFieldType } from '@shared/models/calculated-field.models';
+import { EntityType } from '@shared/models/entity-type.models';
 
 export interface IotHubDeleteDialogData {
   installedItemId: string;
@@ -47,7 +49,12 @@ export class TbIotHubDeleteDialogComponent extends DialogComponent<TbIotHubDelet
     const shared = kept?.entities ?? [];
     const referenced = kept?.referencedEntities ?? [];
     const references = (entities: IotHubKeptEntity[]): ResourceReferences =>
-      entities.map(entity => ({ id: entity.entityId as EntityId, name: entity.name }));
+      entities.map(entity => ({
+        id: entity.entityId as EntityId,
+        name: entity.name,
+        // The only calculated fields of a device package are its alarm rules
+        ...(entity.entityId.entityType === EntityType.CALCULATED_FIELD ? { type: CalculatedFieldType.ALARM } : {})
+      }));
     if (shared.length) {
       // Kept because other packages use them, because the user had them before the package, or both
       const reasonKey = !kept.usedExistingCount ? 'iot-hub.remove-kept-used' :

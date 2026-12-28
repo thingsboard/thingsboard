@@ -76,12 +76,15 @@
 <!-- The package's entities and what the install or update does with them; review mode shows them done -->
 <ng-template #packageRows let-ws>
   <div class="flex flex-col p-6">
-    @for (ep of ws.entitySteps; track ep.step; let i = $index) {
+    @for (row of packageRowsOf(ws); track row.ep.step; let i = $index) {
+      @let ep = row.ep;
+      @let status = rowStatusOf(row);
       @if (i > 0) {
         <div class="tb-progress-divider"></div>
       }
       @let plan = planOf(ep);
-      @let label = ('iot-hub.device-install-step-type-' + ep.step.type | translate) + ' — ' + (ep.resolvedName || ep.step.name);
+      @let label = row.eps.length > 1 ? ('iot-hub.device-install-alarm-rules' | translate:{ count: row.eps.length }) :
+        ('iot-hub.device-install-step-type-' + ep.step.type | translate) + ' — ' + (ep.resolvedName || ep.step.name);
       @if (ws.reviewing && plan && !plan.confirmed) {
         <div class="tb-progress-row tb-progress-row-alert">
           <div class="flex min-w-0 flex-1 items-start gap-4">
@@ -90,13 +93,19 @@
             </div>
             <div class="flex min-w-0 flex-1 flex-col">
               <span class="tb-progress-label tb-progress-label-active">{{ label }}</span>
+              @if (row.eps.length > 1) {
+                <span class="tb-progress-hint break-words">{{ rowNamesOf(row) }}</span>
+              }
               @if (plan.existing) {
                 <span class="tb-progress-alert-msg tb-progress-alert-msg-warning">
-                  {{ 'iot-hub.device-install-conflict-exists' | translate:{ type: ('iot-hub.device-install-step-type-' + ep.step.type | translate), name: plan.existing.name } }}
+                  {{ (row.eps.length > 1 ? 'iot-hub.device-install-alarm-rules-exist' : 'iot-hub.device-install-conflict-exists') | translate:{ type: ('iot-hub.device-install-step-type-' + ep.step.type | translate), name: plan.existing.name } }}
                 </span>
               }
               @if (plan.shared) {
                 <span class="tb-progress-alert-msg tb-progress-alert-msg-warning">{{ 'iot-hub.device-update-shared' | translate }}</span>
+              }
+              @if (plan.dropped) {
+                <span class="tb-progress-alert-msg tb-progress-alert-msg-warning">{{ 'iot-hub.device-update-dropped' | translate }}</span>
               }
               @if (plan.modified) {
                 <span class="tb-progress-alert-msg tb-progress-alert-msg-warning">
@@ -108,27 +117,27 @@
           <div class="flex shrink-0 gap-2">
             @if (plan.existing) {
               @if (ep.step.type === 'DASHBOARD') {
-                <button class="tb-progress-action-btn tb-progress-action-primary" (click)="confirmWarning(ep, 'create-copy')">
+                <button class="tb-progress-action-btn tb-progress-action-primary" (click)="confirmWarning(ws, row, 'create-copy')">
                   {{ 'iot-hub.device-install-create-copy' | translate }}
                 </button>
               } @else {
-                <button class="tb-progress-action-btn tb-progress-action-primary" (click)="confirmWarning(ep, 'use-existing')">
+                <button class="tb-progress-action-btn tb-progress-action-primary" (click)="confirmWarning(ws, row, 'use-existing')">
                   {{ 'iot-hub.device-install-use-existing' | translate }}
                 </button>
               }
               @if (canOverwriteExisting(ep)) {
-                <button class="tb-progress-action-btn tb-progress-action-warning" (click)="confirmWarning(ep, 'overwrite')">
+                <button class="tb-progress-action-btn tb-progress-action-warning" (click)="confirmWarning(ws, row, 'overwrite')">
                   {{ 'iot-hub.device-install-overwrite' | translate }}
                 </button>
               }
             } @else {
-              <button class="tb-progress-action-btn tb-progress-action-warning" (click)="confirmWarning(ep)">
-                {{ 'iot-hub.device-install-overwrite' | translate }}
+              <button class="tb-progress-action-btn tb-progress-action-warning" (click)="confirmWarning(ws, row)">
+                {{ (plan.action === 'remove' ? 'action.delete' : 'iot-hub.device-install-overwrite') | translate }}
               </button>
             }
           </div>
         </div>
-      } @else if (ep.status === 'error') {
+      } @else if (status === 'error') {
         <div class="tb-progress-row tb-progress-row-error">
           <div class="tb-progress-icon">
             <mat-icon class="tb-progress-error">error</mat-icon>
@@ -142,9 +151,9 @@
           <span class="tb-progress-status tb-progress-status-failed">{{ 'iot-hub.device-install-step-error' | translate }}</span>
         </div>
       } @else {
-        <div class="tb-progress-row" [class.tb-progress-row-active]="ep.status === 'running'">
+        <div class="tb-progress-row" [class.tb-progress-row-active]="status === 'running'">
           <div class="tb-progress-icon">
-            @switch (ep.status) {
+            @switch (status) {
               @case ('running') {
                 <mat-spinner diameter="24"></mat-spinner>
               }
@@ -159,15 +168,21 @@
           <div class="flex min-w-0 flex-1 flex-col">
             <div class="flex min-w-0 items-center gap-2">
               <span class="tb-progress-label tb-progress-label-fit"
-                    [class.tb-progress-label-active]="ep.status === 'running'"
-                    [class.tb-progress-label-pending]="!ws.reviewing && (ep.status === 'pending' || ep.status === 'skipped')">{{ label }}</span>
+                    [class.tb-progress-label-active]="status === 'running'"
+                    [class.tb-progress-label-pending]="!ws.reviewing && (status === 'pending' || status === 'skipped')">{{ label }}</span>
               <!-- Update: an entity the installed version doesn't have; at install every entity is new -->
-              @if (data.update && plan?.action === 'create' && plan.resolution !== 'use-existing') {
+              @if (data.update && plan?.action === 'create' && plan.resolution !== 'use-existing' && !plan.followsProfile) {
                 <span class="tb-progress-new">{{ 'iot-hub.device-update-new' | translate }}</span>
               }
             </div>
+            @if (row.eps.length > 1) {
+              <span class="tb-progress-hint break-words">{{ rowNamesOf(row) }}</span>
+            }
             <!-- A confirmed warning stays visible: the status says the conflict is resolved, the hint what happens -->
             @if (ws.reviewing && plan?.confirmed) {
+              @if (plan.dropped) {
+                <span class="tb-progress-hint">{{ (plan.action === 'remove' ? 'iot-hub.device-update-dropped' : 'iot-hub.device-update-dropped-shared') | translate }}</span>
+              }
               @if (plan.shared) {
                 <span class="tb-progress-hint">{{ 'iot-hub.device-update-shared' | translate }}</span>
               }
@@ -179,7 +194,7 @@
             }
           </div>
           <span class="tb-progress-status">
-            @switch (ep.status) {
+            @switch (status) {
               @case ('running') {
                 <span class="tb-progress-status-progress">{{ 'iot-hub.in-progress' | translate }}</span>
               }
@@ -192,7 +207,7 @@
               @default {
                 <!-- A resolved name conflict shows the choice: Use existing, Overwrite or Create copy -->
                 @if (ws.reviewing && plan?.existing && plan.confirmed) {
-                  <span class="tb-progress-status-progress">{{ 'iot-hub.device-install-' + plan.resolution | translate }}</span>
+                  <span class="tb-progress-status-progress">{{ 'iot-hub.device-install-' + shownResolutionOf(plan) | translate }}</span>
                 } @else if (ws.reviewing && plan) {
                   <span class="tb-progress-status-progress">{{ plannedOutcomeOf(plan) | translate }}</span>
                 }

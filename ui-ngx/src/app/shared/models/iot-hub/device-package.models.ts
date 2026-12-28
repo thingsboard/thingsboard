@@ -185,7 +185,9 @@ export enum InstallStepType {
   GATEWAY = 'GATEWAY',
   GATEWAY_CONNECTOR = 'GATEWAY_CONNECTOR',
   DASHBOARD = 'DASHBOARD',
-  RULE_CHAIN = 'RULE_CHAIN'
+  RULE_CHAIN = 'RULE_CHAIN',
+  // An alarm rule of the package's device profile: its step comes after the DEVICE_PROFILE step
+  ALARM_RULE = 'ALARM_RULE'
 }
 
 export const ENTITY_STEP_TYPES = new Set<string>([
@@ -197,7 +199,8 @@ export const ENTITY_STEP_TYPES = new Set<string>([
   InstallStepType.GATEWAY,
   InstallStepType.GATEWAY_CONNECTOR,
   InstallStepType.DASHBOARD,
-  InstallStepType.RULE_CHAIN
+  InstallStepType.RULE_CHAIN,
+  InstallStepType.ALARM_RULE
 ]);
 
 export const stepTypeAliasMap: Record<string, string> = {
@@ -209,7 +212,8 @@ export const stepTypeAliasMap: Record<string, string> = {
   [InstallStepType.GATEWAY]: 'gateway',
   [InstallStepType.GATEWAY_CONNECTOR]: 'gatewayConnector',
   [InstallStepType.DASHBOARD]: 'dashboard',
-  [InstallStepType.RULE_CHAIN]: 'ruleChain'
+  [InstallStepType.RULE_CHAIN]: 'ruleChain',
+  [InstallStepType.ALARM_RULE]: 'alarmRule'
 };
 
 export interface DeviceInstallStep {

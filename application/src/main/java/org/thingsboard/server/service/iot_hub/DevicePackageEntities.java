@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.HasTenantId;
 import org.thingsboard.server.common.data.HasVersion;
+import org.thingsboard.server.common.data.id.CalculatedFieldId;
 import org.thingsboard.server.common.data.id.ConverterId;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.DeviceProfileId;
@@ -18,6 +19,7 @@ import org.thingsboard.server.common.data.id.RuleChainId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.iot_hub.DeviceInstalledItemDescriptor;
 import org.thingsboard.server.common.data.rule.RuleChain;
+import org.thingsboard.server.dao.cf.CalculatedFieldService;
 import org.thingsboard.server.dao.converter.ConverterService;
 import org.thingsboard.server.dao.dashboard.DashboardService;
 import org.thingsboard.server.dao.device.DeviceProfileService;
@@ -40,13 +42,14 @@ import java.util.UUID;
 public class DevicePackageEntities {
 
     static final Set<EntityType> CHECKSUM_TYPES = Set.of(EntityType.DEVICE_PROFILE, EntityType.DASHBOARD,
-            EntityType.RULE_CHAIN, EntityType.CONVERTER, EntityType.INTEGRATION);
+            EntityType.RULE_CHAIN, EntityType.CONVERTER, EntityType.INTEGRATION, EntityType.CALCULATED_FIELD);
 
     private final DeviceProfileService deviceProfileService;
     private final DashboardService dashboardService;
     private final RuleChainService ruleChainService;
     private final ConverterService converterService;
     private final IntegrationService integrationService;
+    private final CalculatedFieldService calculatedFieldService;
 
     /** The entity of the tenant, null when there is none, e.g. it was deleted. A rule chain comes with its metadata. */
     public Snapshot load(TenantId tenantId, EntityId entityId) {
@@ -56,6 +59,7 @@ public class DevicePackageEntities {
             case RULE_CHAIN -> ruleChainService.findRuleChainById(tenantId, (RuleChainId) entityId);
             case CONVERTER -> converterService.findConverterById(tenantId, (ConverterId) entityId);
             case INTEGRATION -> integrationService.findIntegrationById(tenantId, (IntegrationId) entityId);
+            case CALCULATED_FIELD -> calculatedFieldService.findById(tenantId, (CalculatedFieldId) entityId);
             default -> throw new IllegalArgumentException("Unsupported entity type: " + entityId.getEntityType());
         };
         if (entity == null || !tenantId.equals(((HasTenantId) entity).getTenantId())) {
