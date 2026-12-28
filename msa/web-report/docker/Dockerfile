@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 
-FROM thingsboard/node:22.23.5-bookworm-slim
+FROM thingsboard/node:24.24.0-trixie-slim
 
 ARG TARGETPLATFORM
 ARG DEBIAN_FRONTEND=noninteractive
