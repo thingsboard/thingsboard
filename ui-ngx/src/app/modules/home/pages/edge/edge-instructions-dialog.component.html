@@ -24,8 +24,8 @@
             {{ 'agent.deploy-via-agent' | translate }}
           </ng-template>
           <ng-template matTabContent>
-            <div class="tb-agent-tab-desc">
-              <mat-icon>auto_awesome</mat-icon>
+            <div class="tb-form-hint tb-primary-fill mt-4 mb-1">
+              <mat-icon>info_outline</mat-icon>
               <span class="flex-1" translate>agent.deploy-via-agent-desc</span>
               <div tb-help="agentEdgeInstall"></div>
             </div>
@@ -48,15 +48,13 @@
           </ng-template>
           <ng-template matTabContent>
             <div class="tb-form-panel no-padding no-border">
-              <div class="tb-form-panel no-padding stroked">
-                @if (contentData.docker) {
-                  <tb-markdown [data]='contentData.docker'></tb-markdown>
-                } @else {
-                  <div class="tb-loader">
-                    <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
-                  </div>
-                }
-              </div>
+              @if (contentData.docker) {
+                <tb-markdown [data]='contentData.docker'></tb-markdown>
+              } @else {
+                <div class="tb-loader">
+                  <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
+                </div>
+              }
             </div>
           </ng-template>
         </mat-tab>
@@ -67,15 +65,13 @@
           </ng-template>
           <ng-template matTabContent>
             <div class="tb-form-panel no-padding no-border">
-              <div class="tb-form-panel no-padding stroked">
-                @if (contentData.ubuntu) {
-                  <tb-markdown [data]='contentData.ubuntu'></tb-markdown>
-                } @else {
-                  <div class="tb-loader">
-                    <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
-                  </div>
-                }
-              </div>
+              @if (contentData.ubuntu) {
+                <tb-markdown [data]='contentData.ubuntu'></tb-markdown>
+              } @else {
+                <div class="tb-loader">
+                  <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
+                </div>
+              }
             </div>
           </ng-template>
         </mat-tab>
@@ -86,15 +82,13 @@
           </ng-template>
           <ng-template matTabContent>
             <div class="tb-form-panel no-padding no-border">
-              <div class="tb-form-panel no-padding stroked">
-                @if (contentData.centos) {
-                  <tb-markdown [data]='contentData.centos'></tb-markdown>
-                } @else {
-                  <div class="tb-loader">
-                    <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
-                  </div>
-                }
-              </div>
+              @if (contentData.centos) {
+                <tb-markdown [data]='contentData.centos'></tb-markdown>
+              } @else {
+                <div class="tb-loader">
+                  <mat-spinner color="accent" diameter="48" strokeWidth="4"></mat-spinner>
+                </div>
+              }
             </div>
           </ng-template>
         </mat-tab>
