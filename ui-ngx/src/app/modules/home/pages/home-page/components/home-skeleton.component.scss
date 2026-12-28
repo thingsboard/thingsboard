@@ -19,7 +19,7 @@
     pointer-events: none;
     background: linear-gradient(90deg, transparent 33.3%, rgba(255, 255, 255, 0.8) 50%, transparent 66.7%);
     transform: translateX(-66.667%);
-    animation: tb-home-shimmer var(--loop-shimmer, 2.4s) linear infinite;
+    animation: tb-home-shimmer var(--loop-shimmer) linear infinite;
     animation-delay: var(--sk-delay, 400ms);
   }
 }

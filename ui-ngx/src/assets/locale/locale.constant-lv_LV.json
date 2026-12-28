@@ -676,8 +676,8 @@
       "refresh-expiration-time-min": "Minimālais laiks ir 900 sekundes (15 minūtes).",
       "refresh-expiration-time-less-token": "Atsvaidzināšanas tokena laikam jābūt lielākam par tokena laiku.",
       "generate-key": "Ģenerēt atslēgu",
-      "info-header": "Visiem lietotājiem būs jāpierakstās no jauna",
-      "info-message": "JWT parakstīšanas atslēgas maiņa padarīs visus izdotos tokenus nederīgus. Visiem lietotājiem būs jāpierakstās no jauna. Tas ietekmēs arī skriptus, kas izmanto REST API/Websockets."
+      "info-header": "Visi lietotāji tiks izrakstīti",
+      "info-message": "Mainot JWT parakstīšanas atslēgu, visi izsniegtie tokeni kļūs nederīgi. Visiem lietotājiem būs atkārtoti jāpierakstās. Tas ietekmēs arī skriptus, kas izmanto Rest API/Websockets."
     },
     "resources": "Resursi",
     "notifications": "Paziņojumi",
@@ -706,6 +706,8 @@
       "done": "Pabeigt",
       "skip": "Izlaist",
       "you-said": "Jūs teicāt",
+      "you-skipped": "Jūs izlaidāt",
+      "the-defaults": "noklusējuma vērtības",
       "none": "Nav",
       "no-answer": "Nav atbildes",
       "your-answer": "Jūsu atbilde",
@@ -728,45 +730,100 @@
     "ai-assistant": "MI asistents",
     "configure-with-ai": "Konfigurēt ar MI",
     "follow-up-prompt-placeholder": "Papildiniet vai pajautājiet, kas notika…",
-    "split-view": "Dalīts skats",
     "loading-chat": "Sarunas atvēršana…",
+    "history-failed": "Šo sarunu neizdevās ielādēt.",
+    "not-sent": {
+      "message": "Jūsu ziņojums netika nosūtīts.",
+      "answer": "Jūsu atbilde netika nosūtīta.",
+      "again": "Izpilde netika sākta no jauna.",
+      "stop": "Izpilde netika apturēta. Vēlreiz nospiediet Apturēt."
+    },
     "ai-assistant-cue": "MI asistents · {{ cue }}",
     "keys": {
       "title": "Īsinājumtaustiņi",
       "composer": "Ievades lauks",
       "chat": "Saruna",
       "stop": "Apturēt asistentu",
+      "stop-or-dictation": "Beigt diktēšanu vai apturēt asistentu, kamēr tas strādā",
+      "dictate": "Sākt vai beigt diktēšanu no jebkuras lapas vietas",
       "slash": "Pāriet uz ievades lauku vai atvērt sarunu blakus lapai",
       "search-chats": "Meklēt sarunās",
       "find": "Meklēt atvērtā failā",
       "close-panel": "Aizvērt paneli blakus sarunai"
     },
-    "back-to-panel": "Atpakaļ uz paneli",
+    "dictation": {
+      "dictate": "Diktēt",
+      "dictate-blocked": "Diktēt, bloķēts",
+      "done": "Pabeigt",
+      "blocked": "Bloķēts",
+      "blocked-hint": "Mikrofons atkal būs pieejams, tiklīdz tas tiks atļauts. Noklikšķiniet, lai mēģinātu vēlreiz.",
+      "hold-to-talk": "Vai arī turiet nospiestu, lai runātu",
+      "microphone": "Mikrofons",
+      "microphone-is": "Mikrofons: {{name}}",
+      "microphones": "Mikrofoni",
+      "default-microphone": "Noklusējuma mikrofons",
+      "names-after-allowed": "Mikrofonu nosaukumi un līmenis tiks parādīti, tiklīdz mikrofons būs atļauts.",
+      "waiting": "Gaida mikrofonu",
+      "waiting-placeholder": "Gaida mikrofonu…",
+      "listening": "Klausās",
+      "listening-placeholder": "Klausās…",
+      "held-placeholder": "Klausās… atlaidiet, lai apturētu",
+      "nothing-heard": "Nekas nav sadzirdēts",
+      "stopped": "Diktēšana apturēta",
+      "microphone-allowed": "Mikrofons ir atļauts",
+      "microphone-connected": "Mikrofons ir pievienots",
+      "why-not-allowed": "Pārlūkprogramma šeit bloķē mikrofonu. Atļaujiet to pārlūkprogrammas iestatījumos šai vietnei.",
+      "why-no-microphone": "Mikrofons nav atrasts. Pievienojiet mikrofonu.",
+      "why-busy": "Mikrofonu izmanto cita lietojumprogramma.",
+      "why-network": "Diktēšanai ir nepieciešams savienojums.",
+      "why-no-credits": "Diktēšanai nav atlicis MI kredītu.",
+      "why-signed-out": "Neizdevās apstiprināt jūsu pierakstīšanos. Lai diktētu, pārlādējiet lapu.",
+      "why-running": "Diktēšana jau darbojas citā cilnē vai logā.",
+      "why-stopped": "Diktēšana apturēta."
+    },
     "new-chat": "Jauna saruna",
     "today": "Šodien",
     "yesterday": "Vakardien",
     "last-7-days": "Pēdējās 7 dienas",
     "older": "Agrāk",
-    "delete-chat-title": "Vai tiešām vēlaties dzēst '{{name}}'?",
-    "delete-chat-text": "Visi sarunas ziņojumi tiks zaudēti",
-    "delete-chat-confirm": "Jā, dzēst",
+    "delete-chat-title": "Dzēst \"{{name}}\"?",
+    "delete-chat-text": "Tiek dzēsts tikai sarunas ieraksts. Sarunā izveidotās iekārtas, infopaneļi un noteikumi paliek nomniekā.",
     "approve": "Apstiprināt",
     "deny": "Noraidīt",
     "approved": "Pabeigts",
     "error": "Neizdevās",
-    "thinking": "Domāju...",
     "stopped-after": "Jūs apturējāt šo atbildi. Iepriekš minētie soļi ir izpildīti; nekas pēc tiem netika izpildīts.",
     "stopped-before": "Jūs apturējāt šo atbildi pirms jebkura soļa. Nekas netika izdarīts.",
     "notice": {
       "connection-lost": "Savienojums ar MI pakalpojumu ir zaudēts. Notiek atkārtota savienošana…",
       "connection-failed": "Savienojums ar MI pakalpojumu ir zaudēts. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
       "connected-again": "Savienojums atjaunots. Izpilde turpinās no vietas, kur tā apstājās.",
+      "service-unavailable": "MI pakalpojums nav pieejams. Notiek atkārtots mēģinājums…",
+      "service-back": "Savienojums atjaunots.",
       "reconnect-failed": "Neizdevās atjaunot savienojumu. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
       "rate-limited": "Īslaicīgi pārāk daudz pieprasījumu. Nosūtiet ziņojumu atkārtoti pēc minūtes.",
-      "credits-used-up": "MI kredīti ir izlietoti. Sūtīšana atsāksies, kad limits tiks atiestatīts."
+      "credits-used-up": "MI kredīti ir izlietoti. Sūtīšana atsāksies, kad limits tiks atiestatīts.",
+      "send-unavailable": "MI pakalpojums nav pieejams. Nosūtiet ziņojumu vēlreiz.",
+      "send-timed-out": "MI pakalpojums neatbildēja laikā. Nosūtiet ziņojumu vēlreiz.",
+      "answer-connection": "Savienojums ar MI pakalpojumu ir zaudēts. Atbildiet uz kartīti vēlreiz.",
+      "answer-unavailable": "MI pakalpojums nav pieejams. Atbildiet uz kartīti vēlreiz.",
+      "answer-timed-out": "MI pakalpojums neatbildēja laikā. Atbildiet uz kartīti vēlreiz.",
+      "again-connection": "Savienojums ar MI pakalpojumu ir zaudēts. Mēģiniet vēlreiz pēc brīža.",
+      "again-unavailable": "MI pakalpojums nav pieejams. Mēģiniet vēlreiz pēc brīža.",
+      "again-timed-out": "MI pakalpojums neatbildēja laikā. Mēģiniet vēlreiz pēc brīža.",
+      "stop-failed": "Izpilde netika apturēta. Vēlreiz nospiediet Apturēt.",
+      "sending-again": "Ziņojums tiek nosūtīts vēlreiz…",
+      "stopping-again": "Izpilde tiek apturēta…",
+      "send-unavailable-still": "MI pakalpojums joprojām nav pieejams. Nosūtiet ziņojumu vēlreiz.",
+      "send-timed-out-still": "MI pakalpojums joprojām neatbildēja laikā. Nosūtiet ziņojumu vēlreiz.",
+      "connection-failed-still": "Savienojums ar MI pakalpojumu joprojām ir zaudēts. Lai mēģinātu vēlreiz, nosūtiet ziņojumu atkārtoti.",
+      "stop-failed-still": "Izpilde joprojām netika apturēta. Vēlreiz nospiediet Apturēt.",
+      "card-answered": "Uz šo kartīti jau ir atbildēts."
     },
     "ask-the-assistant": "Jautāt MI asistentam",
     "send": "Sūtīt",
+    "message-length": "Ziņojumā var būt līdz {{max}} rakstzīmēm.",
+    "message-too-long": "Šis ziņojums ir garāks par {{max}} rakstzīmēm. Saīsiniet to, lai nosūtītu.",
     "new-line": "Jauna rinda",
     "focus-composer": "Fokusēt ievades lauku",
     "shortcuts": "Īsinājumtaustiņi",
@@ -777,19 +834,27 @@
     "attachment-failed": "Augšupielāde neizdevās",
     "attachment-load-failed": "Failu neizdevās ielādēt",
     "attachment-uploading": "Augšupielāde · {{progress}} %",
-    "attachment-unsupported": "Netiek atbalstīts: PDF, izklājlapa, attēls vai teksts",
+    "attachment-unsupported": "Netiek atbalstīts: PDF, Office fails, attēls vai teksts",
     "attachment-larger-than": "Lielāks par {{size}}",
     "attachment-svg-failed": "Šo SVG nevar pārvērst par attēlu",
     "attachment-over-limit": "Vairāk nekā {{count}} faili",
     "detail": {
+      "set-inactivity-timeout": "{{entity}} neaktivitātes taimauts iestatīts: {{timeout}}",
+      "share-dashboard-publicly": "Infopanelis {{dashboard}} un tajā rādītie dati padarīti publiski",
+      "set-time-options": "{{entity}} laika diapazoni iestatīti: {{options}}",
+      "generate-telemetry": "Testa telemetrija ierakstīta entītijai {{entity}} ik pēc {{interval}}",
+      "save-telemetry": "Telemetrija saglabāta entītijai {{entity}}",
       "check-dashboard-access": "Pārbaudīts, ko klients {{customer}} var redzēt infopanelī {{dashboard}}",
+      "check-public-access": "Pārbaudīts, ko ikviens ar saiti var redzēt infopanelī {{dashboard}}",
       "notification-status": {
         "sent": "Nosūtīts",
         "scheduled": "Ieplānots",
         "processing": "Sūtīšana"
       },
       "not-visible": "Klientam nav redzami: {{count}}",
+      "not-visible-public": "Publiski nav redzami: {{count}}",
       "all-visible": "Klients var redzēt visas entītijas, ko rāda šis infopanelis.",
+      "all-visible-public": "Ikviens, kam ir saite, var redzēt katru entītiju, ko rāda šis infopanelis.",
       "alarm-meta": "{{severity}}, {{status}} · kopš {{since}}",
       "asked-for": "Pieprasīts",
       "several": "vairākas entītijas",
@@ -856,7 +921,7 @@
       "search": "Meklēts: {{what}}",
       "search-one": "Uzmeklēts: {{entity}}",
       "search-related-from": "Meklēts: {{what}}, uz ko norāda {{entity}}",
-      "search-related-to": "Meklēts: {{what}}, kas norāda uz {{entity}}",
+      "search-related-to": "Meklēts: {{what}}, kuru attiecības mērķis ir {{entity}}",
       "search-named": "Meklēts: {{what}}, kuru nosaukums ir līdzīgs '{{name}}'",
       "search-typed": "Meklēts: {{what}} ar profilu {{types}}",
       "search-text": "Meklēts: {{what}}, kas atbilst '{{text}}'",
@@ -1158,6 +1223,8 @@
       },
       "widget-size": "{{width}} × {{height}}",
       "widget-size-at": "{{width}} × {{height}} pozīcijā {{col}}, {{row}}",
+      "state-row": "{{name}} · { count, plural, one {# logrīks} other {# logrīki} }",
+      "state-row-layout": "{{name}} · { count, plural, one {# logrīks} other {# logrīki} } · {{layout}}",
       "widget-placed": "{{name}} · {{width}} × {{height}} pozīcijā {{col}}, {{row}}",
       "set-html-page": "Infopaneļa stāvoklis '{{state}}' ({{entity}}) uzrakstīts kā HTML lapa",
       "read-html-page": "Nolasīta infopaneļa stāvokļa '{{state}}' ({{entity}}) HTML lapa",
@@ -1325,308 +1392,409 @@
       }
     },
     "action": {
+      "set-inactivity-timeout": {
+        "run": "Neaktivitātes taimauta iestatīšana",
+        "mid": "neaktivitātes taimauta iestatīšana",
+        "done": "Neaktivitātes taimauts iestatīts"
+      },
+      "share-dashboard-publicly": {
+        "run": "Infopaneļa publiska kopīgošana",
+        "mid": "infopaneļa publiska kopīgošana",
+        "done": "Infopanelis kopīgots publiski"
+      },
+      "set-time-options": {
+        "run": "Laika diapazonu iestatīšana",
+        "mid": "laika diapazonu iestatīšana",
+        "done": "Laika diapazoni iestatīti"
+      },
+      "generate-telemetry": {
+        "run": "Testa telemetrijas ierakstīšana",
+        "mid": "testa telemetrijas ierakstīšana",
+        "done": "Testa telemetrija ierakstīta"
+      },
+      "save-telemetry": {
+        "run": "Telemetrijas saglabāšana",
+        "mid": "telemetrijas saglabāšana",
+        "done": "Telemetrija saglabāta"
+      },
       "search-devices": {
         "run": "Iekārtu meklēšana",
+        "mid": "iekārtu meklēšana",
         "done": "Iekārtu meklēšana pabeigta"
       },
       "search-assets": {
         "run": "Aktīvu meklēšana",
+        "mid": "aktīvu meklēšana",
         "done": "Aktīvu meklēšana pabeigta"
       },
       "search-dashboards": {
         "run": "Infopaneļu meklēšana",
+        "mid": "infopaneļu meklēšana",
         "done": "Infopaneļu meklēšana pabeigta"
       },
       "search-customers": {
         "run": "Klientu meklēšana",
+        "mid": "klientu meklēšana",
         "done": "Klientu meklēšana pabeigta"
       },
       "search-users": {
         "run": "Lietotāju meklēšana",
+        "mid": "lietotāju meklēšana",
         "done": "Lietotāju meklēšana pabeigta"
       },
       "search-entity-views": {
         "run": "Entītiju skatu meklēšana",
+        "mid": "entītiju skatu meklēšana",
         "done": "Entītiju skatu meklēšana pabeigta"
       },
       "search-edges": {
         "run": "Edge eksemplāru meklēšana",
+        "mid": "Edge eksemplāru meklēšana",
         "done": "Edge eksemplāru meklēšana pabeigta"
       },
       "search-tenants": {
         "run": "Nomnieku meklēšana",
+        "mid": "nomnieku meklēšana",
         "done": "Nomnieku meklēšana pabeigta"
       },
       "search-device-profiles": {
         "run": "Iekārtu profilu meklēšana",
+        "mid": "iekārtu profilu meklēšana",
         "done": "Iekārtu profilu meklēšana pabeigta"
       },
       "search-asset-profiles": {
         "run": "Aktīvu profilu meklēšana",
+        "mid": "aktīvu profilu meklēšana",
         "done": "Aktīvu profilu meklēšana pabeigta"
       },
       "search-groups": {
         "run": "Grupu meklēšana",
+        "mid": "grupu meklēšana",
         "done": "Grupu meklēšana pabeigta"
       },
       "search-gateways": {
         "run": "Gateway iekārtu meklēšana",
+        "mid": "Gateway iekārtu meklēšana",
         "done": "Gateway iekārtu meklēšana pabeigta"
       },
       "search-alarms": {
         "run": "Trauksmju meklēšana",
+        "mid": "trauksmju meklēšana",
         "done": "Trauksmju meklēšana pabeigta"
       },
       "search-alarm-rules": {
         "run": "Trauksmes noteikumu meklēšana",
+        "mid": "trauksmes noteikumu meklēšana",
         "done": "Trauksmes noteikumu meklēšana pabeigta"
       },
       "search-calculated-fields": {
         "run": "Aprēķināto lauku meklēšana",
+        "mid": "aprēķināto lauku meklēšana",
         "done": "Aprēķināto lauku meklēšana pabeigta"
       },
       "search-notification-targets": {
         "run": "Paziņojumu saņēmēju meklēšana",
+        "mid": "paziņojumu saņēmēju meklēšana",
         "done": "Paziņojumu saņēmēju meklēšana pabeigta"
       },
       "search-notification-templates": {
         "run": "Paziņojumu veidņu meklēšana",
+        "mid": "paziņojumu veidņu meklēšana",
         "done": "Paziņojumu veidņu meklēšana pabeigta"
       },
       "search-notification-rules": {
         "run": "Paziņojumu noteikumu meklēšana",
+        "mid": "paziņojumu noteikumu meklēšana",
         "done": "Paziņojumu noteikumu meklēšana pabeigta"
       },
       "search-images": {
         "run": "Attēlu meklēšana",
+        "mid": "attēlu meklēšana",
         "done": "Attēlu meklēšana pabeigta"
       },
       "discover-attribute-keys": {
         "run": "Atribūtu atslēgu meklēšana",
+        "mid": "atribūtu atslēgu meklēšana",
         "done": "Atribūtu atslēgas atrastas"
       },
       "read-connect-commands": {
         "run": "Iekārtas savienojuma komandu sagatavošana",
+        "mid": "iekārtas savienojuma komandu sagatavošana",
         "done": "Iekārtas savienojuma komandas sagatavotas"
       },
       "read-billing": {
         "run": "Plāna un maksājumu nolasīšana",
+        "mid": "plāna un maksājumu nolasīšana",
         "done": "Plāns un maksājumi nolasīti"
       },
       "search-tenant": {
         "run": "Nomnieka datu meklēšana",
+        "mid": "nomnieka datu meklēšana",
         "done": "Nomnieka dati pārmeklēti"
       },
       "read-entity": {
         "run": "Ieraksta nolasīšana",
+        "mid": "ieraksta nolasīšana",
         "done": "Ieraksts nolasīts"
       },
       "read-latest-values": {
         "run": "Jaunāko vērtību nolasīšana",
+        "mid": "jaunāko vērtību nolasīšana",
         "done": "Jaunākās vērtības nolasītas"
       },
       "read-history": {
         "run": "Vēstures nolasīšana",
+        "mid": "vēstures nolasīšana",
         "done": "Vēsture nolasīta"
       },
       "read-telemetry-keys": {
         "run": "Telemetrijas atslēgu nolasīšana",
+        "mid": "telemetrijas atslēgu nolasīšana",
         "done": "Telemetrijas atslēgas nolasītas"
       },
       "read-attributes": {
         "run": "Atribūtu nolasīšana",
+        "mid": "atribūtu nolasīšana",
         "done": "Atribūti nolasīti"
       },
       "save-attributes": {
         "run": "Atribūtu atjaunināšana",
+        "mid": "atribūtu atjaunināšana",
         "done": "Atribūti atjaunināti"
       },
       "delete-attributes": {
         "run": "Atribūtu dzēšana",
+        "mid": "atribūtu dzēšana",
         "done": "Atribūti dzēsti"
       },
       "read-relations": {
         "run": "Attiecību izsekošana",
+        "mid": "attiecību izsekošana",
         "done": "Attiecības izsekotas"
       },
       "read-credentials": {
         "run": "Iekārtas akreditācijas datu nolasīšana",
+        "mid": "iekārtas akreditācijas datu nolasīšana",
         "done": "Iekārtas akreditācijas dati nolasīti"
       },
       "recalculate-history": {
         "run": "Vēstures pārapstrāde",
+        "mid": "vēstures pārapstrāde",
         "done": "Vēsture pārapstrādāta"
       },
       "create-dashboard": {
         "run": "Infopaneļa izveide",
+        "mid": "infopaneļa izveide",
         "done": "Infopanelis izveidots"
       },
       "generate-device-dashboard": {
         "run": "Infopaneļa izstrāde",
+        "mid": "infopaneļa izstrāde",
         "done": "Infopanelis izveidots"
       },
       "update-dashboard": {
         "run": "Infopaneļa atjaunināšana",
+        "mid": "infopaneļa atjaunināšana",
         "done": "Infopanelis atjaunināts"
       },
       "add-dashboard-state": {
         "run": "Infopaneļa stāvokļa pievienošana",
+        "mid": "infopaneļa stāvokļa pievienošana",
         "done": "Infopaneļa stāvoklis pievienots"
       },
       "update-dashboard-state": {
         "run": "Infopaneļa stāvokļa atjaunināšana",
+        "mid": "infopaneļa stāvokļa atjaunināšana",
         "done": "Infopaneļa stāvoklis atjaunināts"
       },
       "add-entity-alias": {
         "run": "Entītijas segvārda pievienošana",
+        "mid": "entītijas segvārda pievienošana",
         "done": "Entītijas segvārds pievienots"
       },
       "update-entity-alias": {
         "run": "Entītijas segvārda atjaunināšana",
+        "mid": "entītijas segvārda atjaunināšana",
         "done": "Entītijas segvārds atjaunināts"
       },
       "read-entity-alias": {
         "run": "Entītijas segvārda nolasīšana",
+        "mid": "entītijas segvārda nolasīšana",
         "done": "Entītijas segvārds nolasīts"
       },
       "add-dashboard-filter": {
         "run": "Infopaneļa filtra pievienošana",
+        "mid": "infopaneļa filtra pievienošana",
         "done": "Infopaneļa filtrs pievienots"
       },
       "update-dashboard-filter": {
         "run": "Infopaneļa filtra atjaunināšana",
+        "mid": "infopaneļa filtra atjaunināšana",
         "done": "Infopaneļa filtrs atjaunināts"
       },
       "read-dashboard-filter": {
         "run": "Infopaneļa filtra nolasīšana",
+        "mid": "infopaneļa filtra nolasīšana",
         "done": "Infopaneļa filtrs nolasīts"
       },
       "read-dashboard": {
         "run": "Infopaneļa nolasīšana",
+        "mid": "infopaneļa nolasīšana",
         "done": "Infopanelis nolasīts"
       },
       "create-device": {
         "run": "Iekārtas izveide",
+        "mid": "iekārtas izveide",
         "done": "Iekārta izveidota"
       },
       "update-device": {
         "run": "Iekārtas atjaunināšana",
+        "mid": "iekārtas atjaunināšana",
         "done": "Iekārta atjaunināta"
       },
       "create-calculated-field": {
         "run": "Aprēķinātā lauka izveide",
+        "mid": "aprēķinātā lauka izveide",
         "done": "Aprēķinātais lauks izveidots"
       },
       "update-calculated-field": {
         "run": "Aprēķinātā lauka atjaunināšana",
+        "mid": "aprēķinātā lauka atjaunināšana",
         "done": "Aprēķinātais lauks atjaunināts"
       },
       "create-alarm-rule": {
         "run": "Trauksmes noteikuma izveide",
+        "mid": "trauksmes noteikuma izveide",
         "done": "Trauksmes noteikums izveidots"
       },
       "update-alarm-rule": {
         "run": "Trauksmes noteikuma atjaunināšana",
+        "mid": "trauksmes noteikuma atjaunināšana",
         "done": "Trauksmes noteikums atjaunināts"
       },
       "create-notification-target": {
         "run": "Paziņojumu saņēmēju izveide",
+        "mid": "paziņojumu saņēmēju izveide",
         "done": "Paziņojumu saņēmēji izveidoti"
       },
       "update-notification-target": {
         "run": "Paziņojumu saņēmēju atjaunināšana",
+        "mid": "paziņojumu saņēmēju atjaunināšana",
         "done": "Paziņojumu saņēmēji atjaunināti"
       },
       "create-notification-template": {
         "run": "Paziņojuma veidnes izveide",
+        "mid": "paziņojuma veidnes izveide",
         "done": "Paziņojuma veidne izveidota"
       },
       "update-notification-template": {
         "run": "Paziņojuma veidnes atjaunināšana",
+        "mid": "paziņojuma veidnes atjaunināšana",
         "done": "Paziņojuma veidne atjaunināta"
       },
       "create-notification-rule": {
         "run": "Paziņojumu noteikuma izveide",
+        "mid": "paziņojumu noteikuma izveide",
         "done": "Paziņojumu noteikums izveidots"
       },
       "update-notification-rule": {
         "run": "Paziņojumu noteikuma atjaunināšana",
+        "mid": "paziņojumu noteikuma atjaunināšana",
         "done": "Paziņojumu noteikums atjaunināts"
       },
       "add-widget": {
         "run": "Logrīka pievienošana",
+        "mid": "logrīka pievienošana",
         "done": "Logrīks pievienots"
       },
       "add-widgets": {
         "run": "Logrīku pievienošana",
+        "mid": "logrīku pievienošana",
         "done": "Logrīki pievienoti"
       },
       "add-scada-connectors": {
         "run": "Cauruļu zīmēšana",
+        "mid": "cauruļu zīmēšana",
         "done": "Caurules uzzīmētas"
       },
       "update-widget": {
         "run": "Logrīka atjaunināšana",
+        "mid": "logrīka atjaunināšana",
         "done": "Logrīks atjaunināts"
       },
       "place-widgets": {
         "run": "Logrīku izvietošana",
+        "mid": "logrīku izvietošana",
         "done": "Logrīki izvietoti"
       },
       "read-widget": {
         "run": "Logrīka nolasīšana",
+        "mid": "logrīka nolasīšana",
         "done": "Logrīks nolasīts"
       },
       "lay-out-dashboard": {
         "run": "Infopaneļa izkārtošana",
+        "mid": "infopaneļa izkārtošana",
         "done": "Infopanelis izkārtots"
       },
       "read-dashboard-page": {
         "run": "Infopaneļa lapas nolasīšana",
+        "mid": "infopaneļa lapas nolasīšana",
         "done": "Infopaneļa lapa nolasīta"
       },
       "search-iot-hub": {
         "run": "Meklēšana IoT Hub",
+        "mid": "meklēšana IoT Hub katalogā",
         "done": "Meklēšana IoT Hub pabeigta"
       },
       "read-iot-hub-item": {
         "run": "IoT Hub vienuma nolasīšana",
+        "mid": "IoT Hub vienuma nolasīšana",
         "done": "IoT Hub vienums nolasīts"
       },
       "read-iot-hub-device": {
         "run": "Iekārtas IoT Hub komplekta lasīšana",
+        "mid": "iekārtas IoT Hub komplekta nolasīšana",
         "done": "Iekārtas IoT Hub komplekts izlasīts"
       },
       "list-installed-iot-hub-items": {
         "run": "Pārbaude, kas instalēts no IoT Hub",
+        "mid": "pārbaude, kas instalēts no IoT Hub kataloga",
         "done": "Pārbaudīts, kas instalēts no IoT Hub"
       },
       "install-iot-hub-item": {
         "run": "Instalēšana no IoT Hub",
+        "mid": "instalēšana no IoT Hub kataloga",
         "done": "Instalēts no IoT Hub"
       },
       "install-iot-hub-device": {
         "run": "Iekārtas instalēšana no IoT Hub",
+        "mid": "iekārtas instalēšana no IoT Hub kataloga",
         "done": "Iekārta instalēta no IoT Hub"
       },
       "read-connection-settings": {
         "run": "Savienojuma iestatījumu uzmeklēšana",
+        "mid": "savienojuma iestatījumu uzmeklēšana",
         "done": "Savienojuma iestatījumi uzmeklēti"
       },
       "read-api-usage": {
         "run": "API lietojuma pārbaude",
+        "mid": "API lietojuma pārbaude",
         "done": "API lietojums pārbaudīts"
       },
       "read-audit-logs": {
         "run": "Audita žurnāla nolasīšana",
+        "mid": "audita žurnāla nolasīšana",
         "done": "Audita žurnāls nolasīts"
       },
       "read-tasks": {
         "run": "Uzdevumu pārvaldnieka pārbaude",
+        "mid": "uzdevumu pārvaldnieka pārbaude",
         "done": "Uzdevumu pārvaldnieks pārbaudīts"
       },
       "save-image": {
         "run": "Attēla pievienošana",
+        "mid": "attēla pievienošana",
         "done": "Attēls pievienots"
       },
       "update-alarms": {
@@ -1657,709 +1825,900 @@
       },
       "delete-alarm": {
         "run": "Trauksmes dzēšana",
+        "mid": "trauksmes dzēšana",
         "done": "Trauksme dzēsta"
       },
       "create-asset": {
         "run": "Aktīva izveide",
+        "mid": "aktīva izveide",
         "done": "Aktīvs izveidots"
       },
       "update-asset": {
         "run": "Aktīva atjaunināšana",
+        "mid": "aktīva atjaunināšana",
         "done": "Aktīvs atjaunināts"
       },
       "delete-asset": {
         "run": "Aktīva dzēšana",
+        "mid": "aktīva dzēšana",
         "done": "Aktīvs dzēsts"
       },
       "save-relations": {
         "run": "Attiecību maiņa",
+        "mid": "attiecību maiņa",
         "done": "Attiecības mainītas"
       },
       "read-versions": {
         "run": "Versiju nolasīšana",
+        "mid": "versiju nolasīšana",
         "done": "Versijas nolasītas"
       },
       "read-gateway-status": {
         "run": "Gateway iekārtas pārbaude",
+        "mid": "Gateway iekārtas pārbaude",
         "done": "Gateway iekārta pārbaudīta"
       },
       "read-ota": {
         "run": "OTA atjauninājumu pārbaude",
+        "mid": "OTA atjauninājumu pārbaude",
         "done": "OTA atjauninājumi pārbaudīti"
       },
       "read-edges": {
         "run": "Edge eksemplāru pārbaude",
+        "mid": "Edge eksemplāru pārbaude",
         "done": "Edge eksemplāri pārbaudīti"
       },
       "read-edge-events": {
         "run": "Edge eksemplāra lejupsaišu nolasīšana",
+        "mid": "Edge eksemplāra lejupsaišu nolasīšana",
         "done": "Edge eksemplāra lejupsaites nolasītas"
       },
       "read-edge-instructions": {
         "run": "Edge instrukciju iegūšana",
+        "mid": "Edge instrukciju iegūšana",
         "done": "Edge instrukcijas iegūtas"
       },
       "save-edge": {
         "run": "Edge eksemplāra saglabāšana",
+        "mid": "Edge eksemplāra saglabāšana",
         "done": "Edge eksemplārs saglabāts"
       },
       "assign-to-edge": {
         "run": "Edge eksemplāram piešķirto entītiju maiņa",
+        "mid": "Edge eksemplāram piešķirto entītiju maiņa",
         "done": "Edge eksemplāram piešķirtās entītijas mainītas"
       },
       "sync-edge": {
         "run": "Edge eksemplāra sinhronizācija",
+        "mid": "Edge eksemplāra sinhronizācija",
         "done": "Edge eksemplāra sinhronizācija sākta"
       },
       "delete-edge": {
         "run": "Edge eksemplāra dzēšana",
+        "mid": "Edge eksemplāra dzēšana",
         "done": "Edge eksemplārs dzēsts"
       },
       "read-rule-chain-templates": {
         "run": "Edge noteikumu ķēžu nolasīšana",
+        "mid": "Edge noteikumu ķēžu nolasīšana",
         "done": "Edge noteikumu ķēdes nolasītas"
       },
       "set-rule-chain-template": {
         "run": "Edge noteikumu ķēdes atjaunināšana",
+        "mid": "Edge noteikumu ķēdes atjaunināšana",
         "done": "Edge noteikumu ķēde atjaunināta"
       },
       "read-agents": {
         "run": "Agent eksemplāru pārbaude",
+        "mid": "Agent eksemplāru pārbaude",
         "done": "Agent eksemplāri pārbaudīti"
       },
       "read-agent-instructions": {
         "run": "Agent komandas iegūšana",
+        "mid": "Agent komandas iegūšana",
         "done": "Agent komanda iegūta"
       },
       "save-agent": {
         "run": "Agent eksemplāra saglabāšana",
+        "mid": "Agent eksemplāra saglabāšana",
         "done": "Agent eksemplārs saglabāts"
       },
       "install-agent-application": {
         "run": "Lietojumprogrammas instalēšana",
+        "mid": "lietojumprogrammas instalēšana",
         "done": "Instalēšana sākta"
       },
       "run-agent-operation": {
         "run": "Operācijas sākšana",
+        "mid": "operācijas sākšana",
         "done": "Operācija sākta"
       },
       "read-agent-profiles": {
         "run": "Agent profilu nolasīšana",
+        "mid": "Agent profilu nolasīšana",
         "done": "Agent profili nolasīti"
       },
       "save-agent-profile": {
         "run": "Agent profila saglabāšana",
+        "mid": "Agent profila saglabāšana",
         "done": "Agent profils saglabāts"
       },
       "save-agent-app-profile": {
         "run": "Lietojumprogrammas profila saglabāšana",
+        "mid": "lietojumprogrammas profila saglabāšana",
         "done": "Lietojumprogrammas profils saglabāts"
       },
       "run-agent-bulk-action": {
         "run": "Masveida darbības sākšana",
+        "mid": "masveida darbības sākšana",
         "done": "Masveida darbība sākta"
       },
       "wait-agent-operation": {
         "run": "Agent eksemplāra gaidīšana",
+        "mid": "Agent eksemplāra gaidīšana",
         "done": "Agent eksemplāra darbs pabeigts"
       },
       "delete-agent": {
         "run": "Agent eksemplāra dzēšana",
+        "mid": "Agent eksemplāra dzēšana",
         "done": "Agent eksemplārs dzēsts"
       },
       "delete-agent-profile": {
         "run": "Agent profila dzēšana",
+        "mid": "Agent profila dzēšana",
         "done": "Agent profils dzēsts"
       },
       "delete-agent-app-profile": {
         "run": "Lietojumprogrammas profila dzēšana",
+        "mid": "lietojumprogrammas profila dzēšana",
         "done": "Lietojumprogrammas profils dzēsts"
       },
       "read-white-labeling": {
         "run": "Zīmola pielāgošanas nolasīšana",
+        "mid": "zīmola pielāgošanas nolasīšana",
         "done": "Zīmola pielāgošana nolasīta"
       },
       "read-website-brand": {
         "run": "Tīmekļa vietnes zīmola nolasīšana",
+        "mid": "tīmekļa vietnes zīmola nolasīšana",
         "done": "Tīmekļa vietnes zīmols nolasīts"
       },
       "save-white-labeling": {
         "run": "Zīmola pielāgošanas saglabāšana",
+        "mid": "zīmola pielāgošanas saglabāšana",
         "done": "Zīmola pielāgošana saglabāta"
       },
       "read-mail-templates": {
         "run": "Pasta veidņu nolasīšana",
+        "mid": "pasta veidņu nolasīšana",
         "done": "Pasta veidnes nolasītas"
       },
       "save-mail-template": {
         "run": "E-pastu maiņa",
+        "mid": "e-pastu maiņa",
         "done": "E-pasti mainīti"
       },
       "read-custom-translation": {
         "run": "Pielāgotā tulkojuma nolasīšana",
+        "mid": "pielāgotā tulkojuma nolasīšana",
         "done": "Pielāgotais tulkojums nolasīts"
       },
       "save-custom-translation": {
         "run": "Tekstu maiņa",
+        "mid": "tekstu maiņa",
         "done": "Teksti mainīti"
       },
       "read-custom-menus": {
         "run": "Pielāgoto izvēlņu nolasīšana",
+        "mid": "pielāgoto izvēlņu nolasīšana",
         "done": "Pielāgotās izvēlnes nolasītas"
       },
       "read-security-settings": {
         "run": "Drošības iestatījumu nolasīšana",
+        "mid": "drošības iestatījumu nolasīšana",
         "done": "Drošības iestatījumi nolasīti"
       },
       "read-mobile-center": {
         "run": "Mobilo lietotņu centra nolasīšana",
+        "mid": "mobilo lietotņu centra nolasīšana",
         "done": "Mobilo lietotņu centrs nolasīts"
       },
       "save-mobile-app": {
         "run": "Mobilās lietotnes saglabāšana",
+        "mid": "mobilās lietotnes saglabāšana",
         "done": "Mobilā lietotne saglabāta"
       },
       "save-mobile-bundle": {
         "run": "Mobilo lietotņu apkopojuma saglabāšana",
+        "mid": "mobilo lietotņu apkopojuma saglabāšana",
         "done": "Mobilo lietotņu apkopojums saglabāts"
       },
       "save-mobile-qr-code": {
         "run": "QR koda saglabāšana",
+        "mid": "QR koda saglabāšana",
         "done": "QR kods saglabāts"
       },
       "read-scheduler-events": {
         "run": "Plānotāja nolasīšana",
+        "mid": "plānotāja nolasīšana",
         "done": "Plānotājs nolasīts"
       },
       "save-scheduler-event": {
         "run": "Plānotāja notikuma saglabāšana",
+        "mid": "plānotāja notikuma saglabāšana",
         "done": "Plānotāja notikums saglabāts"
       },
       "save-two-factor-settings": {
         "run": "Divu faktoru iestatījumu saglabāšana",
+        "mid": "divu faktoru iestatījumu saglabāšana",
         "done": "Divu faktoru iestatījumi saglabāti"
       },
       "save-oauth2-domain": {
         "run": "Domēna pierakstīšanās iestatījumu saglabāšana",
+        "mid": "domēna pierakstīšanās iestatījumu saglabāšana",
         "done": "Domēna pierakstīšanās iestatījumi saglabāti"
       },
       "read-my-account": {
         "run": "Jūsu konta nolasīšana",
+        "mid": "jūsu konta nolasīšana",
         "done": "Jūsu konts nolasīts"
       },
       "read-mail-server": {
         "run": "Pasta servera nolasīšana",
+        "mid": "pasta servera nolasīšana",
         "done": "Pasta serveris nolasīts"
       },
       "save-mail-server": {
         "run": "Pasta servera saglabāšana",
+        "mid": "pasta servera saglabāšana",
         "done": "Pasta serveris saglabāts"
       },
       "save-my-profile": {
         "run": "Jūsu profila saglabāšana",
+        "mid": "jūsu profila saglabāšana",
         "done": "Jūsu profils saglabāts"
       },
       "save-my-two-factor": {
         "run": "Jūsu divu faktoru metožu saglabāšana",
+        "mid": "jūsu divu faktoru metožu saglabāšana",
         "done": "Jūsu divu faktoru metodes saglabātas"
       },
       "update-api-key": {
         "run": "API atslēgas saglabāšana",
+        "mid": "API atslēgas saglabāšana",
         "done": "API atslēga saglabāta"
       },
       "save-custom-menu": {
         "run": "Pielāgotās izvēlnes saglabāšana",
+        "mid": "pielāgotās izvēlnes saglabāšana",
         "done": "Pielāgotā izvēlne saglabāta"
       },
       "save-ota-package": {
         "run": "OTA pakotnes izveide",
+        "mid": "OTA pakotnes izveide",
         "done": "OTA pakotne izveidota"
       },
       "assign-ota-package": {
         "run": "OTA pakotnes piešķiršana",
+        "mid": "OTA pakotnes piešķiršana",
         "done": "OTA pakotne piešķirta"
       },
       "delete-ota-package": {
         "run": "OTA pakotnes dzēšana",
+        "mid": "OTA pakotnes dzēšana",
         "done": "OTA pakotne izdzēsta"
       },
       "delete-mobile-app": {
         "run": "Mobilās lietotnes dzēšana",
+        "mid": "mobilās lietotnes dzēšana",
         "done": "Mobilā lietotne izdzēsta"
       },
       "delete-mobile-bundle": {
         "run": "Mobilo lietotņu apkopojuma dzēšana",
+        "mid": "mobilo lietotņu apkopojuma dzēšana",
         "done": "Mobilo lietotņu apkopojums izdzēsts"
       },
       "delete-scheduler-event": {
         "run": "Plānotāja notikuma dzēšana",
+        "mid": "plānotāja notikuma dzēšana",
         "done": "Plānotāja notikums izdzēsts"
       },
       "create-report-template": {
         "run": "Atskaites veidnes izveide",
+        "mid": "atskaites veidnes izveide",
         "done": "Atskaites veidne izveidota"
       },
       "update-report-template": {
         "run": "Atskaites veidnes saglabāšana",
+        "mid": "atskaites veidnes saglabāšana",
         "done": "Atskaites veidne saglabāta"
       },
       "read-report-template": {
         "run": "Atskaites veidnes nolasīšana",
+        "mid": "atskaites veidnes nolasīšana",
         "done": "Atskaites veidne nolasīta"
       },
       "read-report-component": {
         "run": "Komponenta lasīšana",
+        "mid": "komponenta nolasīšana",
         "done": "Komponents nolasīts"
       },
       "add-report-components": {
         "run": "Atskaites komponentu pievienošana",
+        "mid": "atskaites komponentu pievienošana",
         "done": "Atskaites komponenti pievienoti"
       },
       "update-report-component": {
         "run": "Atskaites komponenta mainīšana",
+        "mid": "atskaites komponenta maiņa",
         "done": "Atskaites komponents mainīts"
       },
       "move-report-component": {
         "run": "Atskaites komponenta pārvietošana",
+        "mid": "atskaites komponenta pārvietošana",
         "done": "Atskaites komponents pārvietots"
       },
       "save-report-alias": {
         "run": "Entītijas segvārda saglabāšana",
+        "mid": "entītijas segvārda saglabāšana",
         "done": "Entītijas segvārds saglabāts"
       },
       "save-report-filter": {
         "run": "Filtra saglabāšana",
+        "mid": "filtra saglabāšana",
         "done": "Filtrs saglabāts"
       },
       "test-report-template": {
         "run": "Testa atskaites ģenerēšana",
+        "mid": "testa atskaites ģenerēšana",
         "done": "Atskaite pārbaudīta"
       },
       "read-reports": {
         "run": "Atskaišu lasīšana",
+        "mid": "atskaišu nolasīšana",
         "done": "Atskaites izlasītas"
       },
       "save-scheduled-report": {
         "run": "Ieplānotās atskaites saglabāšana",
+        "mid": "ieplānotās atskaites saglabāšana",
         "done": "Ieplānotā atskaite saglabāta"
       },
       "generate-report": {
         "run": "Atskaites ģenerēšana",
+        "mid": "atskaites ģenerēšana",
         "done": "Atskaite ģenerēta"
       },
       "delete-report": {
         "run": "Atskaites dzēšana",
+        "mid": "atskaites dzēšana",
         "done": "Atskaite dzēsta"
       },
       "read-widgets": {
         "run": "Logrīku bibliotēkas lasīšana",
+        "mid": "logrīku bibliotēkas nolasīšana",
         "done": "Logrīku bibliotēka izlasīta"
       },
       "read-scada-symbols": {
         "run": "SCADA simbolu lasīšana",
+        "mid": "SCADA simbolu nolasīšana",
         "done": "SCADA simboli izlasīti"
       },
       "read-scada-symbol": {
         "run": "SCADA simbola lasīšana",
+        "mid": "SCADA simbola nolasīšana",
         "done": "SCADA simbols izlasīts"
       },
       "read-scada-symbol-parts": {
         "run": "Simbola daļu nolasīšana: {{parts}}",
+        "mid": "simbola daļu ({{parts}}) nolasīšana",
         "done": "Simbola daļas nolasītas: {{parts}}"
       },
       "build-widget": {
         "run": "Logrīka rakstīšana",
+        "mid": "logrīka rakstīšana",
         "done": "Logrīks uzrakstīts"
       },
       "build-scada-symbol": {
         "run": "SCADA simbola zīmēšana",
+        "mid": "SCADA simbola zīmēšana",
         "done": "SCADA simbols uzzīmēts"
       },
       "copy-scada-symbol": {
         "run": "SCADA simbola kopēšana",
+        "mid": "SCADA simbola kopēšana",
         "done": "SCADA simbols nokopēts"
       },
       "update-scada-symbol": {
         "run": "SCADA simbola mainīšana",
+        "mid": "SCADA simbola maiņa",
         "done": "SCADA simbols mainīts"
       },
       "check-scada-symbol": {
         "run": "SCADA simbola palaišana",
+        "mid": "SCADA simbola palaišana",
         "done": "SCADA simbols palaists"
       },
       "create-scada-symbol-widget": {
         "run": "Simbola pievienošana logrīku bibliotēkai",
+        "mid": "simbola pievienošana logrīku bibliotēkai",
         "done": "Simbols pievienots logrīku bibliotēkai"
       },
       "read-widget-parts": {
         "run": "Logrīka daļu nolasīšana: {{parts}}",
+        "mid": "logrīka daļu ({{parts}}) nolasīšana",
         "done": "Logrīka daļas nolasītas: {{parts}}"
       },
       "read-widget-type": {
         "run": "Logrīka lasīšana",
+        "mid": "logrīka nolasīšana",
         "done": "Logrīks izlasīts"
       },
       "create-widget": {
         "run": "Logrīka izveide",
+        "mid": "logrīka izveide",
         "done": "Logrīks izveidots"
       },
       "update-widget-type": {
         "run": "Logrīka mainīšana",
+        "mid": "logrīka maiņa",
         "done": "Logrīks mainīts"
       },
       "check-widget": {
         "run": "Logrīka palaišana priekšskatījumā",
+        "mid": "logrīka palaišana priekšskatījumā",
         "done": "Logrīks palaists priekšskatījumā"
       },
       "save-widgets-bundle": {
         "run": "Logrīku apkopojuma saglabāšana",
+        "mid": "logrīku apkopojuma saglabāšana",
         "done": "Logrīku apkopojums saglabāts"
       },
       "delete-widget-type": {
         "run": "Logrīka dzēšana",
+        "mid": "logrīka dzēšana",
         "done": "Logrīks dzēsts"
       },
       "delete-widgets-bundle": {
         "run": "Logrīku apkopojuma dzēšana",
+        "mid": "logrīku apkopojuma dzēšana",
         "done": "Logrīku apkopojums dzēsts"
       },
       "delete-report-template": {
         "run": "Atskaites veidnes dzēšana",
+        "mid": "atskaites veidnes dzēšana",
         "done": "Atskaites veidne dzēsta"
       },
       "delete-report-component": {
         "run": "Atskaites komponenta dzēšana",
+        "mid": "atskaites komponenta dzēšana",
         "done": "Atskaites komponents dzēsts"
       },
       "delete-report-alias": {
         "run": "Entītijas segvārda dzēšana",
+        "mid": "entītijas segvārda dzēšana",
         "done": "Entītijas segvārds dzēsts"
       },
       "delete-report-filter": {
         "run": "Filtra dzēšana",
+        "mid": "filtra dzēšana",
         "done": "Filtrs dzēsts"
       },
       "delete-custom-menu": {
         "run": "Pielāgotās izvēlnes dzēšana",
+        "mid": "pielāgotās izvēlnes dzēšana",
         "done": "Pielāgotā izvēlne dzēsta"
       },
       "commit-version": {
         "run": "Versijas saglabāšana",
+        "mid": "versijas saglabāšana",
         "done": "Versija saglabāta"
       },
       "restore-version": {
         "run": "Atjaunošana no versijas",
+        "mid": "atjaunošana no versijas",
         "done": "Atjaunots no versijas"
       },
       "create-entity-view": {
         "run": "Entītijas skata izveide",
+        "mid": "entītijas skata izveide",
         "done": "Entītijas skats izveidots"
       },
       "update-entity-view": {
         "run": "Entītijas skata atjaunināšana",
+        "mid": "entītijas skata atjaunināšana",
         "done": "Entītijas skats atjaunināts"
       },
       "create-asset-profile": {
         "run": "Aktīva profila izveide",
+        "mid": "aktīva profila izveide",
         "done": "Aktīva profils izveidots"
       },
       "update-asset-profile": {
         "run": "Aktīva profila atjaunināšana",
+        "mid": "aktīva profila atjaunināšana",
         "done": "Aktīva profils atjaunināts"
       },
       "create-secret": {
         "run": "Noslēpuma izveide",
+        "mid": "noslēpuma izveide",
         "done": "Noslēpums izveidots"
       },
       "update-secret": {
         "run": "Noslēpuma atjaunināšana",
+        "mid": "noslēpuma atjaunināšana",
         "done": "Noslēpums atjaunināts"
       },
       "create-ai-model": {
         "run": "MI modeļa testēšana un pievienošana",
+        "mid": "MI modeļa testēšana un pievienošana",
         "done": "MI modelis pievienots"
       },
       "update-ai-model": {
         "run": "MI modeļa atjaunināšana",
+        "mid": "MI modeļa atjaunināšana",
         "done": "MI modelis atjaunināts"
       },
       "create-resource": {
         "run": "Resursa pievienošana",
+        "mid": "resursa pievienošana",
         "done": "Resurss pievienots"
       },
       "update-resource": {
         "run": "Resursa atjaunināšana",
+        "mid": "resursa atjaunināšana",
         "done": "Resurss atjaunināts"
       },
       "read-platform-settings": {
         "run": "Platformas iestatījumu nolasīšana",
+        "mid": "platformas iestatījumu nolasīšana",
         "done": "Platformas iestatījumi nolasīti"
       },
       "save-platform-settings": {
         "run": "Platformas iestatījumu saglabāšana",
+        "mid": "platformas iestatījumu saglabāšana",
         "done": "Platformas iestatījumi saglabāti"
       },
       "delete-image": {
         "run": "Attēla dzēšana",
+        "mid": "attēla dzēšana",
         "done": "Attēls dzēsts"
       },
       "delete-entity-view": {
         "run": "Entītijas skata dzēšana",
+        "mid": "entītijas skata dzēšana",
         "done": "Entītijas skats dzēsts"
       },
       "delete-asset-profile": {
         "run": "Aktīva profila dzēšana",
+        "mid": "aktīva profila dzēšana",
         "done": "Aktīva profils dzēsts"
       },
       "save-credentials": {
         "run": "Iekārtas akreditācijas datu maiņa",
+        "mid": "iekārtas akreditācijas datu maiņa",
         "done": "Iekārtas akreditācijas dati mainīti"
       },
       "test-converter": {
         "run": "Datu pārveidotāja testēšana",
+        "mid": "datu pārveidotāja testēšana",
         "done": "Datu pārveidotājs testēts"
       },
       "read-converter-library": {
         "run": "Datu pārveidotāju bibliotēkas lasīšana",
+        "mid": "datu pārveidotāju bibliotēkas nolasīšana",
         "done": "Datu pārveidotāju bibliotēka izlasīta"
       },
       "create-device-profile": {
         "run": "Iekārtas profila izveide",
+        "mid": "iekārtas profila izveide",
         "done": "Iekārtas profils izveidots"
       },
       "update-device-profile": {
         "run": "Iekārtas profila atjaunināšana",
+        "mid": "iekārtas profila atjaunināšana",
         "done": "Iekārtas profils atjaunināts"
       },
       "create-converter": {
         "run": "Datu pārveidotāja izveide",
+        "mid": "datu pārveidotāja izveide",
         "done": "Datu pārveidotājs izveidots"
       },
       "update-converter": {
         "run": "Datu pārveidotāja atjaunināšana",
+        "mid": "datu pārveidotāja atjaunināšana",
         "done": "Datu pārveidotājs atjaunināts"
       },
       "create-integration": {
         "run": "Integrācijas izveide",
+        "mid": "integrācijas izveide",
         "done": "Integrācija izveidota"
       },
       "update-integration": {
         "run": "Integrācijas atjaunināšana",
+        "mid": "integrācijas atjaunināšana",
         "done": "Integrācija atjaunināta"
       },
       "delete-device-profile": {
         "run": "Iekārtas profila dzēšana",
+        "mid": "iekārtas profila dzēšana",
         "done": "Iekārtas profils dzēsts"
       },
       "delete-integration": {
         "run": "Integrācijas dzēšana",
+        "mid": "integrācijas dzēšana",
         "done": "Integrācija dzēsta"
       },
       "delete-converter": {
         "run": "Datu pārveidotāja dzēšana",
+        "mid": "datu pārveidotāja dzēšana",
         "done": "Datu pārveidotājs dzēsts"
       },
       "check-connection": {
         "run": "Savienojuma pārbaude",
+        "mid": "savienojuma pārbaude",
         "done": "Savienojums pārbaudīts"
       },
       "wait-for-data": {
         "run": "Datu gaidīšana",
+        "mid": "datu gaidīšana",
         "done": "Datu gaidīšana pabeigta"
       },
       "delete-secret": {
         "run": "Noslēpuma dzēšana",
+        "mid": "noslēpuma dzēšana",
         "done": "Noslēpums dzēsts"
       },
       "delete-ai-model": {
         "run": "MI modeļa dzēšana",
+        "mid": "MI modeļa dzēšana",
         "done": "MI modelis dzēsts"
       },
       "delete-resource": {
         "run": "Resursa dzēšana",
+        "mid": "resursa dzēšana",
         "done": "Resurss dzēsts"
       },
       "research-device": {
         "run": "Iekārtas izpēte",
+        "mid": "iekārtas izpēte",
         "done": "Iekārta izpētīta"
       },
       "search-web": {
         "run": "Meklēšana tīmeklī",
+        "mid": "meklēšana tīmeklī",
         "done": "Meklēšana tīmeklī pabeigta"
       },
       "read-page": {
         "run": "Lapas lasīšana",
+        "mid": "lapas nolasīšana",
         "done": "Lapa izlasīta"
       },
       "read-site": {
         "run": "Vietnes {{site}} lasīšana",
+        "mid": "vietnes {{site}} nolasīšana",
         "done": "Vietne {{site}} izlasīta"
       },
       "delete-calculated-field": {
         "run": "Aprēķinātā lauka dzēšana",
+        "mid": "aprēķinātā lauka dzēšana",
         "done": "Aprēķinātais lauks dzēsts"
       },
       "delete-alarm-rule": {
         "run": "Trauksmes noteikuma dzēšana",
+        "mid": "trauksmes noteikuma dzēšana",
         "done": "Trauksmes noteikums dzēsts"
       },
       "delete-notification-rule": {
         "run": "Paziņojumu noteikuma dzēšana",
+        "mid": "paziņojumu noteikuma dzēšana",
         "done": "Paziņojumu noteikums dzēsts"
       },
       "delete-notification-target": {
         "run": "Paziņojumu saņēmēju dzēšana",
+        "mid": "paziņojumu saņēmēju dzēšana",
         "done": "Paziņojumu saņēmēji dzēsti"
       },
       "delete-notification-template": {
         "run": "Paziņojuma veidnes dzēšana",
+        "mid": "paziņojuma veidnes dzēšana",
         "done": "Paziņojuma veidne dzēsta"
       },
       "delete-dashboard": {
         "run": "Infopaneļa dzēšana",
+        "mid": "infopaneļa dzēšana",
         "done": "Infopanelis dzēsts"
       },
       "delete-widget": {
         "run": "Logrīka dzēšana",
+        "mid": "logrīka dzēšana",
         "done": "Logrīks dzēsts"
       },
       "delete-dashboard-state": {
         "run": "Infopaneļa stāvokļa dzēšana",
+        "mid": "infopaneļa stāvokļa dzēšana",
         "done": "Infopaneļa stāvoklis dzēsts"
       },
       "delete-entity-alias": {
         "run": "Entītijas segvārda dzēšana",
+        "mid": "entītijas segvārda dzēšana",
         "done": "Entītijas segvārds dzēsts"
       },
       "delete-dashboard-filter": {
         "run": "Infopaneļa filtra dzēšana",
+        "mid": "infopaneļa filtra dzēšana",
         "done": "Infopaneļa filtrs dzēsts"
       },
       "delete-device": {
         "run": "Iekārtas dzēšana",
+        "mid": "iekārtas dzēšana",
         "done": "Iekārta dzēsta"
       },
       "create-customer": {
         "run": "Klienta izveide",
+        "mid": "klienta izveide",
         "done": "Klients izveidots"
       },
       "update-customer": {
         "run": "Klienta atjaunināšana",
+        "mid": "klienta atjaunināšana",
         "done": "Klients atjaunināts"
       },
       "create-user": {
         "run": "Lietotāja izveide",
+        "mid": "lietotāja izveide",
         "done": "Lietotājs izveidots"
       },
       "update-user": {
         "run": "Lietotāja atjaunināšana",
+        "mid": "lietotāja atjaunināšana",
         "done": "Lietotājs atjaunināts"
       },
       "create-entity-group": {
         "run": "Grupas izveide",
+        "mid": "grupas izveide",
         "done": "Grupa izveidota"
       },
       "update-entity-group": {
         "run": "Grupas pārdēvēšana",
+        "mid": "grupas pārdēvēšana",
         "done": "Grupa pārdēvēta"
       },
       "create-role": {
         "run": "Lomas izveide",
+        "mid": "lomas izveide",
         "done": "Loma izveidota"
       },
       "update-role": {
         "run": "Lomas atjaunināšana",
+        "mid": "lomas atjaunināšana",
         "done": "Loma atjaunināta"
       },
       "update-group-members": {
         "run": "Grupas dalībnieku maiņa",
+        "mid": "grupas dalībnieku maiņa",
         "done": "Grupas dalībnieki mainīti"
       },
       "change-owner": {
         "run": "Īpašnieka maiņa",
+        "mid": "īpašnieka maiņa",
         "done": "Īpašnieks mainīts"
       },
       "share-group": {
         "run": "Grupas koplietošana",
+        "mid": "grupas koplietošana",
         "done": "Grupa koplietota"
       },
       "grant-role": {
         "run": "Lomas piešķiršana",
+        "mid": "lomas piešķiršana",
         "done": "Loma piešķirta"
       },
       "read-access": {
         "run": "Piekļuves tiesību nolasīšana",
+        "mid": "piekļuves tiesību nolasīšana",
         "done": "Piekļuves tiesības nolasītas"
       },
       "check-dashboard-access": {
         "run": "Pārbaude, ko klients var redzēt",
+        "mid": "pārbaude, ko klients var redzēt",
         "done": "Pārbaudīts, ko klients var redzēt"
+      },
+      "check-public-access": {
+        "run": "Pārbaude, kas redzams ikvienam, kam ir saite",
+        "mid": "pārbaude, kas redzams ikvienam, kam ir saite",
+        "done": "Pārbaudīts, ko var redzēt ikviens ar saiti"
+      },
+      "make-group-public": {
+        "run": "Grupas padarīšana par publisku",
+        "mid": "grupas padarīšana par publisku",
+        "done": "Grupa padarīta publiska"
+      },
+      "make-group-private": {
+        "run": "Grupas padarīšana par privātu",
+        "mid": "grupas padarīšana par privātu",
+        "done": "Grupa padarīta privāta"
       },
       "delete-customer": {
         "run": "Klienta dzēšana",
+        "mid": "klienta dzēšana",
         "done": "Klients dzēsts"
       },
       "delete-user": {
         "run": "Lietotāja dzēšana",
+        "mid": "lietotāja dzēšana",
         "done": "Lietotājs dzēsts"
       },
       "delete-entity-group": {
         "run": "Grupas dzēšana",
+        "mid": "grupas dzēšana",
         "done": "Grupa dzēsta"
       },
       "delete-role": {
         "run": "Lomas dzēšana",
+        "mid": "lomas dzēšana",
         "done": "Loma dzēsta"
       },
       "delete-grant": {
         "run": "Lomas atņemšana",
+        "mid": "lomas atņemšana",
         "done": "Loma atņemta"
       },
       "send-notification": {
         "run": "Paziņojuma sūtīšana",
+        "mid": "paziņojuma sūtīšana",
         "done": "Paziņojums nosūtīts"
       },
       "read-notifications": {
         "run": "Paziņojumu lasīšana",
+        "mid": "paziņojumu nolasīšana",
         "done": "Paziņojumi izlasīti"
       },
       "mark-notifications-read": {
         "run": "Paziņojumu atzīmēšana kā izlasītu",
+        "mid": "paziņojumu atzīmēšana kā izlasītu",
         "done": "Paziņojumi atzīmēti kā izlasīti"
       },
       "save-notification-settings": {
         "run": "Paziņojumu piegādes maiņa",
+        "mid": "paziņojumu piegādes maiņa",
         "done": "Paziņojumu piegāde mainīta"
       },
       "save-notification-preferences": {
         "run": "Paziņojumu preferenču maiņa",
+        "mid": "paziņojumu preferenču maiņa",
         "done": "Paziņojumu preferences mainītas"
       },
       "delete-sent-notification": {
         "run": "Nosūtītā paziņojuma dzēšana",
+        "mid": "nosūtītā paziņojuma dzēšana",
         "done": "Nosūtītais paziņojums dzēsts"
       },
       "delete-inbox-notification": {
         "run": "Paziņojuma dzēšana",
+        "mid": "paziņojuma dzēšana",
         "done": "Paziņojums dzēsts"
       },
       "delete-other": {
         "run": "Dzēšana",
+        "mid": "dzēšana",
         "done": "Dzēsts"
       },
       "other": {
         "run": "Soļa izpilde",
+        "mid": "soļa izpilde",
         "done": "Solis pabeigts"
       },
       "create-solution": {
         "run": "Risinājuma izveide",
+        "mid": "risinājuma izveide",
         "done": "Risinājums ir izveidots"
       },
       "install-solution": {
         "run": "Risinājuma instalēšana",
+        "mid": "risinājuma instalēšana",
         "done": "Risinājums ir instalēts"
       },
-      "failed": "Neizdevās {{words}}",
+      "failed": "Neizdevās: {{words}}",
       "details": "Detaļas",
       "took": "Ilga {{time}}",
       "took-auto": "Apstiprināts automātiski, ilga {{time}}",
@@ -2420,6 +2779,7 @@
       "send-test": "Nosūtīt testa vērtību",
       "send-test-tip": "Atzīmēts kā pārbaude",
       "test-sent": "Testa vērtība nosūtīta {{time}}; tā ir redzama jaunākajā telemetrijā. Gaidīšana turpinās, līdz dati pienāks no pašas iekārtas.",
+      "test-sent-stopped": "Testa vērtība nosūtīta {{time}}; tā ir jaunākajā telemetrijā.",
       "test-failed": "Testa vērtību neizdevās nosūtīt: {{error}}.",
       "needs-you": "Nepieciešama jūsu rīcība",
       "fold": "Sakļaut",
@@ -2462,7 +2822,7 @@
       "entity-title": "{{entities}}: sasniegts ierobežojums",
       "notice-count": "{{title}}: {{limit}} no {{limit}}.",
       "notice": "{{title}}.",
-      "feature-unavailable-title": "Funkcija “{{feature}}” nav pieejama",
+      "feature-unavailable-title": "Funkcija nav pieejama: {{feature}}",
       "feature": {
         "white-labeling": "Pielāgošana",
         "integrations": "Integrācijas",
@@ -2509,6 +2869,7 @@
     "create-solution-hint": "Iekārtas, infopaneļi un trauksmes, iestatīti kā vienots kopums",
     "create-solution-start": "Sākt",
     "cli": {
+      "brand": "ThingsBoard CLI",
       "title": "ThingsBoard CLI",
       "kicker": "ThingsBoard CLI",
       "connect-agents": "Savienot ar saviem MI kodēšanas rīkiem",
@@ -2725,6 +3086,8 @@
     "rename-discard": "Atmest (Esc)",
     "review": {
       "verb": {
+        "write": "Ierakstīt",
+        "save": "Saglabāt",
         "install": "Instalēt",
         "restart": "Restartēt",
         "update": "Atjaunināt",
@@ -2745,6 +3108,8 @@
         "denied": "Noraidīts"
       },
       "head-change": {
+        "write": "Ierakstīt {{kind}}",
+        "save": "Saglabāt {{kind}}",
         "create": "Izveidot {{kind}}",
         "update": "Atjaunināt {{kind}}",
         "delete": "Dzēst {{kind}}",
@@ -3026,6 +3391,13 @@
         "output": "Izvade",
         "severities": "Smaguma pakāpes",
         "clears": "Atrisina",
+        "rule-critical": "Kritiska, ja",
+        "rule-major": "Augsta, ja",
+        "rule-minor": "Zema, ja",
+        "rule-warning": "Brīdinājums, ja",
+        "rule-indeterminate": "Nenoteikta, ja",
+        "clear-rule": "Atrisināta, ja",
+        "filter": "Entītijas",
         "undo": "Var atsaukt",
         "template": "Veidne",
         "recipients": "Saņēmēji",
@@ -3042,6 +3414,11 @@
         "proxyPasswordSecret": "Starpniekservera parole no noslēpumu krātuves"
       },
       "value": {
+        "size-mode-fit-width": "Pielāgot platumam",
+        "size-mode-fit-height": "Pielāgot augstumam",
+        "size-mode-cover": "Pārklāt",
+        "size-mode-contain": "Ietilpināt",
+        "size-mode-original": "Sākotnējais izmērs",
         "removeVolumes-yes": "Jā, neatgriezeniski",
         "removeVolumes-no": "Nē, paturēt",
         "default-yes": "Jā",
@@ -3071,7 +3448,7 @@
         "shared-attributes": "koplietotie atribūti"
       },
       "type": {
-        "GATEWAY": "Vārteja",
+        "GATEWAY": "Gateway",
         "IMAGE": "Attēls",
         "VERSION": "Versija",
         "WHITE_LABELING": "Pielāgošana",
@@ -3104,6 +3481,8 @@
         "NOTIFICATION_PREFERENCES": "Paziņojumu preferences"
       },
       "kind": {
+        "test-telemetry": "testa telemetriju",
+        "telemetry": "telemetriju",
         "attributes": "atribūtus",
         "ADMIN_SETTINGS": "administratora iestatījumus",
         "AGENT": "Agent eksemplāru",
@@ -3132,7 +3511,7 @@
         "DASHBOARD_STATE": "infopaneļa stāvokli",
         "DASHBOARD_WIDGET": "logrīku",
         "DEVICE": "iekārtu",
-        "GATEWAY": "vārteju",
+        "GATEWAY": "Gateway iekārtu",
         "DEVICE_PROFILE": "iekārtas profilu",
         "DOMAIN": "domēnu",
         "EDGE": "Edge eksemplāru",
@@ -3235,11 +3614,21 @@
       "going-through-results": "Rezultātu pārskatīšana",
       "applying-change": "Izmaiņu pielietošana",
       "reading-what-to-change": "Noskaidrošana, ko mainīt",
+      "preparing-next-step": "Nākamā soļa sagatavošana",
+      "reconnecting": "Atkārtota savienojuma izveide ar MI pakalpojumu",
       "estimate-minute": "aptuveni minūte",
       "taking-longer": "notiek ilgāk nekā parasti",
       "more": "{{words}} un vēl {{count}}",
       "still": "Joprojām notiek: {{words}}",
-      "stopped": "Apturēts posmā: {{words}}"
+      "stopped": "Apturēts posmā: {{words}}",
+      "mid": {
+        "reading-request": "pieprasījuma lasīšana",
+        "going-through-results": "rezultātu pārskatīšana",
+        "applying-change": "izmaiņu pielietošana",
+        "reading-what-to-change": "noskaidrošana, ko mainīt",
+        "preparing-next-step": "nākamā soļa sagatavošana",
+        "reconnecting": "atkārtota savienojuma izveide ar MI pakalpojumu"
+      }
     },
     "file-kind": {
       "image": "Attēls",
@@ -3251,7 +3640,6 @@
       "text": "Teksts",
       "file": "Fails"
     },
-    "export-chat": "Eksportēt sarunu",
     "chats": "Sarunas",
     "open-chats": "Atvērt sarunas",
     "close-chats": "Aizvērt sarunas",
@@ -3259,6 +3647,26 @@
     "chats-found": "{count, plural, one {# saruna} other {# sarunas} }",
     "no-chat-matches": "Neviena saruna neatbilst “{{query}}”.",
     "chats-show-here": "Šeit tiks parādītas jūsu sarunas.",
+    "chats-failed": "Sarunas neizdevās ielādēt.",
+    "action-failed": {
+      "rename-chat": "Saruna netika pārdēvēta.",
+      "pin-chat": "Saruna netika piesprausta vai atsprausta.",
+      "delete-chat": "Saruna netika dzēsta.",
+      "run-again": "Saruna netika palaista vēlreiz.",
+      "rename-solution": "Risinājums netika pārdēvēts.",
+      "pin-solution": "Risinājums netika piesprausts vai atsprausts.",
+      "delete-solution": "Risinājums netika dzēsts.",
+      "uninstall-solution": "Risinājums netika atinstalēts."
+    },
+    "no-chats-title": "Vēl nav sarunu",
+    "no-chats-text": "Šeit parādīsies jūsu sāktās sarunas.",
+    "tour-rows": {
+      "cold-room": "Aukstuma kameras sensori",
+      "meter-jump": "Kāpēc skaitītāja rādījums pulksten 02:00 strauji pieauga?",
+      "store-freezers": "12. veikala saldētavas",
+      "modbus": "Saldētavu kontrolleri ar Modbus",
+      "door-open": "Trauksme, ja durvis paliek atvērtas"
+    },
     "chat-actions": "Sarunas darbības",
     "chat-title": "Sarunas virsraksts",
     "prompt-placeholder": "Jautājiet par savām iekārtām, infopaneļiem un trauksmēm vai pievienojiet kaut ko jaunu…",
@@ -3269,8 +3677,10 @@
     "new-solution": "Jauns risinājums",
     "edit-design": "Rediģēt risinājuma projektu",
     "resize-panel": "Mainīt MI asistenta paneļa izmēru",
-    "resize-panel-hint": "Velciet, lai mainītu izmēru; veiciet dubultklikšķi, lai atiestatītu",
+    "resize-panel-hint": "Velciet, lai mainītu izmēru; veiciet dubultklikšķi, lai pārslēgtos starp sānjoslu un dalītu skatu",
+    "release-to-close": "Atlaidiet, lai aizvērtu",
     "open-full-screen": "Atvērt pilnekrāna režīmā",
+    "exit-full-screen": "Iziet no pilnekrāna režīma",
     "recent-chats": "Nesenās sarunas",
     "on-this-page": "Šajā lapā",
     "all-chats": "Visas sarunas",
@@ -3278,13 +3688,9 @@
     "panel-line": "Kas tajā ir, ko mainīt vai kaut kas jauns.",
     "intro": {
       "lead-dashboard": "Saruna atveras blakus infopanelim un redz, kas tajā ir.",
-      "lead-dashboard-example": "Saruna atveras blakus infopanelim un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
       "lead-list": "Saruna atveras blakus sarakstam un redz, kas tajā ir.",
-      "lead-list-example": "Saruna atveras blakus sarakstam un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
       "lead-page": "Saruna atveras blakus lapai un redz, kas tajā ir.",
-      "lead-page-example": "Saruna atveras blakus lapai un redz, kas tajā ir. Izmēģiniet “{{example}}”.",
-      "keys": "Nospiediet <kbd>/</kbd> jebkurā lapā, lai atvērtu sarunu.",
-      "got-it": "Skaidrs",
+      "key-to-ask": "{{key}}, lai jautātu",
       "open-chat": "Atvērt sarunu"
     },
     "started-from": "Sākta no",
@@ -3345,14 +3751,15 @@
     "status-running": "Darbojas",
     "status-error": "Neizdevās",
     "status-tip-needs": "Gaida jūsu atbildi vai apstiprinājumu",
+    "status-tip-needs-answer": "Jautājumi gaida jūsu atbildes",
+    "status-tip-needs-approval": "Izmaiņas gaida jūsu apstiprinājumu",
+    "status-tip-needs-solution": "Risinājums gaida jūsu atļauju",
     "status-tip-nodata": "No iekārtas vēl nekas nav saņemts",
     "status-tip-running": "Norisinās",
     "status-tip-error": "Izpilde tika apturēta",
     "waiting-one": "Atvērt {{ title }}, kas jūs gaida",
     "waiting-one-tip": "{{ title }}: {{ status }}",
     "waiting-many": "{ count, plural, one {# saruna gaida jūs} other {# sarunas gaida jūs} }",
-    "running-one-tip": "{{ title }} darbojas",
-    "running-many": "{ count, plural, one {Darbojas # saruna} other {Darbojas # sarunas} }",
     "stop": "Apturēt",
     "stopped": "Jūs apturējāt šo atbildi. Nekas cits netika veikts.",
     "auto-approve": "Automātiski apstiprināt",
@@ -3368,7 +3775,6 @@
       "lines": "{count, plural, one {# rindiņa} other {# rindiņas} }"
     },
     "accept-suggestion": "Pieņemt ieteikumu",
-    "start-suggestion": "Pievienot temperatūras sensoru un attēlot tā rādījumus diagrammā infopanelī",
     "suggestion-sr": "Ieteikums: {{text}}. Lai to pieņemtu, nospiediet Tab.",
     "file": {
       "lines": "{count, plural, one {# rindiņa} other {# rindiņas} }",
@@ -4942,7 +5348,8 @@
       "run": "Palaist",
       "run-step-by-step": "Palaist pa solim",
       "run-auto": "Palaist, automātiski apstiprinot",
-      "run-tip": "Katra izmaiņa gaida jūsu apstiprinājumu",
+      "run-tip": "Izmaiņas tiek veiktas bez jautāšanas; dzēšana joprojām gaida jūsu apstiprinājumu",
+      "run-step-by-step-tip": "Katra izmaiņa gaida jūsu apstiprinājumu",
       "run-auto-tip": "Joprojām var apturēt",
       "run-prompt": "Izpildi darbību plānu.",
       "leave-out": "Izlaist {{number}}. soli: {{text}}"
@@ -4975,7 +5382,7 @@
       "svg": "SVG",
       "metadata": "metadati",
       "functions": "funkcijas",
-      "behavior": "uzvedības",
+      "behavior": "uzvedība",
       "properties": "rekvizīti"
     },
     "part-title": {
@@ -4990,7 +5397,7 @@
       "svg": "SVG",
       "metadata": "Metadati",
       "functions": "Funkcijas",
-      "behavior": "Uzvedības",
+      "behavior": "Uzvedība",
       "properties": "Rekvizīti"
     },
     "duration": {
@@ -5206,6 +5613,9 @@
     "secrets-are-in-use-text": "Ne visi noslēpumi tika dzēsti, jo tos izmanto citas entītijas.</br>Atsauces entītijas varat apskatīt, noklikšķinot uz pogas <b>Atsauces</b> attiecīgā noslēpuma rindā.</br>Lai dzēstu šos noslēpumus, vispirms noņemiet to izmantošanu entītijās, kur tie ir pieminēti.",
     "selected-secrets": "Atlasīts: {count, plural, one {# noslēpums} other {# noslēpumi} }",
     "use-secret-storage": "Izmantot noslēpumu krātuvi",
+    "picker-hint": "Vērtības var iegūt no noslēpumu krātuves: noklikšķiniet uz atslēgas pogas, lai atlasītu noslēpumu, vai ievadiet vietturi <code>$&#123;secret:name;type:TEXT&#125;</code>, kur 'name' ir noslēpuma nosaukums.",
+    "secret-not-found": "Noslēpums \"{{name}}\" nav atrasts. Vērtība būs tukša, līdz noslēpums tiks izveidots.",
+    "placeholder-hint": "Lai izmantotu vērtību no noslēpumu krātuves, ievadiet vietturi <code>$&#123;secret:name;type:TEXT&#125;</code>, kur 'name' ir noslēpuma nosaukums.",
     "dialog-title": "Pievienot noslēpumu",
     "use-storage": "Izmantot krātuvi",
     "create": {
@@ -6298,6 +6708,8 @@
     "loading": "Notiek ielāde...",
     "proceed": "Turpināt",
     "open-details-page": "Atvērt detaļu lapu",
+    "new-version-save-changes": "Ir pieejama jauna versija. Saglabājiet vai atmetiet izmaiņas un pēc tam atveriet lapu vēlreiz.",
+    "new-version-reload": "Ir pieejama jauna versija. Atkārtoti ielādējiet lapu, lai to atjauninātu.",
     "not-found": "Nav atrasts",
     "value": "Vērtība",
     "documentation": "Dokumentācija",
@@ -6514,6 +6926,26 @@
     "return-to-top-level": "Atgriezties augšējā līmenī"
   },
   "custom-menu": {
+    "pages-of": "Lapas: {{name}}",
+    "edit-item": "Rediģēt {{name}}",
+    "more-actions-for": "Citas darbības: {{name}}",
+    "expand-all": "Izvērst visu",
+    "collapse-all": "Sakļaut visu",
+    "pages-count": "{count, plural, one {# lapa} other {# lapas} }",
+    "item-kind-section": "Sadaļa",
+    "empty-section-hint": "Tukšas sadaļas izvēlnē tiek paslēptas",
+    "drop-items-here": "Nometiet vienumus šeit",
+    "reorder-item": "Mainīt secību: {{name}}",
+    "move-to": "Pārvietot uz…",
+    "move-up": "Pārvietot augšup",
+    "move-down": "Pārvietot lejup",
+    "move-to-top-level": "Augstākais līmenis",
+    "moved-to": "Vienums {{name}} pārvietots uz: {{target}}",
+    "moved-to-top-level": "Vienums {{name}} pārvietots uz augstāko līmeni",
+    "moved-to-position": "Vienums {{name}} pārvietots uz {{position}}. pozīciju no {{count}}",
+    "section-deleted": "Sadaļa \"{{name}}\" dzēsta.",
+    "built-in-pages-moved-to-top-level": "Iebūvētās lapas pārvietotas uz augstāko līmeni: {{pages}}.",
+    "custom-items-deleted-with-section": "Kopā ar to dzēsti: {{items}}.",
     "custom-menu": "Pielāgota izvēlne",
     "custom-menu-config": "Pielāgotas izvēlnes konfigurācija",
     "no-custom-menus-prompt": "Pielāgotas izvēlnes nav atrastas",
@@ -6551,6 +6983,8 @@
     "custom-item": "Pielāgots vienums",
     "menu-item-name": "Izvēlnes vienuma nosaukums",
     "menu-item-name-is-required": "Izvēlnes vienuma nosaukums ir nepieciešams.",
+    "collapsed-items-name-required": "Kādam ietvertajam vienumam nav nosaukuma. Izvērsiet to, lai to labotu.",
+    "hidden-items-name-required": "Kādam paslēptam vienumam nav nosaukuma. Parādiet paslēptos vienumus, lai to labotu.",
     "reset-to-menu-item-defaults": "Atiestatīt izvēlnes vienumu uz noklusējuma vērtībām",
     "delete-menu-item": "Dzēst izvēlnes vienumu",
     "add-subitem": "Pievienot apakšvienumu",
@@ -6643,9 +7077,15 @@
     "ai-assistant-initial-prompt-placeholder": "Aprakstiet, ko vēlaties iestatīt...",
     "ai-assistant-example-monitor-device-label": "Pārraudzīt iekārtu",
     "ai-assistant-suggestion": "Kāds ir tā stāvoklis?",
-    "ai-assistant-example-monitor-device-message": "Iekārta ir ... Es vēlos iestatīt šo infopaneli kā šīs iekārtas viena stāvokļa skatu, kas augšpusē rāda tās jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-monitor-device-message": "Vispirms pajautā man, kura iekārta tā ir. Es vēlos iestatīt šo infopaneli kā šīs iekārtas viena stāvokļa skatu, kas augšpusē rāda tās jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
     "ai-assistant-example-monitor-fleet-label": "Pārraudzīt iekārtu parku",
-    "ai-assistant-example-monitor-fleet-message": "Iekārtas tips ir ... Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Izvēloties iekārtu, atveras detalizācijas stāvoklis, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-monitor-fleet-message": "Vispirms pajautā man, kurš iekārtas tips tas ir. Es vēlos iestatīt šo infopaneli ar diviem stāvokļiem šim tipam. Pārskata stāvoklim vajadzētu uzskaitīt visas šī tipa iekārtas entītiju tabulā, zem tās – šo iekārtu aktīvo trauksmju tabulu. Atlasot iekārtu, jāatveras detaļu stāvoklim, kas augšpusē rāda šīs iekārtas jaunāko telemetriju kā vērtību kartītes, zem tām šīs telemetrijas laikrindu diagrammu, bet apakšā – tās aktīvo trauksmju tabulu.",
+    "ai-assistant-example-explain-label": "Ko rāda šis infopanelis?",
+    "ai-assistant-example-explain-message": "Ko rāda šis infopanelis? Izskaidro man tā stāvokļus, logrīkus un datus, uz kuriem tie balstās.",
+    "ai-assistant-example-change-widget-label": "Mainīt logrīku",
+    "ai-assistant-example-change-widget-message": "Palīdzi man mainīt kādu no šī infopaneļa logrīkiem.",
+    "ai-assistant-example-share-label": "Koplietot ar klientu",
+    "ai-assistant-example-share-message": "Koplieto šo infopaneli ar kādu no maniem klientiem.",
     "dashboard-logo-settings": "Infopaneļa logotipa iestatījumi",
     "display-dashboard-logo": "Rādīt logotipu infopaneļa pilnekrāna režīmā",
     "dashboard-logo-image": "Infopaneļa logotipa attēls",
@@ -8867,7 +9307,7 @@
     "request-limit-increase": "Pieprasīt ierobežojuma palielinājumu",
     "request-sysadmin-text": "Vai esat sistēmas administrators?",
     "login-here": "Pierakstieties šeit",
-    "to-increase-limit": "lai palielinātu ierobežojumu.",
+    "to-increase-limit": "lai palielinātu limitu.",
     "increase-limit-request-sent-title": "Jūsu sistēmas administratoram ir nosūtīts automātisks pieprasījums palielināt ierobežojumu",
     "increase-limit-request-sent-text": "Lūdzu, uzgaidiet, kamēr pieprasījums tiks izskatīts un iestatījumi atjaunināti. Lai redzētu izmaiņas, iespējams, būs jāatsvaidzina šī lapa."
   },
@@ -9589,7 +10029,6 @@
       "open-results": "Atvērt rezultātus vietnē IoT Hub",
       "all-devices": "Visas iekārtas ({{count}})",
       "also": "Arī vietnē IoT Hub",
-      "unavailable": "Vietne IoT Hub pašlaik nav pieejama.",
       "templates": "Risinājumu veidnes",
       "device-library": "Iekārtu bibliotēka",
       "widgets": "Logrīki",
@@ -9639,6 +10078,14 @@
       "system-status": "Sistēma",
       "license": "Licence",
       "install-items": "Instalēt"
+    },
+    "load": {
+      "failed": "Neizdevās ielādēt: {{name}}.",
+      "retry": "Mēģināt vēlreiz",
+      "stale-today": "Atsvaidzināšana nav veikta kopš {{time}}.",
+      "stale-date": "Atsvaidzināšana nav veikta kopš {{date}}, {{time}}.",
+      "qr-failed": "Neizdevās ielādēt.",
+      "progress-failed": "Neizdevās ielādēt jūsu progresu."
     },
     "alarms": {
       "whose": "Kuru trauksmes",
@@ -9851,6 +10298,9 @@
       "tenants": "{ count, plural, one {# nomnieks} other {# nomnieki} }",
       "configured": "Konfigurēts",
       "skipped": "Izlaists",
+      "not-in-license-license": "Nav iekļauts jūsu licencē",
+      "not-in-license-development": "Nav pieejams izstrādes režīmā",
+      "not-in-license-grant": "Ar Professional Pack",
       "skip": "Izlaist",
       "undo-skip": "Atsaukt izlaišanu",
       "finished": "Visi soļi ir izpildīti. Šajā vietā tagad ir instalācijas kartīte.",
@@ -9873,6 +10323,9 @@
       "wl": {
         "title": "Pielāgošana",
         "text": "Pielāgojiet sava uzņēmuma vai produkta logotipu un krāsu shēmu bez programmēšanas un bez pakalpojuma restartēšanas.",
+        "not-in-license-license": "Jūsu licence neietver zīmola pielāgošanu. Tā ir iekļauta katrā maksas plānā.",
+        "not-in-license-development": "Zīmola pielāgošana nav pieejama izstrādes režīmā. Tā ir iekļauta produkcijas licencē.",
+        "not-in-license-grant": "Professional Pack pievieno zīmola pielāgošanu jūsu Community Grant licencei.",
         "action": "Atvērt pielāgošanu"
       },
       "2fa": {
@@ -9973,11 +10426,9 @@
       "waiting-tip": "{{tip}}, {{ago}}",
       "start-title": "Darba sākšana ar MI",
       "start-device": "Pieslēgt iekārtu",
-      "start-device-tip": "MI asistenta Darba sākšana: viena iekārta pēc piemēra",
       "start-solution": "Izveidot risinājumu",
-      "start-solution-tip": "MI asistenta Jauns risinājums: aprakstiet to vai sāciet ar piemēru",
       "start-cli": "Izmantot CLI",
-      "start-cli-tip": "Atver ThingsBoard CLI rokasgrāmatu jūsu MI kodēšanas rīkam",
+      "start-cli-tip": "Jūsu kodēšanas rīkam",
       "offer-title": "Jautāt sadaļā Sākums",
       "offer-text": "Uzdodiet jautājumu vai lūdziet tam pieslēgt iekārtu, izveidot infopaneli vai pievienot trauksmes noteikumu.",
       "offer-action": "Jautāt",
@@ -11460,7 +11911,7 @@
     "two-fa": "Divu faktoru autentifikācija",
     "two-fa-required": "Nepieciešama divu faktoru autentifikācija",
     "set-up-verification-method": "Lai turpinātu, iestatiet apstiprināšanas metodi",
-    "set-up-verification-method-login": "Iestatiet apstiprināšanas metodi vai pierakstieties",
+    "set-up-verification-method-login": "Iestatīt verifikācijas metodi vai pierakstīties",
     "enable-authenticator-app": "Iespējot autentifikatora lietotni",
     "enable-authenticator-app-description": "Lūdzu, ievadiet drošības kodu no savas autentifikatora lietotnes",
     "enable-authenticator-sms": "Iespējot SMS autentifikatoru",
@@ -11477,7 +11928,7 @@
     "authenticator-email-success": "E-pasta autentifikators veiksmīgi iespējots",
     "authenticator-email-success-description": "Nākamajā pierakstīšanās reizē tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi",
     "authenticator-backup-code-success": "Rezerves kods veiksmīgi iespējots",
-    "authenticator-backup-code-success-description": "Nākamajā pierakstīšanās reizē tiks lūgts ievadīt drošības kodu vai izmantot vienu no rezerves kodiem.",
+    "authenticator-backup-code-success-description": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu vai izmantot kādu no rezerves kodiem.",
     "add-verification-method": "Pievienot apstiprināšanas metodi",
     "get-backup-code": "Iegūt rezerves kodu",
     "copy-key": "Kopēt atslēgu",
@@ -12123,9 +12574,9 @@
       "get-new-code": "Saņemt jaunu kodu",
       "main-2fa-method": "Izmantot kā galveno divu faktoru autentifikācijas metodi",
       "dialog": {
-        "activation-step-description-email": "Nākamajā pierakstīšanās reizē jums tiks prasīts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi.",
-        "activation-step-description-sms": "Nākamajā pierakstīšanās reizē jums tiks prasīts ievadīt drošības kodu, kas tiks nosūtīts uz tālruņa numuru.",
-        "activation-step-description-totp": "Nākamajā pierakstīšanās reizē jums būs jāievada divu faktoru autentifikācijas kods.",
+        "activation-step-description-email": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz jūsu e-pasta adresi.",
+        "activation-step-description-sms": "Nākamreiz, kad pierakstīsieties, jums tiks lūgts ievadīt drošības kodu, kas tiks nosūtīts uz tālruņa numuru.",
+        "activation-step-description-totp": "Nākamreiz, kad pierakstīsieties, jums būs jānorāda divu faktoru autentifikācijas kods.",
         "activation-step-label": "Aktivizēšana",
         "backup-code-description": "Izdrukājiet kodus, lai tie būtu pie rokas, kad tie būs nepieciešami, lai pierakstītos savā kontā. Katru rezerves kodu var izmantot vienu reizi.",
         "backup-code-warn": "Pēc šīs lapas aizvēršanas šos kodus vairs nevarēs parādīt. Saglabājiet tos drošā vietā, izmantojot tālāk norādītās iespējas.",
@@ -14719,7 +15170,8 @@
       "show-around": "Sākt iepazīšanos",
       "card-1": {
         "title": "Sāciet šeit",
-        "lead": "Jaunajā sadaļā Sākums uzreiz redzams tas, kam nepieciešams lēmums: kritiskas trauksmes, apklusušas iekārtas, sarunas, kas jūs gaida. Par jebko no tā varat jautāt turpat šajā lapā."
+        "lead": "Jaunajā sadaļā Sākums uzreiz redzams tas, kam nepieciešams lēmums: kritiskas trauksmes, apklusušas iekārtas, sarunas, kas jūs gaida. Par jebko no tā varat jautāt turpat šajā lapā.",
+        "lead-new": "Sadaļā Sākums uzreiz redzams tas, kam nepieciešams lēmums: kritiskas trauksmes, apklusušas iekārtas, sarunas, kas jūs gaida. Par jebko no tā varat jautāt turpat šajā lapā."
       },
       "card-2": {
         "title": "Jautājiet jebkurā lapā",
@@ -14842,7 +15294,8 @@
       "solutions-title-new": "Izveidojiet pilnu risinājumu",
       "solutions-text-new": "Noklikšķiniet uz Jauns risinājums un aprakstiet lietošanas gadījumu. Pēc dažiem jautājumiem blakus sarunai tiks atvērts profilu, infopaneļu un trauksmes noteikumu projekts, ko pārskatīt un instalēt.",
       "start-title": "Jūsu pirmā saruna",
-      "start-text": "Aprakstiet, ko veidojat, vai iekārtu, kas jums ir. Vai arī atlasiet tālāk redzamo piemēru un rediģējiet to pirms nosūtīšanas."
+      "start-text": "Aprakstiet, ko veidojat, vai iekārtu, kas jums ir. Vai arī atlasiet tālāk redzamo piemēru un rediģējiet to pirms nosūtīšanas.",
+      "start-text-voice": "Ierakstiet vai pasakiet, ko veidojat vai kāda iekārta jums ir. Vai arī atlasiet kādu no tālāk norādītajiem piemēriem un rediģējiet to pirms nosūtīšanas."
     }
   },
   "unit": {
@@ -16187,11 +16640,23 @@
   },
   "solution-creator": {
     "opening": "Risinājuma atvēršana…",
+    "open-failed": "Šo risinājumu neizdevās ielādēt.",
     "stopped": "Jūs apturējāt šo soli. Nekas netika mainīts.",
     "stopped-build": "Jūs apturējāt risinājuma izveidi. Nekas netika instalēts.",
     "stopped-install": "Jūs apturējāt instalēšanu. Tā tika atsaukta: no risinājuma nekas nav palicis.",
     "change-design": "Mainīt projektu",
+    "issues-count": {
+      "errors": "{ errors, plural, one {# kļūda} other {# kļūdas} }",
+      "warnings": "{ warnings, plural, one {# brīdinājums} other {# brīdinājumi} }",
+      "errors-warnings": "{ errors, plural, one {# kļūda} other {# kļūdas} }, { warnings, plural, one {# brīdinājums} other {# brīdinājumi} }"
+    },
     "pane": {
+      "dismiss": "Aizvērt",
+      "json-wait": "JSON būs pieejams, kad šis solis būs pabeigts",
+      "json-view": "Skatīt kā JSON",
+      "json-back": "Atpakaļ uz skatu",
+      "tray-installed": "Instalēts",
+      "unnamed-profile": "Profils {{number}} ({{type}})",
       "alarms": "Trauksmes",
       "attribute": "atribūts",
       "calculated-fields": "Aprēķinātie lauki",
@@ -16227,13 +16692,14 @@
       "no-roles": "Šajā risinājuma projektā nav lomu.",
       "nothing-created": "Vēl nekas nav izveidots.",
       "not-installed": "Risinājums ir izveidots, bet nav instalēts. Instalējiet to, lai tā entītijas tiktu izveidotas jūsu nomniekā.",
-      "on": "Attiecas uz",
+      "on": "Lietojums",
+      "op-all": "Visas operācijas",
+      "all-resources": "Visi resursi",
       "op-create": "Izveidot",
       "op-read": "Lasīt",
       "op-update": "Atjaunināt",
       "op-delete": "Dzēst",
       "open": "Atvērt",
-      "opens-section": "Atver {{section}} ThingsBoard",
       "operations": "Darbības",
       "profiles": "Profili",
       "relations": "{count, plural, one {# attiecība} other {# attiecības} }",
@@ -16269,7 +16735,6 @@
       "view-solution": "Risinājums",
       "view-as": "Skatīt kā"
     },
-    "view-as-name": "Skatīt kā {{name}}",
     "connect-devices": "Pieslēgt reālas iekārtas",
     "uninstalled-at": "Atinstalēts plkst. {{time}}.",
     "uninstalled-note": "Entītijas ir noņemtas; projekts ir saglabāts. Darbība Izveidot risinājumu to atkal instalē.",
@@ -16280,11 +16745,11 @@
     "limits": "Jūsu nomniekā nekas netiek izveidots, līdz apstiprināsiet projektu un to instalēsiet.",
     "what-is-solution": "Kas ir risinājums?",
     "about-title": "ThingsBoard risinājumi",
-    "about-design-title": "Apraksts kļūst par projektu",
+    "about-design-title": "Izstrādāts pēc jūsu apraksta",
     "about-design": "MI sagatavo arhitektūras melnrakstu: iekārtu un aktīvu profilus, attiecības, lomas, aprēķinātos laukus un trauksmes noteikumus.",
     "about-approve-title": "Jūs apstiprināt katru soli",
     "about-approve": "Mainiet jebko sarunā, ģenerējiet atkārtoti un turpiniet. Nekas netiek izveidots, kamēr jūs to neapstiprināt.",
-    "about-dashboards-title": "Infopaneļi ir iekļauti",
+    "about-dashboards-title": "Infopanelis katrai lomai",
     "about-dashboards": "Katra loma saņem savu infopaneli; līdz jūsu iekārtu pievienošanai datus tiem sniedz simulētas iekārtas.",
     "about-installed-title": "Instalēts jūsu nomniekā",
     "about-installed": "Īstas entītijas, kas paliek jums: rediģējiet projektu vai atinstalējiet risinājumu tā sarunā.",
@@ -16330,22 +16795,19 @@
     "delete-alarm-title": "Vai dzēst šo ieteikto trauksmi?",
     "delete-alarm-text": "Šī trauksme, kas ieteikta, pamatojoties uz jūsu aprakstu, netiks pievienota piedāvātajam risinājumam.<br/>Vēlāk jūs vienmēr varat manuāli rediģēt vai atkārtoti izveidot trauksmes. Šo darbību nevar atsaukt.",
     "create-solution": "Izveidot risinājumu",
-    "go-dashboard-manager": "Tālāk: infopaneļa izstrāde",
     "new-solution": "Jauns risinājums",
     "uninstall-solution": "Atinstalēt",
     "uninstall-solution-dialog-title": "Vai tiešām vēlaties atinstalēt ‘{{ name }}’?",
     "uninstall-solution-dialog-text": "Visas saistītās entītijas un infopaneļi tiks dzēsti no jūsu konta",
     "uninstall-solution-dialog-confirm": "Jā, atinstalēt",
-    "delete-solution-title": "Vai tiešām vēlaties dzēst ‘{{ name }}’?",
-    "delete-solution-text": "Visi jūsu dati tiks zaudēti",
-    "delete-solution-confirm": "Jā, dzēst",
+    "delete-solution-title": "Dzēst \"{{ name }}\"?",
+    "delete-solution-text": "Tiek dzēsta tikai saruna.",
+    "delete-installed-solution-text": "Tiek dzēsta tikai saruna. Risinājuma instalētie profili, iekārtas, infopaneļi, noteikumi, lomas un lietotāji paliek nomniekā; tos noņem darbība Atinstalēt.",
     "copy-solution": "Kopēt risinājumu",
     "solution-id": "Risinājuma ID",
     "solution-id-required": "Risinājuma ID ir nepieciešams.",
     "regenerate": "Ģenerēt atkārtoti",
     "skip-interview": "Izlaist interviju",
-    "update-solution": "Atjaunināt risinājumu",
-    "finish-edit": "Pabeigt rediģēšanu",
     "lorawan-tracking": "LoRaWAN izsekošana",
     "smart-parking": "Viedā autostāvvieta",
     "weather-monitoring": "Laikapstākļu uzraudzība",
@@ -16367,9 +16829,6 @@
     "condition": "Nosacījums",
     "generate-dashboard": "Ģenerēt infopaneli",
     "generate-dashboard-with-ai": "Ģenerēt infopaneli ar MI",
-    "no-telemetry-title": "Telemetrijas dati nav atrasti",
-    "no-telemetry-message": "Šī iekārta vēl nav nosūtījusi telemetriju.\nLūdzu, vispirms nosūtiet telemetriju no iekārtas, pēc tam ģenerējiet infopaneli.",
-    "send-telemetry": "Nosūtīt telemetriju",
     "step-loading-updating-entities": "Entītiju atjaunināšana…",
     "step-loading-restructuring-roles": "Lomu pārstrukturēšana…",
     "step-loading-rebuilding-alarm-rules": "Trauksmes noteikumu pārveidošana…",
@@ -19106,7 +19565,7 @@
     "package-perpetual": "licences pakotni",
     "go-to-license-portal": "Doties uz licenču portālu",
     "add-license-item-step-first": "Mēs jūs novirzīsim uz licenču portālu.",
-    "add-license-item-step-second": "Kad pierakstīsieties, mēs automātiski atvērsim atbilstošo {{ package }}.",
+    "add-license-item-step-second": "Kad pierakstīsieties, automātiski tiks atvērta atbilstošās pakotnes {{ package }} detalizētā informācija.",
     "add-license-item-step-third": "Papildiniet savu {{ package }} ar \"{{ item }}\".",
     "add-license-item-step-fourth": "Kad tas paveikts, noklikšķiniet zemāk uz \"Atsvaidzināt licences informāciju\", lai nekavējoties atsvaidzinātu {{ package }}.",
     "request-feature-sysadmin-text": "Vai esat sistēmas administrators?",

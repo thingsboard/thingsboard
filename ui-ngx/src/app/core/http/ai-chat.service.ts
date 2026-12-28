@@ -62,6 +62,10 @@ export class AiChatService {
     return this.http.post<void>(`/api/ai/chats/${chatId}/stop`, null, defaultHttpOptionsFromConfig(config));
   }
 
+  public stopWait(chatId: string, config?: RequestConfig): Observable<void> {
+    return this.http.post<void>(`/api/ai/chats/${chatId}/stop`, {waitOnly: true}, defaultHttpOptionsFromConfig(config));
+  }
+
   /**
    * Follows the reply still running in the chat: a 'turnResumed' event, every event of the reply so far, then the
    * live ones. Completes with no events when nothing is running.

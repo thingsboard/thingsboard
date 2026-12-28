@@ -38,7 +38,7 @@ import { Hotkey } from 'angular2-hotkeys';
 import { TranslateService } from '@ngx-translate/core';
 import { getCurrentIsLoading } from '@app/core/interceptors/load.selectors';
 import { Ace } from 'ace-builds';
-import { getAce, Range } from '@shared/models/ace/ace.models';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce, Range } from '@shared/models/ace/ace.models';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
 import { WINDOW } from '@core/services/window.service';
 import { WindowMessage } from '@shared/models/window-message.model';
@@ -334,12 +334,12 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
       this.panelService.teardown();
     }
     this.window.removeEventListener('message', this.onWindowMessageListener);
-    this.aceEditors.forEach(editor => editor.destroy());
-    this.aceResize$.disconnect();
     this.rxSubscriptions.forEach((subscription) => {
       subscription.unsubscribe();
     });
     this.rxSubscriptions.length = 0;
+    this.aceEditors.forEach(editor => editor.destroy());
+    this.aceResize$.disconnect();
   }
 
   toggleSidenav() {
@@ -473,11 +473,11 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
       })
     ));
 
-    forkJoin(editorsObservables).subscribe(
+    this.rxSubscriptions.push(forkJoin(editorsObservables).subscribe(
       () => {
         this.setAceEditorValues();
       }
-    );
+    ));
 
   }
 
@@ -491,7 +491,7 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
   private createAceEditor(editorElementRef: ElementRef, mode: string): Observable<Ace.Editor> {
     const editorElement = editorElementRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      mode: `ace/mode/${mode}`,
+      ...(mode === 'css' ? CSS_ACE_MODE_OPTIONS : {mode: `ace/mode/${mode}`}),
       showGutter: true,
       showPrintMargin: true
     };
@@ -503,10 +503,13 @@ export class WidgetEditorComponent extends PageComponent implements OnInit, Afte
     editorOptions = {...editorOptions, ...advancedOptions};
     return getAce().pipe(
       map((ace) => {
-        const aceEditor = ace.edit(editorElement, editorOptions);
+        const aceEditor: Ace.Editor = ace.edit(editorElement, editorOptions);
         aceEditor.session.setUseWrapMode(true);
         this.aceEditors.push(aceEditor);
         this.aceResize$.observe(editorElement);
+        if (mode === 'css') {
+          this.rxSubscriptions.push(attachCssLinter(aceEditor).subscribe());
+        }
         return aceEditor;
       })
     );

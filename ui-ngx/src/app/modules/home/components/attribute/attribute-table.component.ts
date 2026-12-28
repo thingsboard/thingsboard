@@ -677,8 +677,7 @@ export class AttributeTableComponent extends PageComponent implements AfterViewI
     $event.stopPropagation();
     this.aiDashboardGenerationService.askInChat({
       deviceId: this.entityIdValue.id,
-      keys: this.dataSource.selection.selected.map(telemetry => telemetry.key),
-      checkTelemetry: false
+      keys: this.dataSource.selection.selected.map(telemetry => telemetry.key)
     });
   }
 

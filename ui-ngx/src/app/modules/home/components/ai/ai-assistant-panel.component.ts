@@ -3,7 +3,9 @@
 import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 import { Component, computed, effect, ElementRef, inject, NgZone, signal, untracked, ViewChild } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { MatDialog } from '@angular/material/dialog';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AiAssistantPanelService, AiComposedPrompt } from '@core/services/ai-assistant-panel.service';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiChatComponent } from '@home/components/ai/ai-chat.component';
 import { readStored, writeStored } from '@core/local-storage/stored';
@@ -43,6 +45,14 @@ export class AiAssistantPanelComponent {
 
   private static readonly CLOSE_PAST = 72;
 
+  private static readonly SNAP_DEFAULT = 8;
+
+  private static readonly SNAP_WIDEST = 12;
+
+  private static readonly DOUBLE_AFTER_DRAG_MS = 500;
+
+  private dragEndedAt = 0;
+
   resizing = signal(false);
 
   get isOpen() { return this.panelService.open(); }
@@ -61,6 +71,8 @@ export class AiAssistantPanelComponent {
   width = signal(this.defaultWidth);
 
   room = signal(0);
+
+  private appliedWidth = 0;
 
   splitWidth = computed(() => {
     const room = this.room();
@@ -94,9 +106,32 @@ export class AiAssistantPanelComponent {
   private lastContextKey: string | null = null;
 
   private dockedEffect = effect(onCleanup => {
-    const docked = this.panelService.open() && !this.panelService.suppressed();
+    const docked = this.panelService.open();
     document.documentElement.classList.toggle('tb-ai-docked', docked);
     onCleanup(() => document.documentElement.classList.remove('tb-ai-docked'));
+  });
+
+  private dialog = inject(MatDialog);
+
+  private dialogOpen = signal(this.dialog.openDialogs.length > 0);
+
+  private wide = signal(window.innerWidth > AiAssistantPanelComponent.SHEET_MAX_WINDOW);
+
+  private hiddenBesideDialog = new Map<Element, {hidden: string | null; inert: boolean}>();
+
+  private shownRoot: Element | null = null;
+
+  private rootObserver: MutationObserver | null = null;
+
+  private besideDialogEffect = effect(onCleanup => {
+    if (!this.dialogOpen() || !this.panelService.open() || !this.wide()) {
+      return;
+    }
+    const timer = setTimeout(() => this.showBesideDialog());
+    onCleanup(() => {
+      clearTimeout(timer);
+      this.hideBesideDialog();
+    });
   });
 
   private wasOpen = false;
@@ -110,6 +145,9 @@ export class AiAssistantPanelComponent {
       if (!open) {
         return;
       }
+      if (opened) {
+        this.fit();
+      }
       if (composed) {
         this.startComposed(this.panelService.takeComposed(), opened);
       } else if (opened) {
@@ -118,7 +156,14 @@ export class AiAssistantPanelComponent {
     });
   });
 
-  private startComposed(text: string, opened: boolean): void {
+  private startComposed({text, send}: AiComposedPrompt, opened: boolean): void {
+    if (send) {
+      this.chat?.keepDraftForCompose();
+      this.chatId.set(undefined);
+      this.chats.load().subscribe();
+      setTimeout(() => this.chat?.sendComposed(text), AiAssistantPanelComponent.COMPOSE_DELAY_MS);
+      return;
+    }
     if (!opened && this.chat) {
       this.chat.composeText(text);
       return;
@@ -164,6 +209,15 @@ export class AiAssistantPanelComponent {
   });
 
   constructor() {
+    this.dialog.afterOpened.pipe(takeUntilDestroyed()).subscribe(ref => {
+      this.dialogOpen.set(true);
+      ref.beforeClosed().subscribe(() => {
+        if (this.dialog.openDialogs.every(open => open === ref)) {
+          this.liftInertBesideDialog();
+        }
+      });
+    });
+    this.dialog.afterAllClosed.pipe(takeUntilDestroyed()).subscribe(() => this.dialogOpen.set(false));
     let stored = 0;
     stored = Number(readStored(AiAssistantPanelComponent.WIDTH_KEY)) || 0;
     this.wanted = stored || this.defaultWidth;
@@ -181,9 +235,65 @@ export class AiAssistantPanelComponent {
     setTimeout(() => this.fit());
   }
 
+  private showBesideDialog(): void {
+    let node: Element = this.elementRef.nativeElement;
+    while (node.parentElement && node.parentElement !== document.body) {
+      for (const sibling of Array.from(node.parentElement.children)) {
+        if (sibling !== node && sibling.nodeName !== 'SCRIPT' && sibling.nodeName !== 'STYLE' && !this.hiddenBesideDialog.has(sibling)) {
+          this.hiddenBesideDialog.set(sibling, {hidden: sibling.getAttribute('aria-hidden'), inert: sibling.hasAttribute('inert')});
+          sibling.setAttribute('aria-hidden', 'true');
+          sibling.setAttribute('inert', '');
+        }
+      }
+      node = node.parentElement;
+    }
+    const root = node;
+    const show = () => {
+      if (root.getAttribute('aria-hidden') === 'true') {
+        this.shownRoot = root;
+        root.removeAttribute('aria-hidden');
+      }
+    };
+    show();
+    this.rootObserver = new MutationObserver(show);
+    this.rootObserver.observe(root, {attributes: true, attributeFilter: ['aria-hidden']});
+  }
+
+  private liftInertBesideDialog(): void {
+    this.hiddenBesideDialog.forEach(({inert}, element) => {
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
+  }
+
+  private hideBesideDialog(): void {
+    this.rootObserver?.disconnect();
+    this.rootObserver = null;
+    this.hiddenBesideDialog.forEach(({hidden, inert}, element) => {
+      if (hidden === null) {
+        element.removeAttribute('aria-hidden');
+      } else {
+        element.setAttribute('aria-hidden', hidden);
+      }
+      if (!inert) {
+        element.removeAttribute('inert');
+      }
+    });
+    this.hiddenBesideDialog.clear();
+    if (this.shownRoot && this.dialog.openDialogs.length) {
+      this.shownRoot.setAttribute('aria-hidden', 'true');
+    }
+    this.shownRoot = null;
+  }
+
   fit(): void {
+    this.wide.set(window.innerWidth > AiAssistantPanelComponent.SHEET_MAX_WINDOW);
     this.room.set(this.elementRef.nativeElement.parentElement?.clientWidth ?? window.innerWidth);
-    this.show(this.wanted);
+    // A closed panel takes no room: the width is applied again when it opens.
+    if (this.isOpen) {
+      this.show(this.wanted);
+    }
   }
 
   toggleSplit(): void {
@@ -195,13 +305,60 @@ export class AiAssistantPanelComponent {
     }
   }
 
+  onGripDouble(): void {
+    if (performance.now() - this.dragEndedAt < AiAssistantPanelComponent.DOUBLE_AFTER_DRAG_MS) {
+      return;
+    }
+    this.switchForm();
+  }
+
+  private switchForm(): void {
+    if (this.split() || this.splitAvailable()) {
+      this.toggleSplit();
+    } else {
+      this.setWidth(this.defaultWidth, true);
+    }
+  }
+
+  private snap(width: number): number {
+    const widest = this.widest();
+    const splitMin = AiAssistantPanelComponent.SPLIT_MIN;
+    let value = width;
+    if (value > this.maxWidth && value < splitMin) {
+      value = widest < splitMin || value < (this.maxWidth + splitMin) / 2 ? this.maxWidth : splitMin;
+    }
+    value = Math.min(widest, Math.max(this.minWidth, value));
+    if (Math.abs(value - this.defaultWidth) <= AiAssistantPanelComponent.SNAP_DEFAULT) {
+      return this.defaultWidth;
+    }
+    return widest >= splitMin && value >= widest - AiAssistantPanelComponent.SNAP_WIDEST ? widest : value;
+  }
+
+  private step(width: number, direction: number, size: number): number {
+    let target = width + direction * size;
+    if (direction > 0 && width <= this.maxWidth && target > this.maxWidth) {
+      target = this.splitAvailable() ? AiAssistantPanelComponent.SPLIT_MIN : this.maxWidth;
+    }
+    if (direction < 0 && width >= AiAssistantPanelComponent.SPLIT_MIN && target < AiAssistantPanelComponent.SPLIT_MIN) {
+      target = this.maxWidth;
+    }
+    return target;
+  }
+
   private widest(): number {
     return this.splitAvailable() ? this.splitWidth() : Math.min(this.maxWidth, Math.max(this.minWidth, Math.round(this.room() / 2) || this.maxWidth));
   }
 
   private show(width: number): number {
-    const value = Math.round(Math.min(this.widest(), Math.max(this.minWidth, width)));
+    let value = Math.round(Math.min(this.widest(), Math.max(this.minWidth, width)));
+    if (value > this.maxWidth && value < AiAssistantPanelComponent.SPLIT_MIN) {
+      value = this.maxWidth;
+    }
+    if (this.width() === value && this.appliedWidth === value) {
+      return value;
+    }
     this.width.set(value);
+    this.appliedWidth = value;
     document.documentElement.style.setProperty('--tb-ai-panel-w', value + 'px');
     try {
       sessionStorage.setItem(AiAssistantPanelComponent.APPLIED_WIDTH_KEY, String(value));
@@ -224,9 +381,12 @@ export class AiAssistantPanelComponent {
   }
 
   onGripKey(event: KeyboardEvent): void {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.key === 'Enter') {
       event.preventDefault();
-      this.setWidth(this.width() + (event.key === 'ArrowLeft' ? 16 : -16), true);
+      this.switchForm();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.setWidth(this.step(this.width(), event.key === 'ArrowLeft' ? 1 : -1, event.shiftKey ? 64 : 16), true);
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       this.setWidth(event.key === 'Home' ? this.widest() : this.minWidth, true);
@@ -244,7 +404,6 @@ export class AiAssistantPanelComponent {
     const startX = event.clientX;
     const startWidth = this.width();
     this.room.set(host.parentElement?.clientWidth ?? window.innerWidth);
-    const widest = this.widest();
     let current = startWidth;
     let closing = false;
     let frame = 0;
@@ -265,6 +424,7 @@ export class AiAssistantPanelComponent {
       }
     };
     grip.setPointerCapture(event.pointerId);
+    grip.classList.add('dragging');
     document.body.classList.add('tb-ai-resizing');
     host.classList.add('resizing');
     this.zone.runOutsideAngular(() => {
@@ -274,8 +434,11 @@ export class AiAssistantPanelComponent {
         if (past !== closing) {
           closing = past;
           host.classList.toggle('closing', past);
+          grip.classList.toggle('closing', past);
         }
-        current = Math.round(Math.min(widest, Math.max(this.minWidth, wanted)));
+        if (!past) {
+          current = Math.round(this.snap(wanted));
+        }
         if (!frame) {
           frame = requestAnimationFrame(paint);
         }
@@ -288,6 +451,8 @@ export class AiAssistantPanelComponent {
         clearTimeout(pageTimer);
         document.body.classList.remove('tb-ai-resizing');
         host.classList.remove('closing', 'resizing');
+        grip.classList.remove('dragging', 'closing');
+        this.dragEndedAt = performance.now();
         host.style.width = '';
         if (page) {
           page.style.marginRight = '';

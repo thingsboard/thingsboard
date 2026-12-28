@@ -5,9 +5,11 @@ import { Ace } from 'ace-builds';
 import type { LanguageProvider } from 'ace-linters';
 import { Observable } from 'rxjs/internal/Observable';
 import { forkJoin, from, of } from 'rxjs';
-import { map, mergeMap, tap } from 'rxjs/operators';
+import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { unwrapModule } from '@core/utils';
 import { Renderer2 } from '@angular/core';
+import serviceManagerUrl from 'ace-linters/build/service-manager.js' with { loader: 'file' };
+import cssServiceUrl from 'ace-linters/build/css-service.js' with { loader: 'file' };
 
 let aceDependenciesLoaded = false;
 let aceModule: any;
@@ -118,6 +120,26 @@ export function getAceDiff(): Observable<any> {
   }
 }
 
+function createCssLinterWorker(): Worker {
+  const scripts = [serviceManagerUrl, cssServiceUrl].map((url) => JSON.stringify(new URL(url, import.meta.url).href));
+  const source = `importScripts(${scripts.join(', ')});
+const manager = new self.ServiceManager(self);
+manager.registerService('css', {
+  features: {
+    signatureHelp: false
+  },
+  module: () => Promise.resolve({ CssService: self.CssService }),
+  className: 'CssService',
+  modes: 'css'
+});`;
+  const blobUrl = URL.createObjectURL(new Blob([source], { type: 'application/javascript' }));
+  try {
+    return new Worker(blobUrl);
+  } finally {
+    URL.revokeObjectURL(blobUrl);
+  }
+}
+
 export function getCssLanguageProvider(): Observable<LanguageProvider> {
   if (cssLanguageProvider) {
     return of(cssLanguageProvider);
@@ -126,19 +148,56 @@ export function getCssLanguageProvider(): Observable<LanguageProvider> {
       map((module) => {
         if (!cssLanguageProvider) {
           const aceLinters: typeof module = unwrapModule(module);
-          const worker = new Worker(new URL('../../../core/worker/css-linter.worker', import.meta.url), { type: 'module' });
-          cssLanguageProvider = aceLinters.LanguageProvider.create(worker, {
+          const worker = createCssLinterWorker();
+          const provider = aceLinters.LanguageProvider.create(worker, {
             functionality: {
               completion: {
                 overwriteCompleters: false
               }
             }
           });
+          worker.onerror = () => {
+            worker.terminate();
+            if (cssLanguageProvider === provider) {
+              cssLanguageProvider = null;
+            }
+            [...provider.editors].forEach(editor => provider.unregisterEditor(editor, true));
+          };
+          cssLanguageProvider = provider;
         }
         return cssLanguageProvider;
       })
     );
   }
+}
+
+export const CSS_ACE_MODE_OPTIONS: Partial<Ace.EditorOptions> = {
+  useWorker: false,
+  mode: 'ace/mode/css'
+};
+
+export function attachCssLinter(editor: Ace.Editor): Observable<never> {
+  return new Observable<never>(() => {
+    let languageProvider: LanguageProvider | null = null;
+    const subscription = getCssLanguageProvider().pipe(
+      catchError(() => {
+        editor.setOption('useWorker', true);
+        return of(null);
+      })
+    ).subscribe((provider) => {
+      if (provider) {
+        languageProvider = provider;
+        const completersEditor = editor as Ace.Editor & { completers: Ace.Completer[] };
+        completersEditor.completers = [...completersEditor.completers];
+        provider.registerEditor(editor);
+        completersEditor.completers = completersEditor.completers.filter(completer => completer.id !== 'keywordCompleter');
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+      languageProvider?.unregisterEditor(editor, true);
+    };
+  });
 }
 
 export function updateEditorSize(editorElement: any, content: string, editor: Ace.Editor, renderer: Renderer2, options?: {

@@ -399,10 +399,10 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@roberts_lando/vfs@^0.3.3":
-  version "0.3.3"
-  resolved "https://registry.yarnpkg.com/@roberts_lando/vfs/-/vfs-0.3.3.tgz#6359feed30e3773041279cb11be82ca60f4ff1f1"
-  integrity sha512-YjkxVSLw5WMZQoARaryRAjcxA+GbBzWMJdwYZX5oLUt9cC/gew9as4Dn7tcLzPp7BPoR221VpTZ+78TRPawnjg==
+"@roberts_lando/vfs@^0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@roberts_lando/vfs/-/vfs-0.4.0.tgz#70b33766cded298650282e4ef18743490599c3c5"
+  integrity sha512-8gk53fJyCgTHEqJcMnwcuSyJA12w42uP2LWBL8Zfnzu7s/A7how1HBN+xbU5d6Hwqa5al16++TcnZ1lIYd+ImQ==
 
 "@sideway/address@^4.1.5":
   version "4.1.5"
@@ -556,10 +556,10 @@
   dependencies:
     "@types/node" "*"
 
-"@yao-pkg/pkg-fetch@3.6.7":
-  version "3.6.7"
-  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg-fetch/-/pkg-fetch-3.6.7.tgz#5fb8a55031846ef105efeaf4beae0d4f4ed47540"
-  integrity sha512-uEeU5druVgHffruTAXzW6nf0wHfREWlCq5LBtQ4hCdLBDbwTteuym5NrxREur3EgNcqFRenEi6Rivwo723PkHg==
+"@yao-pkg/pkg-fetch@3.6.10":
+  version "3.6.10"
+  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg-fetch/-/pkg-fetch-3.6.10.tgz#0db6f58e85a38c262d96591936b3b69a0f19c216"
+  integrity sha512-9c0RWpIwvzMMlx6LMqpVEWKbaVVoaIVlNv561tpA/7kLdvErGVLcVBSXnUc4cp4nFtkfMAozn1pTjdmgERoH5Q==
   dependencies:
     picocolors "^1.1.0"
     progress "^2.0.3"
@@ -568,17 +568,17 @@
     undici "^7.28.0"
     yargs "^16.2.0"
 
-"@yao-pkg/pkg@^6.24.0":
-  version "6.24.0"
-  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg/-/pkg-6.24.0.tgz#c556d2e98e8ac437ac7f08065accec8595a13b98"
-  integrity sha512-SMwFLic12noHLbqxhhQVClVX6YZlQtzwwez6dq7Xj64rXX6OFgZTTQbPgw4wgec5IoUN+6rCRKgyW/cnVPOwkA==
+"@yao-pkg/pkg@^6.26.3":
+  version "6.26.3"
+  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg/-/pkg-6.26.3.tgz#d7d4c9c13d3268372ef5100788d98e0e1402f643"
+  integrity sha512-yvQc9ZwghrsoTiRCzHYS/6H17Gc6c6tRZEi5tbmHePW2Sb6X6+QmRd3V855kTe3OXpkJSa5IQKka0CxlNah5og==
   dependencies:
     "@babel/generator" "^7.23.0"
     "@babel/parser" "^7.23.0"
     "@babel/traverse" "^7.23.0"
     "@babel/types" "^7.23.0"
-    "@roberts_lando/vfs" "^0.3.3"
-    "@yao-pkg/pkg-fetch" "3.6.7"
+    "@roberts_lando/vfs" "^0.4.0"
+    "@yao-pkg/pkg-fetch" "3.6.10"
     esbuild "^0.28.1"
     into-stream "^9.1.0"
     multistream "^4.1.0"
@@ -1666,9 +1666,9 @@ safe-stable-stringify@^2.3.1:
   integrity sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==
 
 semver@^7.3.5:
-  version "7.8.5"
-  resolved "https://registry.yarnpkg.com/semver/-/semver-7.8.5.tgz#39b646037dd50c14fb451e7e4cac58ed8b863f69"
-  integrity sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==
+  version "7.8.6"
+  resolved "https://registry.yarnpkg.com/semver/-/semver-7.8.6.tgz#67c0cda133a3ceb6f70b803e67625bf969000424"
+  integrity sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==
 
 send@^1.1.0, send@^1.2.0:
   version "1.2.1"

@@ -78,7 +78,8 @@ const writeMine = (mine: boolean): void => {
   templateUrl: './alarms-home.component.html',
   styleUrls: ['./alarms-home.component.scss'],
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(tb-home-press)': 'onPress($event)'}
 })
 export class AlarmsHomeComponent {
 
@@ -235,6 +236,12 @@ export class AlarmsHomeComponent {
     if (mine !== this.mine()) {
       this.mine.set(mine);
       writeMine(mine);
+    }
+  }
+
+  onPress(event: CustomEvent<string>): void {
+    if (event.detail in AlarmSeverity) {
+      this.severity.set(event.detail as AlarmSeverity);
     }
   }
 

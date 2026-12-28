@@ -28,8 +28,6 @@ import org.thingsboard.server.common.data.menu.CustomMenu;
 import org.thingsboard.server.common.data.menu.CustomMenuConfig;
 import org.thingsboard.server.common.data.menu.CustomMenuFilter;
 import org.thingsboard.server.common.data.menu.CustomMenuInfo;
-import org.thingsboard.server.common.data.menu.CustomMenuItem;
-import org.thingsboard.server.common.data.menu.DefaultMenuItem;
 import org.thingsboard.server.common.data.menu.MenuItem;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
@@ -305,27 +303,18 @@ public class CustomMenuServiceImpl extends AbstractCachedEntityService<CustomMen
         if (customMenu == null || customMenu.getConfig() == null) {
             return null;
         }
-        return new CustomMenuConfig(filterVisibleMenuItems(customMenu.getConfig().getItems()));
+        // customMenu may be the cached instance: filter a copy, so hidden pages stay in the stored menu
+        CustomMenuConfig config = JacksonUtil.clone(customMenu.getConfig());
+        return new CustomMenuConfig(filterVisibleMenuItems(config.getItems()));
     }
 
-    private static <T extends MenuItem> List<T> filterVisibleMenuItems(List<T> menuItems) {
-        return menuItems.stream().filter(MenuItem::isVisible).map(CustomMenuServiceImpl::filterVisiblePages).collect(Collectors.toList());
+    private static List<MenuItem> filterVisibleMenuItems(List<MenuItem> menuItems) {
+        return menuItems.stream().filter(item -> item != null && item.isVisible()).map(CustomMenuServiceImpl::filterVisiblePages).collect(Collectors.toList());
     }
 
-    private static <T extends MenuItem> T filterVisiblePages(T item) {
-        switch (item.getType()) {
-            case HOME, DEFAULT -> {
-                var defaultItemPages = ((DefaultMenuItem) item).getPages();
-                if (defaultItemPages != null) {
-                    ((DefaultMenuItem) item).setPages(filterVisibleMenuItems(defaultItemPages));
-                }
-            }
-            case CUSTOM -> {
-                var customItemPages = ((CustomMenuItem) item).getPages();
-                if (customItemPages != null) {
-                    ((CustomMenuItem) item).setPages(filterVisibleMenuItems(customItemPages));
-                }
-            }
+    private static MenuItem filterVisiblePages(MenuItem item) {
+        if (item.getPages() != null) {
+            item.setPages(filterVisibleMenuItems(item.getPages()));
         }
         return item;
     }

@@ -16,7 +16,7 @@
       @if (k) {
         <div class="iv-kicker">{{ 'tour.invite.kicker' | translate: {kicker: ('tour.invite.kicker-' + person | translate), step: k, count: cards} }}</div>
         <h2 class="iv-title" id="tb-invite-title">{{ 'tour.invite.card-' + k + '.title' | translate }}</h2>
-        <p class="iv-lead">{{ 'tour.invite.card-' + k + '.lead' | translate }}</p>
+        <p class="iv-lead">{{ 'tour.invite.card-' + k + '.lead' + (k === 1 && person === 'new' ? '-new' : '') | translate }}</p>
       } @else {
         <h2 class="iv-title tb-ai-sr-only" id="tb-invite-title">{{ ('tour.invite.pill-' + person | translate) + ': ' + ('tour.invite.news' | translate) + ' ' + ('tour.invite.cover-title' | translate) }}</h2>
         <p class="iv-lead">{{ 'tour.invite.cover-lead' | translate }}</p>

@@ -67,9 +67,9 @@ class DefaultAiChatService implements AiChatService {
     }
 
     @Override
-    public void stopChat(UUID chatId, SecurityUser user) {
+    public void stopChat(UUID chatId, JsonNode request, SecurityUser user) {
         tbAiService.process(tokenProvider -> operations.execute(
-                new TbAiOperation(ChannelProtocol.CHAT_STOP, new ChatOperationRequest(chatId, null)), user, tokenProvider), user, false);
+                new TbAiOperation(ChannelProtocol.CHAT_STOP, new ChatOperationRequest(chatId, request)), user, tokenProvider), user, false);
     }
 
     @Override

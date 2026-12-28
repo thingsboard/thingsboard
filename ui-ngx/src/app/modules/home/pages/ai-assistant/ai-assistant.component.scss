@@ -39,35 +39,12 @@
   transition: width $sidenav-anim-timing;
 }
 
-.ai-rail-in {
-  animation: ai-rail-fade-in $sidenav-anim-timing both;
-}
-
 .ai-rail-out {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  pointer-events: none;
-  animation: ai-rail-fade-out 200ms ease-out both;
-}
-
-.ai-strip.ai-rail-out {
-  width: 48px;
-}
-
-.ai-rail-panel.ai-rail-out {
-  width: 256px;
+  display: none;
 }
 
 @keyframes ai-rail-fade-in {
   from {
-    opacity: 0;
-  }
-}
-
-@keyframes ai-rail-fade-out {
-  to {
     opacity: 0;
   }
 }
@@ -83,6 +60,8 @@
 }
 
 .ai-strip {
+  width: 48px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -346,13 +325,13 @@
   }
 
   &:hover, &:focus-within {
-    .tb-ai-status-mark {
-      visibility: hidden;
-    }
-
     .ai-row-menu {
       opacity: 1;
     }
+  }
+
+  &.has-status {
+    padding-right: 36px;
   }
 
   .tb-ai-status-mark {
@@ -416,6 +395,11 @@
     opacity: 1;
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--ai-focus);
+    outline-offset: 1px;
+  }
+
   .mat-icon {
     font-size: 18px;
     width: 18px;
@@ -443,6 +427,43 @@
   font-size: var(--chat-line);
   line-height: var(--chat-line-lh);
   color: var(--tb-text-secondary);
+}
+
+.ai-empty.none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 32px 12px 0;
+  text-align: center;
+
+  &.failed {
+    margin: 16px 12px;
+  }
+
+  .ai-empty-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.045);
+    color: var(--tb-ink-54);
+  }
+
+  b {
+    font: 500 var(--chat-line)/var(--chat-line-lh) var(--tb-font);
+    color: var(--tb-ink-76, var(--tb-ink));
+  }
+
+  > span:not(.ai-empty-ic) {
+    max-width: 200px;
+    font: 400 var(--chat-meta)/var(--chat-meta-lh) var(--tb-font);
+    color: var(--tb-ink-54);
+    text-wrap: balance;
+  }
 }
 
 .ai-canvas {
@@ -520,11 +541,14 @@
     display: none;
   }
 
-  .ai-rail-in {
-    animation: none;
-  }
-
   .ai-rail-panel.ai-rail-out {
+    display: flex;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
     animation: ai-rail-hold $sidenav-anim-timing both;
   }
 
@@ -711,7 +735,7 @@
     transition: none;
   }
 
-  .ai-rail-in, .ai-rail-out, :host(.rail-open) .ai-canvas::after {
+  .ai-rail-out, :host(.rail-open) .ai-canvas::after {
     animation-duration: 1ms;
   }
 }

@@ -72,22 +72,37 @@ export class GetStartedHomeComponent {
 
   readonly state = inject(HomeLoadService).reader<GettingStarted>(this.card.id,
     () => this.userSettingsService.getGettingStarted({ignoreLoading: true, ignoreErrors: true}).pipe(
-      map(settings => ({lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0}))
+      map(settings => ({lastSelectedIndex: settings?.lastSelectedIndex ?? 0, maxSelectedIndex: settings?.maxSelectedIndex ?? 0,
+        ...(settings?.done ? {done: settings.done} : {})}))
     ),
     settings => this.settings.set(settings));
   readonly known = computed(() => !!this.state.last || this.state.fresh());
   readonly footText = computed(() => this.state.failed() && !this.known() ? this.translate.instant('home.load.progress-failed') : null);
 
-  readonly done = computed(() => Math.min(this.steps.length, Math.max(0, this.settings()?.maxSelectedIndex ?? 0)));
+  private readonly doneKeys = computed<ReadonlySet<string>>(() => {
+    const settings = this.settings();
+    if (settings?.done) {
+      return new Set(settings.done);
+    }
+    const count = Math.min(this.steps.length, Math.max(0, settings?.maxSelectedIndex ?? 0));
+    return new Set(this.steps.slice(0, count).map(step => step.key));
+  });
+
+  readonly done = computed(() => this.steps.filter(step => this.doneKeys().has(step.key)).length);
 
   readonly allDone = computed(() => this.done() >= this.steps.length);
+
+  private readonly firstOpen = computed(() => {
+    const index = this.steps.findIndex(step => !this.doneKeys().has(step.key));
+    return index < 0 ? this.steps.length : index;
+  });
 
   readonly open = computed(() => {
     if (this.allDone()) {
       return -1;
     }
     const last = this.settings()?.lastSelectedIndex;
-    return last != null && last >= 0 && last < this.steps.length ? last : this.done();
+    return last != null && last >= 0 && last < this.steps.length ? last : this.firstOpen();
   });
 
   readonly progress = computed(() => {
@@ -100,7 +115,7 @@ export class GetStartedHomeComponent {
   });
 
   constructor() {
-    this.settings.set({lastSelectedIndex: 0, maxSelectedIndex: 0});
+    this.settings.set({lastSelectedIndex: 0, maxSelectedIndex: 0, done: []});
     this.state.start();
     effect(() => {
       this.open();
@@ -114,7 +129,7 @@ export class GetStartedHomeComponent {
   }
 
   isDone(index: number): boolean {
-    return index < this.done();
+    return this.doneKeys().has(this.steps[index].key);
   }
 
   select(index: number): void {
@@ -129,17 +144,21 @@ export class GetStartedHomeComponent {
   }
 
   toggle(index: number): void {
-    if (this.isDone(index)) {
-      this.save({lastSelectedIndex: index, maxSelectedIndex: index});
-    } else {
-      const done = index + 1;
-      this.save({lastSelectedIndex: done, maxSelectedIndex: Math.max(this.done(), done)});
-    }
+    const key = this.steps[index].key;
+    const ticking = !this.isDone(index);
+    const done = this.steps.map(step => step.key).filter(stepKey => stepKey === key ? ticking : this.doneKeys().has(stepKey));
+    const leading = this.steps.findIndex(step => !done.includes(step.key));
+    const next = ticking ? this.steps.findIndex((step, i) => i > index && !done.includes(step.key)) : index;
+    this.save({
+      lastSelectedIndex: next < 0 ? Math.max(0, leading) : next,
+      maxSelectedIndex: leading < 0 ? this.steps.length : leading,
+      done
+    });
   }
 
   startOver(): void {
     const before = this.settings();
-    this.save({lastSelectedIndex: 0, maxSelectedIndex: 0});
+    this.save({lastSelectedIndex: 0, maxSelectedIndex: 0, done: []});
     this.toast.dispatchNotification(homeToast(this.translate.instant('home.get-started.started-over'), {
       label: this.translate.instant('home.customize.undo'),
       action: () => this.save(before)
