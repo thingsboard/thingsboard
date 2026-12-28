@@ -9,7 +9,7 @@ import { AppState } from '@core/core.state';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { BreakpointId, Dashboard, DashboardInfo, DashboardLayoutId } from '@shared/models/dashboard.models';
 import { DatePipe } from '@angular/common';
-import { deepClone, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
+import { deepClone, escapeHtmlAttr, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
 
 import {
   AliasesInfo,
@@ -985,13 +985,13 @@ export class ImportExportService {
         this.formatTimestampColumn(data, dateFormat);
         const isMap = data[0] instanceof Map;
         const headers: string[] = isMap ? Array.from(data[0].keys()) : Object.keys(data[0]);
-        colsHead = `<tr>${headers.map(key => `<td><b>${key}</b></td>`).join('')}</tr>`;
+        colsHead = `<tr>${headers.map(key => this.toXlsCell(key, true)).join('')}</tr>`;
         colsData = data.map(row => {
           const rowHtml = headers.map(header => {
             const value = isMap
               ? (row.has(header) ? row.get(header) : '')
               : row[header];
-            return `<td>${value ?? ''}</td>`;
+            return this.toXlsCell(value);
           }).join('');
           return `<tr>${rowHtml}</tr>`;
         }).join('');
@@ -1001,9 +1001,9 @@ export class ImportExportService {
       }
       // A visible first row is all this format can hold: it is an HTML table, not a workbook, so there are no
       // document properties, and the one sheet-level property is the worksheet name, truncated at 31 characters.
-      const noticeRow = developmentMode ? `<tr><td>${NON_PRODUCTION_NOTICE}</td></tr>` : '';
+      const noticeRow = developmentMode ? `<tr>${this.toXlsCell(NON_PRODUCTION_NOTICE)}</tr>` : '';
       const tableData = `<table>${noticeRow}${colsHead}${colsData}</table>`.trim();
-      const parameters = { title: filename, table: tableData };
+      const parameters = { title: escapeHtmlAttr(filename), table: tableData };
       const xlsData = TEMPLATE_XLS.replace(/{(\w+)}/g, (_x, y) => parameters[y]);
       this.downloadFile(xlsData, filename, XLS_TYPE, normalizeFileName);
     });
@@ -1090,6 +1090,13 @@ export class ImportExportService {
       worker?.terminate();
       URL.revokeObjectURL(url);
     });
+  }
+
+  private toXlsCell(cellData: any, bold = false): string {
+    const value = objectToJson(cellData);
+    const attributes = isString(value) && isFormulaLikeText(value) ? ` style='mso-number-format:"\\@"' sdnum="1033;0;@"` : '';
+    const content = escapeHtmlAttr(String(value ?? ''));
+    return `<td${attributes}>${bold ? `<b>${content}</b>` : content}</td>`;
   }
 
   private toXlsxCell(value: any, dateFormat = 'mm-dd-yy'): CellObject {
