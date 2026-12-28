@@ -226,10 +226,12 @@ function parseCsvRows(text: string, delim: string): CsvRow[] {
     do {
       if (text[pos] === '"') {
         const closingQuote = findClosingQuote(text, pos + 1);
+        if (closingQuote === -1) {
+          return [...rows, {...row, malformed: true}];
+        }
         valueEnd = findValueEnd(text, closingQuote + 1, delim);
-        if (closingQuote === -1 || !isCsvWhitespace(text.slice(closingQuote + 1, valueEnd))) {
-          rows.push({...row, malformed: true});
-          return rows;
+        if (!isJavaWhitespace(text.slice(closingQuote + 1, valueEnd))) {
+          return [...rows, {...row, malformed: true}];
         }
         const quoted = text.slice(pos + 1, closingQuote);
         line += quoted.match(/\r\n|\r|\n/g)?.length ?? 0;
@@ -267,7 +269,7 @@ function findValueEnd(text: string, from: number, delim: string): number {
   return pos;
 }
 
-function isCsvWhitespace(text: string): boolean {
+function isJavaWhitespace(text: string): boolean {
   return Array.from(text).every(char => (char >= '\x1c' && char <= '\x1f') || /[^\S\u00a0\u2007\u202f\ufeff]/.test(char));
 }
 
