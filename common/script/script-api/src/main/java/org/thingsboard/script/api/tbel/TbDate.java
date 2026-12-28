@@ -780,7 +780,7 @@ public class TbDate implements Serializable, Cloneable {
                 : year;
     }
 
-    // 0 -> 1900; > 0 || < 99 -> 1900 + year; year
+    // 0 -> 1900; > 0 || <= 99 -> 1900 + year; year
     protected static int resolveYearMdn(int year) {
         return year == epochOffsetMaxDef
                 ? yearMdnUtcDef
