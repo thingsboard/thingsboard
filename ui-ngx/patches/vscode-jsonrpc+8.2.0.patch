@@ -1,0 +1,19 @@
+diff --git a/node_modules/vscode-jsonrpc/lib/common/linkedMap.d.ts b/node_modules/vscode-jsonrpc/lib/common/linkedMap.d.ts
+index 1143ef9..d112318 100644
+--- a/node_modules/vscode-jsonrpc/lib/common/linkedMap.d.ts
++++ b/node_modules/vscode-jsonrpc/lib/common/linkedMap.d.ts
+@@ -26,10 +26,10 @@ export declare class LinkedMap<K, V> implements Map<K, V> {
+     remove(key: K): V | undefined;
+     shift(): V | undefined;
+     forEach(callbackfn: (value: V, key: K, map: LinkedMap<K, V>) => void, thisArg?: any): void;
+-    keys(): IterableIterator<K>;
+-    values(): IterableIterator<V>;
+-    entries(): IterableIterator<[K, V]>;
+-    [Symbol.iterator](): IterableIterator<[K, V]>;
++    keys(): MapIterator<K>;
++    values(): MapIterator<V>;
++    entries(): MapIterator<[K, V]>;
++    [Symbol.iterator](): MapIterator<[K, V]>;
+     protected trimOld(newSize: number): void;
+     private addItemFirst;
+     private addItemLast;
