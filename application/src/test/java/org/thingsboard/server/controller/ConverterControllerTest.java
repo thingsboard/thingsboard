@@ -45,7 +45,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -64,6 +63,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @DaoSqlTest
 public class ConverterControllerTest extends AbstractControllerTest {
+
+    private static final String DEFAULT_CONVERTERS_DIR = "default";
     private IdComparator<Converter> idComparator = new IdComparator<>();
 
     private Tenant savedTenant;
@@ -660,29 +661,14 @@ public class ConverterControllerTest extends AbstractControllerTest {
 
     @Test
     public void testMqttDefaultDecoder() throws Exception {
+        // The topic cases are folders in converters/MQTT/uplink/test/. This test covers what a folder can't:
+        // the default payload without a time, and topic prefixes changed in the decoder.
         String uplinkDir = "converters/MQTT/uplink/";
         String payload = readResource(uplinkDir + "payload.json").orElseThrow();
         String topic = JacksonUtil.toJsonNode(readResource(uplinkDir + "metadata.json").orElseThrow()).get("topic").asText();
         // The default payload has no time, so the expected output is compared without ts.
         ObjectNode expected = (ObjectNode) JacksonUtil.toJsonNode(readResource(uplinkDir + "test/topic/expected.json").orElseThrow());
         ((ObjectNode) expected.get("telemetry")).remove("ts");
-        String expectedName = expected.get("deviceName").asText();
-        String expectedType = expected.get("deviceType").asText();
-
-        List<String> validTopics = List.of(
-                "tb/devices/" + expectedType + "/" + expectedName,
-                "tb/sensors/" + expectedType + "/" + expectedName,
-                "tb/sensors/" + expectedType + "/" + expectedName + "/telemetry"
-        );
-        List<String> invalidTopics = Arrays.asList(
-                null,
-                "tb/devices/" + expectedType + "/" + expectedName + "/commands",
-                "factory/devices/" + expectedType + "/" + expectedName,
-                "tb/devices/" + expectedType + "/" + expectedName + "/telemetry/",
-                "tb/devices/" + expectedType + "/",
-                "tb/devices//" + expectedName
-        );
-        String missingName = "Device name is missing. Provide deviceName in the payload or use a supported MQTT topic format.";
 
         SoftAssertions softly = new SoftAssertions();
         for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
@@ -698,32 +684,23 @@ public class ConverterControllerTest extends AbstractControllerTest {
             ((ObjectNode) output.get("telemetry")).remove("ts");
             softly.assertThat(output).as(scriptLang + ": defaults").isEqualTo(expected);
 
-            for (String validTopic : validTopics) {
-                response = decodeMqttUplink(decoder, scriptLang, payload, validTopic);
+            // A prefix with three topic levels.
+            String defaultPrefixes = "var topicPrefixes = [\"tb/devices\", \"tb/sensors\"];";
+            softly.assertThat(decoder).as(scriptLang + ": topicPrefixes line").contains(defaultPrefixes);
+            String factoryDecoder = decoder.replace(defaultPrefixes, "var topicPrefixes = [\"factory/line1/devices\"];");
+            for (String validTopic : List.of("factory/line1/devices/meter/m-7", "factory/line1/devices/meter/m-7/telemetry")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", validTopic);
                 softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + validTopic).isEmpty();
                 output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
-                softly.assertThat(output.get("deviceName").asText()).as(scriptLang + ": " + validTopic).isEqualTo(expectedName);
-                softly.assertThat(output.get("deviceType").asText()).as(scriptLang + ": " + validTopic).isEqualTo(expectedType);
+                softly.assertThat(output.get("deviceName").asText()).as(scriptLang + ": " + validTopic).isEqualTo("m-7");
+                softly.assertThat(output.get("deviceType").asText()).as(scriptLang + ": " + validTopic).isEqualTo("meter");
             }
-
-            for (String invalidTopic : invalidTopics) {
-                // Without deviceName in the payload, the message is rejected.
-                response = decodeMqttUplink(decoder, scriptLang, payload, invalidTopic);
+            for (String invalidTopic : List.of("factory/line1/devices/meter/m-7/commands", "factory/line1/devices/m-7", "tb/devices/meter/m-7")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", invalidTopic);
                 softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + invalidTopic).isEmpty();
-                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + invalidTopic).contains(missingName);
-
-                // With deviceName in the payload, the topic is not used and the device type is "default".
-                response = decodeMqttUplink(decoder, scriptLang, "{\"deviceName\":\"Pump-01\",\"temperature\":25.5}", invalidTopic);
-                softly.assertThat(response.get("error").asText()).as(scriptLang + ": deviceName in payload, " + invalidTopic).isEmpty();
-                output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
-                softly.assertThat(output.get("deviceName").asText()).as(scriptLang + ": deviceName in payload, " + invalidTopic).isEqualTo("Pump-01");
-                softly.assertThat(output.get("deviceType").asText()).as(scriptLang + ": deviceName in payload, " + invalidTopic).isEqualTo("default");
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + invalidTopic)
+                        .contains("Device name is missing for topic '" + invalidTopic + "'. Add deviceName to the payload");
             }
-
-            // A blank deviceName in the payload is not a device name.
-            response = decodeMqttUplink(decoder, scriptLang, "{\"deviceName\":\"  \",\"temperature\":25.5}", null);
-            softly.assertThat(response.get("output").asText()).as(scriptLang + ": blank deviceName").isEmpty();
-            softly.assertThat(response.get("error").asText()).as(scriptLang + ": blank deviceName").contains(missingName);
         }
         softly.assertAll();
     }
@@ -809,24 +786,37 @@ public class ConverterControllerTest extends AbstractControllerTest {
             String url = expectedFile.getURL().getPath();
             String casePath = url.substring(url.lastIndexOf("/converters/") + 1);
             String[] parts = casePath.split("/");
-            IntegrationType integrationType = IntegrationType.valueOf(parts[1]);
+            // "default" holds the generic template that integrations without their own template use
+            IntegrationType integrationType = DEFAULT_CONVERTERS_DIR.equals(parts[1]) ? null : IntegrationType.valueOf(parts[1]);
             String uplinkDir = "converters/" + parts[1] + "/uplink/";
             String caseDir = uplinkDir + "test/" + parts[4] + "/";
 
             JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
-            String payload = readResource(caseDir + "payload.json").orElse(getDefaultPayload(integrationType));
+            Optional<String> casePayload = readResource(caseDir + "payload.json");
+            String payload = casePayload.isPresent() ? casePayload.get() : getDefaultPayload(integrationType);
             Converter converter = readResource(caseDir + "configuration.json")
                     .map(configuration -> createConverter(JacksonUtil.toJsonNode(configuration), integrationType, 2))
                     .orElse(null);
-            String metadata = readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case can bring its own metadata, for example another MQTT topic
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = caseMetadata.isPresent() ? caseMetadata.get() : readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case that expects the decoder to reject the message has {"error": "<part of the error text>"} in expected.json
+            boolean expectsError = expected.size() == 1 && expected.has("error");
 
             int decoders = 0;
             for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
                 Optional<String> decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw");
                 if (decoder.isPresent()) {
                     decoders++;
-                    String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
-                    softly.assertThat(JacksonUtil.toJsonNode(output)).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    String description = casePath + " [" + scriptLang + "]";
+                    if (expectsError) {
+                        JsonNode response = testUplink(decoder.get(), scriptLang, payload, metadata);
+                        softly.assertThat(response.get("output").asText()).as(description + " output").isEmpty();
+                        softly.assertThat(response.get("error").asText()).as(description + " error").contains(expected.get("error").asText());
+                    } else {
+                        String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
+                        softly.assertThat(JacksonUtil.toJsonNode(output)).as(description).isEqualTo(expected);
+                    }
                 }
             }
             softly.assertThat(decoders).as(casePath + ": no decoder found").isPositive();
@@ -1099,6 +1089,14 @@ public class ConverterControllerTest extends AbstractControllerTest {
         inputParams.set("integrationMetadata", JacksonUtil.newObjectNode());
 
         return doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    private JsonNode testUplink(String decoder, ScriptLanguage scriptLang, String payload, String metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     private Optional<String> readResource(String path) throws IOException {
