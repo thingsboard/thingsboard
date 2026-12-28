@@ -61,7 +61,7 @@ ospackage {
 
 }
 
-def pkgList = { String name -> ((findProperty(name) ?: '') as String).split(',')*.trim().findAll() }
+def commaSeparatedProperty = { String name -> ((findProperty(name) ?: '') as String).split(',')*.trim().findAll() }
 
 // Configure our RPM build task
 buildRpm {
@@ -70,7 +70,7 @@ buildRpm {
 
     archiveFileName = "${pkgName}.rpm"
 
-    def rpmRequires = pkgList('pkgRpmRequires')
+    def rpmRequires = commaSeparatedProperty('pkgRpmRequires')
     rpmRequires.each { requires(it) }
     if (rpmRequires.any { it.startsWith('(') }) {
         requires('rpmlib(RichDependencies)', '4.12.0-1', LESS | EQUAL)
@@ -123,12 +123,12 @@ buildDeb {
     configurationFile("${pkgInstallFolder}/conf/default.yml")
     configurationFile("${pkgInstallFolder}/conf/logger.js")
 
-    pkgList('pkgDebPreDepends').each { String entry ->
+    commaSeparatedProperty('pkgDebPreDepends').each { String entry ->
         def alternatives = entry.split('\\|')*.trim()
         def dependency = preDepends(alternatives.head())
         alternatives.tail().each { dependency.or(it) }
     }
-    pkgList('pkgDebRecommends').each { recommends(it) }
+    commaSeparatedProperty('pkgDebRecommends').each { recommends(it) }
 
     preInstall file("${buildDir}/control/deb/preinst")
     postInstall file("${buildDir}/control/deb/postinst")

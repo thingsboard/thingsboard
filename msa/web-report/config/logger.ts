@@ -6,6 +6,8 @@ import DailyRotateFile from 'winston-daily-rotate-file';
 import { createLogger, format, transport, transports }  from 'winston';
 const { combine, timestamp, label, printf, splat } = format;
 
+const FLUSH_TIMEOUT_MS = 5000;
+
 const loggerTransports: Array<transport> = [];
 
 if (process.env.NODE_ENV !== 'production' || process.env.DOCKER_MODE === 'true') {
@@ -33,14 +35,15 @@ const tbFormat = printf(info => {
     return logMessage;
 });
 
-export function flushLogs(timeoutMs = 5000): Promise<void> {
+export function flushLogs(): Promise<void> {
+    loggerTransports.forEach(transport => transport.silent = true);
     const closing = loggerTransports
         .filter((transport): transport is DailyRotateFile => transport instanceof DailyRotateFile)
         .map(transport => new Promise<void>(resolve => {
             transport.once('finish', () => resolve());
             transport.close?.();
         }));
-    const timeout = new Promise<void>(resolve => setTimeout(resolve, timeoutMs));
+    const timeout = new Promise<void>(resolve => setTimeout(resolve, FLUSH_TIMEOUT_MS));
     return Promise.race([Promise.all(closing).then(() => undefined), timeout]);
 }
 

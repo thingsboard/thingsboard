@@ -28,7 +28,6 @@ logger.info('Bind port: %s', port);
 
 let browser: Browser;
 let pagesQueue: TbWebReportPageQueue;
-let logsFlushed = false;
 let exiting: Promise<void> | undefined;
 
 (async() => {
@@ -86,11 +85,7 @@ let exiting: Promise<void> | undefined;
     });
 })
 
-process.on('exit', async (code: number) => {
-    if (!logsFlushed) {
-        logger.info(`ThingsBoard Web Reporting Microservice has been stopped. Exit code: ${code}.`);
-    }
-});
+process.on('exit', logStopped);
 
 function exit(status: number): Promise<void> {
     if (!exiting) {
@@ -113,10 +108,13 @@ async function shutdown(status: number) {
         }
         logger.info('Browser closed.');
     }
-    logger.info(`ThingsBoard Web Reporting Microservice has been stopped. Exit code: ${status}.`);
+    logStopped(status);
     await flushLogs();
-    logsFlushed = true;
     process.exit(status);
+}
+
+function logStopped(status: number) {
+    logger.info(`ThingsBoard Web Reporting Microservice has been stopped. Exit code: ${status}.`);
 }
 
 function readPlaywrightBrowsersJson(): any {
