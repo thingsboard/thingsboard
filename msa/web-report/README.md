@@ -114,6 +114,8 @@ Previous versions shipped Chromium in `/usr/share/tb-web-report/chromium` and po
 
 - **Linux:** install Google Chrome or distro Chromium before upgrading. Without a browser, `dpkg -i` and `rpm -U` refuse the
   upgrade and the old version keeps working.
+- **Debian / Ubuntu:** the upgrade stops the service and does not start it again. Start it after the upgrade with
+  `sudo systemctl start tb-web-report`.
 - **Windows:** install Google Chrome for all users before upgrading. Otherwise the new version does not start, and reports stop
   working until a browser is installed.
 - If you kept a modified `tb-web-report.conf` during the upgrade, it still points to the old Chromium path. The service
