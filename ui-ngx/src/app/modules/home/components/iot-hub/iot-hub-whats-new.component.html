@@ -50,10 +50,10 @@
       @case ('sections') {
         <div class="tb-whats-new-sections">
           <h3 class="tb-whats-new-section-heading">{{ 'iot-hub.whats-new' | translate }}</h3>
-          @for (entry of entries; track entry.version; let first = $first) {
+          @for (entry of entries; track entry.version) {
             <div class="tb-whats-new-section-title">
               <h4 [id]="versionId(entry)">{{ entry.version }}</h4>
-              @if (first) {
+              @if ($first) {
                 <span class="tb-whats-new-section-note">{{ 'iot-hub.latest' | translate }}</span>
               }
             </div>
@@ -78,7 +78,7 @@
       <button mat-button color="primary" type="button" class="tb-whats-new-toggle"
               [attr.aria-expanded]="isExpanded(entry)"
               [attr.aria-describedby]="versionId(entry)"
-              (click)="toggle(entry)">
+              (click)="onToggleClick(entry, $event)">
         {{ (isExpanded(entry) ? 'action.show-less' : 'action.show-more') | translate }}
         <mat-icon iconPositionEnd>{{ isExpanded(entry) ? 'expand_less' : 'expand_more' }}</mat-icon>
       </button>

@@ -23,7 +23,7 @@ export interface IotHubUpdateDialogData {
   itemId: string;
   // The installed version, which the changelog starts after
   installedVersion: string;
-  // The new version, when the caller has it: its changelog and its page on the IoT Hub site
+  // The new version, when the caller has it: its own changelog, for an IoT Hub that can't give the list
   item?: MpItemVersionView;
   itemName: string;
   itemType: ItemType;

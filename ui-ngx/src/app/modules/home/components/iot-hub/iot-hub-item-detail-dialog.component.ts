@@ -197,14 +197,25 @@ export class TbIotHubItemDetailDialogComponent extends DialogComponent<TbIotHubI
     return this.installedItem != null;
   }
 
+  /** The version's own changelog, under the readme: What's new replaces it. */
   shouldShowChangelog(): boolean {
+    if (this.whatsNewSince) {
+      return false;
+    }
     const changelog = this.item.changelog?.trim();
     return !!changelog && changelog !== 'Initial release';
   }
 
-  /** The installed version What's new starts from: this install's, or the oldest outdated device's. */
+  /**
+   * The installed version What's new starts from: this install's, or the oldest outdated device's. Null when the
+   * installed version isn't older by number, as the IoT Hub then has no versions after it.
+   */
   get whatsNewSince(): string | null {
-    return this.hasUpdate() ? this.installedItem.version || null : this.oldestOutdatedVersion;
+    if (!this.hasUpdate()) {
+      return this.oldestOutdatedVersion;
+    }
+    const installedVersion = this.installedItem.version;
+    return installedVersion && compareVersions(installedVersion, this.item.version) < 0 ? installedVersion : null;
   }
 
   hasUpdate(): boolean {

@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Observable, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { MpItemChangelogEntry, MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
+import { isEqual } from '@core/utils';
 import { compareVersions } from '@home/components/iot-hub/iot-hub-utils';
 
 // list: the item dialog. box: the update confirmation. sections: the first step of the device update.
@@ -16,9 +17,6 @@ interface ChangelogRequest {
   installedVersion: string;
   target: string;
 }
-
-const sameRequest = (a: ChangelogRequest | null, b: ChangelogRequest | null): boolean =>
-  a?.itemId === b?.itemId && a?.installedVersion === b?.installedVersion && a?.target === b?.target;
 
 let nextId = 0;
 
@@ -36,6 +34,7 @@ let nextId = 0;
 export class TbIotHubWhatsNewComponent {
 
   private readonly iotHubApiService = inject(IotHubApiService);
+  private readonly injector = inject(Injector);
 
   readonly layout = input<WhatsNewLayout>('list');
   readonly itemId = input<string>();
@@ -51,7 +50,7 @@ export class TbIotHubWhatsNewComponent {
     const installedVersion = this.installedVersion();
     const target = this.target();
     return itemId && installedVersion && target ? { itemId, installedVersion, target } : null;
-  }, { equal: sameRequest });
+  }, { equal: isEqual });
 
   // null when the IoT Hub can't give the list, undefined while it loads
   private readonly changelog = toSignal(toObservable(this.request).pipe(
@@ -70,7 +69,7 @@ export class TbIotHubWhatsNewComponent {
   private readonly expanded = signal<ReadonlySet<string>>(new Set());
 
   // Names each Show more after its version, as several can be on one screen
-  readonly idPrefix = `tb-whats-new-${nextId++}`;
+  private readonly idPrefix = `tb-whats-new-${nextId++}`;
 
   versionId(entry: MpItemChangelogEntry): string {
     return `${this.idPrefix}-${entry.version}`;
@@ -86,7 +85,16 @@ export class TbIotHubWhatsNewComponent {
     }
   }
 
-  toggle(entry: MpItemChangelogEntry): void {
+  /** Show less sits below the text, so folding a long entry would leave the button above the visible area. */
+  onToggleClick(entry: MpItemChangelogEntry, event: Event): void {
+    const button = event.currentTarget as HTMLElement;
+    this.toggle(entry);
+    if (!this.isExpanded(entry)) {
+      afterNextRender(() => button.scrollIntoView({ block: 'nearest' }), { injector: this.injector });
+    }
+  }
+
+  private toggle(entry: MpItemChangelogEntry): void {
     this.expanded.update(expanded => {
       const next = new Set(expanded);
       if (!next.delete(entry.version)) {

@@ -211,7 +211,7 @@ export class IotHubActionsService {
   /**
    * A device package is updated by the install wizard of the new version: its steps change what
    * the package created in place, so the device and its history stay. When only texts changed,
-   * the wizard records the new version without opening.
+   * Next on its first step, What's new, records the new version without the other steps.
    */
   private updateDevice(installedItem: IotHubInstalledItem, versionId: string): Observable<string | boolean> {
     return this.iotHubApiService.getVersionInfo(versionId).pipe(
