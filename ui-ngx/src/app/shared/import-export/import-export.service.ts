@@ -34,7 +34,9 @@ import {
   CSV_TYPE,
   FileType,
   ImportWidgetResult,
+  isFormulaLikeText,
   JSON_TYPE,
+  objectToJson,
   TEMPLATE_XLS,
   TEXT_TYPE,
   WidgetsBundleItem,
@@ -918,14 +920,16 @@ export class ImportExportService {
   }
 
   private processCSVCell(cellData: any): any {
-    if (isString(cellData)) {
-      let result = cellData.replace(/"/g, '""');
+    const value = objectToJson(cellData);
+    if (isString(value)) {
+      const text = isFormulaLikeText(value) ? `'${value}` : value;
+      let result = text.replace(/"/g, '""');
       if (result.search(/([",;\r\n])/g) >= 0) {
         result = `"${result}"`;
       }
       return result;
     }
-    return cellData;
+    return value;
   }
 
   /**
