@@ -2388,7 +2388,8 @@ queue:
       # Consumers above the number of partitions of the Housekeeper topic are idle. Ignored for the in-memory queue, which has one consumer
       consumers: "${TB_HOUSEKEEPER_CONSUMERS:2}"
       # Telemetry of a deleted entity is removed by a single task if the entity has at most this number of time series rows.
-      # Bigger entities are cleaned up by separate tasks per key. 0 - always use tasks per key. Not applicable to Cassandra
+      # Bigger entities, or entities whose history can't be removed in 10 seconds, are cleaned up by separate tasks per key.
+      # 0 - always use tasks per key. Not applicable to Cassandra
       telemetry-bulk-deletion-max-rows: "${TB_HOUSEKEEPER_TELEMETRY_BULK_DELETION_MAX_ROWS:1000000}"
       # Poll interval for topics related to Housekeeper
       poll-interval-ms: "${TB_HOUSEKEEPER_POLL_INTERVAL_MS:500}"
