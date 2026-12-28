@@ -1,78 +1,112 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { Browser, LaunchOptions } from 'playwright-core';
+import { Browser, LaunchOptions, Page } from 'playwright-core';
 
-export type LaunchTarget = { channel: 'chrome' } | { executablePath: string };
-
-export interface LaunchPlan {
-    targets: LaunchTarget[];
-    warnings: string[];
-}
+type Candidate = { channel: 'chrome' } | { executablePath: string };
 
 const LINUX_CHROMIUM = ['/usr/bin/chromium', '/usr/bin/chromium-browser'];
 
-export function browserLaunchTargets(override: string | undefined,
-                                     platform: NodeJS.Platform,
-                                     exists: (path: string) => boolean): LaunchPlan {
-    const executable = override?.trim();
-    if (executable && exists(executable)) {
-        return { targets: [{ executablePath: executable }], warnings: [] };
-    }
-    const warnings = executable ? [`CHROME_EXECUTABLE '${executable}' does not exist (Chromium bundled by a previous version?), ` +
-        'falling back to Google Chrome. Remove or fix CHROME_EXECUTABLE in the service configuration.'] : [];
-    const chromium = platform === 'linux' ? LINUX_CHROMIUM.filter(exists).map(path => ({ executablePath: path })) : [];
-    return { targets: [{ channel: 'chrome' }, ...chromium], warnings };
+export interface BrowserLauncherParams {
+    launch: (options: LaunchOptions) => Promise<Browser>;
+    options: LaunchOptions;
+    chromeExecutable: string | undefined;
+    platform: NodeJS.Platform;
+    exists: (path: string) => boolean;
+    readBrowsersJson: () => any;
+    log: {
+        info: (message: string) => void;
+        warn: (message: string) => void;
+    };
 }
 
-export function describeTarget(target: LaunchTarget): string {
-    return 'channel' in target ? 'Google Chrome' : target.executablePath;
-}
-
-export async function launchBrowser(launch: (options: LaunchOptions) => Promise<Browser>,
-                                    options: LaunchOptions,
-                                    targets: LaunchTarget[],
-                                    onSkipped: (message: string) => void): Promise<Browser> {
-    const errors: string[] = [];
-    for (const target of targets) {
+export async function launchBrowser(params: BrowserLauncherParams): Promise<Browser> {
+    const { launch, options, platform, log } = params;
+    const candidates = findCandidates(params);
+    log.info(`Browser candidates: ${candidates.map(describe).join(', ')}`);
+    const failures: string[] = [];
+    for (const candidate of candidates) {
+        let browser: Browser | undefined;
         try {
-            return await launch({ ...options, ...target });
+            browser = await launch({ ...options, ...candidate });
+            await checkRendering(browser, options.timeout);
+            reportVersion(describe(candidate), browser.version(), params);
+            return browser;
         } catch (e: any) {
-            const error = `${describeTarget(target)}: ${e?.message ?? e}`;
-            errors.push(error);
-            if (errors.length < targets.length) {
-                onSkipped(`Failed to start ${error}. Trying the next browser.`);
+            browser?.close().catch(() => {});
+            const failure = `${describe(candidate)}: ${e?.message ?? e}`;
+            failures.push(failure);
+            if (failures.length < candidates.length) {
+                log.warn(`Skipped ${failure}. Trying the next browser.`);
             }
         }
     }
-    throw new Error(`Failed to start a browser. Install Google Chrome, or set CHROME_EXECUTABLE to a Chrome or Chromium ` +
-        `executable.\n${errors.join('\n')}`);
+    throw new Error(`No browser can render reports. Install Google Chrome${platform === 'win32' ? ' for all users' : ''}, ` +
+        `or set CHROME_EXECUTABLE to a Chrome or Chromium executable.\n${failures.join('\n')}`);
 }
 
-export function minChromeMajor(browsersJson: any): number {
-    const chromium = browsersJson?.browsers?.find((browser: any) => browser.name === 'chromium');
-    const major = parseInt(chromium?.browserVersion, 10);
-    if (isNaN(major)) {
-        throw new Error('Chromium version not found in playwright-core browsers.json');
+function findCandidates({ chromeExecutable, platform, exists, log }: BrowserLauncherParams): Candidate[] {
+    const executable = chromeExecutable?.trim();
+    if (executable && exists(executable)) {
+        return [{ executablePath: executable }];
     }
-    return major - 1;
+    if (executable) {
+        log.warn(`CHROME_EXECUTABLE '${executable}' does not exist (Chromium bundled by a previous version?), ` +
+            'using the installed browsers. Remove or fix CHROME_EXECUTABLE in the service configuration.');
+    }
+    const chromium = platform === 'linux' ? LINUX_CHROMIUM.filter(exists).map(path => ({ executablePath: path })) : [];
+    return [{ channel: 'chrome' }, ...chromium];
 }
 
-export function checkBrowserVersion(version: string, minMajor: number): void {
-    const major = parseInt(version, 10);
-    if (isNaN(major)) {
-        throw new Error(`Unrecognized Chrome version '${version}'.`);
-    }
-    if (major < minMajor) {
-        throw new Error(`Chrome ${version} is too old, version ${minMajor} or newer is required. Update Chrome.`);
+function describe(candidate: Candidate): string {
+    return 'channel' in candidate ? 'Google Chrome' : candidate.executablePath;
+}
+
+function reportVersion(name: string, version: string, { readBrowsersJson, log }: BrowserLauncherParams): void {
+    const builtFor = readChromiumVersion(readBrowsersJson);
+    log.info(`Selected browser: ${name}, version ${version || 'unknown'}. ` +
+        `Playwright was built for Chromium ${builtFor ?? 'of an unknown version'}.`);
+    if (builtFor && parseInt(version, 10) < parseInt(builtFor, 10) - 1) {
+        log.warn(`${name} ${version} is older than Chromium ${builtFor}, which Playwright was built for. ` +
+            'It passed the render check and will be used.');
     }
 }
 
-export async function smokeRender(browser: Browser): Promise<void> {
-    const page = await browser.newPage();
+function readChromiumVersion(readBrowsersJson: () => any): string | undefined {
     try {
+        return readBrowsersJson().browsers.find((browser: any) => browser.name === 'chromium')?.browserVersion;
+    } catch {
+        return undefined;
+    }
+}
+
+async function checkRendering(browser: Browser, timeout: number | undefined): Promise<void> {
+    let page: Page | undefined;
+    const render = async () => {
+        page = await browser.newPage();
         await page.setContent('<p>ok</p>');
         await page.pdf();
-    } finally {
+        await page.screenshot();
         await page.close();
+    };
+    try {
+        await limitTime(render(), timeout);
+    } catch (e) {
+        page?.close().catch(() => {});
+        throw e;
+    }
+}
+
+async function limitTime(check: Promise<void>, timeout: number | undefined): Promise<void> {
+    if (!timeout) {
+        return check;
+    }
+    let timer: NodeJS.Timeout | undefined;
+    const expired = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`the render check did not finish in ${timeout} ms`)), timeout);
+    });
+    try {
+        await Promise.race([check, expired]);
+    } finally {
+        clearTimeout(timer);
     }
 }

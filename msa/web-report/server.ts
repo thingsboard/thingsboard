@@ -8,14 +8,7 @@ import { _logger, flushLogs } from './config/logger';
 import { Browser, chromium, LaunchOptions } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
-import {
-    browserLaunchTargets,
-    checkBrowserVersion,
-    describeTarget,
-    launchBrowser,
-    minChromeMajor,
-    smokeRender
-} from './browserLauncher';
+import { launchBrowser } from './browserLauncher';
 import { route } from './api/routes/tbWebReportRoutes';
 import { TbWebReportPageQueue } from './api/controllers/tbWebReportPageQueue';
 
@@ -42,10 +35,6 @@ let exiting: Promise<void> | undefined;
     try {
         logger.info('Starting ThingsBoard Web Report Microservice...');
 
-        const plan = browserLaunchTargets(process.env.CHROME_EXECUTABLE, process.platform, fs.existsSync);
-        plan.warnings.forEach(warning => logger.warn(warning));
-        logger.info('Chrome headless browser candidates: %s', plan.targets.map(describeTarget).join(', '));
-
         const browserOptions: LaunchOptions  = {
             headless: true,
             handleSIGHUP: false,
@@ -54,18 +43,17 @@ let exiting: Promise<void> | undefined;
             args: ['--no-sandbox'],
             timeout: Number(config.get('browser.launchTimeout'))
         };
-        browser = await launchBrowser(options => chromium.launch(options), browserOptions, plan.targets,
-            message => logger.warn(message));
+        browser = await launchBrowser({
+            launch: options => chromium.launch(options),
+            options: browserOptions,
+            chromeExecutable: process.env.CHROME_EXECUTABLE,
+            platform: process.platform,
+            exists: fs.existsSync,
+            readBrowsersJson: readPlaywrightBrowsersJson,
+            log: logger
+        });
 
         logger.info('Started chrome headless browser.');
-
-        const ver = browser.version();
-
-        logger.info('Headless chrome browser version: %s', ver);
-
-        checkBrowserVersion(ver, minChromeMajor(readPlaywrightBrowsersJson()));
-        await smokeRender(browser);
-        logger.info('Chrome headless browser rendered a test PDF.');
 
         pagesQueue = new TbWebReportPageQueue(browser, maxPages, useNewPage, () => exit(-1));
         await pagesQueue.init();
@@ -92,7 +80,7 @@ let exiting: Promise<void> | undefined;
 })();
 
 [`SIGINT`, `SIGUSR1`, `SIGUSR2`, `uncaughtException`, `SIGTERM`].forEach((eventType) => {
-    process.once(eventType, async () => {
+    process.on(eventType, async () => {
         logger.info(`${eventType} signal received`);
         await exit(0);
     });
@@ -104,8 +92,6 @@ process.on('exit', async (code: number) => {
     }
 });
 
-// The only way the service exits, so that logs are flushed. Later calls (another signal, an error during shutdown)
-// wait for the first one.
 function exit(status: number): Promise<void> {
     if (!exiting) {
         exiting = shutdown(status);
