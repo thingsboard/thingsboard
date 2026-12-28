@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-FROM thingsboard/node:22.23.5-bookworm-slim
+FROM thingsboard/node:24.24.0-trixie-slim
 
 ENV NODE_ENV production
 ENV DOCKER_MODE true
