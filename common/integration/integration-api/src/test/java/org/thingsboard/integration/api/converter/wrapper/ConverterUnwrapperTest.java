@@ -10,7 +10,9 @@ import org.thingsboard.integration.api.data.ContentType;
 import org.thingsboard.integration.api.data.UplinkMetaData;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.util.TbPair;
+import org.thingsboard.server.exception.ThingsboardRuntimeException;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,10 +22,31 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ConverterUnwrapperTest {
+
+    @Test
+    public void thingsStackConverterWrapperRejectsMessageWithoutUplink() {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.TTN).get();
+        byte[] downlinkQueued = "{\"end_device_ids\":{\"device_id\":\"em300-th-office\"},\"downlink_queued\":{\"f_port\":85}}".getBytes(StandardCharsets.UTF_8);
+        UplinkMetaData<String> metaData = new UplinkMetaData<>(ContentType.JSON, Map.of());
+        assertThatThrownBy(() -> wrapper.unwrap(downlinkQueued, metaData))
+                .isInstanceOf(ThingsboardRuntimeException.class)
+                .hasMessage("The Things Stack message has no uplink_message. The integration accepts only uplinks: subscribe it to v3/+/devices/+/up.");
+    }
+
+    @Test
+    public void thingParkConverterWrapperRejectsMessageWithoutUplink() {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.THINGPARK).get();
+        byte[] location = "{\"DevEUI_location\":{\"DevEUI\":\"000000000F1D8693\"}}".getBytes(StandardCharsets.UTF_8);
+        UplinkMetaData<String> metaData = new UplinkMetaData<>(ContentType.JSON, Map.of());
+        assertThatThrownBy(() -> wrapper.unwrap(location, metaData))
+                .isInstanceOf(ThingsboardRuntimeException.class)
+                .hasMessage("ThingPark message has no DevEUI_uplink. The integration accepts only uplinks.");
+    }
 
     @Test
     public void loriotConverterWrapperTest() throws Exception {
