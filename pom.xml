@@ -28,7 +28,8 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <main.dir>${basedir}</main.dir>
-        <node.version>v24.24.0</node.version>
+        <node.version>24.24.0</node.version>
+        <yarn.version>1.22.22</yarn.version>
         <!-- Set to true to skip only the UI builds: the Angular application in ui-ngx and the
              `yarn run pkg` launcher of msa/web-ui. It deliberately does NOT
              cover msa/js-executor, whose yarn install and sandbox tests keep running.

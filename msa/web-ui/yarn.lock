@@ -395,10 +395,10 @@
   resolved "https://registry.yarnpkg.com/@types/triple-beam/-/triple-beam-1.3.5.tgz#74fef9ffbaa198eb8b588be029f38b00299caa2c"
   integrity sha512-6WaYesThRMCl19iryMYP7/x2OVgCtbIVflDGFpWnb9irXI3UjYE4AzmYuiUKY1AJstGijoY+MgUszMgRxIYTYw==
 
-"@yao-pkg/pkg-fetch@3.6.10":
-  version "3.6.10"
-  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg-fetch/-/pkg-fetch-3.6.10.tgz#0db6f58e85a38c262d96591936b3b69a0f19c216"
-  integrity sha512-9c0RWpIwvzMMlx6LMqpVEWKbaVVoaIVlNv561tpA/7kLdvErGVLcVBSXnUc4cp4nFtkfMAozn1pTjdmgERoH5Q==
+"@yao-pkg/pkg-fetch@3.6.11":
+  version "3.6.11"
+  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg-fetch/-/pkg-fetch-3.6.11.tgz#c9a9e3b8d53c7eb23cccb5dd41c91521e2c1f957"
+  integrity sha512-XgCnBWCyYFsXPy34fyBYQRX7wxnCxBa+lGtVhn8tgijNdvkxBfDd4YzpUoxpBB5bwqnUwbrTqfXCDoraiVo+Pg==
   dependencies:
     picocolors "^1.1.0"
     progress "^2.0.3"
@@ -407,17 +407,17 @@
     undici "^7.28.0"
     yargs "^16.2.0"
 
-"@yao-pkg/pkg@^6.26.3":
-  version "6.26.3"
-  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg/-/pkg-6.26.3.tgz#d7d4c9c13d3268372ef5100788d98e0e1402f643"
-  integrity sha512-yvQc9ZwghrsoTiRCzHYS/6H17Gc6c6tRZEi5tbmHePW2Sb6X6+QmRd3V855kTe3OXpkJSa5IQKka0CxlNah5og==
+"@yao-pkg/pkg@^6.27.0":
+  version "6.27.0"
+  resolved "https://registry.yarnpkg.com/@yao-pkg/pkg/-/pkg-6.27.0.tgz#c7a612b57d68850427ba552bbf6e2363ded02de3"
+  integrity sha512-AETz0oNOSYoYwK7DBBQbh/tAc4RYvDjFkc+1o8gnY22vwJOmeO2rx9lq8x9OJzNMxsv1ZAW5KpHksTSxAWd2Cw==
   dependencies:
     "@babel/generator" "^7.23.0"
     "@babel/parser" "^7.23.0"
     "@babel/traverse" "^7.23.0"
     "@babel/types" "^7.23.0"
     "@roberts_lando/vfs" "^0.4.0"
-    "@yao-pkg/pkg-fetch" "3.6.10"
+    "@yao-pkg/pkg-fetch" "3.6.11"
     esbuild "^0.28.1"
     into-stream "^9.1.0"
     multistream "^4.1.0"
@@ -428,7 +428,7 @@
     resolve "^1.22.10"
     resolve.exports "^2.0.3"
     stream-meter "^1.0.4"
-    tar "^7.5.7"
+    tar "^8.1.8"
     tinyglobby "^0.2.11"
     unzipper "^0.12.3"
 
@@ -1647,10 +1647,10 @@ tar-stream@^3.1.5:
     fast-fifo "^1.3.2"
     streamx "^2.28.1"
 
-tar@^7.5.7, tar@^8.0.5:
-  version "8.0.5"
-  resolved "https://registry.yarnpkg.com/tar/-/tar-8.0.5.tgz#1f36231a811830520db3a6af984c55505a930ec3"
-  integrity sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==
+tar@^8.1.8:
+  version "8.2.3"
+  resolved "https://registry.yarnpkg.com/tar/-/tar-8.2.3.tgz#54d6fde0312d65bab87a56acc68620af89559e4d"
+  integrity sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==
 
 teex@^1.0.1:
   version "1.0.1"
