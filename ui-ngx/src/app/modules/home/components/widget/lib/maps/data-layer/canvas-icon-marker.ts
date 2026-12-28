@@ -448,13 +448,11 @@ export class TbMarkersCanvasRenderer extends L.Canvas {
 
   _onZoomEnd() {
     this.invalidateGrid();
-    this.orderDirty = true;
     (L.Canvas.prototype as any)._onZoomEnd.call(this);
   }
 
   _reset() {
     this.invalidateGrid();
-    this.orderDirty = true;
     (L.Canvas.prototype as any)._reset.call(this);
   }
 
