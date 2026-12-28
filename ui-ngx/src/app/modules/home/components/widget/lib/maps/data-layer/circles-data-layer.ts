@@ -80,6 +80,11 @@ class TbCircleDataLayerItem extends TbLatestDataLayerItem<CirclesDataLayerSettin
     .openTooltip(this.circle.getLatLng());
   }
 
+  protected setLabelContent(content: L.Content): void {
+    super.setLabelContent(content);
+    this.circle.getTooltip()?.setLatLng(this.circle.getLatLng());
+  }
+
   protected doUpdate(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): void {
     this.styleSubscription?.unsubscribe();
     this.styleSubscription = this.dataLayer.getShapeStyle(data, dsData, this.circleStyleInfo?.patternId).subscribe((styleInfo) => {

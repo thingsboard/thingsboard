@@ -227,12 +227,18 @@ export abstract class TbLatestDataLayerItem<S extends MapDataLayerSettings = Map
   protected updateLabel(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[], force = true) {
     if (this.settings.label.show) {
       const content = this.createLabelContent(data, dsData);
-      if (force || content !== this.labelContent) {
+      if (force) {
         this.unbindLabel();
         this.bindLabel(content);
-        this.labelContent = content;
+      } else if (content !== this.labelContent) {
+        this.setLabelContent(content);
       }
+      this.labelContent = content;
     }
+  }
+
+  protected setLabelContent(content: L.Content): void {
+    this.layer.setTooltipContent(content);
   }
 
   protected createLabelContent(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): string {

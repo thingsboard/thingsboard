@@ -126,7 +126,7 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
   }
 
   get canvasRenderingIgnored(): boolean {
-    return this.dataLayerType === 'markers' && !!this.dataLayerFormGroup.get('canvasRendering')?.value &&
+    return !!this.dataLayerFormGroup.get('canvasRendering')?.value &&
       !isMarkersCanvasRenderingApplied(this.dataLayerFormGroup.getRawValue());
   }
 

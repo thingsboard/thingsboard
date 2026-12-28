@@ -16,7 +16,6 @@ interface CanvasMarkerImage {
   loaded: boolean;
   failed: boolean;
   sprites: Map<string, CanvasMarkerSprite>;
-  pending: Set<CanvasMarkerSprite>;
 }
 
 interface CanvasMarkerSprite {
@@ -80,19 +79,11 @@ const urlImageSrc = (url: string): string => {
 const settleImage = (entry: CanvasMarkerImage, loaded: boolean) => {
   entry.loaded = loaded;
   entry.failed = !loaded;
-  const pending = Array.from(entry.pending);
-  entry.pending.clear();
-  pending.forEach(sprite => {
+  entry.sprites.forEach(sprite => {
     if (loaded) {
-      rasterizeSprite(sprite);
-    } else {
-      sprite.failed = true;
+      sprite.waiting.forEach(marker => marker.spriteReady(sprite));
     }
-    const waiting = Array.from(sprite.waiting);
     sprite.waiting.clear();
-    if (sprite.source) {
-      waiting.forEach(marker => marker.spriteReady(sprite));
-    }
   });
 };
 
@@ -102,7 +93,7 @@ const canvasMarkerImage = (url: string): CanvasMarkerImage => {
     return cached;
   }
   const image = new Image();
-  const entry: CanvasMarkerImage = {image, loaded: false, failed: false, sprites: new Map(), pending: new Set()};
+  const entry: CanvasMarkerImage = {image, loaded: false, failed: false, sprites: new Map()};
   image.onload = () => settleImage(entry, true);
   image.onerror = () => {
     if (canvasMarkerImages.get(url) === entry) {
@@ -118,9 +109,6 @@ const canvasMarkerImage = (url: string): CanvasMarkerImage => {
 const canvasPixelRatio = (): number => L.Browser.retina ? 2 : 1;
 
 const rasterizeSprite = (sprite: CanvasMarkerSprite) => {
-  if (sprite.source || sprite.failed) {
-    return;
-  }
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(sprite.width * sprite.ratio));
   canvas.height = Math.max(1, Math.round(sprite.height * sprite.ratio));
@@ -154,7 +142,6 @@ const ensureSprite = (sprite: CanvasMarkerSprite): boolean => {
     rasterizeSprite(sprite);
     return !!sprite.source;
   }
-  entry.pending.add(sprite);
   return false;
 };
 
@@ -202,7 +189,6 @@ export class TbCanvasIconMarker extends L.CircleMarker {
 
   private sprite: CanvasMarkerSprite = null;
   private drawnSprite: CanvasMarkerSprite = null;
-  private boundsY: number = null;
   private iconSize: L.Point;
   private iconAnchor: L.Point;
 
@@ -264,17 +250,10 @@ export class TbCanvasIconMarker extends L.CircleMarker {
     ctx.drawImage(source, min.x, min.y, this.iconSize.x, this.iconSize.y);
   }
 
-  _project() {
-    this._point = this._map.latLngToLayerPoint(this._latlng).round();
-    this._updateBounds();
-  }
-
   _updateBounds() {
-    const yChanged = this.boundsY !== this._point.y;
-    this.boundsY = this._point.y;
     const min = this._point.subtract(this.iconAnchor).round();
     this._pxBounds = L.bounds(min, min.add(this.iconSize));
-    this._renderer.layerBoundsChanged(this, yChanged);
+    this._renderer.layerBoundsChanged(this);
   }
 
   _containsPoint(p: L.Point): boolean {
@@ -425,8 +404,8 @@ export class TbMarkersCanvasRenderer extends L.Canvas {
     return events;
   }
 
-  public layerBoundsChanged(layer: TbCanvasIconMarker, yChanged: boolean) {
-    if (yChanged && !this.orderDirty && layer._order) {
+  public layerBoundsChanged(layer: TbCanvasIconMarker) {
+    if (!this.orderDirty && layer._order) {
       const order = layer._order;
       const y = layer._point.y;
       if ((order.prev && drawOrderY(order.prev) > y) || (order.next && y > drawOrderY(order.next))) {
@@ -460,15 +439,6 @@ export class TbMarkersCanvasRenderer extends L.Canvas {
     (L.Canvas.prototype as any)._initPath.call(this, layer);
     const prev = layer._order.prev;
     layer.drawIndex = prev ? prev.layer.drawIndex + 1 : 0;
-    layer.gridRange = null;
-  }
-
-  _addPath(layer: TbCanvasIconMarker) {
-    const prev = layer._order?.prev;
-    if (!this.orderDirty && prev && layer._point && drawOrderY(prev) > layer._point.y) {
-      this.orderDirty = true;
-    }
-    (L.Canvas.prototype as any)._addPath.call(this, layer);
   }
 
   _removePath(layer: TbCanvasIconMarker) {
@@ -657,11 +627,8 @@ export class TbMarkersCanvasRenderer extends L.Canvas {
     if (this.gridValid) {
       return;
     }
-    this.grid.clear();
     for (const id of Object.keys(this._layers)) {
-      const layer = this._layers[id];
-      layer.gridRange = null;
-      this.addToGrid(layer);
+      this.addToGrid(this._layers[id]);
     }
     this.gridValid = true;
   }

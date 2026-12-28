@@ -1032,38 +1032,27 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
   declare _content: L.Content;
 
   private labelDirection: string;
-  private labelsLayout: DenseLabelsLayout;
+  private contentBatcher: LabelContentBatcher;
 
   onAdd(map: L.Map): this {
     labelsPaneBackdrop(map, this.getPane());
-    this.labelsLayout = denseLabelsLayout(map, this.getPane());
-    super.onAdd(map);
-    this.labelsLayout.add(this);
-    return this;
+    this.contentBatcher = labelContentBatcher(this.getPane());
+    this.contentBatcher.add(this);
+    return super.onAdd(map);
   }
 
   setContent(content: L.Content): this {
-    if (this.labelsLayout?.isBatching()) {
+    if (this.contentBatcher?.isBatching()) {
       this._content = content;
-      this.labelsLayout.contentChanged(this);
+      this.contentBatcher.contentChanged(this);
       return this;
     }
-    super.setContent(content);
-    this.labelsLayout?.layoutChanged();
-    return this;
-  }
-
-  getLabelBounds(scale = 1): L.Bounds {
-    const container = this.getElement();
-    const [fx, fy] = LABEL_DIRECTIONS[this.labelDirection] ?? [0, 0];
-    const size = L.point(container.offsetWidth, container.offsetHeight).multiplyBy(scale);
-    const min = L.DomUtil.getPosition(container).subtract([size.x * fx, size.y * fy]);
-    return L.bounds(min, min.add(size));
+    return super.setContent(content);
   }
 
   onRemove(map: L.Map): this {
-    this.labelsLayout?.remove(this);
-    this.labelsLayout = null;
+    this.contentBatcher?.remove(this);
+    this.contentBatcher = null;
     const fadeAnimated = (map as any)._fadeAnimated;
     (map as any)._fadeAnimated = false;
     try {
@@ -1083,7 +1072,6 @@ class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
     const container = this.getElement();
     const direction = this.options.direction;
     const factors = LABEL_DIRECTIONS[direction];
-    this.labelsLayout?.layoutChanged();
     if (!factors) {
       if (this.labelDirection) {
         container.classList.remove('leaflet-tooltip-center');
@@ -1123,215 +1111,49 @@ const flatMarker = (latlng: L.LatLngExpression, options?: L.MarkerOptions): L.TB
   return new FlatMarker(latlng, options);
 }
 
-const DENSE_LABELS_ENTER_RATIO = 0.3;
-
-const DENSE_LABELS_EXIT_RATIO = 0.15;
-
-const DENSE_LABELS_ENTER_COUNT = 10;
-
-const DENSE_LABELS_EXIT_COUNT = 5;
-
-const DENSE_LABELS_FONT_SCALE = 10 / 12;
-
 const LABELS_BATCH_THRESHOLD = 200;
 
-const LABELS_REFRESH_INTERVAL = 500;
+const LABELS_BATCH_INTERVAL = 500;
 
-const LABELS_GRID_CELL_SIZE = 64;
-
-interface PlacedLabel {
-  label: LabelTooltip;
-  bounds: L.Bounds;
-  overlapping: boolean;
-}
-
-class LabelsGrid {
-
-  private cells = new Map<string, PlacedLabel[]>();
-
-  public add(placed: PlacedLabel) {
-    this.keys(placed.bounds).forEach(key => {
-      const cell = this.cells.get(key);
-      if (cell) {
-        cell.push(placed);
-      } else {
-        this.cells.set(key, [placed]);
-      }
-    });
-  }
-
-  public overlaps(bounds: L.Bounds): boolean {
-    return this.keys(bounds).some(key => this.cells.get(key)?.some(placed => placed.bounds.overlaps(bounds)));
-  }
-
-  public markOverlapping(target: PlacedLabel) {
-    this.keys(target.bounds).forEach(key => this.cells.get(key)?.forEach(placed => {
-      if (!(placed.overlapping && target.overlapping) && placed.bounds.overlaps(target.bounds)) {
-        placed.overlapping = true;
-        target.overlapping = true;
-      }
-    }));
-  }
-
-  private keys(bounds: L.Bounds): string[] {
-    const keys: string[] = [];
-    const min = bounds.min.divideBy(LABELS_GRID_CELL_SIZE).floor();
-    const max = bounds.max.divideBy(LABELS_GRID_CELL_SIZE).floor();
-    for (let x = min.x; x <= max.x; x++) {
-      for (let y = min.y; y <= max.y; y++) {
-        keys.push(`${x}|${y}`);
-      }
-    }
-    return keys;
-  }
-}
-
-class DenseLabelsLayout {
+class LabelContentBatcher {
 
   private labels = new Set<LabelTooltip>();
   private changed = new Set<LabelTooltip>();
-  private hidden = new Set<LabelTooltip>();
-  private dense = false;
-  private batching = false;
-  private refreshing = false;
   private timer: ReturnType<typeof setTimeout> = null;
-  private frame: number = null;
-
-  constructor(private map: L.Map, private pane: HTMLElement) {
-    map.on('zoomend moveend resize', this.scheduleNextFrame, this);
-    map.once('unload', this.onUnload, this);
-  }
 
   public isBatching(): boolean {
-    return this.batching;
+    return this.labels.size > LABELS_BATCH_THRESHOLD;
   }
 
   public add(label: LabelTooltip) {
     this.labels.add(label);
-    this.scheduleNextFrame();
   }
 
   public remove(label: LabelTooltip) {
     this.labels.delete(label);
     this.changed.delete(label);
-    if (this.hidden.delete(label)) {
-      label.getElement()?.classList.remove('tb-label-hidden');
+    if (!this.changed.size) {
+      clearTimeout(this.timer);
+      this.timer = null;
     }
-    this.schedule();
   }
 
   public contentChanged(label: LabelTooltip) {
     this.changed.add(label);
-    this.schedule();
+    this.timer ??= setTimeout(() => this.flush(), LABELS_BATCH_INTERVAL);
   }
 
-  public layoutChanged() {
-    if (!this.refreshing) {
-      this.schedule();
-    }
-  }
-
-  private schedule() {
-    if (this.timer === null && this.frame === null) {
-      this.timer = setTimeout(() => this.refresh(), LABELS_REFRESH_INTERVAL);
-    }
-  }
-
-  private scheduleNextFrame() {
-    if (this.frame === null) {
-      this.frame = requestAnimationFrame(() => this.refresh());
-    }
-  }
-
-  private cancelScheduled() {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-    if (this.frame !== null) {
-      cancelAnimationFrame(this.frame);
-      this.frame = null;
-    }
-  }
-
-  private refresh() {
-    this.cancelScheduled();
-    this.refreshing = true;
+  private flush() {
+    this.timer = null;
     this.changed.forEach(label => label.update());
     this.changed.clear();
-    this.updateDensity();
-    this.pane.classList.toggle('tb-dense-labels', this.dense);
-    this.applyHidden(this.dense ? this.findRedundant() : new Set());
-    this.refreshing = false;
-  }
-
-  private updateDensity() {
-    const min = this.map.containerPointToLayerPoint([0, 0]);
-    const view = L.bounds(min, min.add(this.map.getSize()));
-    const scale = this.dense ? 1 / DENSE_LABELS_FONT_SCALE : 1;
-    const grid = new LabelsGrid();
-    const inView: PlacedLabel[] = [];
-    this.labels.forEach(label => {
-      const bounds = label.getLabelBounds(scale);
-      if (view.overlaps(bounds)) {
-        const placed: PlacedLabel = {label, bounds, overlapping: false};
-        grid.markOverlapping(placed);
-        grid.add(placed);
-        inView.push(placed);
-      }
-    });
-    const overlapping = inView.filter(placed => placed.overlapping).length;
-    const ratio = inView.length ? overlapping / inView.length : 0;
-    this.dense = this.dense
-      ? ratio >= DENSE_LABELS_EXIT_RATIO && overlapping >= DENSE_LABELS_EXIT_COUNT
-      : ratio >= DENSE_LABELS_ENTER_RATIO && overlapping >= DENSE_LABELS_ENTER_COUNT;
-    this.batching = inView.length > LABELS_BATCH_THRESHOLD;
-  }
-
-  private findRedundant(): Set<LabelTooltip> {
-    const redundant = new Set<LabelTooltip>();
-    const grid = new LabelsGrid();
-    const place = (label: LabelTooltip) => {
-      const bounds = label.getLabelBounds();
-      if (grid.overlaps(bounds)) {
-        redundant.add(label);
-      } else {
-        grid.add({label, bounds, overlapping: false});
-      }
-    };
-    this.labels.forEach(label => {
-      if (!this.hidden.has(label)) {
-        place(label);
-      }
-    });
-    this.hidden.forEach(label => place(label));
-    return redundant;
-  }
-
-  private applyHidden(hidden: Set<LabelTooltip>) {
-    this.hidden.forEach(label => {
-      if (!hidden.has(label)) {
-        label.getElement().classList.remove('tb-label-hidden');
-      }
-    });
-    hidden.forEach(label => {
-      if (!this.hidden.has(label)) {
-        label.getElement().classList.add('tb-label-hidden');
-      }
-    });
-    this.hidden = hidden;
-  }
-
-  private onUnload() {
-    this.cancelScheduled();
-    this.map.off('zoomend moveend resize', this.scheduleNextFrame, this);
   }
 }
 
-const denseLabelsLayout = (map: L.Map, pane: HTMLElement): DenseLabelsLayout => {
-  const target = pane as HTMLElement & {_tbDenseLabelsLayout?: DenseLabelsLayout};
-  target._tbDenseLabelsLayout ??= new DenseLabelsLayout(map, pane);
-  return target._tbDenseLabelsLayout;
+const labelContentBatcher = (pane: HTMLElement): LabelContentBatcher => {
+  const target = pane as HTMLElement & {_tbLabelContentBatcher?: LabelContentBatcher};
+  target._tbLabelContentBatcher ??= new LabelContentBatcher();
+  return target._tbLabelContentBatcher;
 }
 
 class LabelsPaneBackdrop {
