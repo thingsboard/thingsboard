@@ -297,7 +297,7 @@ function convertStringToJSType(str: string): any {
   if (isNumeric(str.replace(',', '.'))) {
     return parseFloat(str.replace(',', '.'));
   }
-  if (str.search(/^(true|false)$/im) === 0) {
+  if (str.search(/^(true|false)$/i) === 0) {
     return str.toLowerCase() === 'true';
   }
   if (str === '') {
