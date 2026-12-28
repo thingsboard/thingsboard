@@ -208,6 +208,10 @@ export function convertCSVToJson(csvdata: string, config: CsvToJsonConfig,
       result.rows.push(row.values.map(value => convertStringToJSType(value)));
     }
   }
+  if (!result.rows.length) {
+    onError('import.import-csv-no-data-error');
+    return -1;
+  }
   return result;
 }
 
