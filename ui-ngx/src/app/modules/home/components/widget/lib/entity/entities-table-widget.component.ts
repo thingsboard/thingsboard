@@ -773,7 +773,7 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
             const contentInfo = this.contentsInfo[key.def];
             const value = getEntityValue(entity, key);
             if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
-              ({content, isHtml} = applyCellContentFunction(contentFunction, value, entity, this.ctx));
+              ({content, isHtml} = applyCellContentFunction(contentFunction, value, entity, this.ctx, isExport));
             } else {
               content = this.defaultContent(key, contentInfo, value);
             }

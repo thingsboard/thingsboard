@@ -40,6 +40,7 @@ import {
   TEMPLATE_XLS,
   TEXT_TYPE,
   WidgetsBundleItem,
+  XLS_TEXT_CELL_ATTRIBUTES,
   XLS_TYPE,
   XLSX_TYPE,
   ZIP_TYPE
@@ -1094,7 +1095,7 @@ export class ImportExportService {
 
   private toXlsCell(cellData: any, bold = false): string {
     const value = objectToJson(cellData);
-    const attributes = isString(value) && isFormulaLikeText(value) ? ` style='mso-number-format:"\\@"' sdnum="1033;0;@"` : '';
+    const attributes = isString(value) && isFormulaLikeText(value) ? XLS_TEXT_CELL_ATTRIBUTES : '';
     const content = escapeHtmlAttr(String(value ?? ''));
     return `<td${attributes}>${bold ? `<b>${content}</b>` : content}</td>`;
   }

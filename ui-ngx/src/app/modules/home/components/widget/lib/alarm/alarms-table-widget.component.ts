@@ -866,12 +866,12 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
             const contentInfo = this.contentsInfo[key.def];
             const value = getAlarmValue(alarm, key);
             if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
-              ({content, isHtml} = applyCellContentFunction(contentFunction, value, alarm, this.ctx));
+              ({content, isHtml} = applyCellContentFunction(contentFunction, value, alarm, this.ctx, isExport));
             } else {
               content = this.defaultContent(key, contentInfo, value);
             }
             if (isDefined(content)) {
-              if (typeof content === 'object') {
+              if (typeof content === 'object' && !(isExport && content === null)) {
                 content = JSON.stringify(content);
               }
               content = this.utils.customTranslation(content, content);
