@@ -15,10 +15,12 @@
 <div mat-dialog-content>
   <div class="diff-header-row">
     <div class="diff-header compare">{{ 'agent.app-update-current-config' | translate }}</div>
-    <div class="diff-header compare">{{ 'agent.app-update-future-config' | translate }}</div>
-    <div class="diff-readonly-chip" [matTooltip]="'agent.app-diff-read-only' | translate">
-      <mat-icon>lock</mat-icon>
-      <span translate>agent.app-diff-read-only</span>
+    <div class="diff-header compare flex items-center justify-between gap-2">
+      <span>{{ 'agent.app-update-future-config' | translate }}</span>
+      <div class="diff-readonly-chip" [matTooltip]="'agent.app-diff-read-only' | translate">
+        <mat-icon>lock</mat-icon>
+        <span class="xs:hidden" translate>agent.app-diff-read-only</span>
+      </div>
     </div>
     <button type="button" class="diff-sync-toggle"
             [class.active]="diffSyncScroll"
