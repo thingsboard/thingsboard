@@ -133,7 +133,11 @@
               },
               "src/styles.scss",
               "src/form.scss",
-              "node_modules/jquery.terminal/css/jquery.terminal.min.css",
+              {
+                "input": "node_modules/jquery.terminal/css/jquery.terminal.min.css",
+                "bundleName": "jquery-terminal",
+                "inject": false
+              },
               "node_modules/tooltipster/dist/css/tooltipster.bundle.min.css",
               "node_modules/tooltipster/dist/css/plugins/tooltipster/sideTip/themes/tooltipster-sideTip-shadow.min.css",
               "node_modules/jstree-bootstrap-theme/dist/themes/proton/style.min.css",
@@ -227,6 +231,11 @@
           "options": {
             "buildTarget": "thingsboard:build",
             "proxyConfig": "proxy.conf.js",
+            "prebundle": {
+              "exclude": [
+                "ace-linters"
+              ]
+            },
             "middlewares": ["./esbuild/tb-html-fallback-middleware.ts"]
           },
           "configurations": {

@@ -6,6 +6,8 @@ import { AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject,
 const PANE_MIN = 360;
 const CHAT_MIN = 340;
 const WIDTH_KEY = 'tbSolutionPaneWidth';
+const PANE_EXIT_MS = 160;
+const NARROW_PANE = 600;
 const ESCAPE_OWNERS = ['mat-mdc-dialog-container', 'mat-mdc-menu-panel', 'mat-mdc-select-panel', 'mat-mdc-autocomplete-panel']
   .map(owner => '.cdk-overlay-container .' + owner).join(', ');
 
@@ -17,6 +19,7 @@ const ESCAPE_OWNERS = ['mat-mdc-dialog-container', 'mat-mdc-menu-panel', 'mat-md
     class: 'art-pane',
     '[class.scrolled]': 'scrolled()',
     '[class.more]': 'more()',
+    '[class.art-out]': 'leaving()',
     '[style.flex-basis]': 'width() ? width() + "px" : null',
     '(keydown.escape)': 'onEscape($event)',
     '(document:keydown.escape)': 'onDocumentEscape($event)'
@@ -33,12 +36,20 @@ export class AiArtifactPaneComponent implements AfterViewInit {
   width = signal<number | null>(AiArtifactPaneComponent.storedWidth());
   scrolled = signal(false);
   more = signal(false);
+  leaving = signal(false);
+  narrow = signal(false);
 
   private host = inject(ElementRef<HTMLElement>);
   private destroyRef = inject(DestroyRef);
 
   ngAfterViewInit(): void {
     setTimeout(() => this.refreshEdges(), 50);
+    const element = this.host.nativeElement as HTMLElement;
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(() => this.narrow.set(element.getBoundingClientRect().width < NARROW_PANE));
+      observer.observe(element);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    }
     const columns = (this.host.nativeElement as HTMLElement).parentElement;
     columns?.addEventListener('keydown', this.onColumnsEscape);
     this.destroyRef.onDestroy(() => columns?.removeEventListener('keydown', this.onColumnsEscape));
@@ -52,12 +63,24 @@ export class AiArtifactPaneComponent implements AfterViewInit {
     }
   }
 
+  close(): void {
+    if (this.leaving()) {
+      return;
+    }
+    this.leaving.set(true);
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+      this.leaving.set(false);
+      this.closed.emit();
+    }, calm ? 0 : PANE_EXIT_MS);
+  }
+
   onEscape(event: Event): void {
     if (event.defaultPrevented) {
       return;
     }
     event.stopPropagation();
-    this.closed.emit();
+    this.close();
   }
 
   onDocumentEscape(event: KeyboardEvent): void {
@@ -76,7 +99,7 @@ export class AiArtifactPaneComponent implements AfterViewInit {
     if (event.defaultPrevented || document.querySelector(ESCAPE_OWNERS)) {
       return;
     }
-    this.closed.emit();
+    this.close();
   }
 
   startResize(event: PointerEvent): void {

@@ -771,6 +771,27 @@ public class CustomMenuControllerTest extends AbstractControllerTest {
         assertCustomMenuConfig(tenantAdminMenu, systemMenuConfig);
     }
 
+    @Test
+    public void testMenuSavedWithNullItemsIsDefaultMenu() throws Exception {
+        loginTenantAdmin();
+        CustomMenu tenantMenu = new CustomMenu();
+        tenantMenu.setName(RandomStringUtils.randomAlphabetic(10));
+        tenantMenu.setScope(CMScope.TENANT);
+        tenantMenu.setAssigneeType(CMAssigneeType.NO_ASSIGN);
+        tenantMenu = doPost("/api/customMenu", tenantMenu, CustomMenu.class);
+        idsToRemove.add(tenantMenu.getUuidId());
+        doPut("/api/customMenu/" + tenantMenu.getId() + "/assign/USERS", List.of(tenantAdminUserId.getId()));
+
+        doPut("/api/customMenu/" + tenantMenu.getId() + "/config", JacksonUtil.toJsonNode("{\"items\": null}"))
+                .andExpect(status().isOk());
+
+        for (String url : List.of("/api/customMenu/" + tenantMenu.getId() + "/config", "/api/customMenu")) {
+            JsonNode items = doGet(url, JsonNode.class).get("items");
+            assertThat(items.isArray()).isTrue();
+            assertThat(items).isEmpty();
+        }
+    }
+
     private MvcResult getUserCustomMenu() throws Exception {
         return getUserCustomMenu(null);
     }

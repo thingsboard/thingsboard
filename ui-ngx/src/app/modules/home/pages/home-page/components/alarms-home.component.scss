@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 @use './home-tiles';
 @use './home-table';
+@use './home-link';
 
 :host {
   display: block;
@@ -82,7 +83,7 @@
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    @include home-link.hover-underline;
   }
 }
 

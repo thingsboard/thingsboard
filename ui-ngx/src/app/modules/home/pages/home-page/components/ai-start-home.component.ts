@@ -10,6 +10,8 @@ import { EntityType } from '@shared/models/entity-type.models';
 import { HomeCountService } from '@home/pages/home-page/home-count.service';
 import { readStored, writeStored } from '@core/local-storage/stored';
 import { NEW_SOLUTION_ID } from '@shared/models/solution-creator.models';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'tb-ai-start-home',
@@ -32,14 +34,12 @@ import { NEW_SOLUTION_ID } from '@shared/models/solution-creator.models';
       <div class="tb-ai-start-block" [class.appear]="!reserved">
         <div class="tb-ai-start-h" id="tb-ai-start-h">{{ 'home.ai.start-title' | translate }}</div>
         <div class="tb-ai-starts" role="group" aria-labelledby="tb-ai-start-h">
-          <a class="tb-ai-start dev" routerLink="/ai-assistant" [queryParams]="{getStarted: true, focus: 'composer'}"
-             [matTooltip]="'home.ai.start-device-tip' | translate" matTooltipPosition="above">
+          <a class="tb-ai-start dev" routerLink="/ai-assistant" [queryParams]="{getStarted: true, chats: 'closed'}" (click)="connectDevice($event)">
             <span class="tb-ai-start-ic" aria-hidden="true"><mat-icon>memory</mat-icon></span>
             <span class="tb-ai-start-t">{{ 'home.ai.start-device' | translate }}</span>
             <mat-icon class="tb-ai-start-go" aria-hidden="true">chevron_right</mat-icon>
           </a>
-          <a class="tb-ai-start ex" routerLink="/ai-assistant" [queryParams]="{solutionId: newSolutionId, focus: 'composer'}"
-             [matTooltip]="'home.ai.start-solution-tip' | translate" matTooltipPosition="above">
+          <a class="tb-ai-start ex" routerLink="/ai-assistant" [queryParams]="{solutionId: newSolutionId, focus: 'composer', chats: 'closed'}">
             <span class="tb-ai-start-ic" aria-hidden="true"><mat-icon>layers</mat-icon></span>
             <span class="tb-ai-start-t">{{ 'home.ai.start-solution' | translate }}</span>
             <mat-icon class="tb-ai-start-go" aria-hidden="true">chevron_right</mat-icon>
@@ -64,6 +64,8 @@ export class AiStartHomeComponent {
 
   private chats = inject(AiChatsService);
   private solutions = inject(AiSolutionsService);
+  private panelService = inject(AiAssistantPanelService);
+  private translate = inject(TranslateService);
 
   private readonly devices = signal<number | null>(null);
 
@@ -85,6 +87,12 @@ export class AiStartHomeComponent {
         this.writeShown(this.show());
       }
     });
+  }
+
+  connectDevice(event: MouseEvent): void {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      this.panelService.handOff({message: this.translate.instant('home.ai.start-device'), resources: []});
+    }
   }
 
   private readShown(): boolean {

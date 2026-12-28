@@ -119,7 +119,7 @@
       "path": "application/src/test/java/org/thingsboard/server/service/install/update/DefaultDataUpdateServiceTest.java",
       "header": "busl",
       "reason": "CE deleted its DefaultDataUpdateServiceTest (version 3.3.0 device profile conversion tests) in ba440ba7c1f. PE recreated a test at the same path in cdae38adc6b with entirely new content covering the CE-to-PE upgrade chain; nothing of the CE file (last CE version 40527f3da02^1, blob abfab844917) remains beyond the class name.",
-      "contentHash": "sha256:29cb5b743744501fc34c8251e6cde379817ae7e7acb43f6e2a53df5f2dcbc96a"
+      "contentHash": "sha256:1df554ce608cf1c5de269a150415063875cd1df196cc9506095a5a1e0f2a2c5a"
     },
     {
       "path": "application/src/test/java/org/thingsboard/server/service/integration/rpc/IntegrationRpcSslTest.java",
@@ -408,18 +408,6 @@
       "header": "apache",
       "reason": "Retained CE file. Added by CE commit 215c5dbb966 (2025-04-23, 'Jobs'), deleted by CE commit 44a4d9d6904 (2025-04-30) before reaching the CE first-parent history, then re-added by PE commit 5ddfb54aadd with a body identical to the last CE version (blob 2d756f6d53feb88b834809aef855403bd7ab826d). Absence from the selected CE tree does not change origin; the unmodified body takes the Apache header. Maintainer rule (2026-09-09): a file that exists in CE and carries PE changes is modified CE; a file that does not exist in CE and implements a PE feature is PE-only, however closely it resembles a CE file.",
       "contentHash": "sha256:721cdcc847b081d0b06ce949f8431ffc7e6ab0fb7e3eca3d0e11f4420aa2d354"
-    },
-    {
-      "path": "common/data/src/main/java/org/thingsboard/server/common/data/menu/CustomMenuConfig.java",
-      "header": "busl",
-      "reason": "PE-specific data/configuration type CustomMenuConfig.java. Reviewed fields, type discriminators and serialization hooks describe PE entities or PE behavior; matching CE types supply only the common DTO/interface pattern. Resolved as PE-authored consistently with the maintainer decision for PE entity wrappers. Reviewed candidate common/data/src/main/java/org/thingsboard/server/common/data/mobile/layout/MobileLayoutConfig.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 8cf0bfb6182c8d094f765109db4e901222cb6448).",
-      "contentHash": "sha256:8dd8c85820f87b3a6c97440bf3df112e4f5f74f109ced154d2a129ac89f54147"
-    },
-    {
-      "path": "common/data/src/main/java/org/thingsboard/server/common/data/menu/MenuItem.java",
-      "header": "busl",
-      "reason": "PE custom menu model interface introduced in 2eb81a2baa9 alongside CustomMenuConfig. The candidate CE DeviceConfiguration.java matches only on Jackson polymorphism annotations, not on the menu model. Reviewed candidate at 317a75614137ab5ddd1aecef1abd4c2fcdcb8710 (blob 6fe689d17c0).",
-      "contentHash": "sha256:da19b1162913a636119fcc953d6366b990d24a6fda8df540497653bb317407b0"
     },
     {
       "path": "common/data/src/main/java/org/thingsboard/server/common/data/notification/info/AiCreditsLimitIncreaseRequestNotificationInfo.java",
@@ -1163,7 +1151,7 @@
       "path": "msa/web-report/pom.xml",
       "header": "busl",
       "reason": "Build descriptor of the PE-only web-report module; CE has no web-report module. The only CE version is an empty file (blob e69de29bb2d) added by stray commit 2b1c5d92f3a, pushed to fix/maven-node-lts-4.3 after #16417 merged and carried into lts-4.4 via #16419; it never reached CE lts-4.3 and is not the origin of this file.",
-      "contentHash": "sha256:620ece3810c834e5823c845cd98b56c67bf1c6bb39bd8e0c67c075bc0c7b1b53"
+      "contentHash": "sha256:f68c146543db820feebaccdb4ae32355ac43e6d17864283c7b4eec441180debf"
     },
     {
       "path": "report/src/main/conf/logback.xml",

@@ -6,11 +6,11 @@
 -->
 <div class="sol-paged" [class.wide]="wide()">
   @if (dashboards.length > 1) {
-    <div class="sol-tabs" role="tablist" [attr.aria-label]="'solution-creator.pane.dashboards' | translate">
+    <nav class="sol-tabs" [attr.aria-label]="'solution-creator.pane.dashboards' | translate">
       @for (dashboard of dashboards; track dashboard.name; let index = $index) {
-        <button type="button" role="tab" [attr.aria-selected]="active() === index" (click)="goTo(index)">{{ dashboard.name }}</button>
+        <button type="button" [attr.aria-current]="active() === index ? 'location' : null" (click)="goTo(index)">{{ dashboard.name }}</button>
       }
-    </div>
+    </nav>
   }
   <div class="sol-infos">
     @for (dashboard of dashboards; track dashboard.name; let index = $index) {

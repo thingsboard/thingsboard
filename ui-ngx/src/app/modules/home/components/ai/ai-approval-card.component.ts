@@ -15,12 +15,16 @@ import {
   ViewChild
 } from '@angular/core';
 import { aiRevealOpened } from '@home/components/ai/ai-disclosure.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
+import { AiResourceService } from '@core/http/ai-resource.service';
 import { ClipboardService } from 'ngx-clipboard';
 import { IntegrationType, integrationTypeInfoMap } from '@shared/models/integration.models';
 import { ConverterType, converterTypeTranslationMap } from '@shared/models/converter.models';
 import { decorateCodeBlocks } from '@home/components/ai/ai-code-block';
 import {
+  aiMaxReasonLength,
   AiApprovalReview,
   AiReviewField,
   ApprovalResult,
@@ -46,6 +50,10 @@ export interface AiReviewRow {
   value: string;
   image?: boolean;
   currentImage?: boolean;
+  imageText?: string;
+  currentImageText?: string;
+  swatch?: string;
+  currentSwatch?: string;
   code?: boolean;
   lang?: string;
   chip?: {icon?: string; image?: string};
@@ -56,6 +64,11 @@ const MAX_FIELDS = 5;
 const DETAIL_TOKENS = new Set(['server-attributes', 'shared-attributes']);
 
 const ATTRIBUTE_TOOLS = new Set(['save_attributes', 'delete_attributes']);
+
+const TELEMETRY_TOOLS: Record<string, {verb: string; kind: string}> = {
+  generate_telemetry: {verb: 'write', kind: 'test-telemetry'},
+  save_telemetry: {verb: 'save', kind: 'telemetry'}
+};
 
 const VALUE_TOKENS: Record<string, string[]> = {
   undo: ['none'],
@@ -71,10 +84,37 @@ const VALUE_TOKENS: Record<string, string[]> = {
 
 const CODE_FIELDS = new Set(['arguments', 'expression', 'output']);
 
-const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign']);
+const HEAD_VERBS = new Set(['create', 'update', 'delete', 'install', 'acknowledge', 'clear', 'assign', 'unassign', 'write', 'save']);
 const REVIEW_VERBS = new Set(['install', 'restart', 'update', 'upgrade', 'upgrade-agent', 'delete', 'cancel', 'sync', 'acknowledge', 'clear', 'assign', 'unassign']);
 
-const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image']);
+const IMAGE_FIELDS = new Set(['widget-image', 'scada-symbol', 'dashboard-image', 'dashboardLogoUrl', 'backgroundImageUrl']);
+const COLOR_FIELDS = new Set(['backgroundColor']);
+const FIELD_LABELS: Record<string, string> = {
+  backgroundColor: 'dashboard.background-color',
+  backgroundImageUrl: 'dashboard.background-image',
+  backgroundSizeMode: 'dashboard.background-size-mode'
+};
+const SIZE_MODES: Record<string, string> = {
+  '100%': 'fit-width',
+  'auto 100%': 'fit-height',
+  cover: 'cover',
+  contain: 'contain',
+  auto: 'original'
+};
+const SETTING_LABELS: Record<string, string> = {
+  hideToolbar: 'dashboard.hide-toolbar',
+  toolbarAlwaysOpen: 'dashboard.toolbar-always-open',
+  showTitle: 'dashboard.display-title',
+  showDashboardsSelect: 'dashboard.display-dashboards-selection',
+  showEntitiesSelect: 'dashboard.display-entities-selection',
+  showFilters: 'dashboard.display-filters',
+  showDashboardTimewindow: 'dashboard.display-dashboard-timewindow',
+  showDashboardExport: 'dashboard.display-dashboard-export',
+  showUpdateDashboardImage: 'dashboard.display-update-dashboard-image',
+  showDashboardLogo: 'dashboard.display-dashboard-logo',
+  showConfigureWithAi: 'dashboard.display-configure-with-ai',
+  dashboardLogoUrl: 'dashboard.dashboard-logo-image'
+};
 
 const BLOCK_FIELDS = new Set(['script']);
 
@@ -151,6 +191,19 @@ const CONVERTER_ICONS: Record<string, string> = {UPLINK: 'call_received', DOWNLI
 
 const IMAGE_VALUE = /^(tb-image;|\/api\/images\/|data:image\/)/;
 
+function imageText(value: string, label: string): string {
+  if (!value || value.startsWith('data:')) {
+    return label;
+  }
+  const path = value.replace(/^tb-image;/, '').split(/[?#]/)[0];
+  const name = path.substring(path.lastIndexOf('/') + 1);
+  try {
+    return decodeURIComponent(name) || label;
+  } catch {
+    return name || label;
+  }
+}
+
 const LONG_CHANGE_AT = 36;
 const COMMON_VALUES = new Set(['on', 'off', 'automatic', 'set', 'not set', 'default']);
 const OWN_TYPE_LABELS = new Set(['ALARM_RULE', 'GATEWAY', 'DASHBOARD_WIDGET', 'DASHBOARD_STATE', 'DASHBOARD_ENTITY_ALIAS', 'DASHBOARD_FILTER', 'NOTIFICATION', 'NOTIFICATION_SETTINGS', 'NOTIFICATION_PREFERENCES', 'IMAGE', 'PLATFORM_SETTINGS', 'RELATION', 'VERSION', 'WHITE_LABELING', 'MAIL_TEMPLATE', 'CUSTOM_TRANSLATION', 'CUSTOM_MENU', 'MOBILE_APP', 'MOBILE_BUNDLE', 'MOBILE_QR_CODE', 'TWO_FACTOR_SETTINGS', 'MY_PROFILE', 'MY_TWO_FACTOR', 'MAIL_SERVER', 'REPORT_COMPONENT', 'REPORT_ENTITY_ALIAS', 'REPORT_FILTER', 'SCHEDULED_REPORT', 'SCADA_SYMBOL']);
@@ -165,6 +218,10 @@ function aiApproveLabel(data: ToolExecutionRequested): string {
   }
   if (review?.verb && REVIEW_VERBS.has(review.verb)) {
     return 'ai-assistant.review.verb.' + review.verb;
+  }
+  const telemetry = TELEMETRY_TOOLS[data?.tool];
+  if (telemetry) {
+    return 'ai-assistant.review.verb.' + telemetry.verb;
   }
   if (data?.destructive) {
     return 'ai-assistant.review.delete';
@@ -197,16 +254,25 @@ function aiChangeHead(translate: TranslateService, data: ToolExecutionRequested)
   if (!HEAD_VERBS.has(verb)) {
     return translate.instant(label);
   }
-  if (DETAIL_TOKENS.has(review.detail) || ATTRIBUTE_TOOLS.has(data.tool)) {
-    const kind = DETAIL_TOKENS.has(review.detail) ? translate.instant('ai-assistant.review.detail.' + review.detail)
-      : translate.instant('ai-assistant.review.kind.attributes');
-    return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
+  return translate.instant('ai-assistant.review.head-change.' + verb, {kind: aiChangeKind(translate, data)});
+}
+
+function aiChangeKind(translate: TranslateService, data: ToolExecutionRequested): string {
+  const review = data.review;
+  const telemetry = TELEMETRY_TOOLS[data.tool];
+  if (telemetry) {
+    return translate.instant('ai-assistant.review.kind.' + telemetry.kind);
+  }
+  if (DETAIL_TOKENS.has(review.detail)) {
+    return translate.instant('ai-assistant.review.detail.' + review.detail);
+  }
+  if (ATTRIBUTE_TOOLS.has(data.tool)) {
+    return translate.instant('ai-assistant.review.kind.attributes');
   }
   const type = review.detail === 'alarm-rule' ? 'ALARM_RULE' : review.entityType;
   const key = 'ai-assistant.review.kind.' + type;
   const phrase = translate.instant(key);
-  const kind = phrase !== key ? phrase : aiReviewTypeLabel(translate, type);
-  return translate.instant('ai-assistant.review.head-change.' + verb, {kind});
+  return phrase !== key ? phrase : aiReviewTypeLabel(translate, type);
 }
 
 export function aiReviewHead(translate: TranslateService, data: ToolExecutionRequested): string {
@@ -231,8 +297,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   @Input() autoApprove = false;
 
   @Input() answered = false;
+  @Input() approvedByReply = false;
 
   @Input() busy = false;
+
+  @Input() reopened = 0;
 
   @ViewChild('denyInput') denyInput: ElementRef<HTMLInputElement>;
 
@@ -252,12 +321,24 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private autoApproved = false;
 
+  private answeredFrom: ApprovalCardState = 'pending';
+
+  denyDraft = '';
+
+  denyLength = 0;
+
+  private static denyLengthIds = 0;
+
+  readonly denyLengthId = 'approval-deny-length-' + (++AiApprovalCardComponent.denyLengthIds);
+
   private readonly cd = inject(ChangeDetectorRef);
   private readonly translate = inject(TranslateService);
   private readonly clipboard = inject(ClipboardService);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly loader = inject(AiRecordLoaderService);
+
+  readonly maxReasonLength = toSignal(inject(AiResourceService).getConfig().pipe(map(aiMaxReasonLength)), {initialValue: aiMaxReasonLength(null)});
 
   listing: AiRecordView | null = null;
 
@@ -269,6 +350,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   ngOnChanges(changes: SimpleChanges): void {
     this.loadListing();
+    if (changes.reopened && !changes.reopened.firstChange && !this.handedOver
+      && (this.state === 'approved' || this.state === 'denied' || this.state === 'auto')) {
+      this.state = this.answeredFrom;
+      this.denying = !!this.denyDraft;
+      this.denyLength = this.denyDraft.length;
+    }
     if ((this.data?.autoApproved || this.autoApprove) && this.state === 'pending' && !this.completedExecution) {
       this.autoApproved = true;
       this.denying = false;
@@ -277,6 +364,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     if (this.answered && this.state === 'pending' && !this.completedExecution) {
       this.denying = false;
       this.state = 'denied';
+    }
+    if (this.approvedByReply && (this.state === 'pending' || this.state === 'denied' || this.state === 'waiting') && !this.completedExecution) {
+      this.denying = false;
+      this.denyDraft = '';
+      this.state = this.autoApproved ? 'auto' : 'approved';
     }
     if (changes.durationMs && this.handedOver && !changes.completedExecution) {
       this.handedOver = {...this.handedOver, durationMs: this.durationMs};
@@ -358,6 +450,12 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     return aiApproveLabel(this.data);
   }
 
+  get approveIcon(): string {
+    if (this.isDestructive) {
+      return 'delete';
+    }
+    return this.approveLabel.endsWith('.install') ? 'download' : 'check';
+  }
 
   get recordName(): string {
     const name = this.review?.name;
@@ -408,10 +506,11 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   private reviewFacts(): AiDetailFact[] {
     return [
-      ...this.rows('FACT', field => !isBlock(field)).map(row => row.image ? {label: row.label, raw: true, images: {value: row.value}}
+      ...this.rows('FACT', field => !isBlock(field)).map(row => row.image ? {label: row.label, raw: true, images: {value: row.value, valueText: row.imageText}}
         : {label: row.label, raw: true, value: row.value, mono: row.valueCode, chip: row.chip}),
       ...this.rows('CHANGE', field => !isBlock(field)).map(row => row.image || row.currentImage
-        ? {label: row.label, raw: true, change: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined}}
+        ? {label: row.label, raw: true, change: true, images: {current: row.currentImage ? row.current : undefined, value: row.image ? row.value : undefined,
+          currentText: row.currentImageText, valueText: row.imageText}}
         : {label: row.label, raw: true, change: true, was: row.current ?? '—', value: row.value, mono: row.valueCode, long: this.isLongChange(row)})
     ];
   }
@@ -441,6 +540,8 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   approve(): void {
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = '';
     this.state = this.autoApproved ? 'auto' : 'approved';
     this.denying = false;
     (later ? this.answerLater : this.approvalAction).emit({executionId: this.data.executionId, approved: true});
@@ -452,12 +553,27 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
       return;
     }
     this.denying = true;
+    this.denyLength = this.denyDraft.length;
     setTimeout(() => this.denyInput?.nativeElement.focus());
+  }
+
+  get showsDenyLength(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength >= this.maxReasonLength() * 0.9;
+  }
+
+  get denyTooLong(): boolean {
+    return this.maxReasonLength() > 0 && this.denyLength > this.maxReasonLength();
   }
 
   sendDeny(words: string): void {
     const reason = words.trim();
+    this.denyLength = reason.length;
+    if (this.denyTooLong) {
+      return;
+    }
     const later = this.state === 'waiting';
+    this.answeredFrom = this.state;
+    this.denyDraft = reason;
     this.denying = false;
     this.state = 'denied';
     (later ? this.answerLater : this.approvalAction).emit(reason
@@ -467,6 +583,7 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
 
   closeDeny(): void {
     this.denying = false;
+    this.denyLength = this.denyDraft.length;
   }
 
   private loadListing(): void {
@@ -488,19 +605,34 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
   }
 
   private rows(kind: AiReviewField['kind'], include: (field: AiReviewField) => boolean = () => true): AiReviewRow[] {
-    return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => ({
-      label: field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id),
-      labelCode: !!field.name,
-      valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
-      current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
-        : prettyJson(field.current) ?? this.value(field, field.current),
-      value: prettyJson(field.value) ?? this.value(field, field.value),
-      image: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? ''),
-      currentImage: IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? ''),
-      code: isBlock(field),
-      lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
-      chip: this.chip(field)
-    }));
+    const settingLabels = this.review?.entityType === EntityType.DASHBOARD ? SETTING_LABELS : {};
+    return (this.review?.fields ?? []).filter(field => field.kind === kind && include(field)).map(field => {
+      const setting = settingLabels[field.id] ?? FIELD_LABELS[field.id];
+      const label: string = setting ? this.translate.instant(setting) : field.name ?? this.translate.instant('ai-assistant.review.field.' + field.id);
+      const image = IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.value ?? '');
+      const currentImage = IMAGE_FIELDS.has(field.id) && IMAGE_VALUE.test(field.current ?? '');
+      return {
+        label,
+        labelCode: !!field.name && !setting,
+        valueCode: CODE_FIELDS.has(field.id) && field.value !== undefined && field.value !== null,
+        current: kind !== 'CHANGE' || (isBlock(field) && (field.current === undefined || field.current === null)) ? undefined
+          : prettyJson(field.current) ?? this.value(field, field.current),
+        value: prettyJson(field.value) ?? this.value(field, field.value),
+        image,
+        currentImage,
+        imageText: image ? imageText(field.value, label) : undefined,
+        currentImageText: currentImage ? imageText(field.current, label) : undefined,
+        swatch: this.swatch(field, field.value),
+        currentSwatch: this.swatch(field, field.current),
+        code: isBlock(field),
+        lang: BLOCK_FIELDS.has(field.id) ? 'tbel' : 'json',
+        chip: this.chip(field)
+      };
+    });
+  }
+
+  private swatch(field: AiReviewField, value: string | undefined): string | undefined {
+    return COLOR_FIELDS.has(field.id) && value && !value.includes('var(') && CSS.supports('color', value) ? value : undefined;
   }
 
   private chip(field: AiReviewField): {icon?: string; image?: string} | undefined {
@@ -526,6 +658,9 @@ export class AiApprovalCardComponent implements OnChanges, AfterViewChecked {
     }
     if (field.id === 'type' && converterTypeTranslationMap.has(value as ConverterType)) {
       return this.translate.instant(converterTypeTranslationMap.get(value as ConverterType));
+    }
+    if (field.id === 'backgroundSizeMode' && SIZE_MODES[value]) {
+      return this.translate.instant('ai-assistant.review.value.size-mode-' + SIZE_MODES[value]);
     }
     if (field.id && VALUE_TOKENS[field.id]?.includes(value)) {
       return this.translate.instant(`ai-assistant.review.value.${field.id}-${value.replace(/ /g, '-')}`);

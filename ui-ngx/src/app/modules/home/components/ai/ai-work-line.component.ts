@@ -37,6 +37,8 @@ export class AiWorkLineComponent implements OnInit {
 
   held = input(false);
 
+  mid = input<string | null>(null);
+
   private now = signal(Date.now());
 
   private elapsed = computed(() => Math.max(0, this.now() - this.since()));
@@ -52,10 +54,11 @@ export class AiWorkLineComponent implements OnInit {
 
   say = computed(() => {
     const words = this.words();
-    if (this.held() || this.now() - this.wordsSince() < STILL_AFTER_MS || !words) {
+    const mid = this.mid();
+    if (this.held() || this.now() - this.wordsSince() < STILL_AFTER_MS || !words || !mid) {
       return words;
     }
-    return this.translate.instant('ai-assistant.work.still', {words: words.charAt(0).toLocaleLowerCase() + words.slice(1)});
+    return this.translate.instant('ai-assistant.work.still', {words: mid});
   });
 
   tail = computed(() => {

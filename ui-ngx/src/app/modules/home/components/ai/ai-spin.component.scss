@@ -31,6 +31,13 @@
   line-height: 0;
   vertical-align: middle;
 
+  @supports (width: #{'round(1.5px, 1px)'}) {
+    --cell-dot: round(var(--spin) * 0.18, 1px);
+    --cell-gap: round(var(--cell-dot) * 2 / 3, 1px);
+    grid-template: repeat(3, var(--cell-dot)) / repeat(2, var(--cell-dot));
+    gap: var(--cell-gap);
+  }
+
   i {
     border-radius: 50%;
     background: currentColor;

@@ -3,7 +3,7 @@
 import { computed, DestroyRef, effect, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { defer, Observable, Subject } from 'rxjs';
 import { buffer, debounceTime, distinctUntilChanged, filter, finalize, map } from 'rxjs/operators';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AiAssistantPanelConfig, AiAssistantViewType, AiChatClientContext, aiClientOs, AiChatView, AiPromptMessage } from '@shared/models/ai-chat.models';
 import { EntityId } from '@shared/models/id/entity-id';
@@ -20,6 +20,11 @@ export interface AiCustomizationSaved {
   deleted?: boolean;
 }
 
+export interface AiComposedPrompt {
+  text: string;
+  send: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiAssistantPanelService implements OnDestroy {
 
@@ -32,7 +37,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private static readonly CHATS_KEY = 'tb-ai-panel-chats';
 
   private _open = signal(AiAssistantPanelService.readSession(AiAssistantPanelService.OPEN_KEY) === 'true');
-  readonly open = this._open.asReadonly();
+  readonly open = computed(() => this._open() && !this._suppressed());
 
   private openSync = effect(() => AiAssistantPanelService.writeSession(AiAssistantPanelService.OPEN_KEY, this._open() ? 'true' : null));
 
@@ -52,12 +57,13 @@ export class AiAssistantPanelService implements OnDestroy {
   readonly detailsOpen = this._detailsOpen.asReadonly();
 
   private _clientContext = signal<AiChatClientContext | null>(null);
+  private _pageContext = signal<AiChatClientContext | null>(null);
   readonly clientContext = this._clientContext.asReadonly();
 
   private _sentClientContextByChat = new Map<string, AiChatClientContext>();
 
 
-  private _lastChatIdByContext = AiAssistantPanelService.readChats();
+  private _lastChatIdByContext = signal<ReadonlyMap<string, string>>(AiAssistantPanelService.readChats());
 
   private static readonly AUTO_APPROVE_STORAGE_KEY = 'aiAssistantAutoApproveChats';
 
@@ -71,7 +77,15 @@ export class AiAssistantPanelService implements OnDestroy {
   private _restoreOpen: boolean | null = null;
 
   private routeWatch = (() => {
-    this._suppressed.set(AiAssistantPanelService.withoutPanel(this.router.url));
+    this._entryId = this.router.currentNavigation()?.id ?? this.router.lastSuccessfulNavigation?.id ?? 0;
+    this.syncSuppressed(this.router.url);
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationSkipped),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this._restoreOpen = null;
+      this.syncSuppressed(this.router.url);
+    });
     this.router.events.pipe(
       filter((event): event is NavigationStart => event instanceof NavigationStart),
       takeUntilDestroyed(this.destroyRef)
@@ -80,18 +94,13 @@ export class AiAssistantPanelService implements OnDestroy {
       const restoredId = event.navigationTrigger === 'popstate' ? event.restoredState?.navigationId : undefined;
       this._restoreOpen = restoredId !== undefined && this._openByEntry.has(restoredId) ? this._openByEntry.get(restoredId) : null;
       this._entryId = event.id;
-      const suppressed = AiAssistantPanelService.withoutPanel(event.url);
-      this._suppressed.set(suppressed);
-      if (suppressed) {
-        this._open.set(false);
-      }
+      this.syncSuppressed(event.url);
     });
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(event => {
-      const suppressed = AiAssistantPanelService.withoutPanel(event.urlAfterRedirects);
-      this._suppressed.set(suppressed);
+      const suppressed = this.syncSuppressed(event.urlAfterRedirects);
       if (suppressed && !AiAssistantPanelService.onAiPage(event.urlAfterRedirects)) {
         this._composed.set(null);
       }
@@ -107,6 +116,12 @@ export class AiAssistantPanelService implements OnDestroy {
       this._restoreOpen = null;
     });
   })();
+
+  private syncSuppressed(url: string): boolean {
+    const suppressed = AiAssistantPanelService.withoutPanel(url);
+    this._suppressed.set(suppressed);
+    return suppressed;
+  }
 
   private static readSession(key: string): string | null {
     try {
@@ -137,9 +152,10 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  private storeChats(): void {
+  private storeChats(chats: ReadonlyMap<string, string>): void {
+    this._lastChatIdByContext.set(chats);
     AiAssistantPanelService.writeSession(AiAssistantPanelService.CHATS_KEY,
-      this._lastChatIdByContext.size ? JSON.stringify(Object.fromEntries(this._lastChatIdByContext)) : null);
+      chats.size ? JSON.stringify(Object.fromEntries(chats)) : null);
   }
 
   private static onAiPage(url: string): boolean {
@@ -168,10 +184,9 @@ export class AiAssistantPanelService implements OnDestroy {
   private resetUserState(): void {
     this._open.set(false);
     this._sentClientContextByChat.clear();
-    this._lastChatIdByContext.clear();
     this._carried = null;
     this._handOff = null;
-    this.storeChats();
+    this.storeChats(new Map());
   }
 
   private _updatedData$ = new Subject<Array<EntityId>>();
@@ -227,14 +242,13 @@ export class AiAssistantPanelService implements OnDestroy {
       return undefined;
     }
     if (key !== null) {
-      this._lastChatIdByContext.set(key, carried.chatId);
-      this.storeChats();
+      this.storeChats(new Map(this._lastChatIdByContext()).set(key, carried.chatId));
     }
     return carried.chatId;
   }
 
   toggle(): void {
-    if (this._suppressed() && !this._open()) {
+    if (this._suppressed()) {
       return;
     }
     this._restored.set(false);
@@ -243,12 +257,7 @@ export class AiAssistantPanelService implements OnDestroy {
 
   forgetChat(chatId: string): void {
     this._sentClientContextByChat.delete(chatId);
-    for (const [key, id] of this._lastChatIdByContext) {
-      if (id === chatId) {
-        this._lastChatIdByContext.delete(key);
-      }
-    }
-    this.storeChats();
+    this.storeChats(new Map([...this._lastChatIdByContext()].filter(([, id]) => id !== chatId)));
   }
 
   takeStoredAutoApproveChats(): string[] {
@@ -264,79 +273,12 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  // Identifies the assistant "session" a chat belongs to. List and entity-detail views of the
-  // same domain collapse to a single key (they are one master-detail page), so focusing an entity
-  // does not switch the chat. Dashboards are keyed per id, since each is a separate full-page context.
   readonly contextKey = computed<string | null>(() => {
-    const view = this._clientContext()?.view;
+    const view = this._pageContext()?.view;
     if (!view) {
       return null;
     }
-    switch (view.type) {
-      case AiAssistantViewType.DASHBOARD:
-        return view.entityId ? `DASHBOARD:${view.entityId.id}` : 'DASHBOARD';
-      case AiAssistantViewType.ALARM_RULE:
-      case AiAssistantViewType.ALARM_RULE_LIST:
-      case AiAssistantViewType.ALARM_LIST:
-      case AiAssistantViewType.ALARM:
-        return 'ALARM_RULE';
-      case AiAssistantViewType.CALCULATED_FIELD:
-      case AiAssistantViewType.CALCULATED_FIELD_LIST:
-        return 'CALCULATED_FIELD';
-      case AiAssistantViewType.DEVICE:
-      case AiAssistantViewType.DEVICE_LIST:
-        return 'DEVICE';
-      case AiAssistantViewType.DEVICE_GROUP:
-      case AiAssistantViewType.DEVICE_GROUP_LIST:
-        return 'DEVICE_GROUP';
-      case AiAssistantViewType.ASSET:
-      case AiAssistantViewType.ASSET_LIST:
-        return 'ASSET';
-      case AiAssistantViewType.ASSET_GROUP:
-      case AiAssistantViewType.ASSET_GROUP_LIST:
-        return 'ASSET_GROUP';
-      case AiAssistantViewType.ENTITY_VIEW:
-      case AiAssistantViewType.ENTITY_VIEW_LIST:
-        return 'ENTITY_VIEW';
-      case AiAssistantViewType.ENTITY_VIEW_GROUP:
-      case AiAssistantViewType.ENTITY_VIEW_GROUP_LIST:
-        return 'ENTITY_VIEW_GROUP';
-      case AiAssistantViewType.DASHBOARD_GROUP:
-      case AiAssistantViewType.DASHBOARD_GROUP_LIST:
-        return 'DASHBOARD_GROUP';
-      case AiAssistantViewType.DEVICE_PROFILE:
-      case AiAssistantViewType.DEVICE_PROFILE_LIST:
-        return 'DEVICE_PROFILE';
-      case AiAssistantViewType.ASSET_PROFILE:
-      case AiAssistantViewType.ASSET_PROFILE_LIST:
-        return 'ASSET_PROFILE';
-      case AiAssistantViewType.CUSTOMER:
-      case AiAssistantViewType.CUSTOMER_LIST:
-        return 'CUSTOMER';
-      case AiAssistantViewType.USER:
-      case AiAssistantViewType.USER_LIST:
-        return 'USER';
-      case AiAssistantViewType.RULE_CHAIN:
-      case AiAssistantViewType.RULE_CHAIN_LIST:
-        return 'RULE_CHAIN';
-      case AiAssistantViewType.INTEGRATION:
-      case AiAssistantViewType.INTEGRATION_LIST:
-        return 'INTEGRATION';
-      case AiAssistantViewType.CONVERTER:
-      case AiAssistantViewType.CONVERTER_LIST:
-        return 'CONVERTER';
-      case AiAssistantViewType.NOTIFICATION_INBOX:
-      case AiAssistantViewType.SENT_NOTIFICATION_LIST:
-      case AiAssistantViewType.NOTIFICATION_TEMPLATE_LIST:
-      case AiAssistantViewType.NOTIFICATION_RECIPIENT_LIST:
-      case AiAssistantViewType.NOTIFICATION_RULE_LIST:
-      case AiAssistantViewType.NOTIFICATION_TEMPLATE:
-      case AiAssistantViewType.NOTIFICATION_RULE:
-      case AiAssistantViewType.NOTIFICATION_RECIPIENT:
-        return 'NOTIFICATION';
-      default:
-        return view.type;
-    }
+    return view.entityId?.id ? `${view.type}:${view.entityId.id}` : view.type;
   });
 
   private static readonly STARTED_KEY = 'tb-ai-panel-started';
@@ -375,17 +317,22 @@ export class AiAssistantPanelService implements OnDestroy {
     if (!key) {
       return;
     }
+    const chats = new Map(this._lastChatIdByContext());
     if (id) {
-      this._lastChatIdByContext.set(key, id);
+      chats.set(key, id);
     } else {
-      this._lastChatIdByContext.delete(key);
+      chats.delete(key);
     }
-    this.storeChats();
+    this.storeChats(chats);
   }
 
-  lastChatIdForContext(): string | undefined {
+  readonly pageChatId = computed<string | undefined>(() => {
     const key = this.contextKey();
-    return key ? this._lastChatIdByContext.get(key) : undefined;
+    return key ? this._lastChatIdByContext().get(key) : undefined;
+  });
+
+  lastChatIdForContext(): string | undefined {
+    return this.pageChatId();
   }
 
   close(): void {
@@ -401,11 +348,11 @@ export class AiAssistantPanelService implements OnDestroy {
     this._open.set(true);
   }
 
-  private _composed = signal<string | null>(null);
+  private _composed = signal<AiComposedPrompt | null>(null);
   readonly composed = this._composed.asReadonly();
 
-  compose(text: string): void {
-    this._composed.set(text);
+  compose(text: string, send = false): void {
+    this._composed.set({text, send});
     if (!this._suppressed()) {
       this.openPanel();
     } else if (!AiAssistantPanelService.onAiPage(this.router.url)) {
@@ -413,7 +360,11 @@ export class AiAssistantPanelService implements OnDestroy {
     }
   }
 
-  takeComposed(): string | null {
+  ask(text: string): void {
+    this.compose(text, true);
+  }
+
+  takeComposed(): AiComposedPrompt | null {
     const composed = this._composed();
     this._composed.set(null);
     return composed;
@@ -448,6 +399,7 @@ export class AiAssistantPanelService implements OnDestroy {
   private _focus: {context: AiChatClientContext; previous: AiChatClientContext; previousName: string | null} | null = null;
 
   setClientContext(ctx: AiChatClientContext | null): void {
+    this._pageContext.set(ctx);
     if (this._focus && ctx) {
       this._focus.previous = ctx;
       return;
@@ -552,6 +504,7 @@ export class AiAssistantPanelService implements OnDestroy {
     this._detailsOpen.set(false);
     this._focus = null;
     this._clientContext.set(null);
+    this._pageContext.set(null);
     this._viewName.set(null);
     this._sentClientContextByChat.clear();
     this._teardownTimer = setTimeout(() => {
