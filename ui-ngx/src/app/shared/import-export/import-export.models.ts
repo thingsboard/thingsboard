@@ -5,6 +5,7 @@ import { Widget, WidgetTypeDetails } from '@app/shared/models/widget.models';
 import { DashboardLayoutId } from '@shared/models/dashboard.models';
 import { WidgetsBundle } from '@shared/models/widgets-bundle.model';
 import { CustomerId } from '@shared/models/id/customer-id';
+import { isDate, isObject } from '@core/utils';
 
 export interface ImportWidgetResult {
   widget: Widget;
@@ -170,6 +171,18 @@ export const ZIP_TYPE: FileType = {
   extension: 'zip'
 };
 
+
+const SIGNED_NUMBER_WITH_UNIT =
+  /^[+-](?=(\d+(?:[.,]\d+)*(?:e[+-]?\d+)?))\1\s*(?:%\p{L}*\s*|[^\s\d/%=+\-@*^&|!()'"<>,;:{}[\]][^=+\-@*^&|!()'"<>,;:{}[\]]*)?$/iu;
+
+export function isFormulaLikeText(value: string): boolean {
+  const text = value.trimStart();
+  return /^[=+\-@]/.test(text) && /[\p{L}\p{N}]/u.test(text) && !SIGNED_NUMBER_WITH_UNIT.test(text);
+}
+
+export function objectToJson(value: any): any {
+  return isObject(value) && !isDate(value) ? JSON.stringify(value) : value;
+}
 
 export const TEMPLATE_XLS = `
   <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
