@@ -3,11 +3,12 @@
 import config from 'config';
 import path from 'path';
 import DailyRotateFile from 'winston-daily-rotate-file';
-import { createLogger, format, transport, transports }  from 'winston';
+import { createLogger, format, Logger, transport, transports }  from 'winston';
 const { combine, timestamp, label, printf, splat } = format;
 
 const FLUSH_TIMEOUT_MS = 5000;
 
+const loggers: Array<Logger> = [];
 const loggerTransports: Array<transport> = [];
 
 if (process.env.NODE_ENV !== 'production' || process.env.DOCKER_MODE === 'true') {
@@ -36,7 +37,7 @@ const tbFormat = printf(info => {
 });
 
 export function flushLogs(): Promise<void> {
-    loggerTransports.forEach(transport => transport.silent = true);
+    loggers.forEach(logger => logger.silent = true);
     const closing = loggerTransports
         .filter((transport): transport is DailyRotateFile => transport instanceof DailyRotateFile)
         .map(transport => new Promise<void>(resolve => {
@@ -48,7 +49,7 @@ export function flushLogs(): Promise<void> {
 }
 
 export function _logger(moduleLabel: string) {
-    return createLogger({
+    const logger = createLogger({
         level: config.get('logger.level'),
         format:combine(
             splat(),
@@ -58,4 +59,6 @@ export function _logger(moduleLabel: string) {
         ),
         transports: loggerTransports
     });
+    loggers.push(logger);
+    return logger;
 }
