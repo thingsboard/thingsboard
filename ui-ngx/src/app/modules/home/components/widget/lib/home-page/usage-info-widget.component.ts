@@ -13,7 +13,7 @@ import { UsageInfo } from '@shared/models/usage.models';
 import { UsageInfoService } from '@core/http/usage-info.service';
 import { ShortNumberPipe } from '@shared/pipe/short-number.pipe';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
+import { Operation } from '@shared/models/security.models';
 
 @Component({
     selector: 'tb-usage-info-widget',
@@ -48,7 +48,7 @@ export class UsageInfoWidgetComponent extends PageComponent implements OnInit, O
 
   ngOnInit() {
     this.hasUsageInfoAccess = this.authUser.authority === Authority.TENANT_ADMIN &&
-      this.userPermissionsService.hasGenericPermission(Resource.ALL, Operation.READ);
+      this.userPermissionsService.hasGenericPermissionExceptAi(Operation.READ);
     if (this.hasUsageInfoAccess) {
         this.usageInfoService.getUsageInfo().subscribe(
         (usageInfo) => {

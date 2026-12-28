@@ -2,21 +2,21 @@
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { BasicWidgetConfigComponent } from '@home/components/widget/config/widget-config.component.models';
 import { WidgetConfigComponentData } from '@home/models/widget-component.models';
-import { DatasourceType, WidgetConfig, widgetType, } from '@shared/models/widget.models';
+import { DatasourceType, WidgetConfig } from '@shared/models/widget.models';
 import { WidgetConfigComponent } from '@home/components/widget/widget-config.component';
-import { DataKeyType } from '@shared/models/telemetry/telemetry.models';
 import { isUndefined } from '@core/utils';
 import { getAlarmFilterConfig, setAlarmFilterConfig } from '@shared/models/widget-settings.models';
 import { UtilsService } from '@core/services/utils.service';
 import { AlarmSearchStatus } from '@shared/models/alarm.models';
 import {
   countDefaultSettings,
-  CountWidgetSettings
+  CountWidgetSettings,
+  normalizeCountWidgetDatasource
 } from '@home/components/widget/lib/count/count-widget.models';
 
 @Component({
@@ -43,17 +43,11 @@ export class AlarmCountBasicConfigComponent extends BasicWidgetConfigComponent {
   }
 
   protected setupDefaults(configData: WidgetConfigComponentData) {
-    let datasources = configData.config.datasources;
-    if (!datasources || !datasources.length) {
-      datasources = [{}];
-      configData.config.datasources = datasources;
-    }
-    datasources[0].type = DatasourceType.alarmCount;
-    datasources[0].alarmFilterConfig = {statusList: [AlarmSearchStatus.ACTIVE]};
-    datasources[0].dataKeys = [this.utils.createKey({name: 'count'}, DataKeyType.count)];
+    normalizeCountWidgetDatasource(configData, DatasourceType.alarmCount, this.utils, true);
   }
 
   protected onConfigSet(configData: WidgetConfigComponentData) {
+    const normalized = !this.widgetEditMode && normalizeCountWidgetDatasource(configData, DatasourceType.alarmCount, this.utils);
     const settings: CountWidgetSettings = {...countDefaultSettings(true), ...(configData.config.settings || {})};
     this.alarmCountWidgetConfigForm = this.fb.group({
       alarmFilterConfig: [getAlarmFilterConfig(configData.config.datasources), []],
@@ -67,6 +61,9 @@ export class AlarmCountBasicConfigComponent extends BasicWidgetConfigComponent {
 
       actions: [configData.config.actions || {}, []]
     });
+    if (normalized) {
+      this.emitConfigChangedDeferred();
+    }
   }
 
   protected prepareOutputConfig(config: any): WidgetConfigComponentData {

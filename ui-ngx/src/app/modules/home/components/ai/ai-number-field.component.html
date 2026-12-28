@@ -1,0 +1,22 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="k-numf" [class.s]="size() === 's'" [class.m]="size() === 'm'" [class.l]="size() === 'l'">
+  <button mat-icon-button type="button" [attr.aria-label]="'ai-assistant.question.lower' | translate: {step: step()}"
+          (click)="stepBy(numInput, -1)"><mat-icon>remove</mat-icon></button>
+  <input #numInput class="k-num-in" type="text" inputmode="decimal" spellcheck="false"
+         [value]="value()" [attr.aria-invalid]="wrong() || null" [attr.aria-label]="question().question + (question().number?.unit ? ' · ' + question().number.unit : '')"
+         (input)="typed(numInput)" (blur)="settle()" (keydown.arrowup)="$event.preventDefault(); stepBy(numInput, 1)"
+         (keydown.arrowdown)="$event.preventDefault(); stepBy(numInput, -1)" (keydown.enter)="onEnter($event)">
+  @if (question().number?.unit) {
+    <span class="k-unit">{{ question().number.unit }}</span>
+  }
+  <button mat-icon-button type="button" [attr.aria-label]="'ai-assistant.question.higher' | translate: {step: step()}"
+          (click)="stepBy(numInput, 1)"><mat-icon>add</mat-icon></button>
+</div>
+@if (wrong()) {
+  <p class="k-opterr row" role="alert">{{ 'ai-assistant.question.number-error' | translate }}</p>
+}
