@@ -33,8 +33,6 @@ const tbFormat = printf(info => {
     return logMessage;
 });
 
-// Writes buffered messages to the log file and closes it. process.exit() drops them otherwise, so a startup error
-// logged right before exiting would never reach the file.
 export function flushLogs(timeoutMs = 5000): Promise<void> {
     const closing = loggerTransports
         .filter((transport): transport is DailyRotateFile => transport instanceof DailyRotateFile)
