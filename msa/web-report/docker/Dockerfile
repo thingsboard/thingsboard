@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 
-FROM thingsboard/node:24.24.0-trixie-slim
+FROM thingsboard/node:${node.version}-trixie-slim
 
 ARG TARGETPLATFORM
 ARG DEBIAN_FRONTEND=noninteractive
