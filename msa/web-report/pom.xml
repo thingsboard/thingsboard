@@ -31,6 +31,7 @@
         <sbom.package.phase>${pkg.package.phase}</sbom.package.phase>
         <pkg.linux.dist>${project.build.directory}/package/linux</pkg.linux.dist>
         <pkg.win.dist>${project.build.directory}/package/windows</pkg.win.dist>
+        <yarn.test.skip>${skip.ui.build}</yarn.test.skip>
         <docker.push-arm-amd-image.phase>pre-integration-test</docker.push-arm-amd-image.phase>
         <sbom.image.scanExclude></sbom.image.scanExclude>
     </properties>
@@ -132,6 +133,17 @@
                             <arguments>run sbom-check</arguments>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>yarn test</id>
+                        <goals>
+                            <goal>yarn</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <skip>${yarn.test.skip}</skip>
+                            <arguments>--mutex network run test</arguments>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -184,7 +196,7 @@
                 <artifactId>gradle-maven-plugin</artifactId>
                 <configuration>
                     <args combine.children="append">
-                        <arg>-PpkgDebDepends=google-chrome-stable | chromium (>= 1)</arg>
+                        <arg>-PpkgDebPreDepends=google-chrome-stable | chromium (>= 1)</arg>
                         <arg>-PpkgDebRecommends=fonts-noto-cjk,fonts-noto-color-emoji,fonts-roboto,fonts-liberation</arg>
                         <arg>-PpkgRpmRequires=(google-chrome-stable or chromium)</arg>
                         <arg>-PpkgRpmPostTrans=if [ -d ${pkg.installFolder}/chromium ]; then find ${pkg.installFolder}/chromium -depth -type d -empty -delete; fi</arg>
@@ -346,6 +358,18 @@
         </plugins>
     </build>
     <profiles>
+        <profile>
+            <id>skip-yarn-test</id>
+            <activation>
+                <property>
+                    <name>maven.test.skip</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <properties>
+                <yarn.test.skip>true</yarn.test.skip>
+            </properties>
+        </profile>
         <profile>
             <id>yarn-start</id>
             <activation>

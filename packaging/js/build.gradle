@@ -123,9 +123,9 @@ buildDeb {
     configurationFile("${pkgInstallFolder}/conf/default.yml")
     configurationFile("${pkgInstallFolder}/conf/logger.js")
 
-    pkgList('pkgDebDepends').each { String entry ->
+    pkgList('pkgDebPreDepends').each { String entry ->
         def alternatives = entry.split('\\|')*.trim()
-        def dependency = requires(alternatives.head())
+        def dependency = preDepends(alternatives.head())
         alternatives.tail().each { dependency.or(it) }
     }
     pkgList('pkgDebRecommends').each { recommends(it) }
