@@ -11,13 +11,15 @@ import {
   EditSecretDescriptionPanelComponent
 } from '@home/pages/secret-storage/edit-secret-description-panel.component';
 import { EditSecretValueDialogComponent } from '@home/pages/secret-storage/edit-secret-value-dialog.component';
+import { PlainTextCredentialsDialogComponent } from '@home/pages/secret-storage/plain-text-credentials-dialog.component';
 
 @NgModule({
   declarations: [
     SecretStorageTableComponent,
     SecretStorageTableHeaderComponent,
     EditSecretDescriptionPanelComponent,
-    EditSecretValueDialogComponent
+    EditSecretValueDialogComponent,
+    PlainTextCredentialsDialogComponent
   ],
   exports: [
   ],

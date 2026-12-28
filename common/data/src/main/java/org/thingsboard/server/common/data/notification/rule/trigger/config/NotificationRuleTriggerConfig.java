@@ -32,7 +32,8 @@ import java.io.Serializable;
                 @DiscriminatorMapping(value = "EDGE_COMMUNICATION_FAILURE", schema = EdgeCommunicationFailureNotificationRuleTriggerConfig.class),
                 @DiscriminatorMapping(value = "TASK_PROCESSING_FAILURE", schema = TaskProcessingFailureNotificationRuleTriggerConfig.class),
                 @DiscriminatorMapping(value = "RESOURCES_SHORTAGE", schema = ResourcesShortageNotificationRuleTriggerConfig.class),
-                @DiscriminatorMapping(value = "INTEGRATION_LIFECYCLE_EVENT", schema = IntegrationLifecycleEventNotificationRuleTriggerConfig.class)
+                @DiscriminatorMapping(value = "INTEGRATION_LIFECYCLE_EVENT", schema = IntegrationLifecycleEventNotificationRuleTriggerConfig.class),
+                @DiscriminatorMapping(value = "PLAIN_TEXT_CREDENTIALS", schema = PlainTextCredentialsNotificationRuleTriggerConfig.class)
         }
 )
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -52,7 +53,8 @@ import java.io.Serializable;
         @Type(value = EdgeConnectionNotificationRuleTriggerConfig.class, name = "EDGE_CONNECTION"),
         @Type(value = EdgeCommunicationFailureNotificationRuleTriggerConfig.class, name = "EDGE_COMMUNICATION_FAILURE"),
         @Type(value = TaskProcessingFailureNotificationRuleTriggerConfig.class, name = "TASK_PROCESSING_FAILURE"),
-        @Type(value = ResourcesShortageNotificationRuleTriggerConfig.class, name = "RESOURCES_SHORTAGE")
+        @Type(value = ResourcesShortageNotificationRuleTriggerConfig.class, name = "RESOURCES_SHORTAGE"),
+        @Type(value = PlainTextCredentialsNotificationRuleTriggerConfig.class, name = "PLAIN_TEXT_CREDENTIALS")
 })
 public interface NotificationRuleTriggerConfig extends Serializable {
 

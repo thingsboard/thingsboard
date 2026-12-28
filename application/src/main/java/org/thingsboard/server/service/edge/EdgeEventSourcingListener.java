@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.cluster.TbClusterService;
+import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.server.common.data.EdgeUtils;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.OtaPackageInfo;
@@ -44,6 +45,10 @@ import org.thingsboard.server.dao.eventsourcing.DeleteEntityEvent;
 import org.thingsboard.server.dao.eventsourcing.RelationActionEvent;
 import org.thingsboard.server.dao.eventsourcing.SaveEntityEvent;
 import org.thingsboard.server.dao.tenant.TenantService;
+import org.thingsboard.server.service.secret.plaintext.CredentialScanService;
+import org.thingsboard.server.service.secret.plaintext.PlainTextCredentialsService;
+
+import java.util.Set;
 
 /**
  * This event listener does not support async event processing because relay on ThreadLocal
@@ -63,6 +68,9 @@ import org.thingsboard.server.dao.tenant.TenantService;
 @Component
 @RequiredArgsConstructor
 public class EdgeEventSourcingListener {
+
+    private static final Set<String> PLAIN_TEXT_CREDENTIALS_SETTINGS_KEYS =
+            Set.of(PlainTextCredentialsService.RESULT_SETTINGS_KEY, CredentialScanService.STATE_SETTINGS_KEY);
 
     private final TbClusterService tbClusterService;
     private final TenantService tenantService;
@@ -248,6 +256,12 @@ public class EdgeEventSourcingListener {
                     break;
                 case API_USAGE_STATE, EDGE:
                     return false;
+                case ADMIN_SETTINGS:
+                    // results of the plain-text credentials check are server bookkeeping, saved daily
+                    if (entity instanceof AdminSettings adminSettings && PLAIN_TEXT_CREDENTIALS_SETTINGS_KEYS.contains(adminSettings.getKey())) {
+                        return false;
+                    }
+                    break;
                 case DOMAIN:
                     if (entity instanceof Domain domain) {
                         return domain.isPropagateToEdge();

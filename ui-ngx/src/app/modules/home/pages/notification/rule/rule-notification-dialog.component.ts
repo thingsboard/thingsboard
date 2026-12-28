@@ -10,7 +10,7 @@ import {
   ComponentLifecycleEventTranslationMap,
   DeviceEvent,
   DeviceEventTranslationMap,
-  isSysAdminNotificationType,
+  isNotificationTypeAllowed,
   NotificationRule,
   NotificationTarget,
   TriggerType,
@@ -94,6 +94,7 @@ export class RuleNotificationDialogComponent extends
   edgeCommunicationFailureTemplateForm: FormGroup;
   edgeConnectionTemplateForm: FormGroup;
   taskProcessingFailureTemplateForm: FormGroup;
+  plainTextCredentialsTemplateForm: FormGroup;
   resourceUsageShortageTemplateForm: FormGroup;
 
   triggerType = TriggerType;
@@ -367,6 +368,12 @@ export class RuleNotificationDialogComponent extends
       })
     });
 
+    this.plainTextCredentialsTemplateForm = this.fb.group({
+      triggerConfig: this.fb.group({
+
+      })
+    });
+
     this.resourceUsageShortageTemplateForm = this.fb.group({
       triggerConfig: this.fb.group({
         cpuThreshold: [80, [Validators.min(0), Validators.max(100)]],
@@ -390,7 +397,8 @@ export class RuleNotificationDialogComponent extends
       [TriggerType.EDGE_COMMUNICATION_FAILURE, this.edgeCommunicationFailureTemplateForm],
       [TriggerType.EDGE_CONNECTION, this.edgeConnectionTemplateForm],
       [TriggerType.TASK_PROCESSING_FAILURE, this.taskProcessingFailureTemplateForm],
-      [TriggerType.RESOURCES_SHORTAGE, this.resourceUsageShortageTemplateForm]
+      [TriggerType.RESOURCES_SHORTAGE, this.resourceUsageShortageTemplateForm],
+      [TriggerType.PLAIN_TEXT_CREDENTIALS, this.plainTextCredentialsTemplateForm]
     ]);
 
     if (data.isAdd || data.isCopy) {
@@ -554,7 +562,7 @@ export class RuleNotificationDialogComponent extends
 
   private allowTriggerTypes(): TriggerType[] {
     const isSysAdmin = this.isSysAdmin();
-    return Object.values(TriggerType).filter(type => isSysAdminNotificationType(type) === isSysAdmin);
+    return Object.values(TriggerType).filter(type => isNotificationTypeAllowed(type, isSysAdmin));
   }
 
   get allowEntityTypeForEntityAction(): EntityType[] {

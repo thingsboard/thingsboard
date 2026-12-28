@@ -42,6 +42,7 @@ public abstract class DefaultNotificationRuleRecipientsConfig implements Notific
             case TASK_PROCESSING_FAILURE -> new TaskProcessingFailureRecipientsConfig();
             case RESOURCES_SHORTAGE -> new ResourceShortageRecipientsConfig();
             case INTEGRATION_LIFECYCLE_EVENT -> new IntegrationLifecycleEventRecipientsConfig();
+            case PLAIN_TEXT_CREDENTIALS -> new PlainTextCredentialsRecipientsConfig();
             default -> throw new IllegalArgumentException("Unsupported trigger type for default recipients config: " + triggerType);
         };
     }
@@ -141,6 +142,13 @@ public abstract class DefaultNotificationRuleRecipientsConfig implements Notific
         @Override
         public NotificationRuleTriggerType getTriggerType() {
             return NotificationRuleTriggerType.INTEGRATION_LIFECYCLE_EVENT;
+        }
+    }
+
+    public static class PlainTextCredentialsRecipientsConfig extends DefaultNotificationRuleRecipientsConfig {
+        @Override
+        public NotificationRuleTriggerType getTriggerType() {
+            return NotificationRuleTriggerType.PLAIN_TEXT_CREDENTIALS;
         }
     }
 

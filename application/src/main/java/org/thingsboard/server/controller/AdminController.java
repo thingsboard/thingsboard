@@ -68,6 +68,8 @@ import org.thingsboard.server.dao.settings.AdminSettingsService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.secret.plaintext.CredentialScanService;
+import org.thingsboard.server.service.secret.plaintext.PlainTextCredentialsService;
 import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
 import org.thingsboard.server.service.security.auth.oauth2.CookieUtils;
 import org.thingsboard.server.service.security.auth.oauth2.PrevUriValidator;
@@ -136,6 +138,7 @@ public class AdminController extends BaseController {
             @PathVariable("key") String key,
             @Parameter(description = "Deprecated, not used.")
             @RequestParam(required = false, defaultValue = "false") boolean systemByDefault) throws Exception {
+        checkNotInternalSettingsKey(key);
         Authority authority = getCurrentUser().getAuthority();
         AdminSettings adminSettings;
         if (Authority.SYS_ADMIN.equals(authority)) {
@@ -172,11 +175,22 @@ public class AdminController extends BaseController {
         if (DefaultTbRepositorySettingsService.SETTINGS_KEY.equals(key) || DefaultTbAutoCommitSettingsService.SETTINGS_KEY.equals(key)) {
             throw new ThingsboardException("Settings with key '" + key + "' can be saved only through the version control API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
         }
+        checkNotInternalSettingsKey(key);
         adminSettings = checkNotNull(adminSettingsService.saveAdminSettings(tenantId, adminSettings));
         if (adminSettings.getKey().equals(MAIL_SETTINGS_KEY)) {
             ((ObjectNode) adminSettings.getJsonValue()).remove("refreshToken");
         }
         return adminSettings;
+    }
+
+    /**
+     * Results and state of the plain-text credentials check are written only by the check itself and read through
+     * the Secret storage API (which requires SECRET read permission), not through the generic settings API.
+     */
+    private static void checkNotInternalSettingsKey(String key) throws ThingsboardException {
+        if (PlainTextCredentialsService.RESULT_SETTINGS_KEY.equals(key) || CredentialScanService.STATE_SETTINGS_KEY.equals(key)) {
+            throw new ThingsboardException("Settings with key '" + key + "' are not available through this API", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
     }
 
     @ApiOperation(value = "Get the Security Settings object (getSecuritySettings)",
