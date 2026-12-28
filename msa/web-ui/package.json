@@ -29,7 +29,7 @@
     "@types/express": "~5.0.6",
     "@types/http-proxy": "^1.17.17",
     "@types/node": "~24.19.5",
-    "@yao-pkg/pkg": "^6.26.3",
+    "@yao-pkg/pkg": "^6.27.0",
     "@yarnpkg/lockfile": "1.1.0",
     "fs-extra": "^11.4.1",
     "normalize-package-data": "8.0.0",
@@ -42,8 +42,5 @@
     "assets": [
       "node_modules/config/**/*.*"
     ]
-  },
-  "resolutions": {
-    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
