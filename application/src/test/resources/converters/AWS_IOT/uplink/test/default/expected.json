@@ -2,16 +2,16 @@
   "deviceName": "Thermostat-01",
   "deviceType": "thermostat",
   "attributes": {
-    "fwVersion": "1.4.2",
-    "latitude": 37.7749,
-    "longitude": -122.4194
+    "fwVersion": "1.4.2"
   },
   "telemetry": {
     "ts": 1791901200000,
     "values": {
       "temperature": 25.3,
       "humidity": 62.8,
-      "battery": 78.5
+      "battery": 78.5,
+      "location.latitude": 37.7749,
+      "location.longitude": -122.4194
     }
   }
 }
