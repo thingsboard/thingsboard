@@ -159,7 +159,7 @@ export class ImageReferencesComponent implements OnInit {
         const entity = reference as BaseData<EntityId>;
         const entityType = entity.id.entityType as EntityType;
         let entityTypeName = this.translate.instant(entityTypeTranslations.get(entityType).type);
-        let detailsUrl: string;
+        let detailsUrl = getEntityDetailsPageURL(entity.id.id, entityType);
         let queryParams: {[key: string]: string};
         switch (entityType) {
           case EntityType.ADMIN_SETTINGS:
@@ -174,12 +174,8 @@ export class ImageReferencesComponent implements OnInit {
               // An alarm rule has a page of its own
               entityTypeName = this.translate.instant('alarm-rule.alarm-rule');
               detailsUrl = `/alarms/alarm-rules/${entity.id.id}`;
-            } else {
-              detailsUrl = getEntityDetailsPageURL(entity.id.id, entityType);
             }
             break;
-          default:
-            detailsUrl = getEntityDetailsPageURL(entity.id.id, entityType);
         }
         result.push({
           entity,

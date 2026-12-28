@@ -24,6 +24,8 @@ import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.alarm.AlarmInfo;
 import org.thingsboard.server.common.data.alarm.AlarmQueryV2;
 import org.thingsboard.server.common.data.alarm.AlarmSearchStatus;
+import org.thingsboard.server.common.data.alarm.AlarmSeverity;
+import org.thingsboard.server.common.data.alarm.rule.AlarmRule;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
 import org.thingsboard.server.common.data.cf.configuration.AlarmCalculatedFieldConfiguration;
@@ -85,6 +87,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -1251,10 +1254,70 @@ class DefaultIotHubServiceTest {
         verify(tbAlarmService, never()).clear(any(), any());
     }
 
-    private void deletePackage(IotHubInstalledItem deleted) {
+    @Test
+    void deleteInstalledItem_devicePackage_deletesTheRuleAnotherPackageOnlyTracks() throws Exception {
+        mockTenant();
+        CalculatedField rule = packageAlarmRule(new DeviceProfileId(UUID.randomUUID()));
+        // The other package used the rule as it was, and its current version has no step for it
+        IotHubInstalledItem other = packageUsing(rule, false);
+        IotHubInstalledItem deleted = devicePackage(rule.getId());
+
+        deletePackage(deleted, other);
+
+        assertThat(service.findKeptEntities(tenantId, deleted.getId()).getEntities()).isEmpty();
+        verify(tbCalculatedFieldService).delete(rule, user);
+    }
+
+    @Test
+    void deleteInstalledItem_devicePackage_keepsTheDashboardsOfTheRuleAnotherPackageUses() throws Exception {
+        mockTenant();
+        CalculatedField rule = packageAlarmRule(new DeviceProfileId(UUID.randomUUID()));
+        Dashboard ofSeverity = dashboard(tenantId);
+        Dashboard ofClearRule = dashboard(tenantId);
+        Dashboard unused = dashboard(tenantId);
+        for (Dashboard dashboard : List.of(ofSeverity, ofClearRule, unused)) {
+            when(dashboardService.findDashboardById(tenantId, dashboard.getId())).thenReturn(dashboard);
+        }
+        AlarmCalculatedFieldConfiguration configuration = new AlarmCalculatedFieldConfiguration();
+        configuration.setCreateRules(Map.of(AlarmSeverity.WARNING, ruleWith(ofSeverity.getId()), AlarmSeverity.MINOR, ruleWith(null)));
+        configuration.setClearRule(ruleWith(ofClearRule.getId()));
+        rule.setConfiguration(configuration);
+        IotHubInstalledItem deleted = devicePackage(ofSeverity.getId(), ofClearRule.getId(), unused.getId(), rule.getId());
+
+        deletePackage(deleted, packageUsing(rule, true));
+
+        verify(tbCalculatedFieldService, never()).delete(any(CalculatedField.class), any());
+        verify(tbDashboardService).delete(unused, user);
+        verify(tbDashboardService, never()).delete(ofSeverity, user);
+        verify(tbDashboardService, never()).delete(ofClearRule, user);
+        // The delete dialog says the same
+        InstalledItemKeptEntities kept = service.findKeptEntities(tenantId, deleted.getId());
+        assertThat(kept.getEntities()).extracting(InstalledItemKeptEntities.KeptEntity::getEntityId).containsExactly(rule.getId());
+        assertThat(kept.getReferencedEntities()).extracting(InstalledItemKeptEntities.KeptEntity::getEntityId)
+                .containsExactlyInAnyOrder(ofSeverity.getId(), ofClearRule.getId());
+    }
+
+    private static AlarmRule ruleWith(DashboardId dashboardId) {
+        AlarmRule rule = new AlarmRule();
+        rule.setDashboardId(dashboardId);
+        return rule;
+    }
+
+    /** A package that took the rule as it was; hasStep: whether its installed version still has it. */
+    private IotHubInstalledItem packageUsing(CalculatedField rule, boolean hasStep) {
+        IotHubInstalledItem item = devicePackage(rule.getId());
+        DeviceInstalledItemDescriptor descriptor = (DeviceInstalledItemDescriptor) item.getDescriptor();
+        descriptor.setUsedExistingEntityIds(List.of(rule.getId()));
+        ObjectNode state = JacksonUtil.newObjectNode().put("resolution", "use-existing");
+        state.putObject("entityOutput").put("id", rule.getId().toString());
+        descriptor.setInstallState(hasStep ? Map.of("ALARM_RULE:Low battery", state) : Map.of());
+        return item;
+    }
+
+    private void deletePackage(IotHubInstalledItem deleted, IotHubInstalledItem... others) {
         when(iotHubInstalledItemService.findById(tenantId, deleted.getId())).thenReturn(deleted);
         when(iotHubInstalledItemService.findByTenantId(eq(tenantId), eq(List.of("DEVICE")), isNull(), any()))
-                .thenReturn(new PageData<>(List.of(deleted), 1, 1, false));
+                .thenReturn(new PageData<>(Stream.concat(Stream.of(deleted), Stream.of(others)).toList(), 1, 1 + others.length, false));
         service.deleteInstalledItem(user, deleted.getId());
     }
 

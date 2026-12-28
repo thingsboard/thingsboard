@@ -197,7 +197,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                     continue;
                 }
                 String stepName = descriptor.getInstallState().entrySet().stream()
-                        .filter(e -> isStateOf(e.getValue(), id.getId())).map(Map.Entry::getKey).findFirst().orElse(null);
+                        .filter(e -> DevicePackageEntities.isStateOf(e.getValue(), id.getId())).map(Map.Entry::getKey).findFirst().orElse(null);
                 Set<String> checksums = recordedChecksums.get(id.getId());
                 state = new DevicePackageEntityState(stepName, id, true, snapshot.version(),
                         checksums != null ? !checksums.contains(snapshot.checksum()) : null, sharedIds.contains(id.getId()), null);
@@ -217,12 +217,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
      * version dropped it, doesn't count: otherwise two packages that share a rule would each keep it for the other.
      */
     private static boolean isUsedByStep(UUID id, List<DeviceInstalledItemDescriptor> otherPackages) {
-        return otherPackages.stream().anyMatch(other -> other.getInstallState() != null
-                && other.getInstallState().values().stream().anyMatch(state -> isStateOf(state, id)));
-    }
-
-    private static boolean isStateOf(JsonNode state, UUID id) {
-        return state != null && id.toString().equals(state.path("entityOutput").path("id").asText());
+        return otherPackages.stream().anyMatch(other -> DevicePackageEntities.hasStepOf(other, id));
     }
 
     @Override
@@ -442,7 +437,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                     }
                 }
             }
-            if (step.getAction() != DevicePackageRequest.Action.KEEP && step.getAction() != DevicePackageRequest.Action.REMOVE && (step.getEntity() == null || !step.getEntity().isObject())) {
+            boolean saves = step.getAction() == DevicePackageRequest.Action.CREATE || step.getAction() == DevicePackageRequest.Action.OVERWRITE;
+            if (saves && (step.getEntity() == null || !step.getEntity().isObject())) {
                 throw new IllegalArgumentException("No entity data for step: " + step.getName());
             }
         }

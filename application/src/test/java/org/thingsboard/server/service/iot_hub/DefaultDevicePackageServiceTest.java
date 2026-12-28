@@ -1396,6 +1396,23 @@ class DefaultDevicePackageServiceTest {
     }
 
     @Test
+    void alarmRuleDroppedWhileAnotherPackageHadIt_isRemovableOnceThatOneDropsItToo() {
+        CalculatedField rule = packageAlarmRule("created");
+        DeviceInstalledItemDescriptor descriptor = (DeviceInstalledItemDescriptor) installedItem.getDescriptor();
+        // An earlier update dropped the rule: it is still listed, with no step of the installed version
+        descriptor.setInstallState(Map.of("Profile", stateOf(profileId, "created"), "AM308", stateOf(deviceId, "created")));
+
+        otherPackageWith(rule, "use-existing", true);
+        assertThat(stateOfRule(rule).getRemovable()).isFalse();
+
+        otherPackageWith(rule, "use-existing", false);
+        DevicePackageEntityState state = stateOfRule(rule);
+        assertThat(state.getRemovable()).isTrue();
+        assertThat(state.getStepName()).isNull();
+        assertThat(state.getVersion()).isEqualTo(rule.getVersion());
+    }
+
+    @Test
     void alarmRuleOfTheUser_isNotRemoved() {
         CalculatedField rule = packageAlarmRule("use-existing");
 

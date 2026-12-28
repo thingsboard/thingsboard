@@ -29,6 +29,7 @@ import { RuleChainService } from '@core/http/rule-chain.service';
 import { generateSecret, isEqual } from '@core/utils';
 import { ConverterService } from '@core/http/converter.service';
 import { IntegrationService } from '@core/http/integration.service';
+import { CalculatedFieldAlarmRule } from '@shared/models/calculated-field.models';
 import { AlarmRulesService } from '@core/http/alarm-rules.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { DialogService } from '@core/services/dialog.service';
@@ -452,6 +453,9 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
   private entityPlans = new WeakMap<EntityStepProgress, EntityStepPlan>();
   // The check of the plan in progress; a way back meanwhile starts a new one, which drops this one's result
   private checkRun = 0;
+  // Read once per check, as the alarm rules of a package share them; a profile by its template, which each check resolves
+  private ruleProfiles = new WeakMap<object, Promise<EntityStepOutput | null>>();
+  private readRules = new Map<string, Promise<CalculatedFieldAlarmRule>>();
 
   // Variable resolution state
   formValues: Record<string, any> = {};
@@ -1782,7 +1786,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         return this.buildIntegrationOutput(await firstValueFrom(this.integrationService.getIntegration(id, config)));
       }
       case InstallStepType.ALARM_RULE: {
-        const alarmRule = await firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, config));
+        const alarmRule = await this.readAlarmRule(id);
         return { id, name: alarmRule.name, url: `/alarms/alarm-rules/${id}` };
       }
       default:
@@ -1803,13 +1807,14 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
 
   /**
    * The rows of the entity list. Alarm rules the same happens to share one, at the place of the first; one the user has
-   * to look at by itself, as it has local changes or failed, has its own.
+   * to look at by itself, as it has local changes or a name conflict or failed, has its own. One with a conflict joins
+   * the others only once the package runs: the rows below don't move while the user answers.
    */
   packageRowsOf(ws: WizardStep): PackageRow[] {
     const rows: PackageRow[] = [];
     const ruleRows = new Map<string, PackageRow>();
     for (const ep of ws.entitySteps ?? []) {
-      const key = ep.step.type === InstallStepType.ALARM_RULE ? this.alarmRuleRowKey(ep) : null;
+      const key = ep.step.type === InstallStepType.ALARM_RULE ? this.alarmRuleRowKey(ep, ws.reviewing) : null;
       const row = key ? ruleRows.get(key) : null;
       if (row) {
         row.eps.push(ep);
@@ -1824,9 +1829,9 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     return rows;
   }
 
-  private alarmRuleRowKey(ep: EntityStepProgress): string | null {
+  private alarmRuleRowKey(ep: EntityStepProgress, reviewing: boolean): string | null {
     const plan = this.entityPlans.get(ep);
-    if (ep.status === 'error' || plan?.modified) {
+    if (ep.status === 'error' || plan?.modified || (reviewing && plan?.existing && !plan.followsProfile)) {
       return null;
     }
     return plan ? [this.outcomeOf(plan), !!plan.existing, !!plan.followsProfile, !!plan.shared, !!plan.dropped, plan.resolution, plan.confirmed].join() : 'all';
@@ -1835,10 +1840,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
   /** The rows' entities run together, and a success shows one by one: the row is done with the last. */
   rowStatusOf(row: PackageRow): EntityStepProgress['status'] {
     return row.eps.find(ep => ep.status !== 'success')?.status ?? 'success';
-  }
-
-  rowNamesOf(row: PackageRow): string {
-    return row.eps.map(ep => ep.resolvedName || ep.step.name).join(', ');
   }
 
   /** The warnings and name conflicts the user hasn't confirmed yet, as the rows ask about them. */
@@ -2245,9 +2246,16 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!this.previousPackageInfo) {
       return false;
     }
+    const steps = this.packageInfo.installSteps[this.selectedInstallMethod] ?? [];
+    const keptSteps = steps.map(step => this.findPreviousStep(step));
+    if (this.previousPackageInfo.installSteps[this.selectedInstallMethod]?.some(step =>
+      step.type === InstallStepType.ALARM_RULE && !keptSteps.includes(step))) {
+      // The update deletes a rule the new version doesn't have
+      return false;
+    }
     this.restoreInstallState();
     try {
-      return (this.packageInfo.installSteps[this.selectedInstallMethod] ?? []).every(step => {
+      return steps.every(step => {
         if (step.type === InstallStepType.SHOW_FORM) {
           return !this.formStepChanged(step);
         }
@@ -2490,6 +2498,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
    */
   private async planPackage(ws: WizardStep, choices?: Map<DeviceInstallStep, InstallConflictChoice>): Promise<void> {
     const run = ++this.checkRun;
+    this.readRules.clear();
     if (this.data.update) {
       // Templates refer to the package's entities, e.g. ${deviceProfile.id}: until the steps run, the installed ones
       this.restoreInstallState(false);
@@ -2598,14 +2607,15 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
    */
   private async planDroppedRules(plans: EntityStepPlan[],
                                  templates: Map<DeviceInstallStep, any>): Promise<{ ep: EntityStepProgress; plan: EntityStepPlan }[]> {
-    const names = new Set([...templates].filter(([step]) => step.type === InstallStepType.ALARM_RULE).map(([, template]) => template.name));
-    const steps = [...templates.keys()].filter(step => step.type === InstallStepType.ALARM_RULE).map(step => this.stateKeyOf(step));
+    const rules = [...templates].filter(([step]) => step.type === InstallStepType.ALARM_RULE);
+    const names = new Set(rules.map(([, template]) => template.name));
+    const stepKeys = rules.map(([step]) => this.stateKeyOf(step));
     const used = new Set(plans.flatMap(plan => [plan.previous?.output.id, plan.existing?.id]));
     const states = [...this.updateStates.values()].filter(state => state.exists && typeof state.removable === 'boolean' && !used.has(state.entityId.id));
     const dropped = await Promise.all(states.map(async state => {
       const id = state.entityId.id;
-      const current = await firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, {ignoreErrors: true}));
-      if (names.has(current.name) || steps.includes(state.stepName)) {
+      const current = await this.readAlarmRule(id);
+      if (names.has(current.name) || stepKeys.includes(state.stepName)) {
         return null;
       }
       // The rule's id is the key of its step: a step of the new version may have the name
@@ -2702,7 +2712,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       case InstallStepType.INTEGRATION:
         return firstValueFrom(this.integrationService.getIntegration(id, config));
       case InstallStepType.ALARM_RULE:
-        return firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, config));
+        return this.readAlarmRule(id);
       default:
         throw new Error(`Unsupported update for step type: ${step.type}`);
     }
@@ -2750,7 +2760,20 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!profileStep) {
       return null;
     }
-    return (await this.findPreviousEntity(profileStep))?.output ?? (await this.preCheckEntity(profileStep, templates))?.output ?? null;
+    const template = templates.get(profileStep);
+    if (!this.ruleProfiles.has(template)) {
+      this.ruleProfiles.set(template, this.findPreviousEntity(profileStep).then(async previous =>
+        previous?.output ?? (await this.preCheckEntity(profileStep, templates))?.output ?? null));
+    }
+    return this.ruleProfiles.get(template);
+  }
+
+  /** An alarm rule as the current check sees it: read once, though several of its steps ask for it. */
+  private readAlarmRule(id: string): Promise<CalculatedFieldAlarmRule> {
+    if (!this.readRules.has(id)) {
+      this.readRules.set(id, firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, {ignoreErrors: true})));
+    }
+    return this.readRules.get(id);
   }
 
   /**
@@ -2761,8 +2784,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (step.type !== InstallStepType.ALARM_RULE) {
       return true;
     }
-    const [profile, rule] = await Promise.all([this.findProfileOfRule(step, templates),
-      firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, {ignoreErrors: true}))]);
+    const [profile, rule] = await Promise.all([this.findProfileOfRule(step, templates), this.readAlarmRule(id)]);
     return rule.entityId.id === profile?.id;
   }
 

@@ -11304,7 +11304,6 @@
         "device-install-step-error": "Failed",
         "device-install-step-type-ALARM_RULE": "Alarm Rule",
         "device-install-alarm-rules": "Alarm Rules ({{count}})",
-        "device-install-alarm-rules-exist": "The device profile already has rules with these names, but with other settings",
         "device-install-step-type-DASHBOARD": "Dashboard",
         "device-install-step-type-DEVICE": "Device",
         "device-install-step-type-DEVICE_PROFILE": "Device Profile",

@@ -24,6 +24,7 @@ import org.thingsboard.server.common.data.alarm.AlarmQueryV2;
 import org.thingsboard.server.common.data.alarm.AlarmSearchStatus;
 import org.thingsboard.server.common.data.cf.CalculatedField;
 import org.thingsboard.server.common.data.cf.CalculatedFieldType;
+import org.thingsboard.server.common.data.cf.configuration.AlarmCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.ArgumentsBasedCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.cf.configuration.geofencing.GeofencingCalculatedFieldConfiguration;
 import org.thingsboard.server.common.data.converter.Converter;
@@ -763,8 +764,8 @@ public class DefaultIotHubService implements IotHubService {
      * Deletes what a device package created, except the entities another installed device package
      * also uses (e.g. an integration it took over with Overwrite): deleting those would break that package,
      * and the ones the user had before and the package took as they were (use existing). A device profile that devices
-     * still use stays too, e.g. with the devices a LoRaWAN integration created, and any kept profile keeps what it refers
-     * to: TB deletes neither.
+     * still use stays too, e.g. with the devices a LoRaWAN integration created: TB doesn't delete it. A kept profile or
+     * alarm rule keeps what it refers to.
      * A kept integration loses the metadata entries the package added.
      */
     private void deleteDevicePackageEntities(TenantId tenantId, IotHubInstalledItemId installedItemId,
@@ -781,31 +782,31 @@ public class DefaultIotHubService implements IotHubService {
         List<EntityId> ordered = new ArrayList<>(createdEntityIds);
         Collections.reverse(ordered);
         ordered.sort(Comparator.comparingInt(id -> DELETE_ORDER.getOrDefault(id.getEntityType(), DELETE_ORDER.size())));
-        // What a kept profile refers to: its default rule chain and dashboard, which come after it in the order
-        Set<UUID> referencedByKeptProfiles = new HashSet<>();
+        // The rule chains and dashboards the kept profiles and alarm rules refer to, which come after them in the order
+        Set<UUID> referencedByKept = new HashSet<>();
         for (EntityId entityId : ordered) {
             if (usedExisting.contains(entityId.getId())) {
                 log.info("[{}] Kept {} {}: the package took it as it was", tenantId, entityId.getEntityType(), entityId.getId());
                 removeIntegrationMetadata(tenantId, entityId, descriptor, otherPackages);
-                profileReferences(tenantId, entityId).forEach(reference -> referencedByKeptProfiles.add(reference.getId()));
+                referencesOf(tenantId, entityId).forEach(reference -> referencedByKept.add(reference.getId()));
                 continue;
             }
             Set<IotHubInstalledItemId> usedBy = usedByOtherPackages.get(entityId.getId());
             if (usedBy != null) {
                 log.info("[{}] Kept {} {}: installed device packages {} use it", tenantId, entityId.getEntityType(), entityId.getId(), usedBy);
                 removeIntegrationMetadata(tenantId, entityId, descriptor, otherPackages);
-                profileReferences(tenantId, entityId).forEach(reference -> referencedByKeptProfiles.add(reference.getId()));
+                referencesOf(tenantId, entityId).forEach(reference -> referencedByKept.add(reference.getId()));
                 continue;
             }
-            if (referencedByKeptProfiles.contains(entityId.getId())) {
-                log.info("[{}] Kept {} {}: a kept device profile refers to it", tenantId, entityId.getEntityType(), entityId.getId());
+            if (referencedByKept.contains(entityId.getId())) {
+                log.info("[{}] Kept {} {}: a kept entity refers to it", tenantId, entityId.getEntityType(), entityId.getId());
                 continue;
             }
             // The package's own devices are deleted by now; the ones left came from elsewhere, e.g. a LoRaWAN integration
             long devices = countProfileDevices(tenantId, entityId, Set.of());
             if (devices > 0) {
                 log.info("[{}] Kept device profile {}: devices use it ({})", tenantId, entityId.getId(), devices);
-                profileReferences(tenantId, entityId).forEach(reference -> referencedByKeptProfiles.add(reference.getId()));
+                referencesOf(tenantId, entityId).forEach(reference -> referencedByKept.add(reference.getId()));
                 continue;
             }
             try {
@@ -909,12 +910,12 @@ public class DefaultIotHubService implements IotHubService {
                     keptIds.add(entityId.getId());
                 }
             }
-            // A kept profile, for whatever reason, keeps what it refers to
+            // A kept profile or alarm rule, for whatever reason, keeps what it refers to
             for (EntityId entityId : dd.getCreatedEntityIds()) {
                 if (!keptIds.contains(entityId.getId())) {
                     continue;
                 }
-                for (EntityId reference : profileReferences(tenantId, entityId)) {
+                for (EntityId reference : referencesOf(tenantId, entityId)) {
                     if (created.contains(reference.getId()) && keptIds.add(reference.getId())) {
                         referenced.add(keptEntity(tenantId, reference));
                     }
@@ -930,19 +931,24 @@ public class DefaultIotHubService implements IotHubService {
         return new InstalledItemKeptEntities.KeptEntity(entityId, name);
     }
 
-    /** The default rule chains and dashboard of a device profile, which TB doesn't delete while it refers to them; none for another entity. */
-    private List<EntityId> profileReferences(TenantId tenantId, EntityId profileId) {
-        List<EntityId> references = new ArrayList<>();
-        if (profileId.getEntityType() != EntityType.DEVICE_PROFILE) {
-            return references;
+    /**
+     * The default rule chains and dashboard of a device profile, which TB doesn't delete while it refers to them, or the
+     * dashboards of an alarm rule, which TB would delete and leave the rule with their ids; none for another entity.
+     */
+    private List<EntityId> referencesOf(TenantId tenantId, EntityId entityId) {
+        Stream<EntityId> references = Stream.empty();
+        if (entityId.getEntityType() == EntityType.DEVICE_PROFILE) {
+            DeviceProfile profile = deviceProfileService.findDeviceProfileById(tenantId, new DeviceProfileId(entityId.getId()));
+            if (profile != null) {
+                references = Stream.of(profile.getDefaultRuleChainId(), profile.getDefaultEdgeRuleChainId(), profile.getDefaultDashboardId());
+            }
+        } else if (entityId.getEntityType() == EntityType.CALCULATED_FIELD) {
+            CalculatedField rule = calculatedFieldService.findById(tenantId, new CalculatedFieldId(entityId.getId()));
+            if (rule != null && rule.getConfiguration() instanceof AlarmCalculatedFieldConfiguration configuration) {
+                references = configuration.getAllRules().map(severityRule -> severityRule.getValue().getDashboardId());
+            }
         }
-        DeviceProfile profile = deviceProfileService.findDeviceProfileById(tenantId, new DeviceProfileId(profileId.getId()));
-        if (profile != null) {
-            Stream.of(profile.getDefaultRuleChainId(), profile.getDefaultEdgeRuleChainId(), profile.getDefaultDashboardId())
-                    .filter(Objects::nonNull)
-                    .forEach(references::add);
-        }
-        return references;
+        return references.filter(Objects::nonNull).toList();
     }
 
     /**
@@ -956,15 +962,17 @@ public class DefaultIotHubService implements IotHubService {
         DeviceProfileId profileId = new DeviceProfileId(entityId.getId());
         long count = deviceService.findDeviceIdsByTenantIdAndDeviceProfileId(tenantId, profileId, new PageLink(1)).getTotalElements();
         for (UUID deviceId : excludedDevices) {
-            Device device = deviceService.findDeviceById(tenantId, new DeviceId(deviceId));
-            if (device != null && profileId.equals(device.getDeviceProfileId())) {
+            if (isProfileDevice(tenantId, new DeviceId(deviceId), profileId)) {
                 count--;
             }
         }
         return Math.max(count, 0);
     }
 
-    /** The other installed device packages' entities, by id; the packages' descriptors go to {@code otherPackages}. */
+    /**
+     * The other installed device packages' entities, by id; the packages' descriptors go to {@code otherPackages}. An alarm
+     * rule counts only for a package whose installed version has it: one that dropped it would keep it raising alarms.
+     */
     private Map<UUID, Set<IotHubInstalledItemId>> findEntitiesOfOtherDevicePackages(TenantId tenantId, IotHubInstalledItemId installedItemId,
                                                                                     List<DeviceInstalledItemDescriptor> otherPackages) {
         Map<UUID, Set<IotHubInstalledItemId>> usedBy = new HashMap<>();
@@ -978,7 +986,9 @@ public class DefaultIotHubService implements IotHubService {
                 }
                 otherPackages.add(dd);
                 if (dd.getCreatedEntityIds() != null) {
-                    dd.getCreatedEntityIds().forEach(id -> usedBy.computeIfAbsent(id.getId(), k -> new HashSet<>()).add(item.getId()));
+                    dd.getCreatedEntityIds().stream()
+                            .filter(id -> id.getEntityType() != EntityType.CALCULATED_FIELD || DevicePackageEntities.hasStepOf(dd, id.getId()))
+                            .forEach(id -> usedBy.computeIfAbsent(id.getId(), k -> new HashSet<>()).add(item.getId()));
                 }
             }
             pageLink = pageLink.nextPageLink();

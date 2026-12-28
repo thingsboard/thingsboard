@@ -108,6 +108,15 @@ public class DevicePackageEntities {
         }
     }
 
+    /** True when the installed version of the package has a step for the entity, also one it uses as it was. */
+    static boolean hasStepOf(DeviceInstalledItemDescriptor descriptor, UUID id) {
+        return descriptor.getInstallState() != null && descriptor.getInstallState().values().stream().anyMatch(state -> isStateOf(state, id));
+    }
+
+    static boolean isStateOf(JsonNode state, UUID id) {
+        return state != null && id.toString().equals(state.path("entityOutput").path("id").asText());
+    }
+
     public record Snapshot(Object entity, Object metadata) {
 
         public Long version() {
