@@ -172,8 +172,10 @@ export const ZIP_TYPE: FileType = {
 };
 
 
+const UNIT_CHARACTER = String.raw`[^=+\-@*^&|!()'"<>,;:{}[\]]|(?:\^-?|[-*])(?=[\p{L}\p{N}])`;
+const UNIT = String.raw`(?![\s\d/%*^\-])(?:${UNIT_CHARACTER}|/\((?:${UNIT_CHARACTER})+\))+`;
 const SIGNED_NUMBER_WITH_UNIT =
-  /^[+-](?=(\d+(?:[.,]\d+)*(?:e[+-]?\d+)?))\1\s*(?:%\p{L}*\s*|[^\s\d/%=+\-@*^&|!()'"<>,;:{}[\]][^=+\-@*^&|!()'"<>,;:{}[\]]*)?$/iu;
+  new RegExp(String.raw`^[+-](?=([.,]?\d+(?:[.,]\d+)*(?:e[+-]?\d+)?))\1\s*(?:%\s*(?:\p{L}+\s*)?|${UNIT})?$`, 'iu');
 
 export function isFormulaLikeText(value: string): boolean {
   const text = value.trimStart();
