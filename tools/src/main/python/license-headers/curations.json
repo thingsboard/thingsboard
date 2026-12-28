@@ -1163,7 +1163,7 @@
       "path": "msa/web-report/config/tb-web-report.conf",
       "header": "busl",
       "reason": "Launch, logging or runtime scaffolding for a PE service. Maintainer explicitly resolved this PE module scaffolding as PE-only; matching CE startup/logging conventions do not override that decision. Reviewed similarity candidate msa/js-executor/config/tb-js-executor.conf at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 95e43f9ea9875eaed7e06ef3559914a901727636).",
-      "contentHash": "sha256:f4568fd8a8158238c9d60bf6fce8ea4c7a3d98959bcf1e9fb3ef91aced0a3c46"
+      "contentHash": "sha256:6f18d788723714872521622cf13cd829a618b7e3f11457a2dc52de36ef00debf"
     },
     {
       "path": "msa/web-report/pom.xml",
