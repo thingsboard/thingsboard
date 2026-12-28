@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.service.timeseries;
 
+import com.datastax.oss.driver.api.core.uuid.Uuids;
 import lombok.extern.slf4j.Slf4j;
+import org.assertj.core.api.Assertions;
 import org.assertj.core.data.Offset;
 import org.junit.After;
 import org.junit.Assert;
@@ -793,6 +796,40 @@ public abstract class BaseTimeseriesServiceTest extends AbstractServiceTest {
     private void testFindAllByQueriesWithAggregationAndInvalidInterval(long interval) {
         BaseReadTsKvQuery query = new BaseReadTsKvQuery(STRING_KEY, TS, TS, interval, 1000, Aggregation.SUM, "DESC");
         Assert.assertThrows(IncorrectParameterException.class, () -> findAndVerifyQueryId(deviceId, query));
+    }
+
+    @Test
+    public void testRemoveAllLatest() throws Exception {
+        saveEntries(deviceId, TS);
+
+        List<String> removedKeys = tsService.removeAllLatest(tenantId, deviceId).get(MAX_TIMEOUT, TimeUnit.SECONDS);
+
+        Assertions.assertThat(removedKeys).containsExactlyInAnyOrder(STRING_KEY, LONG_KEY, DOUBLE_KEY, BOOLEAN_KEY);
+        Assertions.assertThat(tsService.findAllLatest(tenantId, deviceId).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isEmpty();
+        Assertions.assertThat(tsService.findLatest(tenantId, deviceId, STRING_KEY).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isEmpty();
+        Assertions.assertThat(tsService.removeAllLatest(tenantId, deviceId).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isEmpty();
+    }
+
+    @Test
+    public void testRemoveAllHistory() throws Exception {
+        DeviceId otherDeviceId = new DeviceId(Uuids.timeBased());
+        long futureTs = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1);
+        saveEntriesWithoutLatest(deviceId, TS);
+        saveEntriesWithoutLatest(deviceId, futureTs);
+        saveEntriesWithoutLatest(otherDeviceId, TS);
+
+        Assertions.assertThat(tsService.removeAllHistory(tenantId, deviceId, 7).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isFalse();
+        Assertions.assertThat(tsService.removeAllHistory(tenantId, deviceId, 0).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isFalse();
+        Assertions.assertThat(findStringHistory(deviceId, futureTs)).hasSize(2);
+
+        boolean supported = !"cassandra".equals(databaseTsLatestType);
+        Assertions.assertThat(tsService.removeAllHistory(tenantId, deviceId, 8).get(MAX_TIMEOUT, TimeUnit.SECONDS)).isEqualTo(supported);
+        Assertions.assertThat(findStringHistory(deviceId, futureTs)).hasSize(supported ? 0 : 2);
+        Assertions.assertThat(findStringHistory(otherDeviceId, futureTs)).hasSize(1);
+    }
+
+    private List<TsKvEntry> findStringHistory(DeviceId deviceId, long endTs) throws Exception {
+        return tsService.findAll(tenantId, deviceId, List.of(new BaseReadTsKvQuery(STRING_KEY, 0, endTs + 1, 10, DESC_ORDER))).get(MAX_TIMEOUT, TimeUnit.SECONDS);
     }
 
     private TsKvEntry save(DeviceId deviceId, long ts, long value) throws Exception {

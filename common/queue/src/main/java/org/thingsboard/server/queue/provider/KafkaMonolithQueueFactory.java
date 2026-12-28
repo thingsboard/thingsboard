@@ -124,6 +124,7 @@ public class KafkaMonolithQueueFactory implements TbCoreQueueFactory, TbRuleEngi
     private final AtomicLong consumerCount = new AtomicLong();
     private final AtomicLong edgeConsumerCount = new AtomicLong();
     private final AtomicLong integrationConsumerCount = new AtomicLong();
+    private final AtomicLong housekeeperConsumerCount = new AtomicLong();
 
     public KafkaMonolithQueueFactory(TopicService topicService,
                                      TbKafkaSettings kafkaSettings,
@@ -532,7 +533,8 @@ public class KafkaMonolithQueueFactory implements TbCoreQueueFactory, TbRuleEngi
         return TbKafkaConsumerTemplate.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
                 .settings(kafkaSettings)
                 .topic(topicService.buildTopicName(coreSettings.getHousekeeperTopic()))
-                .clientId("monolith-housekeeper-consumer-" + serviceInfoProvider.getServiceId())
+                .baseTopic(coreSettings.getHousekeeperTopic())
+                .clientId("monolith-housekeeper-consumer-" + serviceInfoProvider.getServiceId() + "-" + housekeeperConsumerCount.incrementAndGet())
                 .groupId(topicService.buildTopicName("monolith-housekeeper-consumer"))
                 .decoder(msg -> new TbProtoQueueMsg<>(msg.getKey(), ToHousekeeperServiceMsg.parseFrom(msg.getData()), msg.getHeaders()))
                 .admin(housekeeperAdmin)
@@ -555,6 +557,7 @@ public class KafkaMonolithQueueFactory implements TbCoreQueueFactory, TbRuleEngi
         return TbKafkaConsumerTemplate.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
                 .settings(kafkaSettings)
                 .topic(topicService.buildTopicName(coreSettings.getHousekeeperReprocessingTopic()))
+                .baseTopic(coreSettings.getHousekeeperReprocessingTopic())
                 .clientId("monolith-housekeeper-reprocessing-consumer-" + serviceInfoProvider.getServiceId())
                 .groupId(topicService.buildTopicName("monolith-housekeeper-reprocessing-consumer"))
                 .decoder(msg -> new TbProtoQueueMsg<>(msg.getKey(), ToHousekeeperServiceMsg.parseFrom(msg.getData()), msg.getHeaders()))

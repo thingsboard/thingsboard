@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.housekeeper;
 
 import jakarta.annotation.PreDestroy;
@@ -33,6 +34,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @TbCoreComponent
 @Service
@@ -45,10 +47,11 @@ public class HousekeeperService {
     private final HousekeeperReprocessingService reprocessingService;
     private final Optional<HousekeeperStatsService> statsService;
     private final NotificationRuleProcessor notificationRuleProcessor;
-    private final QueueConsumerManager<TbProtoQueueMsg<ToHousekeeperServiceMsg>> consumer;
+    private final List<QueueConsumerManager<TbProtoQueueMsg<ToHousekeeperServiceMsg>>> consumers;
 
-    private final ExecutorService consumerExecutor = Executors.newSingleThreadExecutor(ThingsBoardThreadFactory.forName("housekeeper-consumer"));
-    private final ExecutorService taskExecutor = Executors.newSingleThreadExecutor(ThingsBoardThreadFactory.forName("housekeeper-task-processor"));
+    private final ExecutorService consumerExecutor = Executors.newCachedThreadPool(ThingsBoardThreadFactory.forName("housekeeper-consumer"));
+    // not a fixed pool: a task that ignores the interruption after a timeout keeps its thread
+    private final ExecutorService taskExecutor = Executors.newCachedThreadPool(ThingsBoardThreadFactory.forName("housekeeper-task-processor"));
 
     public HousekeeperService(HousekeeperConfig config,
                               HousekeeperReprocessingService reprocessingService,
@@ -60,20 +63,24 @@ public class HousekeeperService {
         this.reprocessingService = reprocessingService;
         this.statsService = statsService;
         this.notificationRuleProcessor = notificationRuleProcessor;
-        this.consumer = QueueConsumerManager.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
-                .name("Housekeeper")
-                .msgPackProcessor(this::processMsgs)
-                .pollInterval(config.getPollInterval())
-                .consumerCreator(queueFactory::createHousekeeperMsgConsumer)
-                .consumerExecutor(consumerExecutor)
-                .build();
+        this.consumers = IntStream.rangeClosed(1, config.getConsumers())
+                .mapToObj(i -> QueueConsumerManager.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
+                        .name("Housekeeper-" + i)
+                        .msgPackProcessor(this::processMsgs)
+                        .pollInterval(config.getPollInterval())
+                        .consumerCreator(queueFactory::createHousekeeperMsgConsumer)
+                        .consumerExecutor(consumerExecutor)
+                        .build())
+                .toList();
         this.taskProcessors = taskProcessors.stream().collect(Collectors.toMap(HousekeeperTaskProcessor::getTaskType, p -> p));
     }
 
     @AfterStartUp(order = AfterStartUp.REGULAR_SERVICE)
     public void afterStartUp() {
-        consumer.subscribe();
-        consumer.launch();
+        consumers.forEach(consumer -> {
+            consumer.subscribe();
+            consumer.launch();
+        });
     }
 
     private void processMsgs(List<TbProtoQueueMsg<ToHousekeeperServiceMsg>> msgs, TbQueueConsumer<TbProtoQueueMsg<ToHousekeeperServiceMsg>> consumer) {
@@ -150,7 +157,7 @@ public class HousekeeperService {
 
     @PreDestroy
     private void stop() {
-        consumer.stop();
+        consumers.parallelStream().forEach(QueueConsumerManager::stop);
         consumerExecutor.shutdownNow();
         taskExecutor.shutdownNow();
         log.info("Stopped Housekeeper service");

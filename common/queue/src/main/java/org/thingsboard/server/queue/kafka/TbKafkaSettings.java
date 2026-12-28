@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.queue.kafka;
 
 import jakarta.annotation.PostConstruct;
@@ -163,6 +164,13 @@ public class TbKafkaSettings {
     }
 
     public Properties toConsumerProps(String topic) {
+        return toConsumerProps(topic, topic);
+    }
+
+    /**
+     * @param baseTopic topic name without the queue prefix, its properties are used when there are none for the full topic name
+     */
+    public Properties toConsumerProps(String topic, String baseTopic) {
         Properties props = toProps();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, servers);
         props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, maxPollRecords);
@@ -178,6 +186,9 @@ public class TbKafkaSettings {
 
         if (topic != null) {
             List<TbProperty> properties = consumerPropertiesPerTopic.get(topic);
+            if (properties == null && baseTopic != null) {
+                properties = consumerPropertiesPerTopic.get(baseTopic);
+            }
             if (properties == null) {
                 for (Map.Entry<String, List<TbProperty>> entry : consumerPropertiesPerTopic.entrySet()) {
                     if (topic.startsWith(entry.getKey())) {

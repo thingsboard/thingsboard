@@ -2384,6 +2384,12 @@ queue:
       topic: "${TB_HOUSEKEEPER_TOPIC:tb_housekeeper}"
       # Topic name for Housekeeper tasks to be reprocessed
       reprocessing-topic: "${TB_HOUSEKEEPER_REPROCESSING_TOPIC:tb_housekeeper.reprocessing}"
+      # Number of Housekeeper consumers per TB Core node. Tasks of the same entity are always processed in order by one consumer.
+      # Consumers above the number of partitions of the Housekeeper topic are idle. Ignored for the in-memory queue, which has one consumer
+      consumers: "${TB_HOUSEKEEPER_CONSUMERS:2}"
+      # Telemetry of a deleted entity is removed by a single task if the entity has at most this number of time series rows.
+      # Bigger entities are cleaned up by separate tasks per key. 0 - always use tasks per key. Not applicable to Cassandra
+      telemetry-bulk-deletion-max-rows: "${TB_HOUSEKEEPER_TELEMETRY_BULK_DELETION_MAX_ROWS:1000000}"
       # Poll interval for topics related to Housekeeper
       poll-interval-ms: "${TB_HOUSEKEEPER_POLL_INTERVAL_MS:500}"
       # Timeout in milliseconds for task processing. Tasks that fail to finish on time will be submitted for reprocessing

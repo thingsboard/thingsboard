@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.queue.kafka;
 
 import ch.qos.logback.classic.Level;
@@ -92,6 +93,13 @@ class TbKafkaSettingsTest {
             Properties edgeProps = settings.toConsumerProps("tb_edge_updated");
             assertThat(edgeProps.getProperty("max.poll.records")).isEqualTo("5");
             assertThat(edgeProps.getProperty("auto.offset.reset")).isEqualTo("latest");
+        }
+
+        @Test
+        void givenTopicWithQueuePrefix_whenToConsumerProps_thenUsePropertiesOfBaseTopic() {
+            assertThat(settings.toConsumerProps("prefix.tb_core_updated", "tb_core_updated").getProperty("max.poll.records")).isEqualTo("10");
+            assertThat(settings.toConsumerProps("tb_edge_updated", "tb_core_updated").getProperty("max.poll.records")).isEqualTo("5");
+            assertThat(settings.toConsumerProps("prefix.tb_core_updated").get("max.poll.records")).isNotEqualTo("10");
         }
 
     }

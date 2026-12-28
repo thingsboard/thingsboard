@@ -117,6 +117,7 @@ public class KafkaTbCoreQueueFactory implements TbCoreQueueFactory {
     private final AtomicLong integrationConsumerCount = new AtomicLong();
     private final AtomicLong coreConsumerCount = new AtomicLong();
     private final AtomicLong edgeConsumerCount = new AtomicLong();
+    private final AtomicLong housekeeperConsumerCount = new AtomicLong();
 
     public KafkaTbCoreQueueFactory(TopicService topicService,
                                    TbKafkaSettings kafkaSettings,
@@ -470,7 +471,8 @@ public class KafkaTbCoreQueueFactory implements TbCoreQueueFactory {
         return TbKafkaConsumerTemplate.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
                 .settings(kafkaSettings)
                 .topic(topicService.buildTopicName(coreSettings.getHousekeeperTopic()))
-                .clientId("tb-core-housekeeper-consumer-" + serviceInfoProvider.getServiceId())
+                .baseTopic(coreSettings.getHousekeeperTopic())
+                .clientId("tb-core-housekeeper-consumer-" + serviceInfoProvider.getServiceId() + "-" + housekeeperConsumerCount.incrementAndGet())
                 .groupId(topicService.buildTopicName("tb-core-housekeeper-consumer"))
                 .decoder(msg -> new TbProtoQueueMsg<>(msg.getKey(), ToHousekeeperServiceMsg.parseFrom(msg.getData()), msg.getHeaders()))
                 .admin(housekeeperAdmin)
@@ -493,6 +495,7 @@ public class KafkaTbCoreQueueFactory implements TbCoreQueueFactory {
         return TbKafkaConsumerTemplate.<TbProtoQueueMsg<ToHousekeeperServiceMsg>>builder()
                 .settings(kafkaSettings)
                 .topic(topicService.buildTopicName(coreSettings.getHousekeeperReprocessingTopic()))
+                .baseTopic(coreSettings.getHousekeeperReprocessingTopic())
                 .clientId("tb-core-housekeeper-reprocessing-consumer-" + serviceInfoProvider.getServiceId())
                 .groupId(topicService.buildTopicName("tb-core-housekeeper-reprocessing-consumer"))
                 .decoder(msg -> new TbProtoQueueMsg<>(msg.getKey(), ToHousekeeperServiceMsg.parseFrom(msg.getData()), msg.getHeaders()))
