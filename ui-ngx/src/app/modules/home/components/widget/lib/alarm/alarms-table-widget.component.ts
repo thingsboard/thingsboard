@@ -60,7 +60,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
-  CellContentFunctionInfo,
+  applyCellContentFunction,
   CellContentInfo,
   CellStyleInfo,
   checkHasActions,
@@ -81,6 +81,7 @@ import {
   getHeaderTitle,
   getRowStyleInfo,
   getTableCellButtonActions,
+  htmlToText,
   isValidPageStepCount,
   isValidPageStepIncrement,
   noDataMessage,
@@ -347,7 +348,7 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       this.ctx.aliasController?.filtersChanged.pipe(
         takeUntil(this.destroy$)
       ).subscribe((filters) => {
-        let currentFilterId = this.ctx.defaultSubscription.options.alarmSource?.filterId;
+        const currentFilterId = this.ctx.defaultSubscription.options.alarmSource?.filterId;
         if (currentFilterId && filters.includes(currentFilterId)) {
           this.paginator.firstPage();
         }
@@ -860,14 +861,14 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       content$ = contentInfo.contentFunction.pipe(
         map((contentFunction) => {
           let content: any = '';
+          let isHtml = false;
           if (alarm && key) {
             const contentInfo = this.contentsInfo[key.def];
             const value = getAlarmValue(alarm, key);
-            if (contentFunction.useCellContentFunction && contentFunction.cellContentFunction && !isExport) {
-              content = this.applyCellContentFunction(alarm, contentFunction, value);
+            if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
+              ({content, isHtml} = applyCellContentFunction(contentFunction, value, alarm, this.ctx));
             } else {
-              content = contentFunction.useCellContentFunctionOnExport ? this.applyCellContentFunction(alarm, contentFunction, value)
-                : this.defaultContent(key, contentInfo, value);
+              content = this.defaultContent(key, contentInfo, value);
             }
             if (isDefined(content)) {
               if (typeof content === 'object') {
@@ -876,6 +877,9 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
               content = this.utils.customTranslation(content, content);
               switch (typeof content) {
                 case 'string':
+                  if (isExport && isHtml) {
+                    content = htmlToText(content);
+                  }
                   content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
                   break;
               }
@@ -895,16 +899,6 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       content$ = of(res);
     }
     return content$;
-  }
-
-  private applyCellContentFunction(alarm: AlarmDataInfo, contentFunction: CellContentFunctionInfo, value: any) {
-    let content: string;
-    try {
-      content = contentFunction.cellContentFunction.execute(value, alarm, this.ctx);
-    } catch (e) {
-      content = '' + value;
-    }
-    return content;
   }
 
   public onCellClick($event: Event, alarm: AlarmDataInfo, key: EntityColumn, columnIndex: number) {

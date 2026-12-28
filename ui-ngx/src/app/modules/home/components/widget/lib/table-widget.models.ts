@@ -355,6 +355,22 @@ export function getCellContentFunctionInfo(widgetContext: WidgetContext, keySett
   );
 }
 
+export function applyCellContentFunction(contentFunction: CellContentFunctionInfo, value: any, data: EntityData | AlarmDataInfo,
+                                         ctx: WidgetContext): {content: any; isHtml: boolean} {
+  try {
+    const content = contentFunction.cellContentFunction.execute(value, data, ctx);
+    return {content, isHtml: typeof content === 'string'};
+  } catch (e) {
+    return {content: '' + value, isHtml: false};
+  }
+}
+
+export function htmlToText(html: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  return template.content.textContent;
+}
+
 export function getColumnWidth(keySettings: TableWidgetDataKeySettings): string {
   return isDefined(keySettings.columnWidth) ? keySettings.columnWidth : '0px';
 }
