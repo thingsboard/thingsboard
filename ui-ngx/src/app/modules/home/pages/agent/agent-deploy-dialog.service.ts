@@ -5,13 +5,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { EntityId } from '@shared/models/id/entity-id';
-import { AgentApplication, AgentApplicationType, AgentAppEvent } from '@shared/models/agent.models';
+import { AgentApplication, AgentApplicationType } from '@shared/models/agent.models';
 import { AgentService } from '@core/http/agent.service';
-import {
-  AgentAppInstallWizardComponent,
-  AgentAppInstallWizardData,
-  AgentAppInstallWizardResult
-} from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { AgentAppInstallWizardResult } from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { openAgentAppInstallWizard } from '@home/components/agent/wizard/agent-app-install-wizard-dialog';
 
 @Injectable({ providedIn: 'root' })
 export class AgentDeployDialogService {
@@ -29,19 +26,13 @@ export class AgentDeployDialogService {
 
   open(appType: AgentApplicationType, relatedEntity: EntityId,
        options?: { showBack?: boolean }): Observable<AgentAppInstallWizardResult> {
-    return this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-      AgentAppInstallWizardComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: {
-          mode: 'install',
-          selectAgent: true,
-          lockedType: appType,
-          lockedRelatedEntity: relatedEntity,
-          navigateToAgentOnFinish: true,
-          showBack: !!options?.showBack
-        }
-      }
-    ).afterClosed();
+    return openAgentAppInstallWizard(this.dialog, {
+      mode: 'install',
+      selectAgent: true,
+      lockedType: appType,
+      lockedRelatedEntity: relatedEntity,
+      navigateToAgentOnFinish: true,
+      showBack: !!options?.showBack
+    });
   }
 }
