@@ -27,7 +27,7 @@
     "@types/express": "~5.0.6",
     "@types/node": "~24.19.5",
     "@types/uuid-parse": "^1.0.2",
-    "@yao-pkg/pkg": "^6.26.3",
+    "@yao-pkg/pkg": "^6.27.0",
     "fs-extra": "^11.4.1",
     "ts-node": "^10.9.2",
     "typescript": "~5.9.3"
@@ -37,8 +37,5 @@
       "node_modules/config/**/*.*",
       "node_modules/@antoniomuso/lz4-napi-*/**/*.node"
     ]
-  },
-  "resolutions": {
-    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
