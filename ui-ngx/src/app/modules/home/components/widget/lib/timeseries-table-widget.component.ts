@@ -62,6 +62,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
+  applyCellContentFunction,
   CellContentFunctionInfo,
   CellContentInfo,
   CellStyleInfo,
@@ -75,6 +76,7 @@ import {
   getColumnSelectionAvailability,
   getRowStyleInfo,
   getTableCellButtonActions,
+  htmlToText,
   isValidPageStepCount,
   isValidPageStepIncrement,
   noDataMessage,
@@ -1016,16 +1018,12 @@ export class TimeseriesTableWidgetComponent extends PageComponent implements OnI
           tsRowContentFuncKeys.forEach(key => {
             outputTsRows[timestamp][key] = sourcesTsRowsContentFunc[timestamp][key].contentFunction.pipe(
               map(contentFunction => {
+                const value = sourcesTsRowsContentFunc[timestamp][key].value;
                 if (contentFunction.useCellContentFunctionOnExport) {
-                  const div = document.createElement('div');
-                  try {
-                    div.innerHTML = contentFunction.cellContentFunction.execute(sourcesTsRowsContentFunc[timestamp][key].value, sourcesTsRows[timestamp], this.ctx);
-                  } catch (e) {
-                    div.innerText = sourcesTsRowsContentFunc[timestamp][key].value;
-                  }
-                  return div.textContent;
+                  const {content, isHtml} = applyCellContentFunction(contentFunction, value, sourcesTsRows[timestamp], this.ctx, true);
+                  return isHtml ? htmlToText(content) : content;
                 } else {
-                  return sourcesTsRowsContentFunc[timestamp][key].value;
+                  return value;
                 }
               })
             );

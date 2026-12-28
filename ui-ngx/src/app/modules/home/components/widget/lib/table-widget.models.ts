@@ -355,7 +355,7 @@ export function getCellContentFunctionInfo(widgetContext: WidgetContext, keySett
   );
 }
 
-export function applyCellContentFunction(contentFunction: CellContentFunctionInfo, value: any, data: EntityData | AlarmDataInfo,
+export function applyCellContentFunction(contentFunction: CellContentFunctionInfo, value: any, data: object,
                                          ctx: WidgetContext, isExport: boolean): {content: any; isHtml: boolean} {
   try {
     const content = contentFunction.cellContentFunction.execute(value, data, ctx);
