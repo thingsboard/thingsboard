@@ -23,6 +23,7 @@ import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -34,6 +35,8 @@ import java.util.concurrent.TimeoutException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.thingsboard.script.api.tbel.TbDate.resolveYearJavaTb;
+import static org.thingsboard.script.api.tbel.TbDate.resolveYearMdn;
 
 @Slf4j
 class TbDateTest {
@@ -515,8 +518,8 @@ class TbDateTest {
 
     @Test
     void TestYearMothDateHoursMinSecWithoutTZ() {
-        TbDate d = new TbDate(2023);
-        Assertions.assertEquals("1970-01-01 03:00:02", d.toLocaleString());
+        TbDate d = new TbDate(0, 1);
+        Assertions.assertEquals("1970-01-01 00:00:00", d.toLocaleString());
         d = new TbDate(2023, 1);
         Assertions.assertEquals("2023-01-01 00:00:00", d.toLocaleString());
         d = new TbDate(2023, 8);
@@ -641,8 +644,8 @@ class TbDateTest {
     })
     void shouldResolveYearsForBothJavaAndMdnRules(int input, int expectedJava, int expectedMdn) {
         Assertions.assertAll(
-                () -> Assertions.assertEquals(expectedJava, TbDate.resolveYearJava(input)),
-                () -> Assertions.assertEquals(expectedMdn, TbDate.resolveYearMdn(input))
+                () -> Assertions.assertEquals(expectedJava, resolveYearJavaTb(input)),
+                () -> Assertions.assertEquals(expectedMdn, resolveYearMdn(input))
         );
     }
 

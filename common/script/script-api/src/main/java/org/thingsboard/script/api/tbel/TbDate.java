@@ -662,7 +662,7 @@ public class TbDate implements Serializable, Cloneable {
     }
 
     private static Instant parseInstant(int year, int month, int date, int hrs, int min, int second, int secondMilli, ZoneId zoneId) {
-        int resolveYear = resolveYearJava(year);
+        int resolveYear = resolveYearJavaTb(year);
         ZonedDateTime zonedDateTime = ZonedDateTime.of(resolveYear, month, date, hrs, min, second, secondMilli*1000000, zoneId);
         return zonedDateTime.toInstant();
     }
@@ -769,22 +769,24 @@ public class TbDate implements Serializable, Cloneable {
     }
 
     //   old     year = year < 70 ? 2000 + year : year <= 99 ? 1900 + year : year;
-    protected static int resolveYearJava(int year) {
+    // new  0 -> 1970; >= 70 && <= 99 -> 1900 + year; > 0 && < 70 -> 2000 + year : year
+    protected static int resolveYearJavaTb(int year) {
         return year == epochOffsetMaxDef
                 ? yearJavaDef
-                : year > epochOffsetMaxDef  && year < twoDigitCutoffDef
-                ? yearMileniumDef + year
-                : year > epochOffsetMaxDef  && year <= twoDigitYearMaxDef
+                : (year >= twoDigitCutoffDef && year <= twoDigitYearMaxDef)
                 ? yearMdnUtcDef + year
+                : (year > epochOffsetMaxDef && year < twoDigitCutoffDef)
+                ? yearMileniumDef + year
                 : year;
     }
 
+    // 0 -> 1900; > 0 || < 99 -> 1900 + year; year
     protected static int resolveYearMdn(int year) {
-        return year < epochOffsetMaxDef || year > twoDigitYearMaxDef
-                ? year
-                : year == epochOffsetMaxDef
+        return year == epochOffsetMaxDef
                 ? yearMdnUtcDef
-                : yearMdnUtcDef + year;
+                : (year > epochOffsetMaxDef && year <= twoDigitYearMaxDef)
+                ? yearMdnUtcDef + year
+                : year;
     }
 }
 
