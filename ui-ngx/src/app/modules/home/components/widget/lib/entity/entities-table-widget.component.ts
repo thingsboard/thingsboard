@@ -75,7 +75,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
-  CellContentFunctionInfo,
+  applyCellContentFunction,
   CellContentInfo,
   CellStyleInfo,
   checkHasActions,
@@ -97,6 +97,7 @@ import {
   getHeaderTitle,
   getRowStyleInfo,
   getTableCellButtonActions,
+  htmlToText,
   isValidPageStepCount,
   isValidPageStepIncrement,
   noDataMessage,
@@ -300,7 +301,7 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
       this.ctx.aliasController?.filtersChanged.pipe(
         takeUntil(this.destroy$)
       ).subscribe((filters) => {
-        let currentFilterId = this.ctx.defaultSubscription.options.datasources?.[0]?.filterId;
+        const currentFilterId = this.ctx.defaultSubscription.options.datasources?.[0]?.filterId;
         if (currentFilterId && filters.includes(currentFilterId)) {
           this.paginator.firstPage();
         }
@@ -767,19 +768,22 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
       content$ = contentInfo.contentFunction.pipe(
         map((contentFunction) => {
           let content: any = '';
+          let isHtml = false;
           if (entity && key) {
             const contentInfo = this.contentsInfo[key.def];
             const value = getEntityValue(entity, key);
-            if (contentFunction.useCellContentFunction && contentFunction.cellContentFunction && !isExport) {
-              content = this.applyCellContentFunction(entity, contentFunction, value);
+            if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
+              ({content, isHtml} = applyCellContentFunction(contentFunction, value, entity, this.ctx));
             } else {
-              content = contentFunction.useCellContentFunctionOnExport ? this.applyCellContentFunction(entity, contentFunction, value)
-                : this.defaultContent(key, contentInfo, value);
+              content = this.defaultContent(key, contentInfo, value);
             }
             if (isDefined(content)) {
               content = this.utils.customTranslation(content, content);
               switch (typeof content) {
                 case 'string':
+                  if (isExport && isHtml) {
+                    content = htmlToText(content);
+                  }
                   content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
                   break;
               }
@@ -799,16 +803,6 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
       content$ = of(res);
     }
     return content$;
-  }
-
-  private applyCellContentFunction(entity: EntityData, contentFunction: CellContentFunctionInfo, value: any) {
-    let content: string;
-    try {
-      content = contentFunction.cellContentFunction.execute(value, entity, this.ctx);
-    } catch (e) {
-      content = '' + value;
-    }
-    return content;
   }
 
   private defaultContent(key: EntityColumn, contentInfo: WithOptional<CellContentInfo, 'valueFormat'>, value: any): any {
