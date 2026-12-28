@@ -7,27 +7,37 @@
 
 /** Encoder **/
 
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
 // Publish the ThingsBoard message as JSON to the device commands topic:
 // tb/devices/{deviceType}/{deviceName}/commands
 // Requires deviceName and deviceType in the message metadata,
-// e.g. added by the "Originator fields" rule node (name -> deviceName, type -> deviceType).
+// e.g. added by the "Originator fields" rule node (Name -> deviceName, Profile name -> deviceType).
 // metadata.topic is read by the integration when Downlink topic pattern is ${topic}.
 
-// Get the device name and type without surrounding spaces and reject the message if one is missing or empty.
-var deviceName = metadata.deviceName != null ? metadata.deviceName.trim() : null;
-if (deviceName == null || deviceName.isEmpty()) {
-  raiseError("Message metadata has no deviceName");
+// Use the device name and type exactly as stored, so the topic matches the device.
+// Reject the message if one of them is missing or blank.
+var deviceName = metadata.deviceName;
+if (deviceName == null || deviceName.trim().isEmpty()) {
+  raiseError("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
 }
-var deviceType = metadata.deviceType != null ? metadata.deviceType.trim() : null;
-if (deviceType == null || deviceType.isEmpty()) {
-  raiseError("Message metadata has no deviceType");
+var deviceType = metadata.deviceType;
+if (deviceType == null || deviceType.trim().isEmpty()) {
+  raiseError("Message metadata has no deviceType. Add an Originator fields node before the integration downlink node and map Profile name to deviceType.");
 }
 
 // Reject values with characters that MQTT does not allow in a topic level ('/', '+', '#', null character):
 // such a topic would be invalid and the command would not be delivered.
 if (!isValidTopicLevel(deviceName) || !isValidTopicLevel(deviceType)) {
   raiseError("Invalid MQTT downlink topic: deviceName '" + deviceName + "' and deviceType '" + deviceType +
-      "' must not contain '/', '+', '#' or the null character.");
+      "' must not contain '/', '+', '#' or the null character. Rename the device or its device profile.");
 }
 
 var result = {

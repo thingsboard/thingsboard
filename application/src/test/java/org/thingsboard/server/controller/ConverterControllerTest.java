@@ -955,14 +955,16 @@ public class ConverterControllerTest extends AbstractControllerTest {
         String msg = readResource(downlinkDir + "payload.json").orElseThrow();
         String msgType = readResource(downlinkDir + "msgType.txt").orElseThrow().trim();
         JsonNode expected = JacksonUtil.toJsonNode(readResource(downlinkDir + "test/default/expected.json").orElseThrow());
-        String invalidTopic = "' must not contain '/', '+', '#' or the null character.";
+        String noName = "Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.";
+        String noType = "Message metadata has no deviceType. Add an Originator fields node before the integration downlink node and map Profile name to deviceType.";
+        String invalidTopic = "' must not contain '/', '+', '#' or the null character. Rename the device or its device profile.";
 
         // metadata -> expected error text
         Map<String, String> errorCases = new LinkedHashMap<>();
-        errorCases.put("{\"deviceType\":\"thermostat\"}", "Message metadata has no deviceName");
-        errorCases.put("{\"deviceName\":\"  \",\"deviceType\":\"thermostat\"}", "Message metadata has no deviceName");
-        errorCases.put("{\"deviceName\":\"Thermostat-01\"}", "Message metadata has no deviceType");
-        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"  \"}", "Message metadata has no deviceType");
+        errorCases.put("{\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"  \",\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\"}", noType);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"  \"}", noType);
         errorCases.put("{\"deviceName\":\"Pump/1\",\"deviceType\":\"thermostat\"}",
                 "Invalid MQTT downlink topic: deviceName 'Pump/1' and deviceType 'thermostat" + invalidTopic);
         errorCases.put("{\"deviceName\":\"Pump #1\",\"deviceType\":\"thermostat\"}",
@@ -971,14 +973,34 @@ public class ConverterControllerTest extends AbstractControllerTest {
                 "Invalid MQTT downlink topic: deviceName 'Thermostat-01' and deviceType 'thermo+stat" + invalidTopic);
         errorCases.put("{\"deviceName\":\"Pump\\u00001\",\"deviceType\":\"thermostat\"}", invalidTopic);
 
+        // msgType, metadata -> nothing is sent to the device
+        String device = "\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"";
+        Map<String, String> skipCases = new LinkedHashMap<>();
+        skipCases.put("{" + device + ",\"scope\":\"SERVER_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + ",\"scope\":\"CLIENT_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + "}", "POST_ATTRIBUTES_REQUEST");
+
         SoftAssertions softly = new SoftAssertions();
         for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
             String encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
 
-            // Spaces around the device name and type are not part of the command topic.
-            JsonNode response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\" thermostat \"}");
-            softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name and type with spaces").isEmpty();
-            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": device name and type with spaces").isEqualTo(expected);
+            // Other messages connected to the integration downlink node (e.g. RPC, no scope) are sent as well.
+            JsonNode response = encodeDownlink(encoder, scriptLang, msg, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{" + device + "}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": message without scope").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": message without scope").isEqualTo(expected);
+
+            // The device name and type are used as stored, so the topic matches the device.
+            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\"thermostat\",\"scope\":\"SHARED_SCOPE\"}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name with spaces").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText()).get("metadata").get("topic").asText())
+                    .as(scriptLang + ": device name with spaces").isEqualTo("tb/devices/thermostat/ Thermostat-01 /commands");
+
+            for (Map.Entry<String, String> skipCase : skipCases.entrySet()) {
+                String description = scriptLang + ": " + skipCase.getValue() + " " + skipCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey());
+                softly.assertThat(response.get("error").asText()).as(description).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description).isEqualTo(JacksonUtil.newArrayNode());
+            }
 
             for (Map.Entry<String, String> errorCase : errorCases.entrySet()) {
                 String description = scriptLang + ": " + errorCase.getKey();
