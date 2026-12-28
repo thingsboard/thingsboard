@@ -6,9 +6,9 @@
   "main": "server.ts",
   "bin": "server.js",
   "scripts": {
-    "pkg": "tsc && pkg -t node22-linux-x64 --output ./target/thingsboard-web-report-linux ./target/src && pkg -t node22-win-x64 --no-bytecode --public-packages \"*\" --public --output ./target/thingsboard-web-report-win.exe ./target/src && node install.js",
+    "pkg": "tsc && pkg -t node24-linux-x64 --output ./target/thingsboard-web-report-linux ./target/src && pkg -t node24-win-x64 --no-bytecode --public-packages \"*\" --public --output ./target/thingsboard-web-report-win.exe ./target/src && node install.js",
     "sbom": "node ../../tools/src/main/javascript/yarn-sbom.js target/sbom/tb-web-report.cdx.json application",
-    "sbom-check": "pkg --debug -t node22-linux-x64 --output ./target/pkg-debug/linux ./target/src > ./target/pkg-linux.log && pkg --debug -t node22-win-x64 --no-bytecode --public-packages \"*\" --public --output ./target/pkg-debug/win.exe ./target/src > ./target/pkg-win.log && node sbom-check.js",
+    "sbom-check": "pkg --debug -t node24-linux-x64 --output ./target/pkg-debug/linux ./target/src > ./target/pkg-linux.log && pkg --debug -t node24-win-x64 --no-bytecode --public-packages \"*\" --public --output ./target/pkg-debug/win.exe ./target/src > ./target/pkg-win.log && node sbom-check.js",
     "test": "node --require ts-node/register --test test/*.test.ts",
     "start": "node --watch --watch-preserve-output -r ts-node/register server.ts",
     "start-prod": "NODE_ENV=production node --watch --watch-preserve-output -r ts-node/register server.ts",
@@ -25,8 +25,8 @@
   "devDependencies": {
     "@cyclonedx/cyclonedx-library": "10.3.0",
     "@types/express": "~5.0.6",
-    "@types/node": "~22.20.5",
-    "@yao-pkg/pkg": "^6.26.3",
+    "@types/node": "~24.19.5",
+    "@yao-pkg/pkg": "^6.27.0",
     "@yarnpkg/lockfile": "1.1.0",
     "fs-extra": "~11.4.1",
     "normalize-package-data": "8.0.0",
@@ -44,8 +44,5 @@
       "node_modules/playwright-core/lib/server/chromium/appIcon.png",
       "../../node_modules/playwright-core/lib/webp_codec.wasm"
     ]
-  },
-  "resolutions": {
-    "@yao-pkg/pkg/tar": "^8.0.5"
   }
 }
