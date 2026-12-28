@@ -217,6 +217,9 @@ div.tb-widget .tb-widget-content.tb-no-interaction {
       .leaflet-tooltip-pane, .leaflet-marker-pane, .tb-markers-pane {
         visibility: hidden;
       }
+      .tb-markers-pane > canvas {
+        visibility: visible;
+      }
       .leaflet-marker-icon {
         transition: none;
       }

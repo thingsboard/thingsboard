@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import {
   DataLayerEditAction,
+  isDataLayerHoverable,
   MapDataLayerSettings,
   TbMapDatasource
 } from '@shared/models/widget/maps/map.models';
@@ -226,12 +227,18 @@ export abstract class TbLatestDataLayerItem<S extends MapDataLayerSettings = Map
   protected updateLabel(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[], force = true) {
     if (this.settings.label.show) {
       const content = this.createLabelContent(data, dsData);
-      if (force || content !== this.labelContent) {
+      if (force) {
         this.unbindLabel();
         this.bindLabel(content);
-        this.labelContent = content;
+      } else if (content !== this.labelContent) {
+        this.setLabelContent(content);
       }
+      this.labelContent = content;
     }
+  }
+
+  protected setLabelContent(content: L.Content): void {
+    this.layer.setTooltipContent(content);
   }
 
   protected createLabelContent(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): string {
@@ -309,7 +316,7 @@ export abstract class TbLatestMapDataLayer<S extends MapDataLayerSettings = MapD
 
       this.editable = this.addEnabled || this.dragEnabled || this.editEnabled || this.removeEnabled;
       this.selectable = this.removeEnabled || this.editEnabled;
-      this.hoverable = this.selectable || this.dragEnabled;
+      this.hoverable = isDataLayerHoverable(this.settings.edit.enabledActions);
     }
     this.snappable = this.settings.edit?.snappable;
     this.enableEditMode();

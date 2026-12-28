@@ -1029,14 +1029,30 @@ const LABEL_DIRECTIONS: {[direction: string]: [number, number]} = {
 
 class LabelTooltip extends L.Tooltip implements L.TB.LabelTooltip {
 
+  declare _content: L.Content;
+
   private labelDirection: string;
+  private contentBatcher: LabelContentBatcher;
 
   onAdd(map: L.Map): this {
     labelsPaneBackdrop(map, this.getPane());
+    this.contentBatcher = labelContentBatcher(this.getPane());
+    this.contentBatcher.add(this);
     return super.onAdd(map);
   }
 
+  setContent(content: L.Content): this {
+    if (this.contentBatcher?.isBatching()) {
+      this._content = content;
+      this.contentBatcher.contentChanged(this);
+      return this;
+    }
+    return super.setContent(content);
+  }
+
   onRemove(map: L.Map): this {
+    this.contentBatcher?.remove(this);
+    this.contentBatcher = null;
     const fadeAnimated = (map as any)._fadeAnimated;
     (map as any)._fadeAnimated = false;
     try {
@@ -1093,6 +1109,51 @@ class FlatMarker extends L.Marker implements L.TB.FlatMarker {
 
 const flatMarker = (latlng: L.LatLngExpression, options?: L.MarkerOptions): L.TB.FlatMarker => {
   return new FlatMarker(latlng, options);
+}
+
+const LABELS_BATCH_THRESHOLD = 200;
+
+const LABELS_BATCH_INTERVAL = 500;
+
+class LabelContentBatcher {
+
+  private labels = new Set<LabelTooltip>();
+  private changed = new Set<LabelTooltip>();
+  private timer: ReturnType<typeof setTimeout> = null;
+
+  public isBatching(): boolean {
+    return this.labels.size > LABELS_BATCH_THRESHOLD;
+  }
+
+  public add(label: LabelTooltip) {
+    this.labels.add(label);
+  }
+
+  public remove(label: LabelTooltip) {
+    this.labels.delete(label);
+    this.changed.delete(label);
+    if (!this.changed.size) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+
+  public contentChanged(label: LabelTooltip) {
+    this.changed.add(label);
+    this.timer ??= setTimeout(() => this.flush(), LABELS_BATCH_INTERVAL);
+  }
+
+  private flush() {
+    this.timer = null;
+    this.changed.forEach(label => label.update());
+    this.changed.clear();
+  }
+}
+
+const labelContentBatcher = (pane: HTMLElement): LabelContentBatcher => {
+  const target = pane as HTMLElement & {_tbLabelContentBatcher?: LabelContentBatcher};
+  target._tbLabelContentBatcher ??= new LabelContentBatcher();
+  return target._tbLabelContentBatcher;
 }
 
 class LabelsPaneBackdrop {

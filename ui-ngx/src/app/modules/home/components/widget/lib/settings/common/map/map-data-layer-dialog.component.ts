@@ -10,6 +10,7 @@ import {
   defaultBaseMapDataLayerSettings,
   MapDataLayerSettings,
   MapDataLayerType,
+  isMarkersCanvasRenderingApplied,
   MapType,
   MarkersDataLayerSettings,
   MarkerType,
@@ -122,6 +123,11 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
       default:
         return 'widget/lib/map/tooltip_fn';
     }
+  }
+
+  get canvasRenderingIgnored(): boolean {
+    return !!this.dataLayerFormGroup.get('canvasRendering')?.value &&
+      !isMarkersCanvasRenderingApplied(this.dataLayerFormGroup.getRawValue());
   }
 
   get showEditAttributeScope(): boolean {
@@ -252,6 +258,7 @@ export class MapDataLayerDialogComponent extends DialogComponent<MapDataLayerDia
           this.dataLayerFormGroup.addControl('positionFunction', this.fb.control(markersDataLayer.positionFunction));
         }
         this.dataLayerFormGroup.addControl('markerClustering', this.fb.control(markersDataLayer.markerClustering));
+        this.dataLayerFormGroup.addControl('canvasRendering', this.fb.control(markersDataLayer.canvasRendering ?? false));
         this.dataLayerFormGroup.get('markerType').valueChanges.pipe(
           takeUntilDestroyed(this.destroyRef)
         ).subscribe(() =>

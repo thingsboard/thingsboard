@@ -86,6 +86,11 @@ class TbPolygonDataLayerItem extends TbLatestDataLayerItem<PolygonsDataLayerSett
     .openTooltip(this.polygonContainer.getBounds().getCenter());
   }
 
+  protected setLabelContent(content: L.Content): void {
+    super.setLabelContent(content);
+    this.polygonContainer.getTooltip()?.setLatLng(this.polygonContainer.getBounds().getCenter());
+  }
+
   protected doUpdate(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): void {
     this.styleSubscription?.unsubscribe();
     this.styleSubscription = this.dataLayer.getShapeStyle(data, dsData, this.polygonStyleInfo?.patternId).subscribe((styleInfo) => {

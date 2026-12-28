@@ -260,7 +260,7 @@ export const createColorMarkerShapeBitmapURI = (iconRegistry: MatIconRegistry, d
   );
 }
 
-const svgElementToDataURI = (svgElement: SVGElement): string =>
+export const svgElementToDataURI = (svgElement: SVGElement): string =>
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svgElement))
     .replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 

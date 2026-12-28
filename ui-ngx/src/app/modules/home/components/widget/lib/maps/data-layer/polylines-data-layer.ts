@@ -91,6 +91,11 @@ class TbPolylineDataLayerItem extends TbLatestDataLayerItem<PolylinesDataLayerSe
       .openTooltip(this.polylineContainer.getBounds().getCenter());
   }
 
+  protected setLabelContent(content: L.Content): void {
+    super.setLabelContent(content);
+    this.polylineContainer.getTooltip()?.setLatLng(this.polylineContainer.getBounds().getCenter());
+  }
+
   protected doUpdate(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): void {
     this.styleSubscription?.unsubscribe();
     this.styleSubscription = this.dataLayer.getStrokeStyle(data, dsData, this.polylineStyleInfo?.patternId).subscribe((styleInfo) => {

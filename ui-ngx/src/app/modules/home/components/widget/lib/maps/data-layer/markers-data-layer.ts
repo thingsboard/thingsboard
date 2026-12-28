@@ -7,6 +7,7 @@ import {
   DataLayerColorSettings,
   DataLayerColorType,
   defaultBaseMarkersDataLayerSettings,
+  isMarkersCanvasRenderingApplied,
   isValidLatLng,
   loadImageWithAspect,
   MapDataLayerType,
@@ -47,7 +48,8 @@ import {
   MarkerIconContainer,
   MarkerShape,
   markerRasterScale,
-  rasterizeSvgElement
+  rasterizeSvgElement,
+  svgElementToDataURI
 } from '@shared/models/widget/maps/marker-shape.models';
 import { MatIconRegistry } from '@angular/material/icon';
 import { isSvgIcon } from '@shared/models/icon.models';
@@ -58,7 +60,12 @@ import {
   UnplacedMapDataItem
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { TbImageMap } from '@home/components/widget/lib/maps/image-map';
+import { lruGet, lruSet } from '@home/components/widget/lib/maps/data-layer/lru-cache';
 import { DataLayerColorProcessor, TbMapDataLayer } from '@home/components/widget/lib/maps/data-layer/map-data-layer';
+import {
+  TbCanvasIconMarker,
+  TbMarkersCanvasRenderer
+} from '@home/components/widget/lib/maps/data-layer/canvas-icon-marker';
 import {
   isMarkerCullingActive,
   isMarkerCullingMapAlive,
@@ -165,8 +172,7 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
             map((bitmapUri): MarkerIconBitmapAsset => ({element, bitmapUri}))
           ))
         ),
-        (asset: MarkerIconBitmapAsset) => asset.bitmapUri ? this.buildBitmapMarkerIcon(asset.bitmapUri, size)
-          : this.buildColoredMarkerIcon(asset.element, 0, size));
+        (asset: MarkerIconBitmapAsset) => this.buildSvgIconMarker(asset, size));
     }
     const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}|${size}`;
     return this.cachedMarkerIcon(assetKey, rotationAngle, loadElement,
@@ -180,12 +186,12 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number,
                               loadAsset: () => Observable<T>,
                               buildIcon: (asset: T) => MarkerIconInfo): Observable<MarkerIconInfo> {
-    const cachedIcon = rotationAngle === 0 ? this.lruGet(this.markerIconCache, assetKey) : undefined;
+    const cachedIcon = rotationAngle === 0 ? lruGet(this.markerIconCache, assetKey) : undefined;
     let result: Observable<MarkerIconInfo>;
     if (cachedIcon) {
       result = of(cachedIcon);
     } else {
-      let asset$ = this.lruGet(this.markerAssetCache, assetKey) as Observable<T>;
+      let asset$ = lruGet(this.markerAssetCache, assetKey) as Observable<T>;
       if (!asset$) {
         const shared$: Observable<T> = loadAsset().pipe(
           catchError((error) => {
@@ -196,14 +202,14 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
           }),
           shareReplay({bufferSize: 1, refCount: false})
         );
-        this.lruSet(this.markerAssetCache, assetKey, shared$);
+        lruSet(this.markerAssetCache, assetKey, shared$, MarkerDataProcessor.MARKER_ICON_CACHE_SIZE);
         asset$ = shared$;
       }
       result = asset$.pipe(
         map((asset) => {
           const iconInfo = buildIcon(asset);
           if (rotationAngle === 0) {
-            this.lruSet(this.markerIconCache, assetKey, iconInfo);
+            lruSet(this.markerIconCache, assetKey, iconInfo, MarkerDataProcessor.MARKER_ICON_CACHE_SIZE);
           }
           return iconInfo;
         })
@@ -212,34 +218,29 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     return result;
   }
 
-  private lruGet<V>(cache: Map<string, V>, key: string): V | undefined {
-    const value = cache.get(key);
-    if (value !== undefined) {
-      cache.delete(key);
-      cache.set(key, value);
-    }
-    return value;
-  }
-
-  private lruSet<V>(cache: Map<string, V>, key: string, value: V) {
-    cache.set(key, value);
-    if (cache.size > MarkerDataProcessor.MARKER_ICON_CACHE_SIZE) {
-      cache.delete(cache.keys().next().value);
-    }
-  }
-
   private buildColoredMarkerShape(iconUrl: string, rotationAngle: number, size: number): MarkerIconInfo {
-    let icon: L.Icon<L.BaseIconOptions>;
     if (rotationAngle === 0) {
-      icon = L.icon({iconUrl, ...this.iconGeometry(size)});
-    } else {
-      const style = `background-image: url(${iconUrl}); background-size: contain; transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
-      icon = this.buildDivIcon(`<div style="${style}"></div>`, size);
+      return this.buildImageMarkerIcon(iconUrl, size);
     }
+    const style = `background-image: url(${iconUrl}); background-size: contain; transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
     return {
       size: [size, size],
-      icon
+      icon: this.buildDivIcon(`<div style="${style}"></div>`, size)
     };
+  }
+
+  private buildImageMarkerIcon(iconUrl: string, size: number): MarkerIconInfo {
+    return {
+      size: [size, size],
+      icon: L.icon({iconUrl, ...this.iconGeometry(size)})
+    };
+  }
+
+  private buildSvgIconMarker(asset: MarkerIconBitmapAsset, size: number): MarkerIconInfo {
+    if (isMarkersCanvasRenderingApplied(this.settings)) {
+      return this.buildImageMarkerIcon(asset.bitmapUri ?? svgElementToDataURI(asset.element), size);
+    }
+    return asset.bitmapUri ? this.buildBitmapMarkerIcon(asset.bitmapUri, size) : this.buildColoredMarkerIcon(asset.element, 0, size);
   }
 
   private buildBitmapMarkerIcon(bitmapUri: string, size: number): MarkerIconInfo {
@@ -496,9 +497,11 @@ export const isRotationOnlyIconChange = (applied: MarkerIconInfo, next: MarkerIc
   isEqual(applied.size, next.size) &&
   isEqual(rotationFreeIconOptions(applied.icon.options), rotationFreeIconOptions(next.icon.options));
 
-class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker> {
+type TbMarkerLayer = L.Marker | TbCanvasIconMarker;
 
-  private marker: L.Marker;
+class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer> {
+
+  private marker: TbMarkerLayer;
   private mounted: boolean;
   private removed = false;
   private visualsStale: boolean;
@@ -596,20 +599,22 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     super.remove();
   }
 
-  protected create(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): L.Marker {
+  protected create(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): TbMarkerLayer {
     this.iconClassList = [];
     const location = this.dataLayer.dataProcessor.extractLocation(data, dsData);
     this.dragStart = this._dragStart.bind(this);
     this.dragEnd = this._dragEnd.bind(this);
     this.mounted = !this.dataLayer.isCullingSupported();
     this.visualsStale = false;
-    this.marker = L.TB.flatMarker(location, {
+    const options = {
       icon: createPlaceholderMarkerIcon(),
       tbMarkerData: data,
       snapIgnore: !this.dataLayer.isSnappable(),
       bubblingMouseEvents: !this.dataLayer.isEditMode(),
       pane: this.dataLayer.getMarkersPane()
-    });
+    };
+    const renderer = this.dataLayer.getCanvasRenderer();
+    this.marker = renderer ? new TbCanvasIconMarker(location, {...options, renderer}) : L.TB.flatMarker(location, options);
     if (this.mounted) {
       this.updateMarkerIcon(data, dsData);
     } else {
@@ -682,6 +687,9 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   }
 
   protected enableDrag(): void {
+    if (!(this.marker instanceof L.Marker)) {
+      return;
+    }
     this.marker.options.draggable = true;
     this.marker.dragging?.enable();
     if (!this.settings.markerClustering?.enable) {
@@ -696,6 +704,9 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   }
 
   protected disableDrag(): void {
+    if (!(this.marker instanceof L.Marker)) {
+      return;
+    }
     this.marker.options.draggable = false;
     this.marker.dragging?.disable();
     if (!this.settings.markerClustering?.enable) {
@@ -797,6 +808,7 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   private removedPendingClusterLayers = new Set<L.Layer>();
   private clusterMarkerColorFunction: CompiledTbFunction<ClusterMarkerColorFunction>;
   private readonly markersPane: string;
+  private canvasRenderer: TbMarkersCanvasRenderer;
   private cullingScheduled = false;
   private cullingWasActive = false;
   private pendingMount = new Set<TbMarkerDataLayerItem>();
@@ -812,6 +824,9 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     if (this.markersClusterContainer) {
       L.Util.setOptions(this.markersClusterContainer, {clusterPane: this.markersPane});
     } else {
+      if (isMarkersCanvasRenderingApplied(this.settings)) {
+        this.canvasRenderer = new TbMarkersCanvasRenderer({pane: this.markersPane});
+      }
       map.getMap().on('moveend zoomend resize', this.scheduleCulling, this);
       map.getMap().once('unload', this.onMapUnload, this);
     }
@@ -914,9 +929,9 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     return new TbMarkerDataLayerItem(data, dsData, this.settings, this);
   }
 
-  protected layerItemsUpdated(updatedItems: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker>[]) {
+  protected layerItemsUpdated(updatedItems: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer>[]) {
     if (this.settings.markerClustering?.enable) {
-      this.markersClusterContainer.refreshClusters(updatedItems.map(item => item.getLayer()));
+      this.markersClusterContainer.refreshClusters(updatedItems.map(item => item.getLayer() as L.Marker));
     } else {
       this.updateCulling(updatedItems as TbMarkerDataLayerItem[]);
     }
@@ -962,9 +977,9 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     return bounds;
   }
 
-  protected addItemsToContainer(items: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker>[]): void {
+  protected addItemsToContainer(items: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer>[]): void {
     if (this.settings.markerClustering?.enable) {
-      const layers = items.map(item => item.getLayer());
+      const layers = items.map(item => item.getLayer() as L.Marker);
       if (this.settings.markerClustering.chunkedLoad && this.map.getMap().hasLayer(this.markersClusterContainer)) {
         layers.forEach(layer => this.pendingClusterLayers.add(layer));
       }
@@ -1003,6 +1018,10 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
 
   public isCullingSupported(): boolean {
     return !this.settings.markerClustering?.enable;
+  }
+
+  public getCanvasRenderer(): TbMarkersCanvasRenderer {
+    return this.canvasRenderer;
   }
 
   protected onDataLayerEnabled(): void {
