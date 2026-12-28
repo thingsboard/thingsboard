@@ -141,6 +141,25 @@ describe('fallback', () => {
         assert.match(warnings[0], /Google Chrome: chrome crashed/);
     });
 
+    it('leaves the install advice of Playwright out of the reason', async () => {
+        const notFound = "browserType.launch: Chromium distribution 'chrome' is not found at /opt/google/chrome/chrome";
+        const missing = new Error(`${notFound}\nRun "npx playwright install chrome"`);
+        const { start, warnings } = launcher({ [CHROME]: missing, [CHROMIUM]: fakeBrowser() });
+        await start();
+        assert.deepEqual(warnings, [`Skipped Google Chrome: ${notFound}. Trying the next browser.`]);
+        await assert.rejects(launcher({ [CHROME]: missing }).start(), (error: Error) => {
+            assert.ok(error.message.endsWith(`\nGoogle Chrome: ${notFound}`));
+            return true;
+        });
+    });
+
+    it('keeps the end of the warning on the last line of the reason', async () => {
+        const reason = 'browserType.launch: Timeout 60000ms exceeded.\nCall log:\n  - <launched> pid=42';
+        const { start, warnings } = launcher({ [CHROME]: new Error(`${reason}\n`), [CHROMIUM]: fakeBrowser() });
+        await start();
+        assert.deepEqual(warnings, [`Skipped Google Chrome: ${reason}. Trying the next browser.`]);
+    });
+
     it('does not replace a CHROME_EXECUTABLE that does not start', async () => {
         const { start, launched } = launcher({ '/opt/chrome': new Error('custom crashed'), [CHROME]: fakeBrowser() },
             { chromeExecutable: '/opt/chrome' });

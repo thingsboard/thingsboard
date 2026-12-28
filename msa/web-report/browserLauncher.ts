@@ -5,6 +5,7 @@ import { Browser, LaunchOptions, Page } from 'playwright-core';
 type Candidate = { channel: 'chrome' } | { executablePath: string };
 
 const LINUX_CHROMIUM = ['/usr/bin/chromium', '/usr/bin/chromium-browser'];
+const PLAYWRIGHT_INSTALL_ADVICE = /\nRun "[^"]*playwright install [^"]*"/;
 
 export interface BrowserLauncherParams {
     launch: (options: LaunchOptions) => Promise<Browser>;
@@ -33,7 +34,7 @@ export async function launchBrowser(params: BrowserLauncherParams): Promise<Brow
             return browser;
         } catch (e: any) {
             browser?.close().catch(() => {});
-            const failure = `${describe(candidate)}: ${e?.message ?? e}`;
+            const failure = `${describe(candidate)}: ${describeError(e)}`;
             failures.push(failure);
             if (failures.length < candidates.length) {
                 log.warn(`Skipped ${failure}. Trying the next browser.`);
@@ -59,6 +60,10 @@ function findCandidates({ chromeExecutable, platform, exists, log }: BrowserLaun
 
 function describe(candidate: Candidate): string {
     return 'channel' in candidate ? 'Google Chrome' : candidate.executablePath;
+}
+
+function describeError(e: any): string {
+    return String(e?.message ?? e).replace(PLAYWRIGHT_INSTALL_ADVICE, '').trimEnd();
 }
 
 function reportVersion(name: string, version: string, { readBrowsersJson, log }: BrowserLauncherParams): void {
