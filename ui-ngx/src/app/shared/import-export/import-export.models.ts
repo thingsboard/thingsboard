@@ -179,56 +179,92 @@ export const TEMPLATE_XLS = `
   <![endif]--></head>
   <body>{table}</body></html>`;
 
+interface CsvRow {
+  line: number;
+  values: string[];
+  malformed: boolean;
+}
+
 export function convertCSVToJson(csvdata: string, config: CsvToJsonConfig,
                                  onError: (messageId: string, params?: any) => void): CsvToJsonResult | number {
   config = config || {};
   const delim = config.delim || ',';
   const header = config.header || false;
   const result: CsvToJsonResult = {};
-  const csvlines = csvdata.split(/[\r\n]+/);
-  const csvheaders = splitCSV(csvlines[0], delim);
-  if (csvheaders.length < 2) {
+  const csvrows = parseCsvRows(csvdata, delim);
+  const firstRow = csvrows[0];
+  if (!firstRow || (!firstRow.malformed && firstRow.values.length < 2)) {
     onError('import.import-csv-number-columns-error');
     return -1;
   }
-  const csvrows = header ? csvlines.slice(1, csvlines.length) : csvlines;
-  result.headers = csvheaders;
+  result.headers = firstRow.values;
   result.rows = [];
   for (const row of csvrows) {
-    if (row.length === 0) {
-      break;
-    }
-    const rowitems: any[] = splitCSV(row, delim);
-    if (rowitems.length !== result.headers.length) {
-      onError('import.import-csv-invalid-format-error', {line: (header ? result.rows.length + 2 : result.rows.length + 1)});
+    if (row.malformed || row.values.length !== result.headers.length) {
+      onError('import.import-csv-invalid-format-error', {line: row.line});
       return -1;
     }
-    for (let i = 0; i < rowitems.length; i++) {
-      rowitems[i] = convertStringToJSType(rowitems[i]);
+    if (!header || row !== firstRow) {
+      result.rows.push(row.values.map(value => convertStringToJSType(value)));
     }
-    result.rows.push(rowitems);
   }
   return result;
 }
 
-function splitCSV(str: string, sep: string): string[] {
-  let foo: string[];
-  let x: number;
-  let tl: string;
-  for (foo = str.split(sep = sep || ','), x = foo.length - 1, tl; x >= 0; x--) {
-    if (foo[x].replace(/"\s+$/, '"').charAt(foo[x].length - 1) === '"') {
-      if ((tl = foo[x].replace(/^\s+"/, '"')).length > 1 && tl.charAt(0) === '"') {
-        foo[x] = foo[x].replace(/^\s*"|"\s*$/g, '').replace(/""/g, '"');
-      } else if (x) {
-        foo.splice(x - 1, 2, [foo[x - 1], foo[x]].join(sep));
+function parseCsvRows(text: string, delim: string): CsvRow[] {
+  const rows: CsvRow[] = [];
+  let line = 1;
+  let pos = 0;
+  while (pos < text.length) {
+    const rowStart = pos;
+    const row: CsvRow = {line, values: [], malformed: false};
+    let valueEnd: number;
+    do {
+      if (text[pos] === '"') {
+        const closingQuote = findClosingQuote(text, pos + 1);
+        valueEnd = findValueEnd(text, closingQuote + 1, delim);
+        if (closingQuote === -1 || !isCsvWhitespace(text.slice(closingQuote + 1, valueEnd))) {
+          rows.push({...row, malformed: true});
+          return rows;
+        }
+        const quoted = text.slice(pos + 1, closingQuote);
+        line += quoted.match(/\r\n|\r|\n/g)?.length ?? 0;
+        row.values.push(quoted.replace(/""/g, '"'));
       } else {
-        foo = foo.shift().split(sep).concat(foo);
+        valueEnd = findValueEnd(text, pos, delim);
+        row.values.push(text.slice(pos, valueEnd));
       }
-    } else {
-      foo[x] = foo[x].replace(/""/g, '"');
+      pos = valueEnd + 1;
+    } while (text[valueEnd] === delim);
+    if (valueEnd > rowStart) {
+      rows.push(row);
     }
+    if (text[valueEnd] === '\r' && text[pos] === '\n') {
+      pos++;
+    }
+    line++;
   }
-  return foo;
+  return rows;
+}
+
+function findClosingQuote(text: string, from: number): number {
+  let pos = text.indexOf('"', from);
+  while (pos !== -1 && text[pos + 1] === '"') {
+    pos = text.indexOf('"', pos + 2);
+  }
+  return pos;
+}
+
+function findValueEnd(text: string, from: number, delim: string): number {
+  let pos = from;
+  while (pos < text.length && text[pos] !== delim && text[pos] !== '\r' && text[pos] !== '\n') {
+    pos++;
+  }
+  return pos;
+}
+
+function isCsvWhitespace(text: string): boolean {
+  return Array.from(text).every(char => (char >= '\x1c' && char <= '\x1f') || /[^\S\u00a0\u2007\u202f\ufeff]/.test(char));
 }
 
 function isNumeric(str: any): boolean {
