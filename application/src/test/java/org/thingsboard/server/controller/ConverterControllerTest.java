@@ -47,6 +47,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -1008,32 +1009,56 @@ public class ConverterControllerTest extends AbstractControllerTest {
         String downlinkDir = "converters/AWS_IOT/downlink/";
         String msg = readResource(downlinkDir + "payload.json").orElseThrow();
         String msgType = readResource(downlinkDir + "msgType.txt").orElseThrow().trim();
-        JsonNode expected = JacksonUtil.toJsonNode(readResource(downlinkDir + "test/default/expected.json").orElseThrow());
         String rpc = "{\"method\":\"setInterval\",\"params\":\"60\"}";
         JsonNode expectedRpc = JacksonUtil.newObjectNode()
                 .put("contentType", "JSON")
                 .put("data", rpc)
                 .set("metadata", JacksonUtil.newObjectNode().put("topic", "tb/aws/iot/commands/Thermostat-01"));
+        String noName = "Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.";
+        String invalidTopic = "' must not contain '/', '+', '#' or the null character. Rename the device.";
+
+        // metadata -> expected error text
+        Map<String, String> errorCases = new LinkedHashMap<>();
+        errorCases.put("{\"scope\":\"SHARED_SCOPE\"}", noName);
+        errorCases.put("{\"deviceName\":\"  \",\"scope\":\"SHARED_SCOPE\"}", noName);
+        errorCases.put("{\"deviceName\":\"Floor/2\",\"scope\":\"SHARED_SCOPE\"}", "Invalid AWS IoT downlink topic: deviceName 'Floor/2" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump #2\",\"scope\":\"SHARED_SCOPE\"}", "Invalid AWS IoT downlink topic: deviceName 'Pump #2" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump+2\",\"scope\":\"SHARED_SCOPE\"}", "Invalid AWS IoT downlink topic: deviceName 'Pump+2" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump\\u00002\",\"scope\":\"SHARED_SCOPE\"}", invalidTopic);
+
+        // msgType, metadata -> nothing is sent to the device
+        Map<String, String> skipCases = new LinkedHashMap<>();
+        skipCases.put("{\"deviceName\":\"Thermostat-01\",\"scope\":\"SERVER_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{\"deviceName\":\"Thermostat-01\",\"scope\":\"CLIENT_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{\"deviceName\":\"Thermostat-01\"}", "POST_ATTRIBUTES_REQUEST");
 
         SoftAssertions softly = new SoftAssertions();
         for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
             String encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
 
-            // RPC command: the method and params are published as they are.
+            // Other messages connected to the integration downlink node (e.g. RPC, no scope) are sent as well.
             JsonNode response = encodeDownlink(encoder, scriptLang, rpc, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{\"deviceName\":\"Thermostat-01\"}");
             softly.assertThat(response.get("error").asText()).as(scriptLang + ": RPC command").isEmpty();
             softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": RPC command").isEqualTo(expectedRpc);
 
-            // Spaces around the device name are not part of the command topic.
-            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \"}");
+            // The device name is used as stored, so the topic matches the device.
+            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"scope\":\"SHARED_SCOPE\"}");
             softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name with spaces").isEmpty();
-            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": device name with spaces").isEqualTo(expected);
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText()).get("metadata").get("topic").asText())
+                    .as(scriptLang + ": device name with spaces").isEqualTo("tb/aws/iot/commands/ Thermostat-01 ");
 
-            // No device name: no command is published to a wrong topic.
-            for (String metadata : List.of("{}", "{\"deviceName\":\"  \"}")) {
-                response = encodeDownlink(encoder, scriptLang, msg, msgType, metadata);
-                softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + metadata).isEqualTo("null");
-                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + metadata).contains("Message metadata has no deviceName");
+            for (Map.Entry<String, String> skipCase : skipCases.entrySet()) {
+                String description = scriptLang + ": " + skipCase.getValue() + " " + skipCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey());
+                softly.assertThat(response.get("error").asText()).as(description).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description).isEqualTo(JacksonUtil.newArrayNode());
+            }
+
+            for (Map.Entry<String, String> errorCase : errorCases.entrySet()) {
+                String description = scriptLang + ": " + errorCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, msgType, errorCase.getKey());
+                softly.assertThat(response.get("output").asText()).as(description).isEqualTo("null");
+                softly.assertThat(response.get("error").asText()).as(description).contains(errorCase.getValue());
             }
         }
         softly.assertAll();

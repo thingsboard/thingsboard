@@ -1,12 +1,31 @@
 /** Encoder **/
-// Publish the ThingsBoard message as JSON to the device command topic.
+
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType === "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope === "SERVER_SCOPE" || metadata.scope === "CLIENT_SCOPE") {
+    return [];
+}
+
+// Publish the ThingsBoard message as JSON to the device command topic:
+// tb/aws/iot/commands/{deviceName}
+// The device name comes from an Originator fields node in the rule chain: map Name to deviceName (target: Metadata).
 // metadata.topic is read by the integration when Downlink topic pattern is ${topic}.
 
-// Get the device name without surrounding spaces and reject the message if it is missing or empty.
-// The rule chain adds deviceName to the metadata, for example with an originator fields node.
-var deviceName = typeof metadata.deviceName === "string" ? metadata.deviceName.trim() : "";
-if (!deviceName) {
-    throw new Error("Message metadata has no deviceName");
+// Use the device name exactly as stored, so the topic matches the device.
+// Reject the message if it is missing or blank.
+var deviceName = typeof metadata.deviceName === "string" ? metadata.deviceName : "";
+if (!deviceName.trim()) {
+    throw new Error("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
+}
+
+// Reject names with characters that MQTT does not allow in a topic level ('/', '+', '#', null character):
+// such a topic would be invalid and the command would not be delivered.
+if (deviceName.indexOf('/') >= 0 || deviceName.indexOf('+') >= 0 || deviceName.indexOf('#') >= 0 || deviceName.indexOf('\u0000') >= 0) {
+    throw new Error("Invalid AWS IoT downlink topic: deviceName '" + deviceName +
+            "' must not contain '/', '+', '#' or the null character. Rename the device.");
 }
 
 var result = {

@@ -1,3 +1,4 @@
 {
-  "deviceName": "Thermostat-01"
+  "deviceName": "Thermostat-01",
+  "scope": "SHARED_SCOPE"
 }
