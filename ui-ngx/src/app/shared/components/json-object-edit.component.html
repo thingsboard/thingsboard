@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <div class="tb-json-object flex flex-col" style="background: #fff;" [class.fill-height]="fillHeight"
@@ -26,7 +27,7 @@
       </button>
     }
     <ng-content select="[toolbarSuffixButton]"></ng-content>
-    <button mat-icon-button class="tb-mat-32" (click)="fullscreen = !fullscreen"
+    <button mat-icon-button class="tb-mat-32" type="button" (click)="fullscreen = !fullscreen"
             matTooltip="{{(fullscreen ? 'fullscreen.exit' : 'fullscreen.expand') | translate}}"
             matTooltipPosition="above">
       <mat-icon class="material-icons">{{ fullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>

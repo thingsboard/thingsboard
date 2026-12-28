@@ -22,7 +22,10 @@ import org.thingsboard.ai.common.channel.SolutionStepRequest;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.ai.common.data.solution.SolutionStep;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.server.cache.limits.RateLimitService;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
+import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.limit.LimitedApi;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.ai.TbAiService;
 import org.thingsboard.server.service.ai.transport.TbAiOperation;
@@ -58,6 +61,10 @@ class DefaultAiSolutionServiceTest {
     TbAiOperations operations;
     @Mock
     SecurityUser user;
+    @Mock
+    RateLimitService rateLimitService;
+
+    TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
 
     String clientOrigin = "https://tb.example.com";
 
@@ -65,16 +72,18 @@ class DefaultAiSolutionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new DefaultAiSolutionService(tbAiService, operations);
+        service = new DefaultAiSolutionService(tbAiService, operations, rateLimitService);
+        lenient().when(user.getTenantId()).thenReturn(tenantId);
+        lenient().when(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).thenReturn(true);
         lenient().when(operations.execute(any(TbAiOperation.class), any(SecurityUser.class), any(TbAiClient.TokenProvider.class)))
                 .thenReturn(tbAiResponse);
     }
 
     @Test
-    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStartNewCalled() {
+    void shouldProcessWithCreditCheckAndDelegateToClient_whenStartNewCalled() {
         // GIVEN
         JsonNode expectedResponse = solutionResponse(UUID.randomUUID(), "Energy Monitoring", false, false);
-        given(tbAiService.process(any(), same(user), eq(false))).willReturn(expectedResponse);
+        given(tbAiService.process(any(), same(user))).willReturn(expectedResponse);
 
         // WHEN
         JsonNode result = service.startNew(user);
@@ -82,7 +91,7 @@ class DefaultAiSolutionServiceTest {
         // THEN
         assertThat(result).isSameAs(expectedResponse);
 
-        assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
+        assertThat(captureProcessCallWithCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_START.equals(operation.type())
                 && Objects.equals(null, operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
@@ -133,6 +142,20 @@ class DefaultAiSolutionServiceTest {
         // THEN
         assertThat(thrown).isInstanceOf(ThingsboardRuntimeException.class).hasMessage("Message cannot be blank");
         assertThat(((ThingsboardRuntimeException) thrown).getErrorCode()).isEqualTo(ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        then(tbAiService).shouldHaveNoInteractions();
+    }
+
+    @Test
+    void shouldRefuseWithTooManyRequestsWithoutCallingTheAiService_whenTheTenantIsOverTheChatRequestsLimit() {
+        // GIVEN
+        given(rateLimitService.checkRateLimit(LimitedApi.AI_CHAT_REQUESTS, tenantId)).willReturn(false);
+
+        // WHEN
+        Throwable thrown = catchThrowable(() -> service.chat(UUID.randomUUID(), SolutionStep.INITIAL_CONFIGURATION, "Add humidity", List.of(), user));
+
+        // THEN
+        assertThat(thrown).isInstanceOf(ThingsboardRuntimeException.class).hasMessage("Rate limit exceeded");
+        assertThat(((ThingsboardRuntimeException) thrown).getErrorCode()).isEqualTo(ThingsboardErrorCode.TOO_MANY_REQUESTS);
         then(tbAiService).shouldHaveNoInteractions();
     }
 
@@ -211,6 +234,22 @@ class DefaultAiSolutionServiceTest {
         assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_STEP_CLEAR.equals(operation.type())
                 && Objects.equals(new SolutionStepRequest(solutionId, step), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldProcessWithoutCreditCheckAndDelegateToClient_whenStopSolutionCalled() {
+        // GIVEN
+        UUID solutionId = UUID.randomUUID();
+        given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
+
+        // WHEN
+        service.stopSolution(solutionId, user);
+
+        // THEN
+        assertThat(captureProcessCallWithoutCreditCheck().apply(tokenProvider)).isSameAs(tbAiResponse);
+        then(operations).should().execute(argThat(operation -> ChannelProtocol.SOLUTION_STOP.equals(operation.type())
+                && Objects.equals(new SolutionOperationRequest(solutionId), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
     }
 

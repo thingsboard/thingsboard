@@ -12,7 +12,7 @@
     "moduleResolution": "node",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "es2020",
+    "module": "esnext",
     "emitDecoratorMetadata": true,
     "resolveJsonModule": true,
     "typeRoots": [
@@ -44,9 +44,6 @@
       "ace": [
         "node_modules/ace-builds/src-noconflict/ace.js"
       ],
-      "exceljs-hardened": [
-        "node_modules/exceljs-hardened/dist/exceljs.min.js"
-      ],
       "jquery": [
         "node_modules/jquery/dist/jquery.min.js"
       ],
@@ -61,7 +58,7 @@
       ]
     },
     "lib": [
-      "es2020",
+      "es2022",
       "dom"
     ],
     "useDefineForClassFields": false

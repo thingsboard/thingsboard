@@ -1,5 +1,10 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import { escapeHtml, escapeHtmlAttr } from '@core/utils';
+
+export { escapeHtml, escapeHtmlAttr };
+
 export const ITEM_LINK_PLACEHOLDER_REGEX =
   /\$\{item-link:([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})}/g;
 
@@ -42,22 +47,6 @@ function buildDocLinkButton(url: string, text: string, icon: string): string {
   const safeText = escapeHtml(text);
   return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="mr-2 mb-2" mat-stroked-button>` +
     `<tb-icon matButtonIcon>${icon}</tb-icon><span>${safeText}</span></a>`;
-}
-
-export function escapeHtml(value: string): string {
-  return value.replace(/[&<>]/g, ch => ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : '&gt;');
-}
-
-export function escapeHtmlAttr(value: string): string {
-  return value.replace(/[&<>"']/g, ch => {
-    switch (ch) {
-      case '&': return '&amp;';
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '"': return '&quot;';
-      default: return '&#39;';
-    }
-  });
 }
 
 // Inline-only tags + a small attribute whitelist that are safe to keep
