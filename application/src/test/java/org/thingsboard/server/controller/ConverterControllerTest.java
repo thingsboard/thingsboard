@@ -990,7 +990,7 @@ public class ConverterControllerTest extends AbstractControllerTest {
                 "\"attributes\":{\"serialNumber\":\"SN-12345\"},\"telemetry\":{\"ts\":1791901200000,\"values\":{\"temperature\":25.5}}}");
         byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
         String notJson = "Payload is not a JSON object (Content-Format: ";
-        String missingName = "Device name is missing. Provide deviceName in the payload.";
+        String missingName = "Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field.";
 
         SoftAssertions softly = new SoftAssertions();
         for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
@@ -1019,11 +1019,19 @@ public class ConverterControllerTest extends AbstractControllerTest {
             }
 
             // A JSON object without a device name is rejected.
-            for (String noName : List.of("{\"temperature\":25.5}", "{\"deviceName\":\"  \",\"temperature\":25.5}")) {
+            for (String noName : List.of("{\"temperature\":25.5}", "{\"deviceName\":null,\"temperature\":25.5}",
+                    "{\"deviceName\":\"\",\"temperature\":25.5}", "{\"deviceName\":\"  \",\"temperature\":25.5}")) {
                 JsonNode response = decodeCoapUplink(decoder, scriptLang, noName.getBytes(StandardCharsets.UTF_8), "50");
                 softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + noName).isEmpty();
                 softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + noName).contains(missingName);
             }
+
+            // A timestamp that can't be parsed is rejected with the same error in both languages.
+            String invalidTimestamp = "{\"deviceName\":\"Thermostat-01\",\"temperature\":25.5,\"timestamp\":\"13/10/2026\"}";
+            JsonNode response = decodeCoapUplink(decoder, scriptLang, invalidTimestamp.getBytes(StandardCharsets.UTF_8), "50");
+            softly.assertThat(response.get("output").asText()).as(scriptLang + ": invalid timestamp").isEmpty();
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": invalid timestamp")
+                    .contains("Cannot parse timestamp '13/10/2026'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
         }
         softly.assertAll();
     }
