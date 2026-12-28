@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { EntityId } from '@shared/models/id/entity-id';
 import { DataKey, FormattedData, WidgetActionDescriptor, WidgetConfig } from '@shared/models/widget.models';
-import { getDescendantProp, isDefined, isNotEmptyStr, isObject, isUndefinedOrNull } from '@core/utils';
+import { getDescendantProp, isDefined, isNotEmptyStr } from '@core/utils';
 import { AlarmDataInfo, alarmFields } from '@shared/models/alarm.models';
 import tinycolor from 'tinycolor2';
 import { Direction } from '@shared/models/page/sort-order';
@@ -355,18 +355,27 @@ export function getCellContentFunctionInfo(widgetContext: WidgetContext, keySett
   );
 }
 
-export function applyCellContentFunction(contentFunction: CellContentFunctionInfo, value: any, data: object,
-                                         ctx: WidgetContext, isExport: boolean): {content: any; isHtml: boolean} {
-  try {
-    const content = contentFunction.cellContentFunction.execute(value, data, ctx);
-    return {content, isHtml: typeof content === 'string'};
-  } catch (e) {
-    const keepValue = isExport && (isUndefinedOrNull(value) || isObject(value));
-    return {content: keepValue ? value : '' + value, isHtml: false};
+export function getCellContent(contentFunction: CellContentFunctionInfo, value: any, data: object, ctx: WidgetContext, isExport: boolean,
+                               defaultContent: () => any, prepareContent: (content: any) => any = content => content): any {
+  let content: any;
+  let isHtml = false;
+  if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
+    try {
+      content = contentFunction.cellContentFunction.execute(value, data, ctx);
+      isHtml = typeof content === 'string';
+    } catch (e) {
+      content = isExport ? value : '' + value;
+    }
+  } else {
+    content = defaultContent();
   }
+  if (isDefined(content)) {
+    content = prepareContent(content);
+  }
+  return isExport && isHtml ? htmlToText(content) : content;
 }
 
-export function htmlToText(html: string): string {
+function htmlToText(html: string): string {
   const template = document.createElement('template');
   template.innerHTML = html;
   return template.content.textContent;

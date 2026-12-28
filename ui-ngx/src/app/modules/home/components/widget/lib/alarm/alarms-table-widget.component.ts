@@ -20,7 +20,7 @@ import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { WidgetAction, WidgetContext } from '@home/models/widget-component.models';
-import { DataKey, DatasourceType, WidgetActionDescriptor, WidgetConfig } from '@shared/models/widget.models';
+import { DataKey, DatasourceType, WidgetConfig } from '@shared/models/widget.models';
 import { IWidgetSubscription } from '@core/api/widget-api.models';
 import { UtilsService } from '@core/services/utils.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -60,7 +60,6 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
-  applyCellContentFunction,
   CellContentInfo,
   CellStyleInfo,
   checkHasActions,
@@ -73,6 +72,7 @@ import {
   findEntityKeyByColumnDef,
   fromEntityColumnDef,
   getAlarmValue,
+  getCellContent,
   getCellContentFunctionInfo,
   getCellStyleInfo,
   getColumnDefaultVisibility,
@@ -81,7 +81,6 @@ import {
   getHeaderTitle,
   getRowStyleInfo,
   getTableCellButtonActions,
-  htmlToText,
   isValidPageStepCount,
   isValidPageStepIncrement,
   noDataMessage,
@@ -861,28 +860,20 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       content$ = contentInfo.contentFunction.pipe(
         map((contentFunction) => {
           let content: any = '';
-          let isHtml = false;
           if (alarm && key) {
             const contentInfo = this.contentsInfo[key.def];
             const value = getAlarmValue(alarm, key);
-            if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
-              ({content, isHtml} = applyCellContentFunction(contentFunction, value, alarm, this.ctx, isExport));
-            } else {
-              content = this.defaultContent(key, contentInfo, value);
-            }
-            if (isDefined(content)) {
-              if (typeof content === 'object' && !(isExport && content === null)) {
-                content = JSON.stringify(content);
+            content = getCellContent(contentFunction, value, alarm, this.ctx, isExport,
+              () => this.defaultContent(key, contentInfo, value),
+              result => {
+                const text = typeof result === 'object' && !(isExport && result === null) ? JSON.stringify(result) : result;
+                return this.utils.customTranslation(text, text);
               }
-              content = this.utils.customTranslation(content, content);
-              switch (typeof content) {
-                case 'string':
-                  if (isExport && isHtml) {
-                    content = htmlToText(content);
-                  }
-                  content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
-                  break;
-              }
+            );
+            switch (typeof content) {
+              case 'string':
+                content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
+                break;
             }
           }
           return content;

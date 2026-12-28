@@ -36,7 +36,7 @@ import {
   ImportWidgetResult,
   isFormulaLikeText,
   JSON_TYPE,
-  objectToJson,
+  stringifyIfObject,
   TEMPLATE_XLS,
   TEXT_TYPE,
   WidgetsBundleItem,
@@ -921,7 +921,7 @@ export class ImportExportService {
   }
 
   private processCSVCell(cellData: any): any {
-    const value = objectToJson(cellData);
+    const value = stringifyIfObject(cellData);
     if (isString(value)) {
       const text = isFormulaLikeText(value) ? `'${value}` : value;
       let result = text.replace(/"/g, '""');
@@ -1094,7 +1094,7 @@ export class ImportExportService {
   }
 
   private toXlsCell(cellData: any, bold = false): string {
-    const value = objectToJson(cellData);
+    const value = stringifyIfObject(cellData);
     const attributes = isString(value) && isFormulaLikeText(value) ? XLS_TEXT_CELL_ATTRIBUTES : '';
     const content = escapeHtmlAttr(String(value ?? ''));
     return `<td${attributes}>${bold ? `<b>${content}</b>` : content}</td>`;

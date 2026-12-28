@@ -75,7 +75,6 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
-  applyCellContentFunction,
   CellContentInfo,
   CellStyleInfo,
   checkHasActions,
@@ -88,6 +87,7 @@ import {
   findColumnByEntityKey,
   findEntityKeyByColumnDef,
   fromEntityColumnDef,
+  getCellContent,
   getCellContentFunctionInfo,
   getCellStyleInfo,
   getColumnDefaultVisibility,
@@ -97,7 +97,6 @@ import {
   getHeaderTitle,
   getRowStyleInfo,
   getTableCellButtonActions,
-  htmlToText,
   isValidPageStepCount,
   isValidPageStepIncrement,
   noDataMessage,
@@ -768,25 +767,17 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
       content$ = contentInfo.contentFunction.pipe(
         map((contentFunction) => {
           let content: any = '';
-          let isHtml = false;
           if (entity && key) {
             const contentInfo = this.contentsInfo[key.def];
             const value = getEntityValue(entity, key);
-            if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
-              ({content, isHtml} = applyCellContentFunction(contentFunction, value, entity, this.ctx, isExport));
-            } else {
-              content = this.defaultContent(key, contentInfo, value);
-            }
-            if (isDefined(content)) {
-              content = this.utils.customTranslation(content, content);
-              switch (typeof content) {
-                case 'string':
-                  if (isExport && isHtml) {
-                    content = htmlToText(content);
-                  }
-                  content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
-                  break;
-              }
+            content = getCellContent(contentFunction, value, entity, this.ctx, isExport,
+              () => this.defaultContent(key, contentInfo, value),
+              result => this.utils.customTranslation(result, result)
+            );
+            switch (typeof content) {
+              case 'string':
+                content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
+                break;
             }
           }
           return content;
