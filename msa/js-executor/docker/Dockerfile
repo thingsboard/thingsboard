@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-FROM thingsboard/node:22.23.4-bookworm-slim
+FROM thingsboard/node:22.23.5-bookworm-slim
 
 ENV NODE_ENV production
 ENV DOCKER_MODE true
@@ -24,7 +24,8 @@ COPY src/server.js ./
 RUN chmod a+x /tmp/*.sh \
     && mv /tmp/start-js-executor.sh /usr/bin \
     && chown -R node:node ${pkg.installFolder} \
-    && yarn install --production --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all
+    && yarn install --production --frozen-lockfile --non-interactive --network-concurrency 4 --network-timeout 100000 --mutex network && yarn cache clean --all \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 

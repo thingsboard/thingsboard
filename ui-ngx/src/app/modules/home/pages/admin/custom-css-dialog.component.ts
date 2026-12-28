@@ -9,8 +9,9 @@ import { Ace } from 'ace-builds';
 import { DialogComponent } from '@shared/components/dialog.component';
 import { Router } from '@angular/router';
 import { CancelAnimationFrame, RafService } from '@core/services/raf.service';
-import { getAce } from '@shared/models/ace/ace.models';
+import { attachCssLinter, CSS_ACE_MODE_OPTIONS, getAce } from '@shared/models/ace/ace.models';
 import { beautifyCss } from '@shared/models/beautify.models';
+import { Subscription } from 'rxjs';
 
 export interface CustomCssDialogData {
   customCss: string;
@@ -31,6 +32,8 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
   private cssEditor: Ace.Editor;
   private editorsResizeCaf: CancelAnimationFrame;
   private editorResize$: ResizeObserver;
+  private aceSubscription: Subscription;
+  private cssLinter: Subscription;
 
   customCss: string;
   readonly: boolean;
@@ -54,7 +57,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
 
     const editorElement = this.cssEditorElmRef.nativeElement;
     let editorOptions: Partial<Ace.EditorOptions> = {
-      mode: `ace/mode/css`,
+      ...CSS_ACE_MODE_OPTIONS,
       showGutter: true,
       showPrintMargin: true,
       readOnly: this.readonly,
@@ -69,7 +72,7 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
 
     editorOptions = {...editorOptions, ...advancedOptions};
 
-    getAce().subscribe(
+    this.aceSubscription = getAce().subscribe(
       (ace) => {
         this.cssEditor = ace.edit(editorElement, editorOptions);
         this.cssEditor.session.setUseWrapMode(true);
@@ -85,14 +88,17 @@ export class CustomCssDialogComponent extends DialogComponent<CustomCssDialogCom
           this.onAceEditorResize();
         });
         this.editorResize$.observe(editorElement);
+        this.cssLinter = attachCssLinter(this.cssEditor).subscribe();
       }
     );
   }
 
   ngOnDestroy(): void {
+    this.aceSubscription?.unsubscribe();
     if (this.editorResize$) {
       this.editorResize$.disconnect();
     }
+    this.cssLinter?.unsubscribe();
     if (this.cssEditor) {
       this.cssEditor.destroy();
     }

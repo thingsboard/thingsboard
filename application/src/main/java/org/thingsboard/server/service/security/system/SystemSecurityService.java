@@ -33,11 +33,18 @@ public interface SystemSecurityService {
 
     String getBaseUrl(TenantId tenantId, CustomerId customerId, HttpServletRequest httpServletRequest);
 
+    ResolvedBaseUrl resolveBaseUrl(TenantId tenantId, CustomerId customerId, HttpServletRequest httpServletRequest);
+
     void logLoginAction(User user, Object authenticationDetails, ActionType actionType, Exception e);
 
     void logLoginAction(User user, Object authenticationDetails, ActionType actionType, String provider, Exception e);
 
     AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId) throws ThingsboardException;
+
+    /**
+     * Mints an access token for the user's existing session, as a refresh does: refuses a user whose credentials are disabled.
+     */
+    AccessJwtToken createUserAccessToken(TenantId tenantId, UserId userId, String sessionId) throws ThingsboardException;
 
     AccessJwtToken createUserAccessTokenFromPublicId(TenantId tenantId, String publicId) throws ThingsboardException;
 

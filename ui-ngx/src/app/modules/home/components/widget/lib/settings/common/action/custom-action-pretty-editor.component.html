@@ -1,13 +1,14 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <div class="tb-custom-action-pretty" tb-fullscreen [fullscreen]="fullscreen">
   <div class="tb-action-expand-button flex flex-row items-center justify-end" [class.tb-fullscreen-editor]="fullscreen">
     @if (!fullscreen) {
-      <button
+      <button type="button"
         class="lt-md:!hidden"
         mat-icon-button
         matTooltip="{{ 'widget.toggle-fullscreen' | translate }}"
@@ -17,7 +18,7 @@
       </button>
     }
     @if (fullscreen) {
-      <button
+      <button type="button"
         mat-button
         matTooltip="{{ 'widget.toggle-fullscreen' | translate }}"
         matTooltipPosition="above"
