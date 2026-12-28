@@ -98,7 +98,7 @@ public class SystemSetupControllerUnitTest {
     @Test
     public void applySetupLicenseDelegatesToServiceAndReturnsNextState() throws Exception {
         when(systemSetupService.getState()).thenReturn(SystemSetupState.LICENSE_REQUIRED);
-        when(systemSetupService.getSetupInfo()).thenReturn(new SetupInfo(SystemSetupState.ACCOUNT_REQUIRED));
+        when(systemSetupService.getSetupInfo()).thenReturn(new SetupInfo(SystemSetupState.ACCOUNT_REQUIRED, null));
 
         mockMvc.perform(post("/api/noauth/setup/license")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -118,7 +118,7 @@ public class SystemSetupControllerUnitTest {
     @Test
     public void applySetupLicenseEchoesBackTheNextStateReportedByTheService() throws Exception {
         when(systemSetupService.getState()).thenReturn(SystemSetupState.LICENSE_REQUIRED);
-        when(systemSetupService.getSetupInfo()).thenReturn(new SetupInfo(SystemSetupState.READY));
+        when(systemSetupService.getSetupInfo()).thenReturn(new SetupInfo(SystemSetupState.READY, null));
 
         mockMvc.perform(post("/api/noauth/setup/license")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -84,6 +84,8 @@
             "confirming": "Confirming",
             "sysadmin-required": "Only a system administrator can confirm this.",
             "login-as-sysadmin": "Log in as system administrator",
+            "later": "Remind me tomorrow",
+            "deadline": "From {{date}} the platform stays locked until a system administrator confirms.",
             "state-verify-failed": "Confirmed, but the state could not be verified. Please refresh the page.",
             "state-not-updated": "This instance still reports the confirmation as outstanding. Please refresh the page and confirm again."
         },

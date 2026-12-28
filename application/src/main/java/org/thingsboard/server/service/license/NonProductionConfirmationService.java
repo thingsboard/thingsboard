@@ -32,6 +32,10 @@ public class NonProductionConfirmationService {
 
     public static final long CONFIRMATION_PERIOD_MS = TimeUnit.DAYS.toMillis(30);
 
+    public static final long POSTPONE_PERIOD_MS = TimeUnit.DAYS.toMillis(7);
+
+    public static final long LOCK_AFTER_MS = CONFIRMATION_PERIOD_MS + POSTPONE_PERIOD_MS;
+
     private final SubscriptionService subscriptionService;
     private final TbClusterStore tbClusterStore;
     private final AuditLogService auditLogService;
@@ -67,12 +71,28 @@ public class NonProductionConfirmationService {
         }
     }
 
+    public boolean isLapsed() {
+        return isConfirmationOlderThan(LOCK_AFTER_MS);
+    }
+
+    /**
+     * The moment the instance locks, or {@code null} when there is nothing to postpone. Reads the store on every
+     * call while the confirmation is due, so keep it off the per-request path.
+     */
+    public Long getPostponeDeadline() {
+        if (!isConfirmationOlderThan(CONFIRMATION_PERIOD_MS) || isLapsed()) {
+            return null;
+        }
+        return confirmedTs + LOCK_AFTER_MS;
+    }
+
     /**
      * Seeding is lazy rather than done in {@link #init()}, because a licence can be applied at runtime: a node
      * that boots unactivated and is then given a DEV key would otherwise still hold confirmedTs == 0 and lapse
-     * on the very next request instead of thirty days later.
+     * on the very next request instead of after a full
+     * confirmation period and its grace period.
      */
-    public boolean isLapsed() {
+    private boolean isConfirmationOlderThan(long ageMs) {
         if (!appliesToThisDeployment()) {
             return false;
         }
@@ -90,7 +110,7 @@ public class NonProductionConfirmationService {
             }
             this.confirmedTs = confirmed;
         }
-        if (System.currentTimeMillis() - confirmed <= CONFIRMATION_PERIOD_MS) {
+        if (System.currentTimeMillis() - confirmed <= ageMs) {
             return false;
         }
         // Past the cached deadline: re-read so a confirmation recorded by a peer node unlocks this one on its
@@ -102,7 +122,7 @@ public class NonProductionConfirmationService {
             this.confirmedTs = stored;
             confirmed = stored;
         }
-        return System.currentTimeMillis() - confirmed > CONFIRMATION_PERIOD_MS;
+        return System.currentTimeMillis() - confirmed > ageMs;
     }
 
     /**

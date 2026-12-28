@@ -11,6 +11,7 @@ export enum SystemSetupState {
 
 export interface SetupInfo {
   status: SystemSetupState;
+  confirmationPostponableUntil?: number;
 }
 
 export enum LicenseClaimStatus {

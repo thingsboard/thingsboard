@@ -45,7 +45,9 @@ public class SystemSetupController extends BaseController {
 
     private static final String SETUP_STATE_DESCRIPTION = "Reports what the instance still needs before it is " +
             "ready to use: a license, an initial system administrator account, or nothing at all. Answered in " +
-            "every state, including while the setup lock is in force.";
+            "every state, including while the setup lock is in force. While a non-production confirmation is due " +
+            "but in its grace period, confirmationPostponableUntil holds the time in epoch milliseconds at which " +
+            "the instance locks; otherwise it is null.";
 
     private static final String CLAIM_POLL_DESCRIPTION = "Reports whether an automatic license activation is " +
             "outstanding, and completes it when the portal says the user has activated. Polled by the setup " +

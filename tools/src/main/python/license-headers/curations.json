@@ -476,12 +476,6 @@
       "contentHash": "sha256:b3e742bbbe86fc3f050320c7f84a4db986130d94db0648384b8138b8f0a30b23"
     },
     {
-      "path": "common/data/src/main/java/org/thingsboard/server/common/data/setup/SetupInfo.java",
-      "header": "busl",
-      "reason": "New PE DTO for the first-time system setup state, added with the setup flow in 973423dc272. The only similarity to CE common/data/src/main/java/org/thingsboard/server/common/data/TbProperty.java is Lombok annotation boilerplate.",
-      "contentHash": "sha256:270369239ea8a5fac515ab759903b9f993268b5d32cf830afcb210cba1783a97"
-    },
-    {
       "path": "common/integration/cluster-integration-api/src/main/java/org/thingsboard/server/service/integration/downlink/DownlinkCaffeineCache.java",
       "header": "busl",
       "reason": "Typed cache adapter for a PE feature. Reviewed as a new PE cache registration using the shared cache framework: service/cache identity and entity/key types are PE-specific. Constructor and Spring annotation overlap with CE cache adapters is framework template use, analogous to the maintainer-resolved PE entity ID wrappers. Reviewed similarity candidate common/cache/src/main/java/org/thingsboard/server/cache/user/UserCaffeineCache.java at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 3eb9c3f16f619210d6ccdf4e3084ee36ec954796).",

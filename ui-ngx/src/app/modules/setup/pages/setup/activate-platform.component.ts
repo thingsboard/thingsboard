@@ -140,6 +140,7 @@ export class ActivatePlatformComponent extends PageComponent implements OnInit, 
   activatingKey = false;
   submittingAccount = false;
   confirmingNonProduction = false;
+  postponeDeadline: number;
   sysAdminEmail = '';
 
   setupAccountForm: FormGroup = this.fb.group({
@@ -173,6 +174,7 @@ export class ActivatePlatformComponent extends PageComponent implements OnInit, 
       this.activationState = ActivationState.SETUP_ACCOUNT;
     } else if (state === SystemSetupState.NON_PRODUCTION_CONFIRMATION_REQUIRED) {
       this.activationState = ActivationState.NON_PRODUCTION_CONFIRM;
+      this.postponeDeadline = this.systemSetupService.getPostponeDeadline();
       this.ensureAuthInitialized();
     } else {
       this.restoreActivationClaim().subscribe((restored) => {
@@ -554,6 +556,10 @@ export class ActivatePlatformComponent extends PageComponent implements OnInit, 
         void this.onSendError(err);
       }
     });
+  }
+
+  postponeConfirmation(): void {
+    this.systemSetupService.postponeConfirmation();
   }
 
   /**
