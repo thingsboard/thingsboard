@@ -35,6 +35,7 @@ import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.limit.LimitedApi;
+import org.thingsboard.server.common.data.notification.NotificationDeliveryMethod;
 import org.thingsboard.server.common.data.notification.NotificationType;
 import org.thingsboard.server.common.data.notification.info.AccountDeletionRequestNotificationInfo;
 import org.thingsboard.server.common.data.notification.info.NotificationInfo;
@@ -54,6 +55,7 @@ import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
 import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
 import org.thingsboard.server.config.annotations.ApiOperation;
 import org.thingsboard.server.dao.exception.IncorrectParameterException;
+import org.thingsboard.server.dao.notification.NotificationSettingsService;
 import org.thingsboard.server.dao.settings.SecuritySettingsService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.user.TbUserService;
@@ -94,6 +96,7 @@ public class AuthController extends BaseController {
     private final RestAwareAuthenticationSuccessHandler authenticationSuccessHandler;
     private final TbUserService tbUserService;
     private final NotificationCenter notificationCenter;
+    private final NotificationSettingsService notificationSettingsService;
 
     @ApiOperation(value = "Get current User (getUser)",
             notes = "Get the information about the User which credentials are used to perform this REST API call.")
@@ -109,7 +112,7 @@ public class AuthController extends BaseController {
     @ApiOperation(value = "Delete current User account (deleteCurrentUser)",
             notes = "Deletes the User which credentials are used to perform this REST API call, its credentials and all the relations (from and to the User). " +
                     "Requires the 'WRITE' permission for the 'PROFILE' resource. Not available for system administrators, public users and API key authentication. " +
-                    "The last tenant administrator of the tenant can not be deleted.")
+                    "The last active tenant administrator of the tenant can not be deleted.")
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @DeleteMapping("/auth/user")
     @ResponseStatus(HttpStatus.OK)
@@ -157,7 +160,7 @@ public class AuthController extends BaseController {
         CustomerId customerId = user.getCustomerId();
         while (customerId != null && !customerId.isNullUid()) {
             EntityGroup customerAdmins = entityGroupService.findEntityGroupByTypeAndName(tenantId, customerId, EntityType.USER, EntityGroup.GROUP_CUSTOMER_ADMINS_NAME).orElse(null);
-            if (customerAdmins != null && hasUserAbleToDelete(customerAdmins, user)) {
+            if (customerAdmins != null && hasUserToProcessDeletionRequest(customerAdmins, user)) {
                 UserGroupListFilter filter = new UserGroupListFilter();
                 filter.setGroupsIds(List.of(customerAdmins.getUuidId()));
                 return filter;
@@ -168,10 +171,12 @@ public class AuthController extends BaseController {
         return new TenantAdministratorsFilter();
     }
 
-    private boolean hasUserAbleToDelete(EntityGroup userGroup, User user) {
+    private boolean hasUserToProcessDeletionRequest(EntityGroup userGroup, User user) {
         for (User member : new PageDataIterable<>(pageLink -> userService.findUsersByEntityGroupId(userGroup.getId(), pageLink), 100)) {
             if (!member.getId().equals(user.getId())
                     && userService.findUserCredentialsByUserId(user.getTenantId(), member.getId()).isEnabled()
+                    && notificationSettingsService.getUserNotificationSettings(user.getTenantId(), member.getId(), false)
+                    .isEnabled(NotificationType.ACCOUNT_DELETION_REQUEST, NotificationDeliveryMethod.WEB)
                     && getMergedUserPermissions(member, false).hasGenericPermission(Resource.USER, Operation.DELETE)) {
                 return true;
             }

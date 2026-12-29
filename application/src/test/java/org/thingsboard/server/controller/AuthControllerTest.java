@@ -32,6 +32,7 @@ import org.thingsboard.server.common.data.notification.Notification;
 import org.thingsboard.server.common.data.notification.NotificationDeliveryMethod;
 import org.thingsboard.server.common.data.notification.NotificationRequest;
 import org.thingsboard.server.common.data.notification.NotificationType;
+import org.thingsboard.server.common.data.notification.settings.UserNotificationSettings;
 import org.thingsboard.server.common.data.notification.targets.NotificationTarget;
 import org.thingsboard.server.common.data.notification.template.NotificationTemplate;
 import org.thingsboard.server.common.data.page.PageLink;
@@ -52,6 +53,7 @@ import org.thingsboard.server.service.security.model.ChangePasswordRequest;
 import org.thingsboard.server.service.security.permission.AccessControlService;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -404,6 +406,23 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testDeleteCurrentUser_lastActiveTenantAdmin() throws Exception {
+        createDifferentTenant();
+        EntityGroupInfo tenantAdmins = findGroupByOwnerIdTypeAndName(differentTenantId, EntityType.USER, EntityGroup.GROUP_TENANT_ADMINS_NAME);
+        User pendingAdmin = new User();
+        pendingAdmin.setAuthority(Authority.TENANT_ADMIN);
+        pendingAdmin.setTenantId(differentTenantId);
+        pendingAdmin.setEmail("self-delete-pending-admin@thingsboard.org");
+        doPost("/api/user?sendActivationMail=false&entityGroupId=" + tenantAdmins.getId(), pendingAdmin)
+                .andExpect(status().isOk());
+
+        doDelete("/api/auth/user")
+                .andExpect(status().isBadRequest())
+                .andExpect(statusReason(containsString("At least one tenant administrator must remain!")));
+        assertThat(getCurrentUser().getId()).isEqualTo(savedDifferentTenantUser.getId());
+    }
+
+    @Test
     public void testDeleteCurrentUser_sysAdminForbidden() throws Exception {
         loginSysAdmin();
 
@@ -469,6 +488,26 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testRequestCurrentUserDeletion_administratorDisabledNotification() throws Exception {
+        String email = "self-delete-notification-disabled@thingsboard.org";
+        loginTenantAdmin();
+        createAccountDeletionRequestTemplate();
+        createUser(newUser(Authority.CUSTOMER_USER, email), "testPassword1");
+
+        loginCustomerAdminUser();
+        UserNotificationSettings.NotificationPref pref = UserNotificationSettings.NotificationPref.createDefault();
+        pref.getEnabledDeliveryMethods().put(NotificationDeliveryMethod.WEB, false);
+        doPost("/api/notification/settings/user", new UserNotificationSettings(Map.of(NotificationType.ACCOUNT_DELETION_REQUEST, pref)))
+                .andExpect(status().isOk());
+
+        login(email, "testPassword1");
+        doPost("/api/auth/user/deletionRequest")
+                .andExpect(status().isOk());
+        awaitAccountDeletionRequests(tenantAdminUserId, 1);
+        assertThat(findAccountDeletionRequests(customerAdminUserId)).isEmpty();
+    }
+
+    @Test
     public void testRequestCurrentUserDeletion_requesterIsNotNotified() throws Exception {
         String email = "self-delete-admin-no-profile@thingsboard.org";
         loginTenantAdmin();
@@ -520,6 +559,24 @@ public class AuthControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testRequestCurrentUserDeletion_apiKeyForbidden() throws Exception {
+        loginTenantAdmin();
+        User user = createUser(newUser(Authority.CUSTOMER_USER, "self-delete-request-api-key@thingsboard.org"), "testPassword1");
+        ApiKeyInfo apiKeyInfo = new ApiKeyInfo();
+        apiKeyInfo.setUserId(user.getId());
+        apiKeyInfo.setDescription("Self delete request");
+        apiKeyInfo.setEnabled(true);
+        ApiKey apiKey = doPost("/api/apiKey", apiKeyInfo, ApiKey.class);
+
+        setApiKey(apiKey.getValue());
+        doGetWithApiKey("/api/auth/user")
+                .andExpect(status().isOk());
+        doPostWithApiKey("/api/auth/user/deletionRequest", "", null)
+                .andExpect(status().isForbidden());
+        resetApiKey();
+    }
+
+    @Test
     public void testDeleteCurrentUser_publicUserForbidden() throws Exception {
         loginTenantAdmin();
         EntityGroup group = new EntityGroup();
@@ -535,6 +592,8 @@ public class AuthControllerTest extends AbstractControllerTest {
         JsonNode tokens = doPost("/api/auth/login/public", JacksonUtil.toJsonNode("{\"publicId\": \"" + publicId + "\"}"), JsonNode.class);
         token = tokens.get("token").asText();
         doDelete("/api/auth/user")
+                .andExpect(status().isForbidden());
+        doPost("/api/auth/user/deletionRequest")
                 .andExpect(status().isForbidden());
     }
 
