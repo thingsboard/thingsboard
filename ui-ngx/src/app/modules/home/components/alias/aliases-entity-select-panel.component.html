@@ -1,14 +1,17 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
-<div class="mat-content mat-padding flex flex-col">
+<div class="mat-content mat-padding flex flex-col gap-4">
   @for (alias of entityAliasesInfo | keyvalue; track alias) {
     <div class="flex flex-row">
       <tb-aliases-entity-autocomplete class="flex-1"
                                       required
+                                      appearance="outline"
+                                      subscriptSizing="dynamic"
                                       [alias]="alias.value.alias"
                                       [entityFilter]="alias.value.entityFilter"
                                       [(ngModel)]="alias.value.currentEntity"

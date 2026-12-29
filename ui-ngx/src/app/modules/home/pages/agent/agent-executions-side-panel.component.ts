@@ -28,10 +28,7 @@ import {
   AgentProfileInfo
 } from '@shared/models/agent.models';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  AgentAppEventProgressDialogComponent,
-  AgentAppEventProgressDialogData
-} from '@home/pages/agent/dialog/agent-app-event-progress-dialog.component';
+import { openAgentAppEventProgress } from '@home/pages/agent/util/agent-app-event-progress';
 
 const NON_TERMINAL_BULK: ReadonlyArray<AgentBulkActionStatus> = [
   AgentBulkActionStatus.QUEUED,
@@ -173,13 +170,7 @@ export class AgentExecutionsSidePanelComponent implements OnChanges, OnDestroy {
   }
 
   private openProgressDialog(application: AgentApplication | null, event: AgentAppEventInfo): void {
-    this.dialog.open<AgentAppEventProgressDialogComponent, AgentAppEventProgressDialogData, boolean>(
-      AgentAppEventProgressDialogComponent, {
-        disableClose: false,
-        panelClass: ['tb-dialog'],
-        data: { application, event }
-      }
-    ).afterClosed().subscribe(() => this.refresh());
+    openAgentAppEventProgress(this.dialog, application, event).subscribe(() => this.refresh());
   }
 
   formatTime(ts: number): string {

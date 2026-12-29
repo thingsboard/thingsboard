@@ -136,6 +136,7 @@ export class UserMenuComponent {
 
   logout(): void {
     this.menuClicked.emit();
+    this.authService.redirectUrl = null;
     this.authService.logout();
   }
 

@@ -11,7 +11,6 @@ import { TbIotHubAddItemDialogComponent } from './iot-hub-add-item-dialog.compon
 import { TbIotHubInstallDialogComponent } from './iot-hub-install-dialog.component';
 import { TbIotHubUpdateDialogComponent } from './iot-hub-update-dialog.component';
 import { TbIotHubDeleteDialogComponent } from './iot-hub-delete-dialog.component';
-import { TbIotHubConverterUpdateDialogComponent } from './iot-hub-converter-update-dialog.component';
 import { TbIotHubUnpublishedWarningDialogComponent } from './iot-hub-unpublished-warning-dialog.component';
 import { TbDeviceInstallDialogComponent } from './device-install-dialog/device-install-dialog.component';
 import { InstallFormRendererComponent } from './device-install-dialog/install-form-renderer/install-form-renderer.component';
@@ -23,12 +22,10 @@ import { TbIotHubSelectCfEntityDialogComponent } from './iot-hub-select-cf-entit
 import { TbIotHubUpgradeRequiredDialogComponent } from './iot-hub-upgrade-required-dialog.component';
 import { TbIotHubMarkdownComponent } from './iot-hub-markdown.component';
 import { SolutionInstallDialogComponent } from './solution-install-dialog.component';
-import { IotHubActionsService } from './iot-hub-actions.service';
 import { IotHubItemLinkModule } from './iot-hub-item-link-card/iot-hub-item-link.module';
 
 @NgModule({
   declarations: [
-    TbIotHubConverterUpdateDialogComponent,
     TbIotHubItemDetailDialogComponent,
     TbIotHubBrowseComponent,
     TbIotHubItemCardComponent,
@@ -52,9 +49,6 @@ import { IotHubItemLinkModule } from './iot-hub-item-link-card/iot-hub-item-link
     CommonModule,
     SharedModule,
     IotHubItemLinkModule
-  ],
-  providers: [
-    IotHubActionsService
   ],
   exports: [
     TbIotHubItemDetailDialogComponent,
