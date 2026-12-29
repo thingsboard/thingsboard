@@ -31,7 +31,7 @@ const groupByNestingDepth = (targets: ReportComponentLayoutTarget[]): ReportComp
   return levels.filter(Boolean);
 };
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class ReportComponentLayoutService {
 
   private readonly pendingTargets = new Set<ReportComponentLayoutTarget>();
