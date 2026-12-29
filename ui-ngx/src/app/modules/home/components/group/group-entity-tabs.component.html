@@ -58,7 +58,7 @@
   </mat-tab>
 }
 
-@if (entity && (resource.ALARM | hasGenericPermission: operation.READ)) {
+@if (entity && homePermissions.canReadAlarms()) {
   <mat-tab
     label="{{ 'alarm.alarms' | translate }}" #alarmsTab="matTab">
     <tb-alarm-table [active]="alarmsTab.isActive"

@@ -70,12 +70,18 @@ public interface AlarmDao extends Dao<Alarm> {
 
     long findAlarmCount(TenantId tenantId, AlarmQuery query, AlarmFilter filter);
 
-    PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
+    PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
                                                         AlarmDataQuery query, Collection<EntityId> orderedEntityIds);
 
     PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query);
 
     Set<AlarmSeverity> findAlarmSeverities(TenantId tenantId, EntityId entityId, AlarmStatusFilter asf, String assigneeId);
+
+    /**
+     * @param customerId the customer of the user the query runs for, null for a tenant-level user
+     */
+    Set<AlarmSeverity> findAlarmSeverities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                           EntityId entityId, AlarmStatusFilter asf, String assigneeId);
 
     /**
      * The returned {@link PageData} carries no totals: the count query is deliberately skipped (it would be

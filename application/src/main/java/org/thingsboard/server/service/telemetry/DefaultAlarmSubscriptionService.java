@@ -165,9 +165,27 @@ public class DefaultAlarmSubscriptionService extends AbstractSubscriptionService
     }
 
     @Override
+    public AlarmSeverity findHighestAlarmSeverity(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                                  EntityId entityId, AlarmSearchStatus alarmSearchStatus, AlarmStatus alarmStatus, String assigneeId) {
+        return alarmService.findHighestAlarmSeverity(tenantId, customerId, mergedUserPermissions, entityId, alarmSearchStatus, alarmStatus, assigneeId);
+    }
+
+    @Override
     public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, MergedUserPermissions mergedUserPermissions,
                                                                AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
-        return alarmService.findAlarmDataByQueryForEntities(tenantId, mergedUserPermissions, query, orderedEntityIds);
+        // The rule engine queries at tenant level: no user customer to narrow the originators by
+        return alarmService.findAlarmDataByQueryForEntities(tenantId, null, mergedUserPermissions, query, orderedEntityIds);
+    }
+
+    @Override
+    public PageData<AlarmData> findAlarmDataByQueryForEntities(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions,
+                                                               AlarmDataQuery query, Collection<EntityId> orderedEntityIds) {
+        return alarmService.findAlarmDataByQueryForEntities(tenantId, customerId, mergedUserPermissions, query, orderedEntityIds);
+    }
+
+    @Override
+    public PageData<AlarmData> findAlarmDataByQuery(TenantId tenantId, CustomerId customerId, MergedUserPermissions mergedUserPermissions, AlarmDataQuery query) {
+        return alarmService.findAlarmDataByQuery(tenantId, customerId, mergedUserPermissions, query);
     }
 
     @Override

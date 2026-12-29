@@ -7,15 +7,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.TenantEntity;
+import org.thingsboard.server.common.data.alarm.Alarm;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.group.EntityGroupInfo;
+import org.thingsboard.server.common.data.id.AlarmId;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.menu.CustomMenuInfo;
+import org.thingsboard.server.common.data.permission.AlarmReadPermissions;
 import org.thingsboard.server.common.data.permission.Operation;
 import org.thingsboard.server.common.data.permission.Resource;
+import org.thingsboard.server.dao.entity.EntityServiceRegistry;
 import org.thingsboard.server.dao.group.EntityGroupService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.security.model.SecurityUser;
@@ -35,11 +39,14 @@ public class TenantAdminPermissions extends AbstractPermissions {
     @Autowired
     private OwnersCacheService ownersCacheService;
 
+    @Autowired
+    private EntityServiceRegistry entityServiceRegistry;
+
     public TenantAdminPermissions() {
         super();
         //TODO: entities-version-merge
         put(Resource.PROFILE, genericPermissionChecker);
-        put(Resource.ALARM, tenantStandaloneEntityPermissionChecker);
+        put(Resource.ALARM, tenantAlarmPermissionChecker);
         put(Resource.ASSET, tenantGroupEntityPermissionChecker);
         put(Resource.DEVICE, tenantGroupEntityPermissionChecker);
         put(Resource.CUSTOMER, tenantGroupEntityPermissionChecker);
@@ -109,6 +116,32 @@ public class TenantAdminPermissions extends AbstractPermissions {
             Resource resource = Resource.resourceFromEntityType(entity.getEntityType());
             // This entity does not have groups, so we are checking only generic level permissions
             return user.getUserPermissions().hasGenericPermission(resource, operation);
+        }
+    };
+
+    private final PermissionChecker<AlarmId, Alarm> tenantAlarmPermissionChecker = new AlarmPermissionChecker() {
+
+        @Override
+        protected Permissions permissions() {
+            return TenantAdminPermissions.this;
+        }
+
+        @Override
+        protected EntityServiceRegistry entityServiceRegistry() {
+            return entityServiceRegistry;
+        }
+
+        @Override
+        public boolean hasPermission(SecurityUser user, Operation operation, AlarmId alarmId, Alarm alarm) throws ThingsboardException {
+            if (!user.getTenantId().equals(alarm.getTenantId())) {
+                return false;
+            }
+            if (!hasPermission(user, Resource.ALARM, operation)) {
+                return false;
+            }
+            // A user who reads alarms only by originator may read or act on an alarm only if they can read its originator
+            return !AlarmReadPermissions.isReadByOriginatorOnly(user.getUserPermissions())
+                    || hasOriginatorPermission(user, Operation.READ, alarm);
         }
     };
 

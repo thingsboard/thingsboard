@@ -1557,8 +1557,10 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
 
 const menuFilters = new Map<MenuId, MenuFilter>([
   [
+    // HomePermissionsService#canReadAlarms in the home module, which core can't depend on
     MenuId.alarms, (_authState, userPermissionsService) =>
-          userPermissionsService.hasReadGenericPermission(Resource.ALARM)
+          userPermissionsService.hasReadGenericPermission(Resource.ALARM) ||
+          userPermissionsService.hasGenericPermission(Resource.ALARM, Operation.READ_BY_ORIGINATOR)
   ],
   [
     MenuId.alarm_rules, (authState, userPermissionsService) =>
