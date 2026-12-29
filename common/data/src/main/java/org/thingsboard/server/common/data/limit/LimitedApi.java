@@ -47,6 +47,7 @@ public enum LimitedApi {
     CONVERTER_EVENTS(false, true),
     REPORTS("reports generation", true),
     PASSWORD_RESET(false, true),
+    ACCOUNT_DELETION_REQUEST(false, true),
     TWO_FA_VERIFICATION_CODE_SEND(false, true),
     TWO_FA_VERIFICATION_CODE_CHECK(false, true),
     TRANSPORT_MESSAGES_PER_TENANT("transport messages", true),

@@ -10173,6 +10173,7 @@
         "details": "Details",
         "import-csv-number-columns-error": "A file should contain at least two columns",
         "import-csv-invalid-format-error": "Invalid file format. Line: '{{line}}'",
+        "import-csv-no-data-error": "A file should contain at least one row of data",
         "column-type": {
             "name": "Name",
             "type": "Type",
@@ -12028,6 +12029,7 @@
             "device-activity": "Device activity",
             "entities-limit": "Entities limit",
             "entities-limit-increase-request": "Entities limit increase request",
+            "account-deletion-request": "Account deletion request",
             "addon-access-error": "Add-on/Feature access error",
             "addon-access-request": "Add-on/Feature access request",
             "plan-upgrade-request": "Plan upgrade request",
@@ -12185,7 +12187,14 @@
         "jwt-token": "JWT token",
         "token-valid-till": "Token is valid till",
         "tokenCopiedSuccessMessage": "JWT token has been copied to clipboard",
-        "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page."
+        "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page.",
+        "delete-account": "Delete account",
+        "delete-account-title": "Delete your account?",
+        "delete-account-text": "Be careful, after the confirmation your account and all related data will become unrecoverable.",
+        "request-account-deletion": "Request account deletion",
+        "request-account-deletion-title": "Request account deletion?",
+        "request-account-deletion-text": "Your administrators will receive your request and can delete your account.",
+        "account-deletion-requested": "Your account deletion request has been sent to your administrators"
     },
     "profiles": {
         "profiles": "Profiles"
@@ -12414,6 +12423,8 @@
         "invalid-target-entity": "RPC commands are not supported by <b>{{entityType}}</b> entity.",
         "failed-to-resolve-target-device": "Failed to resolve target device!",
         "request-timeout": "Request timeout",
+        "device-not-responding": "Device did not respond",
+        "no-connection": "Unable to connect",
         "rpc-http-error": "Error: {{status}} - {{statusText}}"
       }
     },

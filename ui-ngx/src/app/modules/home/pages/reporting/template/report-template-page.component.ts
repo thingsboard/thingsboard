@@ -100,6 +100,8 @@ import { VersionControlComponent } from '@home/components/vc/version-control.com
 import { TbPopoverService } from '@shared/components/popover.service';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { HomeService } from '@core/services/home.service';
+import { PanelsAnimator, PanelsAnimatorElements } from '@home/pages/reporting/template/report-panels-animator';
+import { ReportComponentLayoutService } from '@home/pages/reporting/template/components/report-component-layout.service';
 
 @Component({
     selector: 'tb-report-template-page',
@@ -158,6 +160,18 @@ export class ReportTemplatePageComponent extends PageComponent
     read: ElementRef<HTMLElement>,
   });
 
+  reportTemplateSectionsEl = viewChild('reportTemplateSections', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  reportComponentsLibraryEl = viewChild('reportComponentsLibrary', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  reportSettingsEl = viewChild('reportSettings', {
+    read: ElementRef<HTMLElement>,
+  });
+
   readonly = false;
 
   format: TbReportFormat;
@@ -209,6 +223,8 @@ export class ReportTemplatePageComponent extends PageComponent
 
   private scrolling = false;
 
+  private readonly panelsAnimator: PanelsAnimator;
+
   private layoutResize$: ResizeObserver;
 
   private timeDataPatternSubject = new Subject<string>();
@@ -239,11 +255,20 @@ export class ReportTemplatePageComponent extends PageComponent
               private popoverService: TbPopoverService,
               private viewContainerRef: ViewContainerRef,
               private breadcrumbService: BreadcrumbService,
+              private reportComponentLayoutService: ReportComponentLayoutService,
               private panelService: AiAssistantPanelService,
               private appStore: Store<AppState>,
               private userPermissionsService: UserPermissionsService,
               public homeService: HomeService) {
     super();
+    this.panelsAnimator = new PanelsAnimator(
+      () => this.cd.detectChanges(),
+      () => {
+        this.layoutResize();
+        this.cd.detectChanges();
+        this.reportComponentLayoutService.flush();
+      }
+    );
   }
 
   get aiAssistantAvailable(): boolean {
@@ -357,6 +382,7 @@ export class ReportTemplatePageComponent extends PageComponent
   ngAfterViewInit() {
     this.layoutResize$ = new ResizeObserver(() => {
       this.layoutResize();
+      this.cd.detectChanges();
     });
     setTimeout(() => {
       this.layoutResize$.observe(this.reportTemplateLayoutEl().nativeElement);
@@ -387,6 +413,7 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   ngOnDestroy() {
+    this.panelsAnimator.finish();
     if (this.layoutResize$) {
       this.layoutResize$.disconnect();
     }
@@ -450,10 +477,11 @@ export class ReportTemplatePageComponent extends PageComponent
 
   public editReportComponent(reportComponent: ReportComponentConfig): void {
     if (this.editingReportComponent !== reportComponent) {
-      this.editingReportComponent = reportComponent;
-      this.prevReportComponent = editReportComponent(reportComponent);
-      this.selectEditingComponent();
-      this.renderer.addClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
+      this.animatePanels(() => {
+        this.editingReportComponent = reportComponent;
+        this.prevReportComponent = editReportComponent(reportComponent);
+        this.selectEditingComponent();
+      });
     }
   }
 
@@ -472,27 +500,51 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   public saveReportComponent(): void {
+    this.closeEditor();
+  }
+
+  public cancelReportComponentEdit(): void {
+    if (this.editingReportComponent) {
+      this.revertEditingComponent();
+      this.closeEditor();
+    }
+  }
+
+  private revertEditingComponent() {
+    assignReportComponent(this.editingReportComponent, this.prevReportComponent);
+    this.reportComponentUpdated(false);
+  }
+
+  private closeEditor() {
+    this.animatePanels(() => this.resetEditor());
+  }
+
+  private resetEditor() {
     this.prevReportComponent = null;
     this.editingReportComponent = null;
     const reportComponentsComponents = this.allReportComponentsComponents();
     for (const component of reportComponentsComponents) {
       component.componentSelected(null);
     }
-    this.renderer.removeClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
   }
 
-  public cancelReportComponentEdit(): void {
-    if (this.editingReportComponent) {
-      assignReportComponent(this.editingReportComponent, this.prevReportComponent);
-      this.reportComponentUpdated(false);
-      this.prevReportComponent = null;
-      this.editingReportComponent = null;
-      const reportComponentsComponents = this.allReportComponentsComponents();
-      for (const component of reportComponentsComponents) {
-        component.componentSelected(null);
-      }
-      this.renderer.removeClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
+  private animatePanels(change: () => void) {
+    this.panelsAnimator.run(this.panelsAnimatorElements(), change);
+  }
+
+  private panelsAnimatorElements(): PanelsAnimatorElements | null {
+    if (!this.viewInited) {
+      return null;
     }
+    const containerEl = this.reportTemplateContainerEl()?.nativeElement;
+    const contentEl = this.reportTemplateContentEl()?.getElementRef().nativeElement;
+    const layoutEl = this.reportTemplateLayoutEl()?.nativeElement;
+    const sectionsEl = this.reportTemplateSectionsEl()?.nativeElement;
+    const settingsEl = this.reportSettingsEl()?.nativeElement;
+    if (!containerEl || !contentEl || !layoutEl || !sectionsEl || !settingsEl) {
+      return null;
+    }
+    return {containerEl, contentEl, layoutEl, sectionsEl, settingsEl, libraryEl: this.reportComponentsLibraryEl()?.nativeElement};
   }
 
   public openFilters($event: Event) {
@@ -819,7 +871,11 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   private init(reportTemplate: ReportTemplate) {
-    this.cancelReportComponentEdit();
+    this.panelsAnimator.finish();
+    if (this.editingReportComponent) {
+      this.revertEditingComponent();
+      this.resetEditor();
+    }
     this.headerToggleValue = 'header';
     this.footerToggleValue = 'header';
     this.reportTemplate = validateAndUpdateReportTemplate(reportTemplate);
