@@ -31,6 +31,7 @@ import org.thingsboard.server.common.data.TenantProfile;
 import org.thingsboard.server.common.data.device.data.DefaultDeviceConfiguration;
 import org.thingsboard.server.common.data.device.data.DeviceData;
 import org.thingsboard.server.common.data.device.data.MqttDeviceTransportConfiguration;
+import org.thingsboard.server.common.data.device.profile.MqttTopics;
 import org.thingsboard.server.common.data.edge.Edge;
 import org.thingsboard.server.common.data.edge.EdgeEvent;
 import org.thingsboard.server.common.data.edge.EdgeEventActionType;
@@ -680,6 +681,61 @@ public class DeviceEdgeTest extends AbstractEdgeTest {
     }
 
     @Test
+    public void testSendDeviceToCloudAddsDeviceOnlyToGroupOfEdgeTenant() throws Exception {
+        loginDifferentTenant();
+        EntityGroup otherTenantGroup = new EntityGroup();
+        otherTenantGroup.setType(EntityType.DEVICE);
+        otherTenantGroup.setName("Other Tenant Device Group");
+        otherTenantGroup = doPost("/api/entityGroup", otherTenantGroup, EntityGroup.class);
+        loginTenantAdmin();
+
+        Device deviceMsg = buildDeviceForUplinkMsg("Edge Device In Group", "test");
+        UplinkMsg.Builder uplinkMsgBuilder = UplinkMsg.newBuilder();
+        DeviceUpdateMsg.Builder deviceUpdateMsgBuilder = DeviceUpdateMsg.newBuilder();
+        deviceUpdateMsgBuilder.setIdMSB(deviceMsg.getUuidId().getMostSignificantBits());
+        deviceUpdateMsgBuilder.setIdLSB(deviceMsg.getUuidId().getLeastSignificantBits());
+        deviceUpdateMsgBuilder.setEntityGroupIdMSB(otherTenantGroup.getUuidId().getMostSignificantBits());
+        deviceUpdateMsgBuilder.setEntityGroupIdLSB(otherTenantGroup.getUuidId().getLeastSignificantBits());
+        deviceUpdateMsgBuilder.setEntity(JacksonUtil.toString(deviceMsg));
+        deviceUpdateMsgBuilder.setMsgType(UpdateMsgType.ENTITY_CREATED_RPC_MESSAGE);
+        uplinkMsgBuilder.addDeviceUpdateMsg(deviceUpdateMsgBuilder.build());
+
+        edgeImitator.expectResponsesAmount(1);
+        edgeImitator.sendUplinkMsg(uplinkMsgBuilder.build());
+        Assert.assertTrue(edgeImitator.waitForResponses());
+
+        Device device = doGet("/api/device/" + deviceMsg.getId().getId(), Device.class);
+        Assert.assertNotNull(device);
+        Assert.assertFalse(entityGroupService.isEntityInGroup(differentTenantId, device.getId(), otherTenantGroup.getId()));
+    }
+
+    @Test
+    public void testDeleteDeviceFromGroupOnCloudKeepsGroupsOfOtherTenant() throws Exception {
+        loginDifferentTenant();
+        EntityGroup otherTenantGroup = new EntityGroup();
+        otherTenantGroup.setType(EntityType.DEVICE);
+        otherTenantGroup.setName("Other Tenant Device Group");
+        otherTenantGroup = doPost("/api/entityGroup", otherTenantGroup, EntityGroup.class);
+        Device otherTenantDevice = saveDevice("Other Tenant Device", "test", otherTenantGroup.getId());
+        loginTenantAdmin();
+
+        UplinkMsg.Builder uplinkMsgBuilder = UplinkMsg.newBuilder();
+        DeviceUpdateMsg.Builder deviceUpdateMsgBuilder = DeviceUpdateMsg.newBuilder();
+        deviceUpdateMsgBuilder.setIdMSB(otherTenantDevice.getUuidId().getMostSignificantBits());
+        deviceUpdateMsgBuilder.setIdLSB(otherTenantDevice.getUuidId().getLeastSignificantBits());
+        deviceUpdateMsgBuilder.setEntityGroupIdMSB(otherTenantGroup.getUuidId().getMostSignificantBits());
+        deviceUpdateMsgBuilder.setEntityGroupIdLSB(otherTenantGroup.getUuidId().getLeastSignificantBits());
+        deviceUpdateMsgBuilder.setMsgType(UpdateMsgType.ENTITY_DELETED_RPC_MESSAGE);
+        uplinkMsgBuilder.addDeviceUpdateMsg(deviceUpdateMsgBuilder.build());
+
+        edgeImitator.expectResponsesAmount(1);
+        edgeImitator.sendUplinkMsg(uplinkMsgBuilder.build());
+        Assert.assertTrue(edgeImitator.waitForResponses());
+
+        Assert.assertTrue(entityGroupService.isEntityInGroup(differentTenantId, otherTenantDevice.getId(), otherTenantGroup.getId()));
+    }
+
+    @Test
     public void testRpcCall() throws Exception {
         Device device = saveDeviceOnCloudAndVerifyDeliveryToEdge();
 
@@ -1065,6 +1121,49 @@ public class DeviceEdgeTest extends AbstractEdgeTest {
         // clean up tmp edge
         doDelete("/api/entityGroup/" + entityGroup.getId().getId().toString()).andExpect(status().isOk());
         doDelete("/api/edge/" + tmpEdge.getId().getId().toString()).andExpect(status().isOk());
+    }
+
+    @Test
+    public void testOneWayRpcCallOverDeviceSessionOnCloud() throws Exception {
+        Device device = saveDeviceOnCloudAndVerifyDeliveryToEdge();
+
+        sendOneWayRpcAndVerifyDeliveryOverMqttSession(device);
+
+        Assert.assertTrue(edgeImitator.findAllMessagesByType(DeviceRpcCallMsg.class).isEmpty());
+    }
+
+    @Test
+    public void testOneWayRpcCallOverDeviceSessionOnCloudWhenEdgeDisconnected() throws Exception {
+        Device device = saveDeviceOnCloudAndVerifyDeliveryToEdge();
+        edgeImitator.disconnect();
+        verifyEdgeDisconnected();
+
+        sendOneWayRpcAndVerifyDeliveryOverMqttSession(device);
+    }
+
+    private void sendOneWayRpcAndVerifyDeliveryOverMqttSession(Device device) throws Exception {
+        DeviceCredentials deviceCredentials = doGet("/api/device/" + device.getUuidId() + "/credentials", DeviceCredentials.class);
+
+        MqttTestClient client = new MqttTestClient();
+        client.connectAndWait(deviceCredentials.getCredentialsId());
+        MqttTestCallback onRpcCallback = new MqttTestCallback();
+        client.setCallback(onRpcCallback);
+
+        client.subscribeAndWait(MqttTopics.DEVICE_RPC_REQUESTS_SUB_TOPIC, MqttQoS.AT_MOST_ONCE);
+        awaitForDeviceActorToReceiveSubscription(device.getId(), FeatureType.RPC, 1);
+
+        ObjectNode rpc = createDefaultRpc();
+        rpc.put("persistent", false);
+        String result = doPostAsync("/api/rpc/oneway/" + device.getUuidId(), JacksonUtil.toString(rpc), String.class, status().isOk());
+        Assert.assertTrue(StringUtils.isEmpty(result));
+
+        Assert.assertTrue(onRpcCallback.getSubscribeLatch().await(TIMEOUT, TimeUnit.SECONDS));
+        JsonNode request = JacksonUtil.fromBytes(onRpcCallback.getPayloadBytes());
+        Assert.assertEquals(rpc.get("method"), request.get("method"));
+        Assert.assertEquals(rpc.get("params"), request.get("params"));
+        verify(tbClusterService, never()).onEdgeHighPriorityMsg(any());
+
+        client.disconnect();
     }
 
     private Device buildDeviceForUplinkMsg(String name, String type) {

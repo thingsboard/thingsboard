@@ -58,6 +58,10 @@ export class WidgetComponentService {
 
   private cssParser = new cssjs();
 
+  // jquery.terminal styles are loaded only for widgets that use the terminal:
+  // the stylesheet has a document-wide :has() rule that slows down style recalculation on every page.
+  private static readonly TERMINAL_STYLES_URL = 'jquery-terminal.css';
+
   private widgetsInfoFetchQueue = new Map<string, Array<Subject<WidgetInfo>>>();
 
   private init$: Observable<any>;
@@ -127,6 +131,14 @@ export class WidgetComponentService {
       widgetModulesTasks.push(from(import('jquery.terminal')).pipe(
         tap((mod) => {
           mod.default(window, $);
+          // Fallback for terminals created outside widget controller scripts
+          const fn = $.fn as unknown as {terminal: (...params: unknown[]) => unknown};
+          const terminal = fn.terminal;
+          const loadTerminalStyles = () => this.loadTerminalStyles().subscribe();
+          fn.terminal = Object.assign(function(this: JQuery, ...args: unknown[]) {
+            loadTerminalStyles();
+            return terminal.apply(this, args);
+          }, terminal);
         })
       ));
 
@@ -358,6 +370,9 @@ export class WidgetComponentService {
         );
       }
     );
+    if (this.usesTerminal(widgetInfo)) {
+      resourceTasks.push(this.loadTerminalStyles());
+    }
 
     let modulesObservable: Observable<string | ModulesWithComponents>;
     if (modulesTasks.length) {
@@ -449,6 +464,37 @@ export class WidgetComponentService {
           putComponentToMap(selector, compType);
         }
       });
+    }
+  }
+
+  private usesTerminal(widgetInfo: WidgetInfo): boolean {
+    const controllerScript = widgetInfo.controllerScript;
+    const body = typeof controllerScript === 'string' ? controllerScript : controllerScript?.body;
+    return typeof body === 'string' && body.includes('.terminal(');
+  }
+
+  private loadTerminalStyles(): Observable<string> {
+    return this.resources.loadResource(WidgetComponentService.TERMINAL_STYLES_URL).pipe(
+      tap(() => this.removeSlowTerminalStyleRules()),
+      map(() => null),
+      catchError(() => of(`Failed to load widget resource: '${WidgetComponentService.TERMINAL_STYLES_URL}'`))
+    );
+  }
+
+  // jquery.terminal offsets the command line by 1px with `.cmd:not(:has(span[style="width: 1px;"]))`.
+  // A :has() over the style attribute makes every inline style change in the document recalculate styles,
+  // so the rule is dropped once the stylesheet is loaded.
+  private removeSlowTerminalStyleRules() {
+    const sheet = Array.from(this.window.document.styleSheets)
+      .find(styleSheet => styleSheet.href?.endsWith(WidgetComponentService.TERMINAL_STYLES_URL));
+    if (!sheet) {
+      return;
+    }
+    for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+      const rule = sheet.cssRules[i];
+      if (rule instanceof CSSStyleRule && rule.selectorText.includes(':has(') && rule.selectorText.includes('[style')) {
+        sheet.deleteRule(i);
+      }
     }
   }
 

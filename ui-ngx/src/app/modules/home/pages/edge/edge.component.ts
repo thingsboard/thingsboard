@@ -21,12 +21,8 @@ import {EdgeService} from "@core/http/edge.service";
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AgentService } from '@core/http/agent.service';
-import { AgentApplication, AgentAppConfigType, AgentAppEvent } from '@shared/models/agent.models';
-import {
-  AgentAppInstallWizardComponent,
-  AgentAppInstallWizardData,
-  AgentAppInstallWizardResult
-} from '@home/components/agent/wizard/agent-app-install-wizard.component';
+import { AgentApplication, AgentAppConfigType } from '@shared/models/agent.models';
+import { openAgentAppInstallWizard } from '@home/components/agent/wizard/agent-app-install-wizard-dialog';
 
 @Component({
     selector: 'tb-edge',
@@ -218,21 +214,16 @@ export class EdgeComponent extends GroupEntityComponent<EdgeInfo> {
     if ($event) { $event.stopPropagation(); }
     if (!this.managedApp) { return; }
     this.agentService.getAgentApplicationInfoById(this.managedApp.id.id).subscribe(full => {
-      this.dialog.open<AgentAppInstallWizardComponent, AgentAppInstallWizardData, AgentAppInstallWizardResult>(
-        AgentAppInstallWizardComponent, {
-          disableClose: false,
-          panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-          data: {
-            agentId: full.agentId?.id,
-            agent: null,
-            mode: 'upgrade',
-            application: full
-          }
-        }).afterClosed().subscribe(event => {
-          if (event && this.entity?.id?.id) {
-            this.loadManagedApp(this.entity.id.id);
-          }
-        });
+      openAgentAppInstallWizard(this.dialog, {
+        agentId: full.agentId?.id,
+        agent: null,
+        mode: 'upgrade',
+        application: full
+      }).subscribe(event => {
+        if (event && this.entity?.id?.id) {
+          this.loadManagedApp(this.entity.id.id);
+        }
+      });
     });
   }
 
