@@ -4,12 +4,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SignupRequestValues, SignUpResult } from '@shared/models/signup.models';
 import { defaultHttpOptionsFromConfig, RequestConfig } from '@core/http/http-utils';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LoginResponse } from '@shared/models/login.models';
-import { Store } from '@ngrx/store';
-import { AppState } from '@core/core.state';
-import { getCurrentAuthUser } from '@core/auth/auth.selectors';
-import { Authority } from '@shared/models/authority.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +13,6 @@ import { Authority } from '@shared/models/authority.enum';
 export class SignupService {
 
   constructor(
-    private store: Store<AppState>,
     private http: HttpClient
   ) {
   }
@@ -32,19 +27,6 @@ export class SignupService {
 
   public deleteTenantAccount(config?: RequestConfig): Observable<any> {
     return this.http.delete('/api/signup/tenantAccount', defaultHttpOptionsFromConfig(config));
-  }
-
-  public isDisplayWelcome(): Observable<boolean> {
-    const authUser = getCurrentAuthUser(this.store);
-    if (authUser.authority === Authority.TENANT_ADMIN) {
-      return this.http.get<boolean>('/api/signup/displayWelcome')
-    } else {
-      return of(false);
-    }
-  }
-
-  public setNotDisplayWelcome(): Observable<any> {
-    return this.http.post('/api/signup/notDisplayWelcome', null);
   }
 
 }
