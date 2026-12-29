@@ -5,6 +5,7 @@ import { FilterParamInfo, ItemType } from '@shared/models/iot-hub/iot-hub-item.m
 import { MpItemVersionView } from '@shared/models/iot-hub/iot-hub-version.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
+import { compareVersions } from '@core/utils';
 
 export const IOT_HUB_FILTER_GROUPING_THRESHOLD = 11;
 export const IOT_HUB_FILTER_POPULAR_LIMIT = 10;
@@ -25,6 +26,20 @@ export type IotHubItemActionMode = 'open' | 'connect' | 'install';
  * null or non-boolean value must read as "not built-in" instead of leaking into the UI.
  */
 export const isBuiltInItem = (item?: MpItemVersionView | null): boolean => item?.builtIn === true;
+
+export const requiresTrendz = (item?: MpItemVersionView | null): boolean =>
+  item?.type === ItemType.SOLUTION_TEMPLATE && item?.dataDescriptor?.requiresTrendz === true;
+
+// Keep in sync with MIN_TRENDZ_VERSION and VERSION_PATTERN in TrendzSolutionService.
+const MIN_TRENDZ_VERSION = '1.16.2';
+const TRENDZ_VERSION_PATTERN = /^\d{1,4}(\.\d{1,4}){0,3}$/;
+
+export const requiredTrendzVersion = (item?: MpItemVersionView | null): string => {
+  const templateVersion = item?.dataDescriptor?.minTrendzVersion;
+  return TRENDZ_VERSION_PATTERN.test(templateVersion ?? '') && compareVersions(templateVersion, MIN_TRENDZ_VERSION) > 0
+    ? templateVersion
+    : MIN_TRENDZ_VERSION;
+};
 
 export const iotHubItemActionMode = (item?: MpItemVersionView | null): IotHubItemActionMode => {
   if (isBuiltInItem(item)) {

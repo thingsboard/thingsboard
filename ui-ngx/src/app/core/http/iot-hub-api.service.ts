@@ -188,6 +188,14 @@ export class IotHubApiService {
     );
   }
 
+  /** Fails with what would stop the install before anything is created; only solution templates are checked. */
+  public checkInstallAllowed(versionId: string, config?: IotHubRequestConfig): Observable<void> {
+    return this.http.get<void>(
+      `/api/iot-hub/versions/${versionId}/installCheck`,
+      { params: this.buildParams(config) }
+    );
+  }
+
   public resolveInstallPlan(versionId: string, config?: IotHubRequestConfig): Observable<InstallPlan> {
     return this.http.get<InstallPlan>(
       `/api/iot-hub/versions/${versionId}/installPlan`,

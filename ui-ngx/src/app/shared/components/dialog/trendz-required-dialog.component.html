@@ -1,0 +1,41 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<div class="trendz-required-dialog">
+  <button mat-icon-button class="close-btn" (click)="cancel()">
+    <tb-icon>close</tb-icon>
+  </button>
+  <div class="trendz-required-bg"></div>
+  <div class="trendz-required-title">{{ 'subscription.' + translationKey + '-title' | translate : {name: name} }}</div>
+  <div class="trendz-required-container">
+    <div class="trendz-required-text"
+         [innerHTML]="'subscription.' + translationKey + '-text' | translate : {name: name, version: requiredVersionHtml} | safe: 'html'"></div>
+  </div>
+  @if (canRequestAccess || canReportIssue || canRequestUpgrade) {
+    <div class="flex flex-row justify-center gap-2">
+      @if (canRequestAccess) {
+        <button mat-flat-button color="primary" (click)="requestAccess($event)">
+          {{ 'subscription.request-access' | translate }}
+        </button>
+      } @else if (canRequestUpgrade) {
+        <button mat-flat-button color="primary" (click)="requestUpgrade($event)">
+          {{ 'subscription.request-upgrade' | translate }}
+        </button>
+      } @else {
+        <button mat-flat-button color="primary" (click)="reportIssue($event)">
+          {{ 'trendz-analytics.service-unavailable-report-issue' | translate }}
+        </button>
+      }
+    </div>
+  }
+  @if (showSysAdminPrompt) {
+    <div class="trendz-required-sysadmin-prompt">
+      {{ 'subscription.request-feature-sysadmin-text' | translate }}
+      <a href="" (click)="loginAsSysAdmin($event)"> {{ 'subscription.login-here' | translate }} </a>
+      {{ sysAdminActionKey | translate }}
+    </div>
+  }
+</div>

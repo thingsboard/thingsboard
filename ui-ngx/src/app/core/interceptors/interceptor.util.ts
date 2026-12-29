@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { HttpRequest } from '@angular/common/http';
 import { InterceptorConfig } from '@core/interceptors/interceptor-config';
 import { InterceptorHttpParams } from '@core/interceptors/interceptor-http-params';
+import { Constants } from '@shared/models/constants';
 
 const internalUrlPrefixes = [
   '/api/auth/token',
@@ -29,4 +31,12 @@ const isInternalUrlPrefix = (url: string): boolean => {
     }
   }
   return false;
+};
+
+// Errors that GlobalHttpInterceptor.handleResponseError shows as a dedicated dialog; keep the two in sync.
+export const isHandledByGlobalInterceptor = (err: any): boolean => {
+  const errorCode = err?.error?.errorCode;
+  return !!err?.error?.trendzUnavailableReason
+    || errorCode === Constants.serverErrorCode.subscriptionViolation
+    || errorCode === Constants.serverErrorCode.entitiesLimitExceeded;
 };

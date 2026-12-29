@@ -45,6 +45,11 @@ import { AppState } from '@core/core.state';
 import { getCurrentAuthState } from '@core/auth/auth.selectors';
 import { RequestWhiteLabelingDialogComponent } from '@shared/components/dialog/request-white-labeling-dialog.component';
 import {
+  TrendzRequiredDialogComponent,
+  TrendzRequiredDialogData
+} from '@shared/components/dialog/trendz-required-dialog.component';
+import { TrendzUnavailableErrorData } from '@shared/models/trendz-analytics.models';
+import {
   RequestPackWhiteLabelingDialogComponent
 } from '@app/shared/components/dialog/request-pack-white-labeling-dialog.component';
 
@@ -158,9 +163,30 @@ export class DialogService {
     } else if (subscriptionErrorCode === SubscriptionErrorCode.FEATURE_DISABLED &&
       subscriptionEntry === SubscriptionEntry.WHITE_LABELING) {
       return this.whiteLabelingFeature();
+    } else if (subscriptionErrorCode === SubscriptionErrorCode.FEATURE_DISABLED &&
+      subscriptionEntry === SubscriptionEntry.TRENDZ) {
+      return this.dialog.open<TrendzRequiredDialogComponent>(TrendzRequiredDialogComponent,
+        {
+          disableClose: true,
+          autoFocus: false,
+          panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        }).afterClosed();
     } else {
       return this.subscriptionAlert(error);
     }
+  }
+
+  trendzUnavailable(error: TrendzUnavailableErrorData): Observable<any> {
+    return this.dialog.open<TrendzRequiredDialogComponent, TrendzRequiredDialogData>(TrendzRequiredDialogComponent,
+      {
+        disableClose: true,
+        autoFocus: false,
+        panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
+        data: {
+          reason: error.trendzUnavailableReason,
+          requiredVersion: error.requiredVersion
+        }
+      }).afterClosed();
   }
 
   entityLimit(error: SubscriptionErrorData): Observable<any> {

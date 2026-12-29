@@ -1284,6 +1284,25 @@ export const objectRequired = (): ValidatorFn => {
   };
 }
 
+// Mirrors TbVersionUtils.compare: each dot-separated part counts by its leading digits ("0-SNAPSHOT" -> 0),
+// a part without digits counts as 0, missing trailing parts count as 0, and null or empty is the lowest version.
+export function compareVersions(a: string | undefined | null, b: string | undefined | null): number {
+  const left = a ? a.split('.') : [];
+  const right = b ? b.split('.') : [];
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const diff = leadingNumber(left[i]) - leadingNumber(right[i]);
+    if (diff) {
+      return diff;
+    }
+  }
+  return 0;
+}
+
+function leadingNumber(part: string | undefined): number {
+  const digits = part?.match(/^\d+/);
+  return digits ? parseInt(digits[0], 10) : 0;
+}
+
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>]/g, ch => ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : '&gt;');
 }

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Component, DestroyRef, Inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -21,6 +22,7 @@ import {
 } from '@shared/models/iot-hub/iot-hub-installed-item.models';
 import { IotHubApiService } from '@core/http/iot-hub-api.service';
 import { TranslateService } from '@ngx-translate/core';
+import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { EntityType } from '@shared/models/entity-type.models';
 import { EntityId } from '@shared/models/id/entity-id';
 import { SolutionInstallDialogComponent } from '@home/components/iot-hub/solution-install-dialog.component';
@@ -30,6 +32,8 @@ import { DeviceProfileService } from '@core/http/device-profile.service';
 import { AssetProfileService } from '@core/http/asset-profile.service';
 import { RuleChainService } from '@core/http/rule-chain.service';
 import { RuleChainId } from '@shared/models/id/rule-chain-id';
+import { isHandledByGlobalInterceptor } from '@core/interceptors/interceptor.util';
+import { requiresTrendz } from '@home/components/iot-hub/iot-hub-utils';
 
 interface SelectEntityConfig {
   allowed: EntityType[];
@@ -99,6 +103,7 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
   };
   missingEntries: InstallPlanEntry[] = [];
   resolvingPlan = false;
+  requiresTrendz = false;
 
   private readonly selectEntityConfig: Partial<Record<ItemType, SelectEntityConfig>> = {
     [ItemType.CALCULATED_FIELD]: {
@@ -114,6 +119,10 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
       promptKey: 'iot-hub.select-entity-for-alarm-rule',
     }
   };
+
+  get trendzName(): string {
+    return this.translate.instant(this.wl.getTrendzName());
+  }
 
   get activeSelectEntityConfig(): SelectEntityConfig | null {
     return this.selectEntityConfig[this.item.type] ?? null;
@@ -131,11 +140,13 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
     private assetProfileService: AssetProfileService,
     private ruleChainService: RuleChainService,
     private fb: FormBuilder,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private wl: WhiteLabelingService
   ) {
     super(store, router, dialogRef);
     this.item = data.item;
     this.state = this.computeInitialState();
+    this.requiresTrendz = requiresTrendz(this.item);
     if (this.item.type === ItemType.RULE_CHAIN) {
       this.initRuleChainForm();
     }
@@ -322,6 +333,10 @@ export class TbIotHubInstallDialogComponent extends DialogComponent<TbIotHubInst
   }
 
   private handleApiError(err: any): void {
+    if (isHandledByGlobalInterceptor(err)) {
+      this.dialogRef.close(false);
+      return;
+    }
     this.state = 'error';
     this.errorMessage = err?.error?.message || err?.message || '';
   }

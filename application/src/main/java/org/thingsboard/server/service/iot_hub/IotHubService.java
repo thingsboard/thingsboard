@@ -25,6 +25,12 @@ public interface IotHubService {
 
     InstallPlan resolveInstallPlan(SecurityUser user, String versionId);
 
+    /**
+     * Throws what would stop installing the version before anything is created, so it can be shown before the
+     * install is confirmed. Only solution templates are checked, and only for Trendz.
+     */
+    void checkInstallAllowed(SecurityUser user, String versionId) throws Exception;
+
     InstallPlanResult installPlan(SecurityUser user, InstallPlan plan, JsonNode data, HttpServletRequest request);
 
 }

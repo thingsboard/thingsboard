@@ -142,3 +142,15 @@ export interface TrendzConfiguration {
     trendzUrl: string,
     tbUrl: string
 }
+
+export enum TrendzUnavailableReason {
+  NOT_SYNCED = 'NOT_SYNCED',
+  UNREACHABLE = 'UNREACHABLE',
+  OUTDATED = 'OUTDATED'
+}
+
+export interface TrendzUnavailableErrorData {
+  message: string;
+  trendzUnavailableReason: TrendzUnavailableReason;
+  requiredVersion?: string;
+}

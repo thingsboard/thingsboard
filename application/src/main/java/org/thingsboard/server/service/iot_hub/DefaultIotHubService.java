@@ -52,6 +52,7 @@ import org.thingsboard.server.common.data.iot_hub.WidgetInstalledItemDescriptor;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.exception.EntitiesLimitExceededException;
+import org.thingsboard.server.exception.TrendzUnavailableException;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.service.solutions.SolutionService;
@@ -173,12 +174,19 @@ public class DefaultIotHubService implements IotHubService {
             return InstallItemVersionResult.success(installedItem.getDescriptor());
         } catch (Exception e) {
             log.error("[{}] Failed to install IoT Hub item version: {}", tenantId, versionId, e);
-            if (e instanceof EntitiesLimitExceededException el) {
-                throw el;
-            } else if (e instanceof SubscriptionException se) {
-                throw se;
-            }
+            rethrowIfShownAsDialog(e);
             return InstallItemVersionResult.error(e.getMessage());
+        }
+    }
+
+    @Override
+    public void checkInstallAllowed(SecurityUser user, String versionId) throws Exception {
+        JsonNode versionInfo = iotHubRestClient.getVersionInfo(versionId);
+        if (versionInfo == null) {
+            throw new IllegalArgumentException("Failed to get version info from IoT Hub");
+        }
+        if ("SOLUTION_TEMPLATE".equals(optText(versionInfo, FIELD_TYPE))) {
+            solutionService.checkInstallAllowed(user, user.getTenantId(), iotHubRestClient.getVersionFileData(versionId));
         }
     }
 
@@ -205,7 +213,7 @@ public class DefaultIotHubService implements IotHubService {
             case "ALARM_RULE" -> installAlarmRule(user, tenantId, fileData, data);
             case "RULE_CHAIN" -> installRuleChain(user, tenantId, fileData, data);
             case "DEVICE" -> installDeviceProfile(user, tenantId, fileData);
-            case "SOLUTION_TEMPLATE" -> installSolution(user, tenantId, fileData, request);
+            case "SOLUTION_TEMPLATE" -> installSolution(user, tenantId, itemId, fileData, request);
             default -> throw new IllegalArgumentException("Unsupported IoT Hub item type: " + itemType);
         };
 
@@ -226,7 +234,7 @@ public class DefaultIotHubService implements IotHubService {
             log.error("[{}] Failed to save IoT Hub installed-item tracking row for {} ({}); rolling back created entity",
                     tenantId, itemName, itemType, e);
             try {
-                deleteEntityForDescriptor(user, tenantId, descriptor, null);
+                deleteEntityForDescriptor(user, tenantId, descriptor, itemId, null);
             } catch (Exception rb) {
                 log.error("[{}] Compensating delete after failed tracking save threw — entity may remain orphaned",
                         tenantId, rb);
@@ -404,8 +412,8 @@ public class DefaultIotHubService implements IotHubService {
         return new DeviceInstalledItemDescriptor();
     }
 
-    private SolutionTemplateInstalledItemDescriptor installSolution(SecurityUser user, TenantId tenantId, byte[] fileData, HttpServletRequest request) throws Exception {
-        SolutionInstallResponse response = solutionService.installSolution(user, tenantId, fileData, request);
+    private SolutionTemplateInstalledItemDescriptor installSolution(SecurityUser user, TenantId tenantId, UUID itemId, byte[] fileData, HttpServletRequest request) throws Exception {
+        SolutionInstallResponse response = solutionService.installSolution(user, tenantId, itemId, fileData, request);
         if (!response.isSuccess()) {
             throw new RuntimeException(response.getDetails());
         }
@@ -418,6 +426,7 @@ public class DefaultIotHubService implements IotHubService {
         descriptor.setPublicId(response.getPublicId());
         descriptor.setMainDashboardPublic(response.isMainDashboardPublic());
         descriptor.setDetails(response.getDetails());
+        descriptor.setTrendzInstalled(response.isTrendzInstalled());
         return descriptor;
     }
 
@@ -483,8 +492,7 @@ public class DefaultIotHubService implements IotHubService {
                 case "RULE_CHAIN" -> updateRuleChain(tenantId, (RuleChainInstalledItemDescriptor) descriptor, fileData);
                 case "SOLUTION_TEMPLATE" -> {
                     SolutionTemplateInstalledItemDescriptor stDescriptor = (SolutionTemplateInstalledItemDescriptor) descriptor;
-                    solutionService.deleteSolution(tenantId, stDescriptor, user);
-                    SolutionInstallResponse response = solutionService.installSolution(user, tenantId, fileData, request);
+                    SolutionInstallResponse response = solutionService.upgradeSolution(user, tenantId, installedItem.getItemId(), stDescriptor, fileData, request);
                     if (!response.isSuccess()) {
                         throw new RuntimeException(response.getDetails());
                     }
@@ -496,6 +504,7 @@ public class DefaultIotHubService implements IotHubService {
                     stDescriptor.setPublicId(response.getPublicId());
                     stDescriptor.setMainDashboardPublic(response.isMainDashboardPublic());
                     stDescriptor.setDetails(response.getDetails());
+                    stDescriptor.setTrendzInstalled(response.isTrendzInstalled());
                 }
                 default -> throw new IllegalArgumentException("Unsupported IoT Hub item type: " + itemType);
             }
@@ -510,7 +519,15 @@ public class DefaultIotHubService implements IotHubService {
             return UpdateItemVersionResult.success(installedItem.getDescriptor());
         } catch (Exception e) {
             log.error("[{}] Failed to update IoT Hub installed item {} to version: {}", tenantId, installedItemId, versionId, e);
+            rethrowIfShownAsDialog(e);
             return UpdateItemVersionResult.error(e.getMessage());
+        }
+    }
+
+    // The UI shows these errors as dedicated dialogs, so they must reach it as HTTP errors rather than a failed result.
+    private static void rethrowIfShownAsDialog(Exception e) {
+        if (e instanceof EntitiesLimitExceededException || e instanceof SubscriptionException || e instanceof TrendzUnavailableException) {
+            throw (RuntimeException) e;
         }
     }
 
@@ -723,7 +740,7 @@ public class DefaultIotHubService implements IotHubService {
                 log.error("[{}] Failed to save IoT Hub installed-item tracking row for device package {} (version {}); rolling back created entities",
                         tenantId, itemName, version, e);
                 try {
-                    deleteEntityForDescriptor(user, tenantId, descriptor, null);
+                    deleteEntityForDescriptor(user, tenantId, descriptor, itemId, null);
                 } catch (Exception rb) {
                     log.error("[{}] Compensating delete after failed tracking save threw — device package entities may remain orphaned",
                             tenantId, rb);
@@ -1038,7 +1055,7 @@ public class DefaultIotHubService implements IotHubService {
             throw new IllegalArgumentException("Installed item not found");
         }
 
-        deleteEntityForDescriptor(user, tenantId, installedItem.getDescriptor(), installedItemId);
+        deleteEntityForDescriptor(user, tenantId, installedItem.getDescriptor(), installedItem.getItemId(), installedItemId);
 
         iotHubInstalledItemService.deleteById(tenantId, installedItemId);
         log.info("[{}] Deleted installed IoT Hub item: {}", tenantId, installedItem.getItemName());
@@ -1051,7 +1068,7 @@ public class DefaultIotHubService implements IotHubService {
      */
     private void deleteEntityForDescriptor(SecurityUser user, TenantId tenantId,
                                            IotHubInstalledItemDescriptor descriptor,
-                                           IotHubInstalledItemId installedItemId) {
+                                           UUID itemId, IotHubInstalledItemId installedItemId) {
         if (descriptor instanceof WidgetInstalledItemDescriptor wd) {
             WidgetTypeDetails widgetType = widgetTypeService.findWidgetTypeDetailsById(tenantId, wd.getWidgetTypeId());
             if (widgetType != null) {
@@ -1078,7 +1095,7 @@ public class DefaultIotHubService implements IotHubService {
             deleteDevicePackageEntities(tenantId, installedItemId, dd, user);
         } else if (descriptor instanceof SolutionTemplateInstalledItemDescriptor st) {
             try {
-                solutionService.deleteSolution(tenantId, st, user);
+                solutionService.deleteSolution(tenantId, itemId, st, user);
             } catch (ThingsboardException e) {
                 log.error("[{}] Failed to delete solution for installed item {}", tenantId, installedItemId, e);
             }
@@ -1266,11 +1283,7 @@ public class DefaultIotHubService implements IotHubService {
                         log.error("[{}] Cascade install failed at entry {} ({}): {}", tenantId,
                                 entry.getName(), entry.getVersionId(), e.getMessage(), e);
                         boolean rolledBack = rollbackInstalledItems(user, rollbackIds);
-                        if (e instanceof EntitiesLimitExceededException el) {
-                            throw el;
-                        } else if (e instanceof SubscriptionException se) {
-                            throw se;
-                        }
+                        rethrowIfShownAsDialog(e);
                         String failureMessage = ExceptionUtil.getMessage(e);
                         resultEntry.setErrorMessage(failureMessage);
                         resultEntries.add(resultEntry);

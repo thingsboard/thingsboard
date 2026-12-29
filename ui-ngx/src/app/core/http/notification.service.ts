@@ -74,6 +74,11 @@ export class NotificationService {
     return this.http.post<void>(`/api/notification/sendPlanUpgradeRequest/${planName}`,  null, defaultHttpOptionsFromConfig(config));
   }
 
+  public sendTrendzUpgradeRequest(requiredVersion: string, config?: RequestConfig): Observable<void> {
+    return this.http.post<void>(`/api/notification/sendTrendzUpgradeRequest?requiredVersion=${encodeURIComponent(requiredVersion)}`,
+      null, defaultHttpOptionsFromConfig(config));
+  }
+
   public getNotificationRequestById(id: string, config?: RequestConfig): Observable<NotificationRequest> {
     return this.http.get<NotificationRequest>(`/api/notification/request/${id}`, defaultHttpOptionsFromConfig(config));
   }

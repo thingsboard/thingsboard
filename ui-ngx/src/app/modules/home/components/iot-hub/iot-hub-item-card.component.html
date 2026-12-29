@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 @if (isCompactLayout()) {
@@ -74,6 +75,12 @@
   <!-- Big card (Widget / Solution Template) -->
   <div class="tb-iot-hub-item-card" role="button" tabindex="0" (click)="onCardClick()" (keyup.enter)="onCardClick()">
     <div class="tb-iot-hub-card-preview">
+      @if (requiresTrendz) {
+        <span class="tb-iot-hub-card-trendz-badge" [matTooltip]="trendzTooltip" matTooltipPosition="above">
+          <mat-icon svgIcon="trendz"></mat-icon>
+          <span class="tb-iot-hub-card-trendz-badge-name">{{ trendzName }}</span>
+        </span>
+      }
       @if (getPreviewUrl(); as previewUrl) {
         <img [src]="previewUrl" alt="" class="tb-iot-hub-preview-image">
       } @else {

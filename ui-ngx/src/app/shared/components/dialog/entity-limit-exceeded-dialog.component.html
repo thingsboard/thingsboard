@@ -18,9 +18,6 @@
     <button mat-flat-button color="primary" (click)="requestLimitIncrease($event)">
       {{ 'entity.request-limit-increase' | translate }}
     </button>
-    <button mat-button (click)="cancel()">
-      {{ 'action.cancel' | translate }}
-    </button>
   </div>
   @if (!isCustomerUser) {
     <div class="request-entity-limit-increase-sysadmin-prompt">

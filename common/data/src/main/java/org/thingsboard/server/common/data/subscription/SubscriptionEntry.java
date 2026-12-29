@@ -11,7 +11,8 @@ public enum SubscriptionEntry {
     INTEGRATIONS(10),
     SCHEDULER(11),
     REPORTING(12),
-    AGENT_COUNT(13);
+    AGENT_COUNT(13),
+    TRENDZ(14);
 
     private int entryCode;
 
