@@ -561,13 +561,13 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
         var tenantId = stateData.getTenantId();
         var deviceId = stateData.getDeviceId();
 
-        if (isDeviceDeleted(deviceId)) {
+        if (cleanupIfDeviceDeleted(tenantId, deviceId)) {
             return;
         }
         Futures.addCallback(save(stateData.getTenantId(), deviceId, INACTIVITY_ALARM_TIME, ts), new FutureCallback<>() {
             @Override
             public void onSuccess(Void success) {
-                if (isDeviceDeleted(deviceId)) {
+                if (cleanupIfDeviceDeleted(tenantId, deviceId)) {
                     return;
                 }
                 stateData.getState().setLastInactivityAlarmTime(ts);
@@ -581,12 +581,13 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
         }, deviceStateCallbackExecutor);
     }
 
-    // The cached state outlives the device until the delete message is processed
-    private boolean isDeviceDeleted(DeviceId deviceId) {
+    // The cached state can outlive the device: delete message not processed yet, or restored by a late "added" callback
+    private boolean cleanupIfDeviceDeleted(TenantId tenantId, DeviceId deviceId) {
         if (deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId) != null) {
             return false;
         }
-        log.debug("[{}] Device is deleted. Skipping inactivity report.", deviceId);
+        log.debug("[{}][{}] Device is deleted. Skipping inactivity report and removing its state.", tenantId, deviceId);
+        onDeviceDeleted(tenantId, deviceId);
         return true;
     }
 

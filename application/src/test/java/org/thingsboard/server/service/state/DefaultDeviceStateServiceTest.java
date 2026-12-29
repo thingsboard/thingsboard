@@ -46,7 +46,6 @@ import org.thingsboard.server.service.telemetry.TelemetrySubscriptionService;
 
 import java.time.Duration;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -140,7 +139,7 @@ class DefaultDeviceStateServiceTest {
         lenient().when(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId)).thenReturn(new Device(deviceId));
 
         ConcurrentMap<TopicPartitionInfo, Set<DeviceId>> partitionedEntities = new ConcurrentHashMap<>();
-        partitionedEntities.put(tpi, new HashSet<>());
+        partitionedEntities.put(tpi, ConcurrentHashMap.newKeySet());
         ReflectionTestUtils.setField(service, "partitionedEntities", partitionedEntities);
     }
 
@@ -527,6 +526,8 @@ class DefaultDeviceStateServiceTest {
 
         // THEN
         assertThat(deviceStateData.getState().isActive()).isTrue();
+        assertThat(service.deviceStates).doesNotContainKey(deviceId);
+        assertThat(service.getPartitionedEntities(tpi)).doesNotContain(deviceId);
         then(telemetrySubscriptionService).shouldHaveNoInteractions();
         then(clusterService).shouldHaveNoInteractions();
         then(notificationRuleProcessor).shouldHaveNoInteractions();
@@ -549,6 +550,8 @@ class DefaultDeviceStateServiceTest {
                 request.getEntries().get(0).getKey().equals(INACTIVITY_ALARM_TIME)));
         then(telemetrySubscriptionService).should(never()).saveAttributesInternal(argThat(request ->
                 request.getEntries().get(0).getKey().equals(ACTIVITY_STATE)));
+        assertThat(service.deviceStates).doesNotContainKey(deviceId);
+        assertThat(service.getPartitionedEntities(tpi)).doesNotContain(deviceId);
         then(clusterService).shouldHaveNoInteractions();
         then(notificationRuleProcessor).shouldHaveNoInteractions();
     }
