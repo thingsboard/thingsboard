@@ -57,6 +57,8 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   // Cleared after receiving a successful message.
   private lastShownCloseCode: number | null = null;
 
+  private userChangedWhileOpening = false;
+
   protected constructor(protected store: Store<AppState>,
                         protected authService: AuthService,
                         protected ngZone: NgZone,
@@ -141,6 +143,7 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
     this.subscribersCount = 0;
     this.cmdWrapper.clear();
     if (close) {
+      this.userChangedWhileOpening = this.isOpening;
       this.reconnectAttempts = 0;
       this.lastShownCloseCode = null;
       if (this.reportService?.reportView) {
@@ -161,6 +164,7 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
     if (this.isActive) {
       if (!this.isOpened && !this.isOpening) {
         this.isOpening = true;
+        this.userChangedWhileOpening = false;
         if (AuthService.isJwtTokenValid()) {
           this.openSocket(AuthService.getJwtToken());
         } else {
@@ -215,7 +219,7 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   private onOpen(token: string) {
     this.isOpening = false;
     this.isOpened = true;
-    this.cmdWrapper.setAuth(token);
+    this.cmdWrapper.setAuth(this.userChangedWhileOpening ? AuthService.getJwtToken() : token);
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
