@@ -1,0 +1,7 @@
+{
+  "contentType": "JSON",
+  "data": "{\"downlinks\":[{\"decoded_payload\":{\"report_interval\":300},\"priority\":\"NORMAL\"}]}",
+  "metadata": {
+    "devId": "em300-th-office"
+  }
+}
