@@ -227,7 +227,7 @@ function parseCsvRows(text: string, delim: string): CsvRow[] {
       if (text[pos] === '"') {
         const closingQuote = findClosingQuote(text, pos + 1);
         valueEnd = closingQuote === -1 ? text.length : findValueEnd(text, closingQuote + 1, delim);
-        if (closingQuote === -1 || !isIgnoredAfterClosingQuote(text.slice(closingQuote + 1, valueEnd))) {
+        if (closingQuote === -1 || !isJavaWhitespace(text.slice(closingQuote + 1, valueEnd))) {
           row.malformed = true;
           rows.push(row);
           return rows;
@@ -242,8 +242,8 @@ function parseCsvRows(text: string, delim: string): CsvRow[] {
     if (valueEnd > rowStart) {
       rows.push(row);
     }
-    pos = valueEnd + lineBreakLength(text, valueEnd);
-    line += countLineBreaks(text.slice(rowStart, pos));
+    pos = valueEnd + (text.startsWith('\r\n', valueEnd) ? 2 : 1);
+    line += text.slice(rowStart, pos).split(/\r\n|\r|\n/).length - 1;
   }
   return rows;
 }
@@ -258,33 +258,13 @@ function findClosingQuote(text: string, from: number): number {
 
 function findValueEnd(text: string, from: number, delim: string): number {
   let pos = from;
-  while (pos < text.length && text[pos] !== delim && !lineBreakLength(text, pos)) {
+  while (pos < text.length && text[pos] !== delim && text[pos] !== '\r' && text[pos] !== '\n') {
     pos++;
   }
   return pos;
 }
 
-function lineBreakLength(text: string, pos: number): number {
-  if (text[pos] === '\r') {
-    return text[pos + 1] === '\n' ? 2 : 1;
-  }
-  return text[pos] === '\n' ? 1 : 0;
-}
-
-function countLineBreaks(text: string): number {
-  let count = 0;
-  let pos = 0;
-  while (pos < text.length) {
-    const length = lineBreakLength(text, pos);
-    if (length) {
-      count++;
-    }
-    pos += length || 1;
-  }
-  return count;
-}
-
-function isIgnoredAfterClosingQuote(text: string): boolean {
+function isJavaWhitespace(text: string): boolean {
   return Array.from(text).every(char => (char >= '\x1c' && char <= '\x1f') || /[^\S\u00a0\u2007\u202f\ufeff]/.test(char));
 }
 
