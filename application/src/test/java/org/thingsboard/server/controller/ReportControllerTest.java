@@ -472,6 +472,67 @@ public class ReportControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testCSVReportWithFormulaLikeText() throws Exception {
+        Device device = new Device();
+        device.setName("=1+1");
+        device.setType("default");
+        device = doPost("/api/device", device, Device.class);
+        doPost("/api/plugins/telemetry/DEVICE/" + device.getId() + "/timeseries/" + DataConstants.SERVER_SCOPE,
+                "{\"formula\":\"=1+1\",\"number\":-5,\"text\":\"-5\"}", String.class, status().isOk());
+
+        Alarm alarm = new Alarm();
+        alarm.setOriginator(device.getId());
+        alarm.setType("=1+1");
+        alarm.setSeverity(AlarmSeverity.WARNING);
+        doPost("/api/alarm", alarm, Alarm.class);
+
+        String devicesAliasId = StringUtils.randomAlphabetic(10);
+        List<DataKey> dataKeys = List.of(
+                DataKey.builder().name("formula").type("timeseries").label("=FORMULA").usePostProcessing(false).build(),
+                DataKey.builder().name("number").type("timeseries").label("NUMBER").usePostProcessing(false).units("°C").build(),
+                DataKey.builder().name("text").type("timeseries").label("TEXT").usePostProcessing(false).build()
+        );
+        Heading heading = new Heading();
+        heading.setText("- Readings -");
+
+        EntityTableComponent entityTable = new EntityTableComponent();
+        entityTable.setDataSources(List.of(DataSource.builder()
+                .type(DataSourceType.ENTITY)
+                .entityAliasId(devicesAliasId)
+                .dataKeys(dataKeys)
+                .build()));
+        entityTable.setShowTableHeading(true);
+        entityTable.setTableHeading(heading);
+
+        TimeseriesTableComponent timeseriesTable = new TimeseriesTableComponent();
+        timeseriesTable.setDataSources(List.of(DataSource.builder()
+                .type(DataSourceType.ENTITY)
+                .entityAliasId(devicesAliasId)
+                .dataKeys(dataKeys)
+                .latestDataKeys(List.of(new DataKey("name", "entityField", "NAME")))
+                .build()));
+        timeseriesTable.setTimewindow(buildCurrentDateTimeWindow());
+
+        AlarmTableComponent alarmTable = buildAlarmTableComponent(devicesAliasId, null);
+        alarmTable.getAlarmSource().setDataKeys(List.of(new DataKey("type", "alarm", "ALARM TYPE")));
+
+        ReportTemplateConfig configuration = createReportConfigTemplate(List.of(entityTable, timeseriesTable, alarmTable),
+                buildDeviceTypeEntityAlias(devicesAliasId), TbReportFormat.CSV);
+        ReportRequest request = new ReportRequest();
+        request.setReportTemplateConfig(configuration);
+
+        await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() ->
+                assertThat(doPost("/api/v2/report/test", request, String.class).split("\r\n")).containsExactly(
+                        "'- Readings -",
+                        "'=FORMULA,NUMBER,TEXT",
+                        "'=1+1,-5°C,-5",
+                        "'=FORMULA,NUMBER,TEXT,NAME",
+                        "'=1+1,-5°C,-5,'=1+1",
+                        "ALARM TYPE",
+                        "'=1+1"));
+    }
+
+    @Test
     public void testReportPdfWithTimeSeriesTable() throws Exception {
         String devicesAliasId = StringUtils.randomAlphabetic(10);
         EntityAlias entityAlias = buildDeviceTypeEntityAlias(devicesAliasId);
