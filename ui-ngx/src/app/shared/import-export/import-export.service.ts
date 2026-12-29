@@ -32,6 +32,7 @@ import {
   BulkImportRequest,
   BulkImportResult,
   CSV_TYPE,
+  escapeFormulaLikeText,
   FileType,
   ImportWidgetResult,
   isFormulaLikeText,
@@ -923,8 +924,7 @@ export class ImportExportService {
   private processCSVCell(cellData: any): any {
     const value = stringifyIfObject(cellData);
     if (isString(value)) {
-      const text = isFormulaLikeText(value) ? `'${value}` : value;
-      let result = text.replace(/"/g, '""');
+      let result = escapeFormulaLikeText(value).replace(/"/g, '""');
       if (result.search(/([",;\r\n\t])/g) >= 0) {
         result = `"${result}"`;
       }

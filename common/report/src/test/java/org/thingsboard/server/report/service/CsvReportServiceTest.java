@@ -45,14 +45,14 @@ public class CsvReportServiceTest {
     }
 
     @Test
-    void testGenerateReportQuotesErrorRowWithSemicolon() throws Exception {
+    void testGenerateReportEscapesErrorRowWithSemicolon() throws Exception {
         CsvReportComponentRenderer renderer = mock(CsvReportComponentRenderer.class);
         when(renderer.getType()).thenReturn(ReportComponentType.ENTITY_TABLE);
         when(renderer.render(any(), any())).thenThrow(new IllegalStateException("a;=1+1"));
 
         String csv = generateCsvReport(false, List.of(renderer), List.of(new EntityTableComponent()));
 
-        assertThat(csv).isEqualTo("\"Failed to render component of type: ENTITY_TABLE Error: a;=1+1\"\r\n");
+        assertThat(csv).isEqualTo("\"Failed to render component of type: ENTITY_TABLE Error: a;'=1+1\"\r\n");
     }
 
     private String generateCsvReport(boolean nonProduction) throws Exception {

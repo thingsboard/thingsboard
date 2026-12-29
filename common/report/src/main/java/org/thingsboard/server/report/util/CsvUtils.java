@@ -16,6 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -31,7 +32,8 @@ public class CsvUtils {
     private static final String UNIT = "(?!" + WHITESPACE_CLASS + "|[0-9./%*^\\-])(?:/\\((?:" + UNIT_PART + ")++\\)|" + UNIT_PART + ")++";
     private static final String SIGNED_NUMBER = "[+-](?>[.,]?[0-9]+(?:[.,\\p{Zs}][0-9]+)*+\\.?(?:[eE][+-]?[0-9]+)?)";
     private static final Pattern SIGNED_NUMBER_WITH_UNIT = Pattern.compile(
-            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?");
+            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?[)\\]}]*+");
+    private static final Pattern CELL_PART = Pattern.compile("[^,;\t\r\n]+");
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
     public static List<List<String>> parseCsv(String content, Character delimiter) throws Exception {
@@ -56,7 +58,7 @@ public class CsvUtils {
             for (List<String> row : rows) {
                 boolean firstCell = true;
                 for (String value : row) {
-                    String cell = value != null && isFormulaLikeText(value) ? "'" + value : value;
+                    String cell = value != null ? escapeFormulaLikeText(value) : null;
                     CSVFormat format = StringUtils.containsAny(cell, ';', '\t') ? QUOTED_CELL : CSVFormat.DEFAULT;
                     format.print(cell, writer, firstCell);
                     firstCell = false;
@@ -65,6 +67,15 @@ public class CsvUtils {
             }
         }
         return out.toByteArray();
+    }
+
+    private static String escapeFormulaLikeText(String value) {
+        String text = CELL_PART.matcher(value).replaceAll(match -> {
+            String part = match.group();
+            boolean formulaLike = isFormulaLikeText(part) || match.start() > 0 && StringUtils.strip(part, WHITESPACE_CHARS).startsWith("=");
+            return Matcher.quoteReplacement(formulaLike ? "'" + part : part);
+        });
+        return isFormulaLikeText(text) ? "'" + text : text;
     }
 
     private static boolean isFormulaLikeText(String value) {

@@ -5,6 +5,7 @@ package org.thingsboard.server.report.util;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.charset.StandardCharsets;
@@ -45,13 +46,38 @@ public class CsvUtilsTest {
 
     @Test
     void testValuesWithSemicolonOrTabAreQuoted() {
-        assertThat(generateCsv(List.of("a;b", "a\t=1+1", "a;\"b\"", "c"))).isEqualTo("\"a;b\",\"a\t=1+1\",\"a;\"\"b\"\"\",c\r\n");
+        assertThat(generateCsv(List.of("a;b", "a\tb", "a;\"b\"", "c"))).isEqualTo("\"a;b\",\"a\tb\",\"a;\"\"b\"\"\",c\r\n");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', textBlock = """
+            b;=1+1;c              | b;'=1+1;c
+            x\\n=1+1;c            | x\\n'=1+1;c
+            x\\r\\n@SUM(A1)\\r\\ny   | x\\r\\n'@SUM(A1)\\r\\ny
+            a\\t=1+1              | a\\t'=1+1
+            b,-5*A1               | b,'-5*A1
+            b; =1+1               | b;' =1+1
+            b;=                   | b;'=
+            =1;=2                 | '=1;'=2
+            =\\n1+1               | '=\\n1+1
+            """)
+    void testFormulaLikePartGetsApostrophe(String value, String expected) {
+        assertThat(generateCsv(List.of("a", unescape(value)))).isEqualTo("a,\"" + unescape(expected) + "\"\r\n");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "b;c", "b;-5;+5", "Low; -5 °C", "a;-;--", "a\n-5",
+            "[1,-5]", "[[50.1,-30.5],[50.2,-30.6]]", "(50.1, -30.5)", "{a;-5 °C}", "b;'=1+1"
+    })
+    void testOtherPartsAreUnchanged(String value) {
+        assertThat(generateCsv(List.of("a", value))).isEqualTo("a,\"" + value + "\"\r\n");
     }
 
     @Test
     void testFormulaLikeTextIsQuotedAfterApostrophe() {
         assertThat(generateCsv(List.of("@SUM(1,1)", "\t=1+1", "=1;2", "=\"a\"", "=1\n+1")))
-                .isEqualTo("\"'@SUM(1,1)\",\"'\t=1+1\",\"'=1;2\",\"'=\"\"a\"\"\",\"'=1\n+1\"\r\n");
+                .isEqualTo("\"'@SUM(1,1)\",\"\t'=1+1\",\"'=1;2\",\"'=\"\"a\"\"\",\"'=1\n+1\"\r\n");
     }
 
     @Test
@@ -68,10 +94,17 @@ public class CsvUtilsTest {
         String longUnitInBrackets = "-5 m/(" + "a".repeat(200_000) + ")";
         String longNumber = "-1" + " 1".repeat(100_000);
         String longFormula = longUnit + "=1";
+        String longBrackets = "-5" + ")".repeat(200_000) + "=1";
+        String longParts = "a" + ";b".repeat(100_000);
         String longFormulaWithSpaces = "-5%" + " ".repeat(200_000) + "=1";
 
-        assertThat(generateCsv(List.of(longUnit, longUnitInBrackets, longNumber, longFormula, longFormulaWithSpaces)))
-                .isEqualTo(longUnit + "," + longUnitInBrackets + "," + longNumber + ",'" + longFormula + ",'" + longFormulaWithSpaces + "\r\n");
+        assertThat(generateCsv(List.of(longUnit, longUnitInBrackets, longNumber, longFormula, longFormulaWithSpaces, longBrackets, longParts)))
+                .isEqualTo(longUnit + "," + longUnitInBrackets + "," + longNumber + ",'" + longFormula + ",'" + longFormulaWithSpaces +
+                        ",'" + longBrackets + ",\"" + longParts + "\"\r\n");
+    }
+
+    private static String unescape(String value) {
+        return value.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t");
     }
 
     private static String generateCsv(List<String> row) {
