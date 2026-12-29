@@ -12187,12 +12187,12 @@
         "tokenCopiedSuccessMessage": "JWT token has been copied to clipboard",
         "tokenCopiedWarnMessage": "JWT token is expired! Please, refresh the page.",
         "delete-account": "Delete account",
-        "delete-account-title": "Are you sure you want to delete your user account?",
+        "delete-account-title": "Delete your account?",
         "delete-account-text": "Be careful, after the confirmation your account and all related data will become unrecoverable.",
         "request-account-deletion": "Request account deletion",
-        "request-account-deletion-title": "Are you sure you want to request the deletion of your account?",
+        "request-account-deletion-title": "Request account deletion?",
         "request-account-deletion-text": "Your administrators will receive your request and can delete your account.",
-        "account-deletion-requested": "You requested account deletion"
+        "account-deletion-requested": "Your account deletion request has been sent to your administrators"
     },
     "profiles": {
         "profiles": "Profiles"

@@ -105,22 +105,13 @@
         </fieldset>
       </form>
       @if (authState.authUser.authority !== authorities.SYS_ADMIN) {
-        <div class="flex flex-row items-start justify-start">
-          @if (!readonly) {
-            <button mat-button color="warn"
-              type="button"
-              [disabled]="isLoading$ | async"
-              (click)="deleteAccount()">
-              {{ 'profile.delete-account' | translate }}
-            </button>
-          } @else {
-            <button mat-button color="warn"
-              type="button"
-              [disabled]="isLoading$ | async"
-              (click)="requestAccountDeletion()">
-              {{ 'profile.request-account-deletion' | translate }}
-            </button>
-          }
+        <div class="mt-2 flex flex-row items-start justify-start">
+          <button mat-button color="warn"
+            type="button"
+            [disabled]="isLoading$ | async"
+            (click)="readonly ? requestAccountDeletion() : deleteAccount()">
+            {{ (readonly ? 'profile.request-account-deletion' : 'profile.delete-account') | translate }}
+          </button>
         </div>
       }
     </mat-card-content>
