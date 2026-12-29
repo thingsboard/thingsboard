@@ -17,7 +17,7 @@ import {
   WaitWidgetsMessage,
   WindowMessage
 } from '@shared/models/window-message.model';
-import { CmdUpdateMsg, WebsocketDataMsg } from '@shared/models/telemetry/telemetry.models';
+import { CmdUpdateMsg, UnreadCountSubCmd, WebsocketDataMsg } from '@shared/models/telemetry/telemetry.models';
 import { WsSubscriber } from '@shared/models/websocket/websocket.models';
 import { getFilenameFromHttpHeader } from '@core/utils';
 
@@ -77,6 +77,9 @@ export class DashboardReportService {
   }
 
   public onWsCmdQueued(subscriber: WsSubscriber, cmdId: number) {
+    if (this.isUnreadCountSubscriber(subscriber)) {
+      return;
+    }
     const cmdIds = this.waitForWsData.get(subscriber) || new Set<number>();
     cmdIds.add(cmdId);
     this.waitForWsData.set(subscriber, cmdIds);
@@ -89,7 +92,11 @@ export class DashboardReportService {
 
   public onWsConnectionLost(activeSubscribers: Set<WsSubscriber>) {
     this.waitForWsData.clear();
-    activeSubscribers.forEach(subscriber => this.waitForWsData.set(subscriber, new Set<number>()));
+    activeSubscribers.forEach(subscriber => {
+      if (!this.isUnreadCountSubscriber(subscriber)) {
+        this.waitForWsData.set(subscriber, new Set<number>());
+      }
+    });
   }
 
   public onWsReset() {
@@ -152,6 +159,10 @@ export class DashboardReportService {
       params.reportsServerEndpointUrl = reportsServerEndpointUrl;
     }
     return this.downloadReport(url, reportConfig, params);
+  }
+
+  private isUnreadCountSubscriber(subscriber: WsSubscriber): boolean {
+    return subscriber.subscriptionCommands.every(cmd => cmd instanceof UnreadCountSubCmd);
   }
 
   private onWsCmdAnswered(cmdId: number) {
