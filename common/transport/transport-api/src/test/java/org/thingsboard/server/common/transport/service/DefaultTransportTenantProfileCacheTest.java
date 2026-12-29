@@ -10,6 +10,7 @@ import org.thingsboard.server.common.data.ApiUsageState;
 import org.thingsboard.server.common.data.ApiUsageStateValue;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.TenantProfile;
+import org.thingsboard.server.common.data.exception.TenantNotFoundException;
 import org.thingsboard.server.common.data.id.ApiUsageStateId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.TenantProfileId;
@@ -31,10 +32,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -147,6 +150,21 @@ class DefaultTransportTenantProfileCacheTest {
         }
         // All 8 callers resolved the same tenant, but only one of them hit the backend.
         verify(transportService, times(1)).getEntityProfile(any());
+    }
+
+    @Test
+    void replyWithoutTenantProfileThrowsTenantNotFoundAndCachesNothing() {
+        when(transportService.getEntityProfile(any())).thenReturn(GetEntityProfileResponseMsg.newBuilder()
+                .setEntityType(EntityType.TENANT.name())
+                .build());
+
+        assertThatThrownBy(() -> cache.get(tenantA))
+                .isInstanceOf(TenantNotFoundException.class)
+                .extracting(e -> ((TenantNotFoundException) e).getTenantId()).isEqualTo(tenantA);
+        assertThatThrownBy(() -> cache.get(tenantA)).isInstanceOf(TenantNotFoundException.class);
+
+        verify(transportService, times(2)).getEntityProfile(any());
+        verify(rateLimitService, never()).update(any(TenantId.class), anyBoolean());
     }
 
     private GetEntityProfileResponseMsg responseFor(TenantId tenantId) {
