@@ -50,6 +50,7 @@ import { UserTabsComponent } from '@home/pages/user/user-tabs.component';
 import { UserTableHeaderComponent } from '@home/pages/user/user-table-header.component';
 import { Customer } from '@shared/models/customer.model';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
+import { PageData } from '@shared/models/page/page-data';
 import { HomeDialogsService } from '@home/dialogs/home-dialogs.service';
 import { AddUserDialogComponent, AddUserDialogData } from '@home/pages/user/add-user-dialog.component';
 
@@ -79,6 +80,7 @@ export class UsersTableConfigResolver  {
   resolve(route: ActivatedRouteSnapshot): Observable<EntityTableConfig<UserInfo>> {
     const groupParams = resolveGroupParams(route);
     const tenantId = route.params.tenantId;
+    const sysAdmin = (route.data as UsersTableRouteData)?.authority === Authority.SYS_ADMIN;
     const config = new EntityTableConfig<UserInfo>(groupParams);
     const authState = getCurrentAuthState(this.store);
     const authUser = authState.authUser;
@@ -94,7 +96,9 @@ export class UsersTableConfigResolver  {
       }
     };
     let titleObservable: Observable<string>;
-    if (tenantId && authUser.authority === Authority.SYS_ADMIN) {
+    if (sysAdmin) {
+      titleObservable = of(this.translate.instant('user.sys-admins'));
+    } else if (tenantId && authUser.authority === Authority.SYS_ADMIN) {
       titleObservable = this.tenantService.getTenant(tenantId).pipe(
         map((tenant) => tenant.title + ': ' + this.translate.instant('user.tenant-admins'))
       );
@@ -114,14 +118,24 @@ export class UsersTableConfigResolver  {
       map((title) => {
         config.tableTitle = title;
         config.columns = this.configureColumns(authUser, config);
-        this.configureEntityFunctions(authUser, config, tenantId);
-        config.cellActionDescriptors = this.configureCellActions(authState, config);
+        if (sysAdmin) {
+          this.configureSysAdmins(config);
+        } else {
+          this.configureEntityFunctions(authUser, config, tenantId);
+          config.cellActionDescriptors = this.configureCellActions(authState, config);
+        }
         config.groupActionDescriptors = this.configureGroupActions(config);
         config.addActionDescriptors = this.configureAddActions(config);
         config.aiAssistantConfig = this.aiAssistantConfigService.tableConfig(AiAssistantViewType.USER_LIST, AiAssistantViewType.USER);
         return this.allEntitiesTableConfigService.prepareConfiguration(config);
       })
     );
+  }
+
+  private configureSysAdmins(config: EntityTableConfig<UserInfo>) {
+    config.entitiesFetchFunction = pageLink => this.userService.getSysAdmins(pageLink) as Observable<PageData<UserInfo>>;
+    // no cell actions: logging in as a sysadmin isn't supported
+    config.addEntity = () => this.addUser(config, undefined, Authority.SYS_ADMIN);
   }
 
   configDefaults(config: EntityTableConfig<UserInfo>, authUser: AuthUser, tenantId?: string) {
@@ -242,14 +256,15 @@ export class UsersTableConfigResolver  {
     );
   }
 
-  private addUser(config: EntityTableConfig<UserInfo>, tenantId?: string): Observable<UserInfo> {
+  private addUser(config: EntityTableConfig<UserInfo>, tenantId?: string, authority?: Authority): Observable<UserInfo> {
     return this.dialog.open<AddUserDialogComponent, AddUserDialogData,
       UserInfo>(AddUserDialogComponent, {
       disableClose: true,
       panelClass: ['tb-dialog', 'tb-fullscreen-dialog'],
       data: {
         entitiesTableConfig: config,
-        tenantId
+        tenantId,
+        authority
       }
     }).afterClosed();
   }

@@ -98,9 +98,11 @@ export enum MenuId {
   auto_commit_settings = 'auto_commit_settings',
   queues = 'queues',
   license_management = 'license_management',
+  sys_admins = 'sys_admins',
   security_settings = 'security_settings',
   security_settings_general = 'security_settings_general',
   two_fa = 'two_fa',
+  ip_allowlist = 'ip_allowlist',
   oauth2 = 'oauth2',
   domains = 'domains',
   clients = 'clients',
@@ -575,6 +577,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
     }
   ],
   [
+    MenuId.sys_admins,
+    {
+      id: MenuId.sys_admins,
+      name: 'user.sys-admins',
+      type: 'link',
+      path: '/settings/sysadmins',
+      icon: 'mdi:shield-account-outline'
+    }
+  ],
+  [
     MenuId.security_settings,
     {
       id: MenuId.security_settings,
@@ -606,6 +618,16 @@ export const menuSectionMap = new Map<MenuId, MenuSection>([
       path: '/security-settings/2fa',
       icon: 'mdi:two-factor-authentication',
       outlinedIcon: 'mdi:two-factor-authentication'
+    }
+  ],
+  [
+    MenuId.ip_allowlist,
+    {
+      id: MenuId.ip_allowlist,
+      name: 'admin.ip-allowlist.ip-allowlist',
+      type: 'link',
+      path: '/security-settings/ip-allowlist',
+      icon: 'mdi:ip-network-outline'
     }
   ],
   [
@@ -1964,6 +1986,7 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
         pages: [
           {id: MenuId.security_settings_general},
           {id: MenuId.two_fa},
+          {id: MenuId.ip_allowlist},
           {id: MenuId.secrets},
           {
             id: MenuId.oauth2,
@@ -1984,7 +2007,8 @@ export const defaultUserMenuMap = new Map<Authority, MenuReference[]>([
               {id: MenuId.general},
               {id: MenuId.mail_server},
               {id: MenuId.notification_settings},
-              {id: MenuId.queues}
+              {id: MenuId.queues},
+              {id: MenuId.sys_admins}
             ]
           },
           {id: MenuId.trendz_settings},

@@ -19,7 +19,8 @@ export const Constants = {
     tooManyUpdates: 34,
     subscriptionViolation: 40,
     entitiesLimitExceeded: 41,
-    passwordViolation: 45
+    passwordViolation: 45,
+    ipAllowlistLockout: 49
   },
   entryPoints: {
     login: '/api/auth/login',
@@ -97,6 +98,7 @@ export const HelpLinks = {
     smsProviderSettings: `${docsBase}/user-guide/ui/sms-provider-settings/`,
     slackSettings: `${docsBase}/user-guide/ui/slack-settings/`,
     securitySettings: `${docsBase}/user-guide/security/`,
+    ipAllowlistSettings: `${docsBase}/user-guide/security/`,
     oauth2Settings: `${docsBase}/user-guide/security/oauth-2-support/`,
     oauth2Apple: 'https://developer.apple.com/sign-in-with-apple/get-started/',
     oauth2Facebook: 'https://developers.facebook.com/docs/facebook-login/web#logindialog',

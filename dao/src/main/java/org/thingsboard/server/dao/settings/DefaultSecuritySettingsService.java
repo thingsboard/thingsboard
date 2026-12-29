@@ -1,14 +1,12 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.dao.settings;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.thingsboard.common.util.JacksonUtil;
-import org.thingsboard.server.common.data.AdminSettings;
-import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
 import org.thingsboard.server.common.data.security.model.UserPasswordPolicy;
 import org.thingsboard.server.dao.service.ConstraintValidator;
@@ -19,22 +17,17 @@ import static org.thingsboard.server.common.data.CacheConstants.SECURITY_SETTING
 @RequiredArgsConstructor
 public class DefaultSecuritySettingsService implements SecuritySettingsService {
 
-    private final AdminSettingsService adminSettingsService;
+    private static final String SETTINGS_KEY = "securitySettings";
+
+    private final SystemSettingsStore systemSettingsStore;
 
     public static final int DEFAULT_MOBILE_SECRET_KEY_LENGTH = 64;
 
-    @Cacheable(cacheNames = SECURITY_SETTINGS_CACHE, key = "'securitySettings'")
+    @Cacheable(cacheNames = SECURITY_SETTINGS_CACHE, key = "'" + SETTINGS_KEY + "'")
     @Override
     public SecuritySettings getSecuritySettings() {
-        AdminSettings adminSettings = adminSettingsService.findAdminSettingsByKey(TenantId.SYS_TENANT_ID, "securitySettings");
-        SecuritySettings securitySettings;
-        if (adminSettings != null) {
-            try {
-                securitySettings = JacksonUtil.convertValue(adminSettings.getJsonValue(), SecuritySettings.class);
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to load security settings!", e);
-            }
-        } else {
+        SecuritySettings securitySettings = systemSettingsStore.find(SETTINGS_KEY, SecuritySettings.class);
+        if (securitySettings == null) {
             securitySettings = new SecuritySettings();
             securitySettings.setPasswordPolicy(new UserPasswordPolicy());
             securitySettings.getPasswordPolicy().setMinimumLength(6);
@@ -46,23 +39,11 @@ public class DefaultSecuritySettingsService implements SecuritySettingsService {
         return securitySettings;
     }
 
-    @CacheEvict(cacheNames = SECURITY_SETTINGS_CACHE, key = "'securitySettings'")
+    @CacheEvict(cacheNames = SECURITY_SETTINGS_CACHE, key = "'" + SETTINGS_KEY + "'")
     @Override
     public SecuritySettings saveSecuritySettings(SecuritySettings securitySettings) {
         ConstraintValidator.validateFields(securitySettings);
-        AdminSettings adminSettings = adminSettingsService.findAdminSettingsByKey(TenantId.SYS_TENANT_ID, "securitySettings");
-        if (adminSettings == null) {
-            adminSettings = new AdminSettings();
-            adminSettings.setTenantId(TenantId.SYS_TENANT_ID);
-            adminSettings.setKey("securitySettings");
-        }
-        adminSettings.setJsonValue(JacksonUtil.valueToTree(securitySettings));
-        AdminSettings savedAdminSettings = adminSettingsService.saveAdminSettings(TenantId.SYS_TENANT_ID, adminSettings);
-        try {
-            return JacksonUtil.convertValue(savedAdminSettings.getJsonValue(), SecuritySettings.class);
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to load security settings!", e);
-        }
+        return systemSettingsStore.save(SETTINGS_KEY, securitySettings, SecuritySettings.class);
     }
 
 }

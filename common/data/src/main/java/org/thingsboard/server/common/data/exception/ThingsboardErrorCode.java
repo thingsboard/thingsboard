@@ -23,7 +23,8 @@ public enum ThingsboardErrorCode {
     PASSWORD_VIOLATION(45),
     DATABASE(46),
     SETUP_INCOMPLETE(47),
-    SERVICE_UNAVAILABLE(48);
+    SERVICE_UNAVAILABLE(48),
+    IP_ALLOWLIST_LOCKOUT(49);
 
     private int errorCode;
 

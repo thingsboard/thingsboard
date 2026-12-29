@@ -82,7 +82,11 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID>, Exporta
                                     @Param("searchText") String searchText,
                                     Pageable pageable);
 
-    Page<UserEntity> findAllByAuthority(Authority authority, Pageable pageable);
+    @Query("SELECT u FROM UserEntity u WHERE u.authority = :authority " +
+            "AND (:searchText IS NULL OR ilike(u.email, CONCAT('%', :searchText, '%')) = true)")
+    Page<UserEntity> findAllByAuthority(@Param("authority") Authority authority,
+                                        @Param("searchText") String searchText,
+                                        Pageable pageable);
 
     boolean existsByAuthority(Authority authority);
 

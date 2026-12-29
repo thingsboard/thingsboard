@@ -461,6 +461,26 @@ public class UserController extends BaseController {
         return checkNotNull(userService.findAllCustomerUsers(tenantId, pageLink));
     }
 
+    @ApiOperation(value = "Get System Administrators (getSysAdmins)",
+            notes = "Returns a page of users with 'SYS_ADMIN' authority. Text search matches the email only. " + PAGE_DATA_PARAMETERS + SYSTEM_AUTHORITY_PARAGRAPH)
+    @PreAuthorize("hasAuthority('SYS_ADMIN')")
+    @GetMapping(value = "/sysadmins")
+    public PageData<User> getSysAdmins(
+            @Parameter(description = PAGE_SIZE_DESCRIPTION, required = true)
+            @RequestParam int pageSize,
+            @Parameter(description = PAGE_NUMBER_DESCRIPTION, required = true)
+            @RequestParam int page,
+            @Parameter(description = USER_TEXT_SEARCH_DESCRIPTION)
+            @RequestParam(required = false) String textSearch,
+            @Parameter(description = SORT_PROPERTY_DESCRIPTION, schema = @Schema(allowableValues = {"createdTime", "firstName", "lastName", "email"}))
+            @RequestParam(required = false) String sortProperty,
+            @Parameter(description = SORT_ORDER_DESCRIPTION, schema = @Schema(allowableValues = {"ASC", "DESC"}))
+            @RequestParam(required = false) String sortOrder) throws ThingsboardException {
+        accessControlService.checkPermission(getCurrentUser(), Resource.USER, Operation.READ);
+        PageLink pageLink = createPageLink(pageSize, page, textSearch, sortProperty, sortOrder);
+        return checkNotNull(userService.findSysAdmins(pageLink));
+    }
+
     @ApiOperation(value = "Get Users (getUsers)",
             notes = "Returns a page of user objects available for the current user. " +
                     PAGE_DATA_PARAMETERS + TENANT_OR_CUSTOMER_AUTHORITY_PARAGRAPH + RBAC_READ_CHECK)
@@ -594,9 +614,8 @@ public class UserController extends BaseController {
             @RequestParam(required = false, defaultValue = "true") boolean userCredentialsEnabled) throws ThingsboardException {
         checkParameter(USER_ID, strUserId);
         UserId userId = new UserId(toUUID(strUserId));
-        checkUserId(userId, Operation.WRITE);
-        TenantId tenantId = getCurrentUser().getTenantId();
-        userService.setUserCredentialsEnabled(tenantId, userId, userCredentialsEnabled);
+        User user = checkUserId(userId, Operation.WRITE);
+        userService.setUserCredentialsEnabled(getCurrentUser().getTenantId(), user.getId(), userCredentialsEnabled);
 
         if (!userCredentialsEnabled) {
             eventPublisher.publishEvent(new UserCredentialsInvalidationEvent(userId));

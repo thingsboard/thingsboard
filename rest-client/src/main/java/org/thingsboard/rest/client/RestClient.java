@@ -250,6 +250,9 @@ import org.thingsboard.server.common.data.secret.Secret;
 import org.thingsboard.server.common.data.secret.SecretInfo;
 import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.security.DeviceCredentialsType;
+import org.thingsboard.server.common.data.security.model.IpAllowlistCallerInfo;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettings;
+import org.thingsboard.server.common.data.security.model.IpAllowlistSettingsInfo;
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.JwtSettings;
 import org.thingsboard.server.common.data.security.model.SecuritySettings;
@@ -465,6 +468,18 @@ public class RestClient implements Closeable {
 
     public SecuritySettings saveSecuritySettings(SecuritySettings securitySettings) {
         return restTemplate.postForEntity(baseURL + "/api/admin/securitySettings", securitySettings, SecuritySettings.class).getBody();
+    }
+
+    public IpAllowlistSettingsInfo getIpAllowlistSettings() {
+        return restTemplate.getForEntity(baseURL + "/api/admin/ipAllowlistSettings", IpAllowlistSettingsInfo.class).getBody();
+    }
+
+    public IpAllowlistCallerInfo getIpAllowlistCallerInfo() {
+        return restTemplate.getForEntity(baseURL + "/api/admin/ipAllowlistSettings/callerInfo", IpAllowlistCallerInfo.class).getBody();
+    }
+
+    public IpAllowlistSettingsInfo saveIpAllowlistSettings(IpAllowlistSettings ipAllowlistSettings, boolean force) {
+        return restTemplate.postForEntity(baseURL + "/api/admin/ipAllowlistSettings?force={force}", ipAllowlistSettings, IpAllowlistSettingsInfo.class, force).getBody();
     }
 
     public Optional<JwtSettings> getJwtSettings() {
@@ -2866,6 +2881,17 @@ public class RestClient implements Closeable {
                 HttpMethod.GET,
                 HttpEntity.EMPTY,
                 new ParameterizedTypeReference<PageData<UserEmailInfo>>() {
+                }, params).getBody();
+    }
+
+    public PageData<User> getSysAdmins(PageLink pageLink) {
+        Map<String, String> params = new HashMap<>();
+        addPageLinkToParam(params, pageLink);
+        return restTemplate.exchange(
+                baseURL + "/api/sysadmins?" + getUrlParams(pageLink),
+                HttpMethod.GET,
+                HttpEntity.EMPTY,
+                new ParameterizedTypeReference<PageData<User>>() {
                 }, params).getBody();
     }
 
