@@ -7,6 +7,7 @@ import {
   DataLayerColorSettings,
   DataLayerColorType,
   defaultBaseMarkersDataLayerSettings,
+  isMarkersCanvasRenderingApplied,
   isValidLatLng,
   loadImageWithAspect,
   MapDataLayerType,
@@ -21,7 +22,8 @@ import {
   MarkersDataLayerSettings,
   MarkerShapeSettings,
   MarkerType,
-  TbMapDatasource
+  TbMapDatasource,
+  TripsDataLayerSettings
 } from '@shared/models/widget/maps/map.models';
 import L, { FeatureGroup } from 'leaflet';
 import { DataKey, FormattedData } from '@shared/models/widget.models';
@@ -42,11 +44,15 @@ import { ImagePipe } from '@shared/pipe/image.pipe';
 import { TbMap } from '@home/components/widget/lib/maps/map';
 import {
   createColorMarkerIconElement,
-  createColorMarkerShapeURI,
+  createColorMarkerShapeBitmapURI,
   MarkerIconContainer,
-  MarkerShape
+  MarkerShape,
+  markerRasterScale,
+  rasterizeSvgElement,
+  svgElementToDataURI
 } from '@shared/models/widget/maps/marker-shape.models';
 import { MatIconRegistry } from '@angular/material/icon';
+import { isSvgIcon } from '@shared/models/icon.models';
 import { DomSanitizer } from '@angular/platform-browser';
 import {
   TbLatestDataLayerItem,
@@ -54,7 +60,20 @@ import {
   UnplacedMapDataItem
 } from '@home/components/widget/lib/maps/data-layer/latest-map-data-layer';
 import { TbImageMap } from '@home/components/widget/lib/maps/image-map';
+import { lruGet, lruSet } from '@home/components/widget/lib/maps/data-layer/lru-cache';
 import { DataLayerColorProcessor, TbMapDataLayer } from '@home/components/widget/lib/maps/data-layer/map-data-layer';
+import {
+  TbCanvasIconMarker,
+  TbMarkersCanvasRenderer
+} from '@home/components/widget/lib/maps/data-layer/canvas-icon-marker';
+import {
+  isMarkerCullingActive,
+  isMarkerCullingMapAlive,
+  MARKER_MOUNT_CHUNK_SIZE,
+  MARKER_MOUNT_FRAME_BUDGET_MS,
+  markerCullingBounds,
+  shouldMountMarker
+} from '@home/components/widget/lib/maps/data-layer/marker-culling';
 
 export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDataLayerSettings> {
 
@@ -134,32 +153,45 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
   }
 
   public createColoredMarkerShape(shape: MarkerShape, color: tinycolor.Instance, rotationAngle = 0, size = 34): Observable<MarkerIconInfo> {
-    const assetKey = `shape|${shape}|${color.toHex8()}`;
-    return this.cachedMarkerIcon(assetKey, rotationAngle, size,
-      () => createColorMarkerShapeURI(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
-        this.dataLayer.getCtx().$injector.get(DomSanitizer), shape, color),
+    const assetKey = `shape|${shape}|${color.toHex8()}|${size}|${markerRasterScale()}`;
+    return this.cachedMarkerIcon(assetKey, rotationAngle,
+      () => createColorMarkerShapeBitmapURI(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
+        this.dataLayer.getCtx().$injector.get(DomSanitizer), shape, color, size),
       (iconUrl: string) => this.buildColoredMarkerShape(iconUrl, rotationAngle, size));
   }
 
   public createColoredMarkerIcon(iconContainer: MarkerIconContainer,
                                  icon: string, color: tinycolor.Instance, rotationAngle = 0, size = 34): Observable<MarkerIconInfo> {
-    const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}`;
-    return this.cachedMarkerIcon(assetKey, rotationAngle, size,
-      () => createColorMarkerIconElement(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
-        this.dataLayer.getCtx().$injector.get(DomSanitizer), iconContainer, icon, color),
+    const loadElement = () => createColorMarkerIconElement(this.dataLayer.getCtx().$injector.get(MatIconRegistry),
+      this.dataLayer.getCtx().$injector.get(DomSanitizer), iconContainer, icon, color);
+    if (rotationAngle === 0 && !this.isRotatableMarker() && isSvgIcon(icon)) {
+      const bitmapAssetKey = `iconBitmap|${iconContainer}|${icon}|${color.toHex8()}|${size}|${markerRasterScale()}`;
+      return this.cachedMarkerIcon(bitmapAssetKey, 0,
+        () => loadElement().pipe(
+          switchMap((element) => rasterizeSvgElement(element, size).pipe(
+            map((bitmapUri): MarkerIconBitmapAsset => ({element, bitmapUri}))
+          ))
+        ),
+        (asset: MarkerIconBitmapAsset) => this.buildSvgIconMarker(asset, size));
+    }
+    const assetKey = `icon|${iconContainer}|${icon}|${color.toHex8()}|${size}`;
+    return this.cachedMarkerIcon(assetKey, rotationAngle, loadElement,
       (element: SVGElement) => this.buildColoredMarkerIcon(element, rotationAngle, size));
   }
 
-  private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number, size: number,
+  private isRotatableMarker(): boolean {
+    return (this.settings as Partial<TripsDataLayerSettings>).rotateMarker === true;
+  }
+
+  private cachedMarkerIcon<T>(assetKey: string, rotationAngle: number,
                               loadAsset: () => Observable<T>,
                               buildIcon: (asset: T) => MarkerIconInfo): Observable<MarkerIconInfo> {
-    const iconKey = `${assetKey}|${size}`;
-    const cachedIcon = rotationAngle === 0 ? this.lruGet(this.markerIconCache, iconKey) : undefined;
+    const cachedIcon = rotationAngle === 0 ? lruGet(this.markerIconCache, assetKey) : undefined;
     let result: Observable<MarkerIconInfo>;
     if (cachedIcon) {
       result = of(cachedIcon);
     } else {
-      let asset$ = this.lruGet(this.markerAssetCache, assetKey) as Observable<T>;
+      let asset$ = lruGet(this.markerAssetCache, assetKey) as Observable<T>;
       if (!asset$) {
         const shared$: Observable<T> = loadAsset().pipe(
           catchError((error) => {
@@ -170,14 +202,14 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
           }),
           shareReplay({bufferSize: 1, refCount: false})
         );
-        this.lruSet(this.markerAssetCache, assetKey, shared$);
+        lruSet(this.markerAssetCache, assetKey, shared$, MarkerDataProcessor.MARKER_ICON_CACHE_SIZE);
         asset$ = shared$;
       }
       result = asset$.pipe(
         map((asset) => {
           const iconInfo = buildIcon(asset);
           if (rotationAngle === 0) {
-            this.lruSet(this.markerIconCache, iconKey, iconInfo);
+            lruSet(this.markerIconCache, assetKey, iconInfo, MarkerDataProcessor.MARKER_ICON_CACHE_SIZE);
           }
           return iconInfo;
         })
@@ -186,44 +218,36 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     return result;
   }
 
-  private lruGet<V>(cache: Map<string, V>, key: string): V | undefined {
-    const value = cache.get(key);
-    if (value !== undefined) {
-      cache.delete(key);
-      cache.set(key, value);
-    }
-    return value;
-  }
-
-  private lruSet<V>(cache: Map<string, V>, key: string, value: V) {
-    cache.set(key, value);
-    if (cache.size > MarkerDataProcessor.MARKER_ICON_CACHE_SIZE) {
-      cache.delete(cache.keys().next().value);
-    }
-  }
-
   private buildColoredMarkerShape(iconUrl: string, rotationAngle: number, size: number): MarkerIconInfo {
-    let icon: L.Icon<L.BaseIconOptions>;
     if (rotationAngle === 0) {
-      icon = L.icon({
-        iconUrl,
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      });
-    } else {
-      const style = `background-image: url(${iconUrl}); transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
-      icon = L.divIcon({
-        html: `<div style="${style}"></div>`,
-        className: 'tb-marker-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      });
+      return this.buildImageMarkerIcon(iconUrl, size);
     }
+    const style = `background-image: url(${iconUrl}); background-size: contain; transform: rotate(${rotationAngle}deg); height: ${size}px; width: ${size}px;`;
     return {
       size: [size, size],
-      icon
+      icon: this.buildDivIcon(`<div style="${style}"></div>`, size)
+    };
+  }
+
+  private buildImageMarkerIcon(iconUrl: string, size: number): MarkerIconInfo {
+    return {
+      size: [size, size],
+      icon: L.icon({iconUrl, ...this.iconGeometry(size)})
+    };
+  }
+
+  private buildSvgIconMarker(asset: MarkerIconBitmapAsset, size: number): MarkerIconInfo {
+    if (isMarkersCanvasRenderingApplied(this.settings)) {
+      return this.buildImageMarkerIcon(asset.bitmapUri ?? svgElementToDataURI(asset.element), size);
+    }
+    return asset.bitmapUri ? this.buildBitmapMarkerIcon(asset.bitmapUri, size) : this.buildColoredMarkerIcon(asset.element, 0, size);
+  }
+
+  private buildBitmapMarkerIcon(bitmapUri: string, size: number): MarkerIconInfo {
+    return {
+      size: [size, size],
+      icon: this.buildDivIcon(
+        `<img class="tb-marker-icon-image" src="${bitmapUri}" alt="" draggable="false" style="width: ${size}px; height: ${size}px;">`, size)
     };
   }
 
@@ -236,17 +260,28 @@ export class MarkerDataProcessor<S extends MarkersDataLayerSettings = MarkersDat
     }
     return {
       size: [size, size],
-      icon: L.divIcon({
-        html,
-        className: 'tb-marker-div-icon',
-        iconSize: [size, size],
-        iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
-        popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
-      })
+      icon: this.buildDivIcon(html, size)
+    };
+  }
+
+  private buildDivIcon(html: string, size: number): L.DivIcon {
+    return L.divIcon({html, className: 'tb-marker-div-icon', ...this.iconGeometry(size)});
+  }
+
+  private iconGeometry(size: number): Required<Pick<L.BaseIconOptions, 'iconSize' | 'iconAnchor' | 'popupAnchor'>> {
+    return {
+      iconSize: [size, size],
+      iconAnchor: [size * this.markerOffset[0], size * this.markerOffset[1]],
+      popupAnchor: [size * this.tooltipOffset[0], size * this.tooltipOffset[1]]
     };
   }
 }
 
+
+interface MarkerIconBitmapAsset {
+  element: SVGElement;
+  bitmapUri: string | null;
+}
 
 abstract class MarkerIconProcessor<S> {
 
@@ -462,9 +497,13 @@ export const isRotationOnlyIconChange = (applied: MarkerIconInfo, next: MarkerIc
   isEqual(applied.size, next.size) &&
   isEqual(rotationFreeIconOptions(applied.icon.options), rotationFreeIconOptions(next.icon.options));
 
-class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker> {
+type TbMarkerLayer = L.Marker | TbCanvasIconMarker;
 
-  private marker: L.Marker;
+class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer> {
+
+  private marker: TbMarkerLayer;
+  private mounted: boolean;
+  private visualsStale: boolean;
   private labelOffset: L.PointTuple;
   private boundLabelOffset: L.PointTuple;
   private appliedIconInfo: MarkerIconInfo;
@@ -485,6 +524,66 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     return this.moving;
   }
 
+  public isMounted(): boolean {
+    return this.mounted;
+  }
+
+  public isCullingPinned(): boolean {
+    return this.selected || this.moving || !!this.tooltip?.isOpen();
+  }
+
+  public getLatLng(): L.LatLng {
+    return this.marker.getLatLng();
+  }
+
+  public prepareMount() {
+    if (this.visualsStale) {
+      this.visualsStale = false;
+      this.updateMarkerIcon(this.data, this.dataLayer.getMap().getData());
+    }
+  }
+
+  public setMounted() {
+    this.mounted = true;
+  }
+
+  public unmount() {
+    if (this.dataLayer.isDragEnabled()) {
+      this.disableDrag();
+      this.removeItemClass('tb-draggable');
+    }
+    this.dataLayer.getDataLayerContainer().removeLayer(this.marker);
+    this.mounted = false;
+    if (this.marker.getTooltip()) {
+      this.unbindLabel();
+      this.labelContent = undefined;
+      this.boundLabelOffset = undefined;
+    }
+    this.markerIconSubscription?.unsubscribe();
+    this.visualsStale = true;
+  }
+
+  public editModeUpdated() {
+    if (this.mounted) {
+      super.editModeUpdated();
+    }
+  }
+
+  public dragModeUpdated() {
+    if (this.mounted) {
+      super.dragModeUpdated();
+    }
+  }
+
+  public deselect(cancel = false, force = false): boolean {
+    const wasSelected = this.isSelected();
+    const result = super.deselect(cancel, force);
+    if (wasSelected && !this.isSelected()) {
+      this.dataLayer.cullingPinReleased();
+    }
+    return result;
+  }
+
   public updateBubblingMouseEvents() {
     this.marker.options.bubblingMouseEvents = !this.dataLayer.isEditMode();
   }
@@ -494,19 +593,28 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     super.remove();
   }
 
-  protected create(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): L.Marker {
+  protected create(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): TbMarkerLayer {
     this.iconClassList = [];
     const location = this.dataLayer.dataProcessor.extractLocation(data, dsData);
     this.dragStart = this._dragStart.bind(this);
     this.dragEnd = this._dragEnd.bind(this);
-    this.marker = L.marker(location, {
+    this.mounted = !this.dataLayer.isCullingSupported();
+    this.visualsStale = false;
+    const options = {
       icon: createPlaceholderMarkerIcon(),
       tbMarkerData: data,
       snapIgnore: !this.dataLayer.isSnappable(),
       bubblingMouseEvents: !this.dataLayer.isEditMode(),
       pane: this.dataLayer.getMarkersPane()
-    });
-    this.updateMarkerIcon(data, dsData);
+    };
+    const renderer = this.dataLayer.getCanvasRenderer();
+    this.marker = renderer ? new TbCanvasIconMarker(location, {...options, renderer}) : L.TB.flatMarker(location, options);
+    if (this.mounted) {
+      this.updateMarkerIcon(data, dsData);
+    } else {
+      this.visualsStale = true;
+    }
+    this.marker.on('popupclose', () => this.dataLayer.cullingPinReleased());
     return this.marker;
   }
 
@@ -539,7 +647,12 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
     this.marker.options.tbMarkerData = data;
     this.updateMarkerLocation(data, dsData);
     this.updateTooltip(data, dsData);
-    this.updateMarkerIcon(data, dsData);
+    if (this.mounted) {
+      this.updateMarkerIcon(data, dsData);
+    } else {
+      this.markerIconSubscription?.unsubscribe();
+      this.visualsStale = true;
+    }
   }
 
   protected doInvalidateCoordinates(data: FormattedData<TbMapDatasource>, dsData: FormattedData<TbMapDatasource>[]): void {
@@ -568,6 +681,9 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   }
 
   protected enableDrag(): void {
+    if (!(this.marker instanceof L.Marker)) {
+      return;
+    }
     this.marker.options.draggable = true;
     this.marker.dragging?.enable();
     if (!this.settings.markerClustering?.enable) {
@@ -582,6 +698,9 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   }
 
   protected disableDrag(): void {
+    if (!(this.marker instanceof L.Marker)) {
+      return;
+    }
     this.marker.options.draggable = false;
     this.marker.dragging?.disable();
     if (!this.settings.markerClustering?.enable) {
@@ -607,6 +726,7 @@ class TbMarkerDataLayerItem extends TbLatestDataLayerItem<MarkersDataLayerSettin
   private _dragEnd() {
     this.saveMarkerLocation();
     this.moving = false;
+    this.dataLayer.cullingPinReleased();
   }
 
   private saveMarkerLocation() {
@@ -682,6 +802,13 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   private removedPendingClusterLayers = new Set<L.Layer>();
   private clusterMarkerColorFunction: CompiledTbFunction<ClusterMarkerColorFunction>;
   private readonly markersPane: string;
+  private canvasRenderer: TbMarkersCanvasRenderer;
+  private cullingScheduled = false;
+  private cullingWasActive = false;
+  private pendingMount = new Set<TbMarkerDataLayerItem>();
+  private pendingMountFrame: number = null;
+  private initialMountDone = false;
+  private dataMountRequested = false;
 
   constructor(protected map: TbMap<any>,
               inputSettings: MarkersDataLayerSettings,
@@ -690,6 +817,12 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     this.markersPane = map.getMarkersPane(markersLayerIndex);
     if (this.markersClusterContainer) {
       L.Util.setOptions(this.markersClusterContainer, {clusterPane: this.markersPane});
+    } else {
+      if (isMarkersCanvasRenderingApplied(this.settings)) {
+        this.canvasRenderer = new TbMarkersCanvasRenderer({pane: this.markersPane});
+      }
+      map.getMap().on('moveend zoomend resize', this.scheduleCulling, this);
+      map.getMap().once('unload', this.onMapUnload, this);
     }
   }
 
@@ -790,15 +923,21 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     return new TbMarkerDataLayerItem(data, dsData, this.settings, this);
   }
 
-  protected layerItemsUpdated(updatedItems: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker>[]) {
+  protected layerItemsUpdated(updatedItems: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer>[]) {
     if (this.settings.markerClustering?.enable) {
-      this.markersClusterContainer.refreshClusters(updatedItems.map(item => item.getLayer()));
+      this.markersClusterContainer.refreshClusters(updatedItems.map(item => item.getLayer() as L.Marker));
+    } else {
+      this.updateCulling(updatedItems as TbMarkerDataLayerItem[]);
     }
     super.layerItemsUpdated(updatedItems);
   }
 
   public removeItem(key: string): void {
-    const layer = this.layerItems.get(key)?.getLayer();
+    const item = this.layerItems.get(key) as TbMarkerDataLayerItem;
+    if (item) {
+      this.pendingMount.delete(item);
+    }
+    const layer = item?.getLayer();
     if (layer && this.pendingClusterLayers.has(layer)) {
       this.removedPendingClusterLayers.add(layer);
     }
@@ -806,6 +945,16 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
   }
 
   public getBounds(): L.LatLngBounds {
+    if (this.isCullingSupported()) {
+      const result = new L.LatLngBounds(null, null);
+      this.layerItems.forEach(item => {
+        const latLng = (item as TbMarkerDataLayerItem).getLatLng();
+        if (latLng) {
+          result.extend(latLng);
+        }
+      });
+      return result;
+    }
     let bounds = super.getBounds();
     if (this.pendingClusterLayers.size) {
       const result = new L.LatLngBounds(null, null);
@@ -822,9 +971,9 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
     return bounds;
   }
 
-  protected addItemsToContainer(items: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, L.Marker>[]): void {
+  protected addItemsToContainer(items: TbLatestDataLayerItem<MarkersDataLayerSettings, TbMarkersDataLayer, TbMarkerLayer>[]): void {
     if (this.settings.markerClustering?.enable) {
-      const layers = items.map(item => item.getLayer());
+      const layers = items.map(item => item.getLayer() as L.Marker);
       if (this.settings.markerClustering.chunkedLoad && this.map.getMap().hasLayer(this.markersClusterContainer)) {
         layers.forEach(layer => this.pendingClusterLayers.add(layer));
       }
@@ -834,9 +983,209 @@ export class TbMarkersDataLayer extends TbLatestMapDataLayer<MarkersDataLayerSet
         console.warn(e);
       }
       items.forEach(item => item.onAddedToContainer());
+    } else if (isMarkerCullingActive(this.layerItems.size)) {
+      this.scheduleDataCulling();
     } else {
-      super.addItemsToContainer(items);
+      this.mountItems(items as TbMarkerDataLayerItem[]);
+      if (this.cullingWasActive) {
+        this.scheduleCulling();
+      }
     }
+  }
+
+  public updateData(dsData: FormattedData<TbMapDatasource>[]) {
+    super.updateData(dsData);
+    this.checkCullingThreshold();
+  }
+
+  public updateDataChanges(changedData: FormattedData<TbMapDatasource>[], dsData: FormattedData<TbMapDatasource>[]) {
+    super.updateDataChanges(changedData, dsData);
+    this.checkCullingThreshold();
+  }
+
+  public invalidateCoordinates(): void {
+    super.invalidateCoordinates();
+    if (this.isCullingSupported()) {
+      this.scheduleCulling();
+    }
+  }
+
+  public isCullingSupported(): boolean {
+    return !this.settings.markerClustering?.enable;
+  }
+
+  public getCanvasRenderer(): TbMarkersCanvasRenderer {
+    return this.canvasRenderer;
+  }
+
+  protected onDataLayerEnabled(): void {
+    super.onDataLayerEnabled();
+    if (this.isCullingSupported()) {
+      this.updateCulling(undefined, this.consumeDataMountRequest());
+    }
+  }
+
+  public cullingPinReleased() {
+    if (this.cullingWasActive) {
+      this.scheduleCulling();
+    }
+  }
+
+  private onMapUnload() {
+    this.map.getMap().off('moveend zoomend resize', this.scheduleCulling, this);
+    this.cancelPendingMount();
+  }
+
+  private cancelPendingMount() {
+    this.pendingMount.clear();
+    if (this.pendingMountFrame !== null) {
+      cancelAnimationFrame(this.pendingMountFrame);
+      this.pendingMountFrame = null;
+    }
+  }
+
+  private checkCullingThreshold() {
+    if (this.isCullingSupported() && isMarkerCullingActive(this.layerItems.size) !== this.cullingWasActive) {
+      this.scheduleDataCulling();
+    }
+  }
+
+  private scheduleDataCulling() {
+    this.dataMountRequested = true;
+    this.scheduleCulling();
+  }
+
+  private scheduleCulling() {
+    if (!this.cullingScheduled) {
+      this.cullingScheduled = true;
+      Promise.resolve().then(() => {
+        this.cullingScheduled = false;
+        const dataDriven = this.consumeDataMountRequest();
+        if (isMarkerCullingMapAlive(this.map.getMap())) {
+          this.updateCulling(undefined, dataDriven);
+        }
+      });
+    }
+  }
+
+  private consumeDataMountRequest(): boolean {
+    const requested = this.dataMountRequested;
+    this.dataMountRequested = false;
+    return requested;
+  }
+
+  private updateCulling(items?: TbMarkerDataLayerItem[], dataDriven = false) {
+    const active = isMarkerCullingActive(this.layerItems.size);
+    if (active !== this.cullingWasActive) {
+      this.cullingWasActive = active;
+      items = undefined;
+    } else if (!active) {
+      return;
+    }
+    const bounds = active && this.enabled ? markerCullingBounds(this.map.getMap()) : null;
+    if (active && !bounds) {
+      if (dataDriven) {
+        this.dataMountRequested = true;
+      }
+      return;
+    }
+    const toMount: TbMarkerDataLayerItem[] = [];
+    const toUnmount: TbMarkerDataLayerItem[] = [];
+    const candidates = items ?? (Array.from(this.layerItems.values()) as TbMarkerDataLayerItem[]);
+    for (const item of candidates) {
+      const mount = shouldMountMarker(active, bounds, item.getLatLng(), item.isCullingPinned());
+      if (!mount) {
+        this.pendingMount.delete(item);
+      }
+      if (mount !== item.isMounted()) {
+        (mount ? toMount : toUnmount).push(item);
+      }
+    }
+    toUnmount.forEach(item => item.unmount());
+    if (active) {
+      this.enqueueMount(toMount, dataDriven);
+      if (!items && !this.initialMountDone && this.hasMapSize()) {
+        this.initialMountDone = true;
+      }
+    } else {
+      this.cancelPendingMount();
+      this.mountItems(toMount);
+    }
+  }
+
+  private hasMapSize(): boolean {
+    const size = this.map.getMap().getSize();
+    return size.x > 0 && size.y > 0;
+  }
+
+  private enqueueMount(items: TbMarkerDataLayerItem[], dataDriven: boolean) {
+    if (!items.length) {
+      return;
+    }
+    if (dataDriven || !this.initialMountDone) {
+      items.forEach(item => this.pendingMount.delete(item));
+      this.mountItems(items);
+      return;
+    }
+    const pinned: TbMarkerDataLayerItem[] = [];
+    for (const item of items) {
+      if (item.isCullingPinned()) {
+        this.pendingMount.delete(item);
+        pinned.push(item);
+      } else {
+        this.pendingMount.add(item);
+      }
+    }
+    this.mountItems(pinned);
+    if (this.pendingMount.size && this.pendingMountFrame === null) {
+      this.pendingMountFrame = requestAnimationFrame(() => this.flushPendingMount());
+    }
+  }
+
+  private flushPendingMount() {
+    this.pendingMountFrame = null;
+    if (!isMarkerCullingMapAlive(this.map.getMap())) {
+      this.pendingMount.clear();
+      return;
+    }
+    const start = performance.now();
+    const iterator = this.pendingMount.values();
+    while (this.pendingMount.size && performance.now() - start < MARKER_MOUNT_FRAME_BUDGET_MS) {
+      const chunk: TbMarkerDataLayerItem[] = [];
+      while (chunk.length < MARKER_MOUNT_CHUNK_SIZE) {
+        const next = iterator.next();
+        if (next.done) {
+          break;
+        }
+        chunk.push(next.value);
+      }
+      if (!chunk.length) {
+        break;
+      }
+      chunk.forEach(item => this.pendingMount.delete(item));
+      this.mountItems(chunk);
+    }
+    if (this.pendingMount.size) {
+      this.pendingMountFrame = requestAnimationFrame(() => this.flushPendingMount());
+    }
+  }
+
+  private mountItems(items: TbMarkerDataLayerItem[]) {
+    if (!items.length) {
+      return;
+    }
+    this.initialMountDone = true;
+    const container = this.getDataLayerContainer();
+    items.forEach(item => item.prepareMount());
+    for (const item of items) {
+      try {
+        container.addLayer(item.getLayer());
+      } catch (e) {
+        console.warn(e);
+      }
+      item.setMounted();
+    }
+    items.forEach(item => item.onAddedToContainer());
   }
 
   private onClusterLayerAdded(layer: L.Layer) {
