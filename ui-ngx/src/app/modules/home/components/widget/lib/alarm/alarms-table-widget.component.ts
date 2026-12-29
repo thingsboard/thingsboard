@@ -870,10 +870,8 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
                 return this.utils.customTranslation(text, text);
               }
             );
-            switch (typeof content) {
-              case 'string':
-                content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
-                break;
+            if (useSafeHtml && typeof content === 'string') {
+              content = this.domSanitizer.bypassSecurityTrustHtml(content);
             }
           }
           return content;
