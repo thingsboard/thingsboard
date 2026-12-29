@@ -866,7 +866,8 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
             content = getCellContent(contentFunction, value, alarm, this.ctx, isExport,
               () => this.defaultContent(key, contentInfo, value),
               result => {
-                const text = typeof result === 'object' && !(isExport && result === null) ? JSON.stringify(result) : result;
+                const isEmptyCell = isExport && result === null;
+                const text = typeof result === 'object' && !isEmptyCell ? JSON.stringify(result) : result;
                 return this.utils.customTranslation(text, text);
               }
             );
