@@ -774,10 +774,8 @@ export class EntitiesTableWidgetComponent extends PageComponent implements OnIni
               () => this.defaultContent(key, contentInfo, value),
               result => this.utils.customTranslation(result, result)
             );
-            switch (typeof content) {
-              case 'string':
-                content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
-                break;
+            if (useSafeHtml && typeof content === 'string') {
+              content = this.domSanitizer.bypassSecurityTrustHtml(content);
             }
           }
           return content;
