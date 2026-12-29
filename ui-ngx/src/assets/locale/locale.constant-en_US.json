@@ -10173,6 +10173,7 @@
         "details": "Details",
         "import-csv-number-columns-error": "A file should contain at least two columns",
         "import-csv-invalid-format-error": "Invalid file format. Line: '{{line}}'",
+        "import-csv-no-data-error": "A file should contain at least one row of data",
         "column-type": {
             "name": "Name",
             "type": "Type",
