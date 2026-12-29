@@ -767,17 +767,27 @@ public class ConverterControllerTest extends AbstractControllerTest {
             JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
             Optional<String> casePayload = readResource(caseDir + "payload.json");
             String msg = casePayload.isPresent() ? casePayload.get() : readResource(downlinkDir + "payload.json").orElseThrow();
-            String msgType = readResource(downlinkDir + "msgType.txt").map(String::trim).orElse("ATTRIBUTES_UPDATED");
-            String metadata = readResource(downlinkDir + "metadata.json").orElse("{}");
+            Optional<String> caseMsgType = readResource(caseDir + "msgType.txt");
+            String msgType = (caseMsgType.isPresent() ? caseMsgType : readResource(downlinkDir + "msgType.txt")).map(String::trim).orElse("ATTRIBUTES_UPDATED");
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = (caseMetadata.isPresent() ? caseMetadata : readResource(downlinkDir + "metadata.json")).orElse("{}");
+            String integrationMetadata = readResource(caseDir + "integrationMetadata.json").orElse("{}");
 
             int encoders = 0;
             for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
                 Optional<String> encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw");
                 if (encoder.isPresent()) {
                     encoders++;
-                    JsonNode response = encodeDownlink(encoder.get(), scriptLang, msg, msgType, metadata);
-                    softly.assertThat(response.get("error").asText()).as(casePath + " [" + scriptLang + "] error").isEmpty();
-                    softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    JsonNode response = encodeDownlink(encoder.get(), scriptLang, msg, msgType, metadata, integrationMetadata);
+                    String error = response.get("error").asText();
+                    // A case that expects the encoder to reject the message has {"error": "<part of the error text>"} in expected.json
+                    if (expected.size() == 1 && expected.has("error")) {
+                        softly.assertThat(response.get("output").isNull()).as(casePath + " [" + scriptLang + "] no output").isTrue();
+                        softly.assertThat(error).as(casePath + " [" + scriptLang + "] error").contains(expected.get("error").asText());
+                    } else {
+                        softly.assertThat(error).as(casePath + " [" + scriptLang + "] error").isEmpty();
+                        softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    }
                 }
             }
             softly.assertThat(encoders).as(casePath + ": no encoder found").isPositive();
@@ -1007,13 +1017,13 @@ public class ConverterControllerTest extends AbstractControllerTest {
         return readResource("converters/" + integrationType.getDirectory() + "/uplink/payload.json").orElseThrow();
     }
 
-    private JsonNode encodeDownlink(String encoder, ScriptLanguage scriptLang, String msg, String msgType, String metadata) {
+    private JsonNode encodeDownlink(String encoder, ScriptLanguage scriptLang, String msg, String msgType, String metadata, String integrationMetadata) {
         ObjectNode inputParams = JacksonUtil.newObjectNode();
         inputParams.put("encoder", encoder);
         inputParams.put("msg", msg);
         inputParams.put("msgType", msgType);
         inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
-        inputParams.set("integrationMetadata", JacksonUtil.newObjectNode());
+        inputParams.set("integrationMetadata", JacksonUtil.toJsonNode(integrationMetadata));
 
         return doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
