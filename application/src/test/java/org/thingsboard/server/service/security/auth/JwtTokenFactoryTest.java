@@ -7,19 +7,20 @@ import io.jsonwebtoken.Claims;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mockito;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AdminSettings;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.security.Authority;
+import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.JwtSettings;
 import org.thingsboard.server.common.data.security.model.JwtToken;
 import org.thingsboard.server.dao.settings.AdminSettingsService;
 import org.thingsboard.server.service.security.auth.jwt.settings.DefaultJwtSettingsService;
 import org.thingsboard.server.service.security.auth.jwt.settings.DefaultJwtSettingsValidator;
 import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
+import org.thingsboard.server.service.security.auth.legal.LegalAcceptanceGate;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
 import org.thingsboard.server.service.security.model.token.AccessJwtToken;
@@ -35,7 +36,11 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class JwtTokenFactoryTest {
@@ -43,6 +48,8 @@ public class JwtTokenFactoryTest {
     private JwtTokenFactory tokenFactory;
     private AdminSettingsService adminSettingsService;
     private JwtSettingsService jwtSettingsService;
+    private LegalAcceptanceGate legalAcceptanceGate;
+    private UserPermissionsService userPermissionsService;
 
     private JwtSettings jwtSettings;
 
@@ -58,7 +65,9 @@ public class JwtTokenFactoryTest {
         jwtSettingsService = mockJwtSettingsService();
         mockJwtSettings(jwtSettings);
 
-        tokenFactory = new JwtTokenFactory(jwtSettingsService, Mockito.mock(UserPermissionsService.class));
+        legalAcceptanceGate = mock(LegalAcceptanceGate.class);
+        userPermissionsService = mock(UserPermissionsService.class);
+        tokenFactory = new JwtTokenFactory(jwtSettingsService, userPermissionsService, legalAcceptanceGate);
     }
 
     @Test
@@ -115,7 +124,7 @@ public class JwtTokenFactoryTest {
     public void testCreateAndParsePreVerificationJwtToken() {
         SecurityUser securityUser = createSecurityUser();
         int tokenLifetime = (int) TimeUnit.MINUTES.toSeconds(30);
-        JwtToken preVerificationToken = tokenFactory.createMfaToken(securityUser, Authority.PRE_VERIFICATION_TOKEN, tokenLifetime);
+        JwtToken preVerificationToken = tokenFactory.createScopedToken(securityUser, Authority.PRE_VERIFICATION_TOKEN, tokenLifetime);
         checkExpirationTime(preVerificationToken, tokenLifetime);
 
         SecurityUser parsedSecurityUser = tokenFactory.parseAccessJwtToken(preVerificationToken.token());
@@ -164,6 +173,49 @@ public class JwtTokenFactoryTest {
         String newAccessToken = tokenFactory.createTokenPair(securityUser).getToken();
         securityUser = tokenFactory.parseAccessJwtToken(newAccessToken);
         assertThat(securityUser.getSessionId()).isNotNull().isNotEqualTo(sessionId);
+    }
+
+    @Test
+    public void testLegalAcceptanceTokenWhenDocumentsArePending() throws Exception {
+        SecurityUser securityUser = createSecurityUser();
+        when(legalAcceptanceGate.isAcceptanceRequired(securityUser)).thenReturn(true);
+
+        JwtPair tokenPair = tokenFactory.createTokenPair(securityUser);
+
+        assertThat(tokenPair.getScope()).isEqualTo(Authority.LEGAL_ACCEPTANCE_TOKEN);
+        assertThat(tokenPair.getRefreshToken()).isNull();
+        checkExpirationTime(tokenPair::getToken, (int) TimeUnit.MINUTES.toSeconds(30));
+        SecurityUser parsedSecurityUser = tokenFactory.parseAccessJwtToken(tokenPair.getToken());
+        assertThat(parsedSecurityUser.getAuthority()).isEqualTo(Authority.LEGAL_ACCEPTANCE_TOKEN);
+        assertThat(parsedSecurityUser.getId()).isEqualTo(securityUser.getId());
+        assertThat(parsedSecurityUser.getTenantId()).isEqualTo(securityUser.getTenantId());
+        assertThat(parsedSecurityUser.getCustomerId()).isEqualTo(securityUser.getCustomerId());
+        assertThat(parsedSecurityUser.getUserPermissions()).isNull();
+        verify(userPermissionsService, never()).getMergedPermissions(any(), anyBoolean());
+    }
+
+    @Test
+    public void testFullTokenPairWhenNothingIsPending() {
+        SecurityUser securityUser = createSecurityUser();
+
+        JwtPair tokenPair = tokenFactory.createTokenPair(securityUser);
+
+        assertThat(tokenPair.getScope()).isNull();
+        assertThat(tokenPair.getRefreshToken()).isNotNull();
+        assertThat(tokenFactory.parseAccessJwtToken(tokenPair.getToken()).getAuthority()).isEqualTo(Authority.TENANT_ADMIN);
+    }
+
+    @Test
+    public void testImpersonationSurvivesAccessAndRefreshTokens() {
+        SecurityUser securityUser = createSecurityUser();
+        UserId impersonatedBy = new UserId(UUID.randomUUID());
+        securityUser.setImpersonatedBy(impersonatedBy);
+
+        JwtPair tokenPair = tokenFactory.createTokenPair(securityUser);
+
+        assertThat(tokenFactory.parseAccessJwtToken(tokenPair.getToken()).getImpersonatedBy()).isEqualTo(impersonatedBy);
+        assertThat(tokenFactory.parseRefreshToken(tokenPair.getRefreshToken()).getImpersonatedBy()).isEqualTo(impersonatedBy);
+        assertThat(tokenFactory.parseAccessJwtToken(tokenFactory.createAccessJwtToken(createSecurityUser()).token()).getImpersonatedBy()).isNull();
     }
 
     private SecurityUser createSecurityUser() {

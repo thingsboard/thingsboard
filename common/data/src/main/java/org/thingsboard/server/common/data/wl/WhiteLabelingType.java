@@ -8,5 +8,13 @@ public enum WhiteLabelingType {
     MAIL_TEMPLATES,
     SELF_REGISTRATION,
     TERMS_OF_USE,
-    PRIVACY_POLICY
+    PRIVACY_POLICY,
+    LEGAL_DOCUMENTS,
+    LEGAL_DOCUMENTS_TEXT,
+    LEGAL_DOCUMENTS_SIGN_UP,
+    LEGAL_DOCUMENTS_SIGN_UP_TEXT;
+
+    public boolean isLegalDocuments() {
+        return this == LEGAL_DOCUMENTS || this == LEGAL_DOCUMENTS_TEXT || this == LEGAL_DOCUMENTS_SIGN_UP || this == LEGAL_DOCUMENTS_SIGN_UP_TEXT;
+    }
 }

@@ -125,6 +125,8 @@ import { JsFuncComponent } from '@shared/components/js-func.component';
 import { ConfirmDialogComponent } from '@shared/components/dialog/confirm-dialog.component';
 import { AlertDialogComponent } from '@shared/components/dialog/alert-dialog.component';
 import { ErrorAlertDialogComponent } from '@shared/components/dialog/error-alert-dialog.component';
+import { LegalDocumentDialogComponent } from '@shared/components/legal/legal-document-dialog.component';
+import { LegalDocumentsAcceptanceComponent } from '@shared/components/legal/legal-documents-acceptance.component';
 import { TodoDialogComponent } from '@shared/components/dialog/todo-dialog.component';
 import { MaterialIconsDialogComponent } from '@shared/components/dialog/material-icons-dialog.component';
 import { MaterialIconSelectComponent } from '@shared/components/material-icon-select.component';
@@ -439,6 +441,8 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ConfirmDialogComponent,
     AlertDialogComponent,
     ErrorAlertDialogComponent,
+    LegalDocumentDialogComponent,
+    LegalDocumentsAcceptanceComponent,
     ProgressDialogComponent,
     TodoDialogComponent,
     ColorPickerDialogComponent,
@@ -756,6 +760,8 @@ export function MarkedOptionsFactory(markedOptionsService: MarkedOptionsService)
     ConfirmDialogComponent,
     AlertDialogComponent,
     ErrorAlertDialogComponent,
+    LegalDocumentDialogComponent,
+    LegalDocumentsAcceptanceComponent,
     ProgressDialogComponent,
     TodoDialogComponent,
     ColorPickerDialogComponent,

@@ -9,7 +9,7 @@
     .self-registration-label {
       padding-bottom: 8px;
     }
-    .tb-privacy-policy, .tb-terms-of-use {
+    .tb-privacy-policy, .tb-terms-of-use, .tb-sign-up-version-text {
       min-height: 380px;
     }
     tb-registration-permissions {
@@ -34,6 +34,59 @@
 
     .tb-hint{
       padding: 0;
+    }
+  }
+
+  .tb-legal-hint {
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  .tb-legal-document-icon {
+    color: var(--tb-primary-500);
+  }
+
+  .tb-legal-document-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .tb-legal-document-meta {
+    font-size: 12px;
+    line-height: 16px;
+    color: rgba(0, 0, 0, 0.54);
+  }
+
+  .tb-legacy-text {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+
+    .tb-legacy-text-content {
+      max-height: 240px;
+      overflow: auto;
+      overflow-wrap: anywhere;
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      color: rgba(0, 0, 0, 0.54);
+
+      ::ng-deep {
+        h1, h2, h3, h4, h5, h6 {
+          font-size: 16px;
+          line-height: 24px;
+          margin: 8px 0 4px;
+        }
+        p {
+          font-size: 14px;
+          line-height: 20px;
+          margin: 4px 0;
+        }
+        img {
+          max-width: 100%;
+        }
+      }
     }
   }
 }

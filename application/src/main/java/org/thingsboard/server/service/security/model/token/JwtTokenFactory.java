@@ -28,6 +28,7 @@ import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.model.JwtPair;
 import org.thingsboard.server.common.data.security.model.JwtToken;
 import org.thingsboard.server.service.security.auth.jwt.settings.JwtSettingsService;
+import org.thingsboard.server.service.security.auth.legal.LegalAcceptanceGate;
 import org.thingsboard.server.service.security.exception.JwtExpiredTokenException;
 import org.thingsboard.server.service.security.model.SecurityUser;
 import org.thingsboard.server.service.security.model.UserPrincipal;
@@ -41,6 +42,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Component
@@ -60,10 +62,14 @@ public class JwtTokenFactory {
     private static final String TENANT_ID = "tenantId";
     private static final String CUSTOMER_ID = "customerId";
     private static final String SESSION_ID = "sessionId";
+    private static final String IMPERSONATED_BY = "impersonatedBy";
+    private static final int LEGAL_ACCEPTANCE_TOKEN_LIFETIME = (int) TimeUnit.MINUTES.toSeconds(30);
 
     @Lazy
     private final JwtSettingsService jwtSettingsService;
     private final UserPermissionsService userPermissionsService;
+    @Lazy
+    private final LegalAcceptanceGate legalAcceptanceGate;
 
     private volatile JwtParser jwtParser;
     private volatile SecretKey secretKey;
@@ -90,6 +96,9 @@ public class JwtTokenFactory {
         }
         if (securityUser.getCustomerId() != null) {
             jwtBuilder.claim(CUSTOMER_ID, securityUser.getCustomerId().getId().toString());
+        }
+        if (securityUser.getImpersonatedBy() != null) {
+            jwtBuilder.claim(IMPERSONATED_BY, securityUser.getImpersonatedBy().getId().toString());
         }
 
         String token = jwtBuilder.compact();
@@ -126,9 +135,10 @@ public class JwtTokenFactory {
         if (claims.get(SESSION_ID, String.class) != null) {
             securityUser.setSessionId(claims.get(SESSION_ID, String.class));
         }
+        securityUser.setImpersonatedBy(parseImpersonatedBy(claims));
 
         boolean isPublic = false;
-        if (authority != Authority.PRE_VERIFICATION_TOKEN) {
+        if (authority != Authority.PRE_VERIFICATION_TOKEN && authority != Authority.LEGAL_ACCEPTANCE_TOKEN) {
             if (authority != Authority.MFA_CONFIGURATION_TOKEN) {
                 securityUser.setFirstName(claims.get(FIRST_NAME, String.class));
                 securityUser.setLastName(claims.get(LAST_NAME, String.class));
@@ -150,9 +160,12 @@ public class JwtTokenFactory {
         UserPrincipal principal = securityUser.getUserPrincipal();
 
         ClaimsBuilder claimsBuilder = Jwts.claims().subject(principal.getValue());
-        String token = setUpToken(securityUser, Collections.singletonList(Authority.REFRESH_TOKEN.name()), jwtSettingsService.getJwtSettings().getRefreshTokenExpTime(), claimsBuilder)
-                .claim(IS_PUBLIC, principal.getType() == UserPrincipal.Type.PUBLIC_ID)
-                .id(UUID.randomUUID().toString()).compact();
+        JwtBuilder jwtBuilder = setUpToken(securityUser, Collections.singletonList(Authority.REFRESH_TOKEN.name()), jwtSettingsService.getJwtSettings().getRefreshTokenExpTime(), claimsBuilder)
+                .claim(IS_PUBLIC, principal.getType() == UserPrincipal.Type.PUBLIC_ID);
+        if (securityUser.getImpersonatedBy() != null) {
+            jwtBuilder.claim(IMPERSONATED_BY, securityUser.getImpersonatedBy().getId().toString());
+        }
+        String token = jwtBuilder.id(UUID.randomUUID().toString()).compact();
 
         return new AccessJwtToken(token, claimsBuilder.build());
     }
@@ -176,10 +189,11 @@ public class JwtTokenFactory {
         if (claims.get(SESSION_ID, String.class) != null) {
             securityUser.setSessionId(claims.get(SESSION_ID, String.class));
         }
+        securityUser.setImpersonatedBy(parseImpersonatedBy(claims));
         return securityUser;
     }
 
-    public JwtToken createMfaToken(SecurityUser user, Authority scope, Integer expirationTime) {
+    public JwtToken createScopedToken(SecurityUser user, Authority scope, Integer expirationTime) {
         ClaimsBuilder claimsBuilder = Jwts.claims().subject(user.getEmail());
         JwtBuilder jwtBuilder = setUpToken(user, Collections.singletonList(scope.name()), expirationTime, claimsBuilder)
                 .claim(TENANT_ID, user.getTenantId().toString());
@@ -230,10 +244,21 @@ public class JwtTokenFactory {
     }
 
     public JwtPair createTokenPair(SecurityUser securityUser) {
+        if (legalAcceptanceGate.isAcceptanceRequired(securityUser)) {
+            log.debug("[{}][{}] Legal documents acceptance is pending, creating {} token", securityUser.getTenantId(), securityUser.getId(), Authority.LEGAL_ACCEPTANCE_TOKEN);
+            JwtPair tokenPair = new JwtPair(createScopedToken(securityUser, Authority.LEGAL_ACCEPTANCE_TOKEN, LEGAL_ACCEPTANCE_TOKEN_LIFETIME).token(), null);
+            tokenPair.setScope(Authority.LEGAL_ACCEPTANCE_TOKEN);
+            return tokenPair;
+        }
         securityUser.setSessionId(UUID.randomUUID().toString());
         JwtToken accessToken = createAccessJwtToken(securityUser);
         JwtToken refreshToken = createRefreshToken(securityUser);
         return new JwtPair(accessToken.token(), refreshToken.token());
+    }
+
+    private static UserId parseImpersonatedBy(Claims claims) {
+        String impersonatedBy = claims.get(IMPERSONATED_BY, String.class);
+        return impersonatedBy != null ? new UserId(UUID.fromString(impersonatedBy)) : null;
     }
 
     private SecretKey getSecretKey(boolean forceReload) {

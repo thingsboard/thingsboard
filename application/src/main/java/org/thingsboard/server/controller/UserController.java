@@ -197,6 +197,11 @@ public class UserController extends BaseController {
         UserCredentials credentials = userService.findUserCredentialsByUserId(authUser.getTenantId(), userId);
         MergedUserPermissions userPermissions = userPermissionsService.getMergedPermissions(authUser, false);
         SecurityUser securityUser = new SecurityUser(user, credentials.isEnabled(), principal, userPermissions);
+        UserId impersonatedBy = authUser.getImpersonatedBy() != null ? authUser.getImpersonatedBy() : authUser.getId();
+        // a token for the caller's own user is a regular session, not an impersonated one
+        if (!impersonatedBy.equals(userId)) {
+            securityUser.setImpersonatedBy(impersonatedBy);
+        }
         return tokenFactory.createTokenPair(securityUser);
     }
 

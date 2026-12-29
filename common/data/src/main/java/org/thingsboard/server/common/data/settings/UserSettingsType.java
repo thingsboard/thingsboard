@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.common.data.settings;
 
 import lombok.Getter;
@@ -13,7 +14,8 @@ public enum UserSettingsType {
     DASHBOARDS,
     GETTING_STARTED,
     NOTIFICATIONS,
-    MOBILE(true);
+    MOBILE(true),
+    LEGAL_CONSENT(true);
 
     @Getter
     private final boolean reserved;

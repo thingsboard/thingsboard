@@ -407,6 +407,7 @@ public class TranslationControllerTest extends AbstractControllerTest {
         assertThat(loginSystemTranslation.get("login").get("login").asText()).isEqualTo("Iniciar sesión");
         JsonNode enloginSystemTranslation = doGet("/api/noauth/translation/login/" + EN_US, JsonNode.class);
         assertThat(enloginSystemTranslation.get("login").get("login").asText()).isEqualTo("Login");
+        assertThat(enloginSystemTranslation.get("legal-documents").get("decline").asText()).isEqualTo("Decline");
 
         // get login tenant translation
         loginTenantAdmin();

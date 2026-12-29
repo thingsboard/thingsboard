@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+
+    SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: BUSL-1.1
+
+-->
+<anti-samy-rules>
+
+    <directives>
+        <directive name="omitXmlDeclaration" value="true"/>
+        <directive name="omitDoctypeDeclaration" value="true"/>
+        <directive name="maxInputSize" value="250000"/>
+        <directive name="embedStyleSheets" value="false"/>
+        <directive name="useXHTML" value="true"/>
+        <directive name="formatOutput" value="false"/>
+        <directive name="noopenerAndNoreferrerAnchors" value="true"/>
+    </directives>
+
+    <common-regexps>
+        <regexp name="htmlClass" value="[a-zA-Z0-9\s\-_]*"/>
+        <regexp name="htmlTitle" value="[\p{L}\p{N}\s\-_',:\[\]!\./\\\(\)&amp;]*"/>
+        <regexp name="offsiteURL" value="(\s)*(https?://|mailto:)[\p{L}\p{N}~\-_\.@\#\$%&amp;;:,\?=/\+!\(\)]*(\s)*"/>
+        <regexp name="imageURL" value="(\s)*(https://[\p{L}\p{N}~\-_\.@\#\$%&amp;;:,\?=/\+!\(\)]*|/api/images/public/[A-Za-z0-9\-_\.]+)(\s)*"/>
+        <regexp name="number" value="[0-9]{1,3}"/>
+    </common-regexps>
+
+    <common-attributes>
+        <attribute name="class">
+            <regexp-list>
+                <regexp name="htmlClass"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="title">
+            <regexp-list>
+                <regexp name="htmlTitle"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="alt">
+            <regexp-list>
+                <regexp name="htmlTitle"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="href" onInvalid="filterTag">
+            <regexp-list>
+                <regexp name="offsiteURL"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="src" onInvalid="removeTag">
+            <regexp-list>
+                <regexp name="imageURL"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="target">
+            <literal-list>
+                <literal value="_blank"/>
+            </literal-list>
+        </attribute>
+        <attribute name="align">
+            <literal-list>
+                <literal value="center"/>
+                <literal value="left"/>
+                <literal value="right"/>
+                <literal value="justify"/>
+            </literal-list>
+        </attribute>
+        <attribute name="colspan">
+            <regexp-list>
+                <regexp name="number"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="rowspan">
+            <regexp-list>
+                <regexp name="number"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="width">
+            <regexp-list>
+                <regexp name="number"/>
+            </regexp-list>
+        </attribute>
+        <attribute name="height">
+            <regexp-list>
+                <regexp name="number"/>
+            </regexp-list>
+        </attribute>
+    </common-attributes>
+
+    <global-tag-attributes>
+        <attribute name="class"/>
+        <attribute name="title"/>
+    </global-tag-attributes>
+
+    <tag-rules>
+        <tag name="script" action="remove"/>
+        <tag name="noscript" action="remove"/>
+        <tag name="style" action="remove"/>
+        <tag name="iframe" action="remove"/>
+        <tag name="frameset" action="remove"/>
+        <tag name="frame" action="remove"/>
+        <tag name="object" action="remove"/>
+        <tag name="embed" action="remove"/>
+        <tag name="svg" action="remove"/>
+        <tag name="math" action="remove"/>
+        <tag name="form" action="remove"/>
+        <tag name="input" action="remove"/>
+        <tag name="button" action="remove"/>
+        <tag name="select" action="remove"/>
+        <tag name="textarea" action="remove"/>
+        <tag name="head" action="remove"/>
+        <tag name="title" action="remove"/>
+        <tag name="base" action="remove"/>
+        <tag name="link" action="remove"/>
+        <tag name="meta" action="remove"/>
+
+        <tag name="html" action="filter"/>
+        <tag name="body" action="filter"/>
+
+        <tag name="p" action="validate">
+            <attribute name="align"/>
+        </tag>
+        <tag name="div" action="validate">
+            <attribute name="align"/>
+        </tag>
+        <tag name="span" action="validate"/>
+        <tag name="br" action="validate"/>
+        <tag name="hr" action="validate"/>
+        <tag name="b" action="validate"/>
+        <tag name="strong" action="validate"/>
+        <tag name="i" action="validate"/>
+        <tag name="em" action="validate"/>
+        <tag name="u" action="validate"/>
+        <tag name="s" action="validate"/>
+        <tag name="strike" action="validate"/>
+        <tag name="sub" action="validate"/>
+        <tag name="sup" action="validate"/>
+        <tag name="small" action="validate"/>
+        <tag name="code" action="validate"/>
+        <tag name="pre" action="validate"/>
+        <tag name="blockquote" action="validate"/>
+        <tag name="h1" action="validate"/>
+        <tag name="h2" action="validate"/>
+        <tag name="h3" action="validate"/>
+        <tag name="h4" action="validate"/>
+        <tag name="h5" action="validate"/>
+        <tag name="h6" action="validate"/>
+        <tag name="ul" action="validate"/>
+        <tag name="ol" action="validate"/>
+        <tag name="li" action="validate"/>
+        <tag name="dl" action="validate"/>
+        <tag name="dt" action="validate"/>
+        <tag name="dd" action="validate"/>
+        <tag name="table" action="validate"/>
+        <tag name="caption" action="validate"/>
+        <tag name="thead" action="validate"/>
+        <tag name="tbody" action="validate"/>
+        <tag name="tfoot" action="validate"/>
+        <tag name="tr" action="validate"/>
+        <tag name="th" action="validate">
+            <attribute name="colspan"/>
+            <attribute name="rowspan"/>
+            <attribute name="align"/>
+        </tag>
+        <tag name="td" action="validate">
+            <attribute name="colspan"/>
+            <attribute name="rowspan"/>
+            <attribute name="align"/>
+        </tag>
+        <tag name="a" action="validate">
+            <attribute name="href"/>
+            <attribute name="target"/>
+        </tag>
+        <tag name="img" action="validate">
+            <attribute name="src"/>
+            <attribute name="alt"/>
+            <attribute name="width"/>
+            <attribute name="height"/>
+        </tag>
+    </tag-rules>
+
+    <css-rules>
+    </css-rules>
+
+</anti-samy-rules>
