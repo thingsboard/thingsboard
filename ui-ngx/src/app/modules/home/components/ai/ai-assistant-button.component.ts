@@ -27,6 +27,7 @@ import { getCurrentAuthState, selectAiTourStepSeen } from '@core/auth/auth.selec
 import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { DashboardReportService } from '@core/http/dashboard-report.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
 import { TourService } from '@core/services/tour.service';
@@ -76,7 +77,11 @@ export class AiAssistantButtonComponent {
 
   private readonly authState = getCurrentAuthState(this.store);
 
-  readonly available = inject(UserPermissionsService).aiAvailable;
+  private userPermissions = inject(UserPermissionsService);
+
+  private reportService = inject(DashboardReportService);
+
+  readonly available = computed(() => !this.reportService.reportView && this.userPermissions.aiAvailable());
 
   private dialog = inject(MatDialog);
 

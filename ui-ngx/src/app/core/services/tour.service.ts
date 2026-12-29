@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AppState } from '@core/core.state';
 import { getCurrentUserSettings } from '@core/auth/auth.selectors';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { DashboardReportService } from '@core/http/dashboard-report.service';
 import { AiTourStep } from '@shared/models/user-settings.models';
 import { AiChatsService } from '@core/services/ai-chats.service';
 
@@ -24,6 +25,7 @@ export class TourService {
   private store = inject(Store<AppState>);
   private injector = inject(Injector);
   private userPermissions = inject(UserPermissionsService);
+  private reportService = inject(DashboardReportService);
   private chats = inject(AiChatsService);
   private dialog = inject(MatDialog);
 
@@ -36,7 +38,7 @@ export class TourService {
   }
 
   offerWelcome(): void {
-    if (this.offered || !this.aiAvailable() || this.seen(AiTourStep.WELCOME)) {
+    if (this.reportService.reportView || this.offered || !this.aiAvailable() || this.seen(AiTourStep.WELCOME)) {
       return;
     }
     this.offered = true;

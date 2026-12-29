@@ -22,6 +22,7 @@ import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TourService } from '@core/services/tour.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { DashboardReportService } from '@core/http/dashboard-report.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { HomeService } from '@core/services/home.service';
@@ -75,7 +76,11 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
 
   private tourService = inject(TourService);
 
-  readonly aiAvailable = inject(UserPermissionsService).aiAvailable;
+  private userPermissions = inject(UserPermissionsService);
+
+  private reportService = inject(DashboardReportService);
+
+  readonly aiPanelAvailable = computed(() => !this.reportService.reportView && this.userPermissions.aiAvailable());
 
   readonly aiPanelLoaded = signal(false);
 
