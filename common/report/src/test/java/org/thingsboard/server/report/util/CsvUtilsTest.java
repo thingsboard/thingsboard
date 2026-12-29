@@ -75,6 +75,12 @@ public class CsvUtilsTest {
     }
 
     @Test
+    void testNumbersInJsonStringsAreUnchanged() {
+        assertThat(generateCsv(List.of("a", "{\"pos\":\"50.1,-30.5\"}", "[\"Kyiv, -5 °C\",\"-5\"]")))
+                .isEqualTo("a,\"{\"\"pos\"\":\"\"50.1,-30.5\"\"}\",\"[\"\"Kyiv, -5 °C\"\",\"\"-5\"\"]\"\r\n");
+    }
+
+    @Test
     void testFormulaLikeTextIsQuotedAfterApostrophe() {
         assertThat(generateCsv(List.of("@SUM(1,1)", "\t=1+1", "=1;2", "=\"a\"", "=1\n+1")))
                 .isEqualTo("\"'@SUM(1,1)\",\"\t'=1+1\",\"'=1;2\",\"'=\"\"a\"\"\",\"'=1\n+1\"\r\n");

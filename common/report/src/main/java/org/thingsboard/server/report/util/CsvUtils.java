@@ -32,7 +32,7 @@ public class CsvUtils {
     private static final String UNIT = "(?!" + WHITESPACE_CLASS + "|[0-9./%*^\\-])(?:/\\((?:" + UNIT_PART + ")++\\)|" + UNIT_PART + ")++";
     private static final String SIGNED_NUMBER = "[+-](?>[.,]?[0-9]+(?:[.,\\p{Zs}][0-9]+)*+\\.?(?:[eE][+-]?[0-9]+)?)";
     private static final Pattern SIGNED_NUMBER_WITH_UNIT = Pattern.compile(
-            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?[)\\]}]*+");
+            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?[)\\]}\"]*+");
     private static final Pattern CELL_PART = Pattern.compile("[^,;\t\r\n]+");
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
@@ -72,7 +72,8 @@ public class CsvUtils {
     private static String escapeFormulaLikeText(String value) {
         String text = CELL_PART.matcher(value).replaceAll(match -> {
             String part = match.group();
-            boolean formulaLike = isFormulaLikeText(part) || match.start() > 0 && StringUtils.strip(part, WHITESPACE_CHARS).startsWith("=");
+            boolean formulaLike = isFormulaLikeText(part)
+                    || (match.start() > 0 && StringUtils.strip(part, WHITESPACE_CHARS).startsWith("="));
             return Matcher.quoteReplacement(formulaLike ? "'" + part : part);
         });
         return isFormulaLikeText(text) ? "'" + text : text;
