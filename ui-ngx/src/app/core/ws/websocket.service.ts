@@ -114,9 +114,6 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   protected publishCommands() {
     while (this.isOpened && this.cmdWrapper.hasCommands()) {
       const cmds = this.cmdWrapper.preparePublishCommands(MAX_PUBLISH_COMMANDS);
-      if (this.reportService?.reportView) {
-        this.reportService.onSendWsCommands(cmds);
-      }
       this.dataStream.next(cmds);
       this.checkToClose();
     }
@@ -146,6 +143,9 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
     if (close) {
       this.reconnectAttempts = 0;
       this.lastShownCloseCode = null;
+      if (this.reportService?.reportView) {
+        this.reportService.onWsReset();
+      }
       this.closeSocket();
     }
   }
@@ -279,6 +279,9 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
         );
         this.reset(false);
         this.isReconnect = true;
+        if (this.reportService?.reportView) {
+          this.reportService.onWsConnectionLost(this.reconnectSubscribers);
+        }
       }
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
