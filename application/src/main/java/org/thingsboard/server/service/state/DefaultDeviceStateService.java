@@ -561,9 +561,15 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
         var tenantId = stateData.getTenantId();
         var deviceId = stateData.getDeviceId();
 
+        if (isDeviceDeleted(deviceId)) {
+            return;
+        }
         Futures.addCallback(save(stateData.getTenantId(), deviceId, INACTIVITY_ALARM_TIME, ts), new FutureCallback<>() {
             @Override
             public void onSuccess(Void success) {
+                if (isDeviceDeleted(deviceId)) {
+                    return;
+                }
                 stateData.getState().setLastInactivityAlarmTime(ts);
                 onDeviceActivityStatusChange(false, stateData);
             }
@@ -573,6 +579,15 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
                 log.error("[{}][{}] Failed to update device last inactivity alarm time to '{}'. Device state data: {}", tenantId, deviceId, ts, stateData, t);
             }
         }, deviceStateCallbackExecutor);
+    }
+
+    // The cached state outlives the device until the delete message is processed
+    private boolean isDeviceDeleted(DeviceId deviceId) {
+        if (deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId) != null) {
+            return false;
+        }
+        log.debug("[{}] Device is deleted. Skipping inactivity report.", deviceId);
+        return true;
     }
 
     private static boolean isActive(long ts, DeviceState state) {

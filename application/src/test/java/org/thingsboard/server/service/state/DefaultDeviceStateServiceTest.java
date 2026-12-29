@@ -5,6 +5,7 @@ package org.thingsboard.server.service.state;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
+import com.google.common.util.concurrent.SettableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -136,6 +137,7 @@ class DefaultDeviceStateServiceTest {
         ReflectionTestUtils.setField(service, "deviceStateCallbackExecutor", deviceStateCallbackExecutor);
 
         lenient().when(partitionService.resolve(ServiceType.TB_CORE, tenantId, deviceId)).thenReturn(tpi);
+        lenient().when(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId)).thenReturn(new Device(deviceId));
 
         ConcurrentMap<TopicPartitionInfo, Set<DeviceId>> partitionedEntities = new ConcurrentHashMap<>();
         partitionedEntities.put(tpi, new HashSet<>());
@@ -511,6 +513,56 @@ class DefaultDeviceStateServiceTest {
         assertThat(actualNotification.getTenantId()).isEqualTo(tenantId);
         assertThat(actualNotification.getDeviceId()).isEqualTo(deviceId);
         assertThat(actualNotification.isActive()).isFalse();
+    }
+
+    @Test
+    void givenDeletedDeviceStillInCache_whenCheckStates_thenSavesNothingAndDoesNotReportInactivity() {
+        // GIVEN
+        var deviceStateData = cacheExpiredActiveDevice();
+        given(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId)).willReturn(null);
+        mockSuccessfulSaveAttributes();
+
+        // WHEN
+        service.checkStates();
+
+        // THEN
+        assertThat(deviceStateData.getState().isActive()).isTrue();
+        then(telemetrySubscriptionService).shouldHaveNoInteractions();
+        then(clusterService).shouldHaveNoInteractions();
+        then(notificationRuleProcessor).shouldHaveNoInteractions();
+    }
+
+    @Test
+    void givenDeviceDeletedWhileSavingInactivityAlarmTime_whenCheckStates_thenDoesNotSaveActivityStateAndDoesNotReportInactivity() {
+        // GIVEN
+        cacheExpiredActiveDevice();
+        SettableFuture<AttributesSaveResult> inactivityAlarmTimeSave = SettableFuture.create();
+        given(telemetrySubscriptionService.saveAttributesInternal(any())).willReturn(inactivityAlarmTimeSave);
+
+        // WHEN
+        service.checkStates();
+        given(deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId)).willReturn(null);
+        inactivityAlarmTimeSave.set(AttributesSaveResult.of(generateRandomVersions(1)));
+
+        // THEN
+        then(telemetrySubscriptionService).should().saveAttributesInternal(argThat(request ->
+                request.getEntries().get(0).getKey().equals(INACTIVITY_ALARM_TIME)));
+        then(telemetrySubscriptionService).should(never()).saveAttributesInternal(argThat(request ->
+                request.getEntries().get(0).getKey().equals(ACTIVITY_STATE)));
+        then(clusterService).shouldHaveNoInteractions();
+        then(notificationRuleProcessor).shouldHaveNoInteractions();
+    }
+
+    private DeviceStateData cacheExpiredActiveDevice() {
+        var deviceStateData = DeviceStateData.builder()
+                .tenantId(tenantId)
+                .deviceId(deviceId)
+                .state(DeviceState.builder().active(true).lastActivityTime(100L).inactivityTimeout(50L).build())
+                .metaData(new TbMsgMetaData())
+                .build();
+        service.deviceStates.put(deviceId, deviceStateData);
+        service.getPartitionedEntities(tpi).add(deviceId);
+        return deviceStateData;
     }
 
     @Test
