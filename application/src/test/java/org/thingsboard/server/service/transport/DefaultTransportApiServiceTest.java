@@ -101,11 +101,12 @@ public class DefaultTransportApiServiceTest {
                                                                      QueueService queueService,
                                                                      EntityGroupService entityGroupService,
                                                                      CustomerService customerService,
-                                                                     OwnersCacheService ownersCacheService) {
+                                                                     OwnersCacheService ownersCacheService,
+                                                                     LastConnectedGatewayFallback lastConnectedGatewayFallback) {
             return new DefaultTransportApiService(deviceProfileCache, tenantProfileCache, apiUsageStateService,
                     deviceService, deviceProfileService, relationService, deviceCredentialsService, tbClusterService,
                     deviceProvisionService, resourceService, otaPackageService, otaPackageDataCache, queueService,
-                    entityGroupService, customerService, ownersCacheService);
+                    entityGroupService, customerService, ownersCacheService, lastConnectedGatewayFallback);
         }
     }
 
@@ -143,6 +144,8 @@ public class DefaultTransportApiServiceTest {
     protected CustomerService customerService;
     @MockitoBean
     protected OwnersCacheService ownersCacheService;
+    @MockitoBean
+    protected LastConnectedGatewayFallback lastConnectedGatewayFallback;
     @MockitoSpyBean
     DefaultTransportApiService service;
 
@@ -220,8 +223,10 @@ public class DefaultTransportApiServiceTest {
 
     @Test
     public void customerGatewayIsDeniedDeviceOfAnotherCustomer() throws Exception {
+        CustomerId otherCustomerId = new CustomerId(UUID.randomUUID());
         Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
-        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        Device device = createSubDevice(otherCustomerId, gateway.getId());
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(otherCustomerId, TENANT_ID));
 
         assertAccessDenied(connectDevice(gateway, device));
     }
@@ -230,6 +235,7 @@ public class DefaultTransportApiServiceTest {
     public void customerGatewayIsDeniedTenantDevice() throws Exception {
         Device gateway = createGateway(new CustomerId(UUID.randomUUID()));
         Device device = createSubDevice(null, null);
+        when(ownersCacheService.getOwners(TENANT_ID, device.getId(), device)).thenReturn(Set.of(TENANT_ID));
 
         assertAccessDenied(connectDevice(gateway, device));
     }
@@ -257,9 +263,19 @@ public class DefaultTransportApiServiceTest {
     }
 
     @Test
+    public void tenantGatewayIsDeniedDeviceItConnectedBeforeOnceMigrationIsDone() throws Exception {
+        Device gateway = createGateway(null);
+        Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        when(lastConnectedGatewayFallback.isEnabled()).thenReturn(false);
+
+        assertAccessDenied(connectDevice(gateway, device));
+    }
+
+    @Test
     public void tenantGatewayConnectsDeviceItConnectedBefore() throws Exception {
         Device gateway = createGateway(null);
         Device device = createSubDevice(new CustomerId(UUID.randomUUID()), gateway.getId());
+        when(lastConnectedGatewayFallback.isEnabled()).thenReturn(true);
 
         TransportProtos.GetOrCreateDeviceFromGatewayResponseMsg response = connectDevice(gateway, device);
 

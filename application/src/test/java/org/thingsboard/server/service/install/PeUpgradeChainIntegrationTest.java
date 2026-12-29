@@ -43,6 +43,7 @@ import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.dao.wl.WhiteLabelingService;
 import org.thingsboard.server.service.component.ComponentDiscoveryService;
 import org.thingsboard.server.service.install.lts.MigrationService;
+import org.thingsboard.server.service.install.lts.V4_4_2_1Migration;
 import org.thingsboard.server.service.install.update.CustomerGatewayHistoryResolver;
 import org.thingsboard.server.service.install.update.DefaultDataUpdateService;
 
@@ -114,6 +115,8 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
     private InstallScripts installScripts;
     @Autowired
     private MigrationService migrationService;
+    @Autowired
+    private V4_4_2_1Migration gatewayRelationsMigration;
     @Autowired
     private PlatformTransactionManager transactionManager;
 
@@ -208,20 +211,24 @@ public class PeUpgradeChainIntegrationTest extends AbstractControllerTest {
 
         DefaultDataUpdateService dataUpdateService = ceDataUpdateService();
         dataUpdateService.updateData(true);
+        gatewayRelationsMigration.applyAfterCommit();
 
         assertThat(jdbcTemplate.queryForObject("SELECT customer_id FROM device WHERE id = ?", UUID.class, customerGateway.getId().getId()))
                 .as("the conversion must have made the customer gateway tenant-owned").isEqualTo(EntityId.NULL_UUID);
         assertThat(createdRelationTargets(customerGateway)).containsExactly(sameCustomer.getId().getId());
-        assertThat(createdRelationTargets(tenantGateway)).isEmpty();
+        assertThat(createdRelationTargets(tenantGateway)).containsExactly(servedByTenantGateway.getId().getId());
         assertThat(lastConnectedGatewayOf(sameCustomer)).isEqualTo(customerGateway.getId().toString());
         assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
         assertThat(lastConnectedGatewayOf(tenantDevice)).isNull();
         assertThat(lastConnectedGatewayOf(servedByTenantGateway)).isEqualTo(tenantGateway.getId().toString());
 
         dataUpdateService.updateData(true);
+        gatewayRelationsMigration.applyAfterCommit();
+        gatewayRelationsMigration.applyAfterCommit();
 
         assertThat(createdRelationTargets(customerGateway)).containsExactly(sameCustomer.getId().getId());
         assertThat(lastConnectedGatewayOf(sameCustomer)).isEqualTo(customerGateway.getId().toString());
+        assertThat(createdRelationTargets(tenantGateway)).containsExactly(servedByTenantGateway.getId().getId());
         assertThat(lastConnectedGatewayOf(otherCustomer)).isNull();
         assertThat(lastConnectedGatewayOf(servedByTenantGateway)).isEqualTo(tenantGateway.getId().toString());
     }
