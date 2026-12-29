@@ -31,7 +31,7 @@ public class CsvUtils {
     private static final String UNIT = "(?!" + WHITESPACE_CLASS + "|[0-9./%*^\\-])(?:/\\((?:" + UNIT_PART + ")++\\)|" + UNIT_PART + ")++";
     private static final String SIGNED_NUMBER = "[+-](?>[.,]?[0-9]+(?:[.,\\p{Zs}][0-9]+)*+\\.?(?:[eE][+-]?[0-9]+)?)";
     private static final Pattern SIGNED_NUMBER_WITH_UNIT = Pattern.compile(
-            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*(?:\\p{L}+" + WHITESPACE_CLASS + "*)?|" + UNIT + ")?");
+            SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?");
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
     public static List<List<String>> parseCsv(String content, Character delimiter) throws Exception {

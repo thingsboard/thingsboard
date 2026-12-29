@@ -15,7 +15,6 @@ import org.thingsboard.server.common.data.report.configuration.components.Report
 import org.thingsboard.server.common.data.report.configuration.components.ReportComponentType;
 import org.thingsboard.server.report.context.TbReportCtx;
 import org.thingsboard.server.report.renderer.CsvReportComponentRenderer;
-import org.thingsboard.server.report.util.CsvUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -27,8 +26,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Covers the CSV choke point for the non-production notice: {@link CsvReportService#generateReport} itself,
- * not {@link CsvUtils}, which is a plain format writer and knows nothing about licensing.
+ * Covers {@link CsvReportService#generateReport}: the non-production notice and error rows.
  */
 public class CsvReportServiceTest {
 
