@@ -9,7 +9,7 @@ import { AppState } from '@core/core.state';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { BreakpointId, Dashboard, DashboardInfo, DashboardLayoutId } from '@shared/models/dashboard.models';
 import { DatePipe } from '@angular/common';
-import { deepClone, escapeHtmlAttr, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
+import { deepClone, escapeHtml, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
 
 import {
   AliasesInfo,
@@ -925,7 +925,7 @@ export class ImportExportService {
     if (isString(value)) {
       const text = isFormulaLikeText(value) ? `'${value}` : value;
       let result = text.replace(/"/g, '""');
-      if (result.search(/([",;\r\n])/g) >= 0) {
+      if (result.search(/([",;\r\n\t])/g) >= 0) {
         result = `"${result}"`;
       }
       return result;
@@ -1004,7 +1004,7 @@ export class ImportExportService {
       // document properties, and the one sheet-level property is the worksheet name, truncated at 31 characters.
       const noticeRow = developmentMode ? `<tr>${this.toXlsCell(NON_PRODUCTION_NOTICE)}</tr>` : '';
       const tableData = `<table>${noticeRow}${colsHead}${colsData}</table>`.trim();
-      const parameters = { title: escapeHtmlAttr(filename), table: tableData };
+      const parameters = { title: escapeHtml(filename), table: tableData };
       const xlsData = TEMPLATE_XLS.replace(/{(\w+)}/g, (_x, y) => parameters[y]);
       this.downloadFile(xlsData, filename, XLS_TYPE, normalizeFileName);
     });
@@ -1096,7 +1096,7 @@ export class ImportExportService {
   private toXlsCell(cellData: any, bold = false): string {
     const value = stringifyIfObject(cellData);
     const attributes = isString(value) && isFormulaLikeText(value) ? XLS_TEXT_CELL_ATTRIBUTES : '';
-    const content = escapeHtmlAttr(String(value ?? ''));
+    const content = escapeHtml(String(value ?? ''));
     return `<td${attributes}>${bold ? `<b>${content}</b>` : content}</td>`;
   }
 

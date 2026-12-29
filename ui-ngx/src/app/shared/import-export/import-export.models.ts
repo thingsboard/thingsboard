@@ -175,11 +175,14 @@ export const ZIP_TYPE: FileType = {
 const UNIT_PART = String.raw`[^=+\-@*^&|!()'"<>,;:{}[\]]|(?:\^-?|[-*])(?=[\p{L}\p{N}])`;
 const UNIT = String.raw`(?![\s\d./%*^\-])(?:${UNIT_PART}|/\((?:${UNIT_PART})+\))+`;
 const SIGNED_NUMBER_WITH_UNIT =
-  new RegExp(String.raw`^[+-](?=([.,]?\d+(?:[.,]\d+)*\.?(?:e[+-]?\d+)?))\1\s*(?:%\s*(?:\p{L}+\s*)?|${UNIT})?$`, 'iu');
+  new RegExp(String.raw`^[+-](?=([.,]?\d+(?:[.,\p{Zs}]\d+)*\.?(?:e[+-]?\d+)?))\1\s*(?:%\s*(?:\p{L}+\s*)?|${UNIT})?$`, 'iu');
 
 export function isFormulaLikeText(value: string): boolean {
-  const text = value.trimStart();
-  return /^[=+\-@]/.test(text) && /[\p{L}\p{N}]/u.test(text) && !SIGNED_NUMBER_WITH_UNIT.test(text);
+  const text = value.trim();
+  if (text.startsWith('=')) {
+    return text !== '=';
+  }
+  return /^[+\-@]/.test(text) && /[\p{L}\p{N}]/u.test(text) && !SIGNED_NUMBER_WITH_UNIT.test(text);
 }
 
 export function stringifyIfObject(value: any): any {
