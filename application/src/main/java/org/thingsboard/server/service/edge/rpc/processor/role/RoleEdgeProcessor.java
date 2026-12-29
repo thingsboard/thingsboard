@@ -48,7 +48,7 @@ public class RoleEdgeProcessor extends BaseEdgeProcessor {
                 if (role != null) {
                     downlinkMsg = DownlinkMsg.newBuilder()
                             .setDownlinkMsgId(EdgeUtils.nextPositiveInt())
-                            .addRoleMsg(EdgeMsgConstructorUtils.constructRoleProto(msgType, role))
+                            .addRoleMsg(EdgeMsgConstructorUtils.constructRoleProto(msgType, role, edgeVersion))
                             .build();
                 }
                 break;

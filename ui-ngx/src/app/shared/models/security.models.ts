@@ -38,7 +38,8 @@ export enum Operation {
   ASSIGN_TO_TENANT = 'ASSIGN_TO_TENANT',
   READ_CALCULATED_FIELD = 'READ_CALCULATED_FIELD',
   WRITE_CALCULATED_FIELD = 'WRITE_CALCULATED_FIELD',
-  INVOKE = 'INVOKE'
+  INVOKE = 'INVOKE',
+  RULE_ENGINE_CALL = 'RULE_ENGINE_CALL'
 }
 
 const operationTypeTranslations = new Map<Operation, string>();
