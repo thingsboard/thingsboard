@@ -1,73 +1,128 @@
+// Decode an uplink message from a buffer
+// payload - array of bytes
+// metadata - key/value object
+
 /** Decoder **/
 
-// Decode the incoming payload to a JSON object.
+// decode payload to JSON
 var data = decodeToJson(payload);
 
-// The device name comes from deviceId. Reject the message if it is missing or empty.
-var deviceName = data.deviceId != null ? String(data.deviceId).trim() : "";
-if (!deviceName) {
-    throw new Error("Payload has no deviceId");
-}
-// The device profile comes from deviceType. If it is missing or empty, the "default" profile is used.
-var deviceType = data.deviceType != null ? String(data.deviceType).trim() : "";
-if (!deviceType) {
-    deviceType = "default";
+// --- Device name and type ---
+// Take the device name from deviceId and the device type from deviceType in the payload.
+// If deviceType is not provided, it falls back to 'default'.
+var deviceName = data.deviceId != null &&
+    String(data.deviceId).trim() !== ''
+    ? data.deviceId
+    : null;
+
+var deviceType = data.deviceType != null &&
+    String(data.deviceType).trim() !== ''
+    ? data.deviceType
+    : 'default';
+
+// Reject messages without a valid device name.
+if (deviceName == null) {
+    throw new Error('Payload has no deviceId. Add a deviceId field with the device name to the message body, or change the decoder to read the name from another field.');
 }
 
-// Use the ISO 8601 timestamp if provided; otherwise, use the current server time.
-var ts = data.timestamp != null ? new Date(data.timestamp).getTime() : Date.now();
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Plant 1"
 
-// Static device properties become attributes.
-var attributes = {};
-if (data.location != null) {
-    attributes.latitude = data.location.latitude;
-    attributes.longitude = data.location.longitude;
-    attributes.altitude = data.location.altitude;
-}
-if (data.metadata != null) {
-    attributes.version = data.metadata.version;
-    attributes.manufacturer = data.metadata.manufacturer;
-}
+// use assetName and assetType instead of deviceName and deviceType
+// to automatically create assets instead of devices.
+// var assetName = 'Asset A';
+// var assetType = 'building';
 
-// Measurements and state become telemetry.
-var telemetry = {
-    temperature: data.temperature,
-    pressure: data.pressure,
-    status: data.status,
-    receivedAlarms: data.alarms
-};
-if (data.vibration != null) {
-    telemetry.vibrationX = data.vibration.x;
-    telemetry.vibrationY = data.vibration.y;
-    telemetry.vibrationZ = data.vibration.z;
-}
-if (data.metadata != null) {
-    telemetry.batteryLevel = data.metadata.batteryLevel;
-    telemetry.batteryStatus = data.metadata.batteryStatus;
-}
-
-// Build the converted uplink message.
-var result = {
-    deviceName: deviceName,
-    deviceType: deviceType,
-    attributes: attributes,
-    telemetry: {
-        ts: ts,
-        values: telemetry
+// --- Timestamp parsing ---
+// ts - Unix time in milliseconds (seconds are not converted).
+// timestamp - ISO 8601 string, used only when ts is missing.
+// If neither is provided, the current time is used.
+var timestamp = -1;
+if (data.ts != null) {
+    timestamp = data.ts;
+} else if (typeof data.timestamp === 'number') {
+    // Unix milliseconds
+    timestamp = new Date(data.timestamp).getTime();
+} else if (data.timestamp != null) {
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = String(data.timestamp).replace(/\.(\d+)/, function (m, f) { return '.' + (f + '00').substring(0, 3); });
+    // A short offset such as "+02" becomes "+02:00".
+    if (/T.*[+-]\d{2}$/.test(iso)) {
+        iso = iso + ':00';
     }
+    timestamp = new Date(iso).getTime();
+    if (isNaN(timestamp)) {
+        throw new Error("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
+}
+if (timestamp == -1) {
+    timestamp = Date.now();
+}
+
+// --- Telemetry and attributes ---
+var telemetry = {};
+
+// Keys from the payload that should be stored as attributes instead of telemetry
+var attributeKeyList = ["serialNumber"];
+
+// Add the payload keys that match the attribute key list to attributes
+var attributes = {};
+for (var i = 0; i < attributeKeyList.length; i++) {
+    var attributeKey = attributeKeyList[i];
+    if (data[attributeKey] != null) {
+        attributes[attributeKey] = data[attributeKey];
+    }
+}
+
+// Keys to exclude from telemetry (device info, attributes and non-telemetry fields)
+var excludeFromTelemetryList = ["deviceId", "deviceType", "ts", "timestamp"].concat(attributeKeyList);
+
+// Parse all remaining JSON fields as telemetry
+toFlatMap(data, telemetry, excludeFromTelemetryList);
+
+// Result object with device attributes/telemetry data
+var result = {
+   deviceName: deviceName,
+   deviceType: deviceType,
+// customerName: customerName,
+// groupName: groupName,
+// assetName: assetName,
+// assetType: assetType,
+};
+
+// Add attributes to the result only if at least one matching key was found
+if (Object.keys(attributes).length > 0) {
+   result.attributes = attributes;
+}
+
+result.telemetry = {
+   ts: timestamp,
+   values: telemetry
 };
 
 /** Helper functions **/
 
-// Convert the byte array to a string.
 function decodeToString(payload) {
-    return String.fromCharCode.apply(String, payload);
+   return String.fromCharCode.apply(String, payload);
 }
 
-// Convert the byte array to a JSON object.
 function decodeToJson(payload) {
-    return JSON.parse(decodeToString(payload));
+   var str = decodeToString(payload);
+   return JSON.parse(str);
 }
 
-// Return the converted uplink message.
+function toFlatMap(obj, result, excludeList, prefix) {
+    prefix = prefix || '';
+    for (var key in obj) {
+        if (excludeList.indexOf(key) !== -1) continue;
+        var value = obj[key];
+        var fullKey = prefix ? prefix + '.' + key : key;
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            toFlatMap(value, result, excludeList, fullKey);
+        } else {
+            result[fullKey] = value;
+        }
+    }
+}
+
 return result;

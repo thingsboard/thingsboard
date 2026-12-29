@@ -1,36 +1,14 @@
 {
-  "deviceName": "8F4A2C6D",
-  "deviceType": "Packing machine",
+  "deviceName": "Sensor-01",
+  "deviceType": "default",
   "attributes": {
-    "latitude": 37.7749,
-    "longitude": -122.4194,
-    "altitude": 10,
-    "version": 1,
-    "manufacturer": "Example corporation"
+    "serialNumber": "SN-2026-0042"
   },
   "telemetry": {
     "ts": 1791973800000,
     "values": {
-      "temperature": 25.5,
-      "pressure": 1013.25,
-      "status": "ALARM",
-      "receivedAlarms": [
-        {
-          "type": "temperature",
-          "severity": "high",
-          "message": "Temperature exceeds threshold."
-        },
-        {
-          "type": "vibration",
-          "severity": "critical",
-          "message": "Excessive vibration detected."
-        }
-      ],
-      "vibrationX": 0.02,
-      "vibrationY": 0.03,
-      "vibrationZ": 0.015,
-      "batteryLevel": 100,
-      "batteryStatus": "Charging"
+      "temperature": 24.6,
+      "humidity": 51
     }
   }
 }
