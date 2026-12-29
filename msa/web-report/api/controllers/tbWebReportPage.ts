@@ -10,6 +10,7 @@ import {
 } from 'playwright-core';
 import { performance } from 'perf_hooks';
 import { _logger } from '../../config/logger';
+import { useNewPageForReport } from '../../config/useNewPage';
 import config from 'config';
 import { GenerateReportRequest, OpenReportMessage, ReportResultMessage, WaitWidgetsMessage } from './tbWebReportModels';
 import winston from 'winston';
@@ -17,7 +18,7 @@ import winston from 'winston';
 const defaultPageNavigationTimeout = Number(config.get('browser.defaultPageNavigationTimeout'));
 const loadDashboardResourcesTimeout = Number(config.get('browser.loadDashboardResourcesTimeout'));
 const dashboardIdleWaitTime = Number(config.get('browser.dashboardIdleWaitTime'));
-const useNewPage = Boolean(config.get('browser.useNewPage'));
+const useNewPage = useNewPageForReport();
 
 export class TbWebReportPage {
 

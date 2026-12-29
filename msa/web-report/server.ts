@@ -5,6 +5,7 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import config from 'config';
 import { _logger } from './config/logger';
+import { useNewPageForReport } from './config/useNewPage';
 import { Browser, chromium, LaunchOptions } from 'playwright-core';
 import { route } from './api/routes/tbWebReportRoutes';
 import { TbWebReportPageQueue } from './api/controllers/tbWebReportPageQueue';
@@ -18,7 +19,7 @@ app.use(bodyParser.json());
 const address: string = config.get('server.address');
 const port = Number(config.get('server.port'));
 const maxPages = Number(config.get('browser.maxPages'));
-const useNewPage = Boolean(config.get('browser.useNewPage'));
+const useNewPage = useNewPageForReport();
 
 logger.info('Bind address: %s', address);
 logger.info('Bind port: %s', port);
