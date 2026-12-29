@@ -102,6 +102,10 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetrySubscri
 
   public unsubscribe(subscriber: TelemetrySubscriber, skipPublish?: boolean) {
     if (this.isActive) {
+      if (this.reportService.reportView && this.reconnectSubscribers.delete(subscriber)) {
+        this.reportService.onWsCmdsCancelled(subscriber);
+        return;
+      }
       subscriber.subscriptionCommands.forEach(
         (subscriptionCommand) => {
           if (subscriptionCommand instanceof SubscriptionCmd) {

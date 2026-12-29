@@ -225,10 +225,13 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
       this.reconnectSubscribers.forEach(
         (reconnectSubscriber) => {
           reconnectSubscriber.onReconnected();
+          this.reconnectSubscribers.delete(reconnectSubscriber);
           this.subscribe(reconnectSubscriber);
         }
       );
-      this.reconnectSubscribers.clear();
+      if (this.reportService?.reportView) {
+        this.publishCommands();
+      }
     } else {
       this.publishCommands();
     }
