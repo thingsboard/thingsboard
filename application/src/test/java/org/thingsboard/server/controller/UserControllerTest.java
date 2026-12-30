@@ -17,6 +17,9 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Customer;
 import org.thingsboard.server.common.data.Dashboard;
@@ -40,6 +43,7 @@ import org.thingsboard.server.dao.device.DeviceService;
 import org.thingsboard.server.exception.DataValidationException;
 import org.thingsboard.server.dao.service.DaoSqlTest;
 import org.thingsboard.server.dao.user.UserDao;
+import org.thingsboard.server.dao.user.UserService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,6 +51,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -75,6 +82,12 @@ public class UserControllerTest extends AbstractControllerTest {
 
     @Autowired
     private DeviceService deviceService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     static class Config {
         @Bean
@@ -402,6 +415,29 @@ public class UserControllerTest extends AbstractControllerTest {
         doDelete("/api/user/" + savedUser.getId())
                 .andExpect(status().isOk());
 
+        doGet("/api/auth/user")
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void testDeleteUser_tokenIssuedBeforeCommit() throws Exception {
+        loginSysAdmin();
+        User savedUser = createUser(createTenantAdminUser(), "testPassword1");
+
+        String userToken;
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        TransactionStatus transaction = transactionManager.getTransaction(TransactionDefinition.withDefaults());
+        try {
+            userService.deleteUser(savedUser.getTenantId(), savedUser);
+            Thread.sleep(2100); // the token must be issued in a later second than the deletion
+            userToken = executor.submit(() -> doGet("/api/user/" + savedUser.getId() + "/token", JsonNode.class))
+                    .get(30, TimeUnit.SECONDS).get("token").asText();
+        } finally {
+            transactionManager.commit(transaction);
+            executor.shutdownNow();
+        }
+
+        token = userToken;
         doGet("/api/auth/user")
                 .andExpect(status().isUnauthorized());
     }

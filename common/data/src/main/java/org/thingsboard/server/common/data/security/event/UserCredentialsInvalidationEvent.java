@@ -11,12 +11,8 @@ public class UserCredentialsInvalidationEvent extends UserAuthDataChangedEvent {
     private final long ts;
 
     public UserCredentialsInvalidationEvent(UserId userId) {
-        this(userId, System.currentTimeMillis());
-    }
-
-    public UserCredentialsInvalidationEvent(UserId userId, long ts) {
         this.userId = userId;
-        this.ts = ts;
+        this.ts = System.currentTimeMillis();
     }
 
     @Override
