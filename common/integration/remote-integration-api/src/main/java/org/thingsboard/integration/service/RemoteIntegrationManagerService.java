@@ -49,6 +49,7 @@ import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.plugin.ComponentLifecycleEvent;
 import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.common.msg.queue.TbMsgCallback;
+import org.thingsboard.server.common.util.ProtoUtils;
 import org.thingsboard.server.gen.integration.ConverterConfigurationProto;
 import org.thingsboard.server.gen.integration.DeviceDownlinkDataProto;
 import org.thingsboard.server.gen.integration.IntegrationConfigurationProto;
@@ -280,11 +281,7 @@ public class RemoteIntegrationManagerService {
             converterType = ConverterType.DOWNLINK;
             tbDataConverter = downlinkDataConverter;
         }
-        try {
-            tbDataConverter.update(constructConverter(converterProto, converterType));
-        } catch (IOException e) {
-            log.error("[{}] Failed to update converter configuration", converterId, e);
-        }
+        tbDataConverter.update(ProtoUtils.fromProto(converterProto, converterType));
     }
 
     private void onDownlink(DeviceDownlinkDataProto deviceDownlinkDataProto) {
@@ -298,7 +295,7 @@ public class RemoteIntegrationManagerService {
     }
 
     private TBUplinkDataConverter createUplinkConverter(ConverterConfigurationProto uplinkConverter) throws IOException {
-        Converter converter = constructConverter(uplinkConverter, ConverterType.UPLINK);
+        Converter converter = ProtoUtils.fromProto(uplinkConverter, ConverterType.UPLINK);
         TBUplinkDataConverter uplinkDataConverter = converter.isDedicated() ?
                 new DedicatedScriptUplinkDataConverter(jsInvokeService, tbelInvokeService, logSettingsComponent) :
                 new ScriptUplinkDataConverter(jsInvokeService, tbelInvokeService, logSettingsComponent);
@@ -310,30 +307,12 @@ public class RemoteIntegrationManagerService {
     private TBDownlinkDataConverter createDownlinkConverter(ConverterConfigurationProto downLinkConverter) throws IOException {
         if (!StringUtils.isEmpty(downLinkConverter.getConfiguration())) {
             ScriptDownlinkDataConverter downlinkDataConverter = new ScriptDownlinkDataConverter(jsInvokeService, tbelInvokeService, logSettingsComponent);
-            Converter converter = constructConverter(downLinkConverter, ConverterType.DOWNLINK);
+            Converter converter = ProtoUtils.fromProto(downLinkConverter, ConverterType.DOWNLINK);
             downlinkConverterId = converter.getId();
             downlinkDataConverter.init(converter);
             return downlinkDataConverter;
         }
         return null;
-    }
-
-    private Converter constructConverter(ConverterConfigurationProto converterProto, ConverterType converterType) throws IOException {
-        Converter converter = new Converter();
-        converter.setId(new ConverterId(new UUID(converterProto.getConverterIdMSB(), converterProto.getConverterIdLSB())));
-        converter.setTenantId(TenantId.fromUUID(new UUID(converterProto.getTenantIdMSB(), converterProto.getTenantIdLSB())));
-        converter.setName(converterProto.getName());
-        converter.setType(converterType);
-        if (converterProto.hasDebugSettings()) {
-            converter.setDebugSettings(JacksonUtil.fromString(converterProto.getDebugSettings(), DebugSettings.class));
-        }
-        if (converterProto.hasIntegrationType()) {
-            converter.setIntegrationType(IntegrationType.valueOf(converterProto.getIntegrationType()));
-        }
-        converter.setConverterVersion(converterProto.getConverterVersion());
-        converter.setConfiguration(JacksonUtil.toJsonNode(converterProto.getConfiguration()));
-        converter.setAdditionalInfo(JacksonUtil.toJsonNode(converterProto.getAdditionalInfo()));
-        return converter;
     }
 
     private Integration createIntegrationConfiguration(IntegrationConfigurationProto integrationConfigurationProto) throws IOException {

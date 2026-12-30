@@ -27,7 +27,6 @@ import org.thingsboard.server.gen.integration.AssetUplinkDataProto;
 import org.thingsboard.server.gen.integration.ConnectRequestMsg;
 import org.thingsboard.server.gen.integration.ConnectResponseCode;
 import org.thingsboard.server.gen.integration.ConnectResponseMsg;
-import org.thingsboard.server.gen.integration.ConverterConfigurationProto;
 import org.thingsboard.server.gen.integration.DeviceUplinkDataProto;
 import org.thingsboard.server.gen.integration.EntityViewDataProto;
 import org.thingsboard.server.gen.integration.UplinkMsg;
@@ -159,49 +158,6 @@ class IntegrationGrpcSessionTest {
 
         assertThat(response.getSuccess()).isTrue();
         verify(platformIntegrationService, Mockito.times(2)).process(eq(tenantId), any(TbMsg.class), isNull());
-    }
-
-    @Test
-    void testConstructConverterConfigProtoWithoutAdditionalInfo() {
-        Converter converter = createConverter();
-        converter.setAdditionalInfo(null);
-
-        ConverterConfigurationProto proto = ReflectionTestUtils.invokeMethod(integrationGrpcSession, "constructConverterConfigProto", converter);
-
-        assertThat(proto.getAdditionalInfo()).isEmpty();
-        assertThat(JacksonUtil.toJsonNode(proto.getAdditionalInfo())).isNull();
-    }
-
-    @Test
-    void testConstructConverterConfigProtoWithAdditionalInfo() {
-        Converter converter = createConverter();
-        converter.setAdditionalInfo(JacksonUtil.newObjectNode().put("description", "Converter description"));
-
-        ConverterConfigurationProto proto = ReflectionTestUtils.invokeMethod(integrationGrpcSession, "constructConverterConfigProto", converter);
-
-        assertThat(JacksonUtil.toJsonNode(proto.getAdditionalInfo())).isEqualTo(converter.getAdditionalInfo());
-    }
-
-    @Test
-    void testConstructConverterConfigProtoWithConverterVersion() {
-        Converter converter = createConverter();
-        converter.setIntegrationType(IntegrationType.CHIRPSTACK);
-        converter.setConverterVersion(2);
-
-        ConverterConfigurationProto proto = ReflectionTestUtils.invokeMethod(integrationGrpcSession, "constructConverterConfigProto", converter);
-
-        assertThat(proto.getConverterVersion()).isEqualTo(2);
-        assertThat(proto.getIntegrationType()).isEqualTo("CHIRPSTACK");
-    }
-
-    @Test
-    void testConstructConverterConfigProtoWithoutConverterVersion() {
-        Converter converter = createConverter();
-        converter.setConverterVersion(null);
-
-        ConverterConfigurationProto proto = ReflectionTestUtils.invokeMethod(integrationGrpcSession, "constructConverterConfigProto", converter);
-
-        assertThat(proto.getConverterVersion()).isZero();
     }
 
     @ParameterizedTest
