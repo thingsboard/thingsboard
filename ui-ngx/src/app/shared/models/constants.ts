@@ -85,6 +85,7 @@ const docIntegrationPrefix = docPlatformPrefix;
 const docsBase = `${helpBaseUrl}/docs${docPlatformPrefix}`;
 const ruleNodesBase = `${docsBase}/reference/rule-engine/nodes`;
 const integrationsBase = `${helpBaseUrl}/docs${docIntegrationPrefix}/user-guide/integrations`;
+const edgeDocsBase = `${helpBaseUrl}/docs/edge/pe`;
 
 const ruleNodeAggregateLatestDoc = `${ruleNodesBase}/analytics/aggregate-latest/`;
 const ruleNodeAlarmsCountDoc = `${ruleNodesBase}/analytics/alarms-count/`;
@@ -201,7 +202,7 @@ export const HelpLinks = {
     devices: `${docsBase}/user-guide/devices/`,
     deviceProfiles: `${docsBase}/user-guide/device-profiles/`,
     assetProfiles: `${docsBase}/user-guide/asset-profiles/`,
-    edges: `${helpBaseUrl}/docs/edge${docPlatformPrefix}/why-thingsboard-edge/`,
+    edges: `${edgeDocsBase}/why-thingsboard-edge/`,
     agents: `${docsBase}/user-guide/agents/`,
     agentInstall: `${docsBase}/user-guide/agents/installation/`,
     agentSelfUpgrade: `${docsBase}/user-guide/agents/self-upgrade/`,
@@ -221,7 +222,7 @@ export const HelpLinks = {
     agentAppDelete: `${docsBase}/user-guide/agents/application-actions/#delete-an-application`,
     agentBulkActions: `${docsBase}/user-guide/agents/bulk-actions/`,
     agentBulkActionExecutions: `${docsBase}/user-guide/agents/bulk-actions/#monitor-the-executions`,
-    agentEdgeInstall: `${helpBaseUrl}/docs/edge${docPlatformPrefix}/installation/agent/`,
+    agentEdgeInstall: `${edgeDocsBase}/installation/agent/`,
     agentGatewayInstall: `${helpBaseUrl}/docs/iot-gateway/installation/agent-installation/`,
     assets: `${docsBase}/user-guide/assets/`,
     entityViews: `${docsBase}/user-guide/entity-views/`,
@@ -295,6 +296,7 @@ export const HelpLinks = {
     integrationCustom:  `${integrationsBase}/custom`,
     integrationTuya:  `${integrationsBase}/tuya`,
     whiteLabeling: `${docsBase}/user-guide/white-labeling/`,
+    loginWhiteLabeling: `${docsBase}/user-guide/white-labeling-login/`,
     entityGroups: `${docsBase}/user-guide/groups/`,
     customTranslation: `${docsBase}/user-guide/white-labeling-translation/`,
     customMenu: `${docsBase}/user-guide/white-labeling-menu/`,

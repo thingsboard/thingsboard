@@ -12,7 +12,7 @@ import { TbIotHubInstalledItemsComponent } from './iot-hub-installed-items.compo
 import { TbIotHubSearchPageComponent } from './iot-hub-search-page.component';
 import { TbIotHubItemResolverComponent } from './iot-hub-item-resolver.component';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
+import { Operation } from '@shared/models/security.models';
 
 const routes: Routes = [
   {
@@ -31,7 +31,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.iot-hub'
         }
@@ -42,7 +42,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'item.type-widget-plural',
           itemType: 'WIDGET',
@@ -55,7 +55,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'item.type-solution-template-plural',
           itemType: 'SOLUTION_TEMPLATE',
@@ -68,7 +68,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'item.type-calculated-field-plural',
           itemType: 'CALCULATED_FIELD',
@@ -91,7 +91,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'item.type-rule-chain-plural',
           itemType: 'RULE_CHAIN',
@@ -104,7 +104,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.device-library',
           itemType: 'DEVICE',
@@ -117,7 +117,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.search-results',
           breadcrumb: {
@@ -132,7 +132,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.installed-items',
           breadcrumb: {
@@ -147,7 +147,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.creator-profile',
           breadcrumb: {
@@ -170,7 +170,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.item-detail'
         }
@@ -181,7 +181,7 @@ const routes: Routes = [
         data: {
           auth: [Authority.TENANT_ADMIN],
           canActivate: (userPermissionsService: UserPermissionsService): boolean => {
-            return userPermissionsService.hasGenericPermission(Resource.ALL, Operation.ALL);
+            return userPermissionsService.hasGenericPermissionExceptAi(Operation.ALL);
           },
           title: 'iot-hub.item-detail'
         }

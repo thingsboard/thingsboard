@@ -16,7 +16,9 @@ import { Authority } from '@shared/models/authority.enum';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Operation, Resource } from '@shared/models/security.models';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { WhiteLabelingService } from '@core/http/white-labeling.service';
+import { ActivatedRoute } from '@angular/router';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'tb-mobile-qr-code-widget',
@@ -55,15 +57,18 @@ export class MobileQrCodeWidgetSettingsComponent extends PageComponent implement
               private mobileAppService: MobileApplicationService,
               private fb: FormBuilder,
               private userPermissionsService: UserPermissionsService,
-              private wl: WhiteLabelingService) {
+              private route: ActivatedRoute,
+              private aiAssistantPanelService: AiAssistantPanelService) {
     super(store);
-    this.mobileAppService.getMobileAppSettings()
-      .subscribe(settings => this.processMobileAppSettings(settings));
-
-    if(this.isTenantAdmin()) {
-      this.wl.getCurrentLoginWhiteLabelParams().subscribe(value => this.setBaseURL = !!value.baseUrl);
-    }
-
+    this.aiAssistantPanelService.customizationReload$('MOBILE_QR_CODE', () => !this.mobileAppSettingsForm.dirty).pipe(
+      switchMap(() => this.mobileAppService.getMobileAppSettings({ignoreLoading: true})),
+      takeUntilDestroyed()
+    ).subscribe(settings => {
+      if (settings.qrCodeConfig?.showOnHomePage !== this.mobileAppSettings?.qrCodeConfig?.showOnHomePage) {
+        this.store.dispatch(new ActionUpdateMobileQrCodeEnabled({mobileQrEnabled: settings.qrCodeConfig?.showOnHomePage}));
+      }
+      this.processMobileAppSettings(settings);
+    });
     if (this.readonly) {
       this.mobileAppSettingsForm.disable()
     } else {
@@ -142,6 +147,12 @@ export class MobileQrCodeWidgetSettingsComponent extends PageComponent implement
         }
       });
     }
+
+    const data = this.route.snapshot.data.qrCodeWidgetSettings;
+    if (this.isTenantAdmin()) {
+      this.setBaseURL = !!data.loginWhiteLabelParams.baseUrl;
+    }
+    this.processMobileAppSettings(data.mobileAppSettings);
   }
 
   public isTenantAdmin(): boolean {

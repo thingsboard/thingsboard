@@ -75,12 +75,18 @@ import { DialogService } from '@core/services/dialog.service';
 import { ReportService } from '@core/http/report.service';
 import { ReportComponentsComponent } from '@home/pages/reporting/template/components/report-components.component';
 import { EntityType } from '@shared/models/entity-type.models';
-import { Observable, skip, startWith, Subject } from 'rxjs';
+import { Observable, of, skip, startWith, Subject } from 'rxjs';
 import {
   EntityAliasDialogComponent,
   EntityAliasDialogData
 } from '@home/components/alias/entity-alias-dialog.component';
-import { debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, switchMap, tap } from 'rxjs/operators';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
+import { Store } from '@ngrx/store';
+import { AppState } from '@core/core.state';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+
 import { FilterDialogComponent, FilterDialogData } from '@home/components/filter/filter-dialog.component';
 import { getDefaultTimezone } from '@shared/models/time/time.models';
 import { DatePipe } from '@angular/common';
@@ -94,6 +100,8 @@ import { VersionControlComponent } from '@home/components/vc/version-control.com
 import { TbPopoverService } from '@shared/components/popover.service';
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { HomeService } from '@core/services/home.service';
+import { PanelsAnimator, PanelsAnimatorElements } from '@home/pages/reporting/template/report-panels-animator';
+import { ReportComponentLayoutService } from '@home/pages/reporting/template/components/report-component-layout.service';
 
 @Component({
     selector: 'tb-report-template-page',
@@ -152,6 +160,18 @@ export class ReportTemplatePageComponent extends PageComponent
     read: ElementRef<HTMLElement>,
   });
 
+  reportTemplateSectionsEl = viewChild('reportTemplateSections', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  reportComponentsLibraryEl = viewChild('reportComponentsLibrary', {
+    read: ElementRef<HTMLElement>,
+  });
+
+  reportSettingsEl = viewChild('reportSettings', {
+    read: ElementRef<HTMLElement>,
+  });
+
   readonly = false;
 
   format: TbReportFormat;
@@ -203,6 +223,8 @@ export class ReportTemplatePageComponent extends PageComponent
 
   private scrolling = false;
 
+  private readonly panelsAnimator: PanelsAnimator;
+
   private layoutResize$: ResizeObserver;
 
   private timeDataPatternSubject = new Subject<string>();
@@ -233,8 +255,24 @@ export class ReportTemplatePageComponent extends PageComponent
               private popoverService: TbPopoverService,
               private viewContainerRef: ViewContainerRef,
               private breadcrumbService: BreadcrumbService,
+              private reportComponentLayoutService: ReportComponentLayoutService,
+              private panelService: AiAssistantPanelService,
+              private appStore: Store<AppState>,
+              private userPermissionsService: UserPermissionsService,
               public homeService: HomeService) {
     super();
+    this.panelsAnimator = new PanelsAnimator(
+      () => this.cd.detectChanges(),
+      () => {
+        this.layoutResize();
+        this.cd.detectChanges();
+        this.reportComponentLayoutService.flush();
+      }
+    );
+  }
+
+  get aiAssistantAvailable(): boolean {
+    return this.userPermissionsService.isAiAvailable();
   }
 
   ngOnInit() {
@@ -277,16 +315,82 @@ export class ReportTemplatePageComponent extends PageComponent
         this.init(reportTemplate);
       }
     );
+    this.setupAiAssistant();
+  }
+
+  private setupAiAssistant() {
+    if (!this.aiAssistantAvailable) {
+      return;
+    }
+    this.panelService.setEnabled(true);
+    this.updateAiConfig();
+    this.panelService.updatedDataBatches$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(affected => {
+      if (this.reportTemplate && affected.some(entityId => entityId.entityType === EntityType.REPORT_TEMPLATE
+        && entityId.id === this.reportTemplate.id.id)) {
+        const reload = this.isDirty ? this.dialogService.confirm(
+          this.translate.instant('report-template.ai-reload-title'),
+          this.translate.instant('report-template.ai-reload-text'),
+          this.translate.instant('report-template.ai-reload-keep'),
+          this.translate.instant('report-template.ai-reload-confirm')) : of(true);
+        reload.pipe(
+          filter(Boolean),
+          switchMap(() => this.reportTemplateService.getReportTemplate(this.reportTemplate.id.id))
+        ).subscribe(reportTemplate => this.init(reportTemplate));
+      }
+    });
+  }
+
+  private updateAiConfig() {
+    const blank = !this.hasReportComponents();
+    const examples = blank ? ['fleet', 'export'] : ['check', 'per-device'];
+    this.panelService.setConfig({
+      welcomeKey: blank ? 'report-template-new' : undefined,
+      title: this.translate.instant('report-template.ai-assistant-title'),
+      initialPromptPlaceholder: this.translate.instant('report-template.ai-assistant-initial-prompt-placeholder'),
+      suggestion: this.translate.instant('report-template.ai-assistant-suggestion'),
+      fill: true,
+      promptExamples: examples.map(example => ({
+        label: this.translate.instant(`report-template.ai-assistant-example-${example}-label`),
+        message: this.translate.instant(`report-template.ai-assistant-example-${example}-message`)
+      }))
+    });
+  }
+
+  private hasReportComponents(): boolean {
+    const configuration = this.reportTemplate?.configuration as PdfReportTemplateConfig;
+    if (!configuration) {
+      return false;
+    }
+    const sections = [configuration.header, configuration.header?.firstPage, configuration.footer, configuration.footer?.firstPage];
+    return !!configuration.components?.length || sections.some(section => !!section?.components?.length);
+  }
+
+  private updateAiClientContext() {
+    if (!this.aiAssistantAvailable || !this.reportTemplate?.id) {
+      return;
+    }
+    this.updateAiConfig();
+    this.panelService.setClientContextForView({
+      type: AiAssistantViewType.REPORT_TEMPLATE,
+      entityId: {entityType: EntityType.REPORT_TEMPLATE, id: this.reportTemplate.id.id}
+    });
+    this.panelService.setViewName(this.reportTemplate.name);
   }
 
   ngAfterViewInit() {
     this.layoutResize$ = new ResizeObserver(() => {
       this.layoutResize();
+      this.cd.detectChanges();
     });
     setTimeout(() => {
       this.layoutResize$.observe(this.reportTemplateLayoutEl().nativeElement);
       this.viewInited = true;
     });
+    if (this.aiAssistantAvailable && this.route.snapshot.queryParamMap.get('action') === 'aiAssistant') {
+      this.panelService.openPanel();
+    }
     const reportTemplateContent = this.reportTemplateContentEl();
     if (reportTemplateContent) {
       reportTemplateContent.elementScrolled().pipe(
@@ -309,8 +413,12 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   ngOnDestroy() {
+    this.panelsAnimator.finish();
     if (this.layoutResize$) {
       this.layoutResize$.disconnect();
+    }
+    if (this.aiAssistantAvailable) {
+      this.panelService.teardown();
     }
   }
 
@@ -369,10 +477,11 @@ export class ReportTemplatePageComponent extends PageComponent
 
   public editReportComponent(reportComponent: ReportComponentConfig): void {
     if (this.editingReportComponent !== reportComponent) {
-      this.editingReportComponent = reportComponent;
-      this.prevReportComponent = editReportComponent(reportComponent);
-      this.selectEditingComponent();
-      this.renderer.addClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
+      this.animatePanels(() => {
+        this.editingReportComponent = reportComponent;
+        this.prevReportComponent = editReportComponent(reportComponent);
+        this.selectEditingComponent();
+      });
     }
   }
 
@@ -391,27 +500,51 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   public saveReportComponent(): void {
+    this.closeEditor();
+  }
+
+  public cancelReportComponentEdit(): void {
+    if (this.editingReportComponent) {
+      this.revertEditingComponent();
+      this.closeEditor();
+    }
+  }
+
+  private revertEditingComponent() {
+    assignReportComponent(this.editingReportComponent, this.prevReportComponent);
+    this.reportComponentUpdated(false);
+  }
+
+  private closeEditor() {
+    this.animatePanels(() => this.resetEditor());
+  }
+
+  private resetEditor() {
     this.prevReportComponent = null;
     this.editingReportComponent = null;
     const reportComponentsComponents = this.allReportComponentsComponents();
     for (const component of reportComponentsComponents) {
       component.componentSelected(null);
     }
-    this.renderer.removeClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
   }
 
-  public cancelReportComponentEdit(): void {
-    if (this.editingReportComponent) {
-      assignReportComponent(this.editingReportComponent, this.prevReportComponent);
-      this.reportComponentUpdated(false);
-      this.prevReportComponent = null;
-      this.editingReportComponent = null;
-      const reportComponentsComponents = this.allReportComponentsComponents();
-      for (const component of reportComponentsComponents) {
-        component.componentSelected(null);
-      }
-      this.renderer.removeClass(this.reportTemplateContainerEl().nativeElement, 'tb-close-library');
+  private animatePanels(change: () => void) {
+    this.panelsAnimator.run(this.panelsAnimatorElements(), change);
+  }
+
+  private panelsAnimatorElements(): PanelsAnimatorElements | null {
+    if (!this.viewInited) {
+      return null;
     }
+    const containerEl = this.reportTemplateContainerEl()?.nativeElement;
+    const contentEl = this.reportTemplateContentEl()?.getElementRef().nativeElement;
+    const layoutEl = this.reportTemplateLayoutEl()?.nativeElement;
+    const sectionsEl = this.reportTemplateSectionsEl()?.nativeElement;
+    const settingsEl = this.reportSettingsEl()?.nativeElement;
+    if (!containerEl || !contentEl || !layoutEl || !sectionsEl || !settingsEl) {
+      return null;
+    }
+    return {containerEl, contentEl, layoutEl, sectionsEl, settingsEl, libraryEl: this.reportComponentsLibraryEl()?.nativeElement};
   }
 
   public openFilters($event: Event) {
@@ -738,7 +871,11 @@ export class ReportTemplatePageComponent extends PageComponent
   }
 
   private init(reportTemplate: ReportTemplate) {
-    this.cancelReportComponentEdit();
+    this.panelsAnimator.finish();
+    if (this.editingReportComponent) {
+      this.revertEditingComponent();
+      this.resetEditor();
+    }
     this.headerToggleValue = 'header';
     this.footerToggleValue = 'header';
     this.reportTemplate = validateAndUpdateReportTemplate(reportTemplate);
@@ -770,6 +907,7 @@ export class ReportTemplatePageComponent extends PageComponent
     }
     this.isDirty = false;
     this.updateBreadcrumbs.emit();
+    this.updateAiClientContext();
     this.cd.markForCheck();
   }
 
