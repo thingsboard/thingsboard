@@ -43,6 +43,7 @@ import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.common.msg.gen.MsgProtos;
 import org.thingsboard.server.common.msg.queue.TbMsgCallback;
 import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
+import org.thingsboard.server.common.util.ProtoUtils;
 import org.thingsboard.server.gen.integration.AssetUplinkDataProto;
 import org.thingsboard.server.gen.integration.ConnectRequestMsg;
 import org.thingsboard.server.gen.integration.ConnectResponseCode;
@@ -162,13 +163,13 @@ public final class IntegrationGrpcSession implements Closeable {
                 if (configuration.isRemote() && configuration.getSecret().equals(request.getIntegrationSecret())) {
                     Converter defaultConverter = ctx.getConverterService().findConverterById(configuration.getTenantId(),
                             configuration.getDefaultConverterId());
-                    ConverterConfigurationProto defaultConverterProto = constructConverterConfigProto(defaultConverter);
+                    ConverterConfigurationProto defaultConverterProto = ProtoUtils.toConverterConfigurationProto(defaultConverter);
 
                     ConverterConfigurationProto downLinkConverterProto = ConverterConfigurationProto.getDefaultInstance();
                     if (configuration.getDownlinkConverterId() != null) {
                         Converter downlinkConverter = ctx.getConverterService().findConverterById(configuration.getTenantId(),
                                 configuration.getDownlinkConverterId());
-                        downLinkConverterProto = constructConverterConfigProto(downlinkConverter);
+                        downLinkConverterProto = ProtoUtils.toConverterConfigurationProto(downlinkConverter);
                     }
                     connected = true;
                     sessionOpenListener.accept(configuration.getId(), this);
@@ -409,29 +410,6 @@ public final class IntegrationGrpcSession implements Closeable {
         return builder.build();
     }
 
-    private ConverterConfigurationProto constructConverterConfigProto(Converter converter) throws JsonProcessingException {
-        var builder = ConverterConfigurationProto.newBuilder()
-                .setTenantIdMSB(converter.getTenantId().getId().getMostSignificantBits())
-                .setTenantIdLSB(converter.getTenantId().getId().getLeastSignificantBits())
-                .setConverterIdMSB(converter.getId().getId().getMostSignificantBits())
-                .setConverterIdLSB(converter.getId().getId().getLeastSignificantBits())
-                .setName(converter.getName())
-                .setConfiguration(JacksonUtil.toString(converter.getConfiguration()));
-        if (converter.getAdditionalInfo() != null) {
-            builder.setAdditionalInfo(JacksonUtil.toString(converter.getAdditionalInfo()));
-        }
-        if (converter.getDebugSettings() != null) {
-            builder.setDebugSettings(JacksonUtil.toString(converter.getDebugSettings()));
-        }
-        if (converter.getIntegrationType() != null) {
-            builder.setIntegrationType(converter.getIntegrationType().toString());
-        }
-        if (converter.getConverterVersion() != null) {
-            builder.setConverterVersion(converter.getConverterVersion());
-        }
-        return builder.build();
-    }
-
     @Override
     public void close() {
         log.debug("[{}][{}] Closing session", sessionId, configuration.getId());
@@ -447,13 +425,13 @@ public final class IntegrationGrpcSession implements Closeable {
         try {
             Converter defaultConverter = ctx.getConverterService().findConverterById(configuration.getTenantId(),
                     configuration.getDefaultConverterId());
-            ConverterConfigurationProto defaultConverterProto = constructConverterConfigProto(defaultConverter);
+            ConverterConfigurationProto defaultConverterProto = ProtoUtils.toConverterConfigurationProto(defaultConverter);
 
             ConverterConfigurationProto downLinkConverterProto = ConverterConfigurationProto.getDefaultInstance();
             if (configuration.getDownlinkConverterId() != null) {
                 Converter downlinkConverter = ctx.getConverterService().findConverterById(configuration.getTenantId(),
                         configuration.getDownlinkConverterId());
-                downLinkConverterProto = constructConverterConfigProto(downlinkConverter);
+                downLinkConverterProto = ProtoUtils.toConverterConfigurationProto(downlinkConverter);
             }
             this.configuration = configuration;
             outputStream.onNext(ResponseMsg.newBuilder()
@@ -467,17 +445,11 @@ public final class IntegrationGrpcSession implements Closeable {
     }
 
     void onConverterUpdate(Converter converter) {
-        try {
-            ConverterConfigurationProto defaultConverterProto = constructConverterConfigProto(converter);
-
-            outputStream.onNext(ResponseMsg.newBuilder()
-                    .setConverterUpdateMsg(ConverterUpdateMsg.newBuilder()
-                            .setConfiguration(defaultConverterProto)
-                            .build())
-                    .build());
-        } catch (JsonProcessingException e) {
-            log.error("Failed to construct proto objects!", e);
-        }
+        outputStream.onNext(ResponseMsg.newBuilder()
+                .setConverterUpdateMsg(ConverterUpdateMsg.newBuilder()
+                        .setConfiguration(ProtoUtils.toConverterConfigurationProto(converter))
+                        .build())
+                .build());
     }
 
     void onDownlink(Device device, IntegrationDownlinkMsg msg) {

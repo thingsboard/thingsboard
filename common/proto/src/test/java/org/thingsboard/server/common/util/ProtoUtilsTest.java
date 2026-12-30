@@ -4,6 +4,7 @@
 package org.thingsboard.server.common.util;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.google.protobuf.Descriptors;
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
 import org.junit.jupiter.api.Assertions;
@@ -78,6 +79,7 @@ import org.thingsboard.server.common.msg.rule.engine.DeviceAttributesEventNotifi
 import org.thingsboard.server.common.msg.rule.engine.DeviceCredentialsUpdateNotificationMsg;
 import org.thingsboard.server.common.msg.rule.engine.DeviceEdgeUpdateMsg;
 import org.thingsboard.server.common.msg.rule.engine.DeviceNameOrTypeUpdateMsg;
+import org.thingsboard.server.gen.integration.ConverterConfigurationProto;
 import org.thingsboard.server.gen.integration.ConverterProto;
 import org.thingsboard.server.gen.integration.IntegrationInfoProto;
 import org.thingsboard.server.gen.integration.IntegrationProto;
@@ -309,6 +311,69 @@ class ProtoUtilsTest {
         ConverterProto converterProto = ProtoUtils.toProto(expectedConverter);
         Converter actualConverter = ProtoUtils.fromProto(converterProto);
         assertEqualDeserializedEntity(expectedConverter, actualConverter, "Converter");
+    }
+
+    @Test
+    void converterConfigurationProtoRoundTrip() {
+        Converter expected = easyRandom.nextObject(Converter.class);
+        expected.setDebugMode(false); // Debug Mode is always false until removed.
+        expected.setDebugSettings(DebugSettings.failures());
+        // ConverterConfigurationProto does not carry these fields; the remote integration does not need them.
+        expected.setCreatedTime(0);
+        expected.setEdgeTemplate(false);
+        expected.setExternalId(null);
+        expected.setVersion(null);
+
+        ConverterConfigurationProto proto = ProtoUtils.toConverterConfigurationProto(expected);
+        Converter actual = ProtoUtils.fromProto(proto, expected.getType());
+
+        assertEqualDeserializedEntity(expected, actual, "Converter");
+    }
+
+    @Test
+    void converterConfigurationProtoCarriesEveryField() {
+        // Fails when a field is added to ConverterConfigurationProto but toConverterConfigurationProto does not write it.
+        Converter converter = easyRandom.nextObject(Converter.class);
+        converter.setConverterVersion(2);
+
+        ConverterConfigurationProto proto = ProtoUtils.toConverterConfigurationProto(converter);
+
+        for (Descriptors.FieldDescriptor field : ConverterConfigurationProto.getDescriptor().getFields()) {
+            if (field.getOptions().getDeprecated()) {
+                continue;
+            }
+            assertThat(proto.hasField(field)).as("ConverterConfigurationProto." + field.getName() + " is set").isTrue();
+        }
+    }
+
+    @Test
+    void converterConfigurationProtoWithoutOptionalFields() {
+        Converter converter = easyRandom.nextObject(Converter.class);
+        converter.setAdditionalInfo(null);
+        converter.setDebugSettings(null);
+        converter.setIntegrationType(null);
+        converter.setConverterVersion(null);
+
+        ConverterConfigurationProto proto = ProtoUtils.toConverterConfigurationProto(converter);
+        Converter actual = ProtoUtils.fromProto(proto, converter.getType());
+
+        assertThat(actual.getAdditionalInfo()).isNull();
+        assertThat(actual.getDebugSettings()).isNull();
+        assertThat(actual.getIntegrationType()).isNull();
+        assertThat(actual.getConverterVersion()).isZero();
+        assertThat(actual.isDedicated()).isFalse();
+    }
+
+    @Test
+    void converterConfigurationProtoKeepsDedicatedConverterVersion() {
+        Converter converter = easyRandom.nextObject(Converter.class);
+        converter.setIntegrationType(IntegrationType.CHIRPSTACK);
+        converter.setConverterVersion(2);
+
+        Converter actual = ProtoUtils.fromProto(ProtoUtils.toConverterConfigurationProto(converter), converter.getType());
+
+        assertThat(actual.getConverterVersion()).isEqualTo(2);
+        assertThat(actual.isDedicated()).isTrue();
     }
 
     private void assertEqualDeserializedEntity(Object expected, Object actual, String entityName) {
