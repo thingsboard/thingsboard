@@ -97,7 +97,7 @@ and tries the installed browsers listed above.
 - **Linux:** uncomment and set `CHROME_EXECUTABLE` in `/etc/tb-web-report/conf/tb-web-report.conf`, then restart the service.
 - **Windows:** add `<env name="CHROME_EXECUTABLE" value="C:\path\to\chrome.exe" />` to `tb-web-report.xml` next to
   `install.bat`, then restart the service. Use a browser in a location managed by administrators, such as `Program Files`, and
-  not in the profile of a user: that copy is updated or removed together with the profile.
+  not in the profile of a user: the service runs under the system account and must not start a file that a user can change.
 
 Microsoft Edge is not supported.
 
