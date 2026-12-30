@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.ai.transport;
 
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
@@ -50,19 +51,21 @@ class TbAiOperationsTest {
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
-        assertThat(response.getError()).isEqualTo("Service unavailable");
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getError()).isEqualTo(TbAiOperations.UNAVAILABLE_MESSAGE);
     }
 
     @Test
     void shouldReturnRejection_whenChannelHandshakeIsRefused() {
         // GIVEN
-        given(channel.execute(operation, context)).willThrow(new TbAiChannelRejectedException("Unauthorized"));
+        given(channel.execute(operation, context)).willThrow(new TbAiChannelRejectedException(HttpStatus.UNAUTHORIZED));
 
         // WHEN
         TbAiResponse response = operations.execute(operation, context);
 
         // THEN
         assertThat(response.isSuccess()).isFalse();
+        assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getError()).isEqualTo("Unauthorized");
     }
 

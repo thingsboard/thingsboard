@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
+import java.util.List;
 
 @Schema(
         discriminatorProperty = "type",
@@ -34,5 +35,9 @@ public interface MenuItem extends Serializable {
     MenuItemType getType();
 
     boolean isVisible();
+
+    List<MenuItem> getPages();
+
+    void setPages(List<MenuItem> pages);
 
 }

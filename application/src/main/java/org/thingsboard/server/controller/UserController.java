@@ -292,7 +292,7 @@ public class UserController extends BaseController {
             HttpServletRequest request) throws ThingsboardException {
         SecurityUser securityUser = getCurrentUser();
         User user = checkNotNull(userService.findUserByEmail(securityUser.getTenantId(), email));
-        accessControlService.checkPermission(securityUser, Resource.USER, Operation.READ, user.getId(), user);
+        accessControlService.checkPermission(securityUser, Resource.USER, Operation.WRITE, user.getId(), user);
 
         UserActivationLink activationLink = tbUserService.getActivationLink(securityUser.getTenantId(), securityUser.getCustomerId(), securityUser.getAuthority(), user.getId(), request);
         try {
@@ -323,7 +323,7 @@ public class UserController extends BaseController {
                                                     HttpServletRequest request) throws ThingsboardException {
         checkParameter(USER_ID, strUserId);
         UserId userId = new UserId(toUUID(strUserId));
-        checkUserId(userId, Operation.READ);
+        checkUserId(userId, Operation.WRITE);
         SecurityUser securityUser = getCurrentUser();
         return tbUserService.getActivationLink(securityUser.getTenantId(), securityUser.getCustomerId(), securityUser.getAuthority(), userId, request);
     }
@@ -343,11 +343,6 @@ public class UserController extends BaseController {
         if (user.getAuthority() == Authority.SYS_ADMIN && getCurrentUser().getId().equals(userId)) {
             throw new ThingsboardException("Sysadmin is not allowed to delete himself", ThingsboardErrorCode.PERMISSION_DENIED);
         }
-        if (user.getAuthority() == Authority.TENANT_ADMIN && entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))) {
-            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
-        }
-        userPermissionsService.onUserUpdatedOrRemoved(user);
-
         tbUserService.delete(getTenantId(), getCurrentUser().getCustomerId(), user, getCurrentUser());
     }
 

@@ -23,10 +23,7 @@ import { buildStepInputs, createStepBinding, StepBinding } from '@home/pages/age
 import { buildUpdateApplication } from '@home/pages/agent/util/agent-app-payloads';
 import { buildUpdateMergeDraft } from '@home/pages/agent/util/agent-app-compose-preview';
 import { composeTemplateKeys, composeTypeLabelKey, dumpCompose, pickComposeType } from '@home/pages/agent/util/agent-compose-yaml';
-import {
-  AgentAppProfileWizardComponent,
-  AgentAppProfileWizardData
-} from '@home/pages/agent/wizard/agent-app-profile-wizard.component';
+import { openAgentAppProfileWizard } from '@home/pages/agent/wizard/agent-app-profile-wizard-dialog';
 import { AgentAppWizardLoaderService } from '@home/pages/agent/wizard/agent-app-wizard-loader.service';
 import { AgentAppWizardSubmitService } from '@home/pages/agent/wizard/agent-app-wizard-submit.service';
 import { AgentAppUpgradeResult, AgentAppWizardFinish } from '@home/pages/agent/wizard/agent-app-wizard.models';
@@ -51,6 +48,8 @@ export class AgentAppUpdateFlowComponent extends PageComponent implements OnInit
   @Output() finished = new EventEmitter<AgentAppWizardFinish>();
   @Output() cancelled = new EventEmitter<AgentAppUpgradeResult | null>();
   @Output() back = new EventEmitter<void>();
+
+  selectedIndex = 0;
 
   bindings: StepBinding[] = [];
 
@@ -237,12 +236,7 @@ export class AgentAppUpdateFlowComponent extends PageComponent implements OnInit
 
   openEditProfile() {
     if (!this.profileForCompare) { return; }
-    this.dialog.open<AgentAppProfileWizardComponent, AgentAppProfileWizardData, AgentAppProfile>(
-      AgentAppProfileWizardComponent, {
-        disableClose: true,
-        panelClass: ['tb-dialog', 'tb-fullscreen-dialog', 'tb-agent-wizard-dialog'],
-        data: { profile: this.profileForCompare }
-      }).afterClosed().subscribe(saved => {
+    openAgentAppProfileWizard(this.dialog, { profile: this.profileForCompare }).subscribe(saved => {
         if (saved) {
           this.profileForCompare = saved;
           this.refreshFutureCompare();
