@@ -25,12 +25,6 @@ export class TbWebReportPageQueue {
         logger.info('Pages queue initialized.');
     }
 
-    async destroy(): Promise<void> {
-        logger.info('Closing web browser...');
-        await this.browser.close();
-        logger.info('Web browser closed.');
-    }
-
     async generateDashboardReport(requestState: RequestState, request: GenerateReportRequest): Promise<Buffer> {
         const page = this.pages.pop();
         if (page) {

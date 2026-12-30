@@ -27,7 +27,6 @@ logger.info('Bind address: %s', address);
 logger.info('Bind port: %s', port);
 
 let browser: Browser;
-let pagesQueue: TbWebReportPageQueue;
 let exiting: Promise<void> | undefined;
 
 (async() => {
@@ -54,7 +53,7 @@ let exiting: Promise<void> | undefined;
 
         logger.info('Started chrome headless browser.');
 
-        pagesQueue = new TbWebReportPageQueue(browser, maxPages, useNewPage, () => exit(-1));
+        const pagesQueue = new TbWebReportPageQueue(browser, maxPages, useNewPage, () => exit(-1));
         await pagesQueue.init();
 
         // @ts-ignore
@@ -96,9 +95,6 @@ function exit(status: number): Promise<void> {
 
 async function shutdown(status: number) {
     logger.info('Exiting with status: %d ...', status);
-    if (pagesQueue) {
-        await pagesQueue.destroy();
-    }
     if (browser) {
         logger.info('Closing browser...');
         try {
