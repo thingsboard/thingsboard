@@ -377,7 +377,8 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
         publishEvictEvent(new UserCacheEvictEvent(user.getTenantId(), user.getEmail(), null));
         userSettingsDao.removeByUserId(tenantId, userId);
         userDao.removeById(tenantId, userId.getId());
-        eventPublisher.publishEvent(new UserCredentialsInvalidationEvent(userId));
+        // Token issue time has 1 second precision: shift by 1 second to cover the tokens issued in the same second
+        eventPublisher.publishEvent(new UserCredentialsInvalidationEvent(userId, System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(1)));
         countService.publishCountEntityEvictEvent(tenantId, EntityType.USER);
         eventPublisher.publishEvent(DeleteEntityEvent.builder()
                 .tenantId(user.getTenantId())

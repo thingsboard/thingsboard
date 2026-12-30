@@ -392,6 +392,21 @@ public class UserControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testDeleteUser_tokenIssuedInSameSecond() throws Exception {
+        loginSysAdmin();
+        User user = createTenantAdminUser();
+        User savedUser = createUser(user, "testPassword1");
+
+        Thread.sleep(1000 - System.currentTimeMillis() % 1000);
+        login(user.getEmail(), "testPassword1");
+        doDelete("/api/user/" + savedUser.getId())
+                .andExpect(status().isOk());
+
+        doGet("/api/auth/user")
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     public void testDeleteUser() throws Exception {
         loginSysAdmin();
 
