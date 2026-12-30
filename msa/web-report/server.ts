@@ -99,10 +99,10 @@ async function shutdown(status: number) {
         logger.info('Closing browser...');
         try {
             await browser.close();
+            logger.info('Browser closed.');
         } catch (e) {
             logger.error(e);
         }
-        logger.info('Browser closed.');
     }
     logStopped(status);
     await flushLogs();
