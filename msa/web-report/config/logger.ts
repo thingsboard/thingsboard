@@ -8,7 +8,7 @@ const { combine, timestamp, label, printf, splat } = format;
 
 const FLUSH_TIMEOUT_MS = 5000;
 
-const loggers: Array<Logger> = [];
+const loggers = new Set<Logger>();
 const loggerTransports: Array<transport> = [];
 
 if (process.env.NODE_ENV !== 'production' || process.env.DOCKER_MODE === 'true') {
@@ -59,6 +59,7 @@ export function _logger(moduleLabel: string) {
         ),
         transports: loggerTransports
     });
-    loggers.push(logger);
+    loggers.add(logger);
+    logger.once('close', () => loggers.delete(logger));
     return logger;
 }
