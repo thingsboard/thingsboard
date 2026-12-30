@@ -2,7 +2,8 @@
   "deviceName": "3c003c000f51373331333230",
   "deviceType": "Particle device",
   "attributes": {
-    "particleDeviceId": "3c003c000f51373331333230"
+    "particleDeviceId": "3c003c000f51373331333230",
+    "firmwareVersion": 3
   },
   "telemetry": {
     "ts": 1786363473940,

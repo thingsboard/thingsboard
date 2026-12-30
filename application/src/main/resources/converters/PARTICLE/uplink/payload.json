@@ -1,6 +1,6 @@
 {
   "event": "tb/telemetry",
-  "data": "{\"deviceType\":\"Particle device\",\"temperature\":23.5,\"humidity\":60,\"battery\":87}",
+  "data": "{\"deviceType\":\"Particle device\",\"firmwareVersion\":3,\"temperature\":23.5,\"humidity\":60,\"battery\":87}",
   "coreid": "3c003c000f51373331333230",
   "published_at": "2026-08-10T12:04:33.940Z"
 }

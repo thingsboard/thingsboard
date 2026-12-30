@@ -15,9 +15,9 @@ var data = {
 };
 
 if (msg.params != null) {
-    // msg.params is serialized JSON, for example "\"on\"": JSON.parse returns on.
-    // An object or array is passed as is, because the function argument is a string.
-    var params = msg.params.toString();
+    // An RPC sends msg.params as serialized JSON, for example "\"on\"": JSON.parse returns on.
+    // An object or array is passed as JSON text, because the function argument is a string.
+    var params = msg.params instanceof String ? msg.params : JSON.stringify(msg.params);
     if (params.substring(0, 1) != "{" && params.substring(0, 1) != "[") {
         params = JSON.parse(params);
     }
