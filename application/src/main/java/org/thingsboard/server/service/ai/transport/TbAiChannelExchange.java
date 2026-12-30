@@ -13,4 +13,12 @@ interface TbAiChannelExchange {
 
     void onClose(int code, String reason);
 
+    /**
+     * True for a chat turn: TB AI sends it a heartbeat at a fixed interval, so a channel that runs one and stays
+     * silent for longer is lost.
+     */
+    default boolean expectsHeartbeats() {
+        return false;
+    }
+
 }

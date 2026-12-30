@@ -2,27 +2,29 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.ai.transport;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.exceptions.JWTDecodeException;
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakeException;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.thingsboard.ai.common.channel.ChannelProtocol;
 import org.thingsboard.ai.common.channel.TbAiChannelClient;
+import org.thingsboard.ai.common.client.TbAiClaims;
 import org.thingsboard.ai.common.client.TbAiClient;
 import org.thingsboard.common.util.ThingsBoardThreadFactory;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.queue.util.TbCoreComponent;
+import org.thingsboard.server.service.install.ProjectInfo;
 import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -59,10 +61,12 @@ class TbAiChannelPool {
     private static final int MAX_ACQUIRE_ATTEMPTS = 3;
 
     private final TbAiChannelClient channelClient;
+    private final String tbVersion;
     private final int maxConnections;
     private final int maxOperationsPerConnection;
     private final long idleTimeoutNanos;
     private final long maxAgeNanos;
+    private final long silenceTimeoutNanos;
     private final LongSupplier nanoClock;
     private final ConcurrentMap<PoolKey, Group> groups = new ConcurrentHashMap<>();
     private final AtomicInteger pooledConnections = new AtomicInteger();
@@ -71,21 +75,30 @@ class TbAiChannelPool {
 
     @Autowired
     TbAiChannelPool(TbAiChannelClient channelClient,
+                    ProjectInfo projectInfo,
                     @Value("${ai.channel.pool.max_connections:2000}") int maxConnections,
                     @Value("${ai.channel.pool.max_operations_per_connection:20}") int maxOperationsPerConnection,
                     @Value("${ai.channel.pool.idle_timeout_seconds:60}") long idleTimeoutSeconds,
-                    @Value("${ai.channel.pool.max_age_minutes:10}") long maxAgeMinutes) {
-        this(channelClient, maxConnections, maxOperationsPerConnection, Duration.ofSeconds(idleTimeoutSeconds),
-                Duration.ofMinutes(maxAgeMinutes), System::nanoTime, true);
+                    @Value("${ai.channel.pool.max_age_minutes:10}") long maxAgeMinutes,
+                    @Value("${ai.channel.pool.silence_timeout_seconds:60}") long silenceTimeoutSeconds) {
+        this(channelClient, projectInfo.getProjectVersion(), maxConnections, maxOperationsPerConnection,
+                Duration.ofSeconds(idleTimeoutSeconds), Duration.ofMinutes(maxAgeMinutes), Duration.ofSeconds(silenceTimeoutSeconds), System::nanoTime, true);
     }
 
-    TbAiChannelPool(TbAiChannelClient channelClient, int maxConnections, int maxOperationsPerConnection,
+    TbAiChannelPool(TbAiChannelClient channelClient, String tbVersion, int maxConnections, int maxOperationsPerConnection,
                     Duration idleTimeout, Duration maxAge, LongSupplier nanoClock, boolean startSweeper) {
+        this(channelClient, tbVersion, maxConnections, maxOperationsPerConnection, idleTimeout, maxAge, Duration.ZERO, nanoClock, startSweeper);
+    }
+
+    TbAiChannelPool(TbAiChannelClient channelClient, String tbVersion, int maxConnections, int maxOperationsPerConnection,
+                    Duration idleTimeout, Duration maxAge, Duration silenceTimeout, LongSupplier nanoClock, boolean startSweeper) {
         this.channelClient = channelClient;
+        this.tbVersion = tbVersion;
         this.maxConnections = maxConnections;
         this.maxOperationsPerConnection = maxOperationsPerConnection;
         this.idleTimeoutNanos = idleTimeout.toNanos();
         this.maxAgeNanos = maxAge.toNanos();
+        this.silenceTimeoutNanos = silenceTimeout.toNanos();
         this.nanoClock = nanoClock;
         if (startSweeper) {
             this.sweeper = Executors.newSingleThreadScheduledExecutor(ThingsBoardThreadFactory.forName("tb-ai-channel-pool"));
@@ -115,11 +128,17 @@ class TbAiChannelPool {
         PoolKey key = new PoolKey(context.tenantId(), context.userId());
         CompletableFuture<TbAiPooledConnection> pending = null;
         if (!fresh) {
+            String limits = limitsOf(currentToken(context));
             Group group = groups.computeIfAbsent(key, k -> new Group());
             synchronized (group) {
                 long now = nanoClock.getAsLong();
                 for (int i = group.connections.size() - 1; i >= 0; i--) {
                     TbAiPooledConnection connection = group.connections.get(i);
+                    if (connection.isStaleFor(limits)) {
+                        log.debug("[{}] Retiring an AI channel opened with other limits", key);
+                        connection.retire();
+                        continue;
+                    }
                     if (connection.tryReserve(now)) {
                         return CompletableFuture.completedFuture(connection);
                     }
@@ -180,7 +199,9 @@ class TbAiChannelPool {
     private CompletableFuture<TbAiPooledConnection> connect(TbAiTurnContext context, PoolKey key, boolean pooled) {
         var connection = new TbAiPooledConnection(key, context.clientOrigin(), pooled,
                 maxOperationsPerConnection, channelClient.codec(), this, nanoClock.getAsLong());
-        channelClient.connect(handshakeTokenProvider(context), connection)
+        String token = currentToken(context);
+        connection.handshakeLimits(limitsOf(token));
+        channelClient.connect(handshakeTokenProvider(context, token), connection)
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe(connection::opened, error -> connection.failed(toConnectError(error)));
         return connection.ready()
@@ -212,6 +233,10 @@ class TbAiChannelPool {
         release(connection);
     }
 
+    long nanoTime() {
+        return nanoClock.getAsLong();
+    }
+
     int pooledConnections() {
         return pooledConnections.get();
     }
@@ -220,13 +245,16 @@ class TbAiChannelPool {
         try {
             long now = nanoClock.getAsLong();
             int closed = 0;
+            int lost = 0;
             for (Map.Entry<PoolKey, Group> entry : groups.entrySet()) {
                 List<TbAiPooledConnection> snapshot;
                 synchronized (entry.getValue()) {
                     snapshot = new ArrayList<>(entry.getValue().connections);
                 }
                 for (TbAiPooledConnection connection : snapshot) {
-                    if (connection.sweep(now, idleTimeoutNanos, maxAgeNanos)) {
+                    if (connection.dropIfSilent(now, silenceTimeoutNanos)) {
+                        lost++;
+                    } else if (connection.sweep(now, idleTimeoutNanos, maxAgeNanos)) {
                         closed++;
                     }
                 }
@@ -235,6 +263,10 @@ class TbAiChannelPool {
                         return group.connections.isEmpty() && group.connecting == null ? null : group;
                     }
                 });
+            }
+            if (lost > 0) {
+                log.debug("AI channel pool: {} channel(s) running chat turns got nothing from TB AI for {} s and were dropped",
+                        lost, TimeUnit.NANOSECONDS.toSeconds(silenceTimeoutNanos));
             }
             if (closed > 0 || log.isTraceEnabled()) {
                 log.debug("AI channel pool: {} pooled channel(s), {} user(s), {} closed as idle or aged",
@@ -293,25 +325,27 @@ class TbAiChannelPool {
         return true;
     }
 
-    private static TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context) {
-        TbAiClient.TokenProvider delegate = context.tokenProvider();
-        String acceptLanguage = context.acceptLanguage();
-        if (acceptLanguage == null || acceptLanguage.isBlank()) {
-            return delegate;
+    private static String currentToken(TbAiTurnContext context) {
+        try {
+            return context.tokenProvider() != null ? context.tokenProvider().getToken() : null;
+        } catch (RuntimeException e) {
+            return null;
         }
-        return new TbAiClient.TokenProvider() {
-            @Override
-            public String getToken() {
-                return delegate.getToken();
-            }
+    }
 
-            @Override
-            public Map<String, String> getAdditionalInfo() {
-                var headers = new HashMap<>(delegate.getAdditionalInfo());
-                headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
-                return headers;
-            }
-        };
+    static String limitsOf(String token) {
+        if (token == null) {
+            return null;
+        }
+        try {
+            return JWT.decode(token).getClaim(TbAiClaims.PROFILE_CONFIG).asString();
+        } catch (JWTDecodeException e) {
+            return null;
+        }
+    }
+
+    private TbAiClient.TokenProvider handshakeTokenProvider(TbAiTurnContext context, String token) {
+        return new TbAiHandshakeTokenProvider(context.tokenProvider(), token, tbVersion, context.acceptLanguage());
     }
 
     private static Throwable toConnectError(Throwable error) {
@@ -319,7 +353,7 @@ class TbAiChannelPool {
             if (cause instanceof WebSocketClientHandshakeException handshake && handshake.response() != null) {
                 int status = handshake.response().status().code();
                 if (status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value()) {
-                    return new TbAiChannelRejectedException(HttpStatus.valueOf(status).getReasonPhrase());
+                    return new TbAiChannelRejectedException(HttpStatus.valueOf(status));
                 }
             }
             if (cause instanceof TbAiChannelRejectedException || cause instanceof TbAiChannelUnavailableException) {

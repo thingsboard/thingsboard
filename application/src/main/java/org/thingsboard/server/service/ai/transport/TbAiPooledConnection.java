@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -32,7 +33,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
 
     // Protocol version 1 is the baseline. A later feature that this ThingsBoard handles goes here, so TB AI can tell
     // before using it that this ThingsBoard understands it.
-    static final List<String> CLIENT_CAPABILITIES = List.of();
+    static final List<String> CLIENT_CAPABILITIES = List.of(ChannelProtocol.CHAT_KIT_CAPABILITY, ChannelProtocol.HAND_OVER_WATCH_CAPABILITY);
 
     private final TbAiChannelPool.PoolKey key;
     private final String origin;
@@ -50,10 +51,12 @@ final class TbAiPooledConnection implements ChannelFrameListener {
     private int reserved;
     private boolean retiring;
     private long lastUsedNanos;
+    private volatile long lastFrameNanos;
 
     private volatile ChannelSession session;
     private volatile int maxFrameBytes = TbAiChannelClient.DEFAULT_MAX_FRAME_BYTES;
     private volatile List<String> serverCapabilities = List.of();
+    private volatile String handshakeLimits;
 
     /**
      * Created with one reservation for the caller that opens it, so callers waiting on the same handshake cannot
@@ -69,6 +72,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
         this.pool = pool;
         this.createdNanos = nowNanos;
         this.lastUsedNanos = nowNanos;
+        this.lastFrameNanos = nowNanos;
         this.reserved = 1;
         this.retiring = !pooled;
         this.poolSlotHeld = new AtomicBoolean(pooled);
@@ -161,6 +165,9 @@ final class TbAiPooledConnection implements ChannelFrameListener {
      * Starts an exchange on a reserved slot; its op is the id of {@code startFrame}.
      */
     void start(TbAiChannelExchange exchange, ChannelFrame startFrame) {
+        if (exchange.expectsHeartbeats()) {
+            lastFrameNanos = pool.nanoTime();
+        }
         exchanges.put(startFrame.id(), exchange);
         try {
             session.send(startFrame);
@@ -196,6 +203,20 @@ final class TbAiPooledConnection implements ChannelFrameListener {
         if (close) {
             close(ChannelProtocol.CLOSE_NORMAL, "Done");
         }
+    }
+
+    void handshakeLimits(String limits) {
+        this.handshakeLimits = limits;
+    }
+
+    /**
+     * True when the channel shook hands with other limits than the caller's current token carries (the tenant
+     * profile's rate limits among them): its view of the user is out of date, so it should take no new work. Claims
+     * that change on every signing, such as the client address or the issue time, do not count.
+     */
+    boolean isStaleFor(String currentLimits) {
+        String limits = handshakeLimits;
+        return currentLimits != null && limits != null && !limits.equals(currentLimits);
     }
 
     void retire() {
@@ -244,6 +265,29 @@ final class TbAiPooledConnection implements ChannelFrameListener {
         return true;
     }
 
+    /**
+     * Drops the connection when it runs a chat turn and nothing came from TB AI for {@code silenceNanos}: the network
+     * between ThingsBoard and TB AI is gone without closing the socket. Its exchanges end at once as closed by an
+     * unreliable session, so the turns report TB AI as unavailable instead of waiting for TCP to give up.
+     */
+    boolean dropIfSilent(long nowNanos, long silenceNanos) {
+        if (silenceNanos <= 0 || nowNanos - lastFrameNanos < silenceNanos
+                || exchanges.values().stream().noneMatch(TbAiChannelExchange::expectsHeartbeats)) {
+            return false;
+        }
+        synchronized (lock) {
+            retiring = true;
+        }
+        log.warn("[{}] No frame from TB AI for {} s on a channel running {} exchange(s); dropping it", key,
+                TimeUnit.NANOSECONDS.toSeconds(nowNanos - lastFrameNanos), exchanges.size());
+        markRemoved();
+        List<TbAiChannelExchange> running = List.copyOf(exchanges.values());
+        exchanges.clear();
+        running.forEach(exchange -> exchange.onClose(ChannelProtocol.CLOSE_SESSION_NOT_RELIABLE, "No frame from TB AI"));
+        close(ChannelProtocol.CLOSE_SESSION_NOT_RELIABLE, "No frame from TB AI");
+        return true;
+    }
+
     long lastUsedNanos() {
         synchronized (lock) {
             return lastUsedNanos;
@@ -265,6 +309,7 @@ final class TbAiPooledConnection implements ChannelFrameListener {
 
     @Override
     public void onFrame(ChannelSession frameSession, ChannelFrame frame) {
+        lastFrameNanos = pool.nanoTime();
         if (!ready.isDone()) {
             onHandshakeFrame(frame);
             return;
