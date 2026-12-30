@@ -735,15 +735,25 @@ public class ConverterControllerTest extends AbstractControllerTest {
             Converter converter = readResource(caseDir + "configuration.json")
                     .map(configuration -> createConverter(JacksonUtil.toJsonNode(configuration), integrationType, 2))
                     .orElse(null);
-            String metadata = readResource(uplinkDir + "metadata.json").orElse("{}");
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = (caseMetadata.isPresent() ? caseMetadata : readResource(uplinkDir + "metadata.json")).orElse("{}");
+            // A case that expects the decoder to reject the message has {"error": "<part of the error text>"} in expected.json
+            boolean expectsError = expected.size() == 1 && expected.has("error");
 
             int decoders = 0;
             for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
                 Optional<String> decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw");
                 if (decoder.isPresent()) {
                     decoders++;
-                    String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
-                    softly.assertThat(JacksonUtil.toJsonNode(output)).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    String description = casePath + " [" + scriptLang + "]";
+                    if (expectsError) {
+                        JsonNode response = testUplink(decoder.get(), scriptLang, payload, metadata);
+                        softly.assertThat(response.get("output").asText()).as(description + " output").isEmpty();
+                        softly.assertThat(response.get("error").asText()).as(description + " error").contains(expected.get("error").asText());
+                    } else {
+                        String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
+                        softly.assertThat(JacksonUtil.toJsonNode(output)).as(description).isEqualTo(expected);
+                    }
                 }
             }
             softly.assertThat(decoders).as(casePath + ": no decoder found").isPositive();
@@ -1026,6 +1036,14 @@ public class ConverterControllerTest extends AbstractControllerTest {
         inputParams.set("integrationMetadata", JacksonUtil.toJsonNode(integrationMetadata));
 
         return doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    private JsonNode testUplink(String decoder, ScriptLanguage scriptLang, String payload, String metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     private Optional<String> readResource(String path) throws IOException {
