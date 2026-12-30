@@ -81,8 +81,7 @@ them as shown above.
 Install Google Chrome **for all users** before you install or upgrade the service. The installer does not check for a browser.
 
 The service runs as LocalSystem and does not find Chrome that is installed for a single user. In this case, install Chrome for
-all users, or set `CHROME_EXECUTABLE` to the `chrome.exe` of that user, usually
-`C:\Users\<user>\AppData\Local\Google\Chrome\Application\chrome.exe` (see [Using another browser](#using-another-browser)).
+all users.
 
 ## Docker
 
@@ -97,7 +96,8 @@ and tries the installed browsers listed above.
 
 - **Linux:** uncomment and set `CHROME_EXECUTABLE` in `/etc/tb-web-report/conf/tb-web-report.conf`, then restart the service.
 - **Windows:** add `<env name="CHROME_EXECUTABLE" value="C:\path\to\chrome.exe" />` to `tb-web-report.xml` next to
-  `install.bat`, then restart the service.
+  `install.bat`, then restart the service. Use a browser in a location managed by administrators, such as `Program Files`, and
+  not in the profile of a user: that copy is updated or removed together with the profile.
 
 Microsoft Edge is not supported.
 
