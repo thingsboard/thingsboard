@@ -7,14 +7,49 @@
 
 /** Encoder **/
 
-// Publish the ThingsBoard message as JSON to the device upload topic.
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType === "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope === "SERVER_SCOPE" || metadata.scope === "CLIENT_SCOPE") {
+    return [];
+}
+
+// Publish the ThingsBoard message as JSON to the device commands topic:
+// tb/devices/{deviceType}/{deviceName}/commands
+// Requires deviceName and deviceType in the message metadata,
+// e.g. added by the "Originator fields" rule node (Name -> deviceName, Profile name -> deviceType).
 // metadata.topic is read by the integration when Downlink topic pattern is ${topic}.
+
+// Use the device name and type exactly as stored, so the topic matches the device.
+// Reject the message if one of them is missing or blank.
+var deviceName = typeof metadata.deviceName === "string" ? metadata.deviceName : "";
+if (!deviceName.trim()) {
+  throw new Error("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
+}
+var deviceType = typeof metadata.deviceType === "string" ? metadata.deviceType : "";
+if (!deviceType.trim()) {
+  throw new Error("Message metadata has no deviceType. Add an Originator fields node before the integration downlink node and map Profile name to deviceType.");
+}
+
+// Reject values with characters that MQTT does not allow in a topic level ('/', '+', '#', null character):
+// such a topic would be invalid and the command would not be delivered.
+if (!isValidTopicLevel(deviceName) || !isValidTopicLevel(deviceType)) {
+  throw new Error("Invalid MQTT downlink topic: deviceName '" + deviceName + "' and deviceType '" + deviceType +
+      "' must not contain '/', '+', '#' or the null character. Rename the device or its device profile.");
+}
+
 var result = {
   contentType: "JSON",
   data: JSON.stringify(msg),
   metadata: {
-    topic: metadata['deviceType'] + '/' + metadata['deviceName'] + '/upload'
+    topic: 'tb/devices/' + deviceType + '/' + deviceName + '/commands'
   }
 };
+
+function isValidTopicLevel(value) {
+  return value.indexOf('/') < 0 && value.indexOf('+') < 0 && value.indexOf('#') < 0 && value.indexOf('\u0000') < 0;
+}
 
 return result;
