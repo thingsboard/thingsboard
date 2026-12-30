@@ -248,6 +248,11 @@ public class JpaUserDao extends JpaAbstractDao<UserEntity, User> implements User
     }
 
     @Override
+    public void lockTenantAdmins(UUID tenantId) {
+        userRepository.lockTenant(tenantId);
+    }
+
+    @Override
     public Long countByTenantId(TenantId tenantId) {
         return userRepository.countByTenantId(tenantId.getId());
     }

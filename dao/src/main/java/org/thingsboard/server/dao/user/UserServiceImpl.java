@@ -78,6 +78,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
@@ -690,6 +691,15 @@ public class UserServiceImpl extends AbstractCachedEntityService<UserCacheKey, U
     @Override
     public boolean existsInEntityGroup(UserId id, EntityGroupId entityGroupId) {
         return userDao.existsInEntityGroup(id, entityGroupId);
+    }
+
+    @Override
+    @Transactional
+    public <T> T callWithTenantAdminsLock(TenantId tenantId, Supplier<T> action) {
+        log.trace("Executing callWithTenantAdminsLock [{}]", tenantId);
+        validateId(tenantId, id -> INCORRECT_TENANT_ID + id);
+        userDao.lockTenantAdmins(tenantId.getId());
+        return action.get();
     }
 
     @Override

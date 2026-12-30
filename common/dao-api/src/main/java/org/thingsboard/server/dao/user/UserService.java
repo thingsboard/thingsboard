@@ -27,6 +27,7 @@ import org.thingsboard.server.dao.entity.EntityDaoService;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public interface UserService extends EntityDaoService {
 
@@ -157,6 +158,8 @@ public interface UserService extends EntityDaoService {
     void updateUsersCustomMenuId(List<UserId> ids, CustomMenuId customMenuId);
 
     boolean existsInEntityGroup(UserId id, EntityGroupId entityGroupId);
+
+    <T> T callWithTenantAdminsLock(TenantId tenantId, Supplier<T> action);
 
     PageData<User> findUsersByFilter(TenantId tenantId, UsersFilter filter, PageLink pageLink);
 
