@@ -8,7 +8,7 @@ tb-agent-compose-editor {
   .yaml-editor {
     width: 100%; box-sizing: border-box; padding: 12px 14px;
     border: 1px solid $agent-divider; border-radius: 4px;
-    background: $agent-surface-muted; color: #1f2328;
+    background: $agent-surface-muted; color: $agent-editor-fg;
     font-family: $agent-mono-font;
     font-size: 12px; line-height: 1.55; letter-spacing: 0;
     tab-size: 2; -moz-tab-size: 2;
@@ -16,7 +16,7 @@ tb-agent-compose-editor {
 
   .yaml-editor-ace {
     padding: 0;
-    height: clamp(220px, calc(85vh - 280px), 520px);
+    height: clamp(220px, calc(75vh - 240px), 520px);
     overflow: hidden;
     overscroll-behavior: contain;
     .ace_editor {
@@ -28,6 +28,6 @@ tb-agent-compose-editor {
     .ace_content {
       overscroll-behavior: contain;
     }
-    .ace_gutter { background: #f5f5f5; color: rgba(0, 0, 0, 0.42); }
+    .ace_gutter { background: $agent-surface-soft; color: $agent-ink-42; }
   }
 }

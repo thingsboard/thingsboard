@@ -908,7 +908,9 @@ export class WidgetSubscription implements IWidgetSubscription {
             if (!this.executingRpcRequest || rejection.status === 504) {
               this.rpcRejection = rejection;
               if (rejection.status === 504) {
-                this.rpcErrorText = this.ctx.translate.instant('rpc.error.request-timeout');
+                this.rpcErrorText = this.ctx.translate.instant('rpc.error.device-not-responding');
+              } else if (rejection.status === 0) {
+                this.rpcErrorText = this.ctx.translate.instant('rpc.error.no-connection');
               } else {
                 this.rpcErrorText =  this.ctx.translate.instant('rpc.error.rpc-http-error',
                   {status: rejection.status, statusText: rejection.statusText});

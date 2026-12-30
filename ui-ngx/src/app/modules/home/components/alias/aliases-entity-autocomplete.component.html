@@ -1,10 +1,11 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
-<mat-form-field [formGroup]="selectEntityInfoFormGroup" class="mat-block">
+<mat-form-field [formGroup]="selectEntityInfoFormGroup" class="mat-block" [appearance]="appearance" [subscriptSizing]="subscriptSizing">
   <mat-label>{{ alias }}</mat-label>
   <input matInput type="text"
          #entityInfoInput
