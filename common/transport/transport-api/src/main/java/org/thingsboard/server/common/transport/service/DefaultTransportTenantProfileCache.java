@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.thingsboard.server.common.data.ApiUsageState;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.TenantProfile;
+import org.thingsboard.server.common.data.exception.TenantNotFoundException;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.TenantProfileId;
 import org.thingsboard.server.common.transport.TransportService;
@@ -130,6 +131,9 @@ public class DefaultTransportTenantProfileCache implements TransportTenantProfil
                 .setEntityIdLSB(tenantId.getId().getLeastSignificantBits())
                 .build();
         TransportProtos.GetEntityProfileResponseMsg entityProfileMsg = transportService.getEntityProfile(msg);
+        if (!entityProfileMsg.hasTenantProfile()) {
+            throw new TenantNotFoundException(tenantId);
+        }
         TenantProfile profile = ProtoUtils.fromProto(entityProfileMsg.getTenantProfile());
         TenantProfile existingProfile = profiles.get(profile.getId());
         if (existingProfile != null) {

@@ -506,9 +506,14 @@ public class DefaultTransportApiService implements TransportApiService {
         } else if (entityType.equals(EntityType.TENANT)) {
             TenantId tenantId = TenantId.fromUUID(entityUuid);
             TenantProfile tenantProfile = tenantProfileCache.get(tenantId);
-            ApiUsageState state = apiUsageStateService.getApiUsageState(tenantId);
-            builder.setTenantProfile(ProtoUtils.toProto(tenantProfile));
-            builder.setApiState(ProtoUtils.toProto(state));
+            if (tenantProfile != null) {
+                ApiUsageState state = apiUsageStateService.getApiUsageState(tenantId);
+                builder.setTenantProfile(ProtoUtils.toProto(tenantProfile));
+                builder.setApiState(ProtoUtils.toProto(state));
+            } else {
+                // The tenant was deleted: reply without a tenant profile, so the transport fails fast with TenantNotFoundException
+                log.debug("[{}] Tenant profile requested for a tenant that doesn't exist", tenantId);
+            }
         } else {
             throw new RuntimeException("Invalid entity profile request: " + entityType);
         }
