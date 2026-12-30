@@ -25,5 +25,6 @@ return {
         opcUaNamespaceIndex: metadata['opcUaNode_namespaceIndex'],
         opcUaIdentifier: metadata['opcUaNode_identifier']
     },
+    // OPC-UA value times are not passed to the converter: telemetry is saved with the time the message is received.
     telemetry: telemetry
 };

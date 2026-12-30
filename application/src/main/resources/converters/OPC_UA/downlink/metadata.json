@@ -1,4 +1,5 @@
 {
+  "scope": "SHARED_SCOPE",
   "deviceName": "MyDevice",
   "deviceType": "OPC-UA Device",
   "cs_opcUaNamespaceIndex": "6"
