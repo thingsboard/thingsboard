@@ -1070,26 +1070,26 @@ public class ConverterControllerTest extends AbstractControllerTest {
             String encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
 
             // Other messages connected to the integration downlink node (e.g. RPC, no scope) are sent as well.
-            JsonNode response = encodeDownlink(encoder, scriptLang, msg, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{" + device + "}");
+            JsonNode response = encodeDownlink(encoder, scriptLang, msg, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{" + device + "}", "{}");
             softly.assertThat(response.get("error").asText()).as(scriptLang + ": message without scope").isEmpty();
             softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": message without scope").isEqualTo(expected);
 
             // The device name and type are used as stored, so the topic matches the device.
-            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\"thermostat\",\"scope\":\"SHARED_SCOPE\"}");
+            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\"thermostat\",\"scope\":\"SHARED_SCOPE\"}", "{}");
             softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name with spaces").isEmpty();
             softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText()).get("metadata").get("topic").asText())
                     .as(scriptLang + ": device name with spaces").isEqualTo("tb/devices/thermostat/ Thermostat-01 /commands");
 
             for (Map.Entry<String, String> skipCase : skipCases.entrySet()) {
                 String description = scriptLang + ": " + skipCase.getValue() + " " + skipCase.getKey();
-                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey());
+                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey(), "{}");
                 softly.assertThat(response.get("error").asText()).as(description).isEmpty();
                 softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description).isEqualTo(JacksonUtil.newArrayNode());
             }
 
             for (Map.Entry<String, String> errorCase : errorCases.entrySet()) {
                 String description = scriptLang + ": " + errorCase.getKey();
-                response = encodeDownlink(encoder, scriptLang, msg, msgType, errorCase.getKey());
+                response = encodeDownlink(encoder, scriptLang, msg, msgType, errorCase.getKey(), "{}");
                 softly.assertThat(response.get("output").asText()).as(description).isEqualTo("null");
                 softly.assertThat(response.get("error").asText()).as(description).contains(errorCase.getValue());
             }
