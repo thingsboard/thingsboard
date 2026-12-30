@@ -1157,7 +1157,7 @@
       "path": "msa/web-report/config/logger.ts",
       "header": "busl",
       "reason": "New PE module for the PE web-report service. Its body is identical to CE msa/web-ui/config/logger.ts, which PE still carries and which is a week older; the PE file is a copy for a PE-only service, not the CE file. Maintainer rule (2026-09-09): a file that exists in CE and carries PE changes is modified CE; a file that does not exist in CE and implements a PE feature is PE-only, however closely it resembles a CE file.",
-      "contentHash": "sha256:c8ee750d6944b709c271f0c41abb46e8d673645be1b4344a0f68d9f74a8e11a5"
+      "contentHash": "sha256:0dce69c4212508da54bf07a71eeac0045de92ad15d4ed04b896b0e806609c349"
     },
     {
       "path": "msa/web-report/pom.xml",
