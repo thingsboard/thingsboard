@@ -16,6 +16,7 @@ import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
@@ -61,14 +62,34 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
         ActionType actionType = ActionType.DELETED;
         UserId userId = user.getId();
 
+        boolean deleted;
         try {
-            userService.deleteUser(tenantId, user);
-            logEntityActionService.logEntityAction(tenantId, userId, user, customerId, actionType, responsibleUser, customerId.toString());
+            deleted = deleteUser(tenantId, user);
+            if (deleted) {
+                logEntityActionService.logEntityAction(tenantId, userId, user, customerId, actionType, responsibleUser, customerId.toString());
+            }
         } catch (Exception e) {
             logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.USER),
                     actionType, responsibleUser, e, userId.toString());
             throw e;
         }
+        if (!deleted) {
+            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
+    }
+
+    private boolean deleteUser(TenantId tenantId, User user) {
+        if (user.getAuthority() != Authority.TENANT_ADMIN) {
+            userService.deleteUser(tenantId, user);
+            return true;
+        }
+        return userService.callWithTenantAdminsLock(user.getTenantId(), () -> {
+            if (userService.countTenantAdmins(user.getTenantId()) == 1) {
+                return false;
+            }
+            userService.deleteUser(tenantId, user);
+            return true;
+        });
     }
 
     @Override

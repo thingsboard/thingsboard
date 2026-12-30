@@ -91,6 +91,8 @@ public interface UserDao extends Dao<User>, TenantEntityDao<User> {
 
     int countTenantAdmins(UUID tenantId);
 
+    void lockTenantAdmins(UUID tenantId);
+
     UserAuthDetails findUserAuthDetailsByUserId(UUID tenantId, UUID userId);
 
     List<User> findUsersByTenantIdAndIds(UUID tenantId, List<UUID> userIds);

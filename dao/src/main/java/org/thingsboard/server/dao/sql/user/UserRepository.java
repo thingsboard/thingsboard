@@ -66,6 +66,10 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     int countByTenantIdAndAuthority(UUID tenantId, Authority authority);
 
+    // Held until the end of the transaction. NO KEY: does not block inserts that reference the tenant
+    @Query(value = "SELECT t.id FROM tenant t WHERE t.id = :tenantId FOR NO KEY UPDATE", nativeQuery = true)
+    UUID lockTenant(@Param("tenantId") UUID tenantId);
+
     @Query("SELECT new org.thingsboard.server.common.data.util.TbPair(u, uc.enabled) " +
             "FROM UserEntity u JOIN UserCredentialsEntity uc ON u.id = uc.userId WHERE u.id = :userId ")
     TbPair<UserEntity, Boolean> findUserAuthDetailsByUserId(@Param("userId") UUID userId);
