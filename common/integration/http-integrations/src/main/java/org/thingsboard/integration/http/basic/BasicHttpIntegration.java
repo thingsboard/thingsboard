@@ -140,7 +140,7 @@ public class BasicHttpIntegration<T extends HttpIntegrationMsg<?>> extends Abstr
             if (kv.getKey().startsWith(HEADER)) {
                 String headerName = kv.getKey().substring(HEADER.length());
                 if (isBodyFramingHeader(headerName)) {
-                    // The body length is set by Spring. A wrong value from the converter cuts the response or makes the client wait.
+                    // Spring sets the body length. A value from the converter would break the response framing.
                     continue;
                 }
                 responseHeaders.add(headerName, kv.getValue());
