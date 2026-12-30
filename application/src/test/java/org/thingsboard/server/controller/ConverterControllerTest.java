@@ -45,8 +45,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -63,6 +65,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @DaoSqlTest
 public class ConverterControllerTest extends AbstractControllerTest {
+
+    private static final String DEFAULT_CONVERTERS_DIR = "default";
     private IdComparator<Converter> idComparator = new IdComparator<>();
 
     private Tenant savedTenant;
@@ -659,6 +663,64 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testMqttDefaultDecoder() throws Exception {
+        // The topic cases are folders in converters/MQTT/uplink/test/. This test covers what a folder can't:
+        // the default payload without a time, and topic prefixes changed in the decoder.
+        String uplinkDir = "converters/MQTT/uplink/";
+        String payload = readResource(uplinkDir + "payload.json").orElseThrow();
+        String topic = JacksonUtil.toJsonNode(readResource(uplinkDir + "metadata.json").orElseThrow()).get("topic").asText();
+        // The default payload has no time, so the expected output is compared without ts.
+        ObjectNode expected = (ObjectNode) JacksonUtil.toJsonNode(readResource(uplinkDir + "test/topic/expected.json").orElseThrow());
+        ((ObjectNode) expected.get("telemetry")).remove("ts");
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            // The default payload and topic: the device comes from the topic, the time is the current time.
+            long before = System.currentTimeMillis();
+            JsonNode response = decodeMqttUplink(decoder, scriptLang, payload, topic);
+            long after = System.currentTimeMillis();
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": defaults").isEmpty();
+            ObjectNode output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
+            softly.assertThat(output.get("telemetry").get("ts").asLong()).as(scriptLang + ": defaults ts").isBetween(before, after);
+            ((ObjectNode) output.get("telemetry")).remove("ts");
+            softly.assertThat(output).as(scriptLang + ": defaults").isEqualTo(expected);
+
+            // A prefix with three topic levels.
+            String defaultPrefixes = "var topicPrefixes = [\"tb/devices\", \"tb/sensors\"];";
+            softly.assertThat(decoder).as(scriptLang + ": topicPrefixes line").contains(defaultPrefixes);
+            String factoryDecoder = decoder.replace(defaultPrefixes, "var topicPrefixes = [\"factory/line1/devices\"];");
+            for (String validTopic : List.of("factory/line1/devices/meter/m-7", "factory/line1/devices/meter/m-7/telemetry")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", validTopic);
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + validTopic).isEmpty();
+                output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
+                softly.assertThat(output.get("deviceName").asText()).as(scriptLang + ": " + validTopic).isEqualTo("m-7");
+                softly.assertThat(output.get("deviceType").asText()).as(scriptLang + ": " + validTopic).isEqualTo("meter");
+            }
+            for (String invalidTopic : List.of("factory/line1/devices/meter/m-7/commands", "factory/line1/devices/m-7", "tb/devices/meter/m-7")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", invalidTopic);
+                softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + invalidTopic).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + invalidTopic)
+                        .contains("Device name is missing for topic '" + invalidTopic + "'. Add deviceName to the payload");
+            }
+        }
+        softly.assertAll();
+    }
+
+    private JsonNode decodeMqttUplink(String decoder, ScriptLanguage scriptLang, String payload, String topic) {
+        ObjectNode metadata = JacksonUtil.newObjectNode();
+        if (topic != null) {
+            metadata.put("topic", topic);
+        }
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    @Test
     public void givenUplinkPayloadWithUtf8Chars_testConverting() {
         String textPayload = "Привіт,Genève Hôpital Etterbeek-Ixelles,我们一起去玩吧。,اللغة العربية";
         String base64Payload = Base64.getEncoder().encodeToString(textPayload.getBytes(StandardCharsets.UTF_8));
@@ -727,16 +789,20 @@ public class ConverterControllerTest extends AbstractControllerTest {
             String url = expectedFile.getURL().getPath();
             String casePath = url.substring(url.lastIndexOf("/converters/") + 1);
             String[] parts = casePath.split("/");
-            IntegrationType integrationType = IntegrationType.valueOf(parts[1]);
+            // "default" holds the generic template that integrations without their own template use
+            IntegrationType integrationType = DEFAULT_CONVERTERS_DIR.equals(parts[1]) ? null : IntegrationType.valueOf(parts[1]);
             String uplinkDir = "converters/" + parts[1] + "/uplink/";
             String caseDir = uplinkDir + "test/" + parts[4] + "/";
 
             JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
-            String payload = readResource(caseDir + "payload.json").orElse(getDefaultPayload(integrationType));
+            Optional<String> casePayload = readResource(caseDir + "payload.json");
+            String payload = casePayload.isPresent() ? casePayload.get() : getDefaultPayload(integrationType);
             Converter converter = readResource(caseDir + "configuration.json")
                     .map(configuration -> createConverter(JacksonUtil.toJsonNode(configuration), integrationType, 2))
                     .orElse(null);
-            String metadata = readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case can bring its own metadata, for example another MQTT topic
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = caseMetadata.isPresent() ? caseMetadata.get() : readResource(uplinkDir + "metadata.json").orElse("{}");
             // A case that expects the decoder to reject the message has {"error": "<part of the error text>"} in expected.json
             boolean expectsError = expected.size() == 1 && expected.has("error");
 
@@ -969,6 +1035,69 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testMqttDefaultEncoder() throws Exception {
+        String downlinkDir = "converters/MQTT/downlink/";
+        String msg = readResource(downlinkDir + "payload.json").orElseThrow();
+        String msgType = readResource(downlinkDir + "msgType.txt").orElseThrow().trim();
+        JsonNode expected = JacksonUtil.toJsonNode(readResource(downlinkDir + "test/default/expected.json").orElseThrow());
+        String noName = "Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.";
+        String noType = "Message metadata has no deviceType. Add an Originator fields node before the integration downlink node and map Profile name to deviceType.";
+        String invalidTopic = "' must not contain '/', '+', '#' or the null character. Rename the device or its device profile.";
+
+        // metadata -> expected error text
+        Map<String, String> errorCases = new LinkedHashMap<>();
+        errorCases.put("{\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"  \",\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\"}", noType);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"  \"}", noType);
+        errorCases.put("{\"deviceName\":\"Pump/1\",\"deviceType\":\"thermostat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Pump/1' and deviceType 'thermostat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump #1\",\"deviceType\":\"thermostat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Pump #1' and deviceType 'thermostat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermo+stat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Thermostat-01' and deviceType 'thermo+stat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump\\u00001\",\"deviceType\":\"thermostat\"}", invalidTopic);
+
+        // msgType, metadata -> nothing is sent to the device
+        String device = "\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"";
+        Map<String, String> skipCases = new LinkedHashMap<>();
+        skipCases.put("{" + device + ",\"scope\":\"SERVER_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + ",\"scope\":\"CLIENT_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + "}", "POST_ATTRIBUTES_REQUEST");
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            // Other messages connected to the integration downlink node (e.g. RPC, no scope) are sent as well.
+            JsonNode response = encodeDownlink(encoder, scriptLang, msg, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{" + device + "}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": message without scope").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": message without scope").isEqualTo(expected);
+
+            // The device name and type are used as stored, so the topic matches the device.
+            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\"thermostat\",\"scope\":\"SHARED_SCOPE\"}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name with spaces").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText()).get("metadata").get("topic").asText())
+                    .as(scriptLang + ": device name with spaces").isEqualTo("tb/devices/thermostat/ Thermostat-01 /commands");
+
+            for (Map.Entry<String, String> skipCase : skipCases.entrySet()) {
+                String description = scriptLang + ": " + skipCase.getValue() + " " + skipCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey());
+                softly.assertThat(response.get("error").asText()).as(description).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description).isEqualTo(JacksonUtil.newArrayNode());
+            }
+
+            for (Map.Entry<String, String> errorCase : errorCases.entrySet()) {
+                String description = scriptLang + ": " + errorCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, msgType, errorCase.getKey());
+                softly.assertThat(response.get("output").asText()).as(description).isEqualTo("null");
+                softly.assertThat(response.get("error").asText()).as(description).contains(errorCase.getValue());
+            }
+        }
+        softly.assertAll();
+    }
+
+    @Test
     public void testThingParkNotDefaultDecoder() throws IOException {
         String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"Device 1000000000000001\",\"profile\":\"IndustrialSensorProfile\",\"customer\":\"MyCustomer\",\"group\":\"SensorsGroup\"," +
                 "\"telemetry\":{\"ts\":1732828102138,\"values\":{\"battery\":95,\"temperature\":36.6}},\"attributes\":{\"mType\":2,\"eui\":\"1000000000000001\",\"fCntDn\":2}}";
@@ -999,6 +1128,71 @@ public class ConverterControllerTest extends AbstractControllerTest {
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.CHIRPSTACK, 2);
 
         testDecoder(CHIRPSTACK_UPLINK_DECODER, getDefaultPayload(IntegrationType.CHIRPSTACK), expectedDecodedMessage, converter);
+    }
+
+    @Test
+    public void testCoapDefaultDecoder() throws Exception {
+        String json = "{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\",\"serialNumber\":\"SN-12345\",\"temperature\":25.5,\"ts\":1791901200000}";
+        JsonNode expected = JacksonUtil.toJsonNode("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"," +
+                "\"attributes\":{\"serialNumber\":\"SN-12345\"},\"telemetry\":{\"ts\":1791901200000,\"values\":{\"temperature\":25.5}}}");
+        byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
+        String notJson = "Payload is not a JSON object (Content-Format: ";
+        String missingName = "Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field.";
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource("converters/COAP/uplink/" + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            // A JSON object is decoded with any Content-Format, and without one (null: coap-client sends no Content-Format without -t).
+            for (String contentFormat : Arrays.asList("50", "0", null)) {
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, jsonBytes, contentFormat);
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": JSON, Content-Format " + contentFormat).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": JSON, Content-Format " + contentFormat).isEqualTo(expected);
+            }
+
+            // Text, binary data and a JSON array are not decoded; the error names the Content-Format.
+            Map<byte[], String> notJsonCases = new LinkedHashMap<>();
+            notJsonCases.put("Thermostat-01,25.5".getBytes(StandardCharsets.UTF_8), "0");
+            notJsonCases.put(new byte[]{0x01, 0x02, 0x7f}, "42");
+            notJsonCases.put("[{\"deviceName\":\"Thermostat-01\"}]".getBytes(StandardCharsets.UTF_8), "50");
+            notJsonCases.put("Thermostat-01".getBytes(StandardCharsets.UTF_8), null);
+            for (Map.Entry<byte[], String> notJsonCase : notJsonCases.entrySet()) {
+                String expectedFormat = notJsonCase.getValue() != null ? notJsonCase.getValue() : "not set";
+                String description = scriptLang + ": not JSON, Content-Format " + notJsonCase.getValue();
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, notJsonCase.getKey(), notJsonCase.getValue());
+                softly.assertThat(response.get("output").asText()).as(description).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(description)
+                        .contains(notJson + expectedFormat + "). Adapt the decoder to your payload format.");
+            }
+
+            // A JSON object without a device name is rejected.
+            for (String noName : List.of("{\"temperature\":25.5}", "{\"deviceName\":null,\"temperature\":25.5}",
+                    "{\"deviceName\":\"\",\"temperature\":25.5}", "{\"deviceName\":\"  \",\"temperature\":25.5}")) {
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, noName.getBytes(StandardCharsets.UTF_8), "50");
+                softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + noName).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + noName).contains(missingName);
+            }
+
+            // A timestamp that can't be parsed is rejected with the same error in both languages.
+            String invalidTimestamp = "{\"deviceName\":\"Thermostat-01\",\"temperature\":25.5,\"timestamp\":\"13/10/2026\"}";
+            JsonNode response = decodeCoapUplink(decoder, scriptLang, invalidTimestamp.getBytes(StandardCharsets.UTF_8), "50");
+            softly.assertThat(response.get("output").asText()).as(scriptLang + ": invalid timestamp").isEmpty();
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": invalid timestamp")
+                    .contains("Cannot parse timestamp '13/10/2026'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+        }
+        softly.assertAll();
+    }
+
+    private JsonNode decodeCoapUplink(String decoder, ScriptLanguage scriptLang, byte[] payload, String contentFormat) {
+        ObjectNode metadata = JacksonUtil.newObjectNode();
+        if (contentFormat != null) {
+            metadata.put("Option:content-format", contentFormat);
+        }
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     @Test

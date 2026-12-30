@@ -1,0 +1,5 @@
+{
+  "deviceName": "Thermostat-01",
+  "deviceType": "thermostat",
+  "scope": "SHARED_SCOPE"
+}

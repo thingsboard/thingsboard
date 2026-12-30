@@ -1,0 +1,3 @@
+{
+  "error": "Device name is missing for topic 'tb/devices/thermostat/Thermostat-01/telemetry/'. Add deviceName to the payload, or publish to {prefix}/{deviceType}/{deviceName} or {prefix}/{deviceType}/{deviceName}/telemetry, where {prefix} is one of topicPrefixes in this decoder (default: tb/devices, tb/sensors)."
+}

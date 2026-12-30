@@ -1,34 +1,14 @@
 {
-  "deviceName": "8F4A2C6D",
-  "deviceType": "Packing machine",
-  "groupName": "Control room",
+  "deviceName": "Sensor-01",
+  "deviceType": "default",
   "attributes": {
-    "version": 1,
-    "manufacturer": "Example corporation"
+    "serialNumber": "SN-2026-0042"
   },
   "telemetry": {
-    "ts": 1686306600000,
+    "ts": 1791973800000,
     "values": {
-      "receivedAlarms": [
-        {
-          "type": "temperature",
-          "severity": "high",
-          "message": "Temperature exceeds threshold."
-        },
-        {
-          "type": "vibration",
-          "severity": "critical",
-          "message": "Excessive vibration detected."
-        }
-      ],
-      "temperature": 25.5,
-      "pressure": 1013.25,
-      "x": 0.02,
-      "y": 0.03,
-      "z": 0.015,
-      "status": "ALARM",
-      "batteryLevel": 100,
-      "batteryStatus": "Charging"
+      "temperature": 24.6,
+      "humidity": 51
     }
   }
 }
