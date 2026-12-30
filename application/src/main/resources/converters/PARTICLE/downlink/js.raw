@@ -1,19 +1,37 @@
 /** Encoder **/
 
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends an RPC request as a Particle function call.
+// To send other messages, connect them to the node and change this script.
+
+if (msg.method == null || msg.method == "") {
+    throw new Error("The message has no method. Send a message with method = the Particle function name, for example the RPC {\"method\":\"setOutput\",\"params\":\"on\"}.");
+}
+
 // The integration calls the Particle function named by "method"
 // and passes "params" as its string argument.
-// msg.params is serialized JSON, for example "\"on\"": JSON.parse returns on.
-var result = {
+var data = {
+    method: msg.method
+};
+
+if (msg.params != null) {
+    // msg.params is serialized JSON, for example "\"on\"": JSON.parse returns on.
+    // An object or array is passed as is, because the function argument is a string.
+    var params = String(msg.params);
+    if (params.charAt(0) != "{" && params.charAt(0) != "[") {
+        params = JSON.parse(params);
+    }
+    if (params != null) {
+        data.params = params;
+    }
+}
+
+return {
     contentType: "JSON",
-    data: JSON.stringify({
-        method: msg.method,
-        params: JSON.parse(msg.params)
-    }),
+    data: JSON.stringify(data),
     metadata: {
-        // Particle Device ID of the target device.
-        // This guide uses it as the ThingsBoard device name.
+        // The uplink converter names each device by its Particle Device ID (coreid),
+        // so deviceName is the Particle Device ID.
         deviceId: metadata.deviceName
     }
 };
-
-return result;

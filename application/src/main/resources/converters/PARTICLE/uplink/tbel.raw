@@ -3,45 +3,55 @@
 // Particle webhook body
 var data = decodeToJson(payload);
 
-// Particle event data must contain valid JSON.
+// Particle sets coreid to the Device ID. Events published through the Cloud API or CLI have coreid "api".
+if (data.coreid == null || data.coreid == "" || data.coreid == "api") {
+    raiseError("coreid is missing or is 'api'. Send events from a device, and keep coreid in the Particle webhook fields.");
+}
+
+// The event data is a string that must contain a JSON object.
+if (data.data == null || !data.data.toString().trim().startsWith("{")) {
+    raiseError("Event data is not a JSON object. Publish JSON such as {\"temperature\":23.5}, or change the decoder to store data.data as it is.");
+}
 var eventData = decodeToJson(data.data);
 
+// --- Device name and type ---
 var deviceName = data.coreid;
 var deviceType = eventData.deviceType != null ? eventData.deviceType : "Particle";
-var groupName = "Particle devices";
+// var customerName = "Customer C";
+// var groupName = "Particle devices";
 
+// --- Timestamp parsing ---
 var timestamp = Date.now();
 if (data.published_at != null) {
     timestamp = new Date(data.published_at).getTime();
 }
 
+// --- Telemetry and attributes ---
 var attributes = {
-    integrationName: metadata["integrationName"],
     particleDeviceId: data.coreid
 };
 
-// Move known non-telemetry fields into attributes when present.
-if (eventData.firmwareVersion != null) {
-    attributes.firmwareVersion = eventData.firmwareVersion;
-}
-if (eventData.hardwareModel != null) {
-    attributes.hardwareModel = eventData.hardwareModel;
+// Keys from the event data that should be stored as attributes instead of telemetry
+var attributeKeyList = ["firmwareVersion"];
+for (var i = 0; i < attributeKeyList.size(); i++) {
+    var attributeKey = attributeKeyList[i];
+    if (eventData[attributeKey] != null) {
+        attributes[attributeKey] = eventData[attributeKey];
+    }
 }
 
-// Exclude fields already used for device metadata/attributes.
-var excludeFromTelemetryList = [
-    "deviceType",
-    "deviceName",
-    "firmwareVersion",
-    "hardwareModel"
-];
+// Keys to exclude from telemetry (device info and attributes)
+var excludeFromTelemetryList = ["deviceName", "deviceType"];
+excludeFromTelemetryList.addAll(attributeKeyList);
 
+// All remaining event data fields are saved as telemetry
 var telemetry = toFlatMap(eventData, excludeFromTelemetryList, true);
 
 return {
     deviceName: deviceName,
     deviceType: deviceType,
-    groupName: groupName,
+//  customerName: customerName,
+//  groupName: groupName,
     attributes: attributes,
     telemetry: {
         ts: timestamp,

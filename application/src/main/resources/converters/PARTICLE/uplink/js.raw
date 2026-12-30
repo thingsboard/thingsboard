@@ -1,9 +1,71 @@
 /** Decoder **/
 
+// Particle webhook body
+var data = JSON.parse(decodeToString(payload));
+
+// Particle sets coreid to the Device ID. Events published through the Cloud API or CLI have coreid "api".
+if (data.coreid == null || data.coreid === "" || data.coreid === "api") {
+    throw new Error("coreid is missing or is 'api'. Send events from a device, and keep coreid in the Particle webhook fields.");
+}
+
+// The event data is a string that must contain a JSON object.
+if (data.data == null || String(data.data).trim().charAt(0) !== "{") {
+    throw new Error("Event data is not a JSON object. Publish JSON such as {\"temperature\":23.5}, or change the decoder to store data.data as it is.");
+}
+var eventData = JSON.parse(data.data);
+
+// --- Device name and type ---
+var deviceName = data.coreid;
+var deviceType = eventData.deviceType != null ? eventData.deviceType : "Particle";
+// var customerName = "Customer C";
+// var groupName = "Particle devices";
+
+// --- Timestamp parsing ---
+var timestamp = Date.now();
+if (data.published_at != null) {
+    timestamp = new Date(data.published_at).getTime();
+}
+
+// --- Telemetry and attributes ---
+var attributes = {
+    particleDeviceId: data.coreid
+};
+
+// Keys from the event data that should be stored as attributes instead of telemetry
+var attributeKeyList = ["firmwareVersion"];
+for (var i = 0; i < attributeKeyList.length; i++) {
+    var attributeKey = attributeKeyList[i];
+    if (eventData[attributeKey] != null) {
+        attributes[attributeKey] = eventData[attributeKey];
+    }
+}
+
+// Keys to exclude from telemetry (device info and attributes)
+var excludeFromTelemetryList = ["deviceName", "deviceType"].concat(attributeKeyList);
+
+// All remaining event data fields are saved as telemetry
+var telemetry = {};
+flatten(eventData, telemetry, excludeFromTelemetryList);
+
+return {
+    deviceName: deviceName,
+    deviceType: deviceType,
+//  customerName: customerName,
+//  groupName: groupName,
+    attributes: attributes,
+    telemetry: {
+        ts: timestamp,
+        values: telemetry
+    }
+};
+
+/** Helper functions **/
+
 function decodeToString(bytes) {
     return String.fromCharCode.apply(String, bytes);
 }
 
+// Nested objects and arrays become dot-separated keys, for example temps.0
 function flatten(obj, result, excludeList, prefix) {
     prefix = prefix || "";
     for (var key in obj) {
@@ -12,56 +74,10 @@ function flatten(obj, result, excludeList, prefix) {
         var value = obj[key];
         var fullKey = prefix ? prefix + "." + key : key;
 
-        if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+        if (typeof value === "object" && value !== null) {
             flatten(value, result, excludeList, fullKey);
         } else {
             result[fullKey] = value;
         }
     }
 }
-
-var data = JSON.parse(decodeToString(payload));
-
-var eventData = JSON.parse(data.data);
-
-var deviceName = data.coreid;
-var deviceType = eventData.deviceType != null ? eventData.deviceType : "Particle";
-var groupName = "Particle devices";
-
-var timestamp = Date.now();
-if (data.published_at != null) {
-    timestamp = new Date(data.published_at).getTime();
-}
-
-var attributes = {
-    integrationName: metadata["integrationName"],
-    particleDeviceId: data.coreid
-};
-
-if (eventData.firmwareVersion != null) {
-    attributes.firmwareVersion = eventData.firmwareVersion;
-}
-if (eventData.hardwareModel != null) {
-    attributes.hardwareModel = eventData.hardwareModel;
-}
-
-var excludeFromTelemetryList = [
-    "deviceType",
-    "deviceName",
-    "firmwareVersion",
-    "hardwareModel"
-];
-
-var telemetry = {};
-flatten(eventData, telemetry, excludeFromTelemetryList);
-
-return {
-    deviceName: deviceName,
-    deviceType: deviceType,
-    groupName: groupName,
-    attributes: attributes,
-    telemetry: {
-        ts: timestamp,
-        values: telemetry
-    }
-};

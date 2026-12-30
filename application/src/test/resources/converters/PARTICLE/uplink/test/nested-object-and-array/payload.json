@@ -1,0 +1,6 @@
+{
+  "event": "tb/telemetry",
+  "data": "{\"temps\":[21.5,22.5],\"environment\":{\"humidity\":60}}",
+  "coreid": "3c003c000f51373331333230",
+  "published_at": "2026-08-10T12:04:33.940Z"
+}
