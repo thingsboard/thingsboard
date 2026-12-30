@@ -1,7 +1,8 @@
 <!--
 
     SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-    SPDX-License-Identifier: Apache-2.0
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 
 -->
 <div class="tb-form-panel" [class.stroked]="strokedPanel" (click)="manageWidgetActions()" style="cursor: pointer;">
@@ -18,12 +19,12 @@
       }
     </mat-chip-listbox>
     @if (!hasWidgetActions) {
-      <button mat-stroked-button color="primary">
+      <button type="button" mat-stroked-button color="primary">
         {{ 'widget-config.add-action' | translate }}
       </button>
     }
     @if (hasWidgetActions) {
-      <button mat-icon-button color="primary">
+      <button type="button" mat-icon-button color="primary">
         <mat-icon>add</mat-icon>
       </button>
     }

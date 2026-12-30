@@ -31,6 +31,7 @@ export interface AlarmDetailsDialogData {
   allowClear: boolean;
   displayDetails: boolean;
   allowAssign: boolean;
+  displayOriginatorName?: boolean;
 }
 
 @Component({
@@ -108,8 +109,10 @@ export class AlarmDetailsDialogComponent extends DialogComponent<AlarmDetailsDia
   }
 
   loadAlarmFields(alarm: AlarmInfo) {
-    this.alarmFormGroup.get('originatorName')
-      .patchValue(alarm.originatorLabel ? alarm.originatorLabel : alarm.originatorName);
+    const originatorName = this.data.displayOriginatorName
+      ? this.utils.customTranslation(alarm.originatorName, alarm.originatorName)
+      : (alarm.originatorLabel ? alarm.originatorLabel : alarm.originatorName);
+    this.alarmFormGroup.get('originatorName').patchValue(originatorName);
     this.alarmFormGroup.get('alarmSeverity')
       .patchValue(this.translate.instant(alarmSeverityTranslations.get(alarm.severity)));
     if (alarm.startTs) {

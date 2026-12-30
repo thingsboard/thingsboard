@@ -6,6 +6,8 @@ package org.thingsboard.server.service.transport;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
@@ -96,10 +98,12 @@ import org.thingsboard.server.queue.common.TbProtoQueueMsg;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
 import org.thingsboard.server.service.profile.TbDeviceProfileCache;
+import org.thingsboard.server.service.security.permission.OwnersCacheService;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
@@ -136,9 +140,11 @@ public class DefaultTransportApiService implements TransportApiService {
     private final QueueService queueService;
     private final EntityGroupService entityGroupService;
     private final CustomerService customerService;
+    private final OwnersCacheService ownersCacheService;
     public static final String GATEWAY_CREATED_RELATION = "Created";
 
     private final ConcurrentMap<String, ReentrantLock> deviceCreationLocks = new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
+    private final Cache<DeviceId, Boolean> deniedGatewaysLogged = CacheBuilder.newBuilder().expireAfterWrite(1, TimeUnit.MINUTES).maximumSize(10000).build();
 
     @Value("${queue.transport_api.max_core_handler_threads:16}")
     private int maxCoreHandlerThreads;
@@ -331,10 +337,17 @@ public class DefaultTransportApiService implements TransportApiService {
         DeviceId gatewayId = toDeviceId(requestMsg);
         Device gateway = deviceService.findDeviceById(TenantId.SYS_TENANT_ID, gatewayId);
         String deviceName = requestMsg.getDeviceName();
+        if (gateway == null) {
+            log.debug("[{}] Gateway not found, device [{}] is not allowed", gatewayId, deviceName);
+            return gatewayDeviceAccessDenied();
+        }
         Lock lock = deviceCreationLocks.computeIfAbsent(deviceName, k -> new ReentrantLock());
         lock.lock();
         try {
             Device device = findOrCreateDevice(requestMsg, gateway, gatewayId);
+            if (device == null) {
+                return gatewayDeviceAccessDenied();
+            }
             updateLastConnectedGateway(device, gatewayId);
             return buildResponse(device);
         } catch (JsonProcessingException e) {
@@ -347,6 +360,45 @@ public class DefaultTransportApiService implements TransportApiService {
         }
     }
 
+    private boolean isGatewayAllowedToAccessDevice(Device gateway, Device device) {
+        if (gateway.getId().equals(device.getId())) {
+            return true;
+        }
+        CustomerId gatewayCustomerId = gateway.getCustomerId();
+        boolean tenantGateway = gatewayCustomerId == null || gatewayCustomerId.isNullUid();
+        if (!tenantGateway && ownersCacheService.getOwners(device.getTenantId(), device.getId(), device).contains(gatewayCustomerId)) {
+            return true;
+        }
+        // Keeps devices that tenant gateways served before this check, when no Created relation was required
+        if (tenantGateway && isLastConnectedGateway(gateway, device)) {
+            return true;
+        }
+        return relationService.checkRelation(gateway.getTenantId(), gateway.getId(), device.getId(), GATEWAY_CREATED_RELATION, RelationTypeGroup.COMMON);
+    }
+
+    private boolean isLastConnectedGateway(Device gateway, Device device) {
+        JsonNode additionalInfo = device.getAdditionalInfo();
+        return additionalInfo != null && additionalInfo.has(DataConstants.LAST_CONNECTED_GATEWAY)
+                && gateway.getId().toString().equals(additionalInfo.get(DataConstants.LAST_CONNECTED_GATEWAY).asText());
+    }
+
+    private void logGatewayDeviceAccessDenied(Device gateway, Device device) {
+        if (deniedGatewaysLogged.asMap().putIfAbsent(gateway.getId(), Boolean.TRUE) == null) {
+            log.warn("[{}][{}] Gateway [{}] is not allowed to access device [{}][{}]. Further denials for this gateway are logged on debug level for 1 minute",
+                    gateway.getTenantId(), gateway.getId(), gateway.getName(), device.getId(), device.getName());
+        } else {
+            log.debug("[{}][{}] Gateway [{}] is not allowed to access device [{}][{}]",
+                    gateway.getTenantId(), gateway.getId(), gateway.getName(), device.getId(), device.getName());
+        }
+    }
+
+    private TransportApiResponseMsg gatewayDeviceAccessDenied() {
+        return TransportApiResponseMsg.newBuilder()
+                .setGetOrCreateDeviceResponseMsg(GetOrCreateDeviceFromGatewayResponseMsg.newBuilder()
+                        .setError(TransportProtos.TransportApiRequestErrorCode.GATEWAY_DEVICE_ACCESS_DENIED))
+                .build();
+    }
+
     private DeviceId toDeviceId(GetOrCreateDeviceFromGatewayRequestMsg requestMsg) {
         return new DeviceId(new UUID(
                 requestMsg.getGatewayIdMSB(),
@@ -354,6 +406,7 @@ public class DefaultTransportApiService implements TransportApiService {
         ));
     }
 
+    // Returns null when the gateway is not allowed to access the existing device
     private Device findOrCreateDevice(GetOrCreateDeviceFromGatewayRequestMsg requestMsg,
                                       Device gateway,
                                       DeviceId gatewayId) throws JsonProcessingException {
@@ -361,7 +414,11 @@ public class DefaultTransportApiService implements TransportApiService {
         String deviceName = requestMsg.getDeviceName();
         Device device = deviceService.findDeviceByTenantIdAndName(tenantId, deviceName);
         if (device != null) {
-            return device;
+            if (isGatewayAllowedToAccessDevice(gateway, device)) {
+                return device;
+            }
+            logGatewayDeviceAccessDenied(gateway, device);
+            return null;
         }
         String[] topicPath = requestMsg.getDeviceName().split(DEVICE_NAME_SPLIT_SEPARATOR);
         device = tryRenameSparkplugDevice(requestMsg, gateway, topicPath);

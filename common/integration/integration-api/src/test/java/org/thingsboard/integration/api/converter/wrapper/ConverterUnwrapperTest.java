@@ -10,7 +10,9 @@ import org.thingsboard.integration.api.data.ContentType;
 import org.thingsboard.integration.api.data.UplinkMetaData;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.util.TbPair;
+import org.thingsboard.server.exception.ThingsboardRuntimeException;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,10 +22,31 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ConverterUnwrapperTest {
+
+    @Test
+    public void thingsStackConverterWrapperRejectsMessageWithoutUplink() {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.TTN).get();
+        byte[] downlinkQueued = "{\"end_device_ids\":{\"device_id\":\"em300-th-office\"},\"downlink_queued\":{\"f_port\":85}}".getBytes(StandardCharsets.UTF_8);
+        UplinkMetaData<String> metaData = new UplinkMetaData<>(ContentType.JSON, Map.of());
+        assertThatThrownBy(() -> wrapper.unwrap(downlinkQueued, metaData))
+                .isInstanceOf(ThingsboardRuntimeException.class)
+                .hasMessage("The Things Stack message has no uplink_message. The integration accepts only uplinks: subscribe it to v3/+/devices/+/up.");
+    }
+
+    @Test
+    public void thingParkConverterWrapperRejectsMessageWithoutUplink() {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.THINGPARK).get();
+        byte[] location = "{\"DevEUI_location\":{\"DevEUI\":\"000000000F1D8693\"}}".getBytes(StandardCharsets.UTF_8);
+        UplinkMetaData<String> metaData = new UplinkMetaData<>(ContentType.JSON, Map.of());
+        assertThatThrownBy(() -> wrapper.unwrap(location, metaData))
+                .isInstanceOf(ThingsboardRuntimeException.class)
+                .hasMessage("ThingPark message has no DevEUI_uplink. The integration accepts only uplinks.");
+    }
 
     @Test
     public void loriotConverterWrapperTest() throws Exception {
@@ -194,6 +217,35 @@ public class ConverterUnwrapperTest {
         assertThat(result.getSecond().getKvMap()).containsExactlyInAnyOrderEntriesOf(expectedKvMap);
 
         assertEquals(ContentType.JSON, result.getSecond().getContentType());
+    }
+
+    @Test
+    public void chirpStackConverterWrapperTakesChannelFromStrongestGateway() throws Exception {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.CHIRPSTACK).get();
+        ObjectNode payloadMsg = JacksonUtil.fromString(readPayloadFromFile("ChirpStackPayload.json"), ObjectNode.class);
+        ((ObjectNode) payloadMsg.at("/rxInfo/0")).put("channel", 5);
+        ((ObjectNode) payloadMsg.at("/rxInfo/1")).put("channel", 3);
+
+        Map<String, Object> kvMap = wrapper.unwrap(JacksonUtil.writeValueAsBytes(payloadMsg),
+                new UplinkMetaData<>(ContentType.JSON, Map.of())).getSecond().getKvMap();
+
+        assertThat(kvMap).containsEntry("channel", 3).containsEntry("rssi", -22);
+    }
+
+    @Test
+    public void thingsStackConverterWrapperTakesCodingRateFromLoraDataRateAndChannelFromStrongestGateway() throws Exception {
+        ConverterUnwrapper wrapper = ConverterUnwrapperFactory.getUnwrapper(IntegrationType.TTN).get();
+        ObjectNode payloadMsg = JacksonUtil.fromString(readPayloadFromFile("ThingsStackPayload.json"), ObjectNode.class);
+        ObjectNode settings = (ObjectNode) payloadMsg.at("/uplink_message/settings");
+        settings.remove("coding_rate");
+        ((ObjectNode) settings.at("/data_rate/lora")).put("coding_rate", "4/6");
+        ((ObjectNode) payloadMsg.at("/uplink_message/rx_metadata/0")).put("channel_index", 3);
+        ((ObjectNode) payloadMsg.at("/uplink_message/rx_metadata/1")).put("channel_index", 5);
+
+        Map<String, Object> kvMap = wrapper.unwrap(JacksonUtil.writeValueAsBytes(payloadMsg),
+                new UplinkMetaData<>(ContentType.JSON, Map.of())).getSecond().getKvMap();
+
+        assertThat(kvMap).containsEntry("codeRate", "4/6").containsEntry("channel", 3).containsEntry("rssi", -22);
     }
 
     @Test
