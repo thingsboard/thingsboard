@@ -14,8 +14,11 @@ if (deviceId == null || deviceId == "") {
 }
 
 var data = json.data;
-if (data == null || data == "") {
+if (data == null) {
     raiseError('The callback body has no data field. Add "data": "{data}" to the callback body, and use a DATA callback.');
+}
+if (data == "") {
+    raiseError('The Sigfox message has no payload (0 bytes). This decoder expects 7 bytes.');
 }
 
 // Set general device information
