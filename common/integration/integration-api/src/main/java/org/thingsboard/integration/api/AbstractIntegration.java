@@ -23,6 +23,7 @@ import org.thingsboard.integration.api.util.ExceptionUtil;
 import org.thingsboard.server.common.data.EntityType;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.event.IntegrationDebugEvent;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
 import org.thingsboard.server.common.data.id.IntegrationId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -404,8 +405,12 @@ public abstract class AbstractIntegration<T> implements ThingsboardPlatformInteg
     }
 
     protected <T> void logDownlink(IntegrationContext context, String updateType, T msg) {
-        String status = downlinkConverter != null ? "OK" : "FAILURE";
-        persistDebug(context, updateType, ContentType.JSON, () -> JacksonUtil.toString(msg), status, null);
+        if (downlinkConverter != null) {
+            persistDebug(context, updateType, ContentType.JSON, () -> JacksonUtil.toString(msg), "OK", null);
+        } else {
+            persistDebug(context, updateType, ContentType.JSON, () -> JacksonUtil.toString(msg), "FAILURE",
+                    new ThingsboardException("No downlink converter is assigned to the integration.", ThingsboardErrorCode.BAD_REQUEST_PARAMS));
+        }
     }
 
     private static class DebugEventCallback implements IntegrationCallback<Void> {

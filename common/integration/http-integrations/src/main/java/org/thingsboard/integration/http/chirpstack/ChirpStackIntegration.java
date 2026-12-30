@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.integration.api.IntegrationContext;
@@ -58,12 +59,14 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
         super.init(params);
         JsonNode json = configuration.getConfiguration();
         JsonNode clientConfiguration = json.get("clientConfiguration");
-        if (clientConfiguration.has("applicationServerAPIToken")) {
-            applicationServerUrl = clientConfiguration.get("applicationServerUrl").asText();
-            applicationServerAPIToken = clientConfiguration.get("applicationServerAPIToken").asText();
-            useAPI4Plus = clientConfiguration.has("useAPI4Plus") && clientConfiguration.get("useAPI4Plus").asBoolean();
-        }
-        devicesUrl = applicationServerUrl + DEVICES_ENDPOINT;
+        applicationServerUrl = getText(clientConfiguration, "applicationServerUrl");
+        applicationServerAPIToken = getText(clientConfiguration, "applicationServerAPIToken");
+        useAPI4Plus = clientConfiguration.has("useAPI4Plus") && clientConfiguration.get("useAPI4Plus").asBoolean();
+        devicesUrl = StringUtils.isNotBlank(applicationServerUrl) ? applicationServerUrl + DEVICES_ENDPOINT : null;
+    }
+
+    private static String getText(JsonNode node, String field) {
+        return node.hasNonNull(field) ? node.get(field).asText() : "";
     }
 
     private HttpEntity<JsonNode> createRequest(JsonNode deviceInfo) {
@@ -97,16 +100,16 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
     @Override
     public void onDownlinkMsg(IntegrationDownlinkMsg downlink) {
         TbMsg msg = downlink.getTbMsg();
-        if (StringUtils.isEmpty(this.applicationServerAPIToken)) {
-            Exception e = new RuntimeException("Cannot send downlink because of Application Server API Token was not set.");
-            log.warn("Failed to process downLink message", e);
-            reportDownlinkError(context, msg, "ERROR", e);
+        logDownlink(context, "Downlink: " + msg.getType(), msg);
+        if (downlinkConverter == null) {
             return;
         }
-        logDownlink(context, "Downlink: " + msg.getType(), msg);
-        if (downlinkConverter != null) {
-            processDownLinkMsg(context, msg);
+        if (StringUtils.isBlank(applicationServerUrl) || StringUtils.isBlank(applicationServerAPIToken)) {
+            reportDownlinkError(context, msg, "ERROR", new ThingsboardException(
+                    "Downlink is not configured: set Application server URL and API Token.", ThingsboardErrorCode.BAD_REQUEST_PARAMS));
+            return;
         }
+        processDownLinkMsg(context, msg);
     }
 
     private void processDownLinkMsg(IntegrationContext context, TbMsg msg) {
@@ -130,12 +133,15 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
                     }
                     String payload = new String(downlink.getData(), StandardCharsets.UTF_8);
                     ObjectNode body = createBodyForParameter(metadata, payload);
+                    String queueUrl = devicesUrl + "/" + metadata.get(DEV_EUI) + "/queue";
                     try {
-                        httpClient.postForEntity(devicesUrl + "/" + metadata.get(DEV_EUI) + "/queue", createRequest(body), String.class);
+                        httpClient.postForEntity(queueUrl, createRequest(body), String.class);
                     } catch (HttpStatusCodeException e) {
-                        throw new ThingsboardException(
-                                "ChirpStack rejected downlink (" + e.getStatusCode() + "): " + StringUtils.truncate(e.getResponseBodyAsString(), MAX_ERROR_BODY_CHARS),
+                        throw new ThingsboardException(rejectedDownlinkMessage(e),
                                 e.getStatusCode().is4xxClientError() ? ThingsboardErrorCode.BAD_REQUEST_PARAMS : ThingsboardErrorCode.GENERAL);
+                    } catch (ResourceAccessException e) {
+                        throw new ThingsboardException("ChirpStack is not reachable: " + queueUrl,
+                                e, ThingsboardErrorCode.GENERAL);
                     }
                     reportDownlinkOk(context, downlink);
                 }
@@ -144,6 +150,14 @@ public class ChirpStackIntegration extends BasicHttpIntegration<JsonHttpIntegrat
             log.warn("Failed to process downLink message", e);
             reportDownlinkError(context, msg, "ERROR", e);
         }
+    }
+
+    private static String rejectedDownlinkMessage(HttpStatusCodeException e) {
+        String prefix = "ChirpStack rejected downlink (" + e.getStatusCode() + "): ";
+        if (e.getStatusCode().isSameCodeAs(HttpStatus.UNAUTHORIZED)) {
+            return prefix + "check the Application server API token and that the device exists in ChirpStack";
+        }
+        return prefix + StringUtils.truncate(e.getResponseBodyAsString(), MAX_ERROR_BODY_CHARS);
     }
 
     private ObjectNode createBodyForParameter(Map<String, String> metadata, String payload) throws ThingsboardException {
