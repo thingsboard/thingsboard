@@ -203,7 +203,7 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
                         Optional<String> newFwTag = getAttributeValue(attrs, FIRMWARE_TAG);
                         Optional<String> newFwUrl = getAttributeValue(attrs, FIRMWARE_URL);
                         if (newFwTitle.isPresent() && newFwVersion.isPresent() && !isOtaDownloading(client) && !UPDATING.equals(fwInfo.status)) {
-                            onTargetFirmwareUpdate(client, newFwTitle.get(), newFwVersion.get(), newFwUrl, newFwTag);
+                            updateTargetFirmware(client, fwInfo, newFwTitle.get(), newFwVersion.get(), newFwUrl, newFwTag);
                         }
                     }
                     if (swInfo.isSupported()) {
@@ -212,7 +212,7 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
                         Optional<String> newSwTag = getAttributeValue(attrs, SOFTWARE_TAG);
                         Optional<String> newSwUrl = getAttributeValue(attrs, SOFTWARE_URL);
                         if (newSwTitle.isPresent() && newSwVersion.isPresent()) {
-                            onTargetSoftwareUpdate(client, newSwTitle.get(), newSwVersion.get(), newSwUrl, newSwTag);
+                            updateTargetSoftware(client, swInfo, newSwTitle.get(), newSwVersion.get(), newSwUrl, newSwTag);
                         }
                     }
 
@@ -236,6 +236,13 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
     @Override
     public void onTargetFirmwareUpdate(LwM2mClient client, String newFirmwareTitle, String newFirmwareVersion, Optional<String> newFirmwareUrl, Optional<String> newFirmwareTag) {
         LwM2MClientFwOtaInfo fwInfo = getOrInitFwInfo(client);
+        // the package was assigned again, so it should be sent even if the previous attempt has failed
+        fwInfo.setRetryAttempts(0);
+        fwInfo.setFailedPackageId(null);
+        updateTargetFirmware(client, fwInfo, newFirmwareTitle, newFirmwareVersion, newFirmwareUrl, newFirmwareTag);
+    }
+
+    private void updateTargetFirmware(LwM2mClient client, LwM2MClientFwOtaInfo fwInfo, String newFirmwareTitle, String newFirmwareVersion, Optional<String> newFirmwareUrl, Optional<String> newFirmwareTag) {
         fwInfo.updateTarget(newFirmwareTitle, newFirmwareVersion, newFirmwareUrl, newFirmwareTag);
         update(fwInfo);
         startFirmwareUpdateIfNeeded(client, fwInfo);
@@ -402,10 +409,17 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
 
     @Override
     public void onTargetSoftwareUpdate(LwM2mClient client, String newSoftwareTitle, String newSoftwareVersion, Optional<String> newSoftwareUrl, Optional<String> newSoftwareTag) {
-        LwM2MClientSwOtaInfo fwInfo = getOrInitSwInfo(client);
-        fwInfo.updateTarget(newSoftwareTitle, newSoftwareVersion, newSoftwareUrl, newSoftwareTag);
-        update(fwInfo);
-        startSoftwareUpdateIfNeeded(client, fwInfo);
+        LwM2MClientSwOtaInfo swInfo = getOrInitSwInfo(client);
+        // the package was assigned again, so it should be sent even if the previous attempt has failed
+        swInfo.setRetryAttempts(0);
+        swInfo.setFailedPackageId(null);
+        updateTargetSoftware(client, swInfo, newSoftwareTitle, newSoftwareVersion, newSoftwareUrl, newSoftwareTag);
+    }
+
+    private void updateTargetSoftware(LwM2mClient client, LwM2MClientSwOtaInfo swInfo, String newSoftwareTitle, String newSoftwareVersion, Optional<String> newSoftwareUrl, Optional<String> newSoftwareTag) {
+        swInfo.updateTarget(newSoftwareTitle, newSoftwareVersion, newSoftwareUrl, newSoftwareTag);
+        update(swInfo);
+        startSoftwareUpdateIfNeeded(client, swInfo);
     }
 
     @Override
