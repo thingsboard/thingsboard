@@ -9,6 +9,8 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.Dashboard;
@@ -26,6 +28,7 @@ import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.IdBased;
 import org.thingsboard.server.common.data.id.RoleId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.permission.GroupPermission;
@@ -49,7 +52,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.thingsboard.server.config.ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER;
+import static org.thingsboard.server.config.ThingsboardSecurityConfiguration.BEARER_HEADER_PREFIX;
 
 @DaoSqlTest
 public class EntityGroupControllerTest extends AbstractControllerTest {
@@ -543,6 +550,70 @@ public class EntityGroupControllerTest extends AbstractControllerTest {
         doPost("/api/entityGroup/" + tenantAdministratorsGroup.getId() + "/deleteEntities", strEntityIds)
                 .andExpect(status().isBadRequest())
                 .andExpect(statusReason(containsString("At least one tenant administrator must remain!")));
+    }
+
+    @Test
+    public void testShouldNotRemoveLastTenantAdminFromGroup_concurrentRequests() throws Exception {
+        EntityGroupInfo tenantAdmins = findTenantAdminsGroup();
+        User tenantAdmin2 = createTenantUser("concurrent-tenant-admin@thingsboard.org", tenantAdmins.getId());
+        loginUserWithAllPermissions();
+
+        String url = "/api/entityGroup/" + tenantAdmins.getId() + "/deleteEntities";
+        List<Integer> statuses = performConcurrently(
+                post(url).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(JacksonUtil.toString(List.of(tenantAdmin.getId().toString()))),
+                post(url).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(JacksonUtil.toString(List.of(tenantAdmin2.getId().toString()))));
+
+        assertThat(statuses).containsExactlyInAnyOrder(HttpStatus.OK.value(), HttpStatus.BAD_REQUEST.value());
+        assertThat(entityGroupService.containsLastTenantAdmin(savedTenant.getId(), List.of(new UserId(EntityId.NULL_UUID)))).isFalse();
+    }
+
+    @Test
+    public void testShouldNotDeleteGroupWithLastTenantAdmin_concurrentUserDeletion() throws Exception {
+        EntityGroup tenantAdmins2 = createTenantUserGroup("Tenant Administrators 2", roleService.findOrCreateTenantAdminRole().getId());
+        createTenantUser("concurrent-tenant-admin@thingsboard.org", tenantAdmins2.getId());
+        loginUserWithAllPermissions();
+
+        List<Integer> statuses = performConcurrently(
+                delete("/api/entityGroup/" + tenantAdmins2.getId()).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token),
+                delete("/api/user/" + tenantAdmin.getId()).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token));
+
+        assertThat(statuses).containsExactlyInAnyOrder(HttpStatus.OK.value(), HttpStatus.BAD_REQUEST.value());
+        assertThat(entityGroupService.containsLastTenantAdmin(savedTenant.getId(), List.of(new UserId(EntityId.NULL_UUID)))).isFalse();
+    }
+
+    private EntityGroupInfo findTenantAdminsGroup() throws Exception {
+        return findGroupByOwnerIdTypeAndName(savedTenant.getId(), EntityType.USER, EntityGroup.GROUP_TENANT_ADMINS_NAME);
+    }
+
+    // Has the permissions to manage users and groups, but is not counted as a tenant administrator
+    private void loginUserWithAllPermissions() throws Exception {
+        Role role = createRole(savedTenant.getId(), null, "All permissions", RoleType.GENERIC, "{\"ALL\":[\"ALL\"]}");
+        EntityGroup userGroup = createTenantUserGroup("All permissions", role.getId());
+        User user = createTenantUser("all-permissions@thingsboard.org", userGroup.getId());
+        login(user.getEmail(), "testPassword1");
+    }
+
+    private EntityGroup createTenantUserGroup(String name, RoleId roleId) throws Exception {
+        EntityGroup userGroup = new EntityGroup();
+        userGroup.setType(EntityType.USER);
+        userGroup.setName(name);
+        userGroup = doPost("/api/entityGroup", userGroup, EntityGroup.class);
+        GroupPermission groupPermission = new GroupPermission();
+        groupPermission.setTenantId(savedTenant.getId());
+        groupPermission.setRoleId(roleId);
+        groupPermission.setUserGroupId(userGroup.getId());
+        groupPermissionService.saveGroupPermission(savedTenant.getId(), groupPermission);
+        return userGroup;
+    }
+
+    private User createTenantUser(String email, EntityGroupId userGroupId) throws Exception {
+        User user = new User();
+        user.setAuthority(Authority.TENANT_ADMIN);
+        user.setTenantId(savedTenant.getId());
+        user.setEmail(email);
+        return createUser(user, "testPassword1", userGroupId);
     }
 
     @Test

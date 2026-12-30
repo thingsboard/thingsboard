@@ -18,14 +18,18 @@ import org.thingsboard.server.common.data.group.EntityGroupInfo;
 import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
+import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.permission.GroupPermission;
 import org.thingsboard.server.common.data.role.Role;
 import org.thingsboard.server.dao.group.EntityGroupService;
 import org.thingsboard.server.dao.grouppermission.GroupPermissionService;
+import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
 import org.thingsboard.server.service.security.permission.UserPermissionsService;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -36,6 +40,7 @@ public class DefaultEntityGroupService extends AbstractTbEntityService implement
     private final GroupPermissionService groupPermissionService;
     private final UserPermissionsService userPermissionsService;
     private final EntityGroupService entityGroupService;
+    private final UserService userService;
 
     @Override
     public EntityGroupInfo save(TenantId tenantId, EntityId parentEntityId, EntityGroup entityGroup, User user) throws Exception {
@@ -56,15 +61,41 @@ public class DefaultEntityGroupService extends AbstractTbEntityService implement
     public void delete(TenantId tenantId, EntityGroup entityGroup, User user) throws ThingsboardException {
         ActionType actionType = ActionType.DELETED;
         EntityGroupId entityGroupId = entityGroup.getId();
+        boolean deleted;
         try {
-            entityGroupService.deleteEntityGroup(tenantId, entityGroupId);
-            logEntityActionService.logEntityAction(tenantId, entityGroupId, entityGroup, null,
-                    actionType, user, entityGroupId.getId().toString());
+            deleted = deleteEntityGroup(tenantId, entityGroup);
+            if (deleted) {
+                logEntityActionService.logEntityAction(tenantId, entityGroupId, entityGroup, null,
+                        actionType, user, entityGroupId.getId().toString());
+            }
         } catch (Exception e) {
             logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.ENTITY_GROUP), entityGroup,
                     null, actionType, user, e, entityGroupId.getId().toString());
             throw e;
         }
+        if (!deleted) {
+            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
+        }
+    }
+
+    private boolean deleteEntityGroup(TenantId tenantId, EntityGroup entityGroup) {
+        EntityGroupId entityGroupId = entityGroup.getId();
+        if (!entityGroupService.isTenantAdminUserGroup(entityGroup)) {
+            entityGroupService.deleteEntityGroup(tenantId, entityGroupId);
+            return true;
+        }
+        return userService.callWithTenantAdminsLock(tenantId, () -> {
+            List<UserId> entityGroupUsers = userService.findUsersByEntityGroupIds(List.of(entityGroupId), new PageLink(Integer.MAX_VALUE))
+                    .getData()
+                    .stream()
+                    .map(User::getId)
+                    .toList();
+            if (entityGroupService.containsLastTenantAdmin(tenantId, entityGroupUsers)) {
+                return false;
+            }
+            entityGroupService.deleteEntityGroup(tenantId, entityGroupId);
+            return true;
+        });
     }
 
     @Override

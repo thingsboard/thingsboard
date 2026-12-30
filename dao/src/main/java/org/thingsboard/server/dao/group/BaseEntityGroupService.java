@@ -822,11 +822,16 @@ public class BaseEntityGroupService extends AbstractCachedEntityService<EntityGr
         validateId(entityGroupId, id -> INCORRECT_ENTITY_GROUP_ID + id);
         EntityGroup entityGroup = entityGroupService.findEntityGroupById(tenantId, entityGroupId);
         if (isTenantAdminUserGroup(entityGroup)) {
-            if (containsLastTenantAdmin(tenantId, entityIds.stream().map(UserId.class::cast).collect(Collectors.toList()))) {
-                throw new IncorrectParameterException("At least one tenant administrator must remain!");
-            }
+            userService.callWithTenantAdminsLock(tenantId, () -> {
+                if (containsLastTenantAdmin(tenantId, entityIds.stream().map(UserId.class::cast).collect(Collectors.toList()))) {
+                    throw new IncorrectParameterException("At least one tenant administrator must remain!");
+                }
+                entityIds.forEach(entityId -> removeEntityFromEntityGroup(tenantId, entityId, entityGroup));
+                return null;
+            });
+        } else {
+            entityIds.forEach(entityId -> removeEntityFromEntityGroup(tenantId, entityId, entityGroup));
         }
-        entityIds.forEach(entityId -> removeEntityFromEntityGroup(tenantId, entityId, entityGroup));
     }
 
     private void removeEntityFromEntityGroup(TenantId tenantId, EntityId entityId, EntityGroup entityGroup) {
