@@ -89,6 +89,8 @@ class DefaultDataUpdateServiceTest {
     private DatabaseSchemaSettingsService schemaSettingsService;
     @Mock
     private MigrationService migrationService;
+    @Mock
+    private CustomerGatewayHistoryResolver customerGatewayHistoryResolver;
 
     @InjectMocks
     private DefaultDataUpdateService service;
@@ -99,7 +101,8 @@ class DefaultDataUpdateServiceTest {
 
         service.updateData(true);
 
-        InOrder inOrder = inOrder(tenantService, migrationService);
+        InOrder inOrder = inOrder(customerGatewayHistoryResolver, tenantService, migrationService);
+        inOrder.verify(customerGatewayHistoryResolver).resolveBeforeCeConversion();
         inOrder.verify(tenantService, atLeastOnce()).findTenants(any(PageLink.class));
         inOrder.verify(migrationService).runDataMigrations(DB_VERSION, PACKAGE_VERSION, false);
     }
@@ -111,6 +114,7 @@ class DefaultDataUpdateServiceTest {
         service.updateData(false);
 
         verify(tenantService, never()).findTenants(any(PageLink.class));
+        verify(customerGatewayHistoryResolver, never()).resolveBeforeCeConversion();
         verify(migrationService).runDataMigrations(DB_VERSION, PACKAGE_VERSION, false);
     }
 

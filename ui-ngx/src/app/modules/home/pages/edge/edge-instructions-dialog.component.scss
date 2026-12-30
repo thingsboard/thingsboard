@@ -6,8 +6,10 @@
 :host {
   height: 100%;
   max-height: 100vh;
+  max-width: 100%;
   display: grid;
   grid-template-rows: min-content minmax(auto, 1fr) min-content;
+  grid-template-columns: minmax(0, 1fr);
 
   .tb-loader {
     display: flex;
@@ -49,13 +51,27 @@
   }
 
   .mat-mdc-dialog-content {
-    max-height: 80vh;
     padding: 0 16px 16px 16px;
     border-top: 16px solid #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    @media #{$mat-gt-xs} {
+      max-height: 80vh;
+    }
   }
 }
 
 :host ::ng-deep {
+  .mat-mdc-dialog-content > .tb-form-panel,
+  .mat-mdc-dialog-content > .tb-form-panel > .tb-form-panel,
+  .mat-mdc-tab-group,
+  .mat-mdc-tab-body-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
   .tb-markdown-view {
     padding: 16px 16px 32px 16px;
     div {
@@ -115,27 +131,6 @@
 
   .tabs-icon {
     margin-right: 8px;
-  }
-
-  .tb-agent-tab-desc {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 16px 0 4px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--tb-primary-500) 6%, transparent);
-    font-size: 13px;
-    line-height: 1.5;
-    color: rgba(0, 0, 0, 0.76);
-
-    > mat-icon {
-      flex-shrink: 0;
-      color: var(--tb-primary-500);
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-    }
   }
 
   .tb-form-panel.tb-tab-body {

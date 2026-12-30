@@ -6,18 +6,24 @@ import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.thingsboard.server.cache.TbTransactionalCache;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.id.UserId;
 import org.thingsboard.server.common.data.security.event.UserAuthDataChangedEvent;
+import org.thingsboard.server.dao.eventsourcing.DeleteEntityEvent;
 import org.thingsboard.server.service.security.model.token.JwtTokenFactory;
 
 import java.util.Optional;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
+import static java.util.concurrent.TimeUnit.SECONDS;
 
 @Service
 public class DefaultTokenOutdatingService implements TokenOutdatingService {
+
+    // Covers the 1 second precision of the token issue time and the logins that were in progress when the deletion was committed
+    private static final long USER_DELETION_MARGIN_MS = SECONDS.toMillis(5);
 
     private final TbTransactionalCache<String, Long> cache;
     private final JwtTokenFactory tokenFactory;
@@ -31,6 +37,13 @@ public class DefaultTokenOutdatingService implements TokenOutdatingService {
     public void onUserAuthDataChanged(UserAuthDataChangedEvent event) {
         if (StringUtils.hasText(event.getId())) {
             cache.put(event.getId(), event.getTs());
+        }
+    }
+
+    @TransactionalEventListener(fallbackExecution = true) // after transaction commit
+    public void onUserDeleted(DeleteEntityEvent<?> event) {
+        if (event.getEntityId() instanceof UserId userId) {
+            cache.put(userId.toString(), System.currentTimeMillis() + USER_DELETION_MARGIN_MS);
         }
     }
 

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+import { ChangeDetectorRef, Component, DestroyRef, inject, OnDestroy, OnInit } from '@angular/core';
 import { PageComponent } from '@shared/components/page.component';
 import { AuthUser } from '@shared/models/user.model';
 import { Store } from '@ngrx/store';
@@ -18,6 +19,11 @@ import { FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { SelectWidgetTypeDialogComponent } from '@home/pages/widget/select-widget-type-dialog.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { EntityType } from '@shared/models/entity-type.models';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
+import { TranslateService } from '@ngx-translate/core';
 
 type WidgetTypeBundle = WithOptional<WidgetTypeInfo, 'widgetType'>;
 
@@ -27,7 +33,7 @@ type WidgetTypeBundle = WithOptional<WidgetTypeInfo, 'widgetType'>;
     styleUrls: ['./widgets-bundle-widgets.component.scss'],
     standalone: false
 })
-export class WidgetsBundleWidgetsComponent extends PageComponent implements OnInit {
+export class WidgetsBundleWidgetsComponent extends PageComponent implements OnInit, OnDestroy {
 
   authUser: AuthUser;
 
@@ -41,6 +47,11 @@ export class WidgetsBundleWidgetsComponent extends PageComponent implements OnIn
   excludeWidgetTypeIds: Array<string>;
 
   addWidgetFormControl = new FormControl(null, [Validators.required]);
+
+  private panelService = inject(AiAssistantPanelService);
+  private userPermissionsService = inject(UserPermissionsService);
+  private translate = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
 
   constructor(protected store: Store<AppState>,
               private router: Router,
@@ -71,6 +82,56 @@ export class WidgetsBundleWidgetsComponent extends PageComponent implements OnIn
   }
 
   ngOnInit(): void {
+    this.setupAiAssistant();
+  }
+
+  ngOnDestroy(): void {
+    if (this.aiAssistantAvailable) {
+      this.panelService.teardown();
+    }
+  }
+
+  get aiAssistantAvailable(): boolean {
+    return this.userPermissionsService.isAiAvailable();
+  }
+
+  private setupAiAssistant() {
+    if (!this.aiAssistantAvailable || !this.widgetsBundle?.id) {
+      return;
+    }
+    this.panelService.setEnabled(true);
+    this.panelService.setConfig({
+      title: this.translate.instant('widget.ai-assistant-title'),
+      initialPromptPlaceholder: this.translate.instant('widget.ai-assistant-initial-prompt-placeholder')
+    });
+    this.panelService.setClientContextForView({
+      type: AiAssistantViewType.WIDGETS_BUNDLE,
+      entityId: {entityType: EntityType.WIDGETS_BUNDLE, id: this.widgetsBundle.id.id}
+    });
+    this.panelService.setViewName(this.widgetsBundle.title);
+    this.panelService.updatedDataBatches$.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(affected => {
+      const id = this.widgetsBundle.id.id;
+      if (!this.isDirty && affected.some(entityId => (entityId.entityType === EntityType.WIDGETS_BUNDLE && entityId.id === id)
+        || entityId.entityType === EntityType.WIDGET_TYPE)) {
+        this.reloadFromServer();
+      }
+    });
+  }
+
+  private reloadFromServer() {
+    this.widgetsService.getWidgetsBundle(this.widgetsBundle.id.id, {ignoreLoading: true}).subscribe(bundle => {
+      this.widgetsBundle = bundle;
+      this.panelService.setViewName(bundle.title);
+    });
+    this.widgetsService.getBundleWidgetTypeInfosList(this.widgetsBundle.id.id).subscribe(widgets => {
+      this.widgets = [...widgets];
+      if (!this.isReadOnly && !this.widgets.length) {
+        this.editMode = true;
+      }
+      this.cd.markForCheck();
+    });
   }
 
   widgetDrop(event: CdkDragDrop<string[]>) {
