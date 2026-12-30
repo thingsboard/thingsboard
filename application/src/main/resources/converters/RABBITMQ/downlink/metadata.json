@@ -1,4 +1,4 @@
 {
-  "deviceName": "Thermometer",
-  "deviceType": "temp-sensor"
+  "scope": "SHARED_SCOPE",
+  "deviceName": "Thermometer-01"
 }

@@ -1,12 +1,23 @@
-/** Encoder **/
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
 
-// Publish the message data as is.
-var result = {
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
+// The routing key is the same for all devices, so the message body carries the device name.
+// The name comes from an Originator fields node (Name mapped to deviceName).
+if (metadata.deviceName == null || metadata.deviceName == "") {
+    throw new Error("deviceName is missing: add an Originator fields node before the integration downlink node and map Name to deviceName.");
+}
+
+return {
     // Payload content type: JSON, TEXT, or BINARY (Base64).
     contentType: "JSON",
-    data: JSON.stringify(msg),
+    data: JSON.stringify({deviceName: metadata.deviceName, data: msg}),
     // The integration does not use the downlink metadata.
     metadata: {}
 };
-
-return result;
