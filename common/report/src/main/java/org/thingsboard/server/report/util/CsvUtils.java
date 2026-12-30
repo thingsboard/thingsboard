@@ -16,7 +16,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -34,6 +33,7 @@ public class CsvUtils {
     private static final Pattern SIGNED_NUMBER_WITH_UNIT = Pattern.compile(
             SIGNED_NUMBER + WHITESPACE_CLASS + "*(?:%" + WHITESPACE_CLASS + "*\\p{L}*|" + UNIT + ")?[)\\]}\"]*+");
     private static final Pattern CELL_PART = Pattern.compile("[^,;\t\r\n]+");
+    private static final Pattern CALL_OR_OPERATOR = Pattern.compile("[(|!*^&]");
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
     public static List<List<String>> parseCsv(String content, Character delimiter) throws Exception {
@@ -72,11 +72,15 @@ public class CsvUtils {
     private static String escapeFormulaLikeText(String value) {
         String text = CELL_PART.matcher(value).replaceAll(match -> {
             String part = match.group();
-            boolean formulaLike = isFormulaLikeText(part)
-                    || (match.start() > 0 && StringUtils.strip(part, WHITESPACE_CHARS).startsWith("="));
-            return Matcher.quoteReplacement(formulaLike ? "'" + part : part);
+            boolean formulaLike = match.start() > 0 ? isFormulaLikeInnerPart(part) : isFormulaLikeText(part);
+            return formulaLike ? "'$0" : "$0";
         });
         return isFormulaLikeText(text) ? "'" + text : text;
+    }
+
+    private static boolean isFormulaLikeInnerPart(String part) {
+        return StringUtils.strip(part, WHITESPACE_CHARS).startsWith("=")
+                || (CALL_OR_OPERATOR.matcher(part).find() && isFormulaLikeText(part));
     }
 
     private static boolean isFormulaLikeText(String value) {

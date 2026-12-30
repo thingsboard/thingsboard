@@ -57,6 +57,10 @@ public class CsvUtilsTest {
             a\\t=1+1              | a\\t'=1+1
             b,-5*A1               | b,'-5*A1
             b; =1+1               | b;' =1+1
+            b;+A1&C1              | b;'+A1&C1
+            b;-A1^2               | b;'-A1^2
+            b;@a!A1               | b;'@a!A1
+            "b;-a|b"              | "b;'-a|b"
             b;=                   | b;'=
             =1;=2                 | '=1;'=2
             =\\n1+1               | '=\\n1+1
@@ -68,7 +72,8 @@ public class CsvUtilsTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "b;c", "b;-5;+5", "Low; -5 °C", "a;-;--", "a\n-5",
-            "[1,-5]", "[[50.1,-30.5],[50.2,-30.6]]", "(50.1, -30.5)", "{a;-5 °C}", "b;'=1+1"
+            "[1,-5]", "[[50.1,-30.5],[50.2,-30.6]]", "(50.1, -30.5)", "{a;-5 °C}", "b;'=1+1",
+            "Hello, @john", "Notes:\n- first item\n- second item", "UTC, +02:00", "b;+1+1;c"
     })
     void testOtherPartsAreUnchanged(String value) {
         assertThat(generateCsv(List.of("a", value))).isEqualTo("a,\"" + value + "\"\r\n");
@@ -81,9 +86,14 @@ public class CsvUtilsTest {
     }
 
     @Test
+    void testMentionInJsonStringIsUnchanged() {
+        assertThat(generateCsv(List.of("a", "{\"msg\":\"Hello, @john\"}"))).isEqualTo("a,\"{\"\"msg\"\":\"\"Hello, @john\"\"}\"\r\n");
+    }
+
+    @Test
     void testFormulaLikeTextIsQuotedAfterApostrophe() {
-        assertThat(generateCsv(List.of("@SUM(1,1)", "\t=1+1", "=1;2", "=\"a\"", "=1\n+1")))
-                .isEqualTo("\"'@SUM(1,1)\",\"\t'=1+1\",\"'=1;2\",\"'=\"\"a\"\"\",\"'=1\n+1\"\r\n");
+        assertThat(generateCsv(List.of("@SUM(1,1)", "\t=1+1", "=1;2", "=\"a\"", "=1\n+1", "\n- item")))
+                .isEqualTo("\"'@SUM(1,1)\",\"\t'=1+1\",\"'=1;2\",\"'=\"\"a\"\"\",\"'=1\n+1\",\"'\n- item\"\r\n");
     }
 
     @Test
