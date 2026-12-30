@@ -284,7 +284,7 @@ public class HttpIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    public void testResponseHeadersFromDownlinkMetadata_thenHeaderPrefixIsCaseInsensitive() throws Exception {
+    public void testResponseHeadersFromDownlinkMetadata_thenOnlyHeaderPrefixIsUsedAndBodyLengthIsSetByServer() throws Exception {
         loginTenantAdmin();
 
         ObjectNode uplinkConfiguration = JacksonUtil.newObjectNode();
@@ -297,7 +297,8 @@ public class HttpIntegrationTest extends AbstractIntegrationTest {
         downlinkConfiguration.put("scriptLang", "TBEL");
         downlinkConfiguration.put("encoder", "return {};");
         downlinkConfiguration.put("tbelEncoder", "return {contentType: 'JSON', data: JSON.stringify(msg), " +
-                "metadata: {'Header:X-Upper-Case': 'upper', 'header:X-Lower-Case': 'lower'}};");
+                "metadata: {'Header:X-Upper-Case': 'upper', 'header:X-Lower-Case': 'lower', " +
+                "'Header:Content-Length': '999', 'Header:Transfer-Encoding': 'chunked'}};");
         createConverter("Test downlink converter", ConverterType.DOWNLINK, downlinkConfiguration);
 
         createIntegration("Test HTTP integration", IntegrationType.HTTP);
@@ -329,9 +330,14 @@ public class HttpIntegrationTest extends AbstractIntegrationTest {
                         TimeUnit.SECONDS.toMillis(TIMEOUT), integration.getRoutingKey()).andReturn(),
                         result -> result.getResponse().getStatus() == 200);
 
-        Assert.assertEquals("{\"uploadFrequency\":60}", response.getResponse().getContentAsString());
+        String body = "{\"uploadFrequency\":60}";
+        Assert.assertEquals(body, response.getResponse().getContentAsString());
         Assert.assertEquals("upper", response.getResponse().getHeader("X-Upper-Case"));
-        Assert.assertEquals("lower", response.getResponse().getHeader("X-Lower-Case"));
+        // The lowercase "header:" prefix is used for request headers in the converter input, so it is not sent back.
+        Assert.assertNull(response.getResponse().getHeader("X-Lower-Case"));
+        // Content-Length and Transfer-Encoding from the converter are ignored: the server sets the body length.
+        Assert.assertEquals(String.valueOf(body.length()), response.getResponse().getHeader("Content-Length"));
+        Assert.assertNull(response.getResponse().getHeader("Transfer-Encoding"));
     }
 
     @Test

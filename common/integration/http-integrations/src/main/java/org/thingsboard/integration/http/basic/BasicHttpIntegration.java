@@ -137,8 +137,12 @@ public class BasicHttpIntegration<T extends HttpIntegrationMsg<?>> extends Abstr
 
         boolean contentTypePresent = false;
         for (Entry<String, String> kv : downlink.getMetadata().entrySet()) {
-            if (kv.getKey().regionMatches(true, 0, HEADER, 0, HEADER.length())) {
+            if (kv.getKey().startsWith(HEADER)) {
                 String headerName = kv.getKey().substring(HEADER.length());
+                if (isBodyFramingHeader(headerName)) {
+                    // The body length is set by Spring. A wrong value from the converter cuts the response or makes the client wait.
+                    continue;
+                }
                 responseHeaders.add(headerName, kv.getValue());
                 if (headerName.equalsIgnoreCase("Content-Type")) {
                     contentTypePresent = true;
@@ -149,6 +153,10 @@ public class BasicHttpIntegration<T extends HttpIntegrationMsg<?>> extends Abstr
             responseHeaders.add("Content-Type", defaultContentType);
         }
         return responseHeaders;
+    }
+
+    private static boolean isBodyFramingHeader(String headerName) {
+        return HttpHeaders.CONTENT_LENGTH.equalsIgnoreCase(headerName) || HttpHeaders.TRANSFER_ENCODING.equalsIgnoreCase(headerName);
     }
 
     protected Map<String, UplinkData> processUplinkData(IntegrationContext context, T msg) throws Exception {
