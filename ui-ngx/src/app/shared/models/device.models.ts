@@ -29,8 +29,6 @@ import type { Store } from '@ngrx/store';
 import type { AppState } from '@core/core.state';
 import type { TranslateService } from '@ngx-translate/core';
 import type { UserPermissionsService } from '@core/http/user-permissions.service';
-import { getCurrentAuthState } from '@core/auth/auth.selectors';
-import { Operation, Resource } from '@shared/models/security.models';
 import { AiAssistantPanelConfig, AiAssistantViewType } from '@shared/models/ai-chat.models';
 
 export enum DeviceProfileType {
@@ -109,7 +107,6 @@ export const deviceTransportTypeTranslationMap = new Map<TransportType, string>(
     [BasicTransportType.HTTP, 'device-profile.transport-type-http']
   ]
 );
-
 
 export const deviceProvisionTypeTranslationMap = new Map<DeviceProvisionType, string>(
   [
@@ -190,7 +187,6 @@ export const coapDeviceTypeTranslationMap = new Map<CoapTransportDeviceType, str
     [CoapTransportDeviceType.EFENTO, 'device-profile.coap-device-type-efento']
   ]
 );
-
 
 export const deviceTransportTypeConfigurationInfoMap = new Map<DeviceTransportType, DeviceConfigurationFormInfo>(
   [
@@ -571,7 +567,6 @@ export const deviceProfileAlarmValidator = (control: AbstractControl): Validatio
   return {deviceProfileAlarm: true};
 };
 
-
 export interface DeviceProfileData {
   configuration: DeviceProfileConfiguration;
   transportConfiguration: DeviceProfileTransportConfiguration;
@@ -905,9 +900,7 @@ export function deviceAiAssistantConfig(store: Store<AppState>,
                                         entityView?: AiAssistantViewType,
                                         listView: AiAssistantViewType = AiAssistantViewType.DEVICE_LIST,
                                         listEntityId?: EntityId): AiAssistantPanelConfig | null {
-  const hasPermission = getCurrentAuthState(store).aiEnabled &&
-    userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL) &&
-    hasDevicePermission;
+  const hasPermission = userPermissionsService.isAiAvailable() && hasDevicePermission;
   if (!hasPermission) {
     return null;
   }
@@ -918,6 +911,7 @@ export function deviceAiAssistantConfig(store: Store<AppState>,
       entityView
     },
     initialPromptPlaceholder: translate.instant('device.ai-assistant-initial-prompt-placeholder'),
+    suggestion: translate.instant('device.ai-assistant-suggestion'),
     promptExamples: [
       {
         label: translate.instant('device.ai-assistant-example-connect-label'),

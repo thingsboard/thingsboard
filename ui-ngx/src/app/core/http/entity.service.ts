@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { Injectable } from '@angular/core';
 import { EMPTY, forkJoin, Observable, of, throwError } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { PageLink, TimePageLink } from '@shared/models/page/page-link';
 import { AliasEntityType, EntityType } from '@shared/models/entity-type.models';
 import { BaseData, HasId } from '@shared/models/base-data';
@@ -1521,15 +1521,40 @@ export class EntityService {
 
   public checkEntityAlias(entityAlias: EntityAlias): Observable<boolean> {
     return this.resolveAliasFilter(entityAlias.filter, null).pipe(
-      map((result) => {
+      mergeMap((result) => {
         if (result.stateEntity) {
-          return true;
-        } else {
-          return isDefinedAndNotNull(result.entityFilter);
+          return of(true);
+        } else if (!isDefinedAndNotNull(result.entityFilter)) {
+          return of(false);
         }
+        return this.checkAliasFilterEntitiesExist(result.entityFilter);
       }),
       catchError(() => of(false))
     );
+  }
+
+  private checkAliasFilterEntitiesExist(filter: EntityAliasFilter): Observable<boolean> {
+    const config: RequestConfig = {ignoreLoading: true, ignoreErrors: true};
+    const existsUnlessNotFoundOrForbidden = (err: HttpErrorResponse) => of(err?.status !== 404 && err?.status !== 403);
+    if (filter.type === AliasFilterType.singleEntity && filter.singleEntity?.id) {
+      const entityObservable = this.getEntityObservable(filter.singleEntity.entityType as EntityType, filter.singleEntity.id, config);
+      if (entityObservable) {
+        return entityObservable.pipe(
+          map((entity) => isDefinedAndNotNull(entity)),
+          catchError(existsUnlessNotFoundOrForbidden)
+        );
+      }
+    } else if (filter.type === AliasFilterType.entityList && filter.entityType && filter.entityList?.length) {
+      const entitiesObservable = this.getEntitiesObservable(filter.entityType, filter.entityList, config);
+      if (entitiesObservable) {
+        const expectedCount = new Set(filter.entityList).size;
+        return entitiesObservable.pipe(
+          map((entities) => (entities?.length ?? 0) >= expectedCount),
+          catchError(existsUnlessNotFoundOrForbidden)
+        );
+      }
+    }
+    return of(true);
   }
 
   public resolveAlarmFilter(alarmFilterConfig?: AlarmFilterConfig, searchPropagatedByDefault = true): AlarmFilter {

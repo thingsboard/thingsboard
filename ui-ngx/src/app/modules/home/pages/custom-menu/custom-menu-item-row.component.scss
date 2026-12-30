@@ -3,6 +3,10 @@
 @import "../../../../../scss/constants";
 @import '../../../../../scss/mixins';
 
+tb-custom-menu-item-row {
+  scroll-margin-block: 8px;
+}
+
 .tb-custom-menu-item-row-component-container {
   display: flex;
   flex-direction: column;
@@ -82,14 +86,17 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    .tb-custom-menu-item-page-item {
-      display: flex;
-      flex-direction: row;
-      gap: 0;
-      .tb-custom-menu-item-page-line {
+    // The tree tick belongs to the row and the slot, so it moves with them when CDK sorts with transforms.
+    > .tb-custom-menu-item-page, > .tb-cm-drop-slot {
+      position: relative;
+      margin-left: 8px;
+      &::before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 28px;
         width: 8px;
         border-top: 1px solid rgba(0, 0, 0, 0.12);
-        margin-top: 28px;
       }
     }
   }
@@ -118,5 +125,41 @@
         color: var(--tb-primary-500);
       }
     }
+  }
+}
+
+.tb-custom-menu-item-kind,
+.tb-custom-menu-item-empty-hint {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.tb-custom-menu-item-empty-hint {
+  padding-left: 16px;
+}
+
+.tb-custom-menu-item-drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-left: 8px;
+  border: 1px dashed rgba(0, 0, 0, 0.24);
+  border-radius: 8px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.54);
+}
+
+// A collapsed section's header is a drop list with sorting disabled: it adds to the end, so no slot is shown there.
+.tb-custom-menu-item-row-component {
+  .tb-cm-drop-slot {
+    display: none;
+  }
+  &.tb-cm-can-drop.cdk-drop-list-dragging {
+    outline-style: solid;
+    outline-width: 2px;
+    background-color: color-mix(in srgb, var(--tb-primary-500) 12%, transparent);
   }
 }

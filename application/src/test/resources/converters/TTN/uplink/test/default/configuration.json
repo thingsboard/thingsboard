@@ -1,6 +1,6 @@
 {
   "type": "DEVICE",
-  "name": "eui-$eui",
+  "name": "$deviceId",
   "label": "",
   "profile": "$applicationId",
   "customer": "",
