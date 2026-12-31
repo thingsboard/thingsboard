@@ -441,7 +441,12 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
                                 if (isMyPartition) {
                                     deviceIds.add(state.getDeviceId());
                                     deviceStates.putIfAbsent(state.getDeviceId(), state);
-                                    checkAndUpdateState(state.getDeviceId(), state);
+                                    try {
+                                        checkAndUpdateState(state.getDeviceId(), state);
+                                    } catch (Exception e) {
+                                        // must not abort the pack: the rest of its devices would never be registered
+                                        log.warn("[{}] Failed to check device state on partition init", state.getDeviceId(), e);
+                                    }
                                 } else {
                                     log.debug("[{}] Device belongs to external partition {}", state.getDeviceId(), tpi.getFullTopicName());
                                 }
@@ -561,9 +566,15 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
         var tenantId = stateData.getTenantId();
         var deviceId = stateData.getDeviceId();
 
+        if (cleanupIfDeviceDeleted(tenantId, deviceId)) {
+            return;
+        }
         Futures.addCallback(save(stateData.getTenantId(), deviceId, INACTIVITY_ALARM_TIME, ts), new FutureCallback<>() {
             @Override
             public void onSuccess(Void success) {
+                if (cleanupIfDeviceDeleted(tenantId, deviceId)) {
+                    return;
+                }
                 stateData.getState().setLastInactivityAlarmTime(ts);
                 onDeviceActivityStatusChange(false, stateData);
             }
@@ -573,6 +584,16 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
                 log.error("[{}][{}] Failed to update device last inactivity alarm time to '{}'. Device state data: {}", tenantId, deviceId, ts, stateData, t);
             }
         }, deviceStateCallbackExecutor);
+    }
+
+    // The cached state can outlive the device: delete message not processed yet, or restored by a late "added" callback
+    private boolean cleanupIfDeviceDeleted(TenantId tenantId, DeviceId deviceId) {
+        if (deviceService.findDeviceById(TenantId.SYS_TENANT_ID, deviceId) != null) {
+            return false;
+        }
+        log.debug("[{}][{}] Device is deleted. Skipping inactivity report and removing its state.", tenantId, deviceId);
+        onDeviceDeleted(tenantId, deviceId);
+        return true;
     }
 
     private static boolean isActive(long ts, DeviceState state) {
