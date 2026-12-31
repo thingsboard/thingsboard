@@ -4,8 +4,11 @@ import './inspectorShim';
 import express from 'express';
 import bodyParser from 'body-parser';
 import config from 'config';
-import { _logger } from './config/logger';
+import { _logger, flushLogs } from './config/logger';
 import { Browser, chromium, LaunchOptions } from 'playwright-core';
+import fs from 'fs';
+import path from 'path';
+import { launchBrowser } from './browserLauncher';
 import { route } from './api/routes/tbWebReportRoutes';
 import { TbWebReportPageQueue } from './api/controllers/tbWebReportPageQueue';
 
@@ -24,7 +27,7 @@ logger.info('Bind address: %s', address);
 logger.info('Bind port: %s', port);
 
 let browser: Browser;
-let pagesQueue: TbWebReportPageQueue;
+let exiting: Promise<void> | undefined;
 
 (async() => {
     try {
@@ -36,22 +39,21 @@ let pagesQueue: TbWebReportPageQueue;
             handleSIGINT: false,
             handleSIGTERM: false,
             args: ['--no-sandbox'],
-            timeout: Number(config.get('browser.launchTimeout')),
-            channel: 'chrome'
+            timeout: Number(config.get('browser.launchTimeout'))
         };
-        if (typeof process.env.CHROME_EXECUTABLE !== 'undefined') {
-            logger.info('Chrome headless browser executable: %s', process.env.CHROME_EXECUTABLE);
-            browserOptions.executablePath = process.env.CHROME_EXECUTABLE;
-        }
-        browser = await chromium.launch(browserOptions);
+        browser = await launchBrowser({
+            launch: options => chromium.launch(options),
+            options: browserOptions,
+            chromeExecutable: process.env.CHROME_EXECUTABLE,
+            platform: process.platform,
+            exists: fs.existsSync,
+            readBrowsersJson: readPlaywrightBrowsersJson,
+            log: logger
+        });
 
         logger.info('Started chrome headless browser.');
 
-        const ver = browser.version();
-
-        logger.info('Headless chrome browser version: %s', ver);
-
-        pagesQueue = new TbWebReportPageQueue(browser, maxPages, useNewPage);
+        const pagesQueue = new TbWebReportPageQueue(browser, maxPages, useNewPage, () => exit(-1));
         await pagesQueue.init();
 
         // @ts-ignore
@@ -76,29 +78,42 @@ let pagesQueue: TbWebReportPageQueue;
 })();
 
 [`SIGINT`, `SIGUSR1`, `SIGUSR2`, `uncaughtException`, `SIGTERM`].forEach((eventType) => {
-    process.once(eventType, async () => {
+    process.on(eventType, async () => {
         logger.info(`${eventType} signal received`);
         await exit(0);
     });
 })
 
-process.on('exit', async (code: number) => {
-    logger.info(`ThingsBoard Web Reporting Microservice has been stopped. Exit code: ${code}.`);
-});
+process.on('exit', logStopped);
 
-async function exit(status: number) {
-    logger.info('Exiting with status: %d ...', status);
-    if (pagesQueue) {
-        await pagesQueue.destroy();
+function exit(status: number): Promise<void> {
+    if (!exiting) {
+        exiting = shutdown(status);
     }
+    return exiting;
+}
+
+async function shutdown(status: number) {
+    logger.info('Exiting with status: %d ...', status);
     if (browser) {
         logger.info('Closing browser...');
         try {
             await browser.close();
+            logger.info('Browser closed.');
         } catch (e) {
             logger.error(e);
         }
-        logger.info('Browser closed.');
     }
+    logStopped(status);
+    await flushLogs();
     process.exit(status);
+}
+
+function logStopped(status: number) {
+    logger.info(`ThingsBoard Web Reporting Microservice has been stopped. Exit code: ${status}.`);
+}
+
+function readPlaywrightBrowsersJson(): any {
+    const file = path.join(path.dirname(require.resolve('playwright-core/package.json')), 'browsers.json');
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
 }

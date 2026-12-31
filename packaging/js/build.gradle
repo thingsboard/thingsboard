@@ -59,12 +59,9 @@ ospackage {
         into "web"
     }
 
-    // Copy chromium files
-    from("${buildDir}/package/linux/chromium") {
-        into "chromium"
-    }
-
 }
+
+def commaSeparatedProperty = { String name -> ((findProperty(name) ?: '') as String).split(',')*.trim().findAll() }
 
 // Configure our RPM build task
 buildRpm {
@@ -72,6 +69,15 @@ buildRpm {
     arch = X86_64
 
     archiveFileName = "${pkgName}.rpm"
+
+    def rpmRequires = commaSeparatedProperty('pkgRpmRequires')
+    rpmRequires.each { requires(it) }
+    if (rpmRequires.any { it.startsWith('(') }) {
+        requires('rpmlib(RichDependencies)', '4.12.0-1', LESS | EQUAL)
+    }
+    if (findProperty('pkgRpmPostTrans')) {
+        postTrans(findProperty('pkgRpmPostTrans') as String)
+    }
 
     // The RPM writer overwrites the file in place without truncating it, so a smaller rebuild keeps stale bytes
     doFirst {
@@ -116,6 +122,13 @@ buildDeb {
     configurationFile("${pkgInstallFolder}/conf/custom-environment-variables.yml")
     configurationFile("${pkgInstallFolder}/conf/default.yml")
     configurationFile("${pkgInstallFolder}/conf/logger.js")
+
+    commaSeparatedProperty('pkgDebPreDepends').each { String entry ->
+        def alternatives = entry.split('\\|')*.trim()
+        def dependency = preDepends(alternatives.head())
+        alternatives.tail().each { dependency.or(it) }
+    }
+    commaSeparatedProperty('pkgDebRecommends').each { recommends(it) }
 
     preInstall file("${buildDir}/control/deb/preinst")
     postInstall file("${buildDir}/control/deb/postinst")

@@ -31,6 +31,7 @@
         <sbom.package.phase>${pkg.package.phase}</sbom.package.phase>
         <pkg.linux.dist>${project.build.directory}/package/linux</pkg.linux.dist>
         <pkg.win.dist>${project.build.directory}/package/windows</pkg.win.dist>
+        <yarn.test.skip>${skip.ui.build}</yarn.test.skip>
         <docker.push-arm-amd-image.phase>pre-integration-test</docker.push-arm-amd-image.phase>
         <sbom.image.scanExclude></sbom.image.scanExclude>
     </properties>
@@ -132,6 +133,17 @@
                             <arguments>run sbom-check</arguments>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>yarn test</id>
+                        <goals>
+                            <goal>yarn</goal>
+                        </goals>
+                        <phase>test</phase>
+                        <configuration>
+                            <skip>${yarn.test.skip}</skip>
+                            <arguments>--mutex network run test</arguments>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -182,6 +194,14 @@
             <plugin>
                 <groupId>org.thingsboard</groupId>
                 <artifactId>gradle-maven-plugin</artifactId>
+                <configuration>
+                    <args combine.children="append">
+                        <arg>-PpkgDebPreDepends=google-chrome-stable | chromium (>= 1)</arg>
+                        <arg>-PpkgDebRecommends=fonts-noto-cjk,fonts-noto-color-emoji,fonts-roboto,fonts-liberation</arg>
+                        <arg>-PpkgRpmRequires=(google-chrome-stable or chromium)</arg>
+                        <arg>-PpkgRpmPostTrans=if [ -d ${pkg.installFolder}/chromium ]; then find ${pkg.installFolder}/chromium -depth -type d -empty -delete; fi</arg>
+                    </args>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -319,45 +339,6 @@
                                         <package>zip</package>
                                     </packages>
                                 </component>
-                                <component>
-                                    <type>application</type>
-                                    <name>chromium</name>
-                                    <version>${chromium.version}</version>
-                                    <description>Chromium snapshot build of the Chromium project, used to render reports.</description>
-                                    <purl>pkg:generic/chromium/chromium@${chromium.version}?os=linux</purl>
-                                    <cpe>cpe:2.3:a:google:chrome:${chromium.version}:*:*:*:*:*:*:*</cpe>
-                                    <license>BSD-3-Clause</license>
-                                    <supplier>
-                                        <name>The Chromium Authors</name>
-                                        <urls>
-                                            <url>https://www.chromium.org</url>
-                                        </urls>
-                                    </supplier>
-                                    <file>${pkg.linux.dist}/chromium/chrome</file>
-                                    <packages>
-                                        <package>deb</package>
-                                        <package>rpm</package>
-                                    </packages>
-                                </component>
-                                <component>
-                                    <type>application</type>
-                                    <name>chromium</name>
-                                    <version>${chromium.version}</version>
-                                    <description>Chromium snapshot build of the Chromium project, used to render reports.</description>
-                                    <purl>pkg:generic/chromium/chromium@${chromium.version}?os=windows</purl>
-                                    <cpe>cpe:2.3:a:google:chrome:${chromium.version}:*:*:*:*:*:*:*</cpe>
-                                    <license>BSD-3-Clause</license>
-                                    <supplier>
-                                        <name>The Chromium Authors</name>
-                                        <urls>
-                                            <url>https://www.chromium.org</url>
-                                        </urls>
-                                    </supplier>
-                                    <file>${pkg.win.dist}/chromium/chrome.exe</file>
-                                    <packages>
-                                        <package>zip</package>
-                                    </packages>
-                                </component>
                             </components>
                         </configuration>
                     </execution>
@@ -377,6 +358,18 @@
         </plugins>
     </build>
     <profiles>
+        <profile>
+            <id>skip-yarn-test</id>
+            <activation>
+                <property>
+                    <name>maven.test.skip</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <properties>
+                <yarn.test.skip>true</yarn.test.skip>
+            </properties>
+        </profile>
         <profile>
             <id>yarn-start</id>
             <activation>
