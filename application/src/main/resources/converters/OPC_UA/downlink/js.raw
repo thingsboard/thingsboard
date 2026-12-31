@@ -1,0 +1,36 @@
+/** Encoder **/
+
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it writes the shared attribute switchState to the node MySwitch.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == 'POST_ATTRIBUTES_REQUEST'
+        || metadata.scope == 'SERVER_SCOPE' || metadata.scope == 'CLIENT_SCOPE') {
+    return [];
+}
+
+var data = {
+    writeValues: [],
+    callMethods: []
+};
+
+if (msg.switchState != null) {
+    // The client attribute opcUaNamespaceIndex, added by an originator attributes node.
+    var namespaceIndex = metadata.cs_opcUaNamespaceIndex;
+    if (namespaceIndex == null) {
+        throw new Error("No cs_opcUaNamespaceIndex in metadata: add an originator attributes node with the client attribute opcUaNamespaceIndex to the rule chain.");
+    }
+    data.writeValues.push({
+        // For the example device: ns=6;s=MySwitch.
+        nodeId: 'ns=' + namespaceIndex + ';s=MySwitch',
+        value: msg.switchState,
+        dataType: 'Boolean'
+    });
+}
+
+return {
+    contentType: 'JSON',
+    data: JSON.stringify(data),
+    metadata: {}
+};

@@ -1,0 +1,12 @@
+{
+  "deviceName": "MyDevice",
+  "deviceType": "OPC-UA Device",
+  "attributes": {
+    "opcUaNodeFqn": "Objects.MyObjects.MyDevice",
+    "opcUaNamespaceIndex": "6",
+    "opcUaIdentifier": "MyDevice"
+  },
+  "telemetry": {
+    "level": "17.0"
+  }
+}
