@@ -1,0 +1,5 @@
+{
+  "contentType": "JSON",
+  "data": "{\"deviceName\":\"Thermometer-01\",\"data\":{\"temperatureUploadFrequency\":60,\"humidityUploadFrequency\":30}}",
+  "metadata": {}
+}
