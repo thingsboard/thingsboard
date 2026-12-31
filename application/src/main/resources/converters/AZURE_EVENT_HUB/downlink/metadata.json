@@ -1,3 +1,4 @@
 {
-  "deviceName": "temp-sensor-02"
+  "deviceName": "temp-sensor-02",
+  "scope": "SHARED_SCOPE"
 }

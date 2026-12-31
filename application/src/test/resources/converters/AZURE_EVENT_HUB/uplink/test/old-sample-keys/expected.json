@@ -1,0 +1,14 @@
+{
+  "deviceName": "temp-sensor-02",
+  "deviceType": "default",
+  "telemetry": {
+    "ts": 1791901200000,
+    "values": {
+      "location.lat": 50.4,
+      "location.lon": 30.5,
+      "metadata.firmware": "1.2",
+      "vibration": 0.4,
+      "alarms": 3
+    }
+  }
+}

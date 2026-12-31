@@ -1,0 +1,14 @@
+{
+  "deviceName": "temp-sensor-02",
+  "deviceType": "default",
+  "attributes": {
+    "serialNumber": "SN-24002"
+  },
+  "telemetry": {
+    "ts": 1794995570139,
+    "values": {
+      "temperature": 31.7,
+      "humidity": 41
+    }
+  }
+}

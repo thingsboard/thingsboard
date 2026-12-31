@@ -1,0 +1,12 @@
+{
+  "ts": 1791901200000,
+  "location": {
+    "lat": 50.4,
+    "lon": 30.5
+  },
+  "metadata": {
+    "firmware": "1.2"
+  },
+  "vibration": 0.4,
+  "alarms": 3
+}

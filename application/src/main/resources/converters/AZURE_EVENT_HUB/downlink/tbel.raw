@@ -1,13 +1,25 @@
 /** Encoder **/
 
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
 // Send the ThingsBoard message as JSON to an Azure IoT Hub device as a cloud-to-device message.
 // metadata.deviceId is the Azure Device ID of the target device; the integration skips messages without it.
-// This template uses the ThingsBoard device name as the Azure Device ID. Add it to the message metadata
-// with the "originator fields" rule node (Name -> deviceName).
+// This template uses the ThingsBoard device name as the Azure Device ID.
+// For devices named from deviceId in the payload, set deviceId to the Azure Device ID that should receive
+// the message (for a custom gateway, the gateway).
+// The device name comes from an Originator fields node in the rule chain: map Name to deviceName (target: Metadata).
 // The integration sends the message only when IoT Hub name is set in its connection settings.
-var deviceId = metadata.deviceName != null ? metadata.deviceName.trim() : null;
-if (deviceId == null || deviceId.isEmpty()) {
-    raiseError("Message metadata has no deviceName");
+var deviceId = metadata.deviceName != null ? metadata.deviceName.trim() : "";
+if (deviceId.isEmpty()) {
+    raiseError("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
 }
 
 var result = {
