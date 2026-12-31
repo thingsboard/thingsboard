@@ -44,6 +44,7 @@ import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -355,14 +356,14 @@ public class CoapTransportResource extends AbstractCoapTransportResource {
             int size = uriPath.size();
             if (size >= FEATURE_TYPE_POSITION) {
                 if (size == FEATURE_TYPE_POSITION && StringUtils.isNumeric(uriPath.get(size - 1))) {
-                    return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION - 2).toUpperCase()));
+                    return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION - 2).toUpperCase(Locale.ROOT)));
                 }
-                return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION - 1).toUpperCase()));
+                return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION - 1).toUpperCase(Locale.ROOT)));
             } else if (size == FEATURE_TYPE_POSITION_CERTIFICATE_REQUEST) {
                 if (uriPath.contains(DataConstants.PROVISION)) {
-                    return Optional.of(FeatureType.valueOf(DataConstants.PROVISION.toUpperCase()));
+                    return Optional.of(FeatureType.valueOf(DataConstants.PROVISION.toUpperCase(Locale.ROOT)));
                 }
-                return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION_CERTIFICATE_REQUEST - 1).toUpperCase()));
+                return Optional.of(FeatureType.valueOf(uriPath.get(FEATURE_TYPE_POSITION_CERTIFICATE_REQUEST - 1).toUpperCase(Locale.ROOT)));
             }
         } catch (RuntimeException e) {
             log.warn("Failed to decode feature type: {}", uriPath);
