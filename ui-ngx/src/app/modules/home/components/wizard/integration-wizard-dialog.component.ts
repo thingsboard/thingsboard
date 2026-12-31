@@ -424,7 +424,7 @@ export class IntegrationWizardDialogComponent extends
   private updateIntegrationsInfo(): void {
     this.integrationInfo$ = combineLatest([
       this.integrationWizardForm.get('type').valueChanges,
-      this.integrationService.getIntegrationsConvertersInfo()
+      this.integrationService.getIntegrationsConvertersInfo(this.isEdgeTemplate)
     ])
       .pipe(
         filter(([selectedType, _]) => !!selectedType),

@@ -21,7 +21,7 @@ public interface TbIntegrationService {
 
     PageData<IntegrationInfo> findIntegrationInfosByTenantIdAndEdgeId(TenantId tenantId, EdgeId edgeId, PageLink pageLink);
 
-    Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo(TenantId tenantId);
+    Map<IntegrationType, IntegrationConvertersInfo> getIntegrationsConvertersInfo(TenantId tenantId, boolean isEdgeTemplate);
 
     /**
      * The check before an integration is saved: its configuration, with the secrets it uses, is validated by its type.
