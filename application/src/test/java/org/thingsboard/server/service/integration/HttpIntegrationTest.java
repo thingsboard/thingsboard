@@ -28,11 +28,16 @@ import org.thingsboard.server.common.data.asset.Asset;
 import org.thingsboard.server.common.data.converter.ConverterType;
 import org.thingsboard.server.common.data.event.LifeCycleEventFilter;
 import org.thingsboard.server.common.data.integration.IntegrationType;
+import org.thingsboard.server.common.data.msg.TbMsgType;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
 import org.thingsboard.server.common.data.secret.Secret;
+import org.thingsboard.server.common.msg.TbMsg;
+import org.thingsboard.server.common.msg.TbMsgMetaData;
+import org.thingsboard.server.common.msg.queue.TbCallback;
 import org.thingsboard.server.dao.secret.SecretService;
 import org.thingsboard.server.dao.service.DaoSqlTest;
+import org.thingsboard.server.gen.transport.TransportProtos;
 import org.thingsboard.server.service.cache.DefaultIntegrationExecutorTenantProfileCache;
 import org.thingsboard.server.service.cache.IntegrationExecutorTenantProfileCache;
 
@@ -276,6 +281,63 @@ public class HttpIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(events);
         Assert.assertEquals(1, events.size());
         Assert.assertEquals("Converter debug rate limits reached!", events.get(0).getBody().get("error").asText());
+    }
+
+    @Test
+    public void testResponseHeadersFromDownlinkMetadata_thenOnlyHeaderPrefixIsUsedAndBodyLengthIsSetByServer() throws Exception {
+        loginTenantAdmin();
+
+        ObjectNode uplinkConfiguration = JacksonUtil.newObjectNode();
+        uplinkConfiguration.put("scriptLang", "TBEL");
+        uplinkConfiguration.put("decoder", "return {};");
+        uplinkConfiguration.put("tbelDecoder", "return {deviceName: 'http_device', deviceType: 'http', telemetry: {test: 1}};");
+        createConverter(HTTP_UPLINK_CONVERTER_NAME, ConverterType.UPLINK, uplinkConfiguration);
+
+        ObjectNode downlinkConfiguration = JacksonUtil.newObjectNode();
+        downlinkConfiguration.put("scriptLang", "TBEL");
+        downlinkConfiguration.put("encoder", "return {};");
+        downlinkConfiguration.put("tbelEncoder", "return {contentType: 'JSON', data: JSON.stringify(msg), " +
+                "metadata: {'Header:X-Upper-Case': 'upper', 'header:X-Lower-Case': 'lower', " +
+                "'Header:Content-Length': '999', 'Header:Transfer-Encoding': 'chunked'}};");
+        createConverter("Test downlink converter", ConverterType.DOWNLINK, downlinkConfiguration);
+
+        createIntegration("Test HTTP integration", IntegrationType.HTTP);
+        enableIntegration();
+        waitUntilIntegrationStarted(tenantId, integration.getId());
+
+        Device device = new Device();
+        device.setName("http_device");
+        device.setType("http");
+        device = doPost("/api/device", device, Device.class);
+
+        TbMsg downlink = TbMsg.newMsg()
+                .type(TbMsgType.ATTRIBUTES_UPDATED)
+                .originator(device.getId())
+                .copyMetaData(new TbMsgMetaData())
+                .data("{\"uploadFrequency\":60}")
+                .build();
+        downlinkService.onRuleEngineDownlinkMsg(tenantId, integration.getId(), TransportProtos.IntegrationDownlinkMsgProto.newBuilder()
+                .setTenantIdLSB(tenantId.getId().getLeastSignificantBits())
+                .setTenantIdMSB(tenantId.getId().getMostSignificantBits())
+                .setIntegrationIdLSB(integration.getId().getId().getLeastSignificantBits())
+                .setIntegrationIdMSB(integration.getId().getId().getMostSignificantBits())
+                .setDataProto(TbMsg.toProto(downlink))
+                .build(), TbCallback.EMPTY);
+
+        var response = await("uplink response with the pending downlink")
+                .atMost(TIMEOUT, TimeUnit.SECONDS)
+                .until(() -> doPostAsync("/api/v1/integrations/http/{routingKey}", TEST_DATA,
+                        TimeUnit.SECONDS.toMillis(TIMEOUT), integration.getRoutingKey()).andReturn(),
+                        result -> result.getResponse().getStatus() == 200);
+
+        String body = "{\"uploadFrequency\":60}";
+        Assert.assertEquals(body, response.getResponse().getContentAsString());
+        Assert.assertEquals("upper", response.getResponse().getHeader("X-Upper-Case"));
+        // The lowercase "header:" prefix is used for request headers in the converter input, so it is not sent back.
+        Assert.assertNull(response.getResponse().getHeader("X-Lower-Case"));
+        // Content-Length and Transfer-Encoding from the converter are ignored: the server sets the body length.
+        Assert.assertEquals(String.valueOf(body.length()), response.getResponse().getHeader("Content-Length"));
+        Assert.assertNull(response.getResponse().getHeader("Transfer-Encoding"));
     }
 
     @Test
