@@ -1,0 +1,10 @@
+{
+  "deviceName": "Pump-01",
+  "deviceType": "pump",
+  "telemetry": {
+    "ts": 1791901200000,
+    "values": {
+      "temperature": 25.3
+    }
+  }
+}

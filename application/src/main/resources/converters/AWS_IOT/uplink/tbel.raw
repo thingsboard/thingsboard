@@ -1,84 +1,139 @@
+// Decode an uplink message from a buffer
+// payload - array of bytes
+// metadata - key/value object
+
+/** Decoder **/
+
+// decode payload to JSON
 var data = decodeToJson(payload);
 
-var deviceName = data.device_id != null ? "Production 1 - " + data.device_id : "Device A";
-var deviceType = data.device_type != null ? data.device_type : "default";
-var groupName = "Production";
-// var customerName = 'Customer A';
+// --- AWS IoT topic configuration ---
+
+// ThingsBoard passes the MQTT topic of each AWS IoT message in metadata.topic.
+// Supported topic format:
+// {prefix}/{deviceType}/{deviceName}, e.g. tb/aws/iot/telemetry/thermostat/Thermostat-01
+//
+// Adjust these prefixes to match your topic layout.
+// A prefix can have any number of topic levels, e.g. "factory/line1/data".
+var topicPrefixes = ["tb/aws/iot/telemetry"];
+
+// --- Device name and type ---
+
+var topic = metadata != null && metadata['topic'] != null ? metadata['topic'].toString() : null;
+
+// Read the device type and name from a topic in the supported format.
+var topicDeviceType = null;
+var topicDeviceName = null;
+for (var p = 0; p < topicPrefixes.size(); p++) {
+    var prefix = topicPrefixes[p] + "/";
+    if (topicDeviceName == null && topic != null && topic.startsWith(prefix)) {
+        var levels = topic.substring(prefix.length()).split('/', -1);
+        if (levels.length == 2 && levels[0] != '' && levels[1] != '') {
+            topicDeviceType = levels[0];
+            topicDeviceName = levels[1];
+        }
+    }
+}
+
+// Prefer device information from the payload.
+// Otherwise, extract it from the topic.
+// If neither provides deviceType, it falls back to 'default'.
+var deviceName = data.deviceName != null &&
+    data.deviceName.toString().trim() != ''
+    ? data.deviceName
+    : topicDeviceName;
+
+var deviceType = data.deviceType != null &&
+    data.deviceType.toString().trim() != ''
+    ? data.deviceType
+    : (topicDeviceType != null ? topicDeviceType : 'default');
+
+// Reject messages without a valid device name.
+if (deviceName == null || deviceName.toString().trim() == '') {
+    raiseError("Device name is missing. Add deviceName to the payload, or publish to {prefix}/{deviceType}/{deviceName} with a prefix from topicPrefixes, e.g. tb/aws/iot/telemetry/thermostat/Thermostat-01. Topic: " + topic);
+}
+
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Building 1"
+
 // use assetName and assetType instead of deviceName and deviceType
 // to automatically create assets instead of devices.
 // var assetName = 'Asset A';
 // var assetType = 'building';
-var dateString = data.timestamp != null ? data.timestamp : "";
 
-// --- attributes and telemetry objects ---
-var telemetry = {};
-var attributes = {};
-// --- attributes and telemetry objects ---
-
-// --- Timestamp parsing
+// --- Timestamp parsing ---
+// ts - Unix time in milliseconds (seconds are not converted).
+// timestamp - ISO 8601 string, used only when ts is missing.
+// If neither is provided, the current time is used.
 var timestamp = -1;
-if (dateString != null) {
-  timestamp = new Date(dateString).getTime();
-  if (timestamp == -1) {
-      var secondsSeparatorIndex = dateString.lastIndexOf('.') + 1;
-      var millisecondsEndIndex = dateString.lastIndexOf('+');
-      if (millisecondsEndIndex == -1) {
-          millisecondsEndIndex = dateString.lastIndexOf('Z');
-      }
-      if (millisecondsEndIndex == -1) {
-          millisecondsEndIndex = dateString.lastIndexOf('-');
-      }
-      if (millisecondsEndIndex == -1) {
-          if (dateString.length >= secondsSeparatorIndex + 3) {
-              dateString = dateString.substring(0, secondsSeparatorIndex + 3);
-          }
-      } else {
-          dateString = dateString.substring(0, secondsSeparatorIndex + 3) +
-              dateString.substring(millisecondsEndIndex, dateString.length);
-      }
-      timestamp = new Date(dateString).getTime();
-  }
+if (data.ts != null) {
+    timestamp = data.ts;
+} else if (data.timestamp instanceof Number) {
+    // Unix milliseconds
+    timestamp = data.timestamp.longValue();
+} else if (data.timestamp != null) {
+    var timestampText = data.timestamp.toString();
+    if (timestampText.matches("[A-Za-z]{3}, .*")) {
+        // RFC 1123, for example "Tue, 13 Oct 2026 12:00:00 GMT"
+        timestampText = new Date(timestampText).toISOString();
+    }
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = timestampText.replaceFirst("\\.(\\d+)", ".$100").replaceFirst("\\.(\\d{3})\\d*", ".$1");
+    // A short offset such as "+02" becomes "+02:00".
+    if (iso.matches(".*T.*[+-]\\d{2}")) {
+        iso = iso + ":00";
+    }
+    timestamp = Date.parse(iso);
+    if (timestamp == -1) {
+        raiseError("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
 }
-// If we cannot parse timestamp - we will use the current timestamp
 if (timestamp == -1) {
     timestamp = Date.now();
 }
-// --- Timestamp parsing
 
-// You can add some keys manually to attributes, telemetry
-attributes.deviceId = data.device_id;
+// --- Telemetry and attributes ---
+var telemetry = {};
 
-// You can exclude some keys from the result
-var excludeFromTelemetryList = ["device_id", "timestamp", ];
-// var excludeFromAttributesList = ["device_id", "timestamp", ];
+// Keys from the payload that should be stored as attributes instead of telemetry
+var attributeKeyList = ["fwVersion"];
 
-// Message parsing
-var telemetryData = {};
-var attributesData = {};
-// To avoid paths in the decoded objects we passing false value to function as "pathInKey" argument.
-// Warning: pathInKey can cause already found fields to be overwritten with the last value found, e.g. receive_at from uplink_message will be written receive_at in the root.
-telemetryData.putAll(toFlatMap(data, excludeFromTelemetryList, false));
-// attributesData.putAll(toFlatMap(data, excludeFromAttributesList, false));
-
-if (!telemetryData.isEmpty()) {
-    telemetry.putAll(telemetryData);
-}
-if (!attributesData.isEmpty()) {
-    attributes.putAll(attributesData);
-}
-
-var result = {
-    deviceName: deviceName,
-    deviceType: deviceType,
-//  assetName: assetName,
-//  assetType: assetType,
-//  customerName: customerName,
-    groupName: groupName,
-    attributes: attributes,
-    telemetry: {
-        ts: timestamp,
-        values: telemetry
+// Add the payload keys that match the attribute key list to attributes
+var attributes = {};
+for (var i = 0; i < attributeKeyList.size(); i++) {
+    var attributeKey = attributeKeyList[i];
+    if (data[attributeKey] != null) {
+        attributes[attributeKey] = data[attributeKey];
     }
+}
+
+// Keys to exclude from telemetry (device info, attributes and non-telemetry fields)
+var excludeFromTelemetryList = ["deviceName", "deviceType", "ts", "timestamp"];
+excludeFromTelemetryList.addAll(attributeKeyList);
+
+// Parse all remaining JSON fields as telemetry
+telemetry.putAll(toFlatMap(data, excludeFromTelemetryList, true));
+
+// Result object with device attributes/telemetry data
+var result = {
+   deviceName: deviceName,
+   deviceType: deviceType,
+// customerName: customerName,
+// groupName: groupName,
+// assetName: assetName,
+// assetType: assetType,
 };
+
+// Add attributes to the result only if at least one matching key was found
+if (attributes.size() > 0) {
+   result.put("attributes", attributes);
+}
+
+result.put("telemetry", {
+   ts: timestamp,
+   values: telemetry
+});
+
+/** Helper functions 'decodeToString', 'decodeToJson' and 'toFlatMap' are already built-in **/
 
 return result;
