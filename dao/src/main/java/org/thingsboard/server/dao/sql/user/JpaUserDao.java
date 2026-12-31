@@ -137,6 +137,11 @@ public class JpaUserDao extends JpaAbstractDao<UserEntity, User> implements User
     }
 
     @Override
+    public void lockTenantAdmins(UUID tenantId) {
+        userRepository.lockTenantAdmins(tenantId);
+    }
+
+    @Override
     public List<User> findUsersByTenantIdAndIds(UUID tenantId, List<UUID> userIds) {
         return DaoUtil.convertDataList(userRepository.findUsersByTenantIdAndIdIn(tenantId, userIds));
     }
