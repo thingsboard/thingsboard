@@ -371,7 +371,8 @@ public class SignUpControllerSqlTest extends AbstractControllerTest {
                 eq(customer.getId()),
                 eq(ActionType.ADDED_TO_ENTITY_GROUP),
                 eq(null),
-                eq(entityGroup.toString()),
+                eq(user.getId().toString()),
+                eq(entityGroup.getId().toString()),
                 eq(entityGroup.getName())
         );
 
