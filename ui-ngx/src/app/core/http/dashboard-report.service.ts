@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 import { Inject, Injectable, DOCUMENT } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Dialog } from '@angular/cdk/dialog';
 import { UtilsService } from '@core/services/utils.service';
 import { DashboardReportParams, DashboardReportType } from '@shared/models/dashboard-report.models';
 import { getDefaultTimezone, Timewindow } from '@shared/models/time/time.models';
@@ -49,7 +50,8 @@ export class DashboardReportService {
     private utils: UtilsService,
     private http: HttpClient,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: Dialog
   ) {
   }
 
@@ -191,6 +193,7 @@ export class DashboardReportService {
 
   private openReport(openReportMessage: OpenReportMessage): Observable<ReportResultMessage> {
     if (openReportMessage && (openReportMessage.accessToken || openReportMessage.publicId) && openReportMessage.dashboardId) {
+      this.dialog.closeAll();
       return this.loadUser(openReportMessage.accessToken, openReportMessage.publicId).pipe(
         mergeMap((authenticated) => {
           if (authenticated) {
@@ -341,6 +344,7 @@ export class DashboardReportService {
   }
 
   private clearReport(): Observable<boolean> {
+    this.dialog.closeAll();
     if (this.publicId) {
       this.publicId = null;
       this.authService.logout();

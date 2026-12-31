@@ -21,7 +21,6 @@ import { FormBuilder } from '@angular/forms';
 import { WhiteLabelingService } from '@core/http/white-labeling.service';
 import { TranslateService } from '@ngx-translate/core';
 import { TourService } from '@core/services/tour.service';
-import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { ActionPreferencesPutUserSettings } from '@core/auth/auth.actions';
 import { HomeService } from '@core/services/home.service';
@@ -74,8 +73,6 @@ export class HomeComponent extends PageComponent implements AfterViewInit, OnIni
   private destroy$ = new Subject<void>();
 
   private tourService = inject(TourService);
-
-  readonly aiAvailable = inject(UserPermissionsService).aiAvailable;
 
   readonly aiPanelLoaded = signal(false);
 

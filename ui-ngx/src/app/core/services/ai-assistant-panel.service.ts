@@ -12,6 +12,8 @@ import { LocalStorageService } from '@core/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { selectAuthUser } from '@core/auth/auth.selectors';
+import { UserPermissionsService } from '@core/http/user-permissions.service';
+import { DashboardReportService } from '@core/http/dashboard-report.service';
 
 export interface AiCustomizationSaved {
   kind: 'MAIL_TEMPLATES' | 'TRANSLATION' | 'MENU' | 'MOBILE_QR_CODE' | 'TWO_FACTOR' | 'PROFILE' | 'ACCOUNT_SECURITY' | 'ACCOUNT_NOTIFICATIONS' | 'MAIL_SERVER';
@@ -71,6 +73,10 @@ export class AiAssistantPanelService implements OnDestroy {
   private store = inject(Store<AppState>);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
+  private userPermissions = inject(UserPermissionsService);
+  private reportService = inject(DashboardReportService);
+
+  readonly available = computed(() => !this.reportService.reportView && this.userPermissions.aiAvailable());
 
   private _openByEntry = new Map<number, boolean>();
   private _entryId = 0;

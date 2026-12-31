@@ -26,7 +26,6 @@ import { AppState } from '@core/core.state';
 import { getCurrentAuthState, selectAiTourStepSeen } from '@core/auth/auth.selectors';
 import { ActionPreferencesUpdateAiTour } from '@core/auth/auth.actions';
 import { AiTourStep } from '@shared/models/user-settings.models';
-import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { AiAssistantPanelService } from '@core/services/ai-assistant-panel.service';
 import { escapeTourText, TourPopupRef, TourPopupService } from '@shared/components/tour/tour-popup.service';
 import { TourService } from '@core/services/tour.service';
@@ -41,7 +40,7 @@ const intro: { owner: AiAssistantButtonComponent | null } = {owner: null};
 @Component({
   selector: 'tb-ai-assistant-button',
   template: `
-    @if (available() && !panelService.open() && !panelService.suppressed()) {
+    @if (panelService.available() && !panelService.open() && !panelService.suppressed()) {
       @let status = cue();
       <button #aiButton tb-ai-mark class="tb-ai-assistant-button" [cue]="markCue()"
               [working]="status?.level === 'running'" [glow]="introOpen()"
@@ -75,8 +74,6 @@ export class AiAssistantButtonComponent {
   private store = inject(Store<AppState>);
 
   private readonly authState = getCurrentAuthState(this.store);
-
-  readonly available = inject(UserPermissionsService).aiAvailable;
 
   private dialog = inject(MatDialog);
 
@@ -161,7 +158,7 @@ export class AiAssistantButtonComponent {
     return level === 'needs' || level === 'error' ? level : null;
   });
 
-  private introWanted = computed(() => this.available() && this.welcomeSeen() && !this.tourService.active() && !this.introSeen() && this.cue()?.level !== 'running' && !this.panelService.open()
+  private introWanted = computed(() => this.panelService.available() && this.welcomeSeen() && !this.tourService.active() && !this.introSeen() && this.cue()?.level !== 'running' && !this.panelService.open()
     && !this.panelService.suppressed() && !!this.buttonRef());
 
   private introEffect = effect(() => {
@@ -177,7 +174,7 @@ export class AiAssistantButtonComponent {
   });
 
   private statusWatch = effect(() => {
-    if (this.available()) {
+    if (this.panelService.available()) {
       untracked(() => this.chats.watchStatus());
     }
   });
@@ -195,7 +192,7 @@ export class AiAssistantButtonComponent {
       }
     });
     const removeOpener = inject(AiSlashService).setOpener({
-      canOpen: () => this.available() && !this.panelService.open() && !this.panelService.suppressed(),
+      canOpen: () => this.panelService.available() && !this.panelService.open() && !this.panelService.suppressed(),
       open: () => this.openChat()
     });
     inject(DestroyRef).onDestroy(() => {
