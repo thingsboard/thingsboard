@@ -316,6 +316,9 @@
         <p class="tb-welcome">{{ 'setup.non-production.eyebrow' | translate }}</p>
         <h1 class="tb-setup-header tb-setup-header--sm">{{ 'setup.non-production.title' | translate }}</h1>
         <p class="tb-setup-desc">{{ 'setup.non-production.desc' | translate }}</p>
+        @if (postponeDeadline) {
+          <p class="tb-setup-hint font-medium">{{ 'setup.non-production.deadline' | translate: {date: (postponeDeadline | date: 'yyyy-MM-dd HH:mm')} }}</p>
+        }
         @if (sendError) {
           <div class="tb-error-messages mt-1" role="alert">
             <div class="tb-error-message">
@@ -327,25 +330,38 @@
             </div>
           </div>
         }
-        @if (isSysAdminViewer$ | async) {
-          <button mat-flat-button
-                  color="primary"
-                  class="mt-7 h-12 px-6"
-                  [class.tb-load]="confirmingNonProduction"
-                  [disabled]="confirmingNonProduction"
-                  (click)="confirmNonProduction()">
-            <span class="tb-spin"></span>
-            <span>{{ (confirmingNonProduction ? 'setup.non-production.confirming' : 'setup.non-production.confirm') | translate }}</span>
-          </button>
-        } @else {
+        @let isSysAdmin = isSysAdminViewer$ | async;
+        @if (!isSysAdmin) {
           <p class="tb-setup-hint">{{ 'setup.non-production.sysadmin-required' | translate }}</p>
-          <button mat-flat-button
-                  color="primary"
-                  class="mt-3 h-12 px-6"
-                  (click)="goToSysAdminLogin()">
-            <span>{{ 'setup.non-production.login-as-sysadmin' | translate }}</span>
-          </button>
         }
+        <div class="tb-setup-btn-row" [class.mt-7]="isSysAdmin" [class.mt-3]="!isSysAdmin">
+          @if (isSysAdmin) {
+            <button mat-flat-button
+                    color="primary"
+                    class="h-12 px-6"
+                    [class.tb-load]="confirmingNonProduction"
+                    [disabled]="confirmingNonProduction"
+                    (click)="confirmNonProduction()">
+              <span class="tb-spin"></span>
+              <span>{{ (confirmingNonProduction ? 'setup.non-production.confirming' : 'setup.non-production.confirm') | translate }}</span>
+            </button>
+          } @else {
+            <button mat-flat-button
+                    color="primary"
+                    class="h-12 px-6"
+                    (click)="goToSysAdminLogin()">
+              <span>{{ 'setup.non-production.login-as-sysadmin' | translate }}</span>
+            </button>
+          }
+          @if (postponeDeadline) {
+            <button mat-stroked-button
+                    color="primary"
+                    class="h-12 px-6"
+                    (click)="postponeConfirmation()">
+              <span>{{ 'setup.non-production.later' | translate }}</span>
+            </button>
+          }
+        </div>
       </div>
     }
   }

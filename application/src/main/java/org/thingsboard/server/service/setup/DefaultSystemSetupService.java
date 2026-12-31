@@ -153,7 +153,10 @@ public class DefaultSystemSetupService implements SystemSetupService {
 
     @Override
     public SetupInfo getSetupInfo() {
-        return new SetupInfo(getState());
+        SystemSetupState state = getState();
+        Long postponableUntil = state == SystemSetupState.READY
+                ? nonProductionConfirmationService.getPostponeDeadline() : null;
+        return new SetupInfo(state, postponableUntil);
     }
 
     @Override

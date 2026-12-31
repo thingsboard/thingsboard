@@ -22,6 +22,7 @@ import org.thingsboard.server.exception.SystemSetupIncompleteException;
 import org.thingsboard.server.service.license.NonProductionConfirmationService;
 
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
@@ -144,6 +145,23 @@ public class NonProductionConfirmationTest extends AbstractControllerTest {
         doLockAwarePost("/api/admin/nonProduction/confirm").andExpect(status().isUnauthorized());
     }
 
+    @Test
+    public void aDueConfirmationLeavesTheManagementApiOpenAndReportsItAsPostponable() throws Exception {
+        givenNonProductionConfirmationAgedPast(NonProductionConfirmationService.CONFIRMATION_PERIOD_MS);
+        loginTenantAdmin();
+
+        doLockAwareGet("/api/tenant/devices?pageSize=10&page=0").andExpect(status().isOk());
+        doLockAwareGet("/api/noauth/setup/state")
+                .andExpect(jsonPath("$.status", is(SystemSetupState.READY.name())))
+                .andExpect(jsonPath("$.confirmationPostponableUntil").isNumber());
+
+        loginSysAdmin();
+        doLockAwarePost("/api/admin/nonProduction/confirm").andExpect(status().isOk());
+
+        doLockAwareGet("/api/noauth/setup/state")
+                .andExpect(jsonPath("$.confirmationPostponableUntil").value(nullValue()));
+    }
+
     private void givenDevice() throws Exception {
         loginTenantAdmin();
         Device device = new Device();
@@ -156,12 +174,16 @@ public class NonProductionConfirmationTest extends AbstractControllerTest {
     }
 
     private void givenLapsedNonProductionConfirmation() {
+        givenNonProductionConfirmationAgedPast(NonProductionConfirmationService.LOCK_AFTER_MS);
+    }
+
+    private void givenNonProductionConfirmationAgedPast(long ageMs) {
         // Armed before anything below can fail, so the @After always undoes the stubbing and the seeded row.
         confirmationSeeded = true;
         when(subscriptionService.isDevelopment(any())).thenReturn(true);
         previousConfirmedTs = tbClusterStore.getNonProductionConfirmedTs().orElse(null);
         tbClusterStore.saveNonProductionConfirmedTs(
-                System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+                System.currentTimeMillis() - ageMs - 1);
         // The confirmation service is a singleton bean shared across this test class - and, through Spring's
         // test context cache, potentially across others with the same bean overrides - so its in-memory cache
         // may already hold a non-lapsed timestamp from earlier activity. Clearing it forces the next isLapsed()

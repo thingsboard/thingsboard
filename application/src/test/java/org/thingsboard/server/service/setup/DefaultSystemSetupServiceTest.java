@@ -125,6 +125,18 @@ public class DefaultSystemSetupServiceTest {
     }
 
     @Test
+    public void setupInfoTellsWhetherTheConfirmationCanStillBePostponed() {
+        when(subscriptionService.isLicenseActivated()).thenReturn(true);
+        when(userService.existsByAuthority(Authority.SYS_ADMIN)).thenReturn(true);
+        when(nonProductionConfirmationService.getPostponeDeadline()).thenReturn(42L);
+
+        assertThat(systemSetupService.getSetupInfo().getConfirmationPostponableUntil()).isEqualTo(42L);
+
+        when(nonProductionConfirmationService.isLapsed()).thenReturn(true);
+        assertThat(systemSetupService.getSetupInfo().getConfirmationPostponableUntil()).isNull();
+    }
+
+    @Test
     public void runtimeReLockReportsLicenseRequiredEvenWhenSysadminAlreadyExists() throws Exception {
         // Complete the setup so the sysAdminExists latch is set to true.
         when(subscriptionService.isLicenseActivated()).thenReturn(true);

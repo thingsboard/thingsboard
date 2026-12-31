@@ -22,6 +22,15 @@ import { TranslateService, TranslateStore } from '@ngx-translate/core';
 import { TranslateDefaultLoader } from '@core/translate/translate-default-loader';
 import { UtilsService } from '@core/services/utils.service';
 import { SubscriptionInfo } from '@shared/models/subscription.models';
+import { Authority } from '@shared/models/authority.enum';
+import { JwtHelperService } from '@auth0/angular-jwt';
+
+const CONFIRMATION_POSTPONED_STORAGE_KEY = 'nonProductionConfirmationPostponed';
+
+interface PostponedConfirmation {
+  day: string;
+  bySysAdmin: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +40,10 @@ export class SystemSetupService {
   private setupComplete = new EventEmitter<boolean>();
 
   private state: SystemSetupState;
+
+  /** Both are held only while the screen shown at start-up can still be postponed. */
+  private postponeDeadline: number;
+  private urlBeforeSetupScreen: string;
 
   /** One-time by construction: app.component subscribes once, and re-running it re-authenticates a live session. */
   private startUpHandOffMade = false;
@@ -50,10 +63,53 @@ export class SystemSetupService {
    */
   public checkSetupState(): Observable<boolean> {
     this.getSetupState().subscribe({
-      next: (setupInfo) => this.handleSetupState(this.readableState(setupInfo), false),
+      next: (setupInfo) => this.handleSetupState(this.startUpState(setupInfo), false),
       error: () => this.handleSetupState(SystemSetupState.READY, false)
     });
     return this.setupComplete.asObservable();
+  }
+
+  public getPostponeDeadline(): number {
+    return this.postponeDeadline;
+  }
+
+  /** A full reload of the address the screen interrupted, so deep and public links survive postponing. */
+  public postponeConfirmation(): void {
+    const postponed: PostponedConfirmation = {day: new Date().toDateString(), bySysAdmin: this.isSysAdminSession()};
+    localStorage.setItem(CONFIRMATION_POSTPONED_STORAGE_KEY, JSON.stringify(postponed));
+    this.document.location.assign(this.urlBeforeSetupScreen);
+  }
+
+  private startUpState(setupInfo: SetupInfo): SystemSetupState {
+    const deadline = setupInfo?.confirmationPostponableUntil;
+    // A report is rendered by a headless browser, which has nobody to postpone anything.
+    if (deadline && this.utils.getQueryParam('reportView') !== 'true' && !this.isPostponedToday()) {
+      this.postponeDeadline = deadline;
+      this.urlBeforeSetupScreen = this.document.location.href;
+      return SystemSetupState.NON_PRODUCTION_CONFIRMATION_REQUIRED;
+    }
+    return this.readableState(setupInfo);
+  }
+
+  /** Only a system administrator can confirm, so someone else's "Later" must not hide the screen from them. */
+  private isPostponedToday(): boolean {
+    try {
+      const postponed: PostponedConfirmation = JSON.parse(localStorage.getItem(CONFIRMATION_POSTPONED_STORAGE_KEY));
+      return postponed?.day === new Date().toDateString() && (postponed.bySysAdmin || !this.isSysAdminSession());
+    } catch {
+      // This runs in the start-up hand-off, where a throw would leave the app on the spinner.
+      return false;
+    }
+  }
+
+  /** Read from the stored token: at start-up the user is not loaded yet. */
+  private isSysAdminSession(): boolean {
+    const token = localStorage.getItem('jwt_token');
+    try {
+      return !!token && !!new JwtHelperService().decodeToken(token)?.scopes?.includes(Authority.SYS_ADMIN);
+    } catch {
+      return false;
+    }
   }
 
   private readableState(setupInfo: SetupInfo): SystemSetupState {
@@ -81,6 +137,8 @@ export class SystemSetupService {
    */
   public finishSetup(): void {
     this.state = SystemSetupState.READY;
+    // A later 423 in this tab is a real lock, which cannot be postponed.
+    this.postponeDeadline = null;
     if (this.startUpHandOffMade) {
       this.initTranslate(true).subscribe();
       return;

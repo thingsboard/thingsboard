@@ -36,6 +36,8 @@ import static org.mockito.Mockito.when;
 
 public class NonProductionConfirmationServiceTest {
 
+    private static final long LOCK_AFTER_MS = NonProductionConfirmationService.LOCK_AFTER_MS;
+
     private final SubscriptionService subscriptionService = mock(SubscriptionService.class);
     private final TbClusterStore tbClusterStore = mock(TbClusterStore.class);
     private final AuditLogService auditLogService = mock(AuditLogService.class);
@@ -100,12 +102,78 @@ public class NonProductionConfirmationServiceTest {
     }
 
     @Test
-    public void aDeploymentLapsesAfterTheConfirmationPeriod() {
+    public void aDeploymentLapsesOnceTheGracePeriodIsOver() {
         givenDevelopmentKeyDeployment();
         givenConfirmedAt(System.currentTimeMillis()
-                - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+                - LOCK_AFTER_MS - 1);
 
         assertThat(nonProductionConfirmationService.isLapsed()).isTrue();
+    }
+
+    @Test
+    public void aDueConfirmationIsPostponableUntilTheLockAndDoesNotLockYet() {
+        givenDevelopmentKeyDeployment();
+        long confirmedTs = System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1;
+        givenConfirmedAt(confirmedTs);
+
+        assertThat(nonProductionConfirmationService.isLapsed()).isFalse();
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isEqualTo(confirmedTs + LOCK_AFTER_MS);
+    }
+
+    @Test
+    public void aConfirmationThatIsNotDueIsNotPostponable() {
+        givenDevelopmentKeyDeployment();
+        nonProductionConfirmationService.confirm(sysAdmin());
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNull();
+    }
+
+    @Test
+    public void aLapsedConfirmationIsNotPostponable() {
+        givenDevelopmentKeyDeployment();
+        givenConfirmedAt(System.currentTimeMillis() - LOCK_AFTER_MS - 1);
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNull();
+    }
+
+    @Test
+    public void aLicensedProductionDeploymentHasNothingToPostpone() {
+        givenProductionLicence();
+        givenConfirmedAt(System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNull();
+    }
+
+    @Test
+    public void aPeerNodesConfirmationDuringThePostponePeriodIsSeenAtOnce() {
+        givenDevelopmentKeyDeployment();
+        givenConfirmedAt(System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNotNull();
+
+        givenConfirmedAt(System.currentTimeMillis());
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNull();
+    }
+
+    @Test
+    public void aStoreThatCannotBeReadOffersNoPostponing() {
+        givenDevelopmentKeyDeployment();
+        doThrow(new RuntimeException("database is down")).when(tbClusterStore).getNonProductionConfirmedTs();
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNull();
+    }
+
+    @Test
+    public void anEmptyReadDuringThePostponePeriodKeepsTheKnownDeadline() {
+        givenDevelopmentKeyDeployment();
+        long confirmedTs = System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1;
+        givenConfirmedAt(confirmedTs);
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isNotNull();
+
+        storedConfirmedTs.set(Optional.empty());
+
+        assertThat(nonProductionConfirmationService.getPostponeDeadline()).isEqualTo(confirmedTs + LOCK_AFTER_MS);
+        verify(tbClusterStore, never()).saveNonProductionConfirmedTs(anyLong());
     }
 
     @Test
@@ -162,7 +230,7 @@ public class NonProductionConfirmationServiceTest {
         // The cache is only trustworthy while confirmed; once lapsed it must be re-read on every check, so a
         // confirmation recorded by another node in the cluster is observed here without a restart.
         givenDevelopmentKeyDeployment();
-        givenConfirmedAt(System.currentTimeMillis() - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+        givenConfirmedAt(System.currentTimeMillis() - LOCK_AFTER_MS - 1);
 
         assertThat(nonProductionConfirmationService.isLapsed()).isTrue();
 
@@ -199,7 +267,7 @@ public class NonProductionConfirmationServiceTest {
 
         givenDevelopmentKeyDeployment();
         givenConfirmedAt(System.currentTimeMillis()
-                - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+                - LOCK_AFTER_MS - 1);
 
         assertThat(nonProductionConfirmationService.isLapsed()).isTrue();
     }
@@ -208,7 +276,7 @@ public class NonProductionConfirmationServiceTest {
     public void anEmptyReadAfterALapseDoesNotSilentlyReconfirmTheDeployment() {
         givenDevelopmentKeyDeployment();
         givenConfirmedAt(System.currentTimeMillis()
-                - NonProductionConfirmationService.CONFIRMATION_PERIOD_MS - 1);
+                - LOCK_AFTER_MS - 1);
 
         assertThat(nonProductionConfirmationService.isLapsed()).isTrue();
 

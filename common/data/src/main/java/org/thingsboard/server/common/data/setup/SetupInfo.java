@@ -12,5 +12,6 @@ import lombok.NoArgsConstructor;
 public class SetupInfo {
 
     private SystemSetupState status;
+    private Long confirmationPostponableUntil;
 
 }
