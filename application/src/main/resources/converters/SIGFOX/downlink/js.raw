@@ -1,0 +1,37 @@
+/** Encoder **/
+
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends the shared attribute "downlink" to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
+// Sigfox downlink: 8 bytes as 16 hexadecimal characters.
+// msg.downlink holds the value of the shared attribute "downlink".
+var result = [];
+
+if (msg.downlink != null) {
+    var payload = String(msg.downlink);
+
+    if (!/^[0-9a-fA-F]{1,16}$/.test(payload)) {
+        throw new Error("Set the shared attribute downlink to 1-16 hex characters (0-9, A-F), for example 0000780001900000.");
+    }
+
+    // A value saved as a number loses its leading zeros. Restore them.
+    while (payload.length < 16) {
+        payload = "0" + payload;
+    }
+
+    result = {
+        contentType: "TEXT",
+        data: payload,
+        metadata: {}
+    };
+}
+
+// An empty array sends no downlink, for example for other attribute updates.
+return result;

@@ -3,8 +3,23 @@
 // Decode payload to json
 var json = decodeToJson(payload);
 
+// Sigfox device ID: the field named in the integration metadata key SigFoxDeviceIdAttributeName, or "device" / "Device"
+var deviceIdField = metadata.SigFoxDeviceIdAttributeName;
+if (deviceIdField == null) {
+    deviceIdField = json.device == null && json.Device != null ? "Device" : "device";
+}
+var deviceId = json[deviceIdField];
+if (deviceId == null || deviceId == "") {
+    raiseError('The callback body has no Sigfox device ID. Add "' + deviceIdField + '": "{device}" to the callback body in the Sigfox Backend.');
+}
+
+var data = json.data;
+if (data == null) {
+    raiseError('The callback body has no data field. Add "data": "{data}" to the callback body, and use a DATA callback.');
+}
+
 // Set general device information
-var deviceName = 'Sigfox-' + json.device;
+var deviceName = 'Sigfox-' + deviceId;
 var deviceType = 'Sigfox device';
 var groupName = 'Control room devices';
 // var customerName = 'Customer A';
@@ -13,39 +28,49 @@ var groupName = 'Control room devices';
 // var assetName = 'Asset A';
 // var assetType = 'building';
 
+// A Sigfox message can have no data (0 bytes), for example when the device only requests a downlink.
+// Return the device without values, so that the queued downlink is still sent.
+if (data == "") {
+    return {
+        deviceName: deviceName,
+        deviceType: deviceType,
+        groupName: groupName,
+        attributes: {
+            sigfoxId: deviceId,
+            deviceTypeId: json.deviceTypeId
+        }
+    };
+}
+
 // Parse specific device information, it may be different, depends on device type
-var attrByte = parseInt(json.data.substring(0, 2), 16); // force TBEL to convert to INT
+var attrByte = parseInt(data.substring(0, 2), 16); // force TBEL to convert to INT
 var autoCalibration = (attrByte & 0x1) === 1 ? "on" : "off"; // bitmask for first bit
 var zeroPointAdjusted = ((attrByte & 0x2) >> 1) === 1 ? true : false; // bitmask for second bit; right shift one bit to get second bit to the LSB position
 var transmitPower = ((attrByte & 0x4) >> 2) === 1 ? "full" : "low"; // bitmask for third bit; right shift two bits to get third bit to the LSB position
 var powerControl = ((attrByte & 0x8) >> 3) === 1 ? "on" : "off"; // bitmask for third bit; right shift three bits to get fourth bit to the LSB position
 var firmwareVersion = attrByte >> 4; // shift right to bring the nibble down to the first four bits; result is INT
 
-var data = json.data;
-
 var temperature = null;
 var humidity = null;
 var co2 = null;
 var co2Baseline = null;
 
-if (data != null) {
-  if (data.length() >= 6) {
-    temperature = toFixed(parseInt(json.data.substring(2, 6), 16) / 10.0 - 40, 1);
-  }
-  if (data.length() >= 8) {
-    humidity = parseInt(json.data.substring(6, 8), 16);
-  }
-  if (data.length() >= 12) {
-    co2 = parseInt(json.data.substring(8, 12), 16);
-  }
+if (data.length() >= 6) {
+  temperature = toFixed(parseInt(data.substring(2, 6), 16) / 10.0 - 40, 1);
+}
+if (data.length() >= 8) {
+  humidity = parseInt(data.substring(6, 8), 16);
+}
+if (data.length() >= 12) {
+  co2 = parseInt(data.substring(8, 12), 16);
+}
 
-  if (data.length() >= 14) {
-    var co2BaselineN = parseInt(json.data.substring(12, 14), 16);
-    if (co2BaselineN === 0) {
-        co2Baseline = 400;
-    } else {
-        co2Baseline = co2BaselineN * 10;
-    }
+if (data.length() >= 14) {
+  var co2BaselineN = parseInt(data.substring(12, 14), 16);
+  if (co2BaselineN === 0) {
+      co2Baseline = 400;
+  } else {
+      co2Baseline = co2BaselineN * 10;
   }
 }
 
@@ -58,7 +83,7 @@ var result = {
 //  customerName: customerName,
     groupName: groupName,
     attributes: {
-        sigfoxId: json.device,
+        sigfoxId: deviceId,
         deviceTypeId: json.deviceTypeId,
         autoCalibration: autoCalibration,
         zeroPointAdjusted: zeroPointAdjusted,
