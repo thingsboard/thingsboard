@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
+@use './home-shimmer' as shimmer;
+
 :host {
   display: block;
   min-width: 0;
@@ -39,23 +41,7 @@
   flex: 1;
   height: 12px;
   border-radius: 4px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.09) 50%, rgba(0, 0, 0, 0.05) 100%) 0 0 / 200% 100%;
-  animation: tb-ai-attn-shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes tb-ai-attn-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tb-chat-pill-skeleton {
-    animation: none;
-  }
+  @include shimmer.placeholder;
 }
 
 .tb-ai-attn-h {
@@ -112,7 +98,12 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+
+  &.cut {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
 }
 
 @container (max-width: 560px) {

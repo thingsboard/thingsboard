@@ -1,0 +1,7 @@
+{
+  "contentType": "JSON",
+  "data": "{\"downlinks\":[{\"decoded_payload\":{\"method\":\"reboot\",\"params\":{}},\"priority\":\"NORMAL\"}]}",
+  "metadata": {
+    "devId": "em300-th-office"
+  }
+}

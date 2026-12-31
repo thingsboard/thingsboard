@@ -18,7 +18,7 @@
       </button>
     }
     <button type="button" class="sol-done-x" (click)="bannerClosed.set(true)"
-            [matTooltip]="'action.close' | translate" matTooltipPosition="above" [attr.aria-label]="'action.close' | translate">
+            [matTooltip]="'solution-creator.pane.dismiss' | translate" matTooltipPosition="above" [attr.aria-label]="'solution-creator.pane.dismiss' | translate">
       <mat-icon>close</mat-icon>
     </button>
   </div>
@@ -30,8 +30,7 @@
     <div class="sol-sec-head">
       <h3>
         @if (section.link) {
-          <a class="sol-sec-link" [routerLink]="section.link" matTooltipPosition="above"
-             [matTooltip]="'solution-creator.pane.opens-section' | translate: {section: (section.title | translate)}">
+          <a class="sol-sec-link" [routerLink]="section.link">
             {{ section.title | translate }}<mat-icon aria-hidden="true">open_in_new</mat-icon>
           </a>
         } @else {
@@ -74,7 +73,7 @@
               }
               @case ('users') {
                 <td class="secondary wrap">{{ row.details.role }}</td>
-                <td class="secondary nowrap sol-in">{{ row.details.where }}</td>
+                <td class="secondary wrap sol-in">{{ row.details.where }}</td>
               }
               @case ('profiles') {
                 <td class="secondary nowrap">{{ row.details.kindLabel }}</td>

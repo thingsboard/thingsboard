@@ -215,7 +215,7 @@
   }
   @if (primaryEntityAction; as action) {
     <button mat-flat-button color="primary" (click)="openEntity(action.url)">
-      {{ action.label }}
+      {{ 'iot-hub.open-item-type' | translate:{ type: (action.typeKey | translate) } }}
     </button>
   }
 </ng-template>

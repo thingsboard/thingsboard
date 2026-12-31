@@ -6,7 +6,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableMap;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.integration.api.data.ContentType;
+import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.util.TbPair;
+import org.thingsboard.server.exception.ThingsboardRuntimeException;
 
 import java.util.Base64;
 import java.util.Map;
@@ -90,6 +92,9 @@ public class ThingsStackConverterUnwrapper extends AbstractConverterUnwrapper {
     @Override
     protected TbPair<byte[], ContentType> getPayload(JsonNode payloadJson) {
         var uplink = payloadJson.get("uplink_message");
+        if (uplink == null || !uplink.isObject()) {
+            throw new ThingsboardRuntimeException("The Things Stack message has no uplink_message. The integration accepts only uplinks: subscribe it to v3/+/devices/+/up.", ThingsboardErrorCode.BAD_REQUEST_PARAMS);
+        }
         if (uplink.has("decoded_payload")) {
             var decoded = uplink.get("decoded_payload");
             return TbPair.of(JacksonUtil.writeValueAsBytes(decoded), ContentType.JSON);

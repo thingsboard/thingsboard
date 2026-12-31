@@ -167,12 +167,29 @@ class DefaultAiChatServiceTest {
         given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
 
         // WHEN
-        service.stopChat(chatId, user);
+        service.stopChat(chatId, null, user);
 
         // THEN
         assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
         then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_STOP.equals(operation.type())
                 && Objects.equals(new ChatOperationRequest(chatId, null), operation.payload())), same(user), same(tokenProvider));
+        then(tbAiService).shouldHaveNoMoreInteractions();
+    }
+
+    @Test
+    void shouldPassTheStopRequestThrough_whenOnlyTheWaitIsStopped() {
+        // GIVEN
+        UUID chatId = UUID.randomUUID();
+        JsonNode request = JacksonUtil.newObjectNode().put("waitOnly", true);
+        given(tbAiService.process(any(), same(user), eq(false))).willReturn(null);
+
+        // WHEN
+        service.stopChat(chatId, request, user);
+
+        // THEN
+        assertThat(captureProcessCall(false).apply(tokenProvider)).isSameAs(tbAiResponse);
+        then(operations).should().execute(argThat(operation -> ChannelProtocol.CHAT_STOP.equals(operation.type())
+                && Objects.equals(new ChatOperationRequest(chatId, request), operation.payload())), same(user), same(tokenProvider));
         then(tbAiService).shouldHaveNoMoreInteractions();
     }
 

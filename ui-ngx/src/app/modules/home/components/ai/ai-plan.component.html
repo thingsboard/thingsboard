@@ -12,7 +12,7 @@
       <mat-icon class="k-mark" aria-hidden="true">check</mat-icon>
     }
     <span class="k-plan-fold-t">{{ foldText() }}</span>
-    <mat-icon class="tb-mat-18 k-plan-fold-chev" [class.open]="open()" aria-hidden="true">chevron_right</mat-icon>
+    <svg class="k-plan-fold-chev" [class.open]="open()" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M5.25 3.25 9 7l-3.75 3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 }
 @if (!folded() || open()) {
@@ -44,20 +44,17 @@
   @if (gate()) {
     <div class="k-actions k-plan-foot">
       @if (autoApprove()) {
-        <button mat-flat-button type="button" (click)="start(true)" [matTooltip]="'ai-assistant.plan.run-auto-tip' | translate" matTooltipPosition="above">
+        <button mat-flat-button type="button" [disabled]="starting()" (click)="start('auto')" [matTooltip]="'ai-assistant.plan.run-auto-tip' | translate" matTooltipPosition="above">
           <mat-icon>bolt</mat-icon>{{ 'ai-assistant.plan.run-auto' | translate }}
-        </button>
-        <button mat-stroked-button type="button" (click)="start(false)">
-          <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run-step-by-step' | translate }}
         </button>
       } @else {
-        <button mat-flat-button type="button" (click)="start(false)" [matTooltip]="'ai-assistant.plan.run-tip' | translate" matTooltipPosition="above">
+        <button mat-flat-button type="button" [disabled]="starting()" (click)="start('plan')" [matTooltip]="'ai-assistant.plan.run-tip' | translate" matTooltipPosition="above">
           <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run' | translate }}
         </button>
-        <button mat-stroked-button type="button" (click)="start(true)" [matTooltip]="'ai-assistant.plan.run-auto-tip' | translate" matTooltipPosition="above">
-          <mat-icon>bolt</mat-icon>{{ 'ai-assistant.plan.run-auto' | translate }}
-        </button>
       }
+      <button mat-stroked-button type="button" [disabled]="starting()" (click)="start('stepByStep')" [matTooltip]="'ai-assistant.plan.run-step-by-step-tip' | translate" matTooltipPosition="above">
+        <mat-icon>play_arrow</mat-icon>{{ 'ai-assistant.plan.run-step-by-step' | translate }}
+      </button>
     </div>
   }
 </div>

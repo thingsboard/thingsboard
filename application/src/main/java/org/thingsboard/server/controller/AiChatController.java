@@ -68,10 +68,10 @@ class AiChatController extends BaseController {
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")
     @PostMapping("/{chatId}/stop")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void stopChat(@PathVariable UUID chatId) throws ThingsboardException {
+    public void stopChat(@PathVariable UUID chatId, @RequestBody(required = false) JsonNode request) throws ThingsboardException {
         SecurityUser user = getCurrentUser();
         accessControlService.checkPermission(user, Resource.AI, Operation.WRITE);
-        aiChatService.stopChat(chatId, user);
+        aiChatService.stopChat(chatId, request, user);
     }
 
     @PreAuthorize("hasAuthority('TENANT_ADMIN')")

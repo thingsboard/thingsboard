@@ -613,16 +613,11 @@ export class DashboardPageComponent extends PageComponent implements IDashboardC
         initialPromptPlaceholder: this.translate.instant('dashboard.ai-assistant-initial-prompt-placeholder'),
         suggestion: this.translate.instant('dashboard.ai-assistant-suggestion'),
         fill: true,
-        promptExamples: [
-          {
-            label: this.translate.instant('dashboard.ai-assistant-example-monitor-device-label'),
-            message: this.translate.instant('dashboard.ai-assistant-example-monitor-device-message')
-          },
-          {
-            label: this.translate.instant('dashboard.ai-assistant-example-monitor-fleet-label'),
-            message: this.translate.instant('dashboard.ai-assistant-example-monitor-fleet-message')
-          }
-        ]
+        promptExamples: (this.dashboardUtils.isEmptyDashboard(this.dashboard)
+          ? ['monitor-device', 'monitor-fleet'] : ['explain', 'change-widget', 'share']).map(example => ({
+          label: this.translate.instant(`dashboard.ai-assistant-example-${example}-label`),
+          message: this.translate.instant(`dashboard.ai-assistant-example-${example}-message`)
+        }))
       });
       this.updateAiClientContext();
     }

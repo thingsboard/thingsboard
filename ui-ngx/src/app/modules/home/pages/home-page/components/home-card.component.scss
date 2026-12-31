@@ -18,6 +18,11 @@
   border-radius: 12px;
   background: var(--tb-surface, #fff);
   box-shadow: var(--tb-home-card-shadow);
+
+  &.tb-home-landed:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--tb-primary-200), var(--tb-home-card-shadow);
+  }
 }
 
 .tb-home-card-header {
@@ -240,7 +245,7 @@
 }
 
 .tb-landed ::ng-deep > :not(.tb-home-card-header) {
-  animation: tb-home-load-land var(--motion-enter, 240ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+  animation: tb-home-load-land var(--motion-enter) var(--ease-standard) both;
 }
 
 @keyframes tb-home-load-land {
@@ -251,7 +256,7 @@
 
 .tb-refreshing ::ng-deep > :not(.tb-home-card-header) {
   pointer-events: none;
-  animation: tb-home-load-dim var(--motion-base, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0, 1)) 300ms both;
+  animation: tb-home-load-dim var(--motion-base) var(--ease-standard) 300ms both;
 }
 
 @keyframes tb-home-load-dim {

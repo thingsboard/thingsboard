@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { interval } from 'rxjs';
@@ -12,6 +12,7 @@ import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { readStored, writeStored } from '@core/local-storage/stored';
 import { AiChatsService } from '@core/services/ai-chats.service';
 import { AiSolutionsService } from '@core/services/ai-solutions.service';
+import { AI_TOOLTIP_PROVIDERS } from '@home/components/ai/ai-tooltip';
 
 interface WaitingItem {
   id: string;
@@ -49,7 +50,7 @@ const TICK_MS = 60_000;
             @let elapsed = elapsedOf(item);
             <a class="tb-chat-pill" routerLink="/ai-assistant" [queryParams]="item.queryParams"
                [matTooltip]="elapsed ? ('home.ai.waiting-tip' | translate: {tip: item.tip, ago: agoOf(item)}) : item.tip"
-               matTooltipPosition="below">
+               matTooltipPosition="above">
               <span class="tb-ai-status-mark" [class]="item.level" aria-hidden="true"></span>
               <span class="tb-chat-pill-t">{{ item.title }}</span>
               @if (elapsed) {
@@ -63,7 +64,8 @@ const TICK_MS = 60_000;
   `,
   styleUrls: ['./waiting-ai-chats-home.component.scss'],
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: AI_TOOLTIP_PROVIDERS
 })
 export class WaitingAIChatsHomeComponent {
 
@@ -110,6 +112,16 @@ export class WaitingAIChatsHomeComponent {
     this.chats.watchStatus();
     this.solutions.ensureLoaded();
     interval(TICK_MS).pipe(takeUntilDestroyed()).subscribe(() => this.now.set(Date.now()));
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const markCut = () => host.querySelectorAll<HTMLElement>('.tb-chat-pill-t').forEach(title =>
+      title.classList.toggle('cut', title.scrollWidth > title.clientWidth + 1));
+    const resize = new ResizeObserver(markCut);
+    resize.observe(host);
+    inject(DestroyRef).onDestroy(() => resize.disconnect());
+    afterRenderEffect(() => {
+      this.shown();
+      markCut();
+    });
     effect(() => {
       if (this.resolved()) {
         this.writeShown(this.shown().length);

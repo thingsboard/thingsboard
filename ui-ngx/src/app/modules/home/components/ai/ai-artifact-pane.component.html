@@ -9,7 +9,7 @@
      [matTooltip]="'ai-assistant.artifact.resize-hint' | translate" matTooltipPosition="left"
      (pointerdown)="startResize($event)" (dblclick)="resetWidth()" (keydown)="onEdgeKey($event)"></div>
 <div class="art-pane-head">
-  <button type="button" class="art-ib art-pane-close" (click)="closed.emit()"
+  <button type="button" class="art-ib art-pane-close" (click)="close()"
           [matTooltip]="'ai-assistant.artifact.close' | translate" matTooltipPosition="below"
           [attr.aria-label]="'ai-assistant.artifact.close' | translate">
     <mat-icon class="wide-only">chevron_right</mat-icon>

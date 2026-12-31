@@ -180,7 +180,10 @@ export class AiRecordCardComponent {
 
   shownFacts = computed(() => {
     const view = this.view();
-    const said = [view.badge, this.meta() || view.meta].filter(Boolean).map(text => text.toLowerCase());
+    const state = view.alarm
+      ? [view.alarm.severity, this.translate.instant(view.alarm.cleared ? 'ai-assistant.record.cleared' : 'alarm.severity-' + view.alarm.severity.toLowerCase())]
+      : [view.state?.label];
+    const said = [view.badge, this.meta() || view.meta, ...state].filter(Boolean).map(text => text.toLowerCase());
     const sameWords = (value: string) => said.some(text => text === value || text.split(' · ').includes(value));
     return this.facts().filter(fact => !sameWords(fact.value.trim().toLowerCase()));
   });

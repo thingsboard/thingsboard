@@ -94,7 +94,8 @@ class DefaultTbAiService implements TbAiService {
                                 }
                             },
                             error -> {
-                                clientSink.tryEmitNext(errorEvent(toUserFriendlyMessage(error)));
+                                clientSink.tryEmitNext(error instanceof TbAiChannelUnavailableException
+                                        ? TbAiOperations.unavailableEvent() : errorEvent(toUserFriendlyMessage(error)));
                                 clientSink.tryEmitComplete();
                             },
                             clientSink::tryEmitComplete

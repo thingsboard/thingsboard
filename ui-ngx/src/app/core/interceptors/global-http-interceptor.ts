@@ -23,8 +23,6 @@ import { isSetupIncompleteError } from '@shared/models/system-setup.models';
 
 const tmpHeaders = {};
 
-const CONNECTION_ERROR = 'Unable to connect';
-
 @Injectable()
 export class GlobalHttpInterceptor implements HttpInterceptor {
 
@@ -137,7 +135,7 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
     } else if (errorResponse.status === 0 || errorResponse.status === -1) {
       if (!ignoreErrors) {
         this.connectionErrorShown = true;
-        this.showError(CONNECTION_ERROR);
+        this.showError(this.translate.instant('error.unable-to-connect'));
       }
     } else if (!(req.url.startsWith('/api/rpc') || req.url.startsWith('/api/plugins/rpc'))) {
       if (errorResponse.status === 404) {
@@ -236,7 +234,7 @@ export class GlobalHttpInterceptor implements HttpInterceptor {
   private connectionRestored(): void {
     if (this.connectionErrorShown) {
       this.connectionErrorShown = false;
-      this.store.dispatch(new ActionNotificationHide({message: CONNECTION_ERROR}));
+      this.store.dispatch(new ActionNotificationHide({message: this.translate.instant('error.unable-to-connect')}));
     }
   }
 

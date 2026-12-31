@@ -77,7 +77,7 @@
         border-radius: 0 6px 6px 0;
         white-space: normal;
 
-        &[aria-selected="true"] {
+        &[aria-current="location"] {
           border-left-color: var(--ai-action);
           background: color-mix(in srgb, var(--tb-ink) 4%, transparent);
         }
@@ -123,7 +123,7 @@
       color: var(--tb-ink);
     }
 
-    &[aria-selected="true"] {
+    &[aria-current="location"] {
       color: var(--tb-ink);
       border-bottom-color: var(--ai-action);
     }
@@ -185,7 +185,6 @@
 
   &:hover, &:focus-visible {
     color: var(--ai-link);
-    text-decoration: underline;
 
     .mat-icon {
       opacity: 1;
@@ -200,10 +199,6 @@ a.sol-ent {
 
   b {
     transition: color .12s ease;
-  }
-
-  &:hover, &:focus-visible {
-    text-decoration: underline;
   }
 
   &:hover b, &:focus-visible b {
@@ -305,6 +300,29 @@ table.sol-table {
     height: auto;
     padding: 0 var(--art-x) 14px calc(var(--art-x) + 26px);
     background: color-mix(in srgb, var(--tb-ink) 4%, transparent);
+  }
+}
+
+.sol-chev-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tb-ink) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ai-focus);
+    outline-offset: 1px;
   }
 }
 

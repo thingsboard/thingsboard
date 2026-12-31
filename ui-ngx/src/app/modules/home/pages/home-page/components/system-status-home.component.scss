@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
 @use './home-table';
+@use './home-link';
 
 :host {
   display: block;
@@ -32,7 +33,7 @@
   }
 
   &:is(a):hover {
-    text-decoration: underline;
+    @include home-link.hover-underline;
     color: var(--tb-ink, rgba(0, 0, 0, 0.87));
   }
 }
@@ -53,7 +54,7 @@
   }
 
   &:hover {
-    text-decoration: underline;
+    @include home-link.hover-underline;
   }
 
   &:focus-visible {

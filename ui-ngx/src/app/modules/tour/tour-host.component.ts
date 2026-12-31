@@ -17,7 +17,7 @@ export interface TourSpot {
     @if (spot(); as s) {
       <div class="tb-tour-layer" [class.through]="s.through">
         <div class="tb-tour-spot" [style.left.px]="s.left" [style.top.px]="s.top" [style.width.px]="s.width" [style.height.px]="s.height"
-             [style.--tb-spot-r.px]="s.radius"></div>
+             [style.--tb-spot-r.px]="s.radius" [style.--tb-spot-d.px]="diagonal(s)"><i class="tb-tour-ring"></i></div>
       </div>
     }
   `,
@@ -33,4 +33,8 @@ export class TourHostComponent {
   readonly renderer = inject(Renderer2);
 
   readonly spot = signal<TourSpot | null>(null);
+
+  diagonal(spot: TourSpot): number {
+    return Math.ceil(Math.hypot(spot.width, spot.height)) + 8;
+  }
 }
