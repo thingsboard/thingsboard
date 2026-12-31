@@ -38,6 +38,7 @@ export const IntegrationJSDefaultDecodersUrl = new Map<IntegrationType, string>(
   [IntegrationType.LORIOT, '/assets/converters/LORIOT/uplink/js.raw'],
   [IntegrationType.TTI,'/assets/converters/TTI/uplink/js.raw'],
   [IntegrationType.TTN, '/assets/converters/TTN/uplink/js.raw'],
+  [IntegrationType.KPN, '/assets/converters/KPN/uplink/js.raw'],
   [IntegrationType.THINGPARK, '/assets/converters/THINGPARK/uplink/js.raw'],
   [IntegrationType.AZURE_IOT_HUB, '/assets/converters/AZURE_IOT_HUB/uplink/js.raw'],
   [IntegrationType.TPE, '/assets/converters/TPE/uplink/js.raw'],
@@ -51,7 +52,8 @@ export const IntegrationTbelDefaultEncodersUrl = new Map<IntegrationType, string
   [IntegrationType.TTN, '/assets/converters/TTN/downlink/tbel.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/downlink/tbel.raw'],
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/downlink/tbel.raw'],
-  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/tbel.raw']
+  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/tbel.raw'],
+  [IntegrationType.KPN, '/assets/converters/KPN/downlink/tbel.raw']
 ])
 
 export const IntegrationJSDefaultEncodersUrl = new Map<IntegrationType, string>([
@@ -59,7 +61,8 @@ export const IntegrationJSDefaultEncodersUrl = new Map<IntegrationType, string>(
   [IntegrationType.TTN, '/assets/converters/TTN/downlink/js.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/downlink/js.raw'],
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/downlink/js.raw'],
-  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/js.raw']
+  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/js.raw'],
+  [IntegrationType.KPN, '/assets/converters/KPN/downlink/js.raw']
 ])
 
 export const jsDefaultConvertersUrl = new Map<ConverterType, string>([
