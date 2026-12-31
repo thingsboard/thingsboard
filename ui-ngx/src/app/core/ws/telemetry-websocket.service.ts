@@ -73,6 +73,9 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetrySubscri
         const cmdId = this.nextCmdId();
         if (!(subscriptionCommand instanceof MarkAsReadCmd) && !(subscriptionCommand instanceof MarkAllAsReadCmd)) {
           this.subscribersMap.set(cmdId, subscriber);
+          if (this.reportService.reportView) {
+            this.reportService.onWsCmdQueued(subscriber, cmdId);
+          }
         }
         subscriptionCommand.cmdId = cmdId;
         this.cmdWrapper.cmds.push(subscriptionCommand);
@@ -99,6 +102,10 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetrySubscri
 
   public unsubscribe(subscriber: TelemetrySubscriber, skipPublish?: boolean) {
     if (this.isActive) {
+      if (this.reportService.reportView && this.reconnectSubscribers.delete(subscriber)) {
+        this.reportService.onWsCmdsCancelled(subscriber);
+        return;
+      }
       subscriber.subscriptionCommands.forEach(
         (subscriptionCommand) => {
           if (subscriptionCommand instanceof SubscriptionCmd) {
@@ -140,6 +147,9 @@ export class TelemetryWebsocketService extends WebsocketService<TelemetrySubscri
         }
       );
       this.reconnectSubscribers.delete(subscriber);
+      if (this.reportService.reportView) {
+        this.reportService.onWsCmdsCancelled(subscriber);
+      }
       this.subscribersCount--;
       if (!skipPublish) {
         this.publishCommands();

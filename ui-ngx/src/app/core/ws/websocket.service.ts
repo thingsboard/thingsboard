@@ -57,6 +57,8 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   // Cleared after receiving a successful message.
   private lastShownCloseCode: number | null = null;
 
+  private userChangedWhileOpening = false;
+
   protected constructor(protected store: Store<AppState>,
                         protected authService: AuthService,
                         protected ngZone: NgZone,
@@ -114,9 +116,6 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   protected publishCommands() {
     while (this.isOpened && this.cmdWrapper.hasCommands()) {
       const cmds = this.cmdWrapper.preparePublishCommands(MAX_PUBLISH_COMMANDS);
-      if (this.reportService?.reportView) {
-        this.reportService.onSendWsCommands(cmds);
-      }
       this.dataStream.next(cmds);
       this.checkToClose();
     }
@@ -144,8 +143,12 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
     this.subscribersCount = 0;
     this.cmdWrapper.clear();
     if (close) {
+      this.userChangedWhileOpening = this.isOpening;
       this.reconnectAttempts = 0;
       this.lastShownCloseCode = null;
+      if (this.reportService?.reportView) {
+        this.reportService.onWsReset();
+      }
       this.closeSocket();
     }
   }
@@ -161,6 +164,7 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
     if (this.isActive) {
       if (!this.isOpened && !this.isOpening) {
         this.isOpening = true;
+        this.userChangedWhileOpening = false;
         if (AuthService.isJwtTokenValid()) {
           this.openSocket(AuthService.getJwtToken());
         } else {
@@ -215,7 +219,7 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
   private onOpen(token: string) {
     this.isOpening = false;
     this.isOpened = true;
-    this.cmdWrapper.setAuth(token);
+    this.cmdWrapper.setAuth(this.userChangedWhileOpening ? AuthService.getJwtToken() : token);
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -225,10 +229,13 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
       this.reconnectSubscribers.forEach(
         (reconnectSubscriber) => {
           reconnectSubscriber.onReconnected();
+          this.reconnectSubscribers.delete(reconnectSubscriber);
           this.subscribe(reconnectSubscriber);
         }
       );
-      this.reconnectSubscribers.clear();
+      if (this.reportService?.reportView) {
+        this.publishCommands();
+      }
     } else {
       this.publishCommands();
     }
@@ -279,6 +286,9 @@ export abstract class WebsocketService<T extends WsSubscriber> implements WsServ
         );
         this.reset(false);
         this.isReconnect = true;
+        if (this.reportService?.reportView) {
+          this.reportService.onWsConnectionLost(this.reconnectSubscribers);
+        }
       }
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);

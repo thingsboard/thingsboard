@@ -17,8 +17,8 @@ import {
   WaitWidgetsMessage,
   WindowMessage
 } from '@shared/models/window-message.model';
-import { CmdUpdateMsg, WebsocketCmd, WebsocketDataMsg } from '@shared/models/telemetry/telemetry.models';
-import { CmdWrapper } from '@shared/models/websocket/websocket.models';
+import { CmdUpdateMsg, UnreadCountSubCmd, WebsocketDataMsg } from '@shared/models/telemetry/telemetry.models';
+import { WsSubscriber } from '@shared/models/websocket/websocket.models';
 import { getFilenameFromHttpHeader } from '@core/utils';
 
 // @dynamic
@@ -36,7 +36,7 @@ export class DashboardReportService {
 
   private readonly onWindowMessageListener = this.onWindowMessage.bind(this);
 
-  private receiveWsData: Map<number, boolean> = new Map<number, boolean>();
+  private waitForWsData: Map<WsSubscriber, Set<number>> = new Map<WsSubscriber, Set<number>>();
   private lastWsCommandTimeMs = 0;
   private waitForWidgets: Set<string> = new Set<string>();
   private lastWaitWidgetTimeMs = 0;
@@ -76,23 +76,39 @@ export class DashboardReportService {
     return this.reportView;
   }
 
-  public onSendWsCommands(cmds: CmdWrapper) {
-    for (const cmdComand of cmds.cmds as Array<WebsocketCmd>) {
-      if (!cmdComand.type.toLowerCase().includes('unsubscribe')
-        && typeof cmdComand.cmdId === 'number'
-        && !this.receiveWsData.has(cmdComand.cmdId)) {
-        this.receiveWsData.set(cmdComand.cmdId, false);
-        this.lastWsCommandTimeMs = this.utils.currentPerfTime();
-      }
+  public onWsCmdQueued(subscriber: WsSubscriber, cmdId: number) {
+    if (this.isUnreadCountSubscriber(subscriber)) {
+      return;
     }
+    const cmdIds = this.waitForWsData.get(subscriber) || new Set<number>();
+    cmdIds.add(cmdId);
+    this.waitForWsData.set(subscriber, cmdIds);
+    this.lastWsCommandTimeMs = this.utils.currentPerfTime();
+  }
+
+  public onWsCmdsCancelled(subscriber: WsSubscriber) {
+    this.waitForWsData.delete(subscriber);
+  }
+
+  public onWsConnectionLost(activeSubscribers: Set<WsSubscriber>) {
+    this.waitForWsData.clear();
+    activeSubscribers.forEach(subscriber => {
+      if (!this.isUnreadCountSubscriber(subscriber)) {
+        this.waitForWsData.set(subscriber, new Set<number>());
+      }
+    });
+  }
+
+  public onWsReset() {
+    this.waitForWsData.clear();
   }
 
   public onWsCmdUpdateMessage(message: CmdUpdateMsg) {
     const wsDataMsg = message as WebsocketDataMsg;
     if ('cmdId' in wsDataMsg && wsDataMsg.cmdId) {
-      this.receiveWsData.set(wsDataMsg.cmdId, true);
+      this.onWsCmdAnswered(wsDataMsg.cmdId);
     } else if ('subscriptionId' in wsDataMsg && wsDataMsg.subscriptionId) {
-      this.receiveWsData.set(wsDataMsg.subscriptionId, true);
+      this.onWsCmdAnswered(wsDataMsg.subscriptionId);
     }
   }
 
@@ -143,6 +159,18 @@ export class DashboardReportService {
       params.reportsServerEndpointUrl = reportsServerEndpointUrl;
     }
     return this.downloadReport(url, reportConfig, params);
+  }
+
+  private isUnreadCountSubscriber(subscriber: WsSubscriber): boolean {
+    return subscriber.subscriptionCommands.every(cmd => cmd instanceof UnreadCountSubCmd);
+  }
+
+  private onWsCmdAnswered(cmdId: number) {
+    this.waitForWsData.forEach((cmdIds, subscriber) => {
+      if (cmdIds.delete(cmdId) && !cmdIds.size) {
+        this.waitForWsData.delete(subscriber);
+      }
+    });
   }
 
   private onWindowMessage(event: MessageEvent) {
@@ -209,7 +237,7 @@ export class DashboardReportService {
             }
             this.openReportSubject.next();
             this.widgetsCount = 0;
-            this.receiveWsData.clear();
+            this.waitForWsData.clear();
             this.waitForWidgets.clear();
             this.lastWaitWidgetsTimeMs = 0;
             this.lastWsCommandTimeMs = this.utils.currentPerfTime();
@@ -284,9 +312,10 @@ export class DashboardReportService {
     return new Promise<void>(
       (resolve, reject) => {
         let waitTime = 0;
+        const waitStartTimeMs = this.utils.currentPerfTime();
         const waitInterval = setInterval(() => {
-          if ((!this.receiveWsData.size || Array.from(this.receiveWsData.values()).every(val => val)) &&
-            (this.utils.currentPerfTime() - this.lastWsCommandTimeMs >= 100)) {
+          if (!this.waitForWsData.size &&
+            (this.utils.currentPerfTime() - Math.max(waitStartTimeMs, this.lastWsCommandTimeMs) >= 100)) {
             clearInterval(waitInterval);
             resolve();
           } else {
