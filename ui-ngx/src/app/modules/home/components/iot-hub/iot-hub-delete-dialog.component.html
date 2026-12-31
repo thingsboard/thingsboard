@@ -14,9 +14,9 @@
         <mat-icon>info_outline</mat-icon>
         <div class="flex min-w-0 flex-col">
           <div class="font-medium">{{ keptTitle }}</div>
-          <div class="tb-iot-hub-kept-groups mt-2 divide-y divide-solid divide-black/[.08] rounded bg-white">
+          <div class="tb-iot-hub-kept-groups mt-2 rounded bg-white">
             @for (group of keptGroups; track group.reason) {
-              <div role="group" class="flex flex-col gap-1 border-0 py-2"
+              <div role="group" class="tb-iot-hub-kept-group flex flex-col gap-1 py-2"
                    [attr.aria-labelledby]="'tb-iot-hub-kept-reason-' + $index">
                 <div class="px-3 pt-1 font-medium leading-4" [id]="'tb-iot-hub-kept-reason-' + $index">{{ group.reason }}</div>
                 <tb-image-references [references]="group.references"></tb-image-references>
