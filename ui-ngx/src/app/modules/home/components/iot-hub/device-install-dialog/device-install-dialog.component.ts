@@ -794,23 +794,23 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     this.onStepActivated(this.wizardSteps[event.selectedIndex]);
   }
 
-  get primaryEntityAction(): { url: string; label: string } | null {
+  get primaryEntityAction(): { url: string; typeKey: string } | null {
     // Priority: dashboard > device > gateway > integration
     const dashboard = this.entityOutputs.get('dashboard');
     if (dashboard?.url) {
-      return { url: dashboard.url, label: 'Open Dashboard' };
+      return { url: dashboard.url, typeKey: 'iot-hub.device-install-step-type-DASHBOARD' };
     }
     const device = this.entityOutputs.get('device');
     if (device?.url) {
-      return { url: device.url, label: 'Open Device' };
+      return { url: device.url, typeKey: 'iot-hub.device-install-step-type-DEVICE' };
     }
     const gateway = this.entityOutputs.get('gateway');
     if (gateway?.url) {
-      return { url: gateway.url, label: 'Open Gateway' };
+      return { url: gateway.url, typeKey: 'iot-hub.device-install-step-type-GATEWAY' };
     }
     const integration = this.entityOutputs.get('integration');
     if (integration?.url) {
-      return { url: integration.url, label: 'Open Integration' };
+      return { url: integration.url, typeKey: 'iot-hub.device-install-step-type-INTEGRATION' };
     }
     return null;
   }

@@ -56,6 +56,7 @@ import {
   TimeSeriesChartConfigComponent
 } from '@home/pages/reporting/template/components/time-series-chart-config.component';
 import { ReportWidgetContextService } from '@home/pages/reporting/template/components/report-widget-context.service';
+import { ReportComponentLayoutService } from '@home/pages/reporting/template/components/report-component-layout.service';
 import { LatestChartConfigComponent } from '@home/pages/reporting/template/components/latest-chart-config.component';
 import { LatestChartPreviewComponent } from '@home/pages/reporting/template/components/latest-chart-preview.component';
 import { WidgetSettingsModule } from '@home/components/widget/lib/settings/widget-settings.module';
@@ -71,7 +72,8 @@ import { SplitViewPreviewComponent } from '@home/pages/reporting/template/compon
 
 @NgModule({
   providers: [
-    ReportWidgetContextService
+    ReportWidgetContextService,
+    ReportComponentLayoutService
   ],
   declarations: [
     EditReportComponentTooltipComponent,
