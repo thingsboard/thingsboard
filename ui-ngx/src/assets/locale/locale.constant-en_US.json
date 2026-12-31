@@ -9112,7 +9112,12 @@
         "owner": "Owner",
         "owner-required": "Owner is required.",
         "manage-owner-and-groups": "Manage owner and groups",
-        "owner-and-groups": "Owner and groups"
+        "owner-and-groups": "Owner and groups",
+        "mixed-owner-and-groups-hint": "The {{count}} selected entities belong to different groups. Entities that keep their owner stay in their current groups if you leave the groups field empty; otherwise their groups are replaced with the ones you set. Entities that change owner leave all their current groups.",
+        "multiple-owner-and-groups-hint": "The owner and groups you set here will be applied to all {{count}} selected entities.",
+        "confirm-change-owner-and-groups-text": "Be careful, after the confirmation these entities will be removed from their current owner and all its groups, and will be placed to group 'All' of the target owner and to the groups you selected, if any.",
+        "mixed-owners-not-allowed-text": "The selected entities have different owners and you don't have permission to change the owner. Select entities of the same owner to manage their groups.",
+        "manage-owner-and-groups-failed": "Failed to update {{failed}} of {{total}} selected entities."
     },
     "entity-field": {
         "additional-info": "Additional info",

@@ -1,17 +1,15 @@
 // SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: BUSL-1.1
-import { BaseData } from '@shared/models/base-data';
+import { GroupEntityInfo } from '@shared/models/base-data';
 import { Injectable } from '@angular/core';
-import { EntityGroupService } from '@core/http/entity-group.service';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
 import { defaultEntityTablePermissions, EntityTableConfig } from '@home/models/entity/entities-table-config.models';
-import { Operation } from '@shared/models/security.models';
 import { TranslateService } from '@ngx-translate/core';
-import { EntityId } from '@shared/models/id/entity-id';
+import { EntityId, entityIdEquals } from '@shared/models/id/entity-id';
+import { Operation } from '@shared/models/security.models';
+import { DialogService } from '@core/services/dialog.service';
 import { HomeDialogsService } from '@home/dialogs/home-dialogs.service';
-import { forkJoin, Observable, of } from 'rxjs';
-import { catchError, mergeMap } from 'rxjs/operators';
-import { GroupEntityTableConfig } from '@home/models/group/group-entities-table-config.models';
+import { Observable } from 'rxjs';
 import { AddGroupEntityDialogComponent } from '@home/components/group/add-group-entity-dialog.component';
 import { AddGroupEntityDialogData } from '@home/models/group/group-entity-component.models';
 import { MatDialog } from '@angular/material/dialog';
@@ -21,27 +19,27 @@ import { AppState } from '@core/core.state';
 import { Authority } from '@shared/models/authority.enum';
 
 @Injectable()
-export class AllEntitiesTableConfigService<T extends BaseData<EntityId>> {
+export class AllEntitiesTableConfigService<T extends GroupEntityInfo<EntityId>> {
 
-  constructor(private entityGroupService: EntityGroupService,
-              private userPermissionsService: UserPermissionsService,
+  constructor(private userPermissionsService: UserPermissionsService,
               private homeDialogs: HomeDialogsService,
               private translate: TranslateService,
+              private dialogService: DialogService,
               private dialog: MatDialog,
               private store: Store<AppState>) {
   }
 
   prepareConfiguration(config: EntityTableConfig<T>): EntityTableConfig<T> {
     defaultEntityTablePermissions(this.userPermissionsService, config);
-    if (this.userPermissionsService.hasGenericPermissionByEntityGroupType(Operation.CHANGE_OWNER, config.entityType) &&
+    if (this.userPermissionsService.hasManageOwnerAndGroupsPermission(config.entityType) &&
       getCurrentAuthUser(this.store).authority !== Authority.SYS_ADMIN) {
       config.groupActionDescriptors.push(
         {
-          name: this.translate.instant('entity-group.change-owner'),
+          name: this.translate.instant('entity-group.manage-owner-and-groups'),
           icon: 'assignment_ind',
           isEnabled: true,
           onAction: ($event, entities) => {
-            this.changeEntitiesOwner($event, entities, config);
+            this.manageOwnerAndGroups($event, entities, config);
           }
         }
       );
@@ -63,57 +61,20 @@ export class AllEntitiesTableConfigService<T extends BaseData<EntityId>> {
     }).afterClosed();
   }
 
-  private changeEntitiesOwner($event: MouseEvent, entities: T[],
-                              config: EntityTableConfig<T>) {
-    const ignoreErrors = entities.length > 1;
-    const onOwnerSelected = (targetOwnerId: EntityId) => this.homeDialogs.confirm(
-      this.translate.instant('entity-group.confirm-change-owner-title', {count: entities.length}),
-      this.translate.instant('entity-group.confirm-change-owner-text')).pipe(
-      mergeMap((res) => {
-        if (res) {
-          const changeOwnerObservables: Observable<any>[] = [];
-          entities.forEach((entity) => {
-            changeOwnerObservables.push(
-              this.entityGroupService.changeEntityOwner(targetOwnerId, entity.id, null, {ignoreErrors}).pipe(
-                catchError((err) => {
-                  if (ignoreErrors) {
-                    return of(null);
-                  } else {
-                    throw err;
-                  }
-                })
-              )
-            );
-          });
-          return forkJoin(changeOwnerObservables).pipe(
-            mergeMap(() => of(true)),
-            catchError((err) => {
-              if (ignoreErrors) {
-                return of(true);
-              } else {
-                throw err;
-              }
-            })
-          );
-        } else {
-          return of(false);
-        }
-      })
-    );
-    let excludeOwnerIds;
-    const uniqueOwnerIds = [...new Set(entities.map(e => e.ownerId?.id))];
-    if (uniqueOwnerIds.length > 1) {
-      excludeOwnerIds = [];
-    } else {
-      excludeOwnerIds = uniqueOwnerIds;
+  private manageOwnerAndGroups($event: MouseEvent, entities: T[],
+                               config: EntityTableConfig<T>) {
+    const mixedOwners = entities.some(entity => !entityIdEquals(entity.ownerId, entities[0].ownerId));
+    if (mixedOwners && !this.userPermissionsService.hasGenericPermissionByEntityGroupType(Operation.CHANGE_OWNER, config.entityType)) {
+      $event?.stopPropagation();
+      this.dialogService.alert(
+        this.translate.instant('entity-group.manage-owner-and-groups'),
+        this.translate.instant('entity-group.mixed-owners-not-allowed-text')
+      );
+      return;
     }
-    this.homeDialogs.selectOwner($event, 'entity-group.change-owner', 'entity-group.change-owner',
-      'entity-group.select-target-owner',
-      'entity-group.no-owners-matching',
-      'entity-group.target-owner-required', onOwnerSelected,
-      excludeOwnerIds).subscribe(
-      (targetOwnerId) => {
-        if (targetOwnerId) {
+    this.homeDialogs.manageOwnerAndGroups($event, entities).subscribe(
+      (res) => {
+        if (res) {
           config.updateData();
         }
       }
