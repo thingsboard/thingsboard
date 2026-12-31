@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 package org.thingsboard.server.service.iot_hub;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,13 +26,19 @@ public class DevicePackageResult {
     private DeviceInstalledItemDescriptor descriptor;
     // By install state key of the step: what the install instructions resolve, e.g. ${integration.httpEndpoint}, ${device.token}
     private Map<String, ObjectNode> outputs;
+    // When a step failed on an entity or subscription limit: the same body ThingsBoard answers such a request with (403)
+    private JsonNode limit;
 
     public static DevicePackageResult success(DeviceInstalledItemDescriptor descriptor, Map<String, ObjectNode> outputs) {
-        return new DevicePackageResult(true, null, null, descriptor, outputs);
+        return new DevicePackageResult(true, null, null, descriptor, outputs, null);
     }
 
     public static DevicePackageResult error(String errorMessage, String failedStep) {
-        return new DevicePackageResult(false, errorMessage, failedStep, null, null);
+        return error(errorMessage, failedStep, null);
+    }
+
+    public static DevicePackageResult error(String errorMessage, String failedStep, JsonNode limit) {
+        return new DevicePackageResult(false, errorMessage, failedStep, null, null, limit);
     }
 
 }

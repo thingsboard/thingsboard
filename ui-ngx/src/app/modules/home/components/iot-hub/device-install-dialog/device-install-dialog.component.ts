@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { ChangeDetectorRef, Component, DestroyRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
@@ -429,7 +429,6 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     protected router: Router,
     protected dialogRef: MatDialogRef<TbDeviceInstallDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: DeviceInstallDialogData,
-    private destroyRef: DestroyRef,
     private cdr: ChangeDetectorRef,
     private deviceProfileService: DeviceProfileService,
     private deviceService: DeviceService,
@@ -795,23 +794,23 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     this.onStepActivated(this.wizardSteps[event.selectedIndex]);
   }
 
-  get primaryEntityAction(): { url: string; label: string } | null {
+  get primaryEntityAction(): { url: string; typeKey: string } | null {
     // Priority: dashboard > device > gateway > integration
     const dashboard = this.entityOutputs.get('dashboard');
     if (dashboard?.url) {
-      return { url: dashboard.url, label: 'Open Dashboard' };
+      return { url: dashboard.url, typeKey: 'iot-hub.device-install-step-type-DASHBOARD' };
     }
     const device = this.entityOutputs.get('device');
     if (device?.url) {
-      return { url: device.url, label: 'Open Device' };
+      return { url: device.url, typeKey: 'iot-hub.device-install-step-type-DEVICE' };
     }
     const gateway = this.entityOutputs.get('gateway');
     if (gateway?.url) {
-      return { url: gateway.url, label: 'Open Gateway' };
+      return { url: gateway.url, typeKey: 'iot-hub.device-install-step-type-GATEWAY' };
     }
     const integration = this.entityOutputs.get('integration');
     if (integration?.url) {
-      return { url: integration.url, label: 'Open Integration' };
+      return { url: integration.url, typeKey: 'iot-hub.device-install-step-type-INTEGRATION' };
     }
     return null;
   }
@@ -832,10 +831,9 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!deviceId) {
       return;
     }
-    this.aiDashboardGenerationService.generateWithTelemetryCheck({
+    this.aiDashboardGenerationService.askInChat({
       deviceId,
-      destroyRef: this.destroyRef,
-      noTelemetry: { hideSendTelemetry: true }
+      beforeCompose: () => this.done()
     });
   }
 
@@ -1076,14 +1074,14 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     this.installedEntityOutputs().forEach((output, alias) => this.entityOutputs.set(alias, output));
   }
 
-  /** The outputs of the installed package's entity steps, by alias, as its install state records them. */
+  /** The outputs of the installed package's entity steps, by alias, with the URL review mode opens them at. */
   private installedEntityOutputs(): Map<string, EntityStepOutput> {
     const outputs = new Map<string, EntityStepOutput>();
     for (const step of this.packageInfo.installSteps[this.selectedInstallMethod] || []) {
       const alias = stepTypeAliasMap[step.type];
       const output = alias ? this.storedStateOf(step)?.state.entityOutput : undefined;
       if (output) {
-        outputs.set(alias, output);
+        outputs.set(alias, this.withEntityUrl(step, output));
       }
     }
     return outputs;

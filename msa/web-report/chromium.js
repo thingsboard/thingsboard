@@ -22,15 +22,15 @@ module.exports = {
     // exclude: glob patterns of the files that are not packaged
     // strip: glob patterns of the executables to strip of their symbols, when GNU strip is installed
     snapshot: {
-        version: '156.0.8078.0',
+        version: '161.0.8219.0',
         baseUrl: 'https://commondatastorage.googleapis.com/chromium-browser-snapshots',
         // The .pak.info files, 70 MB, are left from the build of the translations; the browser does not read them
-        linux: { path: 'Linux_x64/1706520/chrome-linux.zip', sha256: '6b62846a868ea3ee675f77600790877a428dfb2428c940f8eff99db1038f9815',
+        linux: { path: 'Linux_x64/1772368/chrome-linux.zip', sha256: '919e28f486a0c3d991b8f189397460a5f7e2e02b15993b539212a5c6a231a0a8',
             exclude: ['locales/*.pak.info'],
             // The Linux builds come with their symbols, 180 MB
             strip: ['chrome', 'chrome_crashpad_handler', 'chrome_sandbox', '*.so*'] },
         // interactive_ui_tests.exe is a test program of 348 MB that the service does not need
-        windows: { path: 'Win_x64/1706509/chrome-win.zip', sha256: '6bdfecb33dbfa7159e5666798bdc28c76347bef913573e899cb43930b78d26cc',
+        windows: { path: 'Win_x64/1772287/chrome-win.zip', sha256: '9356cccf173daad5dd104bec6431c2d54aa1d96406afab05e0ee00cdff57c05e',
             exclude: ['interactive_ui_tests.exe'] }
     }
 };
