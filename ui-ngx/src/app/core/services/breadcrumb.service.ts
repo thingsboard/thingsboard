@@ -8,7 +8,7 @@ import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router } from '@
 import { TranslateService } from '@ngx-translate/core';
 import { MenuService } from '@core/services/menu.service';
 import { distinctUntilChanged, filter, first, map, switchMap } from 'rxjs/operators';
-import { MenuSection, menuSectionMap } from '@core/services/menu.models';
+import { MenuId, MenuSection, menuSectionMap } from '@core/services/menu.models';
 import { guid } from '@core/utils';
 import { ActiveComponentService } from '@core/services/active-component.service';
 import { UtilsService } from '@core/services/utils.service';
@@ -47,7 +47,7 @@ export class BreadcrumbService {
       filter((event) => event instanceof NavigationEnd ),
       distinctUntilChanged()), this.menuService.availableMenuSections()).pipe(
       switchMap(() => this.menuService.availableMenuSections().pipe(first())),
-      map( (sections: MenuSection[]) => this.buildBreadCrumbs(this.activatedRoute.snapshot, sections) )
+      map( (sections: MenuSection[]) => this.currentBreadcrumbs(sections) )
     ).subscribe((breadcrumbs: BreadCrumb[]) => this.breadcrumbsSubject.next(breadcrumbs) );
 
     this.activeComponentService.onActiveComponentChanged().subscribe(comp => this.setActiveComponent(comp));
@@ -63,12 +63,17 @@ export class BreadcrumbService {
       if (this.activeComponent.updateBreadcrumbs) {
         this.updateBreadcrumbsSubscription = this.activeComponent.updateBreadcrumbs.subscribe(() => {
           this.menuService.availableMenuSections().pipe(first()).subscribe((sections: MenuSection[]) => {
-            const breadcrumbs = this.buildBreadCrumbs(this.activatedRoute.snapshot, sections);
+            const breadcrumbs = this.currentBreadcrumbs(sections);
             this.breadcrumbsSubject.next(breadcrumbs);
           });
         });
       }
     }
+  }
+
+  private currentBreadcrumbs(availableMenuSections: MenuSection[]): BreadCrumb[] {
+    const route = this.activatedRoute.snapshot;
+    return this.withMenuSection(this.buildBreadCrumbs(route, availableMenuSections), route);
   }
 
   private buildBreadCrumbs(route: ActivatedRouteSnapshot, availableMenuSections: MenuSection[],
@@ -94,15 +99,10 @@ export class BreadcrumbService {
         if (customSection) {
           label = customSection.name;
           customTranslate = true;
-          link = customSection.path;
-          queryParams = customSection.queryParams;
+          ({path: link, queryParams} = this.landingPage(customSection));
         } else {
           let section: MenuSection = null;
-          let menuId = breadcrumbConfig.menuId;
-          if (!menuId && breadcrumbConfig.menuIdByAuthority) {
-            const authority = getCurrentAuthUser(this.store).authority;
-            menuId = breadcrumbConfig.menuIdByAuthority[authority];
-          }
+          const menuId = this.menuIdOf(breadcrumbConfig);
           if (menuId) {
             section = availableMenuSections.find(menu => menu.id === menuId);
             if (!section) {
@@ -141,6 +141,40 @@ export class BreadcrumbService {
       return this.buildBreadCrumbs(route.firstChild, availableMenuSections, newBreadcrumbs, lastChild);
     }
     return newBreadcrumbs;
+  }
+
+  private menuIdOf(breadcrumbConfig: BreadCrumbConfig<any>): MenuId {
+    return breadcrumbConfig.menuId || breadcrumbConfig.menuIdByAuthority?.[getCurrentAuthUser(this.store).authority];
+  }
+
+  // Built-in pages can be moved in the custom menu, so the section step shows the page's section in the menu.
+  private withMenuSection(breadcrumbs: BreadCrumb[], route: ActivatedRouteSnapshot): BreadCrumb[] {
+    const menuSection = this.menuService.pageSection(this.router.url);
+    if (menuSection === undefined) {
+      return breadcrumbs;
+    }
+    const breadcrumbConfigs = this.routeChain(route)
+      .map(level => level.routeConfig?.data?.breadcrumb as BreadCrumbConfig<any>)
+      .filter(breadcrumbConfig => breadcrumbConfig && !breadcrumbConfig.skip);
+    const index = breadcrumbConfigs.findIndex(breadcrumbConfig =>
+      menuSectionMap.get(this.menuIdOf(breadcrumbConfig))?.type === 'toggle');
+    let sectionBreadcrumbs: BreadCrumb[] = [];
+    if (menuSection?.isCustom) {
+      const {path, queryParams} = this.landingPage(menuSection);
+      sectionBreadcrumbs = [{id: guid(), label: menuSection.name, customTranslate: true, link: path, queryParams}];
+    } else if (index >= 0 && this.menuIdOf(breadcrumbConfigs[index]) === menuSection?.id) {
+      sectionBreadcrumbs = [breadcrumbs[index]];
+    }
+    return [...breadcrumbs.slice(0, Math.max(index, 0)), ...sectionBreadcrumbs, ...breadcrumbs.slice(index + 1)];
+  }
+
+  // A custom section has no page of its own, so its step leads to the section's first page.
+  private landingPage(section: MenuSection): MenuSection {
+    return section.path ? section : section.pages?.[0] ?? section;
+  }
+
+  private routeChain(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot[] {
+    return route ? [route, ...this.routeChain(route.firstChild)] : [];
   }
 
   private lastChild(route: ActivatedRouteSnapshot) {

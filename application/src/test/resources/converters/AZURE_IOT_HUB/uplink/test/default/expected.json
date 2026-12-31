@@ -1,0 +1,14 @@
+{
+  "deviceName": "Sensor-01",
+  "deviceType": "default",
+  "attributes": {
+    "serialNumber": "SN-2026-0042"
+  },
+  "telemetry": {
+    "ts": 1791973800000,
+    "values": {
+      "temperature": 24.6,
+      "humidity": 51
+    }
+  }
+}

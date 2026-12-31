@@ -19,11 +19,14 @@ import org.thingsboard.server.common.data.group.EntityGroup;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.id.UserId;
+import org.thingsboard.server.common.data.notification.targets.platform.TenantAdministratorsFilter;
+import org.thingsboard.server.common.data.page.PageDataIterable;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.security.UserCredentials;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import org.thingsboard.server.service.entitiy.AbstractTbEntityService;
+import org.thingsboard.server.service.security.permission.UserPermissionsService;
 import org.thingsboard.server.service.security.system.SystemSecurityService;
 
 import java.util.Collections;
@@ -39,6 +42,7 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
     private final UserService userService;
     private final MailService mailService;
     private final SystemSecurityService systemSecurityService;
+    private final UserPermissionsService userPermissionsService;
 
     @Override
     public User save(TenantId tenantId, CustomerId customerId, Authority authority, User tbUser, boolean sendActivationMail,
@@ -91,6 +95,13 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
 
     @Override
     public void delete(TenantId tenantId, CustomerId customerId, User user, User responsibleUser) throws ThingsboardException {
+        boolean ownAccount = user.getId().equals(responsibleUser.getId());
+        if (user.getAuthority() == Authority.TENANT_ADMIN && (entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))
+                || (ownAccount && isLastActiveTenantAdmin(user)))) {
+            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
+        }
+        userPermissionsService.onUserUpdatedOrRemoved(user);
+
         ActionType actionType = ActionType.DELETED;
         UserId userId = user.getId();
 
@@ -102,6 +113,18 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
                     actionType, responsibleUser, e, userId.toString());
             throw e;
         }
+    }
+
+    private boolean isLastActiveTenantAdmin(User user) {
+        boolean tenantAdmin = false;
+        for (User admin : new PageDataIterable<>(pageLink -> userService.findUsersByFilter(user.getTenantId(), new TenantAdministratorsFilter(), pageLink), 100)) {
+            if (admin.getId().equals(user.getId())) {
+                tenantAdmin = true;
+            } else if (userService.findUserCredentialsByUserId(user.getTenantId(), admin.getId()).isEnabled()) {
+                return false;
+            }
+        }
+        return tenantAdmin;
     }
 
     @Override

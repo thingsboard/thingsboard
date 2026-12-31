@@ -25,6 +25,7 @@ import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.common.data.subscription.SubscriptionInfo;
 import org.thingsboard.server.dao.subscription.SubscriptionService;
 import org.thingsboard.server.dao.subscription.TbClusterStore;
+import org.thingsboard.server.dao.trendz.TrendzSyncService;
 import org.thingsboard.server.dao.user.UserService;
 import org.thingsboard.server.exception.ThingsboardRuntimeException;
 import org.thingsboard.server.service.license.NonProductionConfirmationService;
@@ -98,6 +99,7 @@ public class DefaultSystemSetupService implements SystemSetupService {
     private final TbClusterStore tbClusterStore;
     private final NonProductionConfirmationService nonProductionConfirmationService;
     private final TbLicenseCtx licenseCtx;
+    private final TrendzSyncService trendzSyncService;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -487,6 +489,7 @@ public class DefaultSystemSetupService implements SystemSetupService {
             setupDataService.createSysAdmin(email, password);
             sysAdminExists = true;
         }
+        trendzSyncService.performSyncIfNeededAsync();
         if (loadDemo) {
             // Best-effort: the instance is fully functional without the demo data, so a failure here must not
             // fail the request and leave the caller unable to retry the (already completed) setup.

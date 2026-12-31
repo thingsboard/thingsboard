@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.controller;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -96,6 +97,32 @@ public class AlarmRuleControllerTest extends AbstractControllerTest {
 
         doDelete("/api/alarm/rule/" + saved.getId().getId())
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    public void testSaveAlarmRuleWithOtherTenantReference() throws Exception {
+        Device testDevice = createDevice("Test device", "1234567890");
+        AlarmRuleDefinition alarmRule = createTestAlarmRule(testDevice.getId(), "High Temperature");
+        alarmRule.getConfiguration().getArguments().get("temperature").setRefEntityId(tenantId);
+
+        doPost("/api/alarm/rule", alarmRule).andExpect(status().isForbidden());
+
+        PageData<AlarmRuleDefinition> alarmRules = doGetTypedWithPageLink(
+                "/api/alarm/rules/" + EntityType.DEVICE + "/" + testDevice.getUuidId() + "?",
+                new TypeReference<>() {}, new PageLink(10));
+        assertThat(alarmRules.getData()).isEmpty();
+    }
+
+    @Test
+    public void testSaveAlarmRuleWithOwnTenantReference() throws Exception {
+        Device testDevice = createDevice("Test device", "1234567890");
+        AlarmRuleDefinition alarmRule = createTestAlarmRule(testDevice.getId(), "High Temperature");
+        alarmRule.getConfiguration().getArguments().get("temperature").setRefEntityId(savedTenant.getId());
+
+        AlarmRuleDefinition saved = saveAlarmRule(alarmRule);
+
+        assertThat(saved.getId()).isNotNull();
+        assertThat(saved.getConfiguration().getArguments().get("temperature").getRefEntityId()).isEqualTo(savedTenant.getId());
     }
 
     @Test
@@ -198,6 +225,31 @@ public class AlarmRuleControllerTest extends AbstractControllerTest {
 
         assertThat(result.getData()).hasSize(1);
         assertThat(result.getData().get(0).getName()).isEqualTo("Temperature Alarm");
+    }
+
+    @Test
+    public void testGetAlarmRules_filterByName() throws Exception {
+        Device device = createDevice("Device A", "1234567890");
+        saveAlarmRule(createTestAlarmRule(device.getId(), "Motor Alarm"));
+        saveAlarmRule(createTestAlarmRule(device.getId(), "Motor Alarm 2"));
+        saveAlarmRule(createTestAlarmRule(device.getId(), "Motor Alarm, critical"));
+
+        // Exact match, not a substring search
+        assertThat(getAlarmRules(null, null, List.of("Motor Alarm"))).extracting(AlarmRuleDefinition::getName)
+                .containsExactly("Motor Alarm");
+
+        // Multiple names
+        assertThat(getAlarmRules(null, null, List.of("Motor Alarm", "Motor Alarm 2"))).extracting(AlarmRuleDefinition::getName)
+                .containsExactlyInAnyOrder("Motor Alarm", "Motor Alarm 2");
+
+        // Name with a comma is not split
+        assertThat(getAlarmRules(null, null, List.of("Motor Alarm, critical"))).extracting(AlarmRuleDefinition::getName)
+                .containsExactly("Motor Alarm, critical");
+
+        // Combined with the entity type filter
+        assertThat(getAlarmRules(EntityType.DEVICE_PROFILE, null, List.of("Motor Alarm"))).isEmpty();
+
+        assertThat(getAlarmRules(null, null, List.of("Unknown Alarm"))).isEmpty();
     }
 
     @Test
@@ -387,6 +439,10 @@ public class AlarmRuleControllerTest extends AbstractControllerTest {
     }
 
     private List<AlarmRuleDefinitionInfo> getAlarmRules(EntityType entityType, List<UUID> entities) throws Exception {
+        return getAlarmRules(entityType, entities, null);
+    }
+
+    private List<AlarmRuleDefinitionInfo> getAlarmRules(EntityType entityType, List<UUID> entities, List<String> names) throws Exception {
         StringBuilder url = new StringBuilder("/api/alarm/rules?");
         if (entityType != null) {
             url.append("entityType=").append(entityType).append("&");
@@ -394,6 +450,9 @@ public class AlarmRuleControllerTest extends AbstractControllerTest {
         if (entities != null) {
             url.append("entities=").append(String.join(",",
                     entities.stream().map(UUID::toString).toList())).append("&");
+        }
+        if (names != null) {
+            names.forEach(name -> url.append("name=").append(name).append("&"));
         }
         return doGetTypedWithPageLink(url.toString(),
                 new TypeReference<PageData<AlarmRuleDefinitionInfo>>() {}, new PageLink(10)).getData();
