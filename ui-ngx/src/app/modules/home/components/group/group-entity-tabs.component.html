@@ -30,7 +30,7 @@
 }
 @if (entity
   && authUser.authority === authorities.TENANT_ADMIN
-  && (entityType === entityTypes.DEVICE || entityType === entityTypes.ASSET)
+  && (entityType === entityTypes.DEVICE || entityType === entityTypes.ASSET || entityType === entityTypes.CUSTOMER)
   && (resource[entityType] | hasGenericPermission: operation.READ_CALCULATED_FIELD)) {
   <mat-tab
     label="{{ 'entity.type-calculated-fields' | translate }}" #calculatedFieldsTab="matTab">
