@@ -44,6 +44,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
@@ -182,6 +183,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -762,6 +767,27 @@ public abstract class AbstractWebTest extends AbstractInMemoryStorageTest {
 
     protected void logout() throws Exception {
         doPost("/api/auth/logout").andExpect(status().isOk());
+    }
+
+    protected List<Integer> performConcurrently(RequestBuilder... requests) throws Exception {
+        CyclicBarrier barrier = new CyclicBarrier(requests.length);
+        ExecutorService executor = Executors.newFixedThreadPool(requests.length);
+        try {
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (RequestBuilder request : requests) {
+                futures.add(executor.submit(() -> {
+                    barrier.await();
+                    return mockMvc.perform(request).andReturn().getResponse().getStatus();
+                }));
+            }
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> future : futures) {
+                statuses.add(future.get(30, TimeUnit.SECONDS));
+            }
+            return statuses;
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     protected void setJwtToken(AbstractMockHttpServletRequestBuilder<?> request) {

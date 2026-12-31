@@ -95,24 +95,41 @@ public class DefaultUserService extends AbstractTbEntityService implements TbUse
 
     @Override
     public void delete(TenantId tenantId, CustomerId customerId, User user, User responsibleUser) throws ThingsboardException {
-        boolean ownAccount = user.getId().equals(responsibleUser.getId());
-        if (user.getAuthority() == Authority.TENANT_ADMIN && (entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))
-                || (ownAccount && isLastActiveTenantAdmin(user)))) {
-            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
-        }
         userPermissionsService.onUserUpdatedOrRemoved(user);
 
         ActionType actionType = ActionType.DELETED;
         UserId userId = user.getId();
 
+        boolean deleted;
         try {
-            userService.deleteUser(tenantId, user);
-            logEntityActionService.logEntityAction(tenantId, userId, user, customerId, actionType, responsibleUser, customerId.toString());
+            deleted = deleteUser(tenantId, user, responsibleUser);
+            if (deleted) {
+                logEntityActionService.logEntityAction(tenantId, userId, user, customerId, actionType, responsibleUser, customerId.toString());
+            }
         } catch (Exception e) {
             logEntityActionService.logEntityAction(tenantId, emptyId(EntityType.USER),
                     actionType, responsibleUser, e, userId.toString());
             throw e;
         }
+        if (!deleted) {
+            throw new ThingsboardException("At least one tenant administrator must remain!", ThingsboardErrorCode.INVALID_ARGUMENTS);
+        }
+    }
+
+    private boolean deleteUser(TenantId tenantId, User user, User responsibleUser) {
+        if (user.getAuthority() != Authority.TENANT_ADMIN) {
+            userService.deleteUser(tenantId, user);
+            return true;
+        }
+        boolean ownAccount = user.getId().equals(responsibleUser.getId());
+        return userService.callWithTenantAdminsLock(user.getTenantId(), () -> {
+            if (entityGroupService.containsLastTenantAdmin(user.getTenantId(), List.of(user.getId()))
+                    || (ownAccount && isLastActiveTenantAdmin(user))) {
+                return false;
+            }
+            userService.deleteUser(tenantId, user);
+            return true;
+        });
     }
 
     private boolean isLastActiveTenantAdmin(User user) {

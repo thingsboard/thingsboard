@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -70,9 +71,12 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.thingsboard.server.config.ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER;
+import static org.thingsboard.server.config.ThingsboardSecurityConfiguration.BEARER_HEADER_PREFIX;
 import static org.thingsboard.server.dao.model.ModelConstants.SYSTEM_TENANT;
 
 @ContextConfiguration(classes = {UserControllerTest.Config.class})
@@ -453,6 +457,62 @@ public class UserControllerTest extends AbstractControllerTest {
         doDelete("/api/user/" + tenantAdminUser.getId().getId().toString())
                 .andExpect(status().isBadRequest())
                 .andExpect(statusReason(containsString("At least one tenant administrator must remain!")));
+    }
+
+    @Test
+    public void testShouldNotDeleteLastTenantAdmin_concurrentRequests() throws Exception {
+        loginSysAdmin();
+        for (int i = 0; i < 3; i++) {
+            Tenant tenant = new Tenant();
+            tenant.setTitle("Concurrent deletion " + i);
+            tenant = saveTenant(tenant);
+            User admin1 = createTenantAdmin(tenant.getId(), "concurrent-deletion-1-" + i + "@thingsboard.org");
+            User admin2 = createTenantAdmin(tenant.getId(), "concurrent-deletion-2-" + i + "@thingsboard.org");
+
+            List<Integer> statuses = performConcurrently(
+                    delete("/api/user/" + admin1.getId()).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token),
+                    delete("/api/user/" + admin2.getId()).header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token));
+            assertThat(statuses).containsExactlyInAnyOrder(HttpStatus.OK.value(), HttpStatus.BAD_REQUEST.value());
+            PageData<User> admins = doGetTypedWithPageLink("/api/tenant/" + tenant.getId() + "/users?", new TypeReference<>() {}, new PageLink(10));
+            assertThat(admins.getData()).hasSize(1);
+            deleteTenant(tenant.getId());
+        }
+    }
+
+    @Test
+    public void testShouldNotDeleteLastTenantAdmin_concurrentOwnAccountDeletion() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            loginSysAdmin();
+            Tenant tenant = new Tenant();
+            tenant.setTitle("Concurrent own account deletion " + i);
+            tenant = saveTenant(tenant);
+            String email1 = "own-account-deletion-1-" + i + "@thingsboard.org";
+            String email2 = "own-account-deletion-2-" + i + "@thingsboard.org";
+            createTenantAdmin(tenant.getId(), email1);
+            createTenantAdmin(tenant.getId(), email2);
+            login(email1, "testPassword1");
+            String token1 = token;
+            login(email2, "testPassword1");
+            String token2 = token;
+
+            List<Integer> statuses = performConcurrently(
+                    delete("/api/auth/user").header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token1),
+                    delete("/api/auth/user").header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token2));
+            assertThat(statuses).containsExactlyInAnyOrder(HttpStatus.OK.value(), HttpStatus.BAD_REQUEST.value());
+
+            loginSysAdmin();
+            PageData<User> admins = doGetTypedWithPageLink("/api/tenant/" + tenant.getId() + "/users?", new TypeReference<>() {}, new PageLink(10));
+            assertThat(admins.getData()).hasSize(1);
+            deleteTenant(tenant.getId());
+        }
+    }
+
+    private User createTenantAdmin(TenantId tenantId, String email) throws Exception {
+        User user = new User();
+        user.setAuthority(Authority.TENANT_ADMIN);
+        user.setTenantId(tenantId);
+        user.setEmail(email);
+        return createUser(user, "testPassword1");
     }
 
     @Test
