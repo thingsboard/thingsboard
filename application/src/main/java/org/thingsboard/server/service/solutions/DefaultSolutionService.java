@@ -1122,7 +1122,7 @@ public class DefaultSolutionService implements SolutionService {
             } else {
                 log.error("[{}][{}] Scheduler event: {} references non existing entity.", ctx.getTenantId(), ctx.getSolutionId(), entityDef.getName());
                 throw new ThingsboardRuntimeException(
-                        String.format("[{}][{}] Scheduler event: {} references non existing entity.",
+                        String.format("[%s][%s] Scheduler event: %s references non existing entity.",
                                 ctx.getTenantId(), ctx.getSolutionId(), entityDef.getName()),
                         ThingsboardErrorCode.GENERAL);
             }
