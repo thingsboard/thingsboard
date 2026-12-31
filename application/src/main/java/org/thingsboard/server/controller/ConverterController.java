@@ -36,6 +36,7 @@ import org.thingsboard.integration.api.converter.wrapper.ConverterUnwrapperFacto
 import org.thingsboard.integration.api.data.ContentType;
 import org.thingsboard.integration.api.data.IntegrationMetaData;
 import org.thingsboard.integration.api.data.UplinkMetaData;
+import org.thingsboard.integration.api.util.ExceptionUtil;
 import org.thingsboard.script.api.ScriptInvokeService;
 import org.thingsboard.script.api.js.JsInvokeService;
 import org.thingsboard.script.api.tbel.TbelInvokeService;
@@ -410,8 +411,8 @@ public class ConverterController extends AutoCommitController {
             scriptUplinkEvaluator = new ScriptUplinkEvaluator(getTenantId(), getScriptInvokeService(scriptLang), getCurrentUser().getId(), decoder);
             output = scriptUplinkEvaluator.execute(payload, uplinkMetaData).get();
         } catch (Exception e) {
-            log.error("Error evaluating JS UpLink Converter function", e);
-            errorText = e.getMessage();
+            log.debug("Error evaluating uplink converter function", e);
+            errorText = getTestErrorText(e);
         } finally {
             if (scriptUplinkEvaluator != null) {
                 scriptUplinkEvaluator.destroy();
@@ -481,8 +482,8 @@ public class ConverterController extends AutoCommitController {
             output = scriptDownlinkEvaluator.execute(inMsg, integrationMetaData);
             validateDownLinkOutput(output);
         } catch (Exception e) {
-            log.error("Error evaluating JS Downlink Converter function", e);
-            errorText = e.getMessage();
+            log.debug("Error evaluating downlink converter function", e);
+            errorText = getTestErrorText(e);
         } finally {
             if (scriptDownlinkEvaluator != null) {
                 scriptDownlinkEvaluator.destroy();
@@ -608,6 +609,12 @@ public class ConverterController extends AutoCommitController {
                 return false;
             }
         }).toList();
+    }
+
+    // The Test dialog shows the text of a script error the same way as the Debug events, and the raw message of any other error
+    private static String getTestErrorText(Exception e) {
+        String scriptErrorText = ExceptionUtil.getScriptErrorText(e);
+        return scriptErrorText != null ? scriptErrorText : e.getMessage();
     }
 
 }
