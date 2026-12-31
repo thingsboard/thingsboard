@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.ws.notification.sub;
 
 
@@ -15,11 +16,29 @@ import java.util.function.BiConsumer;
 @Getter
 public abstract class AbstractNotificationSubscription<T> extends TbSubscription<T> {
 
+    public static final String INVALID_CMD_ID_ERROR = "cmdId must be positive";
+
     protected final AtomicInteger sequence = new AtomicInteger();
     protected final AtomicInteger totalUnreadCounter = new AtomicInteger();
 
-    public AbstractNotificationSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, type, updateProcessor);
+    public AbstractNotificationSubscription(String serviceId, String sessionId, int cmdId, TenantId tenantId, EntityId entityId, TbSubscriptionType type, BiConsumer<TbSubscription<T>, T> updateProcessor) {
+        super(serviceId, sessionId, toSubscriptionId(cmdId), cmdId, tenantId, entityId, type, updateProcessor);
+    }
+
+    public int getCmdId() {
+        return getClientId();
+    }
+
+    public static boolean isValidCmdId(int cmdId) {
+        return cmdId > 0;
+    }
+
+    // Negative ids are reserved for notification subscriptions; the session sequence hands out positive ids to all others.
+    public static int toSubscriptionId(int cmdId) {
+        if (!isValidCmdId(cmdId)) {
+            throw new IllegalArgumentException(INVALID_CMD_ID_ERROR + ": " + cmdId);
+        }
+        return -cmdId;
     }
 
 }

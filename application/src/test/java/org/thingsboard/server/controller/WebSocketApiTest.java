@@ -65,6 +65,8 @@ import org.thingsboard.server.service.subscription.TbAttributeSubscriptionScope;
 import org.thingsboard.server.service.telemetry.TelemetrySubscriptionService;
 import org.thingsboard.server.service.ws.log.cmd.LogsSubscriptionCmd;
 import org.thingsboard.server.service.ws.log.cmd.LogsUnsubscribeCmd;
+import org.thingsboard.server.service.ws.notification.cmd.NotificationsCountSubCmd;
+import org.thingsboard.server.service.ws.notification.cmd.NotificationsUnsubCmd;
 import org.thingsboard.server.service.ws.telemetry.cmd.v2.AlarmCountCmd;
 import org.thingsboard.server.service.ws.telemetry.cmd.v2.AlarmCountUpdate;
 import org.thingsboard.server.service.ws.telemetry.cmd.v2.AlarmStatusCmd;
@@ -986,6 +988,28 @@ public class WebSocketApiTest extends AbstractControllerTest {
         JsonNode update = JacksonUtil.toJsonNode(getWsClient().waitForUpdate());
         assertThat(update).as("waitForUpdate").isNotNull();
         assertThat(update.get("data").get("attr").get(0).get(1).asText()).isEqualTo(expectedAttrValue);
+    }
+
+    @Test
+    public void testNotificationUnsubscribeKeepsDataSubscriptionWithSameId() throws Exception {
+        TbTestWebSocketClient wsClient = getWsClient();
+        wsClient.send(new NotificationsCountSubCmd(1));
+        wsClient.waitForReply();
+        // The session's first data subscription gets id 1, the id notification cmdId 1 used to map to.
+        JsonNode reply = wsClient.subscribeForAttributes(device.getId(), TbAttributeSubscriptionScope.SERVER_SCOPE.name(), List.of("attr"));
+        assertThat(reply.get("errorCode").asInt()).isEqualTo(SubscriptionErrorCode.NO_ERROR.getCode());
+
+        wsClient.send(new NotificationsUnsubCmd(1));
+        wsClient.send(new NotificationsCountSubCmd(2));
+        wsClient.waitForReply();
+
+        wsClient.registerWaitForUpdate();
+        sendAttributes(device, TbAttributeSubscriptionScope.SERVER_SCOPE, List.of(
+                new BaseAttributeKvEntry(System.currentTimeMillis(), new StringDataEntry("attr", "42"))
+        ));
+        JsonNode update = JacksonUtil.toJsonNode(wsClient.waitForUpdate(true));
+        assertThat(update.get("subscriptionId").asInt()).isEqualTo(1);
+        assertThat(update.get("data").get("attr").get(0).get(1).asText()).isEqualTo("42");
     }
 
     @Test

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.subscription;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -48,9 +49,7 @@ public class TbAbstractSubCtxTest {
     }
 
     @Test
-    public void registersSubscriptionWhenContextActiveAndSessionOpen() {
-        when(wsService.hasSession(SESSION_ID)).thenReturn(true);
-
+    public void registersSubscriptionWhenContextActive() {
         subCtx.registerSubscription(subscription);
 
         verify(localSubscriptionService).addSubscription(subscription, sessionRef);
@@ -66,23 +65,13 @@ public class TbAbstractSubCtxTest {
     }
 
     @Test
-    public void doesNotRegisterSubscriptionForSessionUnknownToWebSocketService() {
-        when(wsService.hasSession(SESSION_ID)).thenReturn(false);
-
-        subCtx.registerSubscription(subscription);
-
-        verify(localSubscriptionService, never()).addSubscription(any(), any());
-    }
-
-    @Test
     public void stopWaitsForInFlightRegistration() throws Exception {
-        when(wsService.hasSession(SESSION_ID)).thenReturn(true);
         CountDownLatch registrationEntered = new CountDownLatch(1);
         CountDownLatch releaseRegistration = new CountDownLatch(1);
         willAnswer(invocation -> {
             registrationEntered.countDown();
             releaseRegistration.await(10, TimeUnit.SECONDS);
-            return null;
+            return true;
         }).given(localSubscriptionService).addSubscription(any(), any());
 
         Thread registrar = new Thread(() -> subCtx.registerSubscription(subscription));

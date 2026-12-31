@@ -91,6 +91,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -145,7 +146,6 @@ public class DefaultWebSocketService implements WebSocketService {
     private final ConcurrentMap<CustomerId, Set<String>> customerSubscriptionsMap = new ConcurrentHashMap<>();
     private final ConcurrentMap<UserId, Set<String>> regularUserSubscriptionsMap = new ConcurrentHashMap<>();
     private final ConcurrentMap<TenantId, Set<String>> publicUserSubscriptionsMap = new ConcurrentHashMap<>();
-    private final ConcurrentMap<String, Map<Integer, Integer>> sessionCmdMap = new ConcurrentHashMap<>();
 
     private ExecutorService executor;
     private ScheduledExecutorService pingExecutor;
@@ -297,7 +297,10 @@ public class DefaultWebSocketService implements WebSocketService {
     private void registerLogsSubscription(WebSocketSessionRef sessionRef, LogsSubscriptionCmd cmd, EntityId entityId) {
         String sessionId = sessionRef.getSessionId();
         TenantId tenantId = sessionRef.getSecurityCtx().getTenantId();
-        int subscriptionId = registerNewSessionSubId(sessionId, sessionRef, cmd.getCmdId());
+        OptionalInt subscriptionId = replaceSubscriptionId(sessionRef, cmd);
+        if (subscriptionId.isEmpty()) {
+            return;
+        }
 
         Consumer<LogsSubscriptionUpdate> emitUpdate = update ->
                 sendUpdateSync(sessionRef, cmd.getCmdId(),
@@ -307,7 +310,8 @@ public class DefaultWebSocketService implements WebSocketService {
         TbLogsSubscription sub = TbLogsSubscription.builder()
                 .serviceId(serviceId)
                 .sessionId(sessionId)
-                .subscriptionId(subscriptionId)
+                .subscriptionId(subscriptionId.getAsInt())
+                .clientId(cmd.getCmdId())
                 .tenantId(tenantId)
                 .entityId(entityId)
                 .updateProcessor((_, subUpdate) ->
@@ -321,10 +325,10 @@ public class DefaultWebSocketService implements WebSocketService {
     private void handleWsLogsUnsubscribeCmd(WebSocketSessionRef sessionRef, LogsUnsubscribeCmd cmd) {
         String sessionId = sessionRef.getSessionId();
         TenantId tenantId = sessionRef.getSecurityCtx().getTenantId();
-        Integer subId = sessionCmdMap.getOrDefault(sessionId, Collections.emptyMap()).remove(cmd.getCmdId());
+        Integer subId = removeSessionSubId(sessionId, WsCmdType.LOGS, cmd.getCmdId());
         if (subId == null) {
-            log.trace("[{}][{}][{}] Failed to lookup log subscription id mapping", tenantId, sessionId, cmd.getCmdId());
-            subId = cmd.getCmdId();
+            log.trace("[{}][{}][{}] No log subscription registered for cmdId", tenantId, sessionId, cmd.getCmdId());
+            return;
         }
         oldSubService.cancelSubscription(tenantId, sessionId, subId);
     }
@@ -416,7 +420,7 @@ public class DefaultWebSocketService implements WebSocketService {
         var tenantProfileConfiguration = getTenantProfileConfiguration(sessionRef);
         if (tenantProfileConfiguration == null) return true;
 
-        String subId = "[" + sessionRef.getSessionId() + "]:[" + cmd.getCmdId() + "]";
+        String subId = "[" + sessionRef.getSessionId() + "]:[" + cmd.getType() + "]:[" + cmd.getCmdId() + "]";
         try {
             if (tenantProfileConfiguration.getMaxWsSubscriptionsPerTenant() > 0) {
                 Set<String> tenantSubscriptions = tenantSubscriptionsMap.computeIfAbsent(sessionRef.getSecurityCtx().getTenantId(), id -> ConcurrentHashMap.newKeySet());
@@ -453,7 +457,9 @@ public class DefaultWebSocketService implements WebSocketService {
                 if (tenantProfileConfiguration.getMaxWsSubscriptionsPerRegularUser() > 0 && UserPrincipal.Type.USER_NAME.equals(sessionRef.getSecurityCtx().getUserPrincipal().getType())) {
                     Set<String> regularUserSessions = regularUserSubscriptionsMap.computeIfAbsent(sessionRef.getSecurityCtx().getId(), id -> ConcurrentHashMap.newKeySet());
                     synchronized (regularUserSessions) {
-                        if (regularUserSessions.size() < tenantProfileConfiguration.getMaxWsSubscriptionsPerRegularUser()) {
+                        if (cmd.isUnsubscribe()) {
+                            regularUserSessions.remove(subId);
+                        } else if (regularUserSessions.size() < tenantProfileConfiguration.getMaxWsSubscriptionsPerRegularUser()) {
                             regularUserSessions.add(subId);
                         } else {
                             log.info("[{}][{}][{}] Failed to start subscription. Max regular user subscriptions limit reached"
@@ -522,11 +528,16 @@ public class DefaultWebSocketService implements WebSocketService {
 
                 TbAttributeSubscriptionScope scope = StringUtils.isEmpty(cmd.getScope()) ? TbAttributeSubscriptionScope.ANY_SCOPE : TbAttributeSubscriptionScope.valueOf(cmd.getScope());
 
+                OptionalInt subscriptionId = replaceSubscriptionId(sessionRef, cmd);
+                if (subscriptionId.isEmpty()) {
+                    return;
+                }
                 Lock subLock = new ReentrantLock();
                 TbAttributeSubscription sub = TbAttributeSubscription.builder()
                         .serviceId(serviceId)
                         .sessionId(sessionId)
-                        .subscriptionId(registerNewSessionSubId(sessionId, sessionRef, cmd.getCmdId()))
+                        .subscriptionId(subscriptionId.getAsInt())
+                        .clientId(cmd.getCmdId())
                         .tenantId(sessionRef.getSecurityCtx().getTenantId())
                         .entityId(entityId)
                         .queryTs(queryTs)
@@ -575,11 +586,25 @@ public class DefaultWebSocketService implements WebSocketService {
         }
     }
 
-    private int registerNewSessionSubId(String sessionId, WebSocketSessionRef sessionRef, int cmdId) {
-        var cmdMap = sessionCmdMap.computeIfAbsent(sessionId, id -> new ConcurrentHashMap<>());
-        var subId = sessionRef.getSessionSubIdSeq().incrementAndGet();
-        cmdMap.put(cmdId, subId);
-        return subId;
+    // Empty for a closed session; cancels the subscription the same command had before, which the client can no longer address.
+    private OptionalInt replaceSubscriptionId(WebSocketSessionRef sessionRef, WsCmd cmd) {
+        String sessionId = sessionRef.getSessionId();
+        WsSessionMetaData md = wsSessionsMap.get(sessionId);
+        if (md == null) {
+            log.debug("[{}][{}] Skipping subscription for closed session", sessionId, cmd.getCmdId());
+            return OptionalInt.empty();
+        }
+        int subId = sessionRef.nextSubscriptionId();
+        Integer replacedSubId = md.putSubId(cmd.getType(), cmd.getCmdId(), subId);
+        if (replacedSubId != null) {
+            oldSubService.cancelSubscription(sessionRef.getSecurityCtx().getTenantId(), sessionId, replacedSubId);
+        }
+        return OptionalInt.of(subId);
+    }
+
+    private Integer removeSessionSubId(String sessionId, WsCmdType type, int cmdId) {
+        WsSessionMetaData md = wsSessionsMap.get(sessionId);
+        return md != null ? md.removeSubId(type, cmdId) : null;
     }
 
     private void handleWsHistoryCmd(WebSocketSessionRef sessionRef, GetHistoryCmd cmd) {
@@ -636,11 +661,16 @@ public class DefaultWebSocketService implements WebSocketService {
 
                 TbAttributeSubscriptionScope scope = StringUtils.isEmpty(cmd.getScope()) ? TbAttributeSubscriptionScope.ANY_SCOPE : TbAttributeSubscriptionScope.valueOf(cmd.getScope());
 
+                OptionalInt subscriptionId = replaceSubscriptionId(sessionRef, cmd);
+                if (subscriptionId.isEmpty()) {
+                    return;
+                }
                 Lock subLock = new ReentrantLock();
                 TbAttributeSubscription sub = TbAttributeSubscription.builder()
                         .serviceId(serviceId)
                         .sessionId(sessionId)
-                        .subscriptionId(registerNewSessionSubId(sessionId, sessionRef, cmd.getCmdId()))
+                        .subscriptionId(subscriptionId.getAsInt())
+                        .clientId(cmd.getCmdId())
                         .tenantId(sessionRef.getSecurityCtx().getTenantId())
                         .entityId(entityId)
                         .queryTs(queryTs)
@@ -734,8 +764,12 @@ public class DefaultWebSocketService implements WebSocketService {
                 Map<String, Long> subState = new HashMap<>(data.size());
                 data.forEach(v -> subState.put(v.getKey(), v.getTs()));
 
+                OptionalInt subscriptionId = replaceSubscriptionId(sessionRef, cmd);
+                if (subscriptionId.isEmpty()) {
+                    return;
+                }
                 Lock subLock = new ReentrantLock();
-                TbTimeSeriesSubscription sub = getTsSubscription(subState, subLock, sessionId, sessionRef, cmd, entityId, queryTs, true);
+                TbTimeSeriesSubscription sub = getTsSubscription(subscriptionId.getAsInt(), subState, subLock, sessionId, sessionRef, cmd, entityId, queryTs, true);
 
                 subLock.lock();
                 try {
@@ -764,11 +798,12 @@ public class DefaultWebSocketService implements WebSocketService {
                 on(r -> Futures.addCallback(tsService.findAllLatest(sessionRef.getSecurityCtx().getTenantId(), entityId), callback, executor), callback::onFailure));
     }
 
-    private TbTimeSeriesSubscription getTsSubscription(Map<String, Long> subState, Lock subLock, String sessionId, WebSocketSessionRef sessionRef, TimeseriesSubscriptionCmd cmd, EntityId entityId, long queryTs, boolean allKeys) {
+    private TbTimeSeriesSubscription getTsSubscription(int subscriptionId, Map<String, Long> subState, Lock subLock, String sessionId, WebSocketSessionRef sessionRef, TimeseriesSubscriptionCmd cmd, EntityId entityId, long queryTs, boolean allKeys) {
         return TbTimeSeriesSubscription.builder()
                 .serviceId(serviceId)
                 .sessionId(sessionId)
-                .subscriptionId(registerNewSessionSubId(sessionId, sessionRef, cmd.getCmdId()))
+                .subscriptionId(subscriptionId)
+                .clientId(cmd.getCmdId())
                 .tenantId(sessionRef.getSecurityCtx().getTenantId())
                 .entityId(entityId)
                 .updateProcessor((subscription, update) -> {
@@ -795,8 +830,12 @@ public class DefaultWebSocketService implements WebSocketService {
                 keys.forEach(key -> subState.put(key, startTs));
                 data.forEach(v -> subState.put(v.getKey(), v.getTs()));
 
+                OptionalInt subscriptionId = replaceSubscriptionId(sessionRef, cmd);
+                if (subscriptionId.isEmpty()) {
+                    return;
+                }
                 Lock subLock = new ReentrantLock();
-                TbTimeSeriesSubscription sub = getTsSubscription(subState, subLock, sessionId, sessionRef, cmd, entityId, queryTs, false);
+                TbTimeSeriesSubscription sub = getTsSubscription(subscriptionId.getAsInt(), subState, subLock, sessionId, sessionRef, cmd, entityId, queryTs, false);
 
                 subLock.lock();
                 try {
@@ -852,10 +891,10 @@ public class DefaultWebSocketService implements WebSocketService {
             log.warn("[{}][{}][{}] Cleanup session due to empty entity id.", tenantId, sessionId, cmd.getCmdId());
             cleanupSessionById(tenantId, sessionId);
         } else {
-            Integer subId = sessionCmdMap.getOrDefault(sessionId, Collections.emptyMap()).remove(cmd.getCmdId());
+            Integer subId = removeSessionSubId(sessionId, cmd.getType(), cmd.getCmdId());
             if (subId == null) {
-                log.trace("[{}][{}][{}] Failed to lookup subscription id mapping", tenantId, sessionId, cmd.getCmdId());
-                subId = cmd.getCmdId();
+                log.trace("[{}][{}][{}] No subscription registered for cmdId", tenantId, sessionId, cmd.getCmdId());
+                return;
             }
             oldSubService.cancelSubscription(tenantId, sessionId, subId);
         }
@@ -864,7 +903,6 @@ public class DefaultWebSocketService implements WebSocketService {
     private void cleanupSessionById(TenantId tenantId, String sessionId) {
         wsSessionsMap.remove(sessionId);
         oldSubService.cancelAllSessionSubscriptions(tenantId, sessionId);
-        sessionCmdMap.remove(sessionId);
         entityDataSubService.cancelAllSessionSubscriptions(sessionId);
     }
 

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.ws.notification.sub;
 
 import lombok.Builder;
@@ -16,14 +17,14 @@ import java.util.function.BiConsumer;
 public class NotificationsCountSubscription extends AbstractNotificationSubscription<NotificationsSubscriptionUpdate> {
 
     @Builder
-    public NotificationsCountSubscription(String serviceId, String sessionId, int subscriptionId, TenantId tenantId, EntityId entityId,
+    public NotificationsCountSubscription(String serviceId, String sessionId, int cmdId, TenantId tenantId, EntityId entityId,
                                           BiConsumer<TbSubscription<NotificationsSubscriptionUpdate>, NotificationsSubscriptionUpdate> updateProcessor) {
-        super(serviceId, sessionId, subscriptionId, tenantId, entityId, TbSubscriptionType.NOTIFICATIONS_COUNT, updateProcessor);
+        super(serviceId, sessionId, cmdId, tenantId, entityId, TbSubscriptionType.NOTIFICATIONS_COUNT, updateProcessor);
     }
 
     public UnreadNotificationsCountUpdate createUpdate() {
         return UnreadNotificationsCountUpdate.builder()
-                .cmdId(getSubscriptionId())
+                .cmdId(getCmdId())
                 .totalUnreadCount(totalUnreadCounter.get())
                 .sequenceNumber(sequence.incrementAndGet())
                 .build();
