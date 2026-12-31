@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+package org.thingsboard.server.service.ai.transport;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpHeaders;
+import org.thingsboard.ai.common.client.TbAiClient;
+import org.thingsboard.ai.common.client.TbAiHeaders;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Token provider for opening a WebSocket to the AI service: the user's token (or a token taken earlier) plus the
+ * ThingsBoard version and the user's language as handshake headers.
+ */
+public final class TbAiHandshakeTokenProvider implements TbAiClient.TokenProvider {
+
+    private final TbAiClient.TokenProvider delegate;
+    private final String token;
+    private final String tbVersion;
+    private final String acceptLanguage;
+
+    public TbAiHandshakeTokenProvider(TbAiClient.TokenProvider delegate, String token, String tbVersion, String acceptLanguage) {
+        this.delegate = delegate;
+        this.token = token;
+        this.tbVersion = tbVersion;
+        this.acceptLanguage = acceptLanguage;
+    }
+
+    @Override
+    public String getToken() {
+        return token != null ? token : delegate.getToken();
+    }
+
+    @Override
+    public Map<String, String> getAdditionalInfo() {
+        var headers = new HashMap<>(delegate.getAdditionalInfo());
+        headers.put(TbAiHeaders.TB_VERSION, tbVersion);
+        if (StringUtils.isNotBlank(acceptLanguage)) {
+            headers.put(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
+        }
+        return headers;
+    }
+
+}

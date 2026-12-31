@@ -177,6 +177,8 @@ public class AuditLogServiceImpl implements AuditLogService {
                     ObjectNode entityNode = (ObjectNode) JacksonUtil.valueToTree(entity);
                     if (entityId.getEntityType() == EntityType.DASHBOARD) {
                         entityNode.put("configuration", "");
+                    } else if (entityId.getEntityType() == EntityType.INTEGRATION) {
+                        AuditLogCredentialsMasker.maskIntegration(entityNode);
                     }
                     actionData.set("entity", entityNode);
                 }
@@ -184,6 +186,7 @@ public class AuditLogServiceImpl implements AuditLogService {
                     RuleChainMetaData ruleChainMetaData = extractParameter(RuleChainMetaData.class, additionalInfo);
                     if (ruleChainMetaData != null) {
                         ObjectNode ruleChainMetaDataNode = (ObjectNode) JacksonUtil.valueToTree(ruleChainMetaData);
+                        AuditLogCredentialsMasker.maskRuleChainMetaData(ruleChainMetaDataNode);
                         actionData.set("metadata", ruleChainMetaDataNode);
                     }
                 }
