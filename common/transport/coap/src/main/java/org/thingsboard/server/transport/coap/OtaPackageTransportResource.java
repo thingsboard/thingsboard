@@ -124,17 +124,20 @@ public class OtaPackageTransportResource extends AbstractCoapTransportResource {
         }
     }
 
-    private void respondOtaPackage(CoapExchange exchange, byte[] data) {
+    void respondOtaPackage(CoapExchange exchange, byte[] data) {
         Response response = new Response(CoAP.ResponseCode.CONTENT);
         if (data != null && data.length > 0) {
             response.setPayload(data);
             if (exchange.getRequestOptions().getBlock2() != null) {
-                int chunkSize = exchange.getRequestOptions().getBlock2().getSzx();
+                int szx = exchange.getRequestOptions().getBlock2().getSzx();
+                int blockSize = exchange.getRequestOptions().getBlock2().getSize();
                 int blockNum = exchange.getRequestOptions().getBlock2().getNum();
-                boolean lastFlag = data.length <= chunkSize;
-                response.getOptions().setBlock2(chunkSize, lastFlag, blockNum);
+                boolean moreFlag = data.length > blockSize;
+                response.getOptions().setBlock2(szx, moreFlag, blockNum);
             }
             transportContext.getExecutor().submit(() -> exchange.respond(response));
+        } else {
+            transportContext.getExecutor().submit(() -> exchange.respond(CoAP.ResponseCode.NOT_FOUND));
         }
     }
 
