@@ -138,7 +138,7 @@ public class JpaUserDao extends JpaAbstractDao<UserEntity, User> implements User
 
     @Override
     public void lockTenantAdmins(UUID tenantId) {
-        userRepository.lockTenant(tenantId);
+        userRepository.lockTenantAdmins(tenantId);
     }
 
     @Override
