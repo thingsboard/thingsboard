@@ -20,6 +20,7 @@ import { pageByWhiteLabelingType, WhiteLabeling, WhiteLabelingType } from '@shar
 import { EntityId } from '@shared/models/id/entity-id';
 import { TenantId } from '@shared/models/id/tenant-id';
 import { CustomerId } from '@app/shared/models/id/customer-id';
+import { CalculatedFieldType } from '@shared/models/calculated-field.models';
 
 interface ReferencedEntityInfo {
   entity: BaseData<HasId> | WhiteLabeling;
@@ -157,8 +158,8 @@ export class ImageReferencesComponent implements OnInit {
       if ((reference as BaseData<HasId>).id) {
         const entity = reference as BaseData<EntityId>;
         const entityType = entity.id.entityType as EntityType;
-        const entityTypeName = this.translate.instant(entityTypeTranslations.get(entityType).type);
-        let detailsUrl: string;
+        let entityTypeName = this.translate.instant(entityTypeTranslations.get(entityType).type);
+        let detailsUrl = getEntityDetailsPageURL(entity.id.id, entityType);
         let queryParams: {[key: string]: string};
         switch (entityType) {
           case EntityType.ADMIN_SETTINGS:
@@ -168,8 +169,13 @@ export class ImageReferencesComponent implements OnInit {
             detailsUrl = '/settings/ai-models';
             queryParams = {textSearch: encodeURI(entity.name)}
             break;
-          default:
-            detailsUrl = getEntityDetailsPageURL(entity.id.id, entityType);
+          case EntityType.CALCULATED_FIELD:
+            if ((entity as BaseData<EntityId> & { type?: CalculatedFieldType }).type === CalculatedFieldType.ALARM) {
+              // An alarm rule has a page of its own
+              entityTypeName = this.translate.instant('alarm-rule.alarm-rule');
+              detailsUrl = `/alarms/alarm-rules/${entity.id.id}`;
+            }
+            break;
         }
         result.push({
           entity,

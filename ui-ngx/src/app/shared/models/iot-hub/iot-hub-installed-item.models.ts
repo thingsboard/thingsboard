@@ -46,13 +46,17 @@ export interface DevicePackageEntityState {
   // Changed since the package installed or last updated it; null when the server has no checksum of it
   modified?: boolean | null;
   shared: boolean;
+  // Alarm rules a device package created: true when an update to a version without the rule deletes it, false when
+  // another installed package has it too; null for any other entity
+  removable?: boolean | null;
 }
 
 /** A step of a device package install or update, with its entity resolved from the template of the version being installed. */
 export interface DevicePackageStep {
   name: string;
   type: string;
-  action: 'KEEP' | 'OVERWRITE' | 'CREATE';
+  // REMOVE: an alarm rule the new version doesn't have
+  action: 'KEEP' | 'OVERWRITE' | 'CREATE' | 'REMOVE';
   entityId?: string;
   expectedVersion?: number;
   confirmed?: boolean;

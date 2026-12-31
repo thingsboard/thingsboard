@@ -23,5 +23,8 @@ public class DevicePackageEntityState {
     private Boolean modified;
     // Other installed device packages use it, so overwriting it affects them
     private boolean shared;
+    // Alarm rules a device package created: true when an update to a version without the rule deletes it, false when
+    // another installed package has it too, so it stays. Null for any other entity, a rule of the user's own included
+    private Boolean removable;
 
 }

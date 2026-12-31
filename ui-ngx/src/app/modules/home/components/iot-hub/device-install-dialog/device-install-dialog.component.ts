@@ -29,6 +29,9 @@ import { RuleChainService } from '@core/http/rule-chain.service';
 import { generateSecret, isEqual } from '@core/utils';
 import { ConverterService } from '@core/http/converter.service';
 import { IntegrationService } from '@core/http/integration.service';
+import { CalculatedFieldAlarmRule } from '@shared/models/calculated-field.models';
+import { AlarmRulesService } from '@core/http/alarm-rules.service';
+import { EntityType } from '@shared/models/entity-type.models';
 import { DialogService } from '@core/services/dialog.service';
 import { Converter, ConverterType } from '@shared/models/converter.models';
 import { AiDashboardGenerationService } from '@home/components/ai/ai-dashboard-generation.service';
@@ -89,8 +92,9 @@ interface PreviousEntity {
 
 /** What an update or install does with the entity of a step, decided on its progress step before anything changes. */
 interface EntityStepPlan {
-  // keep: the new version doesn't change it; overwrite: it takes the new version's template; create: a new entity
-  action: 'keep' | 'overwrite' | 'create';
+  // keep: the new version doesn't change it; overwrite: it takes the new version's template; create: a new entity;
+  // remove: an alarm rule the new version doesn't have
+  action: 'keep' | 'overwrite' | 'create' | 'remove';
   previous?: PreviousEntity;
   // Overwrite: warnings the user confirms first
   shared?: boolean;
@@ -98,6 +102,10 @@ interface EntityStepPlan {
   // Create: an entity with this name already exists, and the user chooses a resolution for it
   existing?: EntityStepOutput;
   resolution?: string;
+  // Create: an alarm rule the profile has already, the same as the package's: it gets what the user chooses for the profile
+  followsProfile?: boolean;
+  // Remove or keep: an alarm rule the new version doesn't have, kept while another package has it
+  dropped?: boolean;
   confirmed: boolean;
   // Overwrite: the version the user reviewed; the server rejects the request if someone changed the entity since
   version?: number;
@@ -116,6 +124,15 @@ interface ExistingEntity {
   output: EntityStepOutput;
   // Sent with an overwrite
   version?: number;
+  // An alarm rule that does the same as the package's
+  same?: boolean;
+}
+
+/** A row of the entity list: one entity, or the alarm rules the same happens to, which a package may have many of. */
+interface PackageRow {
+  // The first of the row's entities: what the row says of it is true of them all
+  ep: EntityStepProgress;
+  eps: EntityStepProgress[];
 }
 
 /**
@@ -192,6 +209,39 @@ const matchesRuleChainMetadata = (template: any, actual: any): boolean => {
     return comparable;
   });
   return matchesTemplate({ ...template, nodes }, actual);
+};
+
+// The ThingsBoard CLI marks what it creates and changes in additionalInfo
+const CLI_FLAGS = new Set(['cliGenerated', 'cliUpdated']);
+
+/**
+ * What an alarm rule does, to compare a package's template with a rule of the server: without what the server sets and
+ * without empty values, which the server adds. References to the tenant become the current tenant's on save.
+ */
+const alarmRuleContent = (rule: any, withDashboards: boolean): any => {
+  const content = (value: any): any => {
+    if (Array.isArray(value)) {
+      return value.map(content);
+    }
+    if (value && typeof value === 'object') {
+      if (value.entityType === 'TENANT') {
+        return 'TENANT';
+      }
+      return Object.fromEntries(Object.entries(value)
+        .filter(([key]) => (withDashboards || key !== 'dashboardId') && !CLI_FLAGS.has(key))
+        .map(([key, item]) => [key, content(item)])
+        .filter(([, item]) => !!item && (typeof item !== 'object' || Object.keys(item).length > 0)));
+    }
+    return value;
+  };
+  return content(Object.fromEntries(Object.entries(rule).filter(([key]) =>
+    !SERVER_SET_KEYS.has(key) && key !== 'entityId' && key !== 'type')));
+};
+
+const isSameAlarmRule = (template: any, current: any): boolean => {
+  // The package's own dashboard has no id yet
+  const withDashboards = !/"dashboardId":\{[^}]*\$\{/.test(JSON.stringify(template));
+  return isEqual(alarmRuleContent(template, withDashboards), alarmRuleContent(current, withDashboards));
 };
 
 export type WizardStepType = 'connectivity' | 'placeholder' | 'instruction' | 'form' | 'progress';
@@ -403,6 +453,9 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
   private entityPlans = new WeakMap<EntityStepProgress, EntityStepPlan>();
   // The check of the plan in progress; a way back meanwhile starts a new one, which drops this one's result
   private checkRun = 0;
+  // Read once per check, as the alarm rules of a package share them; a profile by its template, which each check resolves
+  private ruleProfiles = new WeakMap<object, Promise<EntityStepOutput | null>>();
+  private readRules = new Map<string, Promise<CalculatedFieldAlarmRule>>();
 
   // Variable resolution state
   formValues: Record<string, any> = {};
@@ -437,6 +490,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     private iotHubApiService: IotHubApiService,
     private converterService: ConverterService,
     private integrationService: IntegrationService,
+    private alarmRulesService: AlarmRulesService,
     private aiDashboardGenerationService: AiDashboardGenerationService,
     private dialogService: DialogService,
     private translate: TranslateService,
@@ -1731,6 +1785,10 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         // With httpEndpoint and baseUrl, which the instructions resolve for an integration kept as it is
         return this.buildIntegrationOutput(await firstValueFrom(this.integrationService.getIntegration(id, config)));
       }
+      case InstallStepType.ALARM_RULE: {
+        const alarmRule = await this.readAlarmRule(id);
+        return { id, name: alarmRule.name, url: `/alarms/alarm-rules/${id}` };
+      }
       default:
         return null;
     }
@@ -1747,9 +1805,46 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     return this.entityPlans.get(ep);
   }
 
-  /** The warnings and name conflicts the user hasn't confirmed yet. */
+  /**
+   * The rows of the entity list. Alarm rules the same happens to share one, at the place of the first; one the user has
+   * to look at by itself, as it has local changes or a name conflict or failed, has its own. One with a conflict joins
+   * the others only once the package runs: the rows below don't move while the user answers.
+   */
+  packageRowsOf(ws: WizardStep): PackageRow[] {
+    const rows: PackageRow[] = [];
+    const ruleRows = new Map<string, PackageRow>();
+    for (const ep of ws.entitySteps ?? []) {
+      const key = ep.step.type === InstallStepType.ALARM_RULE ? this.alarmRuleRowKey(ep, ws.reviewing) : null;
+      const row = key ? ruleRows.get(key) : null;
+      if (row) {
+        row.eps.push(ep);
+        continue;
+      }
+      const newRow = { ep, eps: [ep] };
+      rows.push(newRow);
+      if (key) {
+        ruleRows.set(key, newRow);
+      }
+    }
+    return rows;
+  }
+
+  private alarmRuleRowKey(ep: EntityStepProgress, reviewing: boolean): string | null {
+    const plan = this.entityPlans.get(ep);
+    if (ep.status === 'error' || plan?.modified || (reviewing && plan?.existing && !plan.followsProfile)) {
+      return null;
+    }
+    return plan ? [this.outcomeOf(plan), !!plan.existing, !!plan.followsProfile, !!plan.shared, !!plan.dropped, plan.resolution, plan.confirmed].join() : 'all';
+  }
+
+  /** The rows' entities run together, and a success shows one by one: the row is done with the last. */
+  rowStatusOf(row: PackageRow): EntityStepProgress['status'] {
+    return row.eps.find(ep => ep.status !== 'success')?.status ?? 'success';
+  }
+
+  /** The warnings and name conflicts the user hasn't confirmed yet, as the rows ask about them. */
   unconfirmedWarnings(ws: WizardStep): number {
-    return (ws.entitySteps ?? []).filter(ep => this.entityPlans.get(ep)?.confirmed === false).length;
+    return this.packageRowsOf(ws).filter(row => this.entityPlans.get(row.ep)?.confirmed === false).length;
   }
 
   /**
@@ -1769,17 +1864,38 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
   }
 
   /** resolution is the user's choice for an entity whose name is taken. */
-  confirmWarning(ep: EntityStepProgress, resolution?: string): void {
-    const plan = this.entityPlans.get(ep);
-    if (plan) {
-      plan.resolution = resolution;
-      plan.confirmed = true;
+  confirmWarning(ws: WizardStep, row: PackageRow, resolution?: string): void {
+    for (const ep of row.eps) {
+      const plan = this.entityPlans.get(ep);
+      if (plan) {
+        plan.resolution = resolution;
+        plan.confirmed = true;
+      }
+    }
+    this.followProfiles(ws);
+  }
+
+  /**
+   * An alarm rule the profile has already, the same as the package's, is the package's when the profile is, so later
+   * versions update it; on a profile the user keeps as their own it stays theirs.
+   */
+  private followProfiles(ws: WizardStep): void {
+    let profile: EntityStepPlan | undefined;
+    for (const ep of ws.entitySteps) {
+      const plan = this.entityPlans.get(ep);
+      if (ep.step.type === InstallStepType.DEVICE_PROFILE) {
+        profile = plan;
+      } else if (plan?.followsProfile && profile) {
+        const owned = profile.previous ? !profile.previous.useExisting : profile.resolution === 'overwrite';
+        plan.resolution = owned ? 'overwrite' : 'use-existing';
+      }
     }
   }
 
   /** What the plan will do with the entity of a row; the same as appliedOutcomeOf says once it succeeded. */
   plannedOutcomeOf(plan: EntityStepPlan): string {
     return { update: 'iot-hub.device-update-will-update', create: 'iot-hub.device-package-will-create',
+      remove: 'iot-hub.device-update-will-delete',
       keep: 'iot-hub.device-update-no-changes' }[this.outcomeOf(plan)];
   }
 
@@ -1792,19 +1908,28 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       return 'iot-hub.done';
     }
     if (!this.data.update) {
-      return `iot-hub.device-install-resolution-${plan.resolution ?? 'created'}`;
+      return `iot-hub.device-install-resolution-${this.shownResolutionOf(plan) ?? 'created'}`;
     }
     return { update: 'iot-hub.device-package-updated', create: 'iot-hub.device-package-created',
+      remove: 'iot-hub.device-package-deleted',
       keep: 'iot-hub.device-package-skipped' }[this.outcomeOf(plan)];
+  }
+
+  /** An alarm rule the same as the package's stays as it is for the user, even when it becomes the package's. */
+  shownResolutionOf(plan: EntityStepPlan): string | undefined {
+    return plan.followsProfile ? 'use-existing' : plan.resolution;
   }
 
   /**
    * An entity kept or used as it is counts as not changed, even an integration the server adds the step's
    * metadata entries to; one a name conflict resolves to overwrite counts as updated.
    */
-  private outcomeOf(plan: EntityStepPlan | undefined): 'update' | 'create' | 'keep' {
-    if (!plan || plan.action === 'keep' || plan.resolution === 'use-existing') {
+  private outcomeOf(plan: EntityStepPlan | undefined): 'update' | 'create' | 'keep' | 'remove' {
+    if (!plan || plan.action === 'keep' || this.shownResolutionOf(plan) === 'use-existing') {
       return 'keep';
+    }
+    if (plan.action === 'remove') {
+      return 'remove';
     }
     return plan.action === 'create' && plan.resolution !== 'overwrite' ? 'create' : 'update';
   }
@@ -1933,7 +2058,12 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     }
     const steps: DevicePackageStep[] = [];
     for (const ep of ws.entitySteps) {
-      steps.push(await this.buildPackageStep(ws, ep.step, this.entityPlans.get(ep)));
+      const plan = this.entityPlans.get(ep);
+      if (plan.action === 'remove') {
+        steps.push({ name: ep.step.name, id: ep.step.id, type: ep.step.type, action: 'REMOVE', entityId: ep.step.id, expectedVersion: plan.version });
+      } else if (!plan.dropped) {
+        steps.push(await this.buildPackageStep(ws, ep.step, plan));
+      }
     }
     return steps;
   }
@@ -2005,6 +2135,11 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       delete entity.id;
       delete entity.version;
       delete entity.ruleChain?.version;
+      if (step.type === InstallStepType.ALARM_RULE) {
+        // Of the instance the rule was exported from: the server puts it on the package's device profile
+        delete entity.entityId;
+        delete entity.tenantId;
+      }
       if (step.type === InstallStepType.INTEGRATION) {
         this.attachConverterReferences(entity);
         // A converter the request creates gets its id on the server
@@ -2041,7 +2176,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       [InstallStepType.RULE_CHAIN]: `/ruleChains/${output.id}`,
       [InstallStepType.UPLINK_CONVERTER]: `/converters/${output.id}`,
       [InstallStepType.DOWNLINK_CONVERTER]: `/converters/${output.id}`,
-      [InstallStepType.INTEGRATION]: `/integrations/${output.id}`
+      [InstallStepType.INTEGRATION]: `/integrations/${output.id}`,
+      [InstallStepType.ALARM_RULE]: `/alarms/alarm-rules/${output.id}`
     };
     return { ...output, url: urls[step.type] };
   }
@@ -2110,9 +2246,16 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     if (!this.previousPackageInfo) {
       return false;
     }
+    const steps = this.packageInfo.installSteps[this.selectedInstallMethod] ?? [];
+    const keptSteps = steps.map(step => this.findPreviousStep(step));
+    if (this.previousPackageInfo.installSteps[this.selectedInstallMethod]?.some(step =>
+      step.type === InstallStepType.ALARM_RULE && !keptSteps.includes(step))) {
+      // The update deletes a rule the new version doesn't have
+      return false;
+    }
     this.restoreInstallState();
     try {
-      return (this.packageInfo.installSteps[this.selectedInstallMethod] ?? []).every(step => {
+      return steps.every(step => {
         if (step.type === InstallStepType.SHOW_FORM) {
           return !this.formStepChanged(step);
         }
@@ -2355,6 +2498,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
    */
   private async planPackage(ws: WizardStep, choices?: Map<DeviceInstallStep, InstallConflictChoice>): Promise<void> {
     const run = ++this.checkRun;
+    this.readRules.clear();
     if (this.data.update) {
       // Templates refer to the package's entities, e.g. ${deviceProfile.id}: until the steps run, the installed ones
       this.restoreInstallState(false);
@@ -2377,17 +2521,26 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     try {
       if (this.data.update) {
         const states = await firstValueFrom(this.iotHubApiService.checkDeviceUpdate(this.data.update.installedItemId, { ignoreLoading: true }));
-        this.updateStates = new Map(states.map(state => [state.stepName, state]));
+        this.updateStates = new Map(states.map(state => [state.stepName ?? state.entityId.id, state]));
       }
       const checkTemplates = this.preCheckTemplates(ws);
       const plans = await Promise.all(ws.entitySteps.map(ep => this.planEntityStep(ep, checkTemplates, choices)));
+      const dropped = this.data.update ? await this.planDroppedRules(plans, checkTemplates) : [];
       if (this.closed || run !== this.checkRun) {
         // The dialog closed or the user went back meanwhile: the plan is of the form values before
         return;
       }
       ws.entitySteps.forEach((ep, i) => this.entityPlans.set(ep, plans[i]));
+      this.followProfiles(ws);
       if (this.data.update) {
         this.overwriteReferencesToCreated(ws);
+      }
+      if (dropped.length) {
+        dropped.forEach(({ ep, plan }) => this.entityPlans.set(ep, plan));
+        // After the rules of the new version, or its profile when it has none
+        const last = ws.entitySteps.reduce((found, ep, i) =>
+          ep.step.type === InstallStepType.ALARM_RULE || ep.step.type === InstallStepType.DEVICE_PROFILE ? i : found, -1);
+        ws.entitySteps.splice(last + 1, 0, ...dropped.map(({ ep }) => ep));
       }
     } catch (e: any) {
       if (this.closed || run !== this.checkRun) {
@@ -2410,7 +2563,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       return { action: this.entityStepChanged(step) ? 'overwrite' : 'keep', confirmed: true };
     }
     const previous = await this.findPreviousEntity(step);
-    if (previous) {
+    if (previous && await this.isOnPackageProfile(step, previous.output.id, checkTemplates)) {
       // Its current name: the user may have renamed it
       ep.resolvedName = previous.output.name;
       // The device and its credentials, which the firmware uses, never change on update
@@ -2436,11 +2589,48 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     }
     // At install, or new in this version, or deleted since: created, unless the user chooses otherwise for an entity
     // that has its name. A kept choice counts as confirmed
-    const found = await this.preCheckEntity(step, checkTemplates.get(step));
+    const found = await this.preCheckEntity(step, checkTemplates);
     const existing = found?.output;
+    if (existing && found.same) {
+      // The profile has the rule already, e.g. from the first device of this package: nothing to ask about
+      return { action: 'create', existing, resolution: 'use-existing', followsProfile: true, confirmed: true, version: found.version };
+    }
     const choice = existing ? choices?.get(step) : undefined;
     const resolution = choice && choice.existingId === existing.id ? choice.resolution : undefined;
     return { action: 'create', existing, resolution, confirmed: !existing || !!resolution, version: found?.version };
+  }
+
+  /**
+   * Update: the package's alarm rules the new version doesn't have. Left alone, they would go on raising alarms, so the
+   * update deletes them, unless another installed package has them. One the user changed is deleted only once confirmed.
+   * A rule the new version has on another profile isn't one of them: it stays with the devices of its own profile.
+   */
+  private async planDroppedRules(plans: EntityStepPlan[],
+                                 templates: Map<DeviceInstallStep, any>): Promise<{ ep: EntityStepProgress; plan: EntityStepPlan }[]> {
+    const rules = [...templates].filter(([step]) => step.type === InstallStepType.ALARM_RULE);
+    const names = new Set(rules.map(([, template]) => template.name));
+    const stepKeys = rules.map(([step]) => this.stateKeyOf(step));
+    const used = new Set(plans.flatMap(plan => [plan.previous?.output.id, plan.existing?.id]));
+    const states = [...this.updateStates.values()].filter(state => state.exists && typeof state.removable === 'boolean' && !used.has(state.entityId.id));
+    const dropped = await Promise.all(states.map(async state => {
+      const id = state.entityId.id;
+      const current = await this.readAlarmRule(id);
+      if (names.has(current.name) || stepKeys.includes(state.stepName)) {
+        return null;
+      }
+      // The rule's id is the key of its step: a step of the new version may have the name
+      const step: DeviceInstallStep = { type: InstallStepType.ALARM_RULE, name: current.name, id };
+      const ep: EntityStepProgress = { step, status: 'pending', resolvedName: current.name };
+      if (!state.removable) {
+        return { ep, plan: { action: 'keep' as const, dropped: true, confirmed: true } };
+      }
+      const installedStep = (this.previousPackageInfo?.installSteps[this.selectedInstallMethod] ?? [])
+        .find(s => this.stateKeyOf(s) === state.stepName);
+      const modified = state.modified ?? this.differsFromTemplate(installedStep ?? step, { output: { id, name: current.name } }, current);
+      return { ep, plan: { action: 'remove' as const, dropped: true, modified, confirmed: !modified, version: state.version,
+        current: modified ? current : undefined } };
+    }));
+    return dropped.filter(rule => !!rule);
   }
 
   /**
@@ -2476,7 +2666,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
    * installed version's template gave it, i.e. someone changed it since. Without that template, e.g. when the
    * installed version failed to load, it counts as changed: the user confirms before it is overwritten.
    */
-  private differsFromTemplate(step: DeviceInstallStep, previous: PreviousEntity, current: any): boolean {
+  private differsFromTemplate(step: DeviceInstallStep, previous: Pick<PreviousEntity, 'output'>, current: any): boolean {
     const expected = this.resolvePackageFile(this.previousFiles, this.findPreviousStep(step)?.template,
       this.previousFormValues(), previous.output.routingKey);
     if (!expected) {
@@ -2493,6 +2683,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         return !isEqual(withoutImageLinks(configuration ?? null), withoutImageLinks(current.configuration ?? null)) ||
           !matchesTemplate(dashboard, current);
       }
+      case InstallStepType.ALARM_RULE:
+        return !isSameAlarmRule(expected, current);
       default:
         return !matchesTemplate(expected, current);
     }
@@ -2519,6 +2711,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         return firstValueFrom(this.converterService.getConverter(id, config));
       case InstallStepType.INTEGRATION:
         return firstValueFrom(this.integrationService.getIntegration(id, config));
+      case InstallStepType.ALARM_RULE:
+        return this.readAlarmRule(id);
       default:
         throw new Error(`Unsupported update for step type: ${step.type}`);
     }
@@ -2559,7 +2753,60 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
     }
   }
 
-  private async preCheckEntity(step: DeviceInstallStep, template: any): Promise<ExistingEntity | null> {
+  /** The device profile the package will use for an alarm rule; null when the package creates it. */
+  private async findProfileOfRule(step: DeviceInstallStep, templates: Map<DeviceInstallStep, any>): Promise<EntityStepOutput | null> {
+    const steps = [...templates.keys()];
+    const profileStep = steps.slice(0, steps.indexOf(step)).reverse().find(s => s.type === InstallStepType.DEVICE_PROFILE);
+    if (!profileStep) {
+      return null;
+    }
+    const template = templates.get(profileStep);
+    if (!this.ruleProfiles.has(template)) {
+      this.ruleProfiles.set(template, this.findPreviousEntity(profileStep).then(async previous =>
+        previous?.output ?? (await this.preCheckEntity(profileStep, templates))?.output ?? null));
+    }
+    return this.ruleProfiles.get(template);
+  }
+
+  /** An alarm rule as the current check sees it: read once, though several of its steps ask for it. */
+  private readAlarmRule(id: string): Promise<CalculatedFieldAlarmRule> {
+    if (!this.readRules.has(id)) {
+      this.readRules.set(id, firstValueFrom(this.alarmRulesService.getAlarmRuleById(id, {ignoreErrors: true})));
+    }
+    return this.readRules.get(id);
+  }
+
+  /**
+   * Update: false for an installed alarm rule of another profile than the one the new version puts it on, e.g. of the
+   * profile before the package renamed it. A rule can't move, so the new profile gets its own.
+   */
+  private async isOnPackageProfile(step: DeviceInstallStep, id: string, templates: Map<DeviceInstallStep, any>): Promise<boolean> {
+    if (step.type !== InstallStepType.ALARM_RULE) {
+      return true;
+    }
+    const [profile, rule] = await Promise.all([this.findProfileOfRule(step, templates), this.readAlarmRule(id)]);
+    return rule.entityId.id === profile?.id;
+  }
+
+  /** The rule of this name on the device profile the package will use; none when the package creates its profile. */
+  private async findAlarmRuleByName(step: DeviceInstallStep, name: string,
+                                    templates: Map<DeviceInstallStep, any>): Promise<ExistingEntity | null> {
+    const profile = await this.findProfileOfRule(step, templates);
+    if (!profile) {
+      return null;
+    }
+    const page = await firstValueFrom(this.alarmRulesService.getAlarmRulesByEntityId(
+      { entityType: EntityType.DEVICE_PROFILE, id: profile.id }, new PageLink(100, 0, name), {ignoreErrors: true}));
+    const match = page.data.find(rule => rule.name === name);
+    return match ? {
+      output: { id: match.id.id, name: match.name, url: `/alarms/alarm-rules/${match.id.id}` },
+      version: match.version,
+      same: isSameAlarmRule(templates.get(step), match)
+    } : null;
+  }
+
+  private async preCheckEntity(step: DeviceInstallStep, templates: Map<DeviceInstallStep, any>): Promise<ExistingEntity | null> {
+    const template = templates.get(step);
     if (!template) return null;
     const name = this.templateNameOf(step, template);
     switch (step.type) {
@@ -2578,6 +2825,8 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
         return this.findConverterByNameAndType(name, ConverterType.DOWNLINK);
       case InstallStepType.INTEGRATION:
         return this.findIntegrationByName(name);
+      case InstallStepType.ALARM_RULE:
+        return this.findAlarmRuleByName(step, name, templates);
       default:
         return null;
     }
@@ -2594,6 +2843,7 @@ export class TbDeviceInstallDialogComponent extends DialogComponent<TbDeviceInst
       case InstallStepType.UPLINK_CONVERTER: return 'CONVERTER';
       case InstallStepType.DOWNLINK_CONVERTER: return 'CONVERTER';
       case InstallStepType.INTEGRATION: return 'INTEGRATION';
+      case InstallStepType.ALARM_RULE: return 'CALCULATED_FIELD';
       default: return null;
     }
   }

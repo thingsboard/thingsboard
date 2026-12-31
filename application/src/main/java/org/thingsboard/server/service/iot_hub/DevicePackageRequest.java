@@ -37,7 +37,9 @@ public class DevicePackageRequest {
         OVERWRITE,
         // A new entity: one the package installs, a step new in this version or deleted since install, or a copy
         // next to one with the same name
-        CREATE
+        CREATE,
+        // Update only: deletes an alarm rule the package has and the new version doesn't, as it would go on raising alarms
+        REMOVE
     }
 
     @Data
@@ -47,12 +49,12 @@ public class DevicePackageRequest {
         // key when set, which the default converter update relies on to write the state back under the stored key
         private String id;
         // InstallStepType of the package: DEVICE_PROFILE, DEVICE, GATEWAY, GATEWAY_CONNECTOR, DASHBOARD, RULE_CHAIN,
-        // UPLINK_CONVERTER, DOWNLINK_CONVERTER, INTEGRATION
+        // UPLINK_CONVERTER, DOWNLINK_CONVERTER, INTEGRATION, ALARM_RULE
         private String type;
         private Action action;
-        // KEEP and OVERWRITE: the entity
+        // KEEP, OVERWRITE and REMOVE: the entity
         private UUID entityId;
-        // OVERWRITE: the version the user reviewed; a different one means someone changed the entity since
+        // OVERWRITE and REMOVE: the version the user reviewed; a different one means someone changed the entity since
         private Long expectedVersion;
         // The user confirmed overwriting an entity of another package or one they didn't install with this package
         private boolean confirmed;

@@ -29,11 +29,14 @@ import org.thingsboard.server.common.data.HasName;
 import org.thingsboard.server.common.data.HasTenantId;
 import org.thingsboard.server.common.data.HasVersion;
 import org.thingsboard.server.common.data.audit.ActionType;
+import org.thingsboard.server.common.data.cf.CalculatedField;
+import org.thingsboard.server.common.data.cf.CalculatedFieldType;
 import org.thingsboard.server.common.data.converter.Converter;
 import org.thingsboard.server.common.data.converter.ConverterType;
 import org.thingsboard.server.common.data.exception.EntityVersionMismatchException;
 import org.thingsboard.server.common.data.exception.ThingsboardErrorCode;
 import org.thingsboard.server.common.data.exception.ThingsboardException;
+import org.thingsboard.server.common.data.id.CalculatedFieldId;
 import org.thingsboard.server.common.data.id.ConverterId;
 import org.thingsboard.server.common.data.id.CustomerId;
 import org.thingsboard.server.common.data.id.DashboardId;
@@ -58,6 +61,7 @@ import org.thingsboard.server.common.data.security.DeviceCredentials;
 import org.thingsboard.server.common.data.security.DeviceCredentialsType;
 import org.thingsboard.server.common.data.subscription.SubscriptionException;
 import org.thingsboard.server.dao.attributes.AttributesService;
+import org.thingsboard.server.dao.cf.CalculatedFieldService;
 import org.thingsboard.server.dao.converter.ConverterService;
 import org.thingsboard.server.dao.dashboard.DashboardService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
@@ -118,7 +122,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             "RULE_CHAIN", "ruleChain",
             "UPLINK_CONVERTER", "uplinkConverter",
             "DOWNLINK_CONVERTER", "downlinkConverter",
-            "INTEGRATION", "integration");
+            "INTEGRATION", "integration",
+            "ALARM_RULE", "alarmRule");
     private static final Pattern ENTITY_PLACEHOLDER = Pattern.compile("\\$\\{([A-Za-z]+)\\.([A-Za-z]+)}");
     private static final String UNEXPECTED_ERROR = "Failed to save the device package";
 
@@ -134,6 +139,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
     private final TbRuleChainService tbRuleChainService;
     private final ConverterService converterService;
     private final IntegrationService integrationService;
+    private final CalculatedFieldService calculatedFieldService;
     private final TbIntegrationService tbIntegrationService;
     private final SubscriptionService subscriptionService;
     private final AttributesService attributesService;
@@ -148,7 +154,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
         Set<UUID> sharedIds = new HashSet<>();
         iotHubService.findKeptEntities(tenantId, installedItemId).getEntities().forEach(e -> sharedIds.add(e.getEntityId().getId()));
         Map<UUID, EntityId> createdIds = createdIds(descriptor);
-        Map<UUID, Set<String>> recordedChecksums = recordedChecksums(tenantId);
+        List<IotHubInstalledItem> packages = devicePackages(tenantId);
+        Map<UUID, Set<String>> recordedChecksums = recordedChecksums(packages);
 
         List<DevicePackageEntityState> states = new ArrayList<>();
         if (descriptor.getInstallState() == null) {
@@ -167,9 +174,50 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                     !storedChecksum.asText().equals(snapshot.checksum())
                             && !recordedChecksums.getOrDefault(entityId.getId(), Set.of()).contains(snapshot.checksum());
             states.add(new DevicePackageEntityState(stepName, entityId, snapshot != null,
-                    snapshot != null ? snapshot.version() : null, modified, sharedIds.contains(entityId.getId())));
+                    snapshot != null ? snapshot.version() : null, modified, sharedIds.contains(entityId.getId()), null));
         });
+        addAlarmRules(tenantId, descriptor, otherPackages(packages, installedItemId), recordedChecksums, sharedIds, states);
         return states;
+    }
+
+    /**
+     * Says of each alarm rule of a device package whether an update that drops it may delete it. A rule without a state
+     * so far gets one: the package uses another one's, or an earlier update dropped it while another package had it.
+     */
+    private void addAlarmRules(TenantId tenantId, DeviceInstalledItemDescriptor descriptor, List<DeviceInstalledItemDescriptor> otherPackages,
+                               Map<UUID, Set<String>> recordedChecksums, Set<UUID> sharedIds, List<DevicePackageEntityState> states) {
+        for (EntityId id : createdIds(descriptor).values()) {
+            if (id.getEntityType() != EntityType.CALCULATED_FIELD || !isPackageRule(id.getId(), descriptor, otherPackages)) {
+                continue;
+            }
+            DevicePackageEntityState state = states.stream().filter(s -> id.equals(s.getEntityId())).findFirst().orElse(null);
+            if (state == null) {
+                DevicePackageEntities.Snapshot snapshot = packageEntities.load(tenantId, id);
+                if (snapshot == null) {
+                    continue;
+                }
+                String stepName = descriptor.getInstallState().entrySet().stream()
+                        .filter(e -> DevicePackageEntities.isStateOf(e.getValue(), id.getId())).map(Map.Entry::getKey).findFirst().orElse(null);
+                Set<String> checksums = recordedChecksums.get(id.getId());
+                state = new DevicePackageEntityState(stepName, id, true, snapshot.version(),
+                        checksums != null ? !checksums.contains(snapshot.checksum()) : null, sharedIds.contains(id.getId()), null);
+                states.add(state);
+            }
+            state.setRemovable(!isUsedByStep(id.getId(), otherPackages));
+        }
+    }
+
+    /** True for an alarm rule an installed package created; false for one the user had before. */
+    private static boolean isPackageRule(UUID id, DeviceInstalledItemDescriptor descriptor, List<DeviceInstalledItemDescriptor> otherPackages) {
+        return ownedIds(descriptor).contains(id) || otherPackages.stream().anyMatch(other -> ownedIds(other).contains(id));
+    }
+
+    /**
+     * True when the installed version of another package has a step for the entity. One that only tracks it, as its
+     * version dropped it, doesn't count: otherwise two packages that share a rule would each keep it for the other.
+     */
+    private static boolean isUsedByStep(UUID id, List<DeviceInstalledItemDescriptor> otherPackages) {
+        return otherPackages.stream().anyMatch(other -> DevicePackageEntities.hasStepOf(other, id));
     }
 
     @Override
@@ -223,7 +271,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             validate(tenantId, devicePackage.descriptor(), request);
             return transactionTemplate.execute(status -> {
                 IotHubInstalledItem installedItem = lockInstalledItem(tenantId, devicePackage, request);
-                Applied applied = applySteps(tenantId, devicePackage.descriptor(), request, installedItem.getItemVersionId(), Placement.NONE);
+                Applied applied = applySteps(tenantId, devicePackage.descriptor(), request, installedItem, Placement.NONE);
                 installedItem.setItemVersionId(UUID.fromString(request.getVersionId()));
                 installedItem.setItemName(versionInfo.get("name").asText());
                 installedItem.setVersion(versionInfo.get("version").asText());
@@ -380,8 +428,17 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                 }
                 case CREATE -> {
                 }
+                case REMOVE -> {
+                    if (!"ALARM_RULE".equals(step.getType()) || step.getEntityId() == null || step.getExpectedVersion() == null) {
+                        throw new IllegalArgumentException("Only an alarm rule can be removed: " + step.getName());
+                    }
+                    if (request.getSteps().stream().anyMatch(other -> other != step && step.getEntityId().equals(other.getEntityId()))) {
+                        throw new IllegalArgumentException("Another step uses the alarm rule to remove: " + step.getName());
+                    }
+                }
             }
-            if (step.getAction() != DevicePackageRequest.Action.KEEP && (step.getEntity() == null || !step.getEntity().isObject())) {
+            boolean saves = step.getAction() == DevicePackageRequest.Action.CREATE || step.getAction() == DevicePackageRequest.Action.OVERWRITE;
+            if (saves && (step.getEntity() == null || !step.getEntity().isObject())) {
                 throw new IllegalArgumentException("No entity data for step: " + step.getName());
             }
         }
@@ -421,10 +478,13 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
 
     /**
      * Saves the entities of the steps and builds the descriptor of the installed item, which the caller saves in the
-     * same transaction. previous is what the package had: on install an empty descriptor, and installedVersionId null.
+     * same transaction. previous is what the package had: on install an empty descriptor, and installedItem null.
      */
-    private Applied applySteps(TenantId tenantId, DeviceInstalledItemDescriptor previous, DevicePackageRequest request, UUID installedVersionId,
+    private Applied applySteps(TenantId tenantId, DeviceInstalledItemDescriptor previous, DevicePackageRequest request, IotHubInstalledItem installedItem,
                                Placement placement) {
+        UUID installedVersionId = installedItem != null ? installedItem.getItemVersionId() : null;
+        // First: they free their names and the profile's limit of calculated fields for the new version's rules
+        List<CalculatedField> removedRules = removeAlarmRules(tenantId, previous, request, installedItem);
         Set<UUID> ownedIds = ownedIds(previous);
         Map<String, ObjectNode> aliasOutputs = new HashMap<>();
         Map<String, ObjectNode> outputs = new LinkedHashMap<>();
@@ -446,6 +506,9 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
         DashboardId dashboardId = null;
 
         for (DevicePackageRequest.Step step : request.getSteps()) {
+            if (step.getAction() == DevicePackageRequest.Action.REMOVE) {
+                continue;
+            }
             try {
                 if ("GATEWAY_CONNECTOR".equals(step.getType())) {
                     // A connector lives in the gateway's attributes, which aren't transactional: saved after commit
@@ -455,7 +518,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                     continue;
                 }
                 JsonNode entity = step.getEntity() != null ? resolvePlaceholders(step.getEntity(), aliasOutputs) : null;
-                StepResult result = applyStep(tenantId, step, entity, placement);
+                StepResult result = applyStep(tenantId, step, entity, placement, aliasOutputs);
                 ObjectNode output = result.output();
                 aliasOutputs.put(STEP_ALIASES.get(step.getType()), output);
                 outputs.put(step.stateKey(), output);
@@ -524,7 +587,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
         DeviceInstalledItemDescriptor descriptor = new DeviceInstalledItemDescriptor();
         // The new version may not offer the method the package was installed with
         descriptor.setSelectedInstallMethod(request.getSelectedInstallMethod() != null ? request.getSelectedInstallMethod() : previous.getSelectedInstallMethod());
-        descriptor.setCreatedEntityIds(createdEntityIds(tenantId, previous, stepEntityIds));
+        descriptor.setCreatedEntityIds(createdEntityIds(tenantId, previous, stepEntityIds, removedRules));
         // Carried over like createdEntityIds, so an entity the user chose to use stays theirs after a version drops its step
         Set<UUID> tracked = createdIds(descriptor).keySet();
         descriptor.setUsedExistingEntityIds(usedExistingIds.values().stream().filter(id -> tracked.contains(id.getId())).toList());
@@ -536,29 +599,77 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
         // Resolved once every entity is saved: attributes may refer to a later step's entity
         List<StepAttributes> resolvedAttributes = attributes.stream().map(a -> new StepAttributes(a.stepName(), a.entityId(),
                 resolvePlaceholders(a.server(), aliasOutputs), resolvePlaceholders(a.shared(), aliasOutputs))).toList();
-        return new Applied(descriptor, outputs, saved, connectorSteps, resolvedAttributes, aliasOutputs, placement.entityGroup(), grouped);
+        return new Applied(descriptor, outputs, saved, connectorSteps, resolvedAttributes, aliasOutputs, placement.entityGroup(), grouped, removedRules);
     }
 
-    /** The checksums the installed device packages recorded, by entity. */
-    private Map<UUID, Set<String>> recordedChecksums(TenantId tenantId) {
-        Map<UUID, Set<String>> checksums = new HashMap<>();
+    /** Deletes the alarm rules the new version doesn't have. Only rules of a device package that no other package has. */
+    private List<CalculatedField> removeAlarmRules(TenantId tenantId, DeviceInstalledItemDescriptor previous, DevicePackageRequest request,
+                                                   IotHubInstalledItem installedItem) {
+        List<DevicePackageRequest.Step> steps = request.getSteps().stream()
+                .filter(step -> step.getAction() == DevicePackageRequest.Action.REMOVE).toList();
+        if (steps.isEmpty()) {
+            return List.of();
+        }
+        List<DeviceInstalledItemDescriptor> otherPackages = otherPackages(devicePackages(tenantId), installedItem != null ? installedItem.getId() : null);
+        List<CalculatedField> removed = new ArrayList<>();
+        for (DevicePackageRequest.Step step : steps) {
+            try {
+                CalculatedFieldId id = new CalculatedFieldId(step.getEntityId());
+                if (!createdIds(previous).containsKey(id.getId()) || !isPackageRule(id.getId(), previous, otherPackages)) {
+                    throw new IllegalArgumentException(step.getName() + " is not an alarm rule of the package");
+                }
+                if (isUsedByStep(id.getId(), otherPackages)) {
+                    throw new IllegalArgumentException(step.getName() + " is used by another package. Check the update again.");
+                }
+                CalculatedField rule = existing(tenantId, calculatedFieldService.findById(tenantId, id), step);
+                if (rule.getType() != CalculatedFieldType.ALARM) {
+                    throw new IllegalArgumentException(step.getName() + " is not an alarm rule");
+                }
+                if (!step.getExpectedVersion().equals(rule.getVersion())) {
+                    throw new EntityVersionMismatchException(EntityType.CALCULATED_FIELD, null);
+                }
+                calculatedFieldService.deleteCalculatedField(tenantId, id);
+                removed.add(rule);
+            } catch (Exception e) {
+                throw new StepFailure(step.stateKey(), e);
+            }
+        }
+        return removed;
+    }
+
+    private List<IotHubInstalledItem> devicePackages(TenantId tenantId) {
+        List<IotHubInstalledItem> packages = new ArrayList<>();
         PageLink pageLink = new PageLink(100);
         PageData<IotHubInstalledItem> page;
         do {
             page = installedItemService.findByTenantId(tenantId, List.of("DEVICE"), null, pageLink);
-            for (IotHubInstalledItem item : page.getData()) {
-                if (item.getDescriptor() instanceof DeviceInstalledItemDescriptor descriptor && descriptor.getInstallState() != null) {
-                    descriptor.getInstallState().values().forEach(state -> {
-                        UUID id = toUuid(state.path("entityOutput").path("id").asText());
-                        JsonNode checksum = state.get("checksum");
-                        if (id != null && checksum != null && checksum.isTextual()) {
-                            checksums.computeIfAbsent(id, k -> new HashSet<>()).add(checksum.asText());
-                        }
-                    });
-                }
-            }
+            packages.addAll(page.getData());
             pageLink = pageLink.nextPageLink();
         } while (page.hasNext());
+        return packages;
+    }
+
+    private static List<DeviceInstalledItemDescriptor> otherPackages(List<IotHubInstalledItem> packages, IotHubInstalledItemId installedItemId) {
+        return packages.stream().filter(item -> !item.getId().equals(installedItemId))
+                .map(IotHubInstalledItem::getDescriptor)
+                .filter(DeviceInstalledItemDescriptor.class::isInstance)
+                .map(DeviceInstalledItemDescriptor.class::cast).toList();
+    }
+
+    /** The checksums the installed device packages recorded, by entity. */
+    private static Map<UUID, Set<String>> recordedChecksums(List<IotHubInstalledItem> packages) {
+        Map<UUID, Set<String>> checksums = new HashMap<>();
+        for (IotHubInstalledItem item : packages) {
+            if (item.getDescriptor() instanceof DeviceInstalledItemDescriptor descriptor && descriptor.getInstallState() != null) {
+                descriptor.getInstallState().values().forEach(state -> {
+                    UUID id = toUuid(state.path("entityOutput").path("id").asText());
+                    JsonNode checksum = state.get("checksum");
+                    if (id != null && checksum != null && checksum.isTextual()) {
+                        checksums.computeIfAbsent(id, k -> new HashSet<>()).add(checksum.asText());
+                    }
+                });
+            }
+        }
         return checksums;
     }
 
@@ -584,7 +695,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
         return installedItem;
     }
 
-    private StepResult applyStep(TenantId tenantId, DevicePackageRequest.Step step, JsonNode entity, Placement placement) throws ThingsboardException {
+    private StepResult applyStep(TenantId tenantId, DevicePackageRequest.Step step, JsonNode entity, Placement placement,
+                                 Map<String, ObjectNode> aliasOutputs) throws ThingsboardException {
         return switch (step.getType()) {
             case "DEVICE_PROFILE" -> saveDeviceProfile(tenantId, step, entity);
             case "DEVICE", "GATEWAY" -> saveDevice(tenantId, step, entity, placement);
@@ -592,6 +704,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             case "RULE_CHAIN" -> saveRuleChain(tenantId, step, entity);
             case "UPLINK_CONVERTER", "DOWNLINK_CONVERTER" -> saveConverter(tenantId, step, entity);
             case "INTEGRATION" -> saveIntegration(tenantId, step, entity);
+            case "ALARM_RULE" -> saveAlarmRule(tenantId, step, entity, aliasOutputs.get(STEP_ALIASES.get("DEVICE_PROFILE")));
             default -> throw new IllegalArgumentException("Unsupported step type: " + step.getType());
         };
     }
@@ -787,6 +900,46 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
     }
 
     /**
+     * An alarm rule is a calculated field of the package's device profile, so it covers every device of the profile. The
+     * profile comes from the profile step, not from the template; an update that sends no profile step, e.g. of
+     * ThingsBoard's default converter only, leaves the rule where it is.
+     */
+    private StepResult saveAlarmRule(TenantId tenantId, DevicePackageRequest.Step step, JsonNode entity, ObjectNode profileOutput) {
+        CalculatedFieldId id = step.getEntityId() != null ? new CalculatedFieldId(step.getEntityId()) : null;
+        CalculatedField current = id != null ? calculatedFieldService.findById(tenantId, id) : null;
+        DeviceProfileId profileId = profileOutput != null ? new DeviceProfileId(UUID.fromString(profileOutput.get("id").asText())) : null;
+        if (step.getAction() != DevicePackageRequest.Action.CREATE) {
+            existing(tenantId, current, step);
+            if (current.getType() != CalculatedFieldType.ALARM || (profileId != null && !profileId.equals(current.getEntityId()))) {
+                throw new IllegalArgumentException(step.getName() + " is not an alarm rule of the package's device profile");
+            }
+            if (step.getAction() == DevicePackageRequest.Action.KEEP) {
+                return kept(id, current.getName());
+            }
+        } else if (profileId == null) {
+            throw new IllegalArgumentException(step.getName() + " needs a device profile step before it");
+        }
+        ObjectNode body = entity.deepCopy();
+        // Of the instance the rule was exported from
+        body.remove(List.of("id", "tenantId", "entityId"));
+        CalculatedField alarmRule = JacksonUtil.treeToValue(body, CalculatedField.class);
+        if (alarmRule.getType() != CalculatedFieldType.ALARM || alarmRule.getConfiguration() == null) {
+            throw new IllegalArgumentException(step.getName() + " is not an alarm rule");
+        }
+        alarmRule.setTenantId(tenantId);
+        DefaultIotHubService.mapTenantReferences(alarmRule, tenantId);
+        if (step.getAction() == DevicePackageRequest.Action.OVERWRITE) {
+            prepareOverwrite(alarmRule, id, current, step);
+            alarmRule.setEntityId(current.getEntityId());
+        } else {
+            alarmRule.setVersion(null);
+            alarmRule.setEntityId(profileId);
+        }
+        CalculatedField result = calculatedFieldService.save(alarmRule);
+        return savedResult(tenantId, result.getId(), result, step, output(result.getId(), result.getName()));
+    }
+
+    /**
      * Carries over the state of an integration the package still tracks but this version has no step for, with the
      * entries the package added to its metadata: a delete that keeps the integration removes them.
      */
@@ -863,6 +1016,7 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
             case RuleChain r -> { r.setId((RuleChainId) id); r.setName(((RuleChain) current).getName()); }
             case Converter c -> { c.setId((ConverterId) id); c.setName(((Converter) current).getName()); }
             case Integration i -> { i.setId((IntegrationId) id); i.setName(((Integration) current).getName()); }
+            case CalculatedField c -> { c.setId((CalculatedFieldId) id); c.setName(((CalculatedField) current).getName()); }
             default -> throw new IllegalArgumentException("Unsupported entity: " + entity.getClass().getSimpleName());
         }
         Long currentVersion = ((HasVersion) current).getVersion();
@@ -970,11 +1124,13 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
 
     /**
      * The ids the package tracks: the entities of this version's steps, and those of the installed version this one
-     * no longer uses, so deleting the package still deletes them. Entities deleted since are dropped.
+     * no longer uses, so deleting the package still deletes them. Entities deleted since, or by this update, are dropped.
      */
-    private List<EntityId> createdEntityIds(TenantId tenantId, DeviceInstalledItemDescriptor previous, List<EntityId> stepEntityIds) {
+    private List<EntityId> createdEntityIds(TenantId tenantId, DeviceInstalledItemDescriptor previous, List<EntityId> stepEntityIds,
+                                            List<CalculatedField> removedRules) {
         List<EntityId> ids = new ArrayList<>(stepEntityIds);
         Set<UUID> known = new HashSet<>();
+        removedRules.forEach(rule -> known.add(rule.getUuidId()));
         ids.forEach(id -> known.add(id.getId()));
         if (previous.getCreatedEntityIds() != null) {
             for (EntityId id : previous.getCreatedEntityIds()) {
@@ -1001,12 +1157,21 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
                 CustomerId customerId = saved.entity() instanceof HasCustomerId owned ? owned.getCustomerId() : null;
                 logEntityActionService.logEntityAction(tenantId, saved.id(), (HasName) saved.entity(), customerId,
                         saved.created() ? ActionType.ADDED : ActionType.UPDATED, user);
-                if (saved.id().getEntityType() != EntityType.DEVICE) {
+                // Version control keeps an alarm rule with its profile
+                if (saved.id().getEntityType() != EntityType.DEVICE && saved.id().getEntityType() != EntityType.CALCULATED_FIELD) {
                     autoCommit(user, saved.id());
                 }
             } catch (Exception e) {
                 log.warn("[{}] Failed to log the device package change of {}", tenantId, saved.id(), e);
             }
+        }
+        for (CalculatedField rule : applied.removedRules()) {
+            try {
+                logEntityActionService.logEntityAction(tenantId, rule.getId(), rule, ActionType.DELETED, user, rule.getId().toString());
+            } catch (Exception e) {
+                log.warn("[{}] Failed to log the delete of alarm rule {}", tenantId, rule.getId(), e);
+            }
+            iotHubService.clearAlarmsOfDeletedRule(tenantId, rule, user);
         }
         for (SavedEntity saved : applied.grouped()) {
             try {
@@ -1146,7 +1311,8 @@ public class DefaultDevicePackageService extends AbstractTbEntityService impleme
 
     private record Applied(DeviceInstalledItemDescriptor descriptor, Map<String, ObjectNode> outputs, List<SavedEntity> saved,
                            List<DevicePackageRequest.Step> connectorSteps, List<StepAttributes> attributes,
-                           Map<String, ObjectNode> aliasOutputs, EntityGroup entityGroup, List<SavedEntity> grouped) {
+                           Map<String, ObjectNode> aliasOutputs, EntityGroup entityGroup, List<SavedEntity> grouped,
+                           List<CalculatedField> removedRules) {
     }
 
     /**
