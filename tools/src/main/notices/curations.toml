@@ -68,9 +68,9 @@ vcs = { type = "Git", url = "https://github.com/jwtk/jjwt.git", revision = "a757
 comment = "No sources jar: aggregator artifact. Tag 0.13.0 of the repository named in the pom."
 
 [[curations]]
-id = "pkg:maven/io.netty/netty-all@4.2.20.Final"
-vcs = { type = "Git", url = "https://github.com/netty/netty.git", revision = "4fb6a5f308382b4bee1bff3ef80b45ea8b35166d", path = "all" }
-comment = "No sources jar: aggregator artifact. Tag netty-4.2.20.Final of the repository named in the pom."
+id = "pkg:maven/io.netty/netty-all@4.2.22.Final"
+vcs = { type = "Git", url = "https://github.com/netty/netty.git", revision = "047be555991da782e37ede6bfcbad5d61ceec294", path = "all" }
+comment = "No sources jar: aggregator artifact. Tag netty-4.2.22.Final of the repository named in the pom."
 
 [[curations]]
 id = "pkg:maven/com.sun.winsw/winsw@2.0.1"
@@ -165,21 +165,6 @@ ignore_findings = [
 ]
 
 [[curations]]
-id = "pkg:maven/org.glassfish.jaxb/jaxb-core"
-ignore_findings = [
-  { path = "META-INF/NOTICE.md", licenses = ["GPL-1.0-or-later", "xpp", "Apache-1.1", "Apache-2.0", "EPL-2.0", "MIT", "SAX-PD"], comment = "Eclipse legal NOTICE.md (already included verbatim in NOTICE files); jar code is BSD-3-Clause." },
-]
-
-[[curations]]
-ids = [
-  "pkg:maven/org.glassfish.jaxb/jaxb-runtime",
-  "pkg:maven/org.glassfish.jaxb/txw2",
-]
-ignore_findings = [
-  { path = "META-INF/NOTICE.md", licenses = ["GPL-1.0-or-later", "xpp", "Apache-1.1", "Apache-2.0", "EPL-2.0", "MIT"], comment = "Eclipse legal NOTICE.md (already included verbatim in NOTICE files); jar code is BSD-3-Clause." },
-]
-
-[[curations]]
 id = "pkg:maven/com.drewnoakes/metadata-extractor"
 ignore_findings = [
   { path = "com/drew/metadata/*/QuickTimeDictionary.java", licenses = ["LicenseRef-scancode-proprietary-license"], comment = "False positive on 'patent pending' in video format table." },
@@ -261,24 +246,6 @@ ignore_findings = [
 id = "pkg:maven/io.micrometer/micrometer-core"
 ignore_findings = [
   { path = "**/PoolingHttpClientConnectionManagerMetricsBinder.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
-]
-
-[[curations]]
-id = "pkg:maven/org.springframework/spring-core"
-ignore_findings = [
-  { path = "**/LogDelegateFactory.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
-]
-
-[[curations]]
-id = "pkg:maven/org.springframework/spring-test"
-ignore_findings = [
-  { path = "**/MockRequestDispatcher.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
-]
-
-[[curations]]
-id = "pkg:maven/org.springframework/spring-webflux"
-ignore_findings = [
-  { path = "**/ReactorNettyWebSocketClient.java", licenses = ["LGPL-2.1-only"], comment = "ScanCode false positive on a file carrying only an Apache-2.0 header." },
 ]
 
 [[curations]]
@@ -377,12 +344,6 @@ ignore_findings = [
 ]
 
 [[curations]]
-id = "pkg:npm/exceljs-hardened"
-ignore_findings = [
-  { path = "**/exceljs*.js", licenses = ["mplus"], comment = "ScanCode misreads 'ieee754. BSD-3-Clause License.' as M+ fonts license." },
-]
-
-[[curations]]
 id = "pkg:npm/leaflet"
 ignore_findings = [
   { path = "**/dist/leaflet-src*.js", licenses = ["ODbL-1.0"], comment = "OpenStreetMap tile attribution string in code example (about map data, not the library)." },
@@ -398,7 +359,7 @@ ignore_findings = [
 [[curations]]
 id = "pkg:npm/@yao-pkg/pkg-fetch"
 ignore_findings = [
-  { path = "**/lib-es5/build.js", licenses = ["GPL-1.0-or-later", "NOASSERTION WITH GCC-exception-3.1"], comment = "Code comment describing Alpine GCC runtime exception; pkg-fetch is MIT." },
+  { path = "**/lib-es5/build.js", licenses = ["GPL-1.0-or-later", "GCC-exception-3.1"], comment = "Code comment describing Alpine GCC runtime exception; pkg-fetch is MIT." },
 ]
 
 [[curations]]
