@@ -99,6 +99,7 @@ import org.thingsboard.server.service.ai.transport.TbAiOperation;
 import org.thingsboard.server.service.ai.transport.TbAiOperations;
 import org.thingsboard.server.service.ai.transport.TbAiTurnContext;
 import org.thingsboard.server.service.housekeeper.processor.EntitiesCleanupTaskProcessor;
+import org.thingsboard.server.service.housekeeper.processor.TelemetryDeletionTaskProcessor;
 import org.thingsboard.server.service.housekeeper.processor.TsHistoryDeletionTaskProcessor;
 
 import java.nio.ByteBuffer;
@@ -116,6 +117,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -126,6 +128,7 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -136,6 +139,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "queue.core.housekeeper.max-reprocessing-attempts=5",
         "queue.core.housekeeper.task-processing-timeout-ms=5000",
         "queue.core.housekeeper.disabled-task-types=",
+        "queue.core.housekeeper.telemetry-bulk-deletion-max-rows=" + HousekeeperServiceTest.BULK_DELETION_MAX_ROWS,
 })
 public class HousekeeperServiceTest extends AbstractControllerTest {
 
@@ -143,6 +147,8 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
     private HousekeeperService housekeeperService;
     @MockitoSpyBean
     private HousekeeperReprocessingService housekeeperReprocessingService;
+    @MockitoSpyBean
+    private TelemetryDeletionTaskProcessor telemetryDeletionTaskProcessor;
     @MockitoSpyBean
     private TsHistoryDeletionTaskProcessor tsHistoryDeletionTaskProcessor;
     @MockitoSpyBean
@@ -182,6 +188,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
 
     private TenantId tenantId;
 
+    static final int BULK_DELETION_MAX_ROWS = 50;
     private static final String TELEMETRY_KEY = "telemetry1";
     private static final String ATTRIBUTE_KEY = "_attribute1";
     private static final String KV_VALUE = "ewfewfwef";
@@ -208,6 +215,41 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             verifyNoRelatedData(device.getId());
         });
+    }
+
+    @Test
+    public void whenDeviceIsDeleted_thenDeleteTelemetryWithoutLatestAndWithFutureTs() throws Exception {
+        Device device = createDevice("test", "test");
+        long futureTs = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1);
+        saveTelemetry(device.getId(), true, new BasicTsKvEntry(futureTs, new StringDataEntry(TELEMETRY_KEY, KV_VALUE)));
+        saveTelemetry(device.getId(), false, new BasicTsKvEntry(1000, new StringDataEntry("withoutLatest", KV_VALUE)));
+
+        doDelete("/api/device/" + device.getId()).andExpect(status().isOk());
+
+        await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertThat(countTelemetryRows(device.getId())).isZero();
+        });
+        verify(tsHistoryDeletionTaskProcessor, never()).process(argThat(task -> task.getEntityId().equals(device.getId())));
+    }
+
+    @Test
+    public void whenDeviceHasTooMuchTelemetry_thenDeletePerKey() throws Exception {
+        Device device = createDevice("test", "test");
+        Device otherDevice = createDevice("other", "other");
+        createTelemetry(otherDevice.getId());
+        for (String key : List.of("key1", "key2")) {
+            saveTelemetry(device.getId(), true, IntStream.rangeClosed(1, BULK_DELETION_MAX_ROWS)
+                    .mapToObj(ts -> new BasicTsKvEntry(ts, new StringDataEntry(key, KV_VALUE)))
+                    .toArray(TsKvEntry[]::new));
+        }
+
+        doDelete("/api/device/" + device.getId()).andExpect(status().isOk());
+
+        await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertThat(countTelemetryRows(device.getId())).isZero();
+        });
+        verify(tsHistoryDeletionTaskProcessor, times(2)).process(argThat(task -> task.getEntityId().equals(device.getId())));
+        assertThat(countTelemetryRows(otherDevice.getId())).isEqualTo(2);
     }
 
     @Test
@@ -528,7 +570,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
     @Test
     public void whenTaskProcessingFails_thenReprocess() throws Exception {
         Exception error = new RuntimeException("Just a test");
-        doThrow(error).when(tsHistoryDeletionTaskProcessor).process(any());
+        doThrow(error).when(telemetryDeletionTaskProcessor).process(any());
 
         Device device = createDevice("test", "test");
         createRelatedData(device.getId());
@@ -539,13 +581,13 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
         await().atMost(TIMEOUT, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).untilAsserted(() -> {
             for (int i = 0; i <= attempts; i++) {
                 int attempt = i;
-                verify(housekeeperReprocessingService).submitForReprocessing(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TS_HISTORY,
+                verify(housekeeperReprocessingService).submitForReprocessing(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TELEMETRY,
                         task -> task.getAttempt() == attempt)), argThat(e -> e.getMessage().equals(error.getMessage())));
             }
         });
 
         assertThat(getTimeseriesHistory(device.getId())).isNotEmpty();
-        doCallRealMethod().when(tsHistoryDeletionTaskProcessor).process(any());
+        doCallRealMethod().when(telemetryDeletionTaskProcessor).process(any());
         await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
             assertThat(getTimeseriesHistory(device.getId())).isEmpty();
         });
@@ -572,7 +614,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
                 throw e;
             }
             return null;
-        }).when(tsHistoryDeletionTaskProcessor).process(any());
+        }).when(telemetryDeletionTaskProcessor).process(any());
 
         Device device = createDevice("test", "test");
         createRelatedData(device.getId());
@@ -583,7 +625,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
         await().atMost(TIMEOUT, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).untilAsserted(() -> {
             for (int i = 0; i <= attempts; i++) {
                 int attempt = i;
-                verify(housekeeperReprocessingService).submitForReprocessing(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TS_HISTORY,
+                verify(housekeeperReprocessingService).submitForReprocessing(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TELEMETRY,
                         task -> task.getAttempt() == attempt)), argThat(error -> error instanceof TimeoutException));
             }
         });
@@ -591,7 +633,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
         assertThat(underlyingTaskInterrupted).isTrue();
 
         assertThat(getTimeseriesHistory(device.getId())).isNotEmpty();
-        doCallRealMethod().when(tsHistoryDeletionTaskProcessor).process(any());
+        doCallRealMethod().when(telemetryDeletionTaskProcessor).process(any());
         someExecutor.shutdown();
 
         await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
@@ -602,7 +644,7 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
     @Test
     public void whenReprocessingAttemptsExceeded_thenDropTheTask() throws Exception {
         TimeoutException error = new TimeoutException("Test timeout");
-        doThrow(error).when(tsHistoryDeletionTaskProcessor).process(any());
+        doThrow(error).when(telemetryDeletionTaskProcessor).process(any());
 
         Device device = createDevice("test", "test");
         createRelatedData(device.getId());
@@ -612,14 +654,14 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
         int maxAttempts = 5;
         await().atMost(TIMEOUT, TimeUnit.SECONDS).untilAsserted(() -> {
             for (int i = 1; i <= maxAttempts; i++) {
-                verifyTaskProcessing(device.getId(), HousekeeperTaskType.DELETE_TS_HISTORY, i);
+                verifyTaskProcessing(device.getId(), HousekeeperTaskType.DELETE_TELEMETRY, i);
             }
         });
 
         Mockito.clearInvocations(housekeeperService);
-        doCallRealMethod().when(tsHistoryDeletionTaskProcessor).process(any());
+        doCallRealMethod().when(telemetryDeletionTaskProcessor).process(any());
         TimeUnit.SECONDS.sleep(2);
-        verify(housekeeperService, never()).processTask(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TS_HISTORY, null)));
+        verify(housekeeperService, never()).processTask(argThat(getTaskMatcher(device.getId(), HousekeeperTaskType.DELETE_TELEMETRY, null)));
     }
 
     @Test
@@ -700,6 +742,19 @@ public class HousekeeperServiceTest extends AbstractControllerTest {
 
     private void createTelemetry(EntityId entityId) throws Exception {
         timeseriesService.save(tenantId, entityId, new BasicTsKvEntry(System.currentTimeMillis(), new StringDataEntry(TELEMETRY_KEY, KV_VALUE))).get();
+    }
+
+    private void saveTelemetry(EntityId entityId, boolean saveLatest, TsKvEntry... entries) throws Exception {
+        if (saveLatest) {
+            timeseriesService.save(tenantId, entityId, List.of(entries), 0).get();
+        } else {
+            timeseriesService.saveWithoutLatest(tenantId, entityId, List.of(entries), 0).get();
+        }
+    }
+
+    private long countTelemetryRows(EntityId entityId) {
+        return jdbcTemplate.queryForObject("SELECT (SELECT count(*) FROM ts_kv WHERE entity_id = ?) + " +
+                "(SELECT count(*) FROM ts_kv_latest WHERE entity_id = ?)", Long.class, entityId.getId(), entityId.getId());
     }
 
     private void createEvent(EntityId entityId) {

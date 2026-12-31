@@ -124,6 +124,33 @@ public class CachedRedisSqlTimeseriesLatestDao extends BaseAbstractSqlTimeseries
         return future;
     }
 
+    @Override
+    public ListenableFuture<List<TsKvLatestRemovingResult>> removeAllLatest(TenantId tenantId, EntityId entityId) {
+        ListenableFuture<List<TsKvLatestRemovingResult>> future = Futures.transform(sqlDao.removeAllLatest(tenantId, entityId), results -> {
+            results.forEach(result -> {
+                TsLatestCacheKey key = new TsLatestCacheKey(entityId, result.getKey());
+                if (citusSettings.isEnabled()) {
+                    cache.evict(key); // per-row versions, see removeLatest
+                } else {
+                    cache.evict(key, result.getVersion());
+                }
+            });
+            return results;
+        }, cacheExecutorService);
+        Futures.addCallback(future, new FutureCallback<>() {
+            @Override
+            public void onSuccess(List<TsKvLatestRemovingResult> results) {
+                log.trace("removeAllLatest onSuccess [{}]", entityId);
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                logFailure("removeAllLatest", entityId, null, t);
+            }
+        }, MoreExecutors.directExecutor());
+        return future;
+    }
+
     /**
      * A failed save or remove fails the returned future, so the caller does not publish the subscription update.
      * Log it, at most once per {@link #FAILURE_LOG_INTERVAL_MS}: when Redis fails, every write fails.

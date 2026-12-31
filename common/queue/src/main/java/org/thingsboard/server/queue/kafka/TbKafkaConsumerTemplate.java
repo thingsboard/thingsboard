@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.queue.kafka;
 
 import lombok.Builder;
@@ -55,11 +56,11 @@ public class TbKafkaConsumerTemplate<T extends TbQueueMsg> extends AbstractTbQue
 
     @Builder
     private TbKafkaConsumerTemplate(TbKafkaSettings settings, TbKafkaDecoder<T> decoder,
-                                    String clientId, String groupId, String topic,
+                                    String clientId, String groupId, String topic, String baseTopic,
                                     TbQueueAdmin admin, TbKafkaConsumerStatsService statsService,
                                     boolean readFromBeginning, boolean stopWhenRead) {
         super(topic);
-        Properties props = settings.toConsumerProps(topic);
+        Properties props = settings.toConsumerProps(topic, baseTopic);
         props.put(ConsumerConfig.CLIENT_ID_CONFIG, clientId);
         if (groupId != null) {
             props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);

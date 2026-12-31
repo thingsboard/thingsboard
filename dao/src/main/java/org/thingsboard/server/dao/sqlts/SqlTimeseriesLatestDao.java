@@ -118,6 +118,11 @@ public class SqlTimeseriesLatestDao extends BaseAbstractSqlTimeseriesDao impleme
     private static final String REMOVE_LATEST_WITH_VERSION_CITUS = "DELETE FROM ts_kv_latest WHERE entity_id = ? " +
             "AND key = ? RETURNING version";
 
+    private static final String REMOVE_ALL_LATEST = "DELETE FROM ts_kv_latest t USING key_dictionary kd WHERE t.key = kd.key_id AND t.entity_id = ? " +
+            "RETURNING kd.key AS str_key, ";
+    private static final String REMOVE_ALL_LATEST_WITH_VERSION_SEQ = REMOVE_ALL_LATEST + "nextval('ts_kv_latest_version_seq') AS version";
+    private static final String REMOVE_ALL_LATEST_WITH_VERSION_CITUS = REMOVE_ALL_LATEST + "t.version AS version";
+
     private static final String FIND_TS_KV_LATEST_BY_KEY_QUERY =
             "SELECT entity_id, key, ts, bool_v, str_v, long_v, dbl_v, json_v, version FROM ts_kv_latest WHERE entity_id = ? AND key = ?";
     // INNER JOIN is deliberate: the plain-path query this routed read mirrors (SearchTsKvLatestRepository.FIND_ALL_BY_ENTITY_ID_QUERY)
@@ -208,6 +213,19 @@ public class SqlTimeseriesLatestDao extends BaseAbstractSqlTimeseriesDao impleme
     @Override
     public ListenableFuture<TsKvLatestRemovingResult> removeLatest(TenantId tenantId, EntityId entityId, DeleteTsKvQuery query) {
         return getRemoveLatestFuture(tenantId, entityId, query);
+    }
+
+    @Override
+    public ListenableFuture<List<TsKvLatestRemovingResult>> removeAllLatest(TenantId tenantId, EntityId entityId) {
+        RowMapper<TsKvLatestRemovingResult> mapper = (rs, rowNum) ->
+                new TsKvLatestRemovingResult(rs.getString("str_key"), true, rs.getObject("version", Long.class));
+        return service.submit(() -> {
+            if (CitusShardRouter.isRouting(kvShardRouter)) {
+                return kvShardRouter.routedQuery(entityId.getId(), REMOVE_ALL_LATEST_WITH_VERSION_CITUS, mapper, entityId.getId());
+            }
+            String query = citusSettings.isEnabled() ? REMOVE_ALL_LATEST_WITH_VERSION_CITUS : REMOVE_ALL_LATEST_WITH_VERSION_SEQ;
+            return transactionTemplate.execute(status -> jdbcTemplate.query(query, mapper, entityId.getId()));
+        });
     }
 
     @Override

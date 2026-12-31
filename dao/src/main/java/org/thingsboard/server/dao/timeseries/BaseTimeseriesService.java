@@ -272,14 +272,16 @@ public class BaseTimeseriesService implements TimeseriesService {
     @Override
     public ListenableFuture<List<String>> removeAllLatest(TenantId tenantId, EntityId entityId) {
         validate(entityId);
-        return Futures.transformAsync(this.findAllLatest(tenantId, entityId), latest -> {
-            if (latest != null && !latest.isEmpty()) {
-                List<String> keys = latest.stream().map(TsKvEntry::getKey).collect(Collectors.toList());
-                return Futures.transform(this.removeLatest(tenantId, entityId, keys), res -> keys, MoreExecutors.directExecutor());
-            } else {
-                return Futures.immediateFuture(Collections.emptyList());
-            }
-        }, MoreExecutors.directExecutor());
+        return Futures.transform(timeseriesLatestDao.removeAllLatest(tenantId, entityId), results -> results.stream()
+                .peek(result -> onLatestRemoved(tenantId, entityId, result))
+                .map(TsKvLatestRemovingResult::getKey)
+                .toList(), MoreExecutors.directExecutor());
+    }
+
+    @Override
+    public ListenableFuture<Boolean> removeAllHistory(TenantId tenantId, EntityId entityId, long maxRows) {
+        validate(entityId);
+        return timeseriesDao.removeAll(tenantId, entityId, maxRows);
     }
 
     private void deleteAndRegisterFutures(TenantId tenantId, List<ListenableFuture<TsKvLatestRemovingResult>> futures, EntityId entityId, DeleteTsKvQuery query) {
@@ -291,13 +293,16 @@ public class BaseTimeseriesService implements TimeseriesService {
 
     private ListenableFuture<TsKvLatestRemovingResult> doRemove(TenantId tenantId, EntityId entityId, DeleteTsKvQuery query) {
         return Futures.transform(timeseriesLatestDao.removeLatest(tenantId, entityId, query), result -> {
-            if (result.isRemoved()) {
-                Long version = result.getVersion();
-                TenantId edqsTenantId = entityId.getEntityType() == EntityType.TENANT ? (TenantId) entityId : tenantId;
-                edqsService.onDelete(edqsTenantId, ObjectType.LATEST_TS_KV, new LatestTsKv(entityId, query.getKey(), version));
-            }
+            onLatestRemoved(tenantId, entityId, result);
             return result;
         }, MoreExecutors.directExecutor());
+    }
+
+    private void onLatestRemoved(TenantId tenantId, EntityId entityId, TsKvLatestRemovingResult result) {
+        if (result.isRemoved()) {
+            TenantId edqsTenantId = entityId.getEntityType() == EntityType.TENANT ? (TenantId) entityId : tenantId;
+            edqsService.onDelete(edqsTenantId, ObjectType.LATEST_TS_KV, new LatestTsKv(entityId, result.getKey(), result.getVersion()));
+        }
     }
 
     private static void validate(EntityId entityId) {

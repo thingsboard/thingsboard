@@ -20,6 +20,7 @@ import org.thingsboard.server.dao.cache.CacheExecutorService;
 import org.thingsboard.server.dao.sql.citus.CitusSettings;
 import org.thingsboard.server.dao.timeseries.TsLatestCacheKey;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -129,6 +130,38 @@ public class CachedRedisSqlTimeseriesLatestDaoCitusEvictTest {
         assertThat(cachedEntry.getVersion()).isEqualTo(version);
         verify(cache, never()).evict(any(TsLatestCacheKey.class));
         verify(cache, never()).evict(any(TsLatestCacheKey.class), anyLong());
+    }
+
+    @Test
+    public void givenCitusEnabled_whenRemoveAllLatest_thenUnversionedEvict() throws Exception {
+        CitusSettings citusSettings = mock(CitusSettings.class);
+        when(citusSettings.isEnabled()).thenReturn(true);
+        mockRemoveAllLatest();
+
+        dao(citusSettings).removeAllLatest(tenantId, entityId).get();
+
+        verify(cache).evict(new TsLatestCacheKey(entityId, key));
+        verify(cache).evict(new TsLatestCacheKey(entityId, "humidity"));
+        verify(cache, never()).evict(any(TsLatestCacheKey.class), anyLong());
+    }
+
+    @Test
+    public void givenCitusDisabled_whenRemoveAllLatest_thenVersionedEvict() throws Exception {
+        CitusSettings citusSettings = mock(CitusSettings.class);
+        when(citusSettings.isEnabled()).thenReturn(false);
+        mockRemoveAllLatest();
+
+        dao(citusSettings).removeAllLatest(tenantId, entityId).get();
+
+        verify(cache).evict(new TsLatestCacheKey(entityId, key), version);
+        verify(cache).evict(new TsLatestCacheKey(entityId, "humidity"), 8L);
+        verify(cache, never()).evict(any(TsLatestCacheKey.class));
+    }
+
+    private void mockRemoveAllLatest() {
+        when(sqlDao.removeAllLatest(tenantId, entityId)).thenReturn(Futures.immediateFuture(List.of(
+                new TsKvLatestRemovingResult(key, true, version),
+                new TsKvLatestRemovingResult("humidity", true, 8L))));
     }
 
 }

@@ -50,6 +50,11 @@ public interface TimeseriesService {
 
     ListenableFuture<List<String>> removeAllLatest(TenantId tenantId, EntityId entityId);
 
+    /**
+     * @return false if nothing was removed, because the entity has more than maxRows rows or the storage can only remove the history per key
+     */
+    ListenableFuture<Boolean> removeAllHistory(TenantId tenantId, EntityId entityId, long maxRows);
+
     List<String> findAllKeysByDeviceProfileId(TenantId tenantId, DeviceProfileId deviceProfileId);
 
     List<String> findAllKeysByEntityIds(TenantId tenantId, List<EntityId> entityIds);
