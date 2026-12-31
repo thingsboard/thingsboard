@@ -1,16 +1,19 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import { AggKey, IndexedSubscriptionData, } from '@app/shared/models/telemetry/telemetry.models';
 import {
   AggregationType,
-  calculateAggIntervalWithSubscriptionTimeWindow,
+  calculateInterval,
   calculateIntervalComparisonEndTime,
   calculateIntervalEndTime,
   calculateIntervalStartEndTime,
   getCurrentTime,
   getTime,
   IntervalMath,
-  SubscriptionTimewindow
+  SubscriptionTimewindow,
+  toDisplayInterval,
+  toDisplayTs
 } from '@shared/models/time/time.models';
 import { UtilsService } from '@core/services/utils.service';
 import { deepClone, isDefinedAndNotNull, isNumber, isNumeric } from '@core/utils';
@@ -65,7 +68,10 @@ class AggDataMap {
   }
 
   calculateAggInterval(timestamp: number): [number, number] {
-    return calculateAggIntervalWithSubscriptionTimeWindow(this.subsTw, this.endTs, timestamp, this.aggType);
+    if ((this.aggType || this.subsTw.aggregation.type) === AggregationType.NONE) {
+      return [timestamp, timestamp];
+    }
+    return calculateInterval(this.subsTw.startTs, this.endTs, this.subsTw.aggregation.interval, 0, this.subsTw.timezone, timestamp);
   }
 
   updateLastInterval(endTs: number) {
@@ -74,7 +80,7 @@ class AggDataMap {
       const lastTs = this.map.maxKey();
       if (lastTs) {
         const data = this.map.get(lastTs);
-        const interval = calculateAggIntervalWithSubscriptionTimeWindow(this.subsTw, endTs, data.ts, this.aggType);
+        const interval = this.calculateAggInterval(data.ts);
         data.interval = interval;
         data.ts = interval[0] + Math.floor((interval[1] - interval[0]) / 2);
       }
@@ -268,15 +274,15 @@ export class DataAggregator {
   }
 
   private calculateStartEndTs() {
-    this.startTs = this.subsTw.startTs + this.subsTw.tsOffset;
+    this.startTs = this.subsTw.startTs;
     if (this.subsTw.quickInterval) {
       if (this.subsTw.timeForComparison === 'previousInterval') {
         const startDate = getTime(this.subsTw.startTs, this.subsTw.timezone);
         const currentDate = getCurrentTime(this.subsTw.timezone);
-        this.endTs = calculateIntervalComparisonEndTime(this.subsTw.quickInterval, startDate, currentDate) + this.subsTw.tsOffset;
+        this.endTs = calculateIntervalComparisonEndTime(this.subsTw.quickInterval, startDate, currentDate);
       } else {
         const startDate = getTime(this.subsTw.startTs, this.subsTw.timezone);
-        this.endTs = calculateIntervalEndTime(this.subsTw.quickInterval, startDate, this.subsTw.timezone) + this.subsTw.tsOffset;
+        this.endTs = calculateIntervalEndTime(this.subsTw.quickInterval, startDate, this.subsTw.timezone);
       }
     } else {
       this.endTs = this.startTs + this.subsTw.aggregation.timeWindow;
@@ -298,8 +304,8 @@ export class DataAggregator {
         const tickTs = delta * this.aggregationTimeout;
         if (this.subsTw.quickInterval) {
           const startEndTime = calculateIntervalStartEndTime(this.subsTw.quickInterval, this.subsTw.timezone);
-          this.startTs = startEndTime[0] + this.subsTw.tsOffset;
-          this.endTs = startEndTime[1] + this.subsTw.tsOffset;
+          this.startTs = startEndTime[0];
+          this.endTs = startEndTime[1];
         } else {
           this.startTs += tickTs;
           this.endTs += tickTs;
@@ -357,9 +363,14 @@ export class DataAggregator {
       if (keyData.length > this.subsTw.aggregation.limit) {
         keyData = keyData.slice(keyData.length - this.subsTw.aggregation.limit);
       }
-      this.dataBuffer[id] = keyData;
+      this.dataBuffer[id] = keyData.map(entry => this.toDisplayEntry(entry));
     }
     return this.dataBuffer;
+  }
+
+  private toDisplayEntry([ts, value, interval]: DataEntry): DataEntry {
+    const timezone = this.subsTw.timezone;
+    return [toDisplayTs(ts, timezone), value, toDisplayInterval(interval, timezone)];
   }
 
   private updateStateBounds(keyData: DataSet, lastPrevKvPair: DataEntry) {

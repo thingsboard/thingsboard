@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 import {
   AlarmDataCmd,
   DataKeyType,
@@ -15,7 +16,7 @@ import {
   EntityKeyType,
   KeyFilter
 } from '@shared/models/query/query.models';
-import { SubscriptionTimewindow } from '@shared/models/time/time.models';
+import { calculateTsOffset, SubscriptionTimewindow, toDisplayTs } from '@shared/models/time/time.models';
 import { AlarmDataListener } from '@core/api/alarm-data.service';
 import { PageData } from '@shared/models/page/page-data';
 import { deepClone, isDefined, isDefinedAndNotNull, isObject } from '@core/utils';
@@ -120,7 +121,7 @@ export class AlarmDataSubscription {
         this.alarmDataCommand.query.pageLink.timeWindow = this.subsTw.realtimeWindowMs;
       }
 
-      this.subscriber.setTsOffset(this.subsTw.tsOffset);
+      this.subscriber.setTsOffsetFn(ts => calculateTsOffset(this.subsTw.timezone, ts));
       this.subscriber.subscriptionCommands.push(this.alarmDataCommand);
 
       this.subscriber.alarmData$.subscribe((alarmDataUpdate) => {
@@ -148,8 +149,8 @@ export class AlarmDataSubscription {
 
     } else if (this.datasourceType === DatasourceType.function) {
       const alarm = deepClone(simulatedAlarm);
-      alarm.createdTime += this.subsTw.tsOffset;
-      alarm.startTs += this.subsTw.tsOffset;
+      alarm.createdTime = toDisplayTs(alarm.createdTime, this.subsTw.timezone);
+      alarm.startTs = toDisplayTs(alarm.startTs, this.subsTw.timezone);
       const pageData: PageData<AlarmData> = {
         data: [{...alarm, entityId: '1', latest: {}}],
         hasNext: false,

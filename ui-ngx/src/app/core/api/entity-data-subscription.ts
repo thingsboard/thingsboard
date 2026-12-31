@@ -16,7 +16,8 @@ import {
   createTimewindowForComparison,
   getCurrentTime,
   IntervalMath,
-  SubscriptionTimewindow
+  SubscriptionTimewindow,
+  toDisplayTs
 } from '@shared/models/time/time.models';
 import {
   AlarmFilter,
@@ -52,6 +53,7 @@ import { PageData } from '@shared/models/page/page-data';
 import { DataAggregator, onAggregatedData } from '@core/api/data-aggregator';
 import { NULL_UUID } from '@shared/models/id/has-uuid';
 import { EntityType } from '@shared/models/entity-type.models';
+import { entityFields } from '@shared/models/entity.models';
 import { firstValueFrom, from, Observable, of, ReplaySubject, Subject, Subscription } from 'rxjs';
 import { EntityId } from '@shared/models/id/entity-id';
 import { TelemetryWebsocketService } from '@core/ws/telemetry-websocket.service';
@@ -103,7 +105,7 @@ export interface EntityDataSubscriptionOptions {
   additionalKeyFilters?: Array<KeyFilter>;
   keyFiltersOperation?: ComplexOperation;
   subscriptionTimewindow?: SubscriptionTimewindow;
-  latestTsOffset?: number;
+  latestTimezone?: string;
 }
 
 export class EntityDataSubscription {
@@ -139,7 +141,7 @@ export class EntityDataSubscription {
   private prematureUpdates: Array<Array<EntityData>>;
   private data: Array<Array<DataSetHolder>>;
   private subsTw: SubscriptionTimewindow;
-  private latestTsOffset: number;
+  private latestTimezone: string;
   private dataAggregators: Array<DataAggregator>;
   private tsLatestDataAggregators: Array<DataAggregator>;
   private dataKeys: {[key: string]: Array<SubscriptionDataKey> | SubscriptionDataKey} = {};
@@ -371,11 +373,6 @@ export class EntityDataSubscription {
 
           if (this.entityDataSubscriptionOptions.isPaginatedDataSubscription) {
             this.prepareSubscriptionCommands(this.dataCommand);
-            if (this.entityDataSubscriptionOptions.type === widgetType.timeseries) {
-              this.subscriber.setTsOffset(this.subsTw.tsOffset);
-            } else {
-              this.subscriber.setTsOffset(this.latestTsOffset);
-            }
           }
 
           this.subscriber.subscriptionCommands.push(this.dataCommand);
@@ -435,11 +432,6 @@ export class EntityDataSubscription {
                   });
                 }
               }
-              if (this.entityDataSubscriptionOptions.type === widgetType.timeseries) {
-                this.subscriber.setTsOffset(this.subsTw.tsOffset);
-              } else {
-                this.subscriber.setTsOffset(this.latestTsOffset);
-              }
               targetCommand.query = this.dataCommand.query;
               this.subscriber.subscriptionCommands = [targetCommand];
             } else {
@@ -448,13 +440,6 @@ export class EntityDataSubscription {
           });
           this.subscriber.subscribe();
         } else if (this.datasourceType === DatasourceType.function) {
-          let tsOffset = 0;
-          if (this.entityDataSubscriptionOptions.type === widgetType.latest) {
-            tsOffset = this.entityDataSubscriptionOptions.latestTsOffset;
-          } else if (this.entityDataSubscriptionOptions.subscriptionTimewindow) {
-            tsOffset = this.entityDataSubscriptionOptions.subscriptionTimewindow.tsOffset;
-          }
-
           const entityData: EntityData = {
             entityId: {
               id: NULL_UUID,
@@ -465,7 +450,7 @@ export class EntityDataSubscription {
           };
           const name = DatasourceType.function;
           entityData.latest[EntityKeyType.ENTITY_FIELD] = {
-            name: {ts: Date.now() + tsOffset, value: name}
+            name: {ts: Date.now(), value: name}
           };
           const pageData: PageData<EntityData> = {
             data: [entityData],
@@ -475,9 +460,8 @@ export class EntityDataSubscription {
           };
           this.onPageData(pageData);
         } else if (this.datasourceType === DatasourceType.entityCount) {
-          this.latestTsOffset = this.entityDataSubscriptionOptions.latestTsOffset;
+          this.latestTimezone = this.entityDataSubscriptionOptions.latestTimezone;
           this.subscriber = new TelemetrySubscriber(this.telemetryService);
-          this.subscriber.setTsOffset(this.latestTsOffset);
           this.countCommand = new EntityCountCmd();
           let keyFilters = this.entityDataSubscriptionOptions.keyFilters;
           if (this.entityDataSubscriptionOptions.additionalKeyFilters) {
@@ -511,13 +495,13 @@ export class EntityDataSubscription {
                   latest: {
                     [EntityKeyType.ENTITY_FIELD]: {
                       name: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: DatasourceType.entityCount
                       }
                     },
                     [EntityKeyType.COUNT]: {
                       [countKey.name]: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: entityCountUpdate.count + ''
                       }
                     }
@@ -538,7 +522,7 @@ export class EntityDataSubscription {
                   latest: {
                     [EntityKeyType.COUNT]: {
                       [countKey.name]: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: entityCountUpdate.count + ''
                       }
                     }
@@ -551,9 +535,8 @@ export class EntityDataSubscription {
           );
           this.subscriber.subscribe();
         } else if (this.datasourceType === DatasourceType.alarmCount) {
-          this.latestTsOffset = this.entityDataSubscriptionOptions.latestTsOffset;
+          this.latestTimezone = this.entityDataSubscriptionOptions.latestTimezone;
           this.subscriber = new TelemetrySubscriber(this.telemetryService);
-          this.subscriber.setTsOffset(this.latestTsOffset);
           this.alarmCountCommand = new AlarmCountCmd();
           let keyFilters = this.entityDataSubscriptionOptions.keyFilters;
           if (this.entityDataSubscriptionOptions.additionalKeyFilters) {
@@ -590,13 +573,13 @@ export class EntityDataSubscription {
                   latest: {
                     [EntityKeyType.ENTITY_FIELD]: {
                       name: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: DatasourceType.alarmCount
                       }
                     },
                     [EntityKeyType.COUNT]: {
                       [countKey.name]: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: alarmCountUpdate.count + ''
                       }
                     }
@@ -617,7 +600,7 @@ export class EntityDataSubscription {
                   latest: {
                     [EntityKeyType.COUNT]: {
                       [countKey.name]: {
-                        ts: Date.now() + this.latestTsOffset,
+                        ts: Date.now(),
                         value: alarmCountUpdate.count + ''
                       }
                     }
@@ -647,7 +630,10 @@ export class EntityDataSubscription {
     if (this.entityDataSubscriptionOptions.isPaginatedDataSubscription) {
       return;
     }
+    const prevLatestTimezone = this.latestTimezone;
     this.prepareSubscriptionTimewindow();
+    const latestTimezoneChanged = this.started && this.entityDataSubscriptionOptions.type !== widgetType.timeseries &&
+      prevLatestTimezone !== this.latestTimezone;
 
     this.prepareData(true);
 
@@ -655,13 +641,7 @@ export class EntityDataSubscription {
       this.subsCommand = new EntityDataCmd();
       this.subsCommand.cmdId = this.dataCommand.cmdId;
       this.prepareSubscriptionCommands(this.subsCommand);
-      let latestTsOffsetChanged = false;
-      if (this.entityDataSubscriptionOptions.type === widgetType.timeseries) {
-        this.subscriber.setTsOffset(this.subsTw.tsOffset);
-      } else {
-        latestTsOffsetChanged = this.subscriber.setTsOffset(this.latestTsOffset);
-      }
-      if (latestTsOffsetChanged) {
+      if (latestTimezoneChanged) {
         if (this.listener.forceReInit) {
           this.listener.forceReInit();
         }
@@ -670,7 +650,7 @@ export class EntityDataSubscription {
         this.subscriber.update();
       }
     } else if (this.datasourceType === DatasourceType.entityCount || this.datasourceType === DatasourceType.alarmCount) {
-      if (this.subscriber.setTsOffset(this.latestTsOffset)) {
+      if (latestTimezoneChanged) {
         if (this.listener.forceReInit) {
           this.listener.forceReInit();
         }
@@ -683,7 +663,7 @@ export class EntityDataSubscription {
 
   private prepareSubscriptionTimewindow() {
     this.subsTw = this.entityDataSubscriptionOptions.subscriptionTimewindow;
-    this.latestTsOffset = this.entityDataSubscriptionOptions.latestTsOffset;
+    this.latestTimezone = this.entityDataSubscriptionOptions.latestTimezone;
     this.history = this.entityDataSubscriptionOptions.subscriptionTimewindow &&
       isObject(this.entityDataSubscriptionOptions.subscriptionTimewindow.fixedWindow);
     this.realtime = this.entityDataSubscriptionOptions.subscriptionTimewindow &&
@@ -1073,9 +1053,18 @@ export class EntityDataSubscription {
                  isTsLatest: boolean, dataUpdatedCb: DataUpdatedCb) {
     for (const key of Object.keys(sourceData)) {
       const keyData = sourceData[key];
-      this.onKeyData(keyData.map(entry => [entry[0], entry[1], [entry[0], entry[0]]]), key, 0, type,
-        dataIndex, detectChanges, isTsLatest, false, dataUpdatedCb);
+      const isCreatedTime = type === DataKeyType.entityField && key === entityFields.createdTime.keyName;
+      this.onKeyData(keyData.map(entry => {
+        const ts = this.toDisplayTs(entry[0]);
+        const value = isCreatedTime && entry[1] ? this.toDisplayTs(Number(entry[1])) + '' : entry[1];
+        return [ts, value, [ts, ts]];
+      }), key, 0, type, dataIndex, detectChanges, isTsLatest, false, dataUpdatedCb);
     }
+  }
+
+  private toDisplayTs(ts: number): number {
+    const timezone = this.entityDataSubscriptionOptions.type === widgetType.timeseries ? this.subsTw?.timezone : this.latestTimezone;
+    return ts ? toDisplayTs(ts, timezone) : ts;
   }
 
   private onIndexedData(sourceData: IndexedData,  dataIndex: number, detectChanges: boolean,
@@ -1232,7 +1221,7 @@ export class EntityDataSubscription {
       targetFrequency = (endTime - startTime) / intervals;
     }
     for (let time = startTime; time <= endTime && (this.timeseriesTimer || this.history); time += targetFrequency) {
-      const value = dataKey.func.execute(time, prevSeries[1]);
+      const value = dataKey.func.execute(this.toDisplayTs(time), prevSeries[1]);
       const series: [number, any] = [time, value];
       data.push(series);
       prevSeries = series;
@@ -1252,7 +1241,7 @@ export class EntityDataSubscription {
     } else {
       prevSeries = [0, 0];
     }
-    const time = Date.now() + this.latestTsOffset;
+    const time = this.toDisplayTs(Date.now());
     const value = dataKey.func.execute(time, prevSeries[1]);
     const series: [number, any] = [time, value];
     this.datasourceData[0][datasourceKey].data = [series];
@@ -1308,28 +1297,25 @@ export class EntityDataSubscription {
     for (let index = 0; index < tsDataKeys.length && (this.timeseriesTimer || this.history); index ++) {
       const dataKey = tsDataKeys[index];
       if (!startTime) {
+        const subsTw = this.entityDataSubscriptionOptions.subscriptionTimewindow;
         if (this.realtime) {
           if (dataKey.lastUpdateTime) {
             startTime = dataKey.lastUpdateTime + this.frequency;
             endTime = dataKey.lastUpdateTime + deltaElapsed;
           } else {
-            startTime = this.entityDataSubscriptionOptions.subscriptionTimewindow.startTs +
-              this.entityDataSubscriptionOptions.subscriptionTimewindow.tsOffset;
-            endTime = startTime + this.entityDataSubscriptionOptions.subscriptionTimewindow.realtimeWindowMs + this.frequency;
-            if (this.entityDataSubscriptionOptions.subscriptionTimewindow.aggregation.type === AggregationType.NONE) {
-              const time = endTime - this.frequency * this.entityDataSubscriptionOptions.subscriptionTimewindow.aggregation.limit;
+            startTime = subsTw.startTs;
+            endTime = startTime + subsTw.realtimeWindowMs + this.frequency;
+            if (subsTw.aggregation.type === AggregationType.NONE) {
+              const time = endTime - this.frequency * subsTw.aggregation.limit;
               startTime = Math.max(time, startTime);
             }
           }
         } else {
-          startTime = this.entityDataSubscriptionOptions.subscriptionTimewindow.fixedWindow.startTimeMs +
-            this.entityDataSubscriptionOptions.subscriptionTimewindow.tsOffset;
-          endTime = this.entityDataSubscriptionOptions.subscriptionTimewindow.fixedWindow.endTimeMs +
-            this.entityDataSubscriptionOptions.subscriptionTimewindow.tsOffset;
+          startTime = subsTw.fixedWindow.startTimeMs;
+          endTime = subsTw.fixedWindow.endTimeMs;
         }
-        if (this.entityDataSubscriptionOptions.subscriptionTimewindow.quickInterval) {
-          const currentTime = getCurrentTime().valueOf() + this.entityDataSubscriptionOptions.subscriptionTimewindow.tsOffset;
-          endTime = Math.min(currentTime, endTime);
+        if (subsTw.quickInterval) {
+          endTime = Math.min(getCurrentTime().valueOf(), endTime);
         }
       }
       generatedData[dataKey.index] = this.generateSeries(dataKey, startTime, endTime);

@@ -632,19 +632,21 @@ export class DataUpdate<T> extends CmdUpdate implements DataUpdateMsg<T> {
   }
 }
 
+export type TsOffsetFn = (ts: number) => number;
+
 export class EntityDataUpdate extends DataUpdate<EntityData> {
   constructor(msg: EntityDataUpdateMsg) {
     super(msg);
   }
 
-  private static processEntityData(data: Array<EntityData>, tsOffset: number) {
+  private static processEntityData(data: Array<EntityData>, getTsOffset: TsOffsetFn) {
     for (const entityData of data) {
       if (entityData.timeseries) {
         for (const key of Object.keys(entityData.timeseries)) {
           const tsValues = entityData.timeseries[key];
           for (const tsValue of tsValues) {
             if (tsValue.ts) {
-              tsValue.ts += tsOffset;
+              tsValue.ts += getTsOffset(tsValue.ts);
             }
           }
         }
@@ -655,10 +657,11 @@ export class EntityDataUpdate extends DataUpdate<EntityData> {
           for (const key of Object.keys(keyTypeValues)) {
             const tsValue = keyTypeValues[key];
             if (tsValue.ts) {
-              tsValue.ts += tsOffset;
+              tsValue.ts += getTsOffset(tsValue.ts);
             }
             if (key === entityFields.createdTime.keyName && tsValue.value) {
-              tsValue.value = (Number(tsValue.value) + tsOffset) + '';
+              const createdTime = Number(tsValue.value);
+              tsValue.value = (createdTime + getTsOffset(createdTime)) + '';
             }
           }
         }
@@ -666,15 +669,22 @@ export class EntityDataUpdate extends DataUpdate<EntityData> {
     }
   }
 
-  public prepareData(tsOffset: number) {
+  public prepareData(tsOffset: number | TsOffsetFn) {
+    const getTsOffset = typeof tsOffset === 'function' ? tsOffset : () => tsOffset;
     if (this.data) {
-      EntityDataUpdate.processEntityData(this.data.data, tsOffset);
+      EntityDataUpdate.processEntityData(this.data.data, getTsOffset);
     }
     if (this.update) {
-      EntityDataUpdate.processEntityData(this.update, tsOffset);
+      EntityDataUpdate.processEntityData(this.update, getTsOffset);
     }
   }
 }
+
+const alarmDataOffsetTimeKeys = [entityFields.createdTime.keyName,
+                                  alarmFields.startTime.keyName,
+                                  alarmFields.endTime.keyName,
+                                  alarmFields.ackTime.keyName,
+                                  alarmFields.clearTime.keyName];
 
 export class AlarmDataUpdate extends DataUpdate<AlarmData> {
 
@@ -686,17 +696,17 @@ export class AlarmDataUpdate extends DataUpdate<AlarmData> {
   allowedEntities: number;
   totalEntities: number;
 
-  private static processAlarmData(data: Array<AlarmData>, tsOffset: number) {
+  private static processAlarmData(data: Array<AlarmData>, getTsOffset: TsOffsetFn) {
     for (const alarmData of data) {
-      alarmData.createdTime += tsOffset;
+      alarmData.createdTime += getTsOffset(alarmData.createdTime);
       if (alarmData.ackTs) {
-        alarmData.ackTs += tsOffset;
+        alarmData.ackTs += getTsOffset(alarmData.ackTs);
       }
       if (alarmData.clearTs) {
-        alarmData.clearTs += tsOffset;
+        alarmData.clearTs += getTsOffset(alarmData.clearTs);
       }
       if (alarmData.endTs) {
-        alarmData.endTs += tsOffset;
+        alarmData.endTs += getTsOffset(alarmData.endTs);
       }
       if (alarmData.latest) {
         for (const entityKeyType of Object.keys(alarmData.latest)) {
@@ -704,14 +714,11 @@ export class AlarmDataUpdate extends DataUpdate<AlarmData> {
           for (const key of Object.keys(keyTypeValues)) {
             const tsValue = keyTypeValues[key];
             if (tsValue.ts) {
-              tsValue.ts += tsOffset;
+              tsValue.ts += getTsOffset(tsValue.ts);
             }
-            if (key in [entityFields.createdTime.keyName,
-                        alarmFields.startTime.keyName,
-                        alarmFields.endTime.keyName,
-                        alarmFields.ackTime.keyName,
-                        alarmFields.clearTime.keyName] && tsValue.value) {
-              tsValue.value = (Number(tsValue.value) + tsOffset) + '';
+            if (alarmDataOffsetTimeKeys.includes(key) && tsValue.value) {
+              const value = Number(tsValue.value);
+              tsValue.value = (value + getTsOffset(value)) + '';
             }
           }
         }
@@ -719,12 +726,13 @@ export class AlarmDataUpdate extends DataUpdate<AlarmData> {
     }
   }
 
-  public prepareData(tsOffset: number) {
+  public prepareData(tsOffset: number | TsOffsetFn) {
+    const getTsOffset = typeof tsOffset === 'function' ? tsOffset : () => tsOffset;
     if (this.data) {
-      AlarmDataUpdate.processAlarmData(this.data.data, tsOffset);
+      AlarmDataUpdate.processAlarmData(this.data.data, getTsOffset);
     }
     if (this.update) {
-      AlarmDataUpdate.processAlarmData(this.update, tsOffset);
+      AlarmDataUpdate.processAlarmData(this.update, getTsOffset);
     }
   }
 }
@@ -930,6 +938,7 @@ export class TelemetrySubscriber extends WsSubscriber {
   private alarmStatusSubject = new ReplaySubject<AlarmStatusUpdate>(1);
   private logsSubject = new ReplaySubject<LogsUpdate>(1);
   private tsOffset = undefined;
+  private tsOffsetFn: TsOffsetFn = undefined;
 
   public data$ = this.dataSubject.asObservable();
   public entityData$ = this.entityDataSubject.asObservable();
@@ -1029,6 +1038,10 @@ export class TelemetrySubscriber extends WsSubscriber {
     }
   }
 
+  public setTsOffsetFn(tsOffsetFn: TsOffsetFn): void {
+    this.tsOffsetFn = tsOffsetFn;
+  }
+
   public onData(message: SubscriptionUpdate) {
     const cmdId = message.subscriptionId;
     let keys: string[];
@@ -1052,8 +1065,9 @@ export class TelemetrySubscriber extends WsSubscriber {
   }
 
   public onEntityData(message: EntityDataUpdate) {
-    if (this.tsOffset) {
-      message.prepareData(this.tsOffset);
+    const tsOffset = this.tsOffsetFn || this.tsOffset;
+    if (tsOffset) {
+      message.prepareData(tsOffset);
     }
     if (this.zone) {
       this.zone.run(
@@ -1067,8 +1081,9 @@ export class TelemetrySubscriber extends WsSubscriber {
   }
 
   public onAlarmData(message: AlarmDataUpdate) {
-    if (this.tsOffset) {
-      message.prepareData(this.tsOffset);
+    const tsOffset = this.tsOffsetFn || this.tsOffset;
+    if (tsOffset) {
+      message.prepareData(tsOffset);
     }
     if (this.zone) {
       this.zone.run(
