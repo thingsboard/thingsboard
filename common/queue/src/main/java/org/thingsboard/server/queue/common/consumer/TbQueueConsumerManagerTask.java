@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.queue.common.consumer;
 
 import org.thingsboard.server.common.data.queue.QueueConfig;
@@ -47,6 +48,14 @@ public interface TbQueueConsumerManagerTask {
         @Override
         public QueueTaskType getType() {
             return QueueTaskType.REMOVE_PARTITIONS;
+        }
+    }
+
+    // retry creation of consumers for partitions that failed to start (e.g. Kafka bootstrap servers not resolvable)
+    record RetryFailedPartitionsTask() implements TbQueueConsumerManagerTask {
+        @Override
+        public QueueTaskType getType() {
+            return QueueTaskType.RETRY_FAILED_PARTITIONS;
         }
     }
 

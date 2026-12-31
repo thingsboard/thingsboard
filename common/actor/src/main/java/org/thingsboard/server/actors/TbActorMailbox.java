@@ -63,7 +63,7 @@ public final class TbActorMailbox implements TbActorCtx {
         } catch (Throwable t) {
             InitFailureStrategy strategy;
             int attemptIdx = attempt + 1;
-            if (isUnrecoverable(t)) {
+            if (RecoveryAware.isUnrecoverable(t)) {
                 strategy = InitFailureStrategy.stop();
             } else {
                 log.debug("[{}] Failed to init actor, attempt: {}", selfId, attempt, t);
@@ -83,13 +83,6 @@ public final class TbActorMailbox implements TbActorCtx {
                 dispatcher.getExecutor().execute(() -> tryInit(attemptIdx));
             }
         }
-    }
-
-    private static boolean isUnrecoverable(Throwable t) {
-        if (t instanceof TbActorException && t.getCause() != null) {
-            t = t.getCause();
-        }
-        return t instanceof RecoveryAware recoveryAware && recoveryAware.isUnrecoverable();
     }
 
     private void enqueue(TbActorMsg msg, boolean highPriority) {

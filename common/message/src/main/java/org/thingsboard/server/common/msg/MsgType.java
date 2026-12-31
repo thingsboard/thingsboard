@@ -106,6 +106,11 @@ public enum MsgType {
 
     STATS_PERSIST_TICK_MSG,
 
+    /**
+     * Self-message that triggers another attempt to initialize a rule node that failed to start.
+     */
+    RULE_NODE_INIT_RETRY_MSG,
+
     STATS_PERSIST_MSG,
 
     /**
