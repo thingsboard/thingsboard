@@ -17,9 +17,6 @@ var data = json.data;
 if (data == null) {
     raiseError('The callback body has no data field. Add "data": "{data}" to the callback body, and use a DATA callback.');
 }
-if (data == "") {
-    raiseError('The Sigfox message has no payload (0 bytes). This decoder expects 7 bytes.');
-}
 
 // Set general device information
 var deviceName = 'Sigfox-' + deviceId;
@@ -30,6 +27,20 @@ var groupName = 'Control room devices';
 // to automatically create assets instead of devices.
 // var assetName = 'Asset A';
 // var assetType = 'building';
+
+// A Sigfox message can have no data (0 bytes), for example when the device only requests a downlink.
+// Return the device without values, so that the queued downlink is still sent.
+if (data == "") {
+    return {
+        deviceName: deviceName,
+        deviceType: deviceType,
+        groupName: groupName,
+        attributes: {
+            sigfoxId: deviceId,
+            deviceTypeId: json.deviceTypeId
+        }
+    };
+}
 
 // Parse specific device information, it may be different, depends on device type
 var attrByte = parseInt(data.substring(0, 2), 16); // force TBEL to convert to INT

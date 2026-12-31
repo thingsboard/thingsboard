@@ -1,3 +1,9 @@
 {
-  "error": "The Sigfox message has no payload (0 bytes)"
+  "deviceName": "Sigfox-2203961",
+  "deviceType": "Sigfox device",
+  "groupName": "Control room devices",
+  "attributes": {
+    "sigfoxId": "2203961",
+    "deviceTypeId": "630ceaea10d051194ec0246e"
+  }
 }
