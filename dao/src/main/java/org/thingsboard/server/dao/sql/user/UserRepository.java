@@ -187,9 +187,9 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID>, Exporta
             + ")", nativeQuery = true)
     boolean existsInEntityGroup(@Param("userId") UUID userId, @Param("groupId") UUID groupId);
 
-    // Held until the end of the transaction. NO KEY: does not block inserts that reference the tenant
-    @Query(value = "SELECT t.id FROM tenant t WHERE t.id = :tenantId FOR NO KEY UPDATE", nativeQuery = true)
-    UUID lockTenant(@Param("tenantId") UUID tenantId);
+    // Held until the end of the transaction. Not a row lock, because on Citus it blocks writes for all tenants
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtextextended('tenant_admins:' || CAST(:tenantId AS text), 0)) AS text)", nativeQuery = true)
+    String lockTenantAdmins(@Param("tenantId") UUID tenantId);
 
     @Query("SELECT new org.thingsboard.server.common.data.util.TbPair(u, uc.enabled) " +
             "FROM UserEntity u JOIN UserCredentialsEntity uc ON u.id = uc.userId WHERE u.id = :userId ")
