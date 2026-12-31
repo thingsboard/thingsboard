@@ -16,13 +16,17 @@ if (msgType == "POST_ATTRIBUTES_REQUEST"
     return [];
 }
 
-// The integration sends data to the IP and port of the last uplink from this device.
-// Only the first downlink after an uplink is sent at once. The next ones wait for the next uplink.
+// UDP has no connection: the integration replies once to the address of the
+// device's last datagram, using the first message from the integration
+// downlink node. Later messages wait for the next datagram.
+// Shared attributes are the ones meant for the device, so in the rule chain
+// let only shared attribute updates (and RPC, if you use it) reach that node.
 var result = {
     // JSON or TEXT: data is sent as UTF-8 text. BINARY: data must be a Base64 string of the bytes to send.
     contentType: "JSON",
 
     // Serialize the incoming message and use it as the UDP payload.
+    // After each payload the integration sends one more datagram with only a line break (\n on Linux). The device should ignore it.
     data: JSON.stringify(msg)
 };
 
