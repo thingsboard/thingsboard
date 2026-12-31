@@ -12,6 +12,9 @@ import org.eclipse.leshan.core.model.ObjectModel;
 import org.eclipse.leshan.core.node.LwM2mPath;
 import org.eclipse.leshan.core.node.codec.CodecException;
 import org.eclipse.leshan.core.request.ContentFormat;
+import org.eclipse.leshan.core.request.WriteRequest;
+import org.eclipse.leshan.core.request.exception.ClientSleepingException;
+import org.eclipse.leshan.core.response.WriteResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -128,6 +131,7 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
 
     private final Map<String, LwM2MClientFwOtaInfo> fwStates = new ConcurrentHashMap<>();
     private final Map<String, LwM2MClientSwOtaInfo> swStates = new ConcurrentHashMap<>();
+    private final Map<String, OtaWriteResponseCallback> pendingWrites = new ConcurrentHashMap<>();
 
     private final TransportService transportService;
     private final LwM2mClientContext clientContext;
@@ -432,7 +436,7 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
             } else if (fwInfo.isUpdateRequired()) {
                 if (StringUtils.isNotEmpty(fwInfo.getTargetUrl())) {
                     log.trace("[{}] Starting update to [{}{}][] using URL: {}", client.getEndpoint(), fwInfo.getTargetName(), fwInfo.getTargetVersion(), fwInfo.getTargetUrl());
-                    startUpdateUsingUrl(client, FW_URL_ID, fwInfo.getTargetUrl());
+                    startUpdateUsingUrl(client, fwInfo, FW_URL_ID, fwInfo.getTargetUrl());
                 } else {
                     log.trace("[{}] Starting update to [{}{}] using binary", client.getEndpoint(), fwInfo.getTargetName(), fwInfo.getTargetVersion());
                     startUpdateUsingBinary(client, fwInfo);
@@ -459,7 +463,7 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
                 } else {
                     if (StringUtils.isNotEmpty(swInfo.getTargetUrl())) {
                         log.trace("[{}] Starting update to [{}{}] using URL: {}", client.getEndpoint(), swInfo.getTargetName(), swInfo.getTargetVersion(), swInfo.getTargetUrl());
-                        startUpdateUsingUrl(client, SW_PACKAGE_URI_ID, swInfo.getTargetUrl());
+                        startUpdateUsingUrl(client, swInfo, SW_PACKAGE_URI_ID, swInfo.getTargetUrl());
                     } else {
                         log.trace("[{}] Starting update to [{}{}] using binary", client.getEndpoint(), swInfo.getTargetName(), swInfo.getTargetVersion());
                         startUpdateUsingBinary(client, swInfo);
@@ -490,10 +494,10 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
                 });
     }
 
-    private void startUpdateUsingUrl(LwM2mClient client, String id, String url) {
+    private void startUpdateUsingUrl(LwM2mClient client, LwM2MClientOtaInfo<?, ?, ?> info, String id, String url) {
         String targetIdVer = convertObjectIdToVersionedId(id, client);
         TbLwM2MWriteReplaceRequest request = TbLwM2MWriteReplaceRequest.builder().versionedId(targetIdVer).value(url).timeout(clientContext.getRequestTimeout(client)).build();
-        downlinkHandler.sendWriteReplaceRequest(client, request, new TbLwM2MWriteResponseCallback(uplinkHandler, logService, client, targetIdVer));
+        sendOtaWriteRequest(client, request, new OtaWriteResponseCallback(client, info, targetIdVer, false));
     }
 
     public void startUpdateUsingBinary(LwM2mClient client, LwM2MClientFwOtaInfo fwInfo) {
@@ -527,13 +531,13 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
             }
             switch (strategy) {
                 case OBJ_5_BINARY:
-                    startUpdateUsingBinary(client, convertObjectIdToVersionedId(FW_PACKAGE_5_ID, client), otaPackageId);
+                    startUpdateUsingBinary(client, info, convertObjectIdToVersionedId(FW_PACKAGE_5_ID, client), otaPackageId);
                     break;
                 case OBJ_19_BINARY:
-                    startUpdateUsingBinary(client, convertObjectIdToVersionedId(FW_PACKAGE_19_ID, client), otaPackageId);
+                    startUpdateUsingBinary(client, info, convertObjectIdToVersionedId(FW_PACKAGE_19_ID, client), otaPackageId);
                     break;
                 case OBJ_5_TEMP_URL:
-                    startUpdateUsingUrl(client, FW_URL_ID, info.getBaseUrl() + "/" + FIRMWARE_UPDATE_COAP_RESOURCE + "/" + otaPackageId.toString());
+                    startUpdateUsingUrl(client, info, FW_URL_ID, info.getBaseUrl() + "/" + FIRMWARE_UPDATE_COAP_RESOURCE + "/" + otaPackageId.toString());
                     break;
                 default:
                     sendStateUpdateToTelemetry(client, info, OtaPackageUpdateStatus.FAILED, "Unsupported strategy: " + strategy.name());
@@ -554,10 +558,10 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
             }
             switch (strategy) {
                 case BINARY:
-                    startUpdateUsingBinary(client, convertObjectIdToVersionedId(SW_PACKAGE_ID, client), otaPackageId);
+                    startUpdateUsingBinary(client, info, convertObjectIdToVersionedId(SW_PACKAGE_ID, client), otaPackageId);
                     break;
                 case TEMP_URL:
-                    startUpdateUsingUrl(client, SW_PACKAGE_URI_ID, info.getBaseUrl() + "/" + FIRMWARE_UPDATE_COAP_RESOURCE + "/" + otaPackageId.toString());
+                    startUpdateUsingUrl(client, info, SW_PACKAGE_URI_ID, info.getBaseUrl() + "/" + FIRMWARE_UPDATE_COAP_RESOURCE + "/" + otaPackageId.toString());
                     break;
                 default:
                     sendStateUpdateToTelemetry(client, info, OtaPackageUpdateStatus.FAILED, "Unsupported strategy: " + strategy.name());
@@ -567,12 +571,21 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
         }
     }
 
-    private void startUpdateUsingBinary(LwM2mClient client, String versionedId, UUID otaPackageId) {
+    private void startUpdateUsingBinary(LwM2mClient client, LwM2MClientOtaInfo<?, ?, ?> info, String versionedId, UUID otaPackageId) {
         byte[] firmwareChunk = otaPackageDataCache.get(otaPackageId.toString(), 0, 0);
         TbLwM2MWriteReplaceRequest writeRequest = TbLwM2MWriteReplaceRequest.builder().versionedId(versionedId)
                 .value(firmwareChunk).contentFormat(ContentFormat.OPAQUE)
                 .timeout(clientContext.getRequestTimeout(client)).build();
-        downlinkHandler.sendWriteReplaceRequest(client, writeRequest, new TbLwM2MWriteResponseCallback(uplinkHandler, logService, client, versionedId));
+        sendOtaWriteRequest(client, writeRequest, new OtaWriteResponseCallback(client, info, versionedId, true));
+    }
+
+    private void sendOtaWriteRequest(LwM2mClient client, TbLwM2MWriteReplaceRequest request, OtaWriteResponseCallback callback) {
+        pendingWrites.put(getPendingWriteKey(callback.info), callback);
+        downlinkHandler.sendWriteReplaceRequest(client, request, callback);
+    }
+
+    private static String getPendingWriteKey(LwM2MClientOtaInfo<?, ?, ?> info) {
+        return info.getType() + "_" + info.getEndpoint();
     }
 
     private TransportProtos.GetOtaPackageRequestMsg createOtaPackageRequestMsg(TransportProtos.SessionInfoProto sessionInfo, String nameFwSW) {
@@ -655,6 +668,8 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
     }
 
     private void sendStateUpdateToTelemetry(LwM2mClient client, LwM2MClientOtaInfo<?, ?, ?> fwInfo, OtaPackageUpdateStatus status, String log) {
+        // once the client has reported further progress, the result of the write request must not change the state anymore
+        pendingWrites.computeIfPresent(getPendingWriteKey(fwInfo), (key, write) -> write.binary && DOWNLOADING.equals(status) ? write : null);
         List<TransportProtos.KeyValueProto> result = new ArrayList<>();
         TransportProtos.KeyValueProto.Builder kvProto = TransportProtos.KeyValueProto.newBuilder().setKey(getAttributeKey(fwInfo.getType(), STATE));
         kvProto.setType(TransportProtos.KeyValueType.STRING_V).setStringV(status.name());
@@ -799,6 +814,53 @@ public class DefaultLwM2MOtaUpdateService extends LwM2MExecutorAwareService impl
                 return Optional.of(FAILED);
             default:
                 throw new CodecException("Invalid value stateFw %s for FirmwareUpdateStatus.", softwareUpdateResult.name());
+        }
+    }
+
+    /**
+     * Reports the FAILED state if the write request with the OTA package (or with its URL) has failed.
+     * Does not affect the decision whether the package is sent again.
+     */
+    private class OtaWriteResponseCallback extends TbLwM2MWriteResponseCallback {
+
+        private final LwM2MClientOtaInfo<?, ?, ?> info;
+        private final boolean binary;
+
+        private OtaWriteResponseCallback(LwM2mClient client, LwM2MClientOtaInfo<?, ?, ?> info, String versionedId, boolean binary) {
+            super(uplinkHandler, DefaultLwM2MOtaUpdateService.this.logService, client, versionedId);
+            this.info = info;
+            this.binary = binary;
+        }
+
+        @Override
+        public void onSuccess(WriteRequest request, WriteResponse response) {
+            super.onSuccess(request, response);
+            if (response.isSuccess()) {
+                pendingWrites.remove(getPendingWriteKey(info), this);
+            } else {
+                onWriteFailed(response.toString());
+            }
+        }
+
+        @Override
+        public void onValidationError(String params, String msg) {
+            super.onValidationError(params, msg);
+            onWriteFailed(msg);
+        }
+
+        @Override
+        public void onError(String params, Exception e) {
+            super.onError(params, e);
+            // the package was not sent, this is done after the client wakes up or registers again
+            if (!(e instanceof ClientSleepingException)) {
+                onWriteFailed(e.toString());
+            }
+        }
+
+        private void onWriteFailed(String reason) {
+            if (pendingWrites.remove(getPendingWriteKey(info), this)) {
+                sendStateUpdateToTelemetry(client, info, FAILED, "Failed to write OTA package: " + reason);
+            }
         }
     }
 
