@@ -23,6 +23,7 @@ import org.thingsboard.rule.engine.api.AttributesSaveRequest;
 import org.thingsboard.server.cluster.TbClusterService;
 import org.thingsboard.server.common.data.AttributeScope;
 import org.thingsboard.server.common.data.Device;
+import org.thingsboard.server.common.data.DeviceIdInfo;
 import org.thingsboard.server.common.data.id.DeviceId;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
@@ -30,6 +31,8 @@ import org.thingsboard.server.common.data.kv.AttributeKvEntry;
 import org.thingsboard.server.common.data.kv.AttributesSaveResult;
 import org.thingsboard.server.common.data.msg.TbMsgType;
 import org.thingsboard.server.common.data.notification.rule.trigger.DeviceActivityTrigger;
+import org.thingsboard.server.common.data.page.PageData;
+import org.thingsboard.server.common.data.query.EntityData;
 import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.common.msg.TbMsgMetaData;
 import org.thingsboard.server.common.msg.notification.NotificationRuleProcessor;
@@ -68,6 +71,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willReturn;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.lenient;
@@ -567,6 +571,34 @@ class DefaultDeviceStateServiceTest {
         service.deviceStates.put(deviceId, deviceStateData);
         service.getPartitionedEntities(tpi).add(deviceId);
         return deviceStateData;
+    }
+
+    @Test
+    void givenStateCheckFailsForOneDevice_whenPartitionAdded_thenRestOfPackIsRegistered() throws Exception {
+        // GIVEN
+        var failingDeviceId = new DeviceId(UUID.randomUUID());
+        given(deviceService.findDeviceIdInfos(any())).willReturn(new PageData<>(List.of(
+                new DeviceIdInfo(tenantId.getId(), null, failingDeviceId.getId()),
+                new DeviceIdInfo(tenantId.getId(), null, deviceId.getId())), 1, 2, false));
+        given(partitionService.resolve(ServiceType.TB_CORE, tenantId, failingDeviceId)).willReturn(tpi);
+        given(entityQueryRepository.findEntityDataByQueryInternal(any())).willReturn(
+                new PageData<>(List.of(entityData(failingDeviceId), entityData(deviceId)), 1, 2, false));
+        willThrow(new RuntimeException("Device lookup failed")).given(service).checkAndUpdateState(eq(failingDeviceId), any());
+
+        // WHEN
+        var futures = service.onAddedPartitions(Set.of(tpi));
+
+        // THEN
+        for (var future : futures.get(tpi)) {
+            future.get();
+        }
+        assertThat(service.getPartitionedEntities(tpi)).containsExactlyInAnyOrder(failingDeviceId, deviceId);
+    }
+
+    private static EntityData entityData(DeviceId deviceId) {
+        var entityData = new EntityData();
+        entityData.setEntityId(deviceId);
+        return entityData;
     }
 
     @Test

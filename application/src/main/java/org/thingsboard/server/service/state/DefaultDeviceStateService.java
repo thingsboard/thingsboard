@@ -442,7 +442,12 @@ public class DefaultDeviceStateService extends AbstractPartitionBasedService<Dev
                                 if (isMyPartition) {
                                     deviceIds.add(state.getDeviceId());
                                     deviceStates.putIfAbsent(state.getDeviceId(), state);
-                                    checkAndUpdateState(state.getDeviceId(), state);
+                                    try {
+                                        checkAndUpdateState(state.getDeviceId(), state);
+                                    } catch (Exception e) {
+                                        // must not abort the pack: the rest of its devices would never be registered
+                                        log.warn("[{}] Failed to check device state on partition init", state.getDeviceId(), e);
+                                    }
                                 } else {
                                     log.debug("[{}] Device belongs to external partition {}", state.getDeviceId(), tpi.getFullTopicName());
                                 }
