@@ -69,6 +69,7 @@ import {
   columnExportOptions,
   constructTableCssString,
   DisplayColumn,
+  getCellContent,
   getCellContentFunctionInfo,
   getCellStyleInfo,
   getColumnDefaultVisibility,
@@ -1016,17 +1017,8 @@ export class TimeseriesTableWidgetComponent extends PageComponent implements OnI
           tsRowContentFuncKeys.forEach(key => {
             outputTsRows[timestamp][key] = sourcesTsRowsContentFunc[timestamp][key].contentFunction.pipe(
               map(contentFunction => {
-                if (contentFunction.useCellContentFunctionOnExport) {
-                  const div = document.createElement('div');
-                  try {
-                    div.innerHTML = contentFunction.cellContentFunction.execute(sourcesTsRowsContentFunc[timestamp][key].value, sourcesTsRows[timestamp], this.ctx);
-                  } catch (e) {
-                    div.innerText = sourcesTsRowsContentFunc[timestamp][key].value;
-                  }
-                  return div.textContent;
-                } else {
-                  return sourcesTsRowsContentFunc[timestamp][key].value;
-                }
+                const value = sourcesTsRowsContentFunc[timestamp][key].value;
+                return getCellContent(contentFunction, value, sourcesTsRows[timestamp], this.ctx, true, () => value);
               })
             );
           });

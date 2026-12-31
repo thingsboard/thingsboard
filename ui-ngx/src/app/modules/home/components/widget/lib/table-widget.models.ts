@@ -355,6 +355,42 @@ export function getCellContentFunctionInfo(widgetContext: WidgetContext, keySett
   );
 }
 
+export function getCellContent(contentFunction: CellContentFunctionInfo, value: any, data: object, ctx: WidgetContext, isExport: boolean,
+                               defaultContent: () => any, prepareContent: (content: any) => any = content => content): any {
+  let content: any;
+  let isHtml = false;
+  if (isExport ? contentFunction.useCellContentFunctionOnExport : contentFunction.useCellContentFunction) {
+    try {
+      content = contentFunction.cellContentFunction.execute(value, data, ctx);
+      isHtml = typeof content === 'string';
+    } catch (e) {
+      content = isExport ? value : '' + value;
+    }
+  } else {
+    content = defaultContent();
+  }
+  if (isDefined(content)) {
+    content = prepareContent(content);
+  }
+  return isExport && isHtml ? htmlToText(content) : content;
+}
+
+const separateElementsSelector =
+  'br, mat-icon, address, article, aside, blockquote, caption, center, dd, details, dialog, dir, div, dl, dt, ' +
+  'fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hgroup, hr, legend, li, main, menu, nav, ol, optgroup, ' +
+  'option, p, pre, search, section, summary, table, tbody, td, tfoot, th, thead, tr, ul';
+
+function htmlToText(html: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  template.content.querySelectorAll('style, script').forEach(element => element.remove());
+  template.content.querySelectorAll(separateElementsSelector).forEach(element => {
+    Element.prototype.before.call(element, ' ');
+    Element.prototype.after.call(element, ' ');
+  });
+  return template.content.textContent.replace(/[ \t\n\f\r]+/g, ' ').replace(/^ | $/g, '');
+}
+
 export function getColumnWidth(keySettings: TableWidgetDataKeySettings): string {
   return isDefined(keySettings.columnWidth) ? keySettings.columnWidth : '0px';
 }

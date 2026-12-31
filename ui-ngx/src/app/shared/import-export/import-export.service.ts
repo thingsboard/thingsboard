@@ -9,7 +9,7 @@ import { AppState } from '@core/core.state';
 import { ActionNotificationShow } from '@core/notification/notification.actions';
 import { BreakpointId, Dashboard, DashboardInfo, DashboardLayoutId } from '@shared/models/dashboard.models';
 import { DatePipe } from '@angular/common';
-import { deepClone, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
+import { deepClone, escapeHtml, guid, isBoolean, isDate, isDefined, isNotEmptyStr, isObject, isString, isUndefined } from '@core/utils';
 
 import {
   AliasesInfo,
@@ -32,12 +32,16 @@ import {
   BulkImportRequest,
   BulkImportResult,
   CSV_TYPE,
+  escapeFormulaLikeText,
   FileType,
   ImportWidgetResult,
+  isFormulaLikeText,
   JSON_TYPE,
+  stringifyIfObject,
   TEMPLATE_XLS,
   TEXT_TYPE,
   WidgetsBundleItem,
+  XLS_TEXT_CELL_ATTRIBUTES,
   XLS_TYPE,
   XLSX_TYPE,
   ZIP_TYPE
@@ -918,14 +922,15 @@ export class ImportExportService {
   }
 
   private processCSVCell(cellData: any): any {
-    if (isString(cellData)) {
-      let result = cellData.replace(/"/g, '""');
-      if (result.search(/([",;\r\n])/g) >= 0) {
+    const value = stringifyIfObject(cellData);
+    if (isString(value)) {
+      let result = escapeFormulaLikeText(value).replace(/"/g, '""');
+      if (result.search(/([",;\r\n\t])/g) >= 0) {
         result = `"${result}"`;
       }
       return result;
     }
-    return cellData;
+    return value;
   }
 
   /**
@@ -981,13 +986,13 @@ export class ImportExportService {
         this.formatTimestampColumn(data, dateFormat);
         const isMap = data[0] instanceof Map;
         const headers: string[] = isMap ? Array.from(data[0].keys()) : Object.keys(data[0]);
-        colsHead = `<tr>${headers.map(key => `<td><b>${key}</b></td>`).join('')}</tr>`;
+        colsHead = `<tr>${headers.map(key => this.toXlsCell(key, true)).join('')}</tr>`;
         colsData = data.map(row => {
           const rowHtml = headers.map(header => {
             const value = isMap
               ? (row.has(header) ? row.get(header) : '')
               : row[header];
-            return `<td>${value ?? ''}</td>`;
+            return this.toXlsCell(value);
           }).join('');
           return `<tr>${rowHtml}</tr>`;
         }).join('');
@@ -997,9 +1002,9 @@ export class ImportExportService {
       }
       // A visible first row is all this format can hold: it is an HTML table, not a workbook, so there are no
       // document properties, and the one sheet-level property is the worksheet name, truncated at 31 characters.
-      const noticeRow = developmentMode ? `<tr><td>${NON_PRODUCTION_NOTICE}</td></tr>` : '';
+      const noticeRow = developmentMode ? `<tr>${this.toXlsCell(NON_PRODUCTION_NOTICE)}</tr>` : '';
       const tableData = `<table>${noticeRow}${colsHead}${colsData}</table>`.trim();
-      const parameters = { title: filename, table: tableData };
+      const parameters = { title: escapeHtml(filename), table: tableData };
       const xlsData = TEMPLATE_XLS.replace(/{(\w+)}/g, (_x, y) => parameters[y]);
       this.downloadFile(xlsData, filename, XLS_TYPE, normalizeFileName);
     });
@@ -1086,6 +1091,13 @@ export class ImportExportService {
       worker?.terminate();
       URL.revokeObjectURL(url);
     });
+  }
+
+  private toXlsCell(cellData: any, bold = false): string {
+    const value = stringifyIfObject(cellData);
+    const attributes = isString(value) && isFormulaLikeText(value) ? XLS_TEXT_CELL_ATTRIBUTES : '';
+    const content = escapeHtml(String(value ?? ''));
+    return `<td${attributes}>${bold ? `<b>${content}</b>` : content}</td>`;
   }
 
   private toXlsxCell(value: any, dateFormat = 'mm-dd-yy'): CellObject {

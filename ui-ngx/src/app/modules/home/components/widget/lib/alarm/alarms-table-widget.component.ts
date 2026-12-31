@@ -20,7 +20,7 @@ import { PageComponent } from '@shared/components/page.component';
 import { Store } from '@ngrx/store';
 import { AppState } from '@core/core.state';
 import { WidgetAction, WidgetContext } from '@home/models/widget-component.models';
-import { DataKey, DatasourceType, WidgetActionDescriptor, WidgetConfig } from '@shared/models/widget.models';
+import { DataKey, DatasourceType, WidgetConfig } from '@shared/models/widget.models';
 import { IWidgetSubscription } from '@core/api/widget-api.models';
 import { UtilsService } from '@core/services/utils.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -60,7 +60,6 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
-  CellContentFunctionInfo,
   CellContentInfo,
   CellStyleInfo,
   checkHasActions,
@@ -73,6 +72,7 @@ import {
   findEntityKeyByColumnDef,
   fromEntityColumnDef,
   getAlarmValue,
+  getCellContent,
   getCellContentFunctionInfo,
   getCellStyleInfo,
   getColumnDefaultVisibility,
@@ -347,7 +347,7 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       this.ctx.aliasController?.filtersChanged.pipe(
         takeUntil(this.destroy$)
       ).subscribe((filters) => {
-        let currentFilterId = this.ctx.defaultSubscription.options.alarmSource?.filterId;
+        const currentFilterId = this.ctx.defaultSubscription.options.alarmSource?.filterId;
         if (currentFilterId && filters.includes(currentFilterId)) {
           this.paginator.firstPage();
         }
@@ -863,22 +863,16 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
           if (alarm && key) {
             const contentInfo = this.contentsInfo[key.def];
             const value = getAlarmValue(alarm, key);
-            if (contentFunction.useCellContentFunction && contentFunction.cellContentFunction && !isExport) {
-              content = this.applyCellContentFunction(alarm, contentFunction, value);
-            } else {
-              content = contentFunction.useCellContentFunctionOnExport ? this.applyCellContentFunction(alarm, contentFunction, value)
-                : this.defaultContent(key, contentInfo, value);
-            }
-            if (isDefined(content)) {
-              if (typeof content === 'object') {
-                content = JSON.stringify(content);
+            content = getCellContent(contentFunction, value, alarm, this.ctx, isExport,
+              () => this.defaultContent(key, contentInfo, value),
+              result => {
+                const isEmptyCell = isExport && result === null;
+                const text = typeof result === 'object' && !isEmptyCell ? JSON.stringify(result) : result;
+                return this.utils.customTranslation(text, text);
               }
-              content = this.utils.customTranslation(content, content);
-              switch (typeof content) {
-                case 'string':
-                  content = useSafeHtml ? this.domSanitizer.bypassSecurityTrustHtml(content) : content;
-                  break;
-              }
+            );
+            if (useSafeHtml && typeof content === 'string') {
+              content = this.domSanitizer.bypassSecurityTrustHtml(content);
             }
           }
           return content;
@@ -895,16 +889,6 @@ export class AlarmsTableWidgetComponent extends PageComponent implements OnInit,
       content$ = of(res);
     }
     return content$;
-  }
-
-  private applyCellContentFunction(alarm: AlarmDataInfo, contentFunction: CellContentFunctionInfo, value: any) {
-    let content: string;
-    try {
-      content = contentFunction.cellContentFunction.execute(value, alarm, this.ctx);
-    } catch (e) {
-      content = '' + value;
-    }
-    return content;
   }
 
   public onCellClick($event: Event, alarm: AlarmDataInfo, key: EntityColumn, columnIndex: number) {
