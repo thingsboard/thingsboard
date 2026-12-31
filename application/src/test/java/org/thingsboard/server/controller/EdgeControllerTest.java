@@ -224,6 +224,26 @@ public class EdgeControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testSaveEdgeInEntityGroup() throws Exception {
+        EntityGroup edgeGroup = new EntityGroup();
+        edgeGroup.setType(EntityType.EDGE);
+        edgeGroup.setName("Edge group");
+        EntityGroup savedEdgeGroup = doPost("/api/entityGroup", edgeGroup, EntityGroup.class);
+
+        Mockito.reset(tbClusterService, auditLogService);
+
+        Edge savedEdge = doPost("/api/edge?entityGroupId={entityGroupId}", constructEdge("Edge in group", "default"), Edge.class,
+                savedEdgeGroup.getId().getId().toString());
+
+        Mockito.verify(auditLogService).logEntityAction(Mockito.eq(tenantId), Mockito.any(), Mockito.eq(tenantAdminUser.getId()),
+                Mockito.eq(tenantAdminUser.getEmail()), Mockito.eq(savedEdge.getId()), Mockito.any(), Mockito.eq(ActionType.ADDED_TO_ENTITY_GROUP),
+                Mockito.isNull(), Mockito.eq(savedEdge.getId().toString()), Mockito.eq(savedEdgeGroup.getId().toString()), Mockito.eq(savedEdgeGroup.getName()));
+        Mockito.verify(auditLogService).logEntityAction(Mockito.eq(tenantId), Mockito.any(), Mockito.eq(tenantAdminUser.getId()),
+                Mockito.eq(tenantAdminUser.getEmail()), Mockito.eq(savedEdge.getId()), Mockito.any(), Mockito.eq(ActionType.ADDED),
+                Mockito.isNull());
+    }
+
+    @Test
     public void testSaveEdgeWithViolationOfLengthValidation() throws Exception {
         Edge edge = constructEdge(StringUtils.randomAlphabetic(300), "default");
         String msgError = msgErrorFieldLength("name");
