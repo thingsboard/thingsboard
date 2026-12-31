@@ -4,7 +4,7 @@
     SPDX-License-Identifier: BUSL-1.1
 
 -->
-<mat-form-field [formGroup]="selectFormGroup" class="mat-block" appearance="outline">
+<mat-form-field [formGroup]="selectFormGroup" class="mat-block pb-[22px] has-[mat-error]:pb-2" appearance="outline" subscriptSizing="dynamic">
   <mat-label>{{ (labelKey || 'agent.app-related-entity') | translate }}</mat-label>
   <input matInput type="text"
          #relatedEntityInput

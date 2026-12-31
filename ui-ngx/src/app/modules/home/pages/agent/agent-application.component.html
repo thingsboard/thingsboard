@@ -63,7 +63,7 @@
       </mat-form-field>
     </fieldset>
 
-    <mat-form-field class="mat-block tb-profile-field" appearance="outline">
+    <mat-form-field class="mat-block tb-profile-field pb-[22px] has-[mat-hint]:pb-0" appearance="outline" subscriptSizing="dynamic">
       <mat-label translate>agent.app-profile</mat-label>
       <input matInput type="text"
         [formControl]="profileSearchCtrl"
@@ -123,7 +123,7 @@
     </mat-form-field>
 
     @if (canHaveRelatedEntity()) {
-      <div class="flex flex-row gap-4">
+      <div class="flex flex-row items-start gap-4">
         <mat-form-field class="flex-1" appearance="outline">
           <mat-label translate>agent.app-type</mat-label>
           <mat-select [value]="entity?.appType" [disabled]="true">

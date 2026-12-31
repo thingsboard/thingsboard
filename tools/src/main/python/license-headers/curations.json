@@ -1256,12 +1256,6 @@
       "contentHash": "sha256:aa1d298b5af277bb5d67d87630717443d35830a787e725d442e0ec3de4173f0b"
     },
     {
-      "path": "ui-ngx/src/app/modules/home/components/task/cancel-task-dialog.component.html",
-      "header": "busl",
-      "reason": "PE view template cancel-task-dialog.component.html. Reviewed form fields, bindings and entity/component selection implement the PE feature; the candidate shares standard Material dialog/form/tab scaffolding rather than a CE feature implementation. Reviewed CE candidate ui-ngx/src/app/shared/components/dialog/confirm-dialog.component.html at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob 5c8ea6eea22ccdf1a4b13f995e9c6e3421930e17).",
-      "contentHash": "sha256:022ea913628bc1f57a62725f79121c2ea4a63ed1d6a4e36d872fbac189526d15"
-    },
-    {
       "path": "ui-ngx/src/app/modules/home/components/task/cancel-task-dialog.component.ts",
       "header": "busl",
       "reason": "PE typed UI adapter cancel-task-dialog.component.ts. Reviewed implementation only registers the PE component, supplies typed framework inputs or constructs its PE configuration form; matching generic Angular/ThingsBoard component hooks are template use. Reviewed CE candidate ui-ngx/src/app/shared/components/dialog/confirm-dialog.component.ts at 0d3b41e002f958887a317ca8366fdc4efa549058 (blob b2f1ed3fe90cc938948859dd8632916395b03c10).",
