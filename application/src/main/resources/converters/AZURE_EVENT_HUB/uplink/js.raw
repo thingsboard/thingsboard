@@ -1,0 +1,141 @@
+// Decode an uplink message from a buffer
+// payload - array of bytes
+// metadata - key/value object
+
+/** Decoder **/
+
+// decode payload to JSON
+var data = decodeToJson(payload);
+
+// --- Device name and type ---
+
+// Messages that came through Azure IoT Hub carry the Azure Device ID of the sender
+// (sysProp:iothub-connection-device-id). IoT Hub sets it, and the device cannot change it.
+// deviceId from the payload is used only for events without it, for example from a standalone event hub.
+// For a custom gateway that sends data of several devices over one connection, check deviceId first.
+var senderId = metadata["sysProp:iothub-connection-device-id"];
+var deviceName = senderId != null ? String(senderId).trim() : "";
+if (!deviceName && data.deviceId != null) {
+    deviceName = String(data.deviceId).trim();
+}
+
+// Reject messages without a valid device name.
+if (!deviceName) {
+    throw new Error("Device name is missing. Add deviceId to the payload, or change this decoder to read the device name from your own field.");
+}
+
+// If deviceType is missing or empty, the "default" profile is used.
+var deviceType = data.deviceType != null &&
+    String(data.deviceType).trim() != ''
+    ? data.deviceType
+    : 'default';
+
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Building 1"
+
+// use assetName and assetType instead of deviceName and deviceType
+// to automatically create assets instead of devices.
+// var assetName = 'Asset A';
+// var assetType = 'building';
+
+// --- Timestamp parsing ---
+// ts - Unix time in milliseconds (seconds are not converted).
+// timestamp - ISO 8601 string, used only when ts is missing.
+// If neither is provided, the time Event Hub accepted the message is used, or the current time.
+var timestamp = -1;
+if (data.ts != null) {
+    timestamp = data.ts;
+} else if (typeof data.timestamp === 'number') {
+    // Unix milliseconds
+    timestamp = new Date(data.timestamp).getTime();
+} else if (data.timestamp != null) {
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = String(data.timestamp).replace(/\.(\d+)/, function (m, f) { return '.' + (f + '00').substring(0, 3); });
+    // A short offset such as "+02" becomes "+02:00".
+    if (/T.*[+-]\d{2}$/.test(iso)) {
+        iso = iso + ':00';
+    }
+    timestamp = new Date(iso).getTime();
+    if (isNaN(timestamp)) {
+        throw new Error("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
+}
+// Without a time in the payload, use the time Event Hub accepted the message.
+var enqueuedTime = metadata["sysProp:x-opt-enqueued-time"];
+if (timestamp == -1 && enqueuedTime != null) {
+    timestamp = new Date(enqueuedTime).getTime();
+    if (isNaN(timestamp)) {
+        timestamp = -1;
+    }
+}
+if (timestamp == -1) {
+    timestamp = Date.now();
+}
+
+// --- Telemetry and attributes ---
+var telemetry = {};
+
+// Keys from the payload that should be stored as attributes instead of telemetry
+var attributeKeyList = ["serialNumber"];
+
+// Add the payload keys that match the attribute key list to attributes
+var attributes = {};
+for (var i = 0; i < attributeKeyList.length; i++) {
+    var attributeKey = attributeKeyList[i];
+    if (data[attributeKey] != null) {
+        attributes[attributeKey] = data[attributeKey];
+    }
+}
+
+// Keys to exclude from telemetry (device info, attributes and non-telemetry fields)
+var excludeFromTelemetryList = ["deviceId", "deviceType", "ts", "timestamp"].concat(attributeKeyList);
+
+// Parse all remaining JSON fields as telemetry
+toFlatMap(data, telemetry, excludeFromTelemetryList);
+
+// Result object with device attributes/telemetry data
+var result = {
+   deviceName: deviceName,
+   deviceType: deviceType,
+// customerName: customerName,
+// groupName: groupName,
+// assetName: assetName,
+// assetType: assetType,
+};
+
+// Add attributes to the result only if at least one matching key was found
+if (Object.keys(attributes).length > 0) {
+   result.attributes = attributes;
+}
+
+result.telemetry = {
+   ts: timestamp,
+   values: telemetry
+};
+
+/** Helper functions **/
+
+function decodeToString(payload) {
+   return String.fromCharCode.apply(String, payload);
+}
+
+function decodeToJson(payload) {
+   var str = decodeToString(payload);
+   return JSON.parse(str);
+}
+
+function toFlatMap(obj, result, excludeList, prefix) {
+    prefix = prefix || '';
+    for (var key in obj) {
+        if (excludeList.indexOf(key) !== -1) continue;
+        var value = obj[key];
+        var fullKey = prefix ? prefix + '.' + key : key;
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            toFlatMap(value, result, excludeList, fullKey);
+        } else {
+            result[fullKey] = value;
+        }
+    }
+}
+
+return result;

@@ -871,6 +871,48 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
+    public void testAzureEventHubDefaultDecoder() throws Exception {
+        // The cases with a fixed time are in converters/AZURE_EVENT_HUB/uplink/test (testDefaultUplinkConverters).
+        // Without a time in the payload and without the Event Hub enqueued time, ts is the current server time.
+        String uplinkDir = "converters/AZURE_EVENT_HUB/uplink/";
+        String payload = readResource(uplinkDir + "payload.json").orElseThrow();
+        JsonNode sender = JacksonUtil.toJsonNode("{\"sysProp:iothub-connection-device-id\":\"temp-sensor-02\"}");
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            long before = System.currentTimeMillis();
+            JsonNode response = decodeAzureEventHubUplink(decoder, scriptLang, payload, sender);
+            long after = System.currentTimeMillis();
+            assertAzureEventHubDecoded(softly, scriptLang + ": no enqueued time", response, "temp-sensor-02", "default");
+            JsonNode output = JacksonUtil.toJsonNode(response.get("output").asText());
+            if (output != null) {
+                softly.assertThat(output.path("telemetry").path("ts").asLong()).as(scriptLang + ": ts").isBetween(before, after);
+            }
+        }
+        softly.assertAll();
+    }
+
+    private static void assertAzureEventHubDecoded(SoftAssertions softly, String description, JsonNode response, String deviceName, String deviceType) {
+        softly.assertThat(response.get("error").asText()).as(description + " error").isEmpty();
+        JsonNode output = JacksonUtil.toJsonNode(response.get("output").asText());
+        softly.assertThat(output).as(description + " output").isNotNull();
+        if (output != null) {
+            softly.assertThat(output.path("deviceName").asText()).as(description + " deviceName").isEqualTo(deviceName);
+            softly.assertThat(output.path("deviceType").asText()).as(description + " deviceType").isEqualTo(deviceType);
+        }
+    }
+
+    private JsonNode decodeAzureEventHubUplink(String decoder, ScriptLanguage scriptLang, String payload, JsonNode metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    @Test
     public void testTTINotDefaultDecoder() throws IOException {
         String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"eui-1000000000000001\",\"profile\":\"IndustrialSensorProfile\",\"customer\":\"MyCustomer\",\"group\":\"SensorsGroup\"," +
                 "\"telemetry\":{\"ts\":1684398325906,\"values\":{\"battery\":95,\"temperature\":36.6}},\"attributes\":{\"devAddr\":\"20000001\",\"fPort\":85,\"eui\":\"1000000000000001\"}}";

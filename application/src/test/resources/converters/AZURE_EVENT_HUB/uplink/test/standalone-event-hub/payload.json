@@ -1,0 +1,9 @@
+{
+  "deviceId": " pump-07 ",
+  "deviceType": "Pump",
+  "temperature": 48.2,
+  "status": "RUNNING",
+  "env": {
+    "temperature": 30
+  }
+}

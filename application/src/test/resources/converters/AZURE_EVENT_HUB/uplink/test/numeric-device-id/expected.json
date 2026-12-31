@@ -1,0 +1,10 @@
+{
+  "deviceName": "12345",
+  "deviceType": "default",
+  "telemetry": {
+    "ts": 1794995570000,
+    "values": {
+      "temperature": 48.2
+    }
+  }
+}
