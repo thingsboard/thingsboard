@@ -1256,14 +1256,45 @@ public class ConverterControllerTest extends AbstractControllerTest {
     public void testDownLinkConverter_whenJsError_thenErrorIsReturned() {
         String error = testEncoderError("JS", "throw new Error(\"Device is offline\");");
 
-        assertThat(error).startsWith("Failed to execute script: javax.script.ScriptException: Error: Device is offline");
+        assertThat(error).startsWith("Failed to execute script: Error: Device is offline");
     }
 
     @Test
     public void testDownLinkConverter_whenTbelCompilationError_thenErrorIsReturned() {
         String error = testEncoderError("TBEL", "return {msg: ;");
 
-        assertThat(error).startsWith("Failed to execute script: Can't compile script");
+        assertThat(error).startsWith("Failed to execute script: [Error: ");
+    }
+
+    @Test
+    public void testUpLinkConverter_whenTbelRaiseError_thenPlainMessage() {
+        String error = testDecoderError("TBEL", "raiseError(\"Device is offline\");");
+
+        assertThat(error).isEqualTo("Device is offline");
+    }
+
+    @Test
+    public void testUpLinkConverter_whenJsError_thenScriptErrorMessage() {
+        String error = testDecoderError("JS", "throw new Error(\"Device is offline\");");
+
+        assertThat(error).startsWith("Error: Device is offline");
+    }
+
+    @Test
+    public void testUpLinkConverter_whenTbelCompilationError_thenScriptErrorMessage() {
+        String error = testDecoderError("TBEL", "return {msg: ;");
+
+        assertThat(error).startsWith("[Error: ");
+    }
+
+    private String testDecoderError(String scriptLang, String decoder) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.put("payload", Base64.getEncoder().encodeToString("{}".getBytes(StandardCharsets.UTF_8)));
+        inputParams.set("metadata", JacksonUtil.newObjectNode());
+
+        JsonNode response = doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+        return response.get("error").asText();
     }
 
     private String testEncoderError(String scriptLang, String encoder) {

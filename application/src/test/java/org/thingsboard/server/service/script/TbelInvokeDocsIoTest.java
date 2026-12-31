@@ -1576,6 +1576,7 @@ class TbelInvokeDocsIoTest extends AbstractTbelInvokeTest {
             invokeScript(evalScript(decoderStr), msgStr);
         }).cause()
                 .isInstanceOf(TbScriptException.class)
+                .hasMessageStartingWith("[Error: ")
                 .hasMessageContaining("[Error: null pointer: x.foo]")
                 .hasMessageContaining("[Line: 3, Column: ")
                 .hasMessageNotContaining("[Near");
@@ -1593,6 +1594,7 @@ class TbelInvokeDocsIoTest extends AbstractTbelInvokeTest {
             invokeScript(evalScript(decoderStr), msgStr);
         }).cause()
                 .isInstanceOf(TbScriptException.class)
+                .hasMessageStartingWith("[Error: ")
                 .hasMessageContaining("[Error: Invalid statement: a ? 1 : 2]")
                 .hasMessageContaining("[Line: 3, Column: ")
                 .hasMessageNotContaining("[Near");

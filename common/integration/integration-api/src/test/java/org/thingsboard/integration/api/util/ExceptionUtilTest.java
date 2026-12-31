@@ -3,6 +3,8 @@
 package org.thingsboard.integration.api.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.thingsboard.script.api.TbScriptException;
 import org.thingsboard.server.common.data.id.ConverterId;
 
@@ -59,6 +61,39 @@ public class ExceptionUtilTest {
 
         assertThat(message).startsWith("java.lang.IllegalStateException: internal")
                 .contains("\tat ");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = TbScriptException.ErrorCode.class, names = {"TIMEOUT", "OTHER"})
+    void givenScriptErrorNotMeantForUser_whenStackTraceDisabled_thenHidesDetails(TbScriptException.ErrorCode errorCode) {
+        var error = new TbScriptException(UUID.randomUUID(), errorCode, "", new RuntimeException("Script memory overflow!"));
+
+        assertThat(ExceptionUtil.getScriptErrorText(new ExecutionException(error))).isNull();
+        assertThat(ExceptionUtil.toString(new ExecutionException(error), converterId, false)).isEqualTo("Please contact system administrator");
+    }
+
+    @Test
+    void givenScriptErrorWithoutOwnText_thenNoScriptErrorText() {
+        var error = new TbScriptException(UUID.randomUUID(), TbScriptException.ErrorCode.RUNTIME, "", "", new RuntimeException("details"));
+
+        assertThat(ExceptionUtil.getScriptErrorText(new ExecutionException(error))).isNull();
+    }
+
+    @Test
+    void givenScriptErrorWrappedByEvaluator_thenReturnsScriptErrorText() {
+        var error = new TbScriptException(UUID.randomUUID(), TbScriptException.ErrorCode.COMPILATION, "",
+                "[Error: unexpected end of statement]", new RuntimeException("compile"));
+        var evaluatorError = new IllegalArgumentException("Can't compile script: " + error, new ExecutionException(error));
+
+        assertThat(ExceptionUtil.getScriptErrorText(evaluatorError)).isEqualTo("[Error: unexpected end of statement]");
+    }
+
+    @Test
+    void givenScriptExceptionInsideHiddenScriptError_thenNoScriptErrorText() {
+        var error = new TbScriptException(UUID.randomUUID(), TbScriptException.ErrorCode.TIMEOUT, "",
+                new RuntimeException("CPU abuse", new ScriptException("Error: internal")));
+
+        assertThat(ExceptionUtil.getScriptErrorText(new ExecutionException(error))).isNull();
     }
 
 }

@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.integration.api.data.IntegrationMetaData;
+import org.thingsboard.integration.api.util.ExceptionUtil;
 import org.thingsboard.script.api.ScriptInvokeService;
 import org.thingsboard.script.api.ScriptType;
-import org.thingsboard.script.api.TbScriptException;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.script.ScriptLanguage;
@@ -17,7 +17,6 @@ import org.thingsboard.server.common.msg.TbMsg;
 import javax.script.ScriptException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 
 @Slf4j
 public class ScriptDownlinkEvaluator extends AbstractScriptEvaluator {
@@ -27,22 +26,26 @@ public class ScriptDownlinkEvaluator extends AbstractScriptEvaluator {
     }
 
     public JsonNode execute(TbMsg msg, IntegrationMetaData metadata) throws ScriptException {
+        Object eval;
         try {
             validateSuccessfulScriptLazyInit();
             Object[] inArgs = prepareArgs(scriptInvokeService.getLanguage(), msg, metadata);
-            Object eval = scriptInvokeService.invokeScript(this.tenantId, msg.getCustomerId(), this.scriptId, inArgs[0], inArgs[1], inArgs[2], inArgs[3]).get();
+            eval = scriptInvokeService.invokeScript(this.tenantId, msg.getCustomerId(), this.scriptId, inArgs[0], inArgs[1], inArgs[2], inArgs[3]).get();
+        } catch (Exception e) {
+            // Always a ScriptException: the HTTP integration answers 400, so the device does not resend the uplink it already delivered
+            String scriptErrorText = ExceptionUtil.getScriptErrorText(e);
+            if (scriptErrorText != null) {
+                throw new ScriptException("Failed to execute script: " + scriptErrorText);
+            }
+            // Not meant for the user (timeout, limits, internal fault)
+            log.debug("[{}] Failed to execute downlink script", entityId, e);
+            throw new ScriptException("Failed to execute script");
+        }
+        try {
             if (eval instanceof String) {
                 return JacksonUtil.toJsonNode(eval.toString());
             } else {
                 return JacksonUtil.valueToTree(eval);
-            }
-        } catch (ExecutionException e) {
-            if (e.getCause() instanceof ScriptException) {
-                throw (ScriptException) e.getCause();
-            } else if (e.getCause() instanceof TbScriptException) {
-                throw new ScriptException("Failed to execute script: " + e.getCause().getMessage());
-            } else {
-                throw new ScriptException("Failed to execute script: " + e.getMessage());
             }
         } catch (Exception e) {
             throw new ScriptException("Failed to execute script: " + e.getMessage());

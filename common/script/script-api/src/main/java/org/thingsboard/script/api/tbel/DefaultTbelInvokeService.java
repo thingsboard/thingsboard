@@ -250,7 +250,7 @@ public class DefaultTbelInvokeService extends AbstractScriptInvokeService implem
         if (raisedError != null) {
             return StringUtils.isBlank(raisedError.getMessage()) ? "Script raised an error" : raisedError.getMessage();
         }
-        String message = e instanceof CompileException ? e.getMessage() : e.toString();
+        String message = StringUtils.isBlank(e.getMessage()) ? e.toString() : e.getMessage();
         return MVEL_NEAR_BLOCK.matcher(message).replaceAll("");
     }
 
