@@ -129,12 +129,14 @@ public class OtaPackageTransportResource extends AbstractCoapTransportResource {
         if (data != null && data.length > 0) {
             response.setPayload(data);
             if (exchange.getRequestOptions().getBlock2() != null) {
-                int chunkSize = exchange.getRequestOptions().getBlock2().getSzx();
+                int szx = exchange.getRequestOptions().getBlock2().getSzx();
                 int blockNum = exchange.getRequestOptions().getBlock2().getNum();
-                boolean lastFlag = data.length <= chunkSize;
-                response.getOptions().setBlock2(chunkSize, lastFlag, blockNum);
+                // the "more" flag is set by Californium if the payload has to be split into several blocks
+                response.getOptions().setBlock2(szx, false, blockNum);
             }
             transportContext.getExecutor().submit(() -> exchange.respond(response));
+        } else {
+            exchange.respond(CoAP.ResponseCode.NOT_FOUND);
         }
     }
 
