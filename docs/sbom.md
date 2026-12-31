@@ -42,8 +42,8 @@ for the Node.js services, whose SBOMs read the packages of other platforms from 
 | `-Dskip.yarn=true`, `-Dskip.ui.build=true`         | `-Dskip.yarn=true` skips every npm SBOM, `-Dskip.ui.build=true` those of `ui-ngx`, `msa/web-ui` and `msa/web-report`; either also skips all packaging |
 | `-Dpkg.skip=true` and the finer `pkg.skip.*` flags | Skip the packages and their SBOMs; `pkg.skip.bootjar` also skips the jar's SBOM                                                                       |
 
-The SBOMs carry the time in `project.build.outputTimestamp` of the root `pom.xml`. It is set together with the release
-version, so the same sources give the same SBOMs.
+The SBOMs carry the time in `project.build.outputTimestamp` of the root `pom.xml`. It is the time of the
+commit that is built, so the same commit gives the same SBOMs.
 
 ## How each SBOM is made
 
