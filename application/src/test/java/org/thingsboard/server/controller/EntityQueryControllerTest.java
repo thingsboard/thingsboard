@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.common.data.AttributeScope;
+import org.thingsboard.server.common.data.Dashboard;
 import org.thingsboard.server.common.data.DataConstants;
 import org.thingsboard.server.common.data.Device;
 import org.thingsboard.server.common.data.EntityType;
@@ -1749,6 +1750,44 @@ public class EntityQueryControllerTest extends AbstractControllerTest {
         // all devices with owner type = CUSTOMER
         EntityDataQuery customerEntitiesQuery = new EntityDataQuery(filter, pageLink, entityFields, latestValues, List.of(activeAlarmTimeFilter, customerOwnerTypeFilter));
         checkEntitiesByQuery(customerEntitiesQuery, 0, null);
+    }
+
+    @Test
+    public void testFindDashboardsByOwnerNameAndOwnerType() throws Exception {
+        loginTenantAdmin();
+        Dashboard tenantDashboard = new Dashboard();
+        tenantDashboard.setTitle("Tenant dashboard");
+        doPost("/api/dashboard", tenantDashboard, Dashboard.class);
+
+        Dashboard legacyTenantDashboard = new Dashboard();
+        legacyTenantDashboard.setTitle("Legacy tenant dashboard");
+        legacyTenantDashboard = doPost("/api/dashboard", legacyTenantDashboard, Dashboard.class);
+        jdbcTemplate.update("UPDATE dashboard SET customer_id = NULL WHERE id = ?", legacyTenantDashboard.getUuidId());
+
+        Dashboard customerDashboard = new Dashboard();
+        customerDashboard.setTitle("Customer dashboard");
+        customerDashboard.setCustomerId(customerId);
+        doPost("/api/dashboard", customerDashboard, Dashboard.class);
+
+        EntityTypeFilter filter = new EntityTypeFilter();
+        filter.setEntityType(EntityType.DASHBOARD);
+        EntityDataSortOrder sortOrder = new EntityDataSortOrder(
+                new EntityKey(EntityKeyType.ENTITY_FIELD, "title"), EntityDataSortOrder.Direction.ASC
+        );
+        EntityDataPageLink pageLink = new EntityDataPageLink(10, 0, null, sortOrder);
+        List<EntityKey> entityFields = List.of(new EntityKey(EntityKeyType.ENTITY_FIELD, "title"),
+                new EntityKey(EntityKeyType.ENTITY_FIELD, "ownerName"), new EntityKey(EntityKeyType.ENTITY_FIELD, "ownerType"));
+        EntityDataQuery query = new EntityDataQuery(filter, pageLink, entityFields, null, null);
+
+        PageData<EntityData> result = findByQueryAndCheck(query, 3);
+        List<List<String>> owners = result.getData().stream()
+                .map(entity -> entity.getLatest().get(EntityKeyType.ENTITY_FIELD))
+                .map(fields -> List.of(fields.get("title").getValue(), fields.get("ownerName").getValue(), fields.get("ownerType").getValue()))
+                .toList();
+        assertThat(owners).containsExactly(
+                List.of("Customer dashboard", "Customer", "CUSTOMER"),
+                List.of("Legacy tenant dashboard", TEST_TENANT_NAME, "TENANT"),
+                List.of("Tenant dashboard", TEST_TENANT_NAME, "TENANT"));
     }
 
     @Test

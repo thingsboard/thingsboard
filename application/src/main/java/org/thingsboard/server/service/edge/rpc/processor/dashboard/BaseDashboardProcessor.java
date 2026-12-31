@@ -14,6 +14,7 @@ import org.thingsboard.server.common.data.id.EntityGroupId;
 import org.thingsboard.server.common.data.id.TenantId;
 import org.thingsboard.server.common.data.msg.TbMsgType;
 import org.thingsboard.server.dao.service.DataValidator;
+import org.thingsboard.server.dao.service.validator.DashboardDataValidator;
 import org.thingsboard.server.gen.edge.v1.DashboardUpdateMsg;
 import org.thingsboard.server.service.edge.rpc.processor.BaseEdgeProcessor;
 
@@ -39,8 +40,10 @@ public abstract class BaseDashboardProcessor extends BaseEdgeProcessor {
         } else {
             dashboard.setId(dashboardId);
             changeOwnerIfRequired(tenantId, null, dashboardId);
+            DashboardDataValidator.fillTenantOwner(dashboardById);
         }
 
+        DashboardDataValidator.fillTenantOwner(dashboard);
         if (isSaveRequired(dashboardById, dashboard)) {
             dashboardValidator.validate(dashboard, Dashboard::getTenantId);
             if (created) {
