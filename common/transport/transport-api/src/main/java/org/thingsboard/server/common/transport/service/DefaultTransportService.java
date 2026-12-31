@@ -103,6 +103,7 @@ import org.thingsboard.server.queue.scheduler.SchedulerComponent;
 import org.thingsboard.server.queue.util.AfterStartUp;
 import org.thingsboard.server.queue.util.TbTransportComponent;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -923,6 +924,7 @@ public class DefaultTransportService extends TransportActivityManager implements
                     TenantId tenantId = TenantId.fromUUID(entityUuid);
                     rateLimitService.remove(tenantId);
                     partitionService.removeTenant(tenantId);
+                    onTenantDeleted(tenantId);
                 } else if (EntityType.DEVICE.equals(entityType)) {
                     rateLimitService.remove(new DeviceId(entityUuid));
                     onDeviceDeleted(new DeviceId(entityUuid));
@@ -1062,6 +1064,24 @@ public class DefaultTransportService extends TransportActivityManager implements
         });
 
         eventPublisher.publishEvent(new DeviceDeletedEvent(deviceId));
+    }
+
+    /*
+     * Device delete events are not sent for the devices of a deleted tenant,
+     * so the sessions of those devices are closed here, as if each device was deleted.
+     */
+    private void onTenantDeleted(TenantId tenantId) {
+        Set<DeviceId> deletedDevices = new HashSet<>();
+        sessions.forEach((id, md) -> {
+            if (tenantId.equals(getTenantId(md.getSessionInfo()))) {
+                DeviceId deviceId = getDeviceId(md.getSessionInfo());
+                deletedDevices.add(deviceId);
+                transportCallbackExecutor.submit(() -> {
+                    md.getListener().onDeviceDeleted(deviceId);
+                });
+            }
+        });
+        deletedDevices.forEach(deviceId -> eventPublisher.publishEvent(new DeviceDeletedEvent(deviceId)));
     }
 
     protected UUID toSessionId(TransportProtos.SessionInfoProto sessionInfo) {
