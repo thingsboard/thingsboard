@@ -1,0 +1,44 @@
+/** Encoder **/
+
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
+// Publish the ThingsBoard message as JSON to the device command topic:
+// tb/aws/iot/commands/{deviceName}
+// The device name comes from an Originator fields node in the rule chain: map Name to deviceName (target: Metadata).
+// metadata.topic is read by the integration when Downlink topic pattern is ${topic}.
+
+// Use the device name exactly as stored, so the topic matches the device.
+// Reject the message if it is missing or blank.
+var deviceName = metadata.deviceName;
+if (deviceName == null || deviceName.trim().isEmpty()) {
+    raiseError("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
+}
+
+// Reject names with characters that MQTT does not allow in a topic level ('/', '+', '#', null character):
+// such a topic would be invalid and the command would not be delivered.
+if (deviceName.indexOf('/') >= 0 || deviceName.indexOf('+') >= 0 || deviceName.indexOf('#') >= 0 || deviceName.indexOf('\u0000') >= 0) {
+    raiseError("Invalid AWS IoT downlink topic: deviceName '" + deviceName +
+            "' must not contain '/', '+', '#' or the null character. Rename the device.");
+}
+
+var result = {
+    // Specify the downlink payload format: JSON, TEXT, or BINARY.
+    contentType: "JSON",
+
+    // Serialize the incoming message and use it as the MQTT payload.
+    data: JSON.stringify(msg),
+
+    // Build a per-device command topic in the same namespace as the uplink.
+    metadata: {
+        topic: "tb/aws/iot/commands/" + deviceName
+    }
+};
+
+return result;
