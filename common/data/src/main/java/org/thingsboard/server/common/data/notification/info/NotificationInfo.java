@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.thingsboard.server.common.data.id.DashboardId;
 import org.thingsboard.server.common.data.id.EntityId;
+import org.thingsboard.server.common.data.id.UserId;
 
 import java.util.Map;
 
@@ -19,6 +20,7 @@ import java.util.Map;
 @Schema(
         discriminatorProperty = "type",
         discriminatorMapping = {
+                @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.AccountDeletionRequestNotificationInfo", schema = AccountDeletionRequestNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.AddonAccessErrorNotificationInfo", schema = AddonAccessErrorNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.AddonAccessRequestNotificationInfo", schema = AddonAccessRequestNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.AlarmAssignmentNotificationInfo", schema = AlarmAssignmentNotificationInfo.class),
@@ -35,6 +37,7 @@ import java.util.Map;
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.IntegrationLifecycleEventNotificationInfo", schema = IntegrationLifecycleEventNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.NewPlatformVersionNotificationInfo", schema = NewPlatformVersionNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.PlanUpgradeRequestNotificationInfo", schema = PlanUpgradeRequestNotificationInfo.class),
+                @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.AiCreditsLimitIncreaseRequestNotificationInfo", schema = AiCreditsLimitIncreaseRequestNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.RateLimitsNotificationInfo", schema = RateLimitsNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.ReportGeneratedNotificationInfo", schema = ReportGeneratedNotificationInfo.class),
                 @DiscriminatorMapping(value = "org.thingsboard.server.common.data.notification.info.ResourcesShortageNotificationInfo", schema = ResourcesShortageNotificationInfo.class),
@@ -48,6 +51,7 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, property = "type")
 @JsonSubTypes({
+        @JsonSubTypes.Type(AccountDeletionRequestNotificationInfo.class),
         @JsonSubTypes.Type(AddonAccessErrorNotificationInfo.class),
         @JsonSubTypes.Type(AddonAccessRequestNotificationInfo.class),
         @JsonSubTypes.Type(AlarmAssignmentNotificationInfo.class),
@@ -64,6 +68,7 @@ import java.util.Map;
         @JsonSubTypes.Type(IntegrationLifecycleEventNotificationInfo.class),
         @JsonSubTypes.Type(NewPlatformVersionNotificationInfo.class),
         @JsonSubTypes.Type(PlanUpgradeRequestNotificationInfo.class),
+        @JsonSubTypes.Type(AiCreditsLimitIncreaseRequestNotificationInfo.class),
         @JsonSubTypes.Type(RateLimitsNotificationInfo.class),
         @JsonSubTypes.Type(ReportGeneratedNotificationInfo.class),
         @JsonSubTypes.Type(ResourcesShortageNotificationInfo.class),
@@ -83,6 +88,11 @@ public interface NotificationInfo {
     }
 
     default DashboardId getDashboardId() {
+        return null;
+    }
+
+    @JsonIgnore
+    default UserId getExcludedRecipientId() {
         return null;
     }
 

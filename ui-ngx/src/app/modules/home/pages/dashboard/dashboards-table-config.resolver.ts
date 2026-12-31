@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
 // SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
 // SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
-import { Injectable } from '@angular/core';
+import { AiAssistantViewType } from '@shared/models/ai-chat.models';
+import { inject, Injectable } from '@angular/core';
+import { AiAssistantConfigService } from '@core/services/ai-assistant-config.service';
 
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import {
@@ -20,7 +22,7 @@ import { EntityType, entityTypeResources, entityTypeTranslations } from '@shared
 import { EntityAction } from '@home/models/entity/entity-component.models';
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { getCurrentAuthState, getCurrentAuthUser } from '@core/auth/auth.selectors';
+import { getCurrentAuthUser } from '@core/auth/auth.selectors';
 import { map, mergeMap } from 'rxjs/operators';
 import { AppState } from '@core/core.state';
 import { Authority } from '@app/shared/models/authority.enum';
@@ -46,11 +48,12 @@ import {
 } from '@home/components/alias/entity-aliases-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { UserPermissionsService } from '@core/http/user-permissions.service';
-import { Operation, Resource } from '@shared/models/security.models';
 import { DashboardUtilsService } from '@core/services/dashboard-utils.service';
 
 @Injectable()
 export class DashboardsTableConfigResolver {
+
+  private aiAssistantConfigService = inject(AiAssistantConfigService);
 
   constructor(private allEntitiesTableConfigService: AllEntitiesTableConfigService<DashboardInfo>,
               private store: Store<AppState>,
@@ -98,6 +101,12 @@ export class DashboardsTableConfigResolver {
           config.tableTitle = this.translate.instant('dashboard.dashboards');
         }
         config.columns = this.configureColumns(authUser, config);
+        if (this.userPermissionsService.isAiAvailable()) {
+          config.aiAssistantConfig = {
+            view: {listView: AiAssistantViewType.DASHBOARD_LIST, entityView: AiAssistantViewType.DASHBOARD},
+            initialPromptPlaceholder: this.translate.instant('dashboard.ai-assistant-initial-prompt-placeholder')
+          };
+        }
         this.configureEntityFunctions(config);
         config.cellActionDescriptors = this.configureCellActions(config);
         config.groupActionDescriptors = this.configureGroupActions(config);
@@ -136,17 +145,6 @@ export class DashboardsTableConfigResolver {
     config.entityAdded = dashboard => {
       this.openDashboard(null, dashboard, config);
     };
-
-    if (getCurrentAuthState(this.store).aiEnabled &&
-      this.userPermissionsService.hasGenericPermission(Resource.AI, Operation.ALL) &&
-      this.userPermissionsService.hasGenericPermission(Resource.DASHBOARD, Operation.CREATE)) {
-      config.headerButtonDescriptors.push({
-        name: this.translate.instant('ai-assistant.configure-with-ai'),
-        icon: 'mdi:creation',
-        isEnabled: () => true,
-        onAction: ($event) => this.generateWithAi($event, config)
-      });
-    }
   }
 
   configureColumns(authUser: AuthUser, config: EntityTableConfig<DashboardInfo>): Array<EntityColumn<DashboardInfo>> {
@@ -205,7 +203,7 @@ export class DashboardsTableConfigResolver {
   }
 
   configureAddActions(config: EntityTableConfig<DashboardInfo>): Array<HeaderActionDescriptor> {
-    return [
+    const actions: Array<HeaderActionDescriptor> = [
       {
         name: this.translate.instant('dashboard.create-new-dashboard'),
         icon: 'insert_drive_file',
@@ -219,6 +217,8 @@ export class DashboardsTableConfigResolver {
         onAction: ($event) => this.importDashboard($event, config)
       }
     ];
+    actions.push(...this.aiAssistantConfigService.configureAction($event => this.generateWithAi($event, config)));
+    return actions;
   }
 
   generateWithAi($event: Event, config: EntityTableConfig<DashboardInfo>) {

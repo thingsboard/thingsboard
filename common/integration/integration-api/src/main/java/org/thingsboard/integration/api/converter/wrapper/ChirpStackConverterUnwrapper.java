@@ -9,6 +9,7 @@ import org.thingsboard.integration.api.data.ContentType;
 import org.thingsboard.server.common.data.util.TbPair;
 
 import java.util.Base64;
+import java.util.Map;
 
 public class ChirpStackConverterUnwrapper extends AbstractConverterUnwrapper {
 
@@ -45,7 +46,17 @@ public class ChirpStackConverterUnwrapper extends AbstractConverterUnwrapper {
                 .put("altitude", "/location/altitude")
                 .put("rssi", "")
                 .put("snr", "")
+                .put("channel", "")
                 .build();
+    }
+
+    @Override
+    protected void addGatewayAdditionalInfo(Map<String, Object> kvMap, JsonNode payloadJson) {
+        super.addGatewayAdditionalInfo(kvMap, payloadJson);
+        JsonNode rxInfo = findByMaxRssi(payloadJson.at(getGatewayInfoPath()));
+        if (rxInfo != null && rxInfo.has("channel")) {
+            kvMap.put("channel", rxInfo.get("channel").asInt());
+        }
     }
 
     @Override
