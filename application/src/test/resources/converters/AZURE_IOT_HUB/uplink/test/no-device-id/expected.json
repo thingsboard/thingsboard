@@ -1,0 +1,3 @@
+{
+  "error": "Payload has no deviceId. Add a deviceId field with the device name to the message body, or change the decoder to read the name from another field."
+}
