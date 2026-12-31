@@ -6,6 +6,8 @@ package org.thingsboard.server.common.msg.queue;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Locale;
+
 @RequiredArgsConstructor
 @Getter
 public enum ServiceType {
@@ -23,7 +25,7 @@ public enum ServiceType {
     private final String label;
 
     public static ServiceType of(String serviceType) {
-        return ServiceType.valueOf(serviceType.replace("-", "_").toUpperCase());
+        return ServiceType.valueOf(serviceType.replace("-", "_").toUpperCase(Locale.ROOT));
     }
 
 }
