@@ -279,6 +279,13 @@
       <div class="dlg-divider"></div>
     </div>
 
+    @if (whatsNewSince) {
+      <tb-iot-hub-whats-new [itemId]="item.itemId"
+                            [installedVersion]="whatsNewSince"
+                            [item]="item">
+      </tb-iot-hub-whats-new>
+    }
+
     <!-- Rule Chain Nodes -->
     @if (item.type === ItemType.RULE_CHAIN && getNodes().length) {
       <div class="dlg-nodes">

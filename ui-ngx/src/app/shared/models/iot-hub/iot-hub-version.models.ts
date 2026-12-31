@@ -198,3 +198,9 @@ export class MpItemVersionQuery {
     return this.pageLink.toQuery() + filtersToQuery(this.options);
   }
 }
+
+/** One version in an item's changelog on IoT Hub, newest first. */
+export interface MpItemChangelogEntry {
+  version: string;
+  changes: string | null;
+}

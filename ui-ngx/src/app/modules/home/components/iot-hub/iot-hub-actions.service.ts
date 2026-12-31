@@ -148,7 +148,8 @@ export class IotHubActionsService {
     }).afterClosed();
   }
 
-  updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string): Observable<string | boolean> {
+  updateItem(installedItem: IotHubInstalledItem, version: string, versionId: string,
+             item?: MpItemVersionView): Observable<string | boolean> {
     if (!installedItem) {
       return of(false);
     }
@@ -161,6 +162,9 @@ export class IotHubActionsService {
       autoFocus: false,
       data: {
         installedItemId: installedItem.id.id,
+        itemId: installedItem.itemId,
+        installedVersion: installedItem.version,
+        item,
         itemName: installedItem.itemName,
         itemType: installedItem.itemType as ItemType,
         version,
@@ -207,7 +211,7 @@ export class IotHubActionsService {
   /**
    * A device package is updated by the install wizard of the new version: its steps change what
    * the package created in place, so the device and its history stay. When only texts changed,
-   * the wizard records the new version without opening.
+   * Next on its first step, What's new, records the new version without the other steps.
    */
   private updateDevice(installedItem: IotHubInstalledItem, versionId: string): Observable<string | boolean> {
     return this.iotHubApiService.getVersionInfo(versionId).pipe(
