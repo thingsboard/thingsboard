@@ -70,7 +70,7 @@ public class TbLwM2MDtlsBootstrapCertificateVerifier implements NewAdvancedCerti
                 staticCertificateVerifier = new StaticNewAdvancedCertificateVerifier(trustedCertificates, new RawPublicKeyIdentity[0], null);
             }
         } catch (Exception e) {
-            log.warn("ailed to initialize the LwM2M certificate verifier", e);
+            log.warn("Failed to initialize the LwM2M certificate verifier", e);
         }
     }
 
@@ -85,52 +85,57 @@ public class TbLwM2MDtlsBootstrapCertificateVerifier implements NewAdvancedCerti
             return new CertificateVerificationResult(cid, publicKey, null);
         } else {
             try {
-                boolean x509CredentialsFound = false;
-                X509Certificate[] chain = certChain.getCertificates().toArray(new X509Certificate[0]);
-                for (X509Certificate cert : chain) {
-                    try {
-                        if (!skipValidityCheckForClientCert) {
-                            cert.checkValidity();
+                List<? extends java.security.cert.Certificate> certs = certChain.getCertificates();
+                if (certs == null || certs.isEmpty() || !(certs.getFirst() instanceof X509Certificate leafCert)) {
+                    AlertMessage alert = new AlertMessage(AlertMessage.AlertLevel.FATAL, AlertMessage.AlertDescription.BAD_CERTIFICATE);
+                    throw new HandshakeException("Empty or invalid bootstrap certificate chain!", alert);
+                }
+
+                if (!skipValidityCheckForClientCert) {
+                    leafCert.checkValidity();
+                }
+
+                TbLwM2MSecurityInfo securityInfo = null;
+                boolean trustedChainVerified = false;
+                if (staticCertificateVerifier != null) {
+                    CertificateVerificationResult trustResult = staticCertificateVerifier.verifyCertificate(
+                            cid, serverName, remotePeer, clientUsage, verifySubject, truncateCertificatePath, message);
+                    if (trustResult.getException() == null) {
+                        trustedChainVerified = true;
+                        String endpoint = config.getTrustSslCredentials()
+                                .getValueFromSubjectNameByKey(leafCert.getSubjectX500Principal().getName(), "CN");
+                        if (StringUtils.isNotEmpty(endpoint)) {
+                            securityInfo = bsSecurityStore.getX509ByEndpoint(endpoint);
                         }
-                        TbLwM2MSecurityInfo securityInfo = null;
-                        // verify if trust
-                        if (staticCertificateVerifier != null) {
-                            HandshakeException exception = staticCertificateVerifier.verifyCertificate(cid, serverName, remotePeer, clientUsage, verifySubject, truncateCertificatePath, message).getException();
-                            if (exception == null) {
-                                String endpoint = config.getTrustSslCredentials().getValueFromSubjectNameByKey(cert.getSubjectX500Principal().getName(), "CN");
-                                if (StringUtils.isNotEmpty(endpoint)) {
-                                    securityInfo = bsSecurityStore.getX509ByEndpoint(endpoint);
-                                }
-                            } else {
-                                log.trace("Certificate validation failed.", exception);
-                            }
-                        }
-                        // if not trust or cert trust securityInfo == null
-                        if (securityInfo == null || securityInfo.getMsg() == null) {
-                            String strCert = SslUtil.getCertificateString(cert);
-                            String sha3Hash = EncryptionUtil.getSha3Hash(strCert);
-                            try {
-                                securityInfo = bsSecurityStore.getX509ByEndpoint(sha3Hash);
-                            } catch (LwM2MAuthException e) {
-                                log.trace("Failed to find security info: [{}]", sha3Hash, e);
-                            }
-                        }
-                        ValidateDeviceCredentialsResponse msg = securityInfo != null ? securityInfo.getMsg() : null;
-                        if (msg != null && StringUtils.isNotEmpty(msg.getCredentials())) {
-                            x509CredentialsFound = true;
-                            break;
-                        }
-                    } catch (CertificateEncodingException |
-                            CertificateExpiredException |
-                            CertificateNotYetValidException e) {
-                        log.trace("Failed to find security info: [{}]", cert.getSubjectX500Principal().getName(), e);
+                    } else {
+                        log.trace("Certificate validation failed.", trustResult.getException());
                     }
                 }
+
+                if (!trustedChainVerified || securityInfo == null || securityInfo.getMsg() == null) {
+                    securityInfo = null;
+                    String strCert = SslUtil.getCertificateString(leafCert);
+                    String sha3Hash = EncryptionUtil.getSha3Hash(strCert);
+                    try {
+                        securityInfo = bsSecurityStore.getX509ByEndpoint(sha3Hash);
+                    } catch (LwM2MAuthException e) {
+                        log.trace("Failed to find security info: [{}]", sha3Hash, e);
+                    }
+                }
+
+                ValidateDeviceCredentialsResponse msg = securityInfo != null ? securityInfo.getMsg() : null;
+                boolean x509CredentialsFound = msg != null && StringUtils.isNotEmpty(msg.getCredentials());
                 if (!x509CredentialsFound) {
-                    AlertMessage alert = new AlertMessage(AlertMessage.AlertLevel.FATAL, AlertMessage.AlertDescription.INTERNAL_ERROR);
-                    throw new HandshakeException("x509 verification not enabled!", alert);
+                    AlertMessage alert = new AlertMessage(AlertMessage.AlertLevel.FATAL, AlertMessage.AlertDescription.BAD_CERTIFICATE);
+                    throw new HandshakeException("x509 verification failed for leaf certificate!", alert);
                 }
                 return new CertificateVerificationResult(cid, certChain, null);
+            } catch (CertificateEncodingException |
+                     CertificateExpiredException |
+                     CertificateNotYetValidException e) {
+                log.trace("Leaf bootstrap certificate validation failed!", e);
+                AlertMessage alert = new AlertMessage(AlertMessage.AlertLevel.FATAL, AlertMessage.AlertDescription.BAD_CERTIFICATE);
+                return new CertificateVerificationResult(cid, new HandshakeException(e.getMessage(), alert), null);
             } catch (HandshakeException e) {
                 log.trace("Certificate validation failed!", e);
                 return new CertificateVerificationResult(cid, e, null);
