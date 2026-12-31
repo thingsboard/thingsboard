@@ -1,0 +1,10 @@
+{
+  "deviceName": "sb-sensor-01",
+  "deviceType": "thermostat",
+  "telemetry": {
+    "ts": 1791892800123,
+    "values": {
+      "temperature": 25.5
+    }
+  }
+}

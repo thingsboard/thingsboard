@@ -1216,6 +1216,51 @@ public class ConverterControllerTest extends AbstractControllerTest {
         testDecoder(LORIOT_UPLINK_DECODER_RETURN_ARRAY, getDefaultPayload(IntegrationType.LORIOT), expectedDecodedMessage, converter);
     }
 
+    @Test
+    public void testAzureServiceBusDefaultDecoder() throws Exception {
+        // The cases with a fixed time are in converters/AZURE_SERVICE_BUS/uplink/test (testDefaultUplinkConverters).
+        // The default payload has no time, so ts is the current server time.
+        String uplinkDir = "converters/AZURE_SERVICE_BUS/uplink/";
+        String payload = readResource(uplinkDir + "payload.json").orElseThrow();
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            long before = System.currentTimeMillis();
+            JsonNode response = decodeAzureServiceBusUplink(decoder, scriptLang, payload, JacksonUtil.newObjectNode());
+            long after = System.currentTimeMillis();
+            assertAzureServiceBusDecoded(softly, scriptLang + ": default payload", response, "sb-sensor-01", "default");
+            JsonNode output = JacksonUtil.toJsonNode(response.get("output").asText());
+            if (output != null) {
+                softly.assertThat(output.path("attributes")).as(scriptLang + ": attributes")
+                        .isEqualTo(JacksonUtil.toJsonNode("{\"serialNumber\":\"SN-24001\"}"));
+                softly.assertThat(output.path("telemetry").path("values")).as(scriptLang + ": telemetry")
+                        .isEqualTo(JacksonUtil.toJsonNode("{\"temperature\":24.6,\"humidity\":51}"));
+                softly.assertThat(output.path("telemetry").path("ts").asLong()).as(scriptLang + ": ts").isBetween(before, after);
+            }
+        }
+        softly.assertAll();
+    }
+
+    private static void assertAzureServiceBusDecoded(SoftAssertions softly, String description, JsonNode response, String deviceName, String deviceType) {
+        softly.assertThat(response.get("error").asText()).as(description + " error").isEmpty();
+        JsonNode output = JacksonUtil.toJsonNode(response.get("output").asText());
+        softly.assertThat(output).as(description + " output").isNotNull();
+        if (output != null) {
+            softly.assertThat(output.path("deviceName").asText()).as(description + " deviceName").isEqualTo(deviceName);
+            softly.assertThat(output.path("deviceType").asText()).as(description + " deviceType").isEqualTo(deviceType);
+        }
+    }
+
+    private JsonNode decodeAzureServiceBusUplink(String decoder, ScriptLanguage scriptLang, String payload, JsonNode metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
     private String getDefaultPayload(IntegrationType integrationType) throws IOException {
         return readResource("converters/" + integrationType.getDirectory() + "/uplink/payload.json").orElseThrow();
     }

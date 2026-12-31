@@ -1,0 +1,7 @@
+{
+  "deviceId": "sb-sensor-01",
+  "deviceType": "thermostat",
+  "serialNumber": "SN-24001",
+  "temperature": 24.6,
+  "ts": 1791901200000
+}
