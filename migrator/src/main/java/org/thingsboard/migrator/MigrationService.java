@@ -31,7 +31,7 @@ public abstract class MigrationService {
     @Value("${stats_print_interval}")
     private int statsPrintInterval;
     @Value("${parallelism_level}")
-    private int parallelismLevel;
+    protected int parallelismLevel;
 
     protected final ConcurrentMap<String, Long> total = new ConcurrentHashMap<>();
     protected final ConcurrentMap<String, AtomicLong> processed = new ConcurrentHashMap<>();
@@ -57,7 +57,22 @@ public abstract class MigrationService {
     public final void run() throws Exception {
         // TODO: more logs on tenant
         log.info("Starting...");
-        start();
+        try {
+            start();
+        } catch (Throwable e) {
+            // Idle non-daemon workers would otherwise keep the JVM running
+            executor.shutdownNow();
+            if (executor.awaitTermination(1, TimeUnit.MINUTES)) {
+                try {
+                    afterFailed();
+                } catch (Throwable cleanupError) {
+                    e.addSuppressed(cleanupError);
+                }
+            } else {
+                log.warn("Workers didn't stop within a minute, skipping the cleanup");
+            }
+            throw e;
+        }
 
         executor.shutdown();
         executor.awaitTermination(Integer.MAX_VALUE, TimeUnit.SECONDS);
@@ -68,6 +83,11 @@ public abstract class MigrationService {
     protected abstract void start() throws Exception;
 
     protected void afterFinished() throws Exception {}
+
+    /**
+     * Called instead of {@link #afterFinished()} when {@link #start()} throws, once the workers have stopped.
+     */
+    protected void afterFailed() throws Exception {}
 
     protected void reportTotal(String key, long total) {
         this.total.put(key, total);

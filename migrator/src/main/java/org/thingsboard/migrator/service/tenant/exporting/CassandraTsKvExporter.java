@@ -3,8 +3,8 @@
 package org.thingsboard.migrator.service.tenant.exporting;
 
 import com.datastax.oss.driver.api.core.cql.ColumnDefinition;
-import com.datastax.oss.driver.api.core.cql.ResultSet;
 import com.datastax.oss.driver.api.core.cql.Row;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
@@ -14,13 +14,17 @@ import org.thingsboard.migrator.MigrationService;
 import org.thingsboard.migrator.Table;
 import org.thingsboard.migrator.utils.CassandraService;
 import org.thingsboard.migrator.utils.Storage;
+import org.thingsboard.migrator.utils.TsKvWriter;
+import org.thingsboard.migrator.utils.TsKvWriterFactory;
 
-import java.io.Writer;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +34,7 @@ public class CassandraTsKvExporter extends MigrationService {
 
     private final Storage storage;
     private final CassandraService cassandraService;
+    private final TsKvWriterFactory writerFactory;
 
     @Value("${export.cassandra.ts.filter.start_ts:}")
     private Long startTs;
@@ -39,52 +44,56 @@ public class CassandraTsKvExporter extends MigrationService {
     private Long partitionFilter;
     @Value("${export.cassandra.ts.filter.partition_size_ms:2678400000}")
     private long partitionSizeMs;
-    @Value("${export.cassandra.ts.order.ts:false}")
-    private boolean orderByTimestamp;
+    @Value("${spring.cassandra.request.page-size:10000}")
+    private int pageSize;
 
     public static final String TS_KV_TABLE = "ts_kv_cf";
     public static final String TS_KV_PARTITIONS_TABLE = "ts_kv_partitions_cf";
-    public static final String TS_KV_FILE = "ts_kv";
     public static final String LATEST_KV = Table.LATEST_KV.getName();
 
-    private Writer writer;
+    private final AtomicLong failedKeys = new AtomicLong();
+
+    private TsKvWriter writer;
 
     private boolean isFilterByPartition() {
         return partitionFilter != null && partitionFilter > 0;
+    }
+
+    @PostConstruct
+    private void validate() {
+        if (pageSize <= 0) {
+            throw new IllegalArgumentException("CASSANDRA_REQUEST_PAGE_SIZE must be positive, got " + pageSize);
+        }
+        if (!isFilterByPartition() && startTs != null && endTs != null && startTs > endTs) {
+            throw new IllegalArgumentException("CASSANDRA_EXPORT_TS_FILTER_START_TS (" + startTs + ") is greater than CASSANDRA_EXPORT_TS_FILTER_END_TS (" + endTs + ")");
+        }
     }
 
     @Override
     protected void start() throws Exception {
         if (isFilterByPartition()) {
             log.info("Cassandra TS filter by partition [{}] is ACTIVE and other filters are IGNORED (startTs, endTs, partitionSizeMs).", partitionFilter);
-        } else {
-            // Validate time filter once at start
-            if (startTs != null && endTs != null && startTs > endTs) {
-                log.error("Invalid time range configuration: startTs {} is greater than endTs {}. Aborting Cassandra TS export.", startTs, endTs);
-                return;
-            }
-            if (startTs != null || endTs != null) {
-                log.info("Cassandra TS export filter is active. startTs={}, endTs={}, partitionSizeMs={}", startTs, endTs, partitionSizeMs);
-            }
+        } else if (startTs != null || endTs != null) {
+            log.info("Cassandra TS export filter is active. startTs={}, endTs={}, partitionSizeMs={}", startTs, endTs, partitionSizeMs);
         }
 
-        storage.newFile(TS_KV_FILE);
-        writer = storage.newWriter(TS_KV_FILE);
+        writer = writerFactory.create();
 
         log.info("Starting Cassandra TS export. Latest KV file info: {}", storage.getFileInfo(LATEST_KV));
         storage.readAndProcess(LATEST_KV, latestKvRow -> {
             executor.submit(() -> {
                 try {
                     getTsHistoryAndSave(latestKvRow);
-                    reportProcessed(LATEST_KV, latestKvRow);
-                } catch (Exception e) {
+                } catch (Throwable e) {
+                    failedKeys.incrementAndGet();
                     log.error("Failed to retrieve timeseries history for {}", latestKvRow, e);
                 }
+                reportProcessed(LATEST_KV, latestKvRow);
             });
         });
     }
 
-    private void getTsHistoryAndSave(Map<String, Object> latestKvRow) {
+    private void getTsHistoryAndSave(Map<String, Object> latestKvRow) throws IOException, InterruptedException {
         String entityType = (String) latestKvRow.get("table_name");
         UUID entityId = (UUID) latestKvRow.get("entity_id");
         String key = (String) latestKvRow.get("key_name");
@@ -123,14 +132,24 @@ public class CassandraTsKvExporter extends MigrationService {
                 continue;
             }
 
-            StringBuilder query = new StringBuilder("SELECT entity_type, entity_id, partition, key, ts, bool_v, str_v, long_v, dbl_v, json_v FROM " + TS_KV_TABLE + " WHERE entity_type = ? AND entity_id = ? AND key = ? AND partition = ?");
-            List<Object> args = new ArrayList<>();
-            args.add(entityType);
-            args.add(entityId);
-            args.add(key);
-            args.add(partition);
+            exportPartition(entityType, entityId, key, partition, startTs, endTs);
+        }
+    }
 
-            if (startTs != null) {
+    // Keyset pagination over the rows of a partition, ordered by the clustering column ts.
+    // Each page is read within the CassandraService retries, so a failed page is read again without duplicates.
+    private void exportPartition(String entityType, UUID entityId, String key, long partition, Long startTs, Long endTs) throws IOException, InterruptedException {
+        Long cursor = null;
+        while (true) {
+            if (Thread.interrupted()) {
+                throw new InterruptedException();
+            }
+            StringBuilder query = new StringBuilder("SELECT entity_type, entity_id, partition, key, ts, bool_v, str_v, long_v, dbl_v, json_v FROM " + TS_KV_TABLE + " WHERE entity_type = ? AND entity_id = ? AND key = ? AND partition = ?");
+            List<Object> args = new ArrayList<>(Arrays.asList(entityType, entityId, key, partition));
+            if (cursor != null) {
+                query.append(" AND ts > ?");
+                args.add(cursor);
+            } else if (startTs != null) {
                 query.append(" AND ts >= ?");
                 args.add(startTs);
             }
@@ -138,32 +157,50 @@ public class CassandraTsKvExporter extends MigrationService {
                 query.append(" AND ts <= ?");
                 args.add(endTs);
             }
-            if (orderByTimestamp) {
-                query.append(" ORDER BY ts");
-            }
+            query.append(" ORDER BY ts LIMIT ?");
+            args.add(pageSize);
 
-            ResultSet rows = cassandraService.query(query.toString(), args.toArray());
-            for (Row row : rows) {
-                Map<String, Object> data = new LinkedHashMap<>(); //preserve order of columns
-                for (ColumnDefinition columnDefinition : row.getColumnDefinitions()) {
-                    String column = columnDefinition.getName().toString();
-                    Object value = row.getObject(columnDefinition.getName());
-                    if (column.endsWith("_v") && value == null) {
-                        continue;
-                    }
-                    data.put(column, value);
-                }
-                storage.addToFile(writer, data);
+            List<Map<String, Object>> rows = cassandraService.query(query.toString(), CassandraTsKvExporter::toMap, args.toArray());
+            for (Map<String, Object> data : rows) {
+                writer.write(data);
                 reportProcessed(TS_KV_TABLE, data);
             }
+            if (rows.size() < pageSize) {
+                return;
+            }
+            cursor = (Long) rows.get(rows.size() - 1).get("ts");
         }
+    }
+
+    private static Map<String, Object> toMap(Row row, int rowNum) {
+        Map<String, Object> data = new LinkedHashMap<>(); //preserve order of columns
+        for (ColumnDefinition columnDefinition : row.getColumnDefinitions()) {
+            String column = columnDefinition.getName().toString();
+            Object value = row.getObject(columnDefinition.getName());
+            if (column.endsWith("_v") && value == null) {
+                continue;
+            }
+            data.put(column, value);
+        }
+        return data;
     }
 
     @Override
     protected void afterFinished() throws Exception {
         finishedProcessing(TS_KV_TABLE);
         finishedProcessing(LATEST_KV);
-        writer.close();
+        if (failedKeys.get() > 0) {
+            writer.abort();
+            throw new IllegalStateException(failedKeys.get() + " time-series keys failed to export, see errors above. The export is incomplete");
+        }
+        writer.finish();
+    }
+
+    @Override
+    protected void afterFailed() throws Exception {
+        if (writer != null) {
+            writer.abort();
+        }
     }
 
 }
