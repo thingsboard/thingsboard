@@ -345,6 +345,20 @@ public class HttpIntegrationTest extends AbstractIntegrationTest {
         postUplink().andExpect(status().isBadRequest());
     }
 
+    @Test
+    public void testTbelConverterResultTooBig_thenInternalServerError() throws Exception {
+        // The size limit is a server-side check (TbScriptException OTHER), not an error in the device data
+        createIntegrationWithUplinkScript("TBEL", """
+                var s = "0123456789";
+                for (var i = 0; i < 15; i++) {
+                    s = s + s;
+                }
+                return {deviceName: "Device A", telemetry: {s: s}};
+                """);
+
+        postUplink().andExpect(status().isInternalServerError());
+    }
+
     private void createIntegrationWithUplinkScript(String scriptLang, String script) throws Exception {
         loginTenantAdmin();
 

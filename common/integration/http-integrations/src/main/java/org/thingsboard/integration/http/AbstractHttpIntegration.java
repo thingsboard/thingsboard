@@ -10,9 +10,6 @@ import org.thingsboard.integration.api.AbstractIntegration;
 import org.thingsboard.integration.api.controller.HttpIntegrationMsg;
 import org.thingsboard.integration.api.util.ConvertUtil;
 import org.thingsboard.integration.api.util.ExceptionUtil;
-import org.thingsboard.script.api.TbScriptException;
-
-import javax.script.ScriptException;
 
 /**
  * Created by ashvayka on 04.12.17.
@@ -49,22 +46,10 @@ public abstract class AbstractHttpIntegration<T extends HttpIntegrationMsg<?>> e
     }
 
     private void handleException(T msg, Exception e) {
-        HttpStatus status;
-        Exception se = ExceptionUtil.lookupExceptionInCause(e, ScriptException.class, JsonParseException.class);
-        if (se == null) {
-            // TBEL errors are not wrapped in ScriptException
-            TbScriptException tbelError = ExceptionUtil.lookupException(e, TbScriptException.class);
-            if (tbelError != null && (tbelError.getErrorCode() == TbScriptException.ErrorCode.RUNTIME
-                    || tbelError.getErrorCode() == TbScriptException.ErrorCode.COMPILATION)) {
-                se = tbelError;
-            }
-        }
-        if (se != null) {
-            e = se;
-            status = HttpStatus.BAD_REQUEST;
-        } else {
-            status = HttpStatus.INTERNAL_SERVER_ERROR;
-        }
+        // A script error meant for the user and an invalid JSON payload are client errors; the rest are server faults
+        boolean clientError = ExceptionUtil.getScriptErrorText(e) != null
+                || ExceptionUtil.lookupException(e, JsonParseException.class) != null;
+        HttpStatus status = clientError ? HttpStatus.BAD_REQUEST : HttpStatus.INTERNAL_SERVER_ERROR;
         msg.getCallback().setResult(context.isExceptionStackTraceEnabled() ? new ResponseEntity<>(toString(e), status) : new ResponseEntity<>(status));
     }
 
