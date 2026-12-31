@@ -590,7 +590,8 @@ public class ConverterControllerTest extends AbstractControllerTest {
                 IntegrationType.LORIOT, getDefaultPayload(IntegrationType.LORIOT),
                 IntegrationType.CHIRPSTACK, getDefaultPayload(IntegrationType.CHIRPSTACK),
                 IntegrationType.TTN, getDefaultPayload(IntegrationType.TTN),
-                IntegrationType.TTI, getDefaultPayload(IntegrationType.TTI));
+                IntegrationType.TTI, getDefaultPayload(IntegrationType.TTI),
+                IntegrationType.PARTICLE, getDefaultPayload(IntegrationType.PARTICLE));
 
         for (IntegrationType integrationType : expectedPayloads.keySet()) {
             String integrationName = "TEST_" + integrationType;

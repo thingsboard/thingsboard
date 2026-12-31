@@ -29,6 +29,7 @@ export const IntegrationTbelDefaultDecodersUrl = new Map<IntegrationType, string
   [IntegrationType.KPN, '/assets/converters/KPN/uplink/tbel.raw'],
   [IntegrationType.THINGPARK, '/assets/converters/THINGPARK/uplink/tbel.raw'],
   [IntegrationType.TPE, '/assets/converters/TPE/uplink/tbel.raw'],
+  [IntegrationType.PARTICLE, '/assets/converters/PARTICLE/uplink/tbel.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/uplink/tbel.raw']
 ]);
 
@@ -41,6 +42,7 @@ export const IntegrationJSDefaultDecodersUrl = new Map<IntegrationType, string>(
   [IntegrationType.THINGPARK, '/assets/converters/THINGPARK/uplink/js.raw'],
   [IntegrationType.AZURE_IOT_HUB, '/assets/converters/AZURE_IOT_HUB/uplink/js.raw'],
   [IntegrationType.TPE, '/assets/converters/TPE/uplink/js.raw'],
+  [IntegrationType.PARTICLE, '/assets/converters/PARTICLE/uplink/js.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/uplink/js.raw']
 ]);
 
@@ -50,7 +52,8 @@ export const IntegrationTbelDefaultEncodersUrl = new Map<IntegrationType, string
   [IntegrationType.TTN, '/assets/converters/TTN/downlink/tbel.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/downlink/tbel.raw'],
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/downlink/tbel.raw'],
-  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/tbel.raw']
+  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/tbel.raw'],
+  [IntegrationType.PARTICLE, '/assets/converters/PARTICLE/downlink/tbel.raw']
 ])
 
 export const IntegrationJSDefaultEncodersUrl = new Map<IntegrationType, string>([
@@ -58,7 +61,8 @@ export const IntegrationJSDefaultEncodersUrl = new Map<IntegrationType, string>(
   [IntegrationType.TTN, '/assets/converters/TTN/downlink/js.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/downlink/js.raw'],
   [IntegrationType.CHIRPSTACK, '/assets/converters/CHIRPSTACK/downlink/js.raw'],
-  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/js.raw']
+  [IntegrationType.LORIOT, '/assets/converters/LORIOT/downlink/js.raw'],
+  [IntegrationType.PARTICLE, '/assets/converters/PARTICLE/downlink/js.raw']
 ])
 
 export const jsDefaultConvertersUrl = new Map<ConverterType, string>([

@@ -1,0 +1,7 @@
+{
+  "contentType": "JSON",
+  "data": "{\"method\":\"setOutput\",\"params\":\"{\\\"pin\\\":\\\"D7\\\",\\\"value\\\":1}\"}",
+  "metadata": {
+    "deviceId": "3c003c000f51373331333230"
+  }
+}

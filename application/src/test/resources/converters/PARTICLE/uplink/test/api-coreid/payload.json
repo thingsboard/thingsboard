@@ -1,0 +1,6 @@
+{
+  "event": "tb/telemetry",
+  "data": "{\"temperature\":23.5}",
+  "coreid": "api",
+  "published_at": "2026-08-10T12:04:33.940Z"
+}

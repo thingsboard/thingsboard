@@ -1,0 +1,4 @@
+{
+  "method": "setOutput",
+  "params": "{\"pin\":\"D7\",\"value\":1}"
+}
