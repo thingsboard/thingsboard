@@ -1,20 +1,33 @@
 /** Encoder **/
 
+// The integration downlink node passes every message you connect to it in the rule chain.
+// This template is an example: it sends shared attribute changes to the device.
+// To send other messages (RPC, telemetry, your own), connect them to the node and change this script.
+
+// Do not send server or client attributes, or attributes the device reported itself.
+if (msgType == "POST_ATTRIBUTES_REQUEST"
+        || metadata.scope == "SERVER_SCOPE" || metadata.scope == "CLIENT_SCOPE") {
+    return [];
+}
+
 // Publish the ThingsBoard message as JSON to the downlink topic.
 // metadata.deviceId becomes the To property and the custom property deviceId of the message;
 // the integration skips messages without it. This template uses the ThingsBoard device name.
-// Add it to the message metadata with the "originator fields" rule node (Name -> deviceName).
+// The device name comes from an Originator fields node in the rule chain: map Name to deviceName (target: Metadata).
 var deviceId = typeof metadata.deviceName === "string" ? metadata.deviceName.trim() : "";
 if (!deviceId) {
-    throw new Error("Message metadata has no deviceName");
+    throw new Error("Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.");
 }
 
 var result = {
     // Payload content type: JSON, TEXT, or BINARY (Base64).
     contentType: "JSON",
     data: JSON.stringify(msg),
+    // Every metadata key becomes a custom property of the message.
+    // source marks the message as a ThingsBoard command, so the default decoder rejects it if it is read back.
     metadata: {
-        deviceId: deviceId
+        deviceId: deviceId,
+        source: "thingsboard"
     }
 };
 

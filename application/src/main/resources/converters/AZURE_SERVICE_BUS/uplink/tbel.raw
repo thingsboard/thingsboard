@@ -1,69 +1,120 @@
+// Decode an uplink message from a buffer
+// payload - array of bytes
+// metadata - key/value object
+
 /** Decoder **/
 
-// Decode the incoming payload to a JSON object.
+// The default encoder marks the commands it sends with the custom property source = "thingsboard".
+// Reject such a message: the uplink reads the queue or subscription that the downlink writes to.
+if (metadata["sysProp:source"] == "thingsboard") {
+    raiseError("This is a ThingsBoard command read back from the downlink topic. Read uplink messages from another queue or subscription.");
+}
+
+// decode payload to JSON
 var data = decodeToJson(payload);
 
-// The device name comes from deviceId in the payload.
+// --- Device name and type ---
+
+// The device name comes from deviceId in the message body.
 // Otherwise, it comes from the custom message property deviceId (sysProp:deviceId).
-// Reject the message if neither is present.
 var deviceName = data.deviceId != null ? data.deviceId.toString().trim() : "";
-var propertyId = metadata["sysProp:deviceId"];
-if (deviceName.isEmpty() && propertyId != null) {
-    deviceName = propertyId.trim();
+var propertyDeviceId = metadata["sysProp:deviceId"];
+if (deviceName.isEmpty() && propertyDeviceId != null) {
+    deviceName = propertyDeviceId.trim();
 }
+
+// Reject messages without a valid device name.
 if (deviceName.isEmpty()) {
-    raiseError("Payload has no deviceId and the message has no deviceId property");
-}
-// The device profile comes from deviceType. If it is missing or empty, the "default" profile is used.
-var deviceType = data.deviceType != null ? data.deviceType.toString().trim() : "";
-if (deviceType.isEmpty()) {
-    deviceType = "default";
+    raiseError("Device name is missing. Add deviceId to the message body or the custom property deviceId to the message, or change this decoder to read the device name from your own field.");
 }
 
-// Use the timestamp if provided; otherwise, use the current server time.
-// An invalid timestamp rejects the message.
-var ts = data.timestamp != null && !data.timestamp.toString().trim().isEmpty() ? new Date(data.timestamp).getTime() : Date.now();
+// If deviceType is missing or empty, the "default" profile is used.
+var deviceType = data.deviceType != null &&
+    data.deviceType.toString().trim() != ''
+    ? data.deviceType
+    : 'default';
 
-// Static device properties become attributes.
-var attributes = {};
-if (data.location != null) {
-    attributes.latitude = data.location.latitude;
-    attributes.longitude = data.location.longitude;
-    attributes.altitude = data.location.altitude;
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Building 1"
+
+// use assetName and assetType instead of deviceName and deviceType
+// to automatically create assets instead of devices.
+// var assetName = 'Asset A';
+// var assetType = 'building';
+
+// --- Timestamp parsing ---
+// ts - Unix time in milliseconds (seconds are not converted).
+// timestamp - ISO 8601 string, used only when ts is missing.
+// If neither is provided, the current time is used.
+var timestamp = -1;
+if (data.ts != null) {
+    timestamp = data.ts;
+} else if (data.timestamp instanceof Number) {
+    // Unix milliseconds
+    timestamp = data.timestamp.longValue();
+} else if (data.timestamp != null) {
+    var timestampText = data.timestamp.toString();
+    if (timestampText.matches("[A-Za-z]{3}, .*")) {
+        // RFC 1123, for example "Tue, 13 Oct 2026 12:00:00 GMT"
+        timestampText = new Date(timestampText).toISOString();
+    }
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = timestampText.replaceFirst("\\.(\\d+)", ".$100").replaceFirst("\\.(\\d{3})\\d*", ".$1");
+    // A short offset such as "+02" becomes "+02:00".
+    if (iso.matches(".*T.*[+-]\\d{2}")) {
+        iso = iso + ":00";
+    }
+    timestamp = Date.parse(iso);
+    if (timestamp == -1) {
+        raiseError("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
 }
-if (data.metadata != null) {
-    attributes.version = data.metadata.version;
-    attributes.manufacturer = data.metadata.manufacturer;
+if (timestamp == -1) {
+    timestamp = Date.now();
 }
 
-// All other top-level fields (temperature, pressure, status, humidity, ...) become telemetry as they are.
-var handled = ["deviceId", "deviceType", "timestamp", "location", "metadata", "vibration", "alarms"];
+// --- Telemetry and attributes ---
 var telemetry = {};
-foreach (key : data.keySet()) {
-    if (!handled.contains(key)) {
-        telemetry[key] = data[key];
+
+// Keys from the payload that should be stored as attributes instead of telemetry
+var attributeKeyList = ["serialNumber"];
+
+// Add the payload keys that match the attribute key list to attributes
+var attributes = {};
+for (var i = 0; i < attributeKeyList.size(); i++) {
+    var attributeKey = attributeKeyList[i];
+    if (data[attributeKey] != null) {
+        attributes[attributeKey] = data[attributeKey];
     }
-}
-if (data.alarms != null) {
-    telemetry.receivedAlarms = data.alarms;
-}
-if (data.vibration != null) {
-    telemetry.vibrationX = data.vibration.x;
-    telemetry.vibrationY = data.vibration.y;
-    telemetry.vibrationZ = data.vibration.z;
-}
-if (data.metadata != null) {
-    telemetry.batteryLevel = data.metadata.batteryLevel;
-    telemetry.batteryStatus = data.metadata.batteryStatus;
 }
 
-// Return the converted uplink message.
-return {
-    deviceName: deviceName,
-    deviceType: deviceType,
-    attributes: attributes,
-    telemetry: {
-        ts: ts,
-        values: telemetry
-    }
+// Keys to exclude from telemetry (device info, attributes and non-telemetry fields)
+var excludeFromTelemetryList = ["deviceId", "deviceType", "ts", "timestamp"];
+excludeFromTelemetryList.addAll(attributeKeyList);
+
+// Parse all remaining JSON fields as telemetry
+telemetry.putAll(toFlatMap(data, excludeFromTelemetryList, true));
+
+// Result object with device attributes/telemetry data
+var result = {
+   deviceName: deviceName,
+   deviceType: deviceType,
+// customerName: customerName,
+// groupName: groupName,
+// assetName: assetName,
+// assetType: assetType,
 };
+
+// Add attributes to the result only if at least one matching key was found
+if (attributes.size() > 0) {
+   result.put("attributes", attributes);
+}
+
+result.put("telemetry", {
+   ts: timestamp,
+   values: telemetry
+});
+
+/** Helper functions 'decodeToString', 'decodeToJson' and 'toFlatMap' are already built-in **/
+
+return result;

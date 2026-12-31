@@ -1,0 +1,13 @@
+{
+  "deviceName": "sb-sensor-01",
+  "deviceType": "thermostat",
+  "attributes": {
+    "serialNumber": "SN-24001"
+  },
+  "telemetry": {
+    "ts": 1791901200000,
+    "values": {
+      "temperature": 24.6
+    }
+  }
+}

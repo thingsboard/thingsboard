@@ -2,6 +2,7 @@
   "contentType": "JSON",
   "data": "{\"temperatureUploadFrequency\":60}",
   "metadata": {
-    "deviceId": "sb-sensor-01"
+    "deviceId": "sb-sensor-01",
+    "source": "thingsboard"
   }
 }

@@ -1,0 +1,3 @@
+{
+  "error": "Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName."
+}

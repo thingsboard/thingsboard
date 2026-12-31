@@ -1,0 +1,8 @@
+{
+  "contentType": "JSON",
+  "data": "{\"method\":\"setInterval\",\"params\":60}",
+  "metadata": {
+    "deviceId": "sb-sensor-01",
+    "source": "thingsboard"
+  }
+}

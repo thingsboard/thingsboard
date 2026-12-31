@@ -1,5 +1,6 @@
 {
   "deviceId": "sb-sensor-01",
+  "serialNumber": "SN-24001",
   "temperature": 24.6,
   "humidity": 51
 }
