@@ -466,6 +466,34 @@ public class UserControllerTest extends AbstractControllerTest {
         }
     }
 
+    @Test
+    public void testShouldNotDeleteLastTenantAdmin_concurrentOwnAccountDeletion() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            loginSysAdmin();
+            Tenant tenant = new Tenant();
+            tenant.setTitle("Concurrent own account deletion " + i);
+            tenant = saveTenant(tenant);
+            String email1 = "own-account-deletion-1-" + i + "@thingsboard.org";
+            String email2 = "own-account-deletion-2-" + i + "@thingsboard.org";
+            createTenantAdmin(tenant.getId(), email1);
+            createTenantAdmin(tenant.getId(), email2);
+            login(email1, "testPassword1");
+            String token1 = token;
+            login(email2, "testPassword1");
+            String token2 = token;
+
+            List<Integer> statuses = performConcurrently(
+                    delete("/api/auth/user").header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token1),
+                    delete("/api/auth/user").header(AUTHORIZATION_HEADER, BEARER_HEADER_PREFIX + token2));
+            assertThat(statuses).containsExactlyInAnyOrder(HttpStatus.OK.value(), HttpStatus.BAD_REQUEST.value());
+
+            loginSysAdmin();
+            PageData<User> admins = doGetTypedWithPageLink("/api/tenant/" + tenant.getId() + "/users?", new TypeReference<>() {}, new PageLink(10));
+            assertThat(admins.getData()).hasSize(1);
+            deleteTenant(tenant.getId());
+        }
+    }
+
     private User createTenantAdmin(TenantId tenantId, String email) throws Exception {
         User user = new User();
         user.setAuthority(Authority.TENANT_ADMIN);
