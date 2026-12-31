@@ -28,6 +28,7 @@ import org.thingsboard.ai.common.channel.TbHttpResponse;
 import org.thingsboard.server.config.ThingsboardSecurityConfiguration;
 import org.thingsboard.server.queue.util.TbCoreComponent;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import reactor.netty.http.client.HttpClient;
 
 import javax.net.ssl.SSLException;
@@ -46,7 +47,6 @@ import java.util.concurrent.TimeoutException;
 public class TbAiRequestExecutor {
 
     static final String INVALID_REQUEST = "invalid_request";
-    static final String REQUEST_FAILED = "request_failed";
     static final String TIMEOUT = "timeout";
     static final String TOO_LARGE = "too_large";
 
@@ -66,16 +66,19 @@ public class TbAiRequestExecutor {
 
     private final String baseUrl;
     private final WebClient webClient;
+    private final TbAiCallbackTokens callbackTokens;
 
     @Autowired
     public TbAiRequestExecutor(@Value("${server.address:0.0.0.0}") String address,
                                @Value("${server.port:8080}") int port,
-                               @Value("${server.ssl.enabled:false}") boolean sslEnabled) {
-        this(loopbackUrl(address, port, sslEnabled), sslEnabled ? insecureLoopbackSslContext() : null);
+                               @Value("${server.ssl.enabled:false}") boolean sslEnabled,
+                               TbAiCallbackTokens callbackTokens) {
+        this(loopbackUrl(address, port, sslEnabled), sslEnabled ? insecureLoopbackSslContext() : null, callbackTokens);
     }
 
-    TbAiRequestExecutor(String baseUrl, SslContext sslContext) {
+    TbAiRequestExecutor(String baseUrl, SslContext sslContext, TbAiCallbackTokens callbackTokens) {
         this.baseUrl = baseUrl;
+        this.callbackTokens = callbackTokens;
         HttpClient httpClient = sslContext != null
                 ? HttpClient.create().secure(spec -> spec.sslContext(sslContext))
                 : HttpClient.create();
@@ -100,6 +103,14 @@ public class TbAiRequestExecutor {
                     request.method(), request.path(), invalidReason);
             return Mono.just(error(frame, codec, INVALID_REQUEST, invalidReason));
         }
+        return Mono.fromCallable(() -> callbackTokens.header(context))
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMap(authorization -> send(frame, codec, request, context, authorization, maxBodyBytes))
+                .onErrorResume(e -> Mono.just(failure(frame, codec, request, e)));
+    }
+
+    private Mono<ChannelFrame> send(ChannelFrame frame, ChannelFrameCodec codec, TbHttpRequest request, TbAiTurnContext context,
+                                    String authorization, int maxBodyBytes) {
         Duration timeout = request.timeoutMs() != null && request.timeoutMs() > 0 ? Duration.ofMillis(request.timeoutMs()) : DEFAULT_TIMEOUT;
         String query = StringUtils.isEmpty(request.query()) ? "" : "?" + request.query();
         byte[] body = ChannelBodies.decode(request.body(), request.bodyEncoding());
@@ -108,7 +119,7 @@ public class TbAiRequestExecutor {
                 .headers(headers -> {
                     copyRequestHeaders(request.headers(), headers);
                     forwardedHeaders(context).forEach(headers::set);
-                    headers.set(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, context.tbAccessToken());
+                    headers.set(ThingsboardSecurityConfiguration.AUTHORIZATION_HEADER, authorization);
                 });
         WebClient.RequestHeadersSpec<?> withBody = body.length > 0 ? spec.bodyValue(body) : spec;
         return withBody.exchangeToMono(response -> response.bodyToMono(byte[].class)
@@ -123,8 +134,7 @@ public class TbAiRequestExecutor {
                                     ChannelBodies.encode(responseBody, encoding), encoding);
                             return ChannelFrame.reply(ChannelProtocol.TB_RESPONSE, frame, codec.toPayload(reply));
                         }))
-                .timeout(timeout)
-                .onErrorResume(e -> Mono.just(failure(frame, codec, request, e)));
+                .timeout(timeout);
     }
 
     public void serve(ChannelSession session, ChannelFrame frame, ChannelFrameCodec codec, TbAiTurnContext context, int maxBodyBytes) {
@@ -234,7 +244,7 @@ public class TbAiRequestExecutor {
             return error(frame, codec, TOO_LARGE, "Response is larger than the channel frame limit");
         }
         log.warn("AI request {} {} failed: {}", request.method(), request.path(), e.getMessage());
-        return error(frame, codec, REQUEST_FAILED, "ThingsBoard request failed");
+        return error(frame, codec, ChannelError.REQUEST_FAILED, "ThingsBoard request failed");
     }
 
     private static ChannelFrame error(ChannelFrame frame, ChannelFrameCodec codec, String code, String message) {

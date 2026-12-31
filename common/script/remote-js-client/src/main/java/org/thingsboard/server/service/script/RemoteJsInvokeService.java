@@ -143,7 +143,7 @@ public class RemoteJsInvokeService extends AbstractJsInvokeService {
             } else {
                 log.debug("[{}] (hash: {}) Failed to compile script due to [{}]: {}", scriptId, compilationResult.getScriptHash(),
                         compilationResult.getErrorCode().name(), compilationResult.getErrorDetails());
-                throw new TbScriptException(scriptId, TbScriptException.ErrorCode.COMPILATION, scriptBody, new RuntimeException(compilationResult.getErrorDetails()));
+                throw new TbScriptException(scriptId, TbScriptException.ErrorCode.COMPILATION, scriptBody, compilationResult.getErrorDetails(), new RuntimeException(compilationResult.getErrorDetails()));
             }
         }, callbackExecutor);
     }
@@ -209,7 +209,7 @@ public class RemoteJsInvokeService extends AbstractJsInvokeService {
         if (JsInvokeProtos.JsInvokeErrorCode.TIMEOUT_ERROR.equals(errorCode)) {
             throw new TbScriptException(scriptId, TbScriptException.ErrorCode.TIMEOUT, scriptBody, new TimeoutException());
         } else if (JsInvokeProtos.JsInvokeErrorCode.COMPILATION_ERROR.equals(errorCode)) {
-            throw new TbScriptException(scriptId, TbScriptException.ErrorCode.COMPILATION, scriptBody, e);
+            throw new TbScriptException(scriptId, TbScriptException.ErrorCode.COMPILATION, scriptBody, errorDetails, e);
         } else if (JsInvokeProtos.JsInvokeErrorCode.NOT_FOUND_ERROR.equals(errorCode)) {
             log.debug("[{}] Remote JS executor couldn't find the script", scriptId);
             if (scriptBody != null) {
@@ -225,8 +225,9 @@ public class RemoteJsInvokeService extends AbstractJsInvokeService {
                     }
                 }, MoreExecutors.directExecutor());
             }
+            throw new TbScriptException(scriptId, TbScriptException.ErrorCode.OTHER, null, e);
         }
-        throw new TbScriptException(scriptId, TbScriptException.ErrorCode.RUNTIME, scriptBody, e);
+        throw new TbScriptException(scriptId, TbScriptException.ErrorCode.RUNTIME, scriptBody, errorDetails, e);
     }
 
     @Override

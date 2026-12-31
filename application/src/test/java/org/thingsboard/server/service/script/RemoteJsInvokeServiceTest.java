@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.thingsboard.integration.api.util.ExceptionUtil;
 import org.thingsboard.script.api.ScriptType;
 import org.thingsboard.script.api.TbScriptException;
 import org.thingsboard.server.common.data.ApiUsageState;
@@ -99,7 +100,40 @@ class RemoteJsInvokeServiceTest {
                     assertThat(ex.getErrorCode()).isEqualTo(TbScriptException.ErrorCode.COMPILATION);
                     assertThat(ex.getBody()).contains(uncompilableScript);
                     assertThat(ex.getCause()).isInstanceOf(RuntimeException.class).hasMessage("SyntaxError: Unexpected token 'const'");
+                    assertThat(ex.getMessage()).isEqualTo("SyntaxError: Unexpected token 'const'");
+                    assertThat(ExceptionUtil.getScriptErrorText(ex)).isEqualTo("SyntaxError: Unexpected token 'const'");
                 });
+    }
+
+    @Test
+    void givenScriptRuntimeError_whenInvoking_thenErrorTextIsShownWithoutClassName() throws Exception {
+        mockJsEvalResponse();
+        UUID scriptId = remoteJsInvokeService.eval(TenantId.SYS_TENANT_ID, ScriptType.RULE_NODE_SCRIPT, "throw new Error('Device is offline');").get();
+        reset(jsRequestTemplate);
+        mockJsInvokeErrorResponse(JsInvokeProtos.JsInvokeErrorCode.RUNTIME_ERROR, "Error: Device is offline");
+
+        assertThatThrownBy(() -> remoteJsInvokeService.invokeScript(TenantId.SYS_TENANT_ID, null, scriptId, "{}").get())
+                .isInstanceOf(ExecutionException.class)
+                .satisfies(e -> assertThat(ExceptionUtil.getScriptErrorText(e)).isEqualTo("Error: Device is offline"))
+                .cause()
+                .asInstanceOf(type(TbScriptException.class))
+                .satisfies(ex -> assertThat(ex.getErrorCode()).isEqualTo(TbScriptException.ErrorCode.RUNTIME));
+    }
+
+    @Test
+    void givenScriptNotFoundAfterRetry_whenInvoking_thenErrorIsNotShownToUser() throws Exception {
+        mockJsEvalResponse();
+        UUID scriptId = remoteJsInvokeService.eval(TenantId.SYS_TENANT_ID, ScriptType.RULE_NODE_SCRIPT, "return {};").get();
+        reset(jsRequestTemplate);
+        mockJsInvokeErrorResponse(JsInvokeProtos.JsInvokeErrorCode.NOT_FOUND_ERROR, "Script not found");
+
+        assertThatThrownBy(() -> remoteJsInvokeService.invokeScript(TenantId.SYS_TENANT_ID, null, scriptId, "{}").get())
+                .isInstanceOf(ExecutionException.class)
+                .satisfies(e -> assertThat(ExceptionUtil.getScriptErrorText(e)).isNull())
+                .cause()
+                .asInstanceOf(type(TbScriptException.class))
+                .satisfies(ex -> assertThat(ex.getErrorCode()).isEqualTo(TbScriptException.ErrorCode.OTHER));
+        verify(jsRequestTemplate, times(2)).send(any());
     }
 
     @Test
@@ -233,6 +267,17 @@ class RemoteJsInvokeServiceTest {
 
     private String getScriptHash(UUID scriptUuid) {
         return remoteJsInvokeService.getScriptHash(scriptUuid);
+    }
+
+    private void mockJsInvokeErrorResponse(JsInvokeProtos.JsInvokeErrorCode errorCode, String errorDetails) {
+        doReturn(Futures.immediateFuture(new TbProtoJsQueueMsg<>(UUID.randomUUID(), RemoteJsResponse.newBuilder()
+                .setInvokeResponse(JsInvokeProtos.JsInvokeResponse.newBuilder()
+                        .setSuccess(false)
+                        .setErrorCode(errorCode)
+                        .setErrorDetails(errorDetails)
+                        .build())
+                .build())))
+                .when(jsRequestTemplate).send(any());
     }
 
     private void mockJsEvalResponse() {

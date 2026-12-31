@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
 package org.thingsboard.server.service.script;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.thingsboard.common.util.JacksonUtil;
+import org.thingsboard.integration.api.util.ExceptionUtil;
 import org.thingsboard.script.api.TbScriptException;
 import org.thingsboard.script.api.tbel.TbelScript;
 
@@ -26,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
 @TestPropertySource(properties = {
@@ -117,6 +120,25 @@ class TbelInvokeServiceTest extends AbstractTbelInvokeTest {
             }).hasMessageContaining("result exceeds maximum allowed size");
         }
         assertThatScriptIsBlocked(scriptId);
+    }
+
+    @Test
+    void whenScriptInvocationResultIsTooBig_thenErrorIsNotShownToUser() throws Exception {
+        UUID scriptId = evalScript("var s = 'a'; for(int i=0; i<50; i++){ s +='a';} return { s: s};");
+
+        Throwable thrown = catchThrowable(() -> invokeScriptResultString(scriptId, "{}"));
+
+        assertThat(thrown).hasMessageContaining("result exceeds maximum allowed size");
+        assertThat(ExceptionUtil.getScriptErrorText(thrown)).isNull();
+    }
+
+    @Test
+    void givenScriptRaisingError_thenErrorTextIsShownToUser() throws Exception {
+        UUID scriptId = evalScript("raiseError('Device is offline'); return {};");
+
+        Throwable thrown = catchThrowable(() -> invokeScriptResultString(scriptId, "{}"));
+
+        assertThat(ExceptionUtil.getScriptErrorText(thrown)).isEqualTo("Device is offline");
     }
 
     @Test

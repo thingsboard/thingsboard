@@ -4,6 +4,7 @@ package org.thingsboard.integration.api.util;
 
 import com.google.gson.JsonParseException;
 import lombok.extern.slf4j.Slf4j;
+import org.thingsboard.script.api.TbScriptException;
 import org.thingsboard.server.common.data.StringUtils;
 import org.thingsboard.server.common.data.id.EntityId;
 import org.thingsboard.server.common.msg.tools.TbRateLimitsException;
@@ -37,8 +38,36 @@ public class ExceptionUtil {
         return lookupExceptionInCause(source.getCause(), clazzes);
     }
 
+    /**
+     * Returns the text of a script error that is meant for the user, or {@code null} for any other error.
+     * <p>
+     * The text is composed by the code that throws the error. A {@link TbScriptException} is shown only with the
+     * {@code RUNTIME} or {@code COMPILATION} error code, using the {@link ScriptException} it wraps if any (local JS),
+     * or its own message. Timeouts, limits and internal faults ({@code TIMEOUT}, {@code OTHER}) are not meant for the user.
+     * A {@link ScriptException} outside of a {@link TbScriptException} is shown as is.
+     */
+    public static String getScriptErrorText(Throwable e) {
+        TbScriptException tbScriptException = lookupException(e, TbScriptException.class);
+        String text;
+        if (tbScriptException == null) {
+            ScriptException scriptException = lookupException(e, ScriptException.class);
+            text = scriptException != null ? scriptException.getMessage() : null;
+        } else if (tbScriptException.getErrorCode() == TbScriptException.ErrorCode.RUNTIME
+                || tbScriptException.getErrorCode() == TbScriptException.ErrorCode.COMPILATION) {
+            ScriptException scriptException = lookupException(tbScriptException, ScriptException.class);
+            text = scriptException != null ? scriptException.getMessage() : tbScriptException.getMessage();
+        } else {
+            text = null;
+        }
+        return StringUtils.isNotEmpty(text) ? text : null;
+    }
+
     public static String toString(Throwable e, EntityId componentId, boolean stackTraceEnabled) {
-        Exception exception = lookupExceptionInCause(e, ScriptException.class, JsonParseException.class, TbRateLimitsException.class);
+        String scriptErrorText = getScriptErrorText(e);
+        if (scriptErrorText != null) {
+            return scriptErrorText;
+        }
+        Exception exception = lookupExceptionInCause(e, JsonParseException.class, TbRateLimitsException.class);
         if (exception != null && StringUtils.isNotEmpty(exception.getMessage())) {
             return exception.getMessage();
         } else {

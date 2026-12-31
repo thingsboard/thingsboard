@@ -8,11 +8,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import com.google.common.collect.Streams;
 import org.apache.commons.io.IOUtils;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.data.util.Pair;
 import org.springframework.test.context.TestPropertySource;
 import org.thingsboard.common.util.JacksonUtil;
@@ -32,6 +35,7 @@ import org.thingsboard.server.common.data.integration.Integration;
 import org.thingsboard.server.common.data.integration.IntegrationType;
 import org.thingsboard.server.common.data.page.PageData;
 import org.thingsboard.server.common.data.page.PageLink;
+import org.thingsboard.server.common.data.script.ScriptLanguage;
 import org.thingsboard.server.common.data.security.Authority;
 import org.thingsboard.server.common.data.tenant.profile.DefaultTenantProfileConfiguration;
 import org.thingsboard.server.dao.service.DaoSqlTest;
@@ -41,25 +45,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_AWS_IOT_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_AZURE_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_CHIRPSTACK_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_KNP_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_LORIOT_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_SIGFOX_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_THINGSPARK_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_TPE_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_TTI_UPLINK_CONVERTER_MESSAGE;
-import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_TTN_UPLINK_CONVERTER_MESSAGE;
 
 @TestPropertySource(properties = {
         "js.evaluator=local",
@@ -67,6 +65,8 @@ import static org.thingsboard.server.controller.ControllerConstants.DEFAULT_TTN_
 })
 @DaoSqlTest
 public class ConverterControllerTest extends AbstractControllerTest {
+
+    private static final String DEFAULT_CONVERTERS_DIR = "default";
     private IdComparator<Converter> idComparator = new IdComparator<>();
 
     private Tenant savedTenant;
@@ -77,25 +77,21 @@ public class ConverterControllerTest extends AbstractControllerTest {
     private static final JsonNode CUSTOM_DOWNLINK_CONVERTER_CONFIGURATION = JacksonUtil.newObjectNode()
             .put("encoder", "return {deviceName: 'Device A', deviceType: 'thermostat'};");
 
-    private static final String DEFAULT_AWS_IOT_UPLINK_DECODER = "converters/tbel-aws-iot-decoder.raw";
-    private static final String DEFAULT_AZURE_UPLINK_DECODER = "converters/tbel-azure-decoder.raw";
-    private static final String DEFAULT_CHIRPSTACK_UPLINK_DECODER = "converters/tbel-chirpstack-decoder.raw";
     private static final String CHIRPSTACK_UPLINK_DECODER = "converter/chirpstack_uplink_decoder.raw";
-    private static final String DEFAULT_KPN_UPLINK_DECODER = "converters/tbel-kpn-decoder.raw";
-    private static final String DEFAULT_LORIOT_UPLINK_DECODER = "converters/tbel-loriot-decoder.raw";
     private static final String LORIOT_UPLINK_DECODER = "converter/loriot_uplink_decoder.raw";
-    private static final String DEFAULT_SIGFOX_UPLINK_DECODER = "converters/tbel-sigfox-decoder.raw";
-    private static final String DEFAULT_THINGPARK_UPLINK_DECODER = "converters/tbel-thingpark-decoder.raw";
     private static final String THINGPARK_UPLINK_DECODER = "converter/thingpark_uplink_decoder.raw";
-    private static final String DEFAULT_TPE_UPLINK_DECODER = "converters/tbel-tpe-decoder.raw";
     private static final String TPE_UPLINK_DECODER = "converter/tpe_uplink_decoder.raw";
-    private static final String DEFAULT_TTI_UPLINK_DECODER = "converters/tbel-tti-decoder.raw";
     private static final String TTI_UPLINK_DECODER = "converter/tti_uplink_decoder.raw";
-    private static final String DEFAULT_TTN_UPLINK_DECODER = "converters/tbel-ttn-decoder.raw";
     private static final String TTN_UPLINK_DECODER = "converter/ttn_uplink_decoder.raw";
     private static final String TTN_UPLINK_JSON_DECODER = "converter/ttn_uplink_json_decoder.raw";
     private static final String LORIOT_UPLINK_DECODER_RETURN_ARRAY = "converter/loriot_uplink_decoder_array.raw";
     private static final String TTN_DECODED_PAYLOAD = "payload/ttn_payload_with_decoded.json";
+    private static final String TTN_CUSTOM_DECODER_PAYLOAD = "payload/ttn_custom_decoder_payload.json";
+    private static final String TTI_CUSTOM_DECODER_PAYLOAD = "payload/tti_custom_decoder_payload.json";
+    private static final String DEFAULT_V2_CONFIGURATION = "ui-ngx/src/assets/converters/default-converters-v2-configuration.json";
+    private static final String THINGS_STACK_REPOSITORY_DEVICE_PAYLOAD = "payload/things_stack_repository_device_payload.json";
+    private static final String THINGS_STACK_MANUAL_DEVICE_PAYLOAD = "payload/things_stack_manual_device_payload.json";
+    private static final String THINGS_STACK_FORMATTER_DEVICE_PAYLOAD = "payload/things_stack_formatter_device_payload.json";
 
     @Before
     public void beforeTest() throws Exception {
@@ -591,10 +587,10 @@ public class ConverterControllerTest extends AbstractControllerTest {
     @Test
     public void testGettingDefaultPayloadForConverters() throws Exception {
         Map<IntegrationType, String> expectedPayloads = Map.of(
-                IntegrationType.LORIOT, DEFAULT_LORIOT_UPLINK_CONVERTER_MESSAGE,
-                IntegrationType.CHIRPSTACK, DEFAULT_CHIRPSTACK_UPLINK_CONVERTER_MESSAGE,
-                IntegrationType.TTN, DEFAULT_TTN_UPLINK_CONVERTER_MESSAGE,
-                IntegrationType.TTI, DEFAULT_TTI_UPLINK_CONVERTER_MESSAGE);
+                IntegrationType.LORIOT, getDefaultPayload(IntegrationType.LORIOT),
+                IntegrationType.CHIRPSTACK, getDefaultPayload(IntegrationType.CHIRPSTACK),
+                IntegrationType.TTN, getDefaultPayload(IntegrationType.TTN),
+                IntegrationType.TTI, getDefaultPayload(IntegrationType.TTI));
 
         for (IntegrationType integrationType : expectedPayloads.keySet()) {
             String integrationName = "TEST_" + integrationType;
@@ -612,6 +608,115 @@ public class ConverterControllerTest extends AbstractControllerTest {
             Assert.assertEquals("JSON", resultNode.get("inContentType").asText());
 
         }
+    }
+
+    @Test
+    public void testDefaultDebugIn() throws Exception {
+        String urlTemplate = "/api/converter/{converterId}/debugIn?integrationType={integrationType}&converterType={converterType}";
+
+        SoftAssertions softly = new SoftAssertions();
+        for (IntegrationType integrationType : IntegrationType.values()) {
+            String dir = integrationType.getDirectory();
+            if (dir == null) {
+                continue;
+            }
+            String integrationName = readResource("converters/" + dir + "/integration.json")
+                    .map(content -> JacksonUtil.toJsonNode(content).get("name").asText())
+                    .orElse("Test " + dir);
+
+            ObjectNode uplink = doGet(urlTemplate, ObjectNode.class, EntityId.NULL_UUID, integrationType.name(), ConverterType.UPLINK.name());
+            ObjectNode uplinkMetadata = JacksonUtil.fromString(uplink.get("inMetadata").asText(), ObjectNode.class);
+            softly.assertThat(uplinkMetadata.get("integrationName").asText()).as(dir + " uplink integrationName").isEqualTo(integrationName);
+            readResource("converters/" + dir + "/uplink/metadata.json")
+                    .map(content -> JacksonUtil.fromString(content, ObjectNode.class))
+                    .ifPresent(expected -> expected.properties().forEach(entry ->
+                            softly.assertThat(uplinkMetadata.get(entry.getKey())).as(dir + " uplink metadata " + entry.getKey()).isEqualTo(entry.getValue())));
+            Optional<String> payload = readResource("converters/" + dir + "/uplink/payload.json");
+            if (payload.isPresent()) {
+                softly.assertThat(uplink.get("inContent").asText()).as(dir + " uplink payload").isEqualTo(payload.get());
+            } else {
+                softly.assertThat(uplink.get("inContent").isNull()).as(dir + " uplink payload").isTrue();
+            }
+
+            String downlink = doGet(urlTemplate, EntityId.NULL_UUID, integrationType.name(), ConverterType.DOWNLINK.name())
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            Optional<String> downlinkMetadata = readResource("converters/" + dir + "/downlink/metadata.json");
+            Optional<String> downlinkPayload = readResource("converters/" + dir + "/downlink/payload.json");
+            Optional<String> downlinkMsgType = readResource("converters/" + dir + "/downlink/msgType.txt").map(String::trim);
+            if (downlinkMetadata.isPresent() || downlinkPayload.isPresent() || downlinkMsgType.isPresent()) {
+                JsonNode downlinkNode = JacksonUtil.toJsonNode(downlink);
+                softly.assertThat(Optional.ofNullable(downlinkNode.get("inMetadata")).map(JsonNode::asText).map(JacksonUtil::toJsonNode))
+                        .as(dir + " downlink metadata").isEqualTo(downlinkMetadata.map(JacksonUtil::toJsonNode));
+                softly.assertThat(Optional.ofNullable(downlinkNode.get("inContent")).map(JsonNode::asText))
+                        .as(dir + " downlink payload").isEqualTo(downlinkPayload);
+                softly.assertThat(Optional.ofNullable(downlinkNode.get("inMsgType")).map(JsonNode::asText))
+                        .as(dir + " downlink msgType").isEqualTo(downlinkMsgType);
+                softly.assertThat(JacksonUtil.toJsonNode(downlinkNode.get("inIntegrationMetadata").asText()).get("integrationName").asText())
+                        .as(dir + " downlink integrationName").isEqualTo(integrationName);
+            } else {
+                softly.assertThat(downlink).as(dir + " downlink").isEmpty();
+            }
+        }
+        softly.assertAll();
+    }
+
+    @Test
+    public void testMqttDefaultDecoder() throws Exception {
+        // The topic cases are folders in converters/MQTT/uplink/test/. This test covers what a folder can't:
+        // the default payload without a time, and topic prefixes changed in the decoder.
+        String uplinkDir = "converters/MQTT/uplink/";
+        String payload = readResource(uplinkDir + "payload.json").orElseThrow();
+        String topic = JacksonUtil.toJsonNode(readResource(uplinkDir + "metadata.json").orElseThrow()).get("topic").asText();
+        // The default payload has no time, so the expected output is compared without ts.
+        ObjectNode expected = (ObjectNode) JacksonUtil.toJsonNode(readResource(uplinkDir + "test/topic/expected.json").orElseThrow());
+        ((ObjectNode) expected.get("telemetry")).remove("ts");
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            // The default payload and topic: the device comes from the topic, the time is the current time.
+            long before = System.currentTimeMillis();
+            JsonNode response = decodeMqttUplink(decoder, scriptLang, payload, topic);
+            long after = System.currentTimeMillis();
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": defaults").isEmpty();
+            ObjectNode output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
+            softly.assertThat(output.get("telemetry").get("ts").asLong()).as(scriptLang + ": defaults ts").isBetween(before, after);
+            ((ObjectNode) output.get("telemetry")).remove("ts");
+            softly.assertThat(output).as(scriptLang + ": defaults").isEqualTo(expected);
+
+            // A prefix with three topic levels.
+            String defaultPrefixes = "var topicPrefixes = [\"tb/devices\", \"tb/sensors\"];";
+            softly.assertThat(decoder).as(scriptLang + ": topicPrefixes line").contains(defaultPrefixes);
+            String factoryDecoder = decoder.replace(defaultPrefixes, "var topicPrefixes = [\"factory/line1/devices\"];");
+            for (String validTopic : List.of("factory/line1/devices/meter/m-7", "factory/line1/devices/meter/m-7/telemetry")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", validTopic);
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + validTopic).isEmpty();
+                output = (ObjectNode) JacksonUtil.toJsonNode(response.get("output").asText());
+                softly.assertThat(output.get("deviceName").asText()).as(scriptLang + ": " + validTopic).isEqualTo("m-7");
+                softly.assertThat(output.get("deviceType").asText()).as(scriptLang + ": " + validTopic).isEqualTo("meter");
+            }
+            for (String invalidTopic : List.of("factory/line1/devices/meter/m-7/commands", "factory/line1/devices/m-7", "tb/devices/meter/m-7")) {
+                response = decodeMqttUplink(factoryDecoder, scriptLang, "{\"temperature\":25.5}", invalidTopic);
+                softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + invalidTopic).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + invalidTopic)
+                        .contains("Device name is missing for topic '" + invalidTopic + "'. Add deviceName to the payload");
+            }
+        }
+        softly.assertAll();
+    }
+
+    private JsonNode decodeMqttUplink(String decoder, ScriptLanguage scriptLang, String payload, String topic) {
+        ObjectNode metadata = JacksonUtil.newObjectNode();
+        if (topic != null) {
+            metadata.put("topic", topic);
+        }
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     @Test
@@ -674,14 +779,95 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testTTIDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"eui-1000000000000001\",\"profile\":\"application-tti-name\"," +
-                "\"telemetry\":{\"ts\":1684398325906,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"devAddr\":\"20000001\",\"fPort\":85,\"eui\":\"1000000000000001\"}}";
+    public void testDefaultUplinkConverters() throws Exception {
+        Resource[] expectedFiles = new PathMatchingResourcePatternResolver().getResources("classpath*:converters/*/uplink/test/*/expected.json");
+        assertThat(expectedFiles).isNotEmpty();
 
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "eui-$eui", "$applicationId", Set.of("eui", "fPort", "devAddr"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TTI, 2);
+        SoftAssertions softly = new SoftAssertions();
+        for (Resource expectedFile : expectedFiles) {
+            String url = expectedFile.getURL().getPath();
+            String casePath = url.substring(url.lastIndexOf("/converters/") + 1);
+            String[] parts = casePath.split("/");
+            // "default" holds the generic template that integrations without their own template use
+            IntegrationType integrationType = DEFAULT_CONVERTERS_DIR.equals(parts[1]) ? null : IntegrationType.valueOf(parts[1]);
+            String uplinkDir = "converters/" + parts[1] + "/uplink/";
+            String caseDir = uplinkDir + "test/" + parts[4] + "/";
 
-        testDecoder(DEFAULT_TTI_UPLINK_DECODER, DEFAULT_TTI_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+            JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
+            Optional<String> casePayload = readResource(caseDir + "payload.json");
+            String payload = casePayload.isPresent() ? casePayload.get() : getDefaultPayload(integrationType);
+            Converter converter = readResource(caseDir + "configuration.json")
+                    .map(configuration -> createConverter(JacksonUtil.toJsonNode(configuration), integrationType, 2))
+                    .orElse(null);
+            // A case can bring its own metadata, for example another MQTT topic
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = caseMetadata.isPresent() ? caseMetadata.get() : readResource(uplinkDir + "metadata.json").orElse("{}");
+            // A case that expects the decoder to reject the message has {"error": "<part of the error text>"} in expected.json
+            boolean expectsError = expected.size() == 1 && expected.has("error");
+
+            int decoders = 0;
+            for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+                Optional<String> decoder = readResource(uplinkDir + scriptLang.name().toLowerCase() + ".raw");
+                if (decoder.isPresent()) {
+                    decoders++;
+                    String description = casePath + " [" + scriptLang + "]";
+                    if (expectsError) {
+                        JsonNode response = testUplink(decoder.get(), scriptLang, payload, metadata);
+                        softly.assertThat(response.get("output").asText()).as(description + " output").isEmpty();
+                        softly.assertThat(response.get("error").asText()).as(description + " error").contains(expected.get("error").asText());
+                    } else {
+                        String output = decodeUplink(decoder.get(), scriptLang, payload, metadata, converter);
+                        softly.assertThat(JacksonUtil.toJsonNode(output)).as(description).isEqualTo(expected);
+                    }
+                }
+            }
+            softly.assertThat(decoders).as(casePath + ": no decoder found").isPositive();
+        }
+        softly.assertAll();
+    }
+
+    @Test
+    public void testDefaultDownlinkConverters() throws Exception {
+        Resource[] expectedFiles = new PathMatchingResourcePatternResolver().getResources("classpath*:converters/*/downlink/test/*/expected.json");
+        assertThat(expectedFiles).isNotEmpty();
+
+        SoftAssertions softly = new SoftAssertions();
+        for (Resource expectedFile : expectedFiles) {
+            String url = expectedFile.getURL().getPath();
+            String casePath = url.substring(url.lastIndexOf("/converters/") + 1);
+            String[] parts = casePath.split("/");
+            String downlinkDir = "converters/" + parts[1] + "/downlink/";
+            String caseDir = downlinkDir + "test/" + parts[4] + "/";
+
+            JsonNode expected = JacksonUtil.toJsonNode(readResource(casePath).orElseThrow());
+            Optional<String> casePayload = readResource(caseDir + "payload.json");
+            String msg = casePayload.isPresent() ? casePayload.get() : readResource(downlinkDir + "payload.json").orElseThrow();
+            Optional<String> caseMsgType = readResource(caseDir + "msgType.txt");
+            String msgType = (caseMsgType.isPresent() ? caseMsgType : readResource(downlinkDir + "msgType.txt")).map(String::trim).orElse("ATTRIBUTES_UPDATED");
+            Optional<String> caseMetadata = readResource(caseDir + "metadata.json");
+            String metadata = (caseMetadata.isPresent() ? caseMetadata : readResource(downlinkDir + "metadata.json")).orElse("{}");
+            String integrationMetadata = readResource(caseDir + "integrationMetadata.json").orElse("{}");
+
+            int encoders = 0;
+            for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+                Optional<String> encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw");
+                if (encoder.isPresent()) {
+                    encoders++;
+                    JsonNode response = encodeDownlink(encoder.get(), scriptLang, msg, msgType, metadata, integrationMetadata);
+                    String error = response.get("error").asText();
+                    // A case that expects the encoder to reject the message has {"error": "<part of the error text>"} in expected.json
+                    if (expected.size() == 1 && expected.has("error")) {
+                        softly.assertThat(response.get("output").isNull()).as(casePath + " [" + scriptLang + "] no output").isTrue();
+                        softly.assertThat(error).as(casePath + " [" + scriptLang + "] error").contains(expected.get("error").asText());
+                    } else {
+                        softly.assertThat(error).as(casePath + " [" + scriptLang + "] error").isEmpty();
+                        softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(casePath + " [" + scriptLang + "]").isEqualTo(expected);
+                    }
+                }
+            }
+            softly.assertThat(encoders).as(casePath + ": no encoder found").isPositive();
+        }
+        softly.assertAll();
     }
 
     @Test
@@ -692,18 +878,134 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "eui-$eui", "$applicationId", Set.of("eui", "fPort", "devAddr"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TTI, 2);
 
-        testDecoder(TTI_UPLINK_DECODER, DEFAULT_TTI_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(TTI_UPLINK_DECODER, readResource(TTI_CUSTOM_DECODER_PAYLOAD).orElseThrow(), expectedDecodedMessage, converter);
+    }
+
+    private static final String THINGS_STACK_REPOSITORY_DEVICE_RESULT = "{\"entityType\":\"DEVICE\",\"name\":\"am308-office\",\"profile\":\"milesight-iot-am308\",\"label\":\"am308-office\",\"group\":\"my-app\"," +
+                "\"telemetry\":[{\"ts\":1793170000000,\"values\":{\"temperature\":24.1,\"co2\":550}},{\"ts\":1793181600100,\"values\":{\"battery\":95,\"temperature\":24.5,\"co2\":560," +
+                "\"fCnt\":12,\"data\":\"AXVk\",\"rssi\":-60,\"snr\":9.5,\"channel\":2,\"consumedAirtime\":\"0.061696s\"}}]," +
+                "\"attributes\":{\"eui\":\"24E124707C481005\",\"joinEui\":\"24E124C0002A0001\",\"devAddr\":\"260B1234\",\"deviceId\":\"am308-office\",\"applicationId\":\"my-app\"," +
+                "\"fPort\":85,\"bandwidth\":125000,\"spreadingFactor\":7,\"codeRate\":\"4/5\",\"frequency\":868100000,\"brandId\":\"milesight-iot\",\"modelId\":\"am308\"," +
+                "\"hardwareVersion\":\"1.0\",\"firmwareVersion\":\"1.0\",\"bandId\":\"EU_863_870\",\"netId\":\"000013\",\"tenantId\":\"ttn\",\"clusterId\":\"eu1\"," +
+                "\"clusterAddress\":\"eu1.cloud.thethings.network\"}}";
+
+    @Test
+    public void testThingsStackDefaultConvertersGiveRepositoryDeviceItsModelProfile() throws IOException {
+        testThingsStackDefaultConverters(THINGS_STACK_REPOSITORY_DEVICE_PAYLOAD, Map.of(), THINGS_STACK_REPOSITORY_DEVICE_RESULT);
     }
 
     @Test
-    public void testTTNDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"eui-1000000000000001\",\"profile\":\"application-tts-name\"," +
-                "\"telemetry\":{\"ts\":1684474415641,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"devAddr\":\"20000001\",\"fPort\":85,\"eui\":\"1000000000000001\"}}";
+    public void testThingsStackDefaultConvertersTakeProfileNameFromIntegrationMetadata() throws IOException {
+        String expectedDecodedMessage = THINGS_STACK_REPOSITORY_DEVICE_RESULT.replace("\"profile\":\"milesight-iot-am308\"", "\"profile\":\"AM308\"");
+        Map<String, String> integrationMetadata = Map.of("profile.milesight-iot-am308", "AM308", "profile.milesight-iot-ws202", "WS202");
 
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "eui-$eui", "$applicationId", Set.of("eui", "fPort", "devAddr"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TTN, 2);
+        testThingsStackDefaultConverters(THINGS_STACK_REPOSITORY_DEVICE_PAYLOAD, integrationMetadata, expectedDecodedMessage);
+    }
 
-        testDecoder(DEFAULT_TTN_UPLINK_DECODER, DEFAULT_TTN_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+    @Test
+    public void testThingsStackDefaultConvertersGiveManualDeviceRawData() throws IOException {
+        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"manual-node\",\"profile\":\"LoRaWAN Device\",\"label\":\"manual-node\",\"group\":\"my-app\"," +
+                "\"telemetry\":{\"ts\":1793181600100,\"values\":{\"fCnt\":3,\"data\":\"Ae0DM18OTGM=\",\"rssi\":-70,\"snr\":7.0}}," +
+                "\"attributes\":{\"eui\":\"70B3D57ED006F370\",\"deviceId\":\"manual-node\",\"applicationId\":\"my-app\",\"fPort\":1,\"bandwidth\":125000," +
+                "\"spreadingFactor\":9,\"frequency\":868300000}}";
+
+        testThingsStackDefaultConverters(THINGS_STACK_MANUAL_DEVICE_PAYLOAD, Map.of("profile.milesight-iot-am308", "AM308"), expectedDecodedMessage);
+    }
+
+    // temperatureUnit is not ASCII: decoded_payload reaches the decoders as UTF-8, and both must give the same text
+    private static final String THINGS_STACK_FORMATTER_DEVICE_RESULT = "{\"entityType\":\"DEVICE\",\"name\":\"macro-tracker-1\",\"profile\":\"lansitec-macro-tracker\",\"label\":\"macro-tracker-1\",\"group\":\"my-app\"," +
+                "\"telemetry\":{\"ts\":1794304800100,\"values\":{\"batteryLevel\":100,\"chargeState\":\"Charging\",\"temperatureUnit\":\"°C\",\"fCnt\":5,\"data\":\"IWQ+Az4AbFA=\",\"rssi\":-70,\"snr\":7.0}}," +
+                "\"attributes\":{\"brandId\":\"lansitec\",\"modelId\":\"macro-tracker\",\"eui\":\"70B3D57ED006F371\",\"deviceId\":\"macro-tracker-1\",\"applicationId\":\"my-app\",\"fPort\":1,\"bandwidth\":125000," +
+                "\"spreadingFactor\":9,\"frequency\":868300000}}";
+
+    // A device added without the Repository, whose payload formatter names its model in tbVersionIds: the profile of the
+    // model, and the brandId and modelId attributes, as a Repository device gets them from version_ids
+    @Test
+    public void testThingsStackDefaultConvertersGiveFormatterDeviceTheModelProfileOfItsDecodedPayload() throws IOException {
+        testThingsStackDefaultConverters(THINGS_STACK_FORMATTER_DEVICE_PAYLOAD, Map.of(), THINGS_STACK_FORMATTER_DEVICE_RESULT);
+    }
+
+    @Test
+    public void testThingsStackDefaultConvertersTakeProfileNameOfFormatterDeviceFromIntegrationMetadata() throws IOException {
+        String expectedDecodedMessage = THINGS_STACK_FORMATTER_DEVICE_RESULT.replace("\"profile\":\"lansitec-macro-tracker\"", "\"profile\":\"Macro tracker\"");
+
+        testThingsStackDefaultConverters(THINGS_STACK_FORMATTER_DEVICE_PAYLOAD, Map.of("profile.lansitec-macro-tracker", "Macro tracker"), expectedDecodedMessage);
+    }
+
+    // version_ids come first: tbVersionIds of a Repository device does not change its profile, and is not telemetry either
+    @Test
+    public void testThingsStackDefaultConvertersPreferRepositoryModelToTbVersionIds() throws IOException {
+        ObjectNode payload = (ObjectNode) JacksonUtil.toJsonNode(readResource(THINGS_STACK_REPOSITORY_DEVICE_PAYLOAD).orElseThrow());
+        ((ObjectNode) payload.get("uplink_message").get("decoded_payload"))
+                .set("tbVersionIds", JacksonUtil.toJsonNode("{\"brand_id\":\"lansitec\",\"model_id\":\"macro-tracker\"}"));
+
+        testThingsStackDefaultConvertersOnPayload(payload.toString(), Map.of(), THINGS_STACK_REPOSITORY_DEVICE_RESULT);
+    }
+
+    // tbVersionIds that is not an object (a text, null, a list) names no model, and is not telemetry either
+    @Test
+    public void testThingsStackDefaultConvertersIgnoreTbVersionIdsThatIsNotAnObject() throws IOException {
+        String expectedDecodedMessage = THINGS_STACK_FORMATTER_DEVICE_RESULT.replace("\"profile\":\"lansitec-macro-tracker\"", "\"profile\":\"LoRaWAN Device\"")
+                .replace("\"brandId\":\"lansitec\",\"modelId\":\"macro-tracker\",", "");
+        for (String tbVersionIds : List.of("\"lansitec-macro-tracker\"", "null", "[\"lansitec\",\"macro-tracker\"]")) {
+            ObjectNode payload = (ObjectNode) JacksonUtil.toJsonNode(readResource(THINGS_STACK_FORMATTER_DEVICE_PAYLOAD).orElseThrow());
+            ((ObjectNode) payload.get("uplink_message").get("decoded_payload")).set("tbVersionIds", JacksonUtil.toJsonNode(tbVersionIds));
+
+            testThingsStackDefaultConvertersOnPayload(payload.toString(), Map.of(), expectedDecodedMessage);
+        }
+    }
+
+    // The keys the integration metadata lists for the model are attributes, not telemetry; spaces around them are ignored,
+    // and a listed key the uplink doesn't have is skipped. The model may come from tbVersionIds
+    @Test
+    public void testThingsStackDefaultConvertersSaveTheModelsListedKeysAsAttributes() throws IOException {
+        String expectedDecodedMessage = THINGS_STACK_FORMATTER_DEVICE_RESULT
+                .replace("\"chargeState\":\"Charging\",", "")
+                .replace("\"attributes\":{", "\"attributes\":{\"chargeState\":\"Charging\",");
+
+        testThingsStackDefaultConverters(THINGS_STACK_FORMATTER_DEVICE_PAYLOAD,
+                Map.of("attributes.lansitec-macro-tracker", " chargeState , firmwareVersionOfTheTracker"), expectedDecodedMessage);
+    }
+
+    // The list is per brand and model, not per profile name: a renamed profile keeps it. History records stay telemetry:
+    // temperature is in the history record (24.1) and in the latest values (24.5), and only the latest one is an attribute
+    @Test
+    public void testThingsStackDefaultConvertersTakeTheListOfARepositoryDeviceByItsModel() throws IOException {
+        String latestTemperature = "\"temperature\":24.5,";
+        assertThat(THINGS_STACK_REPOSITORY_DEVICE_RESULT.split(Pattern.quote(latestTemperature), -1)).hasSize(2);
+        assertThat(THINGS_STACK_REPOSITORY_DEVICE_RESULT).contains("{\"temperature\":24.1,\"co2\":550}");
+        String expectedDecodedMessage = THINGS_STACK_REPOSITORY_DEVICE_RESULT
+                .replace("\"profile\":\"milesight-iot-am308\"", "\"profile\":\"AM308\"")
+                .replace(latestTemperature, "")
+                .replace("\"attributes\":{", "\"attributes\":{\"temperature\":24.5,");
+
+        testThingsStackDefaultConverters(THINGS_STACK_REPOSITORY_DEVICE_PAYLOAD,
+                Map.of("profile.milesight-iot-am308", "AM308", "attributes.milesight-iot-am308", "temperature"), expectedDecodedMessage);
+    }
+
+    // The list of another model changes nothing
+    @Test
+    public void testThingsStackDefaultConvertersIgnoreTheListOfAnotherModel() throws IOException {
+        testThingsStackDefaultConverters(THINGS_STACK_FORMATTER_DEVICE_PAYLOAD,
+                Map.of("attributes.lansitec-solar-tracker", "chargeState"), THINGS_STACK_FORMATTER_DEVICE_RESULT);
+    }
+
+    // The TBEL and JS defaults are two copies of one script, so each of them must give this result for TTN and TTI
+    private void testThingsStackDefaultConverters(String payloadFile, Map<String, String> integrationMetadata, String expectedResult) throws IOException {
+        testThingsStackDefaultConvertersOnPayload(readResource(payloadFile).orElseThrow(), integrationMetadata, expectedResult);
+    }
+
+    private void testThingsStackDefaultConvertersOnPayload(String payload, Map<String, String> integrationMetadata, String expectedResult) throws IOException {
+        JsonNode defaultConfigurations = JacksonUtil.toJsonNode(FrontEndSource.read(DEFAULT_V2_CONFIGURATION));
+        for (IntegrationType integrationType : List.of(IntegrationType.TTN, IntegrationType.TTI)) {
+            Converter converter = createConverter(defaultConfigurations.get(integrationType.name()), integrationType, 2);
+            for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+                String decoder = readResource("converters/" + integrationType.getDirectory() + "/uplink/" + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+                assertThat(JacksonUtil.toJsonNode(decodeUplink(decoder, scriptLang, payload, "{}", converter, integrationMetadata)))
+                        .as("%s %s", integrationType, scriptLang)
+                        .isEqualTo(JacksonUtil.toJsonNode(expectedResult));
+            }
+        }
     }
 
     @Test
@@ -714,7 +1016,7 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "eui-$eui", "$applicationId", Set.of("eui", "fPort", "devAddr"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TTN, 2);
 
-        testDecoder(TTN_UPLINK_DECODER, DEFAULT_TTN_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(TTN_UPLINK_DECODER, readResource(TTN_CUSTOM_DECODER_PAYLOAD).orElseThrow(), expectedDecodedMessage, converter);
     }
 
     @Test
@@ -732,14 +1034,66 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     @Test
-    public void testThingParkDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"Device 1000000000000001\",\"profile\":\"default\"," +
-                "\"telemetry\":{\"ts\":1732828102138,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"mType\":2,\"eui\":\"1000000000000001\",\"fCntDn\":2}}";
+    public void testMqttDefaultEncoder() throws Exception {
+        String downlinkDir = "converters/MQTT/downlink/";
+        String msg = readResource(downlinkDir + "payload.json").orElseThrow();
+        String msgType = readResource(downlinkDir + "msgType.txt").orElseThrow().trim();
+        JsonNode expected = JacksonUtil.toJsonNode(readResource(downlinkDir + "test/default/expected.json").orElseThrow());
+        String noName = "Message metadata has no deviceName. Add an Originator fields node before the integration downlink node and map Name to deviceName.";
+        String noType = "Message metadata has no deviceType. Add an Originator fields node before the integration downlink node and map Profile name to deviceType.";
+        String invalidTopic = "' must not contain '/', '+', '#' or the null character. Rename the device or its device profile.";
 
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device $eui", "", Set.of("eui", "mType", "fCntDn"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.THINGPARK, 2);
+        // metadata -> expected error text
+        Map<String, String> errorCases = new LinkedHashMap<>();
+        errorCases.put("{\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"  \",\"deviceType\":\"thermostat\"}", noName);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\"}", noType);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"  \"}", noType);
+        errorCases.put("{\"deviceName\":\"Pump/1\",\"deviceType\":\"thermostat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Pump/1' and deviceType 'thermostat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump #1\",\"deviceType\":\"thermostat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Pump #1' and deviceType 'thermostat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermo+stat\"}",
+                "Invalid MQTT downlink topic: deviceName 'Thermostat-01' and deviceType 'thermo+stat" + invalidTopic);
+        errorCases.put("{\"deviceName\":\"Pump\\u00001\",\"deviceType\":\"thermostat\"}", invalidTopic);
 
-        testDecoder(DEFAULT_THINGPARK_UPLINK_DECODER, DEFAULT_THINGSPARK_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        // msgType, metadata -> nothing is sent to the device
+        String device = "\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"";
+        Map<String, String> skipCases = new LinkedHashMap<>();
+        skipCases.put("{" + device + ",\"scope\":\"SERVER_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + ",\"scope\":\"CLIENT_SCOPE\"}", "ATTRIBUTES_UPDATED");
+        skipCases.put("{" + device + "}", "POST_ATTRIBUTES_REQUEST");
+
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String encoder = readResource(downlinkDir + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
+
+            // Other messages connected to the integration downlink node (e.g. RPC, no scope) are sent as well.
+            JsonNode response = encodeDownlink(encoder, scriptLang, msg, "RPC_CALL_FROM_SERVER_TO_DEVICE", "{" + device + "}", "{}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": message without scope").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": message without scope").isEqualTo(expected);
+
+            // The device name and type are used as stored, so the topic matches the device.
+            response = encodeDownlink(encoder, scriptLang, msg, msgType, "{\"deviceName\":\" Thermostat-01 \",\"deviceType\":\"thermostat\",\"scope\":\"SHARED_SCOPE\"}", "{}");
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": device name with spaces").isEmpty();
+            softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText()).get("metadata").get("topic").asText())
+                    .as(scriptLang + ": device name with spaces").isEqualTo("tb/devices/thermostat/ Thermostat-01 /commands");
+
+            for (Map.Entry<String, String> skipCase : skipCases.entrySet()) {
+                String description = scriptLang + ": " + skipCase.getValue() + " " + skipCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, skipCase.getValue(), skipCase.getKey(), "{}");
+                softly.assertThat(response.get("error").asText()).as(description).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(description).isEqualTo(JacksonUtil.newArrayNode());
+            }
+
+            for (Map.Entry<String, String> errorCase : errorCases.entrySet()) {
+                String description = scriptLang + ": " + errorCase.getKey();
+                response = encodeDownlink(encoder, scriptLang, msg, msgType, errorCase.getKey(), "{}");
+                softly.assertThat(response.get("output").asText()).as(description).isEqualTo("null");
+                softly.assertThat(response.get("error").asText()).as(description).contains(errorCase.getValue());
+            }
+        }
+        softly.assertAll();
     }
 
     @Test
@@ -750,18 +1104,7 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device $eui", "", Set.of("eui", "mType", "fCntDn"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.THINGPARK, 2);
 
-        testDecoder(THINGPARK_UPLINK_DECODER, DEFAULT_THINGSPARK_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
-    }
-
-    @Test
-    public void testTPEDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"Device 1000000000000001\",\"profile\":\"default\"," +
-                "\"telemetry\":{\"ts\":1732828102138,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"mType\":2,\"eui\":\"1000000000000001\",\"fCntDn\":2}}";
-
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device $eui", "", Set.of("eui", "mType", "fCntDn"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TPE, 2);
-
-        testDecoder(DEFAULT_TPE_UPLINK_DECODER, DEFAULT_TPE_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(THINGPARK_UPLINK_DECODER, getDefaultPayload(IntegrationType.THINGPARK), expectedDecodedMessage, converter);
     }
 
     @Test
@@ -772,18 +1115,7 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device $eui", "", Set.of("eui", "mType", "fCntDn"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.TPE, 2);
 
-        testDecoder(TPE_UPLINK_DECODER, DEFAULT_TPE_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
-    }
-
-    @Test
-    public void testChirpStackDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"ASSET\",\"name\":\"Asset 1000000000000001\",\"profile\":\"Chirpstack default device profile\"," +
-                "\"telemetry\":{\"ts\":1684741625404,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"devAddr\":\"20000001\",\"fPort\":85,\"eui\":\"1000000000000001\"}}";
-
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.ASSET, "Asset $eui", "$deviceProfileName", Set.of("eui", "fPort", "devAddr"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.CHIRPSTACK, 2);
-
-        testDecoder(DEFAULT_CHIRPSTACK_UPLINK_DECODER, DEFAULT_CHIRPSTACK_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(TPE_UPLINK_DECODER, getDefaultPayload(IntegrationType.TPE), expectedDecodedMessage, converter);
     }
 
     @Test
@@ -794,18 +1126,72 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.ASSET, "Asset $eui", "$deviceProfileName", Set.of("eui", "fPort", "devAddr"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.CHIRPSTACK, 2);
 
-        testDecoder(CHIRPSTACK_UPLINK_DECODER, DEFAULT_CHIRPSTACK_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(CHIRPSTACK_UPLINK_DECODER, getDefaultPayload(IntegrationType.CHIRPSTACK), expectedDecodedMessage, converter);
     }
 
     @Test
-    public void testLoriotDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"entityType\":\"DEVICE\",\"name\":\"Device name 1000000000000001\"," +
-                "\"profile\":\"Device type\",\"telemetry\":{\"ts\":1684478801936,\"values\":{\"battery\":95,\"temperature\":36.6,\"saturation\":99}},\"attributes\":{\"sn\":32310067,\"fPort\":85,\"eui\":\"1000000000000001\"}}";
+    public void testCoapDefaultDecoder() throws Exception {
+        String json = "{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\",\"serialNumber\":\"SN-12345\",\"temperature\":25.5,\"ts\":1791901200000}";
+        JsonNode expected = JacksonUtil.toJsonNode("{\"deviceName\":\"Thermostat-01\",\"deviceType\":\"thermostat\"," +
+                "\"attributes\":{\"serialNumber\":\"SN-12345\"},\"telemetry\":{\"ts\":1791901200000,\"values\":{\"temperature\":25.5}}}");
+        byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
+        String notJson = "Payload is not a JSON object (Content-Format: ";
+        String missingName = "Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field.";
 
-        DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device name $eui", "Device type", Set.of("eui", "fPort"));
-        Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.LORIOT, 2);
+        SoftAssertions softly = new SoftAssertions();
+        for (ScriptLanguage scriptLang : ScriptLanguage.values()) {
+            String decoder = readResource("converters/COAP/uplink/" + scriptLang.name().toLowerCase() + ".raw").orElseThrow();
 
-        testDecoder(DEFAULT_LORIOT_UPLINK_DECODER, DEFAULT_LORIOT_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+            // A JSON object is decoded with any Content-Format, and without one (null: coap-client sends no Content-Format without -t).
+            for (String contentFormat : Arrays.asList("50", "0", null)) {
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, jsonBytes, contentFormat);
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": JSON, Content-Format " + contentFormat).isEmpty();
+                softly.assertThat(JacksonUtil.toJsonNode(response.get("output").asText())).as(scriptLang + ": JSON, Content-Format " + contentFormat).isEqualTo(expected);
+            }
+
+            // Text, binary data and a JSON array are not decoded; the error names the Content-Format.
+            Map<byte[], String> notJsonCases = new LinkedHashMap<>();
+            notJsonCases.put("Thermostat-01,25.5".getBytes(StandardCharsets.UTF_8), "0");
+            notJsonCases.put(new byte[]{0x01, 0x02, 0x7f}, "42");
+            notJsonCases.put("[{\"deviceName\":\"Thermostat-01\"}]".getBytes(StandardCharsets.UTF_8), "50");
+            notJsonCases.put("Thermostat-01".getBytes(StandardCharsets.UTF_8), null);
+            for (Map.Entry<byte[], String> notJsonCase : notJsonCases.entrySet()) {
+                String expectedFormat = notJsonCase.getValue() != null ? notJsonCase.getValue() : "not set";
+                String description = scriptLang + ": not JSON, Content-Format " + notJsonCase.getValue();
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, notJsonCase.getKey(), notJsonCase.getValue());
+                softly.assertThat(response.get("output").asText()).as(description).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(description)
+                        .contains(notJson + expectedFormat + "). Adapt the decoder to your payload format.");
+            }
+
+            // A JSON object without a device name is rejected.
+            for (String noName : List.of("{\"temperature\":25.5}", "{\"deviceName\":null,\"temperature\":25.5}",
+                    "{\"deviceName\":\"\",\"temperature\":25.5}", "{\"deviceName\":\"  \",\"temperature\":25.5}")) {
+                JsonNode response = decodeCoapUplink(decoder, scriptLang, noName.getBytes(StandardCharsets.UTF_8), "50");
+                softly.assertThat(response.get("output").asText()).as(scriptLang + ": " + noName).isEmpty();
+                softly.assertThat(response.get("error").asText()).as(scriptLang + ": " + noName).contains(missingName);
+            }
+
+            // A timestamp that can't be parsed is rejected with the same error in both languages.
+            String invalidTimestamp = "{\"deviceName\":\"Thermostat-01\",\"temperature\":25.5,\"timestamp\":\"13/10/2026\"}";
+            JsonNode response = decodeCoapUplink(decoder, scriptLang, invalidTimestamp.getBytes(StandardCharsets.UTF_8), "50");
+            softly.assertThat(response.get("output").asText()).as(scriptLang + ": invalid timestamp").isEmpty();
+            softly.assertThat(response.get("error").asText()).as(scriptLang + ": invalid timestamp")
+                    .contains("Cannot parse timestamp '13/10/2026'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+        }
+        softly.assertAll();
+    }
+
+    private JsonNode decodeCoapUplink(String decoder, ScriptLanguage scriptLang, byte[] payload, String contentFormat) {
+        ObjectNode metadata = JacksonUtil.newObjectNode();
+        if (contentFormat != null) {
+            metadata.put("Option:content-format", contentFormat);
+        }
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", metadata);
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
     }
 
     @Test
@@ -816,7 +1202,7 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device name $eui", "Device type", Set.of("eui", "fPort"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.LORIOT, 2);
 
-        testDecoder(LORIOT_UPLINK_DECODER, DEFAULT_LORIOT_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(LORIOT_UPLINK_DECODER, getDefaultPayload(IntegrationType.LORIOT), expectedDecodedMessage, converter);
     }
 
     @Test
@@ -827,42 +1213,100 @@ public class ConverterControllerTest extends AbstractControllerTest {
         DedicatedConverterConfig config = createDedicatedConverterConfig(EntityType.DEVICE, "Device name $eui", "Device type", Set.of("eui", "fPort"));
         Converter converter = createConverter(JacksonUtil.valueToTree(config), IntegrationType.LORIOT, 2);
 
-        testDecoder(LORIOT_UPLINK_DECODER_RETURN_ARRAY, DEFAULT_LORIOT_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage, converter);
+        testDecoder(LORIOT_UPLINK_DECODER_RETURN_ARRAY, getDefaultPayload(IntegrationType.LORIOT), expectedDecodedMessage, converter);
+    }
+
+    private String getDefaultPayload(IntegrationType integrationType) throws IOException {
+        return readResource("converters/" + integrationType.getDirectory() + "/uplink/payload.json").orElseThrow();
+    }
+
+    private JsonNode encodeDownlink(String encoder, ScriptLanguage scriptLang, String msg, String msgType, String metadata, String integrationMetadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("encoder", encoder);
+        inputParams.put("msg", msg);
+        inputParams.put("msgType", msgType);
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
+        inputParams.set("integrationMetadata", JacksonUtil.toJsonNode(integrationMetadata));
+
+        return doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    private JsonNode testUplink(String decoder, ScriptLanguage scriptLang, String payload, String metadata) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
+        inputParams.put("payload", Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8)));
+        return doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+    }
+
+    private Optional<String> readResource(String path) throws IOException {
+        try (InputStream in = ConverterControllerTest.class.getClassLoader().getResourceAsStream(path)) {
+            return in == null ? Optional.empty() : Optional.of(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
     }
 
     @Test
-    public void testAwsIotDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"deviceName\":\"Production 1 - 3G7H1j-9zF\",\"deviceType\":\"default\"," +
-                "\"groupName\":\"Production\",\"attributes\":{\"deviceId\":\"3G7H1j-9zF\"},\"telemetry\":{\"ts\":1686398400000,\"values\":" +
-                "{\"temperature\":25.3,\"humidity\":62.8,\"pressure\":1012.5,\"latitude\":37.7749,\"longitude\":-122.4194," +
-                "\"status\":\"active\",\"power_status\":\"on\",\"x\":0.02,\"y\":0.03,\"z\":0.01,\"fault_codes.0\":100,\"fault_codes.1\":204," +
-                "\"fault_codes.2\":301,\"battery_level\":78.5}}}";
-        testDecoder(DEFAULT_AWS_IOT_UPLINK_DECODER, DEFAULT_AWS_IOT_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage);
+    public void testDownLinkConverter_whenTbelRaiseError_thenPlainMessage() {
+        String error = testEncoderError("TBEL", "raiseError(\"Device is offline\");");
+
+        assertThat(error).isEqualTo("Failed to execute script: Device is offline");
     }
 
     @Test
-    public void testAzureDefaultDecoder() throws IOException {
-        String expectedDecodedMessage = "{\"deviceName\":\"8F4A2C6D\",\"deviceType\":\"Packing machine\",\"groupName\":\"Control room\"," +
-                "\"attributes\":{\"version\":1,\"manufacturer\":\"Example corporation\"},\"telemetry\":{\"ts\":1686306600000," +
-                "\"values\":{\"receivedAlarms\":[{\"type\":\"temperature\",\"severity\":\"high\",\"message\":\"Temperature exceeds threshold.\"}," +
-                "{\"type\":\"vibration\",\"severity\":\"critical\",\"message\":\"Excessive vibration detected.\"}],\"temperature\":25.5," +
-                "\"pressure\":1013.25,\"x\":0.02,\"y\":0.03,\"z\":0.015,\"status\":\"ALARM\",\"batteryLevel\":100,\"batteryStatus\":\"Charging\"}}}";
-        testDecoder(DEFAULT_AZURE_UPLINK_DECODER, DEFAULT_AZURE_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage);
+    public void testDownLinkConverter_whenJsError_thenErrorIsReturned() {
+        String error = testEncoderError("JS", "throw new Error(\"Device is offline\");");
+
+        assertThat(error).startsWith("Failed to execute script: Error: Device is offline");
     }
 
     @Test
-    public void testSigfoxDefaultConverters() throws IOException {
-        String expectedDecodedMessage = "{\"deviceName\":\"Sigfox-2203961\",\"deviceType\":\"Sigfox device\",\"groupName\":\"Control room devices\"," +
-                "\"attributes\":{\"sigfoxId\":\"2203961\",\"deviceTypeId\":\"630ceaea10d051194ec0246e\",\"autoCalibration\":\"on\"," +
-                "\"zeroPointAdjusted\":false,\"transmitPower\":\"full\",\"powerControl\":\"off\",\"fwVersion\":2},\"telemetry\":{\"ts\":\"1686298419000\"," +
-                "\"values\":{\"temperature\":28.7,\"humidity\":33,\"co2\":582,\"co2Baseline\":420,\"customData1\":\"37\",\"customData2\":\"2\"}}}";
-        testDecoder(DEFAULT_SIGFOX_UPLINK_DECODER, DEFAULT_SIGFOX_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage);
+    public void testDownLinkConverter_whenTbelCompilationError_thenErrorIsReturned() {
+        String error = testEncoderError("TBEL", "return {msg: ;");
+
+        assertThat(error).startsWith("Failed to execute script: [Error: ");
     }
 
     @Test
-    public void testKpnDefaultConverter() throws IOException {
-        String expectedDecodedMessage = "{\"deviceName\":\"Device A\",\"deviceType\":\"thermostat\",\"customerName\":\"customer\",\"groupName\":\"thermostat devices\",\"attributes\":{\"model\":\"Model A\",\"serialNumber\":\"SN111\"},\"telemetry\":{\"temperature\":42,\"humidity\":80}}";
-        testDecoder(DEFAULT_KPN_UPLINK_DECODER, DEFAULT_KNP_UPLINK_CONVERTER_MESSAGE, expectedDecodedMessage);
+    public void testUpLinkConverter_whenTbelRaiseError_thenPlainMessage() {
+        String error = testDecoderError("TBEL", "raiseError(\"Device is offline\");");
+
+        assertThat(error).isEqualTo("Device is offline");
+    }
+
+    @Test
+    public void testUpLinkConverter_whenJsError_thenScriptErrorMessage() {
+        String error = testDecoderError("JS", "throw new Error(\"Device is offline\");");
+
+        assertThat(error).startsWith("Error: Device is offline");
+    }
+
+    @Test
+    public void testUpLinkConverter_whenTbelCompilationError_thenScriptErrorMessage() {
+        String error = testDecoderError("TBEL", "return {msg: ;");
+
+        assertThat(error).startsWith("[Error: ");
+    }
+
+    private String testDecoderError(String scriptLang, String decoder) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("decoder", decoder);
+        inputParams.put("payload", Base64.getEncoder().encodeToString("{}".getBytes(StandardCharsets.UTF_8)));
+        inputParams.set("metadata", JacksonUtil.newObjectNode());
+
+        JsonNode response = doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+        return response.get("error").asText();
+    }
+
+    private String testEncoderError(String scriptLang, String encoder) {
+        ObjectNode inputParams = JacksonUtil.newObjectNode();
+        inputParams.put("encoder", encoder);
+        inputParams.put("msg", "{}");
+        inputParams.set("metadata", JacksonUtil.newObjectNode());
+        inputParams.put("msgType", "POST_TELEMETRY_REQUEST");
+        inputParams.set("integrationMetadata", JacksonUtil.newObjectNode());
+
+        JsonNode response = doPost("/api/converter/testDownLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
+        return response.get("error").asText();
     }
 
     public void testDecoder(String decoderFileName, String payloadExample, String expectedResult) throws IOException {
@@ -870,13 +1314,21 @@ public class ConverterControllerTest extends AbstractControllerTest {
     }
 
     public void testDecoder(String decoderFileName, String payloadExample, String expectedResult, Converter converter) throws IOException {
-        byte[] bytes = IOUtils.toByteArray(ConverterControllerTest.class.getClassLoader().getResourceAsStream(decoderFileName));
+        assertThat(decodeUplink(readResource(decoderFileName).orElseThrow(), ScriptLanguage.TBEL, payloadExample, "{}", converter)).isEqualTo(expectedResult);
+    }
 
+    private String decodeUplink(String decoder, ScriptLanguage scriptLang, String payloadExample, String metadata, Converter converter) {
+        return decodeUplink(decoder, scriptLang, payloadExample, metadata, converter, Map.of());
+    }
+
+    // integrationMetadata: what the integration adds to the metadata of every uplink, from its configuration
+    private String decodeUplink(String decoder, ScriptLanguage scriptLang, String payloadExample, String metadata, Converter converter,
+                                Map<String, String> integrationMetadata) {
         String base64Payload = Base64.getEncoder().encodeToString(payloadExample.getBytes(StandardCharsets.UTF_8));
 
         ObjectNode inputParams = JacksonUtil.newObjectNode();
-        inputParams.set("decoder", new TextNode(new String(bytes)));
-        inputParams.set("metadata", JacksonUtil.newObjectNode());
+        inputParams.set("decoder", new TextNode(decoder));
+        inputParams.set("metadata", JacksonUtil.toJsonNode(metadata));
 
         if (converter != null && converter.isDedicated()) {
             inputParams.set("payload", JacksonUtil.toJsonNode(payloadExample));
@@ -891,18 +1343,16 @@ public class ConverterControllerTest extends AbstractControllerTest {
                 inputParams.set("payload", unwrapped.get("payload"));
             }
             inputParams.set("metadata",unwrapped.get("metadata"));
+            integrationMetadata.forEach(((ObjectNode) inputParams.get("metadata"))::put);
         } else {
             inputParams.set("payload", new TextNode(base64Payload));
         }
 
-        JsonNode response = doPost("/api/converter/testUpLink?scriptLang=TBEL", inputParams, JsonNode.class);
-        String output;
+        JsonNode response = doPost("/api/converter/testUpLink?scriptLang=" + scriptLang, inputParams, JsonNode.class);
         if (converter != null && converter.getConverterVersion() == 2) {
-            output = response.get("outputMsg").toString();
-        } else {
-            output = response.get("output").asText();
+            return response.get("outputMsg").toString();
         }
-        assertThat(output).isEqualTo(expectedResult);
+        return response.get("output").asText();
     }
 
     public DedicatedConverterConfig createDedicatedConverterConfig(EntityType type, String name, String profile, Set<String> attributes) {

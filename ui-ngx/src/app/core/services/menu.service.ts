@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { AppState } from '../core.state';
 import { getCurrentOpenedMenuSections, selectAuth, selectIsAuthenticated } from '../auth/auth.selectors';
-import { filter, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
 import {
   buildUserHome,
   buildUserMenu,
@@ -160,8 +160,7 @@ export class MenuService {
   private detectCurrentCustomSection(queryParams: Params): MenuSection {
     if (queryParams && queryParams.stateId) {
       const stateId: string = queryParams.stateId;
-      const found =
-        this.currentMenuSections.find((section) => section.isCustom && section.stateId === stateId);
+      const found = this.findSection(this.currentMenuSections, section => section.isCustom && section.stateId === stateId);
       if (found) {
         return found;
       }
@@ -172,17 +171,47 @@ export class MenuService {
   private detectCurrentCustomChildSection(queryParams: Params): MenuSection {
     if (queryParams && queryParams.childStateId) {
       const stateId = queryParams.childStateId;
-      for (const section of this.currentMenuSections) {
-        if (section.isCustom && section.pages && section.pages.length) {
-          const found =
-            section.pages.find((childSection) => childSection.stateId === stateId);
-          if (found) {
-            return found;
-          }
-        }
+      const found = this.findSection(this.currentMenuSections, section => section.isCustom && !!section.pages?.length &&
+        section.pages.some(childSection => childSection.stateId === stateId));
+      if (found) {
+        return found.pages.find(childSection => childSection.stateId === stateId);
       }
     }
     return null;
+  }
+
+  private findSection(sections: MenuSection[], predicate: (section: MenuSection) => boolean): MenuSection | undefined {
+    for (const section of sections) {
+      if (predicate(section)) {
+        return section;
+      }
+      if (section.pages?.length) {
+        const found = this.findSection(section.pages, predicate);
+        if (found) {
+          return found;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  // Section of the built-in page open at the url: null at the top level, undefined if the menu lacks the page.
+  public pageSection(url: string): MenuSection | null | undefined {
+    const path = url.split('?')[0];
+    let result: MenuSection | null | undefined;
+    let matchedPath = '';
+    const visit = (sections: MenuSection[], parent: MenuSection | null) => sections.forEach(section => {
+      if (section.type !== 'toggle' && !section.isCustom && section.path.length > matchedPath.length &&
+        (path === section.path || path.startsWith(section.path + '/'))) {
+        matchedPath = section.path;
+        result = parent;
+      }
+      if (section.pages?.length) {
+        visit(section.pages, section.type === 'toggle' ? section : parent);
+      }
+    });
+    visit(this.currentMenuSections ?? [], null);
+    return result;
   }
 
   private extractQueryParams(): Params {
@@ -209,7 +238,8 @@ export class MenuService {
             if (childPages && childPages.length) {
               const redirectPage = childPages.filter((page) => page.path === redirectPath);
               if (!redirectPage || !redirectPage.length) {
-                return childPages[0].path;
+                const firstPage = childPages[0];
+                return this.router.serializeUrl(this.router.createUrlTree([firstPage.path], {queryParams: firstPage.queryParams}));
               }
             }
             return redirectPath;
@@ -221,18 +251,7 @@ export class MenuService {
   }
 
   private findSectionByPath(sections: MenuSection[], sectionPath: string): MenuSection {
-    for (const section of sections) {
-      if (sectionPath === section.path) {
-        return section;
-      }
-      if (section.pages?.length) {
-        const found = this.findSectionByPath(section.pages, sectionPath);
-        if (found) {
-          return found;
-        }
-      }
-    }
-    return null;
+    return this.findSection(sections, section => section.path === sectionPath) ?? null;
   }
 
   public availableMenuLinks(): Observable<Array<MenuSection>> {
@@ -246,6 +265,13 @@ export class MenuService {
   public menuLinkById(id: string): Observable<MenuSection | undefined> {
     return this.availableMenuLinks$.pipe(
       map((links) => links.find(link => link.id === id))
+    );
+  }
+
+  public isMenuLinkAvailable(id: string): Observable<boolean> {
+    return this.menuLinkById(id).pipe(
+      map(link => !!link),
+      distinctUntilChanged()
     );
   }
 
