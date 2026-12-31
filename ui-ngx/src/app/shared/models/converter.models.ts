@@ -41,6 +41,7 @@ export const IntegrationJSDefaultDecodersUrl = new Map<IntegrationType, string>(
   [IntegrationType.THINGPARK, '/assets/converters/THINGPARK/uplink/js.raw'],
   [IntegrationType.AZURE_IOT_HUB, '/assets/converters/AZURE_IOT_HUB/uplink/js.raw'],
   [IntegrationType.TPE, '/assets/converters/TPE/uplink/js.raw'],
+  [IntegrationType.AWS_IOT, '/assets/converters/AWS_IOT/uplink/js.raw'],
   [IntegrationType.MQTT, '/assets/converters/MQTT/uplink/js.raw']
 ]);
 
@@ -81,7 +82,7 @@ export const tbelDefaultConvertersV2Url = new Map<ConverterType, string>([
   [ConverterType.DOWNLINK, '/assets/converters/default/downlink/tbel.raw'],
 ]);
 
-export const DefaultUpdateOnlyKeysValue = ['manufacturer'];
+export const DefaultUpdateOnlyKeysValue: string[] = [];
 export type DefaultUpdateOnlyKeys = {[key in IntegrationType]?: Array<string>};
 
 export const converterTypeTranslationMap = new Map<ConverterType, string>(

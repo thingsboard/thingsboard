@@ -1,0 +1,5 @@
+{
+  "Header:accept": "*/*",
+  "Header:content-type": "application/json",
+  "Header:user-agent": "curl/8.18.0"
+}

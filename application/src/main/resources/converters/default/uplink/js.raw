@@ -8,10 +8,25 @@
 var data = decodeToJson(payload);
 
 // --- Device name and type ---
-var deviceName = data.deviceName != null ? data.deviceName : 'Unknown Device';
-var deviceType = data.deviceType != null ? data.deviceType : 'default';
-// var customerName = 'Customer C';
-// var groupName = 'thermostat devices';
+// Take the device name and type from the payload.
+// If deviceType is not provided, it falls back to 'default'.
+var deviceName = data.deviceName != null &&
+    String(data.deviceName).trim() !== ''
+    ? data.deviceName
+    : null;
+
+var deviceType = data.deviceType != null &&
+    String(data.deviceType).trim() !== ''
+    ? data.deviceType
+    : 'default';
+
+// Reject messages without a valid device name.
+if (deviceName == null) {
+    throw new Error('Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field.');
+}
+
+// var customerName = data.customer; // e.g. "Customer C"
+// var groupName = data.building; // e.g. "Building 1"
 
 // use assetName and assetType instead of deviceName and deviceType
 // to automatically create assets instead of devices.
@@ -19,11 +34,26 @@ var deviceType = data.deviceType != null ? data.deviceType : 'default';
 // var assetType = 'building';
 
 // --- Timestamp parsing ---
+// ts - Unix time in milliseconds (seconds are not converted).
+// timestamp - ISO 8601 string, used only when ts is missing.
+// If neither is provided, the current time is used.
 var timestamp = -1;
 if (data.ts != null) {
     timestamp = data.ts;
-} else if (data.timestamp != null) {
+} else if (typeof data.timestamp === 'number') {
+    // Unix milliseconds
     timestamp = new Date(data.timestamp).getTime();
+} else if (data.timestamp != null) {
+    // JavaScript reads only milliseconds: keep exactly 3 fraction digits.
+    var iso = String(data.timestamp).replace(/\.(\d+)/, function (m, f) { return '.' + (f + '00').substring(0, 3); });
+    // A short offset such as "+02" becomes "+02:00".
+    if (/T.*[+-]\d{2}$/.test(iso)) {
+        iso = iso + ':00';
+    }
+    timestamp = new Date(iso).getTime();
+    if (isNaN(timestamp)) {
+        throw new Error("Cannot parse timestamp '" + data.timestamp + "'. Send it as ISO 8601, for example 2026-12-22T10:00:00.123Z, or send ts in Unix milliseconds.");
+    }
 }
 if (timestamp == -1) {
     timestamp = Date.now();

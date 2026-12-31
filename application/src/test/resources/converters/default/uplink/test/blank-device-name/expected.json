@@ -1,0 +1,3 @@
+{
+  "error": "Device name is missing. Send deviceName in the payload, or change this converter to read the device name from another payload field."
+}

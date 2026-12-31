@@ -102,6 +102,7 @@ import org.thingsboard.server.common.msg.rule.engine.DeviceCredentialsUpdateNoti
 import org.thingsboard.server.common.msg.rule.engine.DeviceDeleteMsg;
 import org.thingsboard.server.common.msg.rule.engine.DeviceEdgeUpdateMsg;
 import org.thingsboard.server.common.msg.rule.engine.DeviceNameOrTypeUpdateMsg;
+import org.thingsboard.server.gen.integration.ConverterConfigurationProto;
 import org.thingsboard.server.gen.integration.ConverterProto;
 import org.thingsboard.server.gen.integration.IntegrationInfoProto;
 import org.thingsboard.server.gen.integration.IntegrationProto;
@@ -1775,6 +1776,54 @@ public class ProtoUtils {
         }
         if (proto.hasVersion()) {
             converter.setVersion(proto.getVersion());
+        }
+        converter.setConverterVersion(proto.getConverterVersion());
+        return converter;
+    }
+
+    /**
+     * Converter as the server sends it to a remote integration. Read back with
+     * {@link #fromProto(ConverterConfigurationProto, ConverterType)}: the message has no type, created time,
+     * edge template flag, external id or entity version.
+     */
+    public static ConverterConfigurationProto toConverterConfigurationProto(Converter converter) {
+        var builder = ConverterConfigurationProto.newBuilder()
+                .setTenantIdMSB(getMsb(converter.getTenantId()))
+                .setTenantIdLSB(getLsb(converter.getTenantId()))
+                .setConverterIdMSB(getMsb(converter.getId()))
+                .setConverterIdLSB(getLsb(converter.getId()))
+                .setName(converter.getName())
+                .setConfiguration(JacksonUtil.toString(converter.getConfiguration()));
+
+        if (isNotNull(converter.getAdditionalInfo())) {
+            builder.setAdditionalInfo(JacksonUtil.toString(converter.getAdditionalInfo()));
+        }
+        if (isNotNull(converter.getDebugSettings())) {
+            builder.setDebugSettings(JacksonUtil.toString(converter.getDebugSettings()));
+        }
+        if (isNotNull(converter.getIntegrationType())) {
+            builder.setIntegrationType(converter.getIntegrationType().name());
+        }
+        if (isNotNull(converter.getConverterVersion())) {
+            builder.setConverterVersion(converter.getConverterVersion());
+        }
+        return builder.build();
+    }
+
+    public static Converter fromProto(ConverterConfigurationProto proto, ConverterType type) {
+        var converter = new Converter(getEntityId(proto.getConverterIdMSB(), proto.getConverterIdLSB(), ConverterId::new));
+        converter.setTenantId(getEntityId(proto.getTenantIdMSB(), proto.getTenantIdLSB(), TenantId::fromUUID));
+        converter.setName(proto.getName());
+        converter.setType(type);
+        converter.setConfiguration(JacksonUtil.toJsonNode(proto.getConfiguration()));
+        // additionalInfo is not optional in this message: an unset value arrives as "" and is read as null.
+        converter.setAdditionalInfo(JacksonUtil.toJsonNode(proto.getAdditionalInfo()));
+
+        if (proto.hasDebugSettings()) {
+            converter.setDebugSettings(JacksonUtil.fromString(proto.getDebugSettings(), DebugSettings.class));
+        }
+        if (proto.hasIntegrationType()) {
+            converter.setIntegrationType(IntegrationType.valueOf(proto.getIntegrationType()));
         }
         converter.setConverterVersion(proto.getConverterVersion());
         return converter;
