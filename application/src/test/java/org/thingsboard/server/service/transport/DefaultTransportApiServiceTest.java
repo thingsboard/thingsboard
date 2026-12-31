@@ -16,6 +16,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.thingsboard.common.util.JacksonUtil;
 import org.thingsboard.server.cache.ota.OtaPackageDataCache;
 import org.thingsboard.server.cluster.TbClusterService;
 import org.thingsboard.server.common.data.DataConstants;
@@ -38,6 +39,7 @@ import org.thingsboard.server.common.data.security.DeviceCredentialsType;
 import org.thingsboard.server.common.msg.EncryptionUtil;
 import org.thingsboard.server.common.msg.TbMsg;
 import org.thingsboard.server.dao.customer.CustomerService;
+import org.thingsboard.server.dao.device.DeviceCertificateRevocationService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
 import org.thingsboard.server.dao.device.DeviceProfileService;
 import org.thingsboard.server.dao.device.DeviceProvisionService;
@@ -58,6 +60,7 @@ import org.thingsboard.server.service.profile.TbDeviceProfileCache;
 import org.thingsboard.server.service.security.permission.OwnersCacheService;
 
 import java.io.IOException;
+import java.security.cert.CertificateException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -93,6 +96,7 @@ public class DefaultTransportApiServiceTest {
                                                                      DeviceProfileService deviceProfileService,
                                                                      RelationService relationService,
                                                                      DeviceCredentialsService deviceCredentialsService,
+                                                                     DeviceCertificateRevocationService deviceCertificateRevocationService,
                                                                      TbClusterService tbClusterService,
                                                                      DeviceProvisionService deviceProvisionService,
                                                                      ResourceService resourceService,
@@ -103,7 +107,7 @@ public class DefaultTransportApiServiceTest {
                                                                      CustomerService customerService,
                                                                      OwnersCacheService ownersCacheService) {
             return new DefaultTransportApiService(deviceProfileCache, tenantProfileCache, apiUsageStateService,
-                    deviceService, deviceProfileService, relationService, deviceCredentialsService, tbClusterService,
+                    deviceService, deviceProfileService, relationService, deviceCredentialsService, deviceCertificateRevocationService, tbClusterService,
                     deviceProvisionService, resourceService, otaPackageService, otaPackageDataCache, queueService,
                     entityGroupService, customerService, ownersCacheService);
         }
@@ -123,6 +127,8 @@ public class DefaultTransportApiServiceTest {
     protected RelationService relationService;
     @MockitoBean
     protected DeviceCredentialsService deviceCredentialsService;
+    @MockitoBean
+    protected DeviceCertificateRevocationService deviceCertificateRevocationService;
     @MockitoBean
     protected DbCallbackExecutorService dbCallbackExecutorService;
     @MockitoBean
@@ -172,9 +178,9 @@ public class DefaultTransportApiServiceTest {
         when(deviceCredentialsService.findDeviceCredentialsByCredentialsId(any())).thenReturn(deviceCredentials);
 
         TransportProtos.TransportApiResponseMsg response = mock(TransportProtos.TransportApiResponseMsg.class);
-        willReturn(response).given(service).getDeviceInfo(deviceCredentials);
+        willReturn(response).given(service).getDeviceInfo(eq(deviceCredentials), any());
 
-        service.validateOrCreateDeviceX509Certificate(certificateChain);
+        service.validateOrCreateDeviceX509Certificate(certificateChain, false);
         verify(deviceCredentialsService, times(1)).findDeviceCredentialsByCredentialsId(any());
     }
 
@@ -194,13 +200,174 @@ public class DefaultTransportApiServiceTest {
         when(deviceProvisionService.provisionDeviceViaX509Chain(any(), any())).thenReturn(provisionResponse);
 
         TransportProtos.TransportApiResponseMsg response = mock(TransportProtos.TransportApiResponseMsg.class);
-        willReturn(response).given(service).getDeviceInfo(deviceCredentials);
+        willReturn(response).given(service).getDeviceInfo(eq(deviceCredentials), any());
 
-        service.validateOrCreateDeviceX509Certificate(certificateChain);
+        service.validateOrCreateDeviceX509Certificate(certificateChain, false);
         verify(deviceProfileService, times(1)).findDeviceProfileByProvisionDeviceKey(any());
-        verify(service, times(1)).getDeviceInfo(any());
+        verify(service, times(1)).getDeviceInfo(any(), eq(leafTbsHash()));
         verify(deviceCredentialsService, times(1)).findDeviceCredentialsByCredentialsId(any());
         verify(deviceProvisionService, times(1)).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void revokedDeviceCertificateIsRejectedBeforeProvisioning() {
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        var deviceProfile = createDeviceProfile(chain[1]);
+        deviceProfile.setTenantId(tenantId);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(any())).thenReturn(deviceProfile);
+        when(deviceCertificateRevocationService.isRevoked(tenantId, leafTbsHash())).thenReturn(true);
+
+        TransportProtos.TransportApiResponseMsg response = service.validateOrCreateDeviceX509Certificate(certificateChain, false);
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isFalse();
+        verify(deviceProvisionService, never()).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void revokedCertificateInChainIsRejectedBeforeProvisioning() throws Exception {
+        String middle = fetchLeafCertificateFromChain(certTrimNewLinesForChainInDeviceProfile(
+                Files.readString(Paths.get("src/test/resources/coap/credentials/client/cert.pem"))))[0];
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        var deviceProfile = createDeviceProfile(chain[1]);
+        deviceProfile.setTenantId(tenantId);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1])))).thenReturn(deviceProfile);
+        when(deviceCertificateRevocationService.isRevoked(tenantId, EncryptionUtil.getCertificateTbsHash(middle))).thenReturn(true);
+
+        TransportProtos.TransportApiResponseMsg response = service.validateOrCreateDeviceX509Certificate(chain[0] + "\n" + middle + "\n" + chain[1], false);
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isFalse();
+        verify(deviceCertificateRevocationService).isRevoked(tenantId, EncryptionUtil.getCertificateTbsHash(middle));
+        verify(deviceProvisionService, never()).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void certificateInChainAboveProfileCertificateIsNotChecked() throws Exception {
+        TenantId tenantId = TenantId.fromUUID(UUID.randomUUID());
+        var deviceProfile = createDeviceProfile(chain[1]);
+        deviceProfile.setTenantId(tenantId);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1])))).thenReturn(deviceProfile);
+        when(deviceProvisionService.provisionDeviceViaX509Chain(any(), any())).thenReturn(new ProvisionResponse(null, ProvisionResponseStatus.FAILURE));
+
+        service.validateOrCreateDeviceX509Certificate(certificateChain, false);
+
+        verify(deviceCertificateRevocationService).isRevoked(tenantId, leafTbsHash());
+        verify(deviceCertificateRevocationService, never()).isRevoked(tenantId, EncryptionUtil.getCertificateTbsHash(chain[1]));
+        verify(deviceProvisionService).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void expiredCertificateInChainIsRejectedBeforeProvisioning() throws Exception {
+        var deviceProfile = createDeviceProfile(chain[1]);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1])))).thenReturn(deviceProfile);
+
+        TransportProtos.TransportApiResponseMsg response = service.validateOrCreateDeviceX509Certificate(chain[0] + "\n" + expiredCertificate() + "\n" + chain[1], false);
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isFalse();
+        verify(deviceProvisionService, never()).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void expiredCertificateInChainIsAcceptedWhenValidityCheckIsSkipped() throws Exception {
+        var deviceProfile = createDeviceProfile(chain[1]);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1])))).thenReturn(deviceProfile);
+        when(deviceProvisionService.provisionDeviceViaX509Chain(any(), any())).thenReturn(new ProvisionResponse(null, ProvisionResponseStatus.FAILURE));
+
+        service.validateOrCreateDeviceX509Certificate(chain[0] + "\n" + expiredCertificate() + "\n" + chain[1], true);
+
+        verify(deviceProvisionService).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void expiredCertificateInChainAboveProfileCertificateIsNotChecked() throws Exception {
+        var deviceProfile = createDeviceProfile(chain[1]);
+        when(deviceProfileService.findDeviceProfileByProvisionDeviceKey(EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1])))).thenReturn(deviceProfile);
+        when(deviceProvisionService.provisionDeviceViaX509Chain(any(), any())).thenReturn(new ProvisionResponse(null, ProvisionResponseStatus.FAILURE));
+
+        service.validateOrCreateDeviceX509Certificate(certificateChain + "\n" + expiredCertificate(), false);
+
+        verify(deviceProvisionService).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void revokedBoundCertificateIsRejected() {
+        var device = createDevice();
+        var deviceCredentials = createDeviceCredentials(chain[0], device.getId());
+        when(deviceCredentialsService.findDeviceCredentialsByCredentialsId(any())).thenReturn(deviceCredentials);
+        when(deviceService.findDeviceById(any(), any())).thenReturn(device);
+        when(deviceCertificateRevocationService.isRevoked(device.getTenantId(), leafTbsHash())).thenReturn(true);
+
+        TransportProtos.TransportApiResponseMsg response = service.validateOrCreateDeviceX509Certificate(certificateChain, false);
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isFalse();
+        verify(deviceProvisionService, never()).provisionDeviceViaX509Chain(any(), any());
+    }
+
+    @Test
+    public void credentialsOfCaCertificateInChainAreNotMatched() {
+        // A device whose credentials hold a CA certificate: a leaf signed by that CA must not authenticate as the device
+        var device = createDevice();
+        String caHash = EncryptionUtil.getSha3Hash(EncryptionUtil.certTrimNewLines(chain[1]));
+        var caCredentials = createDeviceCredentials(EncryptionUtil.certTrimNewLines(chain[1]), device.getId());
+        when(deviceCredentialsService.findDeviceCredentialsByCredentialsId(caHash)).thenReturn(caCredentials);
+        when(deviceService.findDeviceById(any(), any())).thenReturn(device);
+
+        TransportProtos.TransportApiResponseMsg response = service.validateOrCreateDeviceX509Certificate(certificateChain, false);
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isFalse();
+        verify(deviceCredentialsService, never()).findDeviceCredentialsByCredentialsId(caHash);
+    }
+
+    @Test
+    public void certificateRevokedByAnotherTenantIsAccepted() {
+        var device = createDevice();
+        var deviceCredentials = createDeviceCredentials(chain[0], device.getId());
+        when(deviceService.findDeviceById(any(), any())).thenReturn(device);
+        when(deviceCertificateRevocationService.isRevoked(any(), eq(leafTbsHash()))).thenReturn(true);
+        when(deviceCertificateRevocationService.isRevoked(device.getTenantId(), leafTbsHash())).thenReturn(false);
+
+        TransportProtos.TransportApiResponseMsg response = service.getDeviceInfo(deviceCredentials, leafTbsHash());
+
+        assertThat(response.getValidateCredResponseMsg().hasDeviceInfo()).isTrue();
+        verify(deviceCertificateRevocationService).isRevoked(device.getTenantId(), leafTbsHash());
+    }
+
+    @Test
+    public void lwm2mCredentialsAreRejectedForRevokedCertificate() throws Exception {
+        var device = createDevice();
+        DeviceCredentials lwm2mCredentials = new DeviceCredentials();
+        lwm2mCredentials.setDeviceId(device.getId());
+        lwm2mCredentials.setCredentialsId("lwm2m-endpoint");
+        lwm2mCredentials.setCredentialsType(DeviceCredentialsType.LWM2M_CREDENTIALS);
+        lwm2mCredentials.setCredentialsValue("{}");
+        when(deviceCredentialsService.findDeviceCredentialsByCredentialsId("lwm2m-endpoint")).thenReturn(lwm2mCredentials);
+        when(deviceService.findDeviceById(any(), any())).thenReturn(device);
+        when(deviceCertificateRevocationService.isRevoked(device.getTenantId(), "revoked-certificate-hash")).thenReturn(true);
+
+        TransportProtos.ValidateDeviceLwM2MCredentialsRequestMsg.Builder request = TransportProtos.ValidateDeviceLwM2MCredentialsRequestMsg.newBuilder()
+                .setCredentialsId("lwm2m-endpoint");
+        assertThat(validateLwM2M(request.clone().setCertificateTbsHash("revoked-certificate-hash").build()).hasDeviceInfo()).isFalse();
+        assertThat(validateLwM2M(request.clone().setCertificateTbsHash("other-certificate-hash").build()).hasDeviceInfo()).isTrue();
+        // Transports of previous versions don't send the hash
+        assertThat(validateLwM2M(request.build()).hasDeviceInfo()).isTrue();
+    }
+
+    private TransportProtos.ValidateDeviceCredentialsResponseMsg validateLwM2M(TransportProtos.ValidateDeviceLwM2MCredentialsRequestMsg msg) throws Exception {
+        TransportProtos.TransportApiRequestMsg request = TransportProtos.TransportApiRequestMsg.newBuilder()
+                .setValidateDeviceLwM2MCredentialsRequestMsg(msg).build();
+        return service.handle(new TbProtoQueueMsg<>(UUID.randomUUID(), request)).get(10, TimeUnit.SECONDS).getValue().getValidateCredResponseMsg();
+    }
+
+    private String expiredCertificate() throws IOException {
+        return fetchLeafCertificateFromChain(certTrimNewLinesForChainInDeviceProfile(
+                Files.readString(Paths.get("src/test/resources/provision/x509ExpiredCertificateTest.pem"))))[0];
+    }
+
+    private String leafTbsHash() {
+        try {
+            return EncryptionUtil.getCertificateTbsHash(chain[0]);
+        } catch (CertificateException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Test
@@ -399,6 +566,16 @@ public class DefaultTransportApiServiceTest {
     private Device createDevice() {
         Device device = new Device();
         device.setId(new DeviceId(UUID.randomUUID()));
+        device.setTenantId(TenantId.fromUUID(UUID.randomUUID()));
+        device.setCustomerId(new CustomerId(CustomerId.NULL_UUID));
+        device.setDeviceProfileId(new DeviceProfileId(UUID.randomUUID()));
+        device.setName("device");
+        device.setType("default");
+        device.setAdditionalInfo(JacksonUtil.newObjectNode());
+        DeviceData deviceData = new DeviceData();
+        deviceData.setTransportConfiguration(new DefaultDeviceTransportConfiguration());
+        deviceData.setConfiguration(new DefaultDeviceConfiguration());
+        device.setDeviceData(deviceData);
         return device;
     }
 

@@ -62,6 +62,7 @@ import org.thingsboard.server.common.msg.TbMsgDataType;
 import org.thingsboard.server.common.msg.TbMsgMetaData;
 import org.thingsboard.server.common.util.ProtoUtils;
 import org.thingsboard.server.dao.customer.CustomerService;
+import org.thingsboard.server.dao.device.DeviceCertificateRevocationService;
 import org.thingsboard.server.dao.device.DeviceCredentialsService;
 import org.thingsboard.server.dao.device.DeviceProfileService;
 import org.thingsboard.server.dao.device.DeviceProvisionService;
@@ -100,6 +101,7 @@ import org.thingsboard.server.service.apiusage.TbApiUsageStateService;
 import org.thingsboard.server.service.profile.TbDeviceProfileCache;
 import org.thingsboard.server.service.security.permission.OwnersCacheService;
 
+import java.security.cert.CertificateException;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentMap;
@@ -132,6 +134,7 @@ public class DefaultTransportApiService implements TransportApiService {
     private final DeviceProfileService deviceProfileService;
     private final RelationService relationService;
     private final DeviceCredentialsService deviceCredentialsService;
+    private final DeviceCertificateRevocationService deviceCertificateRevocationService;
     private final TbClusterService tbClusterService;
     private final DeviceProvisionService deviceProvisionService;
     private final ResourceService resourceService;
@@ -187,11 +190,11 @@ public class DefaultTransportApiService implements TransportApiService {
         } else if (transportApiRequestMsg.hasValidateX509CertRequestMsg()) {
             ValidateDeviceX509CertRequestMsg msg = transportApiRequestMsg.getValidateX509CertRequestMsg();
             final String hash = msg.getHash();
-            return validateCredentials(hash, DeviceCredentialsType.X509_CERTIFICATE);
+            return validateX509Credentials(hash);
         } else if (transportApiRequestMsg.hasValidateOrCreateX509CertRequestMsg()) {
             TransportProtos.ValidateOrCreateDeviceX509CertRequestMsg msg = transportApiRequestMsg.getValidateOrCreateX509CertRequestMsg();
             final String certChain = msg.getCertificateChain();
-            return validateOrCreateDeviceX509Certificate(certChain);
+            return validateOrCreateDeviceX509Certificate(certChain, msg.getSkipValidityCheck());
         } else if (transportApiRequestMsg.hasGetOrCreateDeviceRequestMsg()) {
             return handle(transportApiRequestMsg.getGetOrCreateDeviceRequestMsg());
         } else if (transportApiRequestMsg.hasEntityProfileRequestMsg()) {
@@ -201,7 +204,7 @@ public class DefaultTransportApiService implements TransportApiService {
         } else if (transportApiRequestMsg.hasValidateDeviceLwM2MCredentialsRequestMsg()) {
             ValidateDeviceLwM2MCredentialsRequestMsg msg = transportApiRequestMsg.getValidateDeviceLwM2MCredentialsRequestMsg();
             final String credentialsId = msg.getCredentialsId();
-            return validateCredentials(credentialsId, DeviceCredentialsType.LWM2M_CREDENTIALS);
+            return validateCredentials(credentialsId, DeviceCredentialsType.LWM2M_CREDENTIALS, msg.hasCertificateTbsHash() ? msg.getCertificateTbsHash() : null);
         } else if (transportApiRequestMsg.hasProvisionDeviceRequestMsg()) {
             return handle(transportApiRequestMsg.getProvisionDeviceRequestMsg());
         } else if (transportApiRequestMsg.hasResourceRequestMsg()) {
@@ -221,11 +224,36 @@ public class DefaultTransportApiService implements TransportApiService {
     }
 
     private TransportApiResponseMsg validateCredentials(String credentialsId, DeviceCredentialsType credentialsType) {
+        return validateCredentials(credentialsId, credentialsType, null);
+    }
+
+    private TransportApiResponseMsg validateCredentials(String credentialsId, DeviceCredentialsType credentialsType, String certificateTbsHash) {
         DeviceCredentials credentials = deviceCredentialsService.findDeviceCredentialsByCredentialsId(credentialsId);
         if (credentials != null && credentials.getCredentialsType() == credentialsType) {
-            return getDeviceInfo(credentials);
+            return getDeviceInfo(credentials, certificateTbsHash);
         } else {
             return getEmptyTransportApiResponse();
+        }
+    }
+
+    private TransportApiResponseMsg validateX509Credentials(String credentialsId) {
+        DeviceCredentials credentials = deviceCredentialsService.findDeviceCredentialsByCredentialsId(credentialsId);
+        if (credentials == null || credentials.getCredentialsType() != DeviceCredentialsType.X509_CERTIFICATE) {
+            return getEmptyTransportApiResponse();
+        }
+        String certificateTbsHash = getCertificateTbsHash(credentials.getCredentialsValue());
+        if (certificateTbsHash == null) {
+            log.debug("[{}] Rejected X.509 credentials with an invalid certificate", credentials.getDeviceId());
+            return getEmptyTransportApiResponse();
+        }
+        return getDeviceInfo(credentials, certificateTbsHash);
+    }
+
+    private static String getCertificateTbsHash(String certificateValue) {
+        try {
+            return StringUtils.isEmpty(certificateValue) ? null : EncryptionUtil.getCertificateTbsHash(certificateValue);
+        } catch (CertificateException e) {
+            return null;
         }
     }
 
@@ -256,23 +284,45 @@ public class DefaultTransportApiService implements TransportApiService {
         }
     }
 
-    protected TransportApiResponseMsg validateOrCreateDeviceX509Certificate(String certificateChain) {
+    protected TransportApiResponseMsg validateOrCreateDeviceX509Certificate(String certificateChain, boolean skipValidityCheck) {
         List<String> chain = X509_CERTIFICATE_TRIM_CHAIN_PATTERN.matcher(certificateChain).results().map(match ->
                 EncryptionUtil.certTrimNewLines(match.group())).collect(Collectors.toList());
-        for (String certificateValue : chain) {
+        if (chain.isEmpty()) {
+            return getEmptyTransportApiResponse();
+        }
+        String deviceCertificateHash = EncryptionUtil.getSha3Hash(chain.get(0));
+        String deviceCertificateTbsHash = getCertificateTbsHash(chain.get(0));
+        if (deviceCertificateTbsHash == null) {
+            log.debug("Rejected certificate chain with an invalid device certificate");
+            return getEmptyTransportApiResponse();
+        }
+        for (int i = 0; i < chain.size(); i++) {
+            String certificateValue = chain.get(i);
             String certificateHash = EncryptionUtil.getSha3Hash(certificateValue);
-            DeviceCredentials credentials = deviceCredentialsService.findDeviceCredentialsByCredentialsId(certificateHash);
-            if (credentials != null && DeviceCredentialsType.X509_CERTIFICATE.equals(credentials.getCredentialsType())) {
-                return getDeviceInfo(credentials);
+            // Only the leaf: the client proves it holds the leaf's private key, not the keys of the CAs in the chain
+            if (certificateHash.equals(deviceCertificateHash)) {
+                DeviceCredentials credentials = deviceCredentialsService.findDeviceCredentialsByCredentialsId(certificateHash);
+                if (credentials != null && DeviceCredentialsType.X509_CERTIFICATE.equals(credentials.getCredentialsType())) {
+                    return getDeviceInfo(credentials, deviceCertificateTbsHash);
+                }
             }
             DeviceProfile deviceProfile = deviceProfileService.findDeviceProfileByProvisionDeviceKey(certificateHash);
             if (deviceProfile != null && DeviceProfileProvisionType.X509_CERTIFICATE_CHAIN.equals(deviceProfile.getProvisionType())) {
+                // Before provisioning, which would bind the revoked certificate to a device or create one for it
+                if (hasRevokedCertificate(deviceProfile.getTenantId(), chain.subList(0, Math.max(i, 1)))) {
+                    log.debug("[{}][{}] Rejected revoked device certificate [{}]", deviceProfile.getTenantId(), deviceProfile.getId(), deviceCertificateHash);
+                    return getEmptyTransportApiResponse();
+                }
+                if (!skipValidityCheck && hasExpiredCertificate(chain.subList(1, Math.max(i, 1)))) {
+                    log.debug("[{}][{}] Rejected certificate chain with an expired certificate [{}]", deviceProfile.getTenantId(), deviceProfile.getId(), deviceCertificateHash);
+                    return getEmptyTransportApiResponse();
+                }
                 String updatedDeviceProvisionSecret = chain.get(0);
                 ProvisionRequest provisionRequest = createProvisionRequest(updatedDeviceProvisionSecret);
                 try {
                     ProvisionResponse provisionResponse = deviceProvisionService.provisionDeviceViaX509Chain(deviceProfile, provisionRequest);
                     if (ProvisionResponseStatus.SUCCESS.equals(provisionResponse.getResponseStatus())) {
-                        return getDeviceInfo(provisionResponse.getDeviceCredentials());
+                        return getDeviceInfo(provisionResponse.getDeviceCredentials(), deviceCertificateTbsHash);
                     }
                 } catch (ProvisionFailedException e) {
                     log.debug("[{}][{}] Failed to provision device with cert chain: {}", deviceProfile.getTenantId(), deviceProfile.getId(), provisionRequest, e);
@@ -283,6 +333,29 @@ public class DefaultTransportApiService implements TransportApiService {
             }
         }
         return getEmptyTransportApiResponse();
+    }
+
+    // The device certificate and the certificates between it and the one of the profile
+    private boolean hasRevokedCertificate(TenantId tenantId, List<String> certificates) {
+        for (String certificateValue : certificates) {
+            String certificateTbsHash = getCertificateTbsHash(certificateValue);
+            if (certificateTbsHash == null || deviceCertificateRevocationService.isRevoked(tenantId, certificateTbsHash)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The certificates between the device certificate and the one of the profile
+    private static boolean hasExpiredCertificate(List<String> certificates) {
+        for (String certificateValue : certificates) {
+            try {
+                EncryptionUtil.readCertificate(certificateValue).checkValidity();
+            } catch (CertificateException e) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private TransportApiResponseMsg validateUserNameCredentials(TransportProtos.ValidateBasicMqttCredRequestMsg mqtt) {
@@ -712,9 +785,17 @@ public class DefaultTransportApiService implements TransportApiService {
     }
 
     TransportApiResponseMsg getDeviceInfo(DeviceCredentials credentials) {
+        return getDeviceInfo(credentials, null);
+    }
+
+    TransportApiResponseMsg getDeviceInfo(DeviceCredentials credentials, String certificateTbsHash) {
         Device device = deviceService.findDeviceById(TenantId.SYS_TENANT_ID, credentials.getDeviceId());
         if (device == null) {
             log.trace("[{}] Failed to lookup device by id", credentials.getDeviceId());
+            return getEmptyTransportApiResponse();
+        }
+        if (certificateTbsHash != null && deviceCertificateRevocationService.isRevoked(device.getTenantId(), certificateTbsHash)) {
+            log.debug("[{}][{}] Rejected revoked device certificate [{}]", device.getTenantId(), device.getId(), certificateTbsHash);
             return getEmptyTransportApiResponse();
         }
         try {
